@@ -1,12 +1,11 @@
 import type { AccidentalRule, CourtesyRule, QuarterToneSigns } from './accidentals'
 import {
-  additiveMeter,
+  barTicks,
+  beatIsDotted,
   beatsPerBar,
   eighthTicks,
   groupTicks,
-  isCompound,
   meterBeats,
-  meterOf,
   TICKS_PER_BEAT,
   timeSignature,
   type Meter,
@@ -14,8 +13,8 @@ import {
   type Tick,
   type TimeSignature,
 } from '@piano/music'
+import { barStartOf, beatAt, beatsOf, meterOfTime, type PlacedBar } from './beats'
 import type { ScoreEvent, StaffId } from './types'
-import { ticksOf } from './values'
 
 export const BEAM_GROUPINGS = ['timeSignature', 'beat'] as const
 export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
@@ -175,17 +174,16 @@ interface BeamPlan {
   readonly tuplets: readonly (readonly number[])[]
 }
 
-function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
-  const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
-  if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
-  if (time.grouping && grouping === 'timeSignature')
-    return time.grouping.map((each) => (each * 8 * eighthTicks(own)) / time.unit)
-  if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
-  if (time.parts) return meterBeats(own)
-  if (time.unit === 4 && time.count === 4) return [2 * TICKS_PER_BEAT]
-  if (time.unit === 4 && time.count === 3) return [3 * TICKS_PER_BEAT]
-  if (time.unit === 4 && time.count <= 2) return [TICKS_PER_BEAT]
-  return time.unit === 4 ? groupTicks(own) : meterBeats(own)
+function beamGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
+  const own = meterOfTime(time)
+  if (!own || beatIsDotted(meter) !== beatIsDotted(own)) return [TICKS_PER_BEAT]
+  if (grouping === 'beat')
+    return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own, time.grouping)
+  if (time.grouping) return time.grouping.map((each) => (each * 8 * eighthTicks(own)) / time.unit)
+  if (time.unit !== 4 || time.parts) return meterBeats(own)
+  if (time.count === 4) return [2 * TICKS_PER_BEAT]
+  if (time.count === 3) return [3 * TICKS_PER_BEAT]
+  return time.count <= 2 ? [TICKS_PER_BEAT] : groupTicks(own)
 }
 
 function groupAt(groups: readonly Tick[], tick: Tick): number {
@@ -218,14 +216,15 @@ function runsBy(indices: readonly number[], key: (index: number) => number): num
 
 export function beamPlan(
   events: readonly ScoreEvent[],
+  bar: PlacedBar,
   meter: Meter,
-  time: TimeSignature,
-  barStart: Tick,
   grouping: BeamGrouping = 'timeSignature',
   rests: BeamRests = 'break',
 ): BeamPlan {
+  const barStart = barStartOf(bar)
+  const { pulses } = beatsOf(bar, meter)
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
-  const beatOf = (index: number) => Math.floor(at(index) / TICKS_PER_BEAT)
+  const pulseOf = (index: number) => beatAt(pulses, at(index))?.index ?? pulses.length
   const beamable = (event: ScoreEvent | undefined) =>
     event?.kind === 'notes' && event.duration.value >= 8 && event.marks?.beam !== 'break'
   const isNote = (index: number) => events[index]?.kind === 'notes'
@@ -257,13 +256,13 @@ export function beamPlan(
     ),
   )
 
-  const groups = eighthsGroups(time, meter, grouping)
+  const groups = beamGroups(bar.time, meter, grouping)
   const plain = indices.filter(
     (index) => underBeam(events[index]) && events[index]?.tupletAt === undefined,
   )
   const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index))))
     .flatMap((run) =>
-      run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
+      run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, pulseOf) : [run],
     )
     .map(trimmed)
     .reduce<number[][]>((merged, run) => {
@@ -292,13 +291,24 @@ export function beamPlan(
   }
 }
 
-export const beamGroupAt = (
+interface BeamPlace {
+  readonly group: number
+  readonly pulse: number
+}
+
+export function beamPlaceAt(
   meter: Meter,
   tick: Tick,
   grouping: BeamGrouping = 'timeSignature',
   beats?: readonly number[],
-): number =>
-  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter, beats), meter, grouping), tick)
+): BeamPlace {
+  const time = timeSignature(beatsPerBar(meter), meter, beats)
+  const { pulses } = beatsOf({ time, ticks: barTicks(meter) }, meter)
+  return {
+    group: groupAt(beamGroups(time, meter, grouping), tick),
+    pulse: beatAt(pulses, tick)?.index ?? pulses.length,
+  }
+}
 
 export function beamedStems(
   events: readonly ScoreEvent[],
@@ -330,11 +340,3 @@ export function beamedStems(
     return stem && event.kind === 'notes' ? { ...event, marks: { ...event.marks, stem } } : event
   })
 }
-
-export const barStartOf = (
-  measure: { readonly startTick: Tick; readonly ticks: Tick; readonly time: TimeSignature },
-  meter: Meter,
-): Tick =>
-  measure.startTick +
-  measure.ticks -
-  measure.time.count * ticksOf({ value: measure.time.unit, dots: 0 }, meter)

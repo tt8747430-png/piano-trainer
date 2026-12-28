@@ -5,7 +5,7 @@ import {
   standardMidiFile,
   type TimedMidiEvent,
 } from '@/shared/lib'
-import { beatsPerBar, isCompound, meterBeats, TICKS_PER_BEAT, timeSignature } from '@piano/music'
+import { beatsPerBar, beatIsDotted, meterBeats, TICKS_PER_BEAT, timeSignature } from '@piano/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import type { Take } from './types'
 
@@ -17,7 +17,7 @@ const PEDAL_CONTROLLER: Readonly<Record<PedalKind, number>> = {
 
 function barBeats(take: Take): { readonly ms: number; readonly beats: number }[] {
   const beatMs = 60_000 / take.tempo
-  const eighths = isCompound(take.meter) ? 3 : 2
+  const eighths = beatIsDotted(take.meter) ? 3 : 2
   return take.bars
     .slice(0, -1)
     .map((ms, i) => ({
@@ -28,7 +28,7 @@ function barBeats(take: Take): { readonly ms: number; readonly beats: number }[]
 }
 
 export function midiFile(take: Take): Uint8Array<ArrayBuffer> {
-  const click = isCompound(take.meter) ? 1.5 : 1
+  const click = beatIsDotted(take.meter) ? 1.5 : 1
   const quartersPerMinute = take.tempo * click
   const tickAt = (ms: number) => Math.round((ms / 60_000) * quartersPerMinute * MIDI_DIVISION)
   const signatureAt = (tick: number, beats: number): TimedMidiEvent => ({

@@ -1,6 +1,7 @@
 import { escapeXml } from './escape'
 import { PAGE_TOKEN, type FramePlace, type FrameText } from './page-templates'
-import { paragraphLook, type StyleLayers, type TextAlign } from './text-styles'
+import { faceAttrs, HALIGN } from './text-mei'
+import { paragraphLook, type StyleLayers } from './text-styles'
 
 export interface PageHeads {
   readonly first: readonly FrameText[]
@@ -9,12 +10,6 @@ export interface PageHeads {
 
 export const OUTSIDE_FRAME = '-outside'
 
-const HALIGN: Readonly<Record<TextAlign, string>> = {
-  left: 'left',
-  centre: 'center',
-  right: 'right',
-  outside: 'right',
-}
 const ROWS = ['top', 'middle', 'bottom'] as const
 
 const ROW_GAP = '<lb/><rend fontsize="40%">\u00a0</rend>'
@@ -46,9 +41,8 @@ function running(
     const id = `pf-${func}-${text.id}${text.align === 'outside' ? OUTSIDE_FRAME : ''}`
     const size = Math.round((text.look.size / base) * 100)
     const valign = place === 'foot' ? 'bottom' : (rows.get(text.id) ?? 'top')
-    const face = `${text.look.bold ? ' fontweight="bold"' : ''}${text.look.italic ? ' fontstyle="italic"' : ''}`
     const under = place === 'head' && rows.get(text.id) === 'top' && rowCount > 1 ? ROW_GAP : ''
-    return `<rend xml:id="${id}" halign="${HALIGN[text.align]}" valign="${valign}" fontsize="${size}%"${face}>${text.lines.map(lineMei).join('<lb/>')}${under}</rend>`
+    return `<rend xml:id="${id}" halign="${HALIGN[text.align]}" valign="${valign}" fontsize="${size}%"${faceAttrs(text.look)}>${text.lines.map(lineMei).join('<lb/>')}${under}</rend>`
   })
   const tag = place === 'head' ? 'pgHead' : 'pgFoot'
   return `<${tag} func="${func}">${rends.join('')}</${tag}>`

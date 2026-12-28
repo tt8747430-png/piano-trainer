@@ -14,8 +14,8 @@ import {
   type Layer,
   type NoteLayer,
   barAt,
+  barsInTime,
   keyAt,
-  meterAt,
   totalTicks,
   closedScore,
   pianoReduction,
@@ -51,6 +51,7 @@ import {
   staffPlace,
   ticksOf,
   voiceGrid,
+  writtenBar,
 } from '@piano/music/notation'
 import {
   chordNoteStep,
@@ -437,20 +438,21 @@ const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
   !notesOf(draft, layer).some((n) => n.startTick <= at && at < n.startTick + n.durationTicks)
 
 function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
-  const { start, bar } = barAt(draft, at)
-  const end = start + bar.ticks
+  const { start: opens, bar, index } = barAt(draft, at)
+  const { meter, from: before, beats } = writtenBar(barsInTime(draft), index, draft.meter)
+  const start = opens - before
+  const end = opens + bar.ticks
   const spans = notesOf(draft, layer)
-    .filter((n) => n.startTick < end && n.startTick + n.durationTicks > start)
+    .filter((n) => n.startTick < end && n.startTick + n.durationTicks > opens)
     .map((n) => ({
-      start: Math.max(n.startTick, start) - start,
+      start: Math.max(n.startTick, opens) - start,
       end: Math.min(n.startTick + n.durationTicks, end) - start,
     }))
-  const from = Math.max(0, ...spans.filter((s) => s.end <= at - start).map((s) => s.end))
-  const to = Math.min(bar.ticks, ...spans.filter((s) => s.start > at - start).map((s) => s.start))
-  const meter = meterAt(draft, at)
+  const from = Math.max(before, ...spans.filter((s) => s.end <= at - start).map((s) => s.end))
+  const to = Math.min(beats.ticks, ...spans.filter((s) => s.start > at - start).map((s) => s.start))
   const pieces = spellRests(
     { start: from, end: to },
-    { meter, barTicks: bar.ticks, grid: voiceGrid(spans, meter, bar.ticks) },
+    { meter, bar: beats, grid: voiceGrid(spans, meter, beats.ticks) },
   )
   const piece = pieces.findLast((p) => p.tick <= at - start)
   return start + (piece?.tick ?? from)

@@ -21,7 +21,7 @@ import {
   type NoteLevel,
   type MarkSize,
 } from '@piano/music'
-import { beamGroupAt } from '@piano/music/notation'
+import { beamPlaceAt } from '@piano/music/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
 import { movedByGrid } from './grid'
@@ -78,20 +78,17 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   const short = (tick: Tick) => lengthAt(tick) < TICKS_PER_BEAT
   const at = starts.indexOf(first.startTick)
   const grouping = draft.notation.beams ?? 'timeSignature'
-  const group0 = beamGroupAt(meter, first.startTick - from, grouping, beats)
+  const placeOf = (tick: Tick) => beamPlaceAt(meter, tick - from, grouping, beats)
+  const here = placeOf(first.startTick)
   const joins = (a: Tick, b: Tick) =>
-    a + lengthAt(a) === b &&
-    short(a) &&
-    short(b) &&
-    beamGroupAt(meter, b - from, grouping, beats) === group0
+    a + lengthAt(a) === b && short(a) && short(b) && placeOf(b).group === here.group
   let left = at
   while (left > 0 && joins(starts[left - 1] ?? 0, starts[left] ?? 0)) left -= 1
   let right = at
   while (right < starts.length - 1 && joins(starts[right] ?? 0, starts[right + 1] ?? 0)) right += 1
   const run = starts.slice(left, right + 1)
-  const beat = (tick: Tick) => Math.floor((tick - from) / TICKS_PER_BEAT)
   const kept = run.some((tick) => lengthAt(tick) < TICKS_PER_BEAT / 2)
-    ? run.filter((tick) => beat(tick) === beat(first.startTick))
+    ? run.filter((tick) => placeOf(tick).pulse === here.pulse)
     : run
   return kept.length > 1 ? voiced.filter((n) => kept.includes(n.startTick)) : [...group]
 }

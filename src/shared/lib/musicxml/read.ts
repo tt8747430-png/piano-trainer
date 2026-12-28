@@ -16,7 +16,7 @@ import {
   FINGERS,
   isAccidental,
   endingOfNumbers,
-  isCompound,
+  beatIsDotted,
   onThePiano,
   isTempoUnit,
   JUMPS,
@@ -106,6 +106,8 @@ import {
   type TextAlign,
   moveStepped,
   splitAtBeats,
+  type WrittenBar,
+  writtenBar,
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
@@ -679,7 +681,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     })
   }
   const quarterIn = (index: number) =>
-    isCompound(meterAt[index] ?? meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
+    beatIsDotted(meterAt[index] ?? meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
   let quarter = quarterIn(0)
   const timeSymbol = firstTime !== undefined && symbolOfTime(firstTime, meter) !== undefined
   const grouping = firstTime && groupingOfTime(firstTime)
@@ -892,7 +894,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 if (grouped) bar.grouping = grouped
                 if (symbol) bar.symbol = symbol
                 const beats = current && tempoOf(current, changed).tempo
-                if (beats && isCompound(changed) !== isCompound(before))
+                if (beats && beatIsDotted(changed) !== beatIsDotted(before))
                   bar.tempoChanges = withTempoChange(bar.tempoChanges, { tempo: Math.round(beats) })
               }
             }
@@ -1219,7 +1221,23 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   if (rounded > 0) leave('rhythms', rounded)
 
   applyLines(notes, lines)
-  keepWritten(notes, { starts, lengths, meter })
+  let grouped = grouping
+  const timed = lengths.map((ticks, at) => {
+    const bar = bars[at]
+    if (bar?.meter) grouped = bar.grouping
+    return {
+      beats: ticks / TICKS_PER_BEAT,
+      meter: meterAt[at],
+      grouping: grouped,
+      barline: bar?.barline,
+      repeatStart: bar?.repeatStart,
+    }
+  })
+  keepWritten(
+    notes,
+    starts,
+    timed.map((_, at) => writtenBar(timed, at, meter)),
+  )
   const joined = joinTies(notes)
   applyDirections(joined, pending, restsRead)
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
@@ -1338,7 +1356,7 @@ function tempoOf(
   meter: Meter,
 ): { tempo?: number; tempoTo?: number; tempoUnit?: TempoUnit } {
   if (!tempo) return {}
-  const beat: TempoUnit = isCompound(meter) ? '4.' : '4'
+  const beat: TempoUnit = beatIsDotted(meter) ? '4.' : '4'
   const unit = tempo.unit ?? '4'
   const inBeats = (mark: number) =>
     Math.round(((mark * unitQuarters(unit)) / unitQuarters(beat)) * 100) / 100
@@ -2035,11 +2053,8 @@ function keyboardsJoined(
 
 function keepWritten(
   notes: readonly Building[],
-  {
-    starts,
-    lengths,
-    meter,
-  }: { readonly starts: readonly Tick[]; readonly lengths: readonly Tick[]; readonly meter: Meter },
+  starts: readonly Tick[],
+  bars: readonly WrittenBar[],
 ): void {
   const barOf = (tick: Tick) => starts.findLastIndex((start) => start <= tick)
   const voices = new Map<string, { readonly bar: number; readonly notes: Building[] }>()
@@ -2051,7 +2066,9 @@ function keepWritten(
     else voices.set(id, { bar, notes: [n] })
   }
   for (const { bar, notes: own } of voices.values()) {
-    const from = starts[bar] ?? 0
+    const written = bars[bar]
+    if (!written) continue
+    const from = (starts[bar] ?? 0) - written.from
     const spans = new Map(
       own.map((n) => {
         const start = n.startTick - from
@@ -2059,7 +2076,7 @@ function keepWritten(
       }),
     )
     const split = new Set(
-      splitAtBeats([...spans.values()], meter, lengths[bar] ?? 0).map(({ start }) => start),
+      splitAtBeats([...spans.values()], written.meter, written.beats).map(({ start }) => start),
     )
     for (const n of own)
       if (split.has(n.startTick - from) && !n.tieStart && !n.tieStop) n.marks.forced = true

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "first",
+    "kind": "first",
+    "frames": [
+      {
+        "id": "title",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "height": 12.7
+        },
+        "text": "{@flowTitle@}",
+        "style": "paragraph.title"
+      },
+      {
+        "id": "subtitle",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 10.6,
+          "height": 8.5
+        },
+        "text": "{@flowSubtitle@}",
+        "style": "paragraph.flowtitle"
+      },
+      {
+        "id": "lyricist",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "top": 12.7,
+          "width": 90,
+          "height": 8.5
+        },
+        "text": "{@lyricist@}",
+        "style": "paragraph.lyricist"
+      },
+      {
+        "id": "composer",
+        "kind": "text",
+        "box": {
+          "right": 0,
+          "top": 12.7,
+          "width": 90,
+          "height": 8.5
+        },
+        "text": "{@composer@}\n{@arranger@}",
+        "style": "paragraph.composer"
+      },
+      {
+        "id": "copyright",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "bottom": 0,
+          "height": 5.3
+        },
+        "text": "{@copyright@}",
+        "style": "paragraph.copyright"
+      },
+      {
+        "id": "music",
+        "kind": "music",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 21.2,
+          "bottom": 7.1
+        }
+      }
+    ]
+  },
+  {
+    "id": "default",
+    "kind": "default",
+    "frames": [
+      {
+        "id": "page",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "height": 5.3
+        },
+        "text": "{@page@}",
+        "style": "paragraph.pagenumber"
+      },
+      {
+        "id": "music",
+        "kind": "music",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 7.1,
+          "bottom": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "title",
+    "kind": "custom",
+    "frames": [
+      {
+        "id": "title",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 84.7,
+          "height": 16.9
+        },
+        "text": "{@flowTitle@}",
+        "style": "paragraph.title"
+      },
+      {
+        "id": "subtitle",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "top": 97.4,
+          "height": 8.5
+        },
+        "text": "{@flowSubtitle@}",
+        "style": "paragraph.flowtitle"
+      },
+      {
+        "id": "lyricist",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "top": 105.8,
+          "width": 90,
+          "height": 12.7
+        },
+        "text": "{@lyricist@}",
+        "style": "paragraph.lyricist"
+      },
+      {
+        "id": "composer",
+        "kind": "text",
+        "box": {
+          "right": 0,
+          "top": 105.8,
+          "width": 90,
+          "height": 12.7
+        },
+        "text": "{@composer@}\n{@arranger@}",
+        "style": "paragraph.composer"
+      },
+      {
+        "id": "copyright",
+        "kind": "text",
+        "box": {
+          "left": 0,
+          "right": 0,
+          "bottom": 0,
+          "height": 5.3
+        },
+        "text": "{@copyright@}",
+        "style": "paragraph.copyright"
+      }
+    ]
+  },
+  {
+    "id": "blank",
+    "kind": "custom",
+    "frames": []
+  }
+]

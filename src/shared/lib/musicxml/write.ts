@@ -53,11 +53,11 @@ import {
   hairpinQualifier,
   hairpinWords,
   voiceOf,
+  sameTime,
   type Barline,
   spanReaches,
 } from '@piano/music'
 import {
-  barStartOf,
   instrumentTransposition,
   writtenTransposition,
   beamedStems,
@@ -856,9 +856,7 @@ class PartWriter {
     const timeBefore = this.times[index - 1]
     const timeChanged =
       !timeBefore ||
-      timeBefore.count !== time.count ||
-      timeBefore.unit !== time.unit ||
-      timeBefore.parts?.join('+') !== time.parts?.join('+') ||
+      !sameTime(timeBefore, time) ||
       timeBefore.grouping?.join('+') !== time.grouping?.join('+')
     const meter = meterOf(time.count, time.unit)
     const symbol = measure.meterChange
@@ -1063,9 +1061,8 @@ class PartWriter {
   ): string[] {
     const { beams, tuplets } = beamPlan(
       events,
+      measure,
       this.score.meter,
-      measure.time,
-      barStartOf(measure, this.score.meter),
       this.options.style?.beams,
     )
     const beamOf = (index: number) => {

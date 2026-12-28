@@ -14,7 +14,7 @@ import {
   imitatedOrder,
   imitatedPlay,
   MAINS,
-  sheetOrder,
+  playedBars,
   sheetToChart,
   type ArrangerPress,
   type Band,
@@ -33,7 +33,7 @@ import {
   beatsToTicks,
   GM_PROGRAMS,
   isBassSound,
-  isCompound,
+  beatIsDotted,
   meterParts,
   TICKS_PER_BEAT,
   type BassSound,
@@ -243,7 +243,7 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
     return last
   const { sheet, style } = plan
   const order = take ? imitatedOrder(sheet, imitatedPlay(sheet, take.start, take.presses)) : null
-  const bars = order?.bars ?? sheetOrder(sheet)
+  const bars = order?.bars ?? playedBars(sheet)
   const plays = bars.map((bar, at) => bandBar(sheet, style, bar, order?.marks[at]))
   const band = arrangeStyle(sheetToChart(sheet, bars), bars, plays, {
     swing: style.swing,
@@ -314,7 +314,7 @@ interface BandNames {
 
 export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8Array<ArrayBuffer> {
   const { band, style } = arranged(plan, null)
-  const compound = isCompound(plan.sheet.meter)
+  const compound = beatIsDotted(plan.sheet.meter)
   const click = compound ? 1.5 : 1
   const fileTick = (tick: number) => Math.round((tick * MIDI_DIVISION * click) / TICKS_PER_BEAT)
   const end = fileTick(band.totalTicks)

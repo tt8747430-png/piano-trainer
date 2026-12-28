@@ -6,7 +6,7 @@ import {
   type PerformanceNote,
 } from '@piano/music/arrangement'
 import {
-  isCompound,
+  beatIsDotted,
   QUARTER_TONE_CENTS,
   MICROTONE_CENTS,
   swingOf,
@@ -172,7 +172,7 @@ export function placement(
   swing: SwingFeel | undefined,
   tempo = 90,
 ): (tick: Tick) => number {
-  if (isCompound(performance.meter)) return (tick) => tick
+  if (beatIsDotted(performance.meter)) return (tick) => tick
   const asked = swing !== undefined && isSwung(swing)
   const played = SWING_SHARE[asked ? swing : 'medium']
   const marks = (performance.timing ?? performance.notes)

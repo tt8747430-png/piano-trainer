@@ -168,12 +168,13 @@ interface ChordMark {
   readonly look?: ChordLook
 }
 
-export type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>
+type Transpositions = Readonly<Partial<Record<SingleStaff, number>>>
 
 export interface Measure extends BarMarks {
   readonly tempo?: number
   readonly startTick: Tick
   readonly ticks: Tick
+  readonly from?: Tick
   readonly time: TimeSignature
   readonly irregular?: true
   readonly key?: Key
@@ -189,7 +190,7 @@ export interface Measure extends BarMarks {
   readonly heading?: string
 }
 
-export interface SwitchedInstrument {
+interface SwitchedInstrument {
   readonly staves: readonly SingleStaff[]
   readonly name: string
   readonly warning: string
@@ -212,7 +213,7 @@ export interface DivisiWords {
 
 export type ChangeLabelKind = 'instrument' | 'warning' | 'divisi' | 'unison' | 'cue'
 
-export interface MeasureLabel {
+interface MeasureLabel {
   readonly staff: StaffId
   readonly tick: Tick
   readonly text: string

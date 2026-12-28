@@ -1,12 +1,20 @@
 import {
   keyScale,
+  keySignature,
   spellScale,
+  transposedKey,
   type Accidental,
   type Key,
   type Letter,
   type SpelledNote,
 } from '@piano/music'
-import type { Score, ScoreVoice, StaffId, WrittenNote } from './types'
+import {
+  writtenTransposition,
+  type Score,
+  type ScoreVoice,
+  type StaffId,
+  type WrittenNote,
+} from './types'
 
 function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   return new Map(
@@ -146,17 +154,20 @@ export function respelledAccidentals(score: Score, spelling: Spelling): Score {
   if (spelling.accidentals === 'common' && spelling.courtesy === 'hide') return score
   const staves = new Map<StaffId, readonly ScoreVoice[][]>()
   for (const staff of score.staves) {
-    let key = score.key
+    let signature: number | undefined
     let before = new Map<Letter, Map<number, Accidental>>()
     const tiedInto = new Map<number, Set<number>>()
     staves.set(
       staff,
       score.measures.map((measure) => {
-        key = measure.key ?? key
+        const shift = writtenTransposition(score, measure, staff)
+        const key = transposedKey(measure.key ?? score.key, shift)
+        const changed = keySignature(key) !== signature
+        signature = keySignature(key)
         const { voices, altered } = respelledBar(
           measure.staves[staff] ?? [],
           key,
-          measure.key ? new Map() : before,
+          changed ? new Map() : before,
           tiedInto,
           spelling,
         )

@@ -59,7 +59,7 @@ const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
   return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
 }
 
-export function measureAt(measures: readonly Measure[], tick: Tick): number {
+function measureAt(measures: readonly Measure[], tick: Tick): number {
   const found = measures.findLastIndex((measure) => measure.startTick <= tick)
   return Math.max(0, found)
 }
@@ -169,7 +169,7 @@ export function stampIn(score: Score, index: number, tick: Tick): number {
   return 1 + (tick - measure.startTick) / unit
 }
 
-export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
+const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
   markId(
     planned.span.staff,
     planned.span.from,

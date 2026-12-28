@@ -1,6 +1,6 @@
 import {
   beatGrouping,
-  isCompound,
+  beatIsDotted,
   isMeter,
   meterGroups,
   meterParts,
@@ -24,7 +24,7 @@ export function meterBeats(
   readonly groups: readonly number[]
 } {
   const { count, unit } = meterParts(meter)
-  if (isCompound(meter))
+  if (beatIsDotted(meter))
     return {
       beats: Array.from({ length: count / 3 }, () => 3),
       unit,

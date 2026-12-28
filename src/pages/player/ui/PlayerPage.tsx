@@ -54,7 +54,7 @@ import { transposedMusic } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable } from '@/shared/lib'
-import { isCompound, noteFromParam, noteParam, transposition } from '@piano/music'
+import { beatIsDotted, noteFromParam, noteParam, transposition } from '@piano/music'
 import {
   SoundSettings,
   AudioRecordings,
@@ -399,7 +399,7 @@ function PiecePlayer({
             }
           />
         }
-        swings={!isCompound(piece.meter)}
+        swings={!beatIsDotted(piece.meter)}
         annotations={marks}
         onStaff={setChosenStaff}
         annotating={

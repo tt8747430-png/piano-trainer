@@ -1,7 +1,7 @@
 import { beatsToTicks } from '@piano/music'
 import {
   MAINS,
-  sheetOrder,
+  playedBars,
   type ArrangerNumber,
   type ChordSheet,
   type Main,
@@ -28,7 +28,7 @@ interface ArrangerCues {
 }
 
 export function arrangerCues(sheet: ChordSheet): ArrangerCues {
-  const order = sheetOrder(sheet)
+  const order = playedBars(sheet)
   const mainOn = (bar: PlayedBar | undefined): Main | null =>
     bar ? (sheet.sections[bar.section]?.marks.mains[bar.repeat] ?? null) : null
   const first = order[0]
@@ -103,7 +103,7 @@ export function imitatedPlay(
   presses: readonly ArrangerPress[] = [],
 ): ImitatedPlay {
   const cues = arrangerCues(sheet)
-  const order = sheetOrder(sheet)
+  const order = playedBars(sheet)
   let main: Main | null = null
   let intro: ArrangerNumber | null = null
   for (const ss of [...cues.start, ...start]) {
@@ -147,7 +147,7 @@ interface ImitatedOrder {
 }
 
 export function imitatedOrder(sheet: ChordSheet, play: ImitatedPlay): ImitatedOrder {
-  const order = sheetOrder(sheet)
+  const order = playedBars(sheet)
   const count = play.intro ? Math.min(INTRO_BARS[play.intro], order.length) : 0
   const opening: ImitatedBar = {
     main: play.opening,

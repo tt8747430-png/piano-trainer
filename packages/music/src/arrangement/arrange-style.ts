@@ -1,6 +1,6 @@
 import {
   beatsToTicks,
-  isCompound,
+  beatIsDotted,
   midi,
   pitchClass,
   pitchClassOf,
@@ -100,13 +100,13 @@ export function bassLine(written: string): BassLine {
   return { steps: chars.length, notes }
 }
 
-const stepsPerBeat = (meter: Meter): number => (isCompound(meter) ? 6 : 4)
+const stepsPerBeat = (meter: Meter): number => (beatIsDotted(meter) ? 6 : 4)
 
 const barSteps = (bar: PlayedBar, meter: Meter): number =>
   Math.round(bar.beats * stepsPerBeat(meter))
 
 function stepTick(meter: Meter, k: number, swing: boolean): Tick | null {
-  if (!swing || isCompound(meter)) return beatsToTicks(k / stepsPerBeat(meter))
+  if (!swing || beatIsDotted(meter)) return beatsToTicks(k / stepsPerBeat(meter))
   const into = k % 4
   if (into === 3) return null
   return Math.floor(k / 4) * TICKS_PER_BEAT + Math.round((into * TICKS_PER_BEAT) / 3)

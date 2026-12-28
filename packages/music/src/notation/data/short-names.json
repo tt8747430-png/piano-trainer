@@ -1,0 +1,145 @@
+[
+  {
+    "id": "flute",
+    "en": {
+      "name": "Flute",
+      "short": "Fl."
+    },
+    "ru": {
+      "name": "Флейта",
+      "short": "Фл."
+    }
+  },
+  {
+    "id": "clarinet",
+    "en": {
+      "name": "Clarinet in B♭",
+      "short": "Cl."
+    },
+    "ru": {
+      "name": "Кларнет in B",
+      "short": "Кл."
+    }
+  },
+  {
+    "id": "voice",
+    "en": {
+      "name": "Voice",
+      "short": "V."
+    },
+    "ru": {
+      "name": "Голос",
+      "short": "Гол."
+    }
+  },
+  {
+    "id": "soprano",
+    "en": {
+      "name": "Soprano",
+      "short": "S."
+    },
+    "ru": {
+      "name": "Сопрано",
+      "short": "С."
+    }
+  },
+  {
+    "id": "alto",
+    "en": {
+      "name": "Alto",
+      "short": "A."
+    },
+    "ru": {
+      "name": "Альт",
+      "short": "А."
+    }
+  },
+  {
+    "id": "tenor",
+    "en": {
+      "name": "Tenor",
+      "short": "T."
+    },
+    "ru": {
+      "name": "Тенор",
+      "short": "Т."
+    }
+  },
+  {
+    "id": "baritone",
+    "en": {
+      "name": "Baritone",
+      "short": "Bar."
+    },
+    "ru": {
+      "name": "Баритон",
+      "short": "Бар."
+    }
+  },
+  {
+    "id": "bass",
+    "en": {
+      "name": "Bass",
+      "short": "B."
+    },
+    "ru": {
+      "name": "Бас",
+      "short": "Б."
+    }
+  },
+  {
+    "id": "guitar",
+    "en": {
+      "name": "Guitar",
+      "short": "Gtr."
+    },
+    "ru": {
+      "name": "Гитара",
+      "short": "Гит."
+    }
+  },
+  {
+    "id": "organ",
+    "en": {
+      "name": "Organ",
+      "short": "Org."
+    },
+    "ru": {
+      "name": "Орган",
+      "short": "Орг."
+    }
+  },
+  {
+    "id": "violin",
+    "en": {
+      "name": "Violin",
+      "short": "Vln."
+    },
+    "ru": {
+      "name": "Скрипка",
+      "short": "Скр."
+    }
+  },
+  {
+    "id": "viola",
+    "en": {
+      "name": "Viola",
+      "short": "Vla."
+    },
+    "ru": {
+      "name": "Альт",
+      "short": "А."
+    }
+  },
+  {
+    "id": "cello",
+    "en": {
+      "name": "Cello",
+      "short": "Vc."
+    },
+    "ru": {
+      "name": "Виолончель",
+      "short": "Вч."
+    }
+  }
+]

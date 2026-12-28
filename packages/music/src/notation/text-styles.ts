@@ -1,11 +1,12 @@
 import type { TextRun } from '@piano/music'
+import { isRecordLike, oneOf } from './saved'
 import paragraphRows from './data/paragraph-styles.json'
 import characterRows from './data/character-styles.json'
 
 export const TEXT_FONTS = ['serif', 'sans'] as const
 export type TextFont = (typeof TEXT_FONTS)[number]
 export const TEXT_SIZINGS = ['absolute', 'staff'] as const
-export type TextSizing = (typeof TEXT_SIZINGS)[number]
+type TextSizing = (typeof TEXT_SIZINGS)[number]
 export const TEXT_ALIGNS = ['left', 'centre', 'right', 'outside'] as const
 export type TextAlign = (typeof TEXT_ALIGNS)[number]
 export const CHARACTER_FLAGS = ['bold', 'italic', 'underline', 'strikethrough'] as const
@@ -72,18 +73,12 @@ const ROOT_LOOK: TextLook = {
 }
 
 const STYLE_ID = /^(?:paragraph|character)\.[a-z0-9][a-z0-9.-]{0,47}$/
-export const isStyleId = (value: unknown): value is string =>
+const isStyleId = (value: unknown): value is string =>
   typeof value === 'string' && STYLE_ID.test(value)
 export const isParagraphId = (value: unknown): value is string =>
   isStyleId(value) && value.startsWith('paragraph.')
 export const isCharacterId = (value: unknown): value is string =>
   isStyleId(value) && value.startsWith('character.')
-
-const isRecordLike = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-const oneOf = <T extends string>(choices: readonly T[], value: unknown): T | undefined =>
-  choices.find((choice) => choice === value)
 
 const STYLE_POINTS = { min: 4, max: 96 } as const
 const STYLE_NAME_MAX = 60
@@ -121,7 +116,7 @@ function characterFields(saved: Readonly<Record<string, unknown>>) {
   }
 }
 
-export function savedParagraphStyle(saved: unknown): ParagraphStyle | undefined {
+function savedParagraphStyle(saved: unknown): ParagraphStyle | undefined {
   if (!isRecordLike(saved) || !isParagraphId(saved.id)) return undefined
   return {
     id: saved.id,
@@ -136,7 +131,7 @@ export function savedParagraphStyle(saved: unknown): ParagraphStyle | undefined 
   }
 }
 
-export function savedCharacterStyle(saved: unknown): CharacterStyle | undefined {
+function savedCharacterStyle(saved: unknown): CharacterStyle | undefined {
   if (!isRecordLike(saved) || !isCharacterId(saved.id)) return undefined
   return { id: saved.id, ...defined({ name: named(saved.name), ...characterFields(saved) }) }
 }
@@ -180,9 +175,8 @@ const BUILT_IN_CHARACTERS: readonly CharacterStyle[] = characterRows.flatMap((ro
 })
 
 export const PARAGRAPH_STYLE_IDS: readonly string[] = BUILT_IN_PARAGRAPHS.map((style) => style.id)
-export const CHARACTER_STYLE_IDS: readonly string[] = BUILT_IN_CHARACTERS.map((style) => style.id)
 
-export const builtInParagraph = (id: string): ParagraphStyle | undefined =>
+const builtInParagraph = (id: string): ParagraphStyle | undefined =>
   BUILT_IN_PARAGRAPHS.find((style) => style.id === id)
 
 function merged<T extends { readonly id: string }>(
@@ -248,7 +242,7 @@ export function characterFlags(style: string | undefined, layers: StyleLayers): 
   return new Set(CHARACTER_FLAGS.filter((each) => own?.[each] === true))
 }
 
-export interface TextSegment {
+interface TextSegment {
   readonly text: string
   readonly style?: string
 }

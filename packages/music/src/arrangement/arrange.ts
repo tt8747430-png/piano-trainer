@@ -14,7 +14,7 @@ import {
   chordBass,
   chordSymbol,
   groupTicks,
-  isCompound,
+  beatIsDotted,
   keyMovedTo,
   midi,
   pedalLine,
@@ -167,7 +167,7 @@ export function inForce(chart: Chart): InForce[] {
   })
 }
 
-function playedBars(
+function chartInOrder(
   chart: Chart,
   unfold: boolean,
   again: boolean,
@@ -286,7 +286,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   let tick = 0
   const clefs = clefsInForce(written)
   let previous = -1
-  for (const played of playedBars(chart, unfold, again)) {
+  for (const played of chartInOrder(chart, unfold, again)) {
     const jumped = played.written !== previous + 1
     previous = played.written
     const { bar, section: sectionIndex, system: systemIndex, systemEnd: systemEnd } = played.bar
@@ -426,8 +426,8 @@ const barMeterOf = (meter: Meter): BarMeter => {
   const groups = groupTicks(meter)
   return {
     beats: beatsPerBar(meter),
-    compound: isCompound(meter),
-    groups: groups.length > 1 && !isCompound(meter) ? groups : [barTicks(meter)],
+    compound: beatIsDotted(meter),
+    groups: groups.length > 1 && !beatIsDotted(meter) ? groups : [barTicks(meter)],
   }
 }
 

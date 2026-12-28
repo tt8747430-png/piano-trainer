@@ -8,7 +8,7 @@ import {
   type BandBar,
   type StyleParts,
 } from './arrange-style'
-import { sheetOrder, sheetToChart } from './chord-sheet'
+import { playedBars, sheetToChart } from './chord-sheet'
 import { sheetNamed } from './testing'
 
 const PARTS: StyleParts = {
@@ -23,7 +23,7 @@ const PLAIN: BandBar = { parts: PARTS, fill: false, break: false, ending: false 
 
 function bandOf(text: string, plays: Partial<BandBar> = {}, swing = false): Band {
   const sheet = sheetNamed(text)
-  const bars = sheetOrder(sheet)
+  const bars = playedBars(sheet)
   return arrangeStyle(
     sheetToChart(sheet, bars),
     bars,

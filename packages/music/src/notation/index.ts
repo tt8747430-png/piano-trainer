@@ -24,7 +24,6 @@ export {
   singleStaff,
   staffPlace,
   type DividedStaff,
-  type DivisiWords,
   type Duration,
   type Measure,
   type SwitchingPlayer,
@@ -64,7 +63,6 @@ export {
   layerNumber,
   markId,
   markIdsAt,
-  spanKindId,
   noteId,
   pedalId,
   verseId,
@@ -82,11 +80,10 @@ export {
   type HeadCredits,
 } from './mei'
 export {
-  barStartOf,
   BEAM_GROUPINGS,
   BEAM_RESTS,
   beamedStems,
-  beamGroupAt,
+  beamPlaceAt,
   beamPlan,
   NOTATION_STYLE,
   LYRICS_PLACES,
@@ -113,7 +110,7 @@ export {
   type BeamSlant,
   type SlurCurvature,
 } from './beams'
-export { beatGrid, snapRange, type BeatMark } from './beats'
+export { beatGrid, snapRange, writtenBar, type BeatMark, type WrittenBar } from './beats'
 export { noteIds } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
 export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-range'
@@ -181,7 +178,6 @@ export {
   TEXT_SIZINGS,
   textFamily,
   textScale,
-  textSegments,
   wholeRun,
   withParagraphChange,
   type CharacterFlag,
@@ -194,7 +190,6 @@ export {
   type TextFont,
   type TextLook,
   type TextPart,
-  type TextSizing,
   type TextStyles,
 } from './text-styles'
 export {
