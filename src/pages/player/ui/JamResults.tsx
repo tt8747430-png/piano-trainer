@@ -62,11 +62,11 @@ export function JamResults({
   onRetry: () => void
   done: () => void
 }) {
-  const { t } = useTranslation(['player', 'account', 'music'])
+  const { t } = useTranslation(['player', 'music'])
   const nameQuality = useQualityName()
   const laptop = useMediaQuery(LAPTOP)
   const tally = jamTally(bars)
-  const r = 'account:profile.history.result'
+  const r = 'music:run'
   const acts = (
     <div className="grid gap-2 landscape-phone:grid-cols-2">
       <Button onClick={onRetry} size="large">
@@ -90,7 +90,7 @@ export function JamResults({
       accuracy={tally.accuracy}
       figures={[
         {
-          figure: t('account:profile.history.accuracy', { percent: tally.accuracy }),
+          figure: t('music:run.percent', { percent: tally.accuracy }),
           sub: t('jam.result.ofAll', { right: tally.right, count: tally.count }),
           label: t(`${r}.accuracy`),
         },

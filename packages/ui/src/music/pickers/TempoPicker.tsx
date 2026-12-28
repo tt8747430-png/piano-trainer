@@ -159,7 +159,7 @@ function Beat({
   beats: readonly TempoBeat[] | undefined
   onChange: (beat: TempoBeat) => void
 }) {
-  const { t } = useTranslation(['music', 'editor'])
+  const { t } = useTranslation('music')
   if (!beats)
     return (
       <p className="flex-1 text-base">
@@ -169,11 +169,11 @@ function Beat({
   return (
     <Choice
       look="segments"
-      label={t('music:tempoPicker.beat')}
+      label={t('tempoPicker.beat')}
       value={unit}
       options={beats.map(({ unit: each }) => ({
         value: each,
-        label: t(`editor:tempo.units.${each}`),
+        label: t(`tempoPicker.units.${each}`),
         face: <MusicSign sign={{ note: each }} em={20} />,
       }))}
       onChange={(next) => {
@@ -198,13 +198,15 @@ function Mark({
   size: 'small' | 'large'
   onChange: (mark: number) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation('music')
   const { field, keep } = useTypedNumber({ value: mark, min: low, max: high, onChange })
   const step = (by: number) => (
     <Button
       key={by}
       tone="quiet"
-      label={by < 0 ? t('metronome.slower', { step: -by }) : t('metronome.faster', { step: by })}
+      label={
+        by < 0 ? t('tempoPicker.slowerBy', { step: -by }) : t('tempoPicker.fasterBy', { step: by })
+      }
       disabled={by < 0 ? mark <= low : mark >= high}
       onClick={() => keep(mark + by)}
       className="w-13 min-w-9 shrink px-0 tabular-nums large-text:w-auto large-text:flex-1"
@@ -215,12 +217,12 @@ function Mark({
   return (
     <NumberField.Root {...field}>
       <NumberField.Group
-        aria-label={t('metronome.slider')}
+        aria-label={t('tempoPicker.tempo')}
         className="flex w-full items-center justify-between gap-2 narrow-phone:gap-1 large-text:flex-wrap"
       >
         {STEPS.slice(0, 2).map(step)}
         <NumberField.Input
-          aria-label={t('metronome.slider')}
+          aria-label={t('tempoPicker.tempo')}
           enterKeyHint="done"
           className={cn(
             'w-[2em] min-w-0 rounded-control bg-transparent text-center font-semibold tracking-figures tabular-nums reacts large-text:order-first large-text:basis-full',
@@ -246,11 +248,11 @@ function Range({
   high: number
   onChange: (mark: number) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation('music')
   return (
     <Slider
       layout="beside"
-      label={t('metronome.slider')}
+      label={t('tempoPicker.tempo')}
       start={low}
       end={high}
       value={mark}

@@ -294,11 +294,6 @@
     "speedStepDetail": "Tempo increase after each clean pass.",
     "playback": "Playback"
   },
-  "piano3d": {
-    "failed": "The 3D piano didn’t load.",
-    "retry": "Try again",
-    "showFlat": "Show the 2D piano"
-  },
   "allPatterns": "All patterns",
   "makePattern": "Make your own pattern",
   "patternSheet": {
@@ -691,17 +686,12 @@
     }
   },
   "rhythm": {
-    "ms": "ms",
     "verdict": {
       "onTime": "On time",
       "close": "Close",
       "early": "Early",
       "late": "Late",
       "missed": "Missed"
-    },
-    "lean": {
-      "rush": "You rush: on average {{ms}} ms early",
-      "drag": "You drag: on average {{ms}} ms late"
     },
     "meter": "Last tap",
     "ready": "Tap each note as the cursor reaches it",

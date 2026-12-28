@@ -50,7 +50,7 @@ function TitleWithSign({ title, info }: { title: string; info: ReactNode }) {
       {head ? `${head} ` : null}
       <span className="whitespace-nowrap">
         {last}
-        <InfoTip name={title} className="z-10 ms-2 align-middle">
+        <InfoTip name={title} className="z-raised ms-2 align-middle">
           {info}
         </InfoTip>
       </span>
@@ -625,7 +625,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
         <span className="whitespace-nowrap">
           <span id={lastId}>{last}</span>
           {tip ? (
-            <InfoTip name={title} className="z-10 ms-2 align-middle">
+            <InfoTip name={title} className="z-raised ms-2 align-middle">
               {tip}
             </InfoTip>
           ) : null}

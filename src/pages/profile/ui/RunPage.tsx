@@ -23,7 +23,7 @@ import { useHistoryDay } from '../model/runs'
 const JAM_KEY = 'play:jam:'
 
 function QuizActions({ run }: { run: QuizRun }) {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation('music')
   const navigate = useNavigate()
   const history = useProgress(selectHistory)
   const mistakes = useMemo(() => mistakesOf(history, run.key), [history, run.key])
@@ -45,7 +45,7 @@ function QuizActions({ run }: { run: QuizRun }) {
       }
       size="large"
     >
-      {t('profile.history.result.retry')}
+      {t('run.retry')}
     </Button>
   )
   const practise = (
@@ -124,7 +124,7 @@ function QuizResult({
   run: QuizRun | undefined
   header: (at: string) => ReactNode
 }) {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation(['account', 'music'])
   const locale = useLocale()
   const record = useProgress((state) => (run ? selectTrainerRecord(run.key)(state) : undefined))
   const name = useRunName()(run?.key ?? '')
@@ -146,22 +146,22 @@ function QuizResult({
         accuracy={run.accuracy}
         line={
           run.accuracy === 100
-            ? t('profile.history.result.perfect')
-            : t('profile.history.result.correct', { right, count: run.answered })
+            ? t('music:run.perfect')
+            : t('music:run.correct', { right, count: run.answered })
         }
         figures={[
           {
-            figure: t('profile.history.accuracy', { percent: run.accuracy }),
-            label: t('profile.history.result.accuracy'),
+            figure: t('music:run.percent', { percent: run.accuracy }),
+            label: t('music:run.accuracy'),
           },
-          { figure: String(run.streak), label: t('profile.history.result.streak') },
+          { figure: String(run.streak), label: t('music:run.streak') },
           {
-            figure: t('profile.history.result.seconds', {
+            figure: t('music:run.seconds', {
               s: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
                 run.averageMs / 1000,
               ),
             }),
-            label: t('profile.history.result.pace'),
+            label: t('music:run.pace'),
           },
         ]}
         record={{ best: record?.best ?? null }}

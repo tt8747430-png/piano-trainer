@@ -69,7 +69,9 @@ describe('a CSS variable', () => {
       ),
     )
     const endings = found(WRITTEN, /`--\$\{\w+\}(-[\w-]+)`/g)
+    const beginnings = found(WRITTEN, /`(--[\w-]+-)\$\{\w+\}`/g)
     const isDefined = (name: string) =>
+      beginnings.some((beginning) => name.startsWith(beginning)) ||
       endings.some((ending) => name.endsWith(ending)) ||
       (name.endsWith('-') ? [...defined].some((each) => each.startsWith(name)) : defined.has(name))
     const read = found(WRITTEN, /(?:var\(|[-:]\()(--[\w-]+)(?:\)|\$\{)/g)

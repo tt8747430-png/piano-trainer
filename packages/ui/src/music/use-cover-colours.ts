@@ -5,14 +5,14 @@ import { PAINT } from '../paint'
 import { COVER_PAINTS } from './cover-look'
 
 export function useCoverColours() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation('music')
   return useMemo(
     () => ({
       look: 'swatches' as const,
-      label: t('playlist.paint'),
+      label: t('cover.colour'),
       options: COVER_PAINTS.map((paint) => ({
         value: paint,
-        label: t(`playlist.paints.${paint}`),
+        label: t(`cover.paints.${paint}`),
         swatch: cn(PAINT[paint].full, PAINT[paint].onFull),
       })),
     }),

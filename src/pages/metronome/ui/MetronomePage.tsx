@@ -17,25 +17,25 @@ export function MetronomePage() {
   useShortcuts(name, [
     { label: toggleName, combo: { key: ' ' }, run: metronome.toggle },
     {
-      label: t('practice:metronome.faster', { step: 1 }),
+      label: t('music:tempoPicker.fasterBy', { step: 1 }),
       combo: { key: 'ArrowUp' },
       repeat: true,
       run: () => metronome.nudge(1),
     },
     {
-      label: t('practice:metronome.slower', { step: 1 }),
+      label: t('music:tempoPicker.slowerBy', { step: 1 }),
       combo: { key: 'ArrowDown' },
       repeat: true,
       run: () => metronome.nudge(-1),
     },
     {
-      label: t('practice:metronome.faster', { step: 10 }),
+      label: t('music:tempoPicker.fasterBy', { step: 10 }),
       combo: { key: 'ArrowUp', shift: true },
       repeat: true,
       run: () => metronome.nudge(10),
     },
     {
-      label: t('practice:metronome.slower', { step: 10 }),
+      label: t('music:tempoPicker.slowerBy', { step: 10 }),
       combo: { key: 'ArrowDown', shift: true },
       repeat: true,
       run: () => metronome.nudge(-10),

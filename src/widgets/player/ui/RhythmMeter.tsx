@@ -41,7 +41,7 @@ const INK: Readonly<Record<TapVerdict, string>> = {
 }
 
 export function RhythmMeter({ run, className }: { run: RhythmRun | null; className?: string }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'music'])
   const last = run?.last ?? null
   const offsetMs = last?.offset === null || last === null ? null : Math.round(last.offset * 1000)
   const trail = (run?.judgement.onsets ?? [])
@@ -149,7 +149,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           <>
             <span style={{ color: WORD[last.verdict] }}>{t(`rhythm.verdict.${last.verdict}`)}</span>
             <span className="text-sm text-muted-foreground">
-              {signedMs(offsetMs)} {t('rhythm.ms')}
+              {signedMs(offsetMs)} {t('music:rhythm.ms')}
             </span>
           </>
         ) : (

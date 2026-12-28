@@ -342,13 +342,13 @@ function TempoUnitKeys({
   onChange: (unit: TempoUnit) => void
   said: 'equationFrom' | 'equationTo'
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   return (
-    <KeyGrid label={t(`tempo.${said}`, { unit: t(`tempo.units.${value}`) })}>
+    <KeyGrid label={t(`tempo.${said}`, { unit: t(`music:tempoPicker.units.${value}`) })}>
       {EQUATION_UNITS.map((unit) => (
         <PaletteKey
           key={unit}
-          label={t(`tempo.${said}`, { unit: t(`tempo.units.${unit}`) })}
+          label={t(`tempo.${said}`, { unit: t(`music:tempoPicker.units.${unit}`) })}
           pressed={value === unit}
           onClick={() => onChange(unit)}
         >
@@ -419,7 +419,7 @@ function TempoQualifierKeys() {
 }
 
 function TempoWordKeys() {
-  const { t } = useTranslation(['editor', 'music'])
+  const { t } = useTranslation('editor')
   const locale = useLocale()
   const { actions } = useScoreEditorContext()
   const chosen = useNotesChosen()

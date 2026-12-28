@@ -264,11 +264,6 @@
       "create": "Create progression",
       "createFailed": "Couldn’t create the progression. One with that name may already exist."
     },
-    "field": "Numerals or chords",
-    "unread": "This progression can’t be read.",
-    "majorLine": "These numerals are a major key’s.",
-    "minorLine": "These numerals are a minor key’s.",
-    "playIn": "Play them in {{key}}",
     "practiseRows": "Practise in the Player",
     "inKeyRow": "In {{key}}",
     "roundAndRound": "{{chords}}, round and round",
@@ -709,9 +704,6 @@
     }
   },
   "metronome": {
-    "slider": "Tempo",
-    "slower": "Slower by {{step}}",
-    "faster": "Faster by {{step}}",
     "tap": "Tap tempo",
     "tapShort": "Tap",
     "flash": "Flash on the beat",

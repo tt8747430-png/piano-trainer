@@ -37,7 +37,7 @@ function MarkSign({ kind }: { kind: string }) {
 }
 
 export function SelectionCard() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   const state = useEditorState((now) => now)
   const markName = useMarkName()
   const valueWord = useValueWord()
@@ -52,7 +52,7 @@ export function SelectionCard() {
   const title = mark
     ? markName(mark.kind)
     : notes.length > MOST_NAMED
-      ? t('roll.notes', { count: notes.length })
+      ? t('music:noteRoll.notes', { count: notes.length })
       : names
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
   const layer = mark?.layer ?? state.layer

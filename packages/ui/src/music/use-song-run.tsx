@@ -39,11 +39,11 @@ interface SongRun {
 }
 
 export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSummary> {
-  const { t } = useTranslation(['account', 'music', 'player'])
-  const r = 'profile.history.result'
+  const { t } = useTranslation('music')
+  const r = 'run'
   const rhythmFigures = (rhythm: RunRhythm, accuracy: number): readonly RunFigure[] => [
     {
-      figure: t('profile.history.accuracy', { percent: accuracy }),
+      figure: t('run.percent', { percent: accuracy }),
       sub: t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes }),
       label: t(`${r}.accuracy`),
     },
@@ -54,7 +54,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     },
     {
       figure: rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs),
-      ...(rhythm.offsetMs === null ? {} : { unit: t('player:rhythm.ms') }),
+      ...(rhythm.offsetMs === null ? {} : { unit: t('rhythm.ms') }),
       label: t(`${r}.onAverage`),
     },
   ]
@@ -106,7 +106,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       ? rhythmFigures(run.rhythm, run.accuracy)
       : [
           {
-            figure: t('profile.history.accuracy', { percent: run.accuracy }),
+            figure: t('run.percent', { percent: run.accuracy }),
             sub: t(`${r}.ofAll`, { right, count: bars }),
             label: t(`${r}.accuracy`),
           },
@@ -121,7 +121,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               ]),
           {
             figure: String(run.tempo),
-            unit: t('music:tempoPicker.unit'),
+            unit: t('tempoPicker.unit'),
             ...(jam ? {} : { sub: t(`${r}.inWait`) }),
             label: t(`${r}.tempo`),
           },

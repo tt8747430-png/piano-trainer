@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { timingLean } from './timing-lean'
 
 export function RhythmLean({ offsetMs }: { offsetMs: number | null }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation('music')
   const lean = timingLean(offsetMs)
   if (offsetMs === null || lean === null || lean === 'steady') return null
   return (

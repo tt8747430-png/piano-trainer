@@ -73,7 +73,19 @@
     "upTo": "Up to",
     "addRange": "Add a range",
     "clearRange": "Remove the range",
-    "usual": "Usual tempo words"
+    "usual": "Usual tempo words",
+    "tempo": "Tempo",
+    "slowerBy": "Slower by {{step}}",
+    "fasterBy": "Faster by {{step}}",
+    "units": {
+      "2": "Half note",
+      "4": "Quarter note",
+      "8": "Eighth note",
+      "16": "Sixteenth note",
+      "2.": "Dotted half note",
+      "4.": "Dotted quarter note",
+      "8.": "Dotted eighth note"
+    }
   },
   "timeField": {
     "label": "Time signature",
@@ -370,5 +382,77 @@
     "up": "Up",
     "down": "Down",
     "together": "Together"
+  },
+  "run": {
+    "perfect": "A perfect run",
+    "correct": "{{right}} of {{count}} correct",
+    "accuracy": "Accuracy",
+    "streak": "In a row",
+    "pace": "Per answer",
+    "seconds": "{{s}} s",
+    "best": "Personal best {{percent}}%",
+    "newBest": "Your personal best",
+    "retry": "Retry",
+    "retryAt": "Retry at {{tempo}} BPM",
+    "mistakes": "Practise the mistakes",
+    "done": "Done",
+    "ofAll": "{{right}} of {{count}}",
+    "pauses": "Pauses",
+    "ofChords_one": "of {{count}} chord",
+    "ofChords_other": "of {{count}} chords",
+    "ofBars_one": "of {{count}} bar",
+    "ofBars_other": "of {{count}} bars",
+    "tempo": "Tempo",
+    "inWait": "In Wait mode",
+    "run": "The run",
+    "clean": "Correct",
+    "slip": "Wrong notes",
+    "pause": "Paused",
+    "bestAt": "Personal best {{percent}}% · Attempt {{attempt}}",
+    "attempt": "Attempt {{attempt}}",
+    "newBestAt": "New personal best · Attempt {{attempt}}",
+    "allPractice": "All practice in Profile",
+    "missed": "Missed",
+    "onAverage": "On average",
+    "extra": "Extra: {{count}}",
+    "percent": "{{percent}}%"
+  },
+  "rhythm": {
+    "ms": "ms",
+    "lean": {
+      "rush": "You rush: on average {{ms}} ms early",
+      "drag": "You drag: on average {{ms}} ms late"
+    }
+  },
+  "piano3d": {
+    "failed": "The 3D piano didn’t load.",
+    "retry": "Try again",
+    "showFlat": "Show the 2D piano"
+  },
+  "cover": {
+    "colour": "Colour",
+    "paints": {
+      "sand": "Sand",
+      "sky": "Sky",
+      "grass": "Grass",
+      "yellow": "Yellow",
+      "lilac": "Lilac"
+    }
+  },
+  "noteRoll": {
+    "split": "Split point",
+    "splitAt": "Split point: {{key}}",
+    "label": "Notes: {{notes}} · bars: {{bars}}",
+    "playFrom": "Play from bar {{n}}",
+    "notes_one": "{{count}} note",
+    "notes_other": "{{count}} notes",
+    "playingFrom": "Playing from bar {{n}}"
+  },
+  "progression": {
+    "field": "Numerals or chords",
+    "unread": "This progression can’t be read.",
+    "playIn": "Play them in {{key}}",
+    "majorLine": "These numerals are a major key’s.",
+    "minorLine": "These numerals are a minor key’s."
   }
 }

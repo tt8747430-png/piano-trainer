@@ -97,8 +97,8 @@ function Legend({ entries }: { entries: readonly LegendEntry[] }) {
 }
 
 function useBestSaid(accuracy: number, { best, attempt }: RunBest): string | null {
-  const { t } = useTranslation('account')
-  const r = 'profile.history.result'
+  const { t } = useTranslation('music')
+  const r = 'run'
   const before = best ?? 0
   if (attempt === undefined) {
     if (before === 0) return null

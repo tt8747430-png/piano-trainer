@@ -49,9 +49,9 @@ interface Written {
 }
 
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
-  const { t } = useTranslation(['learn', 'songs'])
+  const { t } = useTranslation(['learn', 'music'])
   const coverColours = useCoverColours()
-  const value = t(`songs:playlist.paints.${course.look.paint}`)
+  const value = t(`music:cover.paints.${course.look.paint}`)
   return (
     <Sheet
       title={t('learn:personal.cover')}

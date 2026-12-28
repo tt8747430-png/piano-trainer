@@ -1,15 +1,11 @@
 import { useState } from 'react'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { StaffWheel } from './StaffWheel'
 
-beforeEach(() => {
-  vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => undefined)
-})
 afterEach(() => {
-  vi.restoreAllMocks()
   turned.mockClear()
 })
 

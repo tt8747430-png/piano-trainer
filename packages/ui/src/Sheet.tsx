@@ -364,7 +364,7 @@ function SheetContent({
         </div>
         <Ground is="popover">{children}</Ground>
         {footer ? (
-          <div className="sticky -bottom-4 z-10 **:-scroll-mb-20 -mx-4 -mb-4 border-t border-border bg-popover px-4 pt-3 pb-4">
+          <div className="sticky -bottom-4 z-raised **:-scroll-mb-20 -mx-4 -mb-4 border-t border-border bg-popover px-4 pt-3 pb-4">
             {footer}
           </div>
         ) : null}

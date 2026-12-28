@@ -22,7 +22,7 @@ function ProgressionDocument({
   locale: Locale
   onChange: (progression: CatalogProgression) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'music'])
   const shown = useLocale()
   const words = useFixedT(locale, 'practice')
   const [progression, setProgression] = useState(initial)
@@ -86,7 +86,7 @@ function ProgressionDocument({
             enterKeyHint="done"
             label={t('progressions.edit.major')}
             value={major}
-            error={unread(major) ? t('progressions.unread') : undefined}
+            error={unread(major) ? t('music:progression.unread') : undefined}
             onChange={(line) => setLines(line, minor)}
           />
           <Field
@@ -94,7 +94,7 @@ function ProgressionDocument({
             enterKeyHint="done"
             label={t('progressions.edit.minor')}
             value={minor}
-            error={unread(minor) ? t('progressions.unread') : undefined}
+            error={unread(minor) ? t('music:progression.unread') : undefined}
             onChange={(line) => setLines(major, line)}
           />
         </div>

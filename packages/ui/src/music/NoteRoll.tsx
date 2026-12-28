@@ -20,7 +20,7 @@ function SplitHandle({
   top: number
   lanes: number
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation('music')
   const name = usePitchName()(split.key)
   const move = (key: number) => {
     const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
@@ -31,7 +31,7 @@ function SplitHandle({
     <div
       role="slider"
       tabIndex={0}
-      aria-label={t('review.split')}
+      aria-label={t('noteRoll.split')}
       aria-valuemin={PIANO.from + 1}
       aria-valuemax={PIANO.to}
       aria-valuenow={split.key}
@@ -62,7 +62,7 @@ function SplitHandle({
     >
       <span className="h-0.5 w-full bg-primary group-focus-visible:h-1" />
       <span className="absolute left-2 flex h-6 items-center rounded-control bg-primary px-2 text-sm font-semibold whitespace-nowrap text-primary-foreground group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--focus-ring)">
-        {t('review.splitAt', { key: name })}
+        {t('noteRoll.splitAt', { key: name })}
       </span>
     </div>
   )
@@ -95,7 +95,7 @@ export function NoteRoll({
   numbered?: boolean
   className?: string
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation('music')
   const { bars, notes, length } = roll
   const lanes = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
   const count = bars.length
@@ -116,7 +116,7 @@ export function NoteRoll({
         <li key={at} className="min-w-0">
           <button
             type="button"
-            aria-label={t('roll.playFrom', { n: said(number) })}
+            aria-label={t('noteRoll.playFrom', { n: said(number) })}
             data-kept={kept && bar >= kept.first && bar <= kept.last ? '' : undefined}
             onClick={() => from.onPlayFrom(bar)}
             className={
@@ -145,7 +145,7 @@ export function NoteRoll({
           <div className={cn('relative', className)}>
             <svg
               role="img"
-              aria-label={label ?? t('roll.label', { notes: notes.length, bars: count })}
+              aria-label={label ?? t('noteRoll.label', { notes: notes.length, bars: count })}
               viewBox={`0 0 ${width} ${height}`}
               preserveAspectRatio="none"
               className="block size-full"
@@ -198,8 +198,8 @@ export function NoteRoll({
       {numbered ? (
         <p role="status" className="text-sm/4 text-muted-foreground tabular-nums">
           {playingBar === undefined
-            ? t('roll.notes', { count: notes.length })
-            : t('roll.playingFrom', { n: said(playingBar) })}
+            ? t('noteRoll.notes', { count: notes.length })
+            : t('noteRoll.playingFrom', { n: said(playingBar) })}
         </p>
       ) : null}
     </div>

@@ -27,7 +27,7 @@ export function ProgressionField({
   inMode: boolean
   onChange: (progression: string, key: Key) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation('music')
   const keyName = useKeyName()
   const [typed, setTyped] = useState<{ text: string; for: string; from: Key } | null>(null)
   const meaning = (numerals: string) => `${numerals} ${keyParam(musicKey)}`
@@ -43,11 +43,11 @@ export function ProgressionField({
     <div className="flex flex-col gap-2">
       <Field
         holds="symbols"
-        label={t('progressions.field')}
+        label={t('progression.field')}
         value={text}
         error={
           text.trim() !== '' && readProgression(text, from) === null
-            ? t('progressions.unread')
+            ? t('progression.unread')
             : undefined
         }
         onChange={(next) => {
@@ -62,10 +62,10 @@ export function ProgressionField({
       {otherKey ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <p className="text-sm text-muted-foreground">
-            {t(otherKey.minor ? 'progressions.minorLine' : 'progressions.majorLine')}
+            {t(otherKey.minor ? 'progression.minorLine' : 'progression.majorLine')}
           </p>
           <Button tone="outline" onClick={() => onChange(progression, otherKey)}>
-            {t('progressions.playIn', { key: keyName(otherKey) })}
+            {t('progression.playIn', { key: keyName(otherKey) })}
           </Button>
         </div>
       ) : null}

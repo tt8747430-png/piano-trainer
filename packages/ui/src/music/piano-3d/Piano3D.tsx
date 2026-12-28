@@ -48,7 +48,7 @@ export function Piano3D({
   wrong,
   down: sounding,
 }: KeysProps & StageView) {
-  const { t } = useTranslation(['common', 'player'])
+  const { t } = useTranslation(['common', 'music'])
   const report = useReportError()
   const describedBy = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -223,12 +223,12 @@ export function Piano3D({
       </div>
       {failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center">
-          <p className="text-sm text-muted-foreground">{t('player:piano3d.failed')}</p>
+          <p className="text-sm text-muted-foreground">{t('music:piano3d.failed')}</p>
           <div className="flex flex-wrap justify-center gap-2">
             <Button tone="outline" onClick={() => setAttempt((n) => n + 1)}>
-              {t('player:piano3d.retry')}
+              {t('music:piano3d.retry')}
             </Button>
-            <Button onClick={onFlat}>{t('player:piano3d.showFlat')}</Button>
+            <Button onClick={onFlat}>{t('music:piano3d.showFlat')}</Button>
           </div>
         </div>
       ) : null}

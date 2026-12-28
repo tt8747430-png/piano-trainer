@@ -81,7 +81,7 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-10 data-dragging:layer"
+      className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-raised data-dragging:layer"
     >
       <span className="relative z-1 flex">
         <Button label={t('drag.handle', { title: row.title })} {...grip} />
@@ -151,7 +151,7 @@ function SortableGroup({
       aria-label={group.region}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="card flex flex-col p-1 data-dragging:z-10 data-dragging:layer"
+      className="card flex flex-col p-1 data-dragging:z-raised data-dragging:layer"
     >
       {sorts || group.head || group.title ? (
         <div className="flex items-center gap-2">

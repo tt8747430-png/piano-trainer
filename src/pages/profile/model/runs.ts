@@ -18,7 +18,7 @@ export function useRunLines(): (runs: readonly PracticeRun[]) => readonly RunLin
   return (runs) =>
     runs.flatMap((run) => {
       const time = clockSaid(run.at, locale)
-      const accuracy = t('profile.history.accuracy', { percent: run.accuracy })
+      const accuracy = t('music:run.percent', { percent: run.accuracy })
       if (run.kind === 'played')
         return [
           {

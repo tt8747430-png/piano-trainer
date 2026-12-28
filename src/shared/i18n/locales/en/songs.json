@@ -179,7 +179,6 @@
     "baseName": "New playlist",
     "search": "Search this playlist",
     "picture": "Picture",
-    "paint": "Colour",
     "pictures": {
       "music": "Note",
       "piano": "Piano",
@@ -193,13 +192,6 @@
       "star": "Star",
       "sun": "Sun",
       "leaf": "Leaf"
-    },
-    "paints": {
-      "sand": "Sand",
-      "sky": "Sky",
-      "grass": "Grass",
-      "yellow": "Yellow",
-      "lilac": "Lilac"
     },
     "create": "Create",
     "songCount_one": "{{count}} song",

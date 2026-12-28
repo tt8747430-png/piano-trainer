@@ -14,9 +14,9 @@ const CHORD_WIDTH = { phone: 76, laptop: 116 } as const
 const MOST_IN_LINE = { phone: 4, laptop: 6 } as const
 
 function Mark({ step }: { step: RunStep }) {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation('music')
   const mark = STEP_VERDICT[step]
-  const word = t(`profile.history.result.${step}`)
+  const word = t(`run.${step}`)
   return (
     <span className="font-semibold" style={{ color: VERDICT_INK[mark] }}>
       {step === 'clean' ? (
@@ -38,7 +38,7 @@ export function RunStaves({
   chords: readonly (readonly StaffStep[])[]
   steps: readonly RunStep[]
 }) {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation('music')
   const size = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'
   const staves = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(staves)
@@ -58,7 +58,7 @@ export function RunStaves({
     [chords, perLine],
   )
   return (
-    <Group surface="bare" title={t('profile.history.result.run')}>
+    <Group surface="bare" title={t('run.run')}>
       <div ref={staves} className="flex min-w-0 flex-col gap-1">
         <SheetStatus>
           {lines.map(({ start, line }) => (

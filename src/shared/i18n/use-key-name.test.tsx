@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 beforeAll(allLocalesReady)
 
 function Named({ of }: { of: Key }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation('music')
   const keyName = useKeyName()
   const scaleName = useScaleName()
   return (
@@ -17,7 +17,7 @@ function Named({ of }: { of: Key }) {
       {[
         keyName(of),
         scaleName(of.tonic, 'natural'),
-        t('progressions.playIn', { key: keyName(of) }),
+        t('progression.playIn', { key: keyName(of) }),
       ].join(' | ')}
     </p>
   )

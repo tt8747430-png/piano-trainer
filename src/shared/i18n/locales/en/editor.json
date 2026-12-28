@@ -857,16 +857,7 @@
     "shown": "Shown as",
     "equationFrom": "Before: {{unit}}",
     "equationTo": "After: {{unit}}",
-    "addEquation": "Add the tempo equation {{equation}}",
-    "units": {
-      "2": "Half note",
-      "4": "Quarter note",
-      "8": "Eighth note",
-      "16": "Sixteenth note",
-      "2.": "Dotted half note",
-      "4.": "Dotted quarter note",
-      "8.": "Dotted eighth note"
-    }
+    "addEquation": "Add the tempo equation {{equation}}"
   },
   "lines": {
     "slur": "Slur",
@@ -1468,8 +1459,6 @@
     "written_other": "Written into bars {{bars}}",
     "writtenVoice_one": "Written into voice {{voice}}, bar {{bars}}",
     "writtenVoice_other": "Written into voice {{voice}}, bars {{bars}}",
-    "split": "Split point",
-    "splitAt": "Split point: {{key}}",
     "discard": "Discard",
     "save": "Save to score"
   },
@@ -1669,13 +1658,6 @@
     "redoOther": "Redo (other key)",
     "grid": "Make the rhythmic grid coarser or finer",
     "clip": "Copy, cut or paste the selection"
-  },
-  "roll": {
-    "label": "Notes: {{notes}} · bars: {{bars}}",
-    "playFrom": "Play from bar {{n}}",
-    "notes_one": "{{count}} note",
-    "notes_other": "{{count}} notes",
-    "playingFrom": "Playing from bar {{n}}"
   },
   "printed": {
     "tempoMark": "Tempo: {{bpm}}",
