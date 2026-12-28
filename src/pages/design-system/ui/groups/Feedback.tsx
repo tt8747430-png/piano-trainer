@@ -6,7 +6,6 @@ import {
   Avatar,
   Notice,
   ProgressBar,
-  NoteProgress,
   LevelMark,
   say,
   sayUndo,
@@ -100,14 +99,6 @@ export function Feedback() {
           <div className="flex">
             <ProgressBar done={2} total={8} tone="soft" label={t('words.practice')} />
           </div>
-        </Show>
-      </Specimen>
-      <Specimen name="NoteProgress">
-        <Show>
-          <NoteProgress share={0} />
-          <NoteProgress share={0} current />
-          <NoteProgress share={0.6} />
-          <NoteProgress share={1} />
         </Show>
       </Specimen>
       <Specimen name="LevelMark">

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [piano-band]
-- Reached: SongPlayerBar on PlayerBar's page; next the dark band above the 3D keys
+- Item: [clef-line-end]
+- Reached: explorers folded into their pages; review 1 group A with an agent
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (68%); Make one score and one written music (95%); Make one picker, one palette, one menu (92%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (86%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (8%)
+- Steps: Remove useless parts and leftovers (68%); Make one score and one written music (95%); Make one picker, one palette, one menu (92%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (18%)
 
 ## The owner's asks, verbatim (open)
 
@@ -169,7 +169,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
 - [ ] [e-left] After E: Russian note names overlap on the 3D scale at 402 px; the Versions row is squeezed at the panel's least width
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1-a] Fix review 1's group A (`.claude/loop/review-ui.md`: movement, focus, numbers, hints, windows): 1-5, 8-13, 24, 25, 30-34, 36 (Toaster), 38, with their tests
@@ -183,7 +182,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
 - [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
-- [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`

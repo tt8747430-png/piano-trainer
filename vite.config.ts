@@ -264,6 +264,7 @@ export default defineConfig({
     __APP_BUILD__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev'),
     __APP_VERSION__: JSON.stringify(process.env.npm_package_version ?? '0.0.0'),
   },
+  server: { watch: { ignored: [fromRoot('./.claude/**')] } },
   plugins: [
     requireBackendEnv(),
     kitOptionsModule(),
