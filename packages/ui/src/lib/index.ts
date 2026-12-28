@@ -57,6 +57,8 @@ export {
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   SHEET_VIEWS,
+  PAGE_FOLLOWS,
+  type PageFollow,
   PHONE_SHEET_VIEWS,
   type PhoneSheetView,
   type SheetLayout,

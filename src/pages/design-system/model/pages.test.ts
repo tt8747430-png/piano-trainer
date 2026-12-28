@@ -21,6 +21,7 @@ const PARTS: Readonly<Record<string, string>> = {
   RailPanel: 'shown inside Rail',
   RailPanelWindow: 'context',
   PanelPlaceMenu: 'the menu of places in the head of Rail’s panel',
+  PageFollowContext: 'context',
   PanelMemoryContext: 'context',
   HiddenPanel: 'what Rail leaves at the edge once it is hidden',
   PanelEdge: 'the edge Rail’s panel, the sidebar and the keyboard are resized by',

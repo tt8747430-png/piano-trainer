@@ -34,6 +34,7 @@ interface SheetSystemProps {
   readonly playing: boolean
   readonly loop: BarRange | null
   readonly washed?: readonly number[] | undefined
+  readonly weak?: readonly BarRange[] | undefined
   readonly playheadShown: boolean
   readonly verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   readonly annotations?: readonly ScoreAnnotation[] | undefined

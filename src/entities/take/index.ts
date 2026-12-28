@@ -20,6 +20,8 @@ export {
   nextStep,
   WEAK,
   weakestBars,
+  weakAfter,
+  weakZones,
   practiceSummary,
   type NextStep,
 } from './model/practice-summary'
