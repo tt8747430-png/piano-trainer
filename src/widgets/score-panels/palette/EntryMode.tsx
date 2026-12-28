@@ -94,7 +94,7 @@ function EntryOptions() {
     <Popover>
       <PopoverTrigger
         className={cn(
-          'flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-2 text-start text-sm font-medium hover:bg-muted',
+          'flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control px-2 text-start text-sm font-medium reacts',
           first && 'text-link',
         )}
       >

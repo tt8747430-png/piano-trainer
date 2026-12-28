@@ -13,7 +13,7 @@ describe('what Wait says after a wrong key', () => {
     expect(waitFeedback(SONG, wrong)).toEqual({
       kind: 'not',
       note: parseNoteName('F'),
-      notes: [[parseNoteName('C')]],
+      notes: [{ hand: 'rh', notes: [parseNoteName('C')] }],
     })
   })
   it.each([
@@ -25,7 +25,7 @@ describe('what Wait says after a wrong key', () => {
     expect(waitFeedback(SONG, wrong)).toEqual({
       kind: 'octave',
       way,
-      notes: [[parseNoteName('C')]],
+      notes: [{ hand: 'rh', notes: [parseNoteName('C')] }],
     })
   })
 })
@@ -34,7 +34,10 @@ it('names a note both hands play once', () => {
   const both = tappedLine('C4@0 C3@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
   expect(playing.expected).toHaveLength(2)
-  expect(waitFeedback(both, playing)).toEqual({ kind: 'play', notes: [[parseNoteName('C')]] })
+  expect(waitFeedback(both, playing)).toEqual({
+    kind: 'play',
+    notes: [{ hand: 'both', notes: [parseNoteName('C')] }],
+  })
 })
 
 it('names each hand apart when they play different notes', () => {
@@ -43,6 +46,9 @@ it('names each hand apart when they play different notes', () => {
   expect(playing.expected).toHaveLength(3)
   expect(waitFeedback(both, playing)).toEqual({
     kind: 'play',
-    notes: [[parseNoteName('G')], [parseNoteName('G'), parseNoteName('B')]],
+    notes: [
+      { hand: 'lh', notes: [parseNoteName('G')] },
+      { hand: 'rh', notes: [parseNoteName('G'), parseNoteName('B')] },
+    ],
   })
 })

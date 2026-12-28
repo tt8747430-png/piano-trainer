@@ -36,7 +36,7 @@ export function GridMenu() {
         title={tipWithKeys(t('grid.title'), [modifierCaps(mac).alt, '[', ']'], mac)}
         className={cn(
           'flex h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2 text-sm font-semibold whitespace-nowrap focus-visible:-outline-offset-3',
-          form === 'toolbar' ? 'hover:bg-card/60' : 'hover:bg-muted',
+          form === 'toolbar' ? 'reacts' : 'reacts',
         )}
       >
         {form === 'bar' ? (

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { localeReady } from '@/shared/i18n'
-import { printedNote, type SpelledNote } from '@piano/music'
+import { type SpelledNote } from '@piano/music'
 import '@/styles/index.css'
 import {
   HoverTips,
@@ -28,7 +28,7 @@ import {
   Checkbox,
 } from '@piano/ui'
 import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
-import { OctaveGrid } from './music/pickers/OctaveGrid'
+import { MusicPicker } from './music/pickers/MusicPicker'
 import { Switch } from '@piano/ui/primitives/switch'
 import { MixerSlider } from './music/MixerSlider'
 
@@ -126,7 +126,7 @@ function Volume() {
 
 function Note() {
   const [value, setValue] = useState<SpelledNote>({ letter: 'C', accidental: 0 })
-  return <OctaveGrid nameOf={printedNote} label="Root" split value={value} onChoose={setValue} />
+  return <MusicPicker picks="note" look="open" label="Root" value={value} onChange={setValue} />
 }
 
 function Places() {
@@ -629,36 +629,7 @@ describe('the volume slider', () => {
   })
 })
 
-describe('the octave grid', () => {
-  it('moves focus by place, and chooses only on Enter or Space', async () => {
-    const chosen: string[] = []
-    await render(
-      <OctaveGrid
-        label="Root"
-        split={false}
-        nameOf={printedNote}
-        value={{ letter: 'C', accidental: 0 }}
-        onChoose={(note) => chosen.push(`${note.letter}${note.accidental}`)}
-      />,
-    )
-    const note = (name: string) => page.getByRole('radio', { name, exact: true })
-    await expect.element(page.getByRole('radiogroup', { name: 'Root' })).toBeInTheDocument()
-    await userEvent.keyboard('{Tab}')
-    await expect.element(note('C')).toHaveFocus()
-    await expect.element(note('C')).toHaveAttribute('aria-checked', 'true')
-    await userEvent.keyboard('{ArrowRight}')
-    await expect.element(note('D♭')).toHaveFocus()
-    await userEvent.keyboard('{ArrowDown}')
-    await expect.element(note('F')).toHaveFocus()
-    await userEvent.keyboard('{End}')
-    await expect.element(note('B')).toHaveFocus()
-    await userEvent.keyboard('{Home}')
-    await expect.element(note('C')).toHaveFocus()
-    expect(chosen).toEqual([])
-    await userEvent.keyboard('{ArrowRight}{Enter}')
-    expect(chosen).toEqual(['D-1'])
-  })
-
+describe('the note picker', () => {
   it('passes axe', async () => {
     await render(<Note />)
     const { violations } = await axe.run(document.body, { rules: WHOLE_PAGE_RULES })

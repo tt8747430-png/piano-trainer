@@ -91,7 +91,7 @@ const SHEET_HEAD =
   'grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] gap-2 large-text:grid-cols-[auto_minmax(0,1fr)_auto]'
 
 const SHEET_DISMISS =
-  'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold tracking-normal text-link large-text:text-[6vw] hover:bg-transparent hover:underline'
+  'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold tracking-normal text-link large-text:text-[6vw] reacts-not hover:underline'
 
 const DISMISS = { done: 'done', cancel: 'confirm.cancel', close: 'close' } as const
 

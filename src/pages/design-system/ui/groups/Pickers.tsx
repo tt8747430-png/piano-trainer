@@ -1,14 +1,6 @@
 import { note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
-import {
-  KeyPicker,
-  KeysChecklist,
-  NotePicker,
-  TempoForm,
-  type TempoValue,
-  type WrittenTime,
-  TimeSignaturePicker,
-} from '@piano/ui/music'
+import { MusicPicker, TempoPicker, type TempoValue, type WrittenTime } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -16,7 +8,8 @@ const nothing = () => undefined
 const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
 const ROOT: SpelledNote = note('C')
-const TEMPO: TempoValue = { mark: 96, unit: '4', text: null }
+const TEMPO: TempoValue = { mark: 96 }
+const WRITTEN_TEMPO: TempoValue = { mark: 96, unit: '4', text: 'Andante', upTo: null }
 const TIME: WrittenTime = { meter: '4/4', symbol: false, hidden: false }
 const UNITS = ['4', '8', '4.', '2'] as const
 
@@ -24,32 +17,37 @@ export function Pickers() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="KeyPicker">
-        <Live start={C_MAJOR}>{(value, set) => <KeyPicker value={value} onChange={set} />}</Live>
-        <Live start={C_MAJOR} wide title={t('shows.openAtOnce')}>
-          {(value, set) => <KeyPicker look="open" value={value} onChange={set} />}
+      <Specimen name="MusicPicker">
+        <Live start={ROOT} title={t('shows.picksNote')}>
+          {(value, set) => (
+            <MusicPicker picks="note" label={t('words.root')} value={value} onChange={set} />
+          )}
         </Live>
-      </Specimen>
-      <Specimen name="KeysChecklist">
-        <Live start={KEYS} wide>
+        <Live start={C_MAJOR} title={t('shows.picksKey')}>
+          {(value, set) => <MusicPicker picks="key" value={value} onChange={set} />}
+        </Live>
+        <Live start={TIME} title={t('shows.picksTime')}>
+          {(value, set) => <MusicPicker picks="time" value={value} onChange={set} />}
+        </Live>
+        <Live start={KEYS} title={t('shows.picksKeys')}>
           {(value, set) => (
             <Group>
-              <KeysChecklist label={t('words.keys')} value={value} onChange={set} />
+              <MusicPicker
+                picks="keys"
+                look="row"
+                label={t('words.keys')}
+                value={value}
+                onChange={set}
+              />
             </Group>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="NotePicker">
-        <Live start={ROOT}>
-          {(value, set) => <NotePicker label={t('words.root')} value={value} onChange={set} />}
-        </Live>
-        <Live start={ROOT} wide title={t('shows.openAtOnce')}>
-          {(value, set) => (
-            <NotePicker look="open" label={t('words.root')} value={value} onChange={set} />
-          )}
+        <Live start={C_MAJOR} wide title={t('shows.openAtOnce')}>
+          {(value, set) => <MusicPicker picks="key" look="open" value={value} onChange={set} />}
         </Live>
         <Show title={t('shows.usualNames')}>
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('words.root')}
             value={ROOT}
             spellings="usual"
@@ -58,7 +56,8 @@ export function Pickers() {
           />
         </Show>
         <Show title={t('shows.inTitle')}>
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('words.root')}
             value={ROOT}
             naming="chord"
@@ -67,15 +66,13 @@ export function Pickers() {
           />
         </Show>
       </Specimen>
-      <Specimen name="TimeSignaturePicker">
-        <Live start={TIME} wide>
-          {(value, set) => <TimeSignaturePicker value={value} onChange={set} />}
+      <Specimen name="TempoPicker">
+        <Live start={TEMPO}>
+          {(value, set) => <TempoPicker value={value} low={20} high={300} onChange={set} />}
         </Live>
-      </Specimen>
-      <Specimen name="TempoForm">
-        <Live start={TEMPO} wide>
+        <Live start={WRITTEN_TEMPO} title={t('shows.writtenTempo')}>
           {(value, set) => (
-            <TempoForm
+            <TempoPicker
               value={value}
               units={UNITS}
               low={20}
@@ -83,6 +80,11 @@ export function Pickers() {
               onChange={set}
               onHear={nothing}
             />
+          )}
+        </Live>
+        <Live start={TEMPO} wide title={t('shows.onItsPage')}>
+          {(value, set) => (
+            <TempoPicker size="large" value={value} low={20} high={300} onChange={set} />
           )}
         </Live>
       </Specimen>

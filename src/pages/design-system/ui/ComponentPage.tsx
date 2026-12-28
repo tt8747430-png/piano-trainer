@@ -72,7 +72,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
               <li key={each} className="flex border-b border-border">
                 <PageLink
                   page={each}
-                  className="-mx-2 grid min-h-11 flex-1 items-baseline gap-x-6 rounded-control px-2 py-3 hover:bg-muted sm:grid-cols-[11rem_1fr]"
+                  className="-mx-2 grid min-h-11 flex-1 items-baseline gap-x-6 rounded-control px-2 py-3 reacts sm:grid-cols-[11rem_1fr]"
                 >
                   <span className={each === name ? 'font-semibold' : 'font-semibold text-link'}>
                     {each}
@@ -96,7 +96,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
               .filter((other) => other !== name)
               .map((other) => (
                 <li key={other} className="flex border-b border-border">
-                  <PageLink page={other} className="flex flex-1 flex-col py-3 hover:bg-muted">
+                  <PageLink page={other} className="flex flex-1 flex-col py-3 reacts">
                     <span className="font-semibold">{other}</span>
                     <span className="text-sm text-muted-foreground">{t(`about.${other}`)}</span>
                   </PageLink>

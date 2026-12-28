@@ -152,7 +152,7 @@ export function RunResults({
             ]),
         {
           figure: String(run.tempo),
-          unit: t('music:tempoForm.unit'),
+          unit: t('music:tempoPicker.unit'),
           ...(jam ? {} : { sub: t(`${r}.inWait`) }),
           label: t(`${r}.tempo`),
         },

@@ -21,7 +21,7 @@ export function PlayerTitle({
         <button
           type="button"
           aria-label={label}
-          className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
+          className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground reacts focus-visible:-outline-offset-3"
         >
           <span className="flex min-w-0 flex-col">
             <span className="line-clamp-2 text-lg/5 font-semibold">{title}</span>

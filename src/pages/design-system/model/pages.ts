@@ -34,7 +34,7 @@ export const GROUPS = {
   lists: ['ReorderableList', 'AddItemButton'],
   music: ['KeyDiagram', 'ChordSymbol'],
   chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList'],
-  pickers: ['KeyPicker', 'KeysChecklist', 'NotePicker', 'TimeSignaturePicker', 'TempoForm'],
+  pickers: ['MusicPicker', 'TempoPicker'],
   scores: [
     'ScoreView',
     'LazyScoreView',
@@ -52,7 +52,7 @@ export const GROUPS = {
     'ItemPicture',
     'OpeningNotes',
   ],
-  transport: ['PlayerBar', 'TempoStepper', 'MixerSlider', 'CountInBeat'],
+  transport: ['PlayerBar', 'MixerSlider', 'CountInBeat'],
   signs: ['MusicSign', 'Icons'],
   bars: ['Rail'],
   pages: ['ScreenHeader', 'PageSection'],

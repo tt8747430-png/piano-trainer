@@ -182,7 +182,7 @@ function SortableRow({
         <Button
           label={t('instruments.move', { staff: row.name })}
           {...grip}
-          className={cn(grip.className, 'h-12 w-5 rounded-control hover:bg-transparent')}
+          className={cn(grip.className, 'h-12 w-5 rounded-control reacts-not')}
         />
       )}
       {children}

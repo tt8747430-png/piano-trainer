@@ -1,4 +1,4 @@
-import { KeyPicker, NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -184,11 +184,21 @@ function KindFields({
             ]}
             onChange={(clef) => onChange({ ...block, clef })}
           />
-          <KeyPicker value={block.key ?? C_MAJOR} onChange={(key) => onChange({ ...block, key })} />
+          <MusicPicker
+            picks="key"
+            value={block.key ?? C_MAJOR}
+            onChange={(key) => onChange({ ...block, key })}
+          />
         </>
       )
     case 'progression':
-      return <KeyPicker value={block.key} onChange={(key) => onChange({ ...block, key })} />
+      return (
+        <MusicPicker
+          picks="key"
+          value={block.key}
+          onChange={(key) => onChange({ ...block, key })}
+        />
+      )
     case 'grid':
       return (
         <Picker
@@ -204,7 +214,8 @@ function KindFields({
     case 'scale':
       return (
         <>
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('learn:edit.doc.root')}
             value={block.root}
             onChange={(root) => onChange({ ...block, root })}
@@ -223,7 +234,8 @@ function KindFields({
     case 'interval':
       return (
         <>
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('learn:edit.doc.root')}
             value={block.root}
             onChange={(root) => onChange({ ...block, root })}

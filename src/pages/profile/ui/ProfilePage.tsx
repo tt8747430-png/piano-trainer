@@ -207,8 +207,7 @@ function Tiles() {
 }
 
 const TILE = 'card flex h-full flex-col gap-1 p-3'
-const TILE_LINK =
-  'transition-colors duration-quick hover:duration-0 hover:bg-muted focus-visible:-outline-offset-3'
+const TILE_LINK = 'reacts focus-visible:-outline-offset-3'
 
 function TileFace({
   label,

@@ -8,8 +8,7 @@ import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { PLAY_LOOK } from './play-look'
 
-const QUIET_LOOK =
-  'bg-tint-yellow text-play-sign hover:bg-play hover:text-play-foreground active:bg-play active:text-play-foreground'
+const QUIET_LOOK = 'bg-tint-yellow text-play-sign'
 
 const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-4 py-2 whitespace-normal'
 

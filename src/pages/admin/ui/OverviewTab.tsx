@@ -12,7 +12,7 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
     <Link
       to="/admin/$section"
       params={{ section: 'accounts' }}
-      className="flex min-w-0 flex-col justify-center gap-0.5 card px-4 py-3 leading-natural lg:items-center lg:text-center transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
+      className="flex min-w-0 flex-col justify-center gap-0.5 card px-4 py-3 leading-natural lg:items-center lg:text-center reacts"
     >
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       <span className="text-sm text-muted-foreground">{label}</span>

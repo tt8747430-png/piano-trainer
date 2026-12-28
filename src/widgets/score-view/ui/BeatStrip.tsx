@@ -101,7 +101,7 @@ export function BeatStrip({
                         ? 'bg-play text-play-foreground'
                         : looped
                           ? 'bg-loop/20 text-foreground'
-                          : 'bg-muted text-foreground hover:bg-border',
+                          : 'bg-muted text-foreground reacts',
                     )}
                   >
                     {named?.rest ? (

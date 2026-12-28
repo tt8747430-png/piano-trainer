@@ -49,7 +49,7 @@ export function InlineText({
       onBlur={commit}
       onKeyDown={onKeyDown}
       className={cn(
-        'cursor-text rounded-inner outline-none transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 focus:bg-transparent focus:shadow-[0_0_0_2px_var(--key-played)]',
+        'cursor-text rounded-inner outline-none reacts focus:bg-transparent focus:shadow-[0_0_0_2px_var(--key-played)]',
         placeholder !== undefined &&
           'empty:before:text-muted-foreground/60 empty:before:content-[attr(data-placeholder)]',
         className,

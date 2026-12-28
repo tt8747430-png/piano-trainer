@@ -1,5 +1,4 @@
-import { useTonicName } from '@piano/ui/lib'
-import { NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useScaleKindName, useScaleNameAfterRoot } from '@/shared/i18n'
 import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@piano/music'
@@ -25,14 +24,14 @@ export function ScaleChoice({
   const { t } = useTranslation(['practice', 'music'])
   const nameScaleAfterRoot = useScaleNameAfterRoot()
   const nameScale = useScaleKindName()
-  const nameTonic = useTonicName()
   const size = fitting(nameScaleAfterRoot(scale.kind))
   return (
     <h2 aria-label={name} className="flex min-w-0 flex-wrap items-stretch gap-2">
-      <NotePicker
+      <MusicPicker
+        picks="note"
         look="title"
         label={t('practice:scales.tonic')}
-        name={nameTonic}
+        naming="tonic"
         value={noteFromParam(scale.root)}
         onChange={(root) => onChange({ root: noteParam(root) })}
         className={size}

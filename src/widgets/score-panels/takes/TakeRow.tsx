@@ -50,7 +50,7 @@ export function TakeRow({
         label={t('recorder.play')}
         playing={playing}
         onPlay={onPlay}
-        className={cn(current && 'bg-card hover:bg-card/70')}
+        className={cn(current && 'bg-card reacts')}
       />
       <div className="min-w-0 flex-1">
         <TakeName

@@ -1,5 +1,5 @@
 import { ProgressionField } from '@piano/ui/music'
-import { KeyPicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -84,7 +84,8 @@ export function ProgressionExplorer({
                 {printedSymbol(scaleName(key.tonic, view.mode))}
               </p>
             ) : null}
-            <KeyPicker
+            <MusicPicker
+              picks="key"
               value={key}
               onChange={(next) => change({ key: keyParam(next) })}
               className="self-start"

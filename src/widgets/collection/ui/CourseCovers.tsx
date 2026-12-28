@@ -55,7 +55,7 @@ function CourseCover({
         className={cn(
           'flex h-46 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-46',
           paint.full,
-          paint.fullPress,
+          'reacts group-hover/cover:reacts-hover',
         )}
       >
         <span className="flex min-h-6 items-center gap-2">

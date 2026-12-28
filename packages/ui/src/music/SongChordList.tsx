@@ -63,7 +63,7 @@ export function SongChordList({
                 'flex flex-col items-center focus-visible:-outline-offset-3',
                 follows
                   ? 'gap-2 rounded-control'
-                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 active:bg-muted-strong',
+                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in reacts',
               )}
             >
               {follows ? (

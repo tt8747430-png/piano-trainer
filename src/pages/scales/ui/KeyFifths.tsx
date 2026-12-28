@@ -40,11 +40,11 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
         {...IN_PLACE}
         aria-current={own ? 'true' : undefined}
         className={cn(
-          'relative grid place-items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/50 focus-visible:-outline-offset-3',
+          'relative grid place-items-center text-foreground reacts focus-visible:-outline-offset-3',
           size === 'major'
             ? 'h-15 border-b border-border text-2xl font-semibold'
             : 'h-12 text-lg font-semibold',
-          own && 'bg-primary/35 hover:bg-primary/35',
+          own && 'bg-primary/35',
         )}
       >
         <span aria-hidden>{printedSymbol(keySymbol(key))}</span>

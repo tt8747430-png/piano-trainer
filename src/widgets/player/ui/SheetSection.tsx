@@ -261,7 +261,7 @@ export const SheetSection = memo(function SheetSection({
                 addAndOpen(event.key.toUpperCase())
               }}
               className={cn(
-                'flex h-[60px] narrow-phone:h-auto narrow-phone:min-h-[60px] narrow-phone:py-2 flex-1 items-center justify-center gap-2 rounded-inner px-3 @max-[9.5rem]:flex-col @max-[9.5rem]:gap-0.5 text-center text-sm leading-5 font-semibold text-balance text-muted-foreground line-out transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted lg:h-[76px]',
+                'flex h-[60px] narrow-phone:h-auto narrow-phone:min-h-[60px] narrow-phone:py-2 flex-1 items-center justify-center gap-2 rounded-inner px-3 @max-[9.5rem]:flex-col @max-[9.5rem]:gap-0.5 text-center text-sm leading-5 font-semibold text-balance text-muted-foreground line-out reacts lg:h-[76px]',
                 overEnd && 'bg-primary/35',
               )}
             >

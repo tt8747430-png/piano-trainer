@@ -1,5 +1,5 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { ArrowRight, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,14 +47,16 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
       <ul className="flex flex-col gap-2">
         {maps.map((map, at) => (
           <li key={at} className="flex items-center gap-2">
-            <NotePicker
+            <MusicPicker
+              picks="note"
               look="bare"
               label={t('mapPitches.from', { n: at + 1 })}
               value={map.from}
               onChange={(from) => set(at, { ...map, from })}
             />
             <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-            <NotePicker
+            <MusicPicker
+              picks="note"
               look="bare"
               label={t('mapPitches.to', { n: at + 1, from: spell(map.from) })}
               value={map.to}

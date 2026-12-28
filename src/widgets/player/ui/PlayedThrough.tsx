@@ -131,7 +131,7 @@ export function PlayedThrough({
                   onClick={close(() => onLoopBars({ first: group.first, last: group.last }))}
                   className={cn(
                     'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                    ringed ? 'chosen-look' : 'bg-card ring-1 ring-border hover:bg-muted',
+                    ringed ? 'chosen-look' : 'bg-card ring-1 ring-border reacts',
                   )}
                 >
                   <span className="text-sm font-semibold tabular-nums">{label}</span>

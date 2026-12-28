@@ -9,7 +9,7 @@ import {
   Button,
   PlayButton,
 } from '@piano/ui'
-import { ChordSymbol, NotePicker } from '@piano/ui/music'
+import { ChordSymbol, MusicPicker } from '@piano/ui/music'
 import { Copy, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -149,7 +149,8 @@ export function ChordDialog({
                   title={t('chordPlayer.chord.name')}
                   control={
                     <>
-                      <NotePicker
+                      <MusicPicker
+                        picks="note"
                         naming="chord"
                         label={t('chordPlayer.chord.root')}
                         look="bare"

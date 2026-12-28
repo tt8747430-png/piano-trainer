@@ -13,6 +13,7 @@ export const cn = createCn({
       leading: [{ leading: ['natural'] }],
       shadow: ['line-t', 'line-b', 'line-s', 'line-e', 'line-in', 'line-out'],
       'chosen-look': ['chosen-look'],
+      reacts: ['reacts', 'reacts-not'],
     },
     conflictingClassGroups: {
       'chosen-look': ['bg-color', 'text-color', 'ring-w', 'ring-w-inset', 'ring-color', 'shadow'],

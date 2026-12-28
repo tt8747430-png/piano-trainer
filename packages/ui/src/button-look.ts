@@ -36,19 +36,17 @@ const RESTING: Record<ButtonPlace, ButtonTone> = {
 
 const LIP_ROOM = 'pb-0.75'
 
-export const CHOSEN = 'chosen-look hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
+export const CHOSEN = 'chosen-look'
 
 const PRESSED: Record<Exclude<PressedTone, 'blue'>, string> = {
-  green:
-    'border-transparent [--lip:transparent] bg-tint-green text-success hover:bg-tint-green active:bg-tint-green',
-  red: 'text-heart hover:text-heart [&_svg]:fill-current',
+  green: 'border-transparent [--lip:transparent] bg-tint-green text-success',
+  red: 'text-heart [&_svg]:fill-current',
 }
 
 const BARE_IN_PHONE_SCREEN_BAR =
   'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'
 
-const ON_THE_PLAYER_BAR =
-  'text-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 aria-expanded:bg-inverse-foreground/20'
+const ON_THE_PLAYER_BAR = 'text-inverse-foreground'
 
 const GHOST: Partial<Record<ButtonPlace, string>> = {
   row: 'text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3',
@@ -56,8 +54,7 @@ const GHOST: Partial<Record<ButtonPlace, string>> = {
   'player-phone': ON_THE_PLAYER_BAR,
 }
 
-const LOSS =
-  'text-destructive-text hover:bg-destructive-soft active:bg-destructive-soft aria-expanded:bg-destructive-soft'
+const LOSS = 'text-destructive-text'
 
 const LINK = 'relative px-0 before:absolute before:inset-y-0 before:-inset-x-2 before:content-[""]'
 
@@ -65,19 +62,10 @@ const OFF = 'cursor-not-allowed disabled:opacity-100'
 
 function offLook(place: ButtonPlace, solid: boolean): string {
   if (inPlayerBar(place))
-    return cn(
-      OFF,
-      'text-inverse-foreground/50',
-      solid
-        ? 'bg-inverse-foreground/10 hover:bg-inverse-foreground/10 active:bg-inverse-foreground/10'
-        : 'hover:bg-transparent active:bg-transparent',
-    )
+    return cn(OFF, 'text-inverse-foreground/50', solid && 'bg-inverse-foreground/10')
   return solid
-    ? cn(OFF, 'bg-muted text-muted-foreground hover:bg-muted active:bg-muted')
-    : cn(
-        OFF,
-        'text-muted-foreground/50 hover:bg-transparent hover:text-muted-foreground/50 active:bg-transparent',
-      )
+    ? cn(OFF, 'bg-muted text-muted-foreground')
+    : cn(OFF, 'text-muted-foreground/50 hover:text-muted-foreground/50')
 }
 
 export function buttonFace({

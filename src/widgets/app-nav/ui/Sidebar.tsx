@@ -29,7 +29,7 @@ import { SidebarAccount } from './SidebarAccount'
 import { useExploring } from './use-exploring'
 
 const PLACE =
-  'choice flex rounded-control font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:chosen-look'
+  'reacts flex rounded-control font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:chosen-look'
 const RAIL_PLACE = 'min-h-13 w-16 flex-col items-center justify-center gap-1 text-xs'
 
 const placeLook = (folded: boolean) =>

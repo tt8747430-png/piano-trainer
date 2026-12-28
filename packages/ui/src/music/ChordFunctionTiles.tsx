@@ -37,7 +37,7 @@ function PlayedTile({
         onPlay={onPlay}
         className={cn(
           'h-24 w-full gap-1 rounded-card px-1 lg:h-30',
-          !sounding && [paint.onFull, paint.full, paint.fullPress],
+          !sounding && [paint.onFull, paint.full, 'reacts'],
           chosen && !sounding && 'ring-3 ring-foreground ring-inset',
         )}
       >

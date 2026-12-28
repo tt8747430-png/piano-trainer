@@ -42,7 +42,7 @@ function MessageAction({ undoes }: { undoes: boolean }) {
         <Button
           variant="ghost"
           onClick={() => handOnFocus(screenTitle)}
-          className="px-3 text-sm text-play large-text:self-end hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 hover:text-play"
+          className="px-3 text-sm text-play large-text:self-end reacts hover:text-play"
         />
       }
     />

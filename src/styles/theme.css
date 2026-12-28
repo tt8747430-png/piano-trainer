@@ -22,7 +22,6 @@
   --color-voice-3: var(--voice-3);
   --color-voice-4: var(--voice-4);
   --color-play: var(--play);
-  --color-play-hover: var(--play-hover);
   --color-play-foreground: var(--play-foreground);
   --color-play-sign: var(--play-sign);
   --color-foreground: var(--foreground);
@@ -35,9 +34,7 @@
   --color-popover: var(--popover);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-hover: var(--primary-hover);
   --color-track: var(--track);
-  --color-destructive-hover: var(--destructive-hover);
   --color-muted-foreground: var(--muted-foreground);
   --color-chosen-foreground: var(--chosen-foreground);
   --color-ink: var(--ink);
@@ -307,9 +304,6 @@
 @utility pressable {
   padding-bottom: 3px;
   box-shadow: inset 0 -3px 0 var(--lip);
-  transition-property: color, background-color, border-color, box-shadow, translate;
-  transition-duration: var(--duration-press);
-  transition-timing-function: var(--ease-out);
   &:is(:active, [data-pressed]):not(:disabled, [data-disabled]) {
     translate: 0 2px;
     box-shadow: inset 0 -1px 0 var(--lip);
@@ -318,12 +312,14 @@
 }
 @utility lip-primary {
   --lip: var(--primary-lip);
+  --reaction-ink: var(--ink);
 }
 @utility lip-outline {
   --lip: var(--border);
 }
 @utility lip-destructive {
   --lip: var(--destructive-lip);
+  --reaction-ink: var(--ink);
 }
 @utility section-label {
   font-family: var(--font-sans);
@@ -437,53 +433,54 @@
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility chosen-look {
   @apply bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset;
+  & .text-muted-foreground {
+    color: var(--color-chosen-foreground);
+  }
 }
-@utility choice {
-  transition-property: color, background-color, border-color;
+@property --reaction {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+@utility reacts-hover {
+  --reaction: color-mix(in srgb, var(--reaction-ink, currentColor) 8%, transparent);
+}
+@utility reacts-press {
+  --reaction: color-mix(in srgb, var(--reaction-ink, currentColor) 14%, transparent);
+}
+@utility reacts-surface {
+  background-image: linear-gradient(var(--reaction), var(--reaction));
+  transition-property: color, background-color, border-color, box-shadow, translate, --reaction;
   transition-duration: var(--duration-quick);
   transition-timing-function: var(--ease-out);
-  &:hover:not(:disabled, [data-disabled], [aria-disabled='true']) {
-    transition-duration: 0s;
-    background-color: var(--color-muted);
-    color: var(--color-foreground);
+}
+@utility reacts {
+  @apply reacts-surface;
+  &:not(:disabled, [data-disabled], [aria-disabled='true']) {
+    @variant hover {
+      @apply reacts-hover;
+      transition-duration: 0s;
+    }
+    &:is([data-popup-open], [data-highlighted]) {
+      @apply reacts-hover;
+    }
+    &:active {
+      @apply reacts-press;
+      transition-duration: 0s;
+    }
   }
-  &:active:not(:disabled, [data-disabled], [aria-disabled='true']) {
-    transition-duration: 0s;
-    background-color: var(--color-muted-strong);
+}
+@utility reacts-with-main {
+  @apply reacts-surface;
+  &:has(> [data-slot='row-main']:hover) {
+    @apply reacts-hover;
   }
-  &:is(
-    [aria-pressed='true'],
-    [aria-checked='true'],
-    [data-checked],
-    [aria-current='page'],
-    [aria-selected='true'],
-    [data-status='active'],
-    [data-active]
-  ),
-  &:is(
-      [aria-pressed='true'],
-      [aria-checked='true'],
-      [data-checked],
-      [aria-current='page'],
-      [aria-selected='true'],
-      [data-status='active'],
-      [data-active]
-    ):hover {
-    background-color: var(--color-chosen);
-    color: var(--color-chosen-foreground);
+  &:has(> [data-slot='row-main']:active) {
+    @apply reacts-press;
   }
-  &:is(
-      [aria-pressed='true'],
-      [aria-checked='true'],
-      [data-checked],
-      [aria-current='page'],
-      [aria-selected='true'],
-      [data-status='active'],
-      [data-active]
-    )
-    .text-muted-foreground {
-    color: var(--color-chosen-foreground);
-  }
+}
+@utility reacts-not {
+  background-image: none;
 }
 @utility px-gutter {
   padding-inline: var(--gutter);

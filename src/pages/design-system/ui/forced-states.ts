@@ -2,7 +2,7 @@ export const FORCED = 'data-forced'
 
 const PSEUDO = {
   hover: ':hover',
-  focus: ':focus-visible',
+  focus: ':focus(?:-visible)?',
   pressed: ':active',
 } as const
 
@@ -19,7 +19,7 @@ const PATTERN = {
 } as const
 
 function forcedSelector(selector: string, state: ForcedState): string {
-  return selector.replace(PATTERN[state], `:is(${PSEUDO[state]}, [${FORCED}='${state}'])`)
+  return selector.replace(PATTERN[state], (pseudo) => `:is(${pseudo}, [${FORCED}='${state}'])`)
 }
 
 const painted: Record<ForcedState, Set<string>> = {

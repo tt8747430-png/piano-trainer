@@ -1,4 +1,4 @@
-import { NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -122,15 +122,14 @@ export function VoicingSheet({
         />
       </div>
       <NoteTiles shape={shape} />
-      <Field label={t('voicings.capture.root')}>
-        <NotePicker
-          look="open"
-          naming="chord"
-          label={t('voicings.capture.root')}
-          value={shapeRoot(shape)}
-          onChange={(next) => change({ root: pitchClassOf(next) })}
-        />
-      </Field>
+      <MusicPicker
+        picks="note"
+        className="self-start"
+        naming="chord"
+        label={t('voicings.capture.root')}
+        value={shapeRoot(shape)}
+        onChange={(next) => change({ root: pitchClassOf(next) })}
+      />
     </Dialog>
   )
 }

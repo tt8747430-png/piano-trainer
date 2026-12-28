@@ -170,7 +170,7 @@ export function ChordBoxes({
           drags={item.from === chosen || overlapsAny(item.box, held)}
           aria-pressed={item.from === chosen}
           data-slot="chord-target"
-          className="hover:bg-transparent"
+          className="reacts-not"
           onPointerDown={down(item, at)}
           onClick={(event) => event.stopPropagation()}
           onDoubleClick={(event) => {

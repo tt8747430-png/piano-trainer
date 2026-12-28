@@ -267,7 +267,7 @@ const ROOM = {
 } as const
 
 const PRESS =
-  'group/row transition-colors duration-quick ease-out hover:bg-foreground/6 focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
+  'group/row reacts focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
 
 function useCompact(): boolean {
   const surface = useRowSurface()
@@ -300,7 +300,7 @@ function Frame({
     <div
       data-slot="row-frame"
       className={cn(
-        'flex min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        'flex min-w-0 items-center gap-1 pe-1 reacts-with-main *:data-[slot=row-main]:reacts-not',
         tall,
         flush ? 'rounded-none' : 'rounded-card',
       )}
@@ -442,7 +442,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
       className={cn(
         room,
         PRESS,
-        'disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent disabled:*:not-has-data-[slot=row-title]:opacity-50 disabled:**:data-[slot=row-title]:text-muted-foreground',
+        'disabled:cursor-not-allowed disabled:text-muted-foreground disabled:*:not-has-data-[slot=row-title]:opacity-50 disabled:**:data-[slot=row-title]:text-muted-foreground',
         face.tone === 'destructive' && 'text-destructive',
         chosen && 'chosen-look',
         className,

@@ -16,6 +16,7 @@ export type PendingShape =
   | 'run'
   | 'keys'
   | 'stage'
+  | 'docs'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
@@ -31,6 +32,7 @@ export function RoutePending() {
     structuralSharing: true,
   })
   if (shape === 'player' || shape === 'chart') return <PlayerShape sheet={shape === 'player'} />
+  if (shape === 'docs') return <DocsShape />
   return (
     <div
       data-slot="route-pending"
@@ -98,6 +100,32 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
         <div className="w-rail shrink-0 line-e max-lg:hidden" />
         <div className="min-w-0 flex-1 overflow-hidden px-2 pt-1 lg:px-10 lg:pt-11">
           {sheet ? <SheetShape tall /> : null}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function DocsShape() {
+  const { t } = useTranslation('common')
+  return (
+    <div
+      data-slot="route-pending"
+      role="status"
+      aria-label={t('loading')}
+      className="shown-late flex min-h-0 flex-1 flex-col bg-card"
+    >
+      <div className="h-14 shrink-0 border-b border-border" />
+      <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="hidden flex-col gap-5 border-e border-border p-4 lg:flex">
+          {TEXT.map((width, line) => (
+            <Skeleton key={line} className={`h-4 ${width}`} />
+          ))}
+        </div>
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-16 lg:px-12 lg:pt-20">
+          <Skeleton shape="control" className="h-10 w-2/5" />
+          <Skeleton className="h-5 w-3/5" />
+          <Skeleton shape="card" className="mt-6 h-60 w-full" />
         </div>
       </div>
     </div>

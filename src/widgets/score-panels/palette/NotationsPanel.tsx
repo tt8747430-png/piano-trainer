@@ -78,7 +78,7 @@ function NotationFieldKey({
         onClick={why === undefined ? () => run('pointer') : undefined}
         className={cn(
           ZONE_KEY,
-          'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
+          'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40',
         )}
       >
         <span aria-hidden className={cn(SIGN_FACE[face], ZONE_FACE)}>
@@ -95,7 +95,7 @@ function NotationFieldKey({
 }
 
 const ZONE_KEY =
-  'relative flex h-15 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 leading-none whitespace-nowrap text-foreground transition-colors duration-quick ease-out select-none hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3'
+  'relative flex h-15 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 leading-none whitespace-nowrap text-foreground select-none reacts focus-visible:-outline-offset-3'
 
 const ZONE_FACE =
   'grid h-7 w-full grid-rows-[--spacing(7)] place-items-center leading-none *:data-[slot=smufl-glyph]:size-11'
@@ -222,7 +222,7 @@ export function NotationsPanel({
               onClick={() => setPopovers(Icon === Keyboard)}
               className={cn(
                 COARSE_REACH,
-                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:chosen-look',
+                'relative grid cursor-pointer place-items-center text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:chosen-look',
               )}
             >
               <Icon aria-hidden className="size-5" />
