@@ -179,7 +179,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Built 2026-12-28: the cursor glides with the music; Go back returns first to the bar where playing began, then to the start.
   - We have already: count-in heard and seen, speed training, Wait mode, tapped rhythm judged early/late, the weakest
     bars after a run with a loop on them, device latency.
-  - Left: the next line in the editor's playback; a sideways phone that holds one line; a choice between turning and
+  - Built 2026-12-28: the next line shown in the editor's playback too, repeats followed.
+  - Left: a sideways phone that holds one line; a choice between turning and
     scrolling; the weak bars marked on the score itself after a run; early/late shown on the notes, not only in the meter;
     an accompaniment that follows the player's tempo (large, last).
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family

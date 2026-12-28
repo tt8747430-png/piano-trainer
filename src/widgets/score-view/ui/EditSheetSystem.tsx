@@ -1,5 +1,7 @@
 import { LazyScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
+import { FIRST_BAR_HOOK } from '../model/dom-hooks'
+import type { SheetPlayhead } from '../model/use-heard-playhead'
 import { memo, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/entities/piece'
 import { markIdsAt, pedalId, beatGrid, type StaffId, type StaffLabels } from '@piano/music/notation'
@@ -25,6 +27,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   layer,
   caret,
   playhead,
+  nextLine,
   chordNote,
   grace,
   selection,
@@ -55,7 +58,8 @@ export const EditSheetSystem = memo(function EditSheetLine({
   sheet: SystemSheet
   layer: Layer
   caret: Tick | null
-  playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
+  playhead: SheetPlayhead | null
+  nextLine: (() => HTMLElement | null) | undefined
   chordNote: Midi | null
   grace: boolean
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
@@ -122,6 +126,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
     <div
       ref={ref}
       {...SLOT_HOOK.on('sheet-system')}
+      {...FIRST_BAR_HOOK.on(sheet.system.bars[0]?.index ?? 0)}
       className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >
@@ -155,6 +160,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
               caret={caret}
               chordNote={chordNote}
               playhead={playhead}
+              nextLine={nextLine}
               selection={selection}
               beats={beatGrid(sheet.score.measures)}
               chordSymbols={chordSymbols}

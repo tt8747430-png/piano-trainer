@@ -19,6 +19,7 @@ import {
   ScoreCredits,
 } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
+import type { SheetPlayhead } from '../model/use-heard-playhead'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -48,6 +49,7 @@ import { type SheetField, LayerNames, useLayerName } from '@/features/edit-score
 import { createSystemSheets, untimed, type SystemSheet } from '../model/system-sheets'
 import { systemMusic, oneSystem } from '../model/system-music'
 import type { EditPrinted } from '../model/printed'
+import { lineOfBar } from '../model/next-line'
 import { SYSTEM_GAP, systemGap } from '../model/system-gap'
 import type { SheetMarks } from './MarkTargets'
 import { EditSheetSystem } from './EditSheetSystem'
@@ -120,7 +122,7 @@ export function ScoreSheet({
   onDesk?: boolean
   draft: Draft
   caret: Tick | null
-  playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
+  playhead?: SheetPlayhead | null
   chordNote?: Midi | null
   grace?: boolean
   layer: Layer
@@ -206,9 +208,17 @@ export function ScoreSheet({
   const barsInAll = barsOf(draft).length
   const playBar = playhead ? barAt(draft, playhead.tick).index : null
 
+  const lineAfter = ({ start, bars }: SystemSheet['system']) => {
+    const to = start + bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+    const at = playhead?.after?.({ from: start, to }) ?? null
+    return at === null ? null : lineOfBar(barAt(draft, at).index)
+  }
+
   const drawSystem = (sheet: SystemSheet, scale?: number, print = false) => {
     const holdsCaret =
       caret !== null && sheet.system.bars.some((placed) => placed.index === caretBar)
+    const playsHere =
+      playhead !== null && sheet.system.bars.some((placed) => placed.index === playBar)
     return (
       <EditSheetSystem
         {...gestures}
@@ -217,9 +227,8 @@ export function ScoreSheet({
         layer={layer}
         caret={holdsCaret ? caret - sheet.system.start : null}
         field={holdsCaret ? field : null}
-        playhead={
-          playhead && sheet.system.bars.some((placed) => placed.index === playBar) ? playhead : null
-        }
+        playhead={playsHere ? playhead : null}
+        nextLine={playsHere ? () => lineAfter(sheet.system) : undefined}
         chordNote={chordNote}
         grace={grace}
         selection={selection}

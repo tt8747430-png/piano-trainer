@@ -1,5 +1,6 @@
 import { useTextScale } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
+import type { SheetPlayhead } from '../model/use-heard-playhead'
 import {
   Fragment,
   use,
@@ -139,6 +140,7 @@ export function SystemOverlay({
   caret,
   chordNote = null,
   playhead,
+  nextLine,
   scroller,
   selection,
   onPlace,
@@ -195,7 +197,8 @@ export function SystemOverlay({
   layer: Layer
   caret: Tick | null
   chordNote?: Midi | null
-  playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
+  playhead: SheetPlayhead | null
+  nextLine: (() => HTMLElement | null) | undefined
   scroller?: RefObject<HTMLElement | null> | undefined
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
   chordSymbols: boolean
@@ -791,6 +794,8 @@ export function SystemOverlay({
             return at === null ? null : at - system.start
           }}
           scroller={scroller}
+          playing={playhead.after !== null}
+          nextLine={nextLine}
         />
       ) : null}
       <SystemLabels
