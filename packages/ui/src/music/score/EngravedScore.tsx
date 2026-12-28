@@ -3,7 +3,7 @@ import { useLabelPx } from './chord-lift'
 import { useTranslation } from 'react-i18next'
 import type { Midi, Tick, TimeSignature } from '@piano/music'
 import type { NextSystem, Score, StaffId, StaffLabels } from '@piano/music/notation'
-import { PageStyles, usePageText } from '../page-text'
+import { usePageText } from '../page-text'
 import { useSameWhileEqual } from '../../use-same-while-equal'
 import { CrispLines } from './CrispLines'
 import { drawnStaves } from './drawn-staves'
@@ -16,10 +16,8 @@ import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
 import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
-import { NoteRangesShown } from './note-ranges'
-import { AnswersHidden, HiddenMarksShown, markHidden } from './hidden-marks'
-import { MusicFontShown, NotationStyleShown } from './notation-style'
-import { TranslatedVerses } from './score-shown'
+import { markHidden } from './hidden-marks'
+import { useScoreLook } from './score-look'
 import './score.css'
 import { SLOT_HOOK } from '../../lib/dom-hooks'
 import { NoteSpelling } from '../../lib/note-spelling'
@@ -94,16 +92,12 @@ export function EngravedScore({
   )
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
-  const styles = useSameWhileEqual(useContext(PageStyles))
-  const ranges = useContext(NoteRangesShown)
-  const hiddenShown = useContext(HiddenMarksShown)
-  const answersHidden = useContext(AnswersHidden)
-  const notationStyle = useSameWhileEqual(useContext(NotationStyleShown))
+  const { font, notation, text: styles, ranges, ...look } = useScoreLook()
+  const hiddenShown = look.hiddenMarks === 'shown'
+  const answersHidden = look.answers === 'hidden'
   const text = usePageText()
   const spell = useContext(NoteSpelling)
-  const font = useContext(MusicFontShown)
   const tempoPx = useLabelPx(labelSize)
-  const translated = useContext(TranslatedVerses)
 
   useEffect(() => {
     const element = host.current
@@ -130,7 +124,7 @@ export function EngravedScore({
         tempo: labelRow === undefined ? undefined : { line: labelRow - tempoPx, size: tempoPx },
         styles,
         font,
-        style: notationStyle,
+        style: notation,
       },
       stopped.signal,
     )
@@ -161,7 +155,7 @@ export function EngravedScore({
     labelRow,
     tempoPx,
     styles,
-    notationStyle,
+    notation,
     font,
     report,
   ])
@@ -249,7 +243,7 @@ export function EngravedScore({
         ref={host}
         {...SLOT_HOOK.on('score')}
         data-muted={muted}
-        data-translated={translated.length > 0 ? translated.join(' ') : undefined}
+        data-translated={look.translatedVerses.join(' ') || undefined}
         aria-hidden
         style={text}
         className="pointer-events-none relative z-10 cursor-default"

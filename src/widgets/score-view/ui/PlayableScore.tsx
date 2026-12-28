@@ -1,5 +1,5 @@
 import { StickyClefMargin, ScorePaper, ScoreView, type VerdictMark } from '@piano/ui/music'
-import { use, useMemo, useRef, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import {
@@ -20,10 +20,10 @@ import {
 import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
 import {
   acrossOneSystem,
-  AnswersHidden,
-  BarNumbersShown,
   labelRow,
   labelScale,
+  ScoreLookShown,
+  useScoreLook,
   type Picked,
 } from '@piano/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
@@ -259,15 +259,18 @@ export function PlayableScore({
 }
 
 function BlanksOf({ score, children }: { score: Score; children: ReactNode }) {
-  const outer = use(AnswersHidden)
-  return <AnswersHidden value={outer || score.answersHidden === true}>{children}</AnswersHidden>
+  return (
+    <ScoreLookShown look={score.answersHidden ? { answers: 'hidden' } : {}}>
+      {children}
+    </ScoreLookShown>
+  )
 }
 
 function NumbersAcross({ children }: { children: ReactNode }) {
-  const { numbering, frame } = use(BarNumbersShown)
-  const across = useMemo(
-    () => ({ numbering: acrossOneSystem(numbering), frame }),
-    [numbering, frame],
+  const { numbering, frame } = useScoreLook().barNumbers
+  return (
+    <ScoreLookShown look={{ barNumbers: { numbering: acrossOneSystem(numbering), frame } }}>
+      {children}
+    </ScoreLookShown>
   )
-  return <BarNumbersShown value={across}>{children}</BarNumbersShown>
 }

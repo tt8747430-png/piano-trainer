@@ -1,4 +1,3 @@
-import { createContext } from 'react'
 import {
   barMarkId,
   eventId,
@@ -11,10 +10,6 @@ import {
   type Score,
   type StaffId,
 } from '@piano/music/notation'
-
-export const HiddenMarksShown = createContext(false)
-
-export const AnswersHidden = createContext(false)
 
 const NOTES = 'notes'
 const LYRICS = 'lyrics'

@@ -42,7 +42,7 @@ export {
 } from './ScorePaper'
 export { HiddenTitle } from './HiddenTitle'
 export { ScoreText } from './ScoreText'
-export { PageStyles, useTextScale } from './page-text'
+export { useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { usePitchName } from './use-pitch-name'
 export {

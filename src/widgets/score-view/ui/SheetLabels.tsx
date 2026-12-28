@@ -1,13 +1,13 @@
 import { usePositionName } from '@piano/ui/music'
-import { memo, use, useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup } from '@piano/music'
 import {
-  BarNumbersShown,
   barLabels,
   LabelRow,
   labelRow,
   labelScale,
+  useScoreLook,
   type ScoreLayout,
 } from '@piano/ui/score'
 import { chordPositions } from '../model/chord-positions'
@@ -36,7 +36,7 @@ export const SheetLabels = memo(function SheetLabels({
     () => (positions ? chordPositions(performance) : []),
     [positions, performance],
   )
-  const { numbering } = use(BarNumbersShown)
+  const { numbering } = useScoreLook().barNumbers
   const labels = useMemo(
     () =>
       barLabels(

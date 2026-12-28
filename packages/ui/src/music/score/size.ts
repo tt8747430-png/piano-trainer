@@ -6,6 +6,7 @@ const LAST_STAFF = 101
 export const VERSE = 22
 export const GAP_SPACES = 6
 export const SPACE_PX = 10
+export const HEAD_STEP = 4
 export const BRACE_SPACES = 10 / 3
 
 const gapOf = (spaces: number): number => STAFF_GAP + (spaces - GAP_SPACES) * SPACE_PX

@@ -51,10 +51,8 @@ import {
   pickAt,
   rowChords,
   useChordLift,
-  MovesShown,
   spaceOf,
-  ChordsBetween,
-  HiddenMarksShown,
+  useScoreLook,
   staffGapMiddle,
   useSheetChoice,
   leftAt,
@@ -191,7 +189,7 @@ export function SystemOverlay({
   const chosenTick = (item: { readonly from: Tick }) =>
     caret !== null && item.from === system.start + caret
   const grabMark = useMoveGrab(layout, onItemMove)
-  const moves = use(MovesShown)
+  const { moves, chordPlace, hiddenMarks } = useScoreLook()
   const rowY = moveOf(moves, CHORD_ROW_REF, ROW)?.y ?? 0
   const lifted = useRef(0)
   const liftLine = (target: MoveTarget, by: number, joins: boolean) => {
@@ -204,10 +202,10 @@ export function SystemOverlay({
   const least = useTouchTarget()
   const comments = use(SheetCommentsShown)
   const chordScale = useTextScale('chords')
-  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
+  const middle = chordPlace === 'between' ? staffGapMiddle(layout) : null
   const chordLift = useChordLift(layout, { row, size: labels, labelled: true })
   const chordTop = (size: number) => (middle === null ? -chordLift(size) - size : middle - size / 2)
-  const hiddenShown = use(HiddenMarksShown)
+  const hiddenShown = hiddenMarks === 'shown'
   const printed = chordSymbols
     ? rowChords(layout, music.chords, labels * chordScale, hiddenShown)
     : []
