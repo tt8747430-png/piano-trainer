@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-tiles] Icon boxes drawn by hand
-- Reached: hand-made controls done; listing boxes
-- Checklist: Put icon boxes on IconTile
-- Steps: List the hand-made boxes (0%); Move them onto IconTile (0%); Try the changed screens in real Chrome (0%); Commit and push (0%)
+- Item: [ds-unseen] Merged parts not yet seen
+- Reached: icon tiles done; opening results screens
+- Checklist: See the merged parts on screen
+- Steps: Open the check, Jam and song results (0%); Open version history and drag guides (0%); Fix what looks wrong (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-tiles] Icon and number boxes drawn by hand (mostly grey) where IconTile belongs: moved onto it, in colour where colour says something
+- [ ] [ds-unseen] The merged parts not yet seen on screen: check tally, Jam and song results, version history, drag guides, "your version" tag, lesson window and group head tiles
 
 ## Parked
 
