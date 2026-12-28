@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-reach-inside] Restyling from outside
-- Reached: CSS twins done; listing the reaches
-- Checklist: No restyling components from outside
-- Steps: List where pages reach inside (0%); Give each a proper option (0%); Try them in real Chrome (0%); Commit and push (0%)
+- Item: [ds-unused-exports] Unused exports of the components package
+- Reached: restyling from outside done; listing unused exports
+- Checklist: Only used exports in the components package
+- Steps: List exports nothing outside uses (0%); Remove or keep them private (0%); Run the checks (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-reach-inside] Places that restyle a shared component from outside, through its inner parts: an option of the component, or its plain look
+- [ ] [ds-unused-exports] What `@piano/ui` exports and nothing outside it uses: gone, or no longer exported
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
