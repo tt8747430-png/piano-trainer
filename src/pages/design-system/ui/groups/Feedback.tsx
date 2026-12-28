@@ -127,6 +127,12 @@ export function Feedback() {
           <LevelMark rank={3} label={t('words.hard')} />
           <LevelMark rank={4} label={t('words.expert')} />
         </Show>
+        <Show title={t('shows.levelTiles')}>
+          <LevelMark rank={1} size="tile" label={t('words.easy')} />
+          <LevelMark rank={2} size="tile" label={t('words.medium')} />
+          <LevelMark rank={3} size="tile" label={t('words.hard')} />
+          <LevelMark rank={4} size="tile" label={t('words.expert')} />
+        </Show>
       </Specimen>
       <Specimen name="StatusDot">
         <Show>
