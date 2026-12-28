@@ -194,7 +194,7 @@ function MenuFrom({
     if ('items' in action)
       return (
         <DropdownMenuSub key={action.key}>
-          <DropdownMenuSubTrigger className="min-h-11 gap-3 px-4 text-base [&_svg:not([class*=size-])]:size-5">
+          <DropdownMenuSubTrigger className="[&_svg:not([class*=size-])]:size-5">
             {face}
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent aria-label={action.label} className="min-w-50">
@@ -244,7 +244,7 @@ function MenuFrom({
           {at > 0 ? <DropdownMenuSeparator /> : null}
           <DropdownMenuGroup>
             {group.name && !group.actions[0]?.unnamed ? (
-              <DropdownMenuLabel className="px-4 pt-3 pb-1">{group.name}</DropdownMenuLabel>
+              <DropdownMenuLabel className="pt-3 pb-1">{group.name}</DropdownMenuLabel>
             ) : null}
             {chosen === undefined ? (
               items
