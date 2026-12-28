@@ -231,6 +231,7 @@
   --key-black: var(--p-ink-950);
   --key-bed: var(--p-ink-300);
   --key-lip-white: color-mix(in oklab, var(--p-ink-950) 16%, transparent);
+  --key-lip-marked: color-mix(in oklab, var(--p-ink-950) 64%, transparent);
   --key-lip-black: color-mix(in oklab, var(--p-ink-0) 24%, transparent);
   --key-felt: var(--p-red-600);
   --on-key-white: var(--p-ink-950);

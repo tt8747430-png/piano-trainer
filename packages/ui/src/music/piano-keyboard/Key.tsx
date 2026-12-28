@@ -121,7 +121,12 @@ function KeyButton({
         aria-hidden
         className={cn(
           'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-press ease-out',
-          black ? 'h-2.5 bg-(--key-lip-black)' : 'h-2 bg-(--key-lip-white)',
+          black ? 'h-2.5' : 'h-2',
+          look.fill === 'white'
+            ? 'bg-(--key-lip-white)'
+            : look.fill === 'black'
+              ? 'bg-(--key-lip-black)'
+              : 'bg-(--key-lip-marked)',
           look.down ? 'scale-y-25' : null,
         )}
       />

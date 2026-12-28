@@ -37,7 +37,17 @@ import { notate } from '@piano/music/notation'
 const WIDTH = 80
 const NOTHING = '() => {}'
 const PITCH = 'pitch'
-const PITCHED = ['keys', 'range']
+const PITCHED = [
+  'keys',
+  'range',
+  'marks',
+  'letters',
+  'lit',
+  'selected',
+  'outlined',
+  'wrong',
+  'down',
+]
 
 interface Source {
   readonly name: string
@@ -256,8 +266,17 @@ function printer() {
     const known = typeof value === 'object' && value !== null ? words.get(value) : undefined
     if (known) return wordsOf(known)
     const inner = PITCHED.includes(name) ? PITCH : ''
+    if (value instanceof Set) return `new Set(${valueOf([...value], room, before, name)})`
+    if (value instanceof Map) {
+      const rows = [...value].map(
+        ([key, each]: [unknown, unknown]) =>
+          `  [${valueOf(key, Infinity, 0, inner)}, ${valueOf(each, room - 4)}],`,
+      )
+      return `new Map([\n${rows.join('\n')}\n])`
+    }
     if (Array.isArray(value)) {
-      if (inner) return `[${value.join(', ')}].map(${used(midi)})`
+      if (inner && value.every((each) => typeof each === 'number'))
+        return `[${value.join(', ')}].map(${used(midi)})`
       const flat = `[${value.map((each) => valueOf(each, Infinity)).join(', ')}]`
       const isTable = value.length > 1 && value.every(isSeveral)
       if (before + flat.length <= room && !isTable) return flat

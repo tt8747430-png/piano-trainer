@@ -562,7 +562,11 @@
     "picture": "Icon",
     "published": "Published",
     "changed": "Changed since",
-    "unpublished": "Not published"
+    "unpublished": "Not published",
+    "chordTones": "Chord tones",
+    "twoHands": "Fingering for both hands",
+    "scale": "A scale with its tonic",
+    "playedKeys": "Keys played, one of them wrong"
   },
   "paletteNote": "Ten families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "What each colour is for, by day and by night. Use a role in a screen, never a palette colour.",

@@ -1,4 +1,4 @@
-import { KeyDiagram } from '@piano/ui/music'
+import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
 import { ActiveFilterChips, AdaptiveDialog, PickerList, IconButton, say, Stepper } from '@piano/ui'
@@ -54,6 +54,33 @@ it('imports what it uses, once', () => {
       '',
       '<Button>Play</Button>',
       '<IconButton label="Play" icon={Play} />',
+    ].join('\n'),
+  )
+})
+
+it('writes the marked and sounding keys of a keyboard', () => {
+  const element = (
+    <PianoKeyboard
+      range={{ from: midi(60), to: midi(72) }}
+      marks={
+        new Map([
+          [midi(60), { tone: 'root' }],
+          [midi(64), { tone: '3rd', label: 'E' }],
+        ])
+      }
+      lit={new Set([midi(60), midi(64)])}
+    />
+  )
+  expect(codeOf(element).split('\n\n').at(-1)).toBe(
+    [
+      '<PianoKeyboard',
+      '  range={{ from: midi(60), to: midi(72) }}',
+      '  marks={new Map([',
+      "    [midi(60), { tone: 'root' }],",
+      "    [midi(64), { tone: '3rd', label: 'E' }],",
+      '  ])}',
+      '  lit={new Set([60, 64].map(midi))}',
+      '/>',
     ].join('\n'),
   )
 })

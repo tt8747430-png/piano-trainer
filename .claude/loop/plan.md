@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-system`
 - Item: [design-system] the new look: vivid flat colour, grades, roles, type, motion, merged components, the site
-- Reached: first merge done by its three agents, reviewer at work (wf_4ab7bb86-711); next: commit it, run look/spacing.py --write, start look/second-merge.js, then impeccable with look/critique-A.md and critique-B.md, audit, polish, push
+- Reached: first merge bea88070a and spacing cba7fcf82 pushed; second merge running (look/second-merge.js); next: review and commit it, reader gaps, then impeccable with look/critique-A.md and critique-B.md, audit, polish, push
 - Checklist: Build the new design system
-- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (45%); Redesign the design system site (60%); Check every page, test, commit and push (0%)
+- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (65%); Redesign the design system site (60%); Check every page, test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
