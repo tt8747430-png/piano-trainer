@@ -59,7 +59,7 @@ export function TimePicker({ after }: { after?: ReactNode }) {
   return (
     <MusicPicker
       picks="time"
-      look="open"
+      look="palette"
       value={written}
       onChange={write}
       barred={barred}

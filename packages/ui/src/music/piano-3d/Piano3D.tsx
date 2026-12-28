@@ -1,31 +1,39 @@
-import { useEffect, useEffectEvent, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Midi } from '@piano/music'
 import { Button } from '../../Button'
 import { DecorativeText } from '../../DecorativeText'
 import { cn } from '../../lib/cn'
 import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
-import type { CameraAngle } from '../../lib/keyboard-choices'
 import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
 import { useElementSize } from '../../lib/use-element-size'
 import { useOctaveShift } from '../octave-shift'
 import { keyName } from '../piano-keyboard/key-look'
-import type { KeysProps } from '../piano-keyboard/keys-props'
+import { keyOf } from '../piano-keyboard/key-of'
+import type { KeysProps, StageView } from '../piano-keyboard/keys-props'
 import { useKeySteps, usePianoKeys } from '../piano-keyboard/use-piano-keys'
+import { isMainPress, usePointedKeys } from '../piano-keyboard/use-pointed-keys'
 import { keysHeight } from './camera'
-import { choreograph, handsApart } from './choreography'
+import { choreograph } from './choreography'
 import { keyTags, placeTags } from './key-tags'
-import type { PlayedMusic } from './played-music'
 import type { Stage, StageInput } from './stage'
-import { usePointedKeys } from './use-pointed-keys'
 
 const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-most))'
 const TALLEST = 600
 
 export function Piano3D({
-  range,
+  fits,
   namedKeys,
   letters,
   height,
@@ -39,12 +47,7 @@ export function Piano3D({
   selected,
   wrong,
   down: sounding,
-}: Omit<KeysProps, 'inView' | 'fingers'> & {
-  hands: boolean
-  angle: CameraAngle
-  music: PlayedMusic | undefined
-  onFlat: () => void
-}) {
+}: KeysProps & StageView) {
   const { t } = useTranslation(['common', 'player'])
   const report = useReportError()
   const describedBy = useId()
@@ -57,20 +60,13 @@ export function Piano3D({
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const [focused, setFocused] = useState<Midi | null>(null)
-  const { tabStop, setTabStop, onKeyDown } = useKeySteps(list, range.from)
-  const pointers = usePointedKeys({
-    keyAt: (x, y) => stage.current?.keyAt(x, y) ?? null,
-    onPress: onKeyPress,
-    onRelease: onKeyRelease,
-  })
+  const steps = useKeySteps(list, fits)
+  const pointed = usePointedKeys({ onPress: onKeyPress, onRelease: onKeyRelease })
   const down = useMemo(
-    () => new Set([...(sounding ?? []), ...pointers.pressed]),
-    [sounding, pointers.pressed],
+    () => new Set([...(sounding ?? []), ...pointed.pressed]),
+    [sounding, pointed.pressed],
   )
-  const keys = usePianoKeys(
-    { marks, selected, wrong, down },
-    { namedKeys, letters, fingers: false },
-  )
+  const keys = usePianoKeys({ marks, selected, wrong, down }, { namedKeys, letters, hands: false })
   const tags = useMemo(() => keyTags(keys, focused), [keys, focused])
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
@@ -84,12 +80,16 @@ export function Piano3D({
       ),
     [namedKeys, shift, spell],
   )
+  const notes = music?.notes
+  const choreography = useMemo(() => (notes ? choreograph(notes) : null), [notes])
   const input: StageInput = {
     states: { marks, selected, wrong, down },
-    range,
+    fits,
+    focused,
     angle,
     hands,
     music,
+    choreography,
     names,
   }
   const current = useEffectEvent(() => input)
@@ -108,6 +108,7 @@ export function Piano3D({
         try {
           stage.current = createStage(node, current(), {
             onFailed: () => setFailed(true),
+            onHandsFailed: (error) => report(error, window.location.pathname),
             onDrawn: (place) => {
               if (layer.current) placeTags(layer.current, shownTags.current, place)
             },
@@ -139,17 +140,23 @@ export function Piano3D({
     stage.current?.update(input)
   })
 
-  const press = (key: Midi) => {
-    onKeyPress(key)
-    onKeyRelease?.(key)
+  const pointTo = (event: PointerEvent<HTMLElement>) => {
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect()
+    const at = [(event.clientX - left) / width, (event.clientY - top) / height] as const
+    pointed.point(event.pointerId, stage.current?.keyAt(...at) ?? null)
   }
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (!isMainPress(event)) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    pointTo(event)
+  }
+  const onPointerEnd = (event: PointerEvent) => pointed.letGo(event.pointerId)
   const wanted = height === undefined ? OWN_HEIGHT : `${height}px`
-  const notes = music?.notes
-  const apart = useMemo(() => (hands && notes ? handsApart(choreograph(notes)) : 0), [hands, notes])
+  const apart = hands ? (choreography?.apart ?? 0) : 0
   const needed = useMemo(
     () =>
-      width > 0 ? keysHeight({ width, height: height ?? TALLEST }, range, apart, angle) : TALLEST,
-    [width, height, range, apart, angle],
+      width > 0 ? keysHeight({ width, height: height ?? TALLEST }, fits, apart, angle) : TALLEST,
+    [width, height, fits, apart, angle],
   )
   return (
     <div
@@ -164,7 +171,12 @@ export function Piano3D({
         ref={canvas}
         aria-hidden
         className="block size-full cursor-pointer touch-pan-y"
-        {...pointers.handlers}
+        onPointerDown={onPointerDown}
+        onPointerMove={(event) => {
+          if (pointed.isPointing(event.pointerId)) pointTo(event)
+        }}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
       />
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0">
         {tags.map(({ key, text, paint, ink, ring, faint, focused: shown }) => (
@@ -185,7 +197,11 @@ export function Piano3D({
         role="group"
         {...OWN_TIP_HOOK.on('')}
         aria-label={t('common:keyboard')}
-        onKeyDown={onKeyDown}
+        onKeyDown={steps.onKeyDown}
+        onFocus={(event) => {
+          steps.onFocus(event)
+          setFocused(keyOf(event.target))
+        }}
         onBlur={() => setFocused(null)}
         className="sr-only"
       >
@@ -198,12 +214,8 @@ export function Piano3D({
             aria-label={name}
             aria-describedby={description ? `${describedBy}-${key}` : undefined}
             aria-pressed={chosen}
-            tabIndex={key === tabStop ? 0 : -1}
-            onFocus={() => {
-              setTabStop(key)
-              setFocused(key)
-            }}
-            onClick={() => press(key)}
+            tabIndex={key === steps.tabStop ? 0 : -1}
+            onClick={() => pointed.tap(key)}
           >
             {description ? <span id={`${describedBy}-${key}`}>{description}</span> : null}
           </button>

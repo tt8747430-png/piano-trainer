@@ -7,13 +7,12 @@ import {
   MeshBasicMaterial,
   SRGBColorSpace,
 } from 'three'
-import { isBlackKey, midi, type Midi } from '@piano/music'
-import { KEY, KEY_TILT, keyX } from './keys'
+import { isBlackKey, PIANO, type Midi } from '@piano/music'
+import { EVERY_KEY, KEY, KEY_TILT, keyX } from './keys'
 
-const KEYS: readonly Midi[] = Array.from({ length: 88 }, (_, i) => midi(21 + i))
 const CELL = { width: 96, height: 60, font: 44, most: 90 } as const
 const COLUMNS = 10
-const ROWS = Math.ceil(KEYS.length / COLUMNS)
+const ROWS = Math.ceil(EVERY_KEY.length / COLUMNS)
 const CORNERS = [
   [-1, -1],
   [1, -1],
@@ -46,15 +45,15 @@ export function createPrintedNames(): PrintedNames {
   texture.colorSpace = SRGBColorSpace
   texture.anisotropy = 4
   const geometry = new BufferGeometry()
-  const places = new BufferAttribute(new Float32Array(KEYS.length * 12), 3)
+  const places = new BufferAttribute(new Float32Array(EVERY_KEY.length * 12), 3)
   geometry.setAttribute('position', places)
-  const inks = new BufferAttribute(new Float32Array(KEYS.length * 12), 3)
+  const inks = new BufferAttribute(new Float32Array(EVERY_KEY.length * 12), 3)
   geometry.setAttribute('color', inks)
   geometry.setAttribute(
     'uv',
     new BufferAttribute(
       new Float32Array(
-        KEYS.flatMap((_, i) =>
+        EVERY_KEY.flatMap((_, i) =>
           CORNERS.flatMap(([across, down]) => [
             ((i % COLUMNS) + (across + 1) / 2) / COLUMNS,
             1 - (Math.floor(i / COLUMNS) + (down + 1) / 2) / ROWS,
@@ -64,7 +63,7 @@ export function createPrintedNames(): PrintedNames {
       2,
     ),
   )
-  geometry.setIndex(KEYS.flatMap((_, i) => TRIANGLES.map((corner) => i * 4 + corner)))
+  geometry.setIndex(EVERY_KEY.flatMap((_, i) => TRIANGLES.map((corner) => i * 4 + corner)))
   const material = new MeshBasicMaterial({
     map: texture,
     vertexColors: true,
@@ -75,7 +74,7 @@ export function createPrintedNames(): PrintedNames {
   const mesh = new Mesh(geometry, material)
   mesh.frustumCulled = false
   const set = (key: Midi, press: number, ink: Color) => {
-    const i = key - 21
+    const i = key - PIANO.from
     const spot = SPOT[isBlackKey(key) ? 'black' : 'white']
     const tilt = KEY_TILT * Math.min(1, Math.max(0, press))
     const tall = (spot.width * CELL.height) / CELL.width
@@ -103,7 +102,7 @@ export function createPrintedNames(): PrintedNames {
       pen.textAlign = 'center'
       pen.textBaseline = 'middle'
       pen.fillStyle = '#ffffff'
-      KEYS.forEach((key, i) => {
+      EVERY_KEY.forEach((key, i) => {
         const name = names.get(key)
         if (name === undefined) return
         pen.fillText(

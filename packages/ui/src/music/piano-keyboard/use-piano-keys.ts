@@ -1,6 +1,6 @@
-import { useMemo, useState, type KeyboardEvent, type RefObject } from 'react'
+import { useMemo, useState, type FocusEvent, type KeyboardEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { midi, PIANO, type Midi } from '@piano/music'
+import { midi, PIANO, type KeyRange, type Midi } from '@piano/music'
 import { MIDI_HOOK } from '../../lib/dom-hooks'
 import { elementIn } from '../../lib/elements'
 import { useListFormat } from '../../lib/format-list'
@@ -15,6 +15,7 @@ import {
   type KeyStates,
   type KeyStateWords,
 } from './key-look'
+import { keyOf } from './key-of'
 import { useKeyNames } from './use-key-names'
 
 export interface PianoKey {
@@ -62,11 +63,11 @@ export function usePianoKeys(
   {
     namedKeys,
     letters,
-    fingers,
+    hands,
   }: {
     readonly namedKeys: NamedKeys
     readonly letters: ReadonlyMap<Midi, string> | undefined
-    readonly fingers: boolean
+    readonly hands: boolean
   },
 ): readonly PianoKey[] {
   const shift = useOctaveShift()
@@ -80,7 +81,7 @@ export function usePianoKeys(
         const look = keyLook(
           key,
           { marks, selected, wrong, down },
-          { namedKeys, letters, shift, spell, fingers },
+          { namedKeys, letters, shift, spell, hands },
         )
         return {
           geometry,
@@ -90,18 +91,28 @@ export function usePianoKeys(
           chosen: selected?.has(key),
         }
       }),
-    [marks, selected, wrong, down, namedKeys, letters, shift, spell, fingers, names, words],
+    [marks, selected, wrong, down, namedKeys, letters, shift, spell, hands, names, words],
   )
 }
 
-export function useKeySteps(group: RefObject<HTMLElement | null>, start: Midi) {
-  const [tabStop, setTabStop] = useState<Midi>(start)
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const next = MOVES[event.key]?.(tabStop)
-    if (next === undefined) return
-    event.preventDefault()
-    setTabStop(next)
-    elementIn(group.current, MIDI_HOOK.is(next), HTMLButtonElement)?.focus()
+export function useKeySteps(group: RefObject<HTMLElement | null>, { from, to }: KeyRange) {
+  const [stop, setStop] = useState({ key: from, from, to })
+  if (stop.from !== from || stop.to !== to)
+    setStop({ key: stop.key >= from && stop.key <= to ? stop.key : from, from, to })
+  const stopAt = (key: Midi) => setStop({ key, from, to })
+  return {
+    tabStop: stop.key,
+    stopAt,
+    onFocus(event: FocusEvent) {
+      const key = keyOf(event.target)
+      if (key !== null) stopAt(key)
+    },
+    onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey) return
+      const next = MOVES[event.key]?.(keyOf(event.target) ?? stop.key)
+      if (next === undefined) return
+      event.preventDefault()
+      elementIn(group.current, MIDI_HOOK.is(next), HTMLButtonElement)?.focus()
+    },
   }
-  return { tabStop, setTabStop, onKeyDown }
 }

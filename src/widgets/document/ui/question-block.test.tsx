@@ -25,7 +25,7 @@ it('offers another try only once there is something to try again, and keeps the 
           said={{ notes: ['C'] }}
           answer={{
             keys: [C4],
-            marks: new Map([[C4, { tone: 'scale', label: note('C') }]]),
+            marks: new Map([[C4, { tone: 'scale', note: note('C') }]]),
             inOrder: false,
           }}
           listening={false}

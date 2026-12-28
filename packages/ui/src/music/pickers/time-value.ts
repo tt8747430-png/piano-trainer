@@ -9,6 +9,8 @@ export interface WrittenTime {
   readonly hidden?: boolean
 }
 
+export const NONE_BARRED = (): boolean => false
+
 const COMMON_METERS = [
   '2/4',
   '3/4',

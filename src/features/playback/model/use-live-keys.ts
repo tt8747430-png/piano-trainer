@@ -11,14 +11,14 @@ import { useTyping } from './use-typing'
 
 export interface LiveKeysOptions {
   readonly onKeyPress?: ((key: Midi, typed: boolean) => void) | undefined
-  readonly inView?: KeyRange | undefined
+  readonly shows?: KeyRange | undefined
   readonly typing?: 'keys-and-pedal' | 'keys' | 'off' | undefined
 }
 
 export function useLiveKeys({
   sounding,
   onKeyPress,
-  inView,
+  shows,
   typing: types = 'keys-and-pedal',
 }: LiveKeysOptions & { readonly sounding: ReadonlySet<Midi> }) {
   const { typing } = useSettings(selectKeyboard)
@@ -38,7 +38,7 @@ export function useLiveKeys({
     enabled: typingPlays,
     onKey: (key) => play(key, true),
     onKeyUp: letGo,
-    inView: inView ?? soundingRange,
+    shows: shows ?? soundingRange,
   })
   useSpacePedal({ enabled: typingPlays && pedals })
   const { t } = useTranslation('common')
@@ -58,5 +58,5 @@ export function useLiveKeys({
         : new Set([...sounding, ...live, ...held, ...typed.held]),
     [sounding, live, held, typed.held],
   )
-  return { play, letGo, down, letters: typed.letters, inView: typed.inView }
+  return { play, letGo, down, letters: typed.letters, shows: typed.shows }
 }

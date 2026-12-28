@@ -2,7 +2,7 @@ import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { Group, Skeleton } from '@piano/ui'
-import { selectKeyboard, useSettings } from '@/entities/settings'
+import { useDrawnPiano } from '@/features/playback'
 
 export type PendingShape =
   | 'rows'
@@ -148,7 +148,7 @@ function RunShape() {
 }
 
 function KeysShape() {
-  const { view } = useSettings(selectKeyboard)
+  const { view } = useDrawnPiano()
   return (
     <div className="flex flex-col gap-4">
       <Skeleton

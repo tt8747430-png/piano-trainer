@@ -10,10 +10,8 @@ import {
   Quaternion,
   Vector3,
 } from 'three'
-import { isBlackKey, midi, type Midi } from '@piano/music'
-import { KEY, KEY_TILT, keyX } from './keys'
-
-const KEYS: readonly Midi[] = Array.from({ length: 88 }, (_, i) => midi(21 + i))
+import { isBlackKey, PIANO, type Midi } from '@piano/music'
+import { BLACK_KEYS, EVERY_KEY, KEY, KEY_TILT, keyX, WHITE_KEYS } from './keys'
 
 const SLIT = 0.0009
 
@@ -59,12 +57,10 @@ function whiteKeyGeometry() {
 
 export function createKeyboard(): Keyboard {
   const group = new Group()
-  const whites = KEYS.filter((key) => !isBlackKey(key))
-  const blacks = KEYS.filter((key) => isBlackKey(key))
   const ivory = new MeshStandardMaterial({ roughness: 0.42, metalness: 0 })
   const ebony = new MeshStandardMaterial({ roughness: 0.32, metalness: 0 })
-  const white = new InstancedMesh(whiteKeyGeometry(), ivory, whites.length)
-  const black = new InstancedMesh(blackKeyGeometry(), ebony, blacks.length)
+  const white = new InstancedMesh(whiteKeyGeometry(), ivory, WHITE_KEYS.length)
+  const black = new InstancedMesh(blackKeyGeometry(), ebony, BLACK_KEYS.length)
   for (const mesh of [white, black]) {
     mesh.instanceMatrix.setUsage(DynamicDrawUsage)
     mesh.castShadow = true
@@ -72,11 +68,11 @@ export function createKeyboard(): Keyboard {
     group.add(mesh)
   }
   const at = new Map<Midi, { readonly mesh: InstancedMesh; readonly i: number }>([
-    ...whites.map((key, i) => [key, { mesh: white, i }] as const),
-    ...blacks.map((key, i) => [key, { mesh: black, i }] as const),
+    ...WHITE_KEYS.map((key, i) => [key, { mesh: white, i }] as const),
+    ...BLACK_KEYS.map((key, i) => [key, { mesh: black, i }] as const),
   ])
-  const first = keyX(midi(21)) - KEY.width / 2
-  const last = keyX(midi(108)) + KEY.width / 2
+  const first = keyX(PIANO.from) - KEY.width / 2
+  const last = keyX(PIANO.to) + KEY.width / 2
   const across = last - first
   const middle = (first + last) / 2
   const flat = (paint: number) => new MeshStandardMaterial({ color: paint, roughness: 0.8 })
@@ -145,7 +141,7 @@ export function createKeyboard(): Keyboard {
     found.mesh.setColorAt(found.i, paint)
   }
   const rest = new Color(0xffffff)
-  for (const key of KEYS) set(key, 0, rest)
+  for (const key of EVERY_KEY) set(key, 0, rest)
   const commit = () => {
     for (const mesh of [white, black]) {
       mesh.instanceMatrix.needsUpdate = true

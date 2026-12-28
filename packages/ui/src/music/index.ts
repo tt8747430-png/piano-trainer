@@ -15,7 +15,7 @@ export { optionPicture } from './option-picture'
 export { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from './verdict-shape'
 export { usePlayKey } from './use-play-key'
 export {
-  NO_KEYS,
+  NONE_SHOWN,
   PianoKeyboard,
   nameMark,
   scaleFace,
@@ -83,7 +83,6 @@ export { ScoreSkeleton } from './score/ScoreSkeleton'
 export { TempoPicker, type TempoValue } from './pickers/TempoPicker'
 export { PickerCell, PickerGrid } from './pickers/PickerGrid'
 export { GroupsHeaded } from './pickers/groups-headed'
-export { PickerLayoutContext } from './pickers/picker-layout'
 export { type AnswerVerdict, STAFF_HEIGHT, StaffLines, AnswerNotehead } from './AnswerNotehead'
 export { ProgressionField } from './ProgressionField'
 export { RunSummary } from './RunSummary'

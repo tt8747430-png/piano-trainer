@@ -1,4 +1,4 @@
-import { GroupsHeaded, PickerLayoutContext } from '@piano/ui/music'
+import { GroupsHeaded } from '@piano/ui/music'
 import {
   chosenNotes,
   useEditorState,
@@ -224,11 +224,7 @@ function RecentFrom({ category }: { category: PaletteCategory }) {
 }
 
 export function Laid({ children }: { children: ReactNode }) {
-  return (
-    <PaletteAt form="grid">
-      <PickerLayoutContext value="palette">{children}</PickerLayoutContext>
-    </PaletteAt>
-  )
+  return <PaletteAt form="grid">{children}</PaletteAt>
 }
 
 export function Sections() {

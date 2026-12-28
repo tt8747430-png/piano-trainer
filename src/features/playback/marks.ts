@@ -21,11 +21,10 @@ export function practiceMarks(
     .filter((n): n is PerformanceNote => n !== undefined && isAudible(n, options.hands))
     .sort((a, b) => Number(b.hand === 'staff') - Number(a.hand === 'staff'))
   for (const played of notes) {
-    const label = options.received?.includes(played.midi) ? '✓' : played.spelled
     const number = fingers.get(played)
     marks.set(played.midi, {
       tone: played.hand,
-      label,
+      ...(options.received?.includes(played.midi) ? { text: '✓' } : { note: played.spelled }),
       ...(number && played.hand !== 'staff' ? { finger: { hand: played.hand, number } } : {}),
     })
   }
@@ -37,7 +36,7 @@ export function diagramMarks(chord: DiagramChord): KeyMarks {
     chord.keys.flatMap((key, i) => {
       const spelled = chord.notes[i]
       if (!spelled) return []
-      const mark: KeyMark = { tone: key === chord.ring ? 'lh' : 'rh', label: spelled }
+      const mark: KeyMark = { tone: key === chord.ring ? 'lh' : 'rh', note: spelled }
       return [[key, mark] as const]
     }),
   )

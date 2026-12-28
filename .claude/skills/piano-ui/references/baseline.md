@@ -76,7 +76,7 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 
 - MUST use a fixed `z-index` scale (no arbitrary `z-*`)
 
-> **In this repo:** the scale is the `--z-index-*` tokens in `theme.css`: `z-under-dock`, `z-dock`, `z-bar`, `z-layer`, `z-toast`.
+> **In this repo:** the scale is the `--z-index-*` tokens in `theme.css`: `z-raised` (over its neighbours inside one part, which is `isolate`), `z-under-dock`, `z-dock`, `z-bar`, `z-layer`, `z-toast`.
 
 - SHOULD use `size-*` for square elements instead of `w-*` + `h-*`
 

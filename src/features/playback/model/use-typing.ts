@@ -19,15 +19,15 @@ export function useTyping({
   enabled,
   onKey,
   onKeyUp,
-  inView,
+  shows,
 }: {
   enabled: boolean
   onKey: (key: Midi) => void
   onKeyUp?: ((key: Midi) => void) | undefined
-  inView: KeyRange | undefined
+  shows: KeyRange | undefined
 }): {
   letters: ReadonlyMap<Midi, string> | undefined
-  inView: KeyRange | undefined
+  shows: KeyRange | undefined
   held: ReadonlySet<Midi>
 } {
   const [typingC, setTypingC] = useState(TYPING_START)
@@ -53,7 +53,7 @@ export function useTyping({
       event.preventDefault()
       const by = event.code === OCTAVE_UP ? 1 : -1
       setTypingC((c) => moveTypingOctave(c, by))
-      setMovedOver({ view: inView })
+      setMovedOver({ view: shows })
       setTypedOn(true)
       return
     }
@@ -87,10 +87,10 @@ export function useTyping({
   }, [enabled])
 
   const letters = useMemo(() => typingLetters(typingC), [typingC])
-  const followsTyping = enabled && movedOver !== null && sameRange(movedOver.view, inView)
+  const followsTyping = enabled && movedOver !== null && sameRange(movedOver.view, shows)
   return {
     letters: enabled && typedOn ? letters : undefined,
-    inView: followsTyping ? rangeOf([...letters.keys()]) : inView,
+    shows: followsTyping ? rangeOf([...letters.keys()]) : shows,
     held: enabled ? held : NONE,
   }
 }

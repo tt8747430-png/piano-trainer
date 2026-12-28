@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { useSettingsStoreApi } from '@/entities/settings'
 import type { Midi } from '@piano/music'
 import { Button, Choice, Group, KeysIcon, Row, Sheet, type Option } from '@piano/ui'
 import {
@@ -11,7 +11,8 @@ import {
   type ChordLabels,
   type PianoView,
 } from '@piano/ui/lib'
-import { draws3D, usePitchName } from '@piano/ui/music'
+import { usePitchName } from '@piano/ui/music'
+import { useDrawnPiano } from '../model/use-drawn-piano'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { setKeyboard } from '../set-keyboard'
 import { useMidiSummary } from '../use-midi-summary'
@@ -51,13 +52,12 @@ export function PianoSettings<R extends string>({
 }: PianoSettingsProps<R>) {
   const { t } = useTranslation(['player', 'common'])
   const store = useSettingsStoreApi()
-  const { view, hands, angle, namedKeys } = useSettings(selectKeyboard)
-  const drawn = draws3D() ? view : '2d'
+  const { view, has3D, hands, angle, namedKeys } = useDrawnPiano()
   const views: readonly Option<PianoView | 'off'>[] = [...PIANO_VIEWS, 'off' as const].map(
     (each) => ({
       value: each,
       label: t(`pianoSheet.views.${each}`),
-      ...(each === '3d' && !draws3D() ? { reason: t('pianoSheet.no3d') } : {}),
+      ...(each === '3d' && !has3D ? { reason: t('pianoSheet.no3d') } : {}),
     }),
   )
   return (
@@ -66,7 +66,7 @@ export function PianoSettings<R extends string>({
         field
         label={t('pianoSheet.piano')}
         setting="keyboard.view"
-        value={shown ? drawn : 'off'}
+        value={shown ? view : 'off'}
         options={views}
         onChange={(next) => {
           if (next !== 'off') setKeyboard(store, { view: next })
@@ -77,13 +77,13 @@ export function PianoSettings<R extends string>({
         <Row
           as="switch"
           title={t('pianoSheet.hands')}
-          note={t(`pianoSheet.handsNote.${drawn}`)}
+          note={t(`pianoSheet.handsNote.${view}`)}
           setting="keyboard.hands"
           checked={hands}
           onCheckedChange={(on) => setKeyboard(store, { hands: on })}
         />
       ) : null}
-      {shown && drawn === '3d' ? (
+      {shown && view === '3d' ? (
         <Choice
           field
           label={t('pianoSheet.angle')}

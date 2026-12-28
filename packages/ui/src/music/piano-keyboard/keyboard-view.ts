@@ -1,4 +1,4 @@
-import type { KeyGeometry } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 
 export interface ScrollMetrics {
   readonly scrollLeft: number
@@ -49,14 +49,10 @@ export function keepCentre(
   return scrollToCentre(next, (scrollLeft + clientWidth / 2) / scrollWidth)
 }
 
-export function onWhiteEdge(
-  metrics: ScrollMetrics,
-  keys: readonly KeyGeometry[],
-  left: number,
-): number {
+export function onWhiteEdge(metrics: ScrollMetrics, left: number): number {
   const end = Math.max(0, metrics.scrollWidth - metrics.clientWidth)
   if (left >= end) return end
-  const edges = keys
+  const edges = PIANO_LAYOUT.keys
     .filter((key) => !key.black)
     .map((key) => (key.left / 100) * metrics.scrollWidth)
   const nearest = edges.reduce(

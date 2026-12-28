@@ -36,14 +36,6 @@ const sameTempo = (a: SongTempo, b: SongTempo) =>
   a.upTo === b.upTo &&
   a.look === b.look
 
-function within(tempo: SongTempo, meter: Meter): SongTempo {
-  const { low, high } = markRange(tempo.unit, meter)
-  const mark = Math.min(high, Math.max(low, tempo.mark))
-  const upTo =
-    tempo.upTo === null || mark >= high ? null : Math.min(high, Math.max(mark + 1, tempo.upTo))
-  return { ...tempo, mark, upTo }
-}
-
 function Printed({ tempo: { mark, unit, upTo, look } }: { tempo: SongTempo }) {
   return (
     <span className="whitespace-nowrap">
@@ -101,10 +93,10 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
     >
       <TempoPicker
         value={tempo}
-        units={tempoUnitsFor(meter)}
+        beats={tempoUnitsFor(meter).map((each) => ({ unit: each, ...markRange(each, meter) }))}
         {...markRange(tempo.unit, meter)}
         onHear={hearTempo}
-        onChange={(next) => setStaged(within(next, meter))}
+        onChange={setStaged}
       />
       <Choice
         label={t('tempo.shown')}

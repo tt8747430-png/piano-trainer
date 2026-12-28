@@ -39,7 +39,7 @@ export function firstPosition(
       const number = played && fingers.get(played)
       marks.set(key, {
         tone: key % 12 === tonic ? 'tonic' : 'scale',
-        ...(spelled ? { label: spelled } : {}),
+        ...(spelled ? { note: spelled } : {}),
         ...(number ? { finger: { hand, number } } : {}),
       })
     }

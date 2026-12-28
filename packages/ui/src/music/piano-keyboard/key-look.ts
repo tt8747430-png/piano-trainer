@@ -17,11 +17,15 @@ import {
 
 type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale' | 'played'
 
+interface MarkFinger extends KeyFinger {
+  readonly printed?: boolean
+}
+
 export interface KeyMark {
   readonly tone: KeyTone
-  readonly label?: string | SpelledNote | KeyFinger
+  readonly text?: string
   readonly note?: SpelledNote
-  readonly finger?: KeyFinger
+  readonly finger?: MarkFinger
   readonly state?: 'before' | 'missing' | 'pedal'
 }
 
@@ -39,7 +43,7 @@ export interface KeyText {
   readonly shift?: number
   readonly spell?: NoteSpeller
   readonly letters?: ReadonlyMap<Midi, string> | undefined
-  readonly fingers?: boolean
+  readonly hands?: boolean
 }
 
 export type KeyFill = 'white' | 'black' | 'selected' | 'wrong' | KeyTone
@@ -59,7 +63,8 @@ export interface KeyLook {
   readonly letter?: string
 }
 
-export const isRinged = ({ state }: KeyLook): boolean => state === 'missing' || state === 'pedal'
+export const isRinged = ({ state }: Pick<KeyLook, 'state'>): boolean =>
+  state === 'missing' || state === 'pedal'
 
 export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(key)): KeyFill {
   if (states.wrong?.has(key)) return 'wrong'
@@ -85,13 +90,8 @@ export function keyName(
 
 const WRONG_MARK = VERDICT_SHAPE.wrong
 
-const isFinger = (label: KeyMark['label']): label is KeyFinger =>
-  typeof label === 'object' && 'number' in label
-
-function fingerOf(mark: KeyMark | undefined, shown: boolean): KeyFinger | undefined {
-  if (!mark || mark.state) return undefined
-  return isFinger(mark.label) ? mark.label : shown ? mark.finger : undefined
-}
+const fingerOf = (mark: KeyMark | undefined, hands: boolean): KeyFinger | undefined =>
+  !mark?.state && (hands || mark?.finger?.printed) ? mark?.finger : undefined
 
 function labelOf(
   key: Midi,
@@ -100,15 +100,9 @@ function labelOf(
   text: KeyText,
 ): KeyLabel | undefined {
   const spell = text.spell ?? printedNote
-  const said = mark?.label
-  if (mark?.note && isFinger(said)) return { kind: 'mark', text: spell(mark.note) }
-  if (said && !isFinger(said)) {
-    return {
-      kind: 'mark',
-      text: typeof said === 'string' ? said : spell(said),
-      ...(mark?.note ? { note: spell(mark.note) } : {}),
-    }
-  }
+  const note = mark?.note && spell(mark.note)
+  if (mark?.text) return { kind: 'mark', text: mark.text, ...(note ? { note } : {}) }
+  if (note) return { kind: 'mark', text: note }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
   const name = keyName(key, text.namedKeys, text.shift ?? 0, spell)
   return name === undefined ? undefined : { kind: 'name', text: name }
@@ -117,19 +111,19 @@ function labelOf(
 export const toneMark = (
   tone: Pick<Tone, 'role' | 'degree' | 'note'>,
   face: KeyTone = tone.role,
-): KeyMark => ({ tone: face, label: tone.degree, note: tone.note })
+): KeyMark => ({ tone: face, text: tone.degree, note: tone.note })
 
 export const scaleFace = (role: ChordRole): KeyTone => (role === 'root' ? 'tonic' : 'scale')
 
 export const nameMark = (tone: Pick<Tone, 'role' | 'note'>): KeyMark => ({
   tone: tone.role,
-  label: tone.note,
+  note: tone.note,
 })
 
 export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
   const mark = states.marks?.get(key)
   const letter = text.letters?.get(key)
-  const finger = letter === undefined ? fingerOf(mark, text.fingers ?? false) : undefined
+  const finger = letter === undefined ? fingerOf(mark, text.hands ?? false) : undefined
   const label = labelOf(key, mark, states.wrong?.has(key) ?? false, text)
   const alone = letter !== undefined || finger !== undefined
   return {
