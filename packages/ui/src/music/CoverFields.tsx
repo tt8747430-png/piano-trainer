@@ -9,7 +9,7 @@ import { cn } from '../lib/cn'
 import { COVER_PICTURE_ICONS } from './cover-pictures'
 
 const CHOICE =
-  'grid size-12 cursor-pointer place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-quick ease-out hover:border-border active:border-input data-checked:border-chosen-edge [&_svg]:size-5'
+  'grid size-12 cursor-pointer place-items-center rounded-control border-3 border-transparent transition-[border-color] duration-quick ease-out hover:border-foreground/30 data-checked:border-foreground [&_svg]:size-5'
 
 export function CoverFields({
   look,

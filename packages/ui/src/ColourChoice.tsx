@@ -49,7 +49,7 @@ export function ColourChoice<Value extends string>({
             aria-label={colour.label}
             title={colour.label}
             className={cn(
-              'group/colour grid cursor-pointer place-items-center border border-border text-foreground transition-[border-color] duration-quick ease-out hover:border-input data-checked:border-2 data-checked:border-chosen-edge [&_svg]:size-5',
+              'group/colour grid cursor-pointer place-items-center border border-border text-foreground transition-[border-color] duration-quick ease-out hover:border-input data-checked:border-3 data-checked:border-foreground [&_svg]:size-5',
               SIZES[size],
               colour.swatch,
             )}
