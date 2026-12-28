@@ -5,6 +5,7 @@ import { withHidden } from './panels'
 import {
   panelSizesKept,
   panelsHiddenKept,
+  layoutTabsKept,
   personalIdsPerKind,
   playlistPathsMoved,
   practicePathsMoved,
@@ -75,6 +76,7 @@ describe('the views store’s steps', () => {
       hiddenPanels: [],
       panelWindow: null,
       propertiesPlace: 'bottom',
+      layoutTabs: {},
     })
   })
 
@@ -175,4 +177,10 @@ it('carries a save from before panels could be hidden, and reads only a real pla
 it('hides and shows panels without naming one twice', () => {
   expect(withHidden(['notes'], ['notes', 'keys'], true)).toEqual(['notes', 'keys'])
   expect(withHidden(['notes', 'keys'], ['notes'], false)).toEqual(['keys'])
+})
+
+it('carries a save from before a song kept its open layouts, and reads only lists of names', () => {
+  expect(layoutTabsKept({ views: {} })).toEqual({ views: {}, layoutTabs: {} })
+  const saved = savedAt(7, { layoutTabs: { ave: ['score', 4, 'part:s'], hymn: 'score' } })
+  expect(opened(saved).getState().layoutTabs).toEqual({ ave: ['score', 'part:s'] })
 })

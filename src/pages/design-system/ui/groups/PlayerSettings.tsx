@@ -34,6 +34,7 @@ const DUET: ChartPiece = {
 }
 const CAST = written(DUET, 'song')
 const LAID: Pick<Laid, 'layout' | 'beside'> = { layout: 'score', beside: undefined }
+const TABBED: typeof LAID & { open: readonly Laid['layout'][] } = { ...LAID, open: ['score'] }
 type Setup = ComponentProps<typeof AccompanimentSettings>
 const PLAYED = written(arrangePiece(DUET, ownChoice(DUET), catalogPatterns), 'performance')
 
@@ -134,7 +135,7 @@ export function PlayerSettings() {
         </Live>
       </Specimen>
       <Specimen name="ScoreLayouts">
-        <Live start={LAID} wide>
+        <Live start={TABBED} wide>
           {(now, set) => (
             <div className="h-120">
               <ScoreLayouts
@@ -142,7 +143,10 @@ export function PlayerSettings() {
                 layouts={{
                   music: CAST,
                   main: now.layout,
-                  onMain: (layout) => set({ ...now, layout }),
+                  tabs: {
+                    saved: now.open,
+                    onChange: (open, layout) => set({ ...now, open, layout }),
+                  },
                   beside: now.beside,
                   onBeside: (beside) => set({ ...now, beside }),
                 }}

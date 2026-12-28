@@ -32,6 +32,7 @@ import {
   handsApart,
   pressHeld,
   standingPose,
+  standsApart,
   standsOf,
   type Choreography,
   type HandPose,
@@ -242,8 +243,9 @@ export function createStage(
   let now = input
   let size = { width: 1, height: 1 }
   let part: Choreography | null = now.music ? choreograph(now.music.notes) : null
-  let apart = part ? handsApart(part) : 0
   let stands = standsIn(now.states)
+  const apartNow = () => (!now.hands ? 0 : part ? handsApart(part) : standsApart(stands))
+  let apart = apartNow()
   let framing: Framing = frame(size, now.range, apart, now.angle)
   let cameraX = framing.x
   let tilt = PITCH[input.angle]
@@ -503,12 +505,14 @@ export function createStage(
       const notesChanged = next.music?.notes !== before.music?.notes
       if (notesChanged) {
         part = next.music ? choreograph(next.music.notes) : null
-        apart = part ? handsApart(part) : 0
       }
       if (next.states !== before.states) stands = standsIn(next.states, stands)
+      const wasApart = apart
+      if (notesChanged || next.states !== before.states || next.hands !== before.hands)
+        apart = apartNow()
       if (next.names !== before.names) printNames()
       if (
-        notesChanged ||
+        apart !== wasApart ||
         next.range.from !== before.range.from ||
         next.range.to !== before.range.to ||
         next.angle !== before.angle

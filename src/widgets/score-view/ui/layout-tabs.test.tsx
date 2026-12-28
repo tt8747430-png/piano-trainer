@@ -15,13 +15,20 @@ const CHOIR = {
 function Tabs() {
   const [shown, setShown] = useState<LayoutRef>('score')
   const [beside, setBeside] = useState<LayoutRef>()
+  const [saved, setSaved] = useState<readonly string[]>([])
   return (
     <>
       <LayoutTabs
         music={CHOIR}
         voices={{}}
         shown={shown}
-        onShow={setShown}
+        tabs={{
+          saved,
+          onChange: (open, next) => {
+            setSaved(open)
+            setShown(next)
+          },
+        }}
         beside={beside}
         onBeside={setBeside}
       />
@@ -30,23 +37,38 @@ function Tabs() {
   )
 }
 
+const tabs = () => [...document.querySelectorAll('nav a')].map((tab) => tab.textContent)
 const chosen = () => document.querySelector('[aria-current="page"]')?.textContent
 
-it('opens each layout from its tab, and the next and previous one from the keys', async () => {
+async function opened(...names: readonly string[]) {
   await render(
     <ShortcutsProvider>
       <Tabs />
     </ShortcutsProvider>,
   )
-  expect(chosen()).toBe('Full score')
-  await page.getByRole('link', { name: 'Closed score' }).click()
-  expect(chosen()).toBe('Closed score')
+  for (const name of names) {
+    await page.getByRole('button', { name: 'Open a layout' }).click()
+    await page.getByRole('menuitem', { name, exact: true }).click()
+    await expect.poll(chosen).toBe(name)
+    await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
+  }
+}
+
+it('starts with the full score, opens a layout in a tab and steps through the tabs with the keys', async () => {
+  await opened('Soprano', 'Bass')
+  expect(tabs()).toEqual(['Full score', 'Soprano', 'Bass'])
   await userEvent.keyboard('{Alt>}{BracketRight}{/Alt}')
-  await expect.poll(chosen).toBe('Soprano')
-  await userEvent.keyboard(
-    '{Alt>}{BracketLeft}{/Alt}{Alt>}{BracketLeft}{/Alt}{Alt>}{BracketLeft}{/Alt}',
-  )
+  await expect.poll(chosen).toBe('Full score')
+  await userEvent.keyboard('{Alt>}{BracketLeft}{/Alt}')
   await expect.poll(chosen).toBe('Bass')
   const tab = document.querySelector('[aria-current="page"]')?.getBoundingClientRect()
   expect(tab?.right).toBeLessThanOrEqual(window.innerWidth)
+})
+
+it('closes the shown tab onto its neighbour, and never the last one', async () => {
+  await opened('Soprano')
+  await page.getByRole('button', { name: 'Close Soprano' }).click()
+  await expect.poll(chosen).toBe('Full score')
+  expect(tabs()).toEqual(['Full score'])
+  expect(page.getByRole('button', { name: /^Close/ }).elements()).toHaveLength(0)
 })

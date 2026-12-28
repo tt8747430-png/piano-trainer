@@ -100,7 +100,9 @@ it('keeps the names under the diagrams when the room runs short', async () => {
 })
 
 const playedPlace = () => {
-  const place = document.querySelector('[aria-current="step"]')?.getBoundingClientRect()
+  const place = document
+    .querySelector('[aria-current="step"]:not([data-slot="beat-strip"] *)')
+    ?.getBoundingClientRect()
   return { top: place?.top ?? Number.NaN, below: (place?.bottom ?? Number.NaN) - innerHeight }
 }
 

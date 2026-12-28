@@ -101,11 +101,9 @@ export function SongPrint({
             <PrintedLyrics performance={performance} headings={headings} />
           ) : (
             <ChordChart
-              tap="print"
               rowBeats={PRINTED_ROW}
               performance={charted}
               headings={headings}
-              playing={null}
             />
           )}
         </section>

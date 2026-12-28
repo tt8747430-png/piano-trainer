@@ -91,13 +91,9 @@ export {
   STAFF_TEMPO,
   writtenLine,
 } from './model/example-sounds'
-export {
-  PlayableProgression,
-  ProgressionPlayButton,
-  ProgressionPlayRow,
-  ProgressionFunctions,
-  ProgressionStaff,
-} from './ui/PlayableProgression'
+export { ProgressionFunctions } from './ui/ProgressionFunctions'
+export { ProgressionStaff } from './ui/ProgressionStaff'
+export { useProgression, type ProgressionPlayback } from './ui/use-progression'
 export { ScaleExample } from './ui/ScaleExample'
 export { VoicingsExample } from './ui/VoicingsExample'
 export { ScaleChordGrid } from './ui/ScaleChordGrid'

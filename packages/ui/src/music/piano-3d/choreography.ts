@@ -215,6 +215,9 @@ export function standsOf(marks: KeyMarks, side: Hand): readonly Stand[] {
   return stands
 }
 
+export const standsApart = ({ rh, lh }: Partial<Record<Hand, Stand>>): number =>
+  rh && lh ? Math.max(0, handPlace('rh', rh) - handPlace('lh', lh)) : 0
+
 export function standingPose(side: Hand, stand: Stand, down: ReadonlySet<Midi>): HandPose {
   const x = handPlace(side, stand)
   const at = FINGERS.map((finger) => stand.find((each) => each.finger === finger) ?? null)

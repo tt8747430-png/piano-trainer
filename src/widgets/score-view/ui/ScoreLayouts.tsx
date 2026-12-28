@@ -12,14 +12,14 @@ import {
 import { LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
 import { Picker, Button } from '@piano/ui'
-import { LayoutTabs } from './LayoutTabs'
+import { LayoutTabs, type KeptTabs } from './LayoutTabs'
 import { useLaidOut } from './use-laid-out'
 
 export interface SheetLayouts {
   readonly music: LaidOut
   readonly voices?: VoicesShown | undefined
   readonly main: LayoutRef
-  readonly onMain?: ((ref: LayoutRef) => void) | undefined
+  readonly tabs?: KeptTabs | undefined
   readonly beside: LayoutRef | undefined
   readonly onBeside: (ref: LayoutRef | undefined) => void
   readonly onNew?: (() => void) | undefined
@@ -85,9 +85,11 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const room = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(room)
   const main = useLaidOut(layouts.music, layouts.main)
-  const { beside, onMain, music, voices } = layouts
+  const { beside, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
-  const tabs = onMain && (layouts.main !== 'score' || playersOf(music).length > 1)
+  const kept = (layouts.tabs?.saved.length ?? 0) > 1
+  const tabs =
+    kept || layouts.main !== 'score' || playersOf(music).length > 1 ? layouts.tabs : undefined
   if (!tabs && !(beside && laptop)) return mainSheet
   return (
     <div ref={room} className="flex h-full min-h-0">
@@ -97,7 +99,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
             music={music}
             voices={voices}
             shown={layouts.main}
-            onShow={onMain}
+            tabs={tabs}
             beside={beside}
             onBeside={layouts.onBeside}
             onNew={layouts.onNew}

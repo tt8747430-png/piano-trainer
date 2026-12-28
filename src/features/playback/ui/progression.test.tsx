@@ -4,17 +4,44 @@ import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
-import { note } from '@piano/music'
+import { note, type Key } from '@piano/music'
 import { ServicesProvider } from '@/shared/lib/services'
-import { PageToolbarHost } from '@piano/ui'
+import { Button } from '@piano/ui'
 import '@/styles/index.css'
-import { symbolsRow } from '../model/chord-row'
-import {
-  PlayableProgression,
-  ProgressionPlayButton,
-  ProgressionFunctions,
-  ProgressionStaff,
-} from './PlayableProgression'
+import { symbolsRow, type RowChord } from '../model/chord-row'
+import type { MusicSize } from '../model/music-lines'
+import { ProgressionFunctions } from './ProgressionFunctions'
+import { ProgressionStaff } from './ProgressionStaff'
+import { useProgression } from './use-progression'
+
+const silent = () => undefined
+
+function Staff({
+  chords,
+  musicKey,
+  size,
+}: {
+  chords: readonly RowChord[]
+  musicKey?: Key
+  size?: MusicSize
+}) {
+  const progression = useProgression({ chords, onShow: silent })
+  return (
+    <ProgressionStaff progression={progression} musicKey={musicKey} {...(size ? { size } : {})} />
+  )
+}
+
+function Functions({ chords }: { chords: readonly RowChord[] }) {
+  const progression = useProgression({ chords, onShow: silent })
+  return (
+    <>
+      <ProgressionFunctions progression={progression} />
+      <Button pressed={progression.looping} onClick={progression.onLoop}>
+        {'Loop'}
+      </Button>
+    </>
+  )
+}
 
 const { innerWidth, innerHeight } = window
 afterEach(() => page.viewport(innerWidth, innerHeight))
@@ -28,12 +55,7 @@ describe('chords on staves in a lesson', () => {
       >
         <SettingsStoreProvider store={createSettingsStore()}>
           <div style={{ width: 326 }}>
-            <PlayableProgression
-              chords={symbolsRow(['C', 'F', 'G', 'C', 'Eb', 'Ab', 'Bb', 'Eb'])}
-              onShow={() => undefined}
-            >
-              <ProgressionStaff />
-            </PlayableProgression>
+            <Staff chords={symbolsRow(['C', 'F', 'G', 'C', 'Eb', 'Ab', 'Bb', 'Eb'])} />
           </div>
         </SettingsStoreProvider>
       </ServicesProvider>,
@@ -60,13 +82,11 @@ describe('a progression on staves', () => {
       >
         <SettingsStoreProvider store={createSettingsStore()}>
           <div style={{ width: 370 }}>
-            <PlayableProgression
+            <Staff
               chords={symbolsRow(symbols)}
               musicKey={{ tonic: note('C'), minor: true }}
-              onShow={() => undefined}
-            >
-              <ProgressionStaff size="subject" />
-            </PlayableProgression>
+              size="subject"
+            />
           </div>
         </SettingsStoreProvider>
       </ServicesProvider>,
@@ -99,18 +119,12 @@ describe('the steps between the chords of a row', () => {
         services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
       >
         <SettingsStoreProvider store={createSettingsStore()}>
-          <PageToolbarHost>
-            <PlayableProgression
-              chords={[
-                { ...dominant, role: { role: 'tension' } },
-                { ...tonic, role: { role: 'home' } },
-              ]}
-              onShow={() => undefined}
-            >
-              <ProgressionFunctions />
-              <ProgressionPlayButton variant="bar" menu={{ label: 'More', actions: [] }} />
-            </PlayableProgression>
-          </PageToolbarHost>
+          <Functions
+            chords={[
+              { ...dominant, role: { role: 'tension' } },
+              { ...tonic, role: { role: 'home' } },
+            ]}
+          />
         </SettingsStoreProvider>
       </ServicesProvider>,
     )

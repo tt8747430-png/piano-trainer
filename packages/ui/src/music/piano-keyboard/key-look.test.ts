@@ -52,3 +52,21 @@ it('names a missing key inside its ring without painting it as played', () => {
     label: { text: '5', note: 'Sol' },
   })
 })
+
+it('shows the finger beside the note only when the hands are shown', () => {
+  const states = {
+    marks: new Map([
+      [
+        midi(67),
+        { tone: 'rh', label: note('G'), finger: { hand: 'rh', number: 5 } } satisfies KeyMark,
+      ],
+    ]),
+  }
+  const text = { namedKeys: 'c', spell: syllables } as const
+  expect(keyLook(midi(67), states, { ...text, fingers: true })).toMatchObject({
+    fill: 'rh',
+    label: { text: 'Sol' },
+    finger: { hand: 'rh', number: 5 },
+  })
+  expect(keyLook(midi(67), states, text).finger).toBeUndefined()
+})
