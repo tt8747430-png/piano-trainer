@@ -15,8 +15,9 @@ import {
 } from './types'
 
 const ENTRY =
-  'id, kind, title, author_id, saves, published_at, meta, opening:body->lines->0, sectionOpening:body->sections->0->lines->0'
+  'id, kind, title, author_id, saves, published_at, meta, opening:body->lines->0, sectionOpening:body->sections->0->lines->0, opening_hand'
 const LIMIT = 100
+const OPENING_HAND_LENGTH = 600
 
 interface EntryRow {
   readonly id: string
@@ -28,6 +29,7 @@ interface EntryRow {
   readonly meta: Json
   readonly opening: Json
   readonly sectionOpening: Json
+  readonly opening_hand: string | null
 }
 
 interface Around {
@@ -38,6 +40,9 @@ interface Around {
 const builtInAvatar = (avatar: string | null) => (avatar && !avatar.includes('/') ? avatar : null)
 
 const text = (value: Json | undefined) => (typeof value === 'string' ? value : undefined)
+
+const wholeBars = (hand: string) =>
+  hand.length < OPENING_HAND_LENGTH ? hand : hand.slice(0, Math.max(0, hand.lastIndexOf('|')))
 
 function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
   const meta =
@@ -61,6 +66,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
     : []
   const author = authors.get(row.author_id)
   const opening = text(row.opening) ?? text(row.sectionOpening)
+  const openingHand = wholeBars(row.opening_hand ?? '')
   return {
     id: row.id,
     kind: row.kind === 'pattern' ? 'pattern' : 'song',
@@ -71,6 +77,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
     publishedAt: row.published_at,
     rating: ratings.get(row.id) ?? null,
     ...(opening ? { opening } : {}),
+    ...(openingHand ? { openingHand } : {}),
     meta: {
       ...(key && { key }),
       ...(meter && { meter }),

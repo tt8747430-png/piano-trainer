@@ -76,7 +76,7 @@ export {
 } from './model/flows'
 export { focusPiece, splitFlow } from './model/flow-edits'
 export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
-export { HAND_IDS, type HandId } from './model/parse-hands'
+export { HAND_IDS, readOpeningHand, type HandId } from './model/parse-hands'
 export {
   HEADER_FIELDS,
   END_TEXT_MAX,

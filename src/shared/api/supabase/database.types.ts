@@ -211,6 +211,7 @@ export interface Database {
           id: string
           kind: string
           meta: Json
+          opening_hand: string | null
           published_at: string
           saves: number
           size: number | null

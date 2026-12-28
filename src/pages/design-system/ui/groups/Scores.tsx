@@ -371,6 +371,9 @@ export function Scores() {
         <Show title={t('shows.openingNotes')}>
           <ItemPicture picture={{ kind: 'notes', steps: OPENING }} size="card" />
         </Show>
+        <Show title={t('shows.openingOnColour')}>
+          <ItemPicture picture={{ kind: 'opening', opening: TUNE, paint: 'yellow' }} size="card" />
+        </Show>
         <Show title={t('shows.wide')} wide>
           <div className="w-72">
             <ItemPicture

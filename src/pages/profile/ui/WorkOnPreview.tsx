@@ -1,4 +1,5 @@
-import { Group, Row } from '@piano/ui'
+import { Group, IconTile, Row } from '@piano/ui'
+import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +15,6 @@ import {
 import { CUSTOM } from '@/features/trainer'
 import { cn } from '@piano/ui/lib'
 import { skillOf } from '@piano/music'
-import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileSection } from './ProfileSection'
 
 const SHOWN_PER_KIND = 3
@@ -92,7 +92,7 @@ function WeakRow({ weak }: { weak: WeakSkill }) {
 }
 
 export function WorkOnPreview() {
-  const { t } = useTranslation('account')
+  const { t } = useTranslation(['account', 'quiz'])
   const answers = useProgress(selectAllAnswers)
   const groups = useMemo(() => byKind(weakestSkills(answers)), [answers])
   return (
@@ -103,7 +103,23 @@ export function WorkOnPreview() {
     >
       {groups.length === 0 ? (
         <Group>
-          <ProfileEmpty text={t('profile.workOn.none', { after: WEAK_AFTER })} />
+          <p className="px-4 pt-4 pb-2 text-sm/[1.45] text-pretty text-muted-foreground">
+            {t('profile.workOn.none', { after: WEAK_AFTER })}
+          </p>
+          <Row
+            as="link"
+            mark={<IconTile {...PAGE_TILES.chords} size="large" />}
+            title={t('quiz:trainers.chords')}
+            render={<Link to="/practice/trainer/$trainerId" params={{ trainerId: 'chords' }} />}
+          />
+          <Row
+            as="link"
+            mark={<IconTile {...PAGE_TILES.scales} size="large" />}
+            title={t('quiz:trainers.build-scale')}
+            render={
+              <Link to="/practice/trainer/$trainerId" params={{ trainerId: 'build-scale' }} />
+            }
+          />
         </Group>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-x-8">

@@ -49,7 +49,7 @@ export function BadgePage() {
       <ScreenHeader column="always" title={name} back={<BackButton />} />
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
-          <BadgeMark tier={badge.tier} size="hero" />
+          <BadgeMark id={id} tier={badge.tier} size="hero" />
           <p className="font-sans text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {badge.tier
@@ -85,7 +85,7 @@ export function BadgePage() {
                     i > badge.earned && 'opacity-45',
                   )}
                 >
-                  <BadgeMark tier={tier} size="tier" />
+                  <BadgeMark id={id} tier={tier} size="tier" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-semibold">{t(`profile.badges.tiers.${tier}`)}</span>
                     <span className="text-sm text-pretty text-muted-foreground">

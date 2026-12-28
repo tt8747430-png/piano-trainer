@@ -41,7 +41,7 @@ export const GROUPS = {
   tools: ['Toolbar', 'ToolButton', 'ResizeHandle', 'DragHandle'],
   filters: ['FilteredSearch'],
   lists: ['ReorderableList', 'AddItemButton'],
-  music: ['PianoKeyboard', 'KeyDiagram', 'ChordDiagram', 'ChordSymbol'],
+  music: ['PianoKeyboard', 'KeyDiagram', 'WeekKeys', 'ChordDiagram', 'ChordSymbol'],
   chords: [
     'ChordFunctionTiles',
     'ProgressionField',

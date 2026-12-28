@@ -3,6 +3,7 @@ import {
   KeyDiagram,
   PianoKeyboard,
   ChordDiagram,
+  WeekKeys,
   type DrawnChord,
   type KeyMark,
 } from '@piano/ui/music'
@@ -11,6 +12,16 @@ import { midi, note, type Midi } from '@piano/music'
 import { Show, Specimen } from '../Specimen'
 
 const CHORD = [60, 64, 67, 71].map(midi)
+const WEEK = [4, 0, 12, 7, 0, 10, 6]
+const weekOf = (minutes: readonly number[]) =>
+  minutes.map((played, at) => ({
+    id: String(at),
+    letter: String(at + 1),
+    said: String(played),
+    figure: played > 0 ? String(played) : null,
+    share: played / 10,
+    today: at === 6,
+  }))
 const RANGE = { from: midi(60), to: midi(83) }
 
 const C_CHORD: DrawnChord = {
@@ -89,6 +100,14 @@ export function Music() {
         <Show title={t('shows.inARow')}>
           <KeyDiagram keys={CHORD} marks="filled" />
           <KeyDiagram keys={CHORD} marks="filled" sounding />
+        </Show>
+      </Specimen>
+      <Specimen name="WeekKeys">
+        <Show title={t('shows.weekPlayed')}>
+          <WeekKeys days={weekOf(WEEK)} className="w-80" />
+        </Show>
+        <Show title={t('shows.weekEmpty')}>
+          <WeekKeys days={weekOf(WEEK.map(() => 0))} className="w-80" />
         </Show>
       </Specimen>
       <Specimen name="ChordDiagram">

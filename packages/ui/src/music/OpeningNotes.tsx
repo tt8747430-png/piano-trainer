@@ -81,7 +81,8 @@ function placed(onsets: readonly OpeningOnset[], from: number, widest: number) {
     return here
   })
   const fitting = row.filter((onset, at) => at === 0 || onset.x + EDGE <= widest)
-  return { row: fitting, width: (fitting.at(-1)?.x ?? from) + EDGE }
+  const last = fitting.at(-1)
+  return { row: fitting, width: last ? last.x + EDGE : widest }
 }
 
 function stemGroups(row: readonly PlacedOnset[]): StemGroup[] {

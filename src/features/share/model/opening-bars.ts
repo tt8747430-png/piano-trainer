@@ -21,7 +21,7 @@ export function openingBars(entry: Pick<PublicEntry, 'opening' | 'meta'>): strin
       chartOf({ id: 'opening', kind: 'song', ...song.music, title: song.title }).sections[0]
         ?.systems ?? []
     const bars = (system ?? []).slice(0, CARD_BARS).map((bar) => bar.chords.map(chordSymbol))
-    return bars.length > 0 ? bars : null
+    return bars.some((bar) => bar.length > 0) ? bars : null
   } catch {
     return null
   }

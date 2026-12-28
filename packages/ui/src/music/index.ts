@@ -77,6 +77,8 @@ export { type AnswerVerdict, STAFF_HEIGHT, StaffLines, AnswerNotehead } from './
 export { ProgressionField } from './ProgressionField'
 export { RunSummary } from './RunSummary'
 export { OpeningNotes, type Opening, type OpeningOnset } from './OpeningNotes'
+export { openingNotesOf } from './opening-notes-of'
+export { WeekKeys, type WeekKey } from './WeekKeys'
 export { ItemPicture, type ItemPictureOf, type ItemPictureSize } from './ItemPicture'
 export { COVER_PICTURE_ICONS } from './cover-pictures'
 export { CoverFields } from './CoverFields'

@@ -43,6 +43,7 @@ export const NOTE_TOKEN = /^([^/@[\]]+)\/([^/@[\]]+)(?:@([^[\]]+))?(?:\[([^\]]*)
 
 type Fail = (problem: string) => never
 
+const MARKS = /\[[^\]]*\]/g
 const VOICE_TOKEN = /^v(\d):/
 export const voiceToken = (voice: OtherVoice): string => `v${voice}:`
 
@@ -225,4 +226,42 @@ export function parseHands(
     if (notes.some((bar) => bar !== null)) read[hand] = notes
   }
   return read
+}
+
+export interface OpeningHand {
+  readonly clef: Clef | null
+  readonly bars: readonly { readonly startTick: Tick }[]
+  readonly notes: readonly HandNote[]
+}
+
+export function readOpeningHand(text: string, barTicks: Tick): OpeningHand | null {
+  const fail: Fail = (problem) => {
+    throw new ContentError('opening', {}, problem)
+  }
+  try {
+    const read = text
+      .replace(MARKS, '')
+      .split('|')
+      .map((written) => {
+        const { clef, rest } = splitClef(written.trim())
+        const bar = { ticks: Infinity, position: {} }
+        return {
+          clef: CLEFS.find((each) => each === clef),
+          notes: rest === '-' ? [] : readBar(rest, bar, 'rh', fail, []),
+        }
+      })
+    const first = read.findIndex(({ notes }) => notes.length > 0)
+    if (first < 0) return null
+    const played = read.slice(first)
+    return {
+      clef: read.slice(0, first + 1).findLast(({ clef }) => clef)?.clef ?? null,
+      bars: played.map((_, at) => ({ startTick: at * barTicks })),
+      notes: played.flatMap(({ notes }, at) =>
+        notes.map((note) => ({ ...note, startTick: at * barTicks + note.startTick })),
+      ),
+    }
+  } catch (error) {
+    if (error instanceof ContentError) return null
+    throw error
+  }
 }

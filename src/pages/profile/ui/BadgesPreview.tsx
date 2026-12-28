@@ -14,7 +14,7 @@ export function BadgeRow({ badge }: { badge: Badge }) {
   return (
     <Row
       as="link"
-      mark={<BadgeMark tier={badge.tier} />}
+      mark={<BadgeMark id={badge.id} tier={badge.tier} />}
       title={t(`profile.badges.names.${badge.id}`)}
       detail={standing(badge)}
       render={<Link to="/profile/badges/$badgeId" params={{ badgeId: badge.id }} />}

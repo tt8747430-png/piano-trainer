@@ -1,7 +1,42 @@
-import { Check, Lock, Star } from 'lucide-react'
-import type { Tier } from '@/entities/progress'
+import {
+  BookOpenText,
+  CalendarDays,
+  Flame,
+  Globe,
+  GraduationCap,
+  KeyboardMusic,
+  Library,
+  Mic,
+  Music,
+  Target,
+  type LucideIcon,
+} from 'lucide-react'
+import type { BadgeId, MilestoneId, Tier } from '@/entities/progress'
 import { cn } from '@piano/ui/lib'
-import { PAINT } from '@piano/ui'
+import { PAINT, type Paint } from '@piano/ui'
+import { ScaleIcon } from '@piano/ui/music'
+
+interface Sign {
+  readonly icon: LucideIcon
+  readonly paint: Paint
+}
+
+const BADGE_SIGN: Readonly<Record<BadgeId, Sign>> = {
+  streak: { icon: Flame, paint: 'sand' },
+  repertoire: { icon: Music, paint: 'sky' },
+  lessons: { icon: BookOpenText, paint: 'yellow' },
+  scales: { icon: ScaleIcon, paint: 'lilac' },
+  devotion: { icon: CalendarDays, paint: 'grass' },
+  library: { icon: Library, paint: 'sky' },
+}
+
+const MILESTONE_SIGN: Readonly<Record<MilestoneId, Sign>> = {
+  'first-lesson': { icon: GraduationCap, paint: 'yellow' },
+  'first-recording': { icon: Mic, paint: 'sand' },
+  'first-published': { icon: Globe, paint: 'sky' },
+  'first-midi': { icon: KeyboardMusic, paint: 'lilac' },
+  'perfect-take': { icon: Target, paint: 'grass' },
+}
 
 const MEDAL: Readonly<Record<Tier, string>> = {
   bronze: 'bg-medal-bronze',
@@ -22,14 +57,17 @@ const TILE = {
 } as const
 
 export function BadgeMark({
+  id,
   tier,
   locked = false,
   size = 'row',
 }: {
+  id: BadgeId
   tier: Tier | null
   locked?: boolean
   size?: keyof typeof SIZE
 }) {
+  const { icon: Icon, paint } = BADGE_SIGN[id]
   return (
     <span
       aria-hidden
@@ -39,37 +77,35 @@ export function BadgeMark({
         SIZE[size],
         tier
           ? cn('text-paper', MEDAL[tier])
-          : 'bg-muted text-muted-foreground shadow-none ring-2 ring-border ring-inset',
+          : cn('shadow-none', PAINT[paint].fill, PAINT[paint].ink),
         locked && 'opacity-45',
       )}
     >
-      <Star className="fill-current stroke-0" />
+      <Icon />
     </span>
   )
 }
 
 export function MilestoneMark({
+  id,
   earned,
   size = 'row',
 }: {
+  id: MilestoneId
   earned: boolean
   size?: keyof typeof TILE
 }) {
+  const { icon: Icon, paint } = MILESTONE_SIGN[id]
   return (
     <span
       aria-hidden
       className={cn(
         'grid shrink-0 place-items-center',
         TILE[size],
-        earned
-          ? cn(PAINT.grass.fill, PAINT.grass.ink)
-          : cn(
-              'bg-muted text-muted-foreground',
-              size === 'hero' && 'ring-2 ring-border ring-inset',
-            ),
+        earned ? cn(PAINT[paint].full, 'text-ink') : cn(PAINT[paint].fill, PAINT[paint].ink),
       )}
     >
-      {earned ? <Check strokeWidth={2.6} /> : <Lock />}
+      <Icon />
     </span>
   )
 }

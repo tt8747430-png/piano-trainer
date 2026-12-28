@@ -5,6 +5,7 @@ import { Avatar } from '../Avatar'
 import { cn } from '../lib/cn'
 import { PAINT, type Paint } from '../paint'
 import { ChordSymbol } from './ChordSymbol'
+import { OpeningNotes, type Opening } from './OpeningNotes'
 import { NotesDrawing, PagesDrawing } from './item-picture-drawings'
 import { ROLE_PAINT } from './role-paint'
 
@@ -14,6 +15,7 @@ export type ItemPictureOf =
   | { readonly kind: 'pages'; readonly paint: Paint }
   | { readonly kind: 'functions'; readonly chords: readonly Numeral[]; readonly minor: boolean }
   | { readonly kind: 'notes'; readonly steps: readonly number[] }
+  | { readonly kind: 'opening'; readonly opening: Opening; readonly paint: Paint }
   | {
       readonly kind: 'chords'
       readonly bars: readonly (readonly string[])[] | null
@@ -42,6 +44,7 @@ export type ItemPictureSize = keyof typeof SIZE
 
 const FILL_TEXT = 'text-[max(1rem,20cqi)]'
 const MOSAIC = 4
+const OPENING_SPACES = { wide: 17, tile: 9 } as const
 
 function fillOf(picture: ItemPictureOf): string | undefined {
   switch (picture.kind) {
@@ -52,6 +55,8 @@ function fillOf(picture: ItemPictureOf): string | undefined {
     case 'notes':
     case 'drawn':
       return undefined
+    case 'opening':
+      return cn(PAINT[picture.paint].full, 'text-ink picture-edge')
     case 'word':
       return cn(PAINT[picture.paint].fill, 'text-foreground')
     default:
@@ -119,6 +124,10 @@ function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureS
       return <FunctionBars chords={picture.chords} minor={picture.minor} />
     case 'notes':
       return <NotesDrawing steps={picture.steps} />
+    case 'opening':
+      return (
+        <OpeningNotes opening={picture.opening} spaces={OPENING_SPACES[wide ? 'wide' : 'tile']} />
+      )
     case 'chords': {
       const first = picture.bars?.[0]?.[0]
       if (!picture.bars || !first) return <AudioWaveform className={iconSize} />

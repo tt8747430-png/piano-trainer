@@ -13,7 +13,7 @@ export function MilestoneRow({ id, day }: { id: MilestoneId; day: string | null 
   return (
     <Row
       as="link"
-      mark={<MilestoneMark earned={day !== null} />}
+      mark={<MilestoneMark id={id} earned={day !== null} />}
       title={
         day ? (
           t(`profile.achievements.names.${id}`)

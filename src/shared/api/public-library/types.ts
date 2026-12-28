@@ -43,6 +43,7 @@ export interface PublicEntry {
   readonly publishedAt: string
   readonly rating: PublicRating | null
   readonly opening?: string
+  readonly openingHand?: string
   readonly meta: {
     readonly key?: string
     readonly meter?: string

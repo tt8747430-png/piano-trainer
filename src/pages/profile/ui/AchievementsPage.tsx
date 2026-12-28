@@ -84,7 +84,7 @@ export function AchievementPage() {
       <ScreenHeader column="always" title={name} back={<BackButton />} />
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
-          <MilestoneMark earned={day !== null} size="hero" />
+          <MilestoneMark id={achievementId} earned={day !== null} size="hero" />
           <p className="font-sans text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {day
