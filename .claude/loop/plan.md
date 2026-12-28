@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-one-chosen] One chosen look
-- Reached: watch list done; searching hand-made chosen looks
-- Checklist: One chosen look everywhere
-- Steps: Find every hand-made chosen look (0%); Move them to the shared look (0%); Check day and night (0%); Commit and push (0%)
+- Item: [ds-states] Loading, empty, error and offline states
+- Reached: chosen look done; photographing skeletons and empty states
+- Checklist: Check loading and empty states
+- Steps: See every skeleton beside its page (0%); See empty, error and offline states (0%); Fix what looks off (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-one-chosen] Every chosen, current or pressed thing uses the one shared chosen look (the glossary's letter is black, others may differ)
+- [ ] [ds-states] Loading, empty, error and offline states on the new design system: every page's skeleton and empty state seen, day and night, phone and laptop
 
 ## Parked
 
