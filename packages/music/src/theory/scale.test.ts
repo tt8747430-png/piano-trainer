@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import { keySymbol } from './key'
 import { note, noteName } from './note'
 import { pitchClass } from './pitch'
-import { SCALE_KINDS, scaleKindName, scaleNameAfterRoot, spellInKey, spellScale } from './scale'
+import {
+  relativeKey,
+  SCALE_KINDS,
+  scaleKindName,
+  scaleNameAfterRoot,
+  spellInKey,
+  spellScale,
+} from './scale'
 import { keyNamed } from './testing'
 
 describe('the scales', () => {
@@ -26,6 +34,22 @@ describe('the scales', () => {
         .map((tone) => noteName(tone.note))
         .join(' '),
     ).toBe(notes)
+  })
+})
+
+describe('the relative of a key has its signature and the other mode', () => {
+  it.each([
+    ['C', 'Am'],
+    ['Am', 'C'],
+    ['E♭', 'Cm'],
+    ['F#m', 'A'],
+    ['F lydian', 'Am'],
+    ['G mixolydian', 'Am'],
+    ['D dorian', 'C'],
+    ['B locrian', 'C'],
+    ['A dorian', 'G'],
+  ])('%s: %s', (key, relative) => {
+    expect(keySymbol(relativeKey(keyNamed(key)))).toBe(relative)
   })
 })
 

@@ -73,12 +73,29 @@ function styledLetters(letters: string, raised: string, print: ChordPrint): stri
   return letters
 }
 
+const MAJOR_SEVENTH_IN_BRACKETS = /^\(maj(?=\d)/
+
 export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): SymbolParts {
   const parts = symbolParts(symbol)
+  const { root, letters, raised } = printedAbove(parts, print)
+  return { root, letters, raised, bass: printedBelow(parts.bass, print) }
+}
+
+function printedBelow(bass: string, print: ChordPrint): string {
+  if (!/^\/[A-G]/.test(bass)) return bass
+  const { root, letters, raised } = printedAbove(symbolParts(bass.slice(1)), print)
+  return `/${root}${letters}${raised}`
+}
+
+function printedAbove(parts: SymbolParts, print: ChordPrint): SymbolParts {
   const flatFive = FLAT_FIVE_EXTENSION.exec(parts.raised)
   if (print.halfDiminished === 'ø' && isOf(MINORS, parts.letters) && flatFive)
     return { ...parts, letters: 'ø', raised: `${flatFive[1] ?? ''}${flatFive[2] ?? ''}` }
-  return { ...parts, letters: styledLetters(parts.letters, parts.raised, print) }
+  return {
+    ...parts,
+    letters: styledLetters(parts.letters, parts.raised, print),
+    raised: parts.raised.replace(MAJOR_SEVENTH_IN_BRACKETS, `(${print.majorSeventh}`),
+  }
 }
 
 const NUMERAL_ROOT = /^[♭♯]?(?:VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)/
@@ -116,12 +133,10 @@ export function readQualitySuffix(suffix: string): ChordKind | null {
 const ROOT_LENGTHS = [3, 2, 1]
 
 function rootAndQuality(text: string): Chord | null {
-  for (const length of ROOT_LENGTHS) {
-    const root = parseNoteName(text.slice(0, length))
-    const quality = readQualitySuffix(text.slice(length))
-    if (root && quality) return { root, quality }
-  }
-  return null
+  const length = ROOT_LENGTHS.find((each) => parseNoteName(text.slice(0, each)))
+  const root = parseNoteName(text.slice(0, length))
+  const quality = readQualitySuffix(text.slice(length))
+  return root && quality ? { root, quality } : null
 }
 
 function overAnother(symbol: string, slash: number): Chord | null {

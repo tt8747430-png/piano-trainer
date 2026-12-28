@@ -142,6 +142,14 @@ function alterationsOf(parts: ChordParts): readonly Alteration[] {
   return parts.triad === 'aug' ? dominant.filter((each) => each !== 'b13') : dominant
 }
 
+const WRITTEN_ALTERATIONS: Readonly<Partial<Record<Triad, readonly Alteration[]>>> = {
+  maj: ['s9'],
+  aug: ['s9'],
+}
+
+const writtenAlterations = ({ triad, size, seventh }: ChordParts): readonly Alteration[] =>
+  size > 5 && seventh === 'major' ? (WRITTEN_ALTERATIONS[triad] ?? []) : []
+
 const paired =
   <T>(pairs: readonly (readonly [T, T])[]) =>
   (a: T, b: T): boolean =>
@@ -200,7 +208,7 @@ export function fitParts(parts: ChordParts): ChordParts {
   )
   const noFifth = parts.noFifth === true && OMITS_FIFTH.includes(parts.triad)
   const fitted = { triad: parts.triad, size, seventh, added, alterations: [] }
-  const offered = alterationsOf(fitted).filter(
+  const offered = [...alterationsOf(fitted), ...writtenAlterations(fitted)].filter(
     (each) => !(noFifth && (each === 'b5' || each === 's5')),
   )
   const alterations = firstKept(
@@ -295,12 +303,33 @@ function ruleSuffix(parts: ChordParts): string {
 
 function fullSuffix(parts: ChordParts): string {
   if (parts.size === 5) return triadRuleSuffix(parts)
-  const named = seventhName([
-    ...triadSemitones(parts.triad),
-    INTERVALS[SEVENTH_INTERVAL[parts.seventh]].semitones,
-  ])
+  const named = seventhName([...triadSemitones(parts.triad), semitonesOf(parts.seventh)])
   const { trail, altered } = alteredSuffix(parts, named.trail)
   return withAddedTones(`${named.lead}${highestNatural(parts)}${trail}${altered}`, parts.added)
+}
+
+const semitonesOf = (seventh: Seventh): number => INTERVALS[SEVENTH_INTERVAL[seventh]].semitones
+
+const STACKED_NINTHS: ReadonlyMap<
+  number | undefined,
+  Pick<ChordParts, 'size' | 'alterations'>
+> = new Map([
+  [undefined, { size: 7, alterations: [] }],
+  [INTERVALS.M9.semitones, { size: 9, alterations: [] }],
+  [INTERVALS.m9.semitones, { size: 7, alterations: ['b9'] }],
+  [INTERVALS.A9.semitones, { size: 7, alterations: ['s9'] }],
+])
+
+export function partsOfThirds(tones: readonly { readonly semitones: number }[]): ChordParts {
+  const [, third, fifth, top, ninth] = tones.map((tone) => tone.semitones)
+  const triad = TRIADS.find((each) => triadSemitones(each).join() === [third, fifth].join())
+  const seventh = SEVENTHS.find((each) => semitonesOf(each) === top)
+  const above = STACKED_NINTHS.get(ninth)
+  if (!triad || !above || (top !== undefined && !seventh))
+    throw new RangeError(`No chord is named by ${[third, fifth, top, ninth].join(' ')}`)
+  return seventh
+    ? { triad, seventh, added: [], ...above }
+    : { triad, size: 5, seventh: DEFAULT_SEVENTH, added: [], alterations: [] }
 }
 
 export function partsSuffix(parts: ChordParts): string {
