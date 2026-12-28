@@ -9,7 +9,7 @@ const TRACK =
   'flex w-fit shrink-0 items-center rounded-control bg-muted p-1 has-[input:focus]:inset-ring-2 has-[input:focus]:inset-ring-primary large-text:max-w-full'
 
 const BUTTON =
-  'relative grid h-9 w-10 shrink-0 place-items-center rounded-inner border border-border bg-card text-foreground reacts after:absolute after:-inset-1 disabled:border-transparent disabled:bg-transparent disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'
+  'relative grid h-9 w-10 shrink-0 place-items-center rounded-inner border border-border bg-card text-foreground reacts after:absolute after:-inset-1 disabled:border-transparent disabled:bg-transparent disabled:text-muted-foreground/50 aria-disabled:border-transparent aria-disabled:bg-transparent aria-disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'
 
 const VALUE = 'text-center text-base font-semibold tabular-nums'
 
@@ -59,10 +59,17 @@ export function Stepper<V extends StepperValue>({
   )
 }
 
-const stepButton = (by: -1 | 1): ComponentProps<'button'> => ({
-  className: BUTTON,
-  children: by < 0 ? <Minus aria-hidden /> : <Plus aria-hidden />,
-})
+function StepButton({
+  by,
+  disabled = false,
+  ...press
+}: { by: -1 | 1 } & Omit<ComponentProps<'button'>, 'type' | 'className' | 'children'>) {
+  return (
+    <button {...press} type="button" aria-disabled={disabled || undefined} className={BUTTON}>
+      {by < 0 ? <Minus aria-hidden /> : <Plus aria-hidden />}
+    </button>
+  )
+}
 
 function ListStepper<V extends StepperValue>({
   label,
@@ -77,14 +84,13 @@ function ListStepper<V extends StepperValue>({
   const button = (by: -1 | 1) => {
     const next = values[at + by]
     return (
-      <button
-        type="button"
+      <StepButton
+        by={by}
         aria-label={by < 0 ? less : more}
         disabled={next === undefined}
         onClick={() => {
           if (next !== undefined) onChange(next)
         }}
-        {...stepButton(by)}
       />
     )
   }
@@ -115,7 +121,7 @@ function NumberStepper({
   return (
     <NumberField.Root {...field}>
       <NumberField.Group aria-label={label} className={TRACK}>
-        <NumberField.Decrement aria-label={less} {...stepButton(-1)} />
+        <NumberField.Decrement aria-label={less} render={<StepButton by={-1} />} />
         <span
           className={cn(
             'group/value relative grid place-items-center *:[grid-area:1/1]',
@@ -148,7 +154,7 @@ function NumberStepper({
             </span>
           ) : null}
         </span>
-        <NumberField.Increment aria-label={more} {...stepButton(1)} />
+        <NumberField.Increment aria-label={more} render={<StepButton by={1} />} />
       </NumberField.Group>
     </NumberField.Root>
   )

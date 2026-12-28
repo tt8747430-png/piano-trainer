@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { Stepper } from '@piano/ui'
@@ -50,4 +50,46 @@ it('steps through a list and stops at its ends', async () => {
   await less.click()
   await expect.element(page.getByText('Off')).toBeVisible()
   await expect.element(less).toBeDisabled()
+})
+
+it.each([<Goal key="list" />, <Tempo key="number" />])(
+  'keeps the focus on its button at the end',
+  async (stepper) => {
+    await render(stepper)
+    const more = page.getByRole('button').last()
+    more.element().focus()
+    for (let press = 0; press < 50; press++) await userEvent.keyboard('{Enter}')
+    await expect.element(more).toBeDisabled()
+    await expect.element(more).toHaveFocus()
+  },
+)
+
+it.each([
+  { step: 0.1, start: 0.6, keys: '{ArrowUp}', said: [0.7] },
+  { step: 0.1, start: 1, keys: '{Shift>}{ArrowUp}{/Shift}', said: [2] },
+  { step: 0.25, start: 0.5, keys: '{ArrowDown}', said: [0.25] },
+  { step: 1, start: 7, keys: '{ArrowUp}{ArrowUp}', said: [8, 9] },
+  { step: 5, start: 60, keys: '{Shift>}{ArrowUp}{/Shift}', said: [110] },
+])('from $start by $step, $keys gives $said', async ({ step, start, keys, said }) => {
+  const onChange = vi.fn<(value: number) => void>()
+  function Steps() {
+    const [value, setValue] = useState(start)
+    return (
+      <Stepper
+        label="Steps"
+        value={value}
+        min={0}
+        max={200}
+        step={step}
+        onChange={(next) => {
+          onChange(next)
+          setValue(next)
+        }}
+      />
+    )
+  }
+  await render(<Steps />)
+  await page.getByRole('textbox', { name: 'Steps' }).click()
+  await userEvent.keyboard(keys)
+  expect(onChange.mock.calls).toEqual(said.map((value) => [value]))
 })
