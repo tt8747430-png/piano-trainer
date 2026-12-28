@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { KeyPicker, NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/entities/lesson'
@@ -49,7 +49,11 @@ export function VoicingsFields({
   const { satb: _satb, ...unnamed } = block
   return (
     <>
-      <KeyPicker value={block.key ?? C_MAJOR} onChange={(key) => onChange({ ...block, key })} />
+      <MusicPicker
+        picks="key"
+        value={block.key ?? C_MAJOR}
+        onChange={(key) => onChange({ ...block, key })}
+      />
       <Row
         as="switch"
         title={t('edit.doc.satb')}
@@ -209,7 +213,8 @@ export function LinkFields({
         />
       ) : target.opens === 'scales' ? (
         <>
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('learn:edit.doc.root')}
             value={target.root}
             onChange={(root) => go({ ...target, root })}
@@ -225,9 +230,10 @@ export function LinkFields({
           />
         </>
       ) : target.opens === 'key' ? (
-        <KeyPicker value={target.key} onChange={(key) => go({ ...target, key })} />
+        <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
       ) : target.opens === 'intervals' ? (
-        <NotePicker
+        <MusicPicker
+          picks="note"
           label={t('learn:edit.doc.root')}
           value={target.root ?? C_MAJOR.tonic}
           onChange={(root) => go({ ...target, root })}
@@ -242,7 +248,7 @@ export function LinkFields({
             autoCapitalize="off"
             onChange={(numerals) => go({ ...target, numerals })}
           />
-          <KeyPicker value={target.key} onChange={(key) => go({ ...target, key })} />
+          <MusicPicker picks="key" value={target.key} onChange={(key) => go({ ...target, key })} />
         </>
       ) : null}
     </>

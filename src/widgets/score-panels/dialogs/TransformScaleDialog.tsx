@@ -1,4 +1,4 @@
-import { NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleNameAfterRoot } from '@/shared/i18n'
@@ -26,7 +26,8 @@ function ScaleRow({
   return (
     <Field label={label}>
       <div className="flex gap-2">
-        <NotePicker
+        <MusicPicker
+          picks="note"
           look="bare"
           label={t('editor:transformScale.root', { scale: label })}
           value={scale.root}

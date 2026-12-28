@@ -1,4 +1,4 @@
-import { KeysChecklist } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -191,7 +191,9 @@ export function TrainerSetup({
           />
         ) : null}
         {fields.has('roots') ? (
-          <KeysChecklist
+          <MusicPicker
+            picks="keys"
+            look="row"
             label={t('quiz:choice.keys')}
             value={orOwn(readList(view.roots, CUSTOM_CHOICES.roots), CUSTOM_OWN.roots).map(
               (root) => ({ tonic: noteFromParam(root), minor: false }),

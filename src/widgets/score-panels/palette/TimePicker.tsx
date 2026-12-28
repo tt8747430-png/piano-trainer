@@ -1,4 +1,4 @@
-import { TimeSignaturePicker, type WrittenTime } from '@piano/ui/music'
+import { MusicPicker, type WrittenTime } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import {
   meterBar,
@@ -56,5 +56,14 @@ function useTimeAt() {
 
 export function TimePicker({ after }: { after?: ReactNode }) {
   const { written, barred, write } = useTimeAt()
-  return <TimeSignaturePicker value={written} onChange={write} barred={barred} after={after} />
+  return (
+    <MusicPicker
+      picks="time"
+      look="open"
+      value={written}
+      onChange={write}
+      barred={barred}
+      after={after}
+    />
+  )
 }

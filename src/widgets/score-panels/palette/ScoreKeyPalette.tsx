@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { sameKey, type Key } from '@piano/music'
-import { KeyPicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useScoreEditorContext, useKeyAt, useSignatureFrom } from '@/features/edit-score'
 
 export function ScoreKeyPalette({ after }: { after?: ReactNode }) {
@@ -12,5 +12,5 @@ export function ScoreKeyPalette({ after }: { after?: ReactNode }) {
     actions.dispatch(
       song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
     )
-  return <KeyPicker look="open" value={key} onChange={choose} after={after} atonal />
+  return <MusicPicker picks="key" look="open" value={key} onChange={choose} after={after} atonal />
 }

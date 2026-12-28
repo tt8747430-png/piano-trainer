@@ -11,11 +11,6 @@ const KEYS_FOR: Readonly<Record<string, RegExp>> = {
   listbox: /useListboxKeys\(|aria-activedescendant|suggested=/,
 }
 
-const OWN_WAY: Readonly<Record<string, string>> = {
-  'packages/ui/src/music/pickers/OctaveGrid.tsx':
-    'arrows move by place in four columns and only Enter chooses, since choosing closes the picker',
-}
-
 const ROLE = /role="(toolbar|radiogroup|listbox)"/g
 
 const HAND_BUILT_TAB_ROLE = /(?<!\[)role="(tablist|tab|tabpanel)"|role: '(tablist|tab|tabpanel)'/
@@ -23,9 +18,7 @@ const HAND_BUILT_TAB_ROLE = /(?<!\[)role="(tablist|tab|tabpanel)"|role: '(tablis
 const pathOf = (key: string) => key.replace(/^\//, '')
 
 describe('every hand-built composite widget', () => {
-  const files = Object.entries(SOURCES).filter(
-    ([path]) => !path.endsWith('.test.tsx') && !(pathOf(path) in OWN_WAY),
-  )
+  const files = Object.entries(SOURCES).filter(([path]) => !path.endsWith('.test.tsx'))
 
   it('finds the widgets to check', () => {
     expect(files.filter(([, text]) => text.match(ROLE)).length).toBeGreaterThan(0)

@@ -127,7 +127,7 @@ const FLIPS: Readonly<Record<string, readonly string[]>> = {
 const MUSIC_ENTRY = '@piano/ui/music'
 const STATE_TYPES: Readonly<Record<string, string>> = {
   TempoForm: 'TempoValue',
-  TimeSignaturePicker: 'WrittenTime',
+  MusicPicker: 'WrittenTime',
 }
 
 type Props = Readonly<Record<string, unknown>>

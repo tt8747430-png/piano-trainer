@@ -1,5 +1,5 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { NotePicker, usePlayKey } from '@piano/ui/music'
+import { MusicPicker, usePlayKey } from '@piano/ui/music'
 import { ListVideo } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -85,7 +85,8 @@ export function IntervalExplorer({
         />
       </div>
       <Toolbar at="page" label={t('transport')}>
-        <NotePicker
+        <MusicPicker
+          picks="note"
           label={t('intervals.from')}
           value={root}
           spellings="usual"

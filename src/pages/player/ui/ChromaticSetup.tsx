@@ -1,4 +1,4 @@
-import { NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
@@ -45,14 +45,13 @@ export function ChromaticSetup({
           if (checked) onChange({ chords: [checked, ...others] })
         }}
       />
-      <Field label={t('player:root')}>
-        <NotePicker
-          look="open"
-          label={t('player:root')}
-          value={choice.root}
-          onChange={(root) => onChange({ root: noteParam(root) })}
-        />
-      </Field>
+      <MusicPicker
+        picks="note"
+        className="self-start"
+        label={t('player:root')}
+        value={choice.root}
+        onChange={(root) => onChange({ root: noteParam(root) })}
+      />
       <Field label={t('player:direction')}>
         <Choice
           label={t('player:direction')}

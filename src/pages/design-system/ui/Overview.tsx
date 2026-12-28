@@ -40,7 +40,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   lists: ['ReorderableList'],
   music: ['KeyDiagram'],
   chords: ['ChordFunctionTiles'],
-  pickers: ['KeyPicker', 'NotePicker'],
+  pickers: ['MusicPicker'],
   scores: ['LazyScoreView'],
   transport: ['MixerSlider'],
   signs: ['MusicSign', 'Icons'],

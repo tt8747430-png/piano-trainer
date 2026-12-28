@@ -1,4 +1,4 @@
-import { KeyPicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { Minus, Plus, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -298,7 +298,8 @@ export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) 
         title={t('playerBar.key')}
         control={
           onCircle ? (
-            <KeyPicker
+            <MusicPicker
+              picks="key"
               look="bare"
               oneMode
               label={t('playerBar.key')}

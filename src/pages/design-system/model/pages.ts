@@ -34,7 +34,7 @@ export const GROUPS = {
   lists: ['ReorderableList', 'AddItemButton'],
   music: ['KeyDiagram', 'ChordSymbol'],
   chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList'],
-  pickers: ['KeyPicker', 'KeysChecklist', 'NotePicker', 'TimeSignaturePicker', 'TempoForm'],
+  pickers: ['MusicPicker', 'TempoForm'],
   scores: [
     'ScoreView',
     'LazyScoreView',

@@ -1,4 +1,4 @@
-import { TempoStepper, NotePicker } from '@piano/ui/music'
+import { TempoStepper, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { BAND_PARTS, BAND_PLAYS, BAND_TEMPO, COUNT_INS, TRANSPOSE_RANGE } from '@/entities/piece'
 import { useShelfName, type Style, type StyleBook } from '@/entities/pattern'
@@ -324,13 +324,15 @@ export function PlaybackBody({
 export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation('practice')
   return (
-    <NotePicker
+    <MusicPicker
+      picks="key"
       look="open"
+      oneMode
+      spellings="usual"
       label={t('chordPlayer.playback.key')}
-      value={hand.shown.key.tonic}
-      keyOf={hand.shown.key.minor ? 'minor' : 'major'}
-      onChange={(root) => {
-        const up = (pitchClassOf(root) - pitchClassOf(hand.sheet.key.tonic) + 12) % 12
+      value={hand.shown.key}
+      onChange={({ tonic }) => {
+        const up = (pitchClassOf(tonic) - pitchClassOf(hand.sheet.key.tonic) + 12) % 12
         hand.setBand({ transpose: up > TRANSPOSE_RANGE.max ? up - 12 : up })
       }}
     />
