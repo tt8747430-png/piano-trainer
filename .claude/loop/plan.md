@@ -169,7 +169,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [e-left] After E: Russian note names overlap on the 3D scale at 402 px; the Versions row is squeezed at the panel's least width
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1-a] Fix review 1's group A (`.claude/loop/review-ui.md`: movement, focus, numbers, hints, windows): 1-5, 8-13, 24, 25, 30-34, 36 (Toaster), 38, with their tests
 - [ ] [review-1-b] Fix review 1's group B (`.claude/loop/review-ui.md`: choices, menus, rows, looks): 6, 7, 14-23, 26-29, 32 (theme.css), 35, 36 (button), with their tests

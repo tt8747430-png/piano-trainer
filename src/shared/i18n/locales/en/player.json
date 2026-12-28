@@ -57,7 +57,7 @@
   },
   "versions": {
     "more": "{{name}}: more",
-    "default": "Default",
+    "default": "default",
     "new": "New version",
     "importFile": "Import a file as a version…",
     "yourScore": "Your score",

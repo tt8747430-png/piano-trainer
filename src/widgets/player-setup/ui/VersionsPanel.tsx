@@ -20,12 +20,11 @@ export interface ChangedMarking {
   readonly onShown: (shown: boolean) => void
 }
 
-const ROW =
-  'flex min-h-13 w-full cursor-pointer items-center gap-4 py-1 ps-3 pe-1 text-start text-foreground'
+const ROW = 'flex min-h-13 w-full cursor-pointer items-center gap-3 py-1 ps-3 pe-1 text-start'
 
 function Slot({ children }: { children?: ReactNode }) {
   return (
-    <span aria-hidden className="flex w-6 flex-none justify-center text-foreground">
+    <span aria-hidden className="flex w-6 flex-none justify-center">
       {children}
     </span>
   )
@@ -89,18 +88,22 @@ export function VersionsPanel({
         {rows.map((row, place) => {
           const on = row.id === current
           return (
-            <div key={row.id} className={cn('flex items-center', place > 0 && 'line-t')}>
+            <div
+              key={row.id}
+              className={cn(
+                'flex items-center first:rounded-t-card last:rounded-b-card',
+                on && 'bg-chosen text-chosen-foreground',
+                place > 0 && 'line-t',
+              )}
+            >
               <Radio.Root value={row.id} className={cn(rowLook, 'min-w-0 flex-1 pe-0')}>
                 <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={on ? 'truncate font-semibold' : 'truncate'}>{row.name}</span>
-                  <span className="text-sm text-muted-foreground">{row.sub}</span>
-                </span>
-                {row.id === opens ? (
-                  <span className="flex-none text-sm text-muted-foreground">
-                    {t('versions.default')}
+                  <span className={cn('text-sm', !on && 'text-muted-foreground')}>
+                    {row.id === opens ? `${row.sub} · ${t('versions.default')}` : row.sub}
                   </span>
-                ) : null}
+                </span>
               </Radio.Root>
               <ButtonPlaceContext value="row">
                 <ActionMenu
