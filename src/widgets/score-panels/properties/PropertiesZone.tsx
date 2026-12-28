@@ -32,7 +32,7 @@ export function PropertiesZone({
       aria-label={t('properties.ofSelection')}
       className={cn('relative flex min-h-0 shrink-0 flex-col bg-card', look)}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
         <Ground is="panel">
           <PropertiesPanel
             acts={

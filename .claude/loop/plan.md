@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [review-4]
-- Reached: review 4: 5, 16, 17 done; agents on the recent row, the score view (15, 9) and review 2 group B; looking at a typed note's length in Write mode
+- Reached: review 4: typed length and beat marks fixed and pushed; reading router, Properties, collection, document; three agents running
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (70%)
 

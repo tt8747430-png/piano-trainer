@@ -215,7 +215,7 @@ export function PaletteKey({
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
-        corner && tile && 'pe-6',
+        corner && (tile ? 'pe-6' : 'pe-4'),
         className,
       )}
       onClick={
