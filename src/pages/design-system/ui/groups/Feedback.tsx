@@ -9,6 +9,7 @@ import {
   ProgressRing,
   LevelMark,
   say,
+  sayUndo,
   Skeleton,
   Spinner,
   Toaster,
@@ -53,6 +54,18 @@ export function Feedback() {
             onClick={written(() => say(t('words.saved')), `() => say('${t('words.saved')}')`, say)}
           >
             {t('words.save')}
+          </Button>
+        </Show>
+        <Show mounted={<Toaster />}>
+          <Button
+            tone="outline"
+            onClick={written(
+              () => sayUndo(t('words.deleted'), () => say(t('words.saved'))),
+              `() => sayUndo('${t('words.deleted')}', putBack)`,
+              sayUndo,
+            )}
+          >
+            {t('words.delete')}
           </Button>
         </Show>
       </Specimen>

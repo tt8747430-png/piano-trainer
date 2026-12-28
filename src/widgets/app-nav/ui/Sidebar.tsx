@@ -45,7 +45,7 @@ function PlaceFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   )
 }
 
-const PANEL_BUTTON = 'text-muted-foreground not-hover:aria-expanded:bg-transparent'
+const PANEL_BUTTON = 'text-muted-foreground aria-expanded:not-[:hover]:bg-transparent'
 
 export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () => void }) {
   const { t } = useTranslation('common')

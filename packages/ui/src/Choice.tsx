@@ -240,7 +240,7 @@ function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean)
     look === 'tiles' && props.columns !== undefined && COLUMNS[props.columns],
     look === 'cards' &&
       (props.options.every((option) => option.more === undefined)
-        ? 'grid grid-cols-2'
+        ? 'grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]'
         : 'flex flex-col'),
     look === 'rows' &&
       !flush &&

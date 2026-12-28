@@ -2,15 +2,13 @@ import { OptionPicture, usePitchName } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
-import { CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@piano/ui/lib'
+import { cn, CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@piano/ui/lib'
 import { type Midi } from '@piano/music'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { useMidiSummary } from '../use-midi-summary'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import { Button, Choice, Group, KeysIcon, Picker, Row, Sheet } from '@piano/ui'
-
-const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-border'
 
 type PianoShown = 'hands' | 'keys'
 
@@ -52,7 +50,7 @@ export function KeyboardSettings<R extends string>({
   const midi = useMidiSummary()
   const view: PianoShown = hands?.shown ? 'hands' : 'keys'
   const body = (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-4">
       <Group>
         <Row
           as="switch"
@@ -87,60 +85,64 @@ export function KeyboardSettings<R extends string>({
         />
       ) : null}
       {range ? (
-        <div className={`${BLOCK} ${keys ? '' : 'pointer-events-none opacity-45'}`}>
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-base text-foreground">{t('pianoSheet.range')}</span>
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {nameOf(range.low)} – {nameOf(range.high)}
-            </span>
-          </div>
-          <KeyStrip
-            low={range.low}
-            high={range.high}
-            label={t('pianoSheet.rangeShown', {
-              from: nameOf(range.low),
-              to: nameOf(range.high),
-            })}
-            {...(range.move ? { move: range.move } : {})}
-          />
+        <Group>
           <Choice
+            field="under"
             label={t('pianoSheet.range')}
             value={range.value}
             options={range.options}
+            disabled={!keys}
             onChange={range.onChange}
           />
-        </div>
+          <div
+            className={cn(
+              'flex flex-col gap-2 px-4 py-3',
+              !keys && 'pointer-events-none opacity-50',
+            )}
+          >
+            <KeyStrip
+              low={range.low}
+              high={range.high}
+              label={t('pianoSheet.rangeShown', {
+                from: nameOf(range.low),
+                to: nameOf(range.high),
+              })}
+              {...(range.move ? { move: range.move } : {})}
+            />
+            <span className="text-center text-sm text-muted-foreground tabular-nums">
+              {nameOf(range.low)} – {nameOf(range.high)}
+            </span>
+          </div>
+        </Group>
       ) : null}
-      {labels ? (
-        <div className={`${BLOCK} ${keys ? '' : 'pointer-events-none opacity-45'}`}>
-          <span className="text-base text-foreground">{t('pianoSheet.labels')}</span>
+      <Group>
+        {labels ? (
           <Choice
+            field="under"
             label={t('pianoSheet.labels')}
             value={labels.value}
             options={CHORD_LABELS.map((each) => ({
               value: each,
               label: t(`pianoSheet.label.${each}`),
             }))}
+            disabled={!keys}
             onChange={labels.onChange}
           />
-        </div>
-      ) : (
-        <div
-          data-setting="keyboard.namedKeys"
-          className={`${BLOCK} ${keys ? '' : 'pointer-events-none opacity-45'}`}
-        >
-          <span className="text-base text-foreground">{t('pianoSheet.labels')}</span>
+        ) : (
           <Choice
+            field="under"
             label={t('pianoSheet.labels')}
+            setting="keyboard.namedKeys"
             value={named ? 'names' : 'none'}
             options={(['names', 'none'] as const).map((each) => ({
               value: each,
               label: t(`pianoSheet.label.${each}`),
             }))}
+            disabled={!keys}
             onChange={(each) => setKeyboard(store, { namedKeys: each === 'names' ? 'c' : 'none' })}
           />
-        </div>
-      )}
+        )}
+      </Group>
       <Group>
         <Row
           as="link"

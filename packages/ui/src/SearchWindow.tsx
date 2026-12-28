@@ -134,7 +134,7 @@ function SearchContent({
       value={query}
       onValueChange={onQuery}
       itemToStringValue={(item: SearchedItem) => item.label}
-      autoHighlight
+      autoHighlight="always"
       keepHighlight
     >
       <div className="flex min-h-0 flex-1 flex-col max-lg:gap-3">
