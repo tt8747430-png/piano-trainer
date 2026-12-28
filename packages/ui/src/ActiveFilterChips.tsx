@@ -13,7 +13,7 @@ export function ActiveFilterChips({ chips }: { chips: readonly ActiveFilter[] })
   return (
     <ul
       aria-label={t('library.filters.chips')}
-      className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-1 scrollbar-none"
+      className="-mx-gutter -my-1.25 flex gap-2 overflow-x-auto px-gutter py-1.25 scrollbar-none"
     >
       {chips.map((chip) => (
         <li key={chip.id} className="shrink-0">

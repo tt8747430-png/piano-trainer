@@ -16,7 +16,7 @@ export function CodeBlock({ code }: { code: string }) {
   const { state, copy } = useCopy(code)
   return (
     <div className="flex items-start">
-      <div className="flex shrink-0 items-center gap-1 px-1 pt-1">
+      <div className="flex shrink-0 items-center gap-1 p-1.25">
         <span role="status" className="text-sm text-muted-foreground">
           {state === 'rest' ? '' : t(`codeBlock.${state}`)}
         </span>
