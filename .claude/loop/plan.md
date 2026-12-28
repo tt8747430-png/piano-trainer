@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-watch] The watch list
-- Reached: tab bar docked; opening the watch list's screens
-- Checklist: Check the watch list
-- Steps: See selection bars, toasts and Search (0%); See the chord player, circle and Player bar (0%); Fix what looks off (0%); Commit and push (0%)
+- Item: [ds-one-chosen] One chosen look
+- Reached: watch list done; searching hand-made chosen looks
+- Checklist: One chosen look everywhere
+- Steps: Find every hand-made chosen look (0%); Move them to the shared look (0%); Check day and night (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-watch] The watch list on the new design system: recordings and song selection bars, toasts over the docked bars, the Search window, the chord player sideways, the circle of fifths, the Player's bar at 320 to 360 px
+- [ ] [ds-one-chosen] Every chosen, current or pressed thing uses the one shared chosen look (the glossary's letter is black, others may differ)
 
 ## Parked
 
