@@ -14,7 +14,7 @@ const KEPT = [
   { version: '1', publishedAt: '2026-10-05T10:00:00Z' },
 ]
 const kept = () => Promise.resolve({ ok: true, value: KEPT } as const)
-const shown = { open: true, onOpenChange: nothing, title: 'Song', busy: false, versions: kept }
+const shown = { open: true, onOpenChange: nothing, title: 'Song', versions: kept }
 
 const restoreOf = (date: RegExp) =>
   page.getByRole('listitem').filter({ hasText: date }).getByRole('button', { name: 'Restore' })
@@ -23,14 +23,6 @@ it('tells one Restore from another by its date', async () => {
   await render(<PublishedVersionsDialog {...shown} onRestore={nothing} />)
   await expect.element(restoreOf(/Nov/)).toHaveAccessibleDescription(/4 Nov 2026/)
   await expect.element(restoreOf(/Oct/)).toHaveAccessibleDescription(/5 Oct 2026/)
-})
-
-it('shows the wait on the version that was pressed only', async () => {
-  const screen = await render(<PublishedVersionsDialog {...shown} onRestore={nothing} />)
-  await restoreOf(/Oct/).click()
-  await screen.rerender(<PublishedVersionsDialog {...shown} busy onRestore={nothing} />)
-  await expect.element(restoreOf(/Oct/)).toHaveAttribute('aria-busy', 'true')
-  await expect.element(restoreOf(/Nov/)).not.toHaveAttribute('aria-busy')
 })
 
 it('says so when the versions can’t be read, and reads them again when asked', async () => {

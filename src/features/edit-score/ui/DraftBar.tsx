@@ -1,11 +1,10 @@
-import { Check, CloudCheck, CloudOff, History, LoaderCircle, Trash2 } from 'lucide-react'
-import { useState, type ReactElement } from 'react'
+import { Check, CloudCheck, CloudOff, LoaderCircle, Trash2 } from 'lucide-react'
+import { type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useProblemWords } from '../model/use-problem-words'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, Group, type MenuAction, Row, say, Button, useFocusKept } from '@piano/ui'
+import { ActionMenu, Group, type MenuAction, Row, Button, useFocusKept } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
-import { useDraftAsking, type DraftActing } from './use-draft-asking'
+import { useDraftPublishing, type PublishedDraft } from './use-draft-publishing'
 
 type DraftState = Pick<ContentDraft, 'drafted' | 'saved'>
 
@@ -64,96 +63,42 @@ export function DraftStatus({
   )
 }
 
-export interface ToPublish {
-  readonly link: ReactElement
-  readonly open: () => void
-}
-
 export function DraftActions({
   draft,
-  title,
   unreadable,
   onReset,
   more = [],
   toPublish,
 }: {
-  draft: DraftActing
-  title: string
+  draft: PublishedDraft
   more?: readonly MenuAction[]
   unreadable: string
   onReset: () => void
-  toPublish?: ToPublish | undefined
+  toPublish: ReactElement
 }) {
   const { t } = useTranslation('editor')
-  const asking = useDraftAsking({ draft, title, unreadable, onReset })
+  const { askToDiscard } = useDraftPublishing({ draft, unreadable, onReset })
   return (
     <>
       <ActionMenu
         label={t('original.more')}
         actions={[
           ...more,
-          ...(toPublish
-            ? []
-            : [
-                {
-                  key: 'versions',
-                  ...(more.length > 0 ? { heading: t('original.draft') } : {}),
-                  label: t('original.versions'),
-                  icon: History,
-                  onSelect: asking.showVersions,
-                },
-              ]),
           {
             key: 'discard',
             label: t('original.discard'),
             icon: Trash2,
             destructive: true,
             hidden: !draft.drafted,
-            onSelect: asking.askToDiscard,
+            onSelect: askToDiscard,
           },
         ]}
       />
-      {toPublish ? (
-        <Button className="shrink-0" render={toPublish.link}>
-          {t('original.publish')}
-        </Button>
-      ) : draft.drafted ? (
-        <Button className="shrink-0" onClick={asking.askToPublish}>
-          {t('original.publish')}
-        </Button>
-      ) : null}
-      {asking.versions}
+      <Button className="shrink-0" render={toPublish}>
+        {t('original.publish')}
+      </Button>
     </>
   )
-}
-
-function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => void) {
-  const { t } = useTranslation('editor')
-  const [busy, setBusy] = useState(false)
-  const wordsOf = useProblemWords(unreadable)
-  const publish = async () => {
-    setBusy(true)
-    const kept = await draft.versions()
-    const before = kept.ok ? kept.value[0] : undefined
-    const result = await draft.publish()
-    setBusy(false)
-    if (!result.ok) return say(wordsOf(result))
-    say(
-      t('original.published'),
-      before
-        ? {
-            label: t('undo'),
-            onClick: () =>
-              void draft.restore(before.version).then((restored) => {
-                if (!restored.ok) return say(wordsOf(restored))
-                say(t('original.unpublishedChange'))
-                onReset()
-              }),
-          }
-        : undefined,
-    )
-  }
-  return { busy, publish }
 }
 
 export function PublishDraftButton({
@@ -162,13 +107,13 @@ export function PublishDraftButton({
   onReset,
   compact = false,
 }: {
-  draft: DraftActing
+  draft: PublishedDraft
   unreadable: string
   onReset: () => void
   compact?: boolean
 }) {
   const { t } = useTranslation('editor')
-  const { busy, publish } = usePublishNow(draft, unreadable, onReset)
+  const { busy, publish } = useDraftPublishing({ draft, unreadable, onReset })
   useFocusKept(draft.drafted)
   return (
     <>
@@ -189,15 +134,18 @@ export function DraftHistoryRows({
   unreadable,
   onReset,
 }: {
-  draft: DraftActing
+  draft: PublishedDraft
   title: string
   status: string | undefined
   unreadable: string
   onReset: () => void
 }) {
   const { t } = useTranslation('editor')
-  const asking = useDraftAsking({ draft, title, unreadable, onReset })
-  const { busy, publish } = usePublishNow(draft, unreadable, onReset)
+  const { busy, publish, askToDiscard, showVersions, versionsOf } = useDraftPublishing({
+    draft,
+    unreadable,
+    onReset,
+  })
   return (
     <>
       <Group title={t('original.draft')}>
@@ -206,7 +154,7 @@ export function DraftHistoryRows({
           title={t('publishPage.status')}
           control={<span className="text-muted-foreground">{status}</span>}
         />
-        <Row opens title={t('original.versions')} onClick={asking.showVersions} />
+        <Row opens title={t('original.versions')} onClick={showVersions} />
       </Group>
       {draft.drafted ? (
         <Group>
@@ -216,10 +164,10 @@ export function DraftHistoryRows({
             disabled={busy}
             onClick={() => void publish()}
           />
-          <Row tone="destructive" title={t('original.discard')} onClick={asking.askToDiscard} />
+          <Row tone="destructive" title={t('original.discard')} onClick={askToDiscard} />
         </Group>
       ) : null}
-      {asking.versions}
+      {versionsOf(title)}
     </>
   )
 }

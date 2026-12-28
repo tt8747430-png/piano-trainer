@@ -119,24 +119,19 @@ export function ProgressionEditor({
   const settingsWindow = useSettingsWindow()
   const openPublish = () => void draft.flush().then(() => settingsWindow.openAt('publish'))
   const opened = draft.load.state === 'ready' ? draft.load.value : progression
-  const title = localText(opened.name, shown) || opened.id
   return (
     <>
       <DraftScreen
         draft={draft}
         heading={t('progressions.edit.bar')}
         layout="form"
-        title={title}
         back={back}
         backTo={{ link: toProgressions, label: t('progressions.edit.back') }}
         editorsOnly={t('progressions.edit.editorsOnly')}
         editorsWhy={t('progressions.edit.editorsWhy')}
         unreadable={t('progressions.edit.unreadable')}
         language={{ value: locale, onChange: setLocale }}
-        toPublish={{
-          link: <button type="button" onClick={openPublish} />,
-          open: openPublish,
-        }}
+        toPublish={<button type="button" onClick={openPublish} />}
         settings={
           <Button
             icon={Settings}

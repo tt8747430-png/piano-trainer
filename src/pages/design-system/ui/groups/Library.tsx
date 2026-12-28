@@ -259,11 +259,11 @@ export function Library() {
               <DraftScreen
                 draft={draft}
                 heading={t('words.lesson')}
-                title={t('words.lessonOne')}
                 back={false}
                 backTo={{ link: <Link to="/" />, label: t('words.lesson') }}
                 editorsOnly={t('words.editorsOnly')}
                 unreadable={t('words.titleError')}
+                toPublish={<Link to="/" />}
               >
                 {() => <p className="px-4 py-6">{t('words.middleC')}</p>}
               </DraftScreen>

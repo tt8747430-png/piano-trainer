@@ -223,7 +223,6 @@ export function Dialogs() {
                 open={open}
                 onOpenChange={set}
                 title={t('words.song')}
-                busy={false}
                 versions={keptVersions}
                 onRestore={() => set(false)}
               />

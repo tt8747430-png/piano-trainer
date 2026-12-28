@@ -5,25 +5,14 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   openingOf,
+  useDraftPublishing,
   useProblemWords,
   type ContentDraft,
-  type Unreadable,
 } from '@/features/edit-score'
 import type { ContentKind } from '@/shared/api/content'
-import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import {
-  Button,
-  confirm,
-  Group,
-  Row,
-  say,
-  PublishedVersionsDialog,
-  Checkbox,
-  StatusMessage,
-  StatusDot,
-} from '@piano/ui'
+import { Button, confirm, Group, Row, say, Checkbox, StatusMessage, StatusDot } from '@piano/ui'
 import { useStanding } from '../model/use-standing'
 
 const STANDING_DOT = { unpublished: 'idle', published: 'good', changed: 'attention' } as const
@@ -54,51 +43,28 @@ export function DraftPublishScreen<T>({
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
   const [rights, setRights] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [showsVersions, setShowsVersions] = useState(false)
   const { load } = draft
   const wordsOf = useProblemWords(unreadable)
-  const run = async (
-    act: () => Promise<NetResult<unknown> | Unreadable>,
-    done: string,
-    then?: () => void,
-  ) => {
-    setBusy(true)
-    const result = await act()
-    setBusy(false)
-    if (result.ok) {
-      say(done)
-      then?.()
-      return
-    }
-    say(wordsOf(result))
-  }
+  const publishing = useDraftPublishing({ draft, unreadable, onReset: draft.reopen })
   const url = `${window.location.origin}${path}`
-  const publish = () =>
-    void run(draft.publish, t('original.published'), () => {
-      setRights(false)
-      setPublished(true)
-    })
-  const askToRestore = async (version: string) => {
-    const yes = await confirm({
-      title: t('publishPage.restoreTitle'),
-      body: t('publishPage.restoreBody'),
-      action: t('common:publishedVersions.restore'),
-    })
-    if (yes) void run(() => draft.restore(version), t('original.restored'), draft.reopen)
+  const publish = async () => {
+    if (!(await publishing.publish())) return
+    setRights(false)
+    setPublished(true)
   }
   const askToUnpublish = async () => {
     const yes = await confirm({
       title: t('publishPage.unpublishTitle', { title }),
       body: t('publishPage.unpublishBody'),
       action: t('publishPage.unpublish'),
+      act: async () => {
+        const result = await editing.unpublish(kind, id)
+        return result.ok ? null : wordsOf(result)
+      },
     })
-    if (yes)
-      void run(
-        () => editing.unpublish(kind, id),
-        t('publishPage.unpublished'),
-        () => setPublished(false),
-      )
+    if (!yes) return
+    say(t('publishPage.unpublished'))
+    setPublished(false)
   }
   return (
     <div className="flex flex-col gap-6">
@@ -148,7 +114,7 @@ export function DraftPublishScreen<T>({
                   icon={History}
                   title={t('publishPage.versions')}
                   opens
-                  onClick={() => setShowsVersions(true)}
+                  onClick={() => publishing.showVersions()}
                 />
               </Group>
             </Group>
@@ -169,8 +135,8 @@ export function DraftPublishScreen<T>({
             />
             <Button
               size="large"
-              disabled={busy || !rights || (published === true && !draft.drafted)}
-              onClick={publish}
+              disabled={publishing.busy || !rights || (published === true && !draft.drafted)}
+              onClick={() => void publish()}
             >
               {published ? t('publishPage.publishNew') : t('publishPage.publish')}
             </Button>
@@ -178,7 +144,7 @@ export function DraftPublishScreen<T>({
               <Button
                 size="large"
                 tone="destructive-ghost"
-                disabled={busy}
+                disabled={publishing.busy}
                 onClick={() => void askToUnpublish()}
               >
                 {t('publishPage.unpublish')}
@@ -187,17 +153,7 @@ export function DraftPublishScreen<T>({
           </div>
         </>
       )}
-      <PublishedVersionsDialog
-        open={showsVersions}
-        onOpenChange={setShowsVersions}
-        title={title}
-        busy={busy}
-        versions={draft.versions}
-        onRestore={(version) => {
-          setShowsVersions(false)
-          void askToRestore(version)
-        }}
-      />
+      {publishing.versionsOf(title)}
     </div>
   )
 }

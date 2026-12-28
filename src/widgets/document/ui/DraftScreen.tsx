@@ -16,7 +16,6 @@ export function DraftScreen<T>({
   draft,
   heading,
   layout = 'column',
-  title,
   back,
   backTo,
   editorsOnly,
@@ -26,13 +25,11 @@ export function DraftScreen<T>({
   edit,
   settings,
   toPublish,
-  oneTap = false,
   children,
 }: {
   draft: ContentDraft<T>
   heading: string
   layout?: 'column' | 'form' | 'page'
-  title: string
   back: WayBack
   backTo: { link: ReactElement; label: string }
   editorsOnly: string
@@ -41,8 +38,7 @@ export function DraftScreen<T>({
   language?: { value: Locale; onChange: (locale: Locale) => void }
   edit?: EditAction
   settings?: ReactNode
-  toPublish?: { readonly link: ReactElement; readonly open: () => void }
-  oneTap?: boolean
+  toPublish?: ReactElement
   children: (initial: T) => ReactNode
 }) {
   const { t: words } = useTranslation('learn')
@@ -78,12 +74,11 @@ export function DraftScreen<T>({
         back={back}
         titleStyle={form ? 'on-page-phone' : 'on-page'}
         tools={
-          open && !oneTap ? (
+          open && toPublish ? (
             <>
               <DraftStatus draft={draft} className="me-1" />
               <DraftActions
                 draft={draft}
-                title={title}
                 unreadable={unreadable}
                 onReset={draft.reopen}
                 toPublish={toPublish}
@@ -95,8 +90,9 @@ export function DraftScreen<T>({
         settings={open ? settings : undefined}
         edit={
           open && edit
-            ? oneTap
-              ? {
+            ? toPublish
+              ? edit
+              : {
                   ...edit,
                   publish: (
                     <PublishDraftButton
@@ -106,7 +102,6 @@ export function DraftScreen<T>({
                     />
                   ),
                 }
-              : edit
             : undefined
         }
       />

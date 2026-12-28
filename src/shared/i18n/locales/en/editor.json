@@ -1785,8 +1785,6 @@
     "publishingHistory": "Publishing history",
     "publishChanges": "Publish changes",
     "unpublishedChange": "The earlier version is published again. Your changes are kept in Versions.",
-    "publishTitle": "Publish {{title}}?",
-    "publishBody": "All learners will receive this version the next time they open the app. The previous version is kept and can be restored.",
     "published": "Published. Learners will receive it the next time they open the app.",
     "unreadable": "The edited music can’t be read as a song. Correct it, then publish.",
     "more": "Publishing",

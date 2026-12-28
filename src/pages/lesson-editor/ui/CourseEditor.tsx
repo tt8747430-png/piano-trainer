@@ -210,12 +210,10 @@ function CatalogCourseEditor({ course, back, toCourse, edit }: EditorProps & { c
       draft={draft}
       heading={title}
       edit={edit}
-      title={title}
       back={back}
       backTo={{ link: toCourse, label: t('edit.course.back') }}
       editorsOnly={t('edit.course.editorsOnly')}
       unreadable={t('edit.course.unreadable')}
-      oneTap
     >
       {(initial) => (
         <CourseDocument

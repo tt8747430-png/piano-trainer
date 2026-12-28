@@ -66,16 +66,12 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     params: { pieceId: piece.id },
     state: OPEN_PUBLISH,
   } as const
-  const toPublish = {
-    link: <Link {...publishRoute} onClick={() => void draft.flush()} />,
-    open: () => void draft.flush().then(() => navigate(publishRoute)),
-  }
   const { acts, versions } = useDraftActs({
     draft,
     title: entryTitles(piece, locale).primary,
     unreadable: t('original.unreadable'),
     onReset: draft.reopen,
-    toPublish,
+    onPublish: () => void draft.flush().then(() => navigate(publishRoute)),
   })
   const target = useMemo(() => {
     if (load.state !== 'ready') return null

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ToPublish } from './DraftBar'
-import { useDraftAsking, type DraftActing } from './use-draft-asking'
+import { useDraftPublishing, type PublishedDraft } from './use-draft-publishing'
 
 export interface DraftAct {
   readonly key: 'publish' | 'history' | 'discard'
@@ -15,33 +14,37 @@ export function useDraftActs({
   title,
   unreadable,
   onReset,
-  toPublish,
+  onPublish,
 }: {
-  draft: DraftActing
+  draft: PublishedDraft
   title: string
   unreadable: string
   onReset: () => void
-  toPublish: ToPublish
+  onPublish: () => void
 }): { acts: readonly DraftAct[]; versions: ReactNode } {
   const { t } = useTranslation('editor')
-  const asking = useDraftAsking({ draft, title, unreadable, onReset })
+  const { askToDiscard, showVersions, versionsOf } = useDraftPublishing({
+    draft,
+    unreadable,
+    onReset,
+  })
   const discard: DraftAct = {
     key: 'discard',
     label: t('original.discard'),
     destructive: true,
-    onSelect: asking.askToDiscard,
+    onSelect: askToDiscard,
   }
   const acts: DraftAct[] = [
-    { key: 'publish', label: t('original.publishMore'), onSelect: toPublish.open },
+    { key: 'publish', label: t('original.publishMore'), onSelect: onPublish },
     {
       key: 'history',
       label: t('original.publishingHistory'),
-      onSelect: asking.showVersions,
+      onSelect: showVersions,
     },
     ...(draft.drafted ? [discard] : []),
   ]
   return {
     acts,
-    versions: asking.versions,
+    versions: versionsOf(title),
   }
 }

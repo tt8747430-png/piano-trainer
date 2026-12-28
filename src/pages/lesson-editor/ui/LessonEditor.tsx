@@ -96,12 +96,10 @@ function DraftLessonEditor({
       draft={draft}
       heading={title}
       edit={edit}
-      title={title}
       back={back}
       backTo={{ link: toLesson, label: t('edit.back') }}
       editorsOnly={t('edit.editorsOnly')}
       unreadable={t('edit.unreadable')}
-      oneTap
       layout="page"
     >
       {(initial) => {

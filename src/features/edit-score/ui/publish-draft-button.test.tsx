@@ -1,9 +1,10 @@
 import '@/styles/index.css'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { PublishDraftButton } from './DraftBar'
+import { AskHost } from '@piano/ui'
+import { DraftHistoryRows, PublishDraftButton } from './DraftBar'
 
 await allLocalesReady()
 
@@ -29,4 +30,34 @@ it('offers Publish only when something is not published, and says so in words ot
   await screen.rerender(shown(true))
   await expect.element(page.getByRole('status')).toHaveTextContent('Saved · not published')
   await expect.element(page.getByRole('button', { name: 'Publish' })).toBeEnabled()
+})
+
+it('asks before an earlier version goes to every learner', async () => {
+  const restore = vi.fn(done)
+  const versions = [
+    { version: '2', publishedAt: '2026-12-02T10:00:00Z' },
+    { version: '1', publishedAt: '2026-12-01T10:00:00Z' },
+  ]
+  await render(
+    <>
+      <DraftHistoryRows
+        draft={{
+          ...draft(false),
+          restore,
+          versions: () => Promise.resolve({ ok: true, value: versions } as const),
+        }}
+        title="Finding home"
+        status={undefined}
+        unreadable=""
+        onReset={() => undefined}
+      />
+      <AskHost />
+    </>,
+  )
+  await page.getByRole('button', { name: 'Versions' }).click()
+  await page.getByRole('button', { name: 'Restore' }).click()
+  await expect.element(page.getByText('Restore this version?')).toBeVisible()
+  expect(restore).not.toHaveBeenCalled()
+  await page.getByRole('button', { name: 'Restore' }).click()
+  await vi.waitFor(() => expect(restore).toHaveBeenCalledExactlyOnceWith('1'))
 })

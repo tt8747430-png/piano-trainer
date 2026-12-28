@@ -26,14 +26,12 @@ export function PublishedVersionsDialog({
   open,
   onOpenChange,
   title,
-  busy,
   versions,
   onRestore,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  busy: boolean
   versions: () => Promise<VersionsFound>
   onRestore: (version: string) => void
 }) {
@@ -44,7 +42,6 @@ export function PublishedVersionsDialog({
   })
   const [listed, setListed] = useState<Listed>({ state: 'loading' })
   const [tries, setTries] = useState(0)
-  const [asked, setAsked] = useState<string | null>(null)
   const id = useId()
   const report = useReportError()
   useEffect(() => {
@@ -67,7 +64,6 @@ export function PublishedVersionsDialog({
     return () => {
       current = false
       setListed({ state: 'loading' })
-      setAsked(null)
     }
   }, [open, versions, tries, report])
   return (
@@ -107,12 +103,7 @@ export function PublishedVersionsDialog({
                         <Button
                           tone="outline"
                           aria-describedby={`${id}-${kept.version}`}
-                          waiting={busy && asked === kept.version}
-                          disabled={busy}
-                          onClick={() => {
-                            setAsked(kept.version)
-                            onRestore(kept.version)
-                          }}
+                          onClick={() => onRestore(kept.version)}
                         >
                           {t('publishedVersions.restore')}
                         </Button>
