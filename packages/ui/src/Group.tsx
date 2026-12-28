@@ -4,7 +4,7 @@ import { useId, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
-import { FoldChevron } from './FoldChevron'
+import { Chevron } from './Chevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
 import { Surface, type RowSurface } from './row-surface'
@@ -185,7 +185,7 @@ export function Group({
                   {extras}
                 </>
               )}
-              <FoldChevron />
+              <Chevron opens="down" />
             </Collapsible.Trigger>
           </Heading>
           {tip}

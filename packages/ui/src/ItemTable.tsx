@@ -3,9 +3,9 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ButtonPlaceContext } from './button-place'
-import { CheckMark } from './CheckMark'
+import { Checkbox } from './Checkbox'
 import { cn } from './lib/cn'
-import { FoldChevron } from './FoldChevron'
+import { Chevron } from './Chevron'
 import type { Fold } from './Group'
 
 export interface ItemColumn<Item, By extends string = string> {
@@ -156,7 +156,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                           onClick={() => selection.toggle(item.id)}
                           className={WHOLE_ROW}
                         >
-                          <CheckMark checked={selection.has(item.id)} />
+                          <Checkbox picture checked={selection.has(item.id)} />
                           {column.cell(item)}
                         </button>
                       ) : (
@@ -214,7 +214,7 @@ function GroupName({
       className="flex min-h-11 items-center gap-2 rounded-control"
     >
       {words}
-      <FoldChevron />
+      <Chevron opens="down" />
     </button>
   )
 }

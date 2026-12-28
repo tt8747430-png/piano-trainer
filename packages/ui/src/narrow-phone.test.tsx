@@ -166,7 +166,7 @@ it.each(WIDTHS)('keeps a row with a long value on a screen %i px wide', async (w
       onClick={nothing}
     />,
   )
-  const chevron = document.querySelector('[data-slot=row-chevron]')?.getBoundingClientRect()
+  const chevron = document.querySelector('[data-slot=chevron]')?.getBoundingClientRect()
   expect(chevron?.right).toBeLessThanOrEqual(width)
 })
 

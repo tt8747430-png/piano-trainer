@@ -4,10 +4,10 @@ import { Play, type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { ButtonPlaceContext } from './button-place'
-import { CheckMark } from './CheckMark'
+import { Checkbox } from './Checkbox'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
-import { OpensPageChevron } from './OpensPageChevron'
+import { Chevron } from './Chevron'
 import type { Paint } from './paint'
 import { PLAY_LOOK } from './play-look'
 import { Kbd } from './primitives/kbd'
@@ -408,7 +408,7 @@ function faceOf({
 
 function RowChevron() {
   const columns = useRowSurface() === 'columns'
-  return <OpensPageChevron {...(columns ? { className: 'lg:hidden' } : {})} />
+  return <Chevron opens="page" {...(columns ? { className: 'lg:hidden' } : {})} />
 }
 
 function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) {
@@ -501,7 +501,7 @@ function CheckRow(props: RowText & RowTile & RowCheckKind & { room: string }) {
       onClick={() => onCheckedChange(!checked)}
       className={cn(room, PRESS)}
     >
-      <RowFace {...faceOf(props)} trailing={<CheckMark checked={checked} />} />
+      <RowFace {...faceOf(props)} trailing={<Checkbox picture checked={checked} />} />
     </button>
   )
 }

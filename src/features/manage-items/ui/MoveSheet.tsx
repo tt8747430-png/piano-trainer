@@ -18,7 +18,7 @@ import { elementsIn, queryMatcher } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import {
   IconTile,
-  FoldChevron,
+  Chevron,
   ReservedHeight,
   say,
   SearchBox,
@@ -303,7 +303,7 @@ function PlaceRow({
             name: nameOf(toggle.playlist),
           })}
           onClick={toggle.onToggle}
-          icon={<FoldChevron />}
+          icon={<Chevron opens="down" />}
         />
       ) : null}
     </div>

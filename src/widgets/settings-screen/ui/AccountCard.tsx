@@ -5,7 +5,7 @@ import { cn, useLocale } from '@piano/ui/lib'
 import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useAccount, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
-import { Avatar, OpensPageChevron, Skeleton } from '@piano/ui'
+import { Avatar, Chevron, Skeleton } from '@piano/ui'
 
 export function AccountCard({
   current = false,
@@ -124,7 +124,7 @@ function AccountCardFace({
             ))}
           </span>
         )}
-        <OpensPageChevron />
+        <Chevron opens="page" />
       </Link>
     </nav>
   )

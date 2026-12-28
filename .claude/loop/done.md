@@ -845,3 +845,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-keyboards] One keyboard with options, in place of LiveKeyboard, ScreenKeyboard, ExampleKeyboard and LiveHands; one keyboard settings, in place of KeyboardSettings, MidiSettingsRows and ConnectMidiPiano (done 2026-12-28)
 - [x] 2026-12-28 [ds-textfield] TextField focused shows two borders, one with square corners: a failing test first, then one ring; InlineText, LocalizedTextArea, LabelledControl, ShareRightsCheckbox and AddNameForm fold into TextField, Checkbox and Row
 - [x] 2026-12-28 [fc-about] AboutView and AboutTextEditor: names that say what they are, one component where they do one job; other components with unclear names the same way
+- [x] 2026-12-28 [fc-icons] Components that only draw an icon: folded into plain icons or into the part that uses them; kept only where the drawing changes with a value

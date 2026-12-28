@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useSortableItem } from '@piano/ui/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
-import { CheckMark, DragHandle } from '@piano/ui'
+import { Checkbox, DragHandle } from '@piano/ui'
 
 const SHELL =
   'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out'
@@ -73,7 +73,7 @@ export function SelectRow({
             'hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3',
           )}
         >
-          <CheckMark checked={checked} />
+          <Checkbox picture checked={checked} />
         </button>
         <div
           ref={setCarrierRef}
@@ -107,7 +107,7 @@ export function RowInHand({
     <div aria-hidden className={cn(SHELL, 'card relative cursor-grabbing elevation-menu')}>
       {carried ? null : (
         <span className={TICK}>
-          <CheckMark checked={checked} />
+          <Checkbox picture checked={checked} />
         </span>
       )}
       <div className={BODY}>{children}</div>

@@ -6,7 +6,7 @@ import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { useFixedT } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
-import { Button, IconTile, KeysIcon, OpensPageChevron } from '@piano/ui'
+import { Button, IconTile, KeysIcon, Chevron } from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { blockReads } from '../model/block-examples'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
@@ -122,7 +122,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
                   className="h-auto min-h-10 flex-1 rounded-none border-transparent bg-transparent focus:border-transparent focus:inset-ring-0 hover:border-transparent px-1 text-lg font-semibold shadow-none md:text-lg dark:bg-transparent"
                   onChange={(title) => change({ ...block, title })}
                 />
-                <OpensPageChevron />
+                <Chevron opens="page" />
               </div>
             </div>
           )}

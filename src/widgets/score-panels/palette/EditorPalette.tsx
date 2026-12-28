@@ -32,7 +32,7 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { Button, FoldChevron, TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
+import { Button, Chevron, TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -487,7 +487,7 @@ function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPre
     <Button
       tone="quiet"
       label={label}
-      icon={<FoldChevron opens="up" />}
+      icon={<Chevron opens="up" />}
       aria-expanded={open}
       onClick={onPress}
       className="large-text:size-9"

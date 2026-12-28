@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-textfield] One text field, one focus ring
-- Reached: double border fixed with a test; four field look-alikes folded in; typecheck running
+- Item: [ds-picker] The Picker and its popover
+- Reached: fields committed; next the Picker: research, then the popover as wide as its button
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (25%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -105,6 +105,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - 2026-12-28, verbatim (answered in chat: by design, Field is the frame around one control; the site's group is now "Fields"):
   > But why a text field can contain text, a pick, a stepper, or switch? Doesn't these are separate components? I don't understand.
   > Or is it so wanted? So by design? Or should we refactor this?
+- 2026-12-28, verbatim:
+  > Why do we have components for icons? Is it so? Do we need this, or should it be refactored?
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 

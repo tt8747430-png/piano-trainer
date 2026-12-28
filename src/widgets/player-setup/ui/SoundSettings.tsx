@@ -17,7 +17,7 @@ import {
   voiceTrack,
 } from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
-import { FoldChevron, Group, Picker, Row, Choice, Stepper, Button } from '@piano/ui'
+import { Chevron, Group, Picker, Row, Choice, Stepper, Button } from '@piano/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
@@ -319,7 +319,7 @@ function Channel({
         {staff ? (
           <Button
             tone="ghost"
-            icon={<FoldChevron />}
+            icon={<Chevron opens="down" />}
             label={t('audio.more', { part: track.label })}
             aria-expanded={open}
             aria-controls={more}

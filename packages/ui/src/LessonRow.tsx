@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { unbroken } from './lib/unbroken'
-import { OpensPageChevron } from './OpensPageChevron'
+import { Chevron } from './Chevron'
 import { Badge } from './Badge'
 import { PAINT } from './paint'
 import { NoteProgress } from './NoteProgress'
@@ -64,7 +64,7 @@ export function LessonRow({
           </span>
         ) : null}
       </span>
-      <OpensPageChevron />
+      <Chevron opens="page" />
     </>
   )
   return useRender({

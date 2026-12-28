@@ -1,5 +1,5 @@
 import { note } from '@piano/music'
-import { AppLogo, FilterIcon, KeysIcon, OpensPageChevron } from '@piano/ui'
+import { AppLogo, FilterIcon, KeysIcon, Chevron } from '@piano/ui'
 import {
   BreathMarkIcon,
   MusicSign,
@@ -61,7 +61,7 @@ export function Signs() {
         <Show title={t('shows.toolIcons')}>
           <FilterIcon aria-hidden className="size-6" />
           <SelectionBarIcon aria-hidden className="size-6" />
-          <OpensPageChevron />
+          <Chevron opens="page" />
         </Show>
         <Show title={t('shows.logo')}>
           <AppLogo />
