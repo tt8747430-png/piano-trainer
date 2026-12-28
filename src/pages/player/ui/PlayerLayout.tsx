@@ -33,7 +33,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
+import { Rail, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import {
   SongPlayerBar,
   type PlayerBarChoice,
@@ -568,20 +568,16 @@ export function PlayerLayout({
           <Rail
             id="player-panels"
             label={t('common:panels')}
+            places={RAIL.map((each) => ({
+              value: each.panel,
+              label: t(`rail.${each.panel}`),
+              icon: each.icon,
+            }))}
             value={panel === 'none' ? null : panel}
+            onValue={(next) => onPanel(next ?? 'none')}
             search={{ actions: acts, onShortcuts: openShortcuts }}
             panel={panelBody}
-          >
-            {RAIL.map((each) => (
-              <RailButton
-                key={each.panel}
-                label={t(`rail.${each.panel}`)}
-                icon={each.icon}
-                value={each.panel}
-                onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
-              />
-            ))}
-          </Rail>
+          />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>

@@ -1,10 +1,14 @@
 import { Download, History, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Rail, RailButton, RailPanel } from '@piano/ui'
+import { Rail, RailPanel } from '@piano/ui'
 import { Live, Specimen } from '../Specimen'
 
 const nothing = () => undefined
-const OPEN: string | null = 'settings'
+const PLACES = [
+  { value: 'settings', icon: SlidersHorizontal },
+  { value: 'notes', icon: History },
+] as const
+const OPEN: (typeof PLACES)[number]['value'] | null = 'settings'
 
 export function Bars() {
   const { t } = useTranslation('design')
@@ -17,7 +21,13 @@ export function Bars() {
               <Rail
                 id="example-rail"
                 label={t('words.practice')}
+                places={PLACES.map(({ value, icon }) => ({
+                  value,
+                  icon,
+                  label: t(`words.${value}`),
+                }))}
                 value={panel}
+                onValue={set}
                 search={{
                   actions: [
                     { id: 'download', label: t('words.download'), icon: Download, run: nothing },
@@ -27,25 +37,12 @@ export function Bars() {
                 }}
                 panel={
                   panel ? (
-                    <RailPanel title={t('words.settings')} onFold={() => set(null)}>
+                    <RailPanel title={t(`words.${panel}`)} onFold={() => set(null)}>
                       <p>{t('words.titleNote')}</p>
                     </RailPanel>
                   ) : null
                 }
-              >
-                <RailButton
-                  value="settings"
-                  label={t('words.settings')}
-                  icon={SlidersHorizontal}
-                  onClick={() => set(panel === 'settings' ? null : 'settings')}
-                />
-                <RailButton
-                  value="history"
-                  label={t('words.notes')}
-                  icon={History}
-                  onClick={() => set(panel === 'history' ? null : 'history')}
-                />
-              </Rail>
+              />
             </div>
           )}
         </Live>

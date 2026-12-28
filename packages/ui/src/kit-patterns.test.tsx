@@ -11,12 +11,11 @@ import '@/styles/index.css'
 import {
   HoverTips,
   ActionMenu,
-  ActionSearch,
   Button,
   Choice,
   Rail,
-  RailButton,
   RailPanel,
+  SearchWindow,
   Row,
   Toolbar,
   ToolbarItem,
@@ -141,17 +140,15 @@ function Places() {
     <Rail
       id="test-rail"
       label="Places"
+      places={places.map(([value, label, icon]) => ({ value, label, icon }))}
       value={place}
+      onValue={(next) => setPlace(next ?? place)}
       panel={
         <RailPanel title={places.find(([key]) => key === place)?.[1]} onFold={() => {}}>
           <p>The panel</p>
         </RailPanel>
       }
-    >
-      {places.map(([key, label, icon]) => (
-        <RailButton key={key} label={label} icon={icon} value={key} onClick={() => setPlace(key)} />
-      ))}
-    </Rail>
+    />
   )
 }
 
@@ -181,14 +178,22 @@ function Search_() {
       <button type="button" onClick={() => setOpen(true)}>
         Find an action
       </button>
-      <ActionSearch
+      <SearchWindow
         open={open}
         onOpenChange={setOpen}
-        actions={[
-          { id: 'copy', label: 'Copy', icon: Copy, run: () => {} },
-          { id: 'print', label: 'Print', icon: Printer, run: () => {} },
-          { id: 'search', label: 'Search the library', icon: Search, run: () => {} },
+        title="Search for an action"
+        placeholder="Search for an action"
+        groups={[
+          {
+            title: 'Actions',
+            items: [
+              { id: 'copy', label: 'Copy', icon: Copy, run: () => {} },
+              { id: 'print', label: 'Print', icon: Printer, run: () => {} },
+              { id: 'search', label: 'Search the library', icon: Search, run: () => {} },
+            ],
+          },
         ]}
+        empty={() => null}
       />
     </>
   )

@@ -1,4 +1,4 @@
-import { CodeBlock, ControlRow, ExampleFrame, SearchTrigger, SideNav, Button } from '@piano/ui'
+import { CodeBlock, ControlRow, ExampleFrame, SideNav, Button } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +6,6 @@ import { written } from '../../model/code-of'
 import { Show, Specimen } from '../Specimen'
 
 const CODE = '<Button tone="outline">Listen</Button>'
-const nothing = () => undefined
 
 const link = written(
   (id: string, { className, children }: { className: string; children: ReactNode }) => (
@@ -64,11 +63,6 @@ export function Docs() {
               link={link}
             />
           </div>
-        </Show>
-      </Specimen>
-      <Specimen name="SearchTrigger">
-        <Show>
-          <SearchTrigger label={t('words.search')} keys="⌘K" onClick={nothing} />
         </Show>
       </Specimen>
     </>

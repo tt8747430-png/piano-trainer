@@ -10,15 +10,15 @@ import {
   useShortcutsPlatform,
   type Combo,
 } from './lib'
-import type { SearchedAction } from './ActionSearch'
-import { RailButton } from './RailButton'
+import { Button } from './Button'
+import type { SearchedItem } from './SearchWindow'
 
-const ActionSearch = lazy(() =>
-  import('./ActionSearch').then((module) => ({ default: module.ActionSearch })),
+const SearchWindow = lazy(() =>
+  import('./SearchWindow').then((module) => ({ default: module.SearchWindow })),
 )
 
 interface OwnSearch {
-  readonly actions: readonly SearchedAction[]
+  readonly actions: readonly SearchedItem[]
   readonly slash?: boolean
 }
 
@@ -31,33 +31,43 @@ export type RailSearch = (OwnSearch | AppSearch) & { readonly onShortcuts: () =>
 const SEARCH: Combo = { code: 'KeyK', mod: true }
 const QUICK_SEARCH: Combo = { code: 'Slash' }
 
-export function RailActions({ onShortcuts, ...search }: RailSearch) {
+export function RailTools({ onShortcuts, ...search }: RailSearch) {
   const { t } = useTranslation('player')
   const mac = useShortcutsPlatform()
   return (
     <>
       {'onSearch' in search ? (
-        <RailButton
-          label={t('rail.search')}
-          icon={Search}
-          tip={keyHint(t('rail.search'), SEARCH, mac)}
-          onClick={search.onSearch}
-        />
+        <SearchTool onSearch={search.onSearch} />
       ) : (
-        <RailSearchButton {...search} />
+        <SearchOfActions {...search} />
       )}
-      <RailButton
-        label={t('rail.shortcuts')}
+      <Button
+        tone="ghost"
         icon={Keyboard}
-        tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
+        label={t('rail.shortcuts')}
+        title={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
         onClick={onShortcuts}
       />
     </>
   )
 }
 
-function RailSearchButton({ actions, slash = true }: OwnSearch) {
+function SearchTool({ onSearch }: AppSearch) {
   const { t } = useTranslation('player')
+  const mac = useShortcutsPlatform()
+  return (
+    <Button
+      tone="ghost"
+      icon={Search}
+      label={t('rail.search')}
+      title={keyHint(t('rail.search'), SEARCH, mac)}
+      onClick={onSearch}
+    />
+  )
+}
+
+function SearchOfActions({ actions, slash = true }: OwnSearch) {
+  const { t } = useTranslation(['player', 'common'])
   const [searching, setSearching] = useState(false)
   const [used, setUsed] = useState(false)
   const mac = useShortcutsPlatform()
@@ -67,7 +77,7 @@ function RailSearchButton({ actions, slash = true }: OwnSearch) {
   }
   const runnable = useRunnableShortcuts()
   const named = new Set([...actions.map((action) => action.label), t('rail.search')])
-  const more: SearchedAction[] = runnable
+  const shortcuts: SearchedItem[] = runnable
     .filter((shortcut) => !named.has(shortcut.label))
     .map((shortcut, index) => ({
       id: `key-${index}`,
@@ -82,19 +92,23 @@ function RailSearchButton({ actions, slash = true }: OwnSearch) {
   ])
   return (
     <>
-      <RailButton
-        label={t('rail.search')}
-        icon={Search}
-        tip={keyHint(t('rail.search'), SEARCH, mac)}
-        onClick={search}
-      />
+      <SearchTool onSearch={search} />
       {used ? (
         <Suspense>
-          <ActionSearch
+          <SearchWindow
             open={searching}
             onOpenChange={setSearching}
-            actions={actions}
-            more={more}
+            title={t('common:actionSearch.title')}
+            placeholder={t('common:actionSearch.placeholder')}
+            groups={[
+              { title: t('common:actionSearch.actions'), items: actions },
+              { title: t('common:actionSearch.shortcuts'), items: shortcuts },
+            ]}
+            empty={(query) => (
+              <p className="px-3 py-4 text-sm text-muted-foreground">
+                {t('common:actionSearch.none', { query })}
+              </p>
+            )}
           />
         </Suspense>
       ) : null}

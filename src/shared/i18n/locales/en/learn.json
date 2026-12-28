@@ -226,7 +226,6 @@
         "takeaway": "The section in one sentence"
       },
       "drag": "Move: {{title}}",
-      "rowMenu": "More: {{title}}",
       "properties": "Properties",
       "chapterMenu": "Chapter: {{title}}",
       "courseTitle": "Course title",
@@ -321,12 +320,12 @@
       "createLesson": "Create lesson",
       "newChapter": "New chapter",
       "createChapter": "Create chapter",
-      "remove": "Remove",
       "removed": "Removed: {{title}}",
       "unpublished": "Not published yet",
       "addLesson": "Add lesson",
       "addChapter": "Add chapter",
-      "addFailed": "Couldn’t create it. One with that name may already exist."
+      "addFailed": "Couldn’t create it. One with that name may already exist.",
+      "removeNamed": "Remove {{title}}"
     },
     "courses": {
       "editorsOnly": "Only editors can manage courses",

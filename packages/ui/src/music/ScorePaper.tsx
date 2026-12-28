@@ -4,6 +4,11 @@ import { SystemDividers, type Dividers } from './SystemDividers'
 import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '../lib/sheet-views'
 import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
 
+const DESK_PX = 8
+const MARGIN_PX = 16
+export const PHONE_PAGE_INSET = 2 * (DESK_PX + MARGIN_PX)
+export const PHONE_PAGE_MOST = 3
+
 const A4_MM = 210
 const PX_PER_MM = PAGE.width / A4_MM
 const PX_PER_POINT = 96 / 72
@@ -52,16 +57,8 @@ interface PageBlock {
   readonly system?: boolean
 }
 
-export function ScorePaper({
-  number,
-  label,
-  filled,
-  gap,
-  blocks,
-  frames = [],
-  dividers,
-  across = false,
-}: {
+interface PrintedPage {
+  form?: 'page' | 'panorama'
   number: number
   label?: string | undefined
   filled: boolean
@@ -69,15 +66,58 @@ export function ScorePaper({
   blocks: readonly PageBlock[]
   frames?: readonly FrameText[] | undefined
   dividers?: Dividers | undefined
-  across?: boolean
-}) {
+}
+
+interface PhonePage {
+  form: 'phone'
+  label: string
+  foot?: string | undefined
+  children: ReactNode
+}
+
+export function ScorePaper(paper: PrintedPage | PhonePage) {
+  return paper.form === 'phone' ? <OnPhone {...paper} /> : <Printed {...paper} />
+}
+
+function OnPhone({ label, foot, children }: PhonePage) {
+  return (
+    <div
+      data-slot="phone-desk"
+      className="min-h-full bg-muted pt-1 pb-4"
+      style={{ paddingInline: DESK_PX }}
+    >
+      <article
+        aria-label={label}
+        {...SLOT_HOOK.on('sheet-page')}
+        className="bg-card pt-6 pb-8 text-foreground"
+        style={{ paddingInline: MARGIN_PX }}
+      >
+        {children}
+        {foot ? (
+          <p className="mt-6 text-center font-score text-xs text-muted-foreground">{foot}</p>
+        ) : null}
+      </article>
+    </div>
+  )
+}
+
+function Printed({
+  form = 'page',
+  number,
+  label,
+  filled,
+  gap,
+  blocks,
+  frames = [],
+  dividers,
+}: PrintedPage) {
   return (
     <article
       aria-label={label}
       {...SLOT_HOOK.on('sheet-page')}
       className="relative flex w-max flex-col bg-card text-foreground ring-1 ring-border"
       style={
-        across
+        form === 'panorama'
           ? {
               minWidth: PAGE.width,
               padding: `${PANORAMA_MARGIN.top}px ${PANORAMA_MARGIN.side}px ${PANORAMA_MARGIN.bottom}px`,

@@ -1,3 +1,4 @@
+import { FreeTiles } from './palette-form'
 import { MusicSign } from '@piano/ui/music'
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
@@ -362,9 +363,12 @@ export function TempoKeys() {
   return (
     <>
       <FoldingPaletteGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
-        <KeyGrid label={t('palette.groups.tapTempo')}>
-          <TapTempoKeys />
-        </KeyGrid>
+        <FreeTiles value={4}>
+          {' '}
+          <KeyGrid label={t('palette.groups.tapTempo')}>
+            <TapTempoKeys />
+          </KeyGrid>
+        </FreeTiles>{' '}
       </FoldingPaletteGroup>
       <FoldingPaletteGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
         <KeyGrid label={t('palette.groups.absoluteTempo')}>
@@ -395,7 +399,9 @@ export function TempoKeys() {
       ))}
       <FoldingPaletteGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
         <ToolsPaused value={waits}>
-          <TempoEquationKeys />
+          <FreeTiles value={4}>
+            <TempoEquationKeys />
+          </FreeTiles>
         </ToolsPaused>
       </FoldingPaletteGroup>
     </>
@@ -569,34 +575,40 @@ export function TextKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   return (
-    <KeyGrid>
-      <FieldKey field="lyrics" />
-      <FieldKey field="chord" />
-      <RenameChordKey />
-      <ChordLookKey look="bracketed" />
-      <ChordLookKey look="hidden" />
-      <AnswerKey />
-      <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-        <NumeralKey />
-        <NashvilleKey />
-      </ToolsPaused>
-      <FieldKey field="text" />
-      <TextBoxKey />
-      <CharacterKey flag="bold" />
-      <CharacterKey flag="italic" />
-      <CharacterKey flag="underline" />
-      <CharacterKey flag="strikethrough" />
-      <TextFlagKey flag="textErase" />
-      <TextFlagKey flag="textBelow" />
-      <SystemTextKey />
-      <FieldKey field="figures" />
-      <RehearsalKey />
-      <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-        {TEXT_GROUPS.map((group) => (
-          <ExpressionKeys key={group} expressions={expressionsIn(group)} />
-        ))}
-      </ToolsPaused>
-    </KeyGrid>
+    <>
+      <KeyGrid>
+        <FieldKey field="lyrics" />
+        <FieldKey field="chord" />
+        <RenameChordKey />
+        <ChordLookKey look="bracketed" />
+        <ChordLookKey look="hidden" />
+        <AnswerKey />
+        <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
+          <NumeralKey />
+          <NashvilleKey />
+        </ToolsPaused>
+        <FieldKey field="text" />
+        <TextBoxKey />
+        <CharacterKey flag="bold" />
+        <CharacterKey flag="italic" />
+        <CharacterKey flag="underline" />
+        <CharacterKey flag="strikethrough" />
+        <TextFlagKey flag="textErase" />
+        <TextFlagKey flag="textBelow" />
+        <SystemTextKey />
+        <FieldKey field="figures" />
+        <RehearsalKey />
+      </KeyGrid>
+      <FreeTiles value="words">
+        <KeyGrid label={t('palette.groups.words')}>
+          <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
+            {TEXT_GROUPS.map((group) => (
+              <ExpressionKeys key={group} expressions={expressionsIn(group)} />
+            ))}
+          </ToolsPaused>
+        </KeyGrid>
+      </FreeTiles>
+    </>
   )
 }
 

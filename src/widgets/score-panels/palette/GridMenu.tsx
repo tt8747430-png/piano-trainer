@@ -1,10 +1,11 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Grid2x2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   GRID_STEPS,
   GRID_VALUES,
   useEditorState,
   useScoreEditorContext,
+  VALUE_GLYPHS,
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
@@ -26,8 +27,9 @@ export function GridMenu() {
   const valueWord = useValueWord()
   const mac = useShortcutsPlatform()
   const form = usePaletteForm()
-  const word = (step: Tick) =>
-    valueWord({ value: GRID_VALUES[GRID_STEPS.findIndex((each) => each === step)] ?? 8, dots: 0 })
+  const valueOf = (step: Tick) => GRID_VALUES[GRID_STEPS.findIndex((each) => each === step)] ?? 8
+  const word = (step: Tick) => valueWord({ value: valueOf(step), dots: 0 })
+  const said = t('grid.short', { value: word(grid) })
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -37,7 +39,17 @@ export function GridMenu() {
           form === 'toolbar' ? 'hover:bg-card/60' : 'hover:bg-muted',
         )}
       >
-        {t('grid.short', { value: word(grid) })}
+        {form === 'bar' ? (
+          <>
+            <Grid2x2 aria-hidden className="size-5" />
+            <span aria-hidden className="font-sans text-2xl leading-none font-normal">
+              {VALUE_GLYPHS[valueOf(grid)]}
+            </span>
+            <span className="sr-only">{said}</span>
+          </>
+        ) : (
+          said
+        )}
         <ChevronDown aria-hidden className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent

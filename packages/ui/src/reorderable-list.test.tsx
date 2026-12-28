@@ -63,8 +63,7 @@ function Editable() {
 
 it('puts a removed row back in its place and keeps what was added since', async () => {
   await render(<Editable />)
-  await page.getByRole('button', { name: 'More: Chords' }).click()
-  await page.getByRole('menuitem').click()
+  await page.getByRole('button', { name: 'Remove Chords' }).click()
   await page.getByRole('button', { name: 'Add' }).click()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect

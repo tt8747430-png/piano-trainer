@@ -5,7 +5,7 @@ import {
   PageTurn,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
-  PhoneScorePaper,
+  ScorePaper,
   ScoreCredits,
   ScoreTitle,
   type VerdictMark,
@@ -225,17 +225,21 @@ export function SheetSystems({
         className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
       >
         <PageTurn view={box}>
-          <PhoneScorePaper label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
+          <ScorePaper
+            form="phone"
+            label={t('sheet.page', { n: 1, of: 1 })}
+            foot={credits?.copyright}
+          >
             <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
               <div>
-                <ScoreTitle title={title} place="phone" />
+                <ScoreTitle title={title} credits={credits} place="phone" />
                 <ScoreCredits credits={credits} place="phone" />
               </div>
               {systems.map(drawSystem)}
               {credits?.endText ? <ScoreCredits place="end" text={credits.endText} /> : null}
               {after}
             </div>
-          </PhoneScorePaper>
+          </ScorePaper>
         </PageTurn>
       </section>
     )
@@ -255,7 +259,7 @@ export function SheetSystems({
         <PageTurn view={box}>
           {title || hasCredits(credits) ? (
             <div className={LINES_HEAD}>
-              <ScoreTitle title={title} place="lines" />
+              <ScoreTitle title={title} credits={credits} place="lines" />
               <ScoreCredits credits={credits} place="lines" />
             </div>
           ) : null}

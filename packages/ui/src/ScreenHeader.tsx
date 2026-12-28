@@ -139,7 +139,9 @@ export function ScreenHeader({
             </span>
           ) : null}
         </div>
-        {search ? <div className="ms-4 w-80 min-w-52 shrink-[9999]">{search}</div> : null}
+        {search ? (
+          <div className="ms-4 w-80 min-w-52 shrink-[9999] @3xl/head:has-[ul]:w-104">{search}</div>
+        ) : null}
         <div
           ref={placeHeader}
           data-slot="bar-actions"

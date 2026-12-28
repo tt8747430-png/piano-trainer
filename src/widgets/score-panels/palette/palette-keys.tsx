@@ -40,9 +40,10 @@ const WIDE = 'min-w-24 px-3'
 
 const WIDE_TILES = 'landscape-phone:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))]'
 const FREE_COLUMNS = {
-  2: `grid-cols-2 ${WIDE_TILES}`,
   3: `grid-cols-3 ${WIDE_TILES}`,
   4: 'grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]',
+  words:
+    'grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] [&>[data-span=wide]]:col-span-1 [&>[data-span=wide]]:px-1',
 } as const
 
 const NAMED_TILE =
@@ -101,7 +102,7 @@ export function KeyGrid({
       label={label}
       {...SLOT_HOOK.on('key-grid')}
       className={cn(
-        !names && '[&>[data-span=wide]]:col-span-2',
+        !names && free !== 'words' && '[&>[data-span=wide]]:col-span-2',
         names
           ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
           : free !== null

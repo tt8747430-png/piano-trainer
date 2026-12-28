@@ -52,7 +52,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   library: ['PublishDraftButton'],
   playerSettings: ['ScoreLayoutRows'],
   lessons: ['LearningStepHeader'],
-  docs: ['SearchTrigger'],
+  docs: ['SideNav'],
 }
 
 const CYRILLIC = 'Яя'

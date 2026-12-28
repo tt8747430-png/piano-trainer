@@ -68,7 +68,6 @@ export function PracticeLibrarySearch({
   const placeChip = placeChips.includes(shown.place) ? shown.place : ALL
   const stages = STAGES.filter((stage) => shown.stages.includes(stage) || stage === view.stage)
   const styled = styles && groups.some((group) => group.id === view.place)
-  const kept = shown.filtering ? shown.items.length : shown.scope
   const elsewhere =
     placeName !== undefined && !styled && shown.place !== ALL && !placeChips.includes(shown.place)
   const filters: readonly SearchFilter[] = [
@@ -78,7 +77,6 @@ export function PracticeLibrarySearch({
       value: view.sort,
       options: sorts.map((sort) => ({ value: sort, label: sortName(sort) })),
       onChange: (sort) => set({ sort }),
-      counts: false,
     }),
     ...(levels
       ? [
@@ -170,14 +168,14 @@ export function PracticeLibrarySearch({
       : []),
     ...(elsewhere
       ? [
-          {
+          filterOf({
             id: 'place',
-            on: true,
-            counts: true,
-            chip: placeName,
-            field: null,
-            off: () => set({ place: ALL }),
-          },
+            title: t('practice:library.placesLabel'),
+            value: view.place,
+            any: ALL,
+            options: [{ value: view.place, label: placeName }],
+            onChange: (place) => set({ place }),
+          }),
         ]
       : []),
   ]
@@ -192,11 +190,6 @@ export function PracticeLibrarySearch({
         screen,
       }}
       filters={filters}
-      showLabel={
-        kept > 0
-          ? t(`practice:library.kinds.${kind}.show`, { count: kept })
-          : t('practice:library.showNone')
-      }
       onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF, ...(styled ? { place: ALL } : {}) })}
       hidden={{
         shown: shown.items.length,
