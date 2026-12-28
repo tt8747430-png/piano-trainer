@@ -5,30 +5,21 @@ import { playerStaves } from '@/entities/piece'
 import { chosenBars, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
 import { Row, Button } from '@piano/ui'
+import { useLayoutEdit } from './layout-edit'
 
 const ownStaff = (player: Player): SingleStaff | undefined => {
   const [only, more] = playerStaves(player)
   return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
 }
 
-export function CueFields({
-  player,
-  players,
-  nameOf,
-  cues,
-  onChange,
-}: {
-  player: Player
-  players: readonly Player[]
-  nameOf: (id: string) => string
-  cues: readonly Cue[]
-  onChange: (cues: readonly Cue[]) => void
-}) {
+export function CueFields({ player }: { player: Player }) {
   const { t } = useTranslation('editor')
+  const { format, everyPlayer, nameOf, change } = useLayoutEdit()
+  const cues = format?.cues ?? []
   const first = useEditorState((state) => chosenBars(state).from)
   const last = useEditorState((state) => chosenBars(state).to)
   const staff = ownStaff(player)
-  const others = players.flatMap((each) => {
+  const others = everyPlayer.flatMap((each) => {
     const from = each.id === player.id ? undefined : ownStaff(each)
     return from ? [{ from, name: nameOf(each.id) }] : []
   })
@@ -40,7 +31,9 @@ export function CueFields({
       : t('layout.cues.bars', { first: cue.first + 1, last: cue.last + 1 })
   const add = (from: SingleStaff) => {
     const kept = cues.filter((cue) => cue.last < first || cue.first > last)
-    onChange([...kept, { staff, from, first, last }].toSorted((a, b) => a.first - b.first))
+    change({
+      cues: [...kept, { staff, from, first, last }].toSorted((a, b) => a.first - b.first),
+    })
   }
   return (
     <div className="flex flex-col gap-3">
@@ -57,7 +50,7 @@ export function CueFields({
                   tone="ghost"
                   label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
                   icon={Trash2}
-                  onClick={() => onChange(cues.filter((each) => each !== cue))}
+                  onClick={() => change({ cues: cues.filter((each) => each !== cue) })}
                 />
               </li>
             )

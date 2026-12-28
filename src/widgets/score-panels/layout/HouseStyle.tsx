@@ -1,0 +1,92 @@
+import { useTranslation } from 'react-i18next'
+import {
+  houseStyleOf,
+  usePieces,
+  usePiecesStoreApi,
+  type LayoutFormat,
+  type NotationRules,
+} from '@/entities/piece'
+import { setNewLayout, useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
+import { Button, Listbox, sayUndo, Sheet, useSheetDraft } from '@piano/ui'
+import { useLayoutEdit } from './layout-edit'
+
+function SongList({
+  songs,
+  onCopy,
+}: {
+  songs: readonly { readonly id: string; readonly title: string }[]
+  onCopy: (id: string) => void
+}) {
+  const { t } = useTranslation('editor')
+  const { close } = useSheetDraft()
+  return (
+    <Listbox<string>
+      searched
+      label={t('layout.copyFrom')}
+      options={songs.map((song) => ({ value: song.id, label: song.title }))}
+      value={null}
+      onChange={(id) => {
+        close()
+        onCopy(id)
+      }}
+    />
+  )
+}
+
+export function HouseStyle() {
+  const { t } = useTranslation('editor')
+  const { actions, store } = useScoreEditorContext()
+  const undoable = useUndoableEdit()
+  const pieces = usePiecesStoreApi()
+  const songs = usePieces((state) => state.songs)
+  const newLayout = usePieces((state) => state.newLayout)
+  const own = houseStyleOf(useLayoutEdit().draft)
+  const isNewLayout =
+    JSON.stringify(own.format) === JSON.stringify(newLayout?.format ?? {}) &&
+    JSON.stringify(own.notation) === JSON.stringify(newLayout?.notation ?? {})
+  const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== JSON.stringify(own))
+  const keepForNew = () => {
+    setNewLayout(pieces, own)
+    sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, newLayout))
+  }
+  const take = (taken: LayoutFormat, notation: NotationRules, said: string) =>
+    undoable(() => {
+      const before = store.getState().draft
+      actions.dispatch({ type: 'layout', layout: taken })
+      const joins = store.getState().draft !== before
+      actions.dispatch({ type: 'notation', notation, joins })
+    }, said)
+  const reset = () =>
+    take(newLayout?.format ?? {}, newLayout?.notation ?? {}, t('layout.resetDone'))
+  const copyFrom = (id: string) => {
+    const song = songs.find((each) => each.id === id)
+    if (!song) return
+    const style = houseStyleOf(song)
+    take(style.format, style.notation, t('layout.copiedFrom', { title: song.title }))
+  }
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <Button tone="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
+          {t('layout.useForNew')}
+        </Button>
+        <Button tone="quiet" className="large-text:flex-1" disabled={isNewLayout} onClick={reset}>
+          {t('layout.reset')}
+        </Button>
+      </div>
+      {styled.length > 0 ? (
+        <Sheet
+          laptop="popover"
+          title={t('layout.copyFrom')}
+          button={
+            <Button tone="quiet" className="w-full">
+              {t('layout.copyFrom')}
+            </Button>
+          }
+        >
+          <SongList songs={styled} onCopy={copyFrom} />
+        </Sheet>
+      ) : null}
+    </>
+  )
+}
