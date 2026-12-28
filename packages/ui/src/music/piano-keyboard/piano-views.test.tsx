@@ -32,7 +32,7 @@ afterEach(() => {
 
 const piano = (kind: Kind, fits: KeyRange, marks?: KeyMarks) => (
   <ReportErrorContext value={reported}>
-    <div style={{ width: 700 }}>
+    <div style={{ width: 'min(700px, 100vw)' }}>
       <PianoKeyboard
         view={
           kind === '2d'
