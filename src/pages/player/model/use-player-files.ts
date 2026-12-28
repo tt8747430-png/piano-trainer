@@ -1,35 +1,22 @@
 import { useTranslation } from 'react-i18next'
-import { useStaffTitle, type LayoutRef } from '@/entities/piece'
+import { useStaffTitle } from '@/entities/piece'
 import {
   exportMidi,
   instrumentCount,
   useAudioExport,
   type ExportFiles,
-  type ExportLayout,
-  type GraphicsFormat,
-  type MusicXmlFormat,
   type PlayedMusic,
+  type useSongExport,
 } from '@/features/files'
 
 interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
-  readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  readonly lyrics?: (() => void) | undefined
-  readonly graphics?: ((format: GraphicsFormat, ref?: LayoutRef) => void) | undefined
-  readonly layouts?: readonly ExportLayout[] | undefined
   readonly piano: boolean
+  readonly song: ReturnType<typeof useSongExport>
 }
 
-export function usePlayerFiles({
-  music,
-  staves,
-  musicXml,
-  lyrics,
-  graphics,
-  layouts,
-  piano,
-}: PlayerMusic): ExportFiles {
+export function usePlayerFiles({ music, staves, piano, song }: PlayerMusic): ExportFiles {
   const { t } = useTranslation(['common', 'songs'])
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
@@ -39,16 +26,13 @@ export function usePlayerFiles({
     lh: t('common:hands.lh'),
   }
   return {
-    musicXml,
+    ...song,
     midi: () =>
       exportMidi(
         { ...music, names },
         t('songs:export.files.midi', { title: music.title, tempo: music.tempo }),
       ),
-    lyrics,
     audio: audioOf(music),
-    graphics,
-    layouts,
     parts: instrumentCount(staves, piano) > 1,
   }
 }

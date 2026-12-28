@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [review-4]
-- Reached: review 4: 1-4, 6, 10-14 fixed, 8 half; next 9, 7, 15-17, 5 after group B
+- Reached: review 1 all merged, review 2 group A merged; review 4: 1-8, 10-14 done; next recent row, 9, 15-17; review 2 group B agent still running
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (59%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (70%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,9 +170,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
-- [ ] [review-1-b] Fix review 1's group B (`.claude/loop/review-ui.md`: choices, menus, rows, looks): 6, 7, 14-23, 26-29, 32 (theme.css), 35, 36 (button), with their tests
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
-- [ ] [review-2-a] `.claude/loop/review-music.md` findings 1, 2, 4, 6-12, 18 and 19 for [A], with their tests: the keyboards, the 3D piano, the pickers (an agent)
 - [ ] [review-2-b] findings 3, 5, 13-15, 17, 18 for [B], 20, with their tests: the rest of the music parts and the score
 - [ ] [review-2-words] finding 16, after both; and [A] takes over [B]'s shared drag hook
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release

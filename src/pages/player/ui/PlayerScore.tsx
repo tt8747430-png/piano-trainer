@@ -1,0 +1,145 @@
+import { useMemo, type ReactNode } from 'react'
+import { useStaffNames } from '@/entities/piece'
+import { selectScoreView, useSettings } from '@/entities/settings'
+import type { BarRange } from '@/features/playback'
+import type { PracticePlayer } from '@/widgets/player'
+import { useSheetLayout } from '@/widgets/player-setup'
+import {
+  PlayableScore,
+  ScoreLayouts,
+  ScoreLayoutShown,
+  SongChartView,
+  SongPrint,
+  type SheetViewChoice,
+} from '@/widgets/score-view'
+import type { ScoreAnnotation, StaffId } from '@piano/music/notation'
+import type { PrintedSong } from '../model/printed-song'
+import { useShownMusic } from '../model/use-shown-music'
+
+export interface MarkedScore {
+  readonly annotations: readonly ScoreAnnotation[]
+  readonly onStaff: (staff: StaffId) => void
+  readonly changedBars: readonly number[] | undefined
+  readonly weak: readonly BarRange[]
+}
+
+function useSheetView({ hidden, fingers, names, positions }: PracticePlayer) {
+  const scoreView = useSettings(selectScoreView)
+  const { layout } = useSheetLayout()
+  return useMemo(
+    () => ({ ...scoreView, layout, hidden, fingers, names, positions }),
+    [scoreView, layout, hidden, fingers, names, positions],
+  )
+}
+
+export function PlayerScore({
+  song: { title, performance, headings, staves, piano, score },
+  player,
+  marked: { annotations, onStaff, changedBars, weak },
+  after,
+}: {
+  song: PrintedSong
+  player: PracticePlayer
+  marked: MarkedScore
+  after: ((view: SheetViewChoice) => ReactNode) | undefined
+}) {
+  const { practice } = player
+  const { playing, beatGroup } = practice.state
+  const view = useSheetView(player)
+  const { shown } = useShownMusic(performance)
+  const staffNames = useStaffNames(staves)
+  const washed = useMemo(
+    () =>
+      changedBars &&
+      player.performance.bars.flatMap((bar, index) =>
+        changedBars.includes(bar.written ?? index) ? [index] : [],
+      ),
+    [changedBars, player.performance],
+  )
+  if (shown !== 'sheet')
+    return (
+      <SongChartView
+        view={shown}
+        title={title}
+        credits={score?.credits}
+        performance={performance}
+        headings={headings}
+        beatGroup={beatGroup}
+        clock={practice.clock}
+        playing={playing}
+        onJump={practice.jumpToBeatGroup}
+        loop={player.loop}
+        onLoopChange={player.setLoop}
+        look={view}
+      />
+    )
+  return (
+    <ScoreLayouts
+      layouts={score?.layouts}
+      format={score?.format}
+      sheet={(format, laidOut) => (
+        <ScoreLayoutShown layout={format} notation={score?.notation} styles={score?.styles}>
+          <PlayableScore
+            view={view}
+            piano={piano}
+            staffNames={staffNames}
+            title={title}
+            credits={score?.credits}
+            layout={format}
+            after={after?.(view)}
+            laidOut={laidOut}
+            performance={player.performance}
+            headings={headings}
+            current={beatGroup}
+            ahead={practice.ahead}
+            clock={practice.clock}
+            loop={player.loop}
+            washed={washed}
+            weak={playing ? undefined : weak}
+            muted={player.muted}
+            onJump={practice.jumpToBeatGroup}
+            playing={playing}
+            onLoopChange={player.setLoop}
+            annotations={view.annotations ? annotations : undefined}
+            onStaff={onStaff}
+            verdicts={player.verdicts}
+          />
+        </ScoreLayoutShown>
+      )}
+    />
+  )
+}
+
+export function PlayerPrint({
+  song: { title, performance, headings, staves, piano, score },
+  player,
+  onDone,
+}: {
+  song: PrintedSong
+  player: PracticePlayer
+  onDone: () => void
+}) {
+  const view = useSheetView(player)
+  const { shown } = useShownMusic(performance)
+  const staffNames = useStaffNames(staves)
+  return (
+    <ScoreLayouts
+      layouts={score && { ...score.layouts, beside: undefined, tabs: undefined }}
+      format={score?.format}
+      sheet={(format, laidOut) => (
+        <ScoreLayoutShown layout={format} notation={score?.notation} styles={score?.styles}>
+          <SongPrint
+            view={shown}
+            title={title}
+            credits={score?.credits}
+            performance={performance}
+            headings={headings}
+            tempo={player.tempo}
+            sheet={{ view, piano, staffNames, laidOut }}
+            onDone={onDone}
+          />
+        </ScoreLayoutShown>
+      )}
+    />
+  )
+}
