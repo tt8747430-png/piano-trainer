@@ -162,9 +162,9 @@ export function oneSystem(draft: Draft): SystemBars[] {
     : labelled(draft, [{ section: 0, system: 0, bars, start: 0 }], numbering)
 }
 
-const endOf = (system: SystemBars) => {
-  const last = system.bars.at(-1)
-  return last ? last.start + last.bar.ticks : system.start
+export const systemEnd = ({ start, bars }: Pick<SystemBars, 'start' | 'bars'>): Tick => {
+  const last = bars.at(-1)
+  return last ? last.start + last.bar.ticks : start
 }
 
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
@@ -216,7 +216,7 @@ export function staffOfLayer(staves: ScoreLayout['staves'], layer: Layer): Staff
   return box ? { staff, ...box } : undefined
 }
 
-interface StaffBox {
+export interface StaffBox {
   readonly staff: StaffId
   readonly top: number
   readonly bottom: number
@@ -255,7 +255,7 @@ export function systemMusic(
   transposing = false,
 ): TimedMusic {
   const from = system.start
-  const to = endOf(system)
+  const to = systemEnd(system)
   const piano = !draft.leadSheet
   const notes = [
     ...draft.staves.flatMap((staff, place) =>

@@ -1,11 +1,12 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type NoteLayer } from '@/entities/piece'
+import { staffLayer } from '@/entities/piece'
 import { cn, useLatestCallback, zoomOf } from '@piano/ui/lib'
-import type { StemSide, Tick } from '@piano/music'
+import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@piano/ui/score'
+import type { StemGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
@@ -57,37 +58,21 @@ function StemTip({
 export function StemTips({
   layout,
   system,
-  onBeam,
-  onEighths,
-  onStem,
-  onStemLength,
-  onBeamEnd,
   chosen,
+  gestures,
 }: {
   layout: ScoreLayout
   system: SystemBars
-  onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
-  onEighths?: ((layer: NoteLayer, first: Tick, last: Tick) => void) | undefined
-  onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
-  onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
-  onBeamEnd?:
-    ((layer: NoteLayer, first: Tick, end: 'start' | 'end', by: number) => void) | undefined
-  chosen?: { readonly tick: Tick; readonly staff: StaffId } | null | undefined
+  chosen: { readonly tick: Tick; readonly staff: StaffId } | null
+  gestures: StemGestures
 }) {
   const { t } = useTranslation('editor')
   const drag = useScoreDrag()
-  const beamNow = useLatestCallback(onBeam)
-  const eighthsNow = useLatestCallback((layer: NoteLayer, first: Tick, last: Tick) =>
-    onEighths?.(layer, first, last),
-  )
-  const stemNow = useLatestCallback(onStem)
-  const lengthNow = useLatestCallback((layer: NoteLayer, at: Tick, by: number) =>
-    onStemLength?.(layer, at, by),
-  )
-  const beamEndNow = useLatestCallback(
-    (layer: NoteLayer, first: Tick, end: 'start' | 'end', by: number) =>
-      onBeamEnd?.(layer, first, end, by),
-  )
+  const beamNow = useLatestCallback(gestures.onBeam)
+  const eighthsNow = useLatestCallback(gestures.onEighths)
+  const stemNow = useLatestCallback(gestures.onStem)
+  const lengthNow = useLatestCallback(gestures.onStemLength)
+  const beamEndNow = useLatestCallback(gestures.onBeamEnd)
   const half = spaceOf(layout) / 2
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
   const [lifted, setLifted] = useState<{ beam: string; y: number } | null>(null)
@@ -107,7 +92,6 @@ export function StemTips({
       : Math.max(...heads.map((head) => head.bottom), from.top) - half
   }
   const along = (from: Tipped, end: { readonly x: number; readonly y: number }) =>
-    onStemLength !== undefined &&
     !from.tip.beamed &&
     Math.abs(end.x - from.tip.x) <= ALONG &&
     Math.abs(end.y - from.tip.y) >= half / 2 &&
@@ -146,7 +130,6 @@ export function StemTips({
                 ? 'end'
                 : null
         if (
-          onBeamEnd !== undefined &&
           edge !== null &&
           Math.abs(end.x - from.tip.x) <= ALONG &&
           Math.abs(end.y - from.tip.y) >= half / 2

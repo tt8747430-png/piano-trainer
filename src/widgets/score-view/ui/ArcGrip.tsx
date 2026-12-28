@@ -3,10 +3,11 @@ import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type NoteLayer } from '@/entities/piece'
+import { staffLayer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { Head, ScoreLayout } from '@piano/ui/score'
+import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
@@ -26,7 +27,7 @@ export function ArcGrip({
   system: SystemBars
   caret: Tick
   staff: StaffId
-  onArc: (layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void
+  onArc: SheetGestures['onArc']
 }) {
   const drag = useScoreDrag()
   const touch = useTouchTarget()

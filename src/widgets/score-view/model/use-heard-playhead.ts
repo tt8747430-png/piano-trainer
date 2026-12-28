@@ -4,7 +4,7 @@ import { passTickAt } from '@/shared/lib/schedule'
 import { usePlayhead, useServices } from '@/shared/lib/services'
 import type { Heard } from '@/features/edit-score'
 
-export interface SheetPlayhead {
+export interface HeardPlayhead {
   readonly tick: Tick
   readonly clock: () => Tick | null
   readonly after: ((line: TickSpan) => Tick | null) | null
@@ -19,7 +19,7 @@ const still = (): null => null
 
 const asWritten = (tick: Tick): Tick => tick
 
-export function useHeardPlayhead(heard: Heard | null): SheetPlayhead | null {
+export function useHeardPlayhead(heard: Heard | null): HeardPlayhead | null {
   const { audio } = useServices()
   const seconds = useMemo(() => heard?.pass.cues.map((cue) => cue.at) ?? [], [heard])
   const reached = usePlayhead(heard?.handle ?? null, seconds)

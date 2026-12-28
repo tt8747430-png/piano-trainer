@@ -1,15 +1,14 @@
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PIANO_STAVES } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
-import type { EditPrinted } from '../model/printed'
+import { PrintedEdit } from './PrintedEdit'
 import { useSheetLayerName } from '@/features/edit-score'
 import { ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 
 const REACH = 6
 
-export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPrinted }) {
+export function StaffNames({ layout }: { layout: ScoreLayout }) {
   const { t } = useTranslation('editor')
   const layerName = useSheetLayerName()
   const least = useTouchTarget()
@@ -29,9 +28,10 @@ export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPr
     const left = Math.max(0, Math.min(label.left - REACH, right - least))
     const name = label.staves === 'piano' ? t('printed.pianoStaves') : layerName(label.staves)
     return (
-      <Fragment key={label.staves}>
-        {edit(
-          { kind: 'staff', staves: label.staves },
+      <PrintedEdit
+        key={label.staves}
+        printed={{ kind: 'staff', staves: label.staves }}
+        trigger={
           <ScoreTarget
             name={name}
             box={{ left, width: Math.max(least, right - left), top, height }}
@@ -41,9 +41,9 @@ export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPr
               width: label.right - label.left,
               height: label.bottom - label.top,
             }}
-          />,
-        )}
-      </Fragment>
+          />
+        }
+      />
     )
   })
 }
