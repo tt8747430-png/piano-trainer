@@ -9,6 +9,7 @@ import {
   ScoreSkeleton,
   ScoreText,
   ScoreView,
+  useSongRun,
 } from '@piano/ui/music'
 import type { ScoreLayout, ScoreMark } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
@@ -88,6 +89,7 @@ const markOf = (kind: ScoreMark['kind']) =>
 
 export function Scores() {
   const { t } = useTranslation('design')
+  const songRun = useSongRun()
   const phone = useRef<HTMLElement>(null)
   const music = <ScoreView score={SCORE} staff="treble" />
   return (
@@ -196,11 +198,13 @@ export function Scores() {
         </Show>
         <Show wide title={t('shows.songRun')}>
           <RunSummary
-            run={{ ...RUN, title: t('words.song') }}
-            best={88}
-            attempt={3}
-            onMistakes={nothing}
-            onRetry={nothing}
+            {...songRun({
+              run: { ...RUN, title: t('words.song') },
+              best: 88,
+              attempt: 3,
+              onMistakes: nothing,
+              onRetry: nothing,
+            })}
           />
         </Show>
       </Specimen>

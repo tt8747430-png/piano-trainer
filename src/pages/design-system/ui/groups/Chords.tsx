@@ -1,6 +1,7 @@
 import { midi, note } from '@piano/music'
 import {
   ProgressionField,
+  ChordFunctionLine,
   ChordFunctionTiles,
   type FunctionChord,
   SongChordList,
@@ -52,11 +53,14 @@ export function Chords() {
   return (
     <>
       <Specimen name="SongChordList">
-        <Live start={SOUNDING} wide>
+        <Live start={SOUNDING} wide title={t('shows.strip')}>
           {(sounding, set) => (
-            <SongChordList chords={SONG_CHORDS} sounding={sounding} onChord={set} />
+            <SongChordList look="strip" chords={SONG_CHORDS} sounding={sounding} onChord={set} />
           )}
         </Live>
+        <Show wide title={t('shows.cards')}>
+          <SongChordList look="cards" chords={SONG_CHORDS} onChord={() => {}} />
+        </Show>
       </Specimen>
       <Specimen name="ChordFunctionTiles">
         <Live start={SILENT} wide>
@@ -70,8 +74,10 @@ export function Chords() {
             />
           )}
         </Live>
-        <Show title={t('shows.still')}>
-          <ChordFunctionTiles label={t('words.chords')} chords={FUNCTIONS} />
+      </Specimen>
+      <Specimen name="ChordFunctionLine">
+        <Show>
+          <ChordFunctionLine label={t('words.chords')} chords={FUNCTIONS} />
         </Show>
       </Specimen>
       <Specimen name="ProgressionField">

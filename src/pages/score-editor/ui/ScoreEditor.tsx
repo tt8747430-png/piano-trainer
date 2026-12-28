@@ -1,4 +1,3 @@
-import { Tabs } from '@base-ui/react/tabs'
 import {
   CanvasHand,
   type CanvasZoom,
@@ -39,7 +38,6 @@ import {
   AREA_HOOK,
   PanelMemoryContext,
   Sheet,
-  TabPanel,
   Toolbar,
   ToolSeparator,
   Button,
@@ -275,7 +273,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
-        <Tabs.Root value="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
             <div {...AREA_HOOK.on('bar')} className="z-20">
               <ScoreBar
@@ -352,8 +350,7 @@ function EditorScreen({
               <CaretLine />
             ) : null}
           </PlayerArea>
-          <TabPanel
-            value="edit"
+          <div
             {...AREA_HOOK.on('work')}
             className={
               rail
@@ -446,9 +443,9 @@ function EditorScreen({
               />
             )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
-          </TabPanel>
+          </div>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
-        </Tabs.Root>
+        </div>
       </CanvasZoomHost>
       <FieldDocked value={typing}>
         <OpenField anchor={typing ? docked : anchor} />

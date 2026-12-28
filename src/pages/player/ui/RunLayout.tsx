@@ -1,4 +1,4 @@
-import { CountInBeat, type KeyMark, nameMark, RunSummary } from '@piano/ui/music'
+import { CountInBeat, type KeyMark, nameMark, RunSummary, useSongRun } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
@@ -142,6 +142,7 @@ export function RunLayout({
     }
   }, [rhythmDone, finished, title, player.tempo, performance, music, chords])
   const { shown: result, dismiss } = usePlayedRun(practice.state.passes, played)
+  const songRun = useSongRun()
   const waits = view.mode === 'wait'
   const start = () => {
     if (!wide) setSetupOpen(false)
@@ -156,13 +157,13 @@ export function RunLayout({
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
         <RunSummary
-          run={result.run}
-          best={result.best}
-          attempt={result.attempt}
-          onMistakes={(bars) => again(() => player.setLoop(bars))}
-          onRetry={(tempo) => again(() => player.setTempo(tempo))}
-          done={onClose}
-          profile={<AllPractice />}
+          {...songRun({
+            ...result,
+            onMistakes: (bars) => again(() => player.setLoop(bars)),
+            onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            done: onClose,
+            foot: <AllPractice />,
+          })}
         />
       </div>
     )

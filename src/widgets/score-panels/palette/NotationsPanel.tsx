@@ -1,4 +1,4 @@
-import { COARSE_REACH, GroupsHeaded } from '@piano/ui/music'
+import { GroupsHeaded } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, Palette, PanelRightClose } from 'lucide-react'
 import {
@@ -16,7 +16,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteCategory, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn } from '@piano/ui/lib'
+import { cn, COARSE_REACH } from '@piano/ui/lib'
 import {
   Button,
   TabPanel,

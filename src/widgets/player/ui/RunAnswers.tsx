@@ -1,4 +1,10 @@
-import { AnswerNotehead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from '@piano/ui/music'
+import {
+  AnswerNotehead,
+  STAFF_HEIGHT,
+  StaffLines,
+  VERDICT_INK,
+  type AnswerVerdict,
+} from '@piano/ui/music'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SavedAnswer } from '@/entities/progress'
@@ -34,7 +40,7 @@ const DRAWN_KEYS_PX = 120
 const OCTAVED: ReadonlySet<string> = new Set(['read-note', 'build-interval'])
 
 const verdictOf = (answer: AnsweredQuestion): AnswerVerdict =>
-  answer.correct ? 'right' : answer.given === undefined ? 'shown' : 'wrong'
+  answer.correct ? 'right' : answer.given === undefined ? 'missed' : 'wrong'
 
 function AnswerStrip({
   answers,
@@ -171,16 +177,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
           <span className="text-muted-foreground tabular-nums">{number}</span>
           <span className="min-w-0">{words.prompt(question)}</span>
         </h3>
-        <p
-          className={cn(
-            'text-lg font-semibold',
-            verdict === 'right'
-              ? 'text-success'
-              : verdict === 'wrong'
-                ? 'text-destructive'
-                : 'text-foreground',
-          )}
-        >
+        <p className="text-lg font-semibold" style={{ color: VERDICT_INK[verdict] }}>
           {t(`account:profile.history.answers.${verdict}`)}
           <span className="ms-3 font-normal text-muted-foreground tabular-nums">
             {t('quiz:summary.seconds', { seconds: formatDecimal(locale, answer.ms / 1000) })}

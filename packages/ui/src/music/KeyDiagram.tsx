@@ -46,6 +46,12 @@ export interface DrawnChord {
   readonly notes: readonly SpelledNote[]
 }
 
+interface NamedChordProps {
+  chord: DrawnChord
+  sounding?: boolean
+  className?: string
+}
+
 interface KeysProps {
   keys: readonly Midi[]
   range?: KeyRange
@@ -56,11 +62,10 @@ interface KeysProps {
   className?: string
 }
 
-export const KeyDiagram = (
-  props: (KeysProps & { chord?: undefined }) | { chord: DrawnChord; className?: string },
-) => (props.chord ? <NamedChord {...props} /> : <MarkedKeys {...props} />)
+export const KeyDiagram = (props: (KeysProps & { chord?: undefined }) | NamedChordProps) =>
+  props.chord ? <NamedChord {...props} /> : <MarkedKeys {...props} />
 
-function NamedChord({ chord, className }: { chord: DrawnChord; className?: string }) {
+function NamedChord({ chord, ...look }: NamedChordProps) {
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
   return (
@@ -72,7 +77,7 @@ function NamedChord({ chord, className }: { chord: DrawnChord; className?: strin
         symbol: printedSymbol(chord.symbol),
         notes: chord.notes.map(spell).join(' '),
       })}
-      className={className}
+      {...look}
     />
   )
 }
@@ -95,6 +100,7 @@ function MarkedKeys({
   const height = filled ? FILLED_HEIGHT : HEIGHT
   const blackHeight = height * BLACK
   const held = new Set(shown)
+  const lit = filled || sounding
   const fill = sounding ? 'fill-play' : 'fill-key-scale'
   const markOf = (key: Midi): Mark | null => (!held.has(key) ? null : key === ring ? 'ring' : 'dot')
   const placed = laid.map((key) => {
@@ -121,7 +127,7 @@ function MarkedKeys({
       </defs>
       <g clipPath={`url(#${clip})`}>
         <rect width={width} height={height} className="fill-key-white" />
-        {filled
+        {lit
           ? placed
               .filter((key) => !key.black && key.mark)
               .map((key) => (
@@ -155,12 +161,12 @@ function MarkedKeys({
             <rect
               key={key.midi}
               {...MIDI_HOOK.on(key.midi)}
-              data-held={filled && key.mark ? '' : undefined}
+              data-held={lit && key.mark ? '' : undefined}
               x={key.middle - (WHITE * BLACK) / 2}
               y={0}
               width={WHITE * BLACK}
               height={blackHeight}
-              className={filled && key.mark ? fill : 'fill-ink'}
+              className={lit && key.mark ? fill : 'fill-ink'}
             />
           ))}
         {placed.map(({ midi: key, black, middle, mark }) => {
@@ -168,6 +174,7 @@ function MarkedKeys({
           const colour = black ? 'black' : 'white'
           const radius = DOT[colour]
           const foot = black ? blackHeight : height - FRAME
+          const onInk = black && !lit
           return (
             <circle
               key={key}
@@ -180,8 +187,8 @@ function MarkedKeys({
               strokeWidth={mark === 'ring' ? RING : undefined}
               className={
                 mark === 'ring'
-                  ? cn('fill-none', black ? 'stroke-paper' : 'stroke-ink')
-                  : black
+                  ? cn('fill-none', onInk ? 'stroke-paper' : 'stroke-ink')
+                  : onInk
                     ? 'fill-paper'
                     : 'fill-ink'
               }

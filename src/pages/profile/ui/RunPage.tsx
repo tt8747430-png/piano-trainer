@@ -1,4 +1,4 @@
-import { RunSummary } from '@piano/ui/music'
+import { RunSummary, useSongRun } from '@piano/ui/music'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -95,6 +95,7 @@ export function RunPage() {
 }
 
 function PlayedResult({ run }: { run: PlayedRun }) {
+  const songRun = useSongRun()
   const navigate = useNavigate()
   const record = useProgress(selectTrainerRecord(run.key))
   const later = useProgress(
@@ -104,12 +105,14 @@ function PlayedResult({ run }: { run: PlayedRun }) {
     void navigate({ href: replayHref(run.href, change) })
   return (
     <RunSummary
-      run={run}
-      jam={run.key.startsWith(JAM_KEY)}
-      best={record ? record.best : null}
-      attempt={Math.max(1, (record?.runs ?? 1) - later)}
-      onMistakes={(bars) => again({ bars })}
-      onRetry={(tempo) => again({ tempo })}
+      {...songRun({
+        run,
+        jam: run.key.startsWith(JAM_KEY),
+        best: record ? record.best : null,
+        attempt: Math.max(1, (record?.runs ?? 1) - later),
+        onMistakes: (bars) => again({ bars }),
+        onRetry: (tempo) => again({ tempo }),
+      })}
     />
   )
 }

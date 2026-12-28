@@ -27,9 +27,6 @@ import {
   Stepper,
   Checkbox,
 } from '@piano/ui'
-import { Tabs } from '@base-ui/react/tabs'
-import { TabPanel } from './TabPanel'
-import { PlayerModeTabs } from './music/PlayerModeTabs'
 import { MusicPicker } from './music/pickers/MusicPicker'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Slider } from './Slider'
@@ -150,25 +147,6 @@ function Places() {
         </RailPanel>
       }
     />
-  )
-}
-
-function Modes({ waiting }: { waiting?: string }) {
-  const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
-  return (
-    <Tabs.Root value={mode}>
-      <div className="flex bg-inverse p-3">
-        <PlayerModeTabs
-          mode={mode}
-          waiting={waiting}
-          onPractice={() => setMode('practice')}
-          onEdit={() => setMode('edit')}
-        />
-      </div>
-      <TabPanel value={mode}>
-        <p>The score</p>
-      </TabPanel>
-    </Tabs.Root>
   )
 }
 
@@ -480,18 +458,6 @@ const CASES: readonly Case[] = [
     ui: <Places />,
     root: byRole('tablist'),
   },
-  {
-    name: 'the mode tabs',
-    pattern: 'tabs',
-    ui: <Modes />,
-    root: byRole('tablist'),
-  },
-  {
-    name: 'the mode tabs with practice waiting',
-    pattern: 'tabs',
-    ui: <Modes waiting="Save the score first" />,
-    root: byRole('tablist'),
-  },
 ]
 
 const HIDDEN_FOCUS_GUARD = '[data-base-ui-focus-guard]'
@@ -527,19 +493,6 @@ describe('every widget of the kit', () => {
       ).toEqual([])
     })
   }
-})
-
-describe('the mode tabs', () => {
-  it('say why a mode waits, and keep it from being chosen', async () => {
-    await render(<Modes waiting="Save the score first" />)
-    const practice = page.getByRole('tab', { name: 'Practice' })
-    await expect.element(practice).toHaveAttribute('aria-disabled', 'true')
-    await expect.element(practice).toHaveAttribute('title', 'Save the score first')
-    await practice.click({ force: true })
-    await expect
-      .element(page.getByRole('tab', { name: 'Edit' }))
-      .toHaveAttribute('aria-selected', 'true')
-  })
 })
 
 describe('the choice of many', () => {

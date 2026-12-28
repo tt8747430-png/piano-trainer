@@ -5,20 +5,34 @@ import { cn, elementIn, useNoteSpelling, useScrollMotion } from '../lib'
 import { KeyDiagram, type DrawnChord } from './KeyDiagram'
 import { ChordSymbol } from './ChordSymbol'
 
-export function SongChordList({
-  chords,
-  sounding,
-  onChord,
-}: {
-  chords: readonly DrawnChord[]
-  sounding?: string | null
-  onChord: (symbol: string) => void
-}) {
+interface SongChords {
+  readonly chords: readonly DrawnChord[]
+  readonly onChord: (symbol: string) => void
+}
+
+type SongChordListProps =
+  | (SongChords & { readonly look: 'cards'; readonly sounding?: undefined })
+  | (SongChords & { readonly look: 'strip'; readonly sounding: string | null })
+
+const LOOKS = {
+  cards: {
+    list: '-mx-4 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible',
+    chord: 'rounded-card bg-card p-3 line-in reacts lg:w-full',
+    name: 'text-base font-semibold',
+  },
+  strip: {
+    list: '-mx-1 gap-2',
+    chord: 'rounded-control px-1 pt-1',
+    name: 'text-sm leading-6 font-medium',
+  },
+} as const
+
+export function SongChordList({ look, chords, sounding, onChord }: SongChordListProps) {
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
   const row = useRef<HTMLUListElement>(null)
   const motion = useScrollMotion()
-  const follows = sounding !== undefined
+  const styles = LOOKS[look]
   useEffect(() => {
     const list = row.current
     const now = elementIn(list, '[aria-current]', HTMLElement)
@@ -38,9 +52,7 @@ export function SongChordList({
       aria-label={t('songChordList')}
       className={cn(
         'relative flex overflow-x-auto overscroll-x-contain scrollbar-none',
-        follows
-          ? 'gap-4'
-          : '-mx-4 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible',
+        styles.list,
       )}
     >
       {chords.map((each) => {
@@ -51,7 +63,7 @@ export function SongChordList({
               type="button"
               aria-current={now ? 'true' : undefined}
               aria-label={
-                follows
+                look === 'strip'
                   ? undefined
                   : t('chordDiagram', {
                       symbol: printedSymbol(each.symbol),
@@ -60,26 +72,23 @@ export function SongChordList({
               }
               onClick={() => onChord(each.symbol)}
               className={cn(
-                'flex flex-col items-center focus-visible:-outline-offset-3',
-                follows
-                  ? 'gap-2 rounded-control'
-                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in reacts',
+                'flex flex-col items-center gap-2 focus-visible:-outline-offset-3',
+                styles.chord,
+                now ? 'bg-play text-ink' : look === 'strip' && 'reacts',
               )}
             >
-              {follows ? (
-                <KeyDiagram chord={each} className="h-[42px] w-auto landscape-phone:h-8" />
+              {look === 'strip' ? (
+                <KeyDiagram
+                  chord={each}
+                  sounding={now}
+                  className="h-[42px] w-auto landscape-phone:h-8"
+                />
               ) : (
                 <KeyDiagram keys={each.keys} marks="filled" />
               )}
               <span
                 aria-hidden
-                className={cn(
-                  'leading-tight',
-                  follows
-                    ? 'font-sans text-sm leading-6 font-medium'
-                    : 'font-sans text-base font-semibold',
-                  now && 'font-semibold',
-                )}
+                className={cn('font-sans leading-tight', styles.name, now && 'font-semibold')}
               >
                 <ChordSymbol symbol={each.symbol} />
               </span>

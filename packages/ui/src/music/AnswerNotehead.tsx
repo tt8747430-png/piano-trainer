@@ -1,12 +1,6 @@
-import { cn } from '../lib/cn'
+import { VERDICT_INK, type VerdictMark } from './verdict-shape'
 
-export type AnswerVerdict = 'right' | 'wrong' | 'shown'
-
-const TONE: Readonly<Record<AnswerVerdict, string>> = {
-  right: 'text-success',
-  wrong: 'text-destructive',
-  shown: 'text-muted-foreground',
-}
+export type AnswerVerdict = Extract<VerdictMark, 'right' | 'wrong' | 'missed'>
 
 const STAFF_TOP = 16
 const STAFF_GAP = 8
@@ -46,7 +40,7 @@ export function AnswerNotehead({
   verdict: AnswerVerdict
 }) {
   return (
-    <g className={cn(TONE[verdict])}>
+    <g color={VERDICT_INK[verdict]}>
       {verdict === 'wrong' ? (
         <path
           d={`M${x - 4.5} ${y - 4.5}L${x + 4.5} ${y + 4.5}M${x - 4.5} ${y + 4.5}L${x + 4.5} ${y - 4.5}`}

@@ -1,4 +1,4 @@
-import { PlayerBar, PlayerModeTabs, type PlayerBarForm, type ScoreMode } from '@piano/ui/music'
+import { PlayerBar, type PlayerBarForm } from '@piano/ui/music'
 import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import { Button, Dialog, Group, Sheet, type MenuItem, ViewIcon } from '@piano/ui
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
+import { ModeChoice, type ScoreMode } from './ModeChoice'
 import { SongMenu, type SongMenuHistory, type SongMenuRows } from './SongMenu'
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
@@ -256,7 +257,15 @@ export function SongPlayerBar({
       }}
     >
       {onEdit || mode === 'edit' ? (
-        <PlayerModeTabs mode={mode} onPractice={onPractice} onEdit={onEdit} waiting={waiting} />
+        <div className="shrink-0">
+          <ModeChoice
+            mode={mode}
+            onPractice={onPractice}
+            onEdit={onEdit}
+            waiting={waiting}
+            className="bg-transparent p-0 ring-[1.5px] ring-inverse-foreground/55 ring-inset [--foreground:var(--inverse-foreground)]"
+          />
+        </div>
       ) : null}
       <span className="flex-1" />
       {history ? (

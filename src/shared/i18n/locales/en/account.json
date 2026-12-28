@@ -171,7 +171,7 @@
         "wrong": "Wrong",
         "yours": "Your answer: {{answer}}",
         "theAnswer": "The answer: {{answer}}",
-        "shown": "Answer shown",
+        "missed": "Answer shown",
         "totalsOnly": "This run keeps only its totals: its answers weren’t saved."
       }
     },

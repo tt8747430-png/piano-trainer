@@ -1,6 +1,5 @@
-import { Tabs } from '@base-ui/react/tabs'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, RunSummary, type KeyMark } from '@piano/ui/music'
+import { CountInBeat, RunSummary, useSongRun, type KeyMark } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -34,7 +33,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS, type Midi } from '@piano/music'
-import { Rail, RailPanel, TabPanel, type MenuAction, type MenuItem, ViewIcon } from '@piano/ui'
+import { Rail, RailPanel, type MenuAction, type MenuItem, ViewIcon } from '@piano/ui'
 import {
   SongPlayerBar,
   type PlayerBarChoice,
@@ -515,6 +514,7 @@ export function PlayerLayout({
     [rhythmDone, title, player.tempo, performance],
   )
   const played = usePlayedRun(practice.state.passes, rhythmPlayed)
+  const songRun = useSongRun()
   const again = (then: () => void) => {
     played.dismiss()
     then()
@@ -524,17 +524,17 @@ export function PlayerLayout({
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
         <RunSummary
-          run={played.shown.run}
-          best={played.shown.best}
-          attempt={played.shown.attempt}
-          onMistakes={(bars) => again(() => player.setLoop(bars))}
-          onRetry={(tempo) => again(() => player.setTempo(tempo))}
-          done={played.dismiss}
+          {...songRun({
+            ...played.shown,
+            onMistakes: (bars) => again(() => player.setLoop(bars)),
+            onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            done: played.dismiss,
+          })}
         />
       </div>
     )
   return (
-    <Tabs.Root value="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+    <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       <SongPlayerBar
         form={laptop ? 'laptop' : 'phone'}
         title={title}
@@ -568,7 +568,7 @@ export function PlayerLayout({
           more: phoneMore,
         }}
       />
-      <TabPanel value="practice" className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail
             id="player-panels"
@@ -716,7 +716,7 @@ export function PlayerLayout({
             ) : null}
           </PlayerScreen>
         </div>
-      </TabPanel>
-    </Tabs.Root>
+      </div>
+    </div>
   )
 }
