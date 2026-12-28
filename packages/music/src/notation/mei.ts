@@ -1,4 +1,3 @@
-import { sharedWordsAbove } from './shared-words'
 import { joinArpeggios } from './arpeggios'
 import {
   endingLabel,
@@ -11,8 +10,6 @@ import {
   tempoEquationSaid,
   keySignature,
   transposedKey,
-  additiveMeter,
-  meterOf,
   meterSymbol,
   type Accidental,
   type Articulation,
@@ -35,6 +32,7 @@ import {
   type TempoChange,
   type TimeSignature,
   sameTime,
+  timeSignatureText,
   beatUnit,
   CLEF_FORMS,
   tempoMark,
@@ -67,12 +65,14 @@ import {
   isSingleStaff,
   type Measure,
   type Score,
+  type RestEvent,
   type ScoreEvent,
   type ScoreVoice,
   type SingleStaff,
   type StaffId,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
+import { meterOfTime } from './beats'
 import { beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
@@ -454,14 +454,10 @@ const meterAttrs = (
   score: Pick<Score, 'meter' | 'timeSymbol'>,
   change?: MeterChange,
 ) => {
-  const [count = '', unit = ''] = score.meter.split('/')
-  const figures = {
-    count: time ? (time.parts?.join('+') ?? String(time.count)) : count,
-    unit: String(time?.unit ?? unit),
-  }
-  const meter = meterOf(Number(figures.count), Number(figures.unit))
+  const [count = '', unit = ''] = (time ? timeSignatureText(time) : score.meter).split('/')
+  const meter = time ? meterOfTime(time) : score.meter
   const symbol = change ? change.symbol : score.timeSymbol && meter ? meterSymbol(meter) : null
-  return `meter.count="${figures.count}" meter.unit="${figures.unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`
+  return `meter.count="${count}" meter.unit="${unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`
 }
 
 const cancels = (style: NotationStyle | undefined, from: number, to: number): boolean => {
@@ -578,7 +574,11 @@ interface Layer {
   readonly n: number
   readonly lyrics?: ScoreVoice['lyrics']
   readonly up?: true
+  readonly verses?: ReadonlyMap<Tick, string> | undefined
 }
+
+const durationAttrs = ({ value, dots }: Duration): string =>
+  `dur="${value === 0.5 ? 'breve' : value}"${dots > 0 ? ` dots="${dots}"` : ''}`
 
 const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
   const n = layerNumber(voice, index)
@@ -727,25 +727,23 @@ const CHANGE_LABEL_STYLE: Readonly<Record<ChangeLabelKind, string | undefined>> 
   cue: undefined,
 }
 
-function isBarRest(
+function barRestOf(
   events: readonly ScoreEvent[],
   measure: Measure,
   meter: Score['meter'],
-): boolean {
+): RestEvent | undefined {
   const [first] = events
-  if (!first || first.tick !== measure.startTick) return false
+  if (first?.kind !== 'rest' || first.tick !== measure.startTick) return undefined
   const full = measure.time.count * ticksOf({ value: measure.time.unit, dots: 0 }, meter)
-  return (
-    measure.ticks === full &&
-    events.every(
-      (event) =>
-        event.kind === 'rest' &&
-        !event.hidden &&
-        !event.consolidated &&
-        event.tupletAt === undefined &&
-        (events.length === 1 || !event.marks),
-    )
+  const silent = events.every(
+    (event) =>
+      event.kind === 'rest' &&
+      !event.hidden &&
+      !event.consolidated &&
+      event.tupletAt === undefined &&
+      (events.length === 1 || !event.marks),
   )
+  return measure.ticks === full && silent ? first : undefined
 }
 
 const NO_BREAK_SPACE = '\u00a0'
@@ -872,23 +870,17 @@ class Writer {
           : ''
         return `<staff n="${n}"><layer n="1">${drawn}${clef}</layer></staff>`
       }
-      const layers = (measure.staves[staff] ?? []).map((voice, v) => {
+      const voices = measure.staves[staff] ?? []
+      const verses = this.versesOf(voices, staff)
+      const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = layerOf(staff, voice, v)
-        const events = isBarRest(voice.events, measure, this.score.meter)
-          ? this.barRest(voice.events, layer, controls)
+        const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
+        const barRest = barRestOf(voice.events, measure, this.score.meter)
+        const events = barRest
+          ? this.rest(barRest, layer, controls, true)
           : this.layer(voice.events, measure, layer, stem, controls)
         return `${layerOpen(layer.n)}${events}${v === 0 ? clef : ''}</layer>`
       })
-      const [upper, lower, ...others] = layers
-      if (
-        upper !== undefined &&
-        lower !== undefined &&
-        measure.staves[staff]?.[1]?.lyrics === 'below'
-      ) {
-        const shared = sharedWordsAbove(upper, lower)
-        layers.splice(0, layers.length, shared.upper, shared.lower, ...others)
-      }
       const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
       return over ? `<ossia>${over}${written}</ossia>` : written
@@ -970,8 +962,7 @@ class Writer {
     if (!sign) controls.push(...this.looseSpans(index))
     if (index + Math.max(resting, 1) - 1 === this.score.measures.length - 1)
       for (const open of this.open.values()) {
-        if (open.octave) this.closeOctave(open)
-        if (open.bracket) this.closeBracket(open)
+        this.closeLines(open)
       }
     return () =>
       `<measure ${attrs.join(' ')}>${staves.join('')}${joinArpeggios(controls).join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
@@ -993,9 +984,10 @@ class Writer {
     for (const staff of this.staves) {
       const voices = measure.ossia?.[staff]
       if (!voices || voices.length === 0) continue
+      const verses = this.versesOf(voices, staff)
       const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = layerOf(staff, voice, v)
+        const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
         return `${layerOpen(layer.n)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
       })
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
@@ -1005,26 +997,27 @@ class Writer {
     return written
   }
 
-  private closeOctave(open: Open) {
-    if (!open.octave) return
-    const { staff, n } = open.layer
-    const lines = this.spans.get(open.octave.measure) ?? []
-    lines.push(
-      octaveLine(this.number(staff), markId(staff, open.octave.tick, n, 'octave'), open.octave),
-    )
-    this.spans.set(open.octave.measure, lines)
-    open.octave = undefined
+  private closeLines(open: Open, going?: NoteMarks) {
+    const { octave, bracket, layer } = open
+    if (octave && going?.octave !== octave.line) {
+      this.closeLine(layer, octave, 'octave', octaveLine)
+      open.octave = undefined
+    }
+    if (bracket && going?.bracket !== bracket.line) {
+      this.closeLine(layer, bracket, 'bracket', bracketLine)
+      open.bracket = undefined
+    }
   }
 
-  private closeBracket(open: Open) {
-    if (!open.bracket) return
-    const { staff, n } = open.layer
-    const lines = this.spans.get(open.bracket.measure) ?? []
-    lines.push(
-      bracketLine(this.number(staff), markId(staff, open.bracket.tick, n, 'bracket'), open.bracket),
-    )
-    this.spans.set(open.bracket.measure, lines)
-    open.bracket = undefined
+  private closeLine<Line extends Opened & { readonly measure: number }>(
+    { staff, n }: Layer,
+    line: Line,
+    kind: string,
+    written: (staff: number, xmlId: string, line: Line) => string,
+  ) {
+    const lines = this.spans.get(line.measure) ?? []
+    lines.push(written(this.number(staff), markId(staff, line.tick, n, kind), line))
+    this.spans.set(line.measure, lines)
   }
 
   private layer(
@@ -1055,10 +1048,7 @@ class Writer {
           next?.kind === 'notes' &&
           next.marks?.beam === 'secondary' &&
           beams.some((beam) => beam.includes(index) && beam.includes(index + 1))
-        const own = this.event(as, layer, stem, controls)
-        const written = splits
-          ? own.replace(/<(chord|note)(?![^>]*grace=)\s/, '<$1 breaksec="1" ')
-          : own
+        const written = this.event(as, layer, stem, controls, splits)
         const tuplet = event.duration.tuplet
         const tupletMarks = event.kind === 'notes' ? event.marks : undefined
         const side = tupletMarks?.tupletSide
@@ -1076,16 +1066,6 @@ class Writer {
         ].join('')
       })
       .join('')
-  }
-
-  private barRest(events: readonly ScoreEvent[], layer: Layer, controls: string[]): string {
-    const [first] = events
-    return first
-      ? this.event(first, layer, '', controls).replace(
-          /<rest (xml:id="[^"]*")[^>]*>/,
-          '<mRest $1/>',
-        )
-      : ''
   }
 
   private controlsOf(at: number | undefined, controls: string[]): string[] {
@@ -1107,31 +1087,39 @@ class Writer {
     }
   }
 
-  private event(event: ScoreEvent, layer: Layer, stem: string, controls: string[]): string {
+  private rest(event: RestEvent, layer: Layer, controls: string[], wholeBar = false): string {
+    const { staff, n } = layer
+    this.tied.get(layer.key)?.clear()
+    const id = restId(staff, event.tick, n, event.hidden)
+    this.spanEnds(id, staff, controls)
+    if (event.marks)
+      this.drawn(
+        event.marks,
+        { id, tick: event.tick },
+        layer,
+        controls,
+        this.stamp(event.tick + ticksOf(event.duration, this.score.meter)),
+      )
+    if (wholeBar) return `<mRest xml:id="${id}"/>`
+    if (event.consolidated) return `<space xml:id="${id}" ${durationAttrs(event.duration)}/>`
+    return `<rest xml:id="${id}" ${durationAttrs(event.duration)}${event.hidden ? ' type="hidden"' : ''}/>`
+  }
+
+  private event(
+    event: ScoreEvent,
+    layer: Layer,
+    stem: string,
+    controls: string[],
+    splitsBeam = false,
+  ): string {
+    if (event.kind === 'rest') return this.rest(event, layer, controls)
     const { staff, n: inLayer } = layer
     const tied = this.tied.get(layer.key) ?? new Map<number, string>()
     this.tied.set(layer.key, tied)
     const carried = this.carried.get(staff) ?? new Map<number, string>()
-    const dots = event.duration.dots > 0 ? ` dots="${event.duration.dots}"` : ''
-    const dur = `dur="${event.duration.value === 0.5 ? 'breve' : event.duration.value}"${dots}`
-    if (event.kind === 'rest') {
-      tied.clear()
-      const id = restId(staff, event.tick, inLayer, event.hidden)
-      const length = ticksOf(event.duration, this.score.meter)
-      this.spanEnds(id, staff, controls)
-      if (event.marks)
-        this.drawn(
-          event.marks,
-          { id, tick: event.tick },
-          layer,
-          controls,
-          this.stamp(event.tick + length),
-        )
-      if (event.consolidated) return `<space xml:id="${id}" ${dur}/>`
-      return `<rest xml:id="${id}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
-    }
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offset?.stem?.y ? ` stem.len="${STEM_LENGTH + marks.offset.stem.y}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
+    const sounded = `${durationAttrs(event.duration)}${stemmed}${tremolo(marks?.ornament)}${splitsBeam ? ' breaksec="1"' : ''}`
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
@@ -1144,10 +1132,7 @@ class Writer {
     const single = event.notes.length === 1
     const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
-    const verses = event.lyrics
-      ? this.verses(event.lyrics, layer, (verse) => verseId(staff, event.tick, inLayer, verse))
-      : ''
-    const inside = artics + verses
+    const inside = artics + (layer.verses?.get(event.tick) ?? '')
     const fingerings = event.notes.flatMap((written, i) =>
       (this.options.fingers || written.fingerMarked) && written.finger !== undefined
         ? [
@@ -1196,7 +1181,7 @@ class Writer {
                 : written.spelled.accidental !== 0 && !bracketedAccid
                   ? `accid.ges="${ACCID[written.spelled.accidental]}"`
                   : '',
-        single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
+        single ? sounded : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',
         marks?.noHead ? 'head.visible="false"' : '',
@@ -1232,8 +1217,32 @@ class Writer {
       graces +
       (single
         ? (notes[0] ?? '')
-        : `<chord xml:id="${id}" ${dur}${stemmed}${tremolo(marks?.ornament)}>${notes.join('')}${inside}</chord>`)
+        : `<chord xml:id="${id}" ${sounded}>${notes.join('')}${inside}</chord>`)
     )
+  }
+
+  private versesOf(voices: readonly ScoreVoice[], staff: StaffId): Map<Tick, string>[] {
+    const own = voices.map((voice, v) => {
+      const layer = layerOf(staff, voice, v)
+      const written = new Map<Tick, string>()
+      for (const event of voice.events) {
+        if (event.kind !== 'notes' || !event.lyrics) continue
+        const verses = this.verses(event.lyrics, layer, (verse) =>
+          verseId(staff, event.tick, layer.n, verse),
+        )
+        if (verses) written.set(event.tick, verses)
+      }
+      return written
+    })
+    const [upper, lower] = own
+    if (!upper || !lower || upper.size > 0 || voices[1]?.lyrics !== 'below') return own
+    for (const event of voices[0]?.events ?? []) {
+      const shared = event.kind === 'notes' ? lower.get(event.tick) : undefined
+      if (shared === undefined) continue
+      upper.set(event.tick, shared)
+      lower.delete(event.tick)
+    }
+    return own
   }
 
   private verses(lyrics: NoteLyrics, layer: Layer, idOf: (verse: number) => string): string {
@@ -1290,11 +1299,7 @@ class Writer {
   }
 
   private tempoChange(change: TempoChange, time: TimeSignature, placed: string): string {
-    const meter =
-      (time.parts && additiveMeter(time.parts, time.unit)) ??
-      meterOf(time.count, time.unit) ??
-      this.score.meter
-    const unit = change.unit ?? beatUnit(meter)
+    const unit = change.unit ?? beatUnit(meterOfTime(time) ?? this.score.meter)
     const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
     const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
     const metronome = regular(`${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`)
@@ -1318,8 +1323,7 @@ class Writer {
     const { id } = at
     const n = this.number(staff)
     const markOf = (from: Opened, kind: string) => markId(staff, from.tick, layer.n, kind)
-    if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(open)
-    if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(open)
+    this.closeLines(open, marks)
     if (open.gliss) {
       this.controlsOf(open.gliss.measure, controls).push(
         `<gliss xml:id="${markOf(open.gliss, 'glissando')}"${open.gliss.vo ? ` vo="${open.gliss.vo}"` : ''}${open.gliss.ho ? ` ho="${open.gliss.ho}"` : ''} staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,

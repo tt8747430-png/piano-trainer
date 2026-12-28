@@ -100,9 +100,8 @@ export function separateVoices(chords: readonly BarChord[]): VoiceChords[] {
   if (!first) return []
   if (!second) return [{ chords: first, stem: 'auto' }]
   const [one, two] = meanPitch(first) >= meanPitch(second) ? [first, second] : [second, first]
-  const oneUp = meanPitch(one) >= meanPitch(two)
   return [
-    { chords: one, stem: oneUp ? 'up' : 'down' },
-    { chords: two, stem: oneUp ? 'down' : 'up' },
+    { chords: one, stem: 'up' },
+    { chords: two, stem: 'down' },
   ]
 }
