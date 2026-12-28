@@ -6,15 +6,19 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: stopped
+- Loop: running
+- Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-docs`
-- Item: [design-docs] a design system site at /docs/design-system
-- Reached: every component has its page, the app's own blocks included; next: the new look, after the owner's word
-- Checklist: Put every component in the package
-- Steps: Map what the music parts depend on (100%); Move the music code into its own package (100%); Move the music parts into the kit (100%); Move the design site's own pieces (100%); Give each a page with switches (100%); Check, try in Chrome and push (100%)
+- Item: [design-docs] every shared component on the site, every page and the site itself checked
+- Reached: four read-only agents sort the 104 shared components and review the site; results come back to the main session
+- Checklist: Check the whole design system
+- Steps: List every shared component without a page (70%); Move what needs no app data into the package (0%); Give the rest a page (0%); Check every component page (0%); Check the site itself (0%); Test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-28; local session) "and is our new structure good and does it have advantages"; then "i mean the structure with the packages? and why do you think it is good?" (Read as: a question, answered in chat: yes; unfinished until the shared components are in. Duplicates get merged.)
+- [ ] (owner, 2026-12-28; local session) "are all of the packages that are reusable in the packages ui?" (Read as: [design-docs] they should be. Answered: not yet, about 100 shared components are still in the app's folders; those that need no app data move, the rest get a page.)
+- [ ] (owner, 2026-12-28; local session) "start the loop and loop over the design system page only adn chekc all the compontes and the page itself and what do you count as a component?" (Read as: the loop runs again, on [design-docs] only: every component used in two or more parts of the app gets a page or moves to the package, every page is checked, and the site itself. Counted as a component: it draws something, has a name and options, and is in the package, shared by two slices, or a main block of the app.)
 - [ ] (owner, 2026-12-27; local session) "make proper page and improve it and also look at how other webistes to this and the webistes i added to you and how they look" (Read as: [design-docs] the page at /docs/design-system must look and work like Geist, shadcn, Spectrum and Apple's HIG: a front page, search, a page per component with its options, foundations drawn properly.)
 - [ ] (owner, 2026-12-27; local session) "And only the admin has access to this page." (Read as: `/docs/design-system` uses the same admin guard as `/admin`; it is linked from Administration. Replaces my plan to leave it open.)
 - [ ] (owner, 2026-12-27; local session) "But we need real components. We don't need to duplicate all our code just to show this in the docs. UI docs is just a root. We don't need to do a separate whole package for this. All our components should be displayed on this page, not separate components duplicated (example components). We need real components on this site to make a proper design system." (Read as: [design-docs] has no docs folder in the package and no example files; `src/pages/design-system` renders the real components from `@piano/ui` and `src/shared/ui` directly, all of them, and prints the code from the props.)

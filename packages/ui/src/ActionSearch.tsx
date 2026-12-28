@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primiti
 export interface SearchedAction {
   readonly id: string
   readonly label: string
+  readonly detail?: string
   readonly icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
   readonly keys?: string | undefined
   readonly run: () => void
@@ -26,6 +27,14 @@ export interface SearchWords {
 interface ActionGroup {
   readonly value: string
   readonly items: readonly SearchedAction[]
+}
+
+function found(actions: readonly SearchedAction[], query: string): readonly SearchedAction[] {
+  const named = actions.filter(({ label }) => matchesQuery([label], query))
+  const told = actions.filter(
+    (action) => !named.includes(action) && matchesQuery([action.label, action.detail ?? ''], query),
+  )
+  return [...named, ...told]
 }
 
 export function ActionSearch({
@@ -51,8 +60,8 @@ export function ActionSearch({
     none: (missing) => t('actionSearch.none', { query: missing }),
     go: t('actionSearch.do'),
   }
-  const first = actions.filter((action) => matchesQuery([action.label], query))
-  const rest = more.filter((action) => matchesQuery([action.label], query))
+  const first = found(actions, query)
+  const rest = found(more, query)
   const groups: ActionGroup[] = [
     { value: query.trim() ? said.found : said.all, items: first },
     { value: t('actionSearch.shortcuts'), items: rest },
@@ -121,7 +130,14 @@ export function ActionSearch({
                       <span className="grid size-6 shrink-0 place-items-center text-muted-foreground">
                         <action.icon aria-hidden className="size-5" />
                       </span>
-                      <span className="flex-1 text-subhead">{action.label}</span>
+                      <span className="flex min-w-0 flex-1 flex-col py-1.5">
+                        <span className="text-subhead">{action.label}</span>
+                        {action.detail ? (
+                          <span className="truncate text-footnote text-muted-foreground">
+                            {action.detail}
+                          </span>
+                        ) : null}
+                      </span>
                       {action.keys ? (
                         <kbd className="not-any-pointer-fine:hidden font-sans text-footnote text-muted-foreground">
                           {action.keys}

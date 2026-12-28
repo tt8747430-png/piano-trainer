@@ -1,4 +1,4 @@
-import { Play, Plus, Search, Settings, Pencil } from 'lucide-react'
+import { Play, Plus, Search, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   ButtonLink,
@@ -12,7 +12,6 @@ import {
   Row,
   WideLink,
   NameHeart,
-  FieldButton,
   SortButton,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
@@ -127,15 +126,6 @@ export function Buttons() {
         <Live start={false}>
           {(loved, set) => (
             <NameHeart label={t('words.favourite')} pressed={loved} onToggle={() => set(!loved)} />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="FieldButton">
-        <Live start={false}>
-          {(pressed, set) => (
-            <FieldButton label={t('words.edit')} pressed={pressed} onClick={() => set(!pressed)}>
-              <Pencil aria-hidden />
-            </FieldButton>
           )}
         </Live>
       </Specimen>

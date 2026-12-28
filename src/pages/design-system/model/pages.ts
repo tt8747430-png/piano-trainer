@@ -16,7 +16,6 @@ export const GROUPS = {
     'WideLink',
     'HeadingAction',
     'NameHeart',
-    'FieldButton',
     'SortButton',
   ],
   choices: [

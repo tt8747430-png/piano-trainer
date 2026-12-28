@@ -1,4 +1,4 @@
-import { FieldButton } from '@piano/ui'
+import { ToolButton } from '@piano/ui'
 import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
@@ -122,24 +122,24 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
         onClose={close}
         beside={
           <>
-            <FieldButton
+            <ToolButton
               label={t('lyrics.previousVerse')}
               disabled={verse === 0}
               onClick={() => toVerse(verse - 1)}
             >
               <ChevronUp aria-hidden />
-            </FieldButton>
-            <FieldButton
+            </ToolButton>
+            <ToolButton
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
             >
               <ChevronDown aria-hidden />
-            </FieldButton>
-            <FieldButton label={t('lyrics.translation')} pressed={translated} onClick={translate}>
+            </ToolButton>
+            <ToolButton label={t('lyrics.translation')} pressed={translated} onClick={translate}>
               <Languages aria-hidden />
-            </FieldButton>
-            <FieldButton
+            </ToolButton>
+            <ToolButton
               label={t('lyrics.wholeVerse', { n: verse + 1 })}
               onClick={() => {
                 save()
@@ -147,7 +147,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
               }}
             >
               <TextQuote aria-hidden />
-            </FieldButton>
+            </ToolButton>
           </>
         }
       />

@@ -20,6 +20,7 @@ export function SiteSearch() {
   const actions = FOUND.map((page): SearchedAction => ({
     id: page,
     label: titleOf(page),
+    detail: isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`),
     icon: isFoundation(page) ? Palette : ComponentIcon,
     run: () => void navigate({ to: '/docs/design-system/$page', params: { page } }),
   }))
