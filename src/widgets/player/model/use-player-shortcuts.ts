@@ -49,7 +49,7 @@ export function usePlayerShortcuts(
     {
       label: t('shortcuts.start'),
       combo: PLAYER_KEYS.start,
-      run: () => practice.jumpToBeatGroup(0),
+      run: practice.back,
     },
     {
       label: t('shortcuts.reachBack'),

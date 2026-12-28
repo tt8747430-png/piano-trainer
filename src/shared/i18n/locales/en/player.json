@@ -524,7 +524,8 @@
     "menu": "The song’s menu: {{name}}",
     "recordings": "Recordings",
     "credits": "Credits",
-    "rhythm": "Rhythm"
+    "rhythm": "Rhythm",
+    "backToBar": "Back to bar {{bar}}"
   },
   "history": {
     "title": "Version history",
@@ -563,7 +564,7 @@
     "faster": "Play 5% faster",
     "slower": "Play 5% slower",
     "loop": "Loop",
-    "start": "Go to start",
+    "start": "Back to where you began, then the start",
     "reachBack": "Loop a bar further back, or one less",
     "reachNext": "Loop a bar further forward, or one less",
     "reachStart": "Loop to the first bar",

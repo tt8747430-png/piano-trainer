@@ -16,6 +16,7 @@ export interface PracticeState {
   readonly mine: readonly StaffId[] | null
   readonly loop: BeatGroupRange | null
   readonly beatGroup: number
+  readonly startedAt: number
   readonly arrival: number
   readonly playing: boolean
   readonly expected: readonly Midi[]
@@ -48,6 +49,7 @@ export type PracticeEvent =
   | { readonly type: 'next' }
   | { readonly type: 'advance' }
   | { readonly type: 'prev' }
+  | { readonly type: 'back' }
   | { readonly type: 'jumpToBeatGroup'; readonly beatGroup: number }
   | { readonly type: 'noteOn'; readonly midi: Midi }
   | { readonly type: 'pause' }
@@ -83,13 +85,25 @@ function expectedAt(performance: Performance, beatGroup: number, by: Practised):
 const bounds = (state: Pick<PracticeState, 'performance' | 'loop'>): BeatGroupRange =>
   state.loop ?? { first: 0, last: Math.max(0, state.performance.beatGroups.length - 1) }
 
-function sameMoment(from: PracticeState, to: PracticeState): number {
-  if (from.performance === to.performance) return from.beatGroup
-  const tick = from.performance.beatGroups[from.beatGroup]?.tick ?? 0
+function sameMoment(from: PracticeState, to: PracticeState, beatGroup: number): number {
+  if (from.performance === to.performance) return beatGroup
+  const tick = from.performance.beatGroups[beatGroup]?.tick ?? 0
   return Math.max(
     0,
     to.performance.beatGroups.findLastIndex((group) => group.tick <= tick),
   )
+}
+
+const barOf = ({ performance }: PracticeState, beatGroup: number) =>
+  performance.beatGroups[beatGroup]?.bar ?? 0
+
+export function backTarget(state: PracticeState): number {
+  const { first } = bounds(state)
+  const start = clamp(state, state.startedAt)
+  const leftStart = state.playing
+    ? barOf(state, state.beatGroup) > barOf(state, start)
+    : state.beatGroup > start
+  return leftStart ? start : first
 }
 
 const clamp = (state: PracticeState, beatGroup: number) => {
@@ -143,6 +157,7 @@ export function initialPractice(
     mine,
     loop,
     beatGroup: 0,
+    startedAt: 0,
     arrival: 0,
     playing: false,
     expected: [],
@@ -204,7 +219,7 @@ function accompaniedAt(performance: Performance, beatGroup: number, by: Practise
 function noteOn(given: PracticeState, key: Midi): PracticeState {
   if (!waitsForNotes(given.mode) || given.outcome === 'finished') return given
   if (!given.playing && !given.expected.includes(key)) return given
-  const state = given.playing ? given : { ...given, playing: true }
+  const state = given.playing ? given : { ...given, playing: true, startedAt: given.beatGroup }
   if (state.outcome === 'correct' || state.expected.length === 0) {
     return state.ahead.includes(key) ? state : { ...state, ahead: [...state.ahead, key] }
   }
@@ -226,6 +241,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
     case 'configure': {
       const configured: PracticeState = {
         ...state,
+        startedAt: 0,
         performance: event.performance,
         mode: event.mode,
         hands: event.hands,
@@ -238,14 +254,17 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
       }
       if (state.outcome === 'finished') return moveTo(configured, bounds(configured).first)
       const { loop } = configured
-      const at = sameMoment(state, configured)
+      const at = sameMoment(state, configured, state.beatGroup)
       const outside = loop !== null && (at < loop.first || at > loop.last)
-      return moveTo(configured, outside ? loop.first : clamp(configured, at))
+      return moveTo(
+        { ...configured, startedAt: sameMoment(state, configured, state.startedAt) },
+        outside ? loop.first : clamp(configured, at),
+      )
     }
     case 'play':
       return state.outcome === 'finished'
-        ? { ...moveTo(state, bounds(state).first), playing: true }
-        : { ...state, playing: true }
+        ? { ...moveTo(state, bounds(state).first), playing: true, startedAt: bounds(state).first }
+        : { ...state, playing: true, startedAt: state.beatGroup }
     case 'stop':
       return state.playing ? { ...state, playing: false } : state
     case 'end':
@@ -269,11 +288,13 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
       return advance(state)
     case 'prev':
       return prev(state)
+    case 'back':
+      return moveTo(state, backTarget(state))
     case 'jumpToBeatGroup': {
       if (event.beatGroup < 0 || event.beatGroup >= state.performance.beatGroups.length)
         return state
       const to = clamp(state, event.beatGroup)
-      return moveTo({ ...state, skipped: state.skipped || to > state.beatGroup }, to)
+      return moveTo({ ...state, startedAt: to, skipped: state.skipped || to > state.beatGroup }, to)
     }
     case 'noteOn':
       return noteOn(state, event.midi)

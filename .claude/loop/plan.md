@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [props-rail] Properties: its look and its place
-- Reached: panels can be hidden (committed); reading Dorico's and MuseScore's Properties
+- Item: [metronaut] The other Metronaut features compared with ours
+- Reached: panels and Properties committed; next: compare Metronaut's features
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (40%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -176,8 +176,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
 - [ ] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
   - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
-  - Left: the same in the editor's playback; a sideways phone that holds one line; a choice between turning and
-    scrolling; then compare the rest (visual count-in, early/late colours, practice zones, cursor by beats)
+  - Built 2026-12-28: the cursor glides with the music; Go back returns first to the bar where playing began, then to the start.
+  - We have already: count-in heard and seen, speed training, Wait mode, tapped rhythm judged early/late, the weakest
+    bars after a run with a loop on them, device latency.
+  - Left: the next line in the editor's playback; a sideways phone that holds one line; a choice between turning and
+    scrolling; the weak bars marked on the score itself after a run; early/late shown on the notes, not only in the meter;
+    an accompaniment that follows the player's tempo (large, last).
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`

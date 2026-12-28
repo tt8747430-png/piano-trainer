@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 export interface PlayerBarPlayback {
   readonly playing: boolean
   readonly resumes: boolean
+  readonly startLabel?: string
   onStart(): void
   onPlay(): void
   readonly speed: number

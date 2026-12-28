@@ -32,7 +32,7 @@ import { Piano } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
-import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
+import { opensOnPickup, printedBarNumber, TICKS_PER_BEAT, HANDS } from '@piano/music'
 import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import {
   SongPlayerBar,
@@ -415,7 +415,11 @@ export function PlayerLayout({
   const barPlayback: PlayerBarPlayback = {
     playing,
     resumes: true,
-    onStart: () => practice.jumpToBeatGroup(0),
+    startLabel:
+      practice.backBar === null
+        ? t('common:goToStart')
+        : t('playerBar.backToBar', { bar: printedBarNumber([], practice.backBar, pickup) }),
+    onStart: practice.back,
     onPlay: playing ? practice.stop : practice.play,
     speed: player.tempo / player.ownTempo,
     onSpeed: (speed) => player.setTempo(speedTempo(player.ownTempo, speed)),

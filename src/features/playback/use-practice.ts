@@ -30,6 +30,7 @@ import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from '.
 import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
 import {
   accompanyingHands,
+  backTarget,
   initialPractice,
   practiceReducer,
   tappedBy,
@@ -86,6 +87,8 @@ export interface Practice {
   stop(): void
   next(): void
   prev(): void
+  readonly backBar: number | null
+  back(): void
   jumpToBeatGroup(beatGroup: number): void
   press(midi: Midi, device: string | null): void
   tap(pageTime: number, device: string | null): void
@@ -394,6 +397,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     },
     next: () => move({ type: 'next' }),
     prev: () => move({ type: 'prev' }),
+    back: () => move({ type: 'back' }),
     jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
     press: (key: Midi, device: string | null) => {
       playedAt.current =
@@ -405,8 +409,10 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
 
   const clock = useCallback(() => transport.current?.tickAt(audio.now()) ?? null, [audio])
 
+  const began = backTarget(state)
   return {
     state,
+    backBar: began > 0 ? (state.performance.beatGroups[began]?.bar ?? null) : null,
     passTempo: clocked ? passTempo : null,
     clock: clocked ? clock : null,
     counting: clocked ? counting : null,

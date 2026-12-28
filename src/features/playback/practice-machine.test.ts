@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { midi } from '@piano/music'
-import { initialPractice, practiceReducer, tappedBy } from './practice-machine'
+import { initialPractice, practiceReducer, tappedBy, type PracticeState } from './practice-machine'
 import { followsClock, PRACTICE_MODES, tapsRhythm, waitsForNotes } from './practice-mode'
 
 const SONG = tappedLine('C4@0 D4@1 E4@2')
@@ -12,6 +12,26 @@ describe('practice modes', () => {
     expect(PRACTICE_MODES.map(waitsForNotes)).toEqual([false, true, false])
     expect(PRACTICE_MODES.map(followsClock)).toEqual([true, false, true])
     expect(PRACTICE_MODES.map(tapsRhythm)).toEqual([false, false, true])
+  })
+})
+
+describe('going back', () => {
+  const at = (beatGroup: number) =>
+    practiceReducer(initialPractice(SONG, 'listen', 'both'), { type: 'jumpToBeatGroup', beatGroup })
+  const back = (state: PracticeState) => practiceReducer(state, { type: 'back' }).beatGroup
+
+  it('goes to where playing last began, then to the beginning', () => {
+    const played = practiceReducer(
+      practiceReducer(practiceReducer(at(1), { type: 'play' }), { type: 'reach', beatGroup: 2 }),
+      { type: 'stop' },
+    )
+    const began = practiceReducer(played, { type: 'back' })
+    expect(began.beatGroup).toBe(1)
+    expect(back(began)).toBe(0)
+  })
+
+  it('goes straight to the beginning while the bar it began in still sounds', () => {
+    expect(back(practiceReducer(at(1), { type: 'play' }))).toBe(0)
   })
 })
 

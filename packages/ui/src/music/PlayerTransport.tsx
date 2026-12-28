@@ -22,6 +22,7 @@ export interface TransportPlayback {
   readonly resumes?: boolean
   readonly canPlay?: boolean
   readonly playLabel: string
+  readonly startLabel?: string | undefined
   readonly loop: boolean
   readonly loopLabel: string
   readonly keys?: TransportKeys
@@ -41,6 +42,7 @@ export function PlayerTransport({
     resumes = false,
     canPlay = true,
     playLabel,
+    startLabel,
     loop,
     loopLabel,
     keys = {},
@@ -60,13 +62,14 @@ export function PlayerTransport({
   const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
   const form = FORMS[use(PlayerBarFormContext)]
+  const back = startLabel ?? t('goToStart')
   const tip = (label: string, combo: Combo | undefined) =>
     combo ? keyHint(label, combo, mac) : label
   return (
     <Toolbar label={t('transport')} className={cn('flex items-center', form.row)}>
       <Button
-        label={t('goToStart')}
-        title={tip(t('goToStart'), keys.start)}
+        label={back}
+        title={tip(back, keys.start)}
         icon={<GoToStartGlyph className={form.small} />}
         disabled={!canPlay}
         onClick={onStart}
