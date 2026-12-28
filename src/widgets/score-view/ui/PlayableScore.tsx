@@ -61,6 +61,7 @@ export function PlayableScore({
   performance,
   headings,
   current,
+  ahead,
   clock,
   cursor = true,
   loop = null,
@@ -94,6 +95,7 @@ export function PlayableScore({
   performance: Performance
   headings: readonly string[]
   current: number
+  ahead?: (() => readonly number[]) | undefined
   clock?: (() => Tick | null) | null | undefined
   cursor?: boolean
   loop?: BarRange | null
@@ -172,6 +174,7 @@ export function PlayableScore({
           layout={layout}
           headings={headings}
           current={current}
+          ahead={ahead}
           clock={clock}
           playing={playing}
           loop={loop}
@@ -223,7 +226,7 @@ export function PlayableScore({
             playhead={sheetPlayhead(
               performance,
               { first: 0, last: performance.bars.length - 1 },
-              { current, clock, loop, shown: playheadShown },
+              { current, ahead, clock, loop, shown: playheadShown },
             )}
           >
             {(engraved) => (

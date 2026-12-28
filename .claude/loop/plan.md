@@ -211,7 +211,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [piano-band] (my finding, after the piano merge) On the scale and chord finder pages the 3D piano has a dark band above the keys about as tall as the keys' own top half: look whether the camera can sit closer
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
-- [ ] [repeat-preview] (my finding) At a repeat the next-line preview should show the line the music jumps back to, not the next printed line; seen in Arabesque, bar 10
 - [ ] [clef-line-end] (my finding) Arabesque bar 16: the treble clef for the next line stands after the bar line and the line has no closing bar line; the clef belongs before it
 - [ ] [repeats-more] Not looked at: Wait mode, Rhythm, a recording and a take through a repeat; the chord chart and grid; D.C. and D.S. songs
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word

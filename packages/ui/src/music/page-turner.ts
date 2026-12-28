@@ -1,7 +1,7 @@
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import type { PageFollow } from '../lib/sheet-views'
 import { REDUCED_MOTION } from '../lib/use-media-query'
-import { aheadOf, TURN_ROOM, type PageTurner } from './page-turn'
+import { aheadOf, TURN_ROOM, type PageTurner, type PreviewEdge } from './page-turn'
 
 const HOLD_MS = 400
 const SCROLL_MS = 450
@@ -88,7 +88,7 @@ export function createPageTurner(
     return { top: box.top, bottom: box.bottom - under, left: box.left, right: box.right }
   }
 
-  const preview = (next: HTMLElement, by: number) => {
+  const preview = (next: HTMLElement, by: number, edge: PreviewEdge) => {
     const box = view.getBoundingClientRect()
     const line = next.getBoundingClientRect()
     const page = next.closest(SLOT_HOOK.is('sheet-page'))?.getBoundingClientRect() ?? box
@@ -102,6 +102,9 @@ export function createPageTurner(
       width: `${right - left}px`,
       height: `${box.height}px`,
     })
+    const top = edge === 'top' ? 0 : seen().bottom - box.top - height
+    slip.dataset['edge'] = edge
+    slip.style.top = `${top}px`
     slip.style.height = `${height}px`
     rest.style.top = `${height}px`
     const picture = pictureOf(next)
@@ -120,8 +123,9 @@ export function createPageTurner(
     layer.hidden = false
     shown = { line: next, by }
     const time = timing(slip)
-    slip.animate([{ translate: '0 -100%' }, { translate: '0 0' }], time)
-    paper.animate([{ translate: '0 100%' }, { translate: '0 0' }], time)
+    const [outside, inside] = edge === 'top' ? ['0 -100%', '0 100%'] : ['0 100%', '0 -100%']
+    slip.animate([{ translate: outside }, { translate: '0 0' }], time)
+    paper.animate([{ translate: inside }, { translate: '0 0' }], time)
   }
 
   const wipe = () => {
@@ -185,7 +189,7 @@ export function createPageTurner(
         })
         if (shown && ahead.kind !== 'preview') clear()
         if (ahead.kind === 'scroll') go(next, ahead.by, smooth())
-        if (ahead.kind === 'preview') preview(next, ahead.by)
+        if (ahead.kind === 'preview') preview(next, ahead.by, ahead.at)
       }
       const wait = shown ? 0 : Math.max(0, scrolledAt + SCROLL_MS - performance.now())
       if (wait > 0) timer = window.setTimeout(look, wait)

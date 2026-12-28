@@ -8,9 +8,22 @@ const far = { up: 1000, down: 1000 }
 describe('what the page does as a line begins', () => {
   it.each([
     ['the next line is in sight', line(200), line(320), far, { kind: 'stay' }],
-    ['the last line in sight', line(480), line(620), far, { kind: 'preview', by: 608 }],
-    ['a repeat back to a line above', line(480), line(-400), far, { kind: 'preview', by: -412 }],
-    ['one line fills the screen', line(60), line(620), far, { kind: 'stay' }],
+    ['the last line in sight', line(480), line(620), far, { kind: 'preview', by: 608, at: 'top' }],
+    [
+      'a repeat back to a line above',
+      line(480),
+      line(-400),
+      far,
+      { kind: 'preview', by: -412, at: 'top' },
+    ],
+    [
+      'a repeat back from the top line',
+      line(12),
+      line(-400),
+      far,
+      { kind: 'preview', by: -412, at: 'bottom' },
+    ],
+    ['one line fills the screen', { top: 12, bottom: 560 }, line(620), far, { kind: 'stay' }],
     [
       'the rest of the piece fits',
       line(480),

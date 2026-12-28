@@ -92,6 +92,7 @@ export interface Practice {
   readonly state: PracticeState
   readonly passTempo: number | null
   readonly clock: (() => Tick | null) | null
+  readonly ahead?: () => readonly number[]
   readonly counting: number | null
   readonly rhythm: RhythmRun | null
   play(): void
@@ -138,6 +139,10 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
       return tick === null ? null : place.tick(tick)
     }
   }, [clock, place])
+  const ahead = useCallback(
+    () => played.beatGroups.slice(state.beatGroup).map(({ bar }) => writtenBarOf(played, bar)),
+    [played, state.beatGroup],
+  )
   const shownRhythm = useMemo(
     () =>
       place && rhythm
@@ -155,6 +160,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     ...practice,
     state: shown,
     clock: shownClock,
+    ahead,
     rhythm: shownRhythm,
     backBar:
       practice.backBar === null || !place
