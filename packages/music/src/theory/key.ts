@@ -123,11 +123,13 @@ export const writtenKey = (key: Key): Key =>
     : keyMovedTo(key, tonicSpelling(pitchClassOf(key.tonic), key.minor, key.mode))
 
 export function tonicSpelling(pc: PitchClass, minor: boolean, mode?: ChurchMode): SpelledNote {
-  const sharp = rootSpelling(pc, true)
-  const flat = rootSpelling(pc, false)
+  const sharp = plainSpelling(pc, true)
+  const flat = plainSpelling(pc, false)
   const accidentals = (tonic: SpelledNote) =>
     Math.abs(keySignature(mode ? modeKey(tonic, mode) : { tonic, minor }))
-  return accidentals(sharp) < accidentals(flat) ? sharp : flat
+  const difference = accidentals(sharp) - accidentals(flat)
+  if (difference === 0) return rootSpelling(pc, false)
+  return difference < 0 ? sharp : flat
 }
 
 export function transposedKey(key: Key, semitones: number, chosen?: SpelledNote): Key {
