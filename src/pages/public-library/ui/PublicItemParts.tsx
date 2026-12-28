@@ -1,8 +1,8 @@
 import { Bookmark } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { Avatar, Badge, Skeleton } from '@piano/ui'
+import { Avatar, Badge, Group, Skeleton } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAuthorName } from '@/widgets/collection'
 import { SongPreview } from '@/widgets/score-view'
@@ -30,16 +30,15 @@ export function Byline({ entry }: { entry: PublicEntry }) {
 
 export function About({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')
-  const publicAboutId = useId()
   const text = entry.meta.description
   if (!text) return null
   return (
-    <section aria-labelledby={publicAboutId} className="flex flex-col gap-1.5">
-      <h2 id={publicAboutId} className="font-sans text-sm font-semibold text-muted-foreground">
-        {t(entry.kind === 'pattern' ? 'explore.aboutPattern' : 'explore.aboutSong')}
-      </h2>
+    <Group
+      surface="bare"
+      title={t(entry.kind === 'pattern' ? 'explore.aboutPattern' : 'explore.aboutSong')}
+    >
       <p className="text-pretty whitespace-pre-line">{text}</p>
-    </section>
+    </Group>
   )
 }
 

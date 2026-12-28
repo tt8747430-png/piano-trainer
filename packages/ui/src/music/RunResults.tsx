@@ -1,3 +1,4 @@
+import { Group } from '../Group'
 import { RunLegend } from './RunLegend'
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -170,8 +171,7 @@ export function RunResults({
     >
       {run.rhythm ? <RhythmLean offsetMs={run.rhythm.offsetMs} /> : null}
       {chords.length > 0 ? (
-        <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
-          <h2 className="font-sans text-sm leading-natural font-semibold">{t(`${r}.run`)}</h2>
+        <Group surface="bare" title={t(`${r}.run`)}>
           <div ref={staves} className="flex min-w-0 flex-col gap-1">
             {lines.map(({ start, line }) => (
               <RunStaff
@@ -194,7 +194,7 @@ export function RunResults({
               ]}
             />
           )}
-        </section>
+        </Group>
       ) : null}
     </RunSummary>
   )

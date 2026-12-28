@@ -32,7 +32,7 @@ export function ShortcutsPanel({
       <div className={cn('gap-x-8', three ? 'sm:columns-3' : 'sm:columns-2')}>
         {groups.map((group) => (
           <section key={group.name} className="break-inside-avoid pb-6 last:pb-0">
-            <h3 className="pb-1 text-sm font-semibold text-muted-foreground">{group.name}</h3>
+            <h3 className="pb-1 section-label">{group.name}</h3>
             {group.rows.map((row) => (
               <div
                 key={row.label}

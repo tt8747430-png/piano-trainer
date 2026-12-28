@@ -274,12 +274,13 @@ export function RunView({
       }
     >
       {chords.length > 0 ? (
-        <section className="flex flex-col gap-2">
-          <h3 className="font-sans text-sm font-semibold">
-            {t('practice:scales.chordsInScale', { scale: scaleName(tonic, kind) })}
-          </h3>
+        <Group
+          surface="bare"
+          tag="h3"
+          title={t('practice:scales.chordsInScale', { scale: scaleName(tonic, kind) })}
+        >
           <ScaleChordGrid chords={chords} />
-        </section>
+        </Group>
       ) : null}
       {musicKey ? <KeyFifths value={musicKey} kind={kind} /> : null}
       <ScaleExercises root={tonic} kind={kind} />

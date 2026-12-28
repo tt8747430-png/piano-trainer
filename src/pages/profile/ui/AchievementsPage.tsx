@@ -1,7 +1,6 @@
 import { BackButton, Group, PAINT, ScreenHeader, type Paint } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { useParams } from '@tanstack/react-router'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isMilestoneId, levelOf, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
@@ -19,8 +18,6 @@ interface PersonalRecord {
 
 export function AchievementsPage() {
   const { t } = useTranslation('account')
-  const recordsId = useId()
-  const milestonesId = useId()
   const figures = useProfileFigures()
   const milestones = useMilestones()
   const records: readonly PersonalRecord[] = [
@@ -56,10 +53,7 @@ export function AchievementsPage() {
     <div className="flex flex-col gap-2">
       <ScreenHeader column="always" title={t('profile.achievements.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-8">
-        <section aria-labelledby={recordsId} className="flex flex-col gap-3">
-          <h2 id={recordsId} className="font-sans text-xl font-semibold">
-            {t('profile.achievements.records')}
-          </h2>
+        <Group level="section" surface="bare" title={t('profile.achievements.records')}>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {records.map(({ label, value, reached, paint }) => (
               <div
@@ -78,22 +72,20 @@ export function AchievementsPage() {
               </div>
             ))}
           </dl>
-        </section>
-        <section aria-labelledby={milestonesId} className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-x-3 large-text:flex-wrap">
-            <h2 id={milestonesId} className="font-sans text-xl font-semibold">
-              {t('profile.achievements.milestones')}
-            </h2>
-            <p className="text-sm text-muted-foreground">
+        </Group>
+        <Group
+          level="section"
+          title={t('profile.achievements.milestones')}
+          action={
+            <span className="text-sm text-muted-foreground">
               {t('profile.achievements.milestonesSay')}
-            </p>
-          </div>
-          <Group>
-            {milestones.map((milestone) => (
-              <MilestoneRow key={milestone.id} {...milestone} />
-            ))}
-          </Group>
-        </section>
+            </span>
+          }
+        >
+          {milestones.map((milestone) => (
+            <MilestoneRow key={milestone.id} {...milestone} />
+          ))}
+        </Group>
       </div>
     </div>
   )
@@ -101,7 +93,6 @@ export function AchievementsPage() {
 
 export function AchievementPage() {
   const { t } = useTranslation('account')
-  const achievementHowId = useId()
   const { achievementId } = useParams({ from: '/shell/profile/achievements/$achievementId' })
   const earned = useProgress((state) => state.earned)
   const dayName = useDayName()
@@ -121,12 +112,9 @@ export function AchievementPage() {
               : t('profile.achievements.notEarned')}
           </p>
         </section>
-        <section aria-labelledby={achievementHowId} className="flex flex-col gap-1.5">
-          <h2 id={achievementHowId} className="px-1 section-label">
-            {t('profile.achievements.how')}
-          </h2>
-          <p className="card p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>
-        </section>
+        <Group title={t('profile.achievements.how')}>
+          <p className="p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>
+        </Group>
       </div>
     </div>
   )

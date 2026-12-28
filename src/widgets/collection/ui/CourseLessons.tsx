@@ -1,7 +1,6 @@
-import { LessonPath, LessonRow, LessonPathStep } from '@piano/ui'
+import { Group, LessonPath, LessonRow, LessonPathStep } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLessonStep, type Course } from '@/entities/course'
 import { lessonPlace, writtenLesson } from '@/entities/lesson'
@@ -14,7 +13,6 @@ import { afterWorthSaying } from '../model/after'
 export function CourseLessons({ course, next }: { course: Course; next: StepId | undefined }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const id = useId()
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
   const levelOf = (lessonId: string) => {
@@ -24,10 +22,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
   const numberOf = (lessonId: string) =>
     course.lessons.findIndex((each) => each.id === lessonId) + 1
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="font-sans text-xl leading-natural font-semibold">
-        {t('course.lessons')}
-      </h2>
+    <Group level="section" surface="bare" title={t('course.lessons')}>
       <LessonPath across={4}>
         {course.lessons.map((lesson, i) => {
           const step = courseLessonStep(course, lesson.id)
@@ -66,7 +61,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
           )
         })}
       </LessonPath>
-    </section>
+    </Group>
   )
 }
 

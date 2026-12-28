@@ -1,7 +1,7 @@
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
-import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
+import { type ReactElement, type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseShelves, type Course, type CourseRecord } from '@/entities/course'
 import { blankCourse, useCourse, useCourseEditing, useCoursesRepository } from '@/entities/course'
@@ -34,7 +34,6 @@ function CourseDocument({
   onAdd: (name: string, record: CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
-  const courseAboutId = useId()
   const words = useFixedT(locale, 'learn')
   const [record, setRecord] = useState(initial)
   const latest = useRef(initial)
@@ -140,10 +139,7 @@ function CourseDocument({
           }
         />
       </Group>
-      <section aria-labelledby={courseAboutId} className="flex flex-col gap-2">
-        <h2 id={courseAboutId} className="font-sans text-xl font-semibold">
-          {t('learn:course.about')}
-        </h2>
+      <Group level="section" surface="bare" title={t('learn:course.about')}>
         <AboutTextEditor
           initial={record.about ?? []}
           locale={locale}
@@ -155,7 +151,7 @@ function CourseDocument({
             change(next ? { ...rest, about: next } : rest)
           }}
         />
-      </section>
+      </Group>
     </CourseParts>
   )
 }

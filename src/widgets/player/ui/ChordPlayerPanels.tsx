@@ -1,8 +1,4 @@
 import { TempoStepper, NotePicker } from '@piano/ui/music'
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BAND_PARTS, BAND_PLAYS, BAND_TEMPO, COUNT_INS, TRANSPOSE_RANGE } from '@/entities/piece'
 import { useShelfName, type Style, type StyleBook } from '@/entities/pattern'
@@ -16,33 +12,16 @@ import {
 import { MidiSettingsRows } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
-import { cn, formatPercent, useLocale } from '@piano/ui/lib'
+import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordText } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, Row, sayUndo, Stepper } from '@piano/ui'
+import { Group, Choice, LabelledControl, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 
 const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
-
-function PanelSection({
-  title,
-  setting,
-  children,
-}: {
-  title: string
-  setting?: string
-  children: ReactNode
-}) {
-  return (
-    <section aria-label={title} data-setting={setting} className="flex flex-col gap-2">
-      <h3 className="font-sans text-base/[normal] font-semibold lg:text-sm/[normal]">{title}</h3>
-      {children}
-    </section>
-  )
-}
 
 function Level({
   label,
@@ -103,7 +82,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           )
         })}
       </Group>
-      <PanelSection title={t('chordPlayer.settings.keyboard')}>
+      <LabelledControl label={t('chordPlayer.settings.keyboard')}>
         <Choice
           look="rows"
           label={t('chordPlayer.settings.keyboard')}
@@ -114,8 +93,8 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           }))}
           onChange={(sound) => hand.setBand({ sound })}
         />
-      </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.volume')}>
+      </LabelledControl>
+      <LabelledControl label={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
             label={t('chordPlayer.settings.master')}
@@ -133,8 +112,8 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
               />
             ))}
         </div>
-      </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
+      </LabelledControl>
+      <LabelledControl label={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
         <Choice
           label={t('chordPlayer.settings.voicing')}
           value={prefs.voicing}
@@ -144,7 +123,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           }))}
           onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
         />
-      </PanelSection>
+      </LabelledControl>
     </div>
   )
 }
@@ -163,7 +142,7 @@ export function ChartBody({
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
-      <PanelSection title={t('chordPlayer.settings.showAs')}>
+      <LabelledControl label={t('chordPlayer.settings.showAs')}>
         <Choice
           label={t('chordPlayer.settings.showAs')}
           value={show}
@@ -173,8 +152,8 @@ export function ChartBody({
           }))}
           onChange={onShow}
         />
-      </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.time')}>
+      </LabelledControl>
+      <LabelledControl label={t('chordPlayer.settings.time')}>
         <Choice
           label={t('chordPlayer.settings.time')}
           value={hand.sheet.meter}
@@ -185,8 +164,8 @@ export function ChartBody({
             sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
           }}
         />
-      </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
+      </LabelledControl>
+      <LabelledControl label={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
         <Choice
           label={t('chordPlayer.settings.writtenAs')}
           value={prefs.names}
@@ -196,7 +175,7 @@ export function ChartBody({
           }))}
           onChange={(names) => setChordPlayer(settingsStore, { names })}
         />
-      </PanelSection>
+      </LabelledControl>
     </div>
   )
 }
@@ -257,66 +236,33 @@ export function StyleRows({
       return runs
     }, [])
   return (
-    <RadioGroup
-      aria-label={t('chordPlayer.style')}
-      value={value}
-      onValueChange={(next) => {
-        const style = book.families.flatMap((each) => each.styles).find((each) => each.id === next)
-        if (style && style.id !== value) onChoose(style)
-      }}
-      className="flex flex-col gap-6"
-    >
-      {book.families.map(({ family, name, styles }) => (
-        <section key={family} aria-label={localText(name, locale)} className="flex flex-col gap-2">
-          <h3 className="font-sans text-base/[normal] font-semibold lg:text-sm/[normal]">
-            {localText(name, locale)}
-          </h3>
-          <div className="flex flex-col gap-4">
-            {byShelf(styles).map((run) => (
-              <div key={run.shelf ?? ''} className="flex flex-col gap-2">
-                {run.shelf ? (
-                  <h4 className="text-sm font-semibold text-muted-foreground">
-                    {shelfName({ shelf: run.shelf })}
-                  </h4>
-                ) : null}
-                <div className="flex flex-col overflow-hidden card">
-                  {run.styles.map((style, at) => {
-                    const chosen = style.id === value
-                    const said = feel(style)
-                    return (
-                      <Radio.Root
-                        key={style.id}
-                        value={style.id}
-                        className={cn(
-                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-sm',
-                          at > 0 && 'border-t border-border',
-                        )}
-                      >
-                        <Check
-                          aria-hidden
-                          className={cn('size-5 shrink-0', chosen ? 'opacity-100' : 'opacity-0')}
-                        />
-                        <span
-                          className={cn(
-                            'line-clamp-2 min-w-0 flex-1 py-1.5 leading-snug text-pretty',
-                            chosen && 'font-semibold',
-                          )}
-                        >
-                          {localText(style.name, locale)}
-                        </span>
-                        {said ? (
-                          <span className="shrink-0 text-sm text-muted-foreground">{said}</span>
-                        ) : null}
-                      </Radio.Root>
-                    )
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      ))}
-    </RadioGroup>
+    <Listbox
+      label={t('chordPlayer.style')}
+      groups={book.families.flatMap(({ name, styles }) =>
+        byShelf(styles).map((run) => ({
+          label: [localText(name, locale), run.shelf ? shelfName({ shelf: run.shelf }) : '']
+            .filter(Boolean)
+            .join(' · '),
+          options: run.styles.map((style) => ({
+            key: style.id,
+            selected: style.id === value,
+            content: <StyleLine name={localText(style.name, locale)} feel={feel(style)} />,
+            onChoose: () => {
+              if (style.id !== value) onChoose(style)
+            },
+          })),
+        })),
+      )}
+    />
+  )
+}
+
+function StyleLine({ name, feel }: { name: string; feel: string }) {
+  return (
+    <>
+      <span className="line-clamp-2 min-w-0 flex-1 leading-snug text-pretty">{name}</span>
+      {feel ? <span className="shrink-0 text-sm text-muted-foreground">{feel}</span> : null}
+    </>
   )
 }
 

@@ -135,13 +135,12 @@ export function JamResults({
           )}
         />
       </div>
-      <section aria-label={t('jam.result.jam')} className="flex flex-col gap-2">
-        <h2 className="font-sans text-sm leading-natural font-semibold">{t('jam.result.jam')}</h2>
+      <Group surface="bare" title={t('jam.result.jam')}>
         <JamTiles bars={bars} columns={laptop ? 8 : 4} label={t('jam.result.jam')} grows={false} />
         <RunLegend
           entries={legend.map(([mark, word]) => ({ mark, word: t(`jam.result.${word}`) }))}
         />
-      </section>
+      </Group>
     </RunSummary>
   )
 }

@@ -1,6 +1,6 @@
 import { BackButton, ScreenHeader, Group } from '@piano/ui'
 import { useParams } from '@tanstack/react-router'
-import { useId, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { badgesOf, TIERS, useProgress, type BadgeId } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
@@ -30,8 +30,6 @@ export function BadgesPage() {
 
 export function BadgePage() {
   const { t } = useTranslation('account')
-  const badgeHowId = useId()
-  const badgeTiersId = useId()
   const { badgeId } = useParams({ from: '/shell/profile/badges/$badgeId' })
   const figures = useProfileFigures()
   const earned = useProgress((state) => state.earned)
@@ -57,60 +55,56 @@ export function BadgePage() {
               : `${t('profile.badges.notStarted')} · ${standing(badge)}`}
           </p>
         </section>
-        <section aria-labelledby={badgeHowId} className="flex flex-col gap-1.5">
-          <h2 id={badgeHowId} className="px-1 section-label">
-            {t('profile.badges.how')}
-          </h2>
-          <p className="card p-4 text-pretty">{t(`profile.badges.ways.${id}`)}</p>
-        </section>
-        <section aria-labelledby={badgeTiersId} className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2 id={badgeTiersId} className="font-sans text-xl font-semibold">
-              {t('profile.badges.tiersTitle')}
-            </h2>
-            <p className="text-sm text-muted-foreground tabular-nums">
+        <Group title={t('profile.badges.how')}>
+          <p className="p-4 text-pretty">{t(`profile.badges.ways.${id}`)}</p>
+        </Group>
+        <Group
+          list
+          level="section"
+          title={t('profile.badges.tiersTitle')}
+          action={
+            <span className="text-sm text-muted-foreground tabular-nums">
               {t('profile.badges.you', { have: badge.have })}
-            </p>
-          </div>
-          <ol className="flex flex-col rows-line card px-4">
-            {TIERS.map((tier, i) => {
-              const goal = badge.tiers[i] ?? 0
-              const reached = earned[`${id}:${i + 1}`]
-              const isNext = i === badge.earned
-              return (
-                <li
-                  key={tier}
+            </span>
+          }
+        >
+          {TIERS.map((tier, i) => {
+            const goal = badge.tiers[i] ?? 0
+            const reached = earned[`${id}:${i + 1}`]
+            const isNext = i === badge.earned
+            return (
+              <li
+                key={tier}
+                className={cn(
+                  'flex min-h-15 items-center gap-3 px-4 py-2',
+                  i > badge.earned && 'opacity-45',
+                )}
+              >
+                <BadgeMark id={id} tier={tier} size="tier" />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="font-semibold">{t(`profile.badges.tiers.${tier}`)}</span>
+                  <span className="text-sm text-pretty text-muted-foreground">
+                    {t(`profile.badges.goals.${id}`, { count: goal })}
+                  </span>
+                </span>
+                <span
                   className={cn(
-                    'flex min-h-15 items-center gap-3 py-2',
-                    i > badge.earned && 'opacity-45',
+                    'shrink-0 text-right text-sm font-semibold tabular-nums',
+                    i < badge.earned ? 'text-tint-green-text' : 'text-muted-foreground',
                   )}
                 >
-                  <BadgeMark id={id} tier={tier} size="tier" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-semibold">{t(`profile.badges.tiers.${tier}`)}</span>
-                    <span className="text-sm text-pretty text-muted-foreground">
-                      {t(`profile.badges.goals.${id}`, { count: goal })}
-                    </span>
-                  </span>
-                  <span
-                    className={cn(
-                      'shrink-0 text-right text-sm font-semibold tabular-nums',
-                      i < badge.earned ? 'text-tint-green-text' : 'text-muted-foreground',
-                    )}
-                  >
-                    {i < badge.earned
-                      ? reached
-                        ? t('profile.badges.reached', { date: dayName(reached) })
-                        : t(`profile.badges.tiers.${tier}`)
-                      : isNext
-                        ? t('profile.badges.toGo', { count: goal - badge.have })
-                        : t('profile.badges.lockedTier')}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        </section>
+                  {i < badge.earned
+                    ? reached
+                      ? t('profile.badges.reached', { date: dayName(reached) })
+                      : t(`profile.badges.tiers.${tier}`)
+                    : isNext
+                      ? t('profile.badges.toGo', { count: goal - badge.have })
+                      : t('profile.badges.lockedTier')}
+                </span>
+              </li>
+            )
+          })}
+        </Group>
       </div>
     </div>
   )

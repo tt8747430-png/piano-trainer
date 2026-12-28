@@ -1,5 +1,5 @@
 import { AnswerNotehead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from '@piano/ui/music'
-import { useId, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SavedAnswer } from '@/entities/progress'
 import { LiveKeyboard } from '@/features/playback'
@@ -17,7 +17,7 @@ import {
 } from '@/features/trainer'
 import { cn, elementIn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { keyboardRange, midi, rangeOf, type KeyRange } from '@piano/music'
-import { Toolbar } from '@piano/ui'
+import { Group, Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { AnsweredChoices } from './AnsweredChoices'
 import { RoundStaff } from './RoundStaff'
@@ -222,7 +222,6 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
 export function RunAnswers({ answers }: { answers: readonly SavedAnswer[] | undefined }) {
   const { t } = useTranslation(['account', 'quiz'])
   const words = useRoundWords()
-  const headingId = useId()
   const read = useMemo(() => (answers ?? []).flatMap((each) => answeredOf(each) ?? []), [answers])
   const [at, setAt] = useState(() =>
     Math.max(
@@ -232,10 +231,7 @@ export function RunAnswers({ answers }: { answers: readonly SavedAnswer[] | unde
   )
   const shown = read[at]
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="font-sans text-sm leading-natural font-semibold">
-        {t('account:profile.history.answers.title')}
-      </h2>
+    <Group surface="bare" title={t('account:profile.history.answers.title')}>
       {shown ? (
         <>
           <AnswerStrip
@@ -257,6 +253,6 @@ export function RunAnswers({ answers }: { answers: readonly SavedAnswer[] | unde
           {t('account:profile.history.answers.totalsOnly')}
         </p>
       )}
-    </section>
+    </Group>
   )
 }

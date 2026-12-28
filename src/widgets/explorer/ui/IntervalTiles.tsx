@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui'
+import { Button, Group } from '@piano/ui'
 import { INTERVAL_GROUP_IDS, INTERVALS } from '@piano/music'
 import { INTERVAL_ROWS, type RowInterval } from '../model/interval-rows'
 import { useIntervalName } from './use-interval-name'
@@ -21,14 +21,7 @@ export function IntervalTiles({
         const shown = INTERVAL_ROWS[group].filter((name) => names.includes(name))
         if (shown.length === 0) return null
         return (
-          <section
-            key={group}
-            aria-labelledby={`interval-group-${group}`}
-            className="flex flex-col gap-2"
-          >
-            <h3 id={`interval-group-${group}`} className="section-label">
-              {t(`intervals.group.${group}`)}
-            </h3>
+          <Group key={group} surface="bare" tag="h3" title={t(`intervals.group.${group}`)}>
             <div className="grid grid-cols-7 gap-1 sm:gap-2 large-text:grid-cols-4">
               {shown.map((name) => {
                 const { title, short } = said(name)
@@ -49,7 +42,7 @@ export function IntervalTiles({
                 )
               })}
             </div>
-          </section>
+          </Group>
         )
       })}
     </div>

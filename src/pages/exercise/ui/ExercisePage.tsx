@@ -173,132 +173,126 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           </figure>
         </div>
         <div className="mt-2 flex flex-col gap-6 lg:mt-0">
-          <section className="flex min-w-0 flex-col gap-2">
-            <h3 className="section-head">{t('practice:exercisePage.options')}</h3>
-            <Group>
-              {exercise.fields.hanon ? (
-                <Row
-                  as="static"
-                  title={t('practice:exercisePage.number')}
-                  control={
-                    <Stepper
-                      label={t('practice:exercisePage.number')}
-                      value={choice.hanon}
-                      min={Math.min(...HANON_NUMBERS)}
-                      max={Math.max(...HANON_NUMBERS)}
-                      step={1}
-                      format={(number) => t('player:exercise.hanon.number', { number })}
-                      onChange={(next) =>
-                        setSearch({
-                          hanon: HANON_NUMBERS.find((number) => number === next),
-                          tempo: undefined,
-                        })
-                      }
-                      decrease={t('practice:exercisePage.previous')}
-                      increase={t('practice:exercisePage.next')}
-                    />
-                  }
+          <Group tag="h3" className="min-w-0" title={t('practice:exercisePage.options')}>
+            {exercise.fields.hanon ? (
+              <Row
+                as="static"
+                title={t('practice:exercisePage.number')}
+                control={
+                  <Stepper
+                    label={t('practice:exercisePage.number')}
+                    value={choice.hanon}
+                    min={Math.min(...HANON_NUMBERS)}
+                    max={Math.max(...HANON_NUMBERS)}
+                    step={1}
+                    format={(number) => t('player:exercise.hanon.number', { number })}
+                    onChange={(next) =>
+                      setSearch({
+                        hanon: HANON_NUMBERS.find((number) => number === next),
+                        tempo: undefined,
+                      })
+                    }
+                    decrease={t('practice:exercisePage.previous')}
+                    increase={t('practice:exercisePage.next')}
+                  />
+                }
+              />
+            ) : null}
+            {exercise.options.bothHands ? null : (
+              <EndRow label={t('practice:exercisePage.hands')}>
+                <Choice
+                  options={handsOptions}
+                  label={t('practice:exercisePage.hands')}
+                  value={hands}
+                  onChange={(each) => setSearch({ hands: each })}
                 />
-              ) : null}
-              {exercise.options.bothHands ? null : (
-                <EndRow label={t('practice:exercisePage.hands')}>
-                  <Choice
-                    options={handsOptions}
-                    label={t('practice:exercisePage.hands')}
-                    value={hands}
-                    onChange={(each) => setSearch({ hands: each })}
-                  />
-                </EndRow>
-              )}
-              {exercise.fields.rhythm ? (
-                <EndRow label={t('player:exercise.rhythm.label')} width="wide">
-                  <Choice
-                    label={t('player:exercise.rhythm.label')}
-                    value={choice.rhythm}
-                    options={HANON_RHYTHMS.map((each) => ({
-                      value: each,
-                      label: t(`player:exercise.rhythm.${each}`),
-                    }))}
-                    onChange={(each) => setSearch({ rhythm: each === 'even' ? undefined : each })}
-                  />
-                </EndRow>
-              ) : null}
-              {exercise.options.oneKey ? null : (
-                <EndRow label={t('practice:exercisePage.order')}>
-                  <Choice
-                    label={t('practice:exercisePage.order')}
-                    value={order ?? 'fifths'}
-                    options={(['fifths', 'chromatic'] as const).map((each) => ({
-                      value: each,
-                      label: t(`practice:exercisePage.orders.${each}`),
-                    }))}
-                    onChange={(each) =>
-                      setSearch({ order: each === 'chromatic' ? each : undefined })
-                    }
-                  />
-                </EndRow>
-              )}
-              {exercise.fields.octaves ? (
-                <EndRow label={t('practice:exercisePage.octaves')}>
-                  <Choice
-                    label={t('practice:exercisePage.octaves')}
-                    value={choice.octaves}
-                    options={exercise.fields.octaves.map((each) => ({
-                      value: each,
-                      label: String(each),
-                    }))}
-                    onChange={(each) => setSearch({ octaves: each })}
-                  />
-                </EndRow>
-              ) : null}
-              <Row
-                as="static"
-                title={t('practice:exercisePage.tempo')}
-                control={
-                  <Stepper
-                    label={t('practice:exercisePage.tempo')}
-                    value={tempo}
-                    min={TEMPO_RANGE.min}
-                    max={TEMPO_RANGE.max}
-                    step={TEMPO_STEP}
-                    typed
-                    format={(bpm) => t('practice:exercisePage.bpm', { bpm })}
-                    onChange={(bpm) => setSearch({ tempo: bpm })}
-                    decrease={t('practice:exercisePage.slower')}
-                    increase={t('practice:exercisePage.faster')}
-                  />
-                }
-              />
-              <Row
-                as="static"
-                title={t('practice:exercisePage.target')}
-                control={
-                  <Stepper
-                    label={t('practice:exercisePage.target')}
-                    value={Math.max(target ?? tempo, tempo)}
-                    min={tempo}
-                    max={TEMPO_RANGE.max}
-                    step={TEMPO_STEP}
-                    typed
-                    format={(bpm) =>
-                      bpm > tempo
-                        ? t('practice:exercisePage.bpm', { bpm })
-                        : t('practice:exercisePage.noTarget')
-                    }
-                    onChange={(bpm) => setSearch({ target: bpm > tempo ? bpm : undefined })}
-                    decrease={t('practice:exercisePage.lowerTarget')}
-                    increase={t('practice:exercisePage.raiseTarget')}
-                  />
-                }
-              />
-            </Group>
-          </section>
-          <section className="flex flex-col gap-2">
-            <h3 className="section-head">{t('practice:exercisePage.how')}</h3>
-            <p className="card p-4 text-sm leading-[1.45] text-pretty">
+              </EndRow>
+            )}
+            {exercise.fields.rhythm ? (
+              <EndRow label={t('player:exercise.rhythm.label')} width="wide">
+                <Choice
+                  label={t('player:exercise.rhythm.label')}
+                  value={choice.rhythm}
+                  options={HANON_RHYTHMS.map((each) => ({
+                    value: each,
+                    label: t(`player:exercise.rhythm.${each}`),
+                  }))}
+                  onChange={(each) => setSearch({ rhythm: each === 'even' ? undefined : each })}
+                />
+              </EndRow>
+            ) : null}
+            {exercise.options.oneKey ? null : (
+              <EndRow label={t('practice:exercisePage.order')}>
+                <Choice
+                  label={t('practice:exercisePage.order')}
+                  value={order ?? 'fifths'}
+                  options={(['fifths', 'chromatic'] as const).map((each) => ({
+                    value: each,
+                    label: t(`practice:exercisePage.orders.${each}`),
+                  }))}
+                  onChange={(each) => setSearch({ order: each === 'chromatic' ? each : undefined })}
+                />
+              </EndRow>
+            )}
+            {exercise.fields.octaves ? (
+              <EndRow label={t('practice:exercisePage.octaves')}>
+                <Choice
+                  label={t('practice:exercisePage.octaves')}
+                  value={choice.octaves}
+                  options={exercise.fields.octaves.map((each) => ({
+                    value: each,
+                    label: String(each),
+                  }))}
+                  onChange={(each) => setSearch({ octaves: each })}
+                />
+              </EndRow>
+            ) : null}
+            <Row
+              as="static"
+              title={t('practice:exercisePage.tempo')}
+              control={
+                <Stepper
+                  label={t('practice:exercisePage.tempo')}
+                  value={tempo}
+                  min={TEMPO_RANGE.min}
+                  max={TEMPO_RANGE.max}
+                  step={TEMPO_STEP}
+                  typed
+                  format={(bpm) => t('practice:exercisePage.bpm', { bpm })}
+                  onChange={(bpm) => setSearch({ tempo: bpm })}
+                  decrease={t('practice:exercisePage.slower')}
+                  increase={t('practice:exercisePage.faster')}
+                />
+              }
+            />
+            <Row
+              as="static"
+              title={t('practice:exercisePage.target')}
+              control={
+                <Stepper
+                  label={t('practice:exercisePage.target')}
+                  value={Math.max(target ?? tempo, tempo)}
+                  min={tempo}
+                  max={TEMPO_RANGE.max}
+                  step={TEMPO_STEP}
+                  typed
+                  format={(bpm) =>
+                    bpm > tempo
+                      ? t('practice:exercisePage.bpm', { bpm })
+                      : t('practice:exercisePage.noTarget')
+                  }
+                  onChange={(bpm) => setSearch({ target: bpm > tempo ? bpm : undefined })}
+                  decrease={t('practice:exercisePage.lowerTarget')}
+                  increase={t('practice:exercisePage.raiseTarget')}
+                />
+              }
+            />
+          </Group>
+          <Group tag="h3" title={t('practice:exercisePage.how')}>
+            <p className="p-4 text-sm leading-[1.45] text-pretty">
               {localText(exercise.how, locale)}
             </p>
-          </section>
+          </Group>
         </div>
       </div>
       <ActionBar label={t('practice:transport')}>

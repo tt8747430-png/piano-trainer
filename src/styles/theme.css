@@ -343,13 +343,6 @@
     font-size: 11vw;
   }
 }
-@utility section-head {
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  line-height: normal;
-  font-weight: 600;
-  color: var(--color-foreground);
-}
 @utility settings-pane {
   & [data-slot='group'] {
     gap: --spacing(1);
