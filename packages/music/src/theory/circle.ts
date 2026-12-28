@@ -14,6 +14,11 @@ export const CIRCLE_OF_FIFTHS: readonly CirclePlace[] = Array.from({ length: 12 
   return { major, minor: relativeKey(major) }
 })
 
+export const CIRCLE_KEYS: readonly Key[] = [
+  ...CIRCLE_OF_FIFTHS.map((place) => place.major),
+  ...CIRCLE_OF_FIFTHS.map((place) => place.minor),
+]
+
 export function circleKey(pc: PitchClass, minor: boolean): Key {
   const ring: CircleRing = minor ? 'minor' : 'major'
   const place = CIRCLE_OF_FIFTHS.find((at) => pitchClassOf(at[ring].tonic) === pc)

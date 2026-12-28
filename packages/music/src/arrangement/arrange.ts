@@ -142,7 +142,7 @@ const writtenBars = (chart: Chart): WrittenBar[] =>
     ),
   )
 
-export interface InForce {
+interface InForce {
   readonly key: Key
   readonly meter: Meter
   readonly grouping?: readonly number[]
@@ -192,25 +192,37 @@ function playedBars(
   })
 }
 
-function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMarks | undefined }>(
-  notes: readonly N[],
-  chart: Chart,
-  bars: readonly PerformanceBar[],
-  endsABar: (n: N) => boolean = () => false,
-): N[] {
+interface PlayedFrom {
+  readonly written: number
+  readonly from: Tick
+  readonly to: Tick
+  readonly startTick: Tick
+}
+
+function unrolledFrom(chart: Chart, bars: readonly PerformanceBar[]): PlayedFrom[] {
   const starts: Tick[] = []
   let tick = 0
   for (const { bar } of writtenBars(chart)) {
     starts.push(tick)
     tick += beatsToTicks(bar.beats)
   }
+  return bars.flatMap(({ written, startTick }) =>
+    written === undefined
+      ? []
+      : [{ written, from: starts[written] ?? 0, to: starts[written + 1] ?? Infinity, startTick }],
+  )
+}
+
+function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMarks | undefined }>(
+  notes: readonly N[],
+  chart: Chart,
+  bars: readonly PerformanceBar[],
+  endsABar: (n: N) => boolean = () => false,
+): N[] {
   const passes = new Map<number, number>()
-  return bars.flatMap((bar) => {
-    if (bar.written === undefined) return []
-    const pass = (passes.get(bar.written) ?? 0) + 1
-    passes.set(bar.written, pass)
-    const from = starts[bar.written] ?? 0
-    const to = starts[bar.written + 1] ?? Infinity
+  return unrolledFrom(chart, bars).flatMap(({ written, from, to, startTick }) => {
+    const pass = (passes.get(written) ?? 0) + 1
+    passes.set(written, pass)
     return notes
       .filter((n) =>
         endsABar(n)
@@ -218,33 +230,23 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
           : n.startTick >= from && n.startTick < to,
       )
       .filter((n) => playsOnPass(n.marks, pass))
-      .map((n) => ({ ...n, startTick: n.startTick - from + bar.startTick }))
+      .map((n) => ({ ...n, startTick: n.startTick - from + startTick }))
   })
 }
 
-function unrolledSpans(
+const unrolledSpans = (
   spans: readonly PlacedSpan[],
   chart: Chart,
   bars: readonly PerformanceBar[],
-): PlacedSpan[] {
-  const starts: Tick[] = []
-  let tick = 0
-  for (const { bar } of writtenBars(chart)) {
-    starts.push(tick)
-    tick += beatsToTicks(bar.beats)
-  }
-  return bars.flatMap((bar) => {
-    if (bar.written === undefined) return []
-    const from = starts[bar.written] ?? 0
-    const to = starts[bar.written + 1] ?? Infinity
-    return spans
+): PlacedSpan[] =>
+  unrolledFrom(chart, bars).flatMap(({ from, to, startTick }) =>
+    spans
       .filter((span) => span.from >= from && span.from < to)
       .map((span) => {
-        const start = span.from - from + bar.startTick
+        const start = span.from - from + startTick
         return { ...span, from: start, to: start + span.to - span.from }
-      })
-  })
-}
+      }),
+  )
 
 function heldIntoEndings(notes: readonly StaffNote[]): StaffNote[] {
   const held = [...notes]

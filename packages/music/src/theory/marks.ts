@@ -133,7 +133,7 @@ export const FORTE_SIDE = ['mf', 'f', 'ff', 'fff', 'ffff'] as const satisfies re
 export const PIANO_SIDE = ['mp', 'p', 'pp', 'ppp', 'pppp'] as const satisfies readonly Level[]
 type ForteSide = (typeof FORTE_SIDE)[number]
 type PianoSide = (typeof PIANO_SIDE)[number]
-export type Paired = `${ForteSide}${PianoSide}` | `${PianoSide}${ForteSide}`
+type Paired = `${ForteSide}${PianoSide}` | `${PianoSide}${ForteSide}`
 const paired = <A extends Level, B extends Level>(first: A, second: B): `${A}${B}` =>
   `${first}${second}`
 const PAIRED: readonly Paired[] = [
@@ -246,7 +246,7 @@ export const EXPRESSION_GROUP_IDS = [
   'conductor',
   'function',
 ] as const
-export type ExpressionGroup = (typeof EXPRESSION_GROUP_IDS)[number]
+type ExpressionGroup = (typeof EXPRESSION_GROUP_IDS)[number]
 export type Expression = string
 
 interface ExpressionEntry {
@@ -499,7 +499,7 @@ export type Pedal = (typeof PEDALS)[number]
 export const PEDAL_CODES: Readonly<Record<Pedal, string>> = { down: 'ped', up: '*', change: '^' }
 
 export const TECHNIQUE_ARTICULATIONS = ['upbow', 'downbow', 'stopped', 'open'] as const
-export type TechniqueArticulation = (typeof TECHNIQUE_ARTICULATIONS)[number]
+type TechniqueArticulation = (typeof TECHNIQUE_ARTICULATIONS)[number]
 export const TECHNIQUE_CODES: Readonly<Record<TechniqueArticulation, string>> = {
   upbow: 'upbow',
   downbow: 'downbow',
@@ -630,5 +630,4 @@ export const NOTE_VELOCITY = { min: 1, max: 127 } as const
 export const isNoteVelocity = (value: number): boolean =>
   Number.isInteger(value) && value >= NOTE_VELOCITY.min && value <= NOTE_VELOCITY.max
 
-export const CROSSINGS = ['above', 'below'] as const
-export type Crossing = (typeof CROSSINGS)[number]
+export type Crossing = 'above' | 'below'

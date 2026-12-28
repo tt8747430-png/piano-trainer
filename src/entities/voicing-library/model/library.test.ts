@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { midi, pitchClass, transposeShape, type Shape } from '@piano/music'
+import { midi, pitchClass, type Shape } from '@piano/music'
 import {
   allTagged,
   collectionOf,
@@ -37,7 +37,7 @@ const kept = [
 
 describe('duplicate detection', () => {
   it('finds a kept voicing with the same shape, in another key', () => {
-    expect(keptShape(kept.voicings, transposeShape(DROP_2, 3))?.name).toBe('Maj7 drop 2')
+    expect(keptShape(kept.voicings, shape([58, 63, 67, 74], 3))?.name).toBe('Maj7 drop 2')
   })
 
   it('finds nothing for a shape with another root or another key moved', () => {

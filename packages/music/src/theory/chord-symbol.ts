@@ -32,7 +32,7 @@ export const lookedSymbol = (text: string, look: ChordLook | undefined): string 
 export const printedSymbol = (symbol: string): string =>
   symbol.replaceAll('#', '♯').replace(/(?<=[A-G]b*)b|b(?=\d)/g, '♭')
 
-export interface SymbolParts {
+interface SymbolParts {
   readonly root: string
   readonly letters: string
   readonly raised: string

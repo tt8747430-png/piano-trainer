@@ -1,8 +1,7 @@
 import { spellChord, type Chord } from './chord'
 import { pitchClass } from './pitch'
+import { MOST_INVERSIONS } from './place'
 import type { ChordRole } from './tone'
-
-const MOST_INVERSIONS = 3
 
 type FromTone = Exclude<ChordRole, 'root'>
 

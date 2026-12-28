@@ -3,7 +3,7 @@ import { parseKey, type Key } from '../key'
 import { noteName } from '../note'
 import { numeralText } from '../numerals'
 import { borrowedChords } from './borrowed'
-import { diatonicChords, type MinorKeyRule } from './diatonic'
+import { diatonicChords } from './diatonic'
 import type { ChordSize } from '../scale-chord'
 
 const keyOf = (text: string): Key => {
@@ -12,7 +12,7 @@ const keyOf = (text: string): Key => {
   return key
 }
 
-const line = (text: string, size: ChordSize, rule?: MinorKeyRule) =>
+const line = (text: string, size: ChordSize, rule?: 'natural-and-raised') =>
   diatonicChords(keyOf(text), size, rule)
     .map((chord) => `${numeralText(chord.numeral)}=${noteName(chord.root)}${chord.quality}`)
     .join(' ')

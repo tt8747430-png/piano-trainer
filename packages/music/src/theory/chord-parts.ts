@@ -349,7 +349,7 @@ export function buildChord(given: SpelledNote, parts: ChordParts): BuiltChord {
   return {
     root,
     tones: intervals.map((interval) => toneAbove(root, interval)),
-    suffix: quality ? tableSuffix(quality) : ruleSuffix(parts),
+    suffix: partsSuffix(parts),
     ...(quality ? { quality } : {}),
   }
 }

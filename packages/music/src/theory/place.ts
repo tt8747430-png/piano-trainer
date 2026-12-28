@@ -23,7 +23,7 @@ export type Inversion = (typeof INVERSIONS)[number]
 export const isInversion = (value: unknown): value is Inversion =>
   INVERSIONS.some((inversion) => inversion === value)
 
-const MOST_INVERSIONS = INVERSIONS.length - 1
+export const MOST_INVERSIONS = INVERSIONS.length - 1
 
 const INVERTED_FROM = 3
 

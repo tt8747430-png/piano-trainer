@@ -41,7 +41,7 @@ function typedUnit(unit: string, dot: string | undefined): TempoUnit | null {
   return isTempoUnit(code) ? code : null
 }
 
-export interface TypedTempo {
+interface TypedTempo {
   readonly mark: number | null
   readonly unit: TempoUnit | null
   readonly text: string | null
@@ -155,7 +155,7 @@ export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
   return { from, hairpin, to }
 }
 
-export interface TypedTime {
+interface TypedTime {
   readonly meter: Meter
   readonly grouping?: readonly number[]
   readonly symbol: boolean

@@ -31,7 +31,7 @@ export const DRUM_VOICES = [
 ] as const
 export type DrumVoice = (typeof DRUM_VOICES)[number]
 
-export type StepVelocities = readonly number[]
+type StepVelocities = readonly number[]
 export type DrumGrid = Partial<Readonly<Record<DrumVoice, StepVelocities>>>
 
 type BassDegree = 'root' | 'fifth' | 'octave' | 'third' | 'approach'
@@ -41,7 +41,7 @@ interface BassStep {
   readonly velocity: number
   readonly length: number
 }
-export interface BassLine {
+interface BassLine {
   readonly steps: number
   readonly notes: readonly BassStep[]
 }

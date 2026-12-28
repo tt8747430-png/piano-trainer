@@ -4,7 +4,7 @@ import { readInKey } from './key-of-chords'
 import { numeralOf, numeralText, type Numeral } from './numerals'
 import { pitchClass } from './pitch'
 
-export interface FoundSpan {
+interface FoundSpan {
   readonly first: number
   readonly last: number
 }

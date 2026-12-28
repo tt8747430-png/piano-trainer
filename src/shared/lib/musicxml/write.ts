@@ -52,7 +52,7 @@ import {
   tempoTermOf,
   hairpinQualifier,
   hairpinWords,
-  spanVoice,
+  voiceOf,
   type Barline,
   spanReaches,
 } from '@piano/music'
@@ -533,7 +533,7 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
     const layered = (own: boolean): Layered[] =>
       score.measures.flatMap((measure) =>
         (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
-          ((voice.voice ?? 1) === spanVoice(span)) === own
+          ((voice.voice ?? 1) === voiceOf(span)) === own
             ? voice.events.map((event) => ({
                 number: s * 4 + layerNumber(voice, v),
                 event,

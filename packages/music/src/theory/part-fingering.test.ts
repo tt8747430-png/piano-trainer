@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { fingerPart, type PartNote } from './part-fingering'
+import { fingerPart } from './part-fingering'
 import { midi } from './pitch'
 import { TICKS_PER_BEAT } from './time'
 
 const EIGHTH = TICKS_PER_BEAT / 2
 
-const together = (keys: readonly number[], start = 0): PartNote[] =>
+const together = (keys: readonly number[], start = 0) =>
   keys.map((key) => ({ key: midi(key), start, end: start + EIGHTH }))
 
 describe('fingerPart', () => {

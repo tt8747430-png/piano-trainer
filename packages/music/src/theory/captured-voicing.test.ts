@@ -6,7 +6,6 @@ import {
   sameShape,
   shapeName,
   shapeNotes,
-  transposeShape,
   type Shape,
 } from './captured-voicing'
 import { printedNote } from './chord-symbol'
@@ -74,7 +73,7 @@ describe('naming a captured shape', () => {
 
 describe('transposing a shape through the 12 keys', () => {
   it('moves every key and the root together', () => {
-    expect(transposeShape(DROP_2, -2)).toEqual(shape([53, 58, 62, 69], 10))
+    expect(drillShapes(DROP_2, 'fifths')[2]).toEqual(shape([53, 58, 62, 69], 10))
   })
 
   it('walks the circle of fifths: C F B♭ E♭ … G, each key once', () => {
@@ -100,7 +99,7 @@ describe('transposing a shape through the 12 keys', () => {
 
 describe('the same shape', () => {
   it('is the same intervals from the same root, in any key', () => {
-    expect(sameShape(DROP_2, transposeShape(DROP_2, 5))).toBe(true)
+    expect(sameShape(DROP_2, shape([60, 65, 69, 76], 5))).toBe(true)
     expect(sameShape(DROP_2, shape([71, 64, 60, 55], 0))).toBe(true)
   })
 

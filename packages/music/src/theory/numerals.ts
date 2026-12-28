@@ -25,8 +25,7 @@ import {
 import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
-export const NAMED_NUMERALS = ['it', 'fr', 'ger', 'subV', 'cadential'] as const
-export type NamedNumeral = (typeof NAMED_NUMERALS)[number]
+type NamedNumeral = 'it' | 'fr' | 'ger' | 'subV' | 'cadential'
 
 export interface Numeral extends Placement {
   readonly quality: ChordKind

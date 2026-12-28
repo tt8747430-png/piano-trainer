@@ -184,7 +184,7 @@ interface BarPiece {
   readonly from: number
   readonly beats: number
 }
-export interface SheetBar {
+interface SheetBar {
   readonly pieces: readonly BarPiece[]
   readonly beats: number
   readonly wrong: boolean
@@ -392,7 +392,7 @@ export const eachChord = (
 
 function sharedBeats(chords: readonly SheetChord[], total: number): number[] {
   const written = writtenBeats({ chords })
-  const shares = chords.map(() => CHORD_BEATS.min)
+  const shares = chords.map((): number => CHORD_BEATS.min)
   const short = (at: number) => ((chords[at]?.beats ?? 0) * total) / written - (shares[at] ?? 0)
   for (let left = total - shares.length; left > 0; left -= 1) {
     const shortest = shares.reduce((most, _, at) => (short(at) > short(most) ? at : most), 0)
@@ -454,7 +454,7 @@ export interface PlayedBar {
   readonly fill: boolean
 }
 
-export function playOrder(sheet: ChordSheet): PlayedBar[] {
+export function sheetOrder(sheet: ChordSheet): PlayedBar[] {
   const played: PlayedBar[] = []
   let tick = 0
   sheet.sections.forEach((section, index) => {
@@ -484,11 +484,11 @@ export function playOrder(sheet: ChordSheet): PlayedBar[] {
 }
 
 export const writtenOrder = (sheet: ChordSheet): PlayedBar[] =>
-  playOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
+  sheetOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
 
 export function sheetToChart(
   sheet: ChordSheet,
-  bars: readonly PlayedBar[] = playOrder(sheet),
+  bars: readonly PlayedBar[] = sheetOrder(sheet),
 ): Chart {
   const rounds = new Map<string, ChartBar[]>()
   for (const bar of bars) {
