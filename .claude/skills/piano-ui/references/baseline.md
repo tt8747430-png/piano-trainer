@@ -36,7 +36,7 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 
 - MUST use an `AlertDialog` for destructive or irreversible actions
 
-> **In this repo:** a loss that can be undone happens at once with Undo in its `say` toast; only one that cannot, or that reaches other people, asks first through `ConfirmDialog`.
+> **In this repo:** a loss that can be undone happens at once with Undo in its `say` toast; only one that cannot, or that reaches other people, asks first through `confirm()`.
 
 - SHOULD use structural skeletons for loading states
 

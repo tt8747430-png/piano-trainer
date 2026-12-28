@@ -15,8 +15,8 @@ import { BackButton } from './BackButton'
 import { Button, type ButtonIcon } from './Button'
 import { firstField } from './first-field'
 import { PhonePage } from './PhonePage'
-import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
-import { FieldError } from './FieldError'
+import { Dialog as Modal, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
+import { StatusMessage } from './StatusMessage'
 import { Sheet, SheetContent } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
 
@@ -36,7 +36,7 @@ export interface DialogSubmit {
   readonly error?: string | null | undefined
 }
 
-type AdaptiveDialogProps = {
+type DialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -74,7 +74,7 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
   return {
     field: () => firstField(document.getElementById(id)),
     wrap: (children: ReactNode) => (submit ? <form {...form}>{children}</form> : children),
-    problem: submit?.error ? <FieldError>{submit.error}</FieldError> : null,
+    problem: submit?.error ? <StatusMessage look="line" title={submit.error} /> : null,
     button: (className?: string) =>
       submit ? (
         <Button
@@ -92,7 +92,7 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
   }
 }
 
-export function AdaptiveDialog({
+export function Dialog({
   open,
   onOpenChange,
   title,
@@ -105,7 +105,7 @@ export function AdaptiveDialog({
   initialFocus,
   finalFocus,
   children,
-}: AdaptiveDialogProps) {
+}: DialogProps) {
   const { t } = useTranslation('common')
   const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   const popup = useRef<HTMLDivElement>(null)
@@ -159,7 +159,7 @@ export function AdaptiveDialog({
       </Sheet>
     )
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Modal open={open} onOpenChange={onOpenChange}>
       <DialogContent
         ref={popup}
         showCloseButton={false}
@@ -217,6 +217,6 @@ export function AdaptiveDialog({
           </footer>
         ) : null}
       </DialogContent>
-    </Dialog>
+    </Modal>
   )
 }

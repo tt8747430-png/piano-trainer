@@ -848,3 +848,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [fc-icons] Components that only draw an icon: folded into plain icons or into the part that uses them; kept only where the drawing changes with a value
 - [x] 2026-12-28 [ds-picker] Picker's list is as wide as its button, with even spacing; the same for every part that opens a list
 - [x] 2026-12-28 [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")
+- [x] 2026-12-28 [fc-field-error] FieldError gone: Field's own `error`, and a one-line StatusMessage for a whole form
+- [x] 2026-12-28 [fc-dialogs] One Dialog: AdaptiveDialog renamed, NameDialog and ConfirmDialog gone as components (askName and confirm stay as calls, and wait for the server); InfoTip and the other menus judged

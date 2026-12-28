@@ -4,5 +4,5 @@ import type { DraftAct } from '@/features/edit-score'
 export interface EditorDraft {
   readonly status: ReactNode
   readonly acts: readonly DraftAct[]
-  readonly dialogs: ReactNode
+  readonly versions: ReactNode
 }

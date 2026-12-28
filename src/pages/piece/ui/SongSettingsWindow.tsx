@@ -31,7 +31,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { confirm, Group, Row, AdaptiveDialog } from '@piano/ui'
+import { confirm, Group, Row, Dialog } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -114,7 +114,7 @@ export function SongSettingsWindow({
     editsContent(account) && hasEditableOriginal(piece.id) && !isDegreePiece(piece) ? piece : null
   const shown = page === 'publish' && !item && !original ? 'settings' : page
   return (
-    <AdaptiveDialog
+    <Dialog
       size="tall"
       open={open}
       onOpenChange={onOpenChange}
@@ -217,7 +217,7 @@ export function SongSettingsWindow({
           ) : null}
         </div>
       )}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

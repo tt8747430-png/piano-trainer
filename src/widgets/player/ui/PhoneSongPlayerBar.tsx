@@ -24,7 +24,7 @@ import {
   SheetContent,
   BackButton,
   Button,
-  AdaptiveDialog,
+  Dialog,
 } from '@piano/ui'
 import { ChoiceRow } from './ChoiceRow'
 import {
@@ -379,14 +379,14 @@ export function PhoneSongPlayerBar({
             ))}
         </Sheet>
       </PlayerBar>
-      <AdaptiveDialog
+      <Dialog
         phone="page"
         open={page !== null && !drawn}
         onOpenChange={(next) => (next ? null : back())}
         title={pageTitle}
       >
         {drawn ? null : body()}
-      </AdaptiveDialog>
+      </Dialog>
       <Sheet open={drawn} onOpenChange={(next) => (next ? null : shut())}>
         <SheetContent
           title={pageTitle}

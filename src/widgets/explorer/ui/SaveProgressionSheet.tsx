@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
 import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@piano/music'
-import { NameDialog, Group } from '@piano/ui'
+import { Group, Dialog, Field } from '@piano/ui'
 
 export interface KeepStart {
   readonly name: string
@@ -51,17 +51,23 @@ export function SaveProgressionSheet({
     onKept(kept, line.key)
   }
   return (
-    <NameDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t(editing ? 'progressions.personal.edit' : 'progressions.personal.new')}
-      nameLabel={t('progressions.personal.name')}
-      name={name}
-      onName={setName}
-      maxLength={PROGRESSION_NAME_MAX}
-      submitLabel={t(editing ? 'progressions.personal.save' : 'progressions.personal.create')}
-      onSubmit={keep}
+      submit={{
+        label: t(editing ? 'progressions.personal.save' : 'progressions.personal.create'),
+        onSubmit: keep,
+        disabled: name.trim() === '',
+      }}
     >
+      <Field
+        holds="name"
+        label={t('progressions.personal.name')}
+        value={name}
+        maxLength={PROGRESSION_NAME_MAX}
+        onChange={setName}
+      />
       <Group surface="bare" tag="h3" title={t('progressions.personal.line')}>
         <ProgressionField
           progression={line.p}
@@ -70,6 +76,6 @@ export function SaveProgressionSheet({
           onChange={(p, key) => setLine({ p, key: keyParam(key) })}
         />
       </Group>
-    </NameDialog>
+    </Dialog>
   )
 }

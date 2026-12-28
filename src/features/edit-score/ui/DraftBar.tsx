@@ -5,8 +5,7 @@ import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-edit
 import { cn } from '@piano/ui/lib'
 import { ActionMenu, Group, type MenuAction, Row, say, Button, useFocusKept } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
-import { useDraftAsk } from '../model/use-draft-ask'
-import { DraftDialogs, type DraftActing } from './DraftDialogs'
+import { useDraftAsking, type DraftActing } from './use-draft-asking'
 
 type DraftState = Pick<ContentDraft, 'drafted' | 'saved'>
 
@@ -86,8 +85,7 @@ export function DraftActions({
   toPublish?: ToPublish | undefined
 }) {
   const { t } = useTranslation('editor')
-  const ask = useDraftAsk()
-  const { setAsked, busy } = ask
+  const asking = useDraftAsking({ draft, title, unreadable, onReset })
   return (
     <>
       <ActionMenu
@@ -102,7 +100,7 @@ export function DraftActions({
                   ...(more.length > 0 ? { group: t('original.draft') } : {}),
                   label: t('original.versions'),
                   icon: History,
-                  onSelect: () => setAsked('versions'),
+                  onSelect: asking.showVersions,
                 },
               ]),
           {
@@ -111,7 +109,7 @@ export function DraftActions({
             icon: Trash2,
             destructive: true,
             hidden: !draft.drafted,
-            onSelect: () => setAsked('discard'),
+            onSelect: asking.askToDiscard,
           },
         ]}
       />
@@ -120,17 +118,11 @@ export function DraftActions({
           {t('original.publish')}
         </Button>
       ) : draft.drafted ? (
-        <Button className="shrink-0" waiting={busy} onClick={() => setAsked('publish')}>
+        <Button className="shrink-0" onClick={asking.askToPublish}>
           {t('original.publish')}
         </Button>
       ) : null}
-      <DraftDialogs
-        ask={ask}
-        draft={draft}
-        title={title}
-        unreadable={unreadable}
-        onReset={onReset}
-      />
+      {asking.versions}
     </>
   )
 }
@@ -215,7 +207,7 @@ export function DraftHistoryRows({
   onReset: () => void
 }) {
   const { t } = useTranslation('editor')
-  const ask = useDraftAsk()
+  const asking = useDraftAsking({ draft, title, unreadable, onReset })
   const { busy, publish } = usePublishNow(draft, unreadable, onReset)
   return (
     <>
@@ -225,7 +217,7 @@ export function DraftHistoryRows({
           title={t('publishPage.status')}
           control={<span className="text-muted-foreground">{status}</span>}
         />
-        <Row opens title={t('original.versions')} onClick={() => ask.setAsked('versions')} />
+        <Row opens title={t('original.versions')} onClick={asking.showVersions} />
       </Group>
       {draft.drafted ? (
         <Group>
@@ -235,20 +227,10 @@ export function DraftHistoryRows({
             disabled={busy}
             onClick={() => void publish()}
           />
-          <Row
-            tone="destructive"
-            title={t('original.discard')}
-            onClick={() => ask.setAsked('discard')}
-          />
+          <Row tone="destructive" title={t('original.discard')} onClick={asking.askToDiscard} />
         </Group>
       ) : null}
-      <DraftDialogs
-        ask={ask}
-        draft={draft}
-        title={title}
-        unreadable={unreadable}
-        onReset={onReset}
-      />
+      {asking.versions}
     </>
   )
 }

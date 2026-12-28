@@ -12,7 +12,7 @@ import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import {
   Button,
-  ConfirmDialog,
+  confirm,
   Group,
   InfoTip,
   Row,
@@ -54,8 +54,7 @@ export function DraftPublishScreen<T>({
   const { published, setPublished, standing } = useStanding(kind, id, draft)
   const [rights, setRights] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [asked, setAsked] = useState<'versions' | 'unpublish' | null>(null)
-  const [restoring, setRestoring] = useState<string | null>(null)
+  const [showsVersions, setShowsVersions] = useState(false)
   const { load } = draft
   const run = async (
     act: () => Promise<NetResult<unknown> | Unreadable>,
@@ -84,6 +83,27 @@ export function DraftPublishScreen<T>({
       setRights(false)
       setPublished(true)
     })
+  const askToRestore = async (version: string) => {
+    const yes = await confirm({
+      title: t('publishPage.restoreTitle'),
+      body: t('publishPage.restoreBody'),
+      action: t('original.restore'),
+    })
+    if (yes) void run(() => draft.restore(version), t('original.restored'), draft.reopen)
+  }
+  const askToUnpublish = async () => {
+    const yes = await confirm({
+      title: t('publishPage.unpublishTitle', { title }),
+      body: t('publishPage.unpublishBody'),
+      action: t('publishPage.unpublish'),
+    })
+    if (yes)
+      void run(
+        () => editing.unpublish(kind, id),
+        t('publishPage.unpublished'),
+        () => setPublished(false),
+      )
+  }
   return (
     <div className="flex flex-col gap-6">
       {!editsContent(account) ? (
@@ -135,7 +155,7 @@ export function DraftPublishScreen<T>({
                   icon={History}
                   title={t('publishPage.versions')}
                   opens
-                  onClick={() => setAsked('versions')}
+                  onClick={() => setShowsVersions(true)}
                 />
               </Group>
             </Group>
@@ -166,7 +186,7 @@ export function DraftPublishScreen<T>({
                 size="large"
                 tone="destructive-ghost"
                 disabled={busy}
-                onClick={() => setAsked('unpublish')}
+                onClick={() => void askToUnpublish()}
               >
                 {t('publishPage.unpublish')}
               </Button>
@@ -175,42 +195,15 @@ export function DraftPublishScreen<T>({
         </>
       )}
       <PublishedVersionsDialog
-        open={asked === 'versions'}
-        onOpenChange={(open) => (open ? undefined : setAsked(null))}
+        open={showsVersions}
+        onOpenChange={setShowsVersions}
         title={title}
         busy={busy}
         versions={draft.versions}
         dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => {
-          setAsked(null)
-          setRestoring(version)
-        }}
-      />
-      <ConfirmDialog
-        open={restoring !== null}
-        onOpenChange={(open) => (open ? undefined : setRestoring(null))}
-        title={t('publishPage.restoreTitle')}
-        body={t('publishPage.restoreBody')}
-        action={t('original.restore')}
-        onConfirm={() => {
-          const version = restoring
-          setRestoring(null)
-          if (version) void run(() => draft.restore(version), t('original.restored'), draft.reopen)
-        }}
-      />
-      <ConfirmDialog
-        open={asked === 'unpublish'}
-        onOpenChange={(open) => (open ? undefined : setAsked(null))}
-        title={t('publishPage.unpublishTitle', { title })}
-        body={t('publishPage.unpublishBody')}
-        action={t('publishPage.unpublish')}
-        onConfirm={() => {
-          setAsked(null)
-          void run(
-            () => editing.unpublish(kind, id),
-            t('publishPage.unpublished'),
-            () => setPublished(false),
-          )
+          setShowsVersions(false)
+          void askToRestore(version)
         }}
       />
     </div>

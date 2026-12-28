@@ -10,7 +10,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { note } from '@piano/music'
-import { AdaptiveDialog, Button } from '@piano/ui'
+import { Dialog, Button } from '@piano/ui'
 
 const MOST = 12
 
@@ -29,7 +29,7 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
   const set = (at: number, map: PitchMap) =>
     setMaps((all) => all.map((each, i) => (i === at ? map : each)))
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -82,6 +82,6 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
           {t('mapPitches.add')}
         </Button>
       ) : null}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

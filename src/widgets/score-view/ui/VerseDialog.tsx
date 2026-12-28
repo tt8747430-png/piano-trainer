@@ -1,4 +1,4 @@
-import { AdaptiveDialog, Field } from '@piano/ui'
+import { Dialog, Field } from '@piano/ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
@@ -11,7 +11,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
   )
   const [text, setText] = useState(written)
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -35,6 +35,6 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
         className="*:max-h-[40dvh] *:overflow-y-auto"
         onChange={setText}
       />
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

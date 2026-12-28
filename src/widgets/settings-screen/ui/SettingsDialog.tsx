@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AdaptiveDialog } from '@piano/ui'
+import { Dialog } from '@piano/ui'
 import { SettingsDialogContext, type AdminCounts } from '../model/dialog-context'
 import { settingsPageAt, settingsPlaceOf } from '../model/sections'
 import { SettingsNav } from './SettingsNav'
@@ -19,7 +19,7 @@ export function SettingsDialog({
   const [counts, setCounts] = useState<AdminCounts>({})
   const dialog = useMemo(() => ({ path, showCounts: setCounts }), [path])
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(open) => (open ? undefined : onClose())}
       title={t('title')}
@@ -29,6 +29,6 @@ export function SettingsDialog({
       <SettingsDialogContext value={dialog}>
         <div className="flex flex-col">{children}</div>
       </SettingsDialogContext>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

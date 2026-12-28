@@ -2,16 +2,7 @@ import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
-import {
-  ActionMenu,
-  AdaptiveDialog,
-  Button,
-  MarkButton,
-  Picker,
-  PlayButton,
-  say,
-  Stepper,
-} from '@piano/ui'
+import { ActionMenu, Dialog, Button, MarkButton, Picker, PlayButton, say, Stepper } from '@piano/ui'
 import { MoveSheet } from '@/features/manage-items'
 import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
@@ -155,14 +146,14 @@ it('opens a sheet from the button beside it', () => {
   const code = codeOf(
     <>
       <Button onClick={nothing}>Open</Button>
-      <AdaptiveDialog open={false} onOpenChange={nothing} title="Notes">
+      <Dialog open={false} onOpenChange={nothing} title="Notes">
         <p>Notes</p>
-      </AdaptiveDialog>
+      </Dialog>
     </>,
   )
   expect(code).toContain('const [open, setOpen] = useState(false)')
   expect(code).toContain('<Button onClick={() => setOpen(true)}>Open</Button>')
-  expect(code).toContain('<AdaptiveDialog open={open} onOpenChange={setOpen} title="Notes">')
+  expect(code).toContain('<Dialog open={open} onOpenChange={setOpen} title="Notes">')
 })
 
 it('writes each option on its own line', () => {

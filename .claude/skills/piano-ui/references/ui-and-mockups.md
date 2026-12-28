@@ -84,7 +84,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
   button, or above when the screen ends first. No title, no Done, no Cancel; the loss last, in red, after a
   hairline; a tap outside closes it. Never a bottom sheet, never a centred dialog, never a menu of one item. What a
   laptop shows centred is only a form (New song, New playlist), a question about a loss that cannot be undone
-  (`ConfirmDialog`), or Settings, which on a laptop is a dialog over the page as claude.ai's; a
+  (`confirm()`), or Settings, which on a laptop is a dialog over the page as claude.ai's; a
   phone sheet never becomes a centred dialog on a laptop by itself.
 - **Every list of the learner's things has Select**: the library, a playlist, Archive, Trash, Your lessons. Select in the bar (Cancel while on,
   the bar's title "n selected"), a checkbox leading each row, the selection bar docked at the foot with the

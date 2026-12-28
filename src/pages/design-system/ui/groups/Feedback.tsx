@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   Avatar,
   Notice,
-  FieldError,
   ProgressBar,
   NoteProgress,
   LevelMark,
@@ -66,11 +65,6 @@ export function Feedback() {
           >
             {t('words.delete')}
           </Button>
-        </Show>
-      </Specimen>
-      <Specimen name="FieldError">
-        <Show>
-          <FieldError>{t('words.titleError')}</FieldError>
         </Show>
       </Specimen>
       <Specimen name="Spinner">

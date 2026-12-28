@@ -31,7 +31,7 @@ Then append the common part below, unchanged.
 
 - Build to the quality of real apps. No legacy code, backwards compatibility or duplication.
 - Phone and desktop work the same way. Keep everything consistent.
-- Explanations go in ⓘ popups (`InfoTip`). Never put hardcoded text on the score.
+- Explanations go in ⓘ popups (the `info` option of a row, field, group or page heading). Never put hardcoded text on the score.
 - Implement everything; leave nothing unimplemented.
 
 ## Process

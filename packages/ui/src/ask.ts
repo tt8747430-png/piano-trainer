@@ -1,18 +1,21 @@
 import type { ReactNode } from 'react'
 import type { ButtonIcon } from './Button'
 
-interface AskingToConfirm {
+type Problem = string | null
+
+export interface AskingToConfirm {
   readonly title: string
   readonly body: ReactNode
   readonly action: string
   readonly cancel?: string
   readonly destructive?: boolean
   readonly typed?: string
+  readonly mustAnswer?: boolean
+  readonly signal?: AbortSignal
+  readonly act?: () => Problem | Promise<Problem>
 }
 
-type Problem = string | null
-
-interface AskingName {
+export interface AskingName {
   readonly title: string
   readonly label: string
   readonly action: string
@@ -64,6 +67,14 @@ export const confirmations = questions<
 export const names = questions<AskingName>()
 
 export const confirm = (question: AskingToConfirm): Promise<boolean> =>
-  new Promise((answer) => confirmations.ask({ ...question, answer }))
+  new Promise((answer) => {
+    const asked = confirmations.current()
+    if (question.signal?.aborted || (asked?.open && asked.question.mustAnswer)) return answer(false)
+    confirmations.ask({ ...question, answer })
+    const id = confirmations.current()?.id
+    question.signal?.addEventListener('abort', () => {
+      if (confirmations.current()?.id === id) confirmations.close()
+    })
+  })
 
 export const askName = (question: AskingName): void => names.ask(question)

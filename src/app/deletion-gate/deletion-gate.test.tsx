@@ -6,6 +6,7 @@ import type { AuthGateway } from '@/shared/api/auth'
 import { allLocalesReady } from '@/shared/i18n'
 import { AccountProvider } from '@/shared/lib/account'
 import { signedOut, unsynced } from '@/shared/lib/account/testing/signed-out-ports'
+import { AskHost } from '@piano/ui'
 import { DeletionGate } from './DeletionGate'
 
 await allLocalesReady()
@@ -23,6 +24,7 @@ it('says so when the account could not be kept, and closes once it is', async ()
   await render(
     <AccountProvider auth={auth} sync={unsynced}>
       <DeletionGate />
+      <AskHost />
     </AccountProvider>,
   )
   const keep = page.getByRole('button', { name: 'Keep account' })

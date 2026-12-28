@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { matchesQuery } from './lib/fold-text'
 import { Button } from './Button'
 import { Group } from './Group'
-import { NameDialog } from './NameDialog'
+import { Dialog } from './Dialog'
+import { Field } from './Field'
 
 interface Addable {
   readonly key: string
@@ -84,18 +85,24 @@ export function AddItemButton({
           {label}
         </button>
       )}
-      <NameDialog
+      <Dialog
         open={open}
         onOpenChange={close}
         title={title}
-        nameLabel={nameLabel ?? t('edit.order.name')}
-        name={name}
-        onName={setName}
-        submitLabel={createLabel}
-        busy={busy}
-        error={failed ? failedLine : null}
-        onSubmit={() => void create()}
+        submit={{
+          label: createLabel,
+          onSubmit: () => void create(),
+          disabled: name.trim() === '',
+          busy: busy,
+          error: failed ? failedLine : null,
+        }}
       >
+        <Field
+          holds="name"
+          label={nameLabel ?? t('edit.order.name')}
+          value={name}
+          onChange={setName}
+        />
         {groups.map(({ title: heading, icon: Icon, items }) => (
           <Group surface="bare" tag="h3" key={heading} title={heading}>
             <ul className="flex flex-col">
@@ -122,7 +129,7 @@ export function AddItemButton({
             </ul>
           </Group>
         ))}
-      </NameDialog>
+      </Dialog>
     </>
   )
 }

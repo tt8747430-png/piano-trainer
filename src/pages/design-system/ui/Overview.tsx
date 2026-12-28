@@ -33,7 +33,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   fields: ['SearchBox'],
   rows: ['Group'],
   menus: ['ActionMenu'],
-  dialogs: ['ConfirmDialog'],
+  dialogs: ['Dialog'],
   feedback: ['NoteProgress', 'LevelMark', 'Badge', 'Kbd'],
   tools: ['Toolbar', 'DragHandle'],
   filters: ['FilteredSearch'],

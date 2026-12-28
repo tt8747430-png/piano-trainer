@@ -20,9 +20,10 @@ import {
   ToolButton,
   Toolbar,
   ToolbarItem,
-  ConfirmDialog,
+  AskHost,
+  confirm,
   Group,
-  AdaptiveDialog,
+  Dialog,
   Picker,
   Stepper,
   Checkbox,
@@ -341,18 +342,21 @@ const CASES: readonly Case[] = [
     name: 'the confirm dialog',
     pattern: 'alertdialog',
     ui: (
-      <Opener name="Delete">
-        {(open, set) => (
-          <ConfirmDialog
-            open={open}
-            onOpenChange={set}
-            title="Delete this song?"
-            body="It goes from every device."
-            action="Delete"
-            onConfirm={() => set(false)}
-          />
-        )}
-      </Opener>
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            void confirm({
+              title: 'Delete this song?',
+              body: 'It goes from every device.',
+              action: 'Delete',
+            })
+          }
+        >
+          Delete
+        </button>
+        <AskHost />
+      </>
     ),
     root: async (container) => {
       await opened('Delete')(container)
@@ -365,14 +369,14 @@ const CASES: readonly Case[] = [
     ui: (
       <Opener name="Rename">
         {(open, set) => (
-          <AdaptiveDialog
+          <Dialog
             open={open}
             onOpenChange={set}
             title="Rename"
             submit={{ label: 'Save', onSubmit: () => set(false) }}
           >
             <input aria-label="Name" defaultValue="Ode to joy" />
-          </AdaptiveDialog>
+          </Dialog>
         )}
       </Opener>
     ),

@@ -58,19 +58,42 @@ type Said =
   | { readonly kind?: 'empty' | 'no-match' | 'missing' | 'locked'; readonly title: string }
   | { readonly kind: 'loading' | 'offline' | 'failed'; readonly title?: string | undefined }
 
-export function StatusMessage({
-  kind = 'empty',
-  icon,
-  title,
-  description,
-  onRetry,
-  action,
-}: Said & {
+type PageProps = Said & {
+  look?: 'page'
   icon?: LucideIcon | undefined
   description?: string | undefined
   onRetry?: (() => void) | undefined
   action?: ReactNode
-}) {
+}
+
+interface LineProps {
+  readonly look: 'line'
+  readonly title: ReactNode
+  readonly id?: string | undefined
+  readonly className?: string | undefined
+}
+
+export const StatusMessage = (props: PageProps | LineProps) =>
+  props.look === 'line' ? <StatusLine {...props} /> : <StatusPage {...props} />
+
+function StatusLine({ title, id, className }: LineProps) {
+  return (
+    <p
+      id={id}
+      role="alert"
+      className={cn('flex gap-2 text-sm text-pretty text-destructive empty:hidden', className)}
+    >
+      {title ? (
+        <>
+          <CircleAlert aria-hidden className="mt-1 size-4 shrink-0" />
+          <span className="min-w-0">{title}</span>
+        </>
+      ) : null}
+    </p>
+  )
+}
+
+function StatusPage({ kind = 'empty', icon, title, description, onRetry, action }: PageProps) {
   const { t } = useTranslation('common')
   const Icon = icon ?? LOOKS[kind].icon
   const words =

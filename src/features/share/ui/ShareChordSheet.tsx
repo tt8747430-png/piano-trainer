@@ -6,7 +6,7 @@ import { usePiecesStoreApi } from '@/entities/piece'
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { FieldError, say, Choice, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
+import { say, Choice, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
 import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
 
@@ -96,7 +96,7 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
             </section>
           )}
           <div className="flex flex-col gap-2">
-            {problem ? <FieldError>{problem}</FieldError> : null}
+            {problem ? <StatusMessage look="line" title={problem} /> : null}
             <Button wide disabled={!ready} waiting={busy} onClick={() => void copy()}>
               {t('chordPlayer.online.copy')}
             </Button>

@@ -5,7 +5,8 @@ import { render } from 'vitest-browser-react'
 import { Archive, Pencil } from 'lucide-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { ConfirmDialog } from './ConfirmDialog'
+import { confirm } from './ask'
+import { AskHost } from './AskHost'
 import { ActionMenu } from './ActionMenu'
 
 await allLocalesReady()
@@ -62,7 +63,15 @@ it('hands the focus to the next row, the one before, then the title', async () =
 
 function Recordings() {
   const [takes, setTakes] = useState(['First', 'Second'])
-  const [asked, setAsked] = useState<string | null>(null)
+  const remove = async (take: string) => {
+    const yes = await confirm({
+      title: 'Delete it?',
+      body: "It can't be brought back.",
+      action: 'Delete it',
+      cancel: 'Keep',
+    })
+    if (yes) setTakes((all) => all.filter((each) => each !== take))
+  }
   return (
     <main>
       <h1 tabIndex={-1}>Recordings</h1>
@@ -72,19 +81,11 @@ function Recordings() {
           on="row"
           label={`More for ${take}`}
           actions={[
-            { key: 'delete', label: 'Delete', icon: Archive, onSelect: () => setAsked(take) },
+            { key: 'delete', label: 'Delete', icon: Archive, onSelect: () => void remove(take) },
           ]}
         />
       ))}
-      <ConfirmDialog
-        open={asked !== null}
-        onOpenChange={() => setAsked(null)}
-        title="Delete it?"
-        body="It can't be brought back."
-        action="Delete it"
-        cancel="Keep"
-        onConfirm={() => setTakes((all) => all.filter((each) => each !== asked))}
-      />
+      <AskHost />
     </main>
   )
 }

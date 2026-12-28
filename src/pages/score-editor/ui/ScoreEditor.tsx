@@ -454,7 +454,7 @@ function EditorScreen({
           </SheetContent>
         </Sheet>
       )}
-      {draft?.dialogs}
+      {draft?.versions}
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint layout={layout} onDone={() => setPrinting(false)} /> : null}
     </>

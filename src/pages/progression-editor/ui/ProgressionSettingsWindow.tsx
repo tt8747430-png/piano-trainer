@@ -20,7 +20,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, StatusMessage, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, say, StatusMessage, Dialog } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
@@ -41,7 +41,7 @@ export function ProgressionSettingsWindow({
 } & SettingsWindowState) {
   const { t } = useTranslation(['common', 'editor'])
   return (
-    <AdaptiveDialog
+    <Dialog
       size="tall"
       open={open}
       onOpenChange={onOpenChange}
@@ -61,7 +61,7 @@ export function ProgressionSettingsWindow({
           onPublish={() => onPage('publish')}
         />
       )}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

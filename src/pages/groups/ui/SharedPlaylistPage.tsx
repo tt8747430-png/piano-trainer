@@ -2,7 +2,6 @@ import {
   StatusMessage,
   confirm,
   Group,
-  FieldError,
   Row,
   type RowAction,
   BackButton,
@@ -166,7 +165,7 @@ export function SharedPlaylistPage() {
         count={t('playlist.songCount', { count: entries.length })}
       />
       {head}
-      {failed ? <FieldError>{t('groups.failed')}</FieldError> : null}
+      {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
       {songs}
       {stopping}
       <MoveSheet
@@ -179,7 +178,7 @@ export function SharedPlaylistPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
       <ScreenHeader title={playlist.name} titleStyle="large" back={<BackButton />} />
       {head}
-      {failed ? <FieldError>{t('groups.failed')}</FieldError> : null}
+      {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
       {songs}
       {stopping}
     </div>

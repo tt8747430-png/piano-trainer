@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AdaptiveDialog } from './AdaptiveDialog'
+import { Dialog } from './Dialog'
 import { Button } from './Button'
 import { Group } from './Group'
-import { FieldError } from './FieldError'
+import { StatusMessage } from './StatusMessage'
 
 interface KeptVersion {
   readonly version: string
@@ -55,7 +55,7 @@ export function PublishedVersionsDialog({
     }
   }, [open, versions])
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('original.versionsTitle', { title })}
@@ -65,9 +65,10 @@ export function PublishedVersionsDialog({
       {listed.state === 'loading' ? (
         <Group loading={t('original.versionsLoading')} loadingRows={2} />
       ) : listed.state === 'failed' ? (
-        <FieldError>
-          {t(listed.offline ? 'original.actionOffline' : 'original.actionFailed')}
-        </FieldError>
+        <StatusMessage
+          look="line"
+          title={t(listed.offline ? 'original.actionOffline' : 'original.actionFailed')}
+        />
       ) : listed.versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('original.versionsNone')}</p>
       ) : (
@@ -88,6 +89,6 @@ export function PublishedVersionsDialog({
           ))}
         </ul>
       )}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

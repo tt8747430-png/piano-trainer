@@ -4,25 +4,26 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { ConfirmDialog } from './ConfirmDialog'
+import { confirm } from './ask'
+import { AskHost } from './AskHost'
 
 await allLocalesReady()
 
 function Notifications() {
-  const [asking, setAsking] = useState(false)
   const [any, setAny] = useState(true)
+  const clear = async () => {
+    const yes = await confirm({
+      title: 'Clear all notifications?',
+      body: 'They will be gone.',
+      action: 'Clear all',
+    })
+    if (yes) setAny(false)
+  }
   return (
     <main>
       <h1 tabIndex={-1}>Notifications</h1>
-      {any ? <button onClick={() => setAsking(true)}>Clear</button> : null}
-      <ConfirmDialog
-        open={asking}
-        onOpenChange={setAsking}
-        title="Clear all notifications?"
-        body="They will be gone."
-        action="Clear all"
-        onConfirm={() => setAny(false)}
-      />
+      {any ? <button onClick={() => void clear()}>Clear</button> : null}
+      <AskHost />
     </main>
   )
 }

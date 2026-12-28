@@ -446,6 +446,9 @@ export function Rows() {
         <Show wide title={t('shows.noAccess')}>
           <StatusMessage kind="locked" title={t('words.editorsOnly')} />
         </Show>
+        <Show title={t('shows.oneLine')}>
+          <StatusMessage look="line" title={t('words.titleError')} />
+        </Show>
       </Specimen>
     </>
   )

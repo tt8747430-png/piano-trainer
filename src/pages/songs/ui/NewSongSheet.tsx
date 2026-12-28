@@ -15,7 +15,7 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
-import { Choice, Group, Row, Stepper, AdaptiveDialog, Field } from '@piano/ui'
+import { Choice, Group, Row, Stepper, Dialog, Field } from '@piano/ui'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
@@ -97,7 +97,7 @@ export function NewSongSheet({
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: false } })
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('making.title')}
@@ -210,6 +210,6 @@ export function NewSongSheet({
           </Group>
         </div>
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

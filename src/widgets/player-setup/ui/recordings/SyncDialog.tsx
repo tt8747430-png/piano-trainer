@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { UNSYNCED, withSyncPoint } from '@/entities/recording'
 import { clockTime } from '@/features/edit-score'
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
-import { PlayButton, AdaptiveDialog, Button } from '@piano/ui'
+import { PlayButton, Dialog, Button } from '@piano/ui'
 import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'
 import { useSyncPlayback } from './use-sync-playback'
 import { Waveform } from './Waveform'
@@ -48,7 +48,7 @@ export function SyncDialog({
     playback.play()
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onClose()
@@ -130,6 +130,6 @@ export function SyncDialog({
           {t('audio.recordings.reset')}
         </Button>
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

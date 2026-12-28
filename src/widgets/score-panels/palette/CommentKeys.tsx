@@ -28,7 +28,7 @@ import {
   staffLayer,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { AdaptiveDialog, Listbox, say, Field } from '@piano/ui'
+import { Dialog, Listbox, say, Field } from '@piano/ui'
 import { RecentTools } from './palette-form'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
@@ -198,7 +198,7 @@ function CommentLayer() {
     shut()
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(next) => (next ? undefined : shut())}
       title={title}
@@ -215,6 +215,6 @@ function CommentLayer() {
         autoFocus
         onChange={setText}
       />
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

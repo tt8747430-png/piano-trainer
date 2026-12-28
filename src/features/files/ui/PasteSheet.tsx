@@ -10,7 +10,7 @@ import {
 } from '@piano/music/arrangement'
 import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
-import { AdaptiveDialog, Field } from '@piano/ui'
+import { Dialog, Field } from '@piano/ui'
 import {
   sectionHead,
   songOfPastedChart,
@@ -196,7 +196,7 @@ export function PasteSheet({
     />
   )
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={(next) => (next ? null : onClose())}
       title={t('import.paste.action')}
@@ -230,6 +230,6 @@ export function PasteSheet({
           </>
         )}
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

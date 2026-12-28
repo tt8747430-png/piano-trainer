@@ -27,7 +27,7 @@ import {
   type Midi,
   type PitchClass,
 } from '@piano/music'
-import { confirm, say, NameDialog, Field } from '@piano/ui'
+import { confirm, say, Field, Dialog } from '@piano/ui'
 import { NoteTiles } from './NoteTiles'
 
 interface Draft {
@@ -93,20 +93,25 @@ export function VoicingSheet({
     })
   }
   return (
-    <NameDialog
+    <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
       title={editing ? t('voicings.edit') : t('voicings.new')}
-      nameLabel={t('voicings.capture.name')}
-      name={name}
-      onName={(name) => change({ name })}
-      maxLength={60}
-      submitLabel={t('voicings.capture.save')}
-      ready={canKeep(keys)}
-      onSubmit={create}
+      submit={{
+        label: t('voicings.capture.save'),
+        onSubmit: create,
+        disabled: name.trim() === '' || !canKeep(keys),
+      }}
     >
+      <Field
+        holds="name"
+        label={t('voicings.capture.name')}
+        value={name}
+        maxLength={60}
+        onChange={(name) => change({ name })}
+      />
       <div className="-mx-4 lg:-mx-5">
         <Piano
           range={RANGE}
@@ -126,6 +131,6 @@ export function VoicingSheet({
           onChange={(next) => change({ root: pitchClassOf(next) })}
         />
       </Field>
-    </NameDialog>
+    </Dialog>
   )
 }

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-picker] The Picker and its popover
-- Reached: fields committed; next the Picker: research, then the popover as wide as its button
+- Item: [fc-dialogs] One Dialog, [fc-field-error], [fc-infotip]
+- Reached: Picker and Stepper committed; next: confirm waits for the server, then ConfirmDialog, NameDialog and FieldError go
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (25%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -112,6 +112,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Make a proper search and proper research over all of our components and merge and refactor them.
 - 2026-12-28, verbatim (answered in chat: FieldError goes; Field has `error`, a form's message is a one-line StatusMessage):
   > And why then do we also have a field error? It's also just a field with just another color and icon. Why do we have a separate thing for this? Do we need this?Enter a title.
+- 2026-12-28, verbatim:
+  > And what is with the info tip that is used in 11 places? If the refactor is good, then we shouldn't leave this just because it's used in other places. We should make a proper refactor for all the components. It includes all the components and all the you have left for such reasons. And have you also looked at the resize handle and all other things? What is the progress? Did you log everything I said to you, or did you forget? Did you log all the components I marked and said to you, and did you have some plan to do, or what is the progress?
+- 2026-12-28, verbatim:
+  > And then also, why do we have a separate key diagram and then a chord diagram, and then these chord symbols, why do we have them? And the weak keys is also very bad, I don't like it. Why do we have this thing?
+  > Report your progress properly.
+- 2026-12-28, verbatim (answered in chat: logged in fc-parts; it goes, the drawing is passed to the option like an icon):
+  > And what is with the option picture component? Did you log this also? Why do we have this?
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
@@ -134,8 +141,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures)
 - [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; ChordDiagram into KeyDiagram; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
-- [ ] [fc-field-error] FieldError gone: Field's own `error`, and a one-line StatusMessage for a whole form
-- [ ] [fc-dialogs] One Dialog: AdaptiveDialog renamed, NameDialog and ConfirmDialog gone as components (askName and confirm stay as calls, and wait for the server); InfoTip and the other menus judged
+- [ ] [fc-infotip] InfoTip gone as a component: `info` is an option of Row, Field, Group and the page heading (the owner: how many places use a part is no reason to keep it)
+- [ ] [fc-handles] ResizeHandle gone (the editor's panels get a fixed size, with fc-rail); DragHandle folded into the sortable list and rows; LoopHandle and ScoreEditHandle folded into the score
+- [ ] [fc-chart] SongChartView's grid and lyrics, and ChordDetailsSheet, laid out anew
+- [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
+- [ ] [fc-chord-pictures] ChordDiagram folded into KeyDiagram as an option (the ringed bass); ChordSymbol stays: it prints a chord's name as sheet music does
+- [ ] [fc-week] WeekKeys gone: PracticeCalendar gets a one-week view
 - [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars

@@ -11,7 +11,7 @@ import {
 } from '@/entities/voicing-library'
 import { useCollections } from '@/entities/library'
 import { tagVoicings, unfileVoicings } from '@/features/manage-voicings'
-import { AdaptiveDialog, askName, Group, Row, say } from '@piano/ui'
+import { Dialog, askName, Group, Row, say } from '@piano/ui'
 
 interface Place {
   readonly key: string
@@ -47,7 +47,7 @@ export function SortIntoSheet({
       },
     })
   return (
-    <AdaptiveDialog
+    <Dialog
       open={voicings.length > 0}
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -70,7 +70,7 @@ export function SortIntoSheet({
           <Row tone="link" title={newOne} onClick={askNew} />
         </li>
       </Group>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

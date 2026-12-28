@@ -21,7 +21,7 @@ import {
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
 import { useFileChooser } from '@piano/ui/lib'
-import { Group, Row, say, sayUndo, AdaptiveDialog, Field, ActionMenu } from '@piano/ui'
+import { Group, Row, say, sayUndo, Dialog, Field, ActionMenu } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
 
 const nameOfFile = (file: File): string =>
@@ -39,7 +39,7 @@ function RenameDialog({
   const { t } = useTranslation('player')
   const [typed, setTyped] = useState(name)
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onClose()
@@ -60,7 +60,7 @@ function RenameDialog({
         maxLength={RECORDING_NAME_MAX}
         autoFocus
       />
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

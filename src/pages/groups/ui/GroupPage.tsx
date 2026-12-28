@@ -13,11 +13,11 @@ import {
   IconTile,
   confirm,
   Group,
-  FieldError,
   BackButton,
   ScreenHeader,
   Field,
   ActionMenu,
+  StatusMessage,
 } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
 import { GroupsState } from './GroupsState'
@@ -132,7 +132,7 @@ function GroupView({
             : undefined
         }
       />
-      {said ? <FieldError>{said}</FieldError> : null}
+      {said ? <StatusMessage look="line" title={said} /> : null}
       <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
         <div className="flex flex-col gap-6">
           {editing !== null ? (

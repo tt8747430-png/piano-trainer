@@ -295,7 +295,7 @@ another component's job is a finding.
 - **Modal.** "Disable the rest of the elements … while keeping them visible"; "used sparingly, either in response to
   an action users have taken or to warn them about something important"; "any time a modal is triggered indirectly,
   it interrupts the flow." 9. A modal (a dialog, a sheet that blocks) opens only from the learner's own tap or for a loss that cannot be undone
-  (`ConfirmDialog`); never on arrival, never for news or a prompt to rate, sign in or upgrade.
+  (`confirm()`); never on arrival, never for news or a prompt to rate, sign in or upgrade.
 - **Card.** "Compact, self-contained information containers that present a snippet of content … like digital index
   cards"; "may also contain interactive elements … such as a Learn More button." 10. As "Cards" below: a card is a thing you open, among siblings; at most one act of its own besides opening it.
 - **Table.** "Rows and columns … each row … a single entry, while columns categorize"; "headers provide labels for

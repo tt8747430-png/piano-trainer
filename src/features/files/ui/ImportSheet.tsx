@@ -3,7 +3,7 @@ import { Clipboard, FileUp, Music, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO } from '@piano/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, IconTile, Row, Stepper, AdaptiveDialog } from '@piano/ui'
+import { Group, Choice, IconTile, Row, Stepper, Dialog } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
@@ -70,7 +70,7 @@ export function ImportSheet({
           : undefined
   const left = state.kind === 'done' ? LEFT_KINDS.filter((kind) => state.leftOut[kind]) : []
   return (
-    <AdaptiveDialog
+    <Dialog
       open={state.kind !== 'idle'}
       onOpenChange={(next) => (next ? null : onClose())}
       title={t('import.action')}
@@ -149,7 +149,7 @@ export function ImportSheet({
           </p>
         </div>
       ) : null}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

@@ -66,7 +66,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     link: <Link {...publishRoute} onClick={() => void draft.flush()} />,
     open: () => void draft.flush().then(() => navigate(publishRoute)),
   }
-  const { acts, dialogs } = useDraftActs({
+  const { acts, versions } = useDraftActs({
     draft,
     title: entryTitles(piece, locale).primary,
     unreadable: t('original.unreadable'),
@@ -98,7 +98,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
       key={draft.opened}
       target={target}
       opening={opening}
-      draft={{ status: <DraftStatus look="text" draft={draft} />, acts, dialogs }}
+      draft={{ status: <DraftStatus look="text" draft={draft} />, acts, versions }}
     />
   )
 }

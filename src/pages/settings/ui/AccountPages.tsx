@@ -4,7 +4,7 @@ import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Group, FieldError, Row, say, Field, Button } from '@piano/ui'
+import { Group, Row, say, Field, Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -86,7 +86,9 @@ function PasswordForm() {
           error={mismatch ? t('changePassword.mismatch') : undefined}
           onChange={setAgain}
         />
-        {problem === 'failed' ? <FieldError>{t('changePassword.failed')}</FieldError> : null}
+        {problem === 'failed' ? (
+          <StatusMessage look="line" title={t('changePassword.failed')} />
+        ) : null}
         {online ? null : (
           <p role="status" className="text-sm text-muted-foreground">
             {t('editProfile.offline')}

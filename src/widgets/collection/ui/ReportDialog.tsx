@@ -5,7 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { AdaptiveDialog, Button, Choice, Field } from '@piano/ui'
+import { Dialog, Button, Choice, Field } from '@piano/ui'
 
 const REASONS = [
   'not-theirs',
@@ -38,7 +38,7 @@ export function ReportDialog({
   }
   const problem = !online ? t('public.offline') : state === 'failed' ? t('public.failed') : null
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={(next) => {
         onOpenChange(next)
@@ -87,6 +87,6 @@ export function ReportDialog({
           />
         </>
       )}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

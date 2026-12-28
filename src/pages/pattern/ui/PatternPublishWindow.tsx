@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { AdaptiveDialog } from '@piano/ui'
+import { Dialog } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { PublicLibraryForm } from '@/features/share'
@@ -16,7 +16,7 @@ export function PatternPublishWindow({
   const locale = useLocale()
   const { item, publishing } = usePatternPublish(pattern, localText(pattern.name, locale))
   return (
-    <AdaptiveDialog
+    <Dialog
       size="tall"
       open={open}
       onOpenChange={onOpenChange}
@@ -34,6 +34,6 @@ export function PatternPublishWindow({
           publishing={publishing}
         />
       ) : null}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

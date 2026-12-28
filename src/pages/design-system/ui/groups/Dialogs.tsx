@@ -2,14 +2,14 @@ import { written } from '../../model/code-of'
 import { useTranslation } from 'react-i18next'
 import {
   Choice,
-  ConfirmDialog,
-  AdaptiveDialog,
+  askName,
+  confirm,
+  Dialog,
   Row,
   SearchBox,
   Sheet,
   PublishedVersionsDialog,
   type VersionsFound,
-  NameDialog,
   Field,
   Group,
   Button,
@@ -99,12 +99,12 @@ export function Dialogs() {
           </Sheet>
         </Show>
       </Specimen>
-      <Specimen name="AdaptiveDialog">
+      <Specimen name="Dialog">
         <Live start={{ open: false, name: t('words.playlist') }}>
           {(now, set) => (
             <>
               {opener((open) => set({ ...now, open }))}
-              <AdaptiveDialog
+              <Dialog
                 open={now.open}
                 onOpenChange={(open) => set({ ...now, open })}
                 title={t('words.rename')}
@@ -115,7 +115,7 @@ export function Dialogs() {
                   value={now.name}
                   onChange={(name) => set({ ...now, name })}
                 />
-              </AdaptiveDialog>
+              </Dialog>
             </>
           )}
         </Live>
@@ -123,7 +123,7 @@ export function Dialogs() {
           {(open, set) => (
             <>
               {opener(set)}
-              <AdaptiveDialog
+              <Dialog
                 size="tall"
                 phone="page"
                 dismiss="close"
@@ -134,7 +134,7 @@ export function Dialogs() {
                 <Group title={t('words.practice')}>
                   <Row title={t('words.tempo')} value="96" />
                 </Group>
-              </AdaptiveDialog>
+              </Dialog>
             </>
           )}
         </Live>
@@ -142,7 +142,7 @@ export function Dialogs() {
           {(open, set) => (
             <>
               {opener(set)}
-              <AdaptiveDialog
+              <Dialog
                 size="large"
                 dismiss="done"
                 open={open}
@@ -154,7 +154,7 @@ export function Dialogs() {
                 }}
               >
                 <p>{t('words.countInHelp')}</p>
-              </AdaptiveDialog>
+              </Dialog>
             </>
           )}
         </Live>
@@ -162,7 +162,7 @@ export function Dialogs() {
           {(open, set) => (
             <>
               {opener(set)}
-              <AdaptiveDialog
+              <Dialog
                 size="medium"
                 open={open}
                 onOpenChange={set}
@@ -175,46 +175,45 @@ export function Dialogs() {
                 }}
               >
                 <p>{t('words.countInHelp')}</p>
-              </AdaptiveDialog>
+              </Dialog>
             </>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="NameDialog">
-        <Live start={{ open: false, name: '' }}>
-          {(now, set) => (
-            <>
-              {opener((open) => set({ ...now, open }))}
-              <NameDialog
-                open={now.open}
-                onOpenChange={(open) => set({ ...now, open })}
-                title={t('words.newPlaylist')}
-                nameLabel={t('words.title')}
-                name={now.name}
-                onName={(name) => set({ ...now, name })}
-                submitLabel={t('words.create')}
-                onSubmit={() => set({ open: false, name: '' })}
-              />
-            </>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="ConfirmDialog">
-        <Live start={false}>
-          {(open, set) => (
-            <>
-              {opener(set)}
-              <ConfirmDialog
-                open={open}
-                onOpenChange={set}
-                title={t('words.deleteTitle')}
-                body={t('words.deleteBody')}
-                action={t('words.delete')}
-                onConfirm={() => set(false)}
-              />
-            </>
-          )}
-        </Live>
+        <Show title={t('shows.askingName')}>
+          <Button
+            tone="outline"
+            onClick={written(
+              () =>
+                askName({
+                  title: t('words.newPlaylist'),
+                  label: t('words.title'),
+                  action: t('words.create'),
+                  save: () => null,
+                }),
+              `() => askName({ title: '${t('words.newPlaylist')}', label: '${t('words.title')}', action: '${t('words.create')}', save })`,
+              askName,
+            )}
+          >
+            {t('words.newPlaylist')}
+          </Button>
+        </Show>
+        <Show title={t('shows.askingToConfirm')}>
+          <Button
+            tone="outline"
+            onClick={written(
+              () =>
+                void confirm({
+                  title: t('words.deleteTitle'),
+                  body: t('words.deleteBody'),
+                  action: t('words.delete'),
+                }),
+              `() => confirm({ title: '${t('words.deleteTitle')}', body: '${t('words.deleteBody')}', action: '${t('words.delete')}' })`,
+              confirm,
+            )}
+          >
+            {t('words.delete')}
+          </Button>
+        </Show>
       </Specimen>
       <Specimen name="PublishedVersionsDialog">
         <Live start={false}>

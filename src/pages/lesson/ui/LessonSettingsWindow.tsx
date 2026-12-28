@@ -22,7 +22,7 @@ import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { PAGE_TILES } from '@piano/ui/music'
-import { Group, IconTile, Row, say, sayUndo, AdaptiveDialog } from '@piano/ui'
+import { Group, IconTile, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -175,7 +175,7 @@ function LessonSettings({
         ? where.course
         : t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
   return (
-    <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <Dialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <Row
           as="static"
@@ -258,7 +258,7 @@ function LessonSettings({
           </Group>
         ) : null}
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

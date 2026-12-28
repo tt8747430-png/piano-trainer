@@ -4,7 +4,7 @@ import type { AuthProblem } from '@/shared/lib/account'
 import { Piano } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@piano/music'
-import { FieldError, AppLogo, BackButton, usePageHeading } from '@piano/ui'
+import { AppLogo, BackButton, usePageHeading, StatusMessage } from '@piano/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260
@@ -77,7 +77,7 @@ export const ACCOUNT_LINK =
 
 export function ProblemLine({ problem }: { problem: AuthProblem | null }) {
   const { t } = useTranslation('account')
-  return <FieldError>{problem === null ? null : t(`problem.${problem}`)}</FieldError>
+  return <StatusMessage look="line" title={problem === null ? null : t(`problem.${problem}`)} />
 }
 
 export function OfflineLine({ online }: { online: boolean }) {

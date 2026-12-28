@@ -5,15 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PieceCover, placeIn, usePlaylistName } from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
-import {
-  Group,
-  Row,
-  ReservedHeight,
-  SearchBox,
-  StatusMessage,
-  AdaptiveDialog,
-  Button,
-} from '@piano/ui'
+import { Group, Row, ReservedHeight, SearchBox, StatusMessage, Dialog, Button } from '@piano/ui'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type AddTo } from '../model/use-library-page'
@@ -40,7 +32,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
     else if (to) acts.move({ songs, playlists: [] }, to)
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open={to !== null}
       onOpenChange={(open) => {
         if (!open) close()
@@ -65,7 +57,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
           }
         />
       ) : null}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

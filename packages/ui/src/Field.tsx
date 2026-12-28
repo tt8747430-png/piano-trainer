@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-import { FieldError } from './FieldError'
+import { StatusMessage } from './StatusMessage'
 import { InfoTip } from './InfoTip'
 import {
   InputGroup,
@@ -83,7 +83,7 @@ function LabelledControl({
         </p>
       ) : null}
       {error === undefined ? null : (
-        <FieldError {...(id ? { id: `${id}-error` } : {})}>{error}</FieldError>
+        <StatusMessage look="line" {...(id ? { id: `${id}-error` } : {})} title={error} />
       )}
     </div>
   )

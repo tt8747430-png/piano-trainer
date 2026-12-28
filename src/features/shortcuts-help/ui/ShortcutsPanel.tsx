@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn, useListedShortcuts } from '@piano/ui/lib'
-import { AdaptiveDialog } from '@piano/ui'
+import { Dialog } from '@piano/ui'
 import { Kbd, KbdGroup } from '@piano/ui/primitives/kbd'
 
 const THREE_COLUMNS = 8
@@ -22,7 +22,7 @@ export function ShortcutsPanel({
   const groups = useListedShortcuts()
   const three = takesThree(groups)
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('shortcuts.title')}
@@ -49,6 +49,6 @@ export function ShortcutsPanel({
           </section>
         ))}
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

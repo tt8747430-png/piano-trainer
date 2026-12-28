@@ -1,34 +1,12 @@
-import { useState } from 'react'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { localeReady } from '@/shared/i18n'
-import { ConfirmDialog } from './ConfirmDialog'
+import { confirm } from './ask'
+import { AskHost } from './AskHost'
 
 await localeReady
-
-function Asked() {
-  const [asking, setAsking] = useState<'Delete' | null>(null)
-  const ask = asking ?? 'Leave'
-  return (
-    <>
-      <button type="button" onClick={() => setAsking('Delete')}>
-        Open
-      </button>
-      <ConfirmDialog
-        open={asking !== null}
-        onOpenChange={(open) => {
-          if (!open) setAsking(null)
-        }}
-        title={`${ask} the group?`}
-        body={`${ask} it for good.`}
-        action={ask}
-        onConfirm={() => setAsking(null)}
-      />
-    </>
-  )
-}
 
 it('keeps its words while it closes', async () => {
   const said: string[] = []
@@ -42,14 +20,13 @@ it('keeps its words while it closes', async () => {
     characterData: true,
     attributeFilter: ['data-closed'],
   })
-  await render(<Asked />)
-  await page.getByRole('button', { name: 'Open' }).click()
+  await render(<AskHost />)
+  void confirm({ title: 'Delete the group?', body: 'Delete it for good.', action: 'Delete' })
   await page.getByRole('button', { name: 'Delete' }).click()
   await expect.poll(() => said.length).toBeGreaterThan(0)
   await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
   closing.disconnect()
   expect(said.filter((words) => !words.includes('Delete the group?'))).toEqual([])
-  expect(said.filter((words) => words.includes('Leave'))).toEqual([])
 })
 
 it('keeps its words and buttons inside the box when letters are twice as big', async () => {
@@ -57,16 +34,12 @@ it('keeps its words and buttons inside the box when letters are twice as big', a
   await page.viewport(402, 874)
   document.documentElement.style.fontSize = '32px'
   try {
-    await render(
-      <ConfirmDialog
-        open
-        onOpenChange={() => undefined}
-        title="Delete “Evening”?"
-        body="The playlist will be permanently deleted."
-        action="Delete"
-        onConfirm={() => undefined}
-      />,
-    )
+    await render(<AskHost />)
+    void confirm({
+      title: 'Delete “Evening”?',
+      body: 'The playlist will be permanently deleted.',
+      action: 'Delete',
+    })
     await expect.element(page.getByRole('button', { name: 'Delete' })).toBeVisible()
     const box = document.querySelector('[data-slot=alert-dialog-content]')
     if (!box) throw new Error('no dialog')
@@ -75,4 +48,40 @@ it('keeps its words and buttons inside the box when letters are twice as big', a
     document.documentElement.style.fontSize = ''
     await page.viewport(innerWidth, innerHeight)
   }
+})
+
+it('waits for the server, says what went wrong and closes once it worked', async () => {
+  let reached = false
+  await render(<AskHost />)
+  const answered = confirm({
+    title: 'Publish it?',
+    body: 'Everyone sees it.',
+    action: 'Publish',
+    act: () => Promise.resolve(reached ? null : 'You are offline.'),
+  })
+  const publish = page.getByRole('button', { name: 'Publish' })
+  await publish.click()
+  await expect.element(page.getByRole('alert')).toHaveTextContent('You are offline.')
+  reached = true
+  await publish.click()
+  await expect(answered).resolves.toBe(true)
+  await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+})
+
+it('stays through Escape and Back when it must be answered', async () => {
+  await render(<AskHost />)
+  const answered = confirm({
+    title: 'Keep the account?',
+    body: 'It is scheduled for deletion.',
+    action: 'Keep',
+    cancel: 'Sign out',
+    mustAnswer: true,
+  })
+  const dialog = page.getByRole('alertdialog')
+  await expect.element(dialog).toBeVisible()
+  await userEvent.keyboard('{Escape}')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  await expect.element(dialog).toBeVisible()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await expect(answered).resolves.toBe(false)
 })

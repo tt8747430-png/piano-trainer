@@ -3,14 +3,13 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
 import { dateSaid } from '@/shared/lib'
-import { ConfirmDialog, FieldError } from '@piano/ui'
+import { confirm } from '@piano/ui'
 
 export function DeletionGate() {
   const { t } = useTranslation('settings')
   const locale = useLocale()
   const { account, auth } = useAccount()
   const [purgeAfter, setPurgeAfter] = useState<string | null>(null)
-  const [keeping, setKeeping] = useState<'asked' | 'failed' | null>(null)
   const id = account?.id
   useEffect(() => {
     if (id === undefined) return
@@ -23,30 +22,24 @@ export function DeletionGate() {
       setPurgeAfter(null)
     }
   }, [auth, id])
-  const keep = async () => {
-    setKeeping('asked')
-    const { ok } = await auth.cancelDeletion()
-    setKeeping(ok ? null : 'failed')
-    if (ok) setPurgeAfter(null)
-  }
-  const date = purgeAfter === null ? '' : dateSaid(purgeAfter, locale)
-  return (
-    <ConfirmDialog
-      open={account !== null && purgeAfter !== null}
-      onOpenChange={() => undefined}
-      title={t('deletionGate.title')}
-      body={
-        <>
-          <p>{t('deletionGate.body', { date })}</p>
-          {keeping === 'failed' ? <FieldError>{t('deletionGate.failed')}</FieldError> : null}
-        </>
-      }
-      action={t('deletionGate.keep')}
-      destructive={false}
-      busy={keeping === 'asked'}
-      onConfirm={() => void keep()}
-      cancel={t('deletionGate.signOut')}
-      onCancel={() => void auth.signOut()}
-    />
-  )
+  useEffect(() => {
+    if (purgeAfter === null) return
+    const left = new AbortController()
+    void confirm({
+      title: t('deletionGate.title'),
+      body: t('deletionGate.body', { date: dateSaid(purgeAfter, locale) }),
+      action: t('deletionGate.keep'),
+      cancel: t('deletionGate.signOut'),
+      destructive: false,
+      mustAnswer: true,
+      signal: left.signal,
+      act: async () => ((await auth.cancelDeletion()).ok ? null : t('deletionGate.failed')),
+    }).then((kept) => {
+      if (left.signal.aborted) return
+      if (kept) setPurgeAfter(null)
+      else void auth.signOut()
+    })
+    return () => left.abort()
+  }, [auth, locale, purgeAfter, t])
+  return null
 }

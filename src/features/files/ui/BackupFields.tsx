@@ -10,7 +10,7 @@ import {
   mediaType,
   safeLocalStorage,
 } from '@/shared/lib'
-import { ConfirmDialog, FieldError, Row } from '@piano/ui'
+import { confirm, Row, StatusMessage } from '@piano/ui'
 import {
   backupTitle,
   hasOtherVersions,
@@ -33,7 +33,6 @@ export function BackupFields({
 }) {
   const { t } = useTranslation('settings')
   const locale = useLocale()
-  const [found, setFound] = useState<Backup | null>(null)
   const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
   const save = () => {
@@ -45,55 +44,51 @@ export function BackupFields({
     )
     keepStorage()
   }
-  const open = async (chosen: File) => {
-    const opened = await openBackup(chosen)
-    setFailed(opened.ok ? null : opened.problem)
-    setFound(opened.ok ? opened.backup : null)
-  }
-  const file = useFileChooser({
-    accept: `${mediaType(FILE_FORMATS.json)},${dotExtension(FILE_FORMATS.json)}`,
-    onChoose: ([chosen]) => void open(chosen),
-  })
-  const restore = () => {
-    if (!found) return
+  const restore = (found: Backup) => {
     if (!keepsSaves(storage)) {
       setFailed('notKept')
-      setFound(null)
       return
     }
     if (!restoreBackup(storage, found)) {
       setFailed('noRoom')
-      setFound(null)
       return
     }
     keepStorage()
     announceRestore()
     onRestored()
   }
-  const made = found?.made ? new Date(found.made) : null
-  const madeText = made && !Number.isNaN(made.getTime()) ? dateSaid(made, locale) : null
+  const open = async (chosen: File) => {
+    const opened = await openBackup(chosen)
+    setFailed(opened.ok ? null : opened.problem)
+    if (!opened.ok) return
+    const { backup } = opened
+    const made = backup.made ? new Date(backup.made) : null
+    const body =
+      made && !Number.isNaN(made.getTime())
+        ? t('backup.body', { made: dateSaid(made, locale) })
+        : t('backup.bodyUndated')
+    const yes = await confirm({
+      title: t('backup.title'),
+      body: hasOtherVersions(backup) ? `${body} ${t('backup.otherVersions')}` : body,
+      cancel: t('backup.cancel'),
+      action: t('backup.confirm'),
+      destructive: false,
+    })
+    if (yes) restore(backup)
+  }
+  const file = useFileChooser({
+    accept: `${mediaType(FILE_FORMATS.json)},${dotExtension(FILE_FORMATS.json)}`,
+    onChoose: ([chosen]) => void open(chosen),
+  })
 
   return (
     <>
       <Row tone="link" title={t('backup.save')} onClick={save} />
       <Row tone="link" title={t('backup.restore')} onClick={file.open} />
       {file.input}
-      {failed ? <FieldError className="px-4 py-3">{t(`backup.${failed}`)}</FieldError> : null}
-      <ConfirmDialog
-        open={found !== null}
-        onOpenChange={(opened) => (opened ? null : setFound(null))}
-        title={t('backup.title')}
-        body={
-          <>
-            {madeText ? t('backup.body', { made: madeText }) : t('backup.bodyUndated')}
-            {found && hasOtherVersions(found) ? ` ${t('backup.otherVersions')}` : null}
-          </>
-        }
-        cancel={t('backup.cancel')}
-        action={t('backup.confirm')}
-        destructive={false}
-        onConfirm={restore}
-      />
+      {failed ? (
+        <StatusMessage look="line" className="px-4 py-3" title={t(`backup.${failed}`)} />
+      ) : null}
     </>
   )
 }

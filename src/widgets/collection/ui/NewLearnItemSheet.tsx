@@ -1,7 +1,7 @@
 import { CoverFields } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
-import { Choice, NameDialog, Group } from '@piano/ui'
+import { Choice, Group, Dialog, Field } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -86,18 +86,24 @@ export function NewLearnItemSheet({
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: created } })
   }
   return (
-    <NameDialog
+    <Dialog
       open={kind !== null}
       onOpenChange={close}
       title={kind === 'course' ? t('personal.newCourse') : t('personal.newLesson')}
-      nameLabel={t('edit.order.name')}
-      name={name}
-      onName={setName}
-      maxLength={ITEM_NAME_MAX}
-      submitLabel={kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse')}
-      error={failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null}
-      onSubmit={create}
+      submit={{
+        label: kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse'),
+        onSubmit: create,
+        disabled: name.trim() === '',
+        error: failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null,
+      }}
     >
+      <Field
+        holds="name"
+        label={t('edit.order.name')}
+        value={name}
+        maxLength={ITEM_NAME_MAX}
+        onChange={setName}
+      />
       {kind === 'lesson' && courses.length > 0 ? (
         <Group surface="bare" tag="h3" title={t('personal.inCourse')}>
           <Choice<string>
@@ -151,6 +157,6 @@ export function NewLearnItemSheet({
           <CoverFields look={look} onChange={setLook} parts="cover-colour" />
         </Group>
       ) : null}
-    </NameDialog>
+    </Dialog>
   )
 }

@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDraftAsk } from '../model/use-draft-ask'
 import type { ToPublish } from './DraftBar'
-import { DraftDialogs, type DraftActing } from './DraftDialogs'
+import { useDraftAsking, type DraftActing } from './use-draft-asking'
 
 export interface DraftAct {
   readonly key: 'publish' | 'history' | 'discard'
@@ -23,34 +22,26 @@ export function useDraftActs({
   unreadable: string
   onReset: () => void
   toPublish: ToPublish
-}): { acts: readonly DraftAct[]; dialogs: ReactNode } {
+}): { acts: readonly DraftAct[]; versions: ReactNode } {
   const { t } = useTranslation('editor')
-  const ask = useDraftAsk()
+  const asking = useDraftAsking({ draft, title, unreadable, onReset })
   const discard: DraftAct = {
     key: 'discard',
     label: t('original.discard'),
     destructive: true,
-    onSelect: () => ask.setAsked('discard'),
+    onSelect: asking.askToDiscard,
   }
   const acts: DraftAct[] = [
     { key: 'publish', label: t('original.publishMore'), onSelect: toPublish.open },
     {
       key: 'history',
       label: t('original.publishingHistory'),
-      onSelect: () => ask.setAsked('versions'),
+      onSelect: asking.showVersions,
     },
     ...(draft.drafted ? [discard] : []),
   ]
   return {
     acts,
-    dialogs: (
-      <DraftDialogs
-        ask={ask}
-        draft={draft}
-        title={title}
-        unreadable={unreadable}
-        onReset={onReset}
-      />
-    ),
+    versions: asking.versions,
   }
 }

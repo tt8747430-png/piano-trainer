@@ -27,7 +27,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@piano/music'
-import { Group, Choice, Row, Stepper, AdaptiveDialog } from '@piano/ui'
+import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
 
 export function RecordSheet({
   open,
@@ -79,7 +79,7 @@ export function RecordSheet({
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: true } })
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('recording.title')}
@@ -143,6 +143,6 @@ export function RecordSheet({
           />
         </Group>
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

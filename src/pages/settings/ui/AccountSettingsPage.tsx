@@ -3,7 +3,7 @@ import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
-import { Avatar, ConfirmDialog, confirm, Group, Row, say } from '@piano/ui'
+import { Avatar, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { Guest } from './Guest'
@@ -129,6 +129,18 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     send({ type: 'refused', reason: result.reason })
     say(t(`account:problem.${authProblem(result)}`))
   }
+  const askToDelete = async () => {
+    send({ type: 'open' })
+    const yes = await confirm({
+      title: t('accountPage.delete.title'),
+      body: t('accountPage.delete.body'),
+      action: t('accountPage.delete.confirm'),
+      cancel: t('accountPage.delete.cancel'),
+      typed: t('accountPage.delete.word'),
+    })
+    if (yes) await remove()
+    else send({ type: 'cancel' })
+  }
   return (
     <Group tone="destructive" className="mt-4">
       <Row
@@ -136,17 +148,7 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
         title={t('accountPage.delete.button')}
         disabled={state.kind === 'deleting'}
         reason={online ? undefined : t('account:problem.offline')}
-        onClick={() => send({ type: 'open' })}
-      />
-      <ConfirmDialog
-        open={state.kind === 'confirm'}
-        onOpenChange={(open) => send(open ? { type: 'open' } : { type: 'cancel' })}
-        title={t('accountPage.delete.title')}
-        body={t('accountPage.delete.body')}
-        action={t('accountPage.delete.confirm')}
-        cancel={t('accountPage.delete.cancel')}
-        typed={t('accountPage.delete.word')}
-        onConfirm={() => void remove()}
+        onClick={() => void askToDelete()}
       />
     </Group>
   )

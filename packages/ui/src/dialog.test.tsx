@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { AdaptiveDialog } from './AdaptiveDialog'
+import { Dialog } from './Dialog'
 
 await allLocalesReady()
 
@@ -24,9 +24,9 @@ function Name() {
 function Opened({ size }: { size: 'small' | 'tall' }) {
   const [open, setOpen] = useState(true)
   return (
-    <AdaptiveDialog size={size} open={open} onOpenChange={setOpen} title="New playlist">
+    <Dialog size={size} open={open} onOpenChange={setOpen} title="New playlist">
       <Name />
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 
@@ -64,14 +64,14 @@ for (const [width, height] of [
   it(`a window with a field opens on the field, with one way to cancel, at ${width}`, async () => {
     await page.viewport(width, height)
     await render(
-      <AdaptiveDialog
+      <Dialog
         open
         onOpenChange={() => undefined}
         title="New playlist"
         submit={{ label: 'Create', onSubmit: () => undefined }}
       >
         <Name />
-      </AdaptiveDialog>,
+      </Dialog>,
     )
     await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveFocus()
     await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
@@ -89,13 +89,10 @@ describe('without a field to fill in', () => {
   const nothing = () => undefined
 
   it.each([
-    [
-      'a window to read',
-      <AdaptiveDialog open onOpenChange={nothing} title="Shortcuts" children="Space" />,
-    ],
+    ['a window to read', <Dialog open onOpenChange={nothing} title="Shortcuts" children="Space" />],
     [
       'a window to save',
-      <AdaptiveDialog
+      <Dialog
         open
         onOpenChange={nothing}
         title="Shortcuts"
@@ -105,13 +102,7 @@ describe('without a field to fill in', () => {
     ],
     [
       'a page on the phone',
-      <AdaptiveDialog
-        open
-        onOpenChange={nothing}
-        title="Shortcuts"
-        phone="page"
-        children="Space"
-      />,
+      <Dialog open onOpenChange={nothing} title="Shortcuts" phone="page" children="Space" />,
     ],
   ])('gives the focus to %s itself, not to its Close', async (_, dialog) => {
     await render(dialog)

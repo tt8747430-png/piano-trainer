@@ -5,7 +5,7 @@ import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/setting
 import { setLatency, useMidiDevices } from '@/features/playback'
 import { CALIBRATION_TAPS, COMPUTER_KEYBOARD } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { AdaptiveDialog, Button, Row, say } from '@piano/ui'
+import { Dialog, Button, Row, say } from '@piano/ui'
 import { useCalibration } from '../model/use-calibration'
 
 const DOTS = Array.from({ length: CALIBRATION_TAPS }, (_, index) => index)
@@ -61,7 +61,7 @@ export function TimingOffset() {
           setOpen(true)
         }}
       />
-      <AdaptiveDialog
+      <Dialog
         open={open}
         onOpenChange={setOpen}
         title={title}
@@ -120,7 +120,7 @@ export function TimingOffset() {
         <Button tone="quiet" className="self-center" onClick={calibrating.retry}>
           {t('midiSettings.timing.retry')}
         </Button>
-      </AdaptiveDialog>
+      </Dialog>
     </>
   )
 }

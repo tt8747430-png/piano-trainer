@@ -8,11 +8,11 @@ import {
   Group,
   Choice,
   StatusMessage,
-  NameDialog,
   ActionMenu,
   Button,
   Skeleton,
   Field,
+  Dialog,
 } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
@@ -138,17 +138,23 @@ export function SwitchesTab() {
           )
         }
       </LoadedState>
-      <NameDialog
+      <Dialog
         open={naming !== null}
         onOpenChange={(next) => (next ? open() : setNaming(null))}
         title={t('switches.new')}
-        nameLabel={t('switches.turnsOn')}
-        name={naming ?? ''}
-        maxLength={120}
-        onName={setNaming}
-        submitLabel={t('switches.create')}
-        onSubmit={create}
+        submit={{
+          label: t('switches.create'),
+          onSubmit: create,
+          disabled: (naming ?? '').trim() === '',
+        }}
       >
+        <Field
+          holds="name"
+          label={t('switches.turnsOn')}
+          value={naming ?? ''}
+          maxLength={120}
+          onChange={setNaming}
+        />
         <Field
           label={t('switches.key')}
           value={key}
@@ -157,7 +163,7 @@ export function SwitchesTab() {
           error={key !== '' && !KEY.test(key) ? t('switches.invalidKey') : undefined}
           onChange={setTypedKey}
         />
-      </NameDialog>
+      </Dialog>
     </SettingsScreen>
   )
 }

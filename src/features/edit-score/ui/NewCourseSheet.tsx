@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { Choice, Stepper, NameDialog, Group } from '@piano/ui'
+import { Choice, Stepper, Group, Dialog, Field } from '@piano/ui'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -38,18 +38,19 @@ export function NewCourseSheet({
     await navigate({ to: '/courses/$courseId/edit', params: { courseId: made.value } })
   }
   return (
-    <NameDialog
+    <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('learn:edit.course.new')}
-      nameLabel={t('learn:edit.course.name')}
-      name={name}
-      onName={setName}
-      submitLabel={t('learn:edit.course.create')}
-      busy={creating}
-      error={failed ? t('learn:edit.course.createFailed') : null}
-      onSubmit={() => void make()}
+      submit={{
+        label: t('learn:edit.course.create'),
+        onSubmit: () => void make(),
+        disabled: name.trim() === '',
+        busy: creating,
+        error: failed ? t('learn:edit.course.createFailed') : null,
+      }}
     >
+      <Field holds="name" label={t('learn:edit.course.name')} value={name} onChange={setName} />
       <Group surface="bare" tag="h3" title={t('learn:edit.course.shelf')}>
         <Choice
           look="chips"
@@ -80,6 +81,6 @@ export function NewCourseSheet({
           onChange={setWeeks}
         />
       </Group>
-    </NameDialog>
+    </Dialog>
   )
 }

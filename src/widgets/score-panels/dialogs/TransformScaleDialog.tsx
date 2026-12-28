@@ -5,7 +5,7 @@ import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
-import { AdaptiveDialog, Field, Picker } from '@piano/ui'
+import { Dialog, Field, Picker } from '@piano/ui'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 
@@ -56,7 +56,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
     from.root.letter === to.root.letter &&
     from.root.accidental === to.root.accidental
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -73,6 +73,6 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
     >
       <ScaleRow label={t('transformScale.from')} scale={from} onChange={setFrom} />
       <ScaleRow label={t('transformScale.to')} scale={to} onChange={setTo} />
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

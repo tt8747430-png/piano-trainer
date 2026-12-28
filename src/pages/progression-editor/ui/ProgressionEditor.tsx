@@ -7,7 +7,7 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, Group, FieldError, Field, Button } from '@piano/ui'
+import { Choice, Group, Field, Button, StatusMessage } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -91,7 +91,9 @@ function ProgressionDocument({
           onChange={(line) => setLines(major, line)}
         />
       </Group>
-      {wrong ? <FieldError className="-mt-4 mx-4">{t('progressions.unread')}</FieldError> : null}
+      {wrong ? (
+        <StatusMessage look="line" className="-mt-4 mx-4" title={t('progressions.unread')} />
+      ) : null}
     </div>
   )
 }

@@ -30,7 +30,7 @@ import {
   askName,
   Button,
   Row,
-  AdaptiveDialog,
+  Dialog,
 } from '@piano/ui'
 import { songShelves } from '../model/app-songs'
 
@@ -206,14 +206,14 @@ export function LibrarySheet({
           </SheetContent>
         </Sheet>
       ) : (
-        <AdaptiveDialog
+        <Dialog
           phone="page"
           open={open}
           onOpenChange={onOpenChange}
           title={t('chordPlayer.library')}
         >
           {body}
-        </AdaptiveDialog>
+        </Dialog>
       )}
     </>
   )

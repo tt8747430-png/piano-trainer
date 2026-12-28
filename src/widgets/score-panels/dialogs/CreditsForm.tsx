@@ -7,7 +7,7 @@ import {
   useSaidHeader,
   type HeaderField,
 } from '@/entities/piece'
-import { AdaptiveDialog, Field } from '@piano/ui'
+import { Dialog, Field } from '@piano/ui'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const
@@ -67,7 +67,7 @@ function CreditsLayer() {
     )
   }
   return (
-    <AdaptiveDialog
+    <Dialog
       open
       onOpenChange={(next) => (next ? undefined : leave())}
       title={t('credits.title')}
@@ -87,6 +87,6 @@ function CreditsLayer() {
       </div>
       {field('copyright', 3)}
       {field('endText', 4)}
-    </AdaptiveDialog>
+    </Dialog>
   )
 }

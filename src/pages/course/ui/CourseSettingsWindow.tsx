@@ -16,7 +16,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, sayUndo, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { CourseMark, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -62,7 +62,7 @@ export function CourseSettingsWindow({
     if (shared === 'failed') say(t('settings.shareFailed'))
   }
   return (
-    <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <Dialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <Row
           as="static"
@@ -147,7 +147,7 @@ export function CourseSettingsWindow({
           </Group>
         ) : null}
       </div>
-    </AdaptiveDialog>
+    </Dialog>
   )
 }
 

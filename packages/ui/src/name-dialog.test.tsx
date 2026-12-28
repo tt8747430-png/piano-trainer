@@ -3,7 +3,8 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { NameDialog } from './NameDialog'
+import { Dialog } from './Dialog'
+import { Field } from './Field'
 
 await allLocalesReady()
 
@@ -12,22 +13,19 @@ const LESSONS = Array.from({ length: 40 }, (_, i) => `Lesson ${i + 1}`)
 const opened = async () => {
   const onCreate = vi.fn<() => void>()
   await render(
-    <NameDialog
+    <Dialog
       open
       onOpenChange={() => {}}
       title="New lesson"
-      nameLabel="Name"
-      name="Scales"
-      onName={() => {}}
-      submitLabel="Create lesson"
-      onSubmit={onCreate}
+      submit={{ label: 'Create lesson', onSubmit: onCreate }}
     >
+      <Field holds="name" label="Name" value="Scales" onChange={() => {}} />
       <ul>
         {LESSONS.map((lesson) => (
           <li key={lesson}>{lesson}</li>
         ))}
       </ul>
-    </NameDialog>,
+    </Dialog>,
   )
   return onCreate
 }

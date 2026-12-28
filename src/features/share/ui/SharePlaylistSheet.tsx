@@ -4,16 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import {
-  Checkbox,
-  Picker,
-  Group,
-  FieldError,
-  Sheet,
-  SheetContent,
-  StatusMessage,
-  Button,
-} from '@piano/ui'
+import { Checkbox, Picker, Group, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
@@ -93,7 +84,10 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
       ) : data.kind === 'loading' ? (
         <Group loading={t('groups.loading')} loadingRows={2} />
       ) : data.kind === 'failed' ? (
-        <FieldError>{t(data.reason === 'offline' ? 'groups.offline' : 'groups.failed')}</FieldError>
+        <StatusMessage
+          look="line"
+          title={t(data.reason === 'offline' ? 'groups.offline' : 'groups.failed')}
+        />
       ) : data.groups.length === 0 ? (
         <p className="text-pretty text-muted-foreground">{t('groups.noneToShare')}</p>
       ) : (
@@ -128,7 +122,7 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
           })}
         </Group>
       )}
-      {problem ? <FieldError>{problem}</FieldError> : null}
+      {problem ? <StatusMessage look="line" title={problem} /> : null}
     </SheetContent>
   )
 }
