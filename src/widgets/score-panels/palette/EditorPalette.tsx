@@ -2,7 +2,7 @@ import { signatureKey } from '@piano/music'
 import { MusicSign } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
-import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
+import { History, Keyboard, Palette, MessageSquare } from 'lucide-react'
 import { PickerFree } from '@piano/ui/music'
 import {
   type SheetField,
@@ -32,7 +32,7 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { TabPanel, ToolsPaused, Toolbar, ToolSeparator, Button } from '@piano/ui'
+import { Button, FoldChevron, TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -487,13 +487,10 @@ function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPre
     <Button
       tone="quiet"
       label={label}
-      icon={ChevronUp}
+      icon={<FoldChevron opens="up" />}
       aria-expanded={open}
       onClick={onPress}
-      className={cn(
-        '[&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-out motion-reduce:[&_svg]:transition-none large-text:size-9',
-        open && '[&_svg]:rotate-180',
-      )}
+      className="large-text:size-9"
     />
   )
 }

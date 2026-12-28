@@ -70,17 +70,17 @@ export function ContinueAction() {
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary pr-5 pl-4 pressable text-base font-semibold text-primary-foreground transition-colors duration-quick ease-out group-hover:bg-primary-hover [&_svg]:size-5.5"
+          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-control bg-primary lip-primary pr-5 pl-4 pressable text-base font-semibold text-primary-foreground transition-colors duration-quick ease-out group-hover:bg-primary-hover"
         >
-          <Icon className={read ? undefined : 'fill-current'} />
+          <Icon className={cn('size-5.5', !read && 'fill-current')} />
           {t('startTrack')}
         </span>
       ) : (
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-control bg-foreground text-card transition-colors duration-quick ease-out group-hover:bg-foreground/80 [&_svg]:size-5.5"
+          className="grid size-14 shrink-0 place-items-center rounded-control bg-foreground text-card transition-colors duration-quick ease-out group-hover:bg-foreground/80"
         >
-          <Icon className={read ? undefined : 'fill-current'} />
+          <Icon className={cn('size-5.5', !read && 'fill-current')} />
         </span>
       )}
     </>

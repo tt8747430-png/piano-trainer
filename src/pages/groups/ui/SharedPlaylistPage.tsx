@@ -48,26 +48,28 @@ export function SharedPlaylistPage() {
     data.kind === 'ready' ? data.groups.find((each) => each.id === playlist?.groupId) : undefined
   if (!playlist)
     return (
-      <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6 [&>*:not([data-slot=screen-bar])]:max-w-220">
+      <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
         <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
-        {data.kind === 'loading' ? (
-          <Group loading={t('groups.loading')} />
-        ) : data.kind === 'ready' ? (
-          <StatusMessage kind="missing" title={t('groups.notFound')} />
-        ) : data.kind === 'guest' ? (
-          <StatusMessage
-            icon={Users}
-            title={t('groups.sharedGuestTitle')}
-            description={t('groups.sharedGuestLine')}
-            action={
-              <Button render={<Link to="/account/sign-in" />} size="large">
-                {t('groups.signIn')}
-              </Button>
-            }
-          />
-        ) : (
-          <GroupsState data={data} onRetry={reload} />
-        )}
+        <div className="flex max-w-220 flex-col gap-2 lg:gap-6">
+          {data.kind === 'loading' ? (
+            <Group loading={t('groups.loading')} />
+          ) : data.kind === 'ready' ? (
+            <StatusMessage kind="missing" title={t('groups.notFound')} />
+          ) : data.kind === 'guest' ? (
+            <StatusMessage
+              icon={Users}
+              title={t('groups.sharedGuestTitle')}
+              description={t('groups.sharedGuestLine')}
+              action={
+                <Button render={<Link to="/account/sign-in" />} size="large">
+                  {t('groups.signIn')}
+                </Button>
+              }
+            />
+          ) : (
+            <GroupsState data={data} onRetry={reload} />
+          )}
+        </div>
       </div>
     )
   const entries = readSharedEntries(playlist.songs)

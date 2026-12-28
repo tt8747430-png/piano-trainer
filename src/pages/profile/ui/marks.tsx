@@ -46,14 +46,16 @@ const MEDAL: Readonly<Record<Tier, string>> = {
 }
 
 const SIZE = {
-  row: 'size-11 large-text:hidden shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)] [&_svg]:size-5',
-  tier: 'size-9 shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)] [&_svg]:size-4',
-  hero: 'size-22 shadow-[inset_0_0_0_5px_rgb(255_255_255/0.45)] [&_svg]:size-10',
+  row: 'size-11 large-text:hidden shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
+  tier: 'size-9 shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
+  hero: 'size-22 shadow-[inset_0_0_0_5px_rgb(255_255_255/0.45)]',
 } as const
 
+const ICON = { row: 'size-5', tier: 'size-4', hero: 'size-10' } as const
+
 const TILE = {
-  row: 'size-11 large-text:hidden rounded-control [&_svg]:size-5',
-  hero: 'size-22 rounded-window [&_svg]:size-10',
+  row: 'size-11 large-text:hidden rounded-control',
+  hero: 'size-22 rounded-window',
 } as const
 
 export function BadgeMark({
@@ -81,7 +83,7 @@ export function BadgeMark({
         locked && 'opacity-45',
       )}
     >
-      <Icon />
+      <Icon className={ICON[size]} />
     </span>
   )
 }
@@ -105,7 +107,7 @@ export function MilestoneMark({
         earned ? cn(PAINT[paint].full, 'text-ink') : cn(PAINT[paint].fill, PAINT[paint].ink),
       )}
     >
-      <Icon />
+      <Icon className={ICON[size]} />
     </span>
   )
 }

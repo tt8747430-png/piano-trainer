@@ -36,7 +36,8 @@ function ModeKey({
       disabled={!state.enabled}
       reason={state.enabled ? undefined : reason}
       onClick={() => run('pointer')}
-      className="w-auto min-w-0 flex-1 gap-1.5 px-1 text-sm font-semibold"
+      size="words"
+      className="min-w-0 flex-1 px-1"
     >
       {children}
       <span aria-hidden>{word}</span>

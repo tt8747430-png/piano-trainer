@@ -5,14 +5,18 @@ import { cn } from './lib/cn'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 
 const TRIGGER =
-  'relative inline-grid size-5 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground [&_svg]:size-4'
+  'relative inline-grid size-5 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground'
+
+const SIZES = { text: 'size-4', title: 'size-5' } as const
 
 export function InfoTip({
   name,
+  beside = 'text',
   className,
   children,
 }: {
   name: string
+  beside?: keyof typeof SIZES
   className?: string
   children: ReactNode
 }) {
@@ -28,7 +32,7 @@ export function InfoTip({
           />
         }
       >
-        <Info aria-hidden />
+        <Info aria-hidden className={SIZES[beside]} />
       </PopoverTrigger>
       <PopoverContent
         aria-label={name}

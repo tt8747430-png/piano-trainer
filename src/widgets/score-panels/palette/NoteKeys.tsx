@@ -564,10 +564,10 @@ function NoteBar() {
 export function RespellKey() {
   return (
     <CommandKey command="score/respell">
-      <span aria-hidden className="flex items-center [&_svg]:size-3.5">
-        <Flat />
-        <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
-        <Sharp />
+      <span aria-hidden className="flex items-center">
+        <Flat className="size-3.5" />
+        <ArrowLeftRight className="size-3" strokeWidth={2.5} />
+        <Sharp className="size-3.5" />
       </span>
     </CommandKey>
   )
@@ -576,11 +576,8 @@ export function RespellKey() {
 function CourtesyKey() {
   return (
     <CommandKey command="score/courtesy">
-      <span
-        aria-hidden
-        className="flex items-center font-score text-lg leading-none [&_svg]:size-4"
-      >
-        (<Sharp />)
+      <span aria-hidden className="flex items-center font-score text-lg leading-none">
+        (<Sharp className="size-4" />)
       </span>
     </CommandKey>
   )
@@ -747,9 +744,9 @@ function StackedNotes() {
   )
 }
 
-function Sharp() {
+function Sharp({ className = 'size-6' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
       <rect x="8.5" y="3" width="1.4" height="18" />
       <rect x="14.1" y="2" width="1.4" height="18" />
       <path d="M5 9.6 19 6.6v2.8L5 12.4zM5 15.6l14-3v2.8L5 18.4z" />
@@ -800,9 +797,9 @@ function TripleFlat() {
   )
 }
 
-function Flat() {
+function Flat({ className = 'size-6' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
       <rect x="7" y="2" width="1.6" height="20" />
       <path d="M8.6 21.5c4.5-2.6 9-5.4 8.3-8.6-.6-2.4-4-2.5-8.3.6v1.9c3-2.2 5.3-2.4 5.6-.9.4 1.8-2.3 4-5.6 6z" />
     </svg>

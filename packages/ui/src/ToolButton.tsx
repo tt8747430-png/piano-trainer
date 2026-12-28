@@ -7,6 +7,8 @@ import { ToolsPaused } from './tools-paused'
 
 const SIZES = {
   bar: "size-11 px-0 text-2xl leading-none font-normal [&_svg:not([class*='size-'])]:size-5.5",
+  words:
+    "h-11 w-auto shrink-0 gap-1.5 px-2.5 text-sm font-semibold [&_svg:not([class*='size-'])]:size-4.5",
   palette:
     "h-12 min-w-0 px-1 text-2xl leading-none font-normal landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
 } as const

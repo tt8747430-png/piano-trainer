@@ -49,9 +49,10 @@ export function PieceView({ piece }: { piece: Piece }) {
   const settings = useSettingsWindow()
   const favourites = useSongFavourites()
   return (
-    <div className="flex flex-col gap-1 pb-24 lg:mx-auto lg:w-full lg:max-w-[55rem] lg:**:data-[slot=screen-bar]:mx-0 lg:**:data-[slot=screen-bar]:px-0 lg:**:data-[slot=screen-bar]:pt-0">
+    <div className="flex flex-col gap-1 pb-24 lg:mx-auto lg:w-full lg:max-w-[55rem]">
       <PieceHeader
         entry={piece}
+        column="of-page"
         tools={
           <>
             <LearnedButton step={step} />

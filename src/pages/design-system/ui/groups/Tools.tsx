@@ -35,6 +35,19 @@ export function Tools() {
             <Link2 aria-hidden />
           </ToolButton>
         </Show>
+        <Live start={true} title={t('shows.withWords')}>
+          {(pressed, set) => (
+            <ToolButton
+              size="words"
+              label={t('words.loop')}
+              pressed={pressed}
+              onClick={() => set(!pressed)}
+            >
+              <Repeat aria-hidden />
+              {t('words.loop')}
+            </ToolButton>
+          )}
+        </Live>
         <Live start={true} title={t('shows.inPalette')}>
           {(pressed, set) => (
             <ToolButton

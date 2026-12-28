@@ -308,7 +308,7 @@ function EditorScreen({
                       if (open && !roomy) setNotationsOpen(false)
                       setSearch({ panel: open ? 'properties' : undefined })
                     }}
-                    className="w-auto shrink-0 gap-1.5 px-2.5 text-sm font-semibold [&_svg]:size-4.5"
+                    size="words"
                   >
                     <SlidersHorizontal aria-hidden />
                     {t('editor:properties.label')}
