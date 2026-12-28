@@ -716,9 +716,7 @@
     }
   },
   "metronome": {
-    "bpm": "BPM",
     "slider": "Tempo",
-    "tempo": "Tempo: {{bpm}} BPM",
     "slower": "Slower by {{step}}",
     "faster": "Faster by {{step}}",
     "tap": "Tap tempo",

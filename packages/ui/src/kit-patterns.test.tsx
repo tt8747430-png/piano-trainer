@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { localeReady } from '@/shared/i18n'
-import { printedNote, type SpelledNote } from '@piano/music'
+import { type SpelledNote } from '@piano/music'
 import '@/styles/index.css'
 import {
   HoverTips,

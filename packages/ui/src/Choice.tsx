@@ -78,9 +78,12 @@ const GROUP: Record<ChoiceLook, string> = {
 const FOUR_OR_TWO =
   'grid-cols-[repeat(auto-fit,minmax(max(25%-2px,min(50%-2px,(42rem-100%)*999)),1fr))]'
 
+const lettersOf = ({ face, label }: Option<OptionValue>) =>
+  typeof face === 'object' ? 1 : label.length
+
 function segmentedGrid(options: readonly Option<OptionValue>[]): string {
-  const letters = options.reduce((sum, option) => sum + option.label.length, 0)
-  const widest = options.length * Math.max(...options.map((option) => option.label.length))
+  const letters = options.reduce((sum, option) => sum + lettersOf(option), 0)
+  const widest = options.length * Math.max(...options.map(lettersOf))
   if (options.length > 5) return 'grid-cols-4'
   if (options.length === 5 && letters > 20)
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3 large-text:*:col-span-3 large-text:*:last:col-span-6'

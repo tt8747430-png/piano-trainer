@@ -1,6 +1,6 @@
 import { note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
-import { MusicPicker, TempoForm, type TempoValue, type WrittenTime } from '@piano/ui/music'
+import { MusicPicker, TempoPicker, type TempoValue, type WrittenTime } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -8,7 +8,8 @@ const nothing = () => undefined
 const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
 const ROOT: SpelledNote = note('C')
-const TEMPO: TempoValue = { mark: 96, unit: '4', text: null }
+const TEMPO: TempoValue = { mark: 96 }
+const WRITTEN_TEMPO: TempoValue = { mark: 96, unit: '4', text: 'Andante', upTo: null }
 const TIME: WrittenTime = { meter: '4/4', symbol: false, hidden: false }
 const UNITS = ['4', '8', '4.', '2'] as const
 
@@ -65,10 +66,13 @@ export function Pickers() {
           />
         </Show>
       </Specimen>
-      <Specimen name="TempoForm">
-        <Live start={TEMPO} wide>
+      <Specimen name="TempoPicker">
+        <Live start={TEMPO}>
+          {(value, set) => <TempoPicker value={value} low={20} high={300} onChange={set} />}
+        </Live>
+        <Live start={WRITTEN_TEMPO} title={t('shows.writtenTempo')}>
           {(value, set) => (
-            <TempoForm
+            <TempoPicker
               value={value}
               units={UNITS}
               low={20}
@@ -76,6 +80,11 @@ export function Pickers() {
               onChange={set}
               onHear={nothing}
             />
+          )}
+        </Live>
+        <Live start={TEMPO} wide title={t('shows.onItsPage')}>
+          {(value, set) => (
+            <TempoPicker size="large" value={value} low={20} high={300} onChange={set} />
           )}
         </Live>
       </Specimen>

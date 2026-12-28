@@ -1,4 +1,4 @@
-import { TempoStepper, MusicPicker } from '@piano/ui/music'
+import { TempoPicker, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { BAND_PARTS, BAND_PLAYS, BAND_TEMPO, COUNT_INS, TRANSPOSE_RANGE } from '@/entities/piece'
 import { useShelfName, type Style, type StyleBook } from '@/entities/pattern'
@@ -14,7 +14,7 @@ import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
-import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordText } from '@piano/music'
+import { KEYBOARD_SOUNDS, pitchClassOf } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, Field, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
@@ -340,31 +340,12 @@ export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
 }
 
 export function TempoBody({ hand }: { hand: ChordTrackInHand }) {
-  const { t } = useTranslation(['practice', 'music'])
-  const tempo = hand.tempo
-  const to = (next: number) =>
-    hand.setTempo(Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, next)))
   return (
-    <div className="flex flex-col gap-3 py-1">
-      <TempoStepper
-        bpm={tempo}
-        mark={tempoWordText(tempoWord(tempo))}
-        size="small"
-        onStep={(by) => to(tempo + by)}
-      />
-      <div className="flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums">
-        <span aria-hidden>{BAND_TEMPO.min}</span>
-        <Slider
-          value={tempo}
-          min={BAND_TEMPO.min}
-          max={BAND_TEMPO.max}
-          onValueChange={to}
-          className="min-w-24 flex-1"
-        >
-          <SliderLabel className="sr-only">{t('chordPlayer.tempo')}</SliderLabel>
-        </Slider>
-        <span aria-hidden>{BAND_TEMPO.max}</span>
-      </div>
-    </div>
+    <TempoPicker
+      value={{ mark: hand.tempo }}
+      low={BAND_TEMPO.min}
+      high={BAND_TEMPO.max}
+      onChange={({ mark }) => hand.setTempo(mark)}
+    />
   )
 }

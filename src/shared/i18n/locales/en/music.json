@@ -63,16 +63,17 @@
     "other": "Other scales"
   },
   "scaleOn": "{{root}} {{scale}}",
-  "tempoForm": {
+  "tempoPicker": {
     "beat": "Beat",
-    "bpm": "BPM",
     "unit": "BPM",
     "slower": "1 BPM slower",
     "faster": "1 BPM faster",
     "hear": "Hear the tempo",
     "text": "Tempo text",
-    "noText": "None",
-    "ownText": "Your own words"
+    "upTo": "Up to",
+    "addRange": "Add a range",
+    "clearRange": "Remove the range",
+    "usual": "Usual tempo words"
   },
   "timeField": {
     "label": "Time signature",

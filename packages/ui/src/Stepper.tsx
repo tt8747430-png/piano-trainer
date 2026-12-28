@@ -1,10 +1,9 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-
-const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
+import { useTypedNumber } from './use-typed-number'
 
 const TRACK =
   'flex w-fit shrink-0 items-center rounded-control bg-muted p-1 has-[input:focus]:inset-ring-2 has-[input:focus]:inset-ring-primary large-text:max-w-full'
@@ -96,30 +95,9 @@ function TypedNumber({
   more,
 }: Named) {
   const said = useId()
-  const [shown, setShown] = useState<number | null>(value)
-  const [was, setWas] = useState(value)
-  if (was !== value) {
-    setWas(value)
-    setShown(value)
-  }
-  const keep = (next: number | null) => {
-    if (next === null) return setShown(value)
-    const within = Math.min(max, Math.max(min, Math.round(next / step) * step))
-    setShown(within)
-    if (within !== value) onChange(within)
-  }
+  const { field } = useTypedNumber({ value, min, max, step, onChange })
   return (
-    <NumberField.Root
-      value={shown}
-      min={min}
-      max={max}
-      step={step}
-      largeStep={10}
-      onValueChange={(next, details) =>
-        WAITS_FOR_ENTER_OR_BLUR.has(details.reason) ? setShown(next) : keep(next)
-      }
-      onValueCommitted={keep}
-    >
+    <NumberField.Root {...field}>
       <NumberField.Group aria-label={label} className={TRACK}>
         <NumberField.Decrement aria-label={less} className={BUTTON}>
           <Minus aria-hidden />

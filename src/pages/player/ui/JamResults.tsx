@@ -101,7 +101,7 @@ export function JamResults({
         },
         {
           figure: String(setup.tempo),
-          unit: t('music:tempoForm.unit'),
+          unit: t('music:tempoPicker.unit'),
           sub: t('jam.chordCount', { count: setup.length }),
           label: t(`${r}.tempo`),
         },
