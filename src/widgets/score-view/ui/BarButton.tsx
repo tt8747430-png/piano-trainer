@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react'
-import { useBarName } from '@/shared/i18n'
 import { BAR_HOOK, cn } from '@piano/ui/lib'
-import { barWords } from '../model/bar-words'
+import { NO_REPEATS, type BarRepeats } from '../model/bar-road'
 import { chordTiles } from '../model/chord-tiles'
 import { BEAT_HOOK, BEAT_NOW_HOOK } from '../model/dom-hooks'
 import { beatColumns } from './beat-columns'
 import { CellChords } from './CellChords'
+import { RepeatSign } from './RepeatSign'
+import { useBarWords } from './use-bar-words'
 
 const REST = '\u{1D13D}'
 
@@ -22,6 +23,7 @@ export function BarButton({
   symbols,
   cells,
   notes = NO_NOTES,
+  repeats = NO_REPEATS,
   rest = false,
   sounding,
   looped,
@@ -33,24 +35,33 @@ export function BarButton({
   symbols: readonly string[]
   cells: readonly (readonly string[])[]
   notes?: readonly string[]
+  repeats?: BarRepeats
   rest?: boolean
   sounding: number | null
   looped: boolean
   onTap: (beat: number) => void
   style?: CSSProperties
 }) {
-  const barName = useBarName()
+  const barWords = useBarWords()
   return (
     <button
       type="button"
-      aria-label={barName(number, barWords(symbols, notes))}
+      aria-label={barWords(number, symbols, notes, repeats)}
       aria-current={sounding === null ? undefined : 'step'}
       tabIndex={-1}
       {...BAR_HOOK.on(bar)}
       onClick={(event) => onTap(beatTapped(event.target))}
-      className="relative grid min-w-0 auto-rows-min gap-x-1 ps-1.5 pe-1 text-left before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground focus-visible:-outline-offset-3"
+      className={cn(
+        'relative grid min-w-0 auto-rows-min gap-x-1 text-left focus-visible:-outline-offset-3',
+        repeats.opens
+          ? 'ps-4.5'
+          : 'ps-1.5 before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground',
+        repeats.closes ? 'pe-4.5' : 'pe-1',
+      )}
       style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
     >
+      {repeats.opens ? <RepeatSign side="start" /> : null}
+      {repeats.closes ? <RepeatSign side="end" /> : null}
       {chordTiles(cells).map(({ from, beats, chords }) => {
         const sounds = sounding !== null && sounding >= from && sounding < from + beats
         return (

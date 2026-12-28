@@ -109,6 +109,8 @@
     "number": "№ {{n}}",
     "page": "с. {{n}}"
   },
+  "repeatStart": "Начало повтора",
+  "repeatEnd": "Конец повтора",
   "section": {
     "verseNumbered": "{{n}}-й куплет",
     "lastChorus": "Последний припев",

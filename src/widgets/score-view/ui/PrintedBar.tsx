@@ -1,32 +1,41 @@
 import type { CSSProperties } from 'react'
-import { useBarName } from '@/shared/i18n'
 import { cn } from '@piano/ui/lib'
-import { barWords } from '../model/bar-words'
+import type { BarRepeats } from '../model/bar-road'
 import { chordTiles } from '../model/chord-tiles'
 import { beatColumns } from './beat-columns'
 import { CellChords } from './CellChords'
+import { RepeatSign } from './RepeatSign'
+import { useBarWords } from './use-bar-words'
 
 export function PrintedBar({
   number,
   symbols,
   cells,
   notes,
+  repeats,
   style,
 }: {
   number: number | null
   symbols: readonly string[]
   cells: readonly (readonly string[])[]
   notes: readonly string[]
+  repeats: BarRepeats
   style?: CSSProperties
 }) {
-  const barName = useBarName()
+  const barWords = useBarWords()
   return (
     <div
       role="group"
-      aria-label={barName(number, barWords(symbols, notes))}
-      className="relative grid min-w-0 auto-rows-min border-l-2 border-foreground"
+      aria-label={barWords(number, symbols, notes, repeats)}
+      className={cn(
+        'relative grid min-w-0 auto-rows-min border-l-2 border-foreground',
+        repeats.opens && 'ps-3',
+        repeats.closes && 'pe-3',
+      )}
       style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
     >
+      {repeats.opens ? <RepeatSign side="start" /> : null}
+      {repeats.closes ? <RepeatSign side="end" /> : null}
       {cells.map((_, beat) => (
         <span
           key={beat}
@@ -37,7 +46,10 @@ export function PrintedBar({
       ))}
       <span
         aria-hidden
-        className="absolute top-1 left-1 text-xs leading-none tabular-nums opacity-60"
+        className={cn(
+          'absolute top-1 text-xs leading-none tabular-nums opacity-60',
+          repeats.opens ? 'left-4' : 'left-1',
+        )}
       >
         {number}
       </span>

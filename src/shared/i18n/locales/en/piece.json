@@ -105,6 +105,8 @@
     "number": "No. {{n}}",
     "page": "p. {{n}}"
   },
+  "repeatStart": "Start repeat",
+  "repeatEnd": "End repeat",
   "section": {
     "verseNumbered": "Verse {{n}}",
     "lastChorus": "Last chorus",

@@ -14,6 +14,7 @@ import {
   sectionAnchor,
   sectionBars,
 } from '../model/chart-sections'
+import { barRepeats, barRoad } from '../model/bar-road'
 import { useRowRoom } from '../model/use-row-room'
 import { BarButton } from './BarButton'
 import { PrintedBar } from './PrintedBar'
@@ -109,7 +110,12 @@ export function ChordChart({
           {
             written,
             symbols: bar.symbols,
-            notes: bar.signature ? [...methods, bar.signature] : methods,
+            repeats: barRepeats(marks[written] ?? {}),
+            notes: [
+              ...barRoad(marks[written] ?? {}),
+              ...methods,
+              ...(bar.signature ? [bar.signature] : []),
+            ],
             cells: each.cells.map(({ chords }) =>
               chords.flatMap((chord) => performance.chords[chord]?.symbol ?? []),
             ),
@@ -121,7 +127,7 @@ export function ChordChart({
         ]
       }),
     }))
-  }, [performance, headings, locale])
+  }, [performance, marks, headings, locale])
   const columns = gridColumns(
     sections.flatMap(({ shown }) =>
       shown.map(({ cells, slot }) => ({ cells: cells.length, slot })),
@@ -190,7 +196,7 @@ export function ChordChart({
                 {row.flatMap(({ index: at, column, lead }) => {
                   const bar = shown[at]
                   if (!bar) return []
-                  const { written, symbols, notes, cells, starts } = bar
+                  const { written, symbols, notes, repeats, cells, starts } = bar
                   const place = { gridColumn: `${column + lead + 1} / span ${cells.length}` }
                   return [
                     lead > 0 ? (
@@ -203,6 +209,7 @@ export function ChordChart({
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
+                        repeats={repeats}
                         style={place}
                       />
                     ) : (
@@ -213,6 +220,7 @@ export function ChordChart({
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
+                        repeats={repeats}
                         sounding={playing === written ? beat : null}
                         looped={looped.has(written)}
                         onTap={(tapped) => onBar(written, starts[tapped] ?? starts[0] ?? 0)}
@@ -227,7 +235,12 @@ export function ChordChart({
                 {grid ? (
                   <RowEnd
                     filled={end / columns}
-                    final={section === sections.length - 1 && index === rows.length - 1}
+                    final={
+                      section === sections.length - 1 &&
+                      index === rows.length - 1 &&
+                      last !== undefined &&
+                      shown[last.index]?.repeats.closes !== true
+                    }
                   />
                 ) : null}
               </div>
