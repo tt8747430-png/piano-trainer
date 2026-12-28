@@ -8,7 +8,7 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keyParam, note } from '@piano/music'
 import { RichText, LearningStepHeader, RichTextEditor } from '@/widgets/document'
-import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/explorer'
+import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/progression'
 import { Live, Show, Specimen } from '../Specimen'
 
 const C_MAJOR = { tonic: note('C'), minor: false }

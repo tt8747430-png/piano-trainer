@@ -15,11 +15,8 @@ import { usePracticeFavourites } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  SaveProgressionSheet,
-  ProgressionExplorer,
-  type ProgressionsView,
-} from '@/widgets/explorer'
+import { SaveProgressionSheet, type ProgressionsView } from '@/widgets/progression'
+import { ProgressionExplorer } from './ProgressionExplorer'
 import { ProgressionDisplaySettings } from './ProgressionDisplaySettings'
 
 type ShownProgression =

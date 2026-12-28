@@ -1,7 +1,7 @@
 import { Group, Row, Button } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { note, noteParam } from '@piano/music'
+import { note } from '@piano/music'
 import { catalogPatterns } from '@/entities/pattern'
 import { arrangePiece, ownChoice, readDraft, type ChartPiece } from '@/entities/piece'
 import {
@@ -12,12 +12,6 @@ import {
   TempoChangePopover,
 } from '@/features/edit-score'
 import { AppNav } from '@/widgets/app-nav'
-import {
-  ChordExplorer,
-  IntervalExplorer,
-  type ChordView,
-  type IntervalView,
-} from '@/widgets/explorer'
 import { SongPlayerBar, TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import {
@@ -43,17 +37,6 @@ const MUSIC = {
 } as const
 const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
 const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
-const CHORD: ChordView = {
-  root: noteParam(note('C')),
-  triad: 'maj',
-  size: 7,
-  seventh: 'major',
-  colour: '',
-  voicing: 'close',
-  inversion: 0,
-  hands: 'rh',
-}
-const INTERVAL: IntervalView = { root: noteParam(note('C')), way: 'up', iv: 'P5' }
 type Keys = ComponentProps<typeof SongPlayerBar>['keysShown']
 type Popped = ComponentProps<typeof SongPlayerBar>['popped']
 const BAND: {
@@ -227,18 +210,6 @@ export function Blocks() {
             />
           </ScoreEditorContext>
         </Show>
-      </Specimen>
-      <Specimen name="ChordExplorer">
-        <Live start={CHORD} wide>
-          {(chord, set) => <ChordExplorer chord={chord} onChange={set} />}
-        </Live>
-      </Specimen>
-      <Specimen name="IntervalExplorer">
-        <Live start={INTERVAL} wide>
-          {(view, set) => (
-            <IntervalExplorer view={view} onChange={(change) => set({ ...view, ...change })} />
-          )}
-        </Live>
       </Specimen>
       <Specimen name="PracticeCalendar">
         <Show wide>

@@ -67,8 +67,6 @@ export const GROUPS = {
     'PropertiesPanel',
     'NoteInputKeys',
     'TempoPopover',
-    'ChordExplorer',
-    'IntervalExplorer',
     'PracticeCalendar',
     'SettingsList',
     'SettingsScreen',

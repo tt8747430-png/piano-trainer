@@ -12,7 +12,9 @@ import { PianoButton } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
 import { Group, Row, ScreenHeader } from '@piano/ui'
-import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
+import { ChordExplorer } from './ChordExplorer'
+import { framedChord, RANGE_WHITES } from '../model/chord-range'
+import type { ChordView } from '../model/chord-view'
 import { LearningStepHeader } from '@/widgets/document'
 
 export function ChordsPage() {

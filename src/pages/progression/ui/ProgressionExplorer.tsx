@@ -31,11 +31,11 @@ import {
   changedView,
   playedNumerals,
   playerSearch,
+  ProgressionPractice,
   rowPosition,
   type ProgressionsView,
-} from '../model/progressions-view'
+} from '@/widgets/progression'
 import { ProgressionBetween } from './ProgressionBetween'
-import { ProgressionPractice } from './ProgressionPractice'
 import { ProgressionReading } from './ProgressionReading'
 import { ProgressionSongs } from './ProgressionSongs'
 

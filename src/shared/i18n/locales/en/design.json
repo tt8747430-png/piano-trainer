@@ -200,8 +200,6 @@
     "NotesZone": "Note values, accidentals and articulations for entering notes.",
     "NotationsZone": "Clefs, keys, time signatures and other signs to place on the score.",
     "PropertiesPanel": "Everything about the notes selected in the score.",
-    "ChordExplorer": "A chord on the staff and the keys, with its inversions and voicings.",
-    "IntervalExplorer": "Every interval from a root, to see and hear.",
     "PracticeCalendar": "The days practised: one month at a time, or the last seven days.",
     "SettingsList": "The pages of Settings, with a search.",
     "WaitModePrompt": "Says which notes the Player is waiting for.",

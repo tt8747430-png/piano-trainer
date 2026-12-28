@@ -39,7 +39,7 @@ import {
 import { PatternBar, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'
-import { ProgressionPractice } from '@/widgets/explorer'
+import { ProgressionPractice } from '@/widgets/progression'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
 const FOLDED = 5

@@ -5,7 +5,8 @@ import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
+import { ScaleExplorer } from './ScaleExplorer'
+import type { ScaleView } from '../model/scale-view'
 import { LearningStepHeader } from '@/widgets/document'
 
 export function ScalesPage() {
