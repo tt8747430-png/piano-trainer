@@ -841,14 +841,14 @@ const fullScreenRoute = createRoute({
 const designSystemRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/docs/design-system',
-  staticData: { edgeToEdge: true },
+  staticData: { edgeToEdge: true, pending: 'docs' },
   beforeLoad: adminsOnly,
   component: forAdmins(async () => (await designScreens()).DesignSystemPage),
 })
 const designSystemPageRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/docs/design-system/$page',
-  staticData: { edgeToEdge: true },
+  staticData: { edgeToEdge: true, pending: 'docs' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ context, params }) => {
     await adminsOnly({ context })
