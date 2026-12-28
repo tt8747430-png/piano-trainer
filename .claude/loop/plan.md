@@ -9,12 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [big-files]
-- Reached: TypedFields, MarkTargets, NoteKeys, ScoreKeys split; next PlayersPanel, ChordPlayer, palette-keys, PageCanvas
+- Item: [fc-practices]
+- Reached: splitting stopped; PlayersPanel and ChordPlayer split uncommitted, waiting for the owner; next every component's options and leftover duplicates
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (90%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (98%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-29) "what do you mean by its  judged and make proper decisions and review the last 5 code reviews and things that were splitted and reverted our components merge work" Decided in chat: PageSection goes into Group; the uncommitted split of PlayersPanel and ChordPlayer is thrown away. In work: [merge-audit].
 
 - (2026-12-29) "why are you spliting the components? does it have real gain or are you reverting all of our merge work" Answered in chat: no merge is reverted; splitting files by size was my own idea and has stopped. Waiting for the owner's word: keep or throw away the uncommitted split of PlayersPanel and ChordPlayer. Do not commit or discard it before that.
 
@@ -170,6 +172,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > And then we have a lot of things, like: - just a component for an icon that we use, like the core diagram, although this may be good but also not always - this option picture component for just an icon - I like the Key picker. It looks interesting. We could also improve this, but then we have a lot more other things for picking, like note picker. I don't like this, and then other things that are also very bad - score view, another thing for viewing a score - lazy score view - score mark - loop handle - score paper - another separate thing - phone score paper - page canvas - score title - score credits. Why is score credits also this music? Ludwig van Beethoven then also includes the Bagatelle in A minor. These are two separate things - run summer run version item opening notes is also bad - play bar, another thing, play - player transport is also another bar that has the same things as other bars: music signs, other icons like action bar, rail - I also don't like this rail, how it's done, and why are these rails or sound sidebars also resizable? - Why do we have a separate component like drag handle or head? I don't know whether we have it now, but main proper components with proper functions - Why do we have a component for a back button or a screen header? Maybe this is good, but not always - tool page: what is a tool page? - page failure, maybe, maybe - item action rows, and then we have other things - delete group: what is this? - reorderable list: I don't like how these popovers from the reorderable list appear when I click on the menu button, how this remove button appears, and how the remove popover appears. I don't like this - filter search: I don't like this popover - when I click on the menu, it should be refactored, and these chips should also be refactored, and then another toolbar - ribbon: another ribbon we have here. This should also be refactored, this ribbon - the tool button: I found it. It's called resize handle - we have a separate drag handle. I don't like this. Why do we have these things? These are just components that do nothing. They are useless. We need to refactor all these components.
 
 ## Queue (open)
+
+- [ ] [merge-audit] Go through reviews 1 to 5 and every commit since the merging began: each component file added, split or brought back after a merge, with the reason; merge back what was wrongly split; tell the owner the list
 
 - [ ] [e-look] Not looked at after E: the course editor, a level's editor and the admin pages with content (signed in, look only)
 - [ ] [review-5-look] Not looked at after review 5: the swipe tray, the new "Off, and why" examples (signed in), wheel sectors under a real pointer

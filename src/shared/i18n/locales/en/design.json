@@ -172,7 +172,6 @@
     "ControlRow": "A label with its control at the end of the row.",
     "SideNav": "The menu down the side of a site.",
     "ChordFunctionTiles": "Chords coloured by function: tonic, predominant or dominant. They play when pressed.",
-    "ChordFunctionLine": "A line of chords coloured by function, only to be looked at: for a list or a preview.",
     "ProgressionField": "Type a progression in numerals or chord names.",
     "MusicPicker": "Chooses a note, a key, several keys or a time signature: on a ring, with the choice written on a staff in the middle, or on tiles.",
     "TempoPicker": "Sets a tempo by typing, stepping or sliding. For a written tempo it also sets its words, its beat and a range.",
@@ -397,6 +396,7 @@
     "presetIs": "Default:"
   },
   "shows": {
+    "stillTiles": "Only to be looked at",
     "signs": "With a music sign",
     "levelTiles": "One beat, split finer level by level",
     "panorama": "Panorama",

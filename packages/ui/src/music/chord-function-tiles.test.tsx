@@ -2,7 +2,6 @@ import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
-import { ChordFunctionLine } from './ChordFunctionLine'
 import { ChordFunctionTiles } from './ChordFunctionTiles'
 
 const CHORDS = [
@@ -20,8 +19,8 @@ it('plays the chord whose tile is pressed and shows which one sounds', async () 
   expect(onPlay).toHaveBeenCalledExactlyOnceWith(1)
 })
 
-it('has a still line, one picture with nothing to press', async () => {
-  await render(<ChordFunctionLine label="I V" chords={CHORDS} />)
+it('is one picture with nothing to press when nothing plays', async () => {
+  await render(<ChordFunctionTiles label="I V" chords={CHORDS} />)
   await expect.element(page.getByRole('img', { name: 'I V' })).toBeVisible()
   expect(page.getByRole('button').query()).toBeNull()
 })

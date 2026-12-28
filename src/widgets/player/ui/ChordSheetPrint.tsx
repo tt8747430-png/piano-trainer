@@ -11,7 +11,7 @@ import {
 } from '@piano/music/arrangement'
 import { boxName } from '../model/box-name'
 
-export interface ChordSheetPrint {
+export interface ChordSheetToPrint {
   readonly title: string
   readonly performance: Performance
   readonly tempo: number
@@ -20,13 +20,13 @@ export interface ChordSheetPrint {
   readonly onDone: () => void
 }
 
-export function PrintedChart({
+export function ChordSheetPrint({
   sheet,
   songPrint,
   ...printed
-}: Pick<ChordSheetPrint, 'title' | 'tempo' | 'headings' | 'onDone'> & {
+}: Pick<ChordSheetToPrint, 'title' | 'tempo' | 'headings' | 'onDone'> & {
   sheet: ChordSheet
-  songPrint: (printed: ChordSheetPrint) => ReactNode
+  songPrint: (printed: ChordSheetToPrint) => ReactNode
 }) {
   const { names } = useSettings(selectChordPlayer)
   const performance = useMemo(

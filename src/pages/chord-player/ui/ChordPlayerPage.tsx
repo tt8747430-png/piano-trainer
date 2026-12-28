@@ -1,5 +1,5 @@
 import { ShareChordSheet } from '@/features/share'
-import { ChordPlayer, type ChordSheetMusic, type ChordSheetPrint } from '@/widgets/player'
+import { ChordPlayer, type ChordSheetMusic, type ChordSheetToPrint } from '@/widgets/player'
 import { PlayableScore, SongPrint, type SheetViewChoice } from '@/widgets/score-view'
 import { useChordPlayerPage } from '../model/use-chord-player-page'
 
@@ -26,7 +26,7 @@ const sheetMusic = ({
   />
 )
 
-const songPrint = (printed: ChordSheetPrint) => <SongPrint view="grid" {...printed} />
+const songPrint = (printed: ChordSheetToPrint) => <SongPrint view="grid" {...printed} />
 
 export function ChordPlayerPage() {
   const page = useChordPlayerPage()

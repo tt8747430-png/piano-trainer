@@ -1,5 +1,5 @@
 import { useSearch } from '@tanstack/react-router'
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRepertoire, type Piece } from '@/entities/piece'
 import {
@@ -10,6 +10,7 @@ import {
 } from '@/entities/settings'
 import {
   EditActions,
+  PHONE_ACTION,
   ScoreEditorContext,
   useCommentShortcuts,
   usePalettePanel,
@@ -20,14 +21,19 @@ import {
 import { SongExportSheet } from '@/features/files'
 import { setPaletteFolded } from '@/features/preferences'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
-import { SheetLayoutTools } from '@/widgets/player-setup'
+import { useKeyboardTop } from '@/shared/lib'
+import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
   CommentDialog,
   CreditsForm,
+  GoToBar,
+  MapPitchesDialog,
   Palette,
   PropertiesPanel,
   PropertiesZone,
+  RecordingBar,
   TakesPage,
+  TransformScaleDialog,
   useStavesFollowDraft,
 } from '@/widgets/score-panels'
 import {
@@ -63,9 +69,7 @@ import { EditorPlayerBar } from './EditorPlayerBar'
 import { EditorRail } from './EditorRail'
 import { EditorStatusBar } from './EditorStatusBar'
 import { EditorToolbar } from './EditorToolbar'
-import { KeyboardAnchor } from './KeyboardAnchor'
-import { OverTheSheet } from './OverTheSheet'
-import { PhoneEditBar } from './PhoneEditBar'
+import { UnsavedNotice } from './UnsavedNotice'
 
 const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
@@ -308,5 +312,60 @@ function EditorScreen({
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint layout={layout} onDone={() => setPrinting(false)} /> : null}
     </>
+  )
+}
+
+function KeyboardAnchor({ ref }: { ref: Ref<HTMLDivElement> }) {
+  const top = useKeyboardTop()
+  return (
+    <div
+      ref={ref}
+      aria-hidden
+      style={top === null ? { bottom: 0 } : { top }}
+      className="pointer-events-none fixed inset-x-0 h-0"
+    />
+  )
+}
+
+function OverTheSheet({ foot }: { foot: Ref<HTMLDivElement> }) {
+  const { view, takes } = useScoreEditorContext()
+  const close = () => view.setDialog(null)
+  return (
+    <div className="pointer-events-none absolute inset-0 z-bar">
+      <GoToBar />
+      {view.dialog === 'transformScale' ? <TransformScaleDialog onClose={close} /> : null}
+      {view.dialog === 'mapPitches' ? <MapPitchesDialog onClose={close} /> : null}
+      <div className="absolute inset-x-0 top-2 flex justify-center px-2">
+        <div className="pointer-events-auto w-full max-w-md">
+          <UnsavedNotice />
+        </div>
+      </div>
+      <div ref={foot} className="absolute inset-x-0 bottom-0 flex justify-center px-1">
+        {takes.stage === 'idle' ? null : (
+          <div className="pointer-events-auto w-full min-w-0 pb-2 landscape-phone:pb-1">
+            <RecordingBar />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const EDIT_BAR = {
+  row: 'z-under-dock bg-card px-3 small-phone:px-0',
+  inBar:
+    'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none',
+} as const
+
+function PhoneEditBar({ place }: { place: keyof typeof EDIT_BAR }) {
+  const { t } = useTranslation('editor')
+  return (
+    <Toolbar
+      label={t('editActions')}
+      className={cn('relative h-14 shrink-0 justify-between', EDIT_BAR[place])}
+    >
+      <EditActions />
+      <SheetLayoutKey className={PHONE_ACTION} />
+    </Toolbar>
   )
 }

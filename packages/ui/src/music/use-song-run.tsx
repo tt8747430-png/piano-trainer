@@ -3,10 +3,9 @@ import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
 import { mistakeBars, STEP_VERDICT, type RunStep } from './mistake-bars'
-import { RhythmLean } from './RhythmLean'
 import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
-import { signedMs } from './timing-lean'
+import { signedMs, timingLean } from './timing-lean'
 
 interface RunRhythm {
   readonly notes: number
@@ -102,6 +101,8 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
         )}
       </div>
     )
+    const offsetMs = run.rhythm?.offsetMs ?? null
+    const lean = timingLean(offsetMs)
     const figures: readonly RunFigure[] = run.rhythm
       ? rhythmFigures(run.rhythm, run.accuracy)
       : [
@@ -143,7 +144,11 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
             ],
       children: (
         <>
-          {run.rhythm ? <RhythmLean offsetMs={run.rhythm.offsetMs} /> : null}
+          {offsetMs === null || lean === null || lean === 'steady' ? null : (
+            <p className="text-center text-lg leading-natural font-semibold text-tint-yellow-text">
+              {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
+            </p>
+          )}
           {chords.length > 0 ? <RunStaves chords={chords} steps={run.steps} /> : null}
         </>
       ),

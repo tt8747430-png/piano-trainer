@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { printedSymbol, type RoleOf } from '@piano/music'
+import { DecorativeText } from '../DecorativeText'
 import { PAINT } from '../paint'
 import { PlayButton } from '../PlayButton'
 import { ROLE_PAINT } from './role-paint'
@@ -61,6 +62,23 @@ function PlayedTile({
   )
 }
 
+function StillTiles({ label, chords }: { label: string; chords: readonly FunctionChord[] }) {
+  return (
+    <span role="img" aria-label={label} className="flex flex-wrap gap-1">
+      {chords.map(({ numeral, chord, role }, at) => (
+        <DecorativeText
+          key={at}
+          text={printedSymbol(numeral ?? chord ?? '')}
+          className={cn(
+            'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold text-ink',
+            PAINT[ROLE_PAINT[role.role]].full,
+          )}
+        />
+      ))}
+    </span>
+  )
+}
+
 export function ChordFunctionTiles({
   label,
   chords,
@@ -73,10 +91,10 @@ export function ChordFunctionTiles({
   chords: readonly FunctionChord[]
   sounding?: number | null
   chosen?: number | null
-  onPlay: (place: number) => void
+  onPlay?: (place: number) => void
   legend?: boolean
 }) {
-  const tiles = (
+  const tiles = onPlay ? (
     <ol aria-label={label} className="grid grid-cols-4 gap-x-2 gap-y-3">
       {chords.map((chord, place) => (
         <PlayedTile
@@ -88,6 +106,8 @@ export function ChordFunctionTiles({
         />
       ))}
     </ol>
+  ) : (
+    <StillTiles label={label} chords={chords} />
   )
   if (!legend) return tiles
   return (

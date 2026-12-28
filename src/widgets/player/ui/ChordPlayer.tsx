@@ -38,7 +38,7 @@ import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
 import { ArrangerStrip, type ArrangerSize } from './ArrangerStrip'
 import { ChartDrag } from './ChartDrag'
-import { ChordChart } from './ChordChart'
+import { ChordSheetEditor } from './ChordSheetEditor'
 import { ChordDialog } from './ChordDialog'
 import { ChordPlayerBar } from './ChordPlayerBar'
 import { ChordKeys, ChordPlayerFoot } from './ChordPlayerFoot'
@@ -47,7 +47,7 @@ import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { ChordSheetTitle } from './ChordSheetTitle'
 import { CHART_HOOK } from './dom-hooks'
 import { LibrarySheet } from './LibrarySheet'
-import { PrintedChart, type ChordSheetPrint } from './PrintedChart'
+import { ChordSheetPrint, type ChordSheetToPrint } from './ChordSheetPrint'
 import { useChartEdits } from './use-chart-edits'
 import { useChordSheetMenu } from './use-chord-sheet-menu'
 
@@ -84,7 +84,7 @@ export function ChordPlayer({
   onSaveAs(): void
   onShare(): void
   sheetMusic: (shown: ChordSheetMusic) => ReactNode
-  songPrint: (printed: ChordSheetPrint) => ReactNode
+  songPrint: (printed: ChordSheetToPrint) => ReactNode
 }) {
   const { t } = useTranslation(['practice', 'player'])
   const locale = useLocale()
@@ -313,7 +313,7 @@ export function ChordPlayer({
                   sheetMusic={sheetMusic}
                 />
               ) : (
-                <ChordChart
+                <ChordSheetEditor
                   hand={hand}
                   edits={edits}
                   lit={lit}
@@ -344,7 +344,7 @@ export function ChordPlayer({
         </div>
       </ChartDrag>
       {printing ? (
-        <PrintedChart
+        <ChordSheetPrint
           sheet={shown}
           title={name}
           tempo={tempo}

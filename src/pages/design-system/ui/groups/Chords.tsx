@@ -1,7 +1,6 @@
 import { midi, note } from '@piano/music'
 import {
   ProgressionField,
-  ChordFunctionLine,
   ChordFunctionTiles,
   SongChordList,
   type DrawnChord,
@@ -73,10 +72,8 @@ export function Chords() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="ChordFunctionLine">
-        <Show>
-          <ChordFunctionLine label={t('words.chords')} chords={FUNCTIONS} />
+        <Show title={t('shows.stillTiles')}>
+          <ChordFunctionTiles label={t('words.chords')} chords={FUNCTIONS} />
         </Show>
       </Specimen>
       <Specimen name="ProgressionField">

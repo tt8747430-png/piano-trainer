@@ -17,7 +17,7 @@ import { marksLine } from './marks-line'
 import { SheetSection } from './SheetSection'
 import type { ChartEdits } from './use-chart-edits'
 
-export function ChordChart({
+export function ChordSheetEditor({
   hand,
   edits,
   lit,
