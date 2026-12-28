@@ -12,8 +12,6 @@ const ROOMY = 0.07
 const LOOK = {
   plain: { sector: 'fill-card hover:fill-muted', face: 'text-foreground' },
   near: { sector: 'fill-chosen hover:fill-key-relative', face: 'text-foreground' },
-  white: { sector: 'fill-key-white hover:fill-key-relative', face: 'text-ink' },
-  black: { sector: 'fill-ink hover:fill-ink/80', face: 'text-paper' },
   chosen: { sector: 'fill-primary', face: 'text-primary-foreground' },
 } as const
 

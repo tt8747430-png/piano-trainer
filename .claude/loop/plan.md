@@ -9,13 +9,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [sweep-1228d] phone sweep
-- Reached: met-weak and met-scroll built and pushed; agents D and E at work; next: phone sweep, then met-follow
+- Item: [n-progressions] PlayableProgression
+- Reached: [n-tabs] committed 04c52107e; reading PlayableProgression and who uses it
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (65%); Make one picker, one palette, one menu (75%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (45%)
+- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (65%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (76%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (45%); Run five code reviews and fix the findings (0%)
 
 ## The owner's asks, verbatim (open)
 
+- (2026-12-28, 19:40) "And also refactor everything from the reviews that needs to be refactored properly, without these strange excuses to not refactor something."
+- (2026-12-28, 19:30) "Also add to the plan checklist to call at least 3 up to 5 code reviews for the whole UI package and all the other packages, components and such things, and all the design system"
 - (2026-12-28, 19:10, with four screenshots: Toolbar, MusicPicker's note wheel, SongChartView twice) "So take my prompt and structure everything, log everything I said, improve it, and don't forget anything , And report your progress.: Why do we have a lazy score view and a score view?[Image #32] [Image #33] And also look at this music picker. The toolbar has a bug, music picker, and also I don't like this music picker when picking a key note. It looks very strange, like in this image I gave you. Improve the music picker and all of its UI. Denote the key pika, major and minor looks better. And also these things, white and black alternating things, look very bad. And why does the score title have a title and a subtitle in it, in one component? Aren't they separate things?This is not just a field. Why do we have a separate thing for it?And the same for the score credits component. Isn't it just a field, a text field?And what is with this pattern role and take role? Aren't they the same?And the cover fields are... don't we already have such things, similar things?like thisItem picture and the opening notes, aren't they the same thing? And don't we already have such things?Good to have a slider and then a mixer slider, separate thing  And what About the music and icons and music signs.  and improve all the features from the rail, like double clicking this resize handle and all other things. These small interactions, cool interactions and features. About this page section component, do we need it? We have a player bar and then a song player bar.  And what about Playable score and score view and lazy score view. don't like these dotted notes traces, how this is made. Refactor all such things. I mean from the palette. And any other places from the components.And the properties panel doesn't work in the design system. And what are with this practice calendar? No, the settings list, settings screen, wait mode, prompt. And also the piano is not very clear. The piano component is still not very clear in how it's done. Improve its styles, its dependencies, its interfaces. Improve it, and also how hands work on the piano. It's not very understandable that hands work only on the 3D piano, and why don't they work on the 2D piano, and how can we disable the hands, and how can we not show the hands, and just have a 3D piano and only the notes, and all such features and things should be considered. And also research more what the features are, what we should do, what colors we can improve, and so on. And what about the written music? Why do we still have this? Aren't all the scores merged, or did you not get to this still? Also all other things from the prompt.  And also these playable progressions.Piece and the piece cover. It's this, like these icons and all other things. It's another duplicate thing.And I don't like this song preview. Do we need this? Improve, refactor, merge.And this song chart view is also not very good, and thisAnd this grid view is still not very good. Look at the image I gave you, and also refactor and improve styles and fix everything. [Image #34] [Image #35] And what is with this song print view? Do we also need it? And I don't like how these tabs in the score editor or score player work. You should research more how Dorico does it and how we open a tab or close a tab, or how we view a full score and such things."
 - (2026-12-28) "Do the agents use so much memory?" → answered in chat: the agents run inside Claude Code; servers, test browsers and type checks are the heavy part
 
@@ -168,8 +170,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [n-toolbar] Toolbar's page: the button is stretched over half the example and the divider stands at its top; every example of a bar drawn as the app draws it
-- [ ] [n-picker] MusicPicker when a note is picked: another drawing than the wheel with alternating black and white slices; the whole picker's look improved; the key's major and minor wheel is liked better, keep its idea
-- [ ] [n-stripes] Everywhere else black and white alternate as slices or stripes that are not piano keys: found and redrawn
 - [ ] [n-title] ScoreTitle: title and subtitle are two fields; is it only a Field with a text style? The same for ScoreCredits (agent D has both)
 - [ ] [n-rolls] PatternRoll and TakeRoll: one roll (agent D)
 - [ ] [n-coverfields] CoverFields: from the fields and pickers we already have
@@ -178,16 +178,19 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [n-signs] MusicSign, Icons and the music icons: one way to draw a sign, one page
 - [ ] [n-rail] Rail's small interactions, researched and built: double-click on the edge, drag past the least width to close, keys, snapping, sizes kept, hints
 - [ ] [n-pagesection] PageSection: needed or not, judged with its reason (question, not a removal)
-- [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component
+- [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files)
 - [ ] [n-scores] ScoreView, LazyScoreView, PlayableScore, WrittenMusic, SongPreview, SongPrint: one score with few options; each one left has a written reason (agent D has the first three)
 - [ ] [n-dotted] The dotted note in the palette and its small arrow, and every such split button elsewhere (my reading of "dotted notes traces"; asked in chat)
 - [ ] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note
 - [ ] [n-blocks] PracticeCalendar, SettingsList, SettingsScreen, WaitModePrompt: each judged: a component, a part of a page, or merged
 - [ ] [n-piano] Piano made clear: its interface, dependencies, styles and colours; research features of other apps' keyboards; hands as their own choice (3D piano without hands, only the notes); what 2D shows for hands
-- [ ] [n-progressions] PlayableProgression: from WrittenMusic, chord tiles and Play, or gone as a component
-- [ ] [n-chart] SongChartView and its grid of chords redrawn: hover shows grey slices and lines through the chord name, thick bar lines, the yellow stub; lyrics and diagrams too
-- [ ] [n-tabs] Tabs in the editor and the Player as Dorico has them: open, close, the full score, parts, several layouts; research first
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
+- [ ] [review-1] Code review: `packages/ui`, the general parts (buttons, fields, menus, dialogs, panels); then fix what is real. All five start once agents D, E and F are merged
+- [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
+- [ ] [review-3] Code review: `packages/music` and `packages/tokens`; then fix
+- [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
+- [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
+- [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
@@ -218,6 +221,5 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Postponed on the owner's word (2026-12-18): the other 153 choir songs and the alto "O noapte sfântă".
 - Ruled out for now: falling notes, mode guides, Harmonise a melody note, a Verovio fork, our own engraver, share-alike sources.
 - Small leftovers found when the old plans were removed (2026-12-27): a shared playlist still writes a personal song as `kind: 'own'` (needs a migration, `content-model.md`); `LOWER_TAILS` and `onRaisedDegree` in `src/shared/lib/music/numerals.ts` are still written by hand; the old canvas kit has colours typed into its boards and private names shared between modules (goes with the old look); the choir score builder's refactor (its README). What the score editor, lessons and practice still lack is under "Not built yet" in their specs.
-- [ ] [time-custom] Customise time signature still scrolls at 1280×800
 - [ ] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven)
 - [ ] [cover-speed] Covers appear later than before (agent C: 3.4-5.4 s on the dev server under load); measure on a production build

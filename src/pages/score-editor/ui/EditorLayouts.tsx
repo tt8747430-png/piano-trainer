@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router'
+import { useRouter, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useEffectEvent, useMemo, type ReactNode } from 'react'
 import {
@@ -9,7 +9,9 @@ import {
   useSaidHeader,
   useStaffNames,
   type LayoutRef,
+  withTab,
 } from '@/entities/piece'
+import { useLayoutTabs } from '@/features/preferences'
 import { voicesByStaff } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { useSetSearch } from '@/shared/lib'
@@ -44,6 +46,8 @@ export function EditorLayouts({
     }),
     [draft],
   )
+  const { views } = useRouter().options.context
+  const tabs = useLayoutTabs(views, meta.id)
   const show = (layout: LayoutRef) =>
     setSearch({
       layout: layout === 'score' ? undefined : layout,
@@ -59,6 +63,7 @@ export function EditorLayouts({
         players: playersOf(draft).map((player) => player.id),
       },
     })
+    tabs.save(withTab(tabs.saved, main, `custom:${id}`))
     setSearch({ layout: `custom:${id}`, panel: 'layout' })
   }
   const view = useMemo(() => ({ ...PART_VIEW, layout: shown.layout }), [shown.layout])
@@ -83,7 +88,13 @@ export function EditorLayouts({
         music,
         voices,
         main,
-        onMain: show,
+        tabs: {
+          saved: tabs.saved,
+          onChange: (open, next) => {
+            tabs.save(open)
+            show(next)
+          },
+        },
         beside: beside === main ? undefined : beside,
         onNew: addLayout,
         onBeside: (next) => setSearch({ beside: next }),

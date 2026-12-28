@@ -54,7 +54,7 @@ export const GROUPS = {
     'TapPad',
     'TimeLeft',
   ],
-  playing: ['Piano', 'PianoSettings', 'MidiSettings', 'WrittenMusic', 'PlayableProgression'],
+  playing: ['Piano', 'PianoSettings', 'MidiSettings', 'WrittenMusic'],
   songs: ['SongPreview', 'SongChartView', 'ChordDetailsSheet'],
   library: [
     'SongTable',

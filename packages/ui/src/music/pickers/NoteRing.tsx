@@ -8,7 +8,7 @@ import {
 } from '@piano/music'
 import { NoteStaff } from '../short-staff'
 import { PickerRing, RingName } from './PickerRing'
-import { evenly, NOTES_ROUND, type NoteSpellings } from './ring-places'
+import { NOTES_ROUND, type NoteSpellings } from './ring-places'
 
 export function NoteRing({
   label,
@@ -25,7 +25,8 @@ export function NoteRing({
   nameOf: NoteSpeller
   fills: boolean
 }) {
-  const notes = NOTES_ROUND[spellings]
+  const places = NOTES_ROUND[spellings]
+  const notes = places.map(({ spelled }) => spelled)
   const chosen =
     notes.find((each) => sameNote(each, value)) ??
     notes.find((each) => pitchClassOf(each) === pitchClassOf(value))
@@ -34,12 +35,12 @@ export function NoteRing({
     <PickerRing
       label={label}
       fills={fills}
-      sectors={notes.map((each, at) => ({
-        id: printedNote(each),
-        name: nameOf(each),
-        face: nameOf(each),
-        look: each.accidental === 0 ? 'white' : 'black',
-        ...evenly(at, notes.length),
+      sectors={places.map(({ spelled, from, to }) => ({
+        id: printedNote(spelled),
+        name: nameOf(spelled),
+        face: nameOf(spelled),
+        from,
+        to,
       }))}
       chosen={(id) => chosen !== undefined && printedNote(chosen) === id}
       onChoose={(id) => onChange(noteOf(id) ?? value)}

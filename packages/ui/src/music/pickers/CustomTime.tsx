@@ -17,6 +17,8 @@ import { BeatGrouping } from './BeatGrouping'
 import { StaffWheel } from './StaffWheel'
 import { sameTime, withTime, type WrittenTime } from './time-value'
 
+const POPPED_PX = 410
+
 function Wheels({
   value,
   onChange,
@@ -85,6 +87,7 @@ export function CustomTime({
     <Sheet
       laptop="popover"
       width="w-80"
+      height={POPPED_PX}
       title={t('music:timeField.customizeTitle')}
       button={
         tone === 'link' ? (
