@@ -1,6 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
+import { useStepDrag } from '../lib/use-step-drag'
 import { printedBarNumber, midi, PIANO, type Midi } from '@piano/music'
 import { RollPlayhead } from './RollPlayhead'
 import { barIndexAt, lanesOf, type Roll } from './note-roll'
@@ -13,19 +14,19 @@ const LEAST_BAR_PX = { roll: 24, numbered: 44 } as const
 function SplitHandle({
   split,
   top,
-  keyAt,
+  lanes,
 }: {
   split: { readonly key: Midi; readonly onChange: (key: Midi) => void }
   top: number
-  keyAt: (share: number) => Midi
+  lanes: number
 }) {
   const { t } = useTranslation('editor')
-  const dragging = useRef(false)
   const name = usePitchName()(split.key)
   const move = (key: number) => {
     const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
     if (kept !== split.key) split.onChange(midi(kept))
   }
+  const drag = useStepDrag((from, up) => move(from + up))
   return (
     <div
       role="slider"
@@ -37,16 +38,10 @@ function SplitHandle({
       aria-valuetext={name}
       aria-orientation="vertical"
       onPointerDown={(event) => {
-        dragging.current = true
-        event.currentTarget.setPointerCapture(event.pointerId)
+        const roll = event.currentTarget.parentElement
+        if (!roll) return
+        drag(event, { from: split.key, stepPx: roll.getBoundingClientRect().height / lanes })
       }}
-      onPointerMove={(event) => {
-        if (!dragging.current) return
-        const box = event.currentTarget.parentElement?.getBoundingClientRect()
-        if (box && box.height > 0) move(keyAt((event.clientY - box.top) / box.height))
-      }}
-      onPointerUp={() => (dragging.current = false)}
-      onPointerCancel={() => (dragging.current = false)}
       onKeyDown={(event) => {
         const octave = event.shiftKey ? 12 : 1
         const to: Partial<Record<string, number>> = {
@@ -105,7 +100,8 @@ export function NoteRoll({
   const lanes = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
   const count = bars.length
   const width = count * BAR
-  const height = (lanes.highest - lanes.lowest + 1) * LANE
+  const laneCount = lanes.highest - lanes.lowest + 1
+  const height = laneCount * LANE
   const x = (ms: number) => (ms / length) * width
   const laneY = (key: number) => (lanes.highest - key) * LANE
   const said = (number: number) => printedBarNumber([], number - 1, pickup)
@@ -192,7 +188,7 @@ export function NoteRoll({
               <SplitHandle
                 split={split}
                 top={(laneY(split.key) + LANE) / height}
-                keyAt={(share) => midi(Math.round(lanes.highest - (share * height) / LANE + 1))}
+                lanes={laneCount}
               />
             ) : null}
           </div>

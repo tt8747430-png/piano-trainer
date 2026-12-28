@@ -28,6 +28,7 @@ export {
 } from './use-media-query'
 export { useRootSize } from './use-root-size'
 export { useSortableItem } from './use-sortable-item'
+export { useStepDrag } from './use-step-drag'
 export * from './shortcuts'
 export { chordLabelWidth } from './chord-label'
 export { isOneOf } from './is-one-of'
