@@ -113,15 +113,15 @@ function Words({
         onChange={(event) => onChange(event.target.value || null)}
       />
       <InputGroupAddon align="inline-end">
-        <Picker
+        <Picker<string>
           label={t('tempoPicker.usual')}
           align="end"
           trigger={
-            <InputGroupButton aria-label={t('tempoPicker.usual')} size="icon-sm">
+            <InputGroupButton aria-label={t('tempoPicker.usual')} size="icon">
               <ChevronDown aria-hidden />
             </InputGroupButton>
           }
-          value={text}
+          value={text ?? ''}
           options={USUAL_WORDS}
           onChange={onChange}
         />

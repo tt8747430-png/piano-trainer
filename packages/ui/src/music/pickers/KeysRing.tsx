@@ -2,10 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keySignature, signatureKey, type Key } from '@piano/music'
 import { Button } from '../../Button'
-import { cn } from '../../lib/cn'
 import { useKeyLabel } from '../../lib/note-spelling'
 import { useKeyName } from '../../lib/use-key-name'
-import { KeyStaff } from '../short-staff'
 import { PickerRing, RingName, RingTools } from './PickerRing'
 import { KEY_COUNTS, signaturesRound } from './ring-places'
 
@@ -58,12 +56,10 @@ export function KeysRing({
         )
       }
     >
-      {(looked) => (
+      {() => (
         <>
           <RingName>
-            {looked === null
-              ? t('picker.chosen', { count: chosen.size, total: KEY_COUNTS.length })
-              : keyLabel(signatureKey(looked, false))}
+            {t('picker.chosen', { count: chosen.size, total: KEY_COUNTS.length })}
           </RingName>
           <RingTools>
             <Button
@@ -73,9 +69,6 @@ export function KeysRing({
               {t(chosen.size === KEY_COUNTS.length ? 'picker.clearAll' : 'picker.selectAll')}
             </Button>
           </RingTools>
-          <div className={cn(looked === null && 'invisible')}>
-            <KeyStaff count={looked ?? 0} />
-          </div>
         </>
       )}
     </PickerRing>
