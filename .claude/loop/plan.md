@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-practices]
-- Reached: three agents: A pickers+tempo, B nav+rail+lists, C written music+covers (briefs in scratchpad/briefs); the lead merges, does fc-practices and fc-explorers
+- Item: [fc-explorers]
+- Reached: explorers moved into their pages (widgets/explorer gone, widgets/progression holds the two shared parts); after the agents' merge: fold ChordExplorer/IntervalExplorer/ScaleExplorer+RunView/ProgressionExplorer into their pages, PlayButton labelled → shows
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (50%); Make one score and one written music (0%); Make one picker, one palette, one menu (0%); Rework sidebar, search, tempo, Wait mode (0%); Clean up explorers and the design site (0%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (0%); Make one picker, one palette, one menu (0%); Rework sidebar, search, tempo, Wait mode (0%); Clean up explorers and the design site (35%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
 

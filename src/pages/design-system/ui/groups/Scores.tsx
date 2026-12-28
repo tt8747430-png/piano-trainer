@@ -5,7 +5,6 @@ import {} from '@piano/ui'
 import {
   LazyScoreView,
   PageCanvas,
-  PhoneScorePaper,
   RunSummary,
   ScoreSkeleton,
   ScoreCredits,
@@ -117,7 +116,8 @@ const CLOCK = written(() => 0, '() => audio.currentTime')
 
 export function Scores() {
   const { t } = useTranslation('design')
-  const credits = { composer: t('words.composer'), subtitle: t('words.bagatelle') }
+  const credits = { composer: t('words.composer') }
+  const subtitle = { subtitle: t('words.bagatelle') }
   const music = <LazyScoreView score={SCORE} staff="treble" />
   return (
     <>
@@ -168,12 +168,10 @@ export function Scores() {
             ]}
           />
         </Show>
-      </Specimen>
-      <Specimen name="PhoneScorePaper">
-        <Show wide>
-          <PhoneScorePaper label={t('words.song')} foot="1">
+        <Show wide title={t('shows.phone')}>
+          <ScorePaper form="phone" label={t('words.song')} foot="1">
             {music}
-          </PhoneScorePaper>
+          </ScorePaper>
         </Show>
       </Specimen>
       <Specimen name="PageCanvas">
@@ -192,13 +190,13 @@ export function Scores() {
       </Specimen>
       <Specimen name="ScoreTitle">
         <Show wide title={t('shows.page')}>
-          <ScoreTitle title={t('words.song')} place="page" />
+          <ScoreTitle title={t('words.song')} credits={subtitle} place="page" />
         </Show>
         <Show wide title={t('shows.phone')}>
-          <ScoreTitle title={t('words.song')} place="phone" />
+          <ScoreTitle title={t('words.song')} credits={subtitle} place="phone" />
         </Show>
         <Show wide title={t('shows.lines')}>
-          <ScoreTitle title={t('words.song')} place="lines" />
+          <ScoreTitle title={t('words.song')} credits={subtitle} place="lines" />
         </Show>
         <Show wide title={t('shows.movement')}>
           <ScoreTitle title={t('words.movement')} place="movement" />

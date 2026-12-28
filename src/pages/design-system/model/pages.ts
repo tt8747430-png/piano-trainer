@@ -41,7 +41,6 @@ export const GROUPS = {
     'Playhead',
     'ScoreMark',
     'ScorePaper',
-    'PhoneScorePaper',
     'PageCanvas',
     'ScoreTitle',
     'ScoreCredits',

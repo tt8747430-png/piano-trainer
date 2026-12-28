@@ -13,7 +13,6 @@ import {
   pageHeadRoom,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
-  PhoneScorePaper,
   ScorePaper,
   type TitlePlace,
   ScoreCredits,
@@ -258,7 +257,8 @@ export function ScoreSheet({
           aria-label={t('sheet.label')}
           className="h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
         >
-          <PhoneScorePaper
+          <ScorePaper
+            form="phone"
             label={t('music:sheet.page', { n: 1, of: 1 })}
             foot={draft.header?.copyright}
           >
@@ -267,7 +267,7 @@ export function ScoreSheet({
               {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet, sized)) : null}
               {endText ? <ScoreCredits place="end" text={endText} /> : null}
             </div>
-          </PhoneScorePaper>
+          </ScorePaper>
         </section>
       </LayerNames>
     )
@@ -372,7 +372,7 @@ export function ScoreSheet({
             number={1}
             label={t('music:sheet.page', { n: 1, of: 1 })}
             filled={false}
-            across
+            form="panorama"
             gap={between * sized}
             blocks={[
               {
