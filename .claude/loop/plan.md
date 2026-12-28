@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [review-1] and what is left of E
-- Reached: E merged; review 1 started
+- Item: [piano-band]
+- Reached: SongPlayerBar on PlayerBar's page; next the dark band above the 3D keys
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (92%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (86%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (8%)
+- Steps: Remove useless parts and leftovers (68%); Make one score and one written music (95%); Make one picker, one palette, one menu (92%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (86%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (8%)
 
 ## The owner's asks, verbatim (open)
 
@@ -200,7 +200,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
-- [ ] [piano-band] (my finding, after the piano merge) On the scale and chord finder pages the 3D piano has a dark band above the keys about as tall as the keys' own top half: look whether the camera can sit closer
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
 - [ ] [clef-line-end] (my finding) Arabesque bar 16: the treble clef for the next line stands after the bar line and the line has no closing bar line; the clef belongs before it
 - [ ] [repeats-more] Not looked at: Wait mode, Rhythm, a recording and a take through a repeat; the chord chart and grid; D.C. and D.S. songs

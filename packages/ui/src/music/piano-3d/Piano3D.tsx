@@ -9,16 +9,20 @@ import type { CameraAngle } from '../../lib/keyboard-choices'
 import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
+import { useElementSize } from '../../lib/use-element-size'
 import { useOctaveShift } from '../octave-shift'
 import { keyName } from '../piano-keyboard/key-look'
 import type { KeysProps } from '../piano-keyboard/keys-props'
 import { useKeySteps, usePianoKeys } from '../piano-keyboard/use-piano-keys'
+import { keysHeight } from './camera'
+import { choreograph, handsApart } from './choreography'
 import { keyTags, placeTags } from './key-tags'
 import type { PlayedMusic } from './played-music'
 import type { Stage, StageInput } from './stage'
 import { usePointedKeys } from './use-pointed-keys'
 
 const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-most))'
+const TALLEST = 600
 
 export function Piano3D({
   range,
@@ -45,6 +49,7 @@ export function Piano3D({
   const report = useReportError()
   const describedBy = useId()
   const box = useRef<HTMLDivElement>(null)
+  const { width } = useElementSize(box)
   const canvas = useRef<HTMLCanvasElement>(null)
   const layer = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -138,12 +143,20 @@ export function Piano3D({
     onKeyPress(key)
     onKeyRelease?.(key)
   }
+  const wanted = height === undefined ? OWN_HEIGHT : `${height}px`
+  const notes = music?.notes
+  const apart = useMemo(() => (hands && notes ? handsApart(choreograph(notes)) : 0), [hands, notes])
+  const needed = useMemo(
+    () =>
+      width > 0 ? keysHeight({ width, height: height ?? TALLEST }, range, apart, angle) : TALLEST,
+    [width, height, range, apart, angle],
+  )
   return (
     <div
       ref={box}
       className="relative overflow-hidden bg-key-bed select-none"
       style={{
-        height: `calc(${height === undefined ? OWN_HEIGHT : `${height}px`} + var(--keys-under, 0px))`,
+        height: `calc(min(${wanted}, ${needed}px) + var(--keys-under, 0px))`,
       }}
     >
       <canvas

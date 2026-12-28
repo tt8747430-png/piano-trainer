@@ -88,5 +88,41 @@ export function frame(size: ViewSize, range: KeyRange, apart: number, angle: Cam
   return { x: Math.min(to, Math.max(from, middle)), y, z: zAt(y), follow: { from, to } }
 }
 
+const NAMES_ROOM = 34
+const SHORTEST = 60
+
+export function roomAbove(
+  size: ViewSize,
+  range: KeyRange,
+  apart: number,
+  angle: CameraAngle,
+): number {
+  const { y, z } = frame(size, range, apart, angle)
+  const pitch = PITCH[angle]
+  const down = y - VIEW.top.y
+  const away = z - VIEW.top.z
+  const depth = down * Math.sin(pitch) + away * Math.cos(pitch)
+  const up = away * Math.sin(pitch) - down * Math.cos(pitch)
+  return (size.height * (1 - up / (depth * half))) / 2
+}
+
+export function keysHeight(
+  asked: ViewSize,
+  range: KeyRange,
+  apart: number,
+  angle: CameraAngle,
+): number {
+  const room = (height: number) => roomAbove({ width: asked.width, height }, range, apart, angle)
+  if (room(asked.height) <= NAMES_ROOM) return asked.height
+  let fits = SHORTEST
+  let tooTall = asked.height
+  while (tooTall - fits > 0.5) {
+    const height = (fits + tooTall) / 2
+    if (room(height) <= NAMES_ROOM) fits = height
+    else tooTall = height
+  }
+  return Math.round(fits)
+}
+
 export const followed = (framing: Framing, x: number): number =>
   framing.follow ? Math.min(framing.follow.to, Math.max(framing.follow.from, x)) : framing.x

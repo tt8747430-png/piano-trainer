@@ -922,3 +922,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28, verbatim: "report your progress" (answered in chat: about 75% of the whole plan, table per step)
 - [x] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files) (2026-12-28: its examples stand on PlayerBar's page)
 - [x] [review-3-play] `play-foreground` always equals `ink`: merged into it once agent E's work is in (same lines of the same files) (2026-12-28: `ink` everywhere)
+- [x] [piano-band] (my finding, after the piano merge) On the scale and chord finder pages the 3D piano has a dark band above the keys about as tall as the keys' own top half: look whether the camera can sit closer (2026-12-28: the 3D keyboard is only as tall as its keys and names need; seen on scales, chord finder, chords, Player and editor, laptop and phone)
