@@ -27,7 +27,7 @@ function SongName({ entry }: { entry: Entry }) {
   const credit = [keyIs, composer].filter(Boolean).join(' · ')
   return (
     <>
-      <PieceCover entry={entry} size="table" />
+      <PieceCover entry={entry} size="row" />
       <span className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{face.title}</span>
         {credit ? (

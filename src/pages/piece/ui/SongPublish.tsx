@@ -27,7 +27,7 @@ export function SongPublish({
         kind: item.kind,
         title: item.title,
         meta: item.meta,
-        mark: <PieceCover entry={piece} size="head" />,
+        mark: <PieceCover entry={piece} size="card" />,
         line,
       }}
       publishing={publishing}

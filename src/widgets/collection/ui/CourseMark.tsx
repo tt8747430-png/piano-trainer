@@ -4,10 +4,10 @@ import { useCourseOpening } from '../model/course-openings'
 
 export function CourseMark({
   course,
-  size = 'head',
+  size = 'card',
 }: {
   course: Pick<Course, 'id' | 'look'>
-  size?: 'row' | 'head'
+  size?: 'row' | 'card'
 }) {
   const opening = useCourseOpening(course.id)
   return (

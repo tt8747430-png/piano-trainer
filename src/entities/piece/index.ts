@@ -394,8 +394,8 @@ export {
   totalTicks,
   type PlacedBar,
 } from './model/timeline'
-export { incipitOf, incipitScore, incipitSteps, openingScore } from './model/incipit'
-export { readyMarks } from './model/ready-marks'
+export { incipitOf } from './model/incipit'
+export { readyCovers } from './model/ready-covers'
 export { savedPlayback } from './model/playback-options'
 export {
   BAND_PARTS,

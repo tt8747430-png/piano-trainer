@@ -1,18 +1,19 @@
-import { ItemPicture, type ItemPictureOf, type ItemPictureSize } from '@piano/ui/music'
+import { coverPaint, ItemPicture, type ItemPictureOf, type ItemPictureSize } from '@piano/ui/music'
+import { useMemo } from 'react'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { itemPaint } from '../model/item-paint'
 import { openingBars } from '../model/opening-bars'
 import { songOpening } from '../model/song-opening'
 
 function pictureOf(entry: PublicEntry): ItemPictureOf {
-  const paint = itemPaint(entry.id)
+  const paint = coverPaint(entry.id)
   const opening = songOpening(entry)
   const bars = opening ? null : openingBars(entry)
   return entry.kind === 'pattern' || bars
     ? { kind: 'chords', bars, paint }
-    : { kind: 'opening', opening: opening ?? { clef: 'treble', onsets: [] }, paint }
+    : { kind: 'opening', opening, paint }
 }
 
 export function PublicCover({ entry, size }: { entry: PublicEntry; size: ItemPictureSize }) {
-  return <ItemPicture picture={pictureOf(entry)} size={size} />
+  const picture = useMemo(() => pictureOf(entry), [entry])
+  return <ItemPicture picture={picture} size={size} />
 }

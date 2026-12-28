@@ -31,3 +31,9 @@ export interface CoverLook {
   readonly picture: CoverPicture
   readonly paint: CoverPaint
 }
+
+export function coverPaint(id: string): CoverPaint {
+  let hash = 0
+  for (const char of id) hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0
+  return COVER_PAINTS[hash % COVER_PAINTS.length] ?? 'sky'
+}

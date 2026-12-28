@@ -10,8 +10,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
   const { t } = useTranslation('piece')
   const store = useLibraryStoreApi()
   const saved = useLibrary((state) => state.songLooks[piece.id])
-  if (piece.kind === 'study')
-    return <PieceCover entry={piece} size="page" label={t('cover')} className={className} />
+  if (piece.kind === 'study') return <PieceCover entry={piece} size="card" className={className} />
   return (
     <div className={cn('relative w-fit shrink-0', className)}>
       <Sheet laptop="popover" width="w-96" align="end">
@@ -25,7 +24,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             />
           }
         >
-          <PieceCover entry={piece} size="head" />
+          <PieceCover entry={piece} size="card" />
         </SheetTrigger>
         <SheetContent title={t('cover')}>
           <div className="flex flex-col items-start gap-4">

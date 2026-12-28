@@ -1,12 +1,12 @@
 import { AudioWaveform, Heart, Music, type LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
 import { chordRole, type Numeral } from '@piano/music'
+import type { Score } from '@piano/music/notation'
 import { Avatar } from '../Avatar'
 import { cn } from '../lib/cn'
 import { PAINT, type Paint } from '../paint'
 import { ChordSymbol } from './ChordSymbol'
-import { OpeningNotes, type Opening } from './OpeningNotes'
-import { NotesDrawing, PagesDrawing } from './item-picture-drawings'
+import { OpeningNotes } from './OpeningNotes'
+import { PagesDrawing } from './item-picture-drawings'
 import { ROLE_PAINT } from './role-paint'
 
 export type ItemPictureOf =
@@ -14,8 +14,7 @@ export type ItemPictureOf =
   | { readonly kind: 'word'; readonly text: string; readonly paint: Paint }
   | { readonly kind: 'pages'; readonly paint: Paint }
   | { readonly kind: 'functions'; readonly chords: readonly Numeral[]; readonly minor: boolean }
-  | { readonly kind: 'notes'; readonly steps: readonly number[] }
-  | { readonly kind: 'opening'; readonly opening: Opening; readonly paint: Paint }
+  | { readonly kind: 'opening'; readonly opening: Score | null; readonly paint: Paint }
   | {
       readonly kind: 'chords'
       readonly bars: readonly (readonly string[])[] | null
@@ -24,18 +23,14 @@ export type ItemPictureOf =
   | {
       readonly kind: 'playlist'
       readonly paint: Paint
-      readonly openings: readonly (readonly number[])[]
+      readonly openings: readonly Score[]
       readonly owner?: string | undefined
     }
   | { readonly kind: 'favourites' }
-  | { readonly kind: 'drawn'; readonly node: ReactNode }
 
 const SIZE = {
-  small: 'size-7.5 rounded-inner text-xs large-text:hidden',
-  table: 'size-10 rounded-inner text-sm large-text:hidden',
   row: 'size-11 rounded-control text-sm large-text:hidden',
   card: 'size-14 rounded-control text-xl large-text:hidden',
-  head: 'size-16 rounded-control text-xl',
   wide: 'aspect-[16/9] w-full rounded-control text-2xl',
   fill: '@container aspect-square w-full rounded-control',
 } as const
@@ -46,17 +41,13 @@ const FILL_TEXT = 'text-[max(1rem,20cqi)]'
 const MOSAIC = 4
 const FUNCTIONS_A_ROW = 4
 const MOST_FUNCTION_ROWS = 3
-const OPENING_SPACES = { wide: 17, tile: 9 } as const
 
-function fillOf(picture: ItemPictureOf): string | undefined {
+function fillOf(picture: ItemPictureOf): string {
   switch (picture.kind) {
     case 'favourites':
       return 'bg-destructive text-destructive-foreground'
     case 'functions':
       return 'bg-card ring-1 ring-border'
-    case 'notes':
-    case 'drawn':
-      return undefined
     default:
       return cn(PAINT[picture.paint].full, PAINT[picture.paint].onFull, 'picture-edge')
   }
@@ -96,13 +87,16 @@ function ChordBars({ bars }: { bars: readonly (readonly string[])[] }) {
   )
 }
 
-function Openings({ openings }: { openings: readonly (readonly number[])[] }) {
+function Openings({ openings }: { openings: readonly Score[] }) {
   const mosaic = openings.length >= MOSAIC
   return (
     <span className={cn('grid size-[82%] gap-[5%]', mosaic && 'grid-cols-2 grid-rows-2')}>
-      {openings.slice(0, mosaic ? MOSAIC : 1).map((steps, index) => (
-        <span key={index} className="min-h-0 rounded-inner">
-          <NotesDrawing steps={steps} />
+      {openings.slice(0, mosaic ? MOSAIC : 1).map((opening, index) => (
+        <span
+          key={index}
+          className="min-h-0 overflow-hidden rounded-inner bg-paper text-ink picture-edge"
+        >
+          <OpeningNotes score={opening} shows="notes" />
         </span>
       ))}
     </span>
@@ -121,12 +115,8 @@ function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureS
       return <PagesDrawing />
     case 'functions':
       return <FunctionBars chords={picture.chords} minor={picture.minor} />
-    case 'notes':
-      return <NotesDrawing steps={picture.steps} />
     case 'opening':
-      return (
-        <OpeningNotes opening={picture.opening} spaces={OPENING_SPACES[wide ? 'wide' : 'tile']} />
-      )
+      return <OpeningNotes score={picture.opening} shows={wide ? 'bars' : 'notes'} />
     case 'chords': {
       const first = picture.bars?.[0]?.[0]
       if (!picture.bars || !first) return <AudioWaveform className={iconSize} />
@@ -153,8 +143,6 @@ function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureS
       )
     case 'favourites':
       return <Heart className="size-1/2 fill-current" />
-    case 'drawn':
-      return picture.node
   }
 }
 

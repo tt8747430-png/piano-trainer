@@ -103,7 +103,7 @@ function ProgressionEditorSettings({
         size="head"
         lead={
           <ItemPicture
-            size="head"
+            size="card"
             picture={{
               kind: 'functions',
               chords: progressionNumerals(written, progressionMode(written, false)),

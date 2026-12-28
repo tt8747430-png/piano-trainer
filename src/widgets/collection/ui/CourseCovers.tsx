@@ -63,7 +63,7 @@ function CourseCover({
           <span className="truncate text-xs font-semibold">{state}</span>
         </span>
         <span className="h-14 shrink-0">
-          <OpeningNotes opening={opening} spaces={17} />
+          <OpeningNotes score={opening} shows="bars" />
         </span>
         <span className="mt-auto text-lg/[1.15] font-semibold text-balance wrap-break-word">
           {localText(course.title, locale)}

@@ -5,7 +5,14 @@ import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
-import { entryTitles, useRepertoire, type Entry, type PieceId, incipitOf } from '@/entities/piece'
+import {
+  entryTitles,
+  useRepertoire,
+  type Entry,
+  type PieceId,
+  incipitOf,
+  isPiece,
+} from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
 import { LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -107,7 +114,7 @@ export function SharedPlaylistPage() {
           paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
           openings: entries.flatMap((entry) => {
             const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-            return found && found.kind !== 'listing' ? [incipitOf(found)] : []
+            return found && isPiece(found) ? [incipitOf(found)] : []
           }),
           owner: playlist.mine ? undefined : playlist.ownerName,
         }}

@@ -27,7 +27,6 @@ import {
   Button,
   Field,
 } from '@piano/ui'
-import { itemPaint } from '../model/item-paint'
 import {
   DESCRIPTION_MIN,
   descriptionOf,
@@ -51,7 +50,7 @@ const KIND_ICON = { song: Music, pattern: AudioWaveform } as const
 
 function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' | 'card' }) {
   const Icon = KIND_ICON[kind]
-  const paint = PAINT[itemPaint(id)]
+  const paint = PAINT[coverPaint(id)]
   return (
     <span
       aria-hidden

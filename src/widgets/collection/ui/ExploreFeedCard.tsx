@@ -67,7 +67,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           {link(
             'gap-3.5 rounded-control after:absolute after:inset-0',
             <>
-              <PublicCover entry={entry} size="table" />
+              <PublicCover entry={entry} size="row" />
               <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
                 {unbroken(entry.title)}
               </span>

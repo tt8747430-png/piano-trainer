@@ -1184,7 +1184,9 @@ export function createAppRouter({
         const route = router.routesByPath[path]
         void router.loadRouteChunk(route)
       }
-      void songsScreens().then(({ readyMarks }) => readyMarks())
+      void songsScreens()
+        .then(({ readyCovers }) => readyCovers())
+        .catch(() => undefined)
       void preloadWords(READER_WORDS).catch(() => undefined)
     }, WARM_AFTER_MS)
   })
