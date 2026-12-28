@@ -15,7 +15,7 @@ import {
   sectionBars,
 } from '../model/chart-sections'
 import { useRowRoom } from '../model/use-row-room'
-import { BarButton, type BarTap } from './BarButton'
+import { BarButton } from './BarButton'
 import { PrintedBar } from './PrintedBar'
 
 const BEAT_MOST = 4
@@ -48,7 +48,7 @@ function RowEnd({ filled, final }: { filled: number; final: boolean }) {
       data-row-end={final ? 'final' : 'bar'}
       className={cn(
         'pointer-events-none absolute inset-y-0 border-foreground',
-        final ? 'w-2 border-l-2 border-r-4' : 'border-l-3',
+        final ? 'w-2 border-l-2 border-r-4' : 'border-l-2',
       )}
       style={{ insetInlineStart: `${filled * 100}%` }}
     />
@@ -58,8 +58,7 @@ function RowEnd({ filled, final }: { filled: number; final: boolean }) {
 export function ChordChart({
   performance,
   headings,
-  tap = 'play',
-  playing,
+  playing = null,
   beat = null,
   looped = NO_BARS,
   onBar,
@@ -69,22 +68,17 @@ export function ChordChart({
 }: {
   performance: Performance
   headings: readonly string[]
-  playing: number | null
+  playing?: number | null
   beat?: number | null
   looped?: ReadonlySet<number>
   rowBeats?: number
   rowBars?: number
   className?: string
-} & (
-  | {
-      tap?: BarTap
-      onBar: (bar: number, at: Tick) => void
-    }
-  | { tap: 'print'; onBar?: undefined }
-)) {
+  onBar?: (bar: number, at: Tick) => void
+}) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
-  const grid = tap === 'go'
+  const grid = onBar !== undefined
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const marks = useMemo(() => writtenBarMarks(performance), [performance])
   const screenRoom = useRowRoom()
@@ -137,7 +131,7 @@ export function ChordChart({
   )
   return (
     <div
-      className={cn('flex flex-col', grid ? 'gap-0' : 'gap-6', className)}
+      className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6', className)}
       style={grid ? undefined : { maxWidth: `${columns * BEAT_MOST}rem` }}
     >
       {sections.map(({ heading, bars, shown }, section) => (
@@ -145,14 +139,14 @@ export function ChordChart({
           key={section}
           id={sectionAnchor(section)}
           aria-labelledby={heading ? `${sectionAnchor(section)}-heading` : undefined}
-          className={cn('flex flex-col', grid ? 'gap-1' : 'gap-2')}
+          className="flex flex-col gap-2"
         >
           {heading && grid ? (
             <h2
               id={`${sectionAnchor(section)}-heading`}
               className={cn(
                 'ms-[22px] mb-1 font-sans sm:ms-8 sm:mb-1.5 text-xs font-semibold text-muted-foreground ',
-                section > 0 && 'mt-6',
+                section > 0 && 'mt-4',
               )}
             >
               {heading}
@@ -187,7 +181,7 @@ export function ChordChart({
                 className={cn(
                   'grid',
                   grid
-                    ? 'relative min-w-0 flex-1 gap-px'
+                    ? 'relative min-w-0 flex-1'
                     : 'overflow-hidden rounded-control border-y border-y-border bg-card break-inside-avoid',
                   !grid && end === columns && 'border-r-2 border-r-foreground',
                 )}
@@ -202,7 +196,7 @@ export function ChordChart({
                     lead > 0 ? (
                       <Blank key={`lead-${written}`} from={column} beats={lead} grid={grid} />
                     ) : null,
-                    tap === 'print' ? (
+                    !grid ? (
                       <PrintedBar
                         key={written}
                         number={shownBarNumber(marks, written, pickup)}
@@ -214,16 +208,14 @@ export function ChordChart({
                     ) : (
                       <BarButton
                         key={written}
-                        tap={tap}
                         bar={written}
                         number={shownBarNumber(marks, written, pickup)}
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
-                        marked={playing === written}
                         sounding={playing === written ? beat : null}
                         looped={looped.has(written)}
-                        onTap={(tapped) => onBar?.(written, starts[tapped] ?? starts[0] ?? 0)}
+                        onTap={(tapped) => onBar(written, starts[tapped] ?? starts[0] ?? 0)}
                         style={place}
                       />
                     ),

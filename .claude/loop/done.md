@@ -887,3 +887,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [met-scroll] A choice between turning the page and scrolling with the music; a sideways phone that holds one line (2026-12-28)
 - [x] (2026-12-28, 19:20) "What is the progress of the components merge and of the refactoring?" Answered in chat: about 60%, table per step.
 - [x] [n-picker] MusicPicker when a note is picked: another drawing than the wheel with alternating black and white slices; the whole picker's look improved; the key's major and minor wheel is liked better, keep its idea (2026-12-28)
+- [x] [n-chart] SongChartView and its grid of chords redrawn: hover shows grey slices and lines through the chord name, thick bar lines, the yellow stub; lyrics and diagrams too (2026-12-28)
