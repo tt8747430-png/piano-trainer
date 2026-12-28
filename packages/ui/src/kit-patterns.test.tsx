@@ -282,7 +282,7 @@ const CASES: readonly Case[] = [
       return byRole('listbox')(container)
     },
   },
-  ...(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look): Case => ({
+  ...(['segments', 'chips', 'tiles', 'swatches', 'rows'] as const).map((look): Case => ({
     name: `the choice as ${look}`,
     pattern: 'radio-group',
     ui: (
@@ -301,13 +301,12 @@ const CASES: readonly Case[] = [
     root: byRole('radiogroup'),
   })),
   {
-    name: 'the dense choice with one option disabled and why',
+    name: 'the choice with one option disabled and why',
     pattern: 'radio-group',
     ui: (
       <Chosen>
         {(value, set) => (
           <Choice
-            size="dense"
             label="Key"
             value={value}
             onChange={set}
@@ -328,7 +327,7 @@ const CASES: readonly Case[] = [
         <Chosen>
           {(value, set) => (
             <Choice
-              field="under"
+              field
               setting="practice.key"
               info="The key each round starts in."
               label="Key"
@@ -669,7 +668,6 @@ function Tempo() {
   const [value, setValue] = useState(90)
   return (
     <Stepper
-      typed
       label="Tempo"
       value={value}
       min={40}

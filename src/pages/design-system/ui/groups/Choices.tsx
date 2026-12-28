@@ -1,16 +1,6 @@
 import { cn } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import {
-  Checkbox,
-  Choice,
-  ColourChoice,
-  PAINT,
-  PAINTS,
-  type Paint,
-  Picker,
-  Slider,
-  Stepper,
-} from '@piano/ui'
+import { Checkbox, Choice, PAINT, PAINTS, type Paint, Picker, Slider, Stepper } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
@@ -33,7 +23,7 @@ export function Choices() {
             <Choice label={t('words.hands')} options={hands} value={value} onChange={set} />
           )}
         </Live>
-        {(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look) => (
+        {(['segments', 'chips', 'tiles', 'rows'] as const).map((look) => (
           <Live key={look} start={FIRST} wide title={t(`looks.${look}`)}>
             {(value, set) => (
               <Choice
@@ -73,15 +63,14 @@ export function Choices() {
             )}
           </Live>
         ))}
-      </Specimen>
-      <Specimen name="ColourChoice">
-        <Live start={COLOUR} wide>
+        <Live start={COLOUR} wide title={t('looks.swatches')}>
           {(value, set) => (
-            <ColourChoice
+            <Choice
+              look="swatches"
               label={t('words.colour')}
               value={value}
               onChange={set}
-              colours={PAINTS.map((paint) => ({
+              options={PAINTS.map((paint) => ({
                 value: paint,
                 label: common(`style.paints.${paint}`),
                 swatch: cn(PAINT[paint].full, PAINT[paint].onFull),
@@ -204,16 +193,15 @@ export function Choices() {
             <Stepper label={t('words.bars')} value={value} min={1} max={16} onChange={set} />
           )}
         </Live>
-        <Live start={96} title={t('shows.typed')}>
+        <Live start={60} title={t('shows.inWords')}>
           {(value, set) => (
             <Stepper
-              typed
-              label={t('words.tempo')}
+              label={t('words.volume')}
               value={value}
-              min={30}
-              max={240}
-              decrease={t('words.slower')}
-              increase={t('words.faster')}
+              min={0}
+              max={100}
+              step={10}
+              format={percent}
               onChange={set}
             />
           )}

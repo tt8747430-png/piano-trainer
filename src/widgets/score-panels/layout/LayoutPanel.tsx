@@ -1,10 +1,4 @@
-import {
-  useState,
-  type ChangeEvent,
-  type ComponentProps,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { useSearch } from '@tanstack/react-router'
 import { CueFields } from './CueFields'
 import { GraduationCap, Plus } from 'lucide-react'
@@ -345,17 +339,6 @@ function NumberSlider({
           if (next !== value) onChange(next)
         }}
       />
-    </div>
-  )
-}
-
-function TitledSegmented<V extends string>(props: ComponentProps<typeof Choice<V>>) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span aria-hidden className="font-semibold">
-        {props.label}
-      </span>
-      <Choice {...props} />
     </div>
   )
 }
@@ -844,7 +827,8 @@ export function LayoutPanel() {
   ) => {
     const label: `layout.chordPrint.${keyof ChordPrint}` = `layout.chordPrint.${part}`
     return (
-      <TitledSegmented
+      <Choice
+        field
         label={t(label)}
         value={layout.chordPrint[part]}
         options={choices.map((each) => ({
@@ -970,7 +954,8 @@ export function LayoutPanel() {
               value={layout.systemSpace}
               onChange={(systemSpace) => set({ systemSpace })}
             />
-            <TitledSegmented
+            <Choice
+              field
               label={t('layout.systemDividers')}
               value={layout.systemDividers}
               options={SYSTEM_DIVIDERS.map((each) => ({
@@ -1025,7 +1010,8 @@ export function LayoutPanel() {
           }),
           <>
             {(['first', 'later'] as const).map((system) => (
-              <TitledSegmented
+              <Choice
+                field
                 key={system}
                 label={t(`layout.staffNames.${system}`)}
                 value={layout.staffNames[system]}
@@ -1091,7 +1077,8 @@ export function LayoutPanel() {
               }))}
               onChange={(barNumbers) => set({ barNumbers })}
             />
-            <TitledSegmented
+            <Choice
+              field
               label={t('layout.barNumberFrame')}
               value={layout.barNumberFrame}
               options={BAR_NUMBER_FRAMES.map((each) => ({
@@ -1121,7 +1108,8 @@ export function LayoutPanel() {
           draft.notation?.voiceStems ? t('layout.stemsChanged') : t('layout.stemsStandard'),
           <>
             {NOTE_VOICES.map((voice) => (
-              <TitledSegmented
+              <Choice
+                field
                 key={voice}
                 label={t('layout.voiceStem', { n: voice })}
                 value={draft.notation?.voiceStems?.[voice] ?? standardStem(voice)}
@@ -1137,7 +1125,8 @@ export function LayoutPanel() {
         {fold(
           'voiceRests',
           t(`layout.voiceRestChoices.${layout.voiceRests}`),
-          <TitledSegmented
+          <Choice
+            field
             label={t('layout.groups.voiceRests')}
             value={layout.voiceRests}
             options={VOICE_RESTS.map((each) => ({
@@ -1200,7 +1189,8 @@ export function LayoutPanel() {
         {fold(
           'answers',
           t(`layout.answerWays.${layout.answers}`),
-          <TitledSegmented
+          <Choice
+            field
             label={t('layout.answers')}
             value={layout.answers}
             options={ANSWER_WAYS.map((each) => ({
@@ -1215,7 +1205,8 @@ export function LayoutPanel() {
         {fold(
           'pitch',
           t(`layout.pitches.${layout.pitch}`),
-          <TitledSegmented
+          <Choice
+            field
             label={t('layout.groups.pitch')}
             value={layout.pitch}
             options={PITCHES.map((each) => ({ value: each, label: t(`layout.pitches.${each}`) }))}
@@ -1345,7 +1336,8 @@ export function LayoutPanel() {
           'chords',
           list(printedChords(layout.chordPrint)),
           <>
-            <TitledSegmented
+            <Choice
+              field
               label={t('layout.chordPlace')}
               value={layout.chordPlace}
               options={CHORD_PLACES.map((each) => ({
@@ -1354,7 +1346,8 @@ export function LayoutPanel() {
               }))}
               onChange={(chordPlace) => set({ chordPlace })}
             />
-            <TitledSegmented
+            <Choice
+              field
               label={t('layout.chordAlign')}
               value={layout.chordAlign}
               options={CHORD_ALIGNS.map((each) => ({
@@ -1374,7 +1367,8 @@ export function LayoutPanel() {
           'lyrics',
           t(`layout.lyricsPlaceChoices.${layout.lyricsPlace}`),
           <>
-            <TitledSegmented
+            <Choice
+              field
               label={t('layout.lyricsPlace')}
               value={layout.lyricsPlace}
               options={LYRICS_PLACES.map((each) => ({

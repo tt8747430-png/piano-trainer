@@ -34,7 +34,6 @@ interface Look {
   tone?: ButtonTone
   size?: ButtonSize
   wide?: boolean
-  wraps?: boolean
 }
 
 type NamedHere = 'aria-label' | 'aria-pressed' | 'aria-busy' | 'children'
@@ -58,7 +57,7 @@ type Go = {
 export type ButtonProps = Named & Look & (Press | Go)
 
 function lookOf(
-  { children, label, tone, size = 'default', wide = false, wraps = false }: LookProps,
+  { children, label, tone, size = 'default', wide = false }: LookProps,
   place: ButtonPlace,
   {
     pressed = false,
@@ -74,7 +73,7 @@ function lookOf(
   return {
     variant: face.variant,
     size: words ? (large ? 'lg' : 'default') : large ? 'icon-lg' : 'icon',
-    className: cn(buttonShape({ place, main, words, wide, wraps }), face.className),
+    className: cn(buttonShape({ place, main, words, wide }), face.className),
     main,
     tip,
   } as const
@@ -137,7 +136,6 @@ function PressFace({
   tone,
   size,
   wide,
-  wraps,
   pressed,
   pressedTone,
   waiting = false,
@@ -150,7 +148,7 @@ function PressFace({
   const place = use(ButtonPlaceContext)
   const reasonId = useId()
   const off = disabled || Boolean(reason)
-  const look = lookOf({ children, label, tone, size, wide, wraps }, place, {
+  const look = lookOf({ children, label, tone, size, wide }, place, {
     pressed,
     pressedTone,
     off,
@@ -201,14 +199,13 @@ function LinkFace({
   tone,
   size,
   wide,
-  wraps,
   render,
   title,
   className,
   ...native
 }: LookProps & Go) {
   const place = use(ButtonPlaceContext)
-  const look = lookOf({ children, label, tone, size, wide, wraps }, place, {})
+  const look = lookOf({ children, label, tone, size, wide }, place, {})
   const link = useRender({
     defaultTagName: 'a',
     render,

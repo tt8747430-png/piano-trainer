@@ -38,11 +38,7 @@ export function PlaylistEditPanel({
         maxLength={PLAYLIST_NAME_MAX}
         onChange={(name) => onChange({ ...value, name })}
       />
-      <CoverFields
-        parts="colour"
-        look={value.look}
-        onChange={(look) => onChange({ ...value, look })}
-      />
+      <CoverFields colourOnly look={value.look} onChange={(look) => onChange({ ...value, look })} />
     </form>
   )
 }

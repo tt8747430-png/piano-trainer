@@ -12,8 +12,7 @@ export interface Option<V extends OptionValue> {
   readonly short?: string
   readonly reason?: string | undefined
   readonly count?: number
-  readonly more?: ReactNode
-  readonly open?: boolean
+  readonly swatch?: string
 }
 
 export function optionName(option: Option<OptionValue>): string | undefined {

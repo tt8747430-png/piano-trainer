@@ -154,7 +154,7 @@ export function NewLearnItemSheet({
       ) : null}
       {kind === 'course' ? (
         <Group surface="bare" tag="h3" title={t('personal.cover')}>
-          <CoverFields look={look} onChange={setLook} parts="cover-colour" />
+          <CoverFields look={look} onChange={setLook} colourOnly />
         </Group>
       ) : null}
     </Dialog>

@@ -276,7 +276,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
             />
             <Button
               tone="outline"
-              wraps
+              className="button-wraps"
               render={
                 <Link
                   to="/practice/progressions/line"

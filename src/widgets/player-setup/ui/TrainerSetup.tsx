@@ -36,7 +36,7 @@ import {
   scaleKindsIn,
   type Midi,
 } from '@piano/music'
-import { Picker, Row, Choice, Group, Field, Toolbar, Button } from '@piano/ui'
+import { Picker, Row, Choice, Group, Toolbar, Button } from '@piano/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'
@@ -125,31 +125,34 @@ export function TrainerSetup({
 
       <SetupGroup title={t('quiz:setup.options')}>
         {drill === 'flashcards' ? (
-          <Field label={t('quiz:show.label')}>
-            <Choice
-              label={t('quiz:show.label')}
-              value={view.show ?? 'name'}
-              options={trainer.sides.map((side) => ({
-                value: side,
-                label: t(`quiz:show.${side}`),
-              }))}
-              onChange={(show) => onChange({ show: show === 'name' ? undefined : show })}
-            />
-          </Field>
+          <Choice
+            field
+            label={t('quiz:show.label')}
+            value={view.show ?? 'name'}
+            options={trainer.sides.map((side) => ({
+              value: side,
+              label: t(`quiz:show.${side}`),
+            }))}
+            onChange={(show) => onChange({ show: show === 'name' ? undefined : show })}
+          />
         ) : null}
         {levels.length > 0 ? (
-          <Field label={t('quiz:level')} layout="beside">
-            <Picker
-              label={t('quiz:level')}
-              look="bare"
-              className="min-w-0 max-w-full sm:max-w-80"
-              value={level}
-              options={levels}
-              onChange={(next) =>
-                onChange({ level: next === trainer.levels[0] ? undefined : next })
-              }
-            />
-          </Field>
+          <Row
+            as="static"
+            title={t('quiz:level')}
+            control={
+              <Picker
+                label={t('quiz:level')}
+                look="bare"
+                className="min-w-0 max-w-full sm:max-w-80"
+                value={level}
+                options={levels}
+                onChange={(next) =>
+                  onChange({ level: next === trainer.levels[0] ? undefined : next })
+                }
+              />
+            }
+          />
         ) : null}
         {fields.has('chords') ? (
           <ListSheetRow
@@ -216,19 +219,18 @@ export function TrainerSetup({
           />
         ) : null}
         {fields.has('ways') && drill === 'ear' ? (
-          <Field label={t('quiz:choice.ways')} layout="beside">
-            <Choice
-              look="chips"
-              multiple
-              label={t('quiz:choice.ways')}
-              value={listOf('ways')}
-              options={CUSTOM_CHOICES.ways.map((way) => ({
-                value: way,
-                label: t(`quiz:ways.${way}`),
-              }))}
-              onChange={(chosen) => write('ways', chosen)}
-            />
-          </Field>
+          <Choice
+            field
+            look="chips"
+            multiple
+            label={t('quiz:choice.ways')}
+            value={listOf('ways')}
+            options={CUSTOM_CHOICES.ways.map((way) => ({
+              value: way,
+              label: t(`quiz:ways.${way}`),
+            }))}
+            onChange={(chosen) => write('ways', chosen)}
+          />
         ) : null}
         {fields.has('scales') ? (
           <ListSheetRow
@@ -263,18 +265,23 @@ export function TrainerSetup({
         ) : null}
         {fields.has('range')
           ? (['from', 'to'] as const).map((end) => (
-              <Field key={end} label={t(`quiz:choice.${end}`)} layout="beside">
-                <Picker
-                  label={t(`quiz:choice.${end}`)}
-                  look="bare"
-                  value={view[end] ?? whiteKeyText(NOTE_RANGE[end])}
-                  groups={WHITE_KEYS.map(({ octave, keys }) => ({
-                    label: String(octave),
-                    options: keys.map(({ text }) => ({ value: text, label: text })),
-                  }))}
-                  onChange={(value) => onChange({ [end]: value })}
-                />
-              </Field>
+              <Row
+                as="static"
+                key={end}
+                title={t(`quiz:choice.${end}`)}
+                control={
+                  <Picker
+                    label={t(`quiz:choice.${end}`)}
+                    look="bare"
+                    value={view[end] ?? whiteKeyText(NOTE_RANGE[end])}
+                    groups={WHITE_KEYS.map(({ octave, keys }) => ({
+                      label: String(octave),
+                      options: keys.map(({ text }) => ({ value: text, label: text })),
+                    }))}
+                    onChange={(value) => onChange({ [end]: value })}
+                  />
+                }
+              />
             ))
           : null}
         {fields.has('descending') ? (
@@ -301,38 +308,40 @@ export function TrainerSetup({
             onCheckedChange={(on) => onChange({ arpeggio: on || undefined })}
           />
         ) : null}
-        <Field label={t('quiz:rounds.label')} layout="beside">
-          <div className="w-44">
-            <Choice
-              label={t('quiz:rounds.label')}
-              value={view.rounds}
-              options={ROUNDS.map((rounds) =>
-                rounds === 0
-                  ? { value: rounds, label: '∞', title: t('quiz:rounds.untilStopped') }
-                  : { value: rounds, label: String(rounds) },
-              )}
-              onChange={(rounds) => onChange({ rounds })}
-            />
-          </div>
-        </Field>
+        <Choice
+          field
+          label={t('quiz:rounds.label')}
+          value={view.rounds}
+          options={ROUNDS.map((rounds) =>
+            rounds === 0
+              ? { value: rounds, label: '∞', title: t('quiz:rounds.untilStopped') }
+              : { value: rounds, label: String(rounds) },
+          )}
+          onChange={(rounds) => onChange({ rounds })}
+        />
       </SetupGroup>
 
       <SetupGroup title={t('quiz:setup.timing')}>
-        <Field label={t('quiz:timing.limit')} info={t('quiz:timing.limitInfo')} layout="beside">
-          <Picker
-            label={t('quiz:timing.limit')}
-            look="bare"
-            value={view.limit ?? 0}
-            options={[
-              { value: 0, label: t('quiz:timing.off') },
-              ...TIME_LIMITS.map((limit) => ({
-                value: limit,
-                label: t('quiz:summary.seconds', { seconds: limit }),
-              })),
-            ]}
-            onChange={(limit) => onChange({ limit: limit === 0 ? undefined : limit })}
-          />
-        </Field>
+        <Row
+          as="static"
+          title={t('quiz:timing.limit')}
+          info={t('quiz:timing.limitInfo')}
+          control={
+            <Picker
+              label={t('quiz:timing.limit')}
+              look="bare"
+              value={view.limit ?? 0}
+              options={[
+                { value: 0, label: t('quiz:timing.off') },
+                ...TIME_LIMITS.map((limit) => ({
+                  value: limit,
+                  label: t('quiz:summary.seconds', { seconds: limit }),
+                })),
+              ]}
+              onChange={(limit) => onChange({ limit: limit === 0 ? undefined : limit })}
+            />
+          }
+        />
         <Row
           as="switch"
           setting="trainer.autoNext"

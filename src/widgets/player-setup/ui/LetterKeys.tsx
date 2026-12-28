@@ -14,7 +14,7 @@ export function LetterKeys() {
   const letters = useSettings(selectEditorLetters)
   return (
     <Choice
-      field="under"
+      field
       label={t('view.letters.label')}
       setting="editorLetters"
       value={letters}

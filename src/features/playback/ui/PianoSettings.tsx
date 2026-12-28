@@ -123,7 +123,7 @@ function OneOf<Value extends string>({
   const choice = { label, value, options, disabled, onChange }
   const marked = setting === undefined ? {} : { setting }
   return surface === 'sheet' ? (
-    <Choice field="under" {...marked} {...choice} />
+    <Choice field {...marked} {...choice} />
   ) : (
     <Row
       as="static"
@@ -202,7 +202,7 @@ function RangeSettings<R extends string>({
   return (
     <Group>
       <Choice
-        field="under"
+        field
         label={t('pianoSheet.range')}
         value={value}
         options={options}

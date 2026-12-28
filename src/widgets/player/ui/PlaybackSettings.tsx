@@ -331,7 +331,7 @@ function ChoiceField({ choice }: { choice: PlayerBarChoice }) {
   if (!phone || choice.options.length > SIDE_BY_SIDE) return <ChoiceRow choice={choice} />
   return (
     <Choice
-      field="under"
+      field
       label={choice.label}
       info={choice.info}
       value={chosenOf(choice)?.value ?? null}

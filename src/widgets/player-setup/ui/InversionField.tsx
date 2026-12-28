@@ -61,18 +61,18 @@ export function InversionField() {
           }}
         />
       </Field>
-      <Field label={t('music:position.voicing.label')} info={t('music:position.voicing.info')}>
-        <Choice
-          label={t('music:position.voicing.label')}
-          value={figures.nearest ? 'led' : 'block'}
-          disabled={!follows}
-          options={(['led', 'block'] as const).map((voicing) => ({
-            value: voicing,
-            label: t(`music:position.voicing.${voicing}`),
-          }))}
-          onChange={(voicing) => onFigures({ nearest: voicing === 'led' ? undefined : false })}
-        />
-      </Field>
+      <Choice
+        field
+        info={t('music:position.voicing.info')}
+        label={t('music:position.voicing.label')}
+        value={figures.nearest ? 'led' : 'block'}
+        disabled={!follows}
+        options={(['led', 'block'] as const).map((voicing) => ({
+          value: voicing,
+          label: t(`music:position.voicing.${voicing}`),
+        }))}
+        onChange={(voicing) => onFigures({ nearest: voicing === 'led' ? undefined : false })}
+      />
     </>
   )
 }

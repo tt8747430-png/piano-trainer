@@ -16,7 +16,6 @@ import {
   Sheet,
   Stepper,
   ScreenHeader,
-  Field,
   Button,
   Badge,
 } from '@piano/ui'
@@ -262,20 +261,19 @@ export function RunLayout({
         }
       >
         <div className="flex flex-col gap-6">
-          <Field label={t('player:pace.title')}>
-            <Choice
-              label={t('player:pace.title')}
-              value={view.mode}
-              options={[
-                { value: 'listen', label: t('player:practiceSheet.play') },
-                { value: 'wait', label: t('player:playerBar.wait') },
-                { value: 'rhythm', label: t('player:modes.rhythm.name') },
-              ]}
-              onChange={(mode) =>
-                mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
-              }
-            />
-          </Field>
+          <Choice
+            field
+            label={t('player:pace.title')}
+            value={view.mode}
+            options={[
+              { value: 'listen', label: t('player:practiceSheet.play') },
+              { value: 'wait', label: t('player:playerBar.wait') },
+              { value: 'rhythm', label: t('player:modes.rhythm.name') },
+            ]}
+            onChange={(mode) =>
+              mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
+            }
+          />
           {setup}
           <Group>
             <Row

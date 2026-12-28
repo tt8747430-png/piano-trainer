@@ -151,7 +151,7 @@ export function RunView({
         <Group label={t('practice:scales.settings')}>
           {run.fingerings.length > 1 ? (
             <Choice
-              field="under"
+              field
               label={t('practice:scales.fingering.label')}
               value={run.fingering}
               options={run.fingerings.map((value) => ({
@@ -274,7 +274,6 @@ export function RunView({
             <div className="flex justify-center">
               <Stepper
                 label={t('practice:scales.tempo')}
-                wide
                 value={scale.tempo}
                 min={TEMPO_STEPS.min}
                 max={TEMPO_STEPS.max}

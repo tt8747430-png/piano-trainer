@@ -44,7 +44,7 @@ export function Buttons() {
         </Show>
         <Show title={t('shows.wraps')}>
           <div className="w-44">
-            <Button wraps tone="outline">
+            <Button className="button-wraps" tone="outline">
               {t('words.offlineDetail')}
             </Button>
           </div>

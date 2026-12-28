@@ -587,7 +587,6 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             </div>
             <div className="basis-full @xl:basis-auto">
               <Choice
-                size="dense"
                 label={t('properties.show')}
                 value={activeOnly ? 'active' : 'all'}
                 options={[
@@ -602,7 +601,6 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
         {now.chosen && now.marked && now.nudgeable ? (
           <div className="basis-full @xl:basis-auto">
             <Choice
-              size="dense"
               label={t('properties.scope')}
               value={now.scope}
               options={[

@@ -21,18 +21,21 @@ interface StepperProps {
   step?: number
   format?: (value: number) => ReactNode
   typed?: boolean
-  wide?: boolean
   onChange: (value: number) => void
   decrease?: string
   increase?: string
 }
 
-export function Stepper({ typed = false, ...props }: StepperProps) {
+export function Stepper({ typed, ...props }: StepperProps) {
   const { t } = useTranslation('common')
   const less = props.decrease ?? t('stepper.decrease', { label: props.label })
   const more = props.increase ?? t('stepper.increase', { label: props.label })
   const named = { ...props, less, more }
-  return typed ? <TypedNumber {...named} /> : <ShownNumber {...named} />
+  return (typed ?? props.format === undefined) ? (
+    <TypedNumber {...named} />
+  ) : (
+    <ShownNumber {...named} />
+  )
 }
 
 type Named = Omit<StepperProps, 'typed' | 'decrease' | 'increase'> & { less: string; more: string }
@@ -44,7 +47,6 @@ function ShownNumber({
   max,
   step = 1,
   format = String,
-  wide = false,
   onChange,
   less,
   more,
@@ -71,8 +73,7 @@ function ShownNumber({
         aria-live="polite"
         className={cn(
           VALUE,
-          'px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1',
-          wide ? 'min-w-24' : 'min-w-16',
+          'min-w-24 px-2 whitespace-nowrap large-text:min-w-0 large-text:flex-1',
         )}
       >
         {format(value)}
@@ -82,18 +83,7 @@ function ShownNumber({
   )
 }
 
-function TypedNumber({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  format,
-  wide = false,
-  onChange,
-  less,
-  more,
-}: Named) {
+function TypedNumber({ label, value, min, max, step = 1, format, onChange, less, more }: Named) {
   const said = useId()
   const { field } = useTypedNumber({ value, min, max, step, onChange })
   return (
@@ -106,7 +96,7 @@ function TypedNumber({
           aria-label={label}
           aria-describedby={format ? said : undefined}
           enterKeyHint="done"
-          className={cn(VALUE, 'h-9 w-16 min-w-0 bg-transparent px-0 outline-none', wide && 'w-24')}
+          className={cn(VALUE, 'h-9 w-16 min-w-0 bg-transparent px-0 outline-none')}
         />
         <NumberField.Increment aria-label={more} className={BUTTON}>
           <Plus aria-hidden />

@@ -106,7 +106,7 @@ export function CourseSettingsWindow({
             </Group>
             <Group surface="bare" title={t('personal.cover')}>
               <CoverFields
-                parts="cover-colour"
+                colourOnly
                 look={course.look}
                 onChange={(look) => editing.setLook(course.id, look)}
               />

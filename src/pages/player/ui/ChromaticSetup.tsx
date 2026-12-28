@@ -10,7 +10,7 @@ import {
   qualitySuffix,
   type ChordQuality,
 } from '@piano/music'
-import { Picker, Choice, Field } from '@piano/ui'
+import { Picker, Choice } from '@piano/ui'
 import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
@@ -51,17 +51,16 @@ export function ChromaticSetup({
         value={choice.root}
         onChange={(root) => onChange({ root: noteParam(root) })}
       />
-      <Field label={t('player:direction')}>
-        <Choice
-          label={t('player:direction')}
-          value={choice.direction}
-          options={CHROMATIC_DIRECTIONS.map((direction) => ({
-            value: direction,
-            label: t(`player:directions.${direction}`),
-          }))}
-          onChange={(direction) => onChange({ direction })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('player:direction')}
+        value={choice.direction}
+        options={CHROMATIC_DIRECTIONS.map((direction) => ({
+          value: direction,
+          label: t(`player:directions.${direction}`),
+        }))}
+        onChange={(direction) => onChange({ direction })}
+      />
     </>
   )
 }

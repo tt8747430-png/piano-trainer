@@ -268,7 +268,6 @@ function UpTo({
         {t('tempoPicker.upTo')}
       </span>
       <Stepper
-        typed
         value={upTo}
         min={mark + 1}
         max={high}

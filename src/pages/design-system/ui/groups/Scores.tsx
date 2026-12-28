@@ -267,10 +267,7 @@ export function Scores() {
           {(look, set) => <CoverFields look={look} onChange={set} />}
         </Live>
         <Live start={LOOK} wide title={t('shows.colourOnly')}>
-          {(look, set) => <CoverFields parts="colour" look={look} onChange={set} />}
-        </Live>
-        <Live start={LOOK} wide title={t('shows.coverColours')}>
-          {(look, set) => <CoverFields parts="cover-colour" look={look} onChange={set} />}
+          {(look, set) => <CoverFields colourOnly look={look} onChange={set} />}
         </Live>
       </Specimen>
       <Specimen name="ItemPicture">

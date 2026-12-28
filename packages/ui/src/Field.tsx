@@ -20,16 +20,9 @@ import {
 import { Textarea } from './primitives/textarea'
 import { useRowSurface } from './row-surface'
 
-const LAYOUTS = {
-  under: 'flex flex-col gap-2',
-  beside:
-    'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 *:not-first:w-auto *:not-first:max-w-full',
-} as const
-
 interface LabelledControlProps {
   label: string
   info?: ReactNode
-  layout?: keyof typeof LAYOUTS
   setting?: string | undefined
   className?: string
   children: ReactNode
@@ -42,7 +35,6 @@ function LabelledControl({
   info,
   note,
   error,
-  layout = 'under',
   inset,
   setting,
   className,
@@ -60,7 +52,11 @@ function LabelledControl({
     <div
       data-slot="field"
       data-setting={setting}
-      className={cn('min-w-0', LAYOUTS[layout], (inset ?? inRows) && 'py-3 ps-4 pe-3', className)}
+      className={cn(
+        'flex min-w-0 flex-col gap-2',
+        (inset ?? inRows) && 'py-3 ps-4 pe-3',
+        className,
+      )}
     >
       {labelHidden ? null : (
         <span className="flex min-w-0 items-center gap-2">
@@ -147,13 +143,8 @@ const EMAIL = {
 
 type TextBoxProps = {
   label: string
-  labelHidden?: boolean
   value: string
   onChange: (value: string) => void
-  bare?: keyof typeof BARE
-  info?: ReactNode
-  note?: string | undefined
-  error?: string | undefined
   ref?: (node: TextElement | null) => void
   onFocus?: (event: FocusEvent<TextElement>) => void
   onBlur?: (event: FocusEvent<TextElement>) => void
@@ -161,12 +152,30 @@ type TextBoxProps = {
   className?: string
   children?: never
 } & (
-  | { rows: number; holds?: 'text' | 'chart'; type?: undefined }
   | {
+      bare: keyof typeof BARE
+      labelHidden?: undefined
+      info?: undefined
+      note?: undefined
+      error?: undefined
       rows?: undefined
-      holds?: Exclude<keyof typeof HOLDS, 'chart'>
-      type?: 'text' | 'email' | 'password' | 'url'
+      holds?: undefined
+      type?: undefined
     }
+  | ({
+      bare?: undefined
+      labelHidden?: boolean
+      info?: ReactNode
+      note?: string | undefined
+      error?: string | undefined
+    } & (
+      | { rows: number; holds?: 'text' | 'chart'; type?: undefined }
+      | {
+          rows?: undefined
+          holds?: Exclude<keyof typeof HOLDS, 'chart'>
+          type?: 'text' | 'email' | 'password' | 'url'
+        }
+    ))
 ) &
   Pick<
     ComponentProps<'input'>,

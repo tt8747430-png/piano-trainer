@@ -212,7 +212,7 @@ function PrintedChoice({
         <Group>
           {named.map((part) => (
             <Choice
-              field="under"
+              field
               key={part.part}
               label={part.name}
               value={concert.has(part.part) ? 'concert' : 'written'}
@@ -264,7 +264,7 @@ function MidiChoice({
           }
         />
         <Choice
-          field="under"
+          field
           label={t('import.midi.quantize')}
           value={choice.quantize}
           options={MIDI_QUANTIZE.map((quantize) => ({

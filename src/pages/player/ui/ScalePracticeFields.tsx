@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExerciseChoice } from '@/entities/exercise'
 import type { Hand, Hands } from '@piano/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
-import { Group, Picker, Row, Choice, Field } from '@piano/ui'
+import { Group, Picker, Row, Choice } from '@piano/ui'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
 
@@ -34,14 +34,13 @@ export function ScalePracticeFields({
   const playing = HANDS.filter((hand) => hands === 'both' || hands === hand)
   return (
     <>
-      <Field label={t('player:scalePractice.hands')}>
-        <Choice
-          options={paintedHands}
-          label={t('player:scalePractice.hands')}
-          value={hands}
-          onChange={player.setHands}
-        />
-      </Field>
+      <Choice
+        field
+        options={paintedHands}
+        label={t('player:scalePractice.hands')}
+        value={hands}
+        onChange={player.setHands}
+      />
       <div className="flex flex-wrap gap-2">
         {playing.map((hand) => {
           const asked = choice[OCTAVE_FIELD[hand]]
@@ -72,20 +71,17 @@ export function ScalePracticeFields({
           onCheckedChange={player.setClick}
         />
       </Group>
-      <Field
-        label={t('player:scalePractice.rest.label')}
+      <Choice
+        field
         info={t('player:scalePractice.rest.info')}
-      >
-        <Choice
-          label={t('player:scalePractice.rest.label')}
-          value={player.rest}
-          options={RESTS.map((beats) => ({
-            value: beats,
-            label: beats === 0 ? t('player:scalePractice.rest.none') : String(beats),
-          }))}
-          onChange={player.setRest}
-        />
-      </Field>
+        label={t('player:scalePractice.rest.label')}
+        value={player.rest}
+        options={RESTS.map((beats) => ({
+          value: beats,
+          label: beats === 0 ? t('player:scalePractice.rest.none') : String(beats),
+        }))}
+        onChange={player.setRest}
+      />
     </>
   )
 }

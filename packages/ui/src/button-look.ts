@@ -122,9 +122,6 @@ const STACKED =
 
 const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
-const WRAPS =
-  'h-auto min-h-11 max-w-full py-2 whitespace-normal min-w-0 shrink text-start text-balance hyphens-long-words wrap-break-word'
-
 const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
 
 export function buttonShape({
@@ -132,13 +129,11 @@ export function buttonShape({
   main,
   words,
   wide,
-  wraps,
 }: {
   place: ButtonPlace
   main: boolean
   words: boolean
   wide: boolean
-  wraps: boolean
 }): string {
   switch (place) {
     case 'header':
@@ -169,6 +164,6 @@ export function buttonShape({
         words ? cn('h-11', PLAYER_WORDS) : 'h-11 w-11 min-w-6 shrink',
       )
     default:
-      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wraps && WRAPS, wide && WIDE)
+      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wide && WIDE)
   }
 }

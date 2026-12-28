@@ -73,18 +73,17 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           )
         })}
       </Group>
-      <Field label={t('chordPlayer.settings.keyboard')}>
-        <Choice
-          look="rows"
-          label={t('chordPlayer.settings.keyboard')}
-          value={settings.sound}
-          options={KEYBOARD_SOUNDS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.sounds.${value}`),
-          }))}
-          onChange={(sound) => hand.setBand({ sound })}
-        />
-      </Field>
+      <Choice
+        field
+        look="rows"
+        label={t('chordPlayer.settings.keyboard')}
+        value={settings.sound}
+        options={KEYBOARD_SOUNDS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.sounds.${value}`),
+        }))}
+        onChange={(sound) => hand.setBand({ sound })}
+      />
       <Field label={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
@@ -104,17 +103,17 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
             ))}
         </div>
       </Field>
-      <Field label={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
-        <Choice
-          label={t('chordPlayer.settings.voicing')}
-          value={prefs.voicing}
-          options={PROGRESSION_VOICINGS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.voicings.${value}`),
-          }))}
-          onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
-        />
-      </Field>
+      <Choice
+        field
+        setting="chordPlayer.voicing"
+        label={t('chordPlayer.settings.voicing')}
+        value={prefs.voicing}
+        options={PROGRESSION_VOICINGS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.voicings.${value}`),
+        }))}
+        onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
+      />
     </div>
   )
 }
@@ -133,40 +132,38 @@ export function ChartBody({
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
-      <Field label={t('chordPlayer.settings.showAs')}>
-        <Choice
-          label={t('chordPlayer.settings.showAs')}
-          value={show}
-          options={CHORD_SHOWS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.shows.${value}`),
-          }))}
-          onChange={onShow}
-        />
-      </Field>
-      <Field label={t('chordPlayer.settings.time')}>
-        <Choice
-          label={t('chordPlayer.settings.time')}
-          value={hand.sheet.meter}
-          options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
-          onChange={(meter: SheetMeter) => {
-            if (meter === hand.sheet.meter) return
-            hand.edit((sheet) => relayMeter(sheet, meter))
-            sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
-          }}
-        />
-      </Field>
-      <Field label={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
-        <Choice
-          label={t('chordPlayer.settings.writtenAs')}
-          value={prefs.names}
-          options={PROGRESSION_NAMES.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.names.${value}`),
-          }))}
-          onChange={(names) => setChordPlayer(settingsStore, { names })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('chordPlayer.settings.showAs')}
+        value={show}
+        options={CHORD_SHOWS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.shows.${value}`),
+        }))}
+        onChange={onShow}
+      />
+      <Choice
+        field
+        label={t('chordPlayer.settings.time')}
+        value={hand.sheet.meter}
+        options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
+        onChange={(meter: SheetMeter) => {
+          if (meter === hand.sheet.meter) return
+          hand.edit((sheet) => relayMeter(sheet, meter))
+          sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
+        }}
+      />
+      <Choice
+        field
+        setting="chordPlayer.names"
+        label={t('chordPlayer.settings.writtenAs')}
+        value={prefs.names}
+        options={PROGRESSION_NAMES.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.names.${value}`),
+        }))}
+        onChange={(names) => setChordPlayer(settingsStore, { names })}
+      />
     </div>
   )
 }
@@ -291,7 +288,7 @@ export function PlaybackBody({
         }
       />
       <Choice
-        field="under"
+        field
         label={t('chordPlayer.settings.countIn')}
         value={settings.countIn}
         options={COUNT_INS.map((bars) => ({

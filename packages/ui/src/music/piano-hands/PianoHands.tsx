@@ -176,7 +176,6 @@ export function PianoHands({
           )}
         >
           <Choice
-            size="dense"
             label={t('pianoSheet.angle')}
             value={input.angle ?? 'seat'}
             options={CAMERA_ANGLES.map((value) => ({

@@ -69,7 +69,7 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
       }
     >
       <CoverFields
-        parts="cover-colour"
+        colourOnly
         look={course.look}
         onChange={(look) => onChange({ ...course, look })}
       />

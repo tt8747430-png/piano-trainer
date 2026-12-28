@@ -37,7 +37,6 @@ import {
 } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
-import { EndRow } from './EndRow'
 
 const OPENING_BARS = 4
 const TEMPO_STEP = 4
@@ -171,53 +170,49 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               />
             ) : null}
             {exercise.options.bothHands ? null : (
-              <EndRow label={t('practice:exercisePage.hands')}>
-                <Choice
-                  options={handsOptions}
-                  label={t('practice:exercisePage.hands')}
-                  value={hands}
-                  onChange={(each) => setSearch({ hands: each })}
-                />
-              </EndRow>
+              <Choice
+                field
+                options={handsOptions}
+                label={t('practice:exercisePage.hands')}
+                value={hands}
+                onChange={(each) => setSearch({ hands: each })}
+              />
             )}
             {exercise.fields.rhythm ? (
-              <EndRow label={t('player:exercise.rhythm.label')} width="wide">
-                <Choice
-                  label={t('player:exercise.rhythm.label')}
-                  value={choice.rhythm}
-                  options={HANON_RHYTHMS.map((each) => ({
-                    value: each,
-                    label: t(`player:exercise.rhythm.${each}`),
-                  }))}
-                  onChange={(each) => setSearch({ rhythm: each === 'even' ? undefined : each })}
-                />
-              </EndRow>
+              <Choice
+                field
+                label={t('player:exercise.rhythm.label')}
+                value={choice.rhythm}
+                options={HANON_RHYTHMS.map((each) => ({
+                  value: each,
+                  label: t(`player:exercise.rhythm.${each}`),
+                }))}
+                onChange={(each) => setSearch({ rhythm: each === 'even' ? undefined : each })}
+              />
             ) : null}
             {exercise.options.oneKey ? null : (
-              <EndRow label={t('practice:exercisePage.order')}>
-                <Choice
-                  label={t('practice:exercisePage.order')}
-                  value={order ?? 'fifths'}
-                  options={(['fifths', 'chromatic'] as const).map((each) => ({
-                    value: each,
-                    label: t(`practice:exercisePage.orders.${each}`),
-                  }))}
-                  onChange={(each) => setSearch({ order: each === 'chromatic' ? each : undefined })}
-                />
-              </EndRow>
+              <Choice
+                field
+                label={t('practice:exercisePage.order')}
+                value={order ?? 'fifths'}
+                options={(['fifths', 'chromatic'] as const).map((each) => ({
+                  value: each,
+                  label: t(`practice:exercisePage.orders.${each}`),
+                }))}
+                onChange={(each) => setSearch({ order: each === 'chromatic' ? each : undefined })}
+              />
             )}
             {exercise.fields.octaves ? (
-              <EndRow label={t('practice:exercisePage.octaves')}>
-                <Choice
-                  label={t('practice:exercisePage.octaves')}
-                  value={choice.octaves}
-                  options={exercise.fields.octaves.map((each) => ({
-                    value: each,
-                    label: String(each),
-                  }))}
-                  onChange={(each) => setSearch({ octaves: each })}
-                />
-              </EndRow>
+              <Choice
+                field
+                label={t('practice:exercisePage.octaves')}
+                value={choice.octaves}
+                options={exercise.fields.octaves.map((each) => ({
+                  value: each,
+                  label: String(each),
+                }))}
+                onChange={(each) => setSearch({ octaves: each })}
+              />
             ) : null}
             <Row
               as="static"

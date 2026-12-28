@@ -56,7 +56,6 @@ export function KeyRing({
           {oneMode ? null : (
             <RingTools>
               <Choice
-                size="dense"
                 label={t('key.mode')}
                 value={minor ? 'minor' : 'major'}
                 options={(['major', 'minor'] as const).map((mode) => ({

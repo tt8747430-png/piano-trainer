@@ -215,7 +215,10 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           </span>
           {go ? (
             <div className="mt-4 flex">
-              <Button wide={!laptop} wraps={laptop} render={<StepLink step={go} />}>
+              <Button
+                {...(laptop ? { className: 'button-wraps' } : { wide: true })}
+                render={<StepLink step={go} />}
+              >
                 {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
               </Button>
             </div>
