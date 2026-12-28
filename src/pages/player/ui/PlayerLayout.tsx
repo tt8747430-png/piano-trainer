@@ -28,7 +28,7 @@ import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/se
 import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
-import { Piano } from '@/features/playback'
+import { Piano, type BarRange } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
@@ -132,6 +132,7 @@ export function PlayerLayout({
   annotating,
   onStaff,
   bestBefore = null,
+  weak,
   version,
   transpose,
   history,
@@ -146,6 +147,7 @@ export function PlayerLayout({
   transpose?: PlayerBarTranspose | undefined
   history?: SongHistory | null
   bestBefore?: number | null
+  weak?: readonly BarRange[]
   annotations?: readonly ScoreAnnotation[] | undefined
   annotating?: ReactNode
   onStaff?: ((staff: StaffId) => void) | undefined
@@ -612,6 +614,7 @@ export function PlayerLayout({
                           clock={practice.clock}
                           loop={player.loop}
                           washed={washed}
+                          weak={practice.state.playing ? undefined : weak}
                           fingers={player.fingers}
                           names={player.names}
                           positions={player.positions}

@@ -63,6 +63,7 @@ import {
   REMEMBERED_CHORDS,
   defaultKeyboard,
   detectLocale,
+  isPageFollow,
   isTextSize,
   isGridBars,
   isOtherHandLook,
@@ -424,6 +425,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     phoneLayout: isPhoneSheetView(saved.phoneLayout)
       ? saved.phoneLayout
       : DEFAULT_SCORE_VIEW.phoneLayout,
+    pageFollow: isPageFollow(saved.pageFollow) ? saved.pageFollow : DEFAULT_SCORE_VIEW.pageFollow,
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
     diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,

@@ -11,6 +11,7 @@ export const MARK_CLASS = {
   line: 'w-0.5 rounded-full bg-chosen-edge',
   playhead: 'w-0.5 rounded-full bg-key-played',
   loop: 'rounded-inner bg-loop/20',
+  weak: 'rounded-inner bg-destructive/15',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS

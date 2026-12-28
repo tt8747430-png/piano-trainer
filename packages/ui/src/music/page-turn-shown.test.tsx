@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { elementIn, elementsIn } from '../lib/elements'
-import { usePageTurn, type PageTurner } from './page-turn'
+import { PageFollowContext, usePageTurn, type PageTurner } from './page-turn'
 import { PageTurn } from './PageTurn'
 
 let turner: PageTurner | null = null
@@ -53,4 +53,28 @@ it('shows the next line while the last one plays, then turns to it where it stoo
   turner?.open(fourth)
   expect(fourth.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
   await expect.poll(() => layer?.hidden, { timeout: 3000 }).toBe(true)
+})
+
+it('scrolls the line being played to the top, with no page turn, when that is chosen', async () => {
+  const screen = await render(
+    <PageFollowContext value="scroll">
+      <Sheet />
+    </PageFollowContext>,
+  )
+  const view = screen.getByTestId('view').element()
+  const [first, second, third] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
+  const layer = elementIn(view, '[data-slot="page-turn"]', HTMLElement)
+  if (!first || !second || !third) throw new Error('no lines')
+  const top = (line: HTMLElement) =>
+    line.getBoundingClientRect().top - view.getBoundingClientRect().top
+  await expect.poll(() => turner).not.toBeNull()
+
+  turner?.open(first)
+  turner?.open(second)
+  expect(view.scrollTop).toBe(0)
+
+  turner?.open(third)
+  turner?.prepare(third, second)
+  expect(layer?.hidden).toBe(true)
+  await expect.poll(() => Math.round(top(third)), { timeout: 3000 }).toBe(12)
 })

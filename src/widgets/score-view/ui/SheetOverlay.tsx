@@ -7,6 +7,7 @@ import type { ScoreAnnotation } from '@piano/music/notation'
 import { barsBand, Playhead, ScoreMark, type Picked, type ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
+import { WeakZone } from './WeakZone'
 import { LoopBand } from './LoopBand'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
@@ -24,6 +25,7 @@ export function SheetOverlay({
   playing = false,
   loop,
   washed,
+  weak,
   playheadShown = true,
   onJump,
   onPick,
@@ -37,6 +39,7 @@ export function SheetOverlay({
   annotations,
 }: {
   washed?: readonly number[] | undefined
+  weak?: readonly BarRange[] | undefined
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   annotations?: readonly ScoreAnnotation[] | undefined
   labelSize?: number
@@ -93,6 +96,19 @@ export function SheetOverlay({
               top: layout.staffTop,
               bottom: layout.staffBottom,
             })}
+          />
+        ))}
+      {weak
+        ?.filter((zone) => !loop || zone.last < loop.first || zone.first > loop.last)
+        .map((zone) => (
+          <WeakZone
+            key={zone.first}
+            layout={layout}
+            zone={zone}
+            firstBar={firstBar}
+            bars={performance.bars}
+            pickup={opensOnPickup(performance.bars, performance.meter)}
+            onLoop={onLoopChange}
           />
         ))}
       {loop ? (

@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { PageTurnContext, type PageTurner } from './page-turn'
+import { use, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { PageFollowContext, PageTurnContext, type PageTurner } from './page-turn'
 import { createPageTurner } from './page-turner'
 
 export function PageTurn({
@@ -11,6 +11,7 @@ export function PageTurn({
   move?: ((line: HTMLElement, by: number) => void) | undefined
   children: ReactNode
 }) {
+  const follow = use(PageFollowContext)
   const layer = useRef<HTMLDivElement>(null)
   const slip = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLDivElement>(null)
@@ -32,6 +33,7 @@ export function PageTurn({
         rest: rest.current,
       },
       move,
+      follow,
     )
     setTurner(made)
     element.addEventListener('wheel', made.clear, { passive: true })
@@ -43,7 +45,7 @@ export function PageTurn({
       window.removeEventListener('resize', made.clear)
       made.clear()
     }
-  }, [move, view])
+  }, [move, view, follow])
 
   return (
     <PageTurnContext value={turner}>
