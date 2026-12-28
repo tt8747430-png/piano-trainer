@@ -7,7 +7,7 @@ import {
 } from '@vite-pwa/assets-generator/config'
 import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
 
-const GROUND = '#1E1815'
+const GROUND = '#2d5aff'
 
 const IPHONES = AllAppleDeviceNames.filter((name) => name.startsWith('iPhone')).filter(
   (name, i, names) => {
