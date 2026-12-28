@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-hand-headings] Section headings drawn by hand
-- Reached: boxes of rows done; listing headings
-- Checklist: One look for section headings
-- Steps: List the hand-styled headings (0%); Move them onto one look (0%); Try them in real Chrome (0%); Commit and push (0%)
+- Item: [ds-css-twins] CSS rules that repeat one another
+- Reached: headings done; comparing the rules in theme.css
+- Checklist: One name for each CSS look
+- Steps: Find twins and unused rules (0%); Merge and remove them (0%); Try them in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-hand-headings] Section headings styled by hand on pages: a Group's heading, or one named heading look, everywhere
+- [ ] [ds-css-twins] Named CSS rules in theme.css that repeat one another, or that nothing uses: one name for each look
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
