@@ -73,12 +73,16 @@ function CreditsInLine({ credits, edit }: Omit<Head, 'place'>) {
   return (
     <Movable at={CREDITS_REF} edit={edit}>
       <div
-        className="flex flex-wrap justify-center gap-x-1 text-muted-foreground"
+        className="flex flex-col items-center text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-1"
         style={{ paddingTop: CREDITS_GAP }}
       >
         {parts.map((part, index) => (
           <Fragment key={part.field}>
-            {index > 0 ? <span aria-hidden>·</span> : null}
+            {index > 0 ? (
+              <span aria-hidden className="max-sm:hidden">
+                ·
+              </span>
+            ) : null}
             <Credit part={part} place="lines" edit={edit} />
           </Fragment>
         ))}

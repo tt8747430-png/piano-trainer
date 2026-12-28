@@ -166,7 +166,7 @@ function NoteInputRow({
         ref={keys}
         className="relative flex min-w-0 flex-1 scroll-edges-x scroll-px-8 overflow-x-auto scrollbar-none"
       >
-        <NoteInputKeys form="bar" />
+        <NoteInputKeys />
       </div>
       <ToolSeparator className="h-7" />
       <Button

@@ -173,19 +173,10 @@ function EditorScreen({
               />
               {!laptop ? (
                 <PhoneEditBar place={sideways ? 'inBar' : 'row'} />
-              ) : chords ? (
-                <Toolbar
-                  label={t('editor:editActions')}
-                  className="h-14 shrink-0 justify-end gap-2 bg-muted px-6 line-b"
-                >
-                  <EditActions />
-                </Toolbar>
               ) : (
                 <EditorToolbar
-                  zoom={rail ? null : zoom}
                   onExport={played ? () => setExporting(true) : undefined}
                   onPrint={() => setPrinting(true)}
-                  notes={!rail}
                 />
               )}
             </div>
@@ -193,6 +184,7 @@ function EditorScreen({
           <PlayerArea area="status">
             {rail ? (
               <EditorStatusBar
+                sheet={!chords}
                 performance={viewed.performance}
                 properties={properties}
                 zoom={zoom}

@@ -1,34 +1,19 @@
-import type { CanvasZoom } from '@piano/ui/music'
-import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react'
+import { Download, Maximize, Minimize, Printer } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useFoldKeys } from '@/features/playback'
-import { ZOOM_STOPS } from '@piano/ui/lib'
 import { useFullScreen } from '@/shared/lib'
-import {
-  keysSaid,
-  modifierCaps,
-  tipWithKeys,
-  useShortcuts,
-  useShortcutsPlatform,
-} from '@piano/ui/lib'
-import { ActionMenu, Button, KeysIcon, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
-import { Palette } from '@/widgets/score-panels'
+import { modifierCaps, tipWithKeys, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
+import { Button, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
 import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
 
 export function EditorToolbar({
-  zoom,
   onExport,
   onPrint,
-  notes = true,
 }: {
-  zoom: CanvasZoom | null
   onExport?: (() => void) | undefined
   onPrint: () => void
-  notes?: boolean
 }) {
-  const { t } = useTranslation(['editor', 'music', 'common', 'songs', 'player'])
-  const { folded, fold } = useFoldKeys()
+  const { t } = useTranslation(['editor', 'songs', 'player'])
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
   const full = useFullScreen()
@@ -44,36 +29,22 @@ export function EditorToolbar({
         ]
       : []),
   ])
-  const act = (
-    label: string,
-    icon: ButtonIcon,
-    onClick: () => void,
-    key?: readonly string[],
-    off?: { when: boolean; reason: string },
-  ) => (
+  const act = (label: string, icon: ButtonIcon, onClick: () => void, key?: readonly string[]) => (
     <Button
       tone="ghost"
       icon={icon}
       label={label}
       title={key ? tipWithKeys(label, key, mac) : label}
-      reason={off?.when ? off.reason : undefined}
       onClick={onClick}
     />
   )
   return (
     <Toolbar
-      label={t('palette.groups.notation')}
+      label={t('editActions')}
       className="h-14 min-w-0 shrink-0 gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
-      {notes ? <Palette place="toolbar" /> : null}
       <span className="flex-1" />
       <EditActions />
-      {zoom ? (
-        <>
-          <ToolSeparator />
-          <ZoomKeys zoom={zoom} />
-        </>
-      ) : null}
       {full ? (
         <Button
           tone="ghost"
@@ -88,88 +59,10 @@ export function EditorToolbar({
         />
       ) : null}
       <ToolSeparator />
-      {notes ? (
-        <Button
-          tone="ghost"
-          icon={KeysIcon}
-          label={t('common:pianoKeys')}
-          pressed={!folded}
-          onClick={() => fold(!folded)}
-        />
-      ) : (
-        <PanelsMenu />
-      )}
+      <PanelsMenu />
       <ToolSeparator />
       {onExport ? act(t('songs:export.title'), Download, onExport) : null}
       {act(t('player:print'), Printer, onPrint, [mod, 'P'])}
     </Toolbar>
-  )
-}
-
-export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
-  const { t } = useTranslation(['editor', 'music'])
-  const mac = useShortcutsPlatform()
-  const { mod } = modifierCaps(mac)
-  const act = (
-    label: string,
-    icon: ButtonIcon,
-    onClick: () => void,
-    key: readonly string[],
-    off: { when: boolean; reason: string },
-  ) => (
-    <Button
-      tone="ghost"
-      icon={icon}
-      label={label}
-      title={tipWithKeys(label, key, mac)}
-      reason={off.when ? off.reason : undefined}
-      onClick={onClick}
-    />
-  )
-  return (
-    <>
-      {act(t('music:sheet.canvas.zoomOut'), Minus, zoom.zoomOut, [mod, '−'], {
-        when: zoom.least,
-        reason: t('reason.leastZoom'),
-      })}
-      <ActionMenu
-        label={t('music:sheet.canvas.zoomMenu')}
-        align="end"
-        button={
-          <Button tone="ghost" className="tabular-nums" title={t('music:sheet.canvas.zoomMenu')}>
-            <span className="sr-only">{t('music:sheet.canvas.zoomMenu')} </span>
-            {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
-          </Button>
-        }
-        actions={[
-          ...ZOOM_STOPS.map((stop) => {
-            const percent = Math.round(stop * 100)
-            return {
-              key: String(percent),
-              label: t('music:sheet.canvas.zoom', { percent }),
-              chosen: percent === zoom.percent,
-              onSelect: () => zoom.to(stop),
-            }
-          }),
-          {
-            key: 'width',
-            group: 'fit',
-            label: t('music:sheet.canvas.fitWidth'),
-            value: keysSaid([mod, '0'], mac),
-            onSelect: zoom.fitWidth,
-          },
-          {
-            key: 'page',
-            group: 'fit',
-            label: t('music:sheet.canvas.fitPage'),
-            onSelect: zoom.fitPage,
-          },
-        ]}
-      />
-      {act(t('music:sheet.canvas.zoomIn'), Plus, zoom.zoomIn, [mod, '+'], {
-        when: zoom.most,
-        reason: t('reason.mostZoom'),
-      })}
-    </>
   )
 }

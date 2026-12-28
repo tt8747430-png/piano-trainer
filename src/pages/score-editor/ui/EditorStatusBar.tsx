@@ -10,17 +10,19 @@ import { useRootSize } from '@piano/ui/lib'
 import type { CanvasZoom } from '@piano/ui/music'
 import type { Performance } from '@piano/music/arrangement'
 import type { OpenPanels } from '../model/use-open-panels'
-import { ZoomKeys } from './EditorToolbar'
+import { ZoomKeys } from './ZoomKeys'
 
 const STATUS_ROOM = { block: '--over-screen-footer' }
 
 export function EditorStatusBar({
+  sheet,
   performance,
   properties,
   zoom,
   hand,
   onHand,
 }: {
+  sheet: boolean
   performance: Performance
   properties: OpenPanels['properties']
   zoom: CanvasZoom | null
@@ -53,11 +55,19 @@ export function EditorStatusBar({
         </Button>
         <span className="flex-1" />
         {idle ? <CaretClock performance={performance} pieceId={meta.id} /> : null}
-        <ToolSeparator />
-        <PointerTools hand={hand} onHand={onHand} />
-        <SheetLayoutTools face="names" />
-        <ToolSeparator />
-        {zoom ? <ZoomKeys zoom={zoom} /> : null}
+        {sheet ? (
+          <>
+            <ToolSeparator />
+            <PointerTools hand={hand} onHand={onHand} />
+            <SheetLayoutTools face="names" />
+          </>
+        ) : null}
+        {zoom ? (
+          <>
+            <ToolSeparator />
+            <ZoomKeys zoom={zoom} />
+          </>
+        ) : null}
       </Toolbar>
     </div>
   )

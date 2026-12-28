@@ -86,11 +86,11 @@ export function BarButton({
                 key={at}
                 {...BEAT_HOOK.on(from + at)}
                 {...BEAT_NOW_HOOK.when(sounding === from + at)}
-                className="flex h-full items-end ps-2 pb-2 sm:ps-3"
+                className="flex h-full min-w-0 items-end ps-[min(--spacing(2),40%)] pb-2 sm:ps-[min(--spacing(3),40%)]"
               >
                 <span
                   className={cn(
-                    'h-1 rounded-full bg-current',
+                    'h-1 max-w-full rounded-full bg-current',
                     sounding === from + at ? 'w-3' : 'w-1 opacity-30',
                   )}
                 />

@@ -32,8 +32,7 @@ import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/feat
 import { setScoreView } from '@/features/preferences'
 import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
-import { useShortcuts } from '@piano/ui/lib'
-import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
+import { elementIn, LAPTOP, SLOT_HOOK, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
   SoundSettings,
@@ -209,6 +208,7 @@ export function EditorView() {
   const { t } = useTranslation('player')
   const settings = useSettingsStoreApi()
   const { shown, needs, performance } = useEditorMusicView()
+  const laptop = useMediaQuery(LAPTOP)
   const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const draft = useEditorState((state) => state.draft)
   const { beside, layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
@@ -223,15 +223,17 @@ export function EditorView() {
         )}
         onPick={(music) => setScoreView(settings, { music })}
       />
-      <Group label={t('parts.title')}>
-        <ScoreLayoutRows
-          music={draft}
-          voices={voices}
-          layout={layout}
-          beside={beside}
-          onBeside={(next) => setSearch({ beside: next })}
-        />
-      </Group>
+      {laptop ? (
+        <Group label={t('parts.title')}>
+          <ScoreLayoutRows
+            music={draft}
+            voices={voices}
+            layout={layout}
+            beside={beside}
+            onBeside={(next) => setSearch({ beside: next })}
+          />
+        </Group>
+      ) : null}
     </EditingViewContext>
   )
 }

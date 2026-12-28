@@ -63,10 +63,10 @@ export function GridView({
     <section
       ref={scroller}
       aria-label={t('views.grid')}
-      className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col gap-6 overflow-y-auto px-3 overscroll-contain *:shrink-0"
+      className="@container -mx-3 flex h-full scroll-pb-(--float-room) flex-col gap-6 overflow-y-auto px-3 overscroll-contain *:shrink-0"
     >
       <ScoreHead place="lines" title={title} credits={credits} />
-      <div className="relative mx-auto w-full lg:px-24">
+      <div className="relative mx-auto w-full @4xl:px-24">
         <ChordChart
           rowBars={perRow}
           performance={performance}

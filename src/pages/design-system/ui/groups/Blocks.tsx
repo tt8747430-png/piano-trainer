@@ -89,11 +89,6 @@ export function Blocks() {
         </Live>
       </Specimen>
       <Specimen name="Palette">
-        <Show wide>
-          <ScoreEditorContext value={EDITOR}>
-            <Palette place="toolbar" />
-          </ScoreEditorContext>
-        </Show>
         <Show wide title={t('shows.paletteLeft')}>
           <ScoreEditorContext value={EDITOR}>
             <div className="flex h-140">
