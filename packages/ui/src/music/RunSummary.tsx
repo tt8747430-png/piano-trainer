@@ -3,14 +3,15 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '../lib'
 import { useEmbeddedPage } from '../lib/embedded-page'
+import { IconTile } from '../IconTile'
 import { ScreenFooter } from '../ScreenFooter'
 
 const GOOD_RUN = 80
 
 const VERDICTS = {
-  perfect: { Icon: Star, paint: 'bg-tint-yellow text-tint-yellow-text', fill: 'fill-current' },
-  good: { Icon: Check, paint: 'bg-tint-green text-success', fill: undefined },
-  practice: { Icon: RotateCcw, paint: 'bg-muted text-muted-foreground', fill: undefined },
+  perfect: { icon: Star, paint: 'yellow' },
+  good: { icon: Check, paint: 'grass' },
+  practice: { icon: RotateCcw, paint: 'sky' },
 } as const
 
 export interface RunFigure {
@@ -50,7 +51,6 @@ function Figure({ figure, unit, sub, label }: RunFigure) {
 
 function Heading({ title, accuracy, line }: { title: string; accuracy: number; line?: string }) {
   const verdict = accuracy === 100 ? 'perfect' : accuracy >= GOOD_RUN ? 'good' : 'practice'
-  const { Icon, paint, fill } = VERDICTS[verdict]
   const heading = useRef<HTMLHeadingElement>(null)
   const embedded = useEmbeddedPage()
   useEffect(() => {
@@ -58,15 +58,11 @@ function Heading({ title, accuracy, line }: { title: string; accuracy: number; l
   }, [embedded])
   return (
     <div className="flex flex-col items-center gap-2 text-center landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3">
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-24 place-items-center rounded-window landscape-phone:size-11 landscape-phone:rounded-card [&_svg]:size-11 landscape-phone:[&_svg]:size-5',
-          paint,
-        )}
-      >
-        <Icon strokeWidth={2.4} className={fill} />
-      </span>
+      <IconTile
+        {...VERDICTS[verdict]}
+        size="head"
+        className="landscape-phone:size-11 landscape-phone:rounded-control landscape-phone:[&_svg]:size-6"
+      />
       <h1
         ref={heading}
         tabIndex={-1}

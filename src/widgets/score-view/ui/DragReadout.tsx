@@ -1,8 +1,11 @@
+import { TIP_LOOK } from '@piano/ui'
+import { cn } from '@piano/ui/lib'
+
 export function DragReadout({ left, top, place }: { left: number; top: number; place: string }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
+      className={cn(TIP_LOOK, 'pointer-events-none absolute -translate-y-full whitespace-nowrap')}
       style={{ left, top }}
     >
       {place}

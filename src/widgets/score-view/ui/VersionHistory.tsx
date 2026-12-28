@@ -1,4 +1,4 @@
-import { Button } from '@piano/ui'
+import { Badge, Button } from '@piano/ui'
 import { X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -84,7 +84,7 @@ export function VersionHistory({
         </header>
         <div className="flex min-h-0 flex-1">
           {laptop && chosen && shown ? (
-            <main className="flex min-w-0 flex-1 justify-center overflow-y-auto bg-muted pt-6 pb-12">
+            <main className="min-w-0 flex-1 overflow-hidden bg-muted">
               <WrittenMusic layout="page" title={title} piece={shown} washed={chosen.bars} />
             </main>
           ) : null}
@@ -127,12 +127,7 @@ export function VersionHistory({
                     </span>
                     <span className="flex flex-wrap gap-1">
                       {changes(moment).map((change) => (
-                        <span
-                          key={change}
-                          className="flex h-6 items-center rounded-control bg-muted px-2 text-sm tabular-nums"
-                        >
-                          {change}
-                        </span>
+                        <Badge key={change}>{change}</Badge>
                       ))}
                     </span>
                   </button>

@@ -21,6 +21,9 @@ SIGNS = {
 
 WEIGHT = 0.024
 
+ROOM_BEFORE = 0.04
+ROOM_AFTER = 0.02
+
 ASCENT = 0.9
 DESCENT = 0.25
 
@@ -43,17 +46,18 @@ def set_for_text(font: TTFont) -> None:
     hmtx = font['hmtx']
     glyphs = font.getGlyphSet()
     weight = round(WEIGHT * em)
+    before, after = round(ROOM_BEFORE * em), round(ROOM_AFTER * em)
     for code, (scale, lift) in SIGNS.items():
         name = cmap[code]
         pen = TTGlyphPen(glyphs)
         for shift in (0, weight):
-            glyphs[name].draw(TransformPen(pen, (scale, 0, 0, scale, shift, round(lift * em))))
+            glyphs[name].draw(TransformPen(pen, (scale, 0, 0, scale, before + shift, round(lift * em))))
         glyph = pen.glyph()
         glyph.flags[0] |= flagOverlapSimple
         glyph.recalcBounds(glyf)
         advance, _ = hmtx[name]
         glyf[name] = glyph
-        hmtx[name] = (round(advance * scale) + weight, glyph.xMin)
+        hmtx[name] = (before + round(advance * scale) + weight + after, glyph.xMin)
     ascent, descent = round(ASCENT * em), round(DESCENT * em)
     hhea, os2 = font['hhea'], font['OS/2']
     hhea.ascent, hhea.descent, hhea.lineGap = ascent, -descent, 0
