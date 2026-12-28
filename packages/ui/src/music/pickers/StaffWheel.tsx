@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent, type WheelEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '../../lib/cn'
 
 const STEP = 28
@@ -52,13 +52,26 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
     if (place === 'top' && y < box.height / 3) turn(-1)
     if (place === 'bottom' && y > (box.height * 2) / 3) turn(1)
   }
-  const onWheel = (event: WheelEvent) => {
-    if (Math.abs(event.deltaY) < WHEEL_STEP / 2) return
-    turn(event.deltaY > 0 ? -1 : 1)
-  }
+  const wheel = useRef<HTMLDivElement>(null)
+  const rolled = useRef(0)
+  const roll = useEffectEvent((event: WheelEvent) => {
+    event.preventDefault()
+    rolled.current += event.deltaY
+    const steps = Math.trunc(rolled.current / WHEEL_STEP)
+    if (steps === 0) return
+    rolled.current -= steps * WHEEL_STEP
+    turn(-steps)
+  })
+  useEffect(() => {
+    const element = wheel.current
+    const onWheel = (event: WheelEvent) => roll(event)
+    element?.addEventListener('wheel', onWheel, { passive: false })
+    return () => element?.removeEventListener('wheel', onWheel)
+  }, [])
   const centre = place === 'top' ? (LINES[0] + LINES[2]) / 2 : (LINES[2] + LINES[4]) / 2
   return (
     <div
+      ref={wheel}
       role="spinbutton"
       tabIndex={0}
       aria-label={label}
@@ -72,7 +85,6 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={() => (drag.current = null)}
-      onWheel={onWheel}
       className={cn(
         'absolute inset-x-0 cursor-ns-resize touch-none select-none focus-visible:z-10 focus-visible:-outline-offset-3',
         place === 'top' ? 'top-0 h-[86px]' : 'top-[86px] h-[86px]',

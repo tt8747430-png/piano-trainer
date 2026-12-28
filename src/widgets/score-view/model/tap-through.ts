@@ -1,6 +1,6 @@
 import { followDrag } from '@piano/ui/lib'
 import type { PointerEvent as Press } from 'react'
-import { CHOOSE_AT_HOOK } from '@piano/ui/score'
+import { CHOOSE_AT_HOOK } from '@piano/ui'
 
 const STILL_PX = 8
 

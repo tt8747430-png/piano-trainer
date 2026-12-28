@@ -1,7 +1,7 @@
+import { SVG } from './svg-namespace'
 import { SMUFL } from '../../smufl'
 import { staffSpace } from './svg-glyphs'
 
-const SVG = 'http://www.w3.org/2000/svg'
 const SPACES_PER_EM = 4
 const UNITS_PER_EM = 1000
 const PREFIX = 'smufl-'

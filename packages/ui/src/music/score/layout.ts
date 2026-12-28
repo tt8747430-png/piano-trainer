@@ -46,6 +46,7 @@ export interface Head extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly index: number
+  readonly layer?: number
   readonly midi?: Midi
   readonly accid?: Extent
 }
@@ -53,6 +54,7 @@ export interface Head extends Extent {
 export interface Rest extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
+  readonly layer?: number
 }
 
 export interface Column extends Extent {

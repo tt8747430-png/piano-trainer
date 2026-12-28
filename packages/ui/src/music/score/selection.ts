@@ -143,11 +143,8 @@ export function pickAt(
     const { staff, tick, index } = grace
     return { staff, tick, index, grace: true }
   }
-  const under = heads
-    .filter((head) => holds(head, x, y, grab))
-    .sort((a, b) => centre(a, x, y) - centre(b, x, y))[0]
-  if (under) {
-    const { staff, tick, index, midi } = under
+  if (note) {
+    const { staff, tick, index, midi } = note
     return midi === undefined ? { staff, tick, index } : { staff, tick, index, midi }
   }
   const column = (layout.columns ?? []).find(

@@ -1,4 +1,4 @@
-import { readProgression, tonicMinor } from '../../../music/src/theory/typed-progression'
+import { readProgression, tonicMinor } from '@piano/music'
 import { useKeyName } from '../lib/use-key-name'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'

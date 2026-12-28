@@ -378,6 +378,10 @@ export function PageCanvas({
       touches.current.set(event.pointerId, { ...finger, x: event.clientX, y: event.clientY })
     const last = pointers.current.get(event.pointerId)
     if (!last || event.defaultPrevented) return
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      pointers.current.delete(event.pointerId)
+      return
+    }
     const now = { x: event.clientX, y: event.clientY }
     const [first, second] = [...pointers.current.entries()]
     if (first && second) {

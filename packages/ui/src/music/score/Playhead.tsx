@@ -50,7 +50,9 @@ export function Playhead({
       if (!score) return
       const ids = lights && !hidden ? soundingHeads(layout, at) : []
       const key = ids.join(' ')
-      const stillLit = litHeads.current.every((head) => head.classList.contains('note-sounding'))
+      const stillLit = litHeads.current.every(
+        (head) => head.isConnected && head.classList.contains('note-sounding'),
+      )
       if (key === lit.current && stillLit) return
       lit.current = key
       for (const head of litHeads.current) head.classList.remove('note-sounding')

@@ -1,8 +1,8 @@
+import { SVG } from './svg-namespace'
 import type { BarNumberLook } from '../bar-labels'
 import { clearAbove } from '../clear-above'
 import { arcOf } from './svg-marks'
 
-const SVG = 'http://www.w3.org/2000/svg'
 const DIGIT = 0.52
 const RISE = 0.7
 const PAD = 0.22

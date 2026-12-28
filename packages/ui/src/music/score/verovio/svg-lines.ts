@@ -1,6 +1,5 @@
+import { SVG } from './svg-namespace'
 import { staffSpace } from './svg-glyphs'
-
-const NS = 'http://www.w3.org/2000/svg'
 
 const MOVED_ALONG = ['hairpin', 'octave', 'bracketSpan', 'lv', 'gliss']
   .map((line) => `g.${line}[data-ho]`)
@@ -55,7 +54,7 @@ export function restyleLines(svg: SVGSVGElement) {
       if (style === 'line-arrow' || style === 'line-dashed-arrow') {
         const head = size * 6
         path.setAttribute('d', `M${x1} ${y} L${x2 - head} ${y}`)
-        const arrow = svg.ownerDocument.createElementNS(NS, 'polygon')
+        const arrow = svg.ownerDocument.createElementNS(SVG, 'polygon')
         arrow.setAttribute(
           'points',
           `${x2},${y} ${x2 - head},${y - head / 2} ${x2 - head},${y + head / 2}`,

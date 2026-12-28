@@ -1,8 +1,8 @@
+import { SVG } from './svg-namespace'
 import { JAZZ_MARKS, offsetOfPart, type JazzMark } from '@piano/music'
 import { layerNumber, markId, noteId, type Score } from '@piano/music/notation'
 import { numbers, staffSpace } from './svg-glyphs'
 
-const SVG = 'http://www.w3.org/2000/svg'
 const HEAD = 1.18
 const REACH = 1.6
 const RISE = 1.2

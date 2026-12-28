@@ -1,7 +1,7 @@
+import { SVG } from './svg-namespace'
 import { SMUFL, type SmuflName } from '../../smufl'
 import { numbers } from './svg-glyphs'
 
-const SVG = 'http://www.w3.org/2000/svg'
 const ACCENT_ABOVE = 'E4A0'
 const ACCENT_WIDTH = 347
 

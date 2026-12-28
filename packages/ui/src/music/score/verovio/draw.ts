@@ -1,3 +1,4 @@
+import { SVG } from './svg-namespace'
 import { frameBarNumbers, liftBarNumbers } from './svg-bar-numbers'
 import { alignPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
@@ -85,7 +86,7 @@ export async function drawScore(
   host: HTMLElement,
   options: DrawOptions,
   signal: AbortSignal,
-): Promise<ScoreLayout | null> {
+): Promise<ScoreLayout> {
   const meiOf = (next: NextSystem | undefined) =>
     scoreToMei(score, {
       staves: options.staves,
@@ -109,6 +110,7 @@ export async function drawScore(
       words: options.styles && textScale(pageTextOf(options.styles), 'words'),
       style: options.style,
     })
+    signal.throwIfAborted()
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
     const element = sheet.querySelector('svg')
@@ -143,7 +145,6 @@ export async function drawScore(
       page = await drawn(scale, fill)
     }
   }
-  if (signal.aborted) return null
   const { sheet, element, layout } = page
   element.setAttribute('width', String(layout.width))
   element.setAttribute('height', String(layout.height))
@@ -471,7 +472,6 @@ const SPACE = 180
 const HALF_HEAD = 106
 const NAMED_RADIUS = 96
 const OPEN_HEADS = /#E0A[023]-/
-const SVG = 'http://www.w3.org/2000/svg'
 
 function markPitchClasses(svg: SVGSVGElement, score: Score) {
   const classes = new Map<string, number>()
@@ -551,7 +551,6 @@ function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
 }
 
 const FEATHER_LEVELS = 3
-const SVG_NS = 'http://www.w3.org/2000/svg'
 
 const along = (from: Edge, to: Edge, x: number) =>
   to.x === from.x ? from.y : from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x)
@@ -578,9 +577,9 @@ function drawStemlets(svg: SVGSVGElement) {
       const from = down ? Math.max(...edges) : Math.min(...edges)
       const reach = down ? box.top - space / 2 : box.bottom + space / 2
       const to = down ? Math.max(reach, from + space / 2) : Math.min(reach, from - space / 2)
-      const group = svg.ownerDocument.createElementNS(SVG_NS, 'g')
+      const group = svg.ownerDocument.createElementNS(SVG, 'g')
       group.setAttribute('class', 'stem stemlet')
-      const path = svg.ownerDocument.createElementNS(SVG_NS, 'path')
+      const path = svg.ownerDocument.createElementNS(SVG, 'path')
       for (const { name, value } of stem.attributes) path.setAttribute(name, value)
       path.setAttribute('d', `M${x} ${from} L${x} ${to}`)
       group.append(path)

@@ -1,8 +1,8 @@
+import { SVG } from './svg-namespace'
 import { keySignature, letterIndex, signatureKey, type Key } from '@piano/music'
 import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 
-const SVG = 'http://www.w3.org/2000/svg'
 const HALF_WIDTH = 106
 const HALF_HEIGHT = 92
 const OPEN_HEADS = /#E0A[023]-/

@@ -1,6 +1,5 @@
+import { SVG } from './svg-namespace'
 import { lowestStaffLine } from './balance'
-
-const SVG = 'http://www.w3.org/2000/svg'
 
 const parsed = (svg: string): Document => new DOMParser().parseFromString(svg, 'image/svg+xml')
 

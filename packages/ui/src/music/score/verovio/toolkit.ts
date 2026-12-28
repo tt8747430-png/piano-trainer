@@ -176,7 +176,6 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
 export interface EngraveOptions {
   readonly width?: number | undefined
   readonly scale: number
-  readonly pageHeight?: number | undefined
   readonly braced?: boolean | undefined
   readonly gap?: number | undefined
   readonly font?: PageSetup['font'] | undefined
@@ -197,7 +196,6 @@ const UNBOUNDED = 60_000
 function verovioOptions({
   width,
   scale,
-  pageHeight,
   braced = true,
   gap = GAP_SPACES,
   words = 1,
@@ -209,16 +207,16 @@ function verovioOptions({
   return {
     scale: verovioScale,
     pageWidth: width === undefined ? UNBOUNDED : Math.floor(units(width - LAST_BARLINE)),
-    pageHeight: pageHeight === undefined ? 60_000 : Math.round(units(pageHeight)),
-    adjustPageHeight: pageHeight === undefined,
+    pageHeight: UNBOUNDED,
+    adjustPageHeight: true,
     adjustPageWidth: width === undefined,
-    breaks: pageHeight === undefined ? (width === undefined ? 'none' : 'encoded') : 'auto',
+    breaks: width === undefined ? 'none' : 'encoded',
     minLastJustification: 0,
     pageMarginLeft: braced ? BRACE_ROOM : 0,
     pageMarginRight: 0,
     pageMarginTop: 0,
     pageMarginBottom: 0,
-    header: pageHeight === undefined ? 'none' : 'auto',
+    header: 'none',
     footer: 'none',
     svgViewBox: true,
     svgRemoveXlink: true,
@@ -238,10 +236,15 @@ function verovioOptions({
 let toolkit: Promise<VerovioToolkit> | undefined
 
 export function loadToolkit(): Promise<VerovioToolkit> {
-  toolkit ??= Promise.all([import('verovio/wasm'), import('verovio/esm')]).then(
-    async ([wasm, { VerovioToolkit }]) =>
-      VerovioToolkit.instances[0] ?? new VerovioToolkit(await wasm.default()),
-  )
+  toolkit ??= Promise.all([import('verovio/wasm'), import('verovio/esm')])
+    .then(
+      async ([wasm, { VerovioToolkit }]) =>
+        VerovioToolkit.instances[0] ?? new VerovioToolkit(await wasm.default()),
+    )
+    .catch((error: unknown) => {
+      toolkit = undefined
+      throw error
+    })
   return toolkit
 }
 

@@ -40,11 +40,7 @@ export function useKeyboardScroll(
     return unsubscribe
   }, [scroller, metrics])
   const centreOnRange = useEffectEvent((element: HTMLElement) => {
-    const now = {
-      scrollLeft: 0,
-      clientWidth: element.clientWidth,
-      scrollWidth: element.scrollWidth,
-    }
+    const now = { ...metricsOf(element), scrollLeft: 0 }
     const behavior = opened.current ? motion : 'instant'
     opened.current = true
     if (now.scrollWidth <= now.clientWidth) return
@@ -87,13 +83,7 @@ export function useKeyboardScroll(
     if (!element || viewFrom === undefined || viewTo === undefined) return
     const resized = measuredWhite.current !== white
     measuredWhite.current = white
-    const now = resized
-      ? {
-          scrollLeft: element.scrollLeft,
-          clientWidth: element.clientWidth,
-          scrollWidth: element.scrollWidth,
-        }
-      : metrics.read()
+    const now = resized ? metricsOf(element) : metrics.read()
     const left = scrollToReveal(now, spanOf(keys, { from: viewFrom, to: viewTo }))
     if (left !== null) element.scrollTo({ left, behavior: motion })
   }, [scroller, metrics, keys, viewFrom, viewTo, motion, white])

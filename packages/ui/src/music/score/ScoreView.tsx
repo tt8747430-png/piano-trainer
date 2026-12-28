@@ -128,11 +128,12 @@ export function ScoreView({
       stopped.signal,
     )
       .then((layout) => {
-        if (layout && !stopped.signal.aborted) setEngraving({ status: 'ready', layout })
+        if (!stopped.signal.aborted) setEngraving({ status: 'ready', layout })
       })
       .catch((error: unknown) => {
         if (stopped.signal.aborted) return
         report(error, window.location.pathname)
+        element.replaceChildren()
         setEngraving({ status: 'error' })
       })
     return () => stopped.abort()

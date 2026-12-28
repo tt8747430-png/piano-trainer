@@ -157,16 +157,7 @@ export function TakeRoll({
               aria-label={t('roll.label', { notes: take.notes.length, bars: count })}
               viewBox={`0 0 ${width} ${height}`}
               preserveAspectRatio="none"
-              onClick={
-                bars
-                  ? undefined
-                  : (event) => {
-                      const box = event.currentTarget.getBoundingClientRect()
-                      const ms = ((event.clientX - box.left) / box.width) * roll.length
-                      onPlayFrom(barIndexAt(roll, ms))
-                    }
-              }
-              className={cn('block size-full', !bars && 'cursor-pointer')}
+              className="block size-full"
             >
               {roll.bars.map(({ at }) => (
                 <line
@@ -207,6 +198,23 @@ export function TakeRoll({
                 />
               ))}
             </svg>
+            {bars ? null : (
+              <ol
+                className="absolute inset-0 grid"
+                style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+              >
+                {roll.bars.map(({ at, number }, bar) => (
+                  <li key={at} className="min-w-0">
+                    <button
+                      type="button"
+                      aria-label={t('roll.playFrom', { n: said(number) })}
+                      onClick={() => onPlayFrom(bar)}
+                      className="block size-full rounded-control transition-colors duration-quick ease-out hover:bg-foreground/5 hover:duration-0 focus-visible:-outline-offset-3"
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
             {playing ? <RollPlayhead playing={playing} length={roll.length} now={now} /> : null}
             {split ? (
               <SplitHandle

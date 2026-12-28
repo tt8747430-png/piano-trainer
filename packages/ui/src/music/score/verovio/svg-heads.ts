@@ -31,7 +31,7 @@ export function headsOf(
   const heads: Head[] = []
   const groups = new Map<string, Element>()
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
-    const [, staff, tick, , index] = note.id.split('-')
+    const [, staff, tick, layer, index] = note.id.split('-')
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
     if (!isStaffId(staff) || !head) continue
     const accid = union(
@@ -48,6 +48,7 @@ export function headsOf(
       staff,
       tick: Number(tick),
       index: Number(index),
+      layer: Number(layer),
       ...at(box),
       ...(accid ? { accid: at(accid) } : {}),
     })
@@ -86,9 +87,10 @@ export function headsOf(
   })
   const rests: Rest[] = []
   for (const rest of svg.querySelectorAll('g:is(.rest, .mRest)[id^="r-"]')) {
-    const [, staff, tick] = rest.id.split('-')
+    const [, staff, tick, layer] = rest.id.split('-')
     const box = glyphBox(rest.querySelector('use'), space)
-    if (isStaffId(staff) && box) rests.push({ staff, tick: Number(tick), ...at(box) })
+    if (isStaffId(staff) && box)
+      rests.push({ staff, tick: Number(tick), layer: Number(layer), ...at(box) })
   }
   const graces: Head[] = []
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {

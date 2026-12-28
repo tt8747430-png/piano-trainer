@@ -4,6 +4,7 @@ import { keyboardLayout } from '../lib/keyboard-layout'
 import { useTranslation } from 'react-i18next'
 import {
   DIAGRAM_KEYS,
+  isBlackKey,
   midi,
   printedSymbol,
   type KeyRange,
@@ -27,7 +28,12 @@ const TWO_OCTAVES: KeyRange = { from: midi(53), to: midi(76) }
 
 type Mark = 'dot' | 'ring'
 
-function inTwoOctaves(keys: readonly Midi[]): readonly Midi[] {
+function rangeFor(keys: readonly Midi[]): KeyRange {
+  const highest = midi(Math.max(TWO_OCTAVES.to, ...keys))
+  return { from: TWO_OCTAVES.from, to: isBlackKey(highest) ? midi(highest + 1) : highest }
+}
+
+function fromLowOctave(keys: readonly Midi[]): readonly Midi[] {
   if (keys.length === 0) return keys
   const shift = Math.floor((TWO_OCTAVES.from + 11 - Math.min(...keys)) / 12) * 12
   return keys.map((key) => midi(key + shift))
@@ -81,13 +87,14 @@ function MarkedKeys({
   className,
 }: KeysProps) {
   const clip = useId()
-  const { keys: laid, whites } = keyboardLayout(range ?? TWO_OCTAVES)
+  const shown = range ? keys : fromLowOctave(keys)
+  const { keys: laid, whites } = keyboardLayout(range ?? rangeFor(shown))
   const inner = whites * WHITE
   const width = inner + 2 * FRAME
   const filled = marks === 'filled'
   const height = filled ? FILLED_HEIGHT : HEIGHT
   const blackHeight = height * BLACK
-  const held = new Set(range ? keys : inTwoOctaves(keys))
+  const held = new Set(shown)
   const fill = sounding ? 'fill-play' : 'fill-key-scale'
   const markOf = (key: Midi): Mark | null => (!held.has(key) ? null : key === ring ? 'ring' : 'dot')
   const placed = laid.map((key) => {

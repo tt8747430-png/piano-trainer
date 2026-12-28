@@ -1,7 +1,7 @@
 import { followDrag } from '@piano/ui/lib'
 import { expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
-import { CHOOSE_AT_HOOK } from '@piano/ui/score'
+import { CHOOSE_AT_HOOK } from '@piano/ui'
 import { isTap, tapThrough, tapUnder } from './tap-through'
 
 const BOX = { position: 'fixed', left: 40, top: 40, width: 60, height: 60 } as const

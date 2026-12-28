@@ -111,6 +111,11 @@ export function useSheetChoice(choice: SheetChoice) {
       press.current = { id, x, y, timer }
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
+      if (mouse.current && event.buttons === 0) {
+        mouse.current = null
+        end()
+        return
+      }
       const pressed = mouse.current
       if (pressed?.id === event.pointerId) {
         if (pressed.mode === 'pending') {

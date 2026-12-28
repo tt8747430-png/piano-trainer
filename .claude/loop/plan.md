@@ -166,24 +166,24 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
   Found by the audit (each line checked in the code before it is changed):
-  - Meaning inside a general part: MarkButton `mark` (learned, favourite); Badge and ProgressBar tones `learned`, `next`; ActionMenu `button="create"`; Avatar sizes named after screens; Row `plays`
+  - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
   - The place a button stands in overrides the caller's `tone` (ButtonPlaceContext): an explicit tone wins
   - Options that work only together: PlayableScore `fingers`/`names`/`positions`; EditActions `inBar`/`layout` with `phone`; ToolPage `start` with `column`; Piano `within`/`screen`/`least`; Field `bare` ignores `info`/`note`/`error`; Picker's open looks ignore `trigger`
   - Handed by hand though the context knows: ActionMenu `on="row"`, PianoSettings and MidiSettings `surface`
-  - Nobody uses: StickyBar; ProgressBar `count`/`countPlace`; ActionSearch `words`; Avatar `tree`; only on the design site: ControlRow, ExampleFrame, SearchTrigger, SideNav, EmbeddedScreen
+  - Nobody uses: ActionSearch `words`; only on the design site: ControlRow, ExampleFrame, SearchTrigger, SideNav, EmbeddedScreen
   - App features in the kit: PublishedVersionsDialog, AddItemButton
   - Repeated: publish error wording, favourite lookup, keeping the text selection on mouse-down
   - Classes that fight Button (a compact and a stacked size are missing): IntervalTiles, NextChordSheet, ChordBuilder, ChordDialog, SheetSection, ArrangerStrip, TrainerBoard
   - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
 - [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
   Found by the review of the music parts (each checked in the code before it is fixed):
-  - Bugs: the score loads forever when its worker fails; a press on the sheet outlives its release (sheet choice, PageCanvas); KeyDiagram drops keys above 76; a held note goes dark when another voice plays, and after a redraw; TakeRoll has no keys to play from; an old score under an error; stale draws block the new one; the 3D hand's fade; the staff wheel's scrolling; 3D clean-up; beams in 3/4; RunResults' label
-  - Doubles: ProgressionField's import, CHOOSE_AT_HOOK, the SVG namespace, OPEN_HEADS, linesOf, metricsOf, Side and FINGERS; beams and ties into their own file
-  - Leftovers: pageHeight, staffHeight's first parameter, SIGN, use-scroll-view's name, PickerFree, unused exports
+  - Bugs: fixed and tested on 2026-12-28 (left: the 3D canvas after a lost WebGL context)
+  - Doubles: OPEN_HEADS, linesOf, Side and FINGERS; beams and ties into their own file
+  - Leftovers: staffHeight's first parameter, SIGN, use-scroll-view's name, PickerFree, unused exports
   Found by the review of the general parts (each checked in the code before it is fixed):
-  - Bugs: undo of a removed row takes back later edits; a tip outlives its reason; focus lost when a filter chip goes; empty bare fields said as invalid; SearchWindow and Picker remount on a resize; Back during a running confirm says no; an action that fails leaves the window busy; Enter in the section menu; shortcut order changes on a new label; ItemTable's colSpan; a swipe swallows the next click
-  - Files: two dom-hooks files; coarse-reach under music; Ribbon repeats TabPanel; keyboard-view belongs to music; regionOf repeats scrollerOf
-  - Leftovers: StickyBar; ProgressBar count; dead type sizes in cn.ts; data-spacing and data-layout rules in theme.css; unused exports and types
+  - Bugs: fixed and tested on 2026-12-28
+  - Files: regionOf repeats scrollerOf
+  - Leftovers: unused exports and types
 - [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew

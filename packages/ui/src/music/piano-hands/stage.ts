@@ -221,7 +221,9 @@ export function createStage(
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
   const scene = new Scene()
   const pmrem = new PMREMGenerator(renderer)
-  const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+  const room = new RoomEnvironment()
+  const environment = pmrem.fromScene(room, 0.04).texture
+  room.dispose()
   scene.environment = environment
   scene.environmentIntensity = 0.45
   scene.add(new HemisphereLight(0xffffff, 0x2a2622, 0.85))
@@ -288,10 +290,10 @@ export function createStage(
         music && now.handsShown !== false
           ? pressHeld(handPose(music, tick, now.perSecond), now.held)
           : null
-      hand.rig.root.visible = target !== null
       const fadeTo = target === null ? 0 : now.faded === side ? 1 / 3 : 1
       const kFade = eased(dt, EASE.fade)
       hand.opacity = approach(hand.opacity, fadeTo, kFade)
+      hand.rig.root.visible = target !== null || (hand.pose !== null && hand.opacity > 0)
       if (hand.opacity !== fadeTo) moving = true
       hand.skin.opacity = hand.opacity
       hand.skin.transparent = hand.opacity < 1
@@ -509,6 +511,7 @@ export function createStage(
         },
         () => undefined,
       )
+      sun.shadow.dispose()
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()

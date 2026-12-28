@@ -38,11 +38,9 @@ function Mark({ step }: { step: RunStep }) {
   const { t } = useTranslation('account')
   if (step === 'clean')
     return (
-      <span
-        aria-label={t('profile.history.result.clean')}
-        className="font-semibold text-tint-green-text"
-      >
-        ✓
+      <span className="font-semibold text-tint-green-text">
+        <span aria-hidden>✓</span>
+        <span className="sr-only">{t('profile.history.result.clean')}</span>
       </span>
     )
   return (
