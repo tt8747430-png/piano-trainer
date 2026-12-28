@@ -11,7 +11,7 @@ export interface PanelWindow {
   onMove(at: { readonly right: number; readonly top: number }): void
 }
 
-export interface RailHere {
+interface RailHere {
   readonly value: string | null
   readonly win: PanelWindow | null
   readonly fold: (folded: boolean) => void

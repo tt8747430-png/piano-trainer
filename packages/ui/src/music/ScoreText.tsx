@@ -77,7 +77,7 @@ const LOOKS = {
   closing: 'font-(family-name:--credits-font) text-base/[22px] whitespace-pre-line text-pretty',
 } as const
 
-export type ScoreTextSize = keyof typeof LOOKS.title
+type ScoreTextSize = keyof typeof LOOKS.title
 
 function PieceTitle({ title, children, ...drawn }: { title: string; children: ReactNode } & Drawn) {
   const heading = usePageHeading<HTMLHeadingElement>(title)

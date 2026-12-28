@@ -3,40 +3,11 @@ import { cn } from '../../lib/cn'
 import { BLACK_HEIGHT, type KeyGeometry } from '../../lib/keyboard-layout'
 import type { Midi } from '@piano/music'
 import { DecorativeText } from '../../DecorativeText'
-import { ROLE_BG } from '../role-classes'
-import { sameLook, type KeyFill, type KeyLook } from './key-look'
+import { isRinged, sameLook, type KeyLook } from './key-look'
+import { inkOn, KEY_PAINT } from './key-paint'
 import { MIDI_HOOK } from '../../lib/dom-hooks'
 
-const LABEL_INK = 'text-ink'
-
-const REST: Readonly<Record<KeyFill, string>> = {
-  white: 'bg-key-white text-ink',
-  black: 'bg-ink text-paper',
-  lit: cn('bg-(--key-played)', LABEL_INK),
-  selected: cn('bg-(--key-played)', LABEL_INK),
-  wrong: 'bg-destructive text-destructive-foreground',
-  root: cn(ROLE_BG.root, LABEL_INK),
-  '3rd': cn(ROLE_BG['3rd'], LABEL_INK),
-  '5th': cn(ROLE_BG['5th'], LABEL_INK),
-  '7th': cn(ROLE_BG['7th'], LABEL_INK),
-  '9th': cn(ROLE_BG['9th'], LABEL_INK),
-  '11th': cn(ROLE_BG['11th'], LABEL_INK),
-  '13th': cn(ROLE_BG['13th'], LABEL_INK),
-  rh: cn('bg-hand-rh-wash', LABEL_INK),
-  lh: cn('bg-hand-lh-wash outline-1 -outline-offset-1 outline-hand-lh', LABEL_INK),
-  staff: cn('bg-hand-staff-wash', LABEL_INK),
-  tonic: 'bg-key-tonic text-ink',
-  scale: 'bg-key-scale text-ink',
-}
-
-const DOWN: Readonly<Record<KeyFill, string>> = {
-  ...REST,
-  white: 'bg-key-played text-ink',
-  black: 'bg-key-played text-ink',
-  rh: cn('bg-hand-rh', LABEL_INK),
-  lh: cn('bg-hand-lh/50 outline-2 -outline-offset-2 outline-hand-lh', LABEL_INK),
-  staff: cn('bg-hand-staff', LABEL_INK),
-}
+const FINGER = { rh: 'bg-hand-rh', lh: 'bg-hand-lh' } as const
 
 interface KeyProps {
   readonly geometry: KeyGeometry
@@ -77,7 +48,7 @@ function KeyButton({
   const { black } = geometry
   const descriptionId = useId()
   const fitted =
-    look.label?.kind === 'mark' && look.label.text.length > 2 && !look.label.caption
+    look.label?.kind === 'mark' && look.label.text.length > 2
       ? fitToKey(look.label.text, black)
       : null
   return (
@@ -96,14 +67,16 @@ function KeyButton({
       className={cn(
         'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition-transform duration-press ease-out outline-none hover:brightness-95',
         black ? 'z-10 rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
-        (look.down ? DOWN : REST)[look.fill],
         look.down ? 'translate-y-0.5' : null,
-        look.outlined ? 'ring-3 ring-ring ring-inset' : null,
+        isRinged(look) ? 'ring-3 ring-chosen-edge ring-inset' : null,
+        look.fill === 'lh' ? 'outline-1 -outline-offset-1 outline-hand-lh' : null,
       )}
       style={{
         left: `${geometry.left}%`,
         width: `${geometry.width}%`,
         height: `${geometry.height}%`,
+        color: inkOn(look.fill, look.down),
+        backgroundColor: KEY_PAINT[look.fill][look.down ? 'down' : 'rest'],
       }}
     >
       <span
@@ -134,21 +107,25 @@ function KeyButton({
           className="relative key-cap rounded-inner font-semibold"
         />
       ) : null}
+      {look.finger ? (
+        <DecorativeText
+          text={String(look.finger.number)}
+          className={cn(
+            'relative grid shrink-0 place-items-center rounded-full text-xs font-semibold text-ink ring-1 ring-ink',
+            black ? 'size-4' : 'mb-0.5 size-5',
+            FINGER[look.finger.hand],
+          )}
+        />
+      ) : null}
       {look.label ? (
         <span
           aria-hidden
           className={cn(
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
             fitted ? '@container px-0 whitespace-pre-line' : 'px-0 whitespace-nowrap',
-            look.label.ghost && 'opacity-40',
+            look.state === 'before' && 'opacity-40',
           )}
         >
-          {look.label.caption ? (
-            <DecorativeText
-              text={look.label.caption}
-              className="text-xs font-semibold large-text:text-[3.2vw]"
-            />
-          ) : null}
           <DecorativeText
             text={fitted ? fitted.text : look.label.text}
             style={fitted ? { fontSize: fitted.size } : undefined}
@@ -157,7 +134,7 @@ function KeyButton({
               look.label.kind === 'name' && !look.down && look.fill === 'white'
                 ? 'font-medium opacity-60'
                 : 'font-semibold',
-              look.label.kind === 'name' || look.label.caption
+              look.label.kind === 'name' || look.finger
                 ? 'text-xs large-text:text-[3.2vw]'
                 : 'text-sm large-text:text-[3.6vw]',
             )}

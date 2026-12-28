@@ -100,7 +100,7 @@ export function ProgressionExplorer({
   const lead = view.lead ?? 'none'
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
-      <Piano {...shown} place="page" least={PROGRESSION_KEYS} />
+      <Piano {...shown} place="page" range={PROGRESSION_KEYS} />
       <div className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-3">

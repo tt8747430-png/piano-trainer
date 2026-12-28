@@ -901,3 +901,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven) (2026-12-28: agent D, 402d395ab)
 - [x] [side-lengths] (my finding, sideways phone) The editor's note lengths are cut off after the half note; the chosen quarter is half hidden (2026-12-28: the row fades at its edges and keeps the chosen length in view)
 - [x] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings (2026-12-28: twelve screens in English and light, eight in Russian and dark, four sideways looked at; findings queued on their own)
+- [x] (2026-12-28) "report your progress" (answered in chat: about 70% of the whole plan, table per step)
+- [x] [lyrics-tight] (agent D's finding) The lyrics example on SongPreview's page is set tight: "Götterfunken" without hyphens (2026-12-28: line breaks ignored the words; now a bar gets the room its words need, in the Player, the editor and print)

@@ -1,9 +1,9 @@
 import type { Midi } from '@piano/music'
-import type { KeyMark } from './key-look'
+import type { KeyMarks } from './key-look'
 
 export interface ShownKeys {
   readonly keys: readonly Midi[]
-  readonly marks: ReadonlyMap<Midi, KeyMark>
+  readonly marks: KeyMarks
 }
 
 export const NO_KEYS: ShownKeys = { keys: [], marks: new Map() }

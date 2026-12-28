@@ -37,10 +37,12 @@ export {
   CHORD_RANGES,
   SONG_RANGES,
   NAMED_KEYS,
+  PIANO_VIEWS,
   type CameraAngle,
   type ChordLabels,
   type ChordRange,
   type NamedKeys,
+  type PianoView,
   type SongRange,
 } from './keyboard-choices'
 export { spanOf } from './keyboard-layout'

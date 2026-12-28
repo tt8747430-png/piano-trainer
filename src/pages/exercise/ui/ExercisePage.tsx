@@ -69,9 +69,15 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   )
   const shownHand: Hand = hands === 'lh' ? 'lh' : 'rh'
   const shown = useMemo(
-    () => firstPosition(performance, shownHand, midiOf(choice.root, 4) % 12),
-    [performance, shownHand, choice.root],
+    () =>
+      firstPosition(
+        performance,
+        hands === 'both' ? ['lh', 'rh'] : [hands],
+        midiOf(choice.root, 4) % 12,
+      ),
+    [performance, hands, choice.root],
   )
+  const lowest = Math.min(...shown.keys, 60)
   const opening = useMemo(
     () =>
       openingOf(
@@ -117,7 +123,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <Piano
         {...shown}
         place="page"
-        least={keysAround(Math.min(...shown.keys, 60), [5, 19], [12, 36])}
+        range={keysAround(lowest, [5, Math.max(19, Math.max(...shown.keys) - lowest)], [12, 36])}
       />
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
         <div className="flex flex-col gap-4 lg:gap-5">

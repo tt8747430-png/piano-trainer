@@ -22,9 +22,10 @@ export {
   toneMark,
   unmarked,
   type KeyMark,
+  type KeyMarks,
   type ShownKeys,
 } from './piano-keyboard'
-export { PianoHands, type KeyTag } from './piano-hands'
+export { draws3D, type PlayedMusic } from './piano-3d'
 export { ChordSymbol } from './ChordSymbol'
 export { symbolLetters } from './symbol-letters'
 export { ScoreCornerTools } from './ScoreCornerTools'
@@ -39,7 +40,7 @@ export {
   type PrintedPage,
 } from './ScorePaper'
 export { HiddenTitle } from './HiddenTitle'
-export { ScoreText, type ScoreTextSize } from './ScoreText'
+export { ScoreText } from './ScoreText'
 export { PageStyles, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { usePitchName } from './use-pitch-name'

@@ -1,61 +1,18 @@
-import type { ShownKeys, KeyTag } from '@piano/ui/music'
 import { useMemo } from 'react'
-import {
-  selectChords,
-  selectScoreView,
-  useSettings,
-  useSettingsStoreApi,
-} from '@/entities/settings'
-import { setChords, setScoreView } from '@/features/preferences'
+import { selectChords, useSettings } from '@/entities/settings'
 import { Piano } from '@/features/playback'
 import { useNoteSpelling } from '@piano/ui/lib'
-import { isBlackKey, type Midi } from '@piano/music'
-import { chordKeyLabels } from '../model/chord-labels'
+import { chordMarks } from '../model/chord-labels'
 import { framedChord } from '../model/chord-range'
-import { chordPerformance, viewChord, type ChordView } from '../model/chord-view'
+import { viewChord, type ChordView } from '../model/chord-view'
 
-export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKeys }) {
-  const { hands } = useSettings(selectScoreView)
-  const settings = useSettingsStoreApi()
+export function ChordStage({ chord }: { chord: ChordView }) {
   const spell = useNoteSpelling()
-  const notes = useMemo(() => chordPerformance(chord), [chord])
-  const { labels, range, rangeFrom, angle, handsOnKeys } = useSettings(selectChords)
-  const { held, tags } = useMemo(() => {
+  const { labels, range, rangeFrom } = useSettings(selectChords)
+  const marks = useMemo(() => {
     const { placed, fingers } = viewChord(chord)
-    const keys = [...placed.lh, ...placed.rh]
-    const labelled = chordKeyLabels(placed, fingers, labels, spell)
-    return {
-      held: new Set<Midi>(keys.map((key) => key.midi)),
-      tags: keys
-        .filter((key, at) => keys.findIndex((other) => other.midi === key.midi) === at)
-        .filter((key) => labelled.get(key.midi))
-        .map((key): KeyTag => ({
-          key: key.midi,
-          black: isBlackKey(key.midi),
-          label: labelled.get(key.midi) ?? '',
-          colour: `var(--role-${key.tone.role})`,
-        })),
-    }
+    return chordMarks(placed, fingers, labels, spell)
   }, [chord, labels, spell])
-  const framed = framedChord(chord, range, rangeFrom)
-  const frame = { from: framed.low, to: framed.high }
-  if (!hands)
-    return <Piano place="page" keys={[...shown.keys, frame.from, frame.to]} marks={shown.marks} />
-  return (
-    <Piano
-      place="page"
-      range={frame}
-      marks={shown.marks}
-      hands={{
-        notes,
-        held,
-        pressedPaint: 'tone',
-        tags,
-        angle,
-        onAngle: (next) => setChords(settings, { angle: next }),
-        handsShown: handsOnKeys,
-        onShowKeys: () => setScoreView(settings, { hands: false }),
-      }}
-    />
-  )
+  const { low, high } = framedChord(chord, range, rangeFrom)
+  return <Piano place="page" range={{ from: low, to: high }} marks={marks} />
 }

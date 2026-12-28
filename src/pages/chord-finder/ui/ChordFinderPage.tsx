@@ -80,15 +80,14 @@ export function ChordFinderPage() {
             >
               <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
             </Sheet>
-            <PianoButton screen="playing" />
+            <PianoButton screen="playing" hands={false} />
           </>
         }
       />
       <Piano
         place="page"
         className="mt-2"
-        least={FINDER_KEYS}
-        screen="playing"
+        range={FINDER_KEYS}
         keys={keys}
         marks={
           new Map([

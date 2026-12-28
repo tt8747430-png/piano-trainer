@@ -45,7 +45,7 @@ export function IntervalExplorer({
   const example = useMemo(() => intervalExample(root, chosen), [root, chosen])
   const low = Math.min(...example.shown.keys)
   const compound = Math.max(...example.shown.keys) - low > 12
-  const least = keysAround(low, compound ? [2, 26] : [7, 17], [12, 36])
+  const range = keysAround(low, compound ? [2, 26] : [7, 17], [12, 36])
   const music = useMemo(() => intervalMusic(example.music, view.way), [example.music, view.way])
   const play = (name: RowInterval) =>
     playback.toggle(name, () => oneInterval(root, name, view.way, speed))
@@ -62,7 +62,7 @@ export function IntervalExplorer({
   const fromName = spell(root)
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
-      <Piano {...example.shown} place="page" least={least} fitInView />
+      <Piano {...example.shown} place="page" range={range} />
       <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
         <IntervalHero
           name={chosen}

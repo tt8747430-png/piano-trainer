@@ -4,6 +4,7 @@ import {
   CHORD_RANGES,
   isOneOf,
   NAMED_KEYS,
+  PIANO_VIEWS,
   PAGE_FOLLOWS,
   SONG_RANGES,
   type CameraAngle,
@@ -13,6 +14,7 @@ import {
   type PhoneSheetView,
   type SheetView,
   type NamedKeys,
+  type PianoView,
   type SongRange,
 } from '@piano/ui/lib'
 import type { KeyboardSound, NamingLevel } from '@piano/music'
@@ -99,6 +101,9 @@ export interface TrainerSettings {
 }
 
 export interface KeyboardSettings {
+  readonly view: PianoView
+  readonly hands: boolean
+  readonly angle: CameraAngle
   readonly namedKeys: NamedKeys
   readonly typing: boolean
   readonly folded: boolean
@@ -208,9 +213,6 @@ export interface ScoreViewSettings {
   readonly shapeNotes: boolean
   readonly voiceColours: boolean
   readonly keys: boolean
-  readonly hands: boolean
-  readonly angle: CameraAngle
-  readonly handsOnKeys: boolean
   readonly range: SongRange
 }
 
@@ -236,9 +238,6 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   shapeNotes: false,
   voiceColours: false,
   keys: true,
-  hands: true,
-  angle: 'seat',
-  handsOnKeys: true,
   range: 'song',
 }
 
@@ -427,16 +426,13 @@ export interface ChordsSettings {
   readonly labels: ChordLabels
   readonly range: ChordRange
   readonly rangeFrom: Midi | null
-  readonly angle: CameraAngle
-  readonly handsOnKeys: boolean
 }
 export const DEFAULT_CHORDS: ChordsSettings = {
   labels: 'names',
   range: 'chord',
   rangeFrom: null,
-  angle: 'seat',
-  handsOnKeys: true,
 }
+export const isPianoView = isOneOf(PIANO_VIEWS)
 export const isCameraAngle = isOneOf(CAMERA_ANGLES)
 export const isChordLabels = isOneOf(CHORD_LABELS)
 export const isChordRange = isOneOf(CHORD_RANGES)
@@ -446,6 +442,9 @@ export const noteNamingIn = (locale: Locale): NoteNaming =>
   locale === 'ru' ? 'syllables' : 'letters'
 
 export const defaultKeyboard = (finePointer: boolean, locale: Locale): KeyboardSettings => ({
+  view: '3d',
+  hands: true,
+  angle: 'seat',
   namedKeys: 'c',
   typing: finePointer,
   folded: false,

@@ -60,14 +60,7 @@ function AccountStage() {
       </div>
       <div className="flex flex-col gap-3">
         <p className="px-14 text-sm text-inverse-muted">{t('stage.play')}</p>
-        <Piano
-          range={PLAYED}
-          onKeyPress={() => undefined}
-          namesKeys={false}
-          typable={false}
-          spacePedal={false}
-          height={KEYS_PX}
-        />
+        <Piano range={PLAYED} namesKeys={false} typing="off" height={KEYS_PX} />
       </div>
     </section>
   )

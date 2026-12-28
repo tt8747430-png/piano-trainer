@@ -1,5 +1,5 @@
 import type { CameraAngle } from '../../lib/keyboard-choices'
-import { midi, type Midi } from '@piano/music'
+import { PIANO, type KeyRange } from '@piano/music'
 import { KEY, keyX } from './keys'
 
 export const PITCH: Readonly<Record<CameraAngle, number>> = {
@@ -16,9 +16,6 @@ export const VIEW = {
   hand: 3 * KEY.width,
   margin: KEY.width,
 } as const
-
-const KEYBOARD = { low: midi(21), high: midi(108) } as const
-const MIDDLE = { low: midi(48), high: midi(72) } as const
 
 interface ViewSize {
   readonly width: number
@@ -48,8 +45,8 @@ function lens(pitch: number) {
 }
 
 const ENDS = {
-  from: keyX(KEYBOARD.low) - KEY.width / 2,
-  to: keyX(KEYBOARD.high) + KEY.width / 2,
+  from: keyX(PIANO.from) - KEY.width / 2,
+  to: keyX(PIANO.to) + KEY.width / 2,
 } as const
 
 function onTheKeys(x: number, across: number, needed: { from: number; to: number }): number {
@@ -59,21 +56,16 @@ function onTheKeys(x: number, across: number, needed: { from: number; to: number
   return Math.min(needed.to, Math.max(needed.from, kept))
 }
 
-const spanOf = ({ low, high }: { readonly low: Midi; readonly high: Midi }) => ({
-  from: keyX(low) - KEY.width / 2 - VIEW.margin,
-  to: keyX(high) + KEY.width / 2 + VIEW.margin,
+const spanOf = ({ from, to }: KeyRange) => ({
+  from: keyX(from) - KEY.width / 2 - VIEW.margin,
+  to: keyX(to) + KEY.width / 2 + VIEW.margin,
 })
 
-export function frame(
-  size: ViewSize,
-  range: { low: Midi; high: Midi } | null,
-  apart: number,
-  angle: CameraAngle = 'seat',
-): Framing {
+export function frame(size: ViewSize, range: KeyRange, apart: number, angle: CameraAngle): Framing {
   const { zAt, depthAt, nearest, heightFor, back } = lens(PITCH[angle])
   const aspect = size.width / Math.max(1, size.height)
-  const span = spanOf(range ?? MIDDLE)
-  const keyboard = spanOf(KEYBOARD)
+  const span = spanOf(range)
+  const keyboard = spanOf(PIANO)
   const wide = Math.min(span.to - span.from, keyboard.to - keyboard.from)
   const fits = wide / (2 * half * aspect)
   const hands = (size.width * KEY.width) / (apart + 2 * VIEW.hand)

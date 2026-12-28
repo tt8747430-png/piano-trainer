@@ -20,10 +20,8 @@ import {
   TAKES_PAGE,
 } from '@/features/edit-score'
 import { useDuplicateSong } from '@/features/manage-items'
-import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
-import { setScoreView } from '@/features/preferences'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -82,9 +80,7 @@ export function EditorPlayerBar({
     onToggle: recording ? takes.stop : record,
     onRecall: recall,
   }
-  const settings = useSettingsStoreApi()
   const { folded, fold } = useFoldKeys()
-  const hands = useSettings(selectScoreView).hands
   const navigate = useNavigate()
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
@@ -202,11 +198,6 @@ export function EditorPlayerBar({
     onBy: moveBy,
   }
   const waiting = takes.stage === 'idle' ? undefined : t('editor:recordingBar.label')
-  const keysShown = folded ? 'off' : hands ? 'hands' : 'keys'
-  const onKeysShown = (next: 'hands' | 'keys' | 'off') => {
-    fold(next === 'off')
-    if (next !== 'off') setScoreView(settings, { hands: next === 'hands' })
-  }
   const places: SongMenuPlace[] = [
     ...(played
       ? [
@@ -275,8 +266,8 @@ export function EditorPlayerBar({
       mode="edit"
       onPractice={practice}
       waiting={waiting}
-      keysShown={keysShown}
-      onKeysShown={onKeysShown}
+      keysShown={!folded}
+      onKeysShown={(shown) => fold(!shown)}
       history={history}
       record={recordControl}
       popped={popped}

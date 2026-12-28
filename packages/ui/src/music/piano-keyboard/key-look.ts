@@ -10,27 +10,28 @@ import {
   type SpelledNote,
   CHORD_ROLES,
   type ChordRole,
+  type KeyFinger,
   type Midi,
   type Tone,
 } from '@piano/music'
 
-type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale'
+type KeyTone = ChordRole | 'rh' | 'lh' | 'staff' | 'tonic' | 'scale' | 'played'
+
 export interface KeyMark {
   readonly tone: KeyTone
-  readonly label?: string | SpelledNote
-  readonly caption?: string
+  readonly label?: string | SpelledNote | KeyFinger
   readonly note?: SpelledNote
-  readonly ghost?: true
-  readonly missing?: true
+  readonly finger?: KeyFinger
+  readonly state?: 'before' | 'missing' | 'pedal'
 }
 
+export type KeyMarks = ReadonlyMap<Midi, KeyMark>
+
 export interface KeyStates {
-  readonly marks?: ReadonlyMap<Midi, KeyMark>
-  readonly lit?: ReadonlySet<Midi>
-  readonly selected?: ReadonlySet<Midi>
-  readonly outlined?: ReadonlySet<Midi>
-  readonly wrong?: ReadonlySet<Midi>
-  readonly down?: ReadonlySet<Midi>
+  readonly marks?: KeyMarks | undefined
+  readonly selected?: ReadonlySet<Midi> | undefined
+  readonly wrong?: ReadonlySet<Midi> | undefined
+  readonly down?: ReadonlySet<Midi> | undefined
 }
 
 export interface KeyText {
@@ -38,36 +39,36 @@ export interface KeyText {
   readonly shift?: number
   readonly spell?: NoteSpeller
   readonly letters?: ReadonlyMap<Midi, string> | undefined
+  readonly fingers?: boolean
 }
 
-export type KeyFill = 'white' | 'black' | 'lit' | 'selected' | 'wrong' | KeyTone
+export type KeyFill = 'white' | 'black' | 'selected' | 'wrong' | KeyTone
 
 interface KeyLabel {
   readonly kind: 'mark' | 'name'
   readonly text: string
-  readonly caption?: string
   readonly note?: string
-  readonly ghost?: true
 }
 
 export interface KeyLook {
   readonly fill: KeyFill
   readonly down: boolean
-  readonly outlined: boolean
-  readonly missing: boolean
+  readonly state?: KeyMark['state']
   readonly label?: KeyLabel
+  readonly finger?: KeyFinger
   readonly letter?: string
 }
 
+export const isRinged = ({ state }: KeyLook): boolean => state === 'missing' || state === 'pedal'
+
 export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(key)): KeyFill {
   if (states.wrong?.has(key)) return 'wrong'
-  if (states.lit?.has(key)) return 'lit'
-  if (mark && !mark.ghost && !mark.missing) return mark.tone
+  if (mark && !mark.state) return mark.tone
   if (states.selected?.has(key)) return 'selected'
   return isBlackKey(key) ? 'black' : 'white'
 }
 
-function nameOf(
+export function keyName(
   key: Midi,
   namedKeys: NamedKeys,
   shift: number,
@@ -84,6 +85,14 @@ function nameOf(
 
 const WRONG_MARK = VERDICT_SHAPE.wrong
 
+const isFinger = (label: KeyMark['label']): label is KeyFinger =>
+  typeof label === 'object' && 'number' in label
+
+function fingerOf(mark: KeyMark | undefined, shown: boolean): KeyFinger | undefined {
+  if (!mark || mark.state) return undefined
+  return isFinger(mark.label) ? mark.label : shown ? mark.finger : undefined
+}
+
 function labelOf(
   key: Midi,
   mark: KeyMark | undefined,
@@ -91,26 +100,18 @@ function labelOf(
   text: KeyText,
 ): KeyLabel | undefined {
   const spell = text.spell ?? printedNote
-  if (mark?.label) {
+  const said = mark?.label
+  if (mark?.note && isFinger(said)) return { kind: 'mark', text: spell(mark.note) }
+  if (said && !isFinger(said)) {
     return {
       kind: 'mark',
-      text: typeof mark.label === 'string' ? mark.label : spell(mark.label),
-      ...(mark.caption ? { caption: mark.caption } : {}),
-      ...(mark.note ? { note: spell(mark.note) } : {}),
-      ...(mark.ghost ? { ghost: true as const } : {}),
+      text: typeof said === 'string' ? said : spell(said),
+      ...(mark?.note ? { note: spell(mark.note) } : {}),
     }
   }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
-  const name = nameOf(key, text.namedKeys, text.shift ?? 0, spell)
+  const name = keyName(key, text.namedKeys, text.shift ?? 0, spell)
   return name === undefined ? undefined : { kind: 'name', text: name }
-}
-
-function atMostTwo(label: KeyLabel, lettered: boolean): KeyLabel {
-  const room = lettered ? 1 : 2
-  const { caption, note, ...rest } = label
-  if (room === 1) return rest
-  if (caption !== undefined) return { ...rest, caption }
-  return note === undefined ? rest : { ...rest, note }
 }
 
 export const toneMark = (
@@ -127,22 +128,25 @@ export const nameMark = (tone: Pick<Tone, 'role' | 'note'>): KeyMark => ({
 
 export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
   const mark = states.marks?.get(key)
-  const missing = mark?.missing ?? false
-  const label = labelOf(key, mark, states.wrong?.has(key) ?? false, text)
   const letter = text.letters?.get(key)
-  const shown = label ? atMostTwo(label, letter !== undefined) : undefined
+  const finger = letter === undefined ? fingerOf(mark, text.fingers ?? false) : undefined
+  const label = labelOf(key, mark, states.wrong?.has(key) ?? false, text)
+  const alone = letter !== undefined || finger !== undefined
   return {
     fill: keyFill(key, states, mark),
     down: states.down?.has(key) ?? false,
-    outlined: missing || (states.outlined?.has(key) ?? false),
-    missing,
-    ...(shown ? { label: shown } : {}),
+    ...(mark?.state ? { state: mark.state } : {}),
+    ...(label ? { label: alone ? { kind: label.kind, text: label.text } : label } : {}),
+    ...(finger ? { finger } : {}),
     ...(letter ? { letter } : {}),
   }
 }
 
-export interface KeyStateWords extends Readonly<Record<'wrong' | 'missing' | 'lit', string>> {
+export interface KeyStateWords extends Readonly<
+  Record<'wrong' | 'missing' | 'pedal' | 'played', string>
+> {
   readonly roles: Readonly<Record<ChordRole, string>>
+  readonly finger: (finger: KeyFinger) => string
   readonly list: (items: readonly string[]) => string
 }
 
@@ -151,14 +155,13 @@ const isChordRole = (fill: KeyFill): fill is ChordRole => CHORD_ROLES.some((role
 export function keyDescription(look: KeyLook, words: KeyStateWords): string {
   const { label } = look
   const role = isChordRole(look.fill) ? [words.roles[look.fill]] : []
-  const printed =
-    label?.kind === 'mark' && label.text !== WRONG_MARK
-      ? [...(label.caption ? [label.caption] : []), label.text]
-      : []
+  const printed = label?.kind === 'mark' && label.text !== WRONG_MARK ? [label.text] : []
   const states = [
+    ...(look.finger ? [words.finger(look.finger)] : []),
     ...(look.fill === 'wrong' ? [words.wrong] : []),
-    ...(look.fill === 'lit' ? [words.lit] : []),
-    ...(look.missing ? [words.missing] : []),
+    ...(look.fill === 'played' ? [words.played] : []),
+    ...(look.state === 'missing' ? [words.missing] : []),
+    ...(look.state === 'pedal' ? [words.pedal] : []),
   ]
   return words.list([...role, ...printed, ...states])
 }
@@ -166,11 +169,10 @@ export function keyDescription(look: KeyLook, words: KeyStateWords): string {
 export const sameLook = (a: KeyLook, b: KeyLook): boolean =>
   a.fill === b.fill &&
   a.down === b.down &&
-  a.outlined === b.outlined &&
-  a.missing === b.missing &&
+  a.state === b.state &&
   a.label?.kind === b.label?.kind &&
   a.label?.text === b.label?.text &&
-  a.label?.caption === b.label?.caption &&
   a.label?.note === b.label?.note &&
-  a.label?.ghost === b.label?.ghost &&
+  a.finger?.hand === b.finger?.hand &&
+  a.finger?.number === b.finger?.number &&
   a.letter === b.letter

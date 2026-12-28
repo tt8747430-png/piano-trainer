@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [lyrics-tight], then agents E and F
-- Reached: sideways note lengths fixed; phone sweep closed
+- Item: [fc-all] waiting for agents E and F; [n-rail] research meanwhile
+- Reached: lyrics spacing fixed
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (62%); Run five code reviews and fix the findings (0%)
 
@@ -209,7 +209,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [player-repeats] (my finding, phone sweep 2026-12-28) With "Play repeats" on, the Player prints every repeat written out: no repeat signs, other bar numbers than the editor and the print. As Dorico, MuseScore and our editor do: the page keeps its repeat signs, only playback jumps back. Check Wait mode, loops, weak bars and the next-line preview with it. Starts once agents D and F are merged: same files. The editor already does it (`written-ticks.ts`)
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
-- [ ] [lyrics-tight] (agent D's finding) The lyrics example on SongPreview's page is set tight: "Götterfunken" without hyphens
 - [ ] [seat-above] (my finding, same sweep) On the phone the Seat/Above switch lies over the keys and the hand: look again once agent F's piano is merged
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 

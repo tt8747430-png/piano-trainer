@@ -1,4 +1,4 @@
-import { scaleFace, toneMark, type KeyMark } from '@piano/ui/music'
+import { scaleFace, toneMark, type KeyMark, type KeyMarks } from '@piano/ui/music'
 import {
   keyboardRange,
   keyScale,
@@ -80,6 +80,9 @@ export function spelledTargets(question: Question): { midi: Midi; note: SpelledN
 const faceIn = (question: Question, { role }: PlacedTone['tone']) =>
   question.mode === 'build-scale' || question.mode === 'key-degrees' ? scaleFace(role) : role
 
+export const playedMarks = (question: Question): Map<Midi, KeyMark> =>
+  new Map(targetKeys(question).map((key) => [key, { tone: 'played' }]))
+
 export function answerMarks(question: Question): Map<Midi, KeyMark> {
   if (
     question.mode === 'name-interval' ||
@@ -91,16 +94,12 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
       [question.high, { tone: 'scale', label: question.highNote }],
     ])
   }
+  const keys = placed(question)
+  if (keys.length === 0) return playedMarks(question)
   return new Map(
-    placed(question).map((key) => [
-      key.midi,
-      { tone: faceIn(question, key.tone), label: key.tone.note },
-    ]),
+    keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), label: key.tone.note }]),
   )
 }
-
-export const answerLit = (question: Question): ReadonlySet<Midi> | undefined =>
-  answerMarks(question).size === 0 ? new Set(targetKeys(question)) : undefined
 
 const cadenceChords = (voicing: CadenceVoicing): Midi[][] =>
   [voicing.tonic, ...voicing.chords].map((chord) => chord.keys.map((key) => key.midi))
@@ -173,10 +172,8 @@ export function roundSounds(question: Question): NoteSound[] {
 
 interface AnswerKeys {
   readonly keys: readonly Midi[]
-  readonly marks: ReadonlyMap<Midi, KeyMark>
+  readonly marks: KeyMarks
 }
-
-type KeyMarks = ReadonlyMap<Midi, KeyMark>
 
 interface CheckedKeys {
   readonly marks: KeyMarks
@@ -198,7 +195,7 @@ export function checkedKeys(
   const played = new Set(chosen.map((key) => pitchClass(key)))
   const missing = new Map<Midi, KeyMark>()
   for (const [key, mark] of answer.marks)
-    if (!played.has(pitchClass(key))) missing.set(key, { ...mark, missing: true })
+    if (!played.has(pitchClass(key))) missing.set(key, { ...mark, state: 'missing' })
   return { marks, wrong, missing }
 }
 
@@ -216,7 +213,7 @@ function degreeKeys(degrees: readonly PlacedTone[], selected: readonly Midi[]): 
     if (degree)
       marks.set(degree.midi, {
         ...toneMark(degree.tone, scaleFace(degree.tone.role)),
-        missing: true,
+        state: 'missing',
       })
   })
   return { marks, wrong }
@@ -230,7 +227,7 @@ function oneKey(
 ): CheckedKeys {
   const mark: KeyMark = selected.includes(wanted)
     ? { tone: 'scale', label: '✓', note: wantedNote }
-    : { tone: 'scale', label: wantedNote, missing: true }
+    : { tone: 'scale', label: wantedNote, state: 'missing' }
   return {
     marks: new Map([...given, [wanted, mark]]),
     wrong: new Set(selected.filter((key) => key !== wanted)),

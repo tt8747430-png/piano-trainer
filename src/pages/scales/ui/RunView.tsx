@@ -70,7 +70,7 @@ export function RunView({
   )
   const tonic = noteFromParam(root)
   const shown = runShown(run, hands)
-  const least = keysAround(Math.min(...shown.keys), [5, 19], [12, 36])
+  const range = keysAround(Math.min(...shown.keys), [5, 19], [12, 36])
   const tones = spellScale(tonic, kind)
   const layers = useSettings(selectScaleStaff)
   const musicKey = keyOfScale(root, kind)
@@ -128,7 +128,7 @@ export function RunView({
   const standard = hasStandardFingering(kind)
   return (
     <ScaleLayout
-      keyboard={<Piano {...shown} place="page" least={least} />}
+      keyboard={<Piano {...shown} place="page" range={range} />}
       heading={choice}
       music={
         <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">

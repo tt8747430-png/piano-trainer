@@ -2,7 +2,7 @@ const NAME = 'opening-pictures'
 const PLACE = 'https://opening-pictures.local/'
 const BETWEEN = '\n'
 
-export interface KeptPictures {
+interface KeptPictures {
   open(): Promise<void>
   empty(): boolean
   read(facts: string): string | undefined

@@ -54,7 +54,7 @@ type Go = {
   reason?: undefined
 } & Omit<ComponentProps<'a'>, NamedHere>
 
-export type ButtonProps = Named & Look & (Press | Go)
+type ButtonProps = Named & Look & (Press | Go)
 
 function lookOf(
   { children, label, tone, size = 'default', wide = false }: LookProps,

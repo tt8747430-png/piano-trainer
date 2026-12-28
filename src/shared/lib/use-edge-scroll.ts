@@ -13,7 +13,7 @@ const scrolls = (element: HTMLElement): boolean => {
   return down || across
 }
 
-function scrollerOf(target: EventTarget | null, host: HTMLElement): HTMLElement | null {
+function scrollerUnder(target: EventTarget | null, host: HTMLElement): HTMLElement | null {
   for (
     let at = target instanceof Element ? target : null;
     at && at !== host.parentElement;
@@ -70,7 +70,7 @@ export function useEdgeScroll(host: RefObject<HTMLElement | null>, layout: strin
         held = null
         return
       }
-      const scroller = held ? held.scroller : scrollerOf(event.target, element)
+      const scroller = held ? held.scroller : scrollerUnder(event.target, element)
       const target = held?.target ?? event.target
       if (!target) return
       held = {

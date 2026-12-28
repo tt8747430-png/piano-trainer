@@ -13,7 +13,7 @@ const HAIR = 2
 const inSight = (line: Span, view: Span) =>
   line.top >= view.top - HAIR && line.bottom <= view.bottom + HAIR
 
-export type Ahead =
+type Ahead =
   | { readonly kind: 'stay' }
   | { readonly kind: 'scroll'; readonly by: number }
   | { readonly kind: 'preview'; readonly by: number }

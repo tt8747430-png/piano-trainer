@@ -16,7 +16,8 @@ import {
   voicingBar,
   VOICINGS,
 } from '@piano/music'
-import { choreograph, handPose } from './choreography'
+import { choreograph, handPose, standsApart, standsOf } from './choreography'
+import type { KeyMark } from '../piano-keyboard/key-look'
 import { POSE_TABLE } from './pose-table'
 
 const ROOTS = [
@@ -108,5 +109,39 @@ describe('the hands at a held chord', () => {
       [55, 1],
     ])
     expect(part?.notes[0]?.finger).toBeGreaterThan(2)
+  })
+})
+
+describe('hands that stand on marked keys', () => {
+  const marked = (keys: readonly (readonly [number, KeyMark['finger'], KeyMark['state']?])[]) =>
+    new Map(
+      keys.map(([key, finger, state]): [ReturnType<typeof midi>, KeyMark] => [
+        midi(key),
+        { tone: 'scale', ...(finger ? { finger } : {}), ...(state ? { state } : {}) },
+      ]),
+    )
+  const right = (number: 1 | 2 | 3) => ({ hand: 'rh', number }) as const
+
+  it('move on where the thumb passes under, and leave keys not yet played', () => {
+    const scale = marked([
+      [60, right(1)],
+      [62, right(2)],
+      [64, right(3)],
+      [65, right(1)],
+      [67, right(2), 'missing'],
+      [69, undefined],
+    ])
+    expect(standsOf(scale, 'rh').map((stand) => stand.map(({ key }) => key))).toEqual([
+      [60, 62, 64],
+      [65],
+    ])
+    expect(standsOf(scale, 'lh')).toEqual([])
+  })
+
+  it('are as far apart as their keys, and not at all when only one stands', () => {
+    const lh = [{ key: midi(36), finger: 5 }] as const
+    const near = standsApart({ lh, rh: [{ key: midi(60), finger: 1 }] })
+    expect(standsApart({ lh, rh: [{ key: midi(72), finger: 1 }] })).toBeGreaterThan(near)
+    expect(standsApart({ lh })).toBe(0)
   })
 })

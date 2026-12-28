@@ -6,7 +6,7 @@ const SOURCES = import.meta.glob<string>(
 )
 const RING_COLOUR =
   /var\(--(color-)?ring\)|\b(outline|ring|border|bg|text|stroke|fill|decoration)-ring\b/
-const DRAWS_IT = ['/packages/ui/src/music/piano-keyboard/Key.tsx', '/src/styles/theme.css']
+const DRAWS_IT = ['/src/styles/theme.css']
 
 it('leaves the ring colour to --focus-ring, so a click shows no box and what is chosen is blue', () => {
   const users = Object.entries(SOURCES)

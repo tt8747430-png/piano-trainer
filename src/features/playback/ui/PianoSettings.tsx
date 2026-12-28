@@ -1,75 +1,102 @@
-import type { ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import type { Midi } from '@piano/music'
-import { Button, Choice, Group, KeysIcon, Row, Sheet } from '@piano/ui'
-import { CHORD_LABELS, cn, NAMED_KEYS, type ChordLabels } from '@piano/ui/lib'
-import { usePitchName } from '@piano/ui/music'
+import { Button, Choice, Group, KeysIcon, Row, Sheet, type Option } from '@piano/ui'
+import {
+  CAMERA_ANGLES,
+  CHORD_LABELS,
+  NAMED_KEYS,
+  PIANO_VIEWS,
+  type ChordLabels,
+  type PianoView,
+} from '@piano/ui/lib'
+import { draws3D, usePitchName } from '@piano/ui/music'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { setKeyboard } from '../set-keyboard'
 import { useMidiSummary } from '../use-midi-summary'
 import { KeyStrip } from './KeyStrip'
 
-export type PianoShown = 'hands' | 'keys' | 'off'
-
-const SHOWN = ['hands', 'keys', 'off'] as const
-
-interface Shown {
-  readonly shown: boolean
-  readonly onShown: (shown: boolean) => void
+interface Labels {
+  readonly value: ChordLabels
+  readonly onChange: (labels: ChordLabels) => void
 }
 
-interface RangeShown<R extends string> {
+interface Range<R extends string> {
   readonly value: R
   readonly options: readonly { readonly value: R; readonly label: string }[]
+  readonly onChange: (range: R) => void
+}
+
+interface ShownRange<R extends string> extends Range<R> {
   readonly low: Midi
   readonly high: Midi
-  readonly onChange: (range: R) => void
   readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
 }
 
-export function PianoSettings({
+interface PianoSettingsProps<R extends string> {
+  readonly shown: boolean
+  readonly onShown: (shown: boolean) => void
+  readonly hands?: boolean
+  readonly labels?: Labels | undefined
+  readonly range?: Range<R> | undefined
+}
+
+export function PianoSettings<R extends string>({
   shown,
   onShown,
-  threeD = true,
+  hands: hasHands = true,
   labels,
-  children,
-}: {
-  shown: PianoShown
-  onShown: (shown: PianoShown) => void
-  threeD?: boolean
-  labels?:
-    { readonly value: ChordLabels; readonly onChange: (labels: ChordLabels) => void } | undefined
-  children?: ReactNode
-}) {
+  range,
+}: PianoSettingsProps<R>) {
   const { t } = useTranslation(['player', 'common'])
   const store = useSettingsStoreApi()
-  const { namedKeys } = useSettings(selectKeyboard)
-  const off = shown === 'off'
+  const { view, hands, angle, namedKeys } = useSettings(selectKeyboard)
+  const drawn = draws3D() ? view : '2d'
+  const views: readonly Option<PianoView | 'off'>[] = [...PIANO_VIEWS, 'off' as const].map(
+    (each) => ({
+      value: each,
+      label: t(`pianoSheet.views.${each}`),
+      ...(each === '3d' && !draws3D() ? { reason: t('pianoSheet.no3d') } : {}),
+    }),
+  )
   return (
     <Group label={t('common:pianoKeys')}>
-      {threeD ? (
-        <Choice
-          field
-          label={t('pianoSheet.piano')}
-          value={shown}
-          options={SHOWN.map((each) => ({
-            value: each,
-            label: t(`common:keyboardTools.short.${each}`),
-          }))}
-          onChange={onShown}
-        />
-      ) : (
+      <Choice
+        field
+        label={t('pianoSheet.piano')}
+        setting="keyboard.view"
+        value={shown ? drawn : 'off'}
+        options={views}
+        onChange={(next) => {
+          if (next !== 'off') setKeyboard(store, { view: next })
+          if (shown !== (next !== 'off')) onShown(next !== 'off')
+        }}
+      />
+      {shown && hasHands ? (
         <Row
           as="switch"
-          title={t('pianoSheet.show')}
-          checked={!off}
-          onCheckedChange={(on) => onShown(on ? 'keys' : 'off')}
+          title={t('pianoSheet.hands')}
+          note={t(`pianoSheet.handsNote.${drawn}`)}
+          setting="keyboard.hands"
+          checked={hands}
+          onCheckedChange={(on) => setKeyboard(store, { hands: on })}
         />
-      )}
-      {children}
-      {labels ? (
+      ) : null}
+      {shown && drawn === '3d' ? (
+        <Choice
+          field
+          label={t('pianoSheet.angle')}
+          setting="keyboard.angle"
+          value={angle}
+          options={CAMERA_ANGLES.map((each) => ({
+            value: each,
+            label: t(`pianoSheet.angles.${each}`),
+          }))}
+          onChange={(next) => setKeyboard(store, { angle: next })}
+        />
+      ) : null}
+      {!shown ? null : labels ? (
         <Choice
           field
           label={t('pianoSheet.labels')}
@@ -78,7 +105,6 @@ export function PianoSettings({
             value: each,
             label: t(`pianoSheet.label.${each}`),
           }))}
-          disabled={off}
           onChange={labels.onChange}
         />
       ) : (
@@ -91,11 +117,45 @@ export function PianoSettings({
             value: each,
             label: t(`pianoSheet.named.${each}`),
           }))}
-          disabled={off}
           onChange={(each) => setKeyboard(store, { namedKeys: each })}
         />
       )}
+      {shown && range ? <Choice field label={t('pianoSheet.range')} {...range} /> : null}
     </Group>
+  )
+}
+
+export function PianoBarButton<R extends string>({
+  open,
+  onOpenChange,
+  className,
+  ...settings
+}: PianoSettingsProps<R> & {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  className?: string | undefined
+}) {
+  const { t } = useTranslation('common')
+  return (
+    <Sheet
+      width="w-80"
+      align="start"
+      laptop="popover"
+      {...(open === undefined ? {} : { open })}
+      {...(onOpenChange ? { onOpenChange } : {})}
+      title={t('pianoKeys')}
+      button={
+        <Button
+          icon={KeysIcon}
+          label={t('pianoKeys')}
+          className={className}
+          pressed={settings.shown}
+          aria-haspopup="dialog"
+        />
+      }
+    >
+      <PianoSettings {...settings} />
+    </Sheet>
   )
 }
 
@@ -106,17 +166,13 @@ export function PianoButton<R extends string>({
   range,
 }: {
   screen?: KeysScreen
-  hands?: Shown & { readonly onKeys?: Shown }
-  labels?: { readonly value: ChordLabels; readonly onChange: (labels: ChordLabels) => void }
-  range?: RangeShown<R>
+  hands?: boolean
+  labels?: Labels
+  range?: ShownRange<R>
 }) {
   const { t } = useTranslation('player')
   const { folded, fold } = useFoldKeys(screen)
   const midi = useMidiSummary()
-  const onShown = (next: PianoShown) => {
-    if (folded !== (next === 'off')) fold(next === 'off')
-    if (next !== 'off') hands?.onShown(next === 'hands')
-  }
   return (
     <Sheet
       laptop="side"
@@ -125,21 +181,12 @@ export function PianoButton<R extends string>({
     >
       <div className="flex flex-col gap-4">
         <PianoSettings
-          shown={folded ? 'off' : hands?.shown ? 'hands' : 'keys'}
-          onShown={onShown}
-          threeD={hands !== undefined}
+          shown={!folded}
+          onShown={(shown) => fold(!shown)}
+          {...(hands === undefined ? {} : { hands })}
           labels={labels}
-        >
-          {hands?.onKeys && hands.shown && !folded ? (
-            <Row
-              as="switch"
-              title={t('pianoSheet.handsOnKeys')}
-              checked={hands.onKeys.shown}
-              onCheckedChange={hands.onKeys.onShown}
-            />
-          ) : null}
-        </PianoSettings>
-        {range ? <RangeSettings {...range} off={folded} /> : null}
+        />
+        {range && !folded ? <RangeSettings {...range} /> : null}
         <Group>
           <Row
             as="link"
@@ -160,8 +207,7 @@ function RangeSettings<R extends string>({
   high,
   onChange,
   move,
-  off,
-}: RangeShown<R> & { off: boolean }) {
+}: ShownRange<R>) {
   const { t } = useTranslation('player')
   const nameOf = usePitchName()
   return (
@@ -171,10 +217,9 @@ function RangeSettings<R extends string>({
         label={t('pianoSheet.range')}
         value={value}
         options={options}
-        disabled={off}
         onChange={onChange}
       />
-      <div className={cn('flex flex-col gap-2 px-4 py-3', off && 'pointer-events-none opacity-50')}>
+      <div className="flex flex-col gap-2 px-4 py-3">
         <KeyStrip
           low={low}
           high={high}

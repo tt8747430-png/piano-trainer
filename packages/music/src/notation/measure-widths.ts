@@ -1,6 +1,6 @@
 import { keySignature } from '@piano/music'
 import type { StaffLabels } from './mei'
-import type { Score } from './types'
+import type { Score, ScoreVoice } from './types'
 
 const MEASURE_BASE = 60
 const PER_ONSET = 21
@@ -9,8 +9,26 @@ const LEAST_MEASURE = 95
 const CHORD_CHAR = 10
 const CHORD_GAP = 8
 const CHORD_SLACK = 1.4
+const SYLLABLE_CHAR = 11.5
+const WORD_GAP = 10
+const HYPHEN_GAP = 22
 const SYSTEM_LEAD = 70
 const PER_KEY_ACCIDENTAL = 14
+
+const wordsWidth = (voice: ScoreVoice): number => {
+  const verses: number[] = []
+  for (const event of voice.events) {
+    if (event.kind !== 'notes') continue
+    event.lyrics?.forEach((syllable, verse) => {
+      if (syllable)
+        verses[verse] =
+          (verses[verse] ?? 0) +
+          syllable.text.length * SYLLABLE_CHAR +
+          (syllable.hyphen ? HYPHEN_GAP : WORD_GAP)
+    })
+  }
+  return verses.reduce((most, width) => Math.max(most, width), 0)
+}
 
 export function measureWidths(
   score: Score,
@@ -34,13 +52,19 @@ export function measureWidths(
       (sum, accidental) => sum + PER_ONSET + (accidental ? PER_ACCIDENTAL_COLUMN : 0),
       MEASURE_BASE,
     )
+    const words = Math.max(
+      0,
+      ...score.staves.flatMap((staff) => (measure.staves[staff] ?? []).map(wordsWidth)),
+    )
     const names = !chordSymbols
       ? 0
       : measure.chords.reduce(
           (sum, chord) => sum + chord.symbol.length * CHORD_CHAR + CHORD_GAP,
           0,
         ) * CHORD_SLACK
-    return Math.max(LEAST_MEASURE, notes, names / scale) + (index === 0 ? labelLead(labels) : 0)
+    return (
+      Math.max(LEAST_MEASURE, notes, words, names / scale) + (index === 0 ? labelLead(labels) : 0)
+    )
   })
 }
 

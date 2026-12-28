@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
-import { chordShown, useShownKeys } from '@/features/playback'
 import { useVoicingName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar, HANDS } from '@piano/music'
@@ -47,8 +46,6 @@ export function ChordExplorer({
   const play = usePlay()
   const playback = usePlayback<string>()
   const { chord: built, placed, fingers } = useMemo(() => viewChord(chord), [chord])
-  const at = Object.values(chord).join(' ')
-  const [shown] = useShownKeys(at, chordShown([...placed.lh, ...placed.rh]))
   const symbol = writtenSymbol(built)
   const chosenAt = chord.at ?? 0
   const sheet = useMemo(
@@ -233,7 +230,7 @@ export function ChordExplorer({
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
-      <ChordStage chord={chord} shown={shown} />
+      <ChordStage chord={chord} />
       <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-[55rem] lg:gap-6">
         <h2 className="sr-only">{printedSymbol(symbol)}</h2>
         <div className="flex flex-wrap items-center justify-between gap-3">

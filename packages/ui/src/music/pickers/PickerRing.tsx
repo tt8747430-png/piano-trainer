@@ -15,7 +15,7 @@ const LOOK = {
   chosen: { sector: 'fill-primary', face: 'text-primary-foreground' },
 } as const
 
-export interface RingSector<Id extends string | number> {
+interface RingSector<Id extends string | number> {
   readonly id: Id
   readonly name: string
   readonly face: ReactNode
