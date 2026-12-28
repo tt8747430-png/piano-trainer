@@ -213,31 +213,32 @@ export function AdminGroupPage({ id }: { id: string }) {
                   title={t('groups.addMember')}
                   nameLabel={t('groups.nameOrEmail')}
                   createLabel={t('groups.addMember')}
-                  failed={t('groups.noAccount')}
-                  found={[
-                    {
-                      title: t('sections.accounts'),
-                      icon: Users,
-                      typed: true,
-                      items: others.map((account) => ({
-                        key: account.id,
-                        title: nameOf(account),
-                        detail: account.email,
-                      })),
-                    },
-                  ]}
-                  onPick={(userId) => void admin.setMember(group.id, userId, true).then(after)}
-                  onCreate={async (typed) => {
+                  found={{
+                    groups: [
+                      {
+                        title: t('sections.accounts'),
+                        icon: Users,
+                        typed: true,
+                        items: others.map((account) => ({
+                          key: account.id,
+                          title: nameOf(account),
+                          detail: account.email,
+                        })),
+                      },
+                    ],
+                    onPick: (userId) => void admin.setMember(group.id, userId, true).then(after),
+                  }}
+                  save={async (typed) => {
                     const wanted = typed.toLowerCase()
                     const found = others.find(
                       (account) =>
                         account.email.toLowerCase() === wanted ||
                         nameOf(account).toLowerCase() === wanted,
                     )
-                    if (!found) return false
+                    if (!found) return t('groups.noAccount')
                     const result = await admin.setMember(group.id, found.id, true)
-                    after(result)
-                    return result.ok
+                    if (result.ok) after(result)
+                    return result.ok ? null : t(result.reason)
                   }}
                 />
               </Group>

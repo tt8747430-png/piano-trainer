@@ -32,7 +32,7 @@ const SEARCH: Combo = { code: 'KeyK', mod: true }
 const QUICK_SEARCH: Combo = { code: 'Slash' }
 
 export function RailTools({ onShortcuts, ...search }: RailSearch) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
   return (
     <>
@@ -44,8 +44,8 @@ export function RailTools({ onShortcuts, ...search }: RailSearch) {
       <Button
         tone="ghost"
         icon={Keyboard}
-        label={t('rail.shortcuts')}
-        title={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
+        label={t('shortcuts.title')}
+        title={tipWithKeys(t('shortcuts.title'), ['?'], mac)}
         onClick={onShortcuts}
       />
     </>
@@ -53,21 +53,21 @@ export function RailTools({ onShortcuts, ...search }: RailSearch) {
 }
 
 function SearchTool({ onSearch }: AppSearch) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
   return (
     <Button
       tone="ghost"
       icon={Search}
-      label={t('rail.search')}
-      title={keyHint(t('rail.search'), SEARCH, mac)}
+      label={t('nav.search')}
+      title={keyHint(t('nav.search'), SEARCH, mac)}
       onClick={onSearch}
     />
   )
 }
 
 function SearchOfActions({ actions, slash = true }: OwnSearch) {
-  const { t } = useTranslation(['player', 'common'])
+  const { t } = useTranslation('common')
   const [searching, setSearching] = useState(false)
   const [used, setUsed] = useState(false)
   const mac = useShortcutsPlatform()
@@ -76,7 +76,7 @@ function SearchOfActions({ actions, slash = true }: OwnSearch) {
     setSearching(true)
   }
   const runnable = useRunnableShortcuts()
-  const named = new Set([...actions.map((action) => action.label), t('rail.search')])
+  const named = new Set([...actions.map((action) => action.label), t('nav.search')])
   const shortcuts: SearchedItem[] = runnable
     .filter((shortcut) => !named.has(shortcut.label))
     .map((shortcut, index) => ({
@@ -86,9 +86,9 @@ function SearchOfActions({ actions, slash = true }: OwnSearch) {
       keys: keysSaid(shortcut.keys, mac),
       run: shortcut.run,
     }))
-  useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: SEARCH, run: search },
-    ...(slash ? [{ label: t('rail.search'), combo: QUICK_SEARCH, run: search }] : []),
+  useShortcuts(t('panels'), [
+    { label: t('nav.search'), combo: SEARCH, run: search },
+    ...(slash ? [{ label: t('nav.search'), combo: QUICK_SEARCH, run: search }] : []),
   ])
   return (
     <>
@@ -98,15 +98,15 @@ function SearchOfActions({ actions, slash = true }: OwnSearch) {
           <SearchWindow
             open={searching}
             onOpenChange={setSearching}
-            title={t('common:actionSearch.title')}
-            placeholder={t('common:actionSearch.placeholder')}
+            title={t('actionSearch.title')}
+            placeholder={t('actionSearch.placeholder')}
             groups={[
-              { title: t('common:actionSearch.actions'), items: actions },
-              { title: t('common:actionSearch.shortcuts'), items: shortcuts },
+              { title: t('actionSearch.actions'), items: actions },
+              { title: t('actionSearch.shortcuts'), items: shortcuts },
             ]}
             empty={(query) => (
               <p className="px-3 py-4 text-sm text-muted-foreground">
-                {t('common:actionSearch.none', { query })}
+                {t('actionSearch.none', { query })}
               </p>
             )}
           />

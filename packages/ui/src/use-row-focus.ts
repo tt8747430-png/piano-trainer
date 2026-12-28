@@ -1,8 +1,9 @@
 import { useCallback } from 'react'
+import { dataHook } from './lib/data-hook'
 import { elementsIn } from './lib/elements'
 import { handOnFocus, OPENED, screenTitle } from './hand-on-focus'
 
-const ROW_MENU = '[data-row-menu]'
+const ROW_ACT = dataHook('row-act')
 
 export function useRowFocus() {
   const ref = useCallback((button: HTMLButtonElement | null) => {
@@ -10,11 +11,13 @@ export function useRowFocus() {
     return () => {
       const focused = document.activeElement
       if (focused !== button && !focused?.closest(OPENED)) return
-      const all = elementsIn(document, ROW_MENU, HTMLElement)
+      const all = elementsIn(document, ROW_ACT.any, HTMLElement)
       const at = all.indexOf(button)
       const near = [...all.slice(at + 1), ...all.slice(0, at).reverse()]
-      handOnFocus(() => near.find((each) => each.isConnected) ?? screenTitle())
+      const list = button.closest('ol, ul')
+      const inList = near.filter((each) => list?.contains(each))
+      handOnFocus(() => [...inList, ...near].find((each) => each.isConnected) ?? screenTitle())
     }
   }, [])
-  return { ref, 'data-row-menu': '' }
+  return { ref, ...ROW_ACT.on() }
 }

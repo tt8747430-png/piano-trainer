@@ -6,6 +6,8 @@ import { matchesQuery } from './lib/fold-text'
 import { Group } from './Group'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
+import { Row } from './Row'
+import { useAct, type Problem } from './use-act'
 
 interface Addable {
   readonly key: string
@@ -20,99 +22,85 @@ export interface AddGroup {
   readonly typed?: boolean
 }
 
+export interface Findable {
+  readonly groups: readonly AddGroup[]
+  readonly onPick: (key: string) => void
+}
+
 export function AddItemDialog({
   button,
   title,
   nameLabel,
   createLabel,
-  failed: failedLine,
-  found = [],
-  onPick,
-  onCreate,
+  found,
+  save,
 }: {
   button: ReactElement
   title: string
   nameLabel?: string
   createLabel: string
-  failed: string
-  found?: readonly AddGroup[]
-  onPick?: (key: string) => void
-  onCreate: (name: string) => Promise<boolean>
+  found?: Findable
+  save: (name: string) => Problem | Promise<Problem>
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
   const typed = name.trim()
-  const groups = found.flatMap((group) => {
+  const shut = () => {
+    setOpen(false)
+    setName('')
+  }
+  const { busy, problem, forget, run } = useAct(() => save(typed), shut)
+  const leave = () => {
+    shut()
+    forget()
+  }
+  const groups = (found?.groups ?? []).flatMap((group) => {
     if (group.typed && typed === '') return []
     const items = group.items.filter((item) => matchesQuery([item.title], typed))
     return items.length > 0 ? [{ ...group, items }] : []
   })
-  const close = (next: boolean) => {
-    setOpen(next)
-    if (!next) {
-      setName('')
-      setFailed(false)
-    }
-  }
-  const create = async () => {
-    setBusy(true)
-    setFailed(false)
-    try {
-      if (await onCreate(name.trim())) close(false)
-      else setFailed(true)
-    } finally {
-      setBusy(false)
-    }
-  }
   const opener = useRender({ render: button, props: { onClick: () => setOpen(true) } })
   return (
     <>
       {opener}
       <Dialog
         open={open}
-        onOpenChange={close}
+        onOpenChange={(next) => (next ? undefined : leave())}
         title={title}
         submit={{
           label: createLabel,
-          onSubmit: () => void create(),
-          disabled: name.trim() === '',
-          busy: busy,
-          error: failed ? failedLine : null,
+          onSubmit: run,
+          disabled: typed === '',
+          busy,
+          error: problem,
         }}
       >
         <Field
           holds="name"
-          label={nameLabel ?? t('edit.order.name')}
+          label={nameLabel ?? t('item.name')}
           value={name}
-          onChange={setName}
+          onChange={(next) => {
+            setName(next)
+            forget()
+          }}
         />
-        {groups.map(({ title: heading, icon: Icon, items }) => (
-          <Group surface="bare" tag="h3" key={heading} title={heading}>
-            <ul className="flex flex-col">
-              {items.map((item) => (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 py-1 text-left reacts"
-                    onClick={() => {
-                      onPick?.(item.key)
-                      close(false)
-                    }}
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="flex min-w-0 flex-col">
-                      {item.title}
-                      {item.detail ? (
-                        <span className="text-sm text-muted-foreground">{item.detail}</span>
-                      ) : null}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+        {groups.map(({ title: heading, icon, items }) => (
+          <Group list tag="h3" key={heading} title={heading}>
+            {items.map((item) => (
+              <li key={item.key}>
+                <Row
+                  icon={icon}
+                  title={item.title}
+                  detail={item.detail}
+                  disabled={busy}
+                  onClick={() => {
+                    found?.onPick(item.key)
+                    leave()
+                  }}
+                />
+              </li>
+            ))}
           </Group>
         ))}
       </Dialog>

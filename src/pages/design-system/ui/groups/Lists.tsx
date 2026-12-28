@@ -66,8 +66,7 @@ export function Lists() {
               button={<Row tone="link" icon={Plus} title={t('words.add')} />}
               title={t('words.newPlaylist')}
               createLabel={t('words.create')}
-              failed={t('words.titleError')}
-              onCreate={written(() => Promise.resolve(true), '() => Promise.resolve(true)')}
+              save={written(() => null, '() => null')}
             />
           </Group>
         </Show>
@@ -80,8 +79,7 @@ export function Lists() {
             }
             title={t('words.newPlaylist')}
             createLabel={t('words.create')}
-            failed={t('words.titleError')}
-            onCreate={written(() => Promise.resolve(true), '() => Promise.resolve(true)')}
+            save={written(() => null, '() => null')}
           />
         </Show>
       </Specimen>

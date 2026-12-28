@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ButtonIcon } from './Button'
-
-type Problem = string | null
+import type { Problem } from './use-act'
 
 export interface AskingToConfirm {
   readonly title: string
@@ -70,11 +69,13 @@ export const confirm = (question: AskingToConfirm): Promise<boolean> =>
   new Promise((answer) => {
     const asked = confirmations.current()
     if (question.signal?.aborted || (asked?.open && asked.question.mustAnswer)) return answer(false)
-    confirmations.ask({ ...question, answer })
-    const id = confirmations.current()?.id
-    question.signal?.addEventListener('abort', () => {
-      if (confirmations.current()?.id === id) confirmations.close()
-    })
+    const { signal } = question
+    const answered = (yes: boolean) => {
+      signal?.removeEventListener('abort', confirmations.close)
+      answer(yes)
+    }
+    confirmations.ask({ ...question, answer: answered })
+    signal?.addEventListener('abort', confirmations.close)
   })
 
 export const askName = (question: AskingName): void => names.ask(question)

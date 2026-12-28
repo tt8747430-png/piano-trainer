@@ -67,17 +67,19 @@ function CourseDocument({
           />
         ),
       }))}
-      found={[
-        {
-          title: t('learn:edit.order.addBack'),
-          icon: Undo2,
-          items: course.lessons
-            .filter((lesson) => !ids.includes(lesson.id))
-            .map((lesson) => ({ key: lesson.id, title: localText(lesson.title, locale) })),
-        },
-      ]}
-      onPick={(id) => change({ ...record, lessons: [...ids, id] })}
-      onCreate={(name) => onAdd(name, { ...record, lessons: ids })}
+      found={{
+        groups: [
+          {
+            title: t('learn:edit.order.addBack'),
+            icon: Undo2,
+            items: course.lessons
+              .filter((lesson) => !ids.includes(lesson.id))
+              .map((lesson) => ({ key: lesson.id, title: localText(lesson.title, locale) })),
+          },
+        ],
+        onPick: (id) => change({ ...record, lessons: [...ids, id] }),
+      }}
+      onAddLesson={(name) => onAdd(name, { ...record, lessons: ids })}
       onOrder={(order) => change({ ...record, lessons: order })}
     >
       <Group label={t('learn:edit.doc.properties')}>

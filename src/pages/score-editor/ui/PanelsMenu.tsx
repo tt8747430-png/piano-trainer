@@ -19,7 +19,7 @@ export function PanelsMenu() {
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
   const allLabel = t(none ? 'panels.showAll' : 'panels.hideAll')
-  useShortcuts(t('player:shortcuts.panels'), [
+  useShortcuts(t('common:panels'), [
     { label: allLabel, combo: { code: 'Backslash', mod: true, shift: true }, run: toggleAll },
   ])
   return (

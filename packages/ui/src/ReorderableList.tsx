@@ -18,6 +18,7 @@ import type { Paint } from './paint'
 import { useDragSensors } from './lib/use-drag-sensors'
 import { useSortableItem } from './lib/use-sortable-item'
 import { placeIn, useDragWords } from './use-drag-words'
+import { useRowFocus } from './use-row-focus'
 import { sayUndo } from './say'
 import { Button } from './Button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from './row-order'
@@ -40,7 +41,6 @@ interface ReorderableGroup {
   readonly foot?: ReactNode
   readonly empty?: string
   readonly region?: string
-  readonly onRemove?: () => void
 }
 
 function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail' | 'link'>) {
@@ -73,8 +73,9 @@ function SortableRow({
   number: number
   onRemove: (() => void) | undefined
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('common')
   const { grip, setNodeRef, style, isDragging } = useSortableItem({ id: row.key })
+  const rowFocus = useRowFocus()
   return (
     <li
       ref={setNodeRef}
@@ -83,7 +84,7 @@ function SortableRow({
       className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-10 data-dragging:layer"
     >
       <span className="relative z-1 flex">
-        <Button label={t('edit.doc.drag', { title: row.title })} {...grip} />
+        <Button label={t('drag.handle', { title: row.title })} {...grip} />
       </span>
       {row.icon ? (
         <IconTile size="small" icon={row.icon} paint={row.paint ?? 'plain'} />
@@ -94,9 +95,10 @@ function SortableRow({
       {onRemove ? (
         <span className="relative z-1 flex">
           <Button
+            {...rowFocus}
             tone="ghost"
             icon={X}
-            label={t('edit.order.removeNamed', { title: row.title })}
+            label={t('removeNamed', { title: row.title })}
             className="text-muted-foreground"
             onClick={onRemove}
           />
@@ -139,7 +141,7 @@ function SortableGroup({
   sortable: boolean
   children: ReactNode
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('common')
   const sortable = useSortableItem({ id: groupId(group.key), disabled: !sorts })
   const { setNodeRef, style, isDragging } = sortable
   const Part = group.region ? 'section' : 'div'
@@ -155,7 +157,7 @@ function SortableGroup({
         <div className="flex items-center gap-2">
           {sorts ? (
             <Button
-              label={t('edit.doc.drag', { title: group.region ?? group.label })}
+              label={t('drag.handle', { title: group.region ?? group.label })}
               {...sortable.grip}
             />
           ) : null}
@@ -188,7 +190,7 @@ export function ReorderableList({
   onChange: (order: RowOrder) => void
   fixed?: boolean
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation('common')
   const sensors = useDragSensors({ lands })
   const given: RowOrder = groups.map((group) => ({
     key: group.key,
@@ -254,7 +256,7 @@ export function ReorderableList({
     const place = rowPlace(given, row.key)
     const group = place && given[place.group]?.key
     onChange(withRowRemoved(given, row.key))
-    sayUndo(t('edit.order.removed', { title: row.title }), () => {
+    sayUndo(t('removed', { title: row.title }), () => {
       if (!place) return
       const to = latest.current.given.findIndex((each) => each.key === group)
       latest.current.onChange(withRowAt(latest.current.given, row.key, to, place.at))

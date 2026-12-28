@@ -109,7 +109,7 @@ export function EditorRail({
       }),
     )
   })
-  useShortcuts(t('shortcuts.panels'), [
+  useShortcuts(t('common:panels'), [
     {
       label: t('common:foldPanel'),
       combo: { code: 'Backslash', mod: true },
