@@ -27,7 +27,7 @@ const KEYS = ['⌘', 'K'] as const
 const LINE = 'I vi IV V'
 const FUNCTIONS = written(
   { kind: 'functions' as const, chords: [...(parseNumerals(LINE) ?? [])], minor: false },
-  `{ kind: 'functions', chords: parseNumerals('${LINE}') ?? [], minor: false }`,
+  `{ kind: 'functions', chords: [...(parseNumerals('${LINE}') ?? [])], minor: false }`,
   parseNumerals,
 )
 const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
@@ -57,7 +57,11 @@ export function Feedback() {
         <Show mounted={<Toaster />}>
           <Button
             tone="outline"
-            onClick={written(() => say(t('words.saved')), `() => say('${t('words.saved')}')`, say)}
+            onClick={written(
+              () => say(t('words.saved')),
+              (print) => `() => say(${print(t('words.saved'))})`,
+              say,
+            )}
           >
             {t('words.save')}
           </Button>
@@ -67,8 +71,10 @@ export function Feedback() {
             tone="outline"
             onClick={written(
               () => sayUndo(t('words.deleted'), () => say(t('words.saved'))),
-              `() => sayUndo('${t('words.deleted')}', putBack)`,
+              (print) =>
+                `() => sayUndo(${print(t('words.deleted'))}, () => say(${print(t('words.saved'))}))`,
               sayUndo,
+              say,
             )}
           >
             {t('words.delete')}

@@ -30,6 +30,7 @@ import { Button } from './Button'
 import { RailTools, type RailSearch } from './RailTools'
 import { ActionMenu } from './ActionMenu'
 import { TabPanel } from './TabPanel'
+import { useWindowSize } from './lib/use-window-size'
 import { useFocusKept } from './use-focus-kept'
 import { InRail, PANEL_MODES, type PanelMode, type PanelWindow } from './rail-panel'
 
@@ -177,6 +178,16 @@ export function PanelPlaceMenu<Place extends PanelMode>({
 }
 
 const FLOAT_EDGE = 8
+const FLOAT_SHOWN = { width: 120, height: 64 } as const
+
+const insideWindow = (
+  at: PanelWindow['at'],
+  { width, height }: { width: number; height: number },
+): PanelWindow['at'] => ({
+  right: Math.max(FLOAT_EDGE, Math.min(width - FLOAT_SHOWN.width, at.right)),
+  top: Math.max(FLOAT_EDGE, Math.min(height - FLOAT_SHOWN.height, at.top)),
+})
+
 const EDGES = {
   left: [{ ...WIDE, side: 'right' }],
   right: [{ ...WIDE, side: 'left' }],
@@ -204,30 +215,26 @@ export function RailPanel({
   const rail = use(InRail)
   const win = rail?.win ?? null
   const mode = win?.mode ?? 'left'
-  const floating = mode === 'float'
+  const size = useWindowSize()
+  const at = win && mode === 'float' ? insideWindow(win.at, size) : null
   const side = mode === 'left' || mode === 'right'
   const moving = useRef(false)
   const drag = (event: PointerEvent<HTMLElement>) => {
-    if (!win || !floating || event.button !== 0 || moving.current) return
+    if (!win || !at || event.button !== 0 || moving.current) return
     if (event.target instanceof Element && event.target.closest('button')) return
     event.preventDefault()
     const x = event.clientX
     const y = event.clientY
-    const from = win.at
     moving.current = true
     followPointer(
       event,
       (moved) =>
-        win.onMove({
-          right: Math.max(
-            FLOAT_EDGE,
-            Math.min(window.innerWidth - 120, from.right - (moved.clientX - x)),
+        win.onMove(
+          insideWindow(
+            { right: at.right - (moved.clientX - x), top: at.top + (moved.clientY - y) },
+            size,
           ),
-          top: Math.max(
-            FLOAT_EDGE,
-            Math.min(window.innerHeight - 64, from.top + (moved.clientY - y)),
-          ),
-        }),
+        ),
       () => {
         moving.current = false
       },
@@ -237,19 +244,11 @@ export function RailPanel({
     <TabPanel
       value={rail?.value ?? null}
       render={<section />}
-      style={{
-        ...(floating && win
-          ? {
-              right: win.at.right,
-              top: win.at.top,
-              maxHeight: `calc(100dvh - ${win.at.top + FLOAT_EDGE * 3}px)`,
-            }
-          : {}),
-      }}
+      style={at ? { ...at, maxHeight: `calc(100dvh - ${at.top + FLOAT_EDGE * 3}px)` } : undefined}
       data-mode={mode}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
-        side || floating ? 'w-(--panel-rail)' : null,
+        side || at ? 'w-(--panel-rail)' : null,
         PANEL_PLACE[mode],
       )}
     >
@@ -258,7 +257,7 @@ export function RailPanel({
         className={cn(
           'flex h-14 shrink-0 items-center gap-1 pr-2 line-b',
           back ? 'pl-2' : 'pl-4',
-          floating && 'cursor-grab touch-none active:cursor-grabbing',
+          at && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
         {back ? <Button {...wayBack} /> : null}
@@ -268,7 +267,7 @@ export function RailPanel({
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
-        <div className={side || floating ? STACKED : IN_COLUMNS}>
+        <div className={side || at ? STACKED : IN_COLUMNS}>
           <Ground is="panel">{children}</Ground>
         </div>
       </div>

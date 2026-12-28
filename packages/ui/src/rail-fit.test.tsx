@@ -1,6 +1,6 @@
 import { Eye, Piano } from 'lucide-react'
 import { useState } from 'react'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page, userEvent, type Locator } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
@@ -161,3 +161,21 @@ it.each(['bottom', 'max'] as const)(
     ).toBeGreaterThan(0)
   },
 )
+
+it('keeps a floating panel inside a window smaller than the one it was left in', async () => {
+  const onMove = vi.fn<(at: { right: number; top: number }) => void>()
+  await render(
+    <Rail
+      id="test-rail"
+      label="Score settings"
+      places={[{ value: 'view', label: 'View', icon: Eye }]}
+      value="view"
+      onValue={() => undefined}
+      win={{ mode: 'float', at: { right: 5000, top: 5000 }, onMode: () => {}, onMove }}
+      panel={<RailPanel title="View">Notes</RailPanel>}
+    />,
+  )
+  const close = page.getByRole('tabpanel').getByRole('button', { name: 'Hide' })
+  await expect.element(close).toBeInViewport({ ratio: 1 })
+  expect(onMove).not.toHaveBeenCalled()
+})

@@ -940,3 +940,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-28 [page-setup] The page's size, orientation and margins are drawn in the editor, the player and in print (`pageFormat`); print also keeps the staff size.
 - 2026-12-28 [page-deal] One way to divide a score into pages (`dealPages`) for the editor, the player, the movements and print; checked equal on three songs.
 - 2026-12-28 "now clean up everything left and running": dev server, agent, stuck command and Chrome tab stopped; 16 agent folders removed; answered in chat.
+- 2026-12-28 [review-5] All 21 findings fixed, and four more found in high contrast (black 3D piano, windows with no edge, the chosen settings page, the metronome's beats).

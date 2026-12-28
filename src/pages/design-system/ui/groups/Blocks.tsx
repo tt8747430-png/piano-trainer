@@ -2,8 +2,7 @@ import { Button, Choice, Ground, Group, Row } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { note, TICKS_PER_BEAT } from '@piano/music'
-import { catalogPatterns } from '@/entities/pattern'
-import { arrangePiece, ownChoice, readDraft, type ChartPiece } from '@/entities/piece'
+import { readDraft, type ChartPiece } from '@/entities/piece'
 import {
   createEditorStore,
   ScoreEditorContext,
@@ -17,7 +16,8 @@ import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
 import { SettingsScreen } from '@/widgets/settings-screen'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
+import { exampleOf } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
@@ -30,7 +30,7 @@ const MUSIC = {
   hands: { rh: 'E5/1 E5/1 F5/1 G5/1 | G5/1 F5/1 E5/1 D5/1', lh: 'C3/4 | G2/4' },
 } as const
 const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
-const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
+const { performance: PERFORMANCE } = exampleOf(SONG)
 const AT: Required<Pick<ComponentProps<typeof PlayableScore>, 'at' | 'loop'>> = {
   at: { current: 0, playing: false },
   loop: null,
@@ -45,14 +45,22 @@ const WAIT_STATES = {
 } as const
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
+const EDITOR_LINE = declaration(
+  (print) => `const store = createEditorStore(readDraft(${print(MUSIC)}), () => {})
+store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+const editor = stillEditor(store)`,
+  createEditorStore,
+  readDraft,
+  stillEditor,
+)
 const STORE = createEditorStore(readDraft(MUSIC), nothing)
 STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
-const EDITOR = written(stillEditor(STORE), 'editor')
+const EDITOR = written(stillEditor(STORE), 'editor', EDITOR_LINE)
 
 const NOTES = ['E5', 'E5', 'F5', 'G5'] as const
 const NOTE_STORE = createEditorStore(readDraft(MUSIC), nothing)
 NOTE_STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
-const NOTE_EDITOR = written(stillEditor(NOTE_STORE), 'editor')
+const NOTE_EDITOR = written(stillEditor(NOTE_STORE), 'editor', EDITOR_LINE)
 
 export function Blocks() {
   const { t } = useTranslation('design')

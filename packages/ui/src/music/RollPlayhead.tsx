@@ -25,7 +25,7 @@ export function RollPlayhead({
   }, [now, playing, length])
   return (
     <div ref={line} aria-hidden className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-y-0 left-0 w-1.5 -translate-x-1/2 border-x border-ink bg-play" />
+      <div className="absolute inset-y-0 left-0 w-1.5 -translate-x-1/2 border-x border-ink bg-play forced-color-adjust-none" />
     </div>
   )
 }

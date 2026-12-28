@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Field, NumberInput, filterOf } from '@piano/ui'
+import { SearchBox, Field, NumberInput } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
-import { written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
+import { exampleFilter } from './example-filter'
 
 const nothing = () => undefined
-const FILTER_CODE =
-  "filterOf({ id: 'level', title: 'Level', value: level, any: 'any', options: levels, onChange: setLevel })"
 
 export function Fields() {
   const { t } = useTranslation('design')
@@ -100,22 +98,18 @@ export function Fields() {
               label={t('words.search')}
               value=""
               onChange={nothing}
-              filter={written(
-                filterOf({
-                  id: 'level',
-                  title: t('words.level'),
-                  value: level,
-                  any: 'any',
-                  options: [
-                    { value: 'any', label: t('words.anyLevel') },
-                    { value: 'easy', label: t('words.easy') },
-                    { value: 'hard', label: t('words.hard') },
-                  ],
-                  onChange: set,
-                }),
-                FILTER_CODE,
-                filterOf,
-              )}
+              filter={exampleFilter({
+                id: 'level',
+                title: t('words.level'),
+                value: level,
+                any: 'any',
+                options: [
+                  { value: 'any', label: t('words.anyLevel') },
+                  { value: 'easy', label: t('words.easy') },
+                  { value: 'hard', label: t('words.hard') },
+                ],
+                onChange: set,
+              })}
             />
           )}
         </Live>

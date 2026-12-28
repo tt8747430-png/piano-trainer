@@ -9,7 +9,7 @@ const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
 const ROOT: SpelledNote = note('C')
 const TEMPO: TempoValue = { mark: 96 }
-const WRITTEN_TEMPO: TempoValue = { mark: 96, unit: '4', text: 'Andante', upTo: null }
+const WRITTEN_TEMPO: Required<TempoValue> = { mark: 96, unit: '4', text: 'Andante', upTo: null }
 const TIME: WrittenTime = { meter: '4/4', symbol: false, hidden: false }
 const BEATS = (['4', '8', '4.', '2'] as const).map((unit) => ({ unit, low: 20, high: 300 }))
 

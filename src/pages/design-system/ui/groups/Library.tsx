@@ -11,17 +11,25 @@ import {
   useLessonDraft,
 } from '@/features/edit-score'
 import { MoveSheet } from '@/features/manage-items'
-import {} from '@/features/progress'
 import { PublicLibraryForm, SharePlaylistSheet } from '@/features/share'
 import { ReportDialog, SongTable, PracticeLibrary } from '@/widgets/collection'
 import { DraftScreen, DraftPublishScreen } from '@/widgets/document'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { SONG } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const ok = () => Promise.resolve({ ok: true, value: undefined } as const)
 type Draft = ComponentProps<typeof DraftHistoryRows>['draft']
+const DRAFT_LINE = declaration(`const done = () => Promise.resolve({ ok: true, value: undefined })
+const draft = {
+  drafted: true,
+  saved: 'saved',
+  publish: () => Promise.resolve({ ok: true, value: '1' }),
+  discard: done,
+  restore: done,
+  versions: () => Promise.resolve({ ok: true, value: [] }),
+}`)
 const DRAFT: Draft = written(
   {
     drafted: true,
@@ -32,8 +40,13 @@ const DRAFT: Draft = written(
     versions: () => Promise.resolve({ ok: true, value: [] }),
   },
   'draft',
+  DRAFT_LINE,
 )
-const PUBLISHED: Draft = written({ ...DRAFT, drafted: false }, 'published')
+const PUBLISHED: Draft = written(
+  { ...DRAFT, drafted: false },
+  '{ ...draft, drafted: false }',
+  DRAFT_LINE,
+)
 type Sorting = NonNullable<ComponentProps<typeof SongTable>['sorting']>
 const SORTED: Pick<Sorting, 'sort' | 'direction'> = { sort: 'title', direction: 'ascending' }
 const MOVING = { songs: [], playlists: [] }
@@ -57,13 +70,19 @@ const LESSON: Parameters<typeof useLessonDraft>[0] = {
   sections: [],
 }
 
+const LESSON_DRAFT = declaration(
+  (print) => `const lesson = ${print(LESSON)}
+const draft = useLessonDraft(lesson, 'example')`,
+  useLessonDraft,
+)
+
 function Drafted({
   children,
 }: {
   children: (draft: ReturnType<typeof useLessonDraft>) => ReactElement
 }) {
   const draft = useLessonDraft(LESSON, 'example')
-  return children(draft)
+  return children(written(draft, 'draft', LESSON_DRAFT))
 }
 
 export function Library() {
@@ -83,7 +102,10 @@ export function Library() {
       destructive: true,
     },
   ]
-  const removesOf = written(() => removes, '() => actions')
+  const removesOf = written(
+    () => removes,
+    (print) => `() => ${print(removes)}`,
+  )
   const exercises = [t('words.lessonTwo'), t('words.lessonThree')].map((name, at) => ({
     id: `exercise-${at}`,
     name,
@@ -235,7 +257,7 @@ export function Library() {
           {(draft) => (
             <Show wide>
               <DraftScreen
-                draft={written(draft, 'draft')}
+                draft={draft}
                 heading={t('words.lesson')}
                 title={t('words.lessonOne')}
                 back={false}
@@ -256,7 +278,7 @@ export function Library() {
               <DraftPublishScreen
                 kind="lesson"
                 id="example"
-                draft={written(draft, 'draft')}
+                draft={draft}
                 title={t('words.lessonOne')}
                 path="/lessons/example"
                 view={<Link to="/" />}

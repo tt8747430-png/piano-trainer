@@ -97,6 +97,36 @@
   --color-role-13th: var(--role-13th);
 }
 
+@media (forced-colors: active) {
+  :is(
+    [aria-pressed='true'],
+    [aria-selected='true'],
+    [aria-checked='true'],
+    [aria-current]:not([aria-current='false']),
+    [data-active],
+    [data-checked]
+  ):not(path, [data-slot='switch-thumb'], :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :is([role='dialog'], [role='alertdialog'], [role='menu'], [role='tooltip']) {
+    outline: 1px solid CanvasText;
+  }
+  [data-slot='switch'],
+  [data-slot='slider-track'],
+  [data-slot='progress-track'] {
+    border: 1px solid ButtonText;
+  }
+  [data-slot='slider-range'],
+  [data-slot='progress-fill'] {
+    background: Highlight;
+  }
+  [data-slot='slider-thumb'],
+  [data-slot='switch-thumb'] {
+    background: ButtonText;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -160,20 +190,6 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0s !important;
       scroll-behavior: auto !important;
-    }
-  }
-  @media (forced-colors: active) {
-    :is([aria-pressed='true'], [aria-selected='true'], [aria-checked='true'], [data-checked]),
-    [aria-current]:not([aria-current='false']) {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
-    [data-slot='slider-range'] {
-      background: Highlight;
-    }
-    [data-slot='slider-thumb'],
-    [data-slot='switch-thumb'] {
-      background: ButtonText;
     }
   }
   h1,
@@ -395,7 +411,6 @@
   :where(& > :not(:last-child))::after {
     content: '';
     position: absolute;
-    z-index: 1;
     inset-inline: 0;
     bottom: 0;
     height: 1px;

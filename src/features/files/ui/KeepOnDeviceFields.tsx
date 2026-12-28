@@ -40,7 +40,10 @@ export function KeepOnDeviceFields({
           <p className="font-semibold tabular-nums">
             {known ? t('storage.used', { size: megabytes(used, locale) }) : t('storage.reading')}
           </p>
-          <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-track">
+          <span
+            aria-hidden
+            className="flex h-2 overflow-hidden rounded-full bg-track forced-color-adjust-none"
+          >
             {parts.map(({ name, bytes, colour }) => (
               <span
                 key={name}
@@ -52,7 +55,10 @@ export function KeepOnDeviceFields({
           <dl className="flex flex-col gap-1 text-sm text-muted-foreground">
             {parts.map(({ name, bytes, colour }) => (
               <div key={name} className="flex items-center gap-1.5">
-                <span aria-hidden className={cn('size-2 shrink-0 rounded-full', colour)} />
+                <span
+                  aria-hidden
+                  className={cn('size-2 shrink-0 rounded-full forced-color-adjust-none', colour)}
+                />
                 <dt className="min-w-0 flex-1">{name}</dt>
                 <dd className="shrink-0 whitespace-nowrap tabular-nums">
                   {known ? megabytes(bytes, locale) : '–'}

@@ -101,3 +101,37 @@ it('says once whether the heart is on, by what a press on it does', async () => 
     .element(page.getByRole('button', { name: 'Remove from Favourites' }))
     .not.toHaveAttribute('aria-pressed')
 })
+
+it('draws a small Play that is off like any other button that is off', async () => {
+  await render(
+    <>
+      <PlayButton label="Listen" playing={false} reason="Add a chord first" onPlay={nothing} />
+      <Button tone="quiet" label="Loop" icon={Repeat} reason="Add a chord first" />
+    </>,
+  )
+  const faceOf = (name: string) => {
+    const { color, backgroundColor } = getComputedStyle(
+      page.getByRole('button', { name }).element(),
+    )
+    return { color, backgroundColor }
+  }
+  expect(faceOf('Listen')).toEqual(faceOf('Loop'))
+})
+
+it('says why on both halves of a Play with a menu', async () => {
+  await render(
+    <PlayButton
+      label="Listen"
+      playing={false}
+      reason="Add a chord first"
+      onPlay={nothing}
+      menu={{ label: 'Play as', actions: [{ key: 'slow', label: 'Slow', onSelect: nothing }] }}
+    />,
+  )
+  for (const name of ['Listen', 'Play as'])
+    await expect
+      .element(page.getByRole('button', { name }))
+      .toHaveAccessibleDescription('Add a chord first')
+  await page.getByRole('button', { name: 'Play as' }).click({ force: true })
+  await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
+})

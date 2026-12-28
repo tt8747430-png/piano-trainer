@@ -10,13 +10,13 @@ import {
   PianoSettings,
   WrittenMusic,
 } from '@/features/playback'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const C_MAJOR = { tonic: note('C'), minor: false }
-const NOTES = written(PERFORMANCE.notes, 'performance.notes')
-const TICK = written(() => 0, 'cursor.tick')
+const NOTES = written(PERFORMANCE.notes, (print) => `${print(PERFORMANCE)}.notes`)
+const TICK = written(() => 0, '() => 0')
 const RANGE = { from: midi(60), to: midi(83) }
 const CHORD_TONES = new Map<Midi, KeyMark>([
   [midi(48), { tone: 'root', note: note('C'), finger: { hand: 'lh', number: 5 } }],
@@ -46,27 +46,43 @@ const ANSWER = new Map<Midi, KeyMark>([
 const WRONG_KEYS = new Set([midi(66)])
 const CHOSEN = new Set([midi(60), midi(64)])
 
-const ROW = written(
-  progressionRow(parseNumerals('I vi IV V') ?? [], C_MAJOR, 'triads'),
-  "progressionRow(parseNumerals('I vi IV V') ?? [], key, 'triads')",
-  progressionRow,
-  parseNumerals,
-)
+const NUMERALS = 'I vi IV V'
+const KEYS = [
+  [60, 64, 67],
+  [57, 60, 64],
+  [53, 57, 60],
+  [55, 59, 62],
+]
 const LINE = chordsMusic(
-  ROW.map(({ chord }, place) => ({
+  progressionRow(parseNumerals(NUMERALS) ?? [], C_MAJOR, 'triads').map(({ chord }, place) => ({
     chord,
     symbol: chordSymbol(chord),
-    keys:
-      [
-        [60, 64, 67],
-        [57, 60, 64],
-        [53, 57, 60],
-        [55, 59, 62],
-      ][place]?.map(midi) ?? [],
+    keys: KEYS[place]?.map(midi) ?? [],
   })),
   { key: C_MAJOR },
 )
-const MUSIC = written(LINE, 'music')
+const MUSIC = written(
+  LINE,
+  'music',
+  declaration(
+    (print) => `const key = ${print(C_MAJOR)}
+const row = progressionRow(parseNumerals(${print(NUMERALS)}) ?? [], key, 'triads')
+const keys = ${print(KEYS)}
+const music = chordsMusic(
+  row.map(({ chord }, place) => ({
+    chord,
+    symbol: chordSymbol(chord),
+    keys: keys[place]?.map(midi) ?? [],
+  })),
+  { key },
+)`,
+    progressionRow,
+    parseNumerals,
+    chordsMusic,
+    chordSymbol,
+    midi,
+  ),
+)
 
 export function Playing() {
   const { t } = useTranslation('design')

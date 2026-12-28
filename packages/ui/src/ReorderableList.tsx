@@ -54,6 +54,7 @@ function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail
     defaultTagName: 'span',
     render: link,
     props: {
+      ...(link ? { 'data-slot': 'row-main' } : {}),
       className: cn(
         'flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2',
         link &&
@@ -81,9 +82,9 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-raised data-dragging:layer"
+      className="group/row reacts-with-main relative isolate flex min-h-13 items-center gap-2 rounded-control data-dragging:z-raised data-dragging:layer"
     >
-      <span className="relative z-1 flex">
+      <span className="relative z-raised flex">
         <Button label={t('drag.handle', { title: row.title })} {...grip} />
       </span>
       {row.icon ? (
@@ -93,7 +94,7 @@ function SortableRow({
       )}
       <RowName title={row.title} detail={row.detail} link={row.link} />
       {onRemove ? (
-        <span className="relative z-1 flex">
+        <span className="relative z-raised flex">
           <Button
             {...rowFocus}
             tone="ghost"
@@ -184,11 +185,11 @@ const lands = (active: UniqueIdentifier, over: UniqueIdentifier): boolean =>
 export function ReorderableList({
   groups,
   onChange,
-  fixed = false,
+  ordersOnly = false,
 }: {
   groups: readonly ReorderableGroup[]
   onChange: (order: RowOrder) => void
-  fixed?: boolean
+  ordersOnly?: boolean
 }) {
   const { t } = useTranslation('common')
   const sensors = useDragSensors({ lands })
@@ -202,7 +203,7 @@ export function ReorderableList({
   })
   const [dragged, setDragged] = useState<RowOrder | null>(null)
   const order = dragged ?? given
-  const sortsGroups = groups.length > 1 && !fixed
+  const sortsGroups = groups.length > 1 && !ordersOnly
   const rows = new Map(groups.flatMap((group) => group.rows.map((row) => [row.key, row])))
   const byKey = new Map(groups.map((group) => [group.key, group]))
   const words = useDragWords(
@@ -228,7 +229,7 @@ export function ReorderableList({
     if (!target || groupKeyOf(active.id)) return
     const from = groupOf(active.id)
     const to = groupOf(target.id)
-    if (from === -1 || to === -1 || from === to || fixed) return
+    if (from === -1 || to === -1 || from === to || ordersOnly) return
     const at = rowPlace(order, String(target.id))?.at ?? order[to]?.rows.length ?? 0
     setDragged(withRowAt(order, String(active.id), to, at))
   }
@@ -242,7 +243,7 @@ export function ReorderableList({
       ? to === -1
         ? now
         : withGroupAt(now, moving, to)
-      : to === -1 || (fixed && to !== groupOf(active.id))
+      : to === -1 || (ordersOnly && to !== groupOf(active.id))
         ? now
         : withRowAt(
             now,
@@ -303,7 +304,7 @@ export function ReorderableList({
                         key={rowKey}
                         row={row}
                         number={numbers.get(rowKey) ?? 0}
-                        onRemove={fixed ? undefined : () => remove(row)}
+                        onRemove={ordersOnly ? undefined : () => remove(row)}
                       />
                     )
                   })}

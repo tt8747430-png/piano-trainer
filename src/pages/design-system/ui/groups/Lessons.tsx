@@ -1,5 +1,5 @@
 import { Button } from '@piano/ui'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { useLocale } from '@piano/ui/lib'
 import { useTrainer } from '@/features/trainer'
 import { TrainerBoard } from '@/widgets/player'
@@ -27,11 +27,17 @@ const SCALES: ComponentProps<typeof TrainerBoard>['asks'] = {
 }
 const RECORD = { answered: nothing, ran: nothing }
 
+const TRAINER_LINE = declaration(
+  (print) =>
+    `const trainer = useTrainer(${print(SCALES)}, ${print({ record: RECORD, rounds: 10 })})`,
+  useTrainer,
+)
+
 function Quiz() {
   const trainer = useTrainer(SCALES, { record: RECORD, rounds: 10 })
   return (
     <Show wide>
-      <TrainerBoard trainer={written(trainer, 'trainer')} asks={SCALES} />
+      <TrainerBoard trainer={written(trainer, 'trainer', TRAINER_LINE)} asks={SCALES} />
     </Show>
   )
 }

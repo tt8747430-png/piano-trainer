@@ -32,7 +32,7 @@ it('still shows what is chosen of several while it is off', async () => {
   await render(
     <Choice
       multiple
-      disabled
+      reason="This song has one staff"
       label="Hands"
       value={['right']}
       options={[{ value: 'right', label: 'Right hand' }]}
@@ -42,4 +42,20 @@ it('still shows what is chosen of several while it is off', async () => {
   await expect
     .element(page.getByRole('button', { name: 'Right hand' }))
     .toHaveAttribute('aria-pressed', 'true')
+})
+
+it('writes under a field which option is off, and why', async () => {
+  await render(
+    <Choice
+      field
+      label="Keyboard"
+      value="2d"
+      options={[
+        { value: '2d', label: '2D' },
+        { value: '3d', label: '3D', reason: 'This device can’t draw it' },
+      ]}
+      onChange={() => undefined}
+    />,
+  )
+  await expect.element(page.getByText('3D: This device can’t draw it')).toBeVisible()
 })

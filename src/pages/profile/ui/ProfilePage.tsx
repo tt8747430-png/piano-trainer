@@ -120,7 +120,7 @@ function Hero() {
             title={t('profile.editPhoto')}
             className="group/cam absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-control"
           >
-            <span className="grid size-7.5 place-items-center rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out group-hover/cam:bg-muted">
+            <span className="grid size-7.5 place-items-center rounded-control bg-card text-foreground ring-1 ring-border reacts-surface group-hover/cam:reacts-hover group-active/cam:reacts-press">
               <Camera aria-hidden className="size-4" />
             </span>
           </Link>

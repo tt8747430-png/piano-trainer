@@ -25,7 +25,7 @@ const KINDS = {
       actions={VOICINGS.map((voicing) => ({
         key: voicing,
         label: voicing,
-        checked: voicing === chosen,
+        chosen: voicing === chosen,
         onSelect: () => undefined,
       }))}
     />

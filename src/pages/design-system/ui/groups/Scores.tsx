@@ -5,7 +5,6 @@ import {
   NoteRoll,
   type Roll,
   RunSummary,
-  type RunShown,
   ScorePaper,
   ScoreSkeleton,
   ScoreText,
@@ -19,7 +18,7 @@ import { Live, Show, Specimen } from '../Specimen'
 import { SCORE } from './example-score'
 
 const nothing = () => undefined
-const RUN_CHORDS: RunShown['chords'] = [
+const RUN_CHORDS = [
   [
     { step: 0, accidental: 0 },
     { step: 2, accidental: 0 },
@@ -30,7 +29,7 @@ const RUN_CHORDS: RunShown['chords'] = [
     { step: 3, accidental: 1 },
     { step: 5, accidental: 0 },
   ],
-]
+] as const
 const HANDS: Roll = {
   notes: [
     ...[64, 67, 72, 67].map((key, beat) => ({
@@ -58,16 +57,17 @@ const RECORDED: Roll = {
   length: 4000,
 }
 
-const RUN: Omit<RunShown, 'title'> = {
+const STEPS = ['clean', 'slip', 'pause', 'clean'] as const
+const RUN = {
   tempo: 72,
   accuracy: 75,
-  steps: ['clean', 'slip', 'pause', 'clean'],
+  steps: STEPS,
   chords: [...RUN_CHORDS, ...RUN_CHORDS],
 }
 const SPLIT = midi(60)
 const PLAYBACK = {
   playing: null,
-  now: written(() => 0, '() => audio.currentTime'),
+  now: written(() => 0, '() => 0'),
   onPlayFrom: nothing,
 }
 const MARKS = ['loop', 'chosen', 'changed', 'weak', 'caret'] as const
@@ -84,8 +84,16 @@ const markOf = (kind: ScoreMark['kind']) =>
         },
       },
     ],
-    `(layout) => [{ kind: '${kind}', box: boxOf(layout) }]`,
-    markOf,
+    `({ measures, staffTop, staffBottom }) => [
+  {
+    kind: '${kind}',
+    box: {
+      left: measures[0]?.x ?? 0,
+      top: staffTop,
+      height: staffBottom - staffTop,${kind === 'caret' ? '' : '\n      width: measures[0]?.width ?? 0,'}
+    },
+  },
+]`,
   )
 
 const PAGE = pageFormat(undefined)

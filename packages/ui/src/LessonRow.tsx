@@ -96,7 +96,7 @@ export function LessonPathStep({
   return (
     <li
       className={cn(
-        'relative min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-1 before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-1 after:h-[calc(50%-1.375rem)] after:w-0.5',
+        'relative isolate min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-raised before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-raised after:h-[calc(50%-1.375rem)] after:w-0.5',
         first ? 'before:hidden' : reached ? 'before:bg-tint-green-solid' : 'before:bg-border',
         last ? 'after:hidden' : passed ? 'after:bg-tint-green-solid' : 'after:bg-border',
       )}

@@ -1,4 +1,4 @@
-import { Choice, Field } from '@piano/ui'
+import { Choice } from '@piano/ui'
 import { KeyDiagram, useInversionOptions } from '@piano/ui/music'
 import { fitInversion, isInversion, midi, type KeyRange, type Midi } from '@piano/music'
 import { useTranslation } from 'react-i18next'
@@ -43,30 +43,28 @@ export function InversionField() {
   const { t } = useTranslation(['player', 'music'])
   const { figures, fit, onFigures } = useSetup()
   const follows = followsInversion(usePatternsRepository(), figures, fit.chart)
+  const reason = follows ? undefined : t('player:inversion.own')
   const inversions = useInversionOptions(NOTES)
   return (
     <>
-      <Field
+      <Choice
+        field
+        info={<PositionsAbout />}
+        options={inversions}
         label={t('music:position.first')}
-        info={follows ? <PositionsAbout /> : t('player:inversion.own')}
-      >
-        <Choice
-          options={inversions}
-          label={t('music:position.first')}
-          disabled={!follows}
-          value={fitInversion(figures.inversion ?? 0, NOTES)}
-          onChange={(inversion) => {
-            if (isInversion(inversion))
-              onFigures({ inversion: inversion === 0 ? undefined : inversion })
-          }}
-        />
-      </Field>
+        reason={reason}
+        value={fitInversion(figures.inversion ?? 0, NOTES)}
+        onChange={(inversion) => {
+          if (isInversion(inversion))
+            onFigures({ inversion: inversion === 0 ? undefined : inversion })
+        }}
+      />
       <Choice
         field
         info={t('music:position.voicing.info')}
         label={t('music:position.voicing.label')}
         value={figures.nearest ? 'led' : 'block'}
-        disabled={!follows}
+        reason={reason}
         options={(['led', 'block'] as const).map((voicing) => ({
           value: voicing,
           label: t(`music:position.voicing.${voicing}`),

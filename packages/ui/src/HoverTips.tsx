@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
-import { OWN_TIP_HOOK } from './lib/dom-hooks'
+import { OWN_TIP_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
 
@@ -99,7 +99,7 @@ export function HoverTips() {
       open.current = null
       setShown(null)
     }
-    const consider = (control: Element | null) => {
+    const consider = (control: Element | null, tapped = false) => {
       if (!control || control === open.current) return
       if (control.closest(OWN_TIP_HOOK.any)) return
       if (held.current && held.current.control !== control)
@@ -120,7 +120,7 @@ export function HoverTips() {
         count.current += 1
         setShown({ text: found.text, control, warm, id: count.current })
       }
-      if (warm) show()
+      if (tapped || warm) show()
       else timer.current = window.setTimeout(show, found.name ? FIRST_MS : HINT_FIRST_MS)
     }
     const leave = () => {
@@ -133,7 +133,12 @@ export function HoverTips() {
       if (!(event.target instanceof Element)) return
       consider(event.target.closest(CONTROL))
     }
+    const tap = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || !(event.target instanceof Element)) return
+      consider(event.target.closest(WHY_OFF_HOOK.any), true)
+    }
     const out = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return
       if (!(event.target instanceof Element)) return
       const leaving = event.target.closest(CONTROL)
       const entering =
@@ -144,23 +149,32 @@ export function HoverTips() {
       if (event.target instanceof Element && event.target.matches(':focus-visible'))
         consider(event.target.closest(CONTROL))
     }
+    const blur = (event: FocusEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest(CONTROL) === held.current?.control
+      )
+        leave()
+    }
     document.addEventListener('pointerover', over)
+    document.addEventListener('pointerup', tap)
     document.addEventListener('pointerout', out)
     document.addEventListener('pointerdown', hide, true)
     document.addEventListener('keydown', hide, true)
     document.addEventListener('scroll', hide, true)
     document.addEventListener('focusin', focus)
-    document.addEventListener('focusout', leave)
+    document.addEventListener('focusout', blur)
     return () => {
       window.clearTimeout(timer.current)
       gone.disconnect()
       document.removeEventListener('pointerover', over)
+      document.removeEventListener('pointerup', tap)
       document.removeEventListener('pointerout', out)
       document.removeEventListener('pointerdown', hide, true)
       document.removeEventListener('keydown', hide, true)
       document.removeEventListener('scroll', hide, true)
       document.removeEventListener('focusin', focus)
-      document.removeEventListener('focusout', leave)
+      document.removeEventListener('focusout', blur)
     }
   }, [descriptionId])
 

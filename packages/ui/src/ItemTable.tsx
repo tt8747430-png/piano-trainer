@@ -63,7 +63,7 @@ function ColumnHead<By extends string>({
         type="button"
         onClick={() => sorting.onSort(by, way === 'ascending' ? 'descending' : 'ascending')}
         className={cn(
-          'flex min-h-11 max-w-full items-center gap-1 rounded-control text-start hover:text-foreground',
+          '-mx-2 flex min-h-11 max-w-[calc(100%+--spacing(4))] items-center gap-1 rounded-control px-2 text-start reacts hover:text-foreground',
           way && 'text-foreground',
         )}
       >
@@ -211,7 +211,7 @@ function GroupName({
       type="button"
       aria-expanded={fold.open}
       onClick={() => fold.toggle()}
-      className="flex min-h-11 items-center gap-2 rounded-control"
+      className="-mx-2 flex min-h-11 items-center gap-2 rounded-control px-2 reacts"
     >
       {words}
       <Chevron opens="down" />

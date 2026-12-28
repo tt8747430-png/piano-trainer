@@ -10,8 +10,8 @@ const LABEL = { roomy: 159, narrow: 168 } as const
 const ROOMY = 0.07
 
 const LOOK = {
-  plain: { sector: 'fill-card hover:fill-muted', face: 'text-foreground' },
-  near: { sector: 'fill-chosen hover:fill-key-relative', face: 'text-foreground' },
+  plain: { sector: 'fill-card', face: 'text-foreground' },
+  near: { sector: 'fill-chosen', face: 'text-foreground' },
   chosen: { sector: 'fill-primary', face: 'text-primary-foreground' },
 } as const
 
@@ -52,7 +52,7 @@ export function PickerRing<Id extends string | number>({
   fills: boolean
   children: (looked: Id | null) => ReactNode
 }) {
-  const { sectorProps, ring } = useWheelSectors()
+  const { sector, ring } = useWheelSectors()
   const [looked, setLooked] = useState<Id | null>(null)
   const tabStop = sectors.find(({ id }) => chosen(id)) ?? sectors[0]
   const onKeyDown = (event: KeyboardEvent<SVGSVGElement>) => {
@@ -79,27 +79,20 @@ export function PickerRing<Id extends string | number>({
         onKeyDown={onKeyDown}
         onPointerLeave={() => setLooked(null)}
       >
-        {sectors.map(({ id, name, look = 'plain', from, to }) => (
-          <path
-            key={id}
-            {...sectorProps({
-              d: wheelSector(from, to, BAND),
-              name,
-              pressed: chosen(id),
-              onPress: () => onChoose(id),
-              onReach: () => setLooked(id),
-              onLeave: () => setLooked(null),
-            })}
-            tabIndex={id === tabStop?.id ? 0 : -1}
-            className={cn(
-              'cursor-pointer stroke-border outline-none transition-colors duration-quick ease-out hover:duration-0',
-              LOOK[chosen(id) ? 'chosen' : look].sector,
-            )}
-            onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse') setLooked(id)
-            }}
-          />
-        ))}
+        {sectors.map(({ id, name, look = 'plain', from, to }) => {
+          const { sector: fill, face: ink } = LOOK[chosen(id) ? 'chosen' : look]
+          return sector({
+            d: wheelSector(from, to, BAND),
+            name,
+            pressed: chosen(id),
+            fill,
+            ink,
+            tabStop: id === tabStop?.id,
+            onPress: () => onChoose(id),
+            onReach: () => setLooked(id),
+            onLeave: () => setLooked(null),
+          })
+        })}
         {ring}
       </svg>
       {sectors.map(({ id, face, note, look = 'plain', from, to }) => (

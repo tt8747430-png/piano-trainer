@@ -39,7 +39,7 @@ export function AccompanimentRows() {
           <Picker
             look="quiet"
             align="end"
-            disabled={!follows}
+            reason={follows ? undefined : t('inversion.own')}
             label={t('music:position.first')}
             value={figures.inversion ?? 0}
             options={INVERSIONS.map(([value, name]) => ({

@@ -155,7 +155,7 @@ export function Ribbon<Key extends string>({
               key={tab.key}
               value={tab.key}
               onMouseDown={keepFocus}
-              className="relative h-11 rounded-inner px-3 text-sm font-semibold text-muted-foreground transition-colors duration-quick ease-out after:absolute after:inset-x-3 after:bottom-0 after:h-0.75 after:rounded-t-full hover:text-foreground hover:duration-0 focus-visible:-outline-offset-4 aria-selected:text-link aria-selected:after:bg-primary"
+              className="relative h-11 rounded-inner px-3 text-sm font-semibold text-muted-foreground reacts after:absolute after:inset-x-3 after:bottom-0 after:h-0.75 after:rounded-t-full hover:text-foreground focus-visible:-outline-offset-4 aria-selected:text-link aria-selected:after:bg-primary"
             >
               {tab.label}
             </Tabs.Tab>

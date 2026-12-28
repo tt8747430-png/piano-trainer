@@ -74,7 +74,7 @@ function ShelvesDocument({
         />
       </section>
       <ReorderableList
-        fixed
+        ordersOnly
         groups={shelvesOf(order).map(({ shelf, courses }) => ({
           key: shelf.key,
           region: localText(shelf.name, locale),

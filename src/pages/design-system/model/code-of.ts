@@ -5,6 +5,8 @@ import * as collection from '@/widgets/collection'
 import * as document from '@/widgets/document'
 import * as playerSetup from '@/widgets/player-setup'
 import * as library from '@/entities/library'
+import { catalogPatterns } from '@/entities/pattern'
+import { arrangePiece, ownChoice, readDraft } from '@/entities/piece'
 import * as playback from '@/features/playback'
 import * as itemHead from '@/widgets/item-head'
 import * as editScore from '@/features/edit-score'
@@ -21,12 +23,30 @@ import * as kbd from '@piano/ui/primitives/kbd'
 import * as slider from '@piano/ui/primitives/slider'
 import * as switches from '@piano/ui/primitives/switch'
 import { Link } from '@tanstack/react-router'
-import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
+import * as trainer from '@/features/trainer'
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { isRecord } from '@/shared/lib'
 import * as music from '@piano/ui/music'
 import * as score from '@piano/ui/score'
 import * as smufl from '@piano/ui/smufl'
-import { midi, note, parseNumerals, pitchClass, spellChord, voiceChord } from '@piano/music'
+import {
+  beatsToTicks,
+  chordSymbol,
+  midi,
+  note,
+  parseNumerals,
+  pitchClass,
+  spellChord,
+  voiceChord,
+} from '@piano/music'
 import { notate } from '@piano/music/notation'
 
 const WIDTH = 80
@@ -42,8 +62,18 @@ interface Source {
 
 const SOURCES = new Map<unknown, Source>(
   Object.entries({
+    react: { useRef, useState },
     '@tanstack/react-router': { Link },
-    '@piano/music': { midi, note, parseNumerals, pitchClass, spellChord, voiceChord },
+    '@piano/music': {
+      beatsToTicks,
+      chordSymbol,
+      midi,
+      note,
+      parseNumerals,
+      pitchClass,
+      spellChord,
+      voiceChord,
+    },
     '@piano/music/notation': { notate },
     '@piano/ui/score': score,
     '@piano/ui/smufl': smufl,
@@ -54,6 +84,9 @@ const SOURCES = new Map<unknown, Source>(
     '@piano/ui/primitives/switch': switches,
     '@piano/ui': kit,
     '@/entities/library': library,
+    '@/entities/pattern': { catalogPatterns },
+    '@/entities/piece': { arrangePiece, ownChoice, readDraft },
+    '@/features/trainer': trainer,
     '@/features/playback': playback,
     '@/features/manage-items': manageItems,
     '@/features/progress': progress,
@@ -146,21 +179,32 @@ interface Spelled {
 const isSpelled = (value: object): value is Spelled =>
   'letter' in value && 'accidental' in value && Object.keys(value).length === 2
 
+type Text = string | ((print: (value: unknown) => string) => string)
+
 interface Words {
-  readonly text: string
+  readonly text: Text
   readonly uses: readonly unknown[]
 }
 
 const words = new WeakMap<object, Words>()
 
-export function written<F extends object>(run: F, text: string, ...uses: readonly unknown[]): F {
+const wordsFor = (value: unknown) =>
+  (typeof value === 'object' && value !== null) || typeof value === 'function'
+    ? words.get(value)
+    : undefined
+
+export function written<F extends object>(run: F, text: Text, ...uses: readonly unknown[]): F {
   words.set(run, { text, uses })
   return run
 }
 
+export const declaration = (text: Text, ...uses: readonly unknown[]): object =>
+  written({}, text, ...uses)
+
 function printer() {
   const imports = new Map<string, Set<string>>()
   const states: string[] = []
+  const declared = new Map<Words, string>()
   const taken = new Map<string, number>()
   const wired = new Map<Props, Written>()
   const close = () => undefined
@@ -177,7 +221,7 @@ function printer() {
     taken.set(prop, count)
     const name = count === 1 ? prop : `${prop}${count}`
     const set = `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
-    imports.set('react', new Set(['useState']))
+    used(useState)
     const type = prop === 'value' ? typeOfValue(component, props) : undefined
     if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
     const start = `const [${name}, ${set}] = useState${type ? `<${type}>` : ''}(`
@@ -219,9 +263,13 @@ function printer() {
     return written
   }
 
-  function wordsOf({ text, uses }: Words): string {
-    for (const each of uses) used(each)
-    return text
+  function wordsOf(known: Words, room = WIDTH): string {
+    for (const each of known.uses) {
+      const line = wordsFor(each)
+      if (!line) used(each)
+      else if (!declared.has(line)) declared.set(line, wordsOf(line))
+    }
+    return typeof known.text === 'string' ? known.text : known.text((value) => valueOf(value, room))
   }
 
   const spelledOf = ({ letter, accidental }: Spelled) =>
@@ -230,7 +278,7 @@ function printer() {
   function functionOf(name: string, value: object, room: number): string {
     if (value === close) return 'close'
     const known = words.get(value)
-    if (known) return wordsOf(known)
+    if (known) return wordsOf(known, room)
     if (sourceOf(value)) return used(value)
     if (!DRAWS.includes(name) || typeof value !== 'function') return NOTHING
     const drawn: unknown = value(close)
@@ -246,8 +294,8 @@ function printer() {
       return `${used(midi)}(${value})`
     if (isValidElement(value)) return elementOf(value, room)
     if (typeof value === 'function') return functionOf(name, value, room)
-    const known = typeof value === 'object' && value !== null ? words.get(value) : undefined
-    if (known) return wordsOf(known)
+    const known = wordsFor(value)
+    if (known) return wordsOf(known, room)
     const inner = PITCHED.includes(name) ? PITCH : ''
     if (value instanceof Set) return `new Set(${valueOf([...value], room, before, name)})`
     if (value instanceof Map) {
@@ -335,7 +383,8 @@ function printer() {
     const lines = [...imports]
       .toSorted(([a], [b]) => rankOf(a) - rankOf(b) || a.localeCompare(b))
       .map(([from, names]) => importOf([...names].toSorted(), from))
-    return [lines.join('\n'), states.join('\n'), drawn].filter(Boolean).join('\n\n')
+    const setUp = [...declared.values(), ...states]
+    return [lines.join('\n'), setUp.join('\n'), drawn].filter(Boolean).join('\n\n')
   }
 }
 

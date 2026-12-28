@@ -44,7 +44,7 @@ function Slider<Value extends number | readonly number[]>({
             data-slot="slider-thumb"
             key={index}
             getAriaValueText={said && ((_, now) => said(now))}
-            className="relative block shrink-0 rounded-inner border-2 border-primary bg-paper transition-colors duration-quick select-none after:absolute after:-inset-x-3 after:-inset-y-2 hover:bg-chosen active:bg-chosen data-[orientation=horizontal]:h-7 data-[orientation=horizontal]:w-4 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-7"
+            className="relative block shrink-0 rounded-inner border-2 border-primary bg-paper text-primary reacts select-none after:absolute after:-inset-x-3 after:-inset-y-2 data-[orientation=horizontal]:h-7 data-[orientation=horizontal]:w-4 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-7"
           />
         ))}
       </SliderPrimitive.Control>

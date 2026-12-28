@@ -5,6 +5,7 @@ export {
   matches,
   modHeld,
   modifierCaps,
+  QUICK_SEARCH,
   tipWithKeys,
   type Combo,
   type KeyPress,

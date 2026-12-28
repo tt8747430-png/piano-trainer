@@ -2,7 +2,9 @@ import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
+import { Choice } from './Choice'
 import { HoverTips } from './HoverTips'
+import { Picker } from './Picker'
 import { Stepper } from './Stepper'
 
 const open = () =>
@@ -148,4 +150,34 @@ it('leaves a stepper’s keys without a hint', async () => {
   more.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
   await rests(600)
   expect(page.getByRole('tooltip').query()).toBeNull()
+})
+
+it('says why an option or a picker is off when a finger taps it', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <Choice
+        label="Keyboard"
+        value="2d"
+        options={[
+          { value: '2d', label: '2D' },
+          { value: '3d', label: '3D', reason: 'This device can’t draw it' },
+        ]}
+        onChange={() => undefined}
+      />
+      <Picker
+        label="Position"
+        value="root"
+        reason="The style chooses it"
+        options={[{ value: 'root', label: 'Root' }]}
+        onChange={() => undefined}
+      />
+    </>,
+  )
+  const tap = (control: Element) =>
+    control.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', bubbles: true }))
+  tap(page.getByRole('radio', { name: '3D' }).element())
+  await expect.element(page.getByRole('tooltip')).toHaveTextContent('This device can’t draw it')
+  tap(page.getByRole('button', { name: /Position/ }).element())
+  await expect.element(page.getByRole('tooltip')).toHaveTextContent('The style chooses it')
 })

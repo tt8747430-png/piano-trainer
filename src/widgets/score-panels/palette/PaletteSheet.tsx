@@ -114,7 +114,7 @@ function CategoryStrip({
               title={name}
               aria-current={chosen}
               onClick={() => onChoose(category)}
-              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
+              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground reacts select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
             >
               {chosen && glide ? (
                 <motion.span
@@ -330,11 +330,11 @@ function Grip({
         if (!dragged) onFold(!folded)
       }}
       className={cn(
-        'group relative -mt-1 flex landscape-phone:hidden h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center select-none data-dragging:cursor-grabbing',
+        'relative -mt-1 flex landscape-phone:hidden h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-control reacts select-none data-dragging:cursor-grabbing',
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
-      <span className="h-1.5 w-9 rounded-full bg-muted-foreground/30 transition-colors duration-quick hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
+      <span className="h-1.5 w-9 rounded-full bg-muted-foreground/55" />
     </button>
   )
 }

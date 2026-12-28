@@ -41,7 +41,11 @@ function FilterChip({ filter }: { filter: SearchFilter }) {
           <button
             type="button"
             aria-label={t('labelled', { label: title, value: chosen })}
-            className={cn(CHIP, on ? 'ps-4 pe-1' : 'reacts bg-card px-4 text-foreground line-in')}
+            className={cn(
+              CHIP,
+              'reacts',
+              on ? 'ps-4 pe-1' : 'bg-card px-4 text-foreground line-in',
+            )}
           >
             {sorts ? <Sign aria-hidden className="size-4 text-muted-foreground" /> : null}
             <span className="truncate">{shown}</span>
@@ -75,7 +79,7 @@ function FilterChip({ filter }: { filter: SearchFilter }) {
         }}
         className="group/off grid h-11 w-11 shrink-0 cursor-default place-items-center rounded-control focus-visible:-outline-offset-3"
       >
-        <span className="grid size-7 place-items-center rounded-inner transition-colors duration-quick ease-out group-hover/off:bg-chosen-edge/20 group-hover/off:duration-0">
+        <span className="grid size-7 place-items-center rounded-inner reacts-surface group-hover/off:reacts-hover group-active/off:reacts-press">
           <X aria-hidden className="size-4" />
         </span>
       </button>

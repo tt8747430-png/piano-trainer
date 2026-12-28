@@ -22,7 +22,7 @@ export function EditorActions({ phone = false }: { phone?: boolean }) {
         label={t('playFromHere')}
         playing={meta.playing}
         title={t('shortcuts.withSpace', { action: t(meta.playing ? 'stop' : 'playFromHere') })}
-        disabled={recording}
+        reason={recording ? t('reason.whileRecording') : undefined}
         onPlay={actions.togglePlay}
       />
     </div>

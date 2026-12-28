@@ -169,14 +169,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [review-5] The 21 findings of `.claude/loop/review-5.md` (with an agent).
-- [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
+- [ ] [e-look] Not looked at after E: the course editor, a level's editor and the admin pages with content (signed in, look only)
+- [ ] [review-5-look] Not looked at after review 5: the design site itself (signed in), the versions window, the wheel's sectors by arrow keys, the swipe tray, a floating panel in a small window, a real finger's tap on an option that is off
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
 - [ ] [review-3-left] After the merges: key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the note bar over a chart, reminders after a key change, the chord dialog's pickers opened. (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
-- [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
-- [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):

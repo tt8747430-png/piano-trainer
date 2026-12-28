@@ -38,7 +38,7 @@ export function KeyWheel({
   const { t } = useTranslation('common')
   const name = useKeyName()
   const keyLabel = useKeyLabel()
-  const { sectorProps, ring: focusRing } = useWheelSectors()
+  const { sector, ring: focusRing } = useWheelSectors()
   const chosen = keySignature(value)
   const ring: CircleRing = value.minor ? 'minor' : 'major'
   const fill = (count: number, at: CircleRing) => {
@@ -65,22 +65,14 @@ export function KeyWheel({
           KEY_SECTORS.map(({ count, at: place, reach }) => {
             const key = signatureKey(count, at === 'minor')
             const on = count === chosen && at === ring
-            return (
-              <path
-                key={`${at}${count}`}
-                {...sectorProps({
-                  d: wheelSector(
-                    (place - reach) / KEY_PLACES,
-                    (place + reach) / KEY_PLACES,
-                    BAND[at],
-                  ),
-                  name: name(key),
-                  pressed: on,
-                  onPress: () => onChoose(key),
-                })}
-                className={cn('cursor-pointer stroke-border outline-none', fill(count, at))}
-              />
-            )
+            return sector({
+              d: wheelSector((place - reach) / KEY_PLACES, (place + reach) / KEY_PLACES, BAND[at]),
+              name: name(key),
+              pressed: on,
+              fill: fill(count, at),
+              ink: ink(count, at),
+              onPress: () => onChoose(key),
+            })
           }),
         )}
         <circle

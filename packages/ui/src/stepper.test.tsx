@@ -93,3 +93,12 @@ it.each([
   await userEvent.keyboard(keys)
   expect(onChange.mock.calls).toEqual(said.map((value) => [value]))
 })
+
+it.each([
+  ['a list', <Goal key="list" />, '15 min'],
+  ['a number', <Tempo key="number" />, '64 BPM'],
+])('says the new value of %s after a press', async (_, stepper, said) => {
+  await render(stepper)
+  await page.getByRole('button').last().click()
+  await expect.element(page.getByRole('status')).toHaveTextContent(said)
+})

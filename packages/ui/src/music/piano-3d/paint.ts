@@ -2,6 +2,7 @@ import { Color, SRGBColorSpace } from 'three'
 
 export function withPaint<T>(host: HTMLElement, draw: (read: (css: string) => Color) => T): T {
   const probe = document.createElement('span')
+  probe.style.setProperty('forced-color-adjust', 'none')
   probe.hidden = true
   host.append(probe)
   const pixel = document.createElement('canvas')

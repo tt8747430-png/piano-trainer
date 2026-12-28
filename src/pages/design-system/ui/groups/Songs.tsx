@@ -3,7 +3,7 @@ import { chordSummary } from '@/features/playback'
 import { CHART, PERFORMANCE } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
 import { ChordDetailsSheet, SongChartView, SongPreview } from '@/widgets/score-view'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const CHART_LOOK = {
@@ -14,14 +14,18 @@ const CHART_LOOK = {
   textSize: 'medium',
 } as const
 
-const MUSIC = written(CHART, 'music')
-const PLAYED = written(PERFORMANCE, 'performance')
 const AT: { beatGroup: number; loop: { first: number; last: number } | null } = {
   beatGroup: 0,
   loop: null,
 }
 const [FIRST = null] = chordSummary(PERFORMANCE)
-const CHORD = FIRST && written(FIRST, 'chord')
+const CHORD =
+  FIRST &&
+  written(
+    FIRST,
+    'chord',
+    declaration((print) => `const [chord] = chordSummary(${print(PERFORMANCE)})`, chordSummary),
+  )
 
 const LEARNING = { open: false, held: 1 }
 const CHART_VIEWS = ['grid', 'lyrics', 'diagrams'] as const
@@ -32,7 +36,7 @@ export function Songs() {
     <>
       <Specimen name="SongPreview">
         <Show wide>
-          <SongPreview song={{ title: t('words.ode'), music: MUSIC }} />
+          <SongPreview song={{ title: t('words.ode'), music: CHART }} />
         </Show>
       </Specimen>
       <Specimen name="SongChartView">
@@ -43,7 +47,7 @@ export function Songs() {
                 <SongChartView
                   view={view}
                   title={t('words.ode')}
-                  performance={PLAYED}
+                  performance={PERFORMANCE}
                   headings={[]}
                   beatGroup={now.beatGroup}
                   clock={null}

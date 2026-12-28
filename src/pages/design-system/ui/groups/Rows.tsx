@@ -23,16 +23,17 @@ import { ItemPicture } from '@piano/ui/music'
 import { Live, Show, Specimen } from '../Specimen'
 
 interface Song {
-  readonly id: 'movement' | 'playlist' | 'song'
-  readonly level: 'easy' | 'medium' | 'hard'
+  readonly id: string
+  readonly title: string
+  readonly level: string
 }
-const SONGS: readonly Song[] = [
+const LEVELS = [
   { id: 'playlist', level: 'easy' },
   { id: 'song', level: 'medium' },
   { id: 'movement', level: 'hard' },
-]
+] as const
 const TABLE: { readonly direction: 'ascending' | 'descending' } = { direction: 'ascending' }
-const TICKED: readonly Song['id'][] = ['song']
+const TICKED: readonly string[] = ['song']
 const nothing = () => undefined
 const songLink = written(() => <a href="#ItemTable" />, '() => <a href="#ItemTable" />')
 const COVERS = [
@@ -54,11 +55,17 @@ const cover = (paint: (typeof COVERS)[number], at: number) => (
 
 export function Rows() {
   const { t } = useTranslation(['design', 'common'])
-  const titleOf = written(({ id }: Song) => t(`words.${id}`), '({ id }) => t(`words.${id}`)')
-  const levelOf = written(
-    ({ level }: Song) => t(`words.${level}`),
-    '({ level }) => t(`words.${level}`)',
-  )
+  const songs = LEVELS.map(({ id, level }) => ({
+    id,
+    title: t(`words.${id}`),
+    level: t(`words.${level}`),
+  }))
+  const titleOf = written(({ title }: Song) => title, '({ title }) => title')
+  const levelOf = written(({ level }: Song) => level, '({ level }) => level')
+  const songActions = [
+    { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
+    { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
+  ]
   return (
     <>
       <Specimen name="Group">
@@ -317,7 +324,7 @@ export function Rows() {
               groups={[
                 {
                   id: 'all',
-                  rows: now.direction === 'ascending' ? SONGS : SONGS.toReversed(),
+                  rows: now.direction === 'ascending' ? songs : songs.toReversed(),
                 },
               ]}
               nameOf={titleOf}
@@ -328,16 +335,11 @@ export function Rows() {
                 onSort: (_, direction) => set({ direction }),
               }}
               rowActions={written(
-                ({ id }: Song) => (
-                  <ActionMenu
-                    label={t(`words.${id}`)}
-                    actions={[
-                      { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
-                      { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
-                    ]}
-                  />
+                ({ title }: Song) => (
+                  <ActionMenu label={title} actions={songActions} />
                 ),
-                '({ id }) => <ActionMenu label={t(`words.${id}`)} actions={actions} />',
+                (print) =>
+                  `({ title }) => (\n  <ActionMenu label={title} actions={${print(songActions)}} />\n)`,
                 ActionMenu,
               )}
             />
@@ -351,7 +353,7 @@ export function Rows() {
                 { id: 'title', label: t('words.title'), cell: titleOf },
                 { id: 'level', label: t('words.level'), cell: levelOf },
               ]}
-              groups={[{ id: 'all', rows: SONGS }]}
+              groups={[{ id: 'all', rows: songs }]}
               nameOf={titleOf}
               rowLink={songLink}
               selection={{

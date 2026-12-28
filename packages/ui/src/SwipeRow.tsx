@@ -212,7 +212,7 @@ export function SwipeRow({
       <motion.div
         ref={dragRef}
         style={{ x, touchAction: 'pan-y' }}
-        className="h-full"
+        className="relative h-full"
         onClickCapture={onClickCapture}
       >
         {children}
@@ -230,7 +230,7 @@ function Tray({ side, x, children }: { side: Side; x: MotionValue<number>; child
       aria-hidden
       style={{ opacity, pointerEvents }}
       className={cn(
-        'absolute inset-y-0 -z-10 flex w-full items-center',
+        'absolute inset-y-0 flex w-full items-center',
         side === 'leading' ? 'left-0 justify-start' : 'right-0 justify-end',
       )}
     >
@@ -256,19 +256,24 @@ function TrayButton({
       aria-label={action.label}
       onClick={onFire}
       style={{ width: ACTION_WIDTH }}
-      className="grid h-full shrink-0 place-items-center"
+      className="group/act grid h-full shrink-0 place-items-center"
     >
       <span
         className={cn(
-          'grid size-11 place-items-center rounded-control [&_svg]:size-5',
-          PAINT[action.paint].fill,
-          PAINT[action.paint].ink,
-          'transition-[scale] duration-quick ease-out active:scale-95',
-          'motion-reduce:transition-none',
+          'transition-[scale] duration-quick ease-out motion-reduce:transition-none',
           armed ? 'scale-[1.14]' : 'scale-100',
         )}
       >
-        <Icon aria-hidden />
+        <span
+          className={cn(
+            'grid size-11 place-items-center rounded-control [&_svg]:size-5',
+            PAINT[action.paint].fill,
+            PAINT[action.paint].ink,
+            'reacts-surface group-hover/act:reacts-hover group-active/act:reacts-press',
+          )}
+        >
+          <Icon aria-hidden />
+        </span>
       </span>
     </button>
   )

@@ -78,6 +78,13 @@ function StepButton({
   )
 }
 
+function Said({
+  className,
+  ...output
+}: { className?: string } & Pick<ComponentProps<'output'>, 'id' | 'children'>) {
+  return <output {...output} aria-live="polite" className={cn(VALUE, WORDS, className)} />
+}
+
 function ListStepper<V extends StepperValue>({
   label,
   value,
@@ -104,9 +111,7 @@ function ListStepper<V extends StepperValue>({
   return (
     <div role="group" aria-label={label} className={TRACK}>
       {button(-1)}
-      <output aria-live="polite" className={cn(VALUE, WORDS)}>
-        {format(value)}
-      </output>
+      <Said>{format(value)}</Said>
       {button(1)}
     </div>
   )
@@ -148,18 +153,14 @@ function NumberStepper({
               format && 'absolute inset-0 size-full opacity-0 focus:opacity-100',
             )}
           />
-          {format ? (
-            <span
-              id={said}
-              className={cn(
-                VALUE,
-                WORDS,
-                'pointer-events-none group-has-[input:focus]/value:invisible',
-              )}
-            >
-              {format(value)}
-            </span>
-          ) : null}
+          <Said
+            id={said}
+            className={
+              format ? 'pointer-events-none group-has-[input:focus]/value:invisible' : 'sr-only'
+            }
+          >
+            {format ? format(value) : value}
+          </Said>
         </span>
         <NumberField.Increment aria-label={more} render={<StepButton by={1} />} />
       </NumberField.Group>

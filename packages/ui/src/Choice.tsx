@@ -4,6 +4,7 @@ import { Toggle } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { optionName, type Option, type OptionValue } from './option'
 import { useRowSurface } from './row-surface'
 import { Field } from './Field'
@@ -13,15 +14,16 @@ type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'swatches' | 'rows'
 
 const MOST_SEGMENTS = 4
 
-interface ChoiceBase<V extends OptionValue> {
+type ChoiceBase<V extends OptionValue> = {
   readonly label: string
   readonly options: readonly Option<V>[]
-  readonly disabled?: boolean
+  readonly reason?: string | undefined
   readonly className?: string
-  readonly field?: boolean
   readonly setting?: string
-  readonly info?: ReactNode
-}
+} & (
+  | { readonly field: true; readonly info?: ReactNode }
+  | { readonly field?: false; readonly info?: undefined }
+)
 
 interface TileLook<V extends OptionValue> {
   readonly look: 'tiles'
@@ -39,7 +41,7 @@ type OneChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple?: false
   readonly value: V | null
   readonly onChange: (value: V) => void
-} & (TileLook<V> | PlainLook<Exclude<ChoiceLook, 'tiles'>>)
+} & (TileLook<V> | PlainLook<ChoiceLook>)
 
 type ManyChoice<V extends OptionValue> = ChoiceBase<V> & {
   readonly multiple: true
@@ -65,7 +67,7 @@ const ITEM: Record<ChoiceLook, string> = {
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
   swatches:
-    'group/swatch grid size-12 place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
+    'group/swatch grid size-12 forced-color-adjust-none place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
   rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:bg-chosen data-checked:text-chosen-foreground',
 }
 
@@ -100,8 +102,19 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
 const lookOf = <V extends OptionValue>({ look, multiple, options }: ChoiceProps<V>): ChoiceLook =>
   look ?? (multiple || options.length > MOST_SEGMENTS ? 'chips' : 'segments')
 
+const whyOff = <V extends OptionValue>({ reason }: ChoiceProps<V>, option: Option<V>) =>
+  option.reason ?? reason
+
+function reasonsUnder<V extends OptionValue>(props: ChoiceProps<V>): string | undefined {
+  if (props.reason !== undefined) return props.reason
+  if (lookOf(props) === 'rows') return undefined
+  const off = new Map<string, string[]>()
+  for (const { reason, label } of props.options)
+    if (reason !== undefined) off.set(reason, [...(off.get(reason) ?? []), label])
+  return [...off].map(([reason, labels]) => `${labels.join(', ')}: ${reason}`).join('\n')
+}
+
 function hoverText(option: Option<OptionValue>): string | undefined {
-  if (option.reason !== undefined) return option.reason
   if (option.swatch !== undefined) return option.label
   return option.face === undefined
     ? undefined
@@ -225,7 +238,9 @@ function itemOf<V extends OptionValue>(
   id: string,
 ) {
   const look = lookOf(props)
-  const { detail, reason } = option
+  const { detail } = option
+  const reason = whyOff(props, option)
+  const tapSaysWhy = reason !== undefined && !props.field && look !== 'rows'
   const said = [
     { id: `${id}-why`, words: reason, written: look === 'rows' },
     { id: `${id}-detail`, words: detail, written: writesDetail(props, look, option) },
@@ -233,7 +248,8 @@ function itemOf<V extends OptionValue>(
   return {
     'aria-label': itemName(look, option),
     'aria-describedby': said.map((each) => each.id).join(' ') || undefined,
-    title: hoverText(option),
+    title: tapSaysWhy ? reason : reason === undefined ? hoverText(option) : undefined,
+    ...WHY_OFF_HOOK.when(tapSaysWhy),
     'data-empty': option.count === 0 ? '' : undefined,
     className: itemClass(props, look, option),
     children: (
@@ -270,7 +286,6 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
       aria-label={props.label}
       data-setting={props.field ? undefined : props.setting}
       value={props.value}
-      disabled={props.disabled ?? false}
       onValueChange={(next) => {
         const picked = props.options.find((option) => option.value === next)
         if (picked && picked.value !== props.value) props.onChange(picked.value)
@@ -281,7 +296,7 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
         <Radio.Root
           key={String(option.value)}
           value={option.value}
-          disabled={option.reason !== undefined}
+          disabled={whyOff(props, option) !== undefined}
           {...itemOf(props, option, option.value === props.value, `${id}-${index}`)}
         />
       ))}
@@ -301,12 +316,15 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
     >
       {props.options.map((option, index) => {
         const on = props.value.includes(option.value)
+        const off = whyOff(props, option) !== undefined
         return (
           <ToolbarItem key={String(option.value)}>
             <Toggle
               pressed={on}
-              disabled={props.disabled === true || option.reason !== undefined}
-              onPressedChange={(next) =>
+              aria-disabled={off || undefined}
+              data-disabled={off ? '' : undefined}
+              onPressedChange={(next) => {
+                if (off) return
                 props.onChange(
                   props.options
                     .filter((each) =>
@@ -314,7 +332,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
                     )
                     .map((each) => each.value),
                 )
-              }
+              }}
               {...itemOf(props, option, on, `${id}-${index}`)}
             />
           </ToolbarItem>
@@ -325,7 +343,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
 }
 
 const BESIDE_WHERE_IT_FITS =
-  'flex-row flex-wrap items-center gap-x-4 *:first:grow *:last:max-w-100 *:last:grow-999 *:last:basis-80'
+  'flex-row flex-wrap items-center gap-x-4 *:first:grow *:nth-2:max-w-100 *:nth-2:grow-999 *:nth-2:basis-80 *:nth-3:basis-full'
 
 export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
   const inRows = useRowSurface() !== 'page'
@@ -335,6 +353,7 @@ export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
     <Field
       label={props.label}
       info={props.info}
+      note={reasonsUnder(props)}
       setting={props.setting}
       className={inRows && lookOf(props) === 'segments' ? BESIDE_WHERE_IT_FITS : ''}
     >

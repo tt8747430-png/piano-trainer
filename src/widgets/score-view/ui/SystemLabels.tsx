@@ -11,7 +11,7 @@ import { useMoveGrab } from './use-move-grab'
 import { useTouchTarget } from './use-touch-target'
 
 const PART =
-  'relative z-score-grip cursor-pointer rounded-control transition-colors duration-quick hover:duration-0 ease-out before:absolute before:bottom-0 before:left-1/2 before:h-[calc(50%+max(50%,var(--reach)/2))] before:w-full before:min-w-(--reach) before:-translate-x-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:rounded-inner focus-visible:outline-offset-2'
+  'relative z-score-grip cursor-pointer rounded-control reacts before:absolute before:bottom-0 before:left-1/2 before:h-[calc(50%+max(50%,var(--reach)/2))] before:w-full before:min-w-(--reach) before:-translate-x-1/2 before:content-[""] hover:text-foreground focus-visible:rounded-inner focus-visible:outline-offset-2'
 
 export function SystemLabels({
   layout,
