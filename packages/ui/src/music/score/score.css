@@ -309,3 +309,12 @@
 :root[data-shape-notes] [data-slot='score'] g.notehead:has(.note-shape):not(:has(.note-name)) use {
   visibility: hidden;
 }
+@media screen {
+  @supports (d: path('M0 0')) {
+    [data-slot='score'] path.crisp-line[stroke-width] {
+      d: var(--line-box);
+      stroke: none !important;
+      shape-rendering: crispEdges;
+    }
+  }
+}

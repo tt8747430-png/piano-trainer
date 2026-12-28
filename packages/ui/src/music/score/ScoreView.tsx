@@ -5,6 +5,7 @@ import type { Midi, Tick, TimeSignature } from '@piano/music'
 import type { NextSystem, Score, StaffId, StaffLabels } from '@piano/music/notation'
 import { PageStyles, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../../use-same-while-equal'
+import { CrispLines } from './CrispLines'
 import { drawnStaves } from './drawn-staves'
 import type { ScoreLayout } from './layout'
 import { scoreHeight } from './size'
@@ -245,6 +246,7 @@ export function ScoreView({
         style={text}
         className="pointer-events-none relative z-10 cursor-default"
       />
+      {engraving.status === 'ready' ? <CrispLines host={host} drawn={engraving} /> : null}
       {engraving.status === 'loading' ? (
         <div className="absolute inset-x-0 top-0">
           <ScoreSkeleton
