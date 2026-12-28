@@ -1,4 +1,4 @@
-import { ScreenHeader, Choice, FilteredSearch, filterOf } from '@piano/ui'
+import { ScreenHeader, Choice, FilterRow, filterOf, SearchBox } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { PublicSort } from '@/shared/api/public-library'
@@ -39,13 +39,17 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     options: EXPLORE_SHELVES.map((value) => ({ value, label: t(`explore.shelves.${value}`) })),
     onChange: (shelf) => show({ shelf }),
   })
-  const search = {
-    value: home.q,
-    onChange: (q: string) => show({ q }),
-    label: t('explore.search'),
-    screen: t('common:nav.explore'),
-  }
-  const filters = songs ? [...byName, sort] : []
+  const sortsBeside = songs && byName.length === 0
+  const search = (
+    <SearchBox
+      value={home.q}
+      onChange={(q) => show({ q })}
+      label={t('explore.search')}
+      screen={t('common:nav.explore')}
+      filter={sortsBeside ? sort : undefined}
+    />
+  )
+  const filters = songs && !sortsBeside ? [...byName, sort] : []
   const results = <ExploreResults home={home} feed={feed} onClear={() => show({ q: '' })} />
   const kinds = (
     <Choice
@@ -80,16 +84,10 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   if (laptop)
     return (
       <div className="flex flex-col gap-4 pb-4">
-        <ScreenHeader
-          title={t('common:nav.explore')}
-          count={count}
-          search={<FilteredSearch at="bar" search={search} filters={filters} />}
-        />
+        <ScreenHeader title={t('common:nav.explore')} count={count} search={search} />
         <div className="flex min-w-0 flex-col items-start gap-3 xl:flex-row xl:items-center xl:gap-4">
           <div className="w-55 shrink-0">{kinds}</div>
-          <FilteredSearch at="under" search={search} filters={filters}>
-            {songs && !home.by ? categories : null}
-          </FilteredSearch>
+          <FilterRow filters={filters}>{songs && !home.by ? categories : null}</FilterRow>
         </div>
         {results}
       </div>
@@ -101,11 +99,12 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
         count={count}
         back={{ label: t('title'), onClick: () => show({ ...FRESH, view: 'library' }) }}
       />
-      <div className="-mt-2">
-        <FilteredSearch at="row" search={search} filters={filters}>
+      <div className="-mt-2 flex flex-col gap-3">
+        {search}
+        <FilterRow filters={filters}>
           {kinds}
           {songs && !home.by ? categories : null}
-        </FilteredSearch>
+        </FilterRow>
       </div>
       {results}
     </div>

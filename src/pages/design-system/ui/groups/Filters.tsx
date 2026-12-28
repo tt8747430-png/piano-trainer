@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FilteredSearch, filterOf } from '@piano/ui'
+import { FilterRow, filterOf } from '@piano/ui'
 import { written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
 
@@ -7,11 +7,10 @@ const LEVELS = ['easy', 'medium', 'hard'] as const
 const SORTS = ['title', 'composer'] as const
 const ANY = 'any'
 interface Found {
-  readonly query: string
   readonly level: (typeof LEVELS)[number] | typeof ANY
   readonly sort: (typeof SORTS)[number]
 }
-const FOUND: Found = { query: '', level: 'easy', sort: 'title' }
+const FOUND: Found = { level: 'easy', sort: 'title' }
 
 const LEVEL_CODE =
   "filterOf({ id: 'level', title: 'Level', value: level, any: 'any', options: levels, onChange: setLevel })"
@@ -48,38 +47,11 @@ export function Filters() {
       filterOf,
     ),
   ]
-  const searchOf = (now: Found, set: (next: Found) => void) => ({
-    label: t('words.search'),
-    value: now.query,
-    onChange: (query: string) => set({ ...now, query }),
-  })
   return (
-    <Specimen name="FilteredSearch">
+    <Specimen name="FilterRow">
       <Live start={FOUND} wide>
         {(now, set) => (
-          <FilteredSearch
-            at="row"
-            search={searchOf(now, set)}
-            filters={filtersOf(now, set)}
-            onClear={() => set({ ...now, level: ANY })}
-            {...(now.level === ANY ? {} : { hidden: { shown: 4, count: 20 } })}
-          />
-        )}
-      </Live>
-      <Live start={FOUND} title={t('shows.inHeader')}>
-        {(now, set) => (
-          <FilteredSearch
-            at="bar"
-            search={searchOf(now, set)}
-            filters={filtersOf(now, set)}
-            onClear={() => set({ ...now, level: ANY })}
-          />
-        )}
-      </Live>
-      <Live start={FOUND} wide title={t('shows.underHeader')}>
-        {(now, set) => (
-          <FilteredSearch
-            at="under"
+          <FilterRow
             filters={filtersOf(now, set)}
             onClear={() => set({ ...now, level: ANY })}
             {...(now.level === ANY ? {} : { hidden: { shown: 4, count: 20 } })}

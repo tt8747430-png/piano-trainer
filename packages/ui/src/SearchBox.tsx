@@ -1,6 +1,7 @@
 import { Search, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FilterChips } from './FilterChips'
 import { useShortcuts } from './lib/shortcuts'
 import {
   InputGroup,
@@ -8,6 +9,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from './primitives/input-group'
+import type { SearchFilter } from './search-filter'
 
 export function SearchBox({
   value,
@@ -15,6 +17,7 @@ export function SearchBox({
   label,
   screen,
   hint,
+  filter,
   autoFocus = false,
   onEnter,
 }: {
@@ -23,6 +26,7 @@ export function SearchBox({
   label: string
   screen?: string | undefined
   hint?: string
+  filter?: SearchFilter | undefined
   autoFocus?: boolean
   onEnter?: () => void
 }) {
@@ -47,39 +51,42 @@ export function SearchBox({
     enabled: screen !== undefined,
   })
   return (
-    <InputGroup className="h-11 rounded-control border-transparent bg-muted dark:bg-muted">
-      <InputGroupAddon>
-        <Search aria-hidden className="size-5" />
-      </InputGroupAddon>
-      <InputGroupInput
-        ref={input}
-        type="search"
-        aria-label={label}
-        placeholder={hint ?? label}
-        autoFocus={autoFocus}
-        value={text}
-        onChange={(event) => type(event.target.value)}
-        enterKeyHint={onEnter ? 'go' : 'search'}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) onEnter?.()
-        }}
-        className="min-w-0 text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
-      />
-      {text ? (
-        <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            size="icon"
-            className="rounded-control"
-            aria-label={t('clearSearch')}
-            onClick={() => {
-              type('')
-              input.current?.focus()
-            }}
-          >
-            <X aria-hidden />
-          </InputGroupButton>
+    <div className="flex w-full min-w-0 items-center gap-2">
+      <InputGroup className="h-11 flex-1 rounded-control border-transparent bg-muted dark:bg-muted">
+        <InputGroupAddon>
+          <Search aria-hidden className="size-5" />
         </InputGroupAddon>
-      ) : null}
-    </InputGroup>
+        <InputGroupInput
+          ref={input}
+          type="search"
+          aria-label={label}
+          placeholder={hint ?? label}
+          autoFocus={autoFocus}
+          value={text}
+          onChange={(event) => type(event.target.value)}
+          enterKeyHint={onEnter ? 'go' : 'search'}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing) onEnter?.()
+          }}
+          className="min-w-0 text-base text-ellipsis [&::-webkit-search-cancel-button]:appearance-none"
+        />
+        {text ? (
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon"
+              className="rounded-control"
+              aria-label={t('clearSearch')}
+              onClick={() => {
+                type('')
+                input.current?.focus()
+              }}
+            >
+              <X aria-hidden />
+            </InputGroupButton>
+          </InputGroupAddon>
+        ) : null}
+      </InputGroup>
+      {filter ? <FilterChips filters={[filter]} /> : null}
+    </div>
   )
 }

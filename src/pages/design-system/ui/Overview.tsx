@@ -36,7 +36,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   dialogs: ['Dialog'],
   feedback: ['LevelMark', 'Badge', 'Kbd'],
   tools: ['Toolbar'],
-  filters: ['FilteredSearch'],
+  filters: ['FilterRow'],
   lists: ['ReorderableList'],
   music: ['KeyDiagram'],
   chords: ['ChordFunctionTiles'],

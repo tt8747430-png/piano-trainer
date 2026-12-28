@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { FilteredSearch } from './FilteredSearch'
+import { FilterRow } from './FilterRow'
 import { filterOf } from './search-filter'
 
 await allLocalesReady()
@@ -13,9 +13,7 @@ function Library() {
   const [sort, setSort] = useState('played')
   const [key, setKey] = useState('d')
   return (
-    <FilteredSearch
-      at="row"
-      search={{ value: '', onChange: () => undefined, label: 'Search songs' }}
+    <FilterRow
       filters={[
         filterOf({
           id: 'sort',
