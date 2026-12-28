@@ -9,7 +9,7 @@ import {
   Toolbar,
 } from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
-import { KeyPicker, usePlayKey } from '@piano/ui/music'
+import { MusicPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
 import { Eraser, Mic, Music2, Settings } from 'lucide-react'
 import { useState } from 'react'
@@ -126,7 +126,8 @@ export function ChordFinderPage() {
             >
               {t(`practice:chordFinder.${listens ? 'listening' : 'listen'}`)}
             </Button>
-            <KeyPicker
+            <MusicPicker
+              picks="key"
               className="self-start"
               label={
                 numeral

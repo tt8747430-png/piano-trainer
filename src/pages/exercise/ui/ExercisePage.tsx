@@ -1,5 +1,5 @@
 import { useElementSize, useLocale, useNoteSpelling } from '@piano/ui/lib'
-import { useHandsOptions, KeyPicker } from '@piano/ui/music'
+import { useHandsOptions, MusicPicker } from '@piano/ui/music'
 import { useMarkPracticeUsed, usePracticeFavourites } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
@@ -286,7 +286,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       </div>
       <Toolbar at="page" label={t('practice:transport')}>
         {exercise.options.oneKey ? null : (
-          <KeyPicker
+          <MusicPicker
+            picks="key"
             label={t('practice:exercisePage.key')}
             value={musicKey}
             oneMode={exercise.fields.tonality !== true}

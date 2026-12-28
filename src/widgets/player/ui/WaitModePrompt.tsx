@@ -1,21 +1,22 @@
 import type { TFunction } from 'i18next'
+import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 import type { NoteSpeller, SpelledNote } from '@piano/music'
 import type { AskedNotes, WaitFeedback } from '../model/wait-feedback'
 
-function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
-  const names = (notes: readonly SpelledNote[]) => notes.map(spell).join(' ')
-  const asked = ([first, right]: AskedNotes) =>
-    right ? t('eachHand', { left: names(first), right: names(right) }) : names(first)
+function sentenceOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
+  const names = (notes: readonly SpelledNote[] = []) => notes.map(spell).join(' ')
+  const asked = ([first, second]: AskedNotes) =>
+    second
+      ? t('eachHand', { left: names(first.notes), right: names(second.notes) })
+      : names(first.notes)
   switch (feedback.kind) {
     case 'play':
       return t('playThese', { notes: asked(feedback.notes) })
     case 'not':
-      return t('notThat', {
-        note: spell(feedback.note),
-        notes: asked(feedback.notes),
-      })
+      return t('notThat', { note: spell(feedback.note), notes: asked(feedback.notes) })
     case 'octave':
       return t(feedback.way === 'lower' ? 'octaveLower' : 'octaveHigher', {
         notes: asked(feedback.notes),
@@ -29,28 +30,116 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpell
   }
 }
 
+const KEY = {
+  lh: 'bg-hand-lh-wash border-hand-lh text-ink',
+  rh: 'bg-hand-rh-wash border-hand-rh text-ink',
+  both: 'bg-key-white border-input text-ink',
+  wrong: 'bg-destructive border-destructive text-destructive-foreground',
+} as const
+
+function NoteKey({ look, children }: { look: keyof typeof KEY; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-control border border-b-4 px-2 leading-none low-phone:h-8 low-phone:min-w-8 [&_svg]:size-4',
+        KEY[look],
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+function Asked({ hands }: { hands: AskedNotes }) {
+  const { t } = useTranslation('common')
+  const spell = useNoteSpelling()
+  return hands.map(({ hand, notes }) => (
+    <span key={hand} className="inline-flex flex-wrap items-center gap-1">
+      {hands.length > 1 ? (
+        <span className="me-1 text-sm font-medium text-muted-foreground">
+          {t(`handsShort.${hand}`)}
+        </span>
+      ) : null}
+      {notes.map((note) => (
+        <NoteKey key={spell(note)} look={hand}>
+          {spell(note)}
+        </NoteKey>
+      ))}
+    </span>
+  ))
+}
+
+function Shown({ feedback, sentence }: { feedback: WaitFeedback; sentence: string }) {
+  const { t } = useTranslation('player')
+  const spell = useNoteSpelling()
+  switch (feedback.kind) {
+    case 'play':
+      return (
+        <>
+          <span>{t('prompt.play')}</span>
+          <Asked hands={feedback.notes} />
+        </>
+      )
+    case 'not':
+      return (
+        <>
+          <NoteKey look="wrong">
+            <X strokeWidth={3} />
+            {spell(feedback.note)}
+          </NoteKey>
+          <span className="ms-1">{t('prompt.play')}</span>
+          <Asked hands={feedback.notes} />
+        </>
+      )
+    case 'octave': {
+      const Way = feedback.way === 'lower' ? ArrowDown : ArrowUp
+      return (
+        <>
+          <span className="inline-flex items-center gap-1 text-destructive-text">
+            <Way className="size-5" strokeWidth={2.5} />
+            {t(`prompt.${feedback.way}`)}
+          </span>
+          <Asked hands={feedback.notes} />
+        </>
+      )
+    }
+    case 'right':
+    case 'finished':
+      return (
+        <>
+          <Check className="size-6 text-success" strokeWidth={3} />
+          <span className="text-balance">{sentence}</span>
+        </>
+      )
+  }
+}
+
 export function WaitModePrompt({
   feedback,
-  className,
+  align = 'center',
 }: {
   feedback: WaitFeedback | null
-  className?: string
+  align?: 'center' | 'start'
 }) {
   const { t } = useTranslation('player')
   const spell = useNoteSpelling()
+  const sentence = feedback ? sentenceOf(feedback, t, spell) : ''
   return (
-    <div
-      className={cn('flex items-center', className ?? cn('justify-center', feedback && 'min-h-11'))}
-    >
-      <p
-        aria-live="polite"
-        className={cn(
-          'text-lg font-semibold text-balance landscape-phone:text-base landscape-phone:leading-tight',
-          (feedback?.kind === 'not' || feedback?.kind === 'octave') && 'text-destructive',
-        )}
-      >
-        {feedback ? lineOf(feedback, t, spell) : null}
+    <div className={cn('flex items-center', align === 'center' && 'justify-center')}>
+      <p aria-live="polite" className="sr-only">
+        {sentence}
       </p>
+      {feedback ? (
+        <div
+          aria-hidden
+          className={cn(
+            'flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold low-phone:min-h-9',
+            align === 'center' && 'justify-center',
+          )}
+        >
+          <Shown feedback={feedback} sentence={sentence} />
+        </div>
+      ) : null}
     </div>
   )
 }

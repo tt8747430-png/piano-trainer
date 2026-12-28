@@ -1,4 +1,4 @@
-import { KeyPicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@piano/music'
@@ -25,7 +25,8 @@ export function JamFields({
   }
   return (
     <>
-      <KeyPicker
+      <MusicPicker
+        picks="key"
         label={t('player:jam.key')}
         value={key}
         onChange={(chosen) => onChange({ key: keyParam(chosen) })}

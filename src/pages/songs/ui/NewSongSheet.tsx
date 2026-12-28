@@ -1,5 +1,5 @@
 import { useKeyName } from '@piano/ui/lib'
-import { KeyPicker, MusicSign } from '@piano/ui/music'
+import { MusicPicker, MusicSign, type WrittenTime } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,7 @@ import {
   type ScoreStaves,
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
-import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
+import { beatUnit, C_MAJOR, keySignature, type Key } from '@piano/music'
 import { Choice, Group, Row, Stepper, Dialog, Field } from '@piano/ui'
 
 const STAVES = [
@@ -24,20 +24,7 @@ const STAVES = [
 ] as const satisfies readonly { id: string; staves: ScoreStaves }[]
 type StavesId = (typeof STAVES)[number]['id']
 
-const METERS = [
-  '2/2',
-  '2/4',
-  '3/4',
-  '4/4',
-  '5/4',
-  '6/4',
-  '3/8',
-  '5/8',
-  '6/8',
-  '7/8',
-  '9/8',
-  '12/8',
-] as const satisfies readonly Meter[]
+const FOUR_FOUR: WrittenTime = { meter: '4/4', symbol: false }
 
 export function NewSongSheet({
   open,
@@ -60,10 +47,11 @@ export function NewSongSheet({
   const [tempo, setTempo] = useState(START_TEMPO)
   const [bars, setBars] = useState(START_BARS)
   const [key, setKey] = useState<Key>(C_MAJOR)
-  const [meter, setMeter] = useState<Meter>('4/4')
+  const [time, setTime] = useState(FOUR_FOUR)
   const [making, setMaking] = useState(false)
   const [failed, setFailed] = useState(false)
   const createBuiltIn = useCreateBuiltInSong()
+  const { meter } = time
   const named = title.trim() !== ''
   const signature = keySignature(key)
   const staves = STAVES.find((each) => each.id === stavesId)?.staves ?? PIANO_ONLY
@@ -73,7 +61,7 @@ export function NewSongSheet({
     tempoUnit: beatUnit(meter),
     tempoText: null,
     bars,
-    timeSymbol: false,
+    timeSymbol: time.symbol,
     pickup: 0,
   }
   const makeBuiltIn = async (collection: string) => {
@@ -162,6 +150,13 @@ export function NewSongSheet({
                 />
               }
             />
+            <MusicPicker
+              picks="time"
+              look="row"
+              label={t('making.timeSignature')}
+              value={time}
+              onChange={setTime}
+            />
             <Row
               as="static"
               title={t('making.bars')}
@@ -189,24 +184,7 @@ export function NewSongSheet({
               </span>
             }
           >
-            <KeyPicker look="open" value={key} onChange={setKey} />
-          </Group>
-          <Group surface="bare" title={t('making.timeSignature')}>
-            <Choice
-              look="tiles"
-              label={t('making.timeSignature')}
-              value={meter}
-              options={METERS.map((each) => ({ value: each, label: each }))}
-              onChange={setMeter}
-              columns={6}
-              className="gap-1"
-              tile={({ value: each }) => (
-                <span className="flex h-15 flex-col items-center justify-center text-lg/none font-semibold">
-                  <span>{each.split('/')[0]}</span>
-                  <span>{each.split('/')[1]}</span>
-                </span>
-              )}
-            />
+            <MusicPicker picks="key" look="open" value={key} onChange={setKey} />
           </Group>
         </div>
       </div>

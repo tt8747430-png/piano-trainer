@@ -9,9 +9,12 @@ import { WEAK, weakestBars } from '@/entities/take'
 import type { Performance } from '@piano/music/arrangement'
 import { pitchClass, type SpelledNote } from '@piano/music'
 
-export type AskedNotes =
-  | readonly [readonly SpelledNote[]]
-  | readonly [left: readonly SpelledNote[], right: readonly SpelledNote[]]
+interface HandNotes {
+  readonly hand: 'lh' | 'rh' | 'both'
+  readonly notes: readonly SpelledNote[]
+}
+
+export type AskedNotes = readonly [HandNotes] | readonly [left: HandNotes, right: HandNotes]
 
 export type WaitFeedback =
   | { readonly kind: 'play'; readonly notes: AskedNotes }
@@ -44,6 +47,16 @@ const namedOnce = (notes: readonly SpelledNote[]) =>
 const sameNames = (a: readonly SpelledNote[], b: readonly SpelledNote[]) =>
   a.length === b.length && a.every((note) => b.some((each) => sameName(each, note)))
 
+function askedOf(left: readonly SpelledNote[], right: readonly SpelledNote[]): AskedNotes {
+  if (left.length === 0) return [{ hand: 'rh', notes: right }]
+  if (right.length === 0) return [{ hand: 'lh', notes: left }]
+  if (sameNames(left, right)) return [{ hand: 'both', notes: left }]
+  return [
+    { hand: 'lh', notes: left },
+    { hand: 'rh', notes: right },
+  ]
+}
+
 export function waitFeedback(performance: Performance, state: PracticeState): WaitFeedback | null {
   if (!waitsForNotes(state.mode)) return null
   if (state.outcome === 'finished')
@@ -71,10 +84,7 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   })
   const left = namedOnce(asked.filter(({ hand }) => hand === 'lh').map(({ note }) => note))
   const right = namedOnce(asked.filter(({ hand }) => hand !== 'lh').map(({ note }) => note))
-  const notes: AskedNotes =
-    left.length > 0 && right.length > 0 && !sameNames(left, right)
-      ? [left, right]
-      : [left.length > 0 ? left : right]
+  const notes = askedOf(left, right)
   if (state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
     const named = state.expected

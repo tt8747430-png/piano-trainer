@@ -191,10 +191,9 @@ export function RunLayout({
         where={where}
         prompt={
           waits ? (
-            <WaitModePrompt
-              feedback={player.feedback}
-              className="min-w-0 flex-1 large-text:basis-auto"
-            />
+            <div className="min-w-0 flex-1 large-text:basis-auto">
+              <WaitModePrompt feedback={player.feedback} align="start" />
+            </div>
           ) : rhythm && low ? (
             <RhythmMeter
               run={practice.rhythm}

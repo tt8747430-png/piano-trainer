@@ -1,5 +1,5 @@
 import { Button } from '@piano/ui'
-import { CountInBeat, MixerSlider, TempoStepper, PlayerBar } from '@piano/ui/music'
+import { CountInBeat, MixerSlider, PlayerBar } from '@piano/ui/music'
 import { Clock, Copy, Menu, Pencil, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -91,11 +91,6 @@ export function Transport() {
               <Button label={t('words.actions')} icon={Menu} className="ms-auto" />
             </PlayerBar>
           )}
-        </Live>
-      </Specimen>
-      <Specimen name="TempoStepper">
-        <Live start={96}>
-          {(bpm, set) => <TempoStepper bpm={bpm} onStep={(step) => set(bpm + step)} />}
         </Live>
       </Specimen>
       <Specimen name="MixerSlider">

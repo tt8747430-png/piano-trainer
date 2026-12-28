@@ -207,7 +207,7 @@ export function RunView({
               aria-haspopup="dialog"
               onClick={() => setTempoOpen(true)}
             >
-              {t('music:tempoForm.unit')}
+              {t('music:tempoPicker.unit')}
             </Button>
             <PlayButton
               label={t('practice:scales.playScale')}

@@ -40,6 +40,7 @@ interface PickerBase {
 }
 
 interface PanelPicker extends PickerBase {
+  readonly fits?: boolean
   readonly face: ReactNode
   readonly spoken: string
   readonly children: (panel: PickerPanel) => ReactNode
@@ -132,12 +133,14 @@ function Shell({
   disabled = false,
   align = 'start',
   wide = false,
+  fits = false,
   className,
   face: value,
   spoken,
   longest,
   children,
 }: PickerBase & {
+  fits?: boolean
   face: ReactNode
   spoken: string
   longest?: string
@@ -219,15 +222,17 @@ function Shell({
       <PopoverContent
         aria-label={label}
         align={align}
-        list
+        list={!fits}
         initialFocus={focus}
         className={cn(
           'has-[>div>[role=listbox]]:p-1 has-[>[role=listbox]]:p-1 max-h-[min(28rem,var(--available-height))]',
           longest !== undefined
             ? 'w-max max-w-[min(20rem,var(--available-width))] min-w-[max(8rem,var(--anchor-width))]'
-            : wide
-              ? 'w-[min(24rem,calc(100vw-2rem))]'
-              : 'w-[min(20rem,calc(100vw-2rem))]',
+            : fits
+              ? 'max-h-none w-auto p-3'
+              : wide
+                ? 'w-[min(24rem,calc(100vw-2rem))]'
+                : 'w-[min(20rem,calc(100vw-2rem))]',
         )}
       >
         {children(panel)}

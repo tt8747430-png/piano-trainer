@@ -69,7 +69,6 @@ const PARTS: Readonly<Record<string, string>> = {
   PlayerModeTabs: 'the Practice and Edit tabs of the Player’s bar',
   ModeScreen: 'keeps the Player’s two modes, draws nothing',
   ModePanel: 'keeps the Player’s two modes, draws nothing',
-  FieldRow: 'shown inside TempoForm',
   HiddenTitle: 'read out, not drawn',
   LabelRow: 'placed over a score by its layout',
   StickyClefMargin: 'keeps the clef and key in view while a score scrolls',

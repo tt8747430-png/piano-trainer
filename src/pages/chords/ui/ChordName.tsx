@@ -1,5 +1,5 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { INVERSION_NAMES, NotePicker } from '@piano/ui/music'
+import { INVERSION_NAMES, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { partsFromParams, qualityParams } from '@/shared/lib'
 import {
@@ -49,7 +49,8 @@ export function ChordName({
       aria-label={printedNote(root) + printedSymbol(shown.suffix)}
       className="flex flex-wrap items-stretch justify-start gap-2"
     >
-      <NotePicker
+      <MusicPicker
+        picks="note"
         naming="chord"
         look="title"
         label={t('practice:root')}

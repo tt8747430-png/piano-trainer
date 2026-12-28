@@ -26,8 +26,7 @@ import {
 } from '@piano/ui'
 import { PlayerBar } from './music/PlayerBar'
 import { Switch } from '@piano/ui/primitives/switch'
-import { FieldRow } from './music/pickers/TempoForm'
-import { TempoStepper } from './music/TempoStepper'
+import { TempoPicker } from './music/pickers/TempoPicker'
 
 await allLocalesReady()
 
@@ -124,7 +123,7 @@ it.each(WIDTHS)('keeps the tempo steps on a screen %i px wide', async (width) =>
   await show(
     width,
     <div className="px-gutter">
-      <TempoStepper bpm={120} onStep={nothing} />
+      <TempoPicker size="large" value={{ mark: 120 }} low={20} high={300} onChange={nothing} />
     </div>,
   )
   expect(outside(width)).toEqual([])
@@ -321,21 +320,6 @@ it('wraps a field with a long name when letters are twice as big', async () => {
   )
   const field = page.getByRole('button').element()
   expect(field.scrollWidth).toBeLessThanOrEqual(field.clientWidth)
-})
-
-it('puts a wide field under its name when letters are twice as big', async () => {
-  await show(
-    LETTERS_TWICE_AS_BIG,
-    <FieldRow name="Обозначение темпа">
-      <button type="button" className="w-[160px] shrink-0">
-        Нет
-      </button>
-    </FieldRow>,
-  )
-  const name = page.getByText('Обозначение темпа').element().getBoundingClientRect()
-  const field = page.getByRole('button').element().getBoundingClientRect()
-  expect(field.left).toBeGreaterThanOrEqual(0)
-  expect(field.top >= name.bottom || field.left >= name.right).toBe(true)
 })
 
 it('wraps a long title inside its button', async () => {

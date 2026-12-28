@@ -1,12 +1,10 @@
 import { Button, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
-import { TempoStepper } from '@piano/ui/music'
+import { TempoPicker } from '@piano/ui/music'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome } from '@/features/playback'
 import { useShortcuts } from '@piano/ui/lib'
-import { tempoWord, tempoWordText } from '@piano/music'
 import { BPM_RANGE } from '@/shared/lib/schedule'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { MetronomeSettings } from './MetronomeSettings'
 
 export function MetronomePage() {
@@ -47,26 +45,14 @@ export function MetronomePage() {
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={name} back />
       <div className="mx-auto flex w-full flex-1 flex-col items-center gap-4 pt-2 pb-8 text-center lg:max-w-190 lg:pt-4">
-        <TempoStepper
-          bpm={metronome.tempoNow}
-          mark={tempoWordText(tempoWord(metronome.tempoNow))}
-          onStep={metronome.nudge}
-        />
-        <div
-          className="my-1 flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums"
-          data-setting="metronome.bpm"
-        >
-          <span aria-hidden>{BPM_RANGE.min}</span>
-          <Slider
-            value={metronome.tempoNow}
-            min={BPM_RANGE.min}
-            max={BPM_RANGE.max}
-            onValueChange={(bpm) => metronome.setBpm(bpm)}
-            className="min-w-24 flex-1"
-          >
-            <SliderLabel className="sr-only">{t('practice:metronome.slider')}</SliderLabel>
-          </Slider>
-          <span aria-hidden>{BPM_RANGE.max}</span>
+        <div className="w-full" data-setting="metronome.bpm">
+          <TempoPicker
+            size="large"
+            value={{ mark: metronome.tempoNow }}
+            low={BPM_RANGE.min}
+            high={BPM_RANGE.max}
+            onChange={({ mark }) => metronome.nudge(mark - metronome.tempoNow)}
+          />
         </div>
         {metronome.flash && metronome.playing && metronome.beat !== null ? (
           <span

@@ -1,5 +1,5 @@
 import { useLocale, useNoteSpelling } from '@piano/ui/lib'
-import { KeyPicker, NotePicker } from '@piano/ui/music'
+import { MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { localText, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { HANON_NUMBERS } from '@/shared/lib/exercise'
@@ -45,7 +45,8 @@ export function ExerciseMusicFields({
     <>
       <div className="flex flex-wrap gap-2">
         {asksKey ? (
-          <KeyPicker
+          <MusicPicker
+            picks="key"
             label={t('player:key')}
             value={{
               tonic: choice.root,
@@ -60,7 +61,8 @@ export function ExerciseMusicFields({
             }
           />
         ) : (
-          <NotePicker
+          <MusicPicker
+            picks="note"
             label={t('player:root')}
             value={choice.root}
             onChange={(root) => onChange({ root })}
