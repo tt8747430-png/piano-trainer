@@ -165,7 +165,7 @@ function NoteInputRow({
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
       <div
         ref={keys}
-        className="flex min-w-0 flex-1 scroll-edges-x scroll-px-8 overflow-x-auto scrollbar-none"
+        className="relative flex min-w-0 flex-1 scroll-edges-x scroll-px-8 overflow-x-auto scrollbar-none"
       >
         <NoteInputKeys form="bar" />
       </div>
