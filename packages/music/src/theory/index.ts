@@ -118,6 +118,8 @@ export {
   isMinorMode,
   modeKey,
   type ChurchMode,
+  keyAndMode,
+  withoutMode,
   keyParam,
   keySignature,
   signatureKey,

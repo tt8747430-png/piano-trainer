@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { progressionLine, progressionParam, progressionsOf } from '@/entities/progression-library'
 import { localText } from '@/shared/i18n'
-import { keyParam } from '@piano/music'
+import { keyAndMode } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 
 const CHORDS_ON_A_LINE = 4
@@ -30,7 +30,7 @@ export function PieceProgressions({ piece }: { piece: Piece }) {
               <Link
                 to="/practice/progressions/line"
                 search={{
-                  key: keyParam(key),
+                  ...keyAndMode(key),
                   p: progressionParam(progression, key.minor),
                   ...(progression.size ? { size: progression.size } : {}),
                 }}

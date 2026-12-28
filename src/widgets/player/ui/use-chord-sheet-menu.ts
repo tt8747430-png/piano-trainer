@@ -32,7 +32,7 @@ import {
   type ChordSheet,
 } from '@piano/music/arrangement'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { keyParam, numeralOf, numeralsParam, type Numeral } from '@piano/music'
+import { keyAndMode, numeralOf, numeralsParam, withoutMode, type Numeral } from '@piano/music'
 import { useServices } from '@/shared/lib/services'
 import { type MenuAction, type MenuItem, say, sayUndo, sayWhile } from '@piano/ui'
 import { wavFile } from '@/shared/lib/wav'
@@ -42,8 +42,9 @@ import { useRecentSheets } from './use-recent-sheets'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
 
 function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
+  const key = withoutMode(sheet.key)
   const numerals = sheet.sections.flatMap((section) =>
-    sectionChords(section).map(({ chord }) => numeralOf(chord, sheet.key)),
+    sectionChords(section).map(({ chord }) => numeralOf(chord, key)),
   )
   const known = numerals.filter((numeral) => numeral !== null)
   return numerals.length > 0 && known.length === numerals.length ? known : null
@@ -156,13 +157,14 @@ export function useChordSheetMenu({
       name: name.slice(0, PROGRESSION_NAME_MAX),
       line: numeralsParam(numerals),
       minor: shown.key.minor,
+      ...(shown.key.mode ? { mode: shown.key.mode } : {}),
     })
     if (made) say(t('chordPlayer.savedToProgressions'))
   }
   const inProgressions = () =>
     void navigate({
       to: '/practice/progressions/line',
-      search: { p: numeralsParam(numerals ?? []), key: keyParam(shown.key) },
+      search: { p: numeralsParam(numerals ?? []), ...keyAndMode(shown.key) },
     })
   const randomize = () => {
     hand.edit((sheet) => randomSheet(sheet, Math.random))

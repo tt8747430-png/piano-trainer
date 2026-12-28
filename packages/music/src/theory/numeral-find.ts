@@ -1,5 +1,5 @@
 import { qualityIntervals, type Chord, type ChordKind } from './chord'
-import type { Key } from './key'
+import { withoutMode, type Key } from './key'
 import { readInKey } from './key-of-chords'
 import { numeralOf, numeralText, type Numeral } from './numerals'
 import { pitchClass } from './pitch'
@@ -37,8 +37,9 @@ const standsFor = (heard: Numeral, wanted: Numeral): boolean =>
   holds(heard.quality, wanted.quality)
 
 export function numeralReadings(chords: readonly Chord[], key: Key): Numeral[][] {
-  return readInKey(chords, key).map(({ chord, numeral }) => {
-    const plain = numeral?.of ? numeralOf(chord, key) : null
+  const plainKey = withoutMode(key)
+  return readInKey(chords, plainKey).map(({ chord, numeral }) => {
+    const plain = numeral?.of ? numeralOf(chord, plainKey) : null
     return [numeral, plain].filter((each) => each !== null)
   })
 }

@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { keySignature, keySymbol, parseKey, signatureKey, transposedKey } from './key'
+import { parseChordSymbol } from './chord-symbol'
+import {
+  keyAndMode,
+  keyFromParam,
+  keySignature,
+  keySymbol,
+  parseKey,
+  signatureKey,
+  transposedKey,
+  withoutMode,
+} from './key'
 import { note } from './note'
 import { keyShown } from './key-shown'
+import { findNumerals, numeralReadings } from './numeral-find'
+import { numeralChord, numeralOf, numeralsParam, parseNumerals } from './numerals'
 import { keyScale } from './scale'
 
 describe('keys in the church modes', () => {
@@ -34,4 +46,31 @@ describe('a modal key on screen', () => {
     expect(key && keyShown(key, 'en')).toBe('B♭ Dorian')
     expect(key && keyShown(key, 'ru')).toBe('B♭ дорийский')
   })
+})
+
+it.each([
+  ['G mixolydian', 'F'],
+  ['D dorian', 'G'],
+  ['E phrygian', 'F'],
+  ['F lydian', 'G'],
+])('a chord of a song in %s stays %s when its numeral is opened from a link', (text, symbol) => {
+  const key = parseKey(text)
+  const chord = parseChordSymbol(symbol)
+  if (!key || !chord) throw new Error(text)
+  const link = keyAndMode(key)
+  const numeral = numeralOf(chord, withoutMode(key))
+  if (!numeral) throw new Error(symbol)
+  const [read] = parseNumerals(numeralsParam([numeral])) ?? []
+  if (!read) throw new Error(symbol)
+  expect(numeralChord(read, keyFromParam(link.key), 'triads', link.mode).root).toEqual(chord.root)
+})
+
+it('finds a Mixolydian line in a song written in that mode, as in one written in major', () => {
+  const chords = ['G', 'F', 'G'].map(parseChordSymbol).filter((chord) => chord !== null)
+  const line = parseNumerals('I-bVII-I') ?? []
+  for (const text of ['G mixolydian', 'G']) {
+    const key = parseKey(text)
+    if (!key) throw new Error(text)
+    expect(findNumerals(numeralReadings(chords, key), line)).toEqual([{ first: 0, last: 2 }])
+  }
 })

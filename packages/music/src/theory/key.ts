@@ -58,6 +58,8 @@ export const modeKey = (tonic: SpelledNote, mode: ChurchMode): Key => ({
   mode,
 })
 
+export const withoutMode = ({ mode: _mode, ...key }: Key): Key => key
+
 const fifthsBelowMajor = (key: Pick<Key, 'minor' | 'mode'>): number =>
   key.mode ? fifthsOf(MODE_ABOVE_PARENT.get(key.mode) ?? 0) : key.minor ? 3 : 0
 
@@ -171,6 +173,11 @@ export function keyParam(key: Key): KeyParam {
   if (!isKeyParam(param)) throw new RangeError(`${param} is not a key`)
   return param
 }
+
+export const keyAndMode = (key: Key): { key: KeyParam; mode?: ChurchMode } => ({
+  key: keyParam(key),
+  ...(key.mode ? { mode: key.mode } : {}),
+})
 
 export function keyFromParam(param: KeyParam): Key {
   const key = parseKey(param)
