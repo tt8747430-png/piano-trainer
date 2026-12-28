@@ -176,3 +176,31 @@ export function neighbours(page: DesignPageId): {
   const at = ORDER.indexOf(page)
   return { before: ORDER[at - 1], after: ORDER[at + 1] }
 }
+
+const CHOICES = [
+  ['Button', 'PlayButton', 'MarkButton', 'ToolButton', 'AddItemButton'],
+  ['Choice', 'Picker', 'Switch', 'Checkbox'],
+  ['Slider', 'Stepper'],
+  ['TextField', 'InlineText', 'SearchField'],
+  ['SearchField', 'FilteredSearch', 'SearchWindow', 'ActionSearch'],
+  ['ActionMenu', 'Picker', 'Sheet'],
+  ['Group', 'ItemTable', 'ReorderableList'],
+  ['Sheet', 'AdaptiveDialog', 'NameDialog', 'ConfirmDialog'],
+  ['Notice', 'Toaster', 'FieldError', 'StatusMessage'],
+  ['Spinner', 'Skeleton', 'ProgressBar', 'ProgressRing'],
+  ['Badge', 'StatusDot', 'LevelMark'],
+  ['Avatar', 'IconTile', 'ItemPicture'],
+  ['PianoKeyboard', 'KeyDiagram', 'ChordDiagram'],
+  ['ScoreView', 'LazyScoreView'],
+  ['ActionBar', 'Toolbar', 'Rail'],
+] as const satisfies readonly (readonly ComponentName[])[]
+
+type Chosen = (typeof CHOICES)[number][number]
+
+export const choicesBeside = (component: ComponentName): readonly Chosen[] => [
+  ...new Set(
+    CHOICES.flatMap((names): readonly Chosen[] =>
+      names.some((name) => name === component) ? names : [],
+    ),
+  ),
+]

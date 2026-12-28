@@ -1,7 +1,7 @@
 import { PageSection } from '@piano/ui'
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
-import { GROUPS, groupOf, type ComponentName } from '../model/pages'
+import { choicesBeside, GROUPS, groupOf, type ComponentName } from '../model/pages'
 import { PageLink } from './PageLink'
 import { ShownComponent } from './ShownComponent'
 
@@ -52,11 +52,31 @@ export function ComponentPage({ name }: { name: ComponentName }) {
   const { t } = useTranslation('design')
   const part = parts[name]
   const group = groupOf(name)
+  const choices = choicesBeside(name)
   return (
     <>
       <PageSection id="examples" title={t('parts.examples')}>
         <ShownComponent name={name} />
       </PageSection>
+      {choices.length > 0 ? (
+        <PageSection id="choose" title={t('parts.choose')}>
+          <ul>
+            {choices.map((each) => (
+              <li key={each} className="flex border-b border-border">
+                <PageLink
+                  page={each}
+                  className="-mx-2 grid min-h-11 flex-1 items-baseline gap-x-6 rounded-control px-2 py-3 hover:bg-muted sm:grid-cols-[11rem_1fr]"
+                >
+                  <span className={each === name ? 'font-semibold' : 'font-semibold text-link'}>
+                    {each}
+                  </span>
+                  <span className="text-muted-foreground">{t(`when.${each}`)}</span>
+                </PageLink>
+              </li>
+            ))}
+          </ul>
+        </PageSection>
+      ) : null}
       {part && part.options.length > 0 ? (
         <PageSection id="options" title={t('parts.options')}>
           <Options options={part.options} />
