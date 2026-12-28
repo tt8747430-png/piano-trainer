@@ -1,6 +1,5 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import {
-  RailActions,
   Rail,
   RailButton,
   RailPanel,
@@ -8,7 +7,7 @@ import {
   type PanelMode,
   type PanelWindow,
   RailPanelWidth,
-  ResizeGrip,
+  ResizeHandle,
   type SearchedAction,
   Group,
 } from '@piano/ui'
@@ -46,12 +45,12 @@ import { useShortcuts } from '@piano/ui/lib'
 import { cn, elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
-  AudioPanel,
+  SoundSettings,
   AudioRecordings,
   SongVersions,
   EditingViewContext,
-  LayoutRows,
-  ViewPanel,
+  ScoreLayoutRows,
+  ScoreViewSettings,
 } from '@/widgets/player-setup'
 import {
   type CommandId,
@@ -172,7 +171,7 @@ export function EditorRail({
       <Rail
         label={t('common:panels')}
         value={panel === 'none' ? null : panel}
-        foot={<RailActions onShortcuts={openShortcuts} actions={acts} slash={false} />}
+        search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
         panel={
           <RailPanelWindow value={win}>
             <RailPanelWidth value={width}>
@@ -218,7 +217,7 @@ export function EditorRail({
       </Rail>
       {!sided || panel === 'none' || (panel === 'versions' && !piece) ? null : (
         <div className={cn('flex', mode === 'right' && 'order-2')}>
-          <ResizeGrip
+          <ResizeHandle
             orientation="vertical"
             label={t('editor:resize.panel')}
             value={width}
@@ -269,7 +268,7 @@ export function EditorView() {
   const setSearch = useSetSearch<EditSearch>()
   return (
     <EditingViewContext value>
-      <ViewPanel
+      <ScoreViewSettings
         view={shown}
         words={needs.lyrics !== 'words'}
         reasons={Object.fromEntries(
@@ -278,7 +277,7 @@ export function EditorView() {
         onPick={(music) => setScoreView(settings, { music })}
       />
       <Group surface="panel" label={t('parts.title')}>
-        <LayoutRows
+        <ScoreLayoutRows
           music={draft}
           voices={voices}
           layout={layout}
@@ -307,7 +306,7 @@ export function EditorAudio() {
   const syncBars = useMemo(() => printedBars(arrangeDraft(draft, { unfold: true })), [draft])
   const original = useRepertoire().piece(meta.id)
   return (
-    <AudioPanel
+    <SoundSettings
       tracks={tracks}
       staves={staves}
       onStaves={setStaves}

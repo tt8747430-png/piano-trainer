@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { ControlRow, fitsInARow, OptionPicker, Stepper } from '@piano/ui'
+import { Choice, ControlRow, Stepper } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { Control, Value } from '../model/controls'
 import type { rangeOf } from '../model/playable'
 
 const UNSET = ''
+const LETTERS = 14
 
 export function ControlField({
   control,
@@ -59,10 +60,13 @@ export function ControlField({
   const values = control.values.map((value) => ({ value, label: String(value) }))
   const unset = control.optional || control.value === undefined
   const options = unset ? [{ value: UNSET, label: t('play.unset') }, ...values] : values
+  const beside =
+    options.length <= 3 && options.reduce((sum, { label }) => sum + label.length, 0) <= LETTERS
   return (
-    <ControlRow code label={name} whole={!fitsInARow(options)}>
+    <ControlRow code label={name} whole={!beside}>
       {() => (
-        <OptionPicker
+        <Choice
+          look={beside ? 'segments' : 'chips'}
           label={name}
           value={control.value ?? UNSET}
           options={options}

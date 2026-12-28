@@ -6,8 +6,7 @@ import { SLOT_HOOK } from './lib/dom-hooks'
 import { setFocusMode, useFocusMode } from './lib/use-focus-mode'
 import { useScrolled } from './lib/use-scrolled'
 import { ActionBarContext } from './action-bar-context'
-import { Button } from './primitives/button'
-import { IconButton } from './IconButton'
+import { Button } from './Button'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
 import { useFocusKept } from './use-focus-kept'
 import { usePageHeading } from './use-page-heading'
@@ -102,8 +101,8 @@ export function ScreenHeader({
               'min-w-0 origin-left font-sans outline-none transition-[scale] duration-quick ease-out',
               scrolled && large && !back && 'max-lg:scale-65',
               large
-                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl leading-[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
-                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-3xl lg:leading-[1.15] lg:font-semibold lg:tracking-title',
+                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
+                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-3xl lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
               large && back && 'large-text:text-[4.7vw]',
               titleStyle !== 'on-page' &&
@@ -151,7 +150,7 @@ function ExitFocus() {
   if (!on) return null
   return (
     <div className="-ms-1 me-3 hidden shrink-0 lg:flex print:hidden">
-      <IconButton label={t('nav.exitFocus')} icon={Minimize} onClick={() => setFocusMode(false)} />
+      <Button label={t('nav.exitFocus')} icon={Minimize} onClick={() => setFocusMode(false)} />
     </div>
   )
 }
@@ -162,7 +161,7 @@ function EditWord({ action }: { action: EditAction }) {
   if (!action.editing)
     return (
       <Button
-        variant="bar"
+        tone="outline"
         className="shrink-0 px-4 narrow-phone:size-11 narrow-phone:px-0"
         onClick={action.onEdit}
       >
@@ -174,8 +173,8 @@ function EditWord({ action }: { action: EditAction }) {
     <>
       {action.publish}
       <Button
-        variant="bar"
-        disabled={action.disabled}
+        tone="outline"
+        disabled={action.disabled === true}
         className="shrink-0 px-4"
         onClick={action.onDone}
       >

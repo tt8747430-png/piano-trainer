@@ -1,5 +1,5 @@
 import { COVER_PAINTS, type CoverLook } from '@piano/ui/music'
-import { AdaptiveDialog, TextField } from '@piano/ui'
+import { AdaptiveDialog, TextField, Button } from '@piano/ui'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,7 +10,6 @@ import {
   type CollectionId,
 } from '@/entities/library'
 import { nextName } from '@/shared/lib'
-import { Button } from '@piano/ui/primitives/button'
 
 export interface PlaylistSheetTarget {
   readonly kind: 'new'
@@ -62,7 +61,7 @@ export function NewPlaylistPage({ onMade }: { onMade: (id: CollectionId) => void
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
       {playlist.field}
-      <Button type="submit" size="lg" className="w-full">
+      <Button type="submit" wide>
         {t('playlist.create')}
       </Button>
     </form>

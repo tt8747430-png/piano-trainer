@@ -1,4 +1,4 @@
-import { Check, Heart } from 'lucide-react'
+import { Circle, CircleCheck, Heart } from 'lucide-react'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ButtonBase } from './ButtonBase'
@@ -8,12 +8,12 @@ import { cn } from './lib/cn'
 
 const MARKS = {
   favourite: {
-    icon: Heart,
+    icon: { off: Heart, on: Heart },
     resting: 'text-input hover:text-heart',
     on: 'text-heart hover:text-heart [&_svg]:fill-current',
   },
   learned: {
-    icon: Check,
+    icon: { off: Circle, on: CircleCheck },
     resting: '',
     on: 'border-transparent [--lip:transparent] bg-tint-green text-success hover:bg-tint-green active:bg-tint-green',
   },
@@ -42,7 +42,7 @@ export function MarkButton({
   return (
     <ButtonBase
       {...(words ? { children: name } : { label: name })}
-      icon={icon}
+      icon={on ? icon.on : icon.off}
       tone={words && place === 'page' ? 'outline' : undefined}
       marked={on}
       onClick={onToggle}

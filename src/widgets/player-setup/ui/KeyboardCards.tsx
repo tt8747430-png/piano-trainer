@@ -68,7 +68,7 @@ export function KeyboardCards() {
           className={cn(
             'flex min-h-14 cursor-pointer flex-col items-start gap-1 rounded-control bg-card px-3 py-2.5 text-start text-sm/tight',
             each === value
-              ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
+              ? 'bg-chosen font-semibold text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
               : 'font-medium line-in hover:bg-muted',
           )}
         >

@@ -1,4 +1,4 @@
-import { EditHandle } from '@piano/ui/music'
+import { ScoreEditHandle } from '@piano/ui/music'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
@@ -49,7 +49,7 @@ function StemTip({
       )}
       style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
     >
-      {chosen || over ? <EditHandle kind="stem" /> : null}
+      {chosen || over ? <ScoreEditHandle kind="stem" /> : null}
     </span>
   )
 }

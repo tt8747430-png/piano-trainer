@@ -14,7 +14,7 @@ import {
 } from '@/entities/progress'
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
-import { LessonPath, LessonRow, LessonPathStep, ButtonLink, ProgressBar } from '@piano/ui'
+import { LessonPath, LessonRow, LessonPathStep, Button, ProgressBar } from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { useStepTitle } from '@/entities/course'
@@ -188,14 +188,9 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           className="text-sm/[normal]"
         />
         {go ? (
-          <ButtonLink
-            size="wide"
-            className="mt-1"
-
-            render={<StepLink step={go} />}
-          >
+          <Button wide className="mt-1" render={<StepLink step={go} />}>
             {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
-          </ButtonLink>
+          </Button>
         ) : null}
       </div>
       <div className="flex flex-col gap-8 lg:gap-10">

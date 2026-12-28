@@ -1,11 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { MoreHorizontal } from 'lucide-react'
+import { Bookmark, MoreHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { cn, useKeyName, unbroken } from '@piano/ui/lib'
 import { parseKey } from '@piano/music'
-import { Avatar, SavesCount } from '@piano/ui'
+import { Avatar, Badge, Button } from '@piano/ui'
 import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
@@ -32,19 +32,20 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     .filter(Boolean)
     .join(' · ')
   const saves = (
-    <SavesCount count={entry.saves} label={t('explore.saves', { count: entry.saves })} />
+    <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
+      {entry.saves}
+    </Badge>
   )
   const more = (
     <>
-      <button
-        type="button"
-        aria-label={t('explore.report', { title: entry.title })}
+      <Button
+        tone="ghost"
+        icon={MoreHorizontal}
+        label={t('explore.report', { title: entry.title })}
         title={t('public.report')}
         onClick={() => setReporting(true)}
-        className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-      >
-        <MoreHorizontal aria-hidden className="size-5" />
-      </button>
+        className="text-muted-foreground"
+      />
       <ReportDialog itemId={entry.id} open={reporting} onOpenChange={setReporting} />
     </>
   )

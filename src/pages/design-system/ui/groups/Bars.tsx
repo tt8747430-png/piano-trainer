@@ -1,5 +1,4 @@
 import {
-  Archive,
   BookOpen,
   Download,
   FolderPlus,
@@ -12,37 +11,94 @@ import {
   Turtle,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  ActionBar,
-  ActionBarButton,
-  ActionBarPlay,
-  PhoneMenuPanel,
-  PhoneMenuRule,
-  Rail,
-  RailActions,
-  RailButton,
-  RailPanel,
-  Row,
-} from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionBar, Button, PlayButton, Rail, RailButton, RailPanel } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const OPEN: string | null = 'settings'
-const STILL = false
+const BAR = { playing: false, loop: true }
 const TEMPO = '96'
 
 export function Bars() {
   const { t } = useTranslation('design')
   return (
     <>
+      <Specimen name="ActionBar">
+        <Live start={BAR} wide>
+          {(now, set) => (
+            <ActionBar label={t('words.practice')}>
+              <Button
+                icon={Repeat}
+                pressed={now.loop}
+                onClick={() => set({ ...now, loop: !now.loop })}
+              >
+                {t('words.loop')}
+              </Button>
+              <PlayButton
+                label={t('words.practise')}
+                playing={now.playing}
+                onPlay={() => set({ ...now, playing: !now.playing })}
+              />
+              <Button icon={SlidersHorizontal}>{t('words.settings')}</Button>
+            </ActionBar>
+          )}
+        </Live>
+        <Live start={false} wide title={t('shows.withMenu')}>
+          {(playing, set) => (
+            <ActionBar label={t('words.practice')}>
+              <Button icon={Repeat}>{t('words.loop')}</Button>
+              <PlayButton
+                label={t('words.practise')}
+                playing={playing}
+                onPlay={() => set(!playing)}
+                menu={{
+                  label: t('words.actions'),
+                  actions: [
+                    { key: 'slow', label: t('words.slower'), icon: Turtle, onSelect: nothing },
+                  ],
+                }}
+              />
+            </ActionBar>
+          )}
+        </Live>
+        <Show wide title={t('shows.forSelection')}>
+          <ActionBar purpose="selection" label={t('words.actions')}>
+            <Button icon={FolderPlus}>{t('words.add')}</Button>
+            <Button icon={Download}>{t('words.download')}</Button>
+            <Button tone="destructive" icon={Trash2}>
+              {t('words.delete')}
+            </Button>
+          </ActionBar>
+        </Show>
+        <Show wide title={t('shows.barButtons')}>
+          <ActionBar label={t('words.practice')}>
+            <Button icon={<span>{TEMPO}</span>}>{t('words.tempo')}</Button>
+            <Button icon={Link2} reason={t('words.tieReason')}>
+              {t('words.tie')}
+            </Button>
+            <Button icon={BookOpen} render={<a href="#ActionBar" />}>
+              {t('words.lesson')}
+            </Button>
+            <Button tone="primary" icon={Plus}>
+              {t('words.add')}
+            </Button>
+          </ActionBar>
+        </Show>
+      </Specimen>
       <Specimen name="Rail">
         <Live start={OPEN} wide>
           {(panel, set) => (
-            <div className="flex h-72 border border-border">
+            <div className="flex h-96 border border-border">
               <Rail
                 label={t('words.practice')}
                 value={panel}
+                search={{
+                  actions: [
+                    { id: 'download', label: t('words.download'), icon: Download, run: nothing },
+                  ],
+                  slash: false,
+                  onShortcuts: nothing,
+                }}
                 panel={
                   panel ? (
                     <RailPanel title={t('words.settings')} onFold={() => set(null)}>
@@ -65,140 +121,6 @@ export function Bars() {
                 />
               </Rail>
             </div>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="RailActions">
-        <Show>
-          <RailActions
-            actions={[{ id: 'download', label: t('words.download'), icon: Download, run: nothing }]}
-            slash={false}
-            onShortcuts={nothing}
-          />
-        </Show>
-      </Specimen>
-      <Specimen name="ActionBar">
-        <Live start={STILL} wide>
-          {(playing, set) => (
-            <ActionBar label={t('words.practice')}>
-              <ActionBarButton label={t('words.loop')} icon={Repeat} />
-              <ActionBarPlay
-                label={t('words.practise')}
-                playing={playing}
-                onPlay={() => set(!playing)}
-              />
-              <ActionBarButton label={t('words.settings')} icon={SlidersHorizontal} />
-            </ActionBar>
-          )}
-        </Live>
-        <Show wide>
-          <ActionBar purpose="selection" label={t('words.actions')}>
-            <ActionBarButton label={t('words.add')} icon={FolderPlus} />
-            <ActionBarButton label={t('words.download')} icon={Download} />
-            <ActionBarButton label={t('words.delete')} icon={Trash2} destructive />
-          </ActionBar>
-        </Show>
-      </Specimen>
-      <Specimen name="ActionBarButton">
-        <Live start={STILL} wide>
-          {(looping, set) => (
-            <ActionBar label={t('words.practice')}>
-              <ActionBarButton
-                label={t('words.loop')}
-                icon={Repeat}
-                pressed={looping}
-                onClick={() => set(!looping)}
-              />
-            </ActionBar>
-          )}
-        </Live>
-        <Show wide>
-          <ActionBar label={t('words.practice')}>
-            <ActionBarButton label={t('words.tempo')} picture={TEMPO} />
-            <ActionBarButton
-              label={t('words.tie')}
-              icon={Link2}
-              disabled
-              reason={t('words.tieReason')}
-            />
-            <ActionBarButton label={t('words.delete')} icon={Trash2} destructive />
-          </ActionBar>
-        </Show>
-        <Show wide>
-          <ActionBar label={t('words.actions')}>
-            <ActionBarButton emphasis="main" label={t('words.add')} icon={Plus} />
-          </ActionBar>
-        </Show>
-        <Show wide>
-          <ActionBar label={t('words.lesson')}>
-            <ActionBarButton
-              label={t('words.lesson')}
-              icon={BookOpen}
-              render={<a href="#ActionBarButton" />}
-            />
-          </ActionBar>
-        </Show>
-      </Specimen>
-      <Specimen name="ActionBarPlay">
-        <Live start={STILL} wide>
-          {(playing, set) => (
-            <ActionBar label={t('words.practice')}>
-              <ActionBarPlay
-                label={t('words.practise')}
-                playing={playing}
-                onPlay={() => set(!playing)}
-              />
-            </ActionBar>
-          )}
-        </Live>
-        <Live start={STILL} wide>
-          {(playing, set) => (
-            <ActionBar label={t('words.practice')}>
-              <ActionBarPlay
-                label={t('words.practise')}
-                playing={playing}
-                onPlay={() => set(!playing)}
-                menu={{
-                  label: t('words.actions'),
-                  actions: [
-                    { key: 'slow', label: t('words.slower'), icon: Turtle, onSelect: nothing },
-                  ],
-                }}
-              />
-            </ActionBar>
-          )}
-        </Live>
-        <Show wide>
-          <ActionBar label={t('words.practice')}>
-            <ActionBarPlay label={t('words.practise')} render={<a href="#ActionBarPlay" />} />
-          </ActionBar>
-        </Show>
-      </Specimen>
-      <Specimen name="PhoneMenuPanel">
-        <Live start={false}>
-          {(open, set) => (
-            <PhoneMenuPanel
-              open={open}
-              onOpenChange={set}
-              title={t('words.song')}
-              trigger={<Button variant="outline">{t('words.actions')}</Button>}
-            >
-              <Row
-                opens
-                icon={SlidersHorizontal}
-                title={t('words.tempo')}
-                value="96"
-                onClick={nothing}
-              />
-              <Row opens icon={Download} title={t('words.download')} onClick={nothing} />
-              <PhoneMenuRule />
-              <Row
-                icon={Archive}
-                title={t('words.archive')}
-
-                onClick={nothing}
-              />
-            </PhoneMenuPanel>
           )}
         </Live>
       </Specimen>

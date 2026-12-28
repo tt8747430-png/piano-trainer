@@ -13,6 +13,7 @@ import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
+import { Button } from '@piano/ui'
 import { Kbd } from '@piano/ui/primitives/kbd'
 import {
   EXPLORE_ICON,
@@ -44,32 +45,7 @@ function PlaceFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   )
 }
 
-function PanelButton({
-  icon: Icon,
-  label,
-  tip,
-  expanded,
-  onClick,
-}: {
-  icon: LucideIcon
-  label: string
-  tip: string
-  expanded?: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={tip}
-      aria-expanded={expanded}
-      onClick={onClick}
-      className="choice grid size-10 shrink-0 place-items-center rounded-inner text-muted-foreground pointer-coarse:size-11 focus-visible:-outline-offset-3"
-    >
-      <Icon aria-hidden className="size-5" />
-    </button>
-  )
-}
+const PANEL_BUTTON = 'text-muted-foreground not-hover:aria-expanded:bg-transparent'
 
 export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () => void }) {
   const { t } = useTranslation('common')
@@ -125,17 +101,21 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
             {t('appName')}
           </p>
         )}
-        <PanelButton
+        <Button
+          tone="ghost"
+          className={PANEL_BUTTON}
           icon={Maximize}
           label={t('nav.focus')}
-          tip={t('nav.focusTip')}
+          title={t('nav.focusTip')}
           onClick={() => setFocusMode(true)}
         />
-        <PanelButton
+        <Button
+          tone="ghost"
+          className={PANEL_BUTTON}
           icon={folded ? PanelLeftOpen : PanelLeftClose}
           label={toggleLabel}
-          tip={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
-          expanded={!folded}
+          title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
+          aria-expanded={!folded}
           onClick={onToggle}
         />
       </div>

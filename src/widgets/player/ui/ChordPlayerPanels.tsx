@@ -1,4 +1,4 @@
-import { RootChoice, TempoStepper } from '@piano/ui/music'
+import { TempoStepper, NotePicker } from '@piano/ui/music'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
@@ -379,7 +379,8 @@ export function PlaybackBody({
 export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation('practice')
   return (
-    <RootChoice
+    <NotePicker
+      look="open"
       label={t('chordPlayer.playback.key')}
       value={hand.shown.key.tonic}
       keyOf={hand.shown.key.minor ? 'minor' : 'major'}

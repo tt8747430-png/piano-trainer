@@ -12,7 +12,7 @@ import {
   type Numeral,
 } from '@piano/music'
 import { TextField } from '../TextField'
-import { Button } from '../primitives/button'
+import { Button } from '../Button'
 
 const written = (numerals: readonly Numeral[]): string => numerals.map(numeralText).join(' ')
 
@@ -64,7 +64,7 @@ export function ProgressionField({
           <p className="text-sm text-muted-foreground">
             {t(otherKey.minor ? 'progressions.minorLine' : 'progressions.majorLine')}
           </p>
-          <Button variant="outline" onClick={() => onChange(progression, otherKey)}>
+          <Button tone="outline" onClick={() => onChange(progression, otherKey)}>
             {t('progressions.playIn', { key: keyName(otherKey) })}
           </Button>
         </div>

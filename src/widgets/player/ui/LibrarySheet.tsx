@@ -18,7 +18,7 @@ import {
 } from '@/entities/progression-library'
 import { deleteTrack, duplicateTrack, renameTrack } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { useLocale } from '@piano/ui/lib'
 import {
   ActionMenu,
   Choice,
@@ -27,36 +27,12 @@ import {
   sayUndo,
   Sheet,
   SheetContent,
-  PhonePage,
   NameDialog,
+  Button,
+  Row,
+  AdaptiveDialog,
 } from '@piano/ui'
 import { songShelves } from '../model/app-songs'
-
-function PickRow({
-  title,
-  line,
-  inset = false,
-  onPick,
-}: {
-  title: string
-  line: string
-  inset?: boolean
-  onPick(): void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onPick}
-      className={cn(
-        '-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control py-1 pe-2 text-left hover:bg-muted',
-        inset ? 'ps-6' : 'ps-2',
-      )}
-    >
-      <span className={cn('text-pretty', !inset && 'font-semibold')}>{title}</span>
-      {line ? <span className="text-muted-foreground">{line}</span> : null}
-    </button>
-  )
-}
 
 export function LibrarySheet({
   open,
@@ -102,67 +78,59 @@ export function LibrarySheet({
         {sheets.length === 0 ? (
           <>
             <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneSaved')}</p>
-            <button
-              type="button"
-              onClick={onSaveAs}
-              className="-ms-2 min-h-11 self-start rounded-control px-2 font-semibold text-link hover:bg-muted"
-            >
+            <Button tone="link" onClick={onSaveAs} className="self-start px-0">
               {t('chordPlayer.saveAs')}
-            </button>
+            </Button>
           </>
         ) : (
-          <ul className="flex flex-col">
+          <Group list label={t('chordPlayer.savedSheets')}>
             {sheets.map((sheet) => {
               const label = t('chordPlayer.row.menu', { name: sheet.title })
               return (
-                <li key={sheet.id} className="flex min-h-12 items-center gap-2">
-                  <button
-                    type="button"
-                    aria-current={sheet.id === current ? 'true' : undefined}
+                <li key={sheet.id}>
+                  <Row
+                    title={sheet.title}
+                    current={sheet.id === current}
                     onClick={() => onOpenSaved(sheet)}
-                    className={cn(
-                      '-ms-2 flex min-h-12 min-w-0 flex-1 items-center rounded-control px-2 text-left font-semibold text-pretty hover:bg-muted',
-                      sheet.id === current && 'text-link',
-                    )}
-                  >
-                    {sheet.title}
-                  </button>
-                  <ActionMenu
-                    label={label}
-                    actions={[
-                      {
-                        key: 'rename',
-                        label: t('chordPlayer.row.rename'),
-                        onSelect: () => setRenaming({ id: sheet.id, name: sheet.title }),
-                      },
-                      {
-                        key: 'duplicate',
-                        label: t('chordPlayer.row.duplicate'),
-                        onSelect: () => {
-                          const copy = duplicateTrack(
-                            store,
-                            sheet.id,
-                            t('chordPlayer.row.copy', { name: sheet.title }).slice(
-                              0,
-                              TRACK_NAME_MAX,
-                            ),
-                          )
-                          if (!copy) say(t('chordPlayer.save.full'))
-                        },
-                      },
-                      {
-                        key: 'delete',
-                        label: t('chordPlayer.row.delete'),
-                        destructive: true,
-                        onSelect: () => remove(sheet),
-                      },
-                    ]}
-                    on="row"
+                    controls={
+                      <ActionMenu
+                        label={label}
+                        actions={[
+                          {
+                            key: 'rename',
+                            label: t('chordPlayer.row.rename'),
+                            onSelect: () => setRenaming({ id: sheet.id, name: sheet.title }),
+                          },
+                          {
+                            key: 'duplicate',
+                            label: t('chordPlayer.row.duplicate'),
+                            onSelect: () => {
+                              const copy = duplicateTrack(
+                                store,
+                                sheet.id,
+                                t('chordPlayer.row.copy', { name: sheet.title }).slice(
+                                  0,
+                                  TRACK_NAME_MAX,
+                                ),
+                              )
+                              if (!copy) say(t('chordPlayer.save.full'))
+                            },
+                          },
+                          {
+                            key: 'delete',
+                            label: t('chordPlayer.row.delete'),
+                            destructive: true,
+                            onSelect: () => remove(sheet),
+                          },
+                        ]}
+                        on="row"
+                      />
+                    }
                   />
                 </li>
               )
             })}
-          </ul>
+          </Group>
         )}
       </Group>
       <Group surface="bare" title={t('chordPlayer.songs')} className="gap-3">
@@ -173,22 +141,22 @@ export function LibrarySheet({
           options={songs.map((each) => ({ value: each.id, label: localText(each.name, locale) }))}
           onChange={setShelf}
         />
-        <ul className="flex flex-col">
+        <Group list label={t('chordPlayer.songs')}>
           {shelfSongs.map((song) => (
             <li key={song.id}>
               {song.version ? (
-                <PickRow
-                  inset
+                <Row
+                  lead={<span aria-hidden className="w-1" />}
                   title={localText(song.version, locale)}
-                  line={t('chordPlayer.newChords')}
-                  onPick={() => onOpenSong(song)}
+                  detail={t('chordPlayer.newChords')}
+                  onClick={() => onOpenSong(song)}
                 />
               ) : (
-                <PickRow title={song.name} line={song.by} onPick={() => onOpenSong(song)} />
+                <Row title={song.name} detail={song.by} onClick={() => onOpenSong(song)} />
               )}
             </li>
           ))}
-        </ul>
+        </Group>
       </Group>
       <Group surface="bare" title={t('chordPlayer.progressions')} className="gap-3">
         <Choice
@@ -201,20 +169,20 @@ export function LibrarySheet({
           }))}
           onChange={setStyle}
         />
-        <ul className="flex flex-col">
+        <Group list label={t('chordPlayer.progressions')}>
           {shown.map((progression) => {
             const inMinor = progressionMode(progression, minor)
             return (
               <li key={progression.id}>
-                <PickRow
+                <Row
                   title={localText(progression.name, locale)}
-                  line={progressionLine(progression, inMinor)}
-                  onPick={() => onOpenProgression(progression)}
+                  detail={progressionLine(progression, inMinor)}
+                  onClick={() => onOpenProgression(progression)}
                 />
               </li>
             )
           })}
-        </ul>
+        </Group>
       </Group>
     </div>
   )
@@ -227,9 +195,14 @@ export function LibrarySheet({
           </SheetContent>
         </Sheet>
       ) : (
-        <PhonePage open={open} title={t('chordPlayer.library')} onBack={() => onOpenChange(false)}>
+        <AdaptiveDialog
+          phone="page"
+          open={open}
+          onOpenChange={onOpenChange}
+          title={t('chordPlayer.library')}
+        >
           {body}
-        </PhonePage>
+        </AdaptiveDialog>
       )}
       <NameDialog
         open={renaming !== null}

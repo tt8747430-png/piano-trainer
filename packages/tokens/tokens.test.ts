@@ -14,7 +14,7 @@ const written =
 
 const spaced = (css: string) => css.replace(/\s+/g, ' ').replace(/ ?([{};]) ?/g, '$1')
 
-const SOURCES = Object.values(
+const WRITTEN = Object.values(
   import.meta.glob<string>(
     [
       '/src/**/*.{ts,tsx,css}',
@@ -24,9 +24,15 @@ const SOURCES = Object.values(
     ],
     { query: '?raw', import: 'default', eager: true },
   ),
-)
-  .join('\n')
-  .replace(/^\s*--color-[\w-]+: var\(--[\w-]+\);$/gm, '')
+).join('\n')
+
+const SOURCES = WRITTEN.replace(/^\s*--color-[\w-]+: var\(--[\w-]+\);$/gm, '')
+
+const SET_BY_BASE_UI = /^--(anchor|available|drawer|nested|toast|transform)-/
+const SET_BY_TAILWIND = /^--(container|tw)-|^--spacing$/
+
+const found = (css: string, pattern: RegExp) =>
+  Array.from(css.matchAll(pattern), ([, name]) => name ?? '')
 
 describe('the roles', () => {
   it('are each used', () => {
@@ -34,6 +40,44 @@ describe('the roles', () => {
     const isUsed = (name: string) =>
       new RegExp(`-${name}(?![\\w-])`).test(SOURCES) || inTokens.includes(`var(--${name})`)
     expect(Object.keys(tokens.day).filter((name) => !isUsed(name))).toEqual([])
+  })
+})
+
+const KIT = import.meta.glob<string>('/packages/ui/**/*.tsx', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+describe('the type', () => {
+  it('has three weights; only what is set in the score face is heavier', () => {
+    const heavy = Object.entries(KIT).flatMap(([path, source]) =>
+      source
+        .split('\n')
+        .filter((line) => /\bfont-(bold|extrabold|black)\b/.test(line) && !/font-score/.test(line))
+        .map((line) => `${path}: ${line.trim()}`),
+    )
+    expect(heavy).toEqual([])
+  })
+})
+
+describe('a CSS variable', () => {
+  it('is defined wherever it is read without a fallback', () => {
+    const defined = new Set(
+      found(`${WRITTEN}\n${written}`, /(?:^|[\s;{['"`])(--[\w-]+)['"`]?\]?:/gm).concat(
+        found(WRITTEN, /['"`](--[\w-]+)['"`]/g),
+      ),
+    )
+    const endings = found(WRITTEN, /`--\$\{\w+\}(-[\w-]+)`/g)
+    const isDefined = (name: string) =>
+      endings.some((ending) => name.endsWith(ending)) ||
+      (name.endsWith('-') ? [...defined].some((each) => each.startsWith(name)) : defined.has(name))
+    const read = found(WRITTEN, /(?:var\(|[-:]\()(--[\w-]+)(?:\)|\$\{)/g)
+    expect(
+      [...new Set(read)].filter(
+        (name) => !isDefined(name) && !SET_BY_BASE_UI.test(name) && !SET_BY_TAILWIND.test(name),
+      ),
+    ).toEqual([])
   })
 })
 
@@ -56,7 +100,6 @@ const TEXT_ON = {
   'primary-foreground': ['primary', 'primary-hover'],
   'play-foreground': ['play', 'play-hover'],
   'chosen-foreground': ['chosen'],
-  'success-foreground': ['success'],
   'destructive-foreground': ['destructive'],
   success: ['card', 'tint-green'],
   warning: ['card', 'tint-yellow'],

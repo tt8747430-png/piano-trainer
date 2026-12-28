@@ -1,15 +1,14 @@
-import { CodeBlock, ControlRow, OptionPicker } from '@piano/ui'
+import { Button, Choice, CodeBlock, ControlRow } from '@piano/ui'
 import { CatchBoundary } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
-import { Children, cloneElement, useLayoutEffect, useRef, useState, type ReactElement } from 'react'
+import { cloneElement, useLayoutEffect, useRef, useState, type ReactElement } from 'react'
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui/primitives/button'
 import { Switch } from '@piano/ui/primitives/switch'
 import { codeOf } from '../model/code-of'
-import { controlsOf, presetValue, type Value } from '../model/controls'
+import { controlsOf, isPlain, presetValue, type Value } from '../model/controls'
 import type { ComponentName } from '../model/pages'
-import { ADDED, HIDDEN, INNER, ONLY_WITH, rangeOf } from '../model/playable'
+import { HIDDEN, INNER, ONLY_WITH, rangeOf } from '../model/playable'
 import { changeTarget, targetProps } from '../model/target'
 import { ControlField } from './Controls'
 import { FORCED, statesShownBy, type ForcedState } from './forced-states'
@@ -18,31 +17,17 @@ const REACHED = 'button, a[href], input, textarea, [role=slider], [tabindex="0"]
 
 type Changes = Readonly<Record<string, Value>>
 
-const optionsOf = (name: string) => [...(parts[name]?.options ?? []), ...(ADDED[name] ?? [])]
+const optionsOf = (name: string) => parts[name]?.options ?? []
 const keyOf = (of: string, prop: string) => `${of}.${prop}`
 
-function withIcon(props: Readonly<Record<string, unknown>>, icon: boolean) {
-  const { children, size } = props
-  if (typeof children !== 'string') return {}
-  if (typeof size === 'string' && size.startsWith('icon'))
-    return { children: <Plus aria-hidden />, 'aria-label': children }
-  if (!icon) return {}
-  return {
-    children: Children.toArray([
-      <Plus key="icon" data-icon="inline-start" aria-hidden />,
-      children,
-    ]),
-  }
-}
-
 function changed(element: ReactElement, of: string, changes: Changes, icon: boolean): ReactElement {
-  const shown = changeTarget(element, of, (target, props) => {
+  const shown = changeTarget(element, of, (target) => {
     const own = Object.fromEntries(
       Object.entries(changes)
         .filter(([key]) => key.startsWith(`${of}.`))
         .map(([key, value]) => [key.slice(of.length + 1), value]),
     )
-    return cloneElement(target, { ...own, ...withIcon({ ...props, ...own }, icon) })
+    return cloneElement(target, { ...own, ...(icon ? { icon: Plus } : {}) })
   })
   return shown ?? element
 }
@@ -91,7 +76,7 @@ export function Playground({
   const opens = optionsOf(name).some((option) => option.name === 'open')
   const takesIcon =
     typeof targetProps(element, name)?.children === 'string' &&
-    optionsOf(name).some(({ name: prop, values }) => prop === 'size' && values?.includes('icon'))
+    optionsOf(name).some((option) => option.name === 'icon')
 
   const reached = () => (opens ? null : stage.current?.querySelector(REACHED))
   useLayoutEffect(() => {
@@ -109,7 +94,8 @@ export function Playground({
     const key = keyOf(of, prop)
     const given = targetProps(element, of)?.[prop]
     const preset = presetValue(optionsOf(of).find((option) => option.name === prop)?.preset)
-    const plain = given === undefined && (value === (preset ?? false) || value === '')
+    const plain =
+      given === undefined && (value === (preset ?? false) || value === '' || isPlain(value))
     const kept = Object.fromEntries(Object.entries(changes).filter(([each]) => each !== key))
     const settled = value === given || plain || reach(of, prop, value)
     setChanges(settled ? kept : { ...kept, [key]: value })
@@ -145,8 +131,7 @@ export function Playground({
       <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
         {states.length > 0 ? (
           <div className="flex items-center border-b border-border p-2">
-            <OptionPicker
-              joined
+            <Choice
               label={t('play.state')}
               value={forced}
               options={(['rest', ...states] as const).map((value) => ({
@@ -189,7 +174,7 @@ export function Playground({
           <div className="col-span-full flex items-center justify-between">
             {rare.length > 0 || more ? (
               <Button
-                variant="link"
+                tone="link"
                 className="px-0 text-sm"
                 aria-expanded={more}
                 onClick={() => setMore(!more)}
@@ -197,7 +182,7 @@ export function Playground({
                 {more ? t('play.fewer') : t('play.more', { count: rare.length })}
               </Button>
             ) : null}
-            <Button variant="ghost" className="-me-3 ms-auto px-3 text-sm" onClick={reset}>
+            <Button tone="ghost" className="-me-3 ms-auto px-3 text-sm" onClick={reset}>
               {t('play.reset')}
             </Button>
           </div>

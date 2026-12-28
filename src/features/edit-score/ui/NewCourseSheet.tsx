@@ -46,7 +46,6 @@ export function NewCourseSheet({
       name={name}
       onName={setName}
       submitLabel={t('learn:edit.course.create')}
-      busyLabel={t('learn:edit.course.creating')}
       busy={creating}
       error={failed ? t('learn:edit.course.createFailed') : null}
       onSubmit={() => void make()}

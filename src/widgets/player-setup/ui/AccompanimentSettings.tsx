@@ -5,7 +5,6 @@ import { type PracticeLibraryView } from '@/features/manage-items'
 import { PATTERN_VIEW } from '../model/pattern-folds'
 import type { FigureChange } from '../model/setup-params'
 import { FigurePage } from './FigurePage'
-import { PatternFilterPage } from './PatternFilterPage'
 import { PatternPage } from './PatternPage'
 import { PlayerSettingsSheet } from './PlayerSettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
@@ -59,64 +58,50 @@ export function AccompanimentSettings({
               view={patternView}
               onView={onPatternView}
               onChoose={(pattern) => choose({ pattern })}
-              onFilter={() => setPage('patternFilter')}
             />
           ),
         }
-      : page === 'patternFilter'
+      : page === 'rh'
         ? {
-            title: t('common:library.filters.sortTitle'),
-            onBack: () => setPage('pattern'),
+            title: t('rh'),
+            onBack: toMain,
             content: (
-              <PatternFilterPage
-                view={patternView}
-                chosen={figures.pattern}
-                onView={onPatternView}
-                onDone={() => setPage('pattern')}
+              <FigurePage
+                hand="rh"
+                label={t('rh')}
+                ids={figureBook().rh.ids}
+                sections={figureBook().rh.groups.map((group) => ({
+                  label: localText(group.name, locale),
+                  ids: group.figures,
+                }))}
+                figures={figureBook().rh}
+                value={figures.rh}
+                fit={fit}
+                onChoose={(rh) => choose({ rh })}
               />
             ),
           }
-        : page === 'rh'
+        : page === 'lh'
           ? {
-              title: t('rh'),
+              title: t('lh'),
               onBack: toMain,
               content: (
                 <FigurePage
-                  hand="rh"
-                  label={t('rh')}
-                  ids={figureBook().rh.ids}
-                  sections={figureBook().rh.groups.map((group) => ({
+                  hand="lh"
+                  label={t('lh')}
+                  ids={figureBook().lh.ids}
+                  sections={figureBook().lh.groups.map((group) => ({
                     label: localText(group.name, locale),
                     ids: group.figures,
                   }))}
-                  figures={figureBook().rh}
-                  value={figures.rh}
+                  figures={figureBook().lh}
+                  value={figures.lh}
                   fit={fit}
-                  onChoose={(rh) => choose({ rh })}
+                  onChoose={(lh) => choose({ lh })}
                 />
               ),
             }
-          : page === 'lh'
-            ? {
-                title: t('lh'),
-                onBack: toMain,
-                content: (
-                  <FigurePage
-                    hand="lh"
-                    label={t('lh')}
-                    ids={figureBook().lh.ids}
-                    sections={figureBook().lh.groups.map((group) => ({
-                      label: localText(group.name, locale),
-                      ids: group.figures,
-                    }))}
-                    figures={figureBook().lh}
-                    value={figures.lh}
-                    fit={fit}
-                    onChoose={(lh) => choose({ lh })}
-                  />
-                ),
-              }
-            : null
+          : null
   return (
     <PlayerSettingsSheet
       page={page}

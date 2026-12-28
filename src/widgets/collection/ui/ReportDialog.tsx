@@ -5,7 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ButtonLink, Choice } from '@piano/ui'
+import { Button, Choice, TextField } from '@piano/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Textarea } from '@piano/ui/primitives/textarea'
 
 const REASONS = [
   'not-theirs',
@@ -71,14 +70,13 @@ export function ReportDialog({
               options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}
               onChange={setReason}
             />
-            <label className="flex flex-col gap-1">
-              <span className="text-sm text-muted-foreground">{t('public.note')}</span>
-              <Textarea
-                value={note}
-                maxLength={NOTE_MAX}
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </label>
+            <TextField
+              rows={3}
+              label={t('public.note')}
+              value={note}
+              maxLength={NOTE_MAX}
+              onChange={setNote}
+            />
           </div>
         ) : null}
         <p role="status" className="text-sm empty:hidden">
@@ -93,13 +91,13 @@ export function ReportDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{t('public.cancel')}</AlertDialogCancel>
           {!account ? (
-            <ButtonLink
-              size="lg"
+            <Button
+              size="large"
               className="min-w-0 flex-[1_1_6rem]"
               render={<Link to="/account/sign-in" />}
             >
               {t('public.signIn')}
-            </ButtonLink>
+            </Button>
           ) : state === 'sent' ? null : (
             <AlertDialogAction
               disabled={state === 'sending' || !online}

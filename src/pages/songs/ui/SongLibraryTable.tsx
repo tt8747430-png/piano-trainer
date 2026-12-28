@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { LIBRARY_SORTS, type ShelvedPlaylist } from '@/entities/library'
-import { SortMenu } from '@piano/ui'
+import type { ShelvedPlaylist } from '@/entities/library'
 import { SongTable } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibrarySelect } from './LibrarySelect'
 import { songActions } from './row-actions'
-import { sortWays } from './sort-ways'
+import { SongSort } from './SongSort'
 
 export function SongLibraryTable({
   page,
@@ -47,23 +46,7 @@ export function SongLibraryTable({
             direction: page.direction,
             onSort: page.setSort,
             onDirection: page.setDirection,
-            menu: (
-              <SortMenu
-                look="icon"
-                label={t('sort.label')}
-                sort={page.sort}
-                sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
-                onSort={page.setSort}
-                ways={{
-                  way: page.direction,
-                  options: sortWays(page.sort).map(({ value, name }) => ({
-                    value,
-                    label: t(`sort.${name}`),
-                  })),
-                  onWay: page.setDirection,
-                }}
-              />
-            ),
+            menu: <SongSort page={page} />,
           }}
         />
       ) : null}

@@ -1,5 +1,5 @@
 import { useKeyName } from '@piano/ui/lib'
-import { UnitNote } from '@piano/ui/music'
+import { KeyPicker, MusicSign } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +16,6 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
 import { Choice, Group, Row, Stepper, AdaptiveDialog, TextField } from '@piano/ui'
-import { KeySignaturePicker } from '@piano/ui/music'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
@@ -140,20 +139,16 @@ export function NewSongSheet({
           <Part label={t('making.staves')}>
             <Choice
               look="tiles"
-              again
               label={t('making.staves')}
               value={stavesId}
               options={STAVES.map(({ id }) => ({ value: id, label: t(`making.stavesOf.${id}`) }))}
               onChange={setStavesId}
               columns={3}
-              tileClassName="flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
               tile={({ value: id }) => (
-                <>
-                  <span className="text-sm font-semibold">{t(`making.stavesOf.${id}`)}</span>
-                  <span className="text-sm text-muted-foreground group-aria-checked:text-background/75">
-                    {t(`making.stavesLine.${id}`)}
-                  </span>
-                </>
+                <span className="flex min-h-16 flex-col items-start justify-center gap-1 px-3 py-2 text-start text-sm">
+                  <span className="font-semibold">{t(`making.stavesOf.${id}`)}</span>
+                  <span className="text-muted-foreground">{t(`making.stavesLine.${id}`)}</span>
+                </span>
               )}
             />
           </Part>
@@ -170,7 +165,7 @@ export function NewSongSheet({
                   step={4}
                   format={(bpm) => (
                     <>
-                      <UnitNote unit={beatUnit(meter)} /> = {bpm}
+                      <MusicSign sign={{ note: beatUnit(meter) }} /> = {bpm}
                     </>
                   )}
                   onChange={setTempo}
@@ -201,24 +196,22 @@ export function NewSongSheet({
             label={t('making.key')}
             value={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
           >
-            <KeySignaturePicker value={key} onChange={setKey} />
+            <KeyPicker look="open" value={key} onChange={setKey} />
           </Part>
           <Part label={t('making.timeSignature')}>
             <Choice
               look="tiles"
-              again
               label={t('making.timeSignature')}
               value={meter}
               options={METERS.map((each) => ({ value: each, label: each }))}
               onChange={setMeter}
               columns={6}
               className="gap-1"
-              tileClassName="flex h-15 flex-col items-center justify-center text-[1.1875rem]/[0.95] font-bold"
               tile={({ value: each }) => (
-                <>
+                <span className="flex h-15 flex-col items-center justify-center text-lg/none font-bold">
                   <span>{each.split('/')[0]}</span>
                   <span>{each.split('/')[1]}</span>
-                </>
+                </span>
               )}
             />
           </Part>

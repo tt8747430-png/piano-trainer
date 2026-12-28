@@ -1,5 +1,4 @@
 import { useParams, useRouter, useSearch } from '@tanstack/react-router'
-import { X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
@@ -17,7 +16,7 @@ import {
   type TrainerView,
 } from '@/features/trainer'
 import { createVisitMemory, useSetSearch } from '@/shared/lib'
-import { InfoTip, IconButton, BackButton, ScreenHeader } from '@piano/ui'
+import { InfoTip, BackButton, ScreenHeader } from '@piano/ui'
 import { PractiseMistakes } from '@/widgets/player'
 import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'
@@ -70,20 +69,10 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
     <div className="board-screen flex flex-col gap-6 landscape-phone:gap-0">
       <ScreenHeader
         title={title}
-        back={
-          running ? (
-            <IconButton label={t('common:close')} icon={X} onClick={close} />
-          ) : (
-            <BackButton />
-          )
-        }
+        back={running ? <BackButton close onClick={close} /> : <BackButton />}
         tools={
           <>
-            {!running ? (
-              <InfoTip name={title} bar>
-                {how}
-              </InfoTip>
-            ) : null}
+            {!running ? <InfoTip name={title}>{how}</InfoTip> : null}
             <MidiButton />
           </>
         }

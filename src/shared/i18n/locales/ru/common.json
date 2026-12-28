@@ -97,7 +97,8 @@
     "clearAll": "Снять все",
     "apply": "Применить",
     "keyPair": "{{major}} / {{minor}}",
-    "chosen": "{{count}} из {{total}}"
+    "chosen": "{{count}} из {{total}}",
+    "none": "По запросу «{{query}}» ничего не нашлось"
   },
   "close": "Закрыть",
   "stepper": {
@@ -208,10 +209,12 @@
     "suggested": "Предложено",
     "found": "Действия",
     "shortcuts": "Сочетания клавиш",
-    "none": "Нет действия «{{query}}»",
-    "choose": "↑↓ выбрать",
-    "do": "Enter выполнить",
-    "close": "Esc закрыть"
+    "none": "Нет действия «{{query}}»"
+  },
+  "searchWindow": {
+    "move": "Перейти",
+    "choose": "Выбрать",
+    "close": "Закрыть"
   },
   "shortcuts": {
     "title": "Сочетания клавиш",
@@ -237,6 +240,7 @@
   "learned": {
     "done": "Выучено"
   },
+  "upNext": "Далее",
   "midi": {
     "label": "MIDI-клавиатура",
     "labelConnected": "MIDI-клавиатура подключена",

@@ -1,11 +1,10 @@
-import { Group, Row, SortMenu } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   playlistArchive,
-  LIBRARY_SORTS,
   useCollections,
   usePlaylistName,
   usePermissions,
@@ -30,7 +29,7 @@ import { NewActions } from './NewActions'
 import { PlaylistShelf } from './PlaylistShelf'
 import { SelectAll } from './SelectAll'
 import { SelectionBar } from './SelectionBar'
-import { sortWays } from './sort-ways'
+import { SongSort } from './SongSort'
 
 export function LibraryScreen({
   playlist,
@@ -103,27 +102,16 @@ export function LibraryScreen({
       />
     )
   const count = empty ? null : (
-    <SortMenu
-      count={
-        page.select.on ? (
+    <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <span className="text-sm font-semibold text-muted-foreground tabular-nums">
+        {page.select.on ? (
           <SelectAll select={page.select} />
         ) : (
           t('playlist.songCount', { count: view.shown })
-        )
-      }
-      label={t('sort.label')}
-      sort={page.sort}
-      sorts={LIBRARY_SORTS.map((value) => ({ value, label: t(`sort.${value}`) }))}
-      onSort={page.setSort}
-      ways={{
-        way: page.direction,
-        options: sortWays(page.sort).map(({ value, name }) => ({
-          value,
-          label: t(`sort.${name}`),
-        })),
-        onWay: page.setDirection,
-      }}
-    />
+        )}
+      </span>
+      <SongSort page={page} named />
+    </div>
   )
   return (
     <div className={cn('flex flex-col gap-3 pb-4', laptop && 'gap-4')} {...drop.dropProps}>

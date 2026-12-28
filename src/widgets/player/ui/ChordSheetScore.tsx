@@ -1,9 +1,9 @@
+import { Button } from '@piano/ui'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style } from '@/entities/pattern'
 import { writtenOrder, type ChordSheet, type Performance } from '@piano/music/arrangement'
 import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 import { writtenPiano, type BoxPlace } from '../model/engine'
 
 type WrittenBars = ReturnType<typeof writtenOrder>
@@ -75,7 +75,7 @@ export function ChordSheetScore({
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="text-base text-muted-foreground">{t('chordPlayer.settings.scoreEmpty')}</p>
-        <Button variant="link" className="px-0" onClick={onChords}>
+        <Button tone="link" className="px-0" onClick={onChords}>
           {t('chordPlayer.settings.scoreWrite')}
         </Button>
       </div>

@@ -1,6 +1,5 @@
-import { PropertyPickerRow } from '@piano/ui'
 import { useLocale, useListFormat } from '@piano/ui/lib'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { pieceStage } from '@/entities/course'
 import {
@@ -28,7 +27,7 @@ import {
 import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, Sheet } from '@piano/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
 
@@ -121,15 +120,15 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
     <Group level="section" title={t('piece:details.label')}>
       {writes ? (
         <>
-          <PropertyPickerRow title={t('piece:details.title')} value={facts.title} empty={empty}>
+          <EditRow title={t('piece:details.title')} value={facts.title} empty={empty}>
             <TextEditor
               label={t('piece:details.title')}
               initial={facts.title}
               maxLength={TITLE_MAX}
               onSave={(title) => writes.facts({ title })}
             />
-          </PropertyPickerRow>
-          <PropertyPickerRow title={t('piece:details.about')} value={facts.about} empty={empty}>
+          </EditRow>
+          <EditRow title={t('piece:details.about')} value={facts.about} empty={empty}>
             <TextEditor
               label={t('piece:details.about')}
               initial={facts.about}
@@ -138,7 +137,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
               placeholder={t('piece:details.aboutPlaceholder')}
               onSave={(about) => writes.facts({ about })}
             />
-          </PropertyPickerRow>
+          </EditRow>
         </>
       ) : null}
       {SONG_CREDITS.map((field) => {
@@ -146,14 +145,14 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
         const value = songCredit(shown, field)
         if (!writes) return null
         return (
-          <PropertyPickerRow key={field} title={name} value={said(value)} empty={empty}>
+          <EditRow key={field} title={name} value={said(value)} empty={empty}>
             <TextEditor
               label={name}
               initial={value}
               maxLength={HEADER_MAX}
               onSave={(text) => writes.credit(field, text)}
             />
-          </PropertyPickerRow>
+          </EditRow>
         )
       })}
       {opus ? <ReadRow title={t('piece:details.opus')} value={opus} /> : null}
@@ -173,7 +172,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           info={t('piece:details.levelOfCourse')}
         />
       ) : (
-        <PropertyPickerRow
+        <EditRow
           title={t('piece:details.level')}
           value={level ? t(`common:stage.${level}`) : ''}
           empty={empty}
@@ -191,9 +190,9 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
             ]}
             onChoose={(chosen) => set({ level: chosen === 'none' ? null : chosen })}
           />
-        </PropertyPickerRow>
+        </EditRow>
       )}
-      <PropertyPickerRow
+      <EditRow
         title={t('piece:details.genre')}
         value={details.genre ? t(`piece:details.genres.${details.genre}`) : ''}
         empty={empty}
@@ -210,8 +209,8 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           ]}
           onChoose={(chosen) => set({ genre: chosen === 'none' ? null : chosen })}
         />
-      </PropertyPickerRow>
-      <PropertyPickerRow
+      </EditRow>
+      <EditRow
         title={t('piece:details.language')}
         value={details.language ? t(`piece:details.languages.${details.language}`) : ''}
         empty={empty}
@@ -228,15 +227,39 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           ]}
           onChoose={(chosen) => set({ language: chosen === 'none' ? null : chosen })}
         />
-      </PropertyPickerRow>
-      <PropertyPickerRow title={t('piece:details.tags')} value={list(details.tags)} empty={empty}>
+      </EditRow>
+      <EditRow title={t('piece:details.tags')} value={list(details.tags)} empty={empty}>
         <TagsEditor
           tags={details.tags}
           suggestions={(typed) => tagSuggestions(library, details.tags, typed)}
           onChange={(tags) => set({ tags: [...tags] })}
         />
-      </PropertyPickerRow>
+      </EditRow>
     </Group>
+  )
+}
+
+function EditRow({
+  title,
+  value,
+  empty,
+  children,
+}: {
+  title: string
+  value: string
+  empty: string
+  children: ReactNode
+}) {
+  return (
+    <Sheet
+      title={title}
+      laptop="popover"
+      width="w-96"
+      align="end"
+      button={<Row opens title={title} value={value || empty} />}
+    >
+      {children}
+    </Sheet>
   )
 }
 

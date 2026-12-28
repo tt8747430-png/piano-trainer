@@ -9,6 +9,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import parts from 'virtual:kit-options'
 import { codeOf } from '../model/code-of'
 import type { ComponentName } from '../model/pages'
 import { childrenOf, statesWith, targetProps } from '../model/target'
@@ -88,10 +89,12 @@ export function Live<T>({
   start,
   children,
   wide = false,
+  title,
 }: {
   start: T
   children: (value: T, set: (value: T) => void) => ReactElement
   wide?: boolean
+  title?: string
 }) {
   const [value, setValue] = useState(start)
   const playing = use(ShownContext)?.playing
@@ -112,7 +115,7 @@ export function Live<T>({
         wide={wide}
       />
     )
-  return <Stage element={element} wide={wide} />
+  return <Stage element={element} wide={wide} {...(title ? { title } : {})} />
 }
 
 export function Specimen({ name, children }: { name: ComponentName; children: ReactNode }) {
@@ -121,6 +124,7 @@ export function Specimen({ name, children }: { name: ComponentName; children: Re
   if (shown?.name !== name) return null
   const [first, ...others] = elementsOf(children)
   if (shown.bare) return <EmbeddedScreen>{first}</EmbeddedScreen>
+  if (!parts[name]) return <EmbeddedScreen>{children}</EmbeddedScreen>
   const several =
     first?.type === Show && childrenOf(first).filter((each) => isValidElement(each)).length > 1
   return (

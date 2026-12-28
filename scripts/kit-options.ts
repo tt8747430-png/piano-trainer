@@ -46,13 +46,11 @@ const BASE_UI = new Set([
   'disabled',
   'value',
   'checked',
-  'pressed',
   'min',
   'max',
   'step',
   'onValueChange',
   'onCheckedChange',
-  'onPressedChange',
 ])
 const FORMAT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope

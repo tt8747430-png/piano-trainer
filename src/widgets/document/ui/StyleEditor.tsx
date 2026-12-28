@@ -208,15 +208,10 @@ function PresetStrip({
 }) {
   const { t } = useTranslation('common')
   const chosen = presetOf(value)
-  const tile =
-    'flex w-24 shrink-0 snap-start flex-col items-center gap-1.5 rounded-card p-1 text-sm'
-  const face =
-    'grid h-18 w-full place-items-center rounded-card bg-muted ring-offset-2 ring-offset-background transition-shadow duration-quick'
   return (
     <StyleChoice title={t('style.presets')}>
       <Choice
         look="tiles"
-        again
         label={t('style.presets')}
         value={chosen ?? 'custom'}
         options={(chosen === null ? [...PRESETS, 'custom' as const] : PRESETS).map((preset) => ({
@@ -226,12 +221,10 @@ function PresetStrip({
         onChange={(preset) => {
           if (preset !== 'custom') onChange(BLOCK_PRESETS[preset])
         }}
-        className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-2 overflow-x-auto px-gutter py-1 scrollbar-none lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
-        bare
-        tileClassName={tile}
-        tile={({ value: preset, label }, on) => (
-          <>
-            <span className={cn(face, on && 'ring-2 ring-foreground')}>
+        className="grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]"
+        tile={({ value: preset, label }) => (
+          <span className="flex flex-col items-center gap-2 p-2 text-sm">
+            <span className="grid h-16 w-full place-items-center rounded-inner bg-muted">
               <StyledCard
                 style={preset === 'custom' ? value : BLOCK_PRESETS[preset]}
                 className="grid h-11 w-16 place-items-center text-lg font-semibold"
@@ -239,8 +232,8 @@ function PresetStrip({
                 <span aria-hidden>Aa</span>
               </StyledCard>
             </span>
-            <span className={cn(on && 'font-semibold')}>{label}</span>
-          </>
+            {label}
+          </span>
         )}
       />
     </StyleChoice>
@@ -278,7 +271,7 @@ function ColourRow({
             title={t(`style.paints.${paint}`)}
             onClick={() => onChange(paint)}
             className={cn(
-              'grid size-11 place-items-center rounded-control border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
+              'grid size-11 place-items-center rounded-control border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
               swatches[paint],
             )}
           >

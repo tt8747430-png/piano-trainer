@@ -1,8 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Heart, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { StatusMessage, ButtonLink } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { StatusMessage, Button } from '@piano/ui'
 import type { SongsFilter } from '../model/songs-filter'
 import type { AddTo, LibraryPage } from '../model/use-library-page'
 
@@ -26,7 +25,7 @@ export function SongLibraryEmpty({
         title={t('filter.empty')}
         description={t('filter.emptyLine')}
         action={
-          <Button size="lg" variant="outline" onClick={onClear}>
+          <Button tone="outline" onClick={onClear} size="large">
             {common('library.clearFilters')}
           </Button>
         }
@@ -39,7 +38,7 @@ export function SongLibraryEmpty({
         title={t('emptyQuery', { query: filter.q.trim() })}
         description={t('emptyQueryLine')}
         action={
-          <Button size="lg" variant="outline" onClick={onClear}>
+          <Button tone="outline" onClick={onClear} size="large">
             {common('clearSearch')}
           </Button>
         }
@@ -55,9 +54,8 @@ export function SongLibraryEmpty({
         )}
         action={
           page.may('moveIn') ? (
-            <Button size="lg" onClick={() => page.open({ kind: 'add-songs', to: place })}>
-              {' '}
-              {t('playlist.addSongs')}{' '}
+            <Button onClick={() => page.open({ kind: 'add-songs', to: place })} size="large">
+              {t('playlist.addSongs')}
             </Button>
           ) : undefined
         }
@@ -69,10 +67,9 @@ export function SongLibraryEmpty({
       title={t('homeEmpty.title')}
       description={t('homeEmpty.description')}
       action={
-        <ButtonLink size="lg" render={<Link to="/songs" search={{ view: 'explore' }} />}>
-          {' '}
-          {t('homeEmpty.explore')}{' '}
-        </ButtonLink>
+        <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
+          {t('homeEmpty.explore')}
+        </Button>
       }
     />
   )

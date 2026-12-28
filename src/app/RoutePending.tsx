@@ -1,7 +1,7 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { LoadingRows, Skeleton } from '@piano/ui'
+import { Group, Skeleton } from '@piano/ui'
 
 export type PendingShape =
   'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'chart' | 'run' | 'keys' | 'stage'
@@ -36,9 +36,7 @@ export function RoutePending() {
         <Skeleton className={inner ? 'h-5 w-40 rounded-control' : 'h-8 w-36 rounded-control'} />
       </div>
       {shape === 'rows' ? (
-        <div className="card">
-          <LoadingRows label={t('loading')} rows={5} />
-        </div>
+        <Group loading={t('loading')} loadingRows={5} />
       ) : (
         <div role="status" aria-label={t('loading')}>
           {shape === 'text' || shape === 'lesson' ? (
@@ -130,9 +128,7 @@ function SongShape() {
 
 function SheetShape({ tall = false }: { tall?: boolean }) {
   return (
-    <div
-      className={`flex flex-col gap-10 rounded-card bg-card px-4 pt-8 shadow-(--none) ${tall ? 'h-[70dvh]' : 'h-112'}`}
-    >
+    <div className={`flex flex-col gap-10 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-112'}`}>
       <Skeleton className="mx-auto h-6 w-3/5 rounded-full" />
       <Skeleton className="h-16 w-full rounded-inner" />
       <Skeleton className="h-16 w-full rounded-inner" />

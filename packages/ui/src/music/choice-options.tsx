@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { CHORD_SIZES, lastInversion, type ChordSize, type Hands } from '@piano/music'
 import { HandSwatch } from './HandsPicture'
 import { INVERSION_NAMES } from './inversion-names'
-import { InversionGlyph } from './InversionGlyph'
+import { OptionPicture } from './OptionPicture'
 import type { Option } from '../option'
 
 const HANDS_ORDER: readonly Hands[] = ['lh', 'both', 'rh']
@@ -38,7 +38,7 @@ export function useInversionOptions(
   return INVERSION_NAMES.slice(0, lastInversion(notes) + 1).map((name, inversion) => ({
     value: inversion,
     label: t(`inversion.${name}`),
-    icon: <InversionGlyph notes={notes} inversion={inversion} />,
+    icon: <OptionPicture of={{ inversion, notes }} />,
     reason: greyed?.(inversion),
   }))
 }

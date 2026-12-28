@@ -14,7 +14,7 @@ import { selectIsLearned, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { sentenceStart } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
-import { type Paint, LearnedBadge } from '@piano/ui'
+import { type Paint, Badge } from '@piano/ui'
 
 const CHORD_SPACE = ' '
 
@@ -63,7 +63,7 @@ export function useEntryFace(
       title: unbroken(primary),
       detail: detail === '' ? undefined : detail,
       count: undefined,
-      trailing: show.progress && learned ? <LearnedBadge label={t('common:learned.done')} /> : null,
+      trailing: show.progress && learned ? <Badge tone="learned" /> : null,
       children:
         show.chords && chords.length > 0 ? (
           <span

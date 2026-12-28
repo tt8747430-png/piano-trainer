@@ -36,13 +36,13 @@ export interface Calibrating {
   retry(): void
 }
 
-export function useCalibration(): Calibrating {
+export function useCalibration(on: boolean): Calibrating {
   const { audio, midi } = useServices()
   const [run, setRun] = useState(0)
   const [taps, setTaps] = useState<Taps>(NO_TAPS)
   const done = taps.offsets.length >= CALIBRATION_TAPS
   useEffect(() => {
-    if (done) return
+    if (!on || done) return
     void audio.unlock()
     const beat = 60 / CALIBRATION_TEMPO
     const first = audio.now() + PLAY_DELAY
@@ -70,7 +70,7 @@ export function useCalibration(): Calibrating {
       window.removeEventListener('keydown', onKey)
       audio.stop()
     }
-  }, [audio, midi, run, done])
+  }, [audio, midi, on, run, done])
   return {
     device: taps.device,
     taps: taps.offsets.length,

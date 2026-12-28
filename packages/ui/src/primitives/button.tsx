@@ -10,8 +10,6 @@ const buttonVariants = cva(
       variant: {
         default:
           'pressable bg-primary text-primary-foreground lip-primary hover:bg-primary-hover aria-expanded:bg-primary-hover',
-        secondary:
-          'pressable bg-secondary text-secondary-foreground lip-secondary hover:bg-secondary-hover aria-expanded:bg-secondary-hover',
         outline:
           'pressable border-border bg-card text-foreground lip-outline hover:bg-muted aria-expanded:bg-muted',
         destructive:
@@ -19,8 +17,6 @@ const buttonVariants = cva(
         quiet:
           'bg-muted text-foreground hover:bg-muted-strong active:bg-muted-strong aria-expanded:bg-muted-strong',
         ghost: 'text-foreground hover:bg-muted active:bg-muted-strong aria-expanded:bg-muted',
-        bar: 'border-border bg-card font-semibold text-foreground hover:bg-muted active:bg-muted-strong large-text:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent aria-expanded:bg-muted aria-pressed:border-transparent aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset [&_svg:not([class*=size-])]:size-5.5',
-        tool: 'text-foreground hover:bg-muted active:bg-muted-strong aria-expanded:bg-muted aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset',
         link: 'rounded-inner font-medium text-link underline-offset-4 hover:underline',
       },
       size: {
@@ -30,7 +26,6 @@ const buttonVariants = cva(
         'icon-lg': "size-12 [&_svg:not([class*='size-'])]:size-5",
       },
     },
-    compoundVariants: [{ variant: 'bar', size: 'icon', class: 'bar-round' }],
     defaultVariants: {
       variant: 'default',
       size: 'default',

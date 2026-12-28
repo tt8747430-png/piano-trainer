@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
 import { useSortableList } from '@/shared/lib'
-import { Group, HeadingAction, placeIn, useDragWords } from '@piano/ui'
+import { Group, placeIn, useDragWords } from '@piano/ui'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type LibraryPage } from '../model/use-library-page'
 import { Playlists } from './Playlists'
@@ -58,12 +58,12 @@ export function PlaylistShelf({ look }: { look: Look }) {
       surface="bare"
       title={t('playlist.list')}
       action={
-        orders ? (
-          <HeadingAction
-            label={t(ordering ? 'common:editMode.done' : 'common:editMode.edit')}
-            onClick={() => setOrdering(!ordering)}
-          />
-        ) : undefined
+        orders
+          ? {
+              label: t(ordering ? 'common:editMode.done' : 'common:editMode.edit'),
+              onClick: () => setOrdering(!ordering),
+            }
+          : undefined
       }
     >
       {ordering && orders ? (

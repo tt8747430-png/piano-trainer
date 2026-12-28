@@ -2,7 +2,6 @@ import { Info } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-import { Button } from './primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 
 const TRIGGER =
@@ -10,12 +9,10 @@ const TRIGGER =
 
 export function InfoTip({
   name,
-  bar = false,
   className,
   children,
 }: {
   name: string
-  bar?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -24,20 +21,11 @@ export function InfoTip({
     <Popover>
       <PopoverTrigger
         render={
-          bar ? (
-            <Button
-              variant="bar"
-              size="icon"
-              aria-label={t('infoTip', { name })}
-              className={className}
-            />
-          ) : (
-            <button
-              type="button"
-              aria-label={t('infoTip', { name })}
-              className={cn(TRIGGER, className)}
-            />
-          )
+          <button
+            type="button"
+            aria-label={t('infoTip', { name })}
+            className={cn(TRIGGER, className)}
+          />
         }
       >
         <Info aria-hidden />

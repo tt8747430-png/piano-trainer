@@ -18,7 +18,7 @@ const PATTERN = {
   pressed: patternOf('pressed'),
 } as const
 
-export function forcedSelector(selector: string, state: ForcedState): string {
+function forcedSelector(selector: string, state: ForcedState): string {
   return selector.replace(PATTERN[state], `:is(${PSEUDO[state]}, [${FORCED}='${state}'])`)
 }
 

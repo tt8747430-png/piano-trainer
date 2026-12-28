@@ -16,22 +16,17 @@ import * as scorePanels from '@/widgets/score-panels'
 import * as scoreView from '@/widgets/score-view'
 import * as settingsScreen from '@/widgets/settings-screen'
 import * as kit from '@piano/ui'
-import * as button from '@piano/ui/primitives/button'
 import * as checkbox from '@piano/ui/primitives/checkbox'
-import * as dialog from '@piano/ui/primitives/dialog'
-import * as input from '@piano/ui/primitives/input'
-import * as inputGroup from '@piano/ui/primitives/input-group'
 import * as kbd from '@piano/ui/primitives/kbd'
 import * as slider from '@piano/ui/primitives/slider'
 import * as switches from '@piano/ui/primitives/switch'
-import * as textarea from '@piano/ui/primitives/textarea'
-import * as toggle from '@piano/ui/primitives/toggle'
+import { Link } from '@tanstack/react-router'
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
 import * as music from '@piano/ui/music'
 import * as score from '@piano/ui/score'
 import * as smufl from '@piano/ui/smufl'
-import { midi, note, parseNumerals, pitchClass } from '@piano/music'
+import { midi, note, parseNumerals, pitchClass, spellChord, voiceChord } from '@piano/music'
 import { notate } from '@piano/music/notation'
 
 const WIDTH = 80
@@ -56,21 +51,16 @@ interface Source {
 
 const SOURCES = new Map<unknown, Source>(
   Object.entries({
-    '@piano/music': { midi, note, parseNumerals, pitchClass },
+    '@tanstack/react-router': { Link },
+    '@piano/music': { midi, note, parseNumerals, pitchClass, spellChord, voiceChord },
     '@piano/music/notation': { notate },
     '@piano/ui/score': score,
     '@piano/ui/smufl': smufl,
     '@piano/ui/music': music,
-    '@piano/ui/primitives/button': button,
     '@piano/ui/primitives/checkbox': checkbox,
-    '@piano/ui/primitives/dialog': dialog,
-    '@piano/ui/primitives/input': input,
-    '@piano/ui/primitives/input-group': inputGroup,
     '@piano/ui/primitives/kbd': kbd,
     '@piano/ui/primitives/slider': slider,
     '@piano/ui/primitives/switch': switches,
-    '@piano/ui/primitives/textarea': textarea,
-    '@piano/ui/primitives/toggle': toggle,
     '@piano/ui': kit,
     '@/entities/library': library,
     '@/features/playback': playback,
@@ -122,8 +112,6 @@ const SETS: Readonly<Record<string, readonly string[]>> = {
   onName: ['name'],
   onOpen: ['open'],
   onOpenChange: ['open'],
-  onPressedChange: ['pressed'],
-  onSort: ['sort'],
   onValue: ['value'],
   onValueChange: ['value'],
 }
@@ -132,14 +120,13 @@ const FLIPS: Readonly<Record<string, readonly string[]>> = {
   onClick: ['playing', 'pressed'],
   onPlay: ['playing'],
   onPress: ['pressed'],
-  onToggle: ['pressed', 'open'],
+  onToggle: ['on', 'open'],
 }
 
 const MUSIC_ENTRY = '@piano/ui/music'
 const STATE_TYPES: Readonly<Record<string, string>> = {
   TempoForm: 'TempoValue',
-  TimeSignatureTiles: 'TimeSignatureValue',
-  TimeSignatureWheels: 'TimeSignatureValue',
+  TimeSignaturePicker: 'WrittenTime',
 }
 
 type Props = Readonly<Record<string, unknown>>
@@ -217,25 +204,7 @@ function printer() {
         [handler, sets ? set : `() => ${set}(!${name})`],
       ]
     })
-    return Object.fromEntries([...found, ...wireChosen(component, props)])
-  }
-
-  function wireChosen(component: string, { chosen, groups }: Props): [string, string][] {
-    if (typeof chosen !== 'function' || !Array.isArray(groups)) return []
-    const values = groups.flatMap((group: unknown) =>
-      isRecord(group) && Array.isArray(group.options)
-        ? group.options.map((option: unknown) => (isRecord(option) ? option.value : undefined))
-        : [],
-    )
-    const { name, set } = keep(
-      component,
-      'chosen',
-      values.find((value) => chosen(value) === true),
-    )
-    return [
-      ['chosen', `(value) => value === ${name}`],
-      ['onChoose', set],
-    ]
+    return Object.fromEntries(found)
   }
 
   function writtenOf(component: string, props: Props): Written {
@@ -321,7 +290,7 @@ function printer() {
     const name = used(element.type)
     const own = writtenOf(name, props)
     const opener: Written =
-      opens && element.type === button.Button ? { onClick: '() => setOpen(true)' } : {}
+      opens && element.type === kit.Button ? { onClick: '() => setOpen(true)' } : {}
     const given = Object.entries(props).filter(
       ([prop, value]) => prop !== 'children' && value !== undefined,
     )

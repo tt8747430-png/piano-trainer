@@ -1,4 +1,4 @@
-import { memo, useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { memo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './primitives/alert-dialog'
-import { Input } from './primitives/input'
+import { TextField } from './TextField'
 import { handOnFocus, screenTitle } from './hand-on-focus'
 import { useClearsToast } from './use-clears-toast'
 
@@ -46,7 +46,8 @@ export function ConfirmDialog({
 }) {
   const { t } = useTranslation('common')
   const [written, setWritten] = useState('')
-  const field = useId()
+  const field = useRef<HTMLElement>(null)
+  const stay = useRef<HTMLButtonElement>(null)
   const ready = typed === undefined || written.trim() === typed
   useClearsToast(open)
   return (
@@ -60,7 +61,7 @@ export function ConfirmDialog({
         if (!next) handOnFocus(screenTitle)
       }}
     >
-      <AlertDialogContent finalFocus={finalFocus}>
+      <AlertDialogContent initialFocus={typed === undefined ? stay : field} finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>
             <WhileOpen open={open}>{title}</WhileOpen>
@@ -70,20 +71,18 @@ export function ConfirmDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         {typed === undefined ? null : (
-          <div className="flex flex-col gap-2">
-            <label htmlFor={field} className="text-sm text-muted-foreground">
-              {t('confirm.type', { expect: typed })}
-            </label>
-            <Input
-              id={field}
-              value={written}
-              autoComplete="off"
-              onChange={(event) => setWritten(event.target.value)}
-            />
-          </div>
+          <TextField
+            ref={(node) => {
+              field.current = node
+            }}
+            label={t('confirm.type', { expect: typed })}
+            value={written}
+            autoComplete="off"
+            onChange={setWritten}
+          />
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>{cancel ?? t('confirm.cancel')}</AlertDialogCancel>
+          <AlertDialogCancel ref={stay}>{cancel ?? t('confirm.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
             disabled={!ready || busy === true}

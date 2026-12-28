@@ -106,7 +106,7 @@ From articles by Chawla, Nurkhon, Malewicz, Babich). Each is a rule to follow, n
 7. **Tab walks every style**. The ring reaches 5px past its control (3px wide, 2px off), so every style made or changed,
    on the canvas and in the app, leaves it room or moves it in:
    - a control flush with an edge (a rail tile at the window, a full-width row in a card, a sheet's scroller) takes the
-     ring inside, `focus-visible:-outline-offset-3`, as `Group.tsx`, `Listbox.tsx` and `AddItemRow.tsx` do;
+     ring inside, `focus-visible:-outline-offset-3`, as `Group.tsx`, `Listbox.tsx` and `AddItemButton.tsx` do;
    - a scroller of controls (a shelf, a key row, a chip strip) pads 6px on its cross axis and takes it back in margin
      (`-my-1.5 py-1.5`), so the ring is never cut by its own scroller;
    - a clip kept for corners or a long name (a card's `overflow-hidden`, a `truncate` label) opens while it holds the

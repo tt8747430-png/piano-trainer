@@ -11,7 +11,7 @@ import {
 } from '@/entities/piece'
 import { LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
-import { Picker } from '@piano/ui'
+import { Picker, Button } from '@piano/ui'
 import { LayoutTabs } from './LayoutTabs'
 import { useLaidOut } from './use-laid-out'
 
@@ -53,15 +53,13 @@ function Beside({
           groups={groups}
           onChange={layouts.onBeside}
         />
-        <button
-          type="button"
-          aria-label={t('parts.closeBeside')}
-          title={t('parts.closeBeside')}
+        <Button
+          tone="ghost"
+          label={t('parts.closeBeside')}
+          icon={X}
           onClick={() => layouts.onBeside(undefined)}
-          className="grid size-10 cursor-pointer place-items-center rounded-control hover:bg-foreground/[0.06]"
-        >
-          <X aria-hidden className="size-5" />
-        </button>
+          className="size-10 pointer-coarse:size-11"
+        />
       </header>
       <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>
     </section>

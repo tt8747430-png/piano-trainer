@@ -4,8 +4,7 @@ import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pa
 import { localText } from '@/shared/i18n'
 import type { Figure } from '@piano/music/arrangement'
 import { cn, useLocale } from '@piano/ui/lib'
-import { Group, OpensPageChevron, PAINT, LabelledControl } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Group, LabelledControl, Button, Row } from '@piano/ui'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
 import { useSetup, type SetupPage } from './setup-context'
@@ -27,65 +26,30 @@ function HandFigure({
   onReset: () => void
 }) {
   const { t } = useTranslation('player')
-  return (
-    <div className="flex min-w-0 items-stretch">
-      <HandButton page={page} label={label} name={name} figure={figure} changed={changed} />
-      {changed ? (
-        <button
-          type="button"
-          aria-label={t('ownFigureOf', { hand: label })}
-          title={t('ownFigureOf', { hand: label })}
-          onClick={onReset}
-          className="grid w-12 shrink-0 place-items-center border-l border-border text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
-        >
-          <RotateCcw aria-hidden className="size-5" />
-        </button>
-      ) : null}
-    </div>
-  )
-}
-
-function HandButton({
-  page,
-  label,
-  name,
-  figure,
-  changed,
-}: {
-  page: Extract<SetupPage, 'rh' | 'lh'>
-  label: string
-  name: string
-  figure: Figure | null
-  changed: boolean
-}) {
-  const { t } = useTranslation('player')
   const { openPage } = useSetup()
   return (
-    <button
-      type="button"
+    <Row
       {...SETUP_PAGE_HOOK.on(page)}
       aria-label={t(changed ? 'partChosenSaid' : 'partSaid', { hand: label, name })}
+      lead={
+        <Hand
+          aria-hidden
+          className={cn('size-5 shrink-0 text-muted-foreground', page === 'lh' && '-scale-x-100')}
+        />
+      }
+      title={name}
+      detail={changed ? [label, t('yourPart')].join(' · ') : label}
+      trailing={
+        figure ? <FigureRoll hand={page} figure={figure} className="text-muted-foreground" /> : null
+      }
+      opens
       onClick={() => openPage(page)}
-      className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
-    >
-      <Hand
-        aria-hidden
-        className={cn('size-5 shrink-0 text-muted-foreground', page === 'lh' && '-scale-x-100')}
-      />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2 text-sm text-muted-foreground">
-          {label}
-          {changed ? (
-            <span className="rounded-control bg-muted px-2 text-xs font-semibold text-foreground">
-              {t('yourPart')}
-            </span>
-          ) : null}
-        </span>
-        <span className="block font-semibold text-pretty">{name}</span>
-      </span>
-      {figure ? <FigureRoll hand={page} figure={figure} className="text-muted-foreground" /> : null}
-      <OpensPageChevron />
-    </button>
+      controls={
+        changed ? (
+          <Button icon={RotateCcw} label={t('ownFigureOf', { hand: label })} onClick={onReset} />
+        ) : null
+      }
+    />
   )
 }
 
@@ -114,66 +78,46 @@ export function PatternCard() {
     <Group surface="bare" title={t('accompaniment')} className="gap-5">
       <section aria-label={t('pattern')}>
         <LabelledControl label={t('pattern')} info={t('patternAbout')}>
-          <div className="overflow-hidden card">
-            <button
-              type="button"
+          <Group>
+            <Row
               {...SETUP_PAGE_HOOK.on('pattern')}
               aria-label={
                 changed
                   ? t('patternChangedSaid', { name, context: changed })
                   : t('patternSaid', { name })
               }
+              size="place"
+              icon={AudioWaveform}
+              paint="yellow"
+              title={changed ? t('yourMix', { pattern: name }) : name}
+              detail={changed ? t(`changed.${changed}`) : undefined}
+              opens
               onClick={() => openPage('pattern')}
-              className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  'grid size-12 shrink-0 place-items-center rounded-control',
-                  PAINT.yellow.fill,
-                  PAINT.yellow.ink,
-                )}
-              >
-                <AudioWaveform className="size-5" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-lg font-semibold">
-                  {changed ? t('yourMix', { pattern: name }) : name}
-                </span>
-                {changed ? (
-                  <span className="block text-sm font-semibold text-pretty">
-                    {t(`changed.${changed}`)}
-                  </span>
-                ) : null}
-              </span>
-              <OpensPageChevron />
-            </button>
-            <div className="grid rows-hairline border-t border-border">
-              <HandFigure
-                page="lh"
-                label={t('lh')}
-                name={left ? localText(left.name, locale) : t('fromChart')}
-                figure={left?.figure ?? null}
-                changed={figures.lh !== null}
-                onReset={() => onFigures({ lh: undefined })}
-              />
-              <HandFigure
-                page="rh"
-                label={t('rh')}
-                name={right ? localText(right.name, locale) : t('fromChart')}
-                figure={right?.figure ?? null}
-                changed={figures.rh !== null}
-                onReset={() => onFigures({ rh: undefined })}
-              />
-            </div>
-          </div>
+            />
+            <HandFigure
+              page="lh"
+              label={t('lh')}
+              name={left ? localText(left.name, locale) : t('fromChart')}
+              figure={left?.figure ?? null}
+              changed={figures.lh !== null}
+              onReset={() => onFigures({ lh: undefined })}
+            />
+            <HandFigure
+              page="rh"
+              label={t('rh')}
+              name={right ? localText(right.name, locale) : t('fromChart')}
+              figure={right?.figure ?? null}
+              changed={figures.rh !== null}
+              onReset={() => onFigures({ rh: undefined })}
+            />
+          </Group>
           {changed ? (
             <Button
-              variant="outline"
+              tone="outline"
+              icon={RotateCcw}
               className="self-start"
               onClick={() => onFigures({ lh: undefined, rh: undefined })}
             >
-              <RotateCcw data-icon="inline-start" aria-hidden />
               {t('backToPattern')}
             </Button>
           ) : null}

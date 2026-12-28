@@ -2,8 +2,7 @@ import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { useTranslation } from 'react-i18next'
 import { DEFAULT_STYLE, sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
-import { Sheet, SheetContent } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, Sheet, SheetContent } from '@piano/ui'
 import { StyledBlock } from './LessonBlock'
 import { StyleEditor } from './StyleEditor'
 import { blockStart } from '../model/doc-blocks'
@@ -45,7 +44,7 @@ export function BlockStyleSheet({
         title={t('learn:edit.doc.styleOf', { name })}
         footer={
           <Button
-            variant="outline"
+            tone="outline"
             disabled={!saved}
             onClick={() => (index === null ? undefined : setBlockStyle(editor, index, null))}
           >

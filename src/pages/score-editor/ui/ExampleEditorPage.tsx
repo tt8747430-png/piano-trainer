@@ -8,8 +8,7 @@ import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
 import { useLessonDraft, exampleTarget } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { say, StatusMessage, Button } from '@piano/ui'
 import {
   exampleBlock,
   exampleMusic,
@@ -120,7 +119,7 @@ function ExampleScore({
     <ScoreEditor
       target={target}
       done={
-        <Button variant="tool" className="px-4 font-semibold" onClick={back}>
+        <Button tone="ghost" className="px-4 font-semibold" onClick={back}>
           {tc('editMode.done')}
         </Button>
       }

@@ -3,8 +3,7 @@ import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, ButtonLink, Group, type MenuAction, Row, say } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, Group, type MenuAction, Row, say, Button } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftAsk } from '../model/use-draft-ask'
 import { DraftDialogs, type DraftActing } from './DraftDialogs'
@@ -112,13 +111,14 @@ export function DraftActions({
         ]}
       />
       {toPublish ? (
-        <ButtonLink className="shrink-0 px-4" render={toPublish.link}>
+        <Button className="shrink-0 px-4" render={toPublish.link}>
           {t('original.publish')}
-        </ButtonLink>
+        </Button>
       ) : (
         <Button
           className="shrink-0 px-4"
-          disabled={!draft.drafted || busy}
+          disabled={!draft.drafted}
+          waiting={busy}
           onClick={() => setAsked('publish')}
         >
           {t('original.publish')}
@@ -188,9 +188,10 @@ export function PublishDraftButton({
   const { busy, publish } = usePublishNow(draft, unreadable, onReset)
   return (
     <Button
-      variant="bar"
+      tone="outline"
       className="shrink-0 px-4"
-      disabled={!draft.drafted || busy}
+      disabled={!draft.drafted}
+      waiting={busy}
       onClick={() => void publish()}
     >
       {t(draft.drafted ? 'original.publish' : 'original.publishedWord')}

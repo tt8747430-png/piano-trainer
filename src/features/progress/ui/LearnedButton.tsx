@@ -1,12 +1,8 @@
-import { LearnedToggle } from '@piano/ui'
-import type { ComponentProps } from 'react'
+import { MarkButton } from '@piano/ui'
 import type { StepId } from '@/entities/step'
 import { useLearned } from './use-learned'
 
-export function LearnedButton({
-  step,
-  ...look
-}: { step: StepId } & Omit<ComponentProps<typeof LearnedToggle>, 'learned' | 'onToggle'>) {
+export function LearnedButton({ step }: { step: StepId }) {
   const { learned, toggle } = useLearned(step)
-  return <LearnedToggle learned={learned} onToggle={toggle} {...look} />
+  return <MarkButton mark="learned" labelled on={learned} onToggle={toggle} />
 }

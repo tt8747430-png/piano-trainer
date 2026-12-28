@@ -89,7 +89,9 @@ function AnswerStrip({
               onClick={() => onSelect(index)}
               className={cn(
                 'relative flex shrink-0 flex-col items-center rounded-control focus-visible:-outline-offset-2',
-                chosen ? 'bg-muted' : 'hover:bg-muted/60',
+                chosen
+                  ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
+                  : 'hover:bg-muted',
               )}
             >
               <svg
@@ -106,7 +108,7 @@ function AnswerStrip({
                 aria-hidden
                 className={cn(
                   'h-5 text-xs leading-5 tabular-nums',
-                  chosen ? 'font-bold text-foreground' : 'text-muted-foreground',
+                  chosen ? 'font-bold' : 'text-muted-foreground',
                 )}
               >
                 {chosen || index % BAR === 0 ? index + 1 : ''}

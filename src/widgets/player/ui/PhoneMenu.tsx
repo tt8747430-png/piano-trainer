@@ -1,12 +1,12 @@
-import { PlayerBarButton } from '@piano/ui/music'
 import { ArrowUpDown, Cable, Drum, FileText, Gauge, Menu } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
-import { Sheet, SheetContent, type MenuItem, BackButton, PhoneMenuRule, Row } from '@piano/ui'
+import { Sheet, SheetContent, type MenuItem, BackButton, Row, Button, Group } from '@piano/ui'
 import { fileIcon } from './file-icons'
 
-export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
+export type PhoneMenuPage =
+  'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
 
 const PROGRESSION_ACTS = new Set(['to-progressions', 'progressions'])
 
@@ -18,8 +18,8 @@ export function PhoneMenu({
   fileActs,
   bodies,
 }: {
-  page: PhonePage | null
-  onPage(page: PhonePage | null): void
+  page: PhoneMenuPage | null
+  onPage(page: PhoneMenuPage | null): void
   name: string
   rows: {
     readonly styleName: string
@@ -28,11 +28,11 @@ export function PhoneMenu({
     readonly chart: string
   }
   fileActs: readonly MenuItem[]
-  bodies: Readonly<Record<Exclude<PhonePage, 'menu'>, ReactNode>>
+  bodies: Readonly<Record<Exclude<PhoneMenuPage, 'menu'>, ReactNode>>
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const midi = useMidiSummary()
-  const titles: Readonly<Record<Exclude<PhonePage, 'menu'>, string>> = {
+  const titles: Readonly<Record<Exclude<PhoneMenuPage, 'menu'>, string>> = {
     style: t('chordPlayer.style'),
     key: t('chordPlayer.playback.key'),
     tempo: t('chordPlayer.tempo'),
@@ -42,16 +42,15 @@ export function PhoneMenu({
     export: t('chordPlayer.exportMenu.label'),
   }
   const open = page !== null && page !== 'repeats'
-  const go = (next: Exclude<PhonePage, 'menu'>) => () => onPage(next)
+  const go = (next: Exclude<PhoneMenuPage, 'menu'>) => () => onPage(next)
   const inPage = page !== null && page !== 'menu' ? page : null
   const back =
     inPage && inPage !== 'repeats' ? <BackButton onClick={() => onPage('menu')} /> : undefined
   return (
     <>
-      <PlayerBarButton
+      <Button
         icon={Menu}
         label={t('common:menu')}
-        on={open}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => onPage('menu')}
@@ -65,8 +64,8 @@ export function PhoneMenu({
           {inPage ? (
             bodies[inPage]
           ) : (
-            <div className="-mx-2 flex flex-col gap-2">
-              <div className="flex flex-col">
+            <div className="flex flex-col gap-4">
+              <Group>
                 <Row
                   opens
                   icon={Drum}
@@ -102,30 +101,27 @@ export function PhoneMenu({
                   value={midi}
                   onClick={go('midi')}
                 />
-              </div>
+              </Group>
               {[
                 fileActs.filter((act) => !PROGRESSION_ACTS.has(act.key)),
                 fileActs.filter((act) => PROGRESSION_ACTS.has(act.key)),
               ].map((group, at) =>
                 group.length === 0 ? null : (
-                  <div key={at} className="contents">
-                    <PhoneMenuRule />
-                    <div className="flex flex-col">
-                      {group.map((act) => (
-                        <Row
-                          key={act.key}
-                          icon={fileIcon(act.key)}
-                          title={act.label}
-                          opens={'items' in act || act.key === 'progressions'}
-                          onClick={() => {
-                            if ('items' in act) return onPage('export')
-                            onPage(null)
-                            act.onSelect()
-                          }}
-                        />
-                      ))}
-                    </div>
-                  </div>
+                  <Group key={at}>
+                    {group.map((act) => (
+                      <Row
+                        key={act.key}
+                        icon={fileIcon(act.key)}
+                        title={act.label}
+                        opens={'items' in act || act.key === 'progressions'}
+                        onClick={() => {
+                          if ('items' in act) return onPage('export')
+                          onPage(null)
+                          act.onSelect()
+                        }}
+                      />
+                    ))}
+                  </Group>
                 ),
               )}
             </div>

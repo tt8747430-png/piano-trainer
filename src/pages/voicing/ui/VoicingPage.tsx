@@ -1,4 +1,4 @@
-import { ToolPage } from '@piano/ui'
+import { ToolPage, Choice, PageFailure, Button } from '@piano/ui'
 import { usePlayKey } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronsRight } from 'lucide-react'
@@ -19,8 +19,6 @@ import {
 } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, ActionBarButton, PageFailure } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
 import type { VoicingView } from '../model/voicing-view'
 
@@ -110,12 +108,9 @@ function Drill({
       }
       before={
         drill.done ? undefined : (
-          <ActionBarButton
-            label={t('voicings.drill.skip')}
-            caption={t('voicings.drill.skipShort')}
-            icon={ChevronsRight}
-            onClick={drill.skip}
-          />
+          <Button icon={ChevronsRight} onClick={drill.skip} label={t('voicings.drill.skip')}>
+            {t('voicings.drill.skipShort')}
+          </Button>
         )
       }
     >

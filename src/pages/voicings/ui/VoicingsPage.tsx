@@ -20,7 +20,6 @@ import {
 } from '@/features/manage-voicings'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
-  CheckMark,
   Choice,
   Group,
   Row,
@@ -34,9 +33,8 @@ import {
   StatusMessage,
   ActionMenu,
   ActionBar,
-  ActionBarButton,
+  Button,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { SAMPLE } from '../model/sample'
 import type { VoicingsView } from '../model/voicings-view'
 import { FolderSheet } from './FolderSheet'
@@ -151,11 +149,11 @@ export function VoicingsPage() {
     },
   ]
   const selectButton = selectOn ? (
-    <Button variant="bar" onClick={exitSelect}>
+    <Button tone="outline" onClick={exitSelect}>
       {t('songs:select.cancel')}
     </Button>
   ) : none ? null : (
-    <Button variant="bar" onClick={() => startSelect()}>
+    <Button tone="outline" onClick={() => startSelect()}>
       {t('songs:select.start')}
     </Button>
   )
@@ -194,7 +192,6 @@ export function VoicingsPage() {
               <Choice<string>
                 look="chips"
                 label={t('voicings.tags')}
-                scroll
                 value={tag}
                 options={[
                   { value: ALL, label: t('voicings.all') },
@@ -213,13 +210,11 @@ export function VoicingsPage() {
             action={
               <>
                 {' '}
-                <Button size="lg" onClick={() => show({ sheet: 'new' })}>
-                  {' '}
-                  {t('voicings.empty.create')}{' '}
+                <Button onClick={() => show({ sheet: 'new' })} size="large">
+                  {t('voicings.empty.create')}
                 </Button>{' '}
-                <Button size="lg" variant="outline" onClick={trySample}>
-                  {' '}
-                  {t('voicings.empty.sample')}{' '}
+                <Button tone="outline" onClick={trySample} size="large">
+                  {t('voicings.empty.sample')}
                 </Button>{' '}
               </>
             }
@@ -230,9 +225,8 @@ export function VoicingsPage() {
             title={t('voicings.noMatch', { query: view.q.trim() })}
             description={t('voicings.noMatchLine')}
             action={
-              <Button size="lg" variant="outline" onClick={() => setView({ q: '', tag: ALL })}>
-                {' '}
-                {t('common:clearSearch')}{' '}
+              <Button tone="outline" onClick={() => setView({ q: '', tag: ALL })} size="large">
+                {t('common:clearSearch')}
               </Button>
             }
           />
@@ -243,7 +237,6 @@ export function VoicingsPage() {
                 key={section.collection?.id ?? ''}
                 title={section.collection?.name ?? t('voicings.noFolder')}
                 list
-                size="place"
               >
                 {section.voicings.map((voicing) => (
                   <VoicingRow
@@ -265,25 +258,28 @@ export function VoicingsPage() {
       </div>
       {none ? null : selectOn ? (
         <ActionBar label={t('songs:select.actions')} purpose="selection">
-          <ActionBarButton
-            label={t('voicings.menu.move')}
+          <Button
             icon={Folder}
             onClick={() => show({ sheet: 'move', voicings: picked })}
             disabled={picked.length === 0}
-          />
-          <ActionBarButton
-            label={t('voicings.menu.tags')}
+          >
+            {t('voicings.menu.move')}
+          </Button>
+          <Button
             icon={Tag}
             onClick={() => show({ sheet: 'tags', voicings: picked })}
             disabled={picked.length === 0}
-          />
-          <ActionBarButton
-            label={t('voicings.menu.delete')}
+          >
+            {t('voicings.menu.tags')}
+          </Button>
+          <Button
             icon={Trash2}
             onClick={deletePicked}
             disabled={picked.length === 0}
-            destructive
-          />
+            tone="destructive"
+          >
+            {t('voicings.menu.delete')}
+          </Button>
         </ActionBar>
       ) : null}
       <VoicingSheet
@@ -327,9 +323,9 @@ function VoicingRow({
       {picking ? (
         <Row
           size="place"
-          trigger={{ role: 'checkbox', 'aria-checked': picked }}
-          onClick={onPick}
-          mark={<CheckMark checked={picked} />}
+          as="check"
+          checked={picked}
+          onCheckedChange={onPick}
           lead={<KeyDiagram keys={voicing.keys} marks="filled" />}
           title={voicing.name}
           detail={detail}

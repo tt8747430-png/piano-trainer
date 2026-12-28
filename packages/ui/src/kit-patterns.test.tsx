@@ -11,6 +11,7 @@ import '@/styles/index.css'
 import {
   ActionMenu,
   ActionSearch,
+  Button,
   Choice,
   Rail,
   RailButton,
@@ -22,14 +23,11 @@ import {
   ConfirmDialog,
   Group,
   AdaptiveDialog,
-  Listbox,
   Picker,
-  PickerList,
   Stepper,
 } from '@piano/ui'
 import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
 import { OctaveGrid } from './music/pickers/OctaveGrid'
-import { Button } from '@piano/ui/primitives/button'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Switch } from '@piano/ui/primitives/switch'
 import { TooltipProvider } from '@piano/ui/primitives/tooltip'
@@ -226,7 +224,7 @@ const CASES: readonly Case[] = [
     ui: (
       <ActionMenu
         label="Song actions"
-        button={<Button variant="outline">Song actions</Button>}
+        button={<Button tone="outline">Song actions</Button>}
         actions={[
           { key: 'copy', label: 'Make a copy', onSelect: () => {} },
           { key: 'print', label: 'Print', onSelect: () => {} },
@@ -255,14 +253,15 @@ const CASES: readonly Case[] = [
     ui: (
       <Chosen>
         {(value, set) => (
-          <PickerList
+          <Picker
+            look="list"
             label="Key"
             groups={[
               { label: 'Sharps', options: KEYS.slice(0, 3) },
               { label: 'Flats', options: KEYS.slice(3) },
             ]}
-            chosen={(each) => each === value}
-            onChoose={set}
+            value={value}
+            onChange={set}
           />
         )}
       </Chosen>
@@ -278,7 +277,7 @@ const CASES: readonly Case[] = [
       return byRole('listbox')(container)
     },
   },
-  ...(['segmented', 'chips', 'tiles', 'cards', 'rows'] as const).map((look): Case => ({
+  ...(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look): Case => ({
     name: `the choice as ${look}`,
     pattern: 'radio-group',
     ui: (
@@ -337,40 +336,6 @@ const CASES: readonly Case[] = [
       </Group>
     ),
     root: byRole('radiogroup'),
-  },
-  {
-    name: 'the listbox',
-    pattern: 'listbox',
-    ui: (
-      <Chosen>
-        {(value, set) => (
-          <Listbox
-            label="Key"
-            groups={[
-              {
-                label: 'Sharps',
-                options: KEYS.slice(0, 3).map((key) => ({
-                  key: key.value,
-                  selected: key.value === value,
-                  content: key.label,
-                  onChoose: () => set(key.value),
-                })),
-              },
-              {
-                label: 'Flats',
-                options: KEYS.slice(3).map((key) => ({
-                  key: key.value,
-                  selected: key.value === value,
-                  content: key.label,
-                  onChoose: () => set(key.value),
-                })),
-              },
-            ]}
-          />
-        )}
-      </Chosen>
-    ),
-    root: byRole('listbox'),
   },
   {
     name: 'the confirm dialog',
@@ -489,7 +454,7 @@ const CASES: readonly Case[] = [
         </ToolButton>
         <ActionMenu
           label="Song actions"
-          button={<Button variant="outline">Song actions</Button>}
+          button={<Button tone="outline">Song actions</Button>}
           actions={[
             { key: 'copy', label: 'Make a copy', onSelect: () => {} },
             { key: 'print', label: 'Print', onSelect: () => {} },
@@ -835,7 +800,7 @@ describe('the toolbar', () => {
         </ToolButton>
         <ActionMenu
           label="Zoom"
-          button={<Button variant="outline">Zoom</Button>}
+          button={<Button tone="outline">Zoom</Button>}
           actions={[{ key: 'fit', label: 'Fit the page', onSelect: () => {} }]}
         />
       </Toolbar>,

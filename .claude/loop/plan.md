@@ -10,13 +10,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-system`
 - Item: [design-system] the new look: vivid flat colour, grades, roles, type, motion, merged components, the site
-- Reached: roles cut 142 to 99, pushed; second merge running (wf_d8b438f3-530, buttons first); when it ends: python3 look/fewer.py --late (drops secondary*, outline-lip), token test, types, commit; then impeccable with look/critique-A.md and critique-B.md, audit, polish
+- Reached: all three screens agents done; last merge agent (site and review) running; my own uncommitted fixes: see git status. Then fewer.py --late, npm run tokens, types, lint, tests, commit; built copy on 5222; critique A and B, audit, polish
 - Checklist: Build the new design system
-- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (65%); Redesign the design system site (60%); Check every page, test, commit and push (0%)
+- Steps: Study Duolingo, Geist, shadcn and others (100%); Map which components to merge and rename (100%); Build colour grades, roles, type and motion (100%); Restyle and merge the components (94%); Redesign the design system site (80%); Check every page, test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
 - [x] (owner, 2026-12-28; local session) "connet the chrome extension"; then "record this to not have this issues in future" (Done: Chrome was closed; opened and connected. The steps are in memory, `reference-chrome-extension-connect.md`.)
+- [ ] (owner, 2026-12-28; local session) "did you run the impeccable"; then "and continue on the design system only" (Read as: critique, audit and polish are still owed, right after the merge; work stays in `packages/tokens`, `packages/ui` and the site. App screens change only where a merged part replaces an old one.)
 - [ ] (owner, 2026-12-28; local session) "and don't we have too many roles for the colors and other thing"
   (Read as: [design-system] fewer colour roles, text sizes and other tokens: merge those with the same value or job, drop the unused.)
 - [ ] (owner, 2026-12-28; local session) "and why do we have this file zz.html why arent the changes directly in the desgin system page in our app alghouth we ignore how our app will look like when we chages the desgin sytesm. the desgin system page is the one or did i gave contradicting instructions. from now say to me if i give contradicting instructions" (Answered: zz.html is my temporary door to the same page, uncommitted, removed at the end. Standing rule saved in memory: name a conflict in a line, follow the latest.)

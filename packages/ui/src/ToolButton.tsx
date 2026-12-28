@@ -1,4 +1,5 @@
 import { use, useId, type ComponentProps } from 'react'
+import { CHOSEN } from './button-look'
 import { cn } from './lib/cn'
 import { Button } from './primitives/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './primitives/tooltip'
@@ -53,7 +54,7 @@ export function ToolButton({
       <TooltipTrigger
         render={
           <Button
-            variant="tool"
+            variant="ghost"
             aria-pressed={pressed}
             aria-describedby={about ? `${id}-about` : undefined}
             aria-disabled={off || undefined}
@@ -65,6 +66,7 @@ export function ToolButton({
             className={cn(
               'relative aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent aria-disabled:active:bg-transparent',
               SIZES[size],
+              pressed && CHOSEN,
               className,
             )}
             {...props}

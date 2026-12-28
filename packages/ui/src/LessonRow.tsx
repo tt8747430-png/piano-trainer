@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { unbroken } from './lib/unbroken'
 import { OpensPageChevron } from './OpensPageChevron'
-import { UpNextBadge } from './UpNextBadge'
+import { Badge } from './Badge'
 import { PAINT } from './paint'
 import { ProgressRing } from './ProgressRing'
 
@@ -19,7 +19,6 @@ export function LessonRow({
   title,
   said,
   detail,
-  opens = true,
 }: {
   render: ReactElement
   mark?: ReactNode
@@ -30,7 +29,6 @@ export function LessonRow({
   title: string
   said?: string | undefined
   detail?: string | undefined
-  opens?: boolean
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const named = said ? t('common:labelled', { label: said, value: title }) : title
@@ -45,7 +43,7 @@ export function LessonRow({
         <span
           aria-hidden
           className={cn(
-            'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-sm font-bold [&_svg]:size-5',
+            'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-sm font-semibold [&_svg]:size-5',
             square ? 'rounded-inner' : 'rounded-full',
             done
               ? cn(PAINT.grass.fill, PAINT.grass.ink)
@@ -66,27 +64,20 @@ export function LessonRow({
         </span>
       </ProgressRing>
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
-        <span
-          className={cn(
-            'text-base/snug text-pretty hyphens-long-words wrap-break-word',
-            current ? 'font-bold' : 'font-semibold',
-          )}
-        >
+        <span className="text-base/snug font-semibold text-pretty hyphens-long-words wrap-break-word">
           <span className="sr-only">{spoken}</span>
           <span aria-hidden>{unbroken(title)}</span>
         </span>
         {detail || current ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             {detail}
-            {current ? <UpNextBadge /> : null}
+            {current ? <Badge tone="next" /> : null}
           </span>
         ) : null}
       </span>
-      {opens ? (
-        <span className="lg:hidden">
-          <OpensPageChevron />
-        </span>
-      ) : null}
+      <span className="lg:hidden">
+        <OpensPageChevron />
+      </span>
     </>
   )
   return useRender({

@@ -116,8 +116,7 @@ import {
 } from '@piano/music'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/arrangement'
-import { Choice, Picker, PickerList, Group, Row, sayUndo, Stepper } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Choice, Picker, Group, Row, sayUndo, Stepper, Button, TextField } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -454,20 +453,17 @@ function CustomFields({
   }
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1.5 text-sm font-semibold text-muted-foreground">
-        {t('layout.custom.name')}
-        <Input
-          value={text ?? name}
-          maxLength={60}
-          enterKeyHint="done"
-          onChange={(event) => setText(event.target.value)}
-          onBlur={keep}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') keep()
-          }}
-          className="h-10 text-base font-normal text-foreground"
-        />
-      </label>
+      <TextField
+        label={t('layout.custom.name')}
+        value={text ?? name}
+        maxLength={60}
+        enterKeyHint="done"
+        onChange={setText}
+        onBlur={keep}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') keep()
+        }}
+      />
       <div className="flex flex-col">
         <p className="py-1 text-sm font-semibold text-muted-foreground">
           {t('layout.custom.players')}
@@ -486,8 +482,8 @@ function CustomFields({
         ))}
       </div>
       <Button
-        variant="ghost"
-        className="-ms-3 h-10 self-start px-3 text-destructive hover:text-destructive"
+        tone="ghost"
+        className="-ms-3 self-start text-destructive-text hover:text-destructive-text"
         onClick={remove}
       >
         {t('layout.custom.delete')}
@@ -551,7 +547,7 @@ function PageTemplateFields({
                 })}
               </span>
               <Button
-                variant="ghost"
+                tone="ghost"
                 onClick={() =>
                   onChange(withOverride(pages, override.number, ownTemplateOf(override.number)))
                 }
@@ -1476,15 +1472,10 @@ export function LayoutPanel() {
         )}
       </Group>
       <div className={cn('flex flex-wrap gap-2', shown.kind !== 'score' && 'hidden')}>
-        <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
+        <Button tone="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
           {t('layout.useForNew')}
         </Button>
-        <Button
-          variant="quiet"
-          className="large-text:flex-1"
-          disabled={isNewLayout}
-          onClick={reset}
-        >
+        <Button tone="quiet" className="large-text:flex-1" disabled={isNewLayout} onClick={reset}>
           {t('layout.reset')}
         </Button>
       </div>
@@ -1497,13 +1488,12 @@ export function LayoutPanel() {
         >
           {({ close, start }) => (
             <div {...start}>
-              <PickerList
+              <Picker<string>
+                look="list"
                 label={t('layout.copyFrom')}
-                groups={[
-                  { options: styled.map((song) => ({ value: song.id, label: song.title })) },
-                ]}
-                chosen={() => false}
-                onChoose={(id) => {
+                options={styled.map((song) => ({ value: song.id, label: song.title }))}
+                value={null}
+                onChange={(id) => {
                   close()
                   copyFrom(id)
                 }}

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music4, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink, BackButton } from '@piano/ui'
+import { BackButton, Button } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { useAccompanimentLibrary, type LibraryItem } from '@/features/manage-items'
@@ -51,13 +51,13 @@ export function AccompanimentPage() {
           ? {
               personal: {
                 empty: (
-                  <ButtonLink
-                    variant="outline"
+                  <Button
+                    tone="outline"
                     render={<Link to="/practice/accompaniment/patterns/new" />}
+                    icon={Plus}
                   >
-                    <Plus data-icon="inline-start" aria-hidden />
                     {t('patterns.new')}
-                  </ButtonLink>
+                  </Button>
                 ),
               },
             }

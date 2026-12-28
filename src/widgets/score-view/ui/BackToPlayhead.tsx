@@ -1,6 +1,6 @@
+import { Button } from '@piano/ui'
 import { LocateFixed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui/primitives/button'
 import type { Follow } from '../model/use-follow'
 
 export function BackToPlayhead({ follow }: { follow: Follow }) {
@@ -8,8 +8,12 @@ export function BackToPlayhead({ follow }: { follow: Follow }) {
   if (!follow.paused) return null
   return (
     <div className="pointer-events-none sticky bottom-[calc(var(--float-room,0px)+0.5rem)] z-10 flex justify-center">
-      <Button variant="secondary" className="pointer-events-auto " onClick={follow.resume}>
-        <LocateFixed data-icon="inline-start" />
+      <Button
+        tone="quiet"
+        icon={LocateFixed}
+        className="pointer-events-auto"
+        onClick={follow.resume}
+      >
         {t('views.backToPlayhead')}
       </Button>
     </div>

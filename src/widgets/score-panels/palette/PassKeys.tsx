@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { ChevronDown, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -9,7 +10,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { PaletteFormContext } from './palette-form'
@@ -62,8 +62,8 @@ function VelocityField() {
       </Slider>
       {velocity === null ? null : (
         <Button
-          variant="ghost"
-          className="-ms-3 h-10 self-start px-3"
+          tone="ghost"
+          className="-ms-3 self-start"
           onClick={() => actions.dispatch({ type: 'velocity', velocity: null })}
         >
           {t('velocity.reset')}

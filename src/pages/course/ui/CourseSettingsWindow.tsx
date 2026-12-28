@@ -16,16 +16,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  Group,
-  Row,
-  say,
-  sayUndo,
-  ItemSummary,
-  DeleteGroup,
-  ItemActionRows,
-  AdaptiveDialog,
-} from '@piano/ui'
+import { Group, Row, say, sayUndo, DeleteGroup, ItemActionRows, AdaptiveDialog } from '@piano/ui'
 import { useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'
@@ -75,10 +66,12 @@ export function CourseSettingsWindow({
   return (
     <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <ItemSummary
-          mark={<CourseMark look={course.look} />}
-          name={title}
-          line={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
+        <Row
+          as="static"
+          size="head"
+          lead={<CourseMark look={course.look} />}
+          title={title}
+          detail={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
             count: course.lessons.length,
           })}
         />

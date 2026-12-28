@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, PAINT, HeadingAction, UpNextBadge } from '@piano/ui'
+import { Group, PAINT, Badge } from '@piano/ui'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
 import { useCourseLine } from './use-course-line'
@@ -54,7 +54,7 @@ function CourseCover({
         )}
       >
         <span className="flex min-h-6 items-center gap-2">
-          {current ? <UpNextBadge /> : null}
+          {current ? <Badge tone="next" /> : null}
           <span className="truncate text-xs font-semibold text-muted-foreground">{state}</span>
         </span>
         <span className="text-[1.1875rem]/[1.15] text-balance text-foreground wrap-break-word">
@@ -82,7 +82,7 @@ export function CourseCovers() {
       title={t('courses')}
       fold={fold}
       className="min-w-0"
-      action={<HeadingAction label={t('seeAll')} render={<Link to="/courses" />} />}
+      action={{ label: t('seeAll'), render: <Link to="/courses" /> }}
     >
       <div className="@container min-w-0">
         <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0">

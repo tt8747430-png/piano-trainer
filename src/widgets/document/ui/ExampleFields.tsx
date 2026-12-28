@@ -7,9 +7,7 @@ import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@piano/music'
-import { Picker, InfoTip, Row } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { Input } from '@piano/ui/primitives/input'
+import { Button, Picker, InfoTip, Row, TextField } from '@piano/ui'
 import type { HeardBlock } from '../model/listen-sounds'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
@@ -65,39 +63,39 @@ export function VoicingsFields({
       <ol className="flex flex-col gap-2">
         {block.voicings.map((voicing, i) => (
           <li key={i} className="flex items-center gap-2">
-            <Input
-              aria-label={t('edit.doc.voicingSymbol', { n: i + 1 })}
+            <TextField
+              labelHidden
+              label={t('edit.doc.voicingSymbol', { n: i + 1 })}
               value={voicing.symbol}
               spellCheck={false}
               autoCapitalize="off"
-              className="w-24 shrink-0 "
-              onChange={(event) => set(i, { symbol: event.target.value })}
+              className="w-24 shrink-0"
+              onChange={(symbol) => set(i, { symbol })}
             />
-            <Input
-              aria-label={t('edit.doc.voicingHands', { n: i + 1 })}
+            <TextField
+              labelHidden
+              label={t('edit.doc.voicingHands', { n: i + 1 })}
               value={voicing.hands}
               spellCheck={false}
               autoCapitalize="off"
               className="min-w-0 flex-1 font-mono"
-              onChange={(event) => set(i, { hands: event.target.value })}
+              onChange={(hands) => set(i, { hands })}
             />
             <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t('edit.doc.removeVoicing', { n: i + 1 })}
-              title={t('edit.doc.removeVoicing', { n: i + 1 })}
+              tone="ghost"
+              icon={X}
+              label={t('edit.doc.removeVoicing', { n: i + 1 })}
               disabled={block.voicings.length === 1}
               onClick={() =>
                 onChange({ ...block, voicings: block.voicings.filter((_, j) => j !== i) })
               }
-            >
-              <X aria-hidden />
-            </Button>
+            />
           </li>
         ))}
       </ol>
       <Button
-        variant="outline"
+        tone="outline"
+        icon={Plus}
         className="self-start"
         onClick={() =>
           onChange({
@@ -109,7 +107,6 @@ export function VoicingsFields({
           })
         }
       >
-        <Plus data-icon="inline-start" aria-hidden />
         {t('edit.doc.addVoicing')}
       </Button>
     </>
@@ -205,12 +202,13 @@ export function LinkFields({
           onChange={(lesson) => go({ ...target, lesson })}
         />
       ) : target.opens === 'chords' ? (
-        <Input
-          aria-label={t('learn:edit.doc.chord')}
+        <TextField
+          labelHidden
+          label={t('learn:edit.doc.chord')}
           value={target.chord}
           spellCheck={false}
           autoCapitalize="off"
-          onChange={(event) => go({ ...target, chord: event.target.value })}
+          onChange={(chord) => go({ ...target, chord })}
         />
       ) : target.opens === 'scales' ? (
         <>
@@ -239,12 +237,13 @@ export function LinkFields({
         />
       ) : target.opens === 'progressions' ? (
         <>
-          <Input
-            aria-label={t('learn:edit.doc.numerals')}
+          <TextField
+            labelHidden
+            label={t('learn:edit.doc.numerals')}
             value={target.numerals}
             spellCheck={false}
             autoCapitalize="off"
-            onChange={(event) => go({ ...target, numerals: event.target.value })}
+            onChange={(numerals) => go({ ...target, numerals })}
           />
           <KeyPicker value={target.key} onChange={(key) => go({ ...target, key })} />
         </>

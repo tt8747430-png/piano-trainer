@@ -17,8 +17,12 @@ import {
   type ExerciseChoice,
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
-import { ScreenKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
-import { KeyboardSettingsButton } from '@/widgets/collection'
+import {
+  ScreenKeyboard,
+  TappableStaff,
+  arrangeExercise,
+  KeyboardSettings,
+} from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
@@ -31,10 +35,10 @@ import {
   Stepper,
   BackButton,
   ScreenHeader,
-  FavouriteButton,
   ActionBar,
-  ActionBarButton,
-  ActionBarPlay,
+  MarkButton,
+  Button,
+  PlayButton,
 } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
@@ -119,7 +123,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <ScreenHeader
         title={t('practice:exercisePage.title')}
         back={<BackButton />}
-        settings={<KeyboardSettingsButton />}
+        settings={<KeyboardSettings />}
       />
       <ScreenKeyboard
         shown={shown}
@@ -131,9 +135,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
-              <FavouriteButton
-                pressed={favourites.list.includes(exercise.id)}
+              <MarkButton
+                mark="favourite"
                 onToggle={() => favourites.toggle(exercise.id)}
+                on={favourites.list.includes(exercise.id)}
               />
             </div>
             {source ? (
@@ -310,16 +315,17 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               })
             }
             trigger={
-              <ActionBarButton
-                label={t('practice:exercisePage.keyIs', { key: spell(choice.root) })}
-                caption={t('practice:exercisePage.key')}
-                picture={spell(choice.root)}
+              <Button
                 aria-haspopup="dialog"
-              />
+                label={t('practice:exercisePage.keyIs', { key: spell(choice.root) })}
+                icon={<>{spell(choice.root)}</>}
+              >
+                {t('practice:exercisePage.key')}
+              </Button>
             }
           />
         )}
-        <ActionBarPlay
+        <PlayButton
           label={t('practice:exercisePage.start')}
           render={
             <Link
@@ -330,8 +336,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             />
           }
         />
-        <ActionBarButton
-          label={t('practice:exercisePage.listen')}
+        <Button
           icon={Volume2}
           render={
             <Link
@@ -341,7 +346,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               state={START_PLAYING}
             />
           }
-        />
+        >
+          {t('practice:exercisePage.listen')}
+        </Button>
       </ActionBar>
     </div>
   )

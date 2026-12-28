@@ -1,4 +1,4 @@
-import { UnitNote } from '@piano/ui/music'
+import { MusicSign } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -113,7 +113,7 @@ export function RecordSheet({
                 step={4}
                 format={(bpm) => (
                   <>
-                    <UnitNote unit="4" /> = {bpm}
+                    <MusicSign sign={{ note: '4' }} /> = {bpm}
                   </>
                 )}
                 onChange={setTempo}

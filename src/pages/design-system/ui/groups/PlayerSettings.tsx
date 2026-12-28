@@ -4,13 +4,12 @@ import { Volume2 } from 'lucide-react'
 import { type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Row } from '@piano/ui'
-import { KeyboardSettingsButton } from '@/widgets/collection'
 import { PhoneSongPlayerBar } from '@/widgets/player'
 import {
-  AudioPanel,
-  LayoutRows,
+  SoundSettings,
+  ScoreLayoutRows,
   PlayerSettingsSheet,
-  ViewPanel,
+  ScoreViewSettings,
   AccompanimentSettings,
   PatternCard,
   SongVersions,
@@ -24,9 +23,9 @@ import { SONG } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
-const VIEW: ComponentProps<typeof ViewPanel>['view'] = 'sheet'
-const STAVES: ComponentProps<typeof AudioPanel>['staves'] = {}
-type Laid = ComponentProps<typeof LayoutRows>
+const VIEW: ComponentProps<typeof ScoreViewSettings>['view'] = 'sheet'
+const STAVES: ComponentProps<typeof SoundSettings>['staves'] = {}
+type Laid = ComponentProps<typeof ScoreLayoutRows>
 const DUET: ChartPiece = {
   ...SONG,
   staves: [
@@ -54,7 +53,7 @@ const BARS = [0, 4, 8, 12, 16]
 
 export function PlayerSettings() {
   const { t } = useTranslation('design')
-  const tracks: ComponentProps<typeof AudioPanel>['tracks'] = [
+  const tracks: ComponentProps<typeof SoundSettings>['tracks'] = [
     { id: 'treble', label: t('hands.right'), drawn: true },
     { id: 'bass', label: t('hands.left'), drawn: true },
   ]
@@ -105,14 +104,14 @@ export function PlayerSettings() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ViewPanel">
+      <Specimen name="ScoreViewSettings">
         <Live start={VIEW} wide>
-          {(view, set) => <ViewPanel view={view} words reasons={{}} onPick={set} />}
+          {(view, set) => <ScoreViewSettings view={view} words reasons={{}} onPick={set} />}
         </Live>
       </Specimen>
-      <Specimen name="AudioPanel">
+      <Specimen name="SoundSettings">
         <Live start={STAVES} wide>
-          {(staves, set) => <AudioPanel tracks={tracks} staves={staves} onStaves={set} />}
+          {(staves, set) => <SoundSettings tracks={tracks} staves={staves} onStaves={set} />}
         </Live>
       </Specimen>
       <Specimen name="AudioRecordings">
@@ -120,11 +119,11 @@ export function PlayerSettings() {
           <AudioRecordings songId={SONG.id} piece={{}} bars={BARS} />
         </Show>
       </Specimen>
-      <Specimen name="LayoutRows">
+      <Specimen name="ScoreLayoutRows">
         <Live start={LAID} wide>
           {(now, set) => (
             <Group>
-              <LayoutRows
+              <ScoreLayoutRows
                 music={CAST}
                 voices={{}}
                 layout={now.layout}
@@ -177,11 +176,6 @@ export function PlayerSettings() {
             <SongVersions piece={ENTRY} current={current} kept={{}} onOpen={({ id }) => set(id)} />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="KeyboardSettingsButton">
-        <Show>
-          <KeyboardSettingsButton />
-        </Show>
       </Specimen>
       <Specimen name="PhoneSongPlayerBar">
         <Live start={BAND} wide>

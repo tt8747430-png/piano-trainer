@@ -9,7 +9,7 @@ import {
   type ContentDraft,
 } from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, ScreenHeader, type EditAction, StatusMessage } from '@piano/ui'
+import { Button, ScreenHeader, type EditAction, StatusMessage } from '@piano/ui'
 import { languageActions } from './LanguageChoice'
 
 export function DraftScreen<T>({
@@ -51,9 +51,9 @@ export function DraftScreen<T>({
   const editor = editsContent(account)
   const open = editor && load.state === 'ready'
   const toBack = (
-    <ButtonLink size="lg" render={backTo.link}>
+    <Button size="large" render={backTo.link}>
       {backTo.label}
-    </ButtonLink>
+    </Button>
   )
   const gate = !editor ? (
     <StatusMessage kind="locked" title={editorsOnly} description={editorsWhy} action={toBack} />

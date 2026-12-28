@@ -1,4 +1,4 @@
-import { UnitNote } from '@piano/ui/music'
+import { MusicSign } from '@piano/ui/music'
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -44,7 +44,7 @@ import {
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
-import { SMUFL, SmuflGlyph, type SmuflName } from '@piano/ui/smufl'
+import { SMUFL, type SmuflName } from '@piano/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
 import { FieldKey } from './FieldKey'
@@ -210,7 +210,7 @@ function ExpressionKeys({ expressions }: { expressions: readonly Expression[] })
         description={expressionMeaning(expression, locale)}
         onClick={add}
       >
-        <SmuflGlyph names={glyph} em={16} />
+        <MusicSign sign={glyph} em={16} />
       </PaletteKey>
     ) : (
       <TermKey
@@ -338,7 +338,7 @@ function TapTempoKeys() {
         }}
       >
         <span aria-hidden className="text-sm font-semibold tabular-nums">
-          <UnitNote unit={unit} /> = {tapped ?? '…'}
+          <MusicSign sign={{ note: unit }} /> = {tapped ?? '…'}
         </span>
       </PaletteKey>
     </>
@@ -370,7 +370,7 @@ export function TempoKeys() {
               trigger={
                 <PaletteKey label={t('tempo.change')} span="wide">
                   <span aria-hidden className="text-sm font-semibold tabular-nums">
-                    <UnitNote unit={unit} /> = {mark}
+                    <MusicSign sign={{ note: unit }} /> = {mark}
                   </span>
                 </PaletteKey>
               }
@@ -429,7 +429,7 @@ function TempoUnitKeys({
           onClick={() => onChange(unit)}
         >
           <span aria-hidden>
-            <UnitNote unit={unit} className="text-2xl leading-none" />
+            <MusicSign sign={{ note: unit }} em={24} />
           </span>
         </PaletteKey>
       ))}

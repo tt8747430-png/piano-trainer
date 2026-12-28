@@ -81,32 +81,3 @@ export function TimeSignatureSign({
     </>
   )
 }
-
-export function SmuflGlyph({
-  names,
-  em = 22,
-  cell = 44,
-}: {
-  names: SmuflName | readonly SmuflName[]
-  em?: number
-  cell?: number
-}) {
-  const run = typeof names === 'string' ? [names] : names
-  const space = em / 4
-  const scale = space / UNITS_PER_SPACE
-  const foot = Math.min(...run.map((name) => SMUFL[name].box[1]))
-  const top = Math.max(...run.map((name) => SMUFL[name].box[3]))
-  const baseline = cell / 2 + ((top + foot) / 2) * scale
-  return (
-    <svg
-      aria-hidden
-      data-slot="smufl-glyph"
-      viewBox={`0 0 ${cell} ${cell}`}
-      width={cell}
-      height={cell}
-      className="size-full max-h-11 max-w-11 shrink-0 overflow-visible"
-    >
-      <SmuflRun names={run} x={cell / 2} y={baseline} space={space} />
-    </svg>
-  )
-}

@@ -14,20 +14,17 @@ import '@/styles/index.css'
 import {
   Choice,
   ActionBar,
-  ActionBarButton,
   ActionBarHost,
-  ActionBarPlay,
   Row,
   ActionMenu,
+  Button,
+  PlayButton,
   Picker,
   Sheet,
   SheetContent,
   Stepper,
-  ButtonLink,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { PlayerBar } from './music/PlayerBar'
-import { PlayerBarButton } from './music/PlayerBarButton'
 import { PlayerTransport } from './music/PlayerTransport'
 import { Switch } from '@piano/ui/primitives/switch'
 import { FieldRow } from './music/pickers/TempoForm'
@@ -77,7 +74,7 @@ it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', asyn
   await show(
     width,
     <PlayerBar label="Song" form="phone">
-      <PlayerBarButton label="View" icon={Eye} />
+      <Button label="View" icon={Eye} />
       <PlayerTransport
         playback={{
           playing: false,
@@ -88,10 +85,10 @@ it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', asyn
           onPlay: nothing,
           onLoop: nothing,
         }}
-        options={<PlayerBarButton label="Options" icon={Volume2} />}
+        options={<Button label="Options" icon={Volume2} />}
       />
-      <PlayerBarButton label="Keys" icon={Piano} end />
-      <PlayerBarButton label="Menu" icon={Menu} />
+      <Button label="Keys" icon={Piano} className="ms-auto" />
+      <Button label="Menu" icon={Menu} />
     </PlayerBar>,
   )
   expect(outside(width)).toEqual([])
@@ -102,14 +99,18 @@ it.each(WIDTHS)('keeps the action bar on a screen %i px wide', async (width) => 
     width,
     <ActionBarHost>
       <ActionBar label="Playback">
-        <ActionBarButton label="Tempo" caption="Уд/мин" picture={72} />
-        <ActionBarPlay
+        <Button label="Tempo" icon={<span>{72}</span>}>
+          Уд/мин
+        </Button>
+        <PlayButton
           label="Играть гамму"
           playing={false}
           onPlay={nothing}
           menu={{ label: 'How', actions: [{ key: 'up', label: 'Вверх', onSelect: nothing }] }}
         />
-        <ActionBarButton label="Hands" caption="Руки" icon={Piano} />
+        <Button label="Hands" icon={Piano}>
+          Руки
+        </Button>
       </ActionBar>
     </ActionBarHost>,
   )
@@ -234,7 +235,7 @@ it('writes a menu action out in full when letters are twice as big', async () =>
     LETTERS_TWICE_AS_BIG,
     <ActionMenu
       label="More"
-      button={<Button variant="outline">More</Button>}
+      button={<Button tone="outline">More</Button>}
       actions={[
         { key: 'add', label: 'Добавить в избранное', icon: Moon, onSelect: nothing },
         { key: 'edit', label: 'Редактировать ноты', icon: Moon, onSelect: nothing },
@@ -295,7 +296,9 @@ it('keeps a long action on the screen when letters are twice as big', async () =
     LETTERS_TWICE_AS_BIG,
     <ActionBarHost>
       <ActionBar label="Review">
-        <ActionBarButton emphasis="main" label="Review the missed ones" icon={Moon} />
+        <Button tone="primary" icon={Moon}>
+          Review the missed ones
+        </Button>
       </ActionBar>
     </ActionBarHost>,
   )
@@ -337,9 +340,9 @@ it('wraps a long title inside its button', async () => {
   await page.viewport(320, HEIGHT)
   await render(
     <div className="px-gutter">
-      <ButtonLink size="wide" render={<a href="/" />}>
+      <Button wide render={<a href="/" />}>
         Начать: Как ориентироваться на клавиатуре
-      </ButtonLink>
+      </Button>
     </div>,
   )
   const link = page.getByRole('link').element()

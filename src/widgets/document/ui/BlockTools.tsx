@@ -13,8 +13,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, Button } from '@piano/ui'
 import { blockStart, fixedBlocks, moveBlockTo, selectedBlock } from '../model/doc-blocks'
 import { nodeName } from './block-names'
 import { blockActions } from './menus'
@@ -118,12 +117,11 @@ export function BlockTools({
           )
         : null}
       <Button
-        variant="tool"
-        size="icon"
+        tone="ghost"
         draggable={node !== null}
         disabled={node === null}
-        aria-label={t('edit.doc.move')}
-        title={t('edit.doc.move')}
+        icon={GripVertical}
+        label={t('edit.doc.move')}
         className="shrink-0 cursor-grab touch-none active:cursor-grabbing"
         onPointerDown={fingerDown}
         onPointerMove={fingerMove}
@@ -134,38 +132,31 @@ export function BlockTools({
         }}
         onDragStart={(event) => startDrag(editor, index, event)}
         onDragEnd={() => endDrag(editor)}
-      >
-        <GripVertical aria-hidden />
-      </Button>
+      />
       {node ? (
         <ActionMenu
           label={t('edit.doc.blockMenu', { name })}
           button={
             <Button
-              variant="tool"
-              size="icon"
-              aria-label={t('edit.doc.blockMenu', { name })}
+              tone="ghost"
+              icon={Ellipsis}
+              label={t('edit.doc.blockMenu', { name })}
               title={t('edit.doc.block')}
               className="shrink-0"
               onMouseDown={(event) => event.preventDefault()}
               onPointerDown={() => selectBlock(editor, index)}
-            >
-              <Ellipsis aria-hidden />
-            </Button>
+            />
           }
           actions={blockActions(editor, index, t, styleBlock)}
         />
       ) : (
         <Button
-          variant="tool"
-          size="icon"
+          tone="ghost"
           disabled
-          aria-label={t('edit.doc.block')}
-          title={t('edit.doc.block')}
+          icon={Ellipsis}
+          label={t('edit.doc.block')}
           className="shrink-0"
-        >
-          <Ellipsis aria-hidden />
-        </Button>
+        />
       )}
     </>
   )

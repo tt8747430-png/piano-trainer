@@ -3,8 +3,7 @@ import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { queryMatcher } from '@piano/ui/lib'
-import { Avatar, OpensPageChevron, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Avatar, Button, Row, StatusMessage } from '@piano/ui'
 
 interface Person {
   readonly name: string
@@ -48,7 +47,7 @@ export function ExplorePeople({
         description={wanted ? undefined : t('explore.noPeopleYetLine')}
         action={
           wanted ? (
-            <Button size="lg" variant="outline" onClick={onClear}>
+            <Button tone="outline" onClick={onClear} size="large">
               {t('explore.clear')}
             </Button>
           ) : undefined
@@ -58,29 +57,28 @@ export function ExplorePeople({
   return (
     <ul aria-label={t('explore.people')} className="grid items-start gap-3 lg:grid-cols-2">
       {people.map((person) => (
-        <li key={person.name} className="min-w-0">
-          <Link
-            to="/songs"
-            search={(was) => ({
-              ...was,
-              kind: 'songs',
-              cat: 'all',
-              q: '',
-              key: 'any',
-              by: person.name,
-            })}
-            replace
-            className="card flex min-h-18 items-center gap-4 py-3 pr-3 pl-3.5 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-          >
-            <Avatar name={person.name} picture={person.picture} size="person" />
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-lg font-semibold">{person.name}</span>
-              <span className="text-sm text-muted-foreground">
-                {t('explore.songCount', { count: person.songs })}
-              </span>
-            </span>
-            <OpensPageChevron />
-          </Link>
+        <li key={person.name} className="card min-w-0">
+          <Row
+            as="link"
+            size="place"
+            title={person.name}
+            detail={t('explore.songCount', { count: person.songs })}
+            lead={<Avatar name={person.name} picture={person.picture} size="person" />}
+            render={
+              <Link
+                to="/songs"
+                search={(was) => ({
+                  ...was,
+                  kind: 'songs',
+                  cat: 'all',
+                  q: '',
+                  key: 'any',
+                  by: person.name,
+                })}
+                replace
+              />
+            }
+          />
         </li>
       ))}
     </ul>

@@ -28,7 +28,9 @@ export type Control = Base &
   )
 
 const NOT_SHOWN = /^(id|key|screen|setting|describedBy|autoFocus)$|className$/i
-const PICKED_FROM: Readonly<Record<string, string>> = { value: 'options', sort: 'sorts' }
+const PICKED_FROM: Readonly<Record<string, string>> = { value: 'options' }
+const PLAIN: readonly unknown[] = ['default', 'auto']
+export const isPlain = (value: unknown) => PLAIN.includes(value)
 const ORDER = ['choice', 'switch', 'text', 'number'] as const
 
 export function presetValue(preset: string | undefined): Value {
@@ -52,7 +54,8 @@ function offered(name: string, props: Readonly<Record<string, unknown>>) {
 
 function controlOf(option: OptionShape, given: unknown): Control | undefined {
   const { name, type, required, preset, values } = option
-  const value = given ?? presetValue(preset)
+  const settled = presetValue(preset) ?? values?.find(isPlain)
+  const value = given ?? settled
   if (values && (values.length > 1 || !required))
     return {
       kind: 'choice',
@@ -61,7 +64,7 @@ function controlOf(option: OptionShape, given: unknown): Control | undefined {
         ? values.toSorted((a, b) => Number(a) - Number(b))
         : values,
       value: values.find((each) => each === value),
-      optional: !required && presetValue(preset) === undefined && given === undefined,
+      optional: !required && settled === undefined && given === undefined,
     }
   if (type === 'boolean') return { kind: 'switch', name, value: value === true }
   if (type === 'number')

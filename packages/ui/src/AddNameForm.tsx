@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from './primitives/button'
-import { Input } from './primitives/input'
+import { Button } from './Button'
+import { TextField } from './TextField'
 
 export function AddNameForm({ label, onAdd }: { label: string; onAdd: (name: string) => void }) {
   const { t } = useTranslation('common')
@@ -17,22 +17,18 @@ export function AddNameForm({ label, onAdd }: { label: string; onAdd: (name: str
         setName('')
       }}
     >
-      <Input
-        aria-label={label}
+      <TextField
+        label={label}
+        labelHidden
         placeholder={label}
         value={name}
         maxLength={40}
         autoCapitalize="words"
         enterKeyHint="done"
-        onChange={(event) => setName(event.target.value)}
-        className="h-12 min-w-0 flex-1 rounded-card bg-card px-4 text-base"
+        onChange={setName}
+        className="flex-1"
       />
-      <Button
-        type="submit"
-        variant="secondary"
-        disabled={!typed}
-        className="h-12 rounded-control px-4"
-      >
+      <Button type="submit" tone="outline" size="large" disabled={!typed}>
         {t('add')}
       </Button>
     </form>

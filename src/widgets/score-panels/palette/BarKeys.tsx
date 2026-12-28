@@ -1,4 +1,5 @@
-import { StrokeIcon, Picker, Stepper } from '@piano/ui'
+import { Picker, Stepper, Button } from '@piano/ui'
+import { StrokeIcon } from './StrokeIcon'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -21,7 +22,6 @@ import { BarIcon, type BarKeyEdit } from './palette-icons'
 import { CommandKey, KeyGrid, PaletteKey, FoldingPaletteGroup, PopoverKey } from './palette-keys'
 import { RecentTools } from './palette-form'
 import { BAR_NUMBERS } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 
@@ -78,7 +78,7 @@ function InsertBarsForm() {
           increase={t('bars.moreInserted')}
         />
       </div>
-      <Button variant="quiet" className="lg:h-10" disabled={total >= MOST_BARS} onClick={insert}>
+      <Button tone="quiet" disabled={total >= MOST_BARS} onClick={insert}>
         {t('bars.insertButton')}
       </Button>
     </div>

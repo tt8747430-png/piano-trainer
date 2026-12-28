@@ -1,7 +1,6 @@
 import { Link2, Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DragHandle, ResizeGrip, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
-import { Toggle } from '@piano/ui/primitives/toggle'
+import { DragHandle, ResizeHandle, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 export function Tools() {
@@ -11,56 +10,17 @@ export function Tools() {
       <Specimen name="Toolbar">
         <Live start={true}>
           {(looped, set) => (
-            <Toolbar label={t('words.practice')} className="flex gap-1">
+            <Toolbar label={t('words.practice')} className="flex items-center gap-1">
               <ToolButton label={t('words.loop')} pressed={looped} onClick={() => set(!looped)}>
                 <Repeat aria-hidden className="size-5" />
               </ToolButton>
+              <ToolSeparator />
               <ToolButton label={t('words.tie')} disabled reason={t('words.tieReason')}>
                 <Link2 aria-hidden className="size-5" />
               </ToolButton>
             </Toolbar>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="ToolSeparator">
-        <Show>
-          <div className="flex items-center">
-            <Repeat aria-hidden className="size-5" />
-            <ToolSeparator />
-            <Link2 aria-hidden className="size-5" />
-          </div>
-        </Show>
-      </Specimen>
-      <Specimen name="Toggle">
-        <Live start={true}>
-          {(on, set) => (
-            <Toggle pressed={on} onPressedChange={set}>
-              {t('words.loop')}
-            </Toggle>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="ResizeGrip">
-        <Live start={240}>
-          {(width, set) => (
-            <div className="flex h-24 border border-border" style={{ width }}>
-              <div className="flex-1" />
-              <ResizeGrip
-                orientation="vertical"
-                label={t('words.width')}
-                value={width}
-                min={160}
-                max={420}
-                onChange={set}
-              />
-            </div>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="DragHandle">
-        <Show>
-          <DragHandle label={t('words.move')} />
-        </Show>
       </Specimen>
       <Specimen name="ToolButton">
         <Live start={false}>
@@ -75,7 +35,7 @@ export function Tools() {
             <Link2 aria-hidden />
           </ToolButton>
         </Show>
-        <Live start={true}>
+        <Live start={true} title={t('shows.inPalette')}>
           {(pressed, set) => (
             <ToolButton
               size="palette"
@@ -89,7 +49,7 @@ export function Tools() {
             </ToolButton>
           )}
         </Live>
-        <Show>
+        <Show title={t('shows.withReason')}>
           <ToolButton
             size="palette"
             wording="reason"
@@ -100,6 +60,28 @@ export function Tools() {
           >
             <Link2 aria-hidden />
           </ToolButton>
+        </Show>
+      </Specimen>
+      <Specimen name="ResizeHandle">
+        <Live start={240}>
+          {(width, set) => (
+            <div className="flex h-24 border border-border" style={{ width }}>
+              <div className="flex-1" />
+              <ResizeHandle
+                orientation="vertical"
+                label={t('words.width')}
+                value={width}
+                min={160}
+                max={420}
+                onChange={set}
+              />
+            </div>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="DragHandle">
+        <Show>
+          <DragHandle label={t('words.move')} />
         </Show>
       </Specimen>
     </>

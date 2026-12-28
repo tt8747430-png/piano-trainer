@@ -1,9 +1,5 @@
 import { createContext } from 'react'
 
-export type ActionBarPlace = 'header' | 'foot' | 'side'
-
-export const ActionBarPlaceContext = createContext<ActionBarPlace>('foot')
-
 interface ActionBarSlots {
   readonly foot: HTMLElement | null
   readonly header: HTMLElement | null

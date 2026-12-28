@@ -304,9 +304,7 @@
     "az": "A–Z",
     "ungraded": "Not graded",
     "noMatch": "No patterns match",
-    "listen": "Listen to {{name}}",
-    "stop": "Stop {{name}}",
-    "reset": "Reset"
+    "listen": "Listen to {{name}}"
   },
   "inversion": {
     "own": "This pattern plays its own shapes."

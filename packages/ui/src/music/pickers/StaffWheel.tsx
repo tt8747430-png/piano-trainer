@@ -82,7 +82,7 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
         <span
           aria-hidden
           style={{ top: place === 'top' ? 10 : 130 - 86 }}
-          className="absolute inset-x-0 grid h-8 place-items-center font-score text-2xl leading-none font-bold text-foreground/30"
+          className="absolute inset-x-0 grid h-8 place-items-center font-score text-2xl leading-none font-semibold text-foreground/30"
         >
           {text(neighbour)}
         </span>

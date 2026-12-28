@@ -2,7 +2,7 @@ import { PageSection } from '@piano/ui'
 import { useCopy } from '@piano/ui/lib'
 import { tokens } from '@piano/tokens'
 import { useTranslation } from 'react-i18next'
-import { FAMILIES, ROLES_BY_GROUP, SCALES, type rampOf } from '../../model/colours'
+import { FAMILIES, ROLES_BY_JOB, SCALES, type rampOf } from '../../model/colours'
 
 const LINE_HEIGHT = '--line-height'
 const THEME = Object.entries(tokens.theme)
@@ -103,41 +103,55 @@ export function Colours() {
       </PageSection>
       <PageSection id="roles" title={t('parts.roles')}>
         <p className="-mt-4 max-w-prose text-muted-foreground">{t('rolesNote')}</p>
-        {ROLES_BY_GROUP.map(({ group, roles }) => (
-          <div key={group} className="flex flex-col gap-2">
-            <h3 className="text-base font-semibold">{t(`roleGroups.${group}`)}</h3>
-            <table className="w-full table-fixed text-start font-mono text-sm max-md:block">
-              <thead className="max-md:sr-only">
-                <tr className="border-b border-border font-sans text-muted-foreground *:py-2 *:pe-4 *:text-start *:font-medium">
-                  <th scope="col">{t('options.name')}</th>
-                  <th scope="col">{t('day')}</th>
-                  <th scope="col">{t('night')}</th>
-                </tr>
-              </thead>
-              <tbody className="max-md:block">
-                {roles.map((role) => (
-                  <tr
-                    key={role.name}
-                    className="border-b border-border *:py-2 *:pe-4 *:text-start *:align-middle *:wrap-anywhere max-md:grid max-md:grid-cols-2 max-md:py-2 max-md:*:py-1"
-                  >
-                    <th scope="row" className="font-semibold max-md:col-span-2">
-                      {role.name}
-                    </th>
-                    <td>
-                      <RolePaint {...role.day} />
-                    </td>
-                    <td>
-                      <RolePaint {...role.night} />
-                    </td>
+        <div className="flex flex-col">
+          {ROLES_BY_JOB.map(({ job, roles }, at) => (
+            <section
+              key={job}
+              className="grid gap-x-8 gap-y-4 border-t border-border py-6 md:grid-cols-[14rem_minmax(0,1fr)]"
+            >
+              <div className="flex flex-col gap-1">
+                <h3 className="text-base font-semibold">{t(`jobs.${job}.title`)}</h3>
+                <p className="text-sm text-pretty text-muted-foreground">{t(`jobs.${job}.use`)}</p>
+              </div>
+              <table className="w-full table-fixed self-start text-start font-mono text-sm max-md:block">
+                <thead className={at === 0 ? 'max-md:sr-only' : 'sr-only'}>
+                  <tr className="font-sans text-muted-foreground *:pe-4 *:pb-2 *:text-start *:font-medium">
+                    <th scope="col">{t('options.name')}</th>
+                    <th scope="col">{t('day')}</th>
+                    <th scope="col">{t('night')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ))}
+                </thead>
+                <tbody className="max-md:block">
+                  {roles.map((role) => (
+                    <tr
+                      key={role.name}
+                      className="*:py-1 *:pe-4 *:text-start *:align-middle *:wrap-anywhere max-md:grid max-md:grid-cols-2 max-md:py-2"
+                    >
+                      <th scope="row" className="font-semibold max-md:col-span-2">
+                        {role.name}
+                      </th>
+                      <td>
+                        <RolePaint {...role.day} />
+                      </td>
+                      <td>
+                        <RolePaint {...role.night} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          ))}
+        </div>
       </PageSection>
     </>
   )
+}
+
+function Use({ of }: { of: string }) {
+  const { t } = useTranslation('design')
+  const uses: Readonly<Record<string, string>> = t('uses', { returnObjects: true })
+  return <span className="font-sans text-sm text-pretty text-muted-foreground">{uses[of]}</span>
 }
 
 export function Type() {
@@ -157,11 +171,14 @@ export function Type() {
                   <span>{name}</span>
                   <span className="tabular-nums">{`${Number.parseFloat(value) * ROOT_PX} px`}</span>
                 </span>
-                <span
-                  className="min-w-0 font-semibold tracking-title text-balance"
-                  style={{ fontSize: value, lineHeight: LINE_HEIGHTS.get(name) }}
-                >
-                  {t('typeSample')}
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span
+                    className="font-semibold tracking-title text-balance"
+                    style={{ fontSize: value, lineHeight: LINE_HEIGHTS.get(name) }}
+                  >
+                    {t('typeSample')}
+                  </span>
+                  <Use of={name} />
                 </span>
               </li>
             ))}
@@ -197,15 +214,18 @@ export function Shape() {
   return (
     <>
       <PageSection id="corners" title={t('parts.corners')}>
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-5">
           {CORNERS.map(([name, value]) => (
             <li key={name} className="flex flex-col gap-3 font-mono text-sm">
               <span
                 aria-hidden
-                className="h-24 border-2 border-foreground bg-background"
+                className="aspect-square max-h-32 border-2 border-foreground bg-background"
                 style={{ borderRadius: value }}
               />
-              {name}
+              <span className="flex flex-col gap-1">
+                {name}
+                <Use of={name} />
+              </span>
             </li>
           ))}
         </ul>
@@ -219,23 +239,29 @@ export function Shape() {
                 className="h-24 rounded-card bg-card"
                 style={{ boxShadow: `var(--${name})` }}
               />
-              {name}
+              <span className="flex flex-col gap-1">
+                {name}
+                <Use of={name} />
+              </span>
             </li>
           ))}
         </ul>
       </PageSection>
       <PageSection id="layers" title={t('parts.layers')}>
         <p className="-mt-4 text-muted-foreground">{t('layersNote')}</p>
-        <ol className="flex flex-col ps-0">
+        <ol className="isolate flex flex-col ps-0">
           {named('z-index-')
             .toReversed()
             .map(([name, value], at) => (
               <li
                 key={name}
-                className="flex h-14 items-center justify-between rounded-control border border-border bg-card px-4 font-mono text-sm not-first:-mt-1"
-                style={{ marginInline: `${at * 1.25}rem` }}
+                className="relative flex min-h-16 items-center justify-between gap-4 rounded-control border border-border bg-card px-4 font-mono text-sm not-first:-mt-1"
+                style={{ marginInline: `${at * 1.25}rem`, zIndex: -at }}
               >
-                {name}
+                <span className="flex min-w-0 flex-col">
+                  {name}
+                  <Use of={name} />
+                </span>
                 <span className="tabular-nums">{value}</span>
               </li>
             ))}

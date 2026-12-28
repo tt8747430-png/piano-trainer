@@ -1,4 +1,3 @@
-import { PlayerBarButton } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import {
   CircleStar,
@@ -31,7 +30,7 @@ import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
-import type { MenuItem } from '@piano/ui'
+import { Button, type MenuItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -334,12 +333,15 @@ export function EditorPlayerBar({
       end={
         history ? (
           <>
-            <PlayerBarButton
+            <Button
               icon={Clock}
               label={t('player:history.open', { when: history.when })}
-              text={t('player:history.saved', { when: history.when })}
               onClick={history.open}
-            />
+            >
+              <span className="max-xl:hidden">
+                {t('player:history.saved', { when: history.when })}
+              </span>
+            </Button>
             {history.layer}
           </>
         ) : null

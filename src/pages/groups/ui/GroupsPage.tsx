@@ -7,13 +7,12 @@ import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import {
   Group,
   type MenuAction,
-  IconButton,
   Row,
   BackButton,
   ScreenHeader,
   ActionMenu,
+  Button,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 import { JoinLinkSheet } from './JoinLinkSheet'
@@ -42,15 +41,11 @@ export function GroupsPage() {
           signedIn ? (
             <>
               {laptop ? (
-                <Button variant="bar" onClick={() => setOpen('join')}>
+                <Button tone="outline" onClick={() => setOpen('join')}>
                   {t('groups.joinLink')}
                 </Button>
               ) : (
-                <IconButton
-                  label={t('groups.joinLink')}
-                  icon={Link2}
-                  onClick={() => setOpen('join')}
-                />
+                <Button label={t('groups.joinLink')} icon={Link2} onClick={() => setOpen('join')} />
               )}
               {ready ? (
                 <ActionMenu label={t('groups.new')} button="create" actions={making} />
@@ -69,10 +64,10 @@ export function GroupsPage() {
           onRetry={reload}
           actions={
             <>
-              <Button size="lg" variant="quiet" onClick={() => setOpen('join')}>
+              <Button tone="quiet" onClick={() => setOpen('join')} size="large">
                 {t('groups.joinLink')}
               </Button>
-              <Button size="lg" onClick={() => setOpen('new')}>
+              <Button onClick={() => setOpen('new')} size="large">
                 {t('groups.new')}
               </Button>
             </>

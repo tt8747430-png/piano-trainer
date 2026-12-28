@@ -10,8 +10,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-import { Button } from './primitives/button'
-import { IconButton } from './IconButton'
+import { Button } from './Button'
+import { ButtonPlaceContext } from './button-place'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { MenuSide } from './menu-side'
 import {
@@ -21,13 +21,14 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
-import { ROW_CONTROL } from './row-control'
 import { useRowFocus } from './use-row-focus'
 
 interface MenuEntry {
@@ -101,24 +102,33 @@ export function ActionMenu(menu: ActionMenuProps) {
   return <MenuFrom {...menu} button={menu.button} />
 }
 
-function MoreActions({ label, on = 'bar', className, ...menu }: MenuOptions & { label?: string }) {
+function MoreActions({ label, on, className, ...menu }: MenuOptions & { label?: string }) {
   const { t } = useTranslation('common')
   const rowFocus = useRowFocus()
+  const place = use(ButtonPlaceContext)
+  const inRow = on === 'row' || place === 'row'
   const name = label ?? t('more')
   const only = onlyAction(menu.actions)
-  const look =
-    on === 'row'
-      ? ({ variant: 'ghost', className: cn(ROW_CONTROL, className), ...rowFocus } as const)
-      : ({ variant: 'bar', className } as const)
-  if (only?.icon)
-    return <IconButton {...look} label={only.label} icon={only.icon} onClick={only.onSelect} />
+  const kept = inRow ? rowFocus : {}
   return (
-    <MenuFrom
-      align="end"
-      {...menu}
-      label={name}
-      button={<IconButton {...look} label={name} icon={Ellipsis} />}
-    />
+    <ButtonPlaceContext value={inRow ? 'row' : place}>
+      {only?.icon ? (
+        <Button
+          {...kept}
+          label={only.label}
+          icon={only.icon}
+          onClick={only.onSelect}
+          className={className}
+        />
+      ) : (
+        <MenuFrom
+          align="end"
+          {...menu}
+          label={name}
+          button={<Button {...kept} label={name} icon={Ellipsis} className={className} />}
+        />
+      )}
+    </ButtonPlaceContext>
   )
 }
 
@@ -131,18 +141,29 @@ function CreateActions({
   const laptop = useMediaQuery(LAPTOP)
   const only = onlyAction(menu.actions)
   const name = only?.label ?? label
-  const Icon = only?.icon ?? Plus
   const press = only ? { onClick: only.onSelect } : {}
   const button = laptop ? (
-    <Button variant={on === 'page' ? 'default' : 'bar'} className={className} {...press}>
-      <Icon aria-hidden data-icon="inline-start" />
+    <Button
+      tone={on === 'page' ? 'primary' : 'outline'}
+      icon={only?.icon ?? Plus}
+      className={className}
+      {...press}
+    >
       {name}
       {only ? null : <ChevronDown aria-hidden />}
     </Button>
   ) : (
-    <IconButton label={name} icon={Plus} className={className} {...press} />
+    <Button label={name} icon={Plus} className={className} {...press} />
   )
   return only ? button : <MenuFrom align="end" {...menu} label={name} button={button} />
+}
+
+const isChecked = (action: MenuItem) => 'checked' in action && action.checked !== undefined
+
+function chosenOf(entries: readonly MenuItem[]): string | null | undefined {
+  const choices = entries.filter(isChecked)
+  const on = choices.filter((action) => 'checked' in action && action.checked)
+  return choices.length > 1 && on.length <= 1 ? (on[0]?.key ?? null) : undefined
 }
 
 function MenuFrom({
@@ -158,7 +179,7 @@ function MenuFrom({
   const shown = shownOf(actions)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
-  const item = (action: MenuItem): ReactNode => {
+  const item = (action: MenuItem, oneOf = false): ReactNode => {
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
@@ -180,6 +201,18 @@ function MenuFrom({
             {grouped(action.items.filter((each) => !each.hidden))}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
+      )
+    if (action.checked !== undefined && oneOf)
+      return (
+        <DropdownMenuRadioItem
+          key={action.key}
+          value={action.key}
+          closeOnClick
+          className={cn(ITEM, 'pr-10')}
+          onClick={action.onSelect}
+        >
+          {face}
+        </DropdownMenuRadioItem>
       )
     return action.checked === undefined ? (
       <DropdownMenuItem
@@ -203,17 +236,25 @@ function MenuFrom({
     )
   }
   const grouped = (entries: readonly MenuItem[]): ReactNode =>
-    groupsOf(entries).map((group, at) => (
-      <Fragment key={`${group.name ?? ''}-${at}`}>
-        {at > 0 ? <DropdownMenuSeparator /> : null}
-        <DropdownMenuGroup>
-          {group.name && !group.actions[0]?.unnamed ? (
-            <DropdownMenuLabel className="px-4 pt-3 pb-1">{group.name}</DropdownMenuLabel>
-          ) : null}
-          {group.actions.map(item)}
-        </DropdownMenuGroup>
-      </Fragment>
-    ))
+    groupsOf(entries).map((group, at) => {
+      const chosen = chosenOf(group.actions)
+      const items = group.actions.map((action) => item(action, chosen !== undefined))
+      return (
+        <Fragment key={`${group.name ?? ''}-${at}`}>
+          {at > 0 ? <DropdownMenuSeparator /> : null}
+          <DropdownMenuGroup>
+            {group.name && !group.actions[0]?.unnamed ? (
+              <DropdownMenuLabel className="px-4 pt-3 pb-1">{group.name}</DropdownMenuLabel>
+            ) : null}
+            {chosen === undefined ? (
+              items
+            ) : (
+              <DropdownMenuRadioGroup value={chosen}>{items}</DropdownMenuRadioGroup>
+            )}
+          </DropdownMenuGroup>
+        </Fragment>
+      )
+    })
   const side = use(MenuSide)
   return (
     <DropdownMenu
@@ -252,7 +293,7 @@ function MenuFrom({
         {destructive.length > 0 ? (
           <>
             {kept.length > 0 ? <DropdownMenuSeparator /> : null}
-            <DropdownMenuGroup>{destructive.map(item)}</DropdownMenuGroup>
+            <DropdownMenuGroup>{destructive.map((action) => item(action))}</DropdownMenuGroup>
           </>
         ) : null}
       </DropdownMenuContent>

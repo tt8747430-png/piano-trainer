@@ -1,52 +1,18 @@
-import { Mic, MicVocal, Play } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Mic, MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings } from '@/entities/settings'
 import type { TrackId } from '@/features/playback'
-import { cn } from '@piano/ui/lib'
 import type { NoteHand } from '@piano/music/arrangement'
 import { midi } from '@piano/music'
 import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
-import { KeysIcon } from '@piano/ui'
+import { KeysIcon, PlayButton } from '@piano/ui'
 
 export function PartGlyph({ id }: { id: TrackId }) {
   const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon
   return (
     <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground large-text:hidden" />
-  )
-}
-
-export function PartToggle({
-  label,
-  on,
-  onPress,
-  children,
-}: {
-  label: string
-  on: boolean | 'mixed'
-  onPress: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={on}
-      onClick={onPress}
-      className={cn(
-        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-control',
-        on === 'mixed'
-          ? 'bg-chosen text-chosen-foreground'
-          : on
-            ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
-            : 'text-foreground hover:bg-muted',
-      )}
-    >
-      {children}
-    </button>
   )
 }
 
@@ -89,15 +55,5 @@ export function PartTest({ id, part }: { id: StaffId; part: string }) {
     )
   }
   const label = t('audio.test', { part })
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={test}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-foreground hover:bg-muted"
-    >
-      <Play aria-hidden className="size-[1.125rem]" strokeWidth={1.8} />
-    </button>
-  )
+  return <PlayButton label={label} playing={false} onPlay={test} />
 }

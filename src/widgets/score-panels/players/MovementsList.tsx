@@ -10,25 +10,25 @@ import {
   type FlowId,
 } from '@/entities/piece'
 import { type MovementEdit, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { Group, Row, type MenuAction, ActionMenu } from '@piano/ui'
-import { Input } from '@piano/ui/primitives/input'
+import { Group, Row, type MenuAction, ActionMenu, TextField } from '@piano/ui'
 
 function TitleField({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
   const { t } = useTranslation('editor')
   const [text, setText] = useState(title)
   return (
-    <Input
+    <TextField
       autoFocus
-      aria-label={t('movements.name')}
+      label={t('movements.name')}
+      labelHidden
       value={text}
       maxLength={FLOW_TITLE_MAX}
-      onChange={(event) => setText(event.target.value)}
+      onChange={setText}
       onBlur={() => onDone(text)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') onDone(text)
         if (event.key === 'Escape') onDone(null)
       }}
-      className="h-10 min-w-0 flex-1"
+      className="flex-1"
     />
   )
 }

@@ -56,19 +56,38 @@ export const rampOf = (family: string) =>
     }
   })
 
-const NOT_COLOURS = /^(radius|elevation|window|shade-|mark-wash)/
+const NOT_COLOURS = /^(elevation|window|mark-wash)/
 
-const ROLE_GROUPS = {
-  notation: /^(role|on-role|hand|roll|voice|print|played|slip|bar-on)/,
-  keys: /(^|-)key-/,
-  paints: /paint/,
-  app: /./,
+const JOBS = {
+  text: /^(muted-)?foreground$/,
+  surfaces: /^(background|card|popover)$/,
+  fills: /^muted(-strong)?$/,
+  lines: /^(border|input|ring)$/,
+  acts: /^primary/,
+  plays: /^play/,
+  chosen: /^chosen/,
+  link: /^link$/,
+  learned: /^success/,
+  warning: /^warning$/,
+  wrong: /^destructive/,
+  heart: /^heart$/,
+  inverse: /^inverse/,
+  tints: /^tint-/,
+  medals: /^medal-/,
+  track: /^track$/,
+  loop: /^loop$/,
+  scrim: /^scrim$/,
+  fixed: /^(ink|paper)$/,
+  chordTones: /^role-/,
+  hands: /^hand-/,
+  voices: /^voice-/,
+  keys: /^key-/,
 } as const
 
-export type RoleGroup = keyof typeof ROLE_GROUPS
+type RoleJob = keyof typeof JOBS
 
-const isRoleGroup = (value: string): value is RoleGroup => Object.hasOwn(ROLE_GROUPS, value)
-const ROLE_GROUP_IDS = Object.keys(ROLE_GROUPS).filter(isRoleGroup)
+const isRoleJob = (value: string): value is RoleJob => Object.hasOwn(JOBS, value)
+const JOB_IDS = Object.keys(JOBS).filter(isRoleJob)
 
 const night: Readonly<Record<string, string>> = tokens.night
 const plain = (value: string) => value.replace(/var\(--([\w-]+)\)/g, '$1')
@@ -84,10 +103,17 @@ const ROLES = Object.entries(tokens.day)
     name,
     day: { from: plain(value), paint: paintOf(value, 'day') },
     night: { from: plain(night[name] ?? value), paint: paintOf(night[name] ?? value, 'night') },
-    group: ROLE_GROUP_IDS.find((id) => ROLE_GROUPS[id].test(name)) ?? 'app',
   }))
 
-export const ROLES_BY_GROUP = (['app', 'paints', 'notation', 'keys'] as const).map((group) => ({
-  group,
-  roles: ROLES.filter((role) => role.group === group),
+export const ROLES_WITHOUT_A_JOB = ROLES.filter(
+  ({ name }) => !JOB_IDS.some((job) => JOBS[job].test(name)),
+).map(({ name }) => name)
+
+const partsOf = (name: string) => name.split('-').length
+
+export const ROLES_BY_JOB = JOB_IDS.map((job) => ({
+  job,
+  roles: ROLES.filter(({ name }) => JOBS[job].test(name)).toSorted(
+    (a, b) => partsOf(a.name) - partsOf(b.name),
+  ),
 }))

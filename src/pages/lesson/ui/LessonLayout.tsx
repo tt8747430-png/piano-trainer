@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { type ReactElement, type ReactNode } from 'react'
@@ -8,7 +9,7 @@ import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/pr
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { sayUndo, ScreenHeader, type EditAction, PageTitle, SettingsButton } from '@piano/ui'
+import { sayUndo, ScreenHeader, type EditAction, Button } from '@piano/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
@@ -64,9 +65,11 @@ export function LessonLayout({
         title={title}
         back={back}
         settings={
-          <SettingsButton
+          <Button
+            icon={Settings}
             label={t('settings.open')}
             onClick={() => settingsWindow.onOpenChange(true)}
+            aria-haspopup="dialog"
           />
         }
         edit={edit}
@@ -91,7 +94,12 @@ export function LessonLayout({
             >
               {place}
             </nav>
-            <PageTitle>{unbroken(title)}</PageTitle>
+            <p
+              aria-hidden
+              className="text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:text-[2.25rem]/[1.15]"
+            >
+              {unbroken(title)}
+            </p>
             {summary ? (
               <p className="text-lg/normal text-pretty text-muted-foreground">{summary}</p>
             ) : null}

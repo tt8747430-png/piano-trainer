@@ -10,15 +10,7 @@ export interface DrawnChord {
   readonly notes: readonly SpelledNote[]
 }
 
-export function ChordDiagram({
-  chord,
-  muted = false,
-  className,
-}: {
-  chord: DrawnChord
-  muted?: boolean
-  className?: string
-}) {
+export function ChordDiagram({ chord, className }: { chord: DrawnChord; className?: string }) {
   const { t } = useTranslation('music')
   const spell = useNoteSpelling()
   const notes = chord.notes.map(spell).join(' ')
@@ -28,7 +20,6 @@ export function ChordDiagram({
       range={DIAGRAM_KEYS}
       ring={chord.ring ?? undefined}
       label={t('chordDiagram', { symbol: printedSymbol(chord.symbol), notes })}
-      muted={muted}
       className={className}
     />
   )

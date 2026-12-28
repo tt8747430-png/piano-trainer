@@ -4,8 +4,7 @@ import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
 import { chosenBars, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
-import { Row } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Row, Button } from '@piano/ui'
 
 const ownStaff = (player: Player): SingleStaff | undefined => {
   const [only, more] = playerStaves(player)
@@ -55,14 +54,11 @@ export function CueFields({
                   {t('layout.cues.one', { name, bars: barsOf(cue) })}
                 </span>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
-                  title={t('layout.cues.remove', { name, bars: barsOf(cue) })}
+                  tone="ghost"
+                  label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
+                  icon={Trash2}
                   onClick={() => onChange(cues.filter((each) => each !== cue))}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
+                />
               </li>
             )
           })}

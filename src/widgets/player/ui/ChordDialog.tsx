@@ -1,7 +1,16 @@
-import { Button } from '@piano/ui/primitives/button'
-import { Picker, Sheet, SheetContent, Stepper, TextField, Group, Row, IconButton } from '@piano/ui'
+import {
+  Picker,
+  Sheet,
+  SheetContent,
+  Stepper,
+  TextField,
+  Group,
+  Row,
+  Button,
+  PlayButton,
+} from '@piano/ui'
 import { ChordSymbol, NotePicker } from '@piano/ui/music'
-import { Copy, Play, Trash2 } from 'lucide-react'
+import { Copy, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNoteSpelling } from '@piano/ui/lib'
@@ -233,32 +242,39 @@ export function ChordDialog({
               <ul className="grid grid-cols-4 gap-2">
                 {suggested.map((each) => (
                   <li key={chordSymbol(each)} className="flex min-w-0">
-                    <button
-                      type="button"
+                    <Button
+                      tone="outline"
                       onClick={() => take(each)}
-                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium line-out transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
+                      className="min-w-0 flex-1 px-1 text-lg"
                     >
                       <ChordSymbol symbol={printedChord(each)} />
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
             </Group>
             <div className="flex gap-2">
-              <IconButton
-                variant="destructive"
+              <Button
+                tone="destructive"
                 label={t('chordPlayer.chord.remove')}
                 icon={Trash2}
                 onClick={onRemove}
               />
-              <Button variant="quiet" className="min-w-0 flex-auto px-3" onClick={onDuplicate}>
-                <Copy aria-hidden className="size-5" />
+              <Button
+                tone="quiet"
+                icon={Copy}
+                className="min-w-0 flex-auto px-3"
+                onClick={onDuplicate}
+              >
                 <span className="truncate">{t('chordPlayer.chord.duplicate')}</span>
               </Button>
-              <Button variant="quiet" className="min-w-0 flex-auto px-3" onClick={onPlayFrom}>
-                <Play aria-hidden className="size-5 fill-current" />
-                <span className="truncate">{t('chordPlayer.chord.playFrom')}</span>
-              </Button>
+              <PlayButton
+                labelled
+                label={t('chordPlayer.chord.playFrom')}
+                playing={false}
+                onPlay={onPlayFrom}
+                className="h-auto min-h-11 min-w-0 flex-auto px-3 whitespace-normal"
+              />
             </div>
           </div>
         </SheetContent>

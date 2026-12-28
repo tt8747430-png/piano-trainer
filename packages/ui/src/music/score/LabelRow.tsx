@@ -8,7 +8,7 @@ import {
   type Meter,
   type TempoUnit,
 } from '@piano/music'
-import { UnitNote } from '../unit-note'
+import { MusicSign } from '../MusicSign'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
@@ -101,7 +101,7 @@ function partsOf(
                   <>
                     {tempoText ? <b>{tempoText} </b> : null}
                     {look === 'approx' ? 'c. ' : ''}
-                    <UnitNote unit={unit} /> = {tempoRange(tempo, tempoTo, unit, meter)}
+                    <MusicSign sign={{ note: unit }} /> = {tempoRange(tempo, tempoTo, unit, meter)}
                   </>
                 )}
               </span>,
@@ -271,7 +271,7 @@ export function LabelRow({
             aria-hidden
             data-slot="chord-symbol"
             className={cn(
-              'absolute font-[family-name:var(--chords-font,var(--font-score))] leading-none font-bold whitespace-nowrap',
+              'absolute font-[family-name:var(--chords-font,var(--font-score))] leading-none font-semibold whitespace-nowrap',
               look === 'hidden' && 'opacity-35',
               look === 'answer' && answersHidden && (hiddenShown ? 'opacity-35' : 'invisible'),
             )}

@@ -1,10 +1,9 @@
-import { PlayGlyph } from '@piano/ui/music'
-import { ChevronDown, ChevronUp, Minus, Square } from 'lucide-react'
+import { ChevronDown, ChevronUp, Minus } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
-import { Toolbar } from '@piano/ui'
+import { Toolbar, Button, PlayButton } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import type { ArrangerPanel } from '../model/use-arranger-play'
 
@@ -107,7 +106,7 @@ export function ArrangerStrip({
   wide?: boolean
   onSize(size: ArrangerSize): void
 }) {
-  const { t } = useTranslation(['practice', 'common'])
+  const { t } = useTranslation(['practice', 'common', 'music'])
   const section = panel.section
   const main = section === null ? null : mainOf(section)
   const status = panel.status
@@ -126,15 +125,9 @@ export function ArrangerStrip({
           )
   const retry =
     status?.state === 'no-device' || status?.state === 'denied' || status?.state === 'failed' ? (
-      <ToolbarItem>
-        <button
-          type="button"
-          onClick={panel.reconnect}
-          className="relative h-9 shrink-0 rounded-control bg-muted px-3.5 text-sm font-semibold transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:brightness-95"
-        >
-          {t('common:midi.retry')}
-        </button>
-      </ToolbarItem>
+      <Button tone="quiet" onClick={panel.reconnect}>
+        {t('common:midi.retry')}
+      </Button>
     ) : null
   const dot = (
     <span
@@ -146,18 +139,21 @@ export function ArrangerStrip({
     />
   )
   const startStop = (
-    <Lamp
+    <PlayButton
+      labelled
+      label={t('music:play')}
+      playing={panel.running}
+      onPlay={panel.toggle}
       disabled={!panel.playable}
-      on={panel.running}
-      label={t('chordPlayer.arranger.startStop')}
-      className="min-w-22 shrink-0"
-      onClick={panel.toggle}
     />
   )
   const minimize = (
-    <HeadButton label={t('chordPlayer.arranger.minimize')} onClick={() => onSize('minimized')}>
-      <Minus aria-hidden />
-    </HeadButton>
+    <Button
+      tone="ghost"
+      label={t('chordPlayer.arranger.minimize')}
+      icon={Minus}
+      onClick={() => onSize('minimized')}
+    />
   )
   const mainLamps = MAINS.map((each) => (
     <Lamp
@@ -176,16 +172,15 @@ export function ArrangerStrip({
       : device
     return (
       <div className="relative w-fit">
-        <button
-          type="button"
-          aria-label={t('chordPlayer.arranger.pillLabel', { name: named })}
+        <Button
+          tone="outline"
+          label={t('chordPlayer.arranger.pillLabel', { name: named })}
+          icon={dot}
           onClick={() => onSize('full')}
-          className="flex h-11 items-center gap-2 rounded-control docked pr-3 pl-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted [&_svg]:size-[18px]"
         >
-          {dot}
           {named}
           <ChevronUp aria-hidden />
-        </button>
+        </Button>
       </div>
     )
   }
@@ -203,19 +198,11 @@ export function ArrangerStrip({
         {place === 'header' ? null : wide ? (
           startStop
         ) : (
-          <Lamp
+          <PlayButton
+            label={t('music:play')}
+            playing={panel.running}
+            onPlay={panel.toggle}
             disabled={!panel.playable}
-            on={panel.running}
-            label={
-              panel.running ? (
-                <Square aria-hidden className="fill-current" strokeWidth={0} />
-              ) : (
-                <PlayGlyph playing={false} />
-              )
-            }
-            spoken={t('chordPlayer.arranger.startStop')}
-            className="grid w-11 shrink-0 place-items-center [&_svg]:size-4.5"
-            onClick={panel.toggle}
           />
         )}
         <div
@@ -226,9 +213,12 @@ export function ArrangerStrip({
           {mainLamps}
         </div>
         <div className="ml-auto flex shrink-0">
-          <HeadButton label={t('chordPlayer.arranger.full')} onClick={() => onSize('full')}>
-            <ChevronUp aria-hidden />
-          </HeadButton>
+          <Button
+            tone="ghost"
+            label={t('chordPlayer.arranger.full')}
+            icon={ChevronUp}
+            onClick={() => onSize('full')}
+          />
           {wide ? null : minimize}
         </div>
       </Toolbar>
@@ -280,9 +270,12 @@ export function ArrangerStrip({
         {startStop}
         {place === 'panel' ? null : (
           <>
-            <HeadButton label={t('chordPlayer.arranger.compact')} onClick={() => onSize('compact')}>
-              <ChevronDown aria-hidden />
-            </HeadButton>
+            <Button
+              tone="ghost"
+              label={t('chordPlayer.arranger.compact')}
+              icon={ChevronDown}
+              onClick={() => onSize('compact')}
+            />
             {minimize}
           </>
         )}
@@ -312,29 +305,5 @@ export function ArrangerStrip({
         </>
       )}
     </Toolbar>
-  )
-}
-
-function HeadButton({
-  label,
-  onClick,
-  children,
-}: {
-  label: string
-  onClick(): void
-  children: ReactNode
-}) {
-  return (
-    <ToolbarItem>
-      <button
-        type="button"
-        aria-label={label}
-        title={label}
-        onClick={onClick}
-        className="-my-0.5 grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
-      >
-        {children}
-      </button>
-    </ToolbarItem>
   )
 }

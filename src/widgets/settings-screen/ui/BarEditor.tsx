@@ -14,41 +14,44 @@ import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { DragHandle, Group, placeIn, Row, useDragWords } from '@piano/ui'
+import { Button, DragHandle, Group, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,
   label,
-  disabled,
-  title,
+  reason,
+  disabled = false,
   onClick,
 }: {
   kind: 'remove' | 'add'
   label: string
-  disabled: boolean
-  title?: string | undefined
+  reason?: string | undefined
+  disabled?: boolean
   onClick: () => void
 }) {
   const Icon = kind === 'remove' ? Minus : Plus
+  const off = disabled || reason !== undefined
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={title}
+    <Button
+      tone="ghost"
+      label={label}
       disabled={disabled}
+      {...(reason === undefined ? {} : { reason })}
       onClick={onClick}
-      className="grid size-11 flex-none place-items-center disabled:opacity-50"
-    >
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-5.5 place-items-center rounded-full text-white',
-          kind === 'remove' ? 'bg-destructive' : 'bg-primary',
-        )}
-      >
-        <Icon className="size-3.5" strokeWidth={3} />
-      </span>
-    </button>
+      icon={
+        <span
+          className={cn(
+            'grid size-6 place-items-center rounded-full',
+            kind === 'remove'
+              ? 'bg-destructive text-destructive-foreground'
+              : 'bg-primary text-primary-foreground',
+            off && 'opacity-50',
+          )}
+        >
+          <Icon className="size-3.5" strokeWidth={3} />
+        </span>
+      }
+    />
   )
 }
 
@@ -112,8 +115,7 @@ function OnRow({
       <EditMark
         kind="remove"
         label={t('bars.remove', { action: label })}
-        title={canRemove ? undefined : t('bars.keepOne')}
-        disabled={!canRemove}
+        reason={canRemove ? undefined : t('bars.keepOne')}
         onClick={onRemove}
       />
       <ActionFace action={action} label={label} />

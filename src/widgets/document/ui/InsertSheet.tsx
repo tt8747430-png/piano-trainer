@@ -5,15 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
 import { LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
 import {
+  Button,
+  Group,
   ReservedHeight,
+  Row,
   SearchField,
   Sheet,
   SheetContent,
   type MenuAction,
   StatusMessage,
-  IconTile,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { insertActions } from './menus'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
@@ -35,11 +36,12 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
   return (
     <>
       <Button
-        className="shrink-0 bg-foreground px-4 text-sm text-background hover:brightness-110"
+        tone="outline"
+        icon={Plus}
+        className="shrink-0"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setOpen(true)}
       >
-        <Plus data-icon="inline-start" aria-hidden />
         {t('edit.doc.insert')}
       </Button>
       <Sheet
@@ -70,30 +72,20 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
                 />
               ) : (
                 groups.map((group) => (
-                  <section key={group.name} aria-label={group.name} className="flex flex-col gap-2">
-                    <h3 className="section-label ms-4">{group.name}</h3>
-                    <ul className="overflow-hidden rounded-card bg-card">
-                      {group.actions.map((action) => (
-                        <li
-                          key={action.key}
-                          className="[&+&]:shadow-[inset_0_1px_0_var(--color-muted)]"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setOpen(false)
-                              setQuery('')
-                              action.onSelect()
-                            }}
-                            className="flex min-h-13 w-full items-center gap-3 px-4 py-1 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
-                          >
-                            {action.icon ? <IconTile icon={action.icon} size="medium" /> : null}
-                            <span className="min-w-0 flex-1">{action.label}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
+                  <Group key={group.name} tag="h3" title={group.name}>
+                    {group.actions.map((action) => (
+                      <Row
+                        key={action.key}
+                        icon={action.icon ?? Plus}
+                        title={action.label}
+                        onClick={() => {
+                          setOpen(false)
+                          setQuery('')
+                          action.onSelect()
+                        }}
+                      />
+                    ))}
+                  </Group>
                 ))
               )}
             </ReservedHeight>

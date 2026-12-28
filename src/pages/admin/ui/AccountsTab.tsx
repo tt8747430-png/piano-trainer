@@ -1,4 +1,4 @@
-import { Avatar, StatusMessage } from '@piano/ui'
+import { Avatar, StatusMessage, Choice, ConfirmDialog, Group, SearchField, Button } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -6,11 +6,9 @@ import { useTranslation } from 'react-i18next'
 import type { AdminAccount } from '@/shared/api/admin'
 import type { AccountRole } from '@/shared/api/auth'
 import { useAdmin } from '@/shared/lib/admin'
-import { Choice, ConfirmDialog, Group, SearchField } from '@piano/ui'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { dateSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
-import { Button } from '@piano/ui/primitives/button'
 import { nameOf } from '../model/name-of'
 
 const VISITS = createVisitMemory<readonly AdminAccount[]>()
@@ -53,7 +51,7 @@ export function AccountsTab() {
                 title={t('accounts.noneFor', { query: query.trim() })}
                 description={t('accounts.noneLine')}
                 action={
-                  <Button size="lg" variant="outline" onClick={() => setQuery('')}>
+                  <Button tone="outline" onClick={() => setQuery('')} size="large">
                     {t('accounts.clear')}
                   </Button>
                 }

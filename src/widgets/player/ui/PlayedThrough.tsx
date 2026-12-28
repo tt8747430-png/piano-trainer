@@ -3,8 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { BarRange } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 import { printedBarNumber, tempoWord, tempoWordText } from '@piano/music'
-import { Sheet, SheetContent } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Sheet, SheetContent, Button } from '@piano/ui'
 
 const GROUP = 4
 
@@ -133,7 +132,7 @@ export function PlayedThrough({
                   className={cn(
                     'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
                     ringed
-                      ? 'bg-chosen ring-2 ring-chosen-edge'
+                      ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
                       : 'bg-card ring-1 ring-border hover:bg-muted',
                   )}
                 >
@@ -168,15 +167,15 @@ export function PlayedThrough({
           </div>
           <div className="flex flex-col gap-2 pt-1">
             {weak ? (
-              <Button size="lg" onClick={close(() => onPractise(weak))}>
+              <Button size="large" onClick={close(() => onPractise(weak))}>
                 {range(weak)}
               </Button>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
-              <Button size="lg" variant={weak ? 'outline' : 'default'} onClick={close(onAgain)}>
+              <Button size="large" tone={weak ? 'outline' : 'primary'} onClick={close(onAgain)}>
                 {t('done.again')}
               </Button>
-              <Button size="lg" variant="outline" onClick={close(onTryPlay)}>
+              <Button size="large" tone="outline" onClick={close(onTryPlay)}>
                 {t('done.tryPlay')}
               </Button>
             </div>

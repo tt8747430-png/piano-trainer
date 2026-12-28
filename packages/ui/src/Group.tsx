@@ -1,12 +1,12 @@
 import { Collapsible } from '@base-ui/react/collapsible'
-import type { LucideIcon } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { useId, type ReactElement, type ReactNode } from 'react'
+import { Button } from './Button'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
-import { FoldChevron } from './FoldSection'
+import { FoldChevron } from './FoldChevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
-import type { RowSize } from './Row'
 import { Surface, type RowSurface } from './row-surface'
 
 export interface Fold {
@@ -14,7 +14,11 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'fill' | 'framed' | 'bare' | 'panel' | 'band'
+export type GroupSurface = 'card' | 'fill' | 'bare' | 'panel' | 'band' | 'columns'
+
+export type GroupAction =
+  | { readonly label: string; readonly onClick: () => void; readonly render?: undefined }
+  | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 
 const HEADING = {
   section: 'font-sans text-xl leading-6 font-semibold',
@@ -25,19 +29,36 @@ const HEADING = {
 const BODY: Record<GroupSurface, string> = {
   card: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-hairline',
   fill: 'flex flex-col overflow-hidden rounded-card bg-muted has-focus-visible:overflow-visible rows-line',
-  framed: 'flex flex-col gap-3',
   bare: 'flex flex-col gap-3',
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
   band: '-mx-3 flex flex-col rows-line',
+  columns:
+    'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-hairline lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(19rem,calc((100%-4.5rem)/4)),1fr))] lg:gap-x-6',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
   card: 'card',
   fill: 'fill',
-  framed: 'page',
   bare: 'page',
   panel: 'panel',
   band: 'band',
+  columns: 'columns',
+}
+
+const isAction = (action: ReactNode | GroupAction): action is GroupAction =>
+  typeof action === 'object' && action !== null && 'label' in action
+
+function HeadAction({ label, onClick, render }: GroupAction) {
+  const look = { tone: 'link', className: '-my-2.5 -me-1 px-1' } as const
+  return render ? (
+    <Button {...look} render={render}>
+      {label}
+    </Button>
+  ) : (
+    <Button {...look} onClick={onClick}>
+      {label}
+    </Button>
+  )
 }
 
 export function Group({
@@ -46,46 +67,43 @@ export function Group({
   info,
   level = 'list',
   tag = 'h2',
-  action,
+  action: given,
+  more,
   footnote,
   tone,
   surface: asked = 'card',
   list = false,
   loading,
   loadingRows = 3,
-  size = 'place',
   fold,
   count,
   value,
-  icon: Icon,
   setting,
-  ruled = false,
   className,
   children,
 }: {
-  title?: string | undefined
+  title?: ReactNode
   label?: string | undefined
   info?: ReactNode
   level?: keyof typeof HEADING
   tag?: 'h2' | 'h3' | 'h4'
-  action?: ReactNode
+  action?: ReactNode | GroupAction
+  more?: { readonly label: string; readonly onClick: () => void } | undefined
   footnote?: ReactNode
   tone?: 'danger'
   surface?: GroupSurface
   list?: boolean
   loading?: string | undefined
   loadingRows?: number
-  size?: RowSize
   fold?: Fold | undefined
   count?: number | string | undefined
   value?: string | undefined
-  icon?: LucideIcon | undefined
   setting?: string | undefined
-  ruled?: boolean
   className?: string
   children?: ReactNode
 }) {
   const headingId = useId()
+  const action = isAction(given) ? <HeadAction {...given} /> : given
   const laptop = useMediaQuery(LAPTOP)
   const surface = asked === 'panel' && !laptop ? 'card' : asked
   const Heading = tag
@@ -93,7 +111,7 @@ export function Group({
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
     <div className="shown-late card overflow-hidden">
-      <LoadingRows label={loading} rows={loadingRows} size={size} />
+      <LoadingRows label={loading} rows={loadingRows} />
     </div>
   ) : children === undefined ? null : (
     <Body
@@ -114,9 +132,18 @@ export function Group({
       {footnote}
     </p>
   ) : null
+  const rest = more ? (
+    <Button tone="link" className="self-start px-1 tabular-nums" onClick={more.onClick}>
+      {more.label}
+      <ChevronRight aria-hidden />
+    </Button>
+  ) : null
   const tip =
     info && title ? (
-      <InfoTip name={title} className={action ? undefined : 'ms-auto'}>
+      <InfoTip
+        name={typeof title === 'string' ? title : (label ?? '')}
+        className={action ? undefined : 'ms-auto'}
+      >
         {info}
       </InfoTip>
     ) : null
@@ -124,11 +151,9 @@ export function Group({
     'flex flex-col',
     level === 'row' ? 'px-4 has-data-panel-open:pb-4' : 'gap-2',
     tone === 'danger' && 'mt-6',
-    ruled && 'not-first:border-t has-data-panel-open:pb-6',
     className,
   )
   if (fold && title) {
-    const split = Boolean(value || Icon)
     return (
       <Collapsible.Root
         open={fold.open}
@@ -146,16 +171,13 @@ export function Group({
             className={cn('min-w-0 flex-1 large-text:flex-auto', HEADING[level])}
           >
             <Collapsible.Trigger className="group/fold -mx-2 flex min-h-12 w-[calc(100%+--spacing(4))] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
-              {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
-              {split ? (
+              {value ? (
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
                   <span className="max-w-full grow">{title}</span>
                   {extras}
-                  {value ? (
-                    <span className="max-w-full truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
-                      {value}
-                    </span>
-                  ) : null}
+                  <span className="max-w-full truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
+                    {value}
+                  </span>
                 </span>
               ) : (
                 <>
@@ -176,6 +198,7 @@ export function Group({
           className="flex flex-col gap-3 transition-[opacity,translate] duration-quick ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
         >
           {body}
+          {rest}
           {foot}
         </Collapsible.Panel>
       </Collapsible.Root>
@@ -208,6 +231,7 @@ export function Group({
         </div>
       ) : null}
       {body}
+      {rest}
       {foot}
     </Root>
   )

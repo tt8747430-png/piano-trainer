@@ -1,9 +1,8 @@
-import { Play } from 'lucide-react'
 import { useKeyName } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { numeralChord, parseNumerals, printedChord, type Key, type KeyWalk } from '@piano/music'
-import { Group, Row, IconTile } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import type { InPlayer } from '../model/progressions-view'
 import { walkPreview } from '../model/walk-preview'
 
@@ -27,7 +26,7 @@ export function ProgressionPractice({ musicKey, inPlayer }: { musicKey: Key; inP
         <Row
           as="link"
           size="place"
-          lead={<IconTile icon={Play} paint="yellow" size="medium" />}
+          plays
           title={t('practice:progressions.inKeyRow', { key: keyName(musicKey) })}
           detail={t('practice:progressions.roundAndRound', { chords: chords.join(' ') })}
           render={<Link to="/play/progression" search={inPlayer} />}
@@ -38,7 +37,7 @@ export function ProgressionPractice({ musicKey, inPlayer }: { musicKey: Key; inP
           <Row
             as="link"
             size="place"
-            lead={<IconTile icon={Play} paint="yellow" size="medium" />}
+            plays
             title={t(`player:keyWalk.${walk}`)}
             detail={walkPreview(numerals, musicKey, walk, size)}
             render={<Link to="/play/progression" search={{ ...inPlayer, walk }} />}

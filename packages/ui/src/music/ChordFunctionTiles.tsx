@@ -1,47 +1,43 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { printedSymbol, type RoleOf } from '@piano/music'
+import { DecorativeText } from '../DecorativeText'
 import { PAINT } from '../paint'
+import { PlayButton } from '../PlayButton'
 import { ROLE_PAINT } from './role-paint'
 
-export function ChordFunctionTiles({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <ol aria-label={label} className="grid grid-cols-4 gap-x-2 gap-y-3">
-      {children}
-    </ol>
-  )
+export interface FunctionChord {
+  readonly numeral?: string | undefined
+  readonly chord?: string | undefined
+  readonly role: RoleOf
+  readonly label?: string | undefined
+  readonly move?: string | undefined
 }
 
-export function ChordFunctionTile({
-  numeral,
-  chord,
-  role,
+function PlayedTile({
+  chord: { numeral, chord, role, label, move },
   sounding,
-  label,
-  move,
-  onClick,
+  chosen,
+  onPlay,
 }: {
-  numeral?: string | undefined
-  chord: string
-  role: RoleOf
+  chord: FunctionChord
   sounding: boolean
-  label: string
-  move: string | undefined
-  onClick: () => void
+  chosen: boolean
+  onPlay: () => void
 }) {
-  const look = PAINT[ROLE_PAINT[role.role]]
   return (
-    <li className="flex min-w-0 flex-col items-center gap-2">
-      <button
-        type="button"
-        aria-label={label}
-        aria-pressed={sounding}
-        onClick={onClick}
+    <li
+      aria-current={chosen ? 'true' : undefined}
+      className="flex min-w-0 flex-col items-center gap-2"
+    >
+      <PlayButton
+        label={label ?? numeral ?? chord ?? ''}
+        playing={sounding}
+        onPlay={onPlay}
         className={cn(
-          'flex h-24 w-full flex-col items-center justify-center gap-1 rounded-card px-1 text-foreground lg:h-30',
-          look.fill,
-          sounding && 'ring-2 ring-foreground ring-inset',
+          'h-24 w-full gap-1 rounded-card px-1 lg:h-30',
+          !sounding && ['text-foreground', PAINT[ROLE_PAINT[role.role]].fill],
+          chosen && !sounding && 'ring-2 ring-chosen-edge ring-inset',
         )}
       >
         {numeral ? (
@@ -49,10 +45,12 @@ export function ChordFunctionTile({
             {printedSymbol(numeral)}
           </span>
         ) : null}
-        <span className="max-w-full truncate text-sm/[normal] font-bold">
-          {printedSymbol(chord)}
-        </span>
-      </button>
+        {chord ? (
+          <span className="max-w-full truncate text-sm/[normal] font-semibold">
+            {printedSymbol(chord)}
+          </span>
+        ) : null}
+      </PlayButton>
       <span className="min-h-3.5 max-w-full text-center text-xs text-balance leading-3.5 text-muted-foreground">
         {move}
       </span>
@@ -60,7 +58,67 @@ export function ChordFunctionTile({
   )
 }
 
-export function ChordFunctionLegend() {
+function StillTiles({ label, chords }: { label: string; chords: readonly FunctionChord[] }) {
+  return (
+    <span role="img" aria-label={label} className="flex flex-wrap gap-1">
+      {chords.map(({ numeral, chord, role }, at) => {
+        const look = PAINT[ROLE_PAINT[role.role]]
+        return (
+          <DecorativeText
+            key={at}
+            text={printedSymbol(numeral ?? chord ?? '')}
+            className={cn(
+              'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold',
+              look.fill,
+              look.ink,
+            )}
+          />
+        )
+      })}
+    </span>
+  )
+}
+
+export function ChordFunctionTiles({
+  label,
+  chords,
+  sounding = null,
+  chosen = null,
+  onPlay,
+  legend = false,
+}: {
+  label: string
+  chords: readonly FunctionChord[]
+  sounding?: number | null
+  chosen?: number | null
+  onPlay?: (place: number) => void
+  legend?: boolean
+}) {
+  const tiles = onPlay ? (
+    <ol aria-label={label} className="grid grid-cols-4 gap-x-2 gap-y-3">
+      {chords.map((chord, place) => (
+        <PlayedTile
+          key={place}
+          chord={chord}
+          sounding={place === sounding}
+          chosen={place === chosen}
+          onPlay={() => onPlay(place)}
+        />
+      ))}
+    </ol>
+  ) : (
+    <StillTiles label={label} chords={chords} />
+  )
+  if (!legend) return tiles
+  return (
+    <div className="flex flex-col gap-4">
+      {tiles}
+      <ChordFunctionLegend />
+    </div>
+  )
+}
+
+function ChordFunctionLegend() {
   const { t } = useTranslation('music')
   return (
     <div className="flex flex-wrap items-center gap-y-1 text-sm leading-natural text-muted-foreground">

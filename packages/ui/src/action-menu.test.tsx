@@ -97,3 +97,30 @@ it('hands the focus on after a question, too', async () => {
   await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
   await expect.element(page.getByRole('button', { name: 'Delete' })).toHaveFocus()
 })
+
+it('offers one of a group as radio items and a switch as a checkbox', async () => {
+  const chosen: string[] = []
+  await render(
+    <ActionMenu
+      label="Sort"
+      button={<button>Sort</button>}
+      actions={[
+        { key: 'title', label: 'Title', checked: true, onSelect: () => chosen.push('title') },
+        { key: 'played', label: 'Played', checked: false, onSelect: () => chosen.push('played') },
+        {
+          key: 'chords',
+          label: 'Chord symbols',
+          group: 'show',
+          unnamed: true,
+          checked: true,
+          onSelect: () => chosen.push('chords'),
+        },
+      ]}
+    />,
+  )
+  await page.getByRole('button', { name: 'Sort' }).click()
+  await expect.element(page.getByRole('menuitemradio', { name: 'Title' })).toBeChecked()
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Chord symbols' })).toBeChecked()
+  await page.getByRole('menuitemradio', { name: 'Played' }).click()
+  expect(chosen).toEqual(['played'])
+})

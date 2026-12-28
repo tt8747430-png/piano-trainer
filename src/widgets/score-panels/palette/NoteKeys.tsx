@@ -1,5 +1,4 @@
-import { SmuflGlyph } from '@piano/ui/smufl'
-import { TupletGlyph } from '@piano/ui/music'
+import { MusicSign } from '@piano/ui/music'
 import { type ReactNode, use, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -245,7 +244,7 @@ function MicrotoneKeys() {
       reason={t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'microtone', accidental: kind })}
     >
-      <SmuflGlyph names={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
+      <MusicSign sign={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
     </PaletteKey>
   ))
 }
@@ -714,7 +713,7 @@ export function NoteKeys() {
 export function TupletKey({ num }: { num: TupletCount }) {
   return (
     <CommandKey command={`score/tuplet-${num}`}>
-      <TupletGlyph num={num} />
+      <MusicSign sign={{ tuplet: num }} />
     </CommandKey>
   )
 }
@@ -730,10 +729,10 @@ export function TupletsKey({ upright = false }: { upright?: boolean }) {
         render={
           <PaletteKey label={label} pressed={on} {...(upright ? {} : { span: 'wide' as const })}>
             {upright ? (
-              <TupletGlyph num={compound ? 2 : 3} />
+              <MusicSign sign={{ tuplet: compound ? 2 : 3 }} />
             ) : (
               <span aria-hidden className="flex items-center gap-0.5">
-                <TupletGlyph num={compound ? 2 : 3} />
+                <MusicSign sign={{ tuplet: compound ? 2 : 3 }} />
                 <ChevronDown className="size-3.5!" strokeWidth={2.5} />
               </span>
             )}
@@ -885,7 +884,7 @@ export function GraceKey() {
       chosen={kind}
       onChoose={(each) => actions.dispatch({ type: 'graceKind', kind: each })}
     >
-      <SmuflGlyph names={GRACE_GLYPHS[kind]} />
+      <MusicSign sign={GRACE_GLYPHS[kind]} />
     </CornerKey>
   )
 }

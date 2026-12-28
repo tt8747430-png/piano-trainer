@@ -1,4 +1,4 @@
-import { useChordSizeOptions, RootChoice } from '@piano/ui/music'
+import { useChordSizeOptions, NotePicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@piano/music'
@@ -20,7 +20,8 @@ export function WalkSetup({
   return (
     <>
       <LabelledControl label={t('root')}>
-        <RootChoice
+        <NotePicker
+          look="open"
           label={t('root')}
           value={choice.root}
           onChange={(root) => onChange({ root: noteParam(root) })}

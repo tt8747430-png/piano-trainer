@@ -1,24 +1,14 @@
 import { note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
 import {
-  ClefSign,
   KeyPicker,
   KeysChecklist,
-  KeySignaturePicker,
   NotePicker,
-  PickerActions,
-  PickerCell,
-  PickerGrid,
-  RootChoice,
-  SignPicker,
   TempoForm,
-  TimeSignatureTiles,
-  TimeSignatureWheels,
-  UnitNote,
   type TempoValue,
-  type TimeSignatureValue,
+  type WrittenTime,
+  TimeSignaturePicker,
 } from '@piano/ui/music'
-import { Button } from '@piano/ui/primitives/button'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -27,7 +17,7 @@ const C_MAJOR: Key = { tonic: note('C'), minor: false }
 const KEYS: readonly Key[] = [C_MAJOR, { tonic: note('G'), minor: false }]
 const ROOT: SpelledNote = note('C')
 const TEMPO: TempoValue = { mark: 96, unit: '4', text: null }
-const TIME: TimeSignatureValue = { meter: '4/4', symbol: false }
+const TIME: WrittenTime = { meter: '4/4', symbol: false, hidden: false }
 const UNITS = ['4', '8', '4.', '2'] as const
 
 export function Pickers() {
@@ -36,10 +26,8 @@ export function Pickers() {
     <>
       <Specimen name="KeyPicker">
         <Live start={C_MAJOR}>{(value, set) => <KeyPicker value={value} onChange={set} />}</Live>
-      </Specimen>
-      <Specimen name="KeySignaturePicker">
-        <Live start={C_MAJOR} wide>
-          {(value, set) => <KeySignaturePicker value={value} onChange={set} />}
+        <Live start={C_MAJOR} wide title={t('shows.openAtOnce')}>
+          {(value, set) => <KeyPicker look="open" value={value} onChange={set} />}
         </Live>
       </Specimen>
       <Specimen name="KeysChecklist">
@@ -54,6 +42,11 @@ export function Pickers() {
       <Specimen name="NotePicker">
         <Live start={ROOT}>
           {(value, set) => <NotePicker label={t('words.root')} value={value} onChange={set} />}
+        </Live>
+        <Live start={ROOT} wide title={t('shows.openAtOnce')}>
+          {(value, set) => (
+            <NotePicker look="open" label={t('words.root')} value={value} onChange={set} />
+          )}
         </Live>
         <Show title={t('shows.usualNames')}>
           <NotePicker
@@ -74,25 +67,9 @@ export function Pickers() {
           />
         </Show>
       </Specimen>
-      <Specimen name="RootChoice">
-        <Live start={ROOT} wide>
-          {(value, set) => <RootChoice label={t('words.root')} value={value} onChange={set} />}
-        </Live>
-      </Specimen>
-      <Specimen name="TimeSignatureTiles">
+      <Specimen name="TimeSignaturePicker">
         <Live start={TIME} wide>
-          {(value, set) => (
-            <TimeSignatureTiles
-              value={value}
-              onChange={set}
-              customize={<Button variant="ghost">{t('words.other')}</Button>}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="TimeSignatureWheels">
-        <Live start={TIME} wide>
-          {(value, set) => <TimeSignatureWheels value={value} onChange={set} />}
+          {(value, set) => <TimeSignaturePicker value={value} onChange={set} />}
         </Live>
       </Specimen>
       <Specimen name="TempoForm">
@@ -108,58 +85,6 @@ export function Pickers() {
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="SignPicker">
-        <Show>
-          <SignPicker
-            title={t('words.time')}
-            trigger={<Button variant="outline">{t('words.time')}</Button>}
-          >
-            {(close) => <PickerActions changed onCancel={close} onApply={close} />}
-          </SignPicker>
-        </Show>
-      </Specimen>
-      <Specimen name="PickerGrid">
-        <Live start="treble" wide>
-          {(clef, set) => (
-            <PickerGrid
-              label={t('words.clef')}
-              rows={[
-                {
-                  label: t('words.clef'),
-                  cells: [
-                    <PickerCell
-                      key="treble"
-                      label={t('words.treble')}
-                      pressed={clef === 'treble'}
-                      onClick={() => set('treble')}
-                    >
-                      <ClefSign clef="treble" />
-                    </PickerCell>,
-                    <PickerCell
-                      key="bass"
-                      label={t('words.bass')}
-                      pressed={clef === 'bass'}
-                      onClick={() => set('bass')}
-                    >
-                      <ClefSign clef="bass" />
-                    </PickerCell>,
-                  ],
-                },
-              ]}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="ClefSign">
-        <Show>
-          <ClefSign clef="treble" />
-        </Show>
-      </Specimen>
-      <Specimen name="UnitNote">
-        <Show>
-          <UnitNote unit="4" className="text-3xl" />
-        </Show>
       </Specimen>
     </>
   )

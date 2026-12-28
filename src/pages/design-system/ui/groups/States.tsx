@@ -1,7 +1,5 @@
-import { PageSection } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, PageSection } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
-import { Spinner } from '@piano/ui/primitives/spinner'
 import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FORCED, FORCED_STATES, statesShownBy } from '../forced-states'
@@ -9,8 +7,8 @@ import { FORCED, FORCED_STATES, statesShownBy } from '../forced-states'
 const STATES = ['rest', ...FORCED_STATES, 'chosen', 'disabled', 'waiting'] as const
 type State = (typeof STATES)[number]
 
-const LOOKS = ['default', 'outline', 'tool'] as const
-const CHOSEN_LOOKS = ['bar', 'tool'] as const
+const LOOKS = ['primary', 'outline', 'ghost'] as const
+const CHOSEN_LOOKS = ['outline'] as const
 const FIELD_STATES: readonly State[] = ['rest', 'hover', 'focus', 'disabled']
 
 const forcedBy = (state: State) =>
@@ -43,13 +41,12 @@ export function States() {
                   {(state === 'chosen' ? CHOSEN_LOOKS : LOOKS).map((look) => (
                     <Button
                       key={look}
-                      variant={look}
+                      tone={look}
                       disabled={state === 'disabled'}
-                      aria-busy={state === 'waiting' ? true : undefined}
-                      aria-pressed={state === 'chosen' ? true : undefined}
+                      waiting={state === 'waiting'}
+                      {...(state === 'chosen' ? { pressed: true } : {})}
                       {...forcedBy(state)}
                     >
-                      {state === 'waiting' ? <Spinner data-icon="inline-start" /> : null}
                       {t('states.sample')}
                     </Button>
                   ))}

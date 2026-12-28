@@ -1,4 +1,4 @@
-import { RootChoice } from '@piano/ui/music'
+import { NotePicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
@@ -46,7 +46,8 @@ export function ChromaticSetup({
         }}
       />
       <LabelledControl label={t('player:root')}>
-        <RootChoice
+        <NotePicker
+          look="open"
           label={t('player:root')}
           value={choice.root}
           onChange={(root) => onChange({ root: noteParam(root) })}

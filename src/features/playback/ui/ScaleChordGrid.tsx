@@ -1,6 +1,6 @@
+import { PlayButton } from '@piano/ui'
 import { ChordSymbol, KeyDiagram } from '@piano/ui/music'
 import { useId } from 'react'
-import { cn } from '@piano/ui/lib'
 import { printedSymbol, type PlacedScaleChord } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -31,25 +31,23 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
             const symbol = printedSymbol(placed.symbol)
             const keys = placed.tones.map((tone) => tone.midi)
             return (
-              <button
+              <PlayButton
                 key={id}
-                type="button"
-                aria-pressed={playing}
-                onClick={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
-                className={cn(
-                  'card relative flex flex-col items-center gap-2 p-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/50',
-                  playing && 'ring-2 ring-primary',
-                )}
+                label={`${symbol} ${placed.numeral}`}
+                playing={playing}
+                onPlay={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
+                className="gap-2 p-3"
               >
                 <KeyDiagram keys={keys} marks="filled" sounding={playing} className="sm:w-full" />
                 <span aria-hidden className="flex flex-col items-center">
                   <span className="text-base font-bold">
                     <ChordSymbol symbol={symbol} />
                   </span>
-                  <span className="-mt-0.5 text-sm text-muted-foreground">{placed.numeral}</span>
+                  <span className="-mt-0.5 text-sm text-muted-foreground in-aria-pressed:text-current">
+                    {placed.numeral}
+                  </span>
                 </span>
-                <span className="sr-only">{`${symbol} ${placed.numeral}`}</span>
-              </button>
+              </PlayButton>
             )
           })}
         </div>

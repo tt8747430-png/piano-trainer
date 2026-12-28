@@ -4,8 +4,7 @@ import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { TextField } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { TextField, Button } from '@piano/ui'
 import { emailProblem, passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
@@ -82,7 +81,7 @@ export function SignUpPage() {
           />
         </>
         <ProblemLine problem={problem} />
-        <Button type="submit" size="lg" disabled={!online || busy}>
+        <Button type="submit" disabled={!online || busy} size="large">
           {t('signUp.submit')}
         </Button>
         <p className="text-center text-sm leading-[1.45] text-pretty text-muted-foreground">

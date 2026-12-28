@@ -5,6 +5,7 @@ import {
   BackButton,
   type EditAction,
   ActionMenu,
+  Button,
 } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { Archive, CircleCheck, Palette, PencilLine, Trash2, Users } from 'lucide-react'
@@ -13,7 +14,6 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import { useMediaQuery, LAPTOP, useUp } from '@piano/ui/lib'
-import { Button } from '@piano/ui/primitives/button'
 import type { LibraryPage } from '../model/use-library-page'
 import { SelectAll } from './SelectAll'
 import { useLeavePlaylist } from '../model/use-leave-playlist'
@@ -48,11 +48,11 @@ export function LibraryHeader({
   const [sharing, setSharing] = useState(false)
   const chooses = page.view.shown > 0 || page.view.playlists.length > 0
   const selectButton = select.on ? (
-    <Button variant="bar" onClick={select.exit}>
+    <Button tone="outline" onClick={select.exit}>
       {t('select.cancel')}
     </Button>
   ) : chooses ? (
-    <Button variant="bar" onClick={() => select.start()}>
+    <Button tone="outline" onClick={() => select.start()}>
       {t('select.start')}
     </Button>
   ) : null
@@ -177,7 +177,7 @@ export function LibraryHeader({
           count={count}
           tools={
             edit?.editing ? (
-              <Button variant="bar" onClick={edit.onDone}>
+              <Button tone="outline" onClick={edit.onDone}>
                 {t('select.done')}
               </Button>
             ) : (

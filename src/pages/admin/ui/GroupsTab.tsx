@@ -1,4 +1,14 @@
-import { Avatar, StatusMessage } from '@piano/ui'
+import {
+  Avatar,
+  StatusMessage,
+  ActionMenu,
+  AddItemButton,
+  ConfirmDialog,
+  Group,
+  Row,
+  NameDialog,
+  Button,
+} from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -8,8 +18,6 @@ import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
-import { ActionMenu, AddItemRow, ConfirmDialog, Group, Row, ShowAll, NameDialog } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { nameOf } from '../model/name-of'
@@ -78,7 +86,7 @@ export function GroupsTab() {
               title={t('groups.none')}
               description={t('groups.noneLine')}
               action={
-                <Button size="lg" onClick={() => setNaming('')}>
+                <Button onClick={() => setNaming('')} size="large">
                   {t('groups.new')}
                 </Button>
               }
@@ -151,35 +159,42 @@ export function AdminGroupPage({ id }: { id: string }) {
           const flags = flagsOf(group, switches)
           return (
             <>
-              <Group title={t('groups.membersTitle', { count: members.length })}>
+              <Group
+                title={t('groups.membersTitle', { count: members.length })}
+                more={
+                  !all && members.length > FOLDED
+                    ? {
+                        label: t('groups.showAll', { count: members.length }),
+                        onClick: () => setAll(true),
+                      }
+                    : undefined
+                }
+              >
                 {(all ? members : members.slice(0, FOLDED)).map((account) => (
-                  <div
+                  <Row
                     key={account.id}
-                    className="flex min-h-15 items-center gap-4 py-1.5 ps-4 pe-1"
-                  >
-                    <Avatar name={nameOf(account)} size="nav" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-natural">
-                      <span className="truncate">{nameOf(account)}</span>
-                      <span className="truncate text-sm leading-natural text-muted-foreground">
-                        {account.email}
-                      </span>
-                    </span>
-                    <ActionMenu
-                      label={t('groups.moreFor', { name: nameOf(account) })}
-                      actions={[
-                        {
-                          key: 'remove',
-                          label: t('groups.remove'),
-                          destructive: true,
-                          onSelect: () =>
-                            void admin.setMember(group.id, account.id, false).then(after),
-                        },
-                      ]}
-                      on="row"
-                    />
-                  </div>
+                    as="static"
+                    title={nameOf(account)}
+                    detail={account.email}
+                    lead={<Avatar name={nameOf(account)} size="nav" />}
+                    controls={
+                      <ActionMenu
+                        label={t('groups.moreFor', { name: nameOf(account) })}
+                        actions={[
+                          {
+                            key: 'remove',
+                            label: t('groups.remove'),
+                            destructive: true,
+                            onSelect: () =>
+                              void admin.setMember(group.id, account.id, false).then(after),
+                          },
+                        ]}
+                        on="row"
+                      />
+                    }
+                  />
                 ))}
-                <AddItemRow
+                <AddItemButton
                   label={t('groups.addMember')}
                   title={t('groups.addMember')}
                   nameLabel={t('groups.nameOrEmail')}
@@ -212,22 +227,13 @@ export function AdminGroupPage({ id }: { id: string }) {
                   }}
                 />
               </Group>
-              {!all && members.length > FOLDED ? (
-                <ShowAll
-                  label={t('groups.showAll', { count: members.length })}
-                  onClick={() => setAll(true)}
-                />
-              ) : null}
               <Group title={t('sections.flags')}>
-                <p
-                  className={
-                    flags.length > 0
-                      ? 'flex min-h-12 items-center py-1.5 ps-4 pe-3'
-                      : 'flex min-h-12 items-center py-1.5 ps-4 pe-3 text-muted-foreground'
+                <Row
+                  as="static"
+                  title={
+                    flags.length > 0 ? list(flags.map((each) => each.label)) : t('groups.noFlags')
                   }
-                >
-                  {flags.length > 0 ? list(flags.map((each) => each.label)) : t('groups.noFlags')}
-                </p>
+                />
               </Group>
               <Group>
                 <Row title={t('groups.delete')} tone="danger" onClick={() => setDeleting(true)} />

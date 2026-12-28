@@ -1,5 +1,5 @@
 import { Keyboard, Search } from 'lucide-react'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   keyHint,
@@ -10,25 +10,61 @@ import {
   useShortcutsPlatform,
   type Combo,
 } from './lib'
-import { ActionSearch, type SearchedAction } from './ActionSearch'
-import { RailButton } from './Rail'
+import type { SearchedAction } from './ActionSearch'
+import { RailButton } from './RailButton'
+
+const ActionSearch = lazy(() =>
+  import('./ActionSearch').then((module) => ({ default: module.ActionSearch })),
+)
+
+interface OwnSearch {
+  readonly actions: readonly SearchedAction[]
+  readonly slash?: boolean
+}
+
+interface AppSearch {
+  readonly onSearch: () => void
+}
+
+export type RailSearch = (OwnSearch | AppSearch) & { readonly onShortcuts: () => void }
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
 const QUICK_SEARCH: Combo = { code: 'Slash' }
 
-export function RailActions({
-  actions,
-  slash = true,
-  onShortcuts,
-}: {
-  actions: readonly SearchedAction[]
-  slash?: boolean
-  onShortcuts: () => void
-}) {
+export function RailActions({ onShortcuts, ...search }: RailSearch) {
+  const { t } = useTranslation('player')
+  const mac = useShortcutsPlatform()
+  return (
+    <>
+      {'onSearch' in search ? (
+        <RailButton
+          label={t('rail.search')}
+          icon={Search}
+          tip={keyHint(t('rail.search'), SEARCH, mac)}
+          onClick={search.onSearch}
+        />
+      ) : (
+        <RailSearchButton {...search} />
+      )}
+      <RailButton
+        label={t('rail.shortcuts')}
+        icon={Keyboard}
+        tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
+        onClick={onShortcuts}
+      />
+    </>
+  )
+}
+
+function RailSearchButton({ actions, slash = true }: OwnSearch) {
   const { t } = useTranslation('player')
   const [searching, setSearching] = useState(false)
+  const [used, setUsed] = useState(false)
   const mac = useShortcutsPlatform()
-  const search = () => setSearching(true)
+  const search = () => {
+    setUsed(true)
+    setSearching(true)
+  }
   const runnable = useRunnableShortcuts()
   const named = new Set([...actions.map((action) => action.label), t('rail.search')])
   const more: SearchedAction[] = runnable
@@ -52,13 +88,16 @@ export function RailActions({
         tip={keyHint(t('rail.search'), SEARCH, mac)}
         onClick={search}
       />
-      <RailButton
-        label={t('rail.shortcuts')}
-        icon={Keyboard}
-        tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
-        onClick={onShortcuts}
-      />
-      <ActionSearch open={searching} onOpenChange={setSearching} actions={actions} more={more} />
+      {used ? (
+        <Suspense>
+          <ActionSearch
+            open={searching}
+            onOpenChange={setSearching}
+            actions={actions}
+            more={more}
+          />
+        </Suspense>
+      ) : null}
     </>
   )
 }

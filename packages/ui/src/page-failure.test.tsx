@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { PageFailure } from './PageFailure'
-import { Button } from '@piano/ui/primitives/button'
+import { Button } from './Button'
 
 await allLocalesReady()
 

@@ -1,12 +1,10 @@
-import { SongPreviewSkeleton } from '@piano/ui/music'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
-import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 
 type Reading =
@@ -47,7 +45,7 @@ export function SharedSongPage() {
           <p role="status" className="sr-only">
             {t('shared.reading')}
           </p>
-          <SongPreviewSkeleton />
+          <SongPreview song={undefined} />
         </div>
       ) : reading.kind === 'none' ? (
         <StatusMessage
@@ -55,20 +53,20 @@ export function SharedSongPage() {
           title={t('shared.none')}
           description={t('shared.noneLine')}
           action={
-            <ButtonLink size="lg" variant="outline" render={<Link to="/songs" />}>
+            <Button tone="outline" render={<Link to="/songs" />} size="large">
               {t('shared.toSongs')}
-            </ButtonLink>
+            </Button>
           }
         />
       ) : (
         <>
           <Button
-            size="lg"
             className="sm:self-start"
             disabled={adding}
             onClick={() => add(reading.song)}
+            size="large"
+            icon={Plus}
           >
-            <Plus aria-hidden data-icon="inline-start" />
             {t('shared.add')}
           </Button>
           <SongPreview song={reading.song} />

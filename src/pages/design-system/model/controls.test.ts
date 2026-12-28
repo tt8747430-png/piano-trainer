@@ -20,6 +20,17 @@ it.each([
     { kind: 'choice', name: 'size', value: 'md', values: ['md', 'lg'], optional: false },
   ],
   [
+    option('size', 'Size', { values: ['large', 'default'] }),
+    {},
+    {
+      kind: 'choice',
+      name: 'size',
+      value: 'default',
+      values: ['large', 'default'],
+      optional: false,
+    },
+  ],
+  [
     option('value', 'V', { required: true }),
     { value: 'left', options: [{ value: 'left' }, { value: 'right' }] },
     { kind: 'choice', name: 'value', value: 'left', values: ['left', 'right'], optional: false },

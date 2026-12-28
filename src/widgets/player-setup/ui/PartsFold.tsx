@@ -1,4 +1,4 @@
-import { Group, Row } from '@piano/ui'
+import { Group, Row, Button } from '@piano/ui'
 import { SoloIcon } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { Eye, EyeOff, Piano } from 'lucide-react'
@@ -14,7 +14,7 @@ import {
   type ScoreTrack,
 } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
-import { PartGlyph, PartToggle } from './PartControls'
+import { PartGlyph } from './PartControls'
 
 export function PartsFold({
   tracks,
@@ -40,7 +40,16 @@ export function PartsFold({
   const soloed = (id: TrackId) => parts.length > 1 && isSolo(staves, [id], ids, 'show')
   const first = parts[0]?.id
   return (
-    <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
+    <Group
+      surface="bare"
+      title={
+        <span className="flex items-center gap-2">
+          <Piano aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+          {t('parts.title')}
+        </span>
+      }
+      fold={fold}
+    >
       <Group surface="panel" label={t('parts.title')}>
         {head}
         <Row
@@ -72,38 +81,21 @@ export function PartsFold({
                 {part.label}
               </span>
               {parts.length > 1 ? (
-                <PartToggle
+                <Button
+                  tone="ghost"
+                  icon={SoloIcon}
                   label={t('parts.solo', { part: part.label })}
-                  on={soloed(part.id)}
-                  onPress={() => onStaves(withSolo(staves, [part.id], ids, 'show'))}
-                >
-                  <SoloIcon aria-hidden className="size-5" strokeWidth={1.8} />
-                </PartToggle>
+                  pressed={soloed(part.id)}
+                  onClick={() => onStaves(withSolo(staves, [part.id], ids, 'show'))}
+                />
               ) : null}
-              <button
-                type="button"
-                aria-label={eye}
-                title={last ? t('parts.last', { part: part.label }) : eye}
-                aria-pressed={on}
-                aria-disabled={last || undefined}
-                onClick={
-                  last ? undefined : () => onStaves(withTrack(staves, part.id, { show: !on }))
-                }
-                className={cn(
-                  'grid size-11 shrink-0 cursor-pointer place-items-center rounded-control hover:bg-muted',
-                  last
-                    ? 'cursor-default text-muted-foreground/60 hover:bg-transparent'
-                    : on
-                      ? 'text-foreground'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {on ? (
-                  <Eye aria-hidden className="size-6" strokeWidth={2} />
-                ) : (
-                  <EyeOff aria-hidden className="size-6" strokeWidth={2} />
-                )}
-              </button>
+              <Button
+                tone="ghost"
+                icon={on ? Eye : EyeOff}
+                label={eye}
+                {...(last ? { reason: t('parts.last', { part: part.label }) } : {})}
+                onClick={() => onStaves(withTrack(staves, part.id, { show: !on }))}
+              />
             </div>
           )
         })}

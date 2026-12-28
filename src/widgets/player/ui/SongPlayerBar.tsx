@@ -1,10 +1,4 @@
-import {
-  KeyPicker,
-  PlayerBar,
-  PlayerBarButton,
-  PlayerModeTabs,
-  PlayerTransport,
-} from '@piano/ui/music'
+import { KeyPicker, PlayerBar, PlayerModeTabs, PlayerTransport } from '@piano/ui/music'
 import { Cable, ChevronDown, Minus, Plus, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +29,7 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  Button,
 } from '@piano/ui'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
@@ -94,19 +89,13 @@ function SteppedRow({
       />
     )
   const stepButton = (by: -1 | 1) => {
-    const name = by < 0 ? decrease : increase
-    const Icon = by < 0 ? Minus : Plus
     return (
-      <button
-        type="button"
-        aria-label={name}
-        title={name}
+      <Button
+        label={by < 0 ? decrease : increase}
+        icon={by < 0 ? Minus : Plus}
         disabled={by < 0 ? value <= min : value >= max}
         onClick={() => onChange(value + by * step)}
-        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
-      >
-        <Icon aria-hidden className="size-5" strokeWidth={2} />
-      </button>
+      />
     )
   }
   return (
@@ -322,7 +311,7 @@ export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) 
         control={
           onCircle ? (
             <KeyPicker
-              bare
+              look="bare"
               oneMode
               label={t('playerBar.key')}
               value={landing}
@@ -336,16 +325,11 @@ export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) 
         }
       />
       {transpose.by === 0 ? null : (
-        <button
-          type="button"
+        <Row
+          tone="link"
+          title={t('playerBar.backTo', { key: keyName(home) })}
           onClick={() => onBy(0)}
-          className={cn(
-            'w-full cursor-pointer text-left text-link',
-            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-sm',
-          )}
-        >
-          {t('playerBar.backTo', { key: keyName(home) })}
-        </button>
+        />
       )}
     </>
   )
@@ -428,12 +412,7 @@ export function SongPlayerBar({
           <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
             <SheetTrigger
               render={
-                <PlayerBarButton
-                  icon={Volume2}
-                  label={t('common:playbackOptions')}
-                  on={popped === 'options'}
-                  aria-haspopup="dialog"
-                />
+                <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
               }
             />
             <SheetContent title={t('common:playbackOptions')}>
@@ -464,11 +443,17 @@ export function SongPlayerBar({
           <Sheet laptop="popover" width="w-75" align="start" {...pop('transpose')}>
             <SheetTrigger
               render={
-                <PlayerBarButton
-                  label={t('playerBar.transpose')}
-                  value={keyName(transpose.landing)}
-                  aria-expanded={popped === 'transpose'}
-                />
+                <Button
+                  label={t('common:pickedValue', {
+                    value: keyName(transpose.landing),
+                    label: t('playerBar.transpose'),
+                  })}
+                  title={t('playerBar.transpose')}
+                  aria-haspopup="dialog"
+                >
+                  {keyName(transpose.landing)}
+                  <ChevronDown aria-hidden className="size-4" />
+                </Button>
               }
             />
             <SheetContent title={t('playerBar.transpose')}>
@@ -480,14 +465,7 @@ export function SongPlayerBar({
         ) : null}
         <Sheet laptop="popover" width="w-80" align="start" {...pop('midi')}>
           <SheetTrigger
-            render={
-              <PlayerBarButton
-                icon={Cable}
-                label={t('common:midi.label')}
-                on={popped === 'midi'}
-                aria-haspopup="dialog"
-              />
-            }
+            render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
           />
           <SheetContent title={t('common:midi.label')}>
             <MidiSettingsRows
@@ -525,10 +503,10 @@ export function SongPlayerBar({
       <Sheet laptop="popover" width="w-80" align="end" {...pop('keys')}>
         <SheetTrigger
           render={
-            <PlayerBarButton
+            <Button
               icon={KeysIcon}
               label={t('common:pianoKeys')}
-              on={popped === 'keys'}
+              pressed={keysShown !== 'off'}
               aria-haspopup="dialog"
             />
           }

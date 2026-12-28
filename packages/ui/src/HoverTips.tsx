@@ -147,7 +147,7 @@ export function HoverTips() {
       className={
         shown.warm
           ? 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-inner bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible print:hidden'
-          : 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-inner bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible opacity-0 transition-opacity duration-100 ease-out data-placed:opacity-100 print:hidden'
+          : 'pointer-events-none invisible fixed top-0 left-0 z-layer max-w-xs rounded-inner bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible opacity-0 transition-opacity duration-press ease-out data-placed:opacity-100 print:hidden'
       }
     >
       {shown.text}

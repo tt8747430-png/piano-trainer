@@ -2,7 +2,6 @@ import {
   HiddenTitle,
   CountInBeat,
   PlayerBar,
-  PlayerBarButton,
   PlayerTransport,
   type TransportPlayback,
 } from '@piano/ui/music'
@@ -20,13 +19,12 @@ import {
   Cable,
   Drum,
   FileText,
-  Keyboard,
   KeyboardMusic,
   Music,
   Plus,
-  Search,
   Undo2,
   Volume2,
+  ChevronDown,
 } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -143,6 +141,7 @@ import {
   Sheet,
   SheetContent,
   SheetTrigger,
+  Button,
 } from '@piano/ui'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { boxName } from '../model/box-name'
@@ -181,7 +180,7 @@ import { LibrarySheet } from './LibrarySheet'
 import { marksLine } from './marks-line'
 import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
-import { PhoneMenu, type PhonePage } from './PhoneMenu'
+import { PhoneMenu, type PhoneMenuPage } from './PhoneMenu'
 import { useRecentSheets } from './use-recent-sheets'
 import { CHART_HOOK, tileAt } from './dom-hooks'
 
@@ -340,7 +339,7 @@ export function ChordPlayer({
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [library, setLibrary] = useState(false)
   const [popped, setPopped] = useState<Popped | null>(null)
-  const [page, setPage] = useState<PhonePage | null>(null)
+  const [page, setPage] = useState<PhoneMenuPage | null>(null)
   const [phoneArranger, setPhoneArranger] = useState<ArrangerSize>('compact')
   const meter = shown.meter
   const chartBox = useRef<HTMLDivElement>(null)
@@ -911,25 +910,7 @@ export function ChordPlayer({
                 </RailPanel>
               )
             }
-            foot={
-              <>
-                <RailButton
-                  label={t('chordPlayer.rail.search')}
-                  icon={Search}
-                  tip={t('common:shortcutTip', { label: t('chordPlayer.rail.search'), keys: '⌘K' })}
-                  onClick={() => palette.open()}
-                />
-                <RailButton
-                  label={t('chordPlayer.rail.shortcuts')}
-                  icon={Keyboard}
-                  tip={t('common:shortcutTip', {
-                    label: t('chordPlayer.rail.shortcuts'),
-                    keys: '?',
-                  })}
-                  onClick={openShortcuts}
-                />
-              </>
-            }
+            search={{ onSearch: () => palette.open(), onShortcuts: openShortcuts }}
           >
             {RAIL.map((each) => (
               <RailButton
@@ -1024,21 +1005,14 @@ export function ChordPlayer({
               </SortableContext>
             )}
             {show === 'chords' && shown.sections.length < MOST_SECTIONS ? (
-              <div className="card overflow-hidden">
-                <button
-                  type="button"
+              <Group>
+                <Row
+                  icon={Plus}
+                  tone="link"
+                  title={t('chordPlayer.addSection')}
                   onClick={() => hand.edit((sheet) => addSection(sheet))}
-                  className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-link transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
-                >
-                  <span
-                    aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-control bg-muted"
-                  >
-                    <Plus className="size-5" strokeWidth={2.2} />
-                  </span>
-                  {t('chordPlayer.addSection')}
-                </button>
-              </div>
+                />
+              </Group>
             ) : null}
             {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
           </div>
@@ -1151,10 +1125,9 @@ export function ChordPlayer({
               <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
                 <SheetTrigger
                   render={
-                    <PlayerBarButton
+                    <Button
                       icon={Volume2}
                       label={t('common:playbackOptions')}
-                      on={popped === 'options'}
                       aria-haspopup="dialog"
                     />
                   }
@@ -1176,11 +1149,17 @@ export function ChordPlayer({
             <Sheet laptop="popover" width="w-80" align="start" {...pop('key')}>
               <SheetTrigger
                 render={
-                  <PlayerBarButton
-                    label={t('chordPlayer.playback.key')}
-                    value={keyName(shown.key)}
-                    aria-expanded={popped === 'key'}
-                  />
+                  <Button
+                    label={t('common:pickedValue', {
+                      value: keyName(shown.key),
+                      label: t('chordPlayer.playback.key'),
+                    })}
+                    title={t('chordPlayer.playback.key')}
+                    aria-haspopup="dialog"
+                  >
+                    {keyName(shown.key)}
+                    <ChevronDown aria-hidden className="size-4" />
+                  </Button>
                 }
               />
               <SheetContent title={t('chordPlayer.playback.key')}>
@@ -1190,11 +1169,17 @@ export function ChordPlayer({
             <Sheet laptop="popover" width="w-80" align="start" {...pop('tempo')}>
               <SheetTrigger
                 render={
-                  <PlayerBarButton
-                    label={t('chordPlayer.tempo')}
-                    value={t('chordPlayer.bpm', { count: tempo })}
-                    aria-expanded={popped === 'tempo'}
-                  />
+                  <Button
+                    label={t('common:pickedValue', {
+                      value: t('chordPlayer.bpm', { count: tempo }),
+                      label: t('chordPlayer.tempo'),
+                    })}
+                    title={t('chordPlayer.tempo')}
+                    aria-haspopup="dialog"
+                  >
+                    {t('chordPlayer.bpm', { count: tempo })}
+                    <ChevronDown aria-hidden className="size-4" />
+                  </Button>
                 }
               />
               <SheetContent title={t('chordPlayer.tempo')}>
@@ -1204,11 +1189,17 @@ export function ChordPlayer({
             <Sheet laptop="popover" width="w-80" align="start" {...pop('style')}>
               <SheetTrigger
                 render={
-                  <PlayerBarButton
-                    label={t('chordPlayer.style')}
-                    value={styleName}
-                    aria-expanded={popped === 'style'}
-                  />
+                  <Button
+                    label={t('common:pickedValue', {
+                      value: styleName,
+                      label: t('chordPlayer.style'),
+                    })}
+                    title={t('chordPlayer.style')}
+                    aria-haspopup="dialog"
+                  >
+                    {styleName}
+                    <ChevronDown aria-hidden className="size-4" />
+                  </Button>
                 }
               />
               <SheetContent title={t('chordPlayer.style')}>
@@ -1225,12 +1216,7 @@ export function ChordPlayer({
             <Sheet laptop="popover" width="w-90" align="start" {...pop('midi')}>
               <SheetTrigger
                 render={
-                  <PlayerBarButton
-                    icon={Cable}
-                    label={t('common:midi.label')}
-                    on={popped === 'midi'}
-                    aria-haspopup="dialog"
-                  />
+                  <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
                 }
               />
               <SheetContent title={t('chordPlayer.settings.midi')}>
@@ -1239,17 +1225,16 @@ export function ChordPlayer({
             </Sheet>
           </PlayerTransport>
           <span className="flex-1" />
-          <PlayerBarButton
+          <Button
             icon={Undo2}
             label={t('chordPlayer.undo')}
             disabled={!hand.canUndo}
             onClick={hand.undo}
           />
-          <PlayerBarButton
+          <Button
             icon={KeysIcon}
             label={keysLabel}
-            on={keysShown}
-            aria-pressed={keysShown}
+            pressed={keysShown}
             onClick={() => onKeys(!keysShown)}
           />
         </PlayerBar>
@@ -1258,10 +1243,9 @@ export function ChordPlayer({
           <PlayerTransport
             playback={transport}
             options={
-              <PlayerBarButton
+              <Button
                 icon={Volume2}
                 label={t('common:playbackOptions')}
-                on={page === 'repeats'}
                 aria-haspopup="dialog"
                 aria-expanded={page === 'repeats'}
                 onClick={() => setPage('repeats')}
@@ -1271,12 +1255,11 @@ export function ChordPlayer({
           {arrangerInHeader ? (
             <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
           ) : null}
-          <PlayerBarButton
+          <Button
             icon={KeysIcon}
             label={keysLabel}
-            on={keysShown}
-            end
-            aria-pressed={keysShown}
+            className="min-[27.5rem]:ms-auto"
+            pressed={keysShown}
             onClick={() => onKeys(!keysShown)}
           />
           <PhoneMenu

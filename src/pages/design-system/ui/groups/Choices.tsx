@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Choice, Picker, PickerList, Stepper } from '@piano/ui'
+import { Choice, Picker, Stepper } from '@piano/ui'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Slider } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -16,8 +16,13 @@ export function Choices() {
   return (
     <>
       <Specimen name="Choice">
-        {(['segmented', 'chips', 'tiles', 'cards', 'rows'] as const).map((look) => (
-          <Live key={look} start={FIRST} wide>
+        <Live start={FIRST} wide>
+          {(value, set) => (
+            <Choice label={t('words.hands')} options={hands} value={value} onChange={set} />
+          )}
+        </Live>
+        {(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look) => (
+          <Live key={look} start={FIRST} wide title={t(`looks.${look}`)}>
             {(value, set) => (
               <Choice
                 look={look}
@@ -30,7 +35,7 @@ export function Choices() {
             )}
           </Live>
         ))}
-        <Live start={BOTH} wide>
+        <Live start={BOTH} wide title={t('shows.several')}>
           {(value, set) => (
             <Choice
               multiple
@@ -43,7 +48,7 @@ export function Choices() {
           )}
         </Live>
         {(['under', 'beside', 'fold'] as const).map((field) => (
-          <Live key={field} start={FIRST} wide>
+          <Live key={field} start={FIRST} wide title={t(`looks.${field}`)}>
             {(value, set) => (
               <Choice
                 field={field}
@@ -63,7 +68,7 @@ export function Choices() {
             <Picker label={t('words.hands')} options={hands} value={value} onChange={set} />
           )}
         </Live>
-        <Live start={BOTH}>
+        <Live start={BOTH} title={t('shows.several')}>
           {(value, set) => (
             <Picker<Hands>
               multiple
@@ -74,7 +79,31 @@ export function Choices() {
             />
           )}
         </Live>
-        <Live start={FIRST}>
+        {(['bare', 'quiet', 'title'] as const).map((look) => (
+          <Live key={look} start={FIRST} title={t(`looks.${look}`)}>
+            {(value, set) => (
+              <Picker
+                look={look}
+                label={t('words.hands')}
+                options={hands}
+                value={value}
+                onChange={set}
+              />
+            )}
+          </Live>
+        ))}
+        <Live start={FIRST} wide title={t('looks.list')}>
+          {(value, set) => (
+            <Picker
+              look="list"
+              label={t('words.hands')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={FIRST} title={t('shows.inGroups')}>
           {(value, set) => (
             <Picker
               label={t('words.hands')}
@@ -148,18 +177,6 @@ export function Choices() {
               decrease={t('words.slower')}
               increase={t('words.faster')}
               onChange={set}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="PickerList">
-        <Live start={FIRST} wide>
-          {(value, set) => (
-            <PickerList
-              label={t('words.hands')}
-              groups={[{ options: hands }]}
-              chosen={(each) => each === value}
-              onChoose={set}
             />
           )}
         </Live>

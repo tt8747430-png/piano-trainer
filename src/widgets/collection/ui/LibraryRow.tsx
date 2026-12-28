@@ -2,7 +2,7 @@ import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { menuOf, Row, swipeOf, ActionMenu, FavouriteButton } from '@piano/ui'
+import { menuOf, Row, swipeOf, ActionMenu, MarkButton } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 
 const LEADING = ['favourite'] as const
@@ -49,9 +49,9 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
         controls={
           <>
             {favourite ? (
-              <FavouriteButton
-                place="row"
-                pressed={item.favourite}
+              <MarkButton
+                mark="favourite"
+                on={item.favourite}
                 label={favourite.label}
                 onToggle={() => favourite.onSelect()}
               />

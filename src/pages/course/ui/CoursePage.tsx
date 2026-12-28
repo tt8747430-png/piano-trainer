@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -8,7 +9,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { PAINT, BackButton, ScreenHeader, PageTitle, ButtonLink, SettingsButton } from '@piano/ui'
+import { PAINT, BackButton, ScreenHeader, Button } from '@piano/ui'
 import {
   CourseBanner,
   CourseLessonLink,
@@ -34,20 +35,17 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const piece = step?.kind === 'piece' ? step.pieceId : undefined
   if (!lesson && !piece)
     return editable ? (
-      <ButtonLink
-        size="wide"
-
+      <Button
         render={<Link to="/courses/$courseId/edit" params={{ courseId: course.id }} replace />}
+        wide
       >
         {t('edit.order.addLesson')}
-      </ButtonLink>
+      </Button>
     ) : null
   const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
-    <ButtonLink
-      size="wide"
-
+    <Button
       render={
         lesson ? (
           <CourseLessonLink course={course} lessonId={lesson.id} />
@@ -55,9 +53,10 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
           <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
         )
       }
+      wide
     >
       {t(`journey.${word}`, { title })}
-    </ButtonLink>
+    </Button>
   )
 }
 
@@ -87,9 +86,11 @@ function CourseScreen({ course }: { course: Course }) {
         titleStyle="on-page"
         back={<BackButton />}
         settings={
-          <SettingsButton
+          <Button
+            icon={Settings}
             label={t('settings.open')}
             onClick={() => settingsWindow.onOpenChange(true)}
+            aria-haspopup="dialog"
           />
         }
         edit={
@@ -110,7 +111,14 @@ function CourseScreen({ course }: { course: Course }) {
       <div className="-mt-6 flex min-w-0 flex-col gap-8">
         <CourseOverview
           cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}
-          title={<PageTitle>{title}</PageTitle>}
+          title={
+            <p
+              aria-hidden
+              className="text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:text-[2.25rem]/[1.15]"
+            >
+              {title}
+            </p>
+          }
           summary={localText(course.summary, locale) || undefined}
           facts={[
             t('course.lessonCount', { count: course.lessons.length }),

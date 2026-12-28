@@ -131,7 +131,8 @@
     "clearAll": "Clear all",
     "apply": "Apply",
     "keyPair": "{{major}} / {{minor}}",
-    "chosen": "{{count}} of {{total}}"
+    "chosen": "{{count}} of {{total}}",
+    "none": "Nothing found for “{{query}}”"
   },
   "notifications": "Notifications",
   "notice": {
@@ -208,10 +209,12 @@
     "suggested": "Suggested",
     "found": "Actions",
     "shortcuts": "Shortcuts",
-    "none": "No action called “{{query}}”",
-    "choose": "↑↓ to choose",
-    "do": "Enter to run",
-    "close": "Esc to close"
+    "none": "No action called “{{query}}”"
+  },
+  "searchWindow": {
+    "move": "Move",
+    "choose": "Choose",
+    "close": "Close"
   },
   "shortcuts": {
     "title": "Shortcuts",
@@ -237,6 +240,7 @@
   "learned": {
     "done": "Learned"
   },
+  "upNext": "Next",
   "midi": {
     "label": "MIDI keyboard",
     "labelConnected": "MIDI keyboard, connected",

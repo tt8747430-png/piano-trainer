@@ -31,7 +31,6 @@ export function KeyDiagram({
   label,
   ring,
   sounding = false,
-  muted = false,
   className,
 }: {
   keys: readonly Midi[]
@@ -40,7 +39,6 @@ export function KeyDiagram({
   label?: string
   ring?: Midi | undefined
   sounding?: boolean
-  muted?: boolean
   className?: string
 }) {
   const clip = useId()
@@ -62,12 +60,7 @@ export function KeyDiagram({
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       data-slot="key-diagram"
       viewBox={`0 0 ${width} ${height}`}
-      data-muted={muted ? '' : undefined}
-      className={cn(
-        'block h-auto data-muted:opacity-[0.38]',
-        filled ? 'w-26 shrink-0' : 'w-full',
-        className,
-      )}
+      className={cn('block h-auto', filled ? 'w-26 shrink-0' : 'w-full', className)}
     >
       <defs>
         <clipPath id={clip}>

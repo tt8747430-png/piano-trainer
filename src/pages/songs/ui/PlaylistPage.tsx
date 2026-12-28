@@ -1,7 +1,7 @@
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
-import { ButtonLink, PageFailure } from '@piano/ui'
+import { PageFailure, Button } from '@piano/ui'
 import { LibraryScreen } from './LibraryScreen'
 
 export function PlaylistPage() {
@@ -12,7 +12,7 @@ export function PlaylistPage() {
   if (!playlist)
     return (
       <PageFailure kind="missing">
-        <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
+        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
       </PageFailure>
     )
   return (

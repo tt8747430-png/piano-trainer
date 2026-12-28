@@ -32,7 +32,7 @@ const RESTING: Record<ButtonPlace, ButtonTone> = {
 
 const LIP_ROOM = 'pb-0.75'
 
-const CHOSEN =
+export const CHOSEN =
   'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
 
 const BARE_IN_PHONE_SCREEN_BAR =
@@ -127,8 +127,8 @@ export function buttonShape({
       return words ? "px-4 [&_svg:not([class*='size-'])]:size-5" : ''
     case 'foot':
       return main
-        ? 'h-14 min-w-0 flex-2 gap-2 px-3 text-lg large-text:text-[5vw]'
-        : cn(STACKED, 'w-auto flex-1')
+        ? 'h-14 min-w-0 flex-[2_1_auto] gap-2 narrow-phone:gap-1 px-3 narrow-phone:px-2 text-lg small-phone:text-base large-text:text-[5vw]'
+        : cn(STACKED, 'w-auto min-w-16 small-phone:min-w-14 flex-1')
     case 'side':
       return main
         ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal'

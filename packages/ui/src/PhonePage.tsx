@@ -7,12 +7,14 @@ export function PhonePage({
   open,
   title,
   onBack,
+  initialFocus,
   finalFocus,
   children,
 }: {
   open: boolean
   title: string
   onBack(): void
+  initialFocus?: ComponentProps<typeof DialogContent>['initialFocus']
   finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
   children: ReactNode
 }) {
@@ -21,6 +23,7 @@ export function PhonePage({
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onBack())}>
       <DialogContent
         showCloseButton={false}
+        {...(initialFocus === undefined ? {} : { initialFocus })}
         {...(finalFocus === undefined ? {} : { finalFocus })}
         className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-[env(safe-area-inset-top)] text-base shadow-none sm:max-w-none"
       >

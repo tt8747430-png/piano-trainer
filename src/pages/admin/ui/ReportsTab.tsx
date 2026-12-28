@@ -1,13 +1,13 @@
 import { Check } from 'lucide-react'
-import { useCallback, useState, type ReactNode } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { ConfirmDialog, Group, say, StatusMessage } from '@piano/ui'
+import { Badge, Button, ConfirmDialog, Group, say, StatusMessage } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
-import { cn, isOneOf } from '@piano/ui/lib'
+import { isOneOf } from '@piano/ui/lib'
 
 const VISITS = createVisitMemory<readonly Report[]>()
 
@@ -41,11 +41,7 @@ export function ReportsTab() {
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>
-                    {report.hidden ? (
-                      <span className="flex h-5.5 items-center rounded-full bg-muted px-2 text-xs font-bold">
-                        {t('reports.hidden')}
-                      </span>
-                    ) : null}
+                    {report.hidden ? <Badge>{t('reports.hidden')}</Badge> : null}
                   </div>
                   <span className="text-sm leading-natural text-muted-foreground">
                     {t('reports.byNote', {
@@ -57,11 +53,15 @@ export function ReportsTab() {
                           : report.reason),
                     })}
                   </span>
-                  <div className="-ms-2 flex flex-wrap gap-1">
-                    <Act onClick={() => void admin.hide(report.itemId, !report.hidden).then(after)}>
+                  <div className="-ms-2 flex flex-wrap items-center gap-1">
+                    <Button
+                      tone="link"
+                      onClick={() => void admin.hide(report.itemId, !report.hidden).then(after)}
+                    >
                       {report.hidden ? t('reports.show') : t('reports.hide')}
-                    </Act>
-                    <Act
+                    </Button>
+                    <Button
+                      tone="link"
                       onClick={() =>
                         void admin.dismiss(report.itemId, report.reporterId).then((result) => {
                           after(result)
@@ -70,10 +70,10 @@ export function ReportsTab() {
                       }
                     >
                       {t('reports.dismiss')}
-                    </Act>
-                    <Act destructive onClick={() => setBlocking(report)}>
+                    </Button>
+                    <Button tone="destructive" onClick={() => setBlocking(report)}>
                       {t('reports.block')}
-                    </Act>
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -95,28 +95,5 @@ export function ReportsTab() {
         }}
       />
     </div>
-  )
-}
-
-function Act({
-  destructive = false,
-  onClick,
-  children,
-}: {
-  destructive?: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'h-11 rounded-control px-2 text-sm font-semibold transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
-        destructive ? 'text-destructive' : 'text-link',
-      )}
-    >
-      {children}
-    </button>
   )
 }

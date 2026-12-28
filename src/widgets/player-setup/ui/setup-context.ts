@@ -2,7 +2,7 @@ import { createContext, use } from 'react'
 import type { AccompanimentChoice, PatternFit } from '@/entities/pattern'
 import type { FigureChange } from '../model/setup-params'
 
-export type SetupPage = 'pattern' | 'patternFilter' | 'rh' | 'lh' | (string & {})
+export type SetupPage = 'pattern' | 'rh' | 'lh' | (string & {})
 
 interface SetupContextValue {
   readonly figures: AccompanimentChoice

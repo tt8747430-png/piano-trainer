@@ -38,10 +38,14 @@ it('leaves the chords of a progression in their row', async () => {
   await render(
     <div className="lesson-doc">
       <div data-node-view-wrapper="">
-        <ChordFunctionTiles label="Chords">
-          <li>I</li>
-          <li>IV</li>
-        </ChordFunctionTiles>
+        <ChordFunctionTiles
+          label="Chords"
+          chords={[
+            { numeral: 'I', role: { role: 'home' } },
+            { numeral: 'IV', role: { role: 'away' } },
+          ]}
+          onPlay={() => {}}
+        />
       </div>
     </div>,
   )

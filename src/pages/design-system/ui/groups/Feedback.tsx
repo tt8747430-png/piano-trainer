@@ -1,30 +1,22 @@
-import { Music, Play } from 'lucide-react'
+import { Bookmark, Music, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
-  CheckMark,
-  FilterIcon,
   KeysIcon,
   Notice,
-  OpensPageChevron,
-  Problem,
+  FieldError,
   ProgressBar,
   ProgressRing,
   LevelMark,
   say,
   Skeleton,
   Spinner,
-  ItemSummary,
   Toaster,
-  AppLogo,
-  LearnedBadge,
-  StrokeIcon,
-  SavesCount,
-  UpNextBadge,
   IconTile,
   StatusDot,
+  Button,
+  Badge,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
@@ -47,7 +39,7 @@ export function Feedback() {
                 onClose={() => set(false)}
               />
             ) : (
-              <Button variant="link" onClick={() => set(true)}>
+              <Button tone="link" onClick={() => set(true)}>
                 {t('words.showAgain')}
               </Button>
             )
@@ -57,16 +49,16 @@ export function Feedback() {
       <Specimen name="Toaster">
         <Show mounted={<Toaster />}>
           <Button
-            variant="outline"
+            tone="outline"
             onClick={written(() => say(t('words.saved')), `() => say('${t('words.saved')}')`, say)}
           >
             {t('words.save')}
           </Button>
         </Show>
       </Specimen>
-      <Specimen name="Problem">
+      <Specimen name="FieldError">
         <Show>
-          <Problem>{t('words.titleError')}</Problem>
+          <FieldError>{t('words.titleError')}</FieldError>
         </Show>
       </Specimen>
       <Specimen name="Spinner">
@@ -140,12 +132,6 @@ export function Feedback() {
           <StatusDot state="idle">{t('shows.unpublished')}</StatusDot>
         </Show>
       </Specimen>
-      <Specimen name="CheckMark">
-        <Show>
-          <CheckMark checked />
-          <CheckMark checked={false} />
-        </Show>
-      </Specimen>
       <Specimen name="Avatar">
         <Show>
           <Avatar name={t('words.composer')} size="row" />
@@ -182,15 +168,6 @@ export function Feedback() {
           <IconTile numeral={3} paint="sky" size="large" />
         </Show>
       </Specimen>
-      <Specimen name="ItemSummary">
-        <Show>
-          <ItemSummary
-            mark={<IconTile icon={Music} paint="sand" />}
-            name={t('words.song')}
-            line={t('words.composer')}
-          />
-        </Show>
-      </Specimen>
       <Specimen name="Kbd">
         <Show>
           {KEYS.map((key) => (
@@ -198,46 +175,16 @@ export function Feedback() {
           ))}
         </Show>
       </Specimen>
-      <Specimen name="KeysIcon">
+      <Specimen name="Badge">
         <Show>
-          <KeysIcon aria-hidden className="size-6" />
+          <Badge>{t('words.easy')}</Badge>
+          <Badge tone="learned" />
+          <Badge tone="next" />
         </Show>
-      </Specimen>
-      <Specimen name="FilterIcon">
-        <Show>
-          <FilterIcon aria-hidden className="size-6" />
-        </Show>
-      </Specimen>
-      <Specimen name="OpensPageChevron">
-        <Show>
-          <OpensPageChevron />
-        </Show>
-      </Specimen>
-      <Specimen name="LearnedBadge">
-        <Show>
-          <LearnedBadge label={t('words.learned')} />
-        </Show>
-      </Specimen>
-      <Specimen name="UpNextBadge">
-        <Show>
-          <UpNextBadge />
-        </Show>
-      </Specimen>
-      <Specimen name="SavesCount">
-        <Show>
-          <SavesCount count={24} label={t('words.saves')} />
-        </Show>
-      </Specimen>
-      <Specimen name="AppLogo">
-        <Show>
-          <AppLogo />
-        </Show>
-      </Specimen>
-      <Specimen name="StrokeIcon">
-        <Show>
-          <StrokeIcon>
-            <path d="M4 7h16M4 12h16M4 17h10" />
-          </StrokeIcon>
+        <Show title={t('shows.countWithIcon')}>
+          <Badge icon={Bookmark} label={t('words.saves')}>
+            {24}
+          </Badge>
         </Show>
       </Specimen>
     </>

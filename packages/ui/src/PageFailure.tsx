@@ -13,19 +13,9 @@ const WORDS = {
   offline: { title: 'errors.offlineTitle', line: 'errors.offline' },
 } as const
 
-export function PageFailure({
-  kind,
-  title,
-  description,
-  children,
-}: {
-  kind: keyof typeof WORDS
-  title?: string
-  description?: string
-  children: ReactNode
-}) {
+export function PageFailure({ kind, children }: { kind: keyof typeof WORDS; children: ReactNode }) {
   const { t } = useTranslation('common')
-  const name = title ?? t(WORDS[kind].title)
+  const name = t(WORDS[kind].title)
   const shell = useRouteShell()
   const embedded = useEmbeddedPage()
   const heading = usePageHeading<HTMLHeadingElement>(name)
@@ -54,7 +44,7 @@ export function PageFailure({
         <StatusMessage
           kind={kind}
           title={name}
-          description={description ?? t(WORDS[kind].line)}
+          description={t(WORDS[kind].line)}
           action={children}
         />
       </div>

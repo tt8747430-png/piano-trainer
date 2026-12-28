@@ -1,4 +1,5 @@
-import { UnitNote } from '@piano/ui/music'
+import { Button } from '@piano/ui'
+import { MusicSign } from '@piano/ui/music'
 import { Square } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { beatUnit } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 
 function useDeviceName(): string {
   const { t } = useTranslation('editor')
@@ -56,7 +56,7 @@ export function RecordingBar() {
         <RecordingChoices
           tempo={
             <>
-              <UnitNote unit={beatUnit(meter)} /> = {Math.round(tempo)}
+              <MusicSign sign={{ note: beatUnit(meter) }} /> = {Math.round(tempo)}
             </>
           }
           countdown={!going}
@@ -71,8 +71,7 @@ export function RecordingBar() {
         <p role="status" className="min-w-0 flex-1">
           <Status />
         </p>
-        <Button onClick={takes.stop}>
-          <Square data-icon="inline-start" className="fill-current" />
+        <Button icon={Square} onClick={takes.stop}>
           {t('recorder.stop')}
         </Button>
       </div>

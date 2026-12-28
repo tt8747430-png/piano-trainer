@@ -1,12 +1,5 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import {
-  CountInBeat,
-  ModePanel,
-  ModeScreen,
-  ViewIcon,
-  PlayerBarButton,
-  RunResults,
-} from '@piano/ui/music'
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon, RunResults } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -42,7 +35,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem, RailActions } from '@piano/ui'
+import { Button, Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
 import {
   PhoneSongPlayerBar,
   SongPlayerBar,
@@ -76,7 +69,7 @@ import {
   SongPrint,
   type SheetViewChoice,
 } from '@/widgets/score-view'
-import { useSheetLayout, ViewPanel } from '@/widgets/player-setup'
+import { useSheetLayout, ScoreViewSettings } from '@/widgets/player-setup'
 import { rhythmResult } from '../model/rhythm-result'
 import { useChordKeys } from '../model/use-chord-keys'
 import { usePlayedRun } from '../model/use-played-run'
@@ -406,7 +399,7 @@ export function PlayerLayout({
   ]
   const viewBody = (
     <>
-      <ViewPanel
+      <ScoreViewSettings
         view={shown}
         words={needs.lyrics !== 'words'}
         reasons={Object.fromEntries(
@@ -570,12 +563,15 @@ export function PlayerLayout({
             end={
               history ? (
                 <>
-                  <PlayerBarButton
+                  <Button
                     icon={Clock}
                     label={t('player:history.open', { when: history.when })}
-                    text={t('player:history.saved', { when: history.when })}
                     onClick={history.open}
-                  />
+                  >
+                    <span className="max-xl:hidden">
+                      {t('player:history.saved', { when: history.when })}
+                    </span>
+                  </Button>
                   {history.layer}
                 </>
               ) : null
@@ -620,7 +616,7 @@ export function PlayerLayout({
           <Rail
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
-            foot={<RailActions onShortcuts={openShortcuts} actions={acts} />}
+            search={{ actions: acts, onShortcuts: openShortcuts }}
             panel={panelBody}
           >
             {RAIL.map((each) => (

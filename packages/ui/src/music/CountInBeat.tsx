@@ -10,13 +10,13 @@ export function CountInBeat({ count }: { count: number | null }) {
     <div
       role="status"
       data-slot="count-in"
-      className="pointer-events-none fixed inset-0 z-40 grid place-items-center"
+      className="pointer-events-none fixed inset-0 z-layer grid place-items-center"
     >
       <span className="sr-only">{t('counting', { count })}</span>
       <span
         key={count}
         aria-hidden
-        className="text-[min(40vw,40dvh,12rem)] leading-none font-bold text-foreground/85 tabular-nums drop-shadow-sm duration-quick motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
+        className="text-[min(40vw,40dvh,12rem)] leading-none font-semibold text-foreground/85 tabular-nums duration-quick motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
       >
         {count}
       </span>

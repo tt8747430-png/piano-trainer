@@ -81,7 +81,7 @@ export function ScaleLayout({
                     : t('scaleStaff.none')
                 }
                 onClick={() => setOnStaff(true)}
-                trigger={{ 'aria-haspopup': undefined }}
+                aria-haspopup={undefined}
               />
             </Group>
           </SheetContent>

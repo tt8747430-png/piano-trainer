@@ -17,7 +17,7 @@ import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { ButtonLink, FavouriteButton } from '@piano/ui'
+import { MarkButton, Button } from '@piano/ui'
 import { PieceFirstPage } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
@@ -54,12 +54,12 @@ export function PieceView({ piece }: { piece: Piece }) {
         entry={piece}
         tools={
           <>
-            <LearnedButton step={step} look="bar" />
+            <LearnedButton step={step} />
             {piece.kind === 'study' ? null : (
-              <FavouriteButton
-                pressed={favourites.list.includes(piece.id)}
+              <MarkButton
+                mark="favourite"
                 onToggle={() => favourites.toggle(piece.id)}
-                place="bar"
+                on={favourites.list.includes(piece.id)}
               />
             )}
           </>
@@ -82,12 +82,9 @@ export function PieceView({ piece }: { piece: Piece }) {
                 >
                   {unbroken(entryTitles(piece, locale).primary)}
                 </p>
-                <ButtonLink
-                  variant="ghost"
-                  size="icon"
+                <Button
+                  tone="ghost"
                   className="shrink-0 docked text-foreground hover:bg-card"
-                  aria-label={t('piece:editCredits')}
-                  title={t('piece:editCredits')}
                   render={
                     <Link
                       to="/edit/$pieceId"
@@ -95,9 +92,9 @@ export function PieceView({ piece }: { piece: Piece }) {
                       search={{ credits: true }}
                     />
                   }
-                >
-                  <Pencil aria-hidden className="size-4.5" />
-                </ButtonLink>
+                  label={t('piece:editCredits')}
+                  icon={Pencil}
+                />
               </div>
               <PieceByline piece={piece} />
             </div>

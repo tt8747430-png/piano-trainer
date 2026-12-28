@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Group, HeadingAction } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -36,12 +36,10 @@ export function ExploreShelf() {
       level="section"
       surface="bare"
       title={t('common:nav.explore')}
-      action={
-        <HeadingAction
-          label={t('explore.seeAll')}
-          onClick={() => show({ ...FRESH, view: 'explore' })}
-        />
-      }
+      action={{
+        label: t('explore.seeAll'),
+        onClick: () => show({ ...FRESH, view: 'explore' }),
+      }}
     >
       {shown.length > 0 ? (
         <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0">
@@ -52,13 +50,13 @@ export function ExploreShelf() {
           ))}
         </ul>
       ) : (
-        <button
-          type="button"
-          onClick={() => show({ ...FRESH, view: 'explore' })}
-          className="card flex min-h-14 items-center px-4 text-left text-base font-semibold transition-colors hover:bg-muted lg:w-[calc((100%-1.5rem)/3)]"
-        >
-          {t('explore.openLine')}
-        </button>
+        <Group className="lg:w-[calc((100%-1.5rem)/3)]">
+          <Row
+            opens
+            title={t('explore.openLine')}
+            onClick={() => show({ ...FRESH, view: 'explore' })}
+          />
+        </Group>
       )}
     </Group>
   )

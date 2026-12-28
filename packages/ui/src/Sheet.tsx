@@ -17,7 +17,7 @@ import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
 import { InfoTip } from './InfoTip'
 import { justPressed, type Anchor } from './pressed-anchor'
-import { Button } from './primitives/button'
+import { Button } from './Button'
 import {
   Drawer,
   DrawerClose,
@@ -91,6 +91,8 @@ const SHEET_HEAD =
 const SHEET_DISMISS =
   'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold tracking-normal text-link large-text:text-[6vw] hover:bg-transparent hover:underline'
 
+const DISMISS = { done: 'done', cancel: 'confirm.cancel', close: 'close' } as const
+
 const CONTROL =
   'a, button, input, select, textarea, canvas, [role=button], [role=slider], [role=menuitem], [contenteditable]'
 
@@ -110,7 +112,14 @@ export function SheetTrigger(props: TriggerProps) {
 const holdTallest = holdTallestUnder('var(--drawer-content-max-height, 100dvh)')
 const holdTallestPopped = holdTallestUnder('min(calc(var(--available-height) - 1rem), 47.5rem)')
 
-export interface SheetProps extends PopoverPlace {
+interface SheetApply {
+  readonly label: string
+  readonly onApply: () => void
+  readonly disabled?: boolean
+  readonly reason?: string | undefined
+}
+
+interface SheetFrame extends PopoverPlace {
   children?: ReactNode
   open?: boolean
   onOpenChange?: (open: boolean, event: Event, reason?: string) => void
@@ -119,7 +128,84 @@ export interface SheetProps extends PopoverPlace {
   anchor?: Element | null
 }
 
-export function Sheet({
+interface SheetFace {
+  title: string
+  heading?: ReactNode
+  description?: ReactNode
+  info?: ReactNode
+  status?: ReactNode
+  back?: ReactNode
+  footer?: ReactNode
+  size?: 'fit' | 'tall'
+  aside?: 'start' | 'end'
+  initialFocus?: () => HTMLElement | true
+  finalFocus?: ComponentProps<typeof PopoverContent>['finalFocus']
+  dismiss?: 'done' | 'cancel' | 'close'
+}
+
+interface WholeSheet extends SheetFrame, SheetFace {
+  button?: ReactElement
+  opens?: 'press' | 'double-press'
+  apply?: SheetApply
+}
+
+type SheetInParts = SheetFrame & { [Key in keyof Omit<WholeSheet, keyof SheetFrame>]?: undefined }
+
+export type SheetProps = WholeSheet | SheetInParts
+
+export function Sheet(props: SheetProps) {
+  if (props.title === undefined) return <SheetFrame {...props} />
+  const { button, opens = 'press', apply, dismiss, footer, children, ...rest } = props
+  return (
+    <SheetFrame {...rest} doublePress={opens === 'double-press'}>
+      {button ? <SheetTrigger render={button} /> : null}
+      <SheetContent
+        {...rest}
+        dismiss={dismiss ?? (apply ? 'cancel' : 'done')}
+        footer={
+          apply ? (
+            <>
+              {footer}
+              <ApplyFoot {...apply} />
+            </>
+          ) : (
+            footer
+          )
+        }
+      >
+        {children}
+      </SheetContent>
+    </SheetFrame>
+  )
+}
+
+function ApplyFoot({ label, onApply, disabled = false, reason }: SheetApply) {
+  const { t } = useTranslation('common')
+  const { close } = use(SheetDraftContext)
+  const popped = use(PoppedContext) !== null
+  return (
+    <div className="flex justify-end gap-2">
+      {popped ? (
+        <Button tone="ghost" onClick={close}>
+          {t('confirm.cancel')}
+        </Button>
+      ) : null}
+      <Button
+        wide={!popped}
+        disabled={disabled}
+        {...(reason ? { reason } : {})}
+        onClick={() => {
+          onApply()
+          close()
+        }}
+      >
+        {label}
+      </Button>
+    </div>
+  )
+}
+
+function SheetFrame({
   children,
   open,
   onOpenChange,
@@ -129,7 +215,8 @@ export function Sheet({
   align,
   height,
   anchor: given,
-}: SheetProps) {
+  doublePress = false,
+}: SheetFrame & { doublePress?: boolean }) {
   const [drafts] = useState(createSheetDrafts)
   const [own, setOwn] = useState(false)
   const shown = open ?? own
@@ -144,6 +231,7 @@ export function Sheet({
   const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
   const change = (next: boolean, event: Event, reason = '') => {
+    if (next && doublePress && event instanceof MouseEvent && event.detail === 1) return
     if (!next) drafts.leave(reason)
     setOwn(next)
     onOpenChange?.(next, event, reason)
@@ -218,21 +306,7 @@ export function SheetContent({
   initialFocus,
   finalFocus,
   dismiss = 'done',
-}: {
-  title: string
-  heading?: ReactNode
-  description?: ReactNode
-  info?: ReactNode
-  status?: ReactNode
-  back?: ReactNode
-  children: ReactNode
-  footer?: ReactNode
-  size?: 'fit' | 'tall'
-  aside?: 'start' | 'end'
-  initialFocus?: () => HTMLElement | true
-  finalFocus?: ComponentProps<typeof PopoverContent>['finalFocus']
-  dismiss?: 'done' | 'cancel' | 'close'
-}) {
+}: SheetFace & { children: ReactNode }) {
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
   const firstField = use(FirstFocus)
@@ -351,24 +425,21 @@ export function SheetContent({
           <DrawerClose
             render={
               <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('close')}
-                title={t('close')}
+                tone="ghost"
+                icon={X}
+                label={t('close')}
                 className="col-start-3 row-start-1"
               />
             }
-          >
-            <X aria-hidden />
-          </DrawerClose>
+          />
         ) : (
-          <DrawerClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>
-            {dismiss === 'cancel'
-              ? t('confirm.cancel')
-              : dismiss === 'close'
-                ? t('close')
-                : t('done')}
-          </DrawerClose>
+          <DrawerClose
+            render={
+              <Button tone="ghost" className={SHEET_DISMISS}>
+                {t(DISMISS[dismiss])}
+              </Button>
+            }
+          />
         )}
       </DrawerHeader>
       <div

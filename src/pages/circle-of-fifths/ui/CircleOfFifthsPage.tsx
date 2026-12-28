@@ -1,7 +1,6 @@
-import { ToolPage } from '@piano/ui'
+import { ToolPage, Button } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
 import { ScaleIcon } from '@piano/ui/music'
-import { ActionBarButton } from '@piano/ui'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -74,9 +73,7 @@ export function CircleOfFifthsPage() {
           ),
       }}
       after={
-        <ActionBarButton
-          label={t('practice:tools.circle.open')}
-          caption={t('practice:tools.circle.openShort')}
+        <Button
           icon={ScaleIcon}
           render={
             <Link
@@ -87,7 +84,10 @@ export function CircleOfFifthsPage() {
               }}
             />
           }
-        />
+          label={t('practice:tools.circle.open')}
+        >
+          {t('practice:tools.circle.openShort')}
+        </Button>
       }
     >
       <KeyWheel

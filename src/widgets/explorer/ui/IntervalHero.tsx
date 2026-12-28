@@ -1,12 +1,10 @@
 import { useElementSize, useLocale } from '@piano/ui/lib'
 import { LazyScoreView } from '@piano/ui/music'
-import { Play, Square } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INTERVALS, spanInterval } from '@piano/music'
 import type { notate } from '@piano/music/notation'
-import { InfoTip } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { InfoTip, PlayButton } from '@piano/ui'
 import { INVERSIONS, type RowInterval } from '../model/interval-rows'
 import { intervalSongs } from '../model/interval-songs'
 import { useIntervalName } from './use-interval-name'
@@ -108,20 +106,11 @@ export function IntervalHero({
               </>
             ) : null}
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="shrink-0 bg-muted hover:bg-muted/70"
-            aria-label={t('intervals.play', { name: title })}
-            aria-pressed={playing}
-            onClick={onPlay}
-          >
-            {playing ? (
-              <Square aria-hidden className="size-3.5 fill-current" />
-            ) : (
-              <Play aria-hidden className="size-3.5 fill-current" />
-            )}
-          </Button>
+          <PlayButton
+            label={t('intervals.play', { name: title })}
+            playing={playing}
+            onPlay={onPlay}
+          />
         </div>
       </figure>
     </section>

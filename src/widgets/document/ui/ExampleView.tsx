@@ -24,9 +24,16 @@ import { useFixedT, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
-import { Picker, InfoTip, KeysIcon, OpensPageChevron, Choice, Toolbar, IconTile } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { Input } from '@piano/ui/primitives/input'
+import {
+  Button,
+  TextField,
+  Picker,
+  KeysIcon,
+  OpensPageChevron,
+  Choice,
+  Toolbar,
+  IconTile,
+} from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { LessonBlock as Shown } from './LessonBlock'
 import { linkTile } from '../model/link-tile'
@@ -60,50 +67,36 @@ class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { fa
 function ExampleLine({
   block,
   example,
-  named,
   onChange,
 }: {
   block: LessonBlock
   example: LessonExample
-  named: boolean
   onChange: (block: LessonBlock) => void
 }) {
   const { t } = useTranslation('learn')
-  const id = useId()
   const [typed, setTyped] = useState(example.text)
   const problem = blockExampleProblem(block, example)
-  const label = t(`edit.example.${example.kind}`)
   return (
-    <div className="flex flex-col gap-1">
-      {named ? (
-        <label htmlFor={id} className="text-sm font-medium">
-          {label}
-        </label>
-      ) : null}
-      <div className="flex items-center gap-1">
-        <Input
-          id={id}
-          aria-label={named ? undefined : label}
-          value={typed}
-          spellCheck={false}
-          autoCapitalize="off"
-          autoCorrect="off"
-          aria-invalid={problem !== null || undefined}
-          aria-describedby={problem === null ? undefined : `${id}-problem`}
-          className="font-mono"
-          onChange={(event) => {
-            setTyped(event.target.value)
-            onChange(withBlockExample(block, example, event.target.value))
-          }}
-        />
-        <InfoTip name={label}>{t(`edit.example.${example.kind}Info`)}</InfoTip>
-      </div>
-      {problem === null ? null : (
-        <p id={`${id}-problem`} className="text-xs text-destructive">
-          {problem === '' ? t('edit.example.empty') : t('edit.example.unread', { word: problem })}
-        </p>
-      )}
-    </div>
+    <TextField
+      label={t(`edit.example.${example.kind}`)}
+      info={t(`edit.example.${example.kind}Info`)}
+      value={typed}
+      spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
+      error={
+        problem === null
+          ? undefined
+          : problem === ''
+            ? t('edit.example.empty')
+            : t('edit.example.unread', { word: problem })
+      }
+      className="font-mono"
+      onChange={(text) => {
+        setTyped(text)
+        onChange(withBlockExample(block, example, text))
+      }}
+    />
   )
 }
 
@@ -171,17 +164,14 @@ function VersionsFields({
               <div className="flex min-h-11 items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{number}</span>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t('edit.doc.removeVersion', { n: at + 1 })}
-                  title={t('edit.doc.removeVersion', { n: at + 1 })}
+                  tone="ghost"
+                  icon={X}
+                  label={t('edit.doc.removeVersion', { n: at + 1 })}
                   disabled={block.variants.length <= 2}
                   onClick={() =>
                     onChange({ ...block, variants: block.variants.filter((_, i) => i !== at) })
                   }
-                >
-                  <X aria-hidden />
-                </Button>
+                />
               </div>
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium">{t('edit.doc.versionName')}</span>
@@ -206,7 +196,6 @@ function VersionsFields({
                   key={example.key}
                   block={version.example}
                   example={example}
-                  named
                   onChange={setExample}
                 />
               ))}
@@ -217,7 +206,8 @@ function VersionsFields({
       </div>
       {last ? (
         <Button
-          variant="outline"
+          tone="outline"
+          icon={Plus}
           className="self-start"
           onClick={() =>
             onChange({
@@ -226,7 +216,6 @@ function VersionsFields({
             })
           }
         >
-          <Plus data-icon="inline-start" aria-hidden />
           {t('edit.doc.addVersion')}
         </Button>
       ) : null}
@@ -335,38 +324,24 @@ function ImageFields({
   onChange: (block: LessonBlock) => void
 }) {
   const { t } = useTranslation('learn')
-  const id = useId()
   const locale = use(DocLocale)
   const words = useFixedT(locale, 'learn')
   const wrong = block.src !== '' && imageSource(block.src) === null
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
-          {t('edit.doc.imageSrc')}
-        </label>
-        <div className="flex items-center gap-1">
-          <Input
-            id={id}
-            type="url"
-            inputMode="url"
-            value={block.src}
-            placeholder={t('edit.doc.imageSrcExample')}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            aria-invalid={wrong || undefined}
-            aria-describedby={wrong ? `${id}-problem` : undefined}
-            onChange={(event) => onChange({ ...block, src: event.target.value.trim() })}
-          />
-          <InfoTip name={t('edit.doc.imageSrc')}>{t('edit.doc.imageSrcInfo')}</InfoTip>
-        </div>
-        {wrong ? (
-          <p id={`${id}-problem`} className="text-xs text-destructive">
-            {t('edit.doc.imageSrcWrong')}
-          </p>
-        ) : null}
-      </div>
+      <TextField
+        type="url"
+        inputMode="url"
+        label={t('edit.doc.imageSrc')}
+        info={t('edit.doc.imageSrcInfo')}
+        value={block.src}
+        placeholder={t('edit.doc.imageSrcExample')}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        error={wrong ? t('edit.doc.imageSrcWrong') : undefined}
+        onChange={(src) => onChange({ ...block, src: src.trim() })}
+      />
       <WordsLine
         label={t('edit.doc.imageAlt')}
         value={block.alt}
@@ -402,34 +377,6 @@ function notesBefore(doc: ReactNodeViewProps['editor']['state']['doc'], pos: num
 
 const InStyle = ({ style, children }: { style: BlockStyle | null; children: ReactNode }) =>
   style ? <StyledBlock style={style}>{children}</StyledBlock> : children
-
-function Tool({
-  label,
-  onClick,
-  pressed,
-  destructive,
-  children,
-}: {
-  label: string
-  onClick: () => void
-  pressed?: boolean
-  destructive?: boolean
-  children: ReactNode
-}) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      aria-pressed={pressed}
-      className={cn('size-11 md:size-9', destructive && 'text-destructive hover:text-destructive')}
-      onClick={onClick}
-    >
-      {children}
-    </Button>
-  )
-}
 
 export function ExampleView(props: ReactNodeViewProps) {
   return (
@@ -489,40 +436,43 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
         >
           {editable ? (
             <Button
-              variant={open ? 'secondary' : 'ghost'}
-              className="gap-1.5 px-3 md:h-10"
+              tone="ghost"
+              icon={SlidersHorizontal}
+              className="px-3"
               aria-expanded={open}
               aria-controls={open ? panelId : undefined}
               onClick={() => setOpened(!open)}
             >
-              <SlidersHorizontal data-icon="inline-start" aria-hidden />
               {t('edit.doc.editExample')}
             </Button>
           ) : null}
           {block.kind === 'notes' && openScore ? (
-            <Tool
+            <Button
+              tone="ghost"
+              icon={FilePen}
               label={t('edit.doc.editMusic')}
               onClick={() => openScore(notesBefore(editor.state.doc, getPos()))}
-            >
-              <FilePen aria-hidden />
-            </Tool>
+            />
           ) : null}
           {styleBlock && index !== null ? (
-            <Tool label={t('edit.doc.style')} onClick={() => styleBlock(index)}>
-              <Paintbrush aria-hidden />
-            </Tool>
+            <Button
+              tone="ghost"
+              icon={Paintbrush}
+              label={t('edit.doc.style')}
+              onClick={() => styleBlock(index)}
+            />
           ) : null}
           {actions
             .filter((action) => action.key === 'duplicate' || action.key === 'remove')
             .map((action) => (
-              <Tool
+              <Button
                 key={action.key}
+                tone="ghost"
+                icon={action.key === 'duplicate' ? Copy : Trash2}
                 label={action.label}
-                destructive={action.destructive}
+                className={action.destructive ? 'text-destructive' : undefined}
                 onClick={action.onSelect}
-              >
-                {action.key === 'duplicate' ? <Copy aria-hidden /> : <Trash2 aria-hidden />}
-              </Tool>
+              />
             ))}
         </Toolbar>
       ) : null}
@@ -590,13 +540,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
           className="flex cursor-auto flex-col gap-4 rounded-control border border-border bg-popover p-4"
         >
           {examples.map((example) => (
-            <ExampleLine
-              key={example.key}
-              block={block}
-              example={example}
-              named={examples.length > 1}
-              onChange={change}
-            />
+            <ExampleLine key={example.key} block={block} example={example} onChange={change} />
           ))}
           <KindFields block={block} onChange={change} />
           {canBeHeard(block) ? <ListenField block={block} onChange={change} /> : null}

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { AudioWaveform, Music, Plus, X } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   DESCRIPTION_MAX,
@@ -14,7 +14,6 @@ import {
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { copyText, pathTo } from '@/shared/lib'
 import {
-  ButtonLink,
   Choice,
   ConfirmDialog,
   Group,
@@ -24,11 +23,10 @@ import {
   say,
   Sheet,
   SheetContent,
-  ItemSummary,
   ShareRightsCheckbox,
+  Button,
+  TextField,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { Textarea } from '@piano/ui/primitives/textarea'
 import { itemPaint } from '../model/item-paint'
 import {
   DESCRIPTION_MIN,
@@ -100,17 +98,19 @@ export function PublicLibraryForm({
     <div className="flex flex-col gap-2 lg:gap-6">
       <PublishSaid said={publishing.said} />
       <div className="flex w-full flex-1 flex-col gap-4 lg:gap-6">
-        <ItemSummary
-          mark={item.mark ?? <Tile id={item.id} kind={item.kind} size="head" />}
-          name={publishing.face.title || item.title}
-          line={
+        <Row
+          as="static"
+          size="head"
+          lead={item.mark ?? <Tile id={item.id} kind={item.kind} size="head" />}
+          title={publishing.face.title || item.title}
+          detail={
             item.line ?? [publishing.face.composer, t('public.yours')].filter(Boolean).join(' · ')
           }
         />
         {!publishing.signedIn ? (
           <div className="flex flex-col items-start gap-3 card p-4">
             <p className="text-pretty text-muted-foreground">{t('public.publishSignIn')}</p>
-            <ButtonLink render={<Link to="/account/sign-in" />}>{t('public.signIn')}</ButtonLink>
+            <Button render={<Link to="/account/sign-in" />}>{t('public.signIn')}</Button>
           </div>
         ) : live && publishing.publicId ? (
           <Published publishing={publishing} publicId={publishing.publicId} />
@@ -160,7 +160,7 @@ function Published({
           onClick={() =>
             void navigate({ to: '/songs/public/$itemId', params: { itemId: publicId } })
           }
-          trigger={{ 'aria-haspopup': undefined }}
+          aria-haspopup={undefined}
         />
         {publishing.state === 'changed' ? (
           <Row
@@ -197,7 +197,6 @@ function PublishForm({
   publishing: ReturnType<typeof usePublish>
 }) {
   const { t } = useTranslation('songs')
-  const id = useId()
   const laptop = useMediaQuery(LAPTOP)
   const [face, setFace] = useState<PublishFace>(publishing.face)
   const [tag, setTag] = useState('')
@@ -221,7 +220,7 @@ function PublishForm({
     await publishing.publish(face)
     setRights(false)
   }
-  const ready = describes(face.description) && rights && !publishing.busy
+  const ready = describes(face.description) && rights
   const fields = (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 card p-4">
@@ -239,25 +238,19 @@ function PublishForm({
           className="flex-none"
         />
       </div>
-      <Field label={t('public.titleField')}>
-        <input
-          value={face.title}
-          maxLength={120}
-          onChange={(event) => set({ title: event.target.value })}
-          aria-label={t('public.titleField')}
-          className="h-12 rounded-control bg-card px-4 text-base ring-1 ring-border outline-none"
-        />
-      </Field>
+      <TextField
+        label={t('public.titleField')}
+        value={face.title}
+        maxLength={120}
+        onChange={(title) => set({ title })}
+      />
       {song ? (
-        <Field label={t('public.composer')}>
-          <input
-            value={face.composer}
-            maxLength={TAG_MAX * 4}
-            onChange={(event) => set({ composer: event.target.value })}
-            aria-label={t('public.composer')}
-            className="h-12 rounded-control bg-card px-4 text-base ring-1 ring-border outline-none"
-          />
-        </Field>
+        <TextField
+          label={t('public.composer')}
+          value={face.composer}
+          maxLength={TAG_MAX * 4}
+          onChange={(composer) => set({ composer })}
+        />
       ) : null}
       {song ? (
         <Field label={t('public.type')}>
@@ -270,77 +263,65 @@ function PublishForm({
         </Field>
       ) : null}
       <Field label={t('public.tags')}>
-        <div className="flex flex-wrap items-center gap-x-1.5 rounded-control bg-card px-2 ring-1 ring-border">
+        <div className="flex flex-wrap items-center gap-2">
           {face.tags.map((each) => (
-            <button
+            <Button
               key={each}
-              type="button"
+              tone="quiet"
+              label={t('public.tagRemove', { tag: each })}
               onClick={() => set({ tags: face.tags.filter((had) => had !== each) })}
-              aria-label={t('public.tagRemove', { tag: each })}
-              className="flex h-11 items-center gap-2 rounded-control border-y-4 border-transparent bg-foreground bg-clip-padding px-3 text-sm font-semibold text-background"
             >
               {each}
-              <X aria-hidden className="size-3.5 opacity-70" />
-            </button>
+              <X aria-hidden />
+            </Button>
           ))}
-          <input
+          <TextField
+            label={t('public.addTag')}
+            labelHidden
             value={tag}
             maxLength={TAG_MAX}
             placeholder={t('public.addTag')}
-            aria-label={t('public.addTag')}
             enterKeyHint="done"
-            onChange={(event) => setTag(event.target.value)}
+            onChange={setTag}
             onKeyDown={(event) => {
               if (event.key !== 'Enter' && event.key !== ',') return
               event.preventDefault()
               addTag(tag)
             }}
             onBlur={() => addTag(tag)}
-            className="h-11 min-w-30 flex-1 bg-transparent px-1 text-base outline-none"
+            className="min-w-30 flex-1"
           />
         </div>
         {suggested.length > 0 && face.tags.length < TAGS_MAX ? (
-          <div className="-mt-1 flex flex-wrap gap-x-1.5">
+          <div className="flex flex-wrap gap-2">
             {suggested.map((each) => (
-              <button
+              <Button
                 key={each}
-                type="button"
+                tone="outline"
+                icon={Plus}
+                label={t('public.tagAdd', { tag: each })}
                 onClick={() => addTag(each)}
-                aria-label={t('public.tagAdd', { tag: each })}
-                className="flex h-11 items-center gap-1.5 rounded-control border-y-4 border-transparent bg-muted bg-clip-padding px-3 text-sm font-semibold"
               >
-                <Plus aria-hidden className="size-3.5" />
                 {each}
-              </button>
+              </Button>
             ))}
           </div>
         ) : null}
       </Field>
       <div className="flex flex-col gap-2">
-        <label htmlFor={id} className="section-label mx-4">
-          {t('public.description')}
-        </label>
-        <Textarea
-          id={id}
+        <TextField
+          label={t('public.description')}
           value={face.description}
           maxLength={DESCRIPTION_MAX}
           rows={4}
           placeholder={t(song ? 'public.aboutSong' : 'public.aboutPattern')}
-          aria-describedby={`${id}-count`}
-          onChange={(event) => set({ description: event.target.value })}
-          className="min-h-28 rounded-control bg-card px-3 py-3 text-base ring-1 ring-border md:text-base"
+          note={t('public.descriptionCount', { count: length, max: DESCRIPTION_MAX })}
+          onChange={(description) => set({ description })}
         />
-        <p
-          id={`${id}-count`}
-          aria-live="polite"
-          className="mx-1 flex justify-between gap-3 text-sm text-muted-foreground tabular-nums"
-        >
-          <span>
-            {length < DESCRIPTION_MIN
-              ? t('public.descriptionLeft', { count: DESCRIPTION_MIN - length })
-              : null}
-          </span>
-          <span>{t('public.descriptionCount', { count: length, max: DESCRIPTION_MAX })}</span>
+        <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums empty:hidden">
+          {length < DESCRIPTION_MIN
+            ? t('public.descriptionLeft', { count: DESCRIPTION_MIN - length })
+            : null}
         </p>
       </div>
       <Field label={t('public.licence')}>
@@ -402,7 +383,7 @@ function PublishForm({
         onChange={setRights}
         terms={<Link to="/legal/terms" />}
       />
-      <Button size="lg" className="w-full" disabled={!ready} onClick={() => void publish()}>
+      <Button wide disabled={!ready} waiting={publishing.busy} onClick={() => void publish()}>
         {t('public.publishConfirm')}
       </Button>
     </div>

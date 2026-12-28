@@ -2,9 +2,7 @@ import { Plus, Tag, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
-import { Button } from '@piano/ui/primitives/button'
-import { Textarea } from '@piano/ui/primitives/textarea'
-import { PickerList, useSheetDraft, TextField } from '@piano/ui'
+import { Button, Picker, Row, TextField, useSheetDraft } from '@piano/ui'
 
 export function TextEditor({
   label,
@@ -39,31 +37,16 @@ export function TextEditor({
       }}
       className="flex flex-col gap-4"
     >
-      {multiline ? (
-        <label className="flex flex-col gap-1">
-          <span className="text-sm text-muted-foreground">{label}</span>
-          <Textarea
-            ref={field}
-            value={text}
-            rows={6}
-            maxLength={maxLength}
-            placeholder={placeholder}
-            onChange={(event) => setText(event.target.value)}
-            className="min-h-36 text-base"
-          />
-        </label>
-      ) : (
-        <TextField
-          holds="name"
-          ref={field}
-          label={label}
-          value={text}
-          maxLength={maxLength}
-          placeholder={placeholder}
-          onChange={setText}
-        />
-      )}
-      <Button type="submit" size="lg" className="self-end">
+      <TextField
+        {...(multiline ? { rows: 6 } : { holds: 'name' })}
+        ref={field}
+        label={label}
+        value={text}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        onChange={setText}
+      />
+      <Button type="submit" className="self-end" size="large">
         {t('editMode.done')}
       </Button>
     </form>
@@ -89,19 +72,16 @@ export function ChoiceEditor<V extends string>({
 }) {
   const { close } = useSheetDraft()
   return (
-    <PickerList
+    <Picker
+      look="list"
       label={label}
-      groups={[
-        {
-          options: choices.map((choice) => ({
-            value: choice.value,
-            label: choice.label,
-            icon: choice.mark,
-          })),
-        },
-      ]}
-      chosen={(each) => each === value}
-      onChoose={(next) => {
+      value={value}
+      options={choices.map((choice) => ({
+        value: choice.value,
+        label: choice.label,
+        icon: choice.mark,
+      }))}
+      onChange={(next) => {
         close()
         if (next !== value) onChoose(next)
       }}
@@ -139,14 +119,12 @@ export function TagsEditor({
               className="flex h-11 items-center gap-0.5 rounded-control bg-muted ps-3.5 text-base"
             >
               {tag}
-              <button
-                type="button"
-                aria-label={t('piece:details.removeTag', { tag })}
+              <Button
+                tone="ghost"
+                icon={X}
+                label={t('piece:details.removeTag', { tag })}
                 onClick={() => onChange(tags.filter((kept) => kept !== tag))}
-                className="grid size-11 place-items-center rounded-control transition-colors hover:bg-chosen focus-visible:-outline-offset-3"
-              >
-                <X aria-hidden className="size-4" />
-              </button>
+              />
             </li>
           ))}
         </ul>
@@ -175,47 +153,23 @@ export function TagsEditor({
         <ul aria-label={t('piece:details.tagChoices')} className="flex flex-col gap-1">
           {offered.map((tag) => (
             <li key={tag}>
-              <TagChoice icon={<Tag aria-hidden className="size-4.5" />} onClick={() => add(tag)}>
-                {tag}
-              </TagChoice>
+              <Row icon={Tag} title={tag} onClick={() => add(tag)} />
             </li>
           ))}
           {created && !tags.includes(created) && !offered.includes(created) ? (
             <li>
-              <TagChoice
-                icon={<Plus aria-hidden className="size-4.5" />}
+              <Row
+                icon={Plus}
+                title={t('piece:details.createTag', { tag: created })}
                 onClick={() => add(created)}
-              >
-                {t('piece:details.createTag', { tag: created })}
-              </TagChoice>
+              />
             </li>
           ) : null}
         </ul>
       ) : null}
-      <Button size="lg" className="self-end" onClick={close}>
+      <Button className="self-end" onClick={close} size="large">
         {t('common:editMode.done')}
       </Button>
     </div>
-  )
-}
-
-function TagChoice({
-  icon,
-  onClick,
-  children,
-}: {
-  icon: ReactNode
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-left transition-colors hover:bg-muted focus-visible:-outline-offset-3"
-    >
-      <span className="text-muted-foreground">{icon}</span>
-      {children}
-    </button>
   )
 }

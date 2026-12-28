@@ -14,7 +14,7 @@ import {
 import { askMistakes, mistakesOf, runPlaceOf, useRunName } from '@/features/trainer'
 import { clockSaid } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { ButtonLink, Group, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, BackButton, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { PractiseMistakes, RunAnswers } from '@/widgets/player'
 import { replayHref } from '../model/replay'
@@ -34,8 +34,7 @@ function QuizActions({ run }: { run: QuizRun }) {
     ...(place.drill ? { drill: place.drill } : {}),
   }
   const retry = (
-    <ButtonLink
-      size="lg"
+    <Button
       className="w-full"
       render={
         <Link
@@ -44,9 +43,10 @@ function QuizActions({ run }: { run: QuizRun }) {
           search={search}
         />
       }
+      size="large"
     >
       {t('profile.history.result.retry')}
-    </ButtonLink>
+    </Button>
   )
   const practise = (
     <PractiseMistakes

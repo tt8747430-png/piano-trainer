@@ -7,7 +7,7 @@ import { useGroups } from '@/shared/lib/groups'
 import {
   ConfirmDialog,
   Group,
-  Problem,
+  FieldError,
   BackButton,
   ScreenHeader,
   TextField,
@@ -123,7 +123,7 @@ function GroupView({
             : undefined
         }
       />
-      {said ? <Problem>{said}</Problem> : null}
+      {said ? <FieldError>{said}</FieldError> : null}
       <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
         <div className="flex flex-col gap-6">
           {editing !== null ? (

@@ -7,7 +7,7 @@ import type { LessonAnswer } from '@/entities/lesson'
 import { useMicrophoneNotes, useMidiKeyDown, ExampleKeyboard } from '@/features/playback'
 import type { Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
-import { Button } from '@piano/ui/primitives/button'
+import { Button } from '@piano/ui'
 import {
   answerSounds,
   chosenOf,
@@ -82,15 +82,12 @@ export function QuestionBlock({
                 : t('question.onKeys')}
           </p>
           <Button
-            variant="ghost"
-            size="icon"
-            aria-pressed={hearing}
-            aria-label={t('question.microphone.label')}
-            className="rounded-control text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+            tone="ghost"
+            icon={Mic}
+            label={t('question.microphone.label')}
+            pressed={hearing}
             onClick={() => microphone.turn(!hearing)}
-          >
-            <Mic aria-hidden />
-          </Button>
+          />
         </div>
       </div>
       <ExampleKeyboard
@@ -111,8 +108,8 @@ export function QuestionBlock({
         {state.stage === 'choosing' && state.chosen.length === 0 ? null : (
           <Button
             ref={again}
-            variant="ghost"
-            className="px-3 text-sm font-semibold text-link hover:bg-transparent hover:text-link"
+            tone="link"
+            className="px-3"
             onClick={() => {
               flushSync(() => dispatch({ type: 'retry' }))
               show.current?.focus()
@@ -124,8 +121,7 @@ export function QuestionBlock({
         {state.stage === 'right' || state.stage === 'answer' ? null : (
           <Button
             ref={show}
-            variant="outline"
-            className="border-transparent bg-muted px-4 text-sm hover:bg-border"
+            tone="quiet"
             onClick={() => {
               flushSync(() => dispatch({ type: 'reveal' }))
               onDone?.()

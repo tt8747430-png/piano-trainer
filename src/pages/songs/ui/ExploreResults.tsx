@@ -1,8 +1,8 @@
+import { ArrowUpDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicSort } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { SortMenu, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, Button, StatusMessage } from '@piano/ui'
 import { EXPLORE_COLUMNS, ExploreFeedCard } from '@/widgets/collection'
 import { EXPLORE_SHELVES, type SongsHome } from '../model/explore-view'
 import { ExplorePeople } from './ExplorePeople'
@@ -22,11 +22,13 @@ export function ExploreSort({
   onSort: (sort: PublicSort) => void
   counted?: boolean
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   if (feed.browse.kind === 'loading') return <div aria-hidden className="h-11 shrink-0" />
   if (feed.browse.kind !== 'found' || feed.entries.length === 0) return null
   const sort = home.shelf || 'new'
   const patterns = home.cat === 'patterns'
+  const current = t(`explore.shelves.${sort}`)
+  const label = t('common:labelled', { label: t('explore.sort'), value: current })
   return (
     <div className="flex shrink-0 items-center justify-end gap-4 px-1 large-text:flex-wrap large-text:justify-between large-text:gap-y-0">
       {counted ? (
@@ -36,14 +38,20 @@ export function ExploreSort({
           })}
         </span>
       ) : null}
-      <SortMenu<PublicSort>
-        label={t('explore.sort')}
-        sort={sort}
-        sorts={EXPLORE_SHELVES.map((value) => ({
-          value,
+      <ActionMenu
+        label={label}
+        align="end"
+        button={
+          <Button tone="link" icon={ArrowUpDown} label={label}>
+            {current}
+          </Button>
+        }
+        actions={EXPLORE_SHELVES.map((value) => ({
+          key: value,
           label: t(`explore.shelves.${value}`),
+          checked: value === sort,
+          onSelect: () => onSort(value),
         }))}
-        onSort={onSort}
       />
     </div>
   )
@@ -90,7 +98,7 @@ export function ExploreResults({
           kind="no-match"
           title={t(patterns ? 'explore.noMatchPatterns' : 'explore.noMatch', { query })}
           action={
-            <Button size="lg" variant="outline" onClick={onClear}>
+            <Button tone="outline" onClick={onClear} size="large">
               {t('explore.clear')}
             </Button>
           }

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Avatar, ButtonLink, ConfirmDialog } from '@piano/ui'
+import { Avatar, Button, ConfirmDialog } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,18 +22,14 @@ const ACCOUNT_PLACES: readonly AppPlace[] = ['/profile', '/account', '/admin', '
 function SignIn({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation('common')
   const label = t('nav.signIn')
-  const link = (
-    <ButtonLink
-      variant="outline"
-      size={collapsed ? 'icon' : 'default'}
-      aria-label={collapsed ? label : undefined}
-      className={collapsed ? undefined : 'w-full'}
-      render={<Link to="/account/sign-in" state={OPEN_PLAINLY} />}
-    >
-      {collapsed ? <LogIn aria-hidden /> : label}
-    </ButtonLink>
+  const link = <Link to="/account/sign-in" state={OPEN_PLAINLY} />
+  return collapsed ? (
+    <Button icon={LogIn} label={label} render={link} />
+  ) : (
+    <Button tone="outline" className="w-full" render={link}>
+      {label}
+    </Button>
   )
-  return collapsed ? <Tipped label={label}>{link}</Tipped> : link
 }
 
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {

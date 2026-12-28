@@ -6,8 +6,7 @@ import { usePiecesStoreApi } from '@/entities/piece'
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { ButtonLink, Problem, say, Choice, Sheet, SheetContent, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { FieldError, say, Choice, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
 import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
 
@@ -72,9 +71,9 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
           title={t('chordPlayer.online.guestTitle')}
           description={t('chordPlayer.online.guestLine')}
           action={
-            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+            <Button size="large" render={<Link to="/account/sign-in" />}>
               {t('chordPlayer.online.signIn')}
-            </ButtonLink>
+            </Button>
           }
         />
       ) : (
@@ -99,13 +98,8 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
             </section>
           )}
           <div className="flex flex-col gap-2">
-            {problem ? <Problem>{problem}</Problem> : null}
-            <Button
-              size="lg"
-              className="w-full"
-              disabled={busy || !ready}
-              onClick={() => void copy()}
-            >
+            {problem ? <FieldError>{problem}</FieldError> : null}
+            <Button wide disabled={!ready} waiting={busy} onClick={() => void copy()}>
               {t('chordPlayer.online.copy')}
             </Button>
           </div>

@@ -1,11 +1,11 @@
 import { useLocale } from '@piano/ui/lib'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { coursesAbout, useShelvedCourses, type Course, type CourseShelf } from '@/entities/course'
 import { localText } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { InfoTip } from '@piano/ui'
+import { Group, InfoTip } from '@piano/ui'
 import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 
@@ -19,23 +19,14 @@ function ShelfSection({
   current: string | undefined
 }) {
   const locale = useLocale()
-  const id = useId()
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2 lg:gap-3">
-      <h2
-        id={id}
-        className="px-4 font-sans text-sm leading-natural font-semibold text-muted-foreground lg:px-0"
-      >
-        {localText(shelf.name, locale)}
-      </h2>
-      <ul className="flex flex-col rows-hairline overflow-hidden card lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2rem)/3)),1fr))] lg:gap-4 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:[&>li]:after:hidden">
-        {courses.map((course) => (
-          <li key={course.id}>
-            <CourseCard course={course} current={course.id === current} />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Group list level="section" surface="columns" title={localText(shelf.name, locale)}>
+      {courses.map((course) => (
+        <li key={course.id}>
+          <CourseCard course={course} current={course.id === current} />
+        </li>
+      ))}
+    </Group>
   )
 }
 
@@ -63,7 +54,7 @@ export function CoursesAbout({
   const about = coursesAbout()
   const shelved = useShelvedCourses()
   return (
-    <InfoTip name={t('courses')} bar>
+    <InfoTip name={t('courses')}>
       <div className="flex flex-col gap-3">
         {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
         <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-hairline">

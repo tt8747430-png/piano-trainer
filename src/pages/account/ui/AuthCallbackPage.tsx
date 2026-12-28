@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { takeSignInReturn } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { buttonVariants } from '@piano/ui/primitives/button'
+import { Button } from '@piano/ui'
 import { AccountScreen } from './AccountScreen'
 
 export function AuthCallbackPage() {
@@ -32,9 +32,9 @@ export function AuthCallbackPage() {
       {failed ? (
         <>
           <p role="alert">{t('callback.failed')}</p>
-          <Link to="/account/sign-in" replace className={buttonVariants({ size: 'lg' })}>
+          <Button size="large" render={<Link to="/account/sign-in" replace />}>
             {t('callback.again')}
-          </Link>
+          </Button>
         </>
       ) : (
         <p role="status" className="flex items-center gap-2 text-muted-foreground">

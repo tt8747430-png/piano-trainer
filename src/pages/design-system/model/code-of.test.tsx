@@ -1,20 +1,27 @@
 import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
-import { ActiveFilterChips, AdaptiveDialog, PickerList, IconButton, say, Stepper } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import {
+  ActionMenu,
+  AdaptiveDialog,
+  Button,
+  MarkButton,
+  Picker,
+  PlayButton,
+  say,
+  Stepper,
+} from '@piano/ui'
 import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
 
-const BUTTON = "import { Button } from '@piano/ui/primitives/button'"
 const nothing = () => undefined
 
 describe('the code shown under a component', () => {
   it.each([
     [
       'text inside',
-      <Button variant="outline">Listen</Button>,
-      ['<Button variant="outline">Listen</Button>'],
+      <Button tone="outline">Listen</Button>,
+      ['<Button tone="outline">Listen</Button>'],
     ],
     ['a flag alone', <Button disabled>Listen</Button>, ['<Button disabled>Listen</Button>']],
     [
@@ -33,12 +40,9 @@ describe('the code shown under a component', () => {
       ["<Button onClick={() => say('Saved')}>Save</Button>"],
     ],
     [
-      'an icon inside',
-      <Button>
-        <Play aria-hidden />
-        Play
-      </Button>,
-      ['<Button>', '  <Play aria-hidden />', '  Play', '</Button>'],
+      'an icon beside the text',
+      <Button icon={Play}>Play</Button>,
+      ['<Button icon={Play}>Play</Button>'],
     ],
   ])('prints %s', (_, element, lines) => {
     expect(codeOf(element).split('\n\n').at(-1)).toBe(lines.join('\n'))
@@ -46,14 +50,13 @@ describe('the code shown under a component', () => {
 })
 
 it('imports what it uses, once', () => {
-  expect(codeOf(<Button>Play</Button>, <IconButton label="Play" icon={Play} />)).toBe(
+  expect(codeOf(<Button>Play</Button>, <Button label="Play" icon={Play} />)).toBe(
     [
       "import { Play } from 'lucide-react'",
-      "import { IconButton } from '@piano/ui'",
-      BUTTON,
+      "import { Button } from '@piano/ui'",
       '',
       '<Button>Play</Button>',
-      '<IconButton label="Play" icon={Play} />',
+      '<Button label="Play" icon={Play} />',
     ].join('\n'),
   )
 })
@@ -100,6 +103,23 @@ it('keeps a value that changes in state', () => {
   )
 })
 
+it.each([
+  [
+    <PlayButton label="Listen" playing={false} onPlay={nothing} />,
+    'const [playing, setPlaying] = useState(false)',
+    'playing={playing}\n  onPlay={() => setPlaying(!playing)}',
+  ],
+  [
+    <MarkButton mark="learned" on={false} onToggle={nothing} />,
+    'const [on, setOn] = useState(false)',
+    '<MarkButton mark="learned" on={on} onToggle={() => setOn(!on)} />',
+  ],
+])('flips a state that is on or off', (element, state, line) => {
+  const code = codeOf(element)
+  expect(code).toContain(state)
+  expect(code).toContain(line)
+})
+
 it('opens a sheet from the button beside it', () => {
   const code = codeOf(
     <>
@@ -114,28 +134,21 @@ it('opens a sheet from the button beside it', () => {
   expect(code).toContain('<AdaptiveDialog open={open} onOpenChange={setOpen} title="Notes">')
 })
 
-it('writes each item of a list on its own line and finds the chosen one', () => {
+it('writes each option on its own line', () => {
   const options = [
     { value: 'both', label: 'Both hands' },
     { value: 'left', label: 'Left hand' },
   ]
-  const code = codeOf(
-    <PickerList
-      label="Hands"
-      groups={[{ options }]}
-      chosen={(value) => value === 'left'}
-      onChoose={nothing}
-    />,
-  )
-  expect(code).toContain("const [chosen, setChosen] = useState('left')")
-  expect(code).toContain("\n        { value: 'both', label: 'Both hands' },\n")
-  expect(code).toContain('  chosen={(value) => value === chosen}\n  onChoose={setChosen}\n')
+  const code = codeOf(<Picker label="Hands" options={options} value="left" onChange={nothing} />)
+  expect(code).toContain("const [value, setValue] = useState('left')")
+  expect(code).toContain("\n    { value: 'both', label: 'Both hands' },\n")
+  expect(code).toContain('  value={value}\n  onChange={setValue}\n')
 })
 
 it('writes a function inside a list as one that does nothing', () => {
   expect(
-    codeOf(<ActiveFilterChips chips={[{ id: 'easy', name: 'Easy', off: nothing }]} />),
-  ).toContain("<ActiveFilterChips chips={[{ id: 'easy', name: 'Easy', off: () => {} }]} />")
+    codeOf(<ActionMenu actions={[{ key: 'edit', label: 'Edit', onSelect: nothing }]} />),
+  ).toContain("<ActionMenu actions={[{ key: 'edit', label: 'Edit', onSelect: () => {} }]} />")
 })
 
 it('writes note numbers the way the app does', () => {

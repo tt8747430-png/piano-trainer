@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { SourceLine } from './SourceLine'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -7,7 +8,6 @@ import { localText, useScaleName } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 
 const useOpened = createVisitState<boolean>()
 
@@ -32,7 +32,7 @@ export function PieceAbout({ entry }: { entry: Entry }) {
       <p className={cn('text-pretty text-muted-foreground', !open && 'line-clamp-2')}>{text}</p>
       {open ? null : (
         <Button
-          variant="link"
+          tone="link"
           className="h-auto min-h-11 min-w-11 justify-start px-0"
           onClick={() => setOpen(true)}
         >

@@ -2,8 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barNumber, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
-import { Sheet, SheetContent } from '@piano/ui'
-import { Input } from '@piano/ui/primitives/input'
+import { Sheet, TextField } from '@piano/ui'
 
 export function GoToBar() {
   const { t } = useTranslation('editor')
@@ -14,12 +13,17 @@ export function GoToBar() {
     barNumber(state.draft, barAt(state.draft, state.caret).index),
   )
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLElement | null>(null)
+  const [typed, setTyped] = useState<string | null>(null)
+  const show = (open: boolean) => {
+    setTyped(null)
+    view.setGoingTo(open)
+  }
   const go = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const typed = Number.parseInt(field.current?.value ?? '', 10)
-    if (Number.isFinite(typed)) actions.goToBar(Math.min(Math.max(typed, first), last))
-    view.setGoingTo(false)
+    const bar = Number.parseInt(typed ?? String(here), 10)
+    if (Number.isFinite(bar)) actions.goToBar(Math.min(Math.max(bar, first), last))
+    show(false)
   }
   return (
     <>
@@ -29,24 +33,28 @@ export function GoToBar() {
         width="w-65"
         anchor={anchor}
         open={view.goingTo}
-        onOpenChange={view.setGoingTo}
+        onOpenChange={show}
+        title={t('goToBar.title')}
+        initialFocus={() => field.current ?? true}
       >
-        <SheetContent title={t('goToBar.title')} initialFocus={() => field.current ?? true}>
-          <form onSubmit={go} className="flex items-center gap-3">
-            <Input
-              ref={field}
-              defaultValue={String(here)}
-              inputMode="numeric"
-              enterKeyHint="go"
-              aria-label={t('goToBar.bar')}
-              onFocus={(event) => event.currentTarget.select()}
-              className="h-12 w-24 rounded-control px-4 text-lg tabular-nums"
-            />
-            <span className="text-sm text-muted-foreground tabular-nums">
-              {t('goToBar.of', { count: last })}
-            </span>
-          </form>
-        </SheetContent>
+        <form onSubmit={go} className="flex items-center gap-3">
+          <TextField
+            ref={(node) => {
+              field.current = node
+            }}
+            label={t('goToBar.bar')}
+            labelHidden
+            value={typed ?? String(here)}
+            onChange={setTyped}
+            inputMode="numeric"
+            enterKeyHint="go"
+            onFocus={(event) => event.currentTarget.select()}
+            className="w-24 tabular-nums"
+          />
+          <span className="text-sm text-muted-foreground tabular-nums">
+            {t('goToBar.of', { count: last })}
+          </span>
+        </form>
       </Sheet>
     </>
   )

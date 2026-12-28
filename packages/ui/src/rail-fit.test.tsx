@@ -2,7 +2,8 @@ import { Piano } from 'lucide-react'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
-import { Rail, RailButton } from './Rail'
+import { Rail } from './Rail'
+import { RailButton } from './RailButton'
 
 it('keeps the longest Russian name inside the rail, chosen too', async () => {
   const { container } = await render(

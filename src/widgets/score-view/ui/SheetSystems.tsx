@@ -6,7 +6,6 @@ import {
   PHONE_PAGE_MOST,
   PhoneScorePaper,
   ScoreCredits,
-  ScoreEndText,
   ScoreTitle,
   type VerdictMark,
 } from '@piano/ui/music'
@@ -219,7 +218,7 @@ export function SheetSystems({
               <ScoreCredits credits={credits} place="phone" />
             </div>
             {systems.map(drawSystem)}
-            {credits?.endText ? <ScoreEndText text={credits.endText} /> : null}
+            {credits?.endText ? <ScoreCredits place="end" text={credits.endText} /> : null}
             {after}
           </div>
         </PhoneScorePaper>
@@ -244,7 +243,7 @@ export function SheetSystems({
         {systems.map(drawSystem)}
         {credits?.endText ? (
           <div className={LINES_HEAD}>
-            <ScoreEndText text={credits.endText} />
+            <ScoreCredits place="end" text={credits.endText} />
           </div>
         ) : null}
         {after}

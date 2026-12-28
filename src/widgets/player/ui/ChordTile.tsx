@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { ChordSymbol, symbolLetters } from '@piano/ui/music'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -237,23 +238,23 @@ export const ChordTile = memo(function ChordTile({
         </span>
       ) : null}
       {wrong ? (
-        <button
-          type="button"
-          aria-label={wrong}
-          title={wrong}
+        <Button
+          tone="ghost"
+          label={wrong}
           onClick={() => acts.open({ section, index: wrongAt })}
-          className="absolute -top-5 -right-5 z-10 grid size-11 place-items-center"
-        >
-          <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden>
-            <circle cx="12" cy="12" r="11" className="fill-destructive" />
-            <path
-              d="M12 6.5v7M12 17.2v.3"
-              className="stroke-white"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
+          className="absolute -top-5 -right-5 z-10 hover:bg-transparent active:bg-transparent"
+          icon={
+            <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden>
+              <circle cx="12" cy="12" r="11" className="fill-destructive" />
+              <path
+                d="M12 6.5v7M12 17.2v.3"
+                className="stroke-destructive-foreground"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+            </svg>
+          }
+        />
       ) : null}
     </li>
   )

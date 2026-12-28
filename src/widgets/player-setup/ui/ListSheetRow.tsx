@@ -1,8 +1,6 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
-import { CheckMark, Row, Sheet, SheetContent, SheetTrigger } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Row, Sheet, Button, Group } from '@piano/ui'
 
 interface ListOption {
   readonly value: string
@@ -53,107 +51,89 @@ export function ListSheetRow({
     recommended.length === chosen.size && recommended.every((option) => chosen.has(option))
   return (
     <div>
-      <Sheet laptop="popover">
-        <Row
-          as="select"
-          title={label}
-          value={t('choice.chosen', { count: chosen.size, total: all.length })}
-          render={<SheetTrigger />}
-        />
-        <SheetContent title={label}>
-          <div className="flex flex-col gap-4">
-            <section
-              aria-labelledby={summaryId}
-              className="flex flex-col gap-1 rounded-card bg-muted px-4 py-3"
-            >
-              <p id={summaryId} className="font-semibold tabular-nums">
-                {t('choice.included', { count: chosen.size, total: all.length })} ·{' '}
-                {isRecommended ? t('choice.recommended') : t('choice.custom')}
-              </p>
-              <div className="-mx-3 flex flex-wrap">
-                <Button
-                  variant="link"
-                  disabled={chosen.size === all.length}
-                  onClick={() => write(new Set(all))}
-                >
-                  {t('choice.selectAll')}
+      <Sheet
+        laptop="popover"
+        title={label}
+        button={
+          <Row
+            as="select"
+            title={label}
+            value={t('choice.chosen', { count: chosen.size, total: all.length })}
+          />
+        }
+      >
+        <div className="flex flex-col gap-4">
+          <section
+            aria-labelledby={summaryId}
+            className="flex flex-col gap-1 rounded-card bg-muted px-4 py-3"
+          >
+            <p id={summaryId} className="font-semibold tabular-nums">
+              {t('choice.included', { count: chosen.size, total: all.length })} ·{' '}
+              {isRecommended ? t('choice.recommended') : t('choice.custom')}
+            </p>
+            <div className="-mx-3 flex flex-wrap">
+              <Button
+                tone="link"
+                disabled={chosen.size === all.length}
+                onClick={() => write(new Set(all))}
+              >
+                {t('choice.selectAll')}
+              </Button>
+              <Button
+                tone="link"
+                disabled={chosen.size <= 1}
+                title={chosen.size <= 1 ? t('choice.lastStays') : undefined}
+                onClick={() => write(new Set())}
+              >
+                {t('choice.clear')}
+              </Button>
+              {isRecommended ? null : (
+                <Button tone="link" onClick={() => write(new Set(recommended))}>
+                  {t('choice.restore')}
                 </Button>
-                <Button
-                  variant="link"
-                  disabled={chosen.size <= 1}
-                  title={chosen.size <= 1 ? t('choice.lastStays') : undefined}
-                  onClick={() => write(new Set())}
-                >
-                  {t('choice.clear')}
-                </Button>
-                {isRecommended ? null : (
-                  <Button variant="link" onClick={() => write(new Set(recommended))}>
-                    {t('choice.restore')}
-                  </Button>
-                )}
-              </div>
-            </section>
-            {groups.map((group, index) => {
-              const count = group.options.filter((option) => chosen.has(option.value)).length
-              const full = count === group.options.length
-              const name = group.label ?? label
-              return (
-                <section
-                  key={group.label ?? index}
-                  aria-label={name}
-                  className="flex flex-col gap-1"
-                >
-                  <div className="flex items-center justify-between gap-3 px-1">
-                    <h3 className="font-sans text-sm font-semibold text-muted-foreground tabular-nums">
-                      {t('choice.groupCount', { group: name, count, total: group.options.length })}
-                    </h3>
-                    <Button
-                      variant="link"
-                      aria-label={t(full ? 'choice.excludeGroup' : 'choice.includeGroup', {
-                        group: name,
-                      })}
-                      onClick={() => setGroup(group, !full)}
-                    >
-                      {full ? t('choice.none') : t('choice.all')}
-                    </Button>
-                  </div>
-                  <ul className="card rows-hairline overflow-hidden">
-                    {group.options.map((option) => {
-                      const on = chosen.has(option.value)
-                      return (
-                        <li key={option.value}>
-                          <button
-                            type="button"
-                            role="checkbox"
-                            aria-checked={on}
-                            aria-label={option.label}
-                            onClick={() => turn(option.value)}
-                            className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-                          >
-                            <CheckMark checked={on} />
-                            <span
-                              className={cn(
-                                'min-w-0 flex-1',
-                                on ? 'text-foreground' : 'text-muted-foreground',
-                              )}
-                            >
-                              {option.label}
-                            </span>
-                            {option.example ? (
-                              <span className="shrink-0 font-semibold text-muted-foreground">
-                                {option.example}
-                              </span>
-                            ) : null}
-                          </button>
-                        </li>
-                      )
+              )}
+            </div>
+          </section>
+          {groups.map((group, index) => {
+            const count = group.options.filter((option) => chosen.has(option.value)).length
+            const full = count === group.options.length
+            const name = group.label ?? label
+            return (
+              <section key={group.label ?? index} aria-label={name} className="flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <h3 className="font-sans text-sm font-semibold text-muted-foreground tabular-nums">
+                    {t('choice.groupCount', { group: name, count, total: group.options.length })}
+                  </h3>
+                  <Button
+                    tone="link"
+                    label={t(full ? 'choice.excludeGroup' : 'choice.includeGroup', {
+                      group: name,
                     })}
-                  </ul>
-                </section>
-              )
-            })}
-          </div>
-        </SheetContent>
+                    onClick={() => setGroup(group, !full)}
+                  >
+                    {full ? t('choice.none') : t('choice.all')}
+                  </Button>
+                </div>
+                <Group list label={name}>
+                  {group.options.map((option) => {
+                    const on = chosen.has(option.value)
+                    return (
+                      <li key={option.value}>
+                        <Row
+                          as="check"
+                          title={option.label}
+                          value={option.example}
+                          checked={on}
+                          onCheckedChange={() => turn(option.value)}
+                        />
+                      </li>
+                    )
+                  })}
+                </Group>
+              </section>
+            )
+          })}
+        </div>
       </Sheet>
     </div>
   )

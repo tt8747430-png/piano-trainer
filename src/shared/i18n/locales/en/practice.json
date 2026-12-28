@@ -262,7 +262,6 @@
       "editorsWhy": "Ask an editor, or use Make your own from it at the foot of the progression’s page.",
       "unreadable": "The name and how it sounds need text in both languages, and each line of numerals must be readable. Correct them, then publish.",
       "create": "Create progression",
-      "creating": "Creating…",
       "createFailed": "Couldn’t create the progression. One with that name may already exist."
     },
     "field": "Numerals or chords",
@@ -870,9 +869,7 @@
       "chords": "Chords",
       "styles": "Styles",
       "arranger": "Arranger",
-      "chart": "Chart",
-      "search": "Search",
-      "shortcuts": "Shortcuts"
+      "chart": "Chart"
     },
     "exportMenu": {
       "label": "Export",

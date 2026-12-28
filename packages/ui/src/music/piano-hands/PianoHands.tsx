@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import { CAMERA_ANGLES, type CameraAngle } from '../../lib/keyboard-choices'
 import { useReportError } from '../../lib/report-error'
-import { Button } from '../../primitives/button'
+import { Button } from '../../Button'
+import { Choice } from '../../Choice'
 import type { Midi } from '@piano/music'
 import type { KeyPlace, Stage, StageInput } from './stage'
 import { usePointedKeys } from './use-pointed-keys'
@@ -28,7 +29,7 @@ function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace)
     if (!element) {
       element = layer.ownerDocument.createElement('span')
       element.className =
-        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full px-1.25 text-xs font-bold whitespace-nowrap text-primary-foreground shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--ink)_55%,transparent),var(--elevation-thumb)]'
+        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full px-1.25 text-xs font-semibold whitespace-nowrap text-primary-foreground shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--ink)_55%,transparent),var(--elevation-thumb)]'
       layer.append(element)
     }
     const [x, y] = place(tag.key, tag.black)
@@ -168,24 +169,21 @@ export function PianoHands({
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-0" />
       {status === 'ready' ? (
         <div
-          role="group"
-          aria-label={t('pianoSheet.angle')}
           className={cn(
-            'absolute right-2 flex rounded-full bg-black/55 p-0.5 ring-1 ring-white/25',
-            tags.length > 0 ? 'bottom-[calc(var(--keys-under,0px)+0.375rem)]' : 'top-1.5',
+            'absolute right-2',
+            tags.length > 0 ? 'bottom-[calc(var(--keys-under,0px)+0.5rem)]' : 'top-2',
           )}
         >
-          {CAMERA_ANGLES.map((each) => (
-            <button
-              key={each}
-              type="button"
-              aria-pressed={each === (input.angle ?? 'seat')}
-              onClick={() => onAngle(each)}
-              className="relative h-7 rounded-full px-3 font-sans text-sm font-medium text-white/85 after:absolute after:inset-x-0 after:-inset-y-2 hover:text-white aria-pressed:bg-white aria-pressed:text-black"
-            >
-              {t(`pianoSheet.angles.${each}`)}
-            </button>
-          ))}
+          <Choice
+            size="dense"
+            label={t('pianoSheet.angle')}
+            value={input.angle ?? 'seat'}
+            options={CAMERA_ANGLES.map((value) => ({
+              value,
+              label: t(`pianoSheet.angles.${value}`),
+            }))}
+            onChange={onAngle}
+          />
         </div>
       ) : null}
       {trouble ? (
@@ -195,7 +193,7 @@ export function PianoHands({
           </p>
           <div className="flex flex-wrap justify-center gap-2">
             {status === 'failed' ? (
-              <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>
+              <Button tone="outline" onClick={() => setAttempt((n) => n + 1)}>
                 {t('handsAtKeys.retry')}
               </Button>
             ) : null}

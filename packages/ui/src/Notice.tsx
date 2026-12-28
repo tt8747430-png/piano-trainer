@@ -1,7 +1,7 @@
 import { TriangleAlert, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from './primitives/button'
+import { Button } from './Button'
 
 export function Notice({
   line,
@@ -27,14 +27,12 @@ export function Notice({
         {children ? <div className="mt-2 flex flex-wrap gap-3">{children}</div> : null}
       </div>
       <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t('notice.close')}
+        tone="ghost"
+        icon={X}
+        label={t('notice.close')}
         className="text-destructive-text hover:bg-destructive-text/10 hover:text-destructive-text"
         onClick={onClose}
-      >
-        <X aria-hidden />
-      </Button>
+      />
     </div>
   )
 }

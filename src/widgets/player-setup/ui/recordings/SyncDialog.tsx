@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { UNSYNCED, withSyncPoint } from '@/entities/recording'
 import { clockTime } from '@/features/edit-score'
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
-import { PlayButton, AdaptiveDialog } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { PlayButton, AdaptiveDialog, Button } from '@piano/ui'
 import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'
 import { useSyncPlayback } from './use-sync-playback'
 import { Waveform } from './Waveform'
@@ -95,10 +94,10 @@ export function SyncDialog({
           size="large"
         />
         <Button
-          type="button"
-          variant="quiet"
+          tone="quiet"
           disabled={!playing || next > bars.length}
-          className="h-13 min-w-0 flex-1 touch-manipulation tabular-nums"
+          size="large"
+          className="min-w-0 flex-1 touch-manipulation tabular-nums"
           onPointerDown={(event) => {
             if (event.button === 0) tap()
           }}
@@ -115,19 +114,13 @@ export function SyncDialog({
         </span>
       </div>
       <div className="flex min-h-11 flex-wrap items-center gap-2">
-        <Button
-          type="button"
-          variant="quiet"
-          disabled={!chosen}
-          onClick={() => chosen && remove(chosen)}
-        >
+        <Button tone="quiet" disabled={!chosen} onClick={() => chosen && remove(chosen)}>
           {chosen
             ? t('audio.recordings.removeMarker', { bar: barName(chosen.bar) })
             : t('audio.recordings.remove')}
         </Button>
         <Button
-          type="button"
-          variant="quiet"
+          tone="quiet"
           disabled={taps.points.length === 0}
           onClick={() => {
             edited([])

@@ -30,7 +30,7 @@ export function AccompanimentRows() {
         title={t('pattern')}
         value={own ? t('yourMix', { pattern: name }) : name}
         onClick={() => openPage('pattern')}
-        trigger={SETUP_PAGE_HOOK.on('pattern')}
+        {...SETUP_PAGE_HOOK.on('pattern')}
       />
       <Row
         as="static"

@@ -33,3 +33,9 @@ it('gives the focus to the title when the confirmed button is gone', async () =>
   await page.getByRole('button', { name: 'Clear all' }).click()
   await expect.element(page.getByRole('heading', { name: 'Notifications' })).toHaveFocus()
 })
+
+it('asks with the focus on Cancel', async () => {
+  await render(<Notifications />)
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect.element(page.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+})

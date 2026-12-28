@@ -77,7 +77,7 @@ export function StickyClefMargin({ system }: { system: RefObject<HTMLDivElement 
       ref={margin}
       aria-hidden
       {...SLOT_HOOK.on('magic-margin')}
-      className="pointer-events-none absolute inset-y-0 z-50 overflow-hidden border-r border-(--p-sky-500)/50 bg-card text-(--p-sky-500) shadow-[-16px_0_0_var(--card)] [&_svg]:[color:inherit] [&_:is(use,path,polygon,rect,ellipse,text,tspan)]:fill-current [&_[stroke]]:stroke-current"
+      className="pointer-events-none absolute inset-y-0 z-dock overflow-hidden border-r border-border bg-card text-link shadow-[-16px_0_0_var(--card)] [&_svg]:[color:inherit] [&_:is(use,path,polygon,rect,ellipse,text,tspan)]:fill-current [&_[stroke]]:stroke-current"
       style={{
         left: 'max(0px, calc((var(--canvas-left, 0) - var(--system-left, 0)) * 1px))',
         opacity: `clamp(0, (var(--canvas-left, 0) - var(--system-left, 0)) / ${FADE}, 1)`,

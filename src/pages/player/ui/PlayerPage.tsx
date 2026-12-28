@@ -1,4 +1,4 @@
-import { ButtonLink, Group, PageFailure } from '@piano/ui'
+import { Group, PageFailure, Button } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
@@ -54,9 +54,9 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@piano/music'
 import {
-  AudioPanel,
+  SoundSettings,
   AudioRecordings,
-  LayoutRows,
+  ScoreLayoutRows,
   MyPartRow,
   PartsFold,
   choosesPart,
@@ -361,7 +361,7 @@ function PiecePlayer({
             head={
               isDegreePiece(piece) ? undefined : (
                 <>
-                  <LayoutRows
+                  <ScoreLayoutRows
                     music={piece}
                     voices={voicesOfPlay}
                     layout={search.layout ?? 'score'}
@@ -376,7 +376,7 @@ function PiecePlayer({
           />
         }
         audio={
-          <AudioPanel
+          <SoundSettings
             tracks={tracks}
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
@@ -438,7 +438,7 @@ export function PlayerPage() {
   if (!piece) {
     return (
       <PageFailure kind="missing">
-        <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
+        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
       </PageFailure>
     )
   }

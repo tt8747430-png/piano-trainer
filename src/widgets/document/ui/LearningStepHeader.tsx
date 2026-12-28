@@ -6,7 +6,7 @@ import { levelOfStep } from '@/entities/lesson'
 import { stepOf, type StepId } from '@/entities/step'
 import { LearnedButton } from '@/features/progress'
 import { localText } from '@/shared/i18n'
-import { ButtonLink } from '@piano/ui'
+import { Button } from '@piano/ui'
 
 export function LearningStepHeader({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')
@@ -30,10 +30,10 @@ export function LearningStepHeader({ step }: { step: StepId }) {
         <h2 className="font-sans text-lg leading-snug font-bold">{stepTitle(placed).primary}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <LearnedButton step={step} className="rounded-control" />
-        <ButtonLink variant="outline" render={<Link to="/check" search={{ of: step }} />}>
+        <LearnedButton step={step} />
+        <Button tone="outline" render={<Link to="/check" search={{ of: step }} />}>
           {t('checkYourself')}
-        </ButtonLink>
+        </Button>
       </div>
     </section>
   )

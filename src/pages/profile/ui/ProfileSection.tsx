@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
-import { Group, HeadingAction } from '@piano/ui'
+import { Group } from '@piano/ui'
 
 export function ProfileSection({
   fold: foldId,
@@ -28,9 +28,7 @@ export function ProfileSection({
       title={title}
       fold={fold}
       info={info}
-      action={
-        to ? <HeadingAction label={t('profile.badges.seeAll')} render={<Link to={to} />} /> : aside
-      }
+      action={to ? { label: t('profile.badges.seeAll'), render: <Link to={to} /> } : aside}
     >
       {children}
     </Group>

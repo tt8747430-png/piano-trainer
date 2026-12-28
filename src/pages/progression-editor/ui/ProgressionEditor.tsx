@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { progressionStyles, type CatalogProgression } from '@/entities/progression-library'
@@ -6,7 +7,7 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, Group, Problem, TextField, LabelledControl, SettingsButton } from '@piano/ui'
+import { Choice, Group, FieldError, TextField, LabelledControl, Button } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -90,7 +91,7 @@ function ProgressionDocument({
           onChange={(line) => setLines(major, line)}
         />
       </Group>
-      {wrong ? <Problem className="-mt-4 mx-4">{t('progressions.unread')}</Problem> : null}
+      {wrong ? <FieldError className="-mt-4 mx-4">{t('progressions.unread')}</FieldError> : null}
     </div>
   )
 }
@@ -161,9 +162,11 @@ export function ProgressionEditor({
           open: openPublish,
         }}
         settings={
-          <SettingsButton
+          <Button
+            icon={Settings}
             label={t('common:nav.settings')}
             onClick={() => settingsWindow.openAt('settings')}
+            aria-haspopup="dialog"
           />
         }
       >

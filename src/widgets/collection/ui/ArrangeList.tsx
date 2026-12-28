@@ -38,7 +38,8 @@ import {
   rowDragId,
 } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
-import { TableFrame, type TableColumns } from './PracticeTable'
+import { ArrangeTable } from './ArrangeTable'
+import type { TableColumns } from './table-columns'
 import { PlaceMenu } from './PlaceMenu'
 import { SortablePlace, SortableRow } from './SortableParts'
 import { spanOf } from './span-of'
@@ -187,9 +188,9 @@ export function ArrangeList({
         >
           {table ? (
             <TableOf value={table}>
-              <TableFrame levels={table.levels} columns={table.columns}>
+              <ArrangeTable levels={table.levels} columns={table.columns}>
                 {placeList}
-              </TableFrame>
+              </ArrangeTable>
             </TableOf>
           ) : (
             <ul aria-label={t('library.edit.places')} className="flex flex-col gap-4">

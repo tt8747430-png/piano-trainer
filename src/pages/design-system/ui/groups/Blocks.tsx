@@ -1,5 +1,4 @@
-import { Button } from '@piano/ui/primitives/button'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, Button } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { note, noteParam } from '@piano/music'
@@ -12,7 +11,7 @@ import {
   TempoPopover,
   TempoChangePopover,
 } from '@/features/edit-score'
-import { AppNav, PhoneSearchButton } from '@/widgets/app-nav'
+import { AppNav } from '@/widgets/app-nav'
 import {
   ChordExplorer,
   IntervalExplorer,
@@ -85,11 +84,6 @@ export function Blocks() {
           <div className="relative h-140 overflow-clip contain-layout">
             <AppNav keep />
           </div>
-        </Show>
-      </Specimen>
-      <Specimen name="PhoneSearchButton">
-        <Show>
-          <PhoneSearchButton />
         </Show>
       </Specimen>
       <Specimen name="SongPlayerBar">
@@ -192,11 +186,11 @@ export function Blocks() {
       <Specimen name="TempoPopover">
         <Show>
           <ScoreEditorContext value={EDITOR}>
-            <TempoPopover trigger={<Button variant="outline">{t('words.tempo')}</Button>} />
+            <TempoPopover trigger={<Button tone="outline">{t('words.tempo')}</Button>} />
           </ScoreEditorContext>
           <ScoreEditorContext value={EDITOR}>
             <TempoChangePopover
-              trigger={<Button variant="outline">{t('words.tempoChange')}</Button>}
+              trigger={<Button tone="outline">{t('words.tempoChange')}</Button>}
             />
           </ScoreEditorContext>
         </Show>

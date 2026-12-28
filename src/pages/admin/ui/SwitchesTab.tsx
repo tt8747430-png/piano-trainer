@@ -4,9 +4,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { Group, Choice, StatusMessage, NameDialog, ActionMenu } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { Input } from '@piano/ui/primitives/input'
+import { Group, Choice, StatusMessage, NameDialog, ActionMenu, Button, TextField } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
@@ -75,7 +73,7 @@ export function SwitchesTab() {
               icon={Flag}
               title={t('switches.none')}
               action={
-                <Button size="lg" onClick={open}>
+                <Button onClick={open} size="large">
                   {t('switches.new')}
                 </Button>
               }
@@ -119,20 +117,14 @@ export function SwitchesTab() {
         submitLabel={t('switches.create')}
         onSubmit={create}
       >
-        <Group surface="bare" tag="h3" title={t('switches.key')}>
-          <Input
-            aria-label={t('switches.key')}
-            value={key}
-            autoCapitalize="none"
-            spellCheck={false}
-            className="font-mono"
-            aria-invalid={key !== '' && !KEY.test(key)}
-            onChange={(event) => setTypedKey(event.target.value)}
-          />
-          {key !== '' && !KEY.test(key) ? (
-            <p className="text-sm text-destructive">{t('switches.invalidKey')}</p>
-          ) : null}
-        </Group>
+        <TextField
+          label={t('switches.key')}
+          value={key}
+          autoCapitalize="none"
+          spellCheck={false}
+          error={key !== '' && !KEY.test(key) ? t('switches.invalidKey') : undefined}
+          onChange={setTypedKey}
+        />
       </NameDialog>
     </SettingsScreen>
   )

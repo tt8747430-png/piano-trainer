@@ -3,8 +3,7 @@ import { RotateCcw, Target } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary } from '@/features/trainer'
-import { Group, Row, ActionBar, ActionBarButton } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Group, Row, ActionBar, Button } from '@piano/ui'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundWords } from './use-round-words'
@@ -93,27 +92,22 @@ export function TrainerRunResults({
       )}
       <div className="flex flex-wrap gap-3">
         {laptop ? (
-          <Button size="lg" onClick={main.act}>
-            <main.icon data-icon="inline-start" aria-hidden />
+          <Button size="large" icon={main.icon} onClick={main.act}>
             {main.label}
           </Button>
         ) : (
           <ActionBar label={main.label}>
-            <ActionBarButton
-              label={main.label}
-              icon={main.icon}
-              onClick={main.act}
-              emphasis="main"
-            />
+            <Button tone="primary" icon={main.icon} onClick={main.act}>
+              {main.label}
+            </Button>
           </ActionBar>
         )}
         {missed.length > 0 ? (
-          <Button variant="outline" size="lg" onClick={onAgain}>
-            <RotateCcw data-icon="inline-start" aria-hidden />
+          <Button tone="outline" size="large" icon={RotateCcw} onClick={onAgain}>
             {t('summary.again')}
           </Button>
         ) : null}
-        <Button variant="outline" size="lg" onClick={onDone}>
+        <Button tone="outline" size="large" onClick={onDone}>
           {t('done')}
         </Button>
       </div>

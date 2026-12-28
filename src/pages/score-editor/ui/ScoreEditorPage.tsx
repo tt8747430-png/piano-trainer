@@ -25,7 +25,7 @@ import {
 } from '@/features/edit-score'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, StatusMessage, PageFailure } from '@piano/ui'
+import { StatusMessage, PageFailure, Button } from '@piano/ui'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 
@@ -39,7 +39,7 @@ function Editing({ id }: { id: string }) {
   if (!target || gone)
     return (
       <PageFailure kind="missing">
-        <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
+        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
       </PageFailure>
     )
   return <ScoreEditor target={target} opening={opening} />
@@ -123,9 +123,9 @@ function CollectionSongEditor({ id }: { id: string }) {
           kind="missing"
           title={t('original.gone')}
           action={
-            <ButtonLink size="lg" render={<Link to="/songs" />}>
+            <Button render={<Link to="/songs" />} size="large">
               {t('original.toSongs')}
-            </ButtonLink>
+            </Button>
           }
         />
       </EditorGate>

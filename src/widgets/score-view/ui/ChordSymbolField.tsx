@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -167,7 +168,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                   aria-selected={index === active}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => choose(chord)}
-                  className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-selected:ring-2 aria-selected:ring-chosen-edge aria-selected:ring-inset focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   <span className="font-score text-sm leading-none font-bold whitespace-nowrap text-foreground">
                     {printedSymbol(symbol)}
@@ -189,22 +190,22 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           aria-hidden
           className={cn('shrink-0 bg-border', inRow ? 'h-7 w-px' : 'mx-2.5 my-1 h-px')}
         />
-        <button
-          type="button"
-          aria-pressed={builder}
+        <Button
+          tone="ghost"
+          icon={WandSparkles}
+          pressed={builder}
           title={inRow ? t('chord.build') : undefined}
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => {
             setActive(null)
             setBuilder(!builder)
           }}
-          className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+          className="justify-start"
         >
-          <WandSparkles aria-hidden className="size-4" />
           <span className={inRow ? 'sr-only' : undefined}>
             {builder ? t('chord.suggestedBack') : t('chord.build')}
           </span>
-        </button>
+        </Button>
       </div>
     </SheetField>
   )

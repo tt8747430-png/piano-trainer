@@ -1,6 +1,6 @@
 import { CountInBeat, type KeyMark, nameMark, RunResults } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ScreenKeyboard } from '@/features/playback'
@@ -11,7 +11,6 @@ import { midi, type KeyRange, type Midi } from '@piano/music'
 import {
   ScreenFooter,
   Group,
-  IconButton,
   Row,
   Choice,
   Sheet,
@@ -19,8 +18,9 @@ import {
   Stepper,
   ScreenHeader,
   LabelledControl,
+  Button,
+  BackButton,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import {
   usePlayerShortcuts,
   WaitModePrompt,
@@ -172,7 +172,7 @@ export function RunLayout({
     <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
-        back={<IconButton label={t('common:close')} icon={X} onClick={onClose} />}
+        back={<BackButton close onClick={onClose} />}
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (
@@ -254,7 +254,7 @@ export function RunLayout({
           dismiss="close"
           footer={
             laptop ? null : (
-              <Button size="lg" className="h-13 w-full text-lg" onClick={start}>
+              <Button className="h-13 w-full text-lg" onClick={start} size="large">
                 {t('player:run.start')}
               </Button>
             )

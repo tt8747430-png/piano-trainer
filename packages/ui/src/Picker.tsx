@@ -1,17 +1,22 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { elementIn } from './lib/elements'
+import { matchesQuery } from './lib/fold-text'
 import { useMediaQuery } from './lib/use-media-query'
 import { Listbox } from './Listbox'
 import { optionName, type Option, type OptionValue } from './option'
 import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
+import { SearchField } from './SearchField'
 import { Sheet, SheetContent, SheetTrigger } from './Sheet'
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 
 type PickerLook = 'field' | 'bare' | 'quiet' | 'title'
+
+const SEARCHED_FROM = 24
 
 interface PickerPanel {
   close(): void
@@ -63,7 +68,18 @@ interface ManyPicker<V extends OptionValue> extends ListBase<V> {
   readonly none?: string
 }
 
-type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicker<V>
+interface OpenList<V extends OptionValue> {
+  readonly look: 'list'
+  readonly label: string
+  readonly value: V | null
+  readonly onChange: (value: V) => void
+  readonly options?: readonly Option<V>[]
+  readonly groups?: readonly PickerGroup<V>[]
+  readonly multiple?: never
+  readonly children?: never
+}
+
+type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicker<V> | OpenList<V>
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
@@ -72,7 +88,7 @@ const TRIGGER: Record<PickerLook, string> = {
   quiet:
     'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
   title:
-    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] leading-[1.1] font-bold whitespace-normal hover:bg-muted md:text-[3.5rem] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-bold',
+    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] font-semibold whitespace-normal hover:bg-muted [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-semibold',
 }
 
 const WHOLE_WHEN_NARROW =
@@ -82,11 +98,12 @@ const VALUE: Record<PickerLook, string> = {
   field: WHOLE_WHEN_NARROW,
   bare: WHOLE_WHEN_NARROW,
   quiet: 'font-normal large-text:text-left large-text:whitespace-normal',
-  title: 'font-bold',
+  title: 'font-semibold',
 }
 
-const groupsOf = <V extends OptionValue>(props: ListBase<V>): readonly PickerGroup<V>[] =>
-  props.groups ?? [{ options: props.options ?? [] }]
+const groupsOf = <V extends OptionValue>(
+  props: Pick<ListBase<V>, 'groups' | 'options'>,
+): readonly PickerGroup<V>[] => props.groups ?? [{ options: props.options ?? [] }]
 
 function TitleChevrons() {
   return (
@@ -229,7 +246,10 @@ function OptionFace<V extends OptionValue>({
     <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
       {option.icon}
       <span
-        className="shrink-0 large-text:min-w-0 large-text:shrink large-text:wrap-break-word large-text:hyphens-long-words"
+        className={cn(
+          'min-w-0 wrap-break-word large-text:hyphens-long-words',
+          option.detail && column > 0 && 'shrink-0 large-text:shrink',
+        )}
         style={option.detail && column > 0 ? { minWidth: `${column * SYMBOL_WIDTH}ch` } : undefined}
       >
         {option.label}
@@ -243,18 +263,16 @@ function OptionFace<V extends OptionValue>({
   )
 }
 
-export function PickerList<V extends OptionValue>({
+function PickerList<V extends OptionValue>({
   label,
   groups,
   chosen,
   onChoose,
-  content,
 }: {
   label: string
   groups: readonly PickerGroup<V>[]
   chosen: (value: V) => boolean
   onChoose: (value: V) => void
-  content?: (option: Option<V>) => ReactNode
 }) {
   const column = symbolColumn(groups)
   return (
@@ -269,7 +287,7 @@ export function PickerList<V extends OptionValue>({
             selected: chosen(option.value),
             ...(option.reason === undefined ? {} : { disabled: true }),
             name: optionName(option),
-            content: content ? content(option) : <OptionFace option={option} column={column} />,
+            content: <OptionFace option={option} column={column} />,
             onChoose: () => onChoose(option.value),
           })),
         }))}
@@ -277,7 +295,42 @@ export function PickerList<V extends OptionValue>({
   )
 }
 
+function OptionsInPlace<V extends OptionValue>(props: OpenList<V>) {
+  const { t } = useTranslation('common')
+  const [query, setQuery] = useState('')
+  const groups = groupsOf(props)
+  const searched = groups.flatMap((group) => group.options).length >= SEARCHED_FROM
+  const found = groups.map((group) => ({
+    ...group,
+    options: group.options.filter(({ label, title = '', detail = '' }) =>
+      matchesQuery([label, title, detail], query),
+    ),
+  }))
+  const list = (
+    <PickerList
+      label={props.label}
+      groups={searched ? found : groups}
+      chosen={(each) => each === props.value}
+      onChoose={props.onChange}
+    />
+  )
+  if (!searched) return list
+  return (
+    <div className="flex flex-col gap-3">
+      <SearchField label={t('nav.search')} value={query} onChange={setQuery} surface="sheet" />
+      {found.every((group) => group.options.length === 0) ? (
+        <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+          {t('picker.none', { query: query.trim() })}
+        </p>
+      ) : (
+        list
+      )}
+    </div>
+  )
+}
+
 export function Picker<V extends OptionValue>(props: PickerProps<V>) {
+  if (props.look === 'list') return <OptionsInPlace {...props} />
   if (props.children) return <Shell {...props} />
   const groups = groupsOf(props)
   const all = groups.flatMap((group) => group.options)

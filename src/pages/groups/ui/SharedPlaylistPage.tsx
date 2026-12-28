@@ -1,13 +1,13 @@
 import {
   StatusMessage,
-  ButtonLink,
   ConfirmDialog,
   Group,
-  Problem,
+  FieldError,
   Row,
   type RowAction,
   BackButton,
   ScreenHeader,
+  Button,
 } from '@piano/ui'
 import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
@@ -60,9 +60,9 @@ export function SharedPlaylistPage() {
             title={t('groups.sharedGuestTitle')}
             description={t('groups.sharedGuestLine')}
             action={
-              <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+              <Button render={<Link to="/account/sign-in" />} size="large">
                 {t('groups.signIn')}
-              </ButtonLink>
+              </Button>
             }
           />
         ) : (
@@ -161,7 +161,7 @@ export function SharedPlaylistPage() {
         count={t('playlist.songCount', { count: entries.length })}
       />
       {head}
-      {failed ? <Problem>{t('groups.failed')}</Problem> : null}
+      {failed ? <FieldError>{t('groups.failed')}</FieldError> : null}
       {songs}
       {stopping}
       <MoveSheet
@@ -174,7 +174,7 @@ export function SharedPlaylistPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
       <ScreenHeader title={playlist.name} titleStyle="large" back={<BackButton />} />
       {head}
-      {failed ? <Problem>{t('groups.failed')}</Problem> : null}
+      {failed ? <FieldError>{t('groups.failed')}</FieldError> : null}
       {songs}
       {stopping}
     </div>

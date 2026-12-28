@@ -3,8 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { TextField } from '@piano/ui'
-import { Button, buttonVariants } from '@piano/ui/primitives/button'
+import { TextField, Button } from '@piano/ui'
 import { passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
@@ -30,9 +29,9 @@ export function NewPasswordPage() {
     return (
       <AccountScreen title={t('newPassword.title')}>
         <p>{t('newPassword.needsLink')}</p>
-        <Link to="/account/forgot" replace className={buttonVariants({ size: 'lg' })}>
+        <Button size="large" render={<Link to="/account/forgot" replace />}>
           {t('newPassword.getLink')}
-        </Link>
+        </Button>
       </AccountScreen>
     )
   return (
@@ -57,7 +56,7 @@ export function NewPasswordPage() {
               />
             </>
             <ProblemLine problem={problem} />
-            <Button type="submit" size="lg" disabled={!online || busy}>
+            <Button type="submit" disabled={!online || busy} size="large">
               {t('newPassword.submit')}
             </Button>
           </form>

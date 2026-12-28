@@ -1,9 +1,8 @@
 import { useUp, useReportError } from '@piano/ui/lib'
-import { PageFailure } from '@piano/ui'
+import { Button, PageFailure } from '@piano/ui'
 import { useLocation, type ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui/primitives/button'
 import { reloadNewest } from './update-prompt/reload-newest'
 
 const openNewest = () => void reloadNewest(navigator.serviceWorker, () => window.location.reload())
@@ -23,7 +22,7 @@ export function RouteError({ error, reload = openNewest }: RouteErrorProps) {
   const online = navigator.onLine
   return (
     <PageFailure kind={online ? 'failed' : 'offline'}>
-      <Button variant="outline" onClick={back}>
+      <Button tone="outline" onClick={back}>
         {t('back')}
       </Button>
       <Button onClick={reload}>{online ? t('errors.reload') : t('errors.retry')}</Button>

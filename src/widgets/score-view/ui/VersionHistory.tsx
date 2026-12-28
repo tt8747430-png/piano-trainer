@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -50,13 +51,7 @@ export function VersionHistory({
   )
   const old = chosen !== undefined && chosen !== moments[0]
   const restore = old ? (
-    <button
-      type="button"
-      onClick={() => onRestore(chosen)}
-      className="h-10 shrink-0 cursor-pointer rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
-    >
-      {t('history.restore')}
-    </button>
+    <Button onClick={() => onRestore(chosen)}>{t('history.restore')}</Button>
   ) : null
   return (
     <Dialog
@@ -71,16 +66,15 @@ export function VersionHistory({
         aria-describedby={undefined}
         className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 pt-[env(safe-area-inset-top)] text-base text-foreground shadow-none sm:max-w-none"
       >
-        <header className="flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground">
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
+        <header className="flex h-16 shrink-0 items-center gap-3 bg-card pr-4 pl-3 line-b">
+          <Button
+            tone="outline"
+            icon={X}
             title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-foreground pr-4 pl-3 text-sm font-semibold text-inverse"
+            onClick={() => onOpenChange(false)}
           >
-            <X aria-hidden className="size-4.5" strokeWidth={2} />
             {laptop ? t('history.close') : t('history.title')}
-          </button>
+          </Button>
           <DialogTitle className="ml-1 truncate font-sans text-lg/5 font-semibold">
             {chosen ? said(chosen.at) : t('history.title')}
           </DialogTitle>
@@ -119,7 +113,9 @@ export function VersionHistory({
                     onClick={() => setChosenAt(moment.at)}
                     className={cn(
                       'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                      on ? 'bg-chosen' : 'hover:bg-muted',
+                      on
+                        ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
+                        : 'hover:bg-muted',
                     )}
                   >
                     <span className="flex items-baseline gap-2">

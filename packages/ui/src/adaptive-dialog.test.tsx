@@ -3,7 +3,10 @@ import { useState } from 'react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
 import { AdaptiveDialog } from './AdaptiveDialog'
+
+await allLocalesReady()
 
 let was = { width: 0, height: 0 }
 
@@ -53,3 +56,24 @@ it('a window opened on the laptop fits a narrow one', async () => {
   expect(box.left).toBeGreaterThanOrEqual(0)
   expect(box.right).toBeLessThanOrEqual(402)
 })
+
+for (const [width, height] of [
+  [402, 800],
+  [1280, 800],
+] as const)
+  it(`a window with a field opens on the field, with one way to cancel, at ${width}`, async () => {
+    await page.viewport(width, height)
+    await render(
+      <AdaptiveDialog
+        open
+        onOpenChange={() => undefined}
+        title="New playlist"
+        submit={{ label: 'Create', onSubmit: () => undefined }}
+      >
+        <Name />
+      </AdaptiveDialog>,
+    )
+    await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    await expect.element(page.getByRole('button', { name: 'Cancel' })).toBeVisible()
+    await expect.element(page.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+  })

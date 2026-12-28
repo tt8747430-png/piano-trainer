@@ -5,7 +5,7 @@ import { type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
-import { OpensPageChevron, PAINT, UpNextBadge } from '@piano/ui'
+import { Badge, PAINT, Row } from '@piano/ui'
 import { courseProgress, isComplete } from '@/features/progress'
 import { useCourseLine } from './use-course-line'
 
@@ -17,37 +17,31 @@ export function CourseCard({ course, current }: { course: Course; current: boole
   const paint = PAINT[course.look.paint]
   const line = useCourseLine(course)
   return (
-    <Link
-      to="/courses/$courseId"
-      params={{ courseId: course.id }}
-      aria-current={current ? 'step' : undefined}
-      className="group flex min-h-20 items-center gap-3 px-3 py-2 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 lg:h-full lg:card lg:min-h-21 lg:py-2.5"
-    >
-      <span
-        className={cn(
-          'grid size-11 shrink-0 place-items-center rounded-inner text-foreground',
-          paint.fill,
-          !complete && 'large-text:hidden',
-          current && 'shadow-[0_0_0_2.5px_var(--color-primary)]',
-        )}
-      >
-        {complete ? (
-          <>
-            <Check aria-hidden className="size-5 text-tint-green-text" strokeWidth={2.6} />
-            <span className="sr-only">{t('course.done')}</span>
-          </>
-        ) : (
-          <Library aria-hidden className="size-5" />
-        )}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-base/snug font-semibold text-pretty wrap-break-word hyphens-long-words">
-          {localText(course.title, locale)}
+    <Row
+      as="link"
+      size="place"
+      title={localText(course.title, locale)}
+      detail={line || undefined}
+      lead={
+        <span
+          className={cn(
+            'grid size-11 shrink-0 place-items-center rounded-control text-foreground',
+            paint.fill,
+            !complete && 'large-text:hidden',
+          )}
+        >
+          {complete ? (
+            <>
+              <Check aria-hidden className="size-5 text-tint-green-text" strokeWidth={2.6} />
+              <span className="sr-only">{t('course.done')}</span>
+            </>
+          ) : (
+            <Library aria-hidden className="size-5" />
+          )}
         </span>
-        {line ? <span className="text-sm text-muted-foreground">{line}</span> : null}
-      </span>
-      {current ? <UpNextBadge size="row" /> : null}
-      <OpensPageChevron className="lg:hidden" />
-    </Link>
+      }
+      trailing={current ? <Badge tone="next" /> : null}
+      render={<Link to="/courses/$courseId" params={{ courseId: course.id }} />}
+    />
   )
 }

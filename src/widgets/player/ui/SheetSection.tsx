@@ -5,7 +5,7 @@ import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, elementsIn, useMediaQuery, useSortableItem, useLocale } from '@piano/ui/lib'
-import { ActionMenu, DragHandle, standAt } from '@piano/ui'
+import { ActionMenu, DragHandle, standAt, Button } from '@piano/ui'
 import {
   sectionKindName,
   sectionBars,
@@ -30,10 +30,7 @@ const REPEATS = Array.from(
   (_, at) => SECTION_REPEATS.min + at,
 )
 
-const PILL =
-  'relative flex h-9 min-w-0 shrink-0 items-center gap-1 rounded-inner bg-muted px-3 text-sm whitespace-nowrap tabular-nums transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""] hover:brightness-95'
-
-function PillValue({ label, value }: { label?: string; value: string }) {
+function PickedValue({ label, value }: { label?: string; value: string }) {
   return (
     <>
       {label ? <span className="sr-only">{label} </span> : null}
@@ -119,12 +116,9 @@ export const SheetSection = memo(function SheetSection({
             <ActionMenu
               label={t('chordPlayer.section')}
               button={
-                <button
-                  type="button"
-                  className={cn(PILL, 'min-w-0 flex-auto justify-between font-semibold')}
-                >
-                  <PillValue value={name} />
-                </button>
+                <Button tone="quiet" className="min-w-0 flex-auto justify-between px-3">
+                  <PickedValue value={name} />
+                </Button>
               }
               actions={[
                 ...SHEET_SECTION_KINDS.map((kind) => ({
@@ -154,12 +148,12 @@ export const SheetSection = memo(function SheetSection({
           <ActionMenu
             label={t('chordPlayer.repeat')}
             button={
-              <button type="button" className={PILL}>
-                <PillValue
+              <Button tone="quiet" className="px-3 tabular-nums">
+                <PickedValue
                   label={t('chordPlayer.repeat')}
                   value={t('chordPlayer.times', { count: section.repeats })}
                 />
-              </button>
+              </Button>
             }
             actions={REPEATS.map((repeats) => ({
               key: String(repeats),
@@ -173,9 +167,9 @@ export const SheetSection = memo(function SheetSection({
             <ActionMenu
               label={t('chordPlayer.variationOf')}
               button={
-                <button type="button" className={PILL}>
-                  <PillValue value={t('chordPlayer.variationN', { n: section.variation })} />
-                </button>
+                <Button tone="quiet" className="px-3 tabular-nums">
+                  <PickedValue value={t('chordPlayer.variationN', { n: section.variation })} />
+                </Button>
               }
               actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
                 key: String(variation),
@@ -195,24 +189,17 @@ export const SheetSection = memo(function SheetSection({
         />
       </div>
       {tag !== null ? (
-        <button
-          type="button"
+        <Button
+          tone="outline"
           onClick={() => onTag(index)}
-          aria-label={t('chordPlayer.arranger.tag', {
+          label={t('chordPlayer.arranger.tag', {
             name,
             marks: tag || t('chordPlayer.arranger.unset'),
           })}
-          title={t('chordPlayer.arranger.tag', {
-            name,
-            marks: tag || t('chordPlayer.arranger.unset'),
-          })}
-          className={cn(
-            'relative -mt-1.5 h-[30px] max-w-full self-start truncate rounded-inner px-3 text-sm font-semibold line-in transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-[7px] before:content-[""] hover:bg-muted',
-            !tag && 'text-muted-foreground',
-          )}
+          className={cn('max-w-full self-start px-3', !tag && 'text-muted-foreground')}
         >
-          {tag || t('chordPlayer.arranger.unset')}
-        </button>
+          <span className="truncate">{tag || t('chordPlayer.arranger.unset')}</span>
+        </Button>
       ) : null}
       <SortableContext items={ids} strategy={STILL}>
         <ol

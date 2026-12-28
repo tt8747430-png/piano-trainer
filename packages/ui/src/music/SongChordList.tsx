@@ -64,7 +64,7 @@ export function SongChordList({
                 'flex flex-col items-center focus-visible:-outline-offset-3',
                 follows
                   ? 'gap-2 rounded-control'
-                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in transition-[filter] duration-quick ease-out hover:brightness-[0.97]',
+                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 active:bg-muted-strong',
               )}
             >
               {follows ? (
@@ -78,8 +78,8 @@ export function SongChordList({
                   'leading-tight',
                   follows
                     ? 'font-sans text-sm leading-6 font-medium'
-                    : 'font-sans text-base font-bold',
-                  now && 'font-bold',
+                    : 'font-sans text-base font-semibold',
+                  now && 'font-semibold',
                 )}
               >
                 <ChordSymbol symbol={each.symbol} />

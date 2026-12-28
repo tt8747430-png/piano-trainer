@@ -8,8 +8,8 @@ const TONE: Readonly<Record<AnswerVerdict, string>> = {
   shown: 'text-muted-foreground',
 }
 
-export const STAFF_TOP = 16
-export const STAFF_GAP = 8
+const STAFF_TOP = 16
+const STAFF_GAP = 8
 export const STAFF_HEIGHT = 82
 
 export function StaffLines({ width, bar = false }: { width: number; bar?: boolean }) {

@@ -2,9 +2,8 @@ export function PianoPicture({ view }: { view: 'keys' | 'hands' }) {
   return (
     <svg
       aria-hidden
-      width="48"
-      height="28"
       viewBox="0 0 48 28"
+      className="h-7 w-12 max-w-full shrink-0"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"

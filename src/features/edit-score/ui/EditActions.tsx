@@ -7,6 +7,7 @@ import {
   LassoSelect,
   SquareDashedMousePointer,
   Undo2,
+  type LucideIcon,
 } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,37 +15,43 @@ import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from '../model/state'
 import { type CommandId } from '../model/commands'
 import { cn } from '@piano/ui/lib'
 import { tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
-import { ActionMenu, ToolButton, Toolbar, ToolSeparator } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, Toolbar, ToolSeparator, Button } from '@piano/ui'
 import { useScoreEditorContext } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
 
 export const PHONE_ACTION = 'min-w-6 shrink text-muted-foreground'
 
-function ActKey({ command, icon, phone }: { command: CommandId; icon: ReactNode; phone: boolean }) {
+function ActKey({
+  command,
+  icon,
+  phone,
+}: {
+  command: CommandId
+  icon: LucideIcon
+  phone: boolean
+}) {
   const mac = useShortcutsPlatform()
   const { label, description, caps, state, reason, run } = useCommand(command)
   return (
-    <ToolButton
+    <Button
+      tone="ghost"
+      icon={icon}
       label={label}
-      tip={phone || caps.length === 0 ? (description ?? label) : tipWithKeys(label, caps, mac)}
-      tipSide="bottom"
+      title={phone || caps.length === 0 ? (description ?? label) : tipWithKeys(label, caps, mac)}
       {...(state.checked === undefined ? {} : { pressed: state.checked })}
       disabled={!state.enabled}
-      reason={reason}
+      {...(!state.enabled && reason ? { reason } : {})}
       onClick={() => run('pointer')}
       {...(phone ? { className: PHONE_ACTION } : {})}
-    >
-      {icon}
-    </ToolButton>
+    />
   )
 }
 
 export function UndoKeys({ phone = false }: { phone?: boolean }) {
   return (
     <>
-      <ActKey command="score/undo" icon={<Undo2 aria-hidden />} phone={phone} />
-      <ActKey command="score/redo" icon={<Redo2 aria-hidden />} phone={phone} />
+      <ActKey command="score/undo" icon={Undo2} phone={phone} />
+      <ActKey command="score/redo" icon={Redo2} phone={phone} />
     </>
   )
 }
@@ -82,28 +89,26 @@ export function EditActions({
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const labelOf = useCommandLabel()
-  const action = (command: CommandId, icon: ReactNode) => (
+  const action = (command: CommandId, icon: LucideIcon) => (
     <ActKey key={command} command={command} icon={icon} phone={phone} />
   )
   const groups = [
-    [action('score/delete', <Delete aria-hidden />)],
+    [action('score/delete', Delete)],
     [<UndoKeys key="undo" phone={phone} />],
     [
-      action('score/copy', <Copy aria-hidden />),
-      action('score/cut', <Scissors aria-hidden />),
-      action('score/paste', <Clipboard aria-hidden />),
-      action('score/lasso', <LassoSelect aria-hidden />),
+      action('score/copy', Copy),
+      action('score/cut', Scissors),
+      action('score/paste', Clipboard),
+      action('score/lasso', LassoSelect),
       <ActionMenu
         key="select"
         button={
           <Button
-            variant="tool"
-            size="icon"
-            aria-label={t('select.label')}
+            tone="ghost"
+            icon={SquareDashedMousePointer}
+            label={t('select.label')}
             {...(phone ? { className: PHONE_ACTION } : {})}
-          >
-            <SquareDashedMousePointer aria-hidden />
-          </Button>
+          />
         }
         label={t('select.label')}
         align="end"

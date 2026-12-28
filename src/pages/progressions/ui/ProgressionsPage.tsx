@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressionMaking } from '@/entities/progression-library'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { C_MAJOR, keyParam } from '@piano/music'
-import { type MenuAction, BackButton } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { type MenuAction, BackButton, Button } from '@piano/ui'
 import { NewProgressionSheet } from '@/widgets/document'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { SaveProgressionSheet } from '@/widgets/explorer'
@@ -68,8 +67,7 @@ export function ProgressionsPage() {
         }}
         personal={{
           empty: (
-            <Button variant="outline" onClick={newPersonal}>
-              <Plus data-icon="inline-start" aria-hidden />
+            <Button tone="outline" onClick={newPersonal} icon={Plus}>
               {t('progressions.personal.new')}
             </Button>
           ),

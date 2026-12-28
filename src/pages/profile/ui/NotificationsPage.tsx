@@ -1,21 +1,20 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BellOff, CheckCheck, Flame, Medal, Target, Trash2, TrendingUp, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entities/notification'
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
-import { cn, useLocale } from '@piano/ui/lib'
+import { useLocale } from '@piano/ui/lib'
 import {
-  ButtonLink,
   ConfirmDialog,
-  IconButton,
-  SwipeRow,
+  Group,
+  Row,
   BackButton,
   ScreenHeader,
   StatusMessage,
-  IconTile,
   ActionMenu,
+  Button,
 } from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 
@@ -94,10 +93,9 @@ export function NotificationsPage() {
               title={t('profile.notifications.emptyTitle')}
               description={t('profile.notifications.empty')}
               action={
-                <ButtonLink size="lg" render={<Link to="/practice" />}>
-                  {' '}
-                  {t('profile.notifications.practiseNow')}{' '}
-                </ButtonLink>
+                <Button render={<Link to="/practice" />} size="large">
+                  {t('profile.notifications.practiseNow')}
+                </Button>
               }
             />
           </div>
@@ -105,7 +103,7 @@ export function NotificationsPage() {
           GROUPS.map((group) => {
             const shown = notices.filter((notice) => groupOf(notice, now) === group)
             return shown.length > 0 ? (
-              <Group
+              <NoticeGroup
                 key={group}
                 title={t(`profile.notifications.${group}`)}
                 notices={shown}
@@ -136,7 +134,7 @@ export function NotificationsPage() {
   )
 }
 
-function Group({
+function NoticeGroup({
   title,
   notices,
   onRemove,
@@ -148,7 +146,6 @@ function Group({
   onRead: (id: string) => void
 }) {
   const { t } = useTranslation('account')
-  const id = useId()
   const locale = useLocale()
   const titleOf = useNoticeTitle()
   const navigate = useNavigate()
@@ -169,21 +166,33 @@ function Group({
       void navigate({ to: notice.kind === 'streak' ? '/profile/streak' : '/profile/achievements' })
   }
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-1.5">
-      <h2 id={id} className="px-1 section-label">
-        {title}
-      </h2>
-      <ul className="flex flex-col rows-hairline overflow-hidden card">
-        {notices.map((notice) => {
-          const at = new Date(notice.at)
-          const Icon =
-            notice.kind === 'milestone' && isMilestoneId(notice.ref)
-              ? MILESTONE_ICON[notice.ref]
-              : KIND_ICON[notice.kind === 'milestone' ? 'tier' : notice.kind]
-          return (
-            <li key={notice.id}>
-              <SwipeRow
-                trailing={[
+    <Group list title={title}>
+      {notices.map((notice) => {
+        const at = new Date(notice.at)
+        const Icon =
+          notice.kind === 'milestone' && isMilestoneId(notice.ref)
+            ? MILESTONE_ICON[notice.ref]
+            : KIND_ICON[notice.kind === 'milestone' ? 'tier' : notice.kind]
+        return (
+          <li key={notice.id}>
+            <Row
+              size="place"
+              icon={Icon}
+              paint={notice.read ? 'sand' : 'yellow'}
+              title={titleOf(notice)}
+              detail={
+                groupOf(notice, new Date(now)) === 'earlier'
+                  ? daySaid(at.getTime(), locale, now)
+                  : clockSaid(at, locale)
+              }
+              trailing={
+                notice.read ? null : (
+                  <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-link" />
+                )
+              }
+              onClick={() => open(notice)}
+              swipe={{
+                trailing: [
                   {
                     id: 'remove',
                     icon: Trash2,
@@ -191,45 +200,19 @@ function Group({
                     paint: 'sand',
                     onAction: () => onRemove(notice.id),
                   },
-                ]}
-              >
-                <div className="flex min-h-16 items-center gap-1 bg-card pr-1">
-                  <button
-                    type="button"
-                    onClick={() => open(notice)}
-                    className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left focus-visible:-outline-offset-3"
-                  >
-                    <IconTile icon={Icon} paint={notice.read ? 'sand' : 'yellow'} />
-                    <span className="flex min-w-0 flex-col gap-0.5">
-                      <span
-                        className={cn('text-pretty', notice.read ? 'font-medium' : 'font-bold')}
-                      >
-                        {titleOf(notice)}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {groupOf(notice, new Date(now)) === 'earlier'
-                          ? daySaid(at.getTime(), locale, now)
-                          : clockSaid(at, locale)}
-                      </span>
-                    </span>
-                    {!notice.read ? (
-                      <span
-                        aria-hidden
-                        className="mr-2 ml-auto size-2.5 shrink-0 rounded-full bg-link"
-                      />
-                    ) : null}
-                  </button>
-                  <IconButton
-                    label={t('profile.notifications.remove')}
-                    icon={X}
-                    onClick={() => onRemove(notice.id)}
-                  />
-                </div>
-              </SwipeRow>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
+                ],
+              }}
+              controls={
+                <Button
+                  label={t('profile.notifications.remove')}
+                  icon={X}
+                  onClick={() => onRemove(notice.id)}
+                />
+              }
+            />
+          </li>
+        )
+      })}
+    </Group>
   )
 }

@@ -49,7 +49,7 @@ import {
   Row,
   sayUndo,
   BackButton,
-  PhonePage,
+  AdaptiveDialog,
 } from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
@@ -461,9 +461,14 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   return (
     <>
       {list}
-      <PhonePage open={picking} title={t('instruments.new')} onBack={() => setPicking(false)}>
+      <AdaptiveDialog
+        phone="page"
+        open={picking}
+        onOpenChange={setPicking}
+        title={t('instruments.new')}
+      >
         {pick}
-      </PhonePage>
+      </AdaptiveDialog>
     </>
   )
 }

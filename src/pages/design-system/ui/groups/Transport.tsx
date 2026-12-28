@@ -1,16 +1,11 @@
-import {
-  CountInBeat,
-  MixerSlider,
-  PlayGlyph,
-  TempoStepper,
-  PlayerBar,
-  PlayerBarButton,
-  PlayerTransport,
-} from '@piano/ui/music'
+import { Button } from '@piano/ui'
+import { CountInBeat, MixerSlider, TempoStepper, PlayerBar, PlayerTransport } from '@piano/ui/music'
 import { Clock, Menu, SlidersHorizontal, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
+const TEMPO = '96'
+const TIME = '14:32'
 const STOPPED = { playing: false, metronome: false, loop: false }
 
 export function Transport() {
@@ -21,15 +16,17 @@ export function Transport() {
         <Show wide title={t('shows.laptop')}>
           <PlayerBar label={t('words.song')} form="laptop">
             <span className="flex-1 truncate font-semibold">{t('words.song')}</span>
-            <PlayerBarButton label={t('words.tempo')} value="96" />
-            <PlayerBarButton label={t('words.settings')} icon={SlidersHorizontal} on />
-            <PlayerBarButton label={t('words.saved')} icon={Clock} text="14:32" />
+            <Button label={t('words.tempo')}>{TEMPO}</Button>
+            <Button label={t('words.settings')} icon={SlidersHorizontal} pressed />
+            <Button label={t('words.saved')} icon={Clock}>
+              {TIME}
+            </Button>
           </PlayerBar>
         </Show>
         <Show wide title={t('shows.phone')}>
           <PlayerBar label={t('words.song')} form="phone">
-            <PlayerBarButton label={t('words.settings')} icon={SlidersHorizontal} end />
-            <PlayerBarButton label={t('words.actions')} icon={Menu} />
+            <Button label={t('words.settings')} icon={SlidersHorizontal} className="ms-auto" />
+            <Button label={t('words.actions')} icon={Menu} />
           </PlayerBar>
         </Show>
       </Specimen>
@@ -53,10 +50,10 @@ export function Transport() {
                   onToggle: () => set({ ...now, metronome: !now.metronome }),
                 }}
                 options={
-                  <PlayerBarButton
+                  <Button
                     icon={Volume2}
                     label={t('words.settings')}
-                    on={now.options}
+                    pressed={now.options}
                     onClick={() => set({ ...now, options: !now.options })}
                   />
                 }
@@ -78,10 +75,10 @@ export function Transport() {
                   onLoop: () => set({ ...now, loop: !now.loop }),
                 }}
                 options={
-                  <PlayerBarButton
+                  <Button
                     icon={Volume2}
                     label={t('words.settings')}
-                    on={now.options}
+                    pressed={now.options}
                     onClick={() => set({ ...now, options: !now.options })}
                   />
                 }
@@ -89,11 +86,6 @@ export function Transport() {
             </PlayerBar>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="PlayGlyph">
-        <Show>
-          <PlayGlyph playing={false} className="size-8" />
-        </Show>
       </Specimen>
       <Specimen name="TempoStepper">
         <Live start={96}>

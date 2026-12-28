@@ -1,4 +1,4 @@
-import { HandleShape } from '@piano/ui/music'
+import { ScoreEditHandle } from '@piano/ui/music'
 import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
@@ -97,7 +97,7 @@ export function ArcGrip({
             strokeLinecap="round"
           />
         ) : null}
-        <HandleShape kind="arc" x={(pen ?? end).x} y={(pen ?? end).y} />
+        <ScoreEditHandle kind="arc" x={(pen ?? end).x} y={(pen ?? end).y} />
       </svg>
       <span
         role="presentation"

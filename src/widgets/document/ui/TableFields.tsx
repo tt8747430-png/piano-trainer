@@ -1,9 +1,9 @@
 import type { LocalText } from '@piano/ui/lib'
 import { Minus, Plus } from 'lucide-react'
-import { use, type ReactNode } from 'react'
+import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LessonBlock } from '@/entities/lesson'
-import { Button } from '@piano/ui/primitives/button'
+import { Button } from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { DocLocale } from './doc-locale'
 
@@ -12,25 +12,6 @@ type Table = Extract<LessonBlock, { kind: 'table' }>
 const BLANK: LocalText = { en: '', ru: '' }
 const LEAST = { rows: 2, columns: 2 } as const
 const MOST = { rows: 30, columns: 6 } as const
-
-function SizeButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string
-  disabled: boolean
-  onClick: () => void
-  children: ReactNode
-}) {
-  return (
-    <Button variant="quiet" disabled={disabled} onClick={onClick}>
-      {children}
-      {label}
-    </Button>
-  )
-}
 
 export function TableFields({
   block,
@@ -81,34 +62,38 @@ export function TableFields({
         </table>
       </div>
       <div className="flex flex-wrap gap-2">
-        <SizeButton
-          label={t('edit.doc.table.row')}
+        <Button
+          tone="quiet"
+          icon={Plus}
           disabled={rows.length >= MOST.rows}
           onClick={() => write([...rows, Array.from({ length: columns }, () => BLANK)])}
         >
-          <Plus aria-hidden />
-        </SizeButton>
-        <SizeButton
-          label={t('edit.doc.table.column')}
+          {t('edit.doc.table.row')}
+        </Button>
+        <Button
+          tone="quiet"
+          icon={Plus}
           disabled={columns >= MOST.columns}
           onClick={() => write(rows.map((row) => [...row, BLANK]))}
         >
-          <Plus aria-hidden />
-        </SizeButton>
-        <SizeButton
-          label={t('edit.doc.table.lastRow')}
+          {t('edit.doc.table.column')}
+        </Button>
+        <Button
+          tone="quiet"
+          icon={Minus}
           disabled={rows.length <= LEAST.rows}
           onClick={() => write(rows.slice(0, -1))}
         >
-          <Minus aria-hidden />
-        </SizeButton>
-        <SizeButton
-          label={t('edit.doc.table.lastColumn')}
+          {t('edit.doc.table.lastRow')}
+        </Button>
+        <Button
+          tone="quiet"
+          icon={Minus}
           disabled={columns <= LEAST.columns}
           onClick={() => write(rows.map((row) => row.slice(0, columns - 1)))}
         >
-          <Minus aria-hidden />
-        </SizeButton>
+          {t('edit.doc.table.lastColumn')}
+        </Button>
       </div>
     </div>
   )

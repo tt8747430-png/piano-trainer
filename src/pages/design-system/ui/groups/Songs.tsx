@@ -1,7 +1,7 @@
+import { Button } from '@piano/ui'
 import { chordSummary } from '@/features/playback'
 import { CHART, PERFORMANCE, SONG } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui/primitives/button'
 import { PieceCover } from '@/entities/library'
 import { ChordDetailsSheet, SongChartView, SongPreview, SongPrint } from '@/widgets/score-view'
 import { written } from '../../model/code-of'
@@ -69,7 +69,7 @@ export function Songs() {
         <Live start={false}>
           {(printing: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.print')}
               </Button>
               {printing ? (
@@ -90,7 +90,7 @@ export function Songs() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               {CHORD ? <ChordDetailsSheet open={open} onOpenChange={set} chord={CHORD} /> : null}

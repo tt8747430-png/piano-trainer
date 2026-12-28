@@ -3,7 +3,7 @@ import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
-import { Avatar, ConfirmDialog, Group, Row, say, ItemSummary } from '@piano/ui'
+import { Avatar, ConfirmDialog, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { Guest } from './Guest'
@@ -56,10 +56,12 @@ function AccountHead() {
   const profile = state.kind === 'ready' ? state.profile : null
   const name = profile?.name || account?.name || account?.email || ''
   return (
-    <ItemSummary
-      mark={<Avatar name={name} picture={profile?.avatar ?? null} size="account" />}
-      name={name}
-      line={account?.email}
+    <Row
+      as="static"
+      size="head"
+      lead={<Avatar name={name} picture={profile?.avatar ?? null} size="account" />}
+      title={name}
+      detail={account?.email}
     />
   )
 }

@@ -1,9 +1,10 @@
-import { BackButton, ScreenHeader, SettingsButton } from '@piano/ui'
+import { Settings } from 'lucide-react'
+import { KeyboardSettings } from '@/features/playback'
+import { BackButton, ScreenHeader, Button, Sheet } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { IntervalExplorer, type IntervalView } from '@/widgets/explorer'
-import { KeyboardSettingsButton } from '@/widgets/collection'
 import { IntervalSettings } from './IntervalSettings'
 
 export function IntervalsPage() {
@@ -17,10 +18,14 @@ export function IntervalsPage() {
         back={<BackButton />}
         settings={
           <>
-            <SettingsButton label={t('intervals.settings')}>
+            <Sheet
+              laptop="side"
+              title={t('intervals.settings')}
+              button={<Button icon={Settings} label={t('intervals.settings')} />}
+            >
               <IntervalSettings />
-            </SettingsButton>
-            <KeyboardSettingsButton />
+            </Sheet>
+            <KeyboardSettings />
           </>
         }
       />

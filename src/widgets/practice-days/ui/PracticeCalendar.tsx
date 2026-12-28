@@ -2,12 +2,10 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { dateOfDay, monthOf, selectDays, useProgress } from '@/entities/progress'
+import { Button } from '@piano/ui'
 import { cn, useLocale } from '@piano/ui/lib'
 import { formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
-
-const ARROW =
-  'grid size-11 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
 
 export function PracticeCalendar({ title }: { title: string }) {
   const { t } = useTranslation('learn')
@@ -38,31 +36,25 @@ export function PracticeCalendar({ title }: { title: string }) {
         {title}
       </h2>
       <div className="mb-2 flex items-center justify-between">
-        <button
-          type="button"
-          aria-label={t('days.previous')}
-          title={t('days.previous')}
-          className={ARROW}
+        <Button
+          tone="ghost"
+          icon={ChevronLeft}
+          label={t('days.previous')}
           onClick={() => setShift((n) => n - 1)}
-        >
-          <ChevronLeft aria-hidden className="size-5.5" />
-        </button>
+        />
         <p
           aria-live="polite"
           className="large-text:text-[5.2vw] whitespace-nowrap text-lg font-bold first-letter:uppercase"
         >
           {month}
         </p>
-        <button
-          type="button"
-          aria-label={t('days.next')}
-          title={t('days.next')}
+        <Button
+          tone="ghost"
+          icon={ChevronRight}
+          label={t('days.next')}
           disabled={shift === 0}
-          className={ARROW}
           onClick={() => setShift((n) => Math.min(0, n + 1))}
-        >
-          <ChevronRight aria-hidden className="size-5.5" />
-        </button>
+        />
       </div>
       <table className="w-full table-fixed border-separate border-spacing-1 text-center">
         <thead>

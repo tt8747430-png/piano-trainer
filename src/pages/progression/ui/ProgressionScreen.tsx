@@ -1,16 +1,8 @@
-import {
-  FavouriteButton,
-  IconButton,
-  sayUndo,
-  BackButton,
-  ScreenHeader,
-  ActionMenu,
-  ButtonLink,
-  SettingsButton,
-} from '@piano/ui'
+import { KeyboardSettings } from '@/features/playback'
+import { sayUndo, BackButton, ScreenHeader, ActionMenu, Button, Sheet, MarkButton } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { BookmarkPlus, PencilLine, Trash2 } from 'lucide-react'
+import { BookmarkPlus, PencilLine, Trash2, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,7 +15,6 @@ import { usePracticeFavourites } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { KeyboardSettingsButton } from '@/widgets/collection'
 import {
   SaveProgressionSheet,
   ProgressionExplorer,
@@ -72,22 +63,22 @@ export function ProgressionScreen({
   const tools = (
     <>
       {listed ? null : (
-        <IconButton
+        <Button
           label={t('progressions.personal.keep')}
           icon={BookmarkPlus}
           onClick={() => setOpen('keep')}
         />
       )}
       {listed && !editing && editsContent(account) ? (
-        <ButtonLink
+        <Button
           label={t('progressions.edit.open')}
-          icon={PencilLine}
           render={
             <Link
               to="/practice/progressions/$progressionId/edit"
               params={{ progressionId: listed.id }}
             />
           }
+          icon={PencilLine}
         />
       ) : null}
     </>
@@ -101,10 +92,14 @@ export function ProgressionScreen({
         tools={tools}
         settings={
           <>
-            <SettingsButton label={t('progressions.settings')}>
+            <Sheet
+              laptop="side"
+              title={t('progressions.settings')}
+              button={<Button icon={Settings} label={t('progressions.settings')} />}
+            >
               <ProgressionDisplaySettings />
-            </SettingsButton>
-            <KeyboardSettingsButton />
+            </Sheet>
+            <KeyboardSettings />
           </>
         }
         more={
@@ -137,9 +132,10 @@ export function ProgressionScreen({
         name={title}
         favourite={
           listed ? (
-            <FavouriteButton
-              pressed={favourites.list.includes(listed.id)}
+            <MarkButton
+              mark="favourite"
               onToggle={() => favourites.toggle(listed.id)}
+              on={favourites.list.includes(listed.id)}
             />
           ) : undefined
         }

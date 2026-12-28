@@ -1,9 +1,9 @@
-import { KeySignatureIcon } from '@piano/ui/music'
+import { signatureKey } from '@piano/music'
+import { MusicSign } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
 import { PickerFree } from '@piano/ui/music'
-import { SmuflGlyph } from '@piano/ui/smufl'
 import {
   type SheetField,
   chosenNotes,
@@ -32,7 +32,7 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
+import { TabPanel, ToolsPaused, Toolbar, ToolSeparator, Button } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -344,6 +344,16 @@ function BowSigns() {
   )
 }
 
+const D_MAJOR = signatureKey(2, false)
+
+function KeyOnStaff() {
+  return (
+    <span className="grid h-7 w-11 place-items-center [&>svg]:h-full">
+      <MusicSign sign={{ key: D_MAJOR }} />
+    </span>
+  )
+}
+
 const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
   { sign: ReactNode; face: keyof typeof FACE }
@@ -351,22 +361,22 @@ const CATEGORY_SIGN: Record<
   notes: { sign: '♩', face: 'music' },
   pitch: { sign: '♭♯', face: 'music' },
   articulations: { sign: '>', face: 'serif' },
-  ornaments: { sign: <SmuflGlyph names="ornamentTrill" />, face: 'glyph' },
-  dynamics: { sign: <SmuflGlyph names="dynamicForte" />, face: 'glyph' },
+  ornaments: { sign: <MusicSign sign="ornamentTrill" />, face: 'glyph' },
+  dynamics: { sign: <MusicSign sign="dynamicForte" />, face: 'glyph' },
   bars: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
-  clef: { sign: <SmuflGlyph names="gClef" em={15} />, face: 'glyph' },
-  key: { sign: <KeySignatureIcon />, face: 'glyph' },
+  clef: { sign: <MusicSign sign="gClef" em={15} />, face: 'glyph' },
+  key: { sign: <KeyOnStaff />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },
   repeats: { sign: '\u{1D106}', face: 'music' },
-  holds: { sign: <SmuflGlyph names="fermataAbove" />, face: 'glyph' },
+  holds: { sign: <MusicSign sign="fermataAbove" />, face: 'glyph' },
   techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },
   comments: { sign: <MessageSquare aria-hidden className="size-4" />, face: 'glyph' },
   text: { sign: 'Aa', face: 'sans' },
 }
 
-const MARK = 'absolute inset-0 rounded-inner bg-card elevation-thumb'
+const MARK = 'absolute inset-0 rounded-inner bg-chosen ring-2 ring-chosen-edge ring-inset'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',
@@ -416,7 +426,7 @@ function CategoryStrip({
               title={name}
               aria-current={chosen}
               onClick={() => onChoose(category)}
-              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
+              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
             >
               {chosen && glide ? (
                 <motion.span
@@ -458,18 +468,15 @@ function NoteInputRow({
         <NoteInputKeys form="bar" />
       </div>
       <ToolSeparator className="h-7" />
-      <button
-        type="button"
-        aria-label={label}
-        title={label}
-        aria-pressed={recent}
+      <Button
+        tone="ghost"
+        label={label}
+        icon={History}
+        pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 hover:bg-muted active:bg-muted-strong disabled:opacity-40 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
-      >
-        <History aria-hidden className="size-5.5" strokeWidth={1.75} />
-      </button>
-      {open ? <NamesKey className="h-12 w-11 rounded-control" /> : null}
+      />
+      {open ? <NamesKey /> : null}
       {children}
     </div>
   )
@@ -477,22 +484,17 @@ function NoteInputRow({
 
 function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPress: () => void }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
+    <Button
+      tone="quiet"
+      label={label}
+      icon={ChevronUp}
       aria-expanded={open}
       onClick={onPress}
-      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-control bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-    >
-      <ChevronUp
-        aria-hidden
-        className={cn(
-          'size-5 transition-transform duration-quick ease-out motion-reduce:transition-none',
-          open && 'rotate-180',
-        )}
-      />
-    </button>
+      className={cn(
+        '[&_svg]:transition-transform [&_svg]:duration-quick [&_svg]:ease-out motion-reduce:[&_svg]:transition-none large-text:size-9',
+        open && '[&_svg]:rotate-180',
+      )}
+    />
   )
 }
 
@@ -572,7 +574,7 @@ export function PaletteSheet({
                   onFold(false)
                 }}
               />
-              {oneRow ? <NamesKey className="h-12 w-11 rounded-control large-text:w-8" /> : null}
+              {oneRow ? <NamesKey /> : null}
               {openKey}
             </div>
           ) : null}
@@ -751,7 +753,7 @@ export function NotationsZone({
               onClick={() => setPopovers(Icon === Keyboard)}
               className={cn(
                 COARSE_REACH,
-                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-foreground',
+                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset',
               )}
             >
               <Icon aria-hidden className="size-5" />
@@ -807,7 +809,7 @@ export function NotationsZone({
                     className={cn(
                       ZONE_KEY,
                       STARTS_GROUP.includes(each) && 'line-t',
-                      'aria-selected:bg-chosen',
+                      'aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-selected:ring-2 aria-selected:ring-chosen-edge aria-selected:ring-inset',
                     )}
                   >
                     <span aria-hidden className={cn(FACE[face], ZONE_FACE)}>

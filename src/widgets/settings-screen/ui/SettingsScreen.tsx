@@ -1,4 +1,4 @@
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { BackButton, Button, ScreenHeader } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -33,16 +33,19 @@ export function SettingsScreen({
       <div className="settings-pane flex flex-col gap-7">
         <div className="-mb-3 flex min-h-10 items-center gap-2">
           {parent && back ? (
-            <Link
-              {...(parent === '/admin/groups'
-                ? { to: '/admin/$section', params: { section: 'groups' } }
-                : { to: parent })}
-              aria-label={back}
-              title={back}
-              className="-ml-3 grid size-11 shrink-0 place-items-center rounded-control transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-            >
-              <ChevronLeft aria-hidden className="size-5.5" />
-            </Link>
+            <Button
+              tone="ghost"
+              icon={ChevronLeft}
+              label={back}
+              className="-ms-3"
+              render={
+                <Link
+                  {...(parent === '/admin/groups'
+                    ? { to: '/admin/$section', params: { section: 'groups' } }
+                    : { to: parent })}
+                />
+              }
+            />
           ) : null}
           <h2 className="min-w-0 flex-1 font-sans text-xl leading-tight font-semibold text-balance">
             {title}

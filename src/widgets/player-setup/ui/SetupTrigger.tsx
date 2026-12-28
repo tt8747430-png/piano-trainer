@@ -1,22 +1,10 @@
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { SheetTrigger } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { SheetTrigger, Button } from '@piano/ui'
 
 export function SetupTrigger() {
   const { t } = useTranslation('player')
   return (
-    <SheetTrigger
-      render={
-        <Button
-          variant="tool"
-          size="icon"
-          aria-label={t('settingsPage.open')}
-          title={t('settingsPage.open')}
-        />
-      }
-    >
-      <Settings aria-hidden />
-    </SheetTrigger>
+    <SheetTrigger render={<Button tone="ghost" icon={Settings} label={t('settingsPage.open')} />} />
   )
 }

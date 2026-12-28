@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PATTERN_FEELS, PATTERN_TEXTURES } from '@/entities/pattern'
 import { STAGES } from '@/entities/step'
 import { useSetSearch } from '@/shared/lib'
-import { ActiveFilterChips, FilterSheet, SearchField, Choice, type ActiveFilter } from '@piano/ui'
+import { Choice, FilteredSearch, filterOf, type SearchFilter } from '@piano/ui'
 import {
   ALL,
   FAVOURITES,
@@ -14,7 +14,6 @@ import {
   PRACTICE_SORTS,
   type LibraryGroup,
   type LibraryShown,
-  libraryFiltersOn,
   type PracticeLibraryView,
   type GroupWord,
   type LibraryKind,
@@ -68,174 +67,152 @@ export function PracticeLibrarySearch({
   ]
   const placeChip = placeChips.includes(shown.place) ? shown.place : ALL
   const stages = STAGES.filter((stage) => shown.stages.includes(stage) || stage === view.stage)
-  const chips: (ActiveFilter | null)[] = [
-    view.stage === 'any'
-      ? null
-      : {
-          id: 'stage',
-          name: t('practice:library.chipLevel', {
-            level: t(`common:stage.${view.stage}`),
-          }),
-          off: () => set({ stage: 'any' }),
-        },
-    view.mode === 'any'
-      ? null
-      : {
-          id: 'mode',
-          name: t(`practice:library.keyMode.${view.mode}`),
-          off: () => set({ mode: 'any' }),
-        },
-    view.texture === 'any'
-      ? null
-      : {
-          id: 'texture',
-          name: t(`practice:library.texture.${view.texture}`),
-          off: () => set({ texture: 'any' }),
-        },
-    view.feel === 'any'
-      ? null
-      : {
-          id: 'feel',
-          name: t(`practice:library.feel.${view.feel}`),
-          off: () => set({ feel: 'any' }),
-        },
-    shown.place === ALL || placeName === undefined || placeChips.includes(shown.place)
-      ? null
-      : { id: 'place', name: placeName, off: () => set({ place: ALL }) },
-  ]
-  const count = libraryFiltersOn(view, groups, groupWord)
+  const styled = styles && groups.some((group) => group.id === view.place)
   const kept = shown.filtering ? shown.items.length : shown.scope
-  const box = (
-    <div className="flex items-center gap-2">
-      <div className={at === 'bar' ? 'w-48 @5xl/head:w-72' : 'min-w-0 flex-1'}>
-        <SearchField
-          value={view.q}
-          onChange={(q) => set({ q })}
-          label={t(`practice:library.kinds.${kind}.search`)}
-          hint={t('practice:library.searchHint')}
-          screen={screen}
-        />
-      </div>
-      <FilterSheet
-        sorted
-        activeCount={count}
-        onClear={() =>
-          set(styles && count > 0 ? { ...LIBRARY_FILTERS_OFF, place: ALL } : LIBRARY_FILTERS_OFF)
-        }
-        resultLabel={
-          kept > 0
-            ? t(`practice:library.kinds.${kind}.show`, { count: kept })
-            : t('practice:library.showNone')
-        }
-      >
-        <Choice
-          look="chips"
-          field="fold"
-          label={t('practice:library.sortBy')}
-          value={view.sort}
-          options={sorts.map((sort) => ({ value: sort, label: sortName(sort) }))}
-          onChange={(sort) => set({ sort })}
-        />
-        {levels ? (
-          <Choice
-            look="chips"
-            field="fold"
-            label={t('practice:library.table.level')}
-            value={view.stage}
-            options={[
+  const elsewhere =
+    placeName !== undefined && !styled && shown.place !== ALL && !placeChips.includes(shown.place)
+  const filters: readonly SearchFilter[] = [
+    filterOf({
+      id: 'sort',
+      title: t('practice:library.sortBy'),
+      value: view.sort,
+      options: sorts.map((sort) => ({ value: sort, label: sortName(sort) })),
+      onChange: (sort) => set({ sort }),
+      counts: false,
+    }),
+    ...(levels
+      ? [
+          filterOf({
+            id: 'stage',
+            title: t('practice:library.table.level'),
+            value: view.stage,
+            any: 'any',
+            options: [
               { value: 'any', label: t('practice:library.anyLevel') },
               ...stages.map((stage) => ({
                 value: stage,
                 label: t(`common:stage.${stage}`),
                 count: shown.stageCounts[stage] ?? 0,
               })),
-            ]}
-            onChange={(stage) => set({ stage })}
-          />
-        ) : null}
-        {modes ? (
-          <Choice
-            look="chips"
-            field="fold"
-            label={t('practice:progressions.mode.label')}
-            value={view.mode}
-            options={[
+            ],
+            onChange: (stage) => set({ stage }),
+            chip: (level) => t('practice:library.chipLevel', { level }),
+          }),
+        ]
+      : []),
+    ...(modes
+      ? [
+          filterOf({
+            id: 'mode',
+            title: t('practice:progressions.mode.label'),
+            value: view.mode,
+            any: 'any',
+            options: [
               { value: 'any', label: t('practice:library.anyMode') },
               ...KEY_MODES.map((mode) => ({
                 value: mode,
                 label: t(`practice:library.keyMode.${mode}`),
                 count: shown.modeCounts[mode],
               })),
-            ]}
-            onChange={(mode) => set({ mode })}
-          />
-        ) : null}
-        {facts ? (
-          <>
-            <Choice
-              look="chips"
-              field="fold"
-              label={t('practice:library.texture.label')}
-              value={view.texture}
-              options={[
-                { value: 'any', label: t('practice:library.texture.any') },
-                ...PATTERN_TEXTURES.map((texture) => ({
-                  value: texture,
-                  label: t(`practice:library.texture.${texture}`),
-                  count: shown.textureCounts[texture],
-                })),
-              ]}
-              onChange={(texture) => set({ texture })}
-            />
-            <Choice
-              look="chips"
-              field="fold"
-              label={t('practice:library.feel.label')}
-              value={view.feel}
-              options={[
-                { value: 'any', label: t('practice:library.feel.any') },
-                ...PATTERN_FEELS.map((feel) => ({
-                  value: feel,
-                  label: t(`practice:library.feel.${feel}`),
-                  count: shown.feelCounts[feel],
-                })),
-              ]}
-              onChange={(feel) => set({ feel })}
-            />
-          </>
-        ) : null}
-        {styles ? (
-          <Choice
-            look="chips"
-            field="fold"
-            label={t('practice:library.table.style')}
-            value={groups.some((group) => group.id === view.place) ? view.place : ALL}
-            options={[
+            ],
+            onChange: (mode) => set({ mode }),
+          }),
+        ]
+      : []),
+    ...(facts
+      ? [
+          filterOf({
+            id: 'texture',
+            title: t('practice:library.texture.label'),
+            value: view.texture,
+            any: 'any',
+            options: [
+              { value: 'any', label: t('practice:library.texture.any') },
+              ...PATTERN_TEXTURES.map((texture) => ({
+                value: texture,
+                label: t(`practice:library.texture.${texture}`),
+                count: shown.textureCounts[texture],
+              })),
+            ],
+            onChange: (texture) => set({ texture }),
+          }),
+          filterOf({
+            id: 'feel',
+            title: t('practice:library.feel.label'),
+            value: view.feel,
+            any: 'any',
+            options: [
+              { value: 'any', label: t('practice:library.feel.any') },
+              ...PATTERN_FEELS.map((feel) => ({
+                value: feel,
+                label: t(`practice:library.feel.${feel}`),
+                count: shown.feelCounts[feel],
+              })),
+            ],
+            onChange: (feel) => set({ feel }),
+          }),
+        ]
+      : []),
+    ...(styles
+      ? [
+          filterOf({
+            id: 'style',
+            title: t('practice:library.table.style'),
+            value: styled ? view.place : ALL,
+            any: ALL,
+            options: [
               { value: ALL, label: t('practice:library.anyStyle') },
               ...groups.map((group) => ({ value: group.id, label: group.name })),
-            ]}
-            onChange={(place) => set({ place })}
-          />
-        ) : null}
-      </FilterSheet>
-    </div>
-  )
-  if (at === 'bar') return box
+            ],
+            onChange: (place) => set({ place }),
+          }),
+        ]
+      : []),
+    ...(elsewhere
+      ? [
+          {
+            id: 'place',
+            on: true,
+            counts: true,
+            chip: placeName,
+            field: null,
+            off: () => set({ place: ALL }),
+          },
+        ]
+      : []),
+  ]
   return (
-    <div className="flex flex-col gap-3 empty:hidden">
-      {at === 'row' ? box : null}
+    <FilteredSearch
+      at={at}
+      search={{
+        value: view.q,
+        onChange: (q) => set({ q }),
+        label: t(`practice:library.kinds.${kind}.search`),
+        hint: t('practice:library.searchHint'),
+        screen,
+      }}
+      filters={filters}
+      showLabel={
+        kept > 0
+          ? t(`practice:library.kinds.${kind}.show`, { count: kept })
+          : t('practice:library.showNone')
+      }
+      onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF, ...(styled ? { place: ALL } : {}) })}
+      hidden={{
+        shown: shown.items.length,
+        count: shown.filtering ? shown.scope - shown.items.length : 0,
+      }}
+    >
       <Choice
         look="chips"
         label={t('practice:library.placesLabel')}
         value={placeChip}
-        scroll
         options={placeChips.map((value) => ({
           value,
           label: value === ALL ? t('practice:library.all') : (names[value] ?? ''),
         }))}
         onChange={(place) => set({ place })}
       />
-      <ActiveFilterChips chips={chips.filter((chip) => chip !== null)} />
-    </div>
+    </FilteredSearch>
   )
 }

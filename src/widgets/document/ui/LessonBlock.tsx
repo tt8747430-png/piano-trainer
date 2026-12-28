@@ -1,4 +1,3 @@
-import { PlayableExample } from '@piano/ui/music'
 import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
@@ -42,7 +41,7 @@ import { LessonTable } from './LessonTable'
 import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
 import { PatternExample } from './PatternExample'
-import { ButtonLink, Choice } from '@piano/ui'
+import { Button, Choice, Group } from '@piano/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
@@ -67,11 +66,11 @@ function OwnKeys({
 
 function LinkCard({ title, target }: { title: string; target: LessonLink }) {
   return (
-    <ul className="[&_a]:min-h-15 [&_a]:px-0 [&_[data-slot=icon-tile]_svg]:size-5">
+    <Group list>
       <li>
         <LessonLinkRow title={title} target={target} />
       </li>
-    </ul>
+    </Group>
   )
 }
 
@@ -200,9 +199,12 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'chords':
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
         <PlayableProgression chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
-          <PlayableExample play={<ProgressionPlayButton variant="outline" />}>
-            <ProgressionStaff />
-          </PlayableExample>
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1 lg:flex-initial">
+              <ProgressionStaff />
+            </div>
+            <ProgressionPlayButton variant="outline" />
+          </div>
         </PlayableProgression>
       ) : (
         <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
@@ -279,8 +281,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
               variant="outline"
               {...(motion ? { label: t('music:harmony.playChain') } : {})}
             />
-            <ButtonLink
-              variant="outline"
+            <Button
+              tone="outline"
               className="h-auto min-h-11 min-w-0 shrink px-4 py-1.5 whitespace-normal"
               render={
                 <Link
@@ -294,8 +296,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
               }
             >
               {t('example.inProgressions')}
-              <ArrowUpRight aria-hidden data-icon="inline-end" />
-            </ButtonLink>
+              <ArrowUpRight aria-hidden />
+            </Button>
           </div>
         </PlayableProgression>
       )

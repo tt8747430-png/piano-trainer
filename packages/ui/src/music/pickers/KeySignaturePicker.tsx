@@ -3,10 +3,11 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keySignature, OPEN_KEY, signatureKey, writtenKey, type Key } from '@piano/music'
 import { Choice } from '../../Choice'
+import { Button } from '../../Button'
+import { MusicSign } from '../MusicSign'
 import { KeyRing } from './KeyRing'
 import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
-import { SignatureSigns } from './picker-pictures'
 
 const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
@@ -41,7 +42,7 @@ export function KeySignaturePicker({
           pressed={each === count}
           onClick={() => onChange(value.minor ? minor : major)}
         >
-          <SignatureSigns count={each} />
+          <MusicSign sign={{ key: major }} />
         </PickerCell>
       )
     }
@@ -58,13 +59,9 @@ export function KeySignaturePicker({
         <div className="flex flex-wrap items-center gap-2">
           {after}
           {count === 0 ? null : (
-            <button
-              type="button"
-              onClick={() => onChange(value.minor ? signatureKey(0, true) : signatureKey(0, false))}
-              className="flex min-h-11 items-center rounded-control px-1 text-base font-semibold text-link hover:underline"
-            >
+            <Button tone="link" onClick={() => onChange(signatureKey(0, value.minor))}>
               {t('music:key.noSignature')}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -102,7 +99,7 @@ function OpenKeyCell({ value, onChange }: { value: Key; onChange: (key: Key) => 
       onClick={() => onChange(OPEN_KEY)}
     >
       <span className="flex items-center gap-2 px-2 py-1">
-        <SignatureSigns count={0} />
+        <MusicSign sign={{ key: OPEN_KEY }} />
         <span className="text-sm whitespace-nowrap">{t('key.open')}</span>
       </span>
     </PickerCell>

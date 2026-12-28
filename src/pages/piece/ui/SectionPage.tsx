@@ -1,19 +1,11 @@
 import { Link, useParams } from '@tanstack/react-router'
-import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useRepertoire, type Piece } from '@/entities/piece'
 import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import {
-  ButtonLink,
-  BackButton,
-  ScreenHeader,
-  ActionBar,
-  ActionBarButton,
-  PageFailure,
-} from '@piano/ui'
+import { BackButton, ScreenHeader, ActionBar, PageFailure, Button, PlayButton } from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
@@ -32,7 +24,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         title={t('learnSection.title', { section: heading })}
         back={<BackButton />}
       />
-      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-5 lg:px-[calc(3.5rem-var(--gutter))] [&_.group\/row]:min-h-14 lg:[&_.group\/row>span:has([data-slot=row-title])]:flex-none lg:[&_[data-slot=row-chevron]]:hidden">
+      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-5 lg:px-[calc(3.5rem-var(--gutter))]">
         <SectionCard
           heading={heading}
           lessons={lessons}
@@ -41,9 +33,8 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         <SectionLessonGroups piece={piece} performance={performance} lessons={lessons} />
       </div>
       <ActionBar label={t('practise')}>
-        <ActionBarButton
+        <PlayButton
           label={t('practise')}
-          icon={Play}
           render={
             <Link
               to="/play/$pieceId"
@@ -52,7 +43,6 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
               state={OPEN_PLAINLY}
             />
           }
-          emphasis="main"
         />
       </ActionBar>
     </div>
@@ -67,7 +57,7 @@ export function SectionPage() {
   if (!piece || index === null) {
     return (
       <PageFailure kind="missing">
-        <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
+        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
       </PageFailure>
     )
   }

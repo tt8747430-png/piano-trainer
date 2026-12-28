@@ -2,25 +2,30 @@ import { ItemPicture } from '@piano/ui/music'
 import {
   StatusMessage,
   ScreenHeader,
-  CheckMark,
-  RowFace,
+  Group,
+  ItemTable,
+  Row,
   SearchField,
   useSelectMode,
   type MenuAction,
   BackButton,
   ActionMenu,
   ActionBar,
-  ActionBarButton,
+  Button,
 } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylistName, type ShelvedEntry, PieceCover } from '@/entities/library'
+import {
+  usePlaylistName,
+  type ShelvedEntry,
+  type ShelvedPlaylist,
+  PieceCover,
+} from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
-import { Button } from '@piano/ui/primitives/button'
 import { useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
@@ -30,149 +35,148 @@ export interface ShelfItem {
   readonly actions: readonly MenuAction[]
 }
 
-const COLUMNS =
-  'grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_7.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
-
-interface Face {
-  readonly mark: ReactNode
-  readonly title: string
-  readonly line: string
+interface ShelfRow extends ShelfItem {
+  readonly id: string
+  readonly name: string
 }
 
-function SongShelfRow({ song, ...row }: RowProps & { song: Entry }) {
+function SongPicture({ id, table }: { id: Entry['id']; table: boolean }) {
+  const song = useRepertoire().entry(id)
+  return song ? <PieceCover entry={song} size={table ? 'table' : 'row'} /> : null
+}
+
+function ShelfPicture({ entry, table = false }: { entry: ShelvedEntry; table?: boolean }) {
+  return entry.kind === 'playlist' ? (
+    <ItemPicture
+      picture={{ kind: 'pages', paint: entry.playlist.look.paint }}
+      size={table ? 'table' : 'row'}
+    />
+  ) : (
+    <SongPicture id={entry.id} table={table} />
+  )
+}
+
+function SongLine({ song }: { song: Entry }) {
   const { face } = useEntryFace(song, { key: true, chords: false, progress: false })
-  return (
-    <ShelfRow
-      {...row}
-      song={song}
-      face={{
-        mark: <PieceCover entry={song} size={row.laptop ? 'table' : 'row'} />,
-        title: face.title,
-        line: face.detail ?? '',
-      }}
-    />
-  )
+  return <span className="block truncate">{face.detail}</span>
 }
 
-function PlaylistShelfRow({
-  playlist,
-  ...row
-}: RowProps & { playlist: Extract<ShelvedEntry, { kind: 'playlist' }>['playlist'] }) {
-  const { t } = useTranslation('songs')
-  const nameOf = usePlaylistName()
-  return (
-    <ShelfRow
-      {...row}
-      song={undefined}
-      face={{
-        mark: (
-          <ItemPicture
-            picture={{ kind: 'pages', paint: playlist.look.paint }}
-            size={row.laptop ? 'table' : 'row'}
-          />
-        ),
-        title: nameOf(playlist),
-        line: t('shelf.playlistLine', {
-          songs: t('playlist.songCount', { count: playlist.items.length }),
-        }),
-      }}
-    />
-  )
-}
-
-interface RowProps {
-  readonly item: ShelfItem
-  readonly laptop: boolean
-  readonly chosen: boolean | null
-  readonly onToggle: () => void
-}
-
-function ShelfItemRow(props: RowProps) {
+function useShelfLink() {
   const repertoire = useRepertoire()
-  const { entry } = props.item
-  if (entry.kind === 'playlist') return <PlaylistShelfRow {...props} playlist={entry.playlist} />
+  return ({ entry }: ShelfItem): ReactElement | null => {
+    const song = entry.kind === 'playlist' ? undefined : repertoire.entry(entry.id)
+    return song ? <PieceLink entry={song} /> : null
+  }
+}
+
+function usePlaylistLine() {
+  const { t } = useTranslation('songs')
+  return (playlist: ShelvedPlaylist) =>
+    t('shelf.playlistLine', {
+      songs: t('playlist.songCount', { count: playlist.items.length }),
+    })
+}
+
+function ShelfLine({ entry }: { entry: ShelvedEntry }) {
+  const repertoire = useRepertoire()
+  const lineOf = usePlaylistLine()
+  if (entry.kind === 'playlist')
+    return <span className="block truncate">{lineOf(entry.playlist)}</span>
   const song = repertoire.entry(entry.id)
-  return song ? <SongShelfRow {...props} song={song} /> : null
+  return song ? <SongLine song={song} /> : null
 }
 
-function useDay(at: number): string {
-  const locale = useLocale()
-  const now = useNow()
-  return at > 0 ? daySaid(at, locale, now) : ''
-}
-
-function ShelfRow({
-  item,
-  laptop,
+function ShelfTable({
+  title,
+  when,
+  rows,
   chosen,
   onToggle,
-  song,
-  face: { mark, title, line },
-}: RowProps & { song: Entry | undefined; face: Face }) {
-  const { t } = useTranslation('common')
-  const day = useDay(item.at)
-  const face = laptop ? (
-    <>
-      {mark}
-      <span className="truncate text-sm font-semibold">{title}</span>
-    </>
-  ) : (
-    <>
-      {mark}
-      <RowFace title={title} detail={line} />
-    </>
-  )
-  const lead = cn(
-    'flex min-w-0 flex-1 items-center rounded-control text-left text-foreground',
-    laptop
-      ? 'gap-4'
-      : 'min-h-12 gap-3 py-2 **:data-[slot=row-detail]:leading-natural **:data-[slot=row-title]:leading-natural',
-  )
-  const body =
-    chosen !== null ? (
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={chosen}
-        aria-label={title}
-        onClick={onToggle}
-        className={lead}
-      >
-        <CheckMark checked={chosen} />
-        {face}
-      </button>
-    ) : song ? (
-      <PieceLink entry={song} className={lead}>
-        {face}
-      </PieceLink>
-    ) : (
-      <div className={lead}>{face}</div>
-    )
-  const more =
-    chosen !== null ? null : (
-      <ActionMenu on="row" label={t('library.moreOf', { name: title })} actions={item.actions} />
-    )
-  if (laptop)
-    return (
-      <div role="row" className={`${COLUMNS} min-h-15 border-b border-border`}>
-        <span role="cell" className="min-w-0">
-          {body}
-        </span>
-        <span role="cell" className="truncate text-sm text-muted-foreground">
-          {line}
-        </span>
-        <span role="cell" className="truncate text-sm text-muted-foreground tabular-nums">
-          {day}
-        </span>
-        <span role="cell" className="flex justify-end">
-          {more}
-        </span>
-      </div>
-    )
+}: {
+  title: string
+  when: string
+  rows: readonly ShelfRow[]
+  chosen: ReadonlySet<string> | null
+  onToggle: (key: string) => void
+}) {
+  const { t } = useTranslation(['songs', 'common'])
+  const locale = useLocale()
+  const now = useNow()
+  const linkOf = useShelfLink()
   return (
-    <li className="flex min-h-16 min-w-0 items-center gap-1 pr-1 pl-4">
-      {body}
-      {more}
+    <ItemTable<ShelfRow>
+      label={title}
+      columns={[
+        {
+          id: 'title',
+          label: t('table.title'),
+          cell: ({ entry, name }) => (
+            <>
+              <ShelfPicture entry={entry} table />
+              <span className="truncate text-sm font-semibold">{name}</span>
+            </>
+          ),
+        },
+        {
+          id: 'line',
+          label: t('table.composerKind'),
+          cell: ({ entry }) => <ShelfLine entry={entry} />,
+        },
+        {
+          id: 'when',
+          label: when,
+          width: 'w-36',
+          cell: ({ at }) => (
+            <span className="block truncate tabular-nums">
+              {at > 0 ? daySaid(at, locale, now) : ''}
+            </span>
+          ),
+        },
+      ]}
+      groups={[{ id: 'all', rows }]}
+      nameOf={({ name }) => name}
+      rowLink={(item) => linkOf(item) ?? <span />}
+      {...(chosen ? { selection: { has: (id) => chosen.has(id), toggle: onToggle } } : {})}
+      rowActions={({ name, actions }) => (
+        <ActionMenu on="row" label={t('common:library.moreOf', { name })} actions={actions} />
+      )}
+    />
+  )
+}
+
+function ShelfItemRow({
+  item,
+  chosen,
+  onToggle,
+}: {
+  item: ShelfRow
+  chosen: boolean | null
+  onToggle: () => void
+}) {
+  const { t } = useTranslation('common')
+  const link = useShelfLink()(item)
+  const face = {
+    size: 'place',
+    title: item.name,
+    lead: <ShelfPicture entry={item.entry} />,
+    children: (
+      <span className="mt-1 block text-sm text-muted-foreground">
+        <ShelfLine entry={item.entry} />
+      </span>
+    ),
+  } as const
+  const controls = (
+    <ActionMenu on="row" label={t('library.moreOf', { name: item.name })} actions={item.actions} />
+  )
+  return (
+    <li className="min-w-0">
+      {chosen !== null ? (
+        <Row as="check" {...face} checked={chosen} onCheckedChange={onToggle} />
+      ) : link ? (
+        <Row as="link" {...face} opens={false} render={link} controls={controls} />
+      ) : (
+        <Row as="static" {...face} controls={controls} />
+      )}
     </li>
   )
 }
@@ -238,7 +242,7 @@ export function ShelfList({
     : title
   const selectButton =
     items.length === 0 ? null : (
-      <Button variant="bar" onClick={selecting ? stop : () => setSelecting(true)}>
+      <Button tone="outline" onClick={selecting ? stop : () => setSelecting(true)}>
         {t(selecting ? 'select.cancel' : 'select.start')}
       </Button>
     )
@@ -252,15 +256,11 @@ export function ShelfList({
         screen={title}
       />
     )
-  const rows = shown.map((item) => (
-    <ShelfItemRow
-      key={item.key}
-      item={item}
-      laptop={laptop}
-      chosen={selecting ? chosen.has(item.key) : null}
-      onToggle={() => toggle(item.key)}
-    />
-  ))
+  const rows = shown.flatMap((item): ShelfRow[] =>
+    item.entry.kind === 'playlist' || repertoire.entry(item.entry.id)
+      ? [{ ...item, id: item.key, name: nameOfEntry(item.entry) }]
+      : [],
+  )
   const Restore = acts.restoreIcon
   const few = picked.length > 0
   const { loss } = acts
@@ -287,54 +287,52 @@ export function ShelfList({
           kind="no-match"
           title={t('found.none', { query: query.trim() })}
           action={
-            <Button size="lg" variant="outline" onClick={() => show({ q: '' })}>
+            <Button tone="outline" onClick={() => show({ q: '' })} size="large">
               {t('common:clearSearch')}
             </Button>
           }
         />
       ) : laptop ? (
-        <div role="table" aria-label={title}>
-          <div role="row" className={`${COLUMNS} h-10 border-b border-border`}>
-            {[t('table.title'), t('table.composerKind'), when].map((name, index) => (
-              <span
-                key={name}
-                role="columnheader"
-                className={cn(
-                  'text-sm font-semibold text-muted-foreground',
-                  index === 0 && selecting && 'pl-10',
-                )}
-              >
-                {name}
-              </span>
-            ))}
-            <span role="columnheader" aria-hidden />
-          </div>
-          {rows}
-        </div>
+        <ShelfTable
+          title={title}
+          when={when}
+          rows={rows}
+          chosen={selecting ? chosen : null}
+          onToggle={toggle}
+        />
       ) : (
-        <ul aria-label={title} className="card flex flex-col overflow-hidden rows-hairline">
-          {rows}
-        </ul>
+        <Group list label={title}>
+          {rows.map((item) => (
+            <ShelfItemRow
+              key={item.id}
+              item={item}
+              chosen={selecting ? chosen.has(item.id) : null}
+              onToggle={() => toggle(item.id)}
+            />
+          ))}
+        </Group>
       )}
       {selecting && items.length > 0 ? (
         <ActionBar label={t('select.actions')} purpose="selection">
-          <ActionBarButton
-            label={few ? t('shelf.restore') : t('shelf.restoreAll')}
+          <Button
             icon={Restore}
             disabled={target.length === 0}
             onClick={() => {
               acts.restore(target)
               stop()
             }}
-          />
+          >
+            {few ? t('shelf.restore') : t('shelf.restoreAll')}
+          </Button>
           {loss ? (
-            <ActionBarButton
-              label={few ? loss.label : loss.allLabel}
+            <Button
               icon={loss.icon}
-              destructive
               disabled={!loss.can(target)}
               onClick={() => loss.run(target, stop)}
-            />
+              tone="destructive"
+            >
+              {few ? loss.label : loss.allLabel}
+            </Button>
           ) : null}
         </ActionBar>
       ) : null}

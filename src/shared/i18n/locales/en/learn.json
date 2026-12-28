@@ -329,7 +329,6 @@
       "unpublished": "Not published yet",
       "addLesson": "Add lesson",
       "addChapter": "Add chapter",
-      "adding": "Adding…",
       "addFailed": "Couldn’t create it. One with that name may already exist."
     },
     "courses": {
@@ -354,7 +353,6 @@
       "new": "New course",
       "name": "Name",
       "create": "Create course",
-      "creating": "Creating…",
       "createFailed": "Couldn’t create the course. One with that name may already exist.",
       "fewerWeeks": "Fewer weeks",
       "moreWeeks": "More weeks",

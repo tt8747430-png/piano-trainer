@@ -10,7 +10,7 @@ import {
   type Meter,
 } from '@piano/music'
 import { Choice } from '../../Choice'
-import { TimeSignatureSign } from '../smufl'
+import { MusicSign } from '../MusicSign'
 import { PickerCell, TileGrid } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'
 
@@ -81,16 +81,6 @@ const sameValue = (a: TimeSignatureValue, b: TimeSignatureValue) =>
   (a.symbol && meterSymbol(a.meter) !== null) === b.symbol &&
   groupingText(a.grouping) === groupingText(b.grouping)
 
-function TimeSignatureTile({ value }: { value: TimeSignatureValue }) {
-  const { count, unit } = meterParts(value.meter)
-  const symbol = value.symbol ? meterSymbol(value.meter) : null
-  return (
-    <svg aria-hidden viewBox="0 0 40 40" className="size-10" fill="currentColor">
-      <TimeSignatureSign count={count} unit={unit} symbol={symbol} x={20} y={20} space={6} />
-    </svg>
-  )
-}
-
 function useTileName() {
   const { t } = useTranslation('music')
   return (value: TimeSignatureValue) =>
@@ -119,7 +109,14 @@ export function TimeSignatureTiles({
       pressed={sameValue(value, tile)}
       onClick={() => onChange(tile)}
     >
-      <TimeSignatureTile value={tile} />
+      <MusicSign
+        sign={{
+          time: meterParts(tile.meter),
+          symbol: tile.symbol ? meterSymbol(tile.meter) : null,
+        }}
+        em={24}
+        cell={40}
+      />
     </PickerCell>
   ))
   return (

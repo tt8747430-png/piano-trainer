@@ -12,11 +12,11 @@ import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { BackButton } from './BackButton'
+import { Button, type ButtonIcon } from './Button'
+import { firstField } from './first-field'
 import { PhonePage } from './PhonePage'
-import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
-import { Spinner } from './primitives/spinner'
-import { Problem } from './Problem'
+import { FieldError } from './FieldError'
 import { Sheet, SheetContent } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
 
@@ -30,7 +30,7 @@ const SIZES = {
 export interface DialogSubmit {
   readonly label: string
   readonly onSubmit: () => void
-  readonly icon?: ReactNode
+  readonly icon?: ButtonIcon | undefined
   readonly disabled?: boolean
   readonly busy?: boolean
   readonly error?: string | null | undefined
@@ -41,7 +41,7 @@ type AdaptiveDialogProps = {
   onOpenChange: (open: boolean) => void
   title: string
   size?: keyof typeof SIZES
-  back?: { readonly label: string; readonly onClick: () => void } | undefined
+  back?: { readonly label?: string; readonly onClick: () => void } | undefined
   dismiss?: 'cancel' | 'close' | 'done'
   submit?: DialogSubmit | undefined
   finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
@@ -72,12 +72,20 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
     },
   }
   return {
+    field: () => firstField(document.getElementById(id)),
     wrap: (children: ReactNode) => (submit ? <form {...form}>{children}</form> : children),
-    problem: submit?.error ? <Problem>{submit.error}</Problem> : null,
+    problem: submit?.error ? <FieldError>{submit.error}</FieldError> : null,
     button: (className?: string) =>
       submit ? (
-        <Button type="submit" form={id} size="lg" disabled={!able} className={className}>
-          {submit.busy ? <Spinner data-icon="inline-start" /> : submit.icon}
+        <Button
+          type="submit"
+          form={id}
+          size="large"
+          {...(submit.icon ? { icon: submit.icon } : {})}
+          waiting={submit.busy === true}
+          disabled={submit.disabled === true}
+          className={className}
+        >
           {submit.label}
         </Button>
       ) : null,
@@ -103,17 +111,21 @@ export function AdaptiveDialog({
   const popup = useRef<HTMLDivElement>(null)
   const form = useSubmitForm(submit)
   useClearsToast(open)
+  const cancels = submit !== undefined && dismiss === 'cancel'
+  const footCloses = cancels || dismiss === 'done'
+  const phoneFocus = initialFocus ?? (submit ? () => form.field() ?? true : undefined)
   const focus = {
-    ...(initialFocus ? { initialFocus } : nav ? { initialFocus: popup } : {}),
+    initialFocus: initialFocus ?? (nav ? popup : () => firstField(popup.current) ?? true),
     ...(finalFocus === undefined ? {} : { finalFocus }),
   }
-  const wayBack = back ? <BackButton label={back.label} onClick={back.onClick} /> : undefined
+  const wayBack = back ? <BackButton {...back} /> : undefined
   if (!laptop && phone === 'page')
     return (
       <PhonePage
         open={open}
         title={title}
         onBack={back?.onClick ?? (() => onOpenChange(false))}
+        {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
         {...(finalFocus === undefined ? {} : { finalFocus })}
       >
         {form.wrap(children)}
@@ -129,7 +141,7 @@ export function AdaptiveDialog({
           size={size === 'tall' ? 'tall' : 'fit'}
           dismiss={dismiss}
           back={wayBack}
-          {...(initialFocus ? { initialFocus } : {})}
+          {...(phoneFocus ? { initialFocus: phoneFocus } : {})}
           {...(finalFocus === undefined ? {} : { finalFocus })}
           footer={
             submit ? (
@@ -159,20 +171,16 @@ export function AdaptiveDialog({
       >
         <header
           className={cn(
-            'flex shrink-0 items-center gap-2 py-3 pr-3',
+            'flex min-h-17 shrink-0 items-center gap-2 py-3 pr-3',
             back ? 'pl-3' : 'pl-6',
             (size === 'tall' || nav) && 'border-b border-border',
           )}
         >
           {wayBack}
           <DialogTitle className="min-w-0 flex-1 text-balance">{title}</DialogTitle>
-          <DialogClose
-            render={
-              <Button variant="ghost" size="icon" aria-label={t('close')} title={t('close')} />
-            }
-          >
-            <X aria-hidden />
-          </DialogClose>
+          {footCloses ? null : (
+            <DialogClose render={<Button tone="ghost" icon={X} label={t('close')} />} />
+          )}
         </header>
         <div className={cn('flex min-h-0 flex-1', nav && 'grid grid-cols-[16.5rem_minmax(0,1fr)]')}>
           {nav ? (
@@ -192,16 +200,18 @@ export function AdaptiveDialog({
             {form.wrap(children)}
           </div>
         </div>
-        {submit || dismiss === 'done' ? (
+        {submit || footCloses ? (
           <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-6 py-4">
             {form.problem ? <div className="min-w-0 flex-1">{form.problem}</div> : null}
-            {dismiss === 'close' ? null : (
+            {footCloses ? (
               <DialogClose
-                render={<Button variant={dismiss === 'done' ? 'default' : 'ghost'} size="lg" />}
-              >
-                {t(dismiss === 'done' ? 'done' : 'confirm.cancel')}
-              </DialogClose>
-            )}
+                render={
+                  <Button tone={cancels ? 'ghost' : 'primary'} size="large">
+                    {t(cancels ? 'confirm.cancel' : 'done')}
+                  </Button>
+                }
+              />
+            ) : null}
             {form.button()}
           </footer>
         ) : null}

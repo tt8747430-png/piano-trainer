@@ -1,16 +1,12 @@
 import {
   BackButton,
-  EditScreen,
-  PageTitle,
   PageSection,
-  PhonePage,
-  IconButton,
   PageFailure,
   ScreenHeader,
   SearchField,
   ToolPage,
+  Button,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -26,7 +22,7 @@ export function Pages() {
           <ScreenHeader
             title={t('words.playlist')}
             back={<BackButton onClick={nothing} />}
-            tools={<IconButton label={t('words.search')} icon={Search} variant="ghost" />}
+            tools={<Button label={t('words.search')} icon={Search} tone="ghost" />}
           />
         </Show>
         <Show wide>
@@ -34,7 +30,7 @@ export function Pages() {
             titleStyle="large"
             title={t('words.songs')}
             count="24"
-            tools={<IconButton label={t('words.add')} icon={Plus} variant="ghost" />}
+            tools={<Button label={t('words.add')} icon={Plus} tone="ghost" />}
           />
         </Show>
         <Show wide>
@@ -57,11 +53,6 @@ export function Pages() {
           <BackButton onClick={nothing} />
         </Show>
       </Specimen>
-      <Specimen name="PageTitle">
-        <Show>
-          <PageTitle>{t('words.playlist')}</PageTitle>
-        </Show>
-      </Specimen>
       <Specimen name="PageSection">
         <Show wide>
           <PageSection id="notes" title={t('words.notes')}>
@@ -81,19 +72,6 @@ export function Pages() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="EditScreen">
-        <Live start={false} wide>
-          {(editing, set) => (
-            <EditScreen
-              heading={t('words.playlist')}
-              back={<BackButton onClick={nothing} />}
-              edit={{ editing, onEdit: () => set(true), onDone: () => set(false) }}
-            >
-              <p>{t('words.titleNote')}</p>
-            </EditScreen>
-          )}
-        </Live>
-      </Specimen>
       <Specimen name="PageFailure">
         <Show wide>
           <PageFailure kind="missing">
@@ -110,20 +88,6 @@ export function Pages() {
             <Button>{t('words.retry')}</Button>
           </PageFailure>
         </Show>
-      </Specimen>
-      <Specimen name="PhonePage">
-        <Live start={false}>
-          {(open, set) => (
-            <>
-              <Button variant="outline" onClick={() => set(true)}>
-                {t('words.open')}
-              </Button>
-              <PhonePage open={open} title={t('words.settings')} onBack={() => set(false)}>
-                <p>{t('words.titleNote')}</p>
-              </PhonePage>
-            </>
-          )}
-        </Live>
       </Specimen>
     </>
   )

@@ -3,7 +3,7 @@ import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupsData } from '@/features/share'
-import { ButtonLink, StatusMessage } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 
 export function GroupsState({
   data,
@@ -31,9 +31,9 @@ export function GroupsState({
       title={t('groups.guestTitle')}
       description={t('groups.guestLine')}
       action={
-        <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+        <Button render={<Link to="/account/sign-in" />} size="large">
           {t('groups.signIn')}
-        </ButtonLink>
+        </Button>
       }
     />
   ) : (

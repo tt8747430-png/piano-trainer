@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +12,6 @@ import {
   type ShownSegment,
 } from '@/shared/lib/content-source'
 import { cn, formatPercent, useLocale } from '@piano/ui/lib'
-import { Button } from '@piano/ui/primitives/button'
 import { ShownText } from './ShownText'
 
 const STATE_INK = {
@@ -140,7 +140,7 @@ export function TranslationRow({
                 ),
               )}
             </p>
-            <Button variant="link" className="-ms-2 mt-1 h-10 self-start px-2" onClick={onKeep}>
+            <Button tone="link" className="-ms-2 mt-1 h-10 self-start px-2" onClick={onKeep}>
               {t('texts.keep')}
             </Button>
           </div>
@@ -175,10 +175,9 @@ export function TranslationRow({
             <span className="text-sm font-semibold text-muted-foreground">{t('texts.insert')}</span>
             {marks.map((mark) => (
               <Button
+                tone="quiet"
                 key={mark.n}
-                variant="quiet"
                 className="h-9 gap-1.5 px-3 text-sm font-semibold"
-                aria-label={t('texts.insertMark', { n: mark.n })}
                 onClick={() => {
                   const element = field.current
                   const from = element?.selectionStart ?? text.length
@@ -187,6 +186,7 @@ export function TranslationRow({
                   put(inserted.text)
                   setCaret({ from: inserted.from, to: inserted.to })
                 }}
+                label={t('texts.insertMark', { n: mark.n })}
               >
                 <span className="text-muted-foreground">{mark.n}</span>
                 {mark.shown}

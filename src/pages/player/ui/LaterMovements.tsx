@@ -1,9 +1,9 @@
+import { Button } from '@piano/ui'
 import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePatternsRepository } from '@/entities/pattern'
 import { flowCasts, flowOf, focusPiece, type ChartPiece, type FlowId } from '@/entities/piece'
-import { Button } from '@piano/ui/primitives/button'
 import { MovementPages, type SheetViewChoice } from '@/widgets/score-view'
 import { movementName } from '../model/movement-name'
 import { resolveChoice, type PlayerSearch } from '../model/player-search'
@@ -51,7 +51,7 @@ export function LaterMovements({
     const name = movementName(casts, id, (n) => t('movement.untitled', { n }))
     return (
       <div key={id} className="flex flex-col items-center gap-8">
-        <Button variant="outline" size="lg" className="max-w-full" onClick={() => onOpen(id)}>
+        <Button tone="outline" className="max-w-full" onClick={() => onOpen(id)} size="large">
           <span className="truncate">{t('movement.open', { name })}</span>
           <ArrowRight data-icon="inline-end" aria-hidden />
         </Button>

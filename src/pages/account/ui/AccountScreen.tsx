@@ -4,7 +4,7 @@ import type { AuthProblem } from '@/shared/lib/account'
 import { LiveKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@piano/music'
-import { Problem, AppLogo, BackButton, usePageHeading } from '@piano/ui'
+import { FieldError, AppLogo, BackButton, usePageHeading } from '@piano/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260
@@ -78,7 +78,9 @@ export const ACCOUNT_LINK =
 export function ProblemLine({ problem }: { problem: AuthProblem | null }) {
   const { t } = useTranslation('account')
   return (
-    <Problem className="empty:hidden">{problem === null ? '' : t(`problem.${problem}`)}</Problem>
+    <FieldError className="empty:hidden">
+      {problem === null ? '' : t(`problem.${problem}`)}
+    </FieldError>
   )
 }
 

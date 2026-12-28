@@ -1,6 +1,6 @@
 import { Gauge, SlidersVertical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionBar, ActionBarButton, ActionBarPlay } from '@piano/ui'
+import { ActionBar, Button, PlayButton } from '@piano/ui'
 
 export function RunTransport({
   playing,
@@ -18,18 +18,13 @@ export function RunTransport({
   const { t } = useTranslation(['player', 'music'])
   return (
     <ActionBar label={t('run.transport')}>
-      <ActionBarButton
-        label={t('setup')}
-        icon={SlidersVertical}
-        onClick={() => onSetupOpen(!setupOpen)}
-      />
-      <ActionBarPlay label={t('run.play')} playing={playing} onPlay={onPlay} />
-      <ActionBarButton
-        label={t('run.tempo')}
-        caption={t('music:bpm', { tempo })}
-        icon={Gauge}
-        onClick={() => onSetupOpen(true)}
-      />
+      <Button icon={SlidersVertical} onClick={() => onSetupOpen(!setupOpen)}>
+        {t('setup')}
+      </Button>
+      <PlayButton label={t('run.play')} playing={playing} onPlay={onPlay} />
+      <Button icon={Gauge} onClick={() => onSetupOpen(true)} label={t('run.tempo')}>
+        {t('music:bpm', { tempo })}
+      </Button>
     </ActionBar>
   )
 }

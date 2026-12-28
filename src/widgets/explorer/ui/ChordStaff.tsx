@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { printedSymbol, type ChordFingers, type PlacedChord } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
+import { Button } from '@piano/ui'
 import { useMediaQuery } from '@piano/ui/lib'
 import { elementIn, elementsIn, LAPTOP } from '@piano/ui/lib'
 
@@ -183,21 +184,20 @@ export function ChordStaff({
                 </span>
               ))}
               {onAdd ? (
-                <button
-                  type="button"
-                  aria-label={t('practice:chords.next.add')}
-                  title={t('practice:chords.next.add')}
-                  onClick={onAdd}
-                  className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-link focus-visible:rounded-control"
+                <span
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
                   style={{
                     left: ADD_AT * unit,
                     top: middleOf(empty.staves),
                   }}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-control border-[1.5px] border-dashed border-link/55 bg-card">
-                    <Plus aria-hidden className="size-4.5" />
-                  </span>
-                </button>
+                  <Button
+                    tone="outline"
+                    icon={Plus}
+                    label={t('practice:chords.next.add')}
+                    onClick={onAdd}
+                  />
+                </span>
               ) : null}
             </div>
           ) : null}

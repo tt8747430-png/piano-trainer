@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
+import { Button } from '@piano/ui'
 import { INTERVAL_GROUP_IDS, INTERVALS } from '@piano/music'
 import { INTERVAL_ROWS, type RowInterval } from '../model/interval-rows'
 import { useIntervalName } from './use-interval-name'
@@ -32,33 +32,20 @@ export function IntervalTiles({
             <div className="grid grid-cols-7 gap-2 large-text:grid-cols-4">
               {shown.map((name) => {
                 const { title, short } = said(name)
-                const on = name === chosen
                 return (
-                  <button
+                  <Button
                     key={name}
-                    type="button"
-                    aria-pressed={on}
-                    title={title}
+                    tone="outline"
+                    label={title}
+                    pressed={name === chosen}
                     onClick={() => onPick(name)}
-                    className={cn(
-                      'relative flex min-h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-natural ring-1 ring-border transition-colors hover:bg-muted',
-                      on && 'bg-primary text-primary-foreground hover:bg-primary',
-                    )}
+                    className="h-auto min-h-13 w-full flex-col gap-0 px-0 leading-natural"
                   >
-                    <span aria-hidden className="font-bold">
-                      {short}
-                    </span>
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'text-xs/[normal] tabular-nums',
-                        on ? 'opacity-70' : 'text-muted-foreground',
-                      )}
-                    >
+                    <span className="font-semibold">{short}</span>
+                    <span className="text-xs/[normal] font-normal tabular-nums opacity-70">
                       {INTERVALS[name].semitones}
                     </span>
-                    <span className="sr-only">{title}</span>
-                  </button>
+                  </Button>
                 )
               })}
             </div>

@@ -7,7 +7,7 @@ import { keySignature, signatureKey, type Key } from '@piano/music'
 import { KEY_PLACES, KEY_SECTORS, placesApart } from '../key-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
 import { OWN_TIP_HOOK } from '../../dom-hooks'
-import { KeyStaff } from './picker-pictures'
+import { KeyStaff } from '../short-staff'
 
 const BAND = [118, 198] as const
 const LABEL = 159
@@ -89,7 +89,10 @@ export function KeyRing({
             style={wheelLabelAt(LABEL, at / KEY_PLACES)}
           >
             <span
-              className={cn('font-bold', shared ? 'text-[length:4.4cqw]' : 'text-[length:6cqw]')}
+              className={cn(
+                'font-semibold',
+                shared ? 'text-[length:4.4cqw]' : 'text-[length:6cqw]',
+              )}
             >
               {keyLabel(key)}
             </span>

@@ -11,15 +11,18 @@ const REASONS: Readonly<Record<string, string>> = {
   ProgressionPlayButton: 'shown inside PlayableProgression',
   PieceInversions: 'context',
   SearchPaletteProvider: 'context',
-  LearnedButton: 'LearnedToggle with the learner’s progress',
+  LearnedButton: 'MarkButton with the learner’s progress',
   PublicCover: 'ItemPicture with the chords of a public song',
-  PractiseMistakes: 'PractiseMistakesButton with a run of the Player',
+  PractiseMistakes: 'a Button with a run of the Player',
   PlayerArea: 'names an area of the screen, draws nothing',
   NotFoundPage: 'a whole page',
+  ResetStepsRow: 'a Row that clears the learner’s steps',
+  PublishRow: 'a Row with the publishing state of a draft',
+  PhoneSearchButton: 'a Button that opens the search',
 }
 
 const FILES: Readonly<Record<string, string>> = import.meta.glob(
-  ['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/pages/design-system/**'],
+  ['/src/*/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/pages/design-system/**'],
   { query: '?raw', import: 'default', eager: true },
 )
 

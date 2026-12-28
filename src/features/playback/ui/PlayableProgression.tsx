@@ -1,13 +1,6 @@
 import { useElementSize, useListFormat } from '@piano/ui/lib'
-import {
-  ChordFunctionLegend,
-  ChordFunctionTile,
-  ChordFunctionTiles,
-  type ShownKeys,
-  unmarked,
-  usePlayKey,
-} from '@piano/ui/music'
-import { Play, Repeat } from 'lucide-react'
+import { ChordFunctionTiles, type ShownKeys, unmarked, usePlayKey } from '@piano/ui/music'
+import { Repeat } from 'lucide-react'
 import {
   createContext,
   use,
@@ -30,16 +23,7 @@ import {
 } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import {
-  KeysIcon,
-  type MenuItem,
-  PlayButton,
-  Row,
-  IconTile,
-  ActionBar,
-  ActionBarButton,
-  ActionBarPlay,
-} from '@piano/ui'
+import { KeysIcon, type MenuItem, PlayButton, Row, ActionBar, Button } from '@piano/ui'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
 import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'
@@ -214,7 +198,7 @@ export function ProgressionStaff({ spans = false }: { spans?: boolean }) {
 export function ProgressionFunctions() {
   const { t } = useTranslation('music')
   const list = useListFormat()
-  const { chords, sounding, looping, playChord } = useRow()
+  const { chords, playing, sounding, looping, playChord } = useRow()
   const stepAfter = (place: number) => {
     const from = chords[place]
     const to = chords[place + 1] ?? (looping ? chords[0] : undefined)
@@ -222,32 +206,37 @@ export function ProgressionFunctions() {
     const move = rootMove(from.chord.root, to.chord.root)
     return move ? t(`harmony.move.${move.by}.${move.down ? 'down' : 'up'}`) : t('harmony.move.same')
   }
+  const tiles = chords.flatMap(({ chord, caption, symbol, role }, place) => {
+    if (!role) return []
+    const name = printedSymbol(symbol ?? chordSymbol(chord))
+    const said = list([
+      t(`harmony.role.${role.role}`),
+      ...(role.colour ? [t(`harmony.colour.${role.colour}`)] : []),
+    ])
+    return [
+      {
+        place,
+        numeral: caption,
+        chord: name,
+        role,
+        label: t('harmony.chip', { numeral: caption ?? name, what: said }),
+        move: stepAfter(place),
+      },
+    ]
+  })
+  const marked = tiles.findIndex(({ place }) => place === sounding)
   return (
-    <div className="flex flex-col gap-4 lg:gap-5">
-      <ChordFunctionTiles label={t('harmony.roles')}>
-        {chords.map(({ chord, caption, symbol, role }, place) => {
-          if (!role) return null
-          const name = printedSymbol(symbol ?? chordSymbol(chord))
-          const said = list([
-            t(`harmony.role.${role.role}`),
-            ...(role.colour ? [t(`harmony.colour.${role.colour}`)] : []),
-          ])
-          return (
-            <ChordFunctionTile
-              key={place}
-              numeral={caption}
-              chord={name}
-              role={role}
-              label={t('harmony.chip', { numeral: caption ?? name, what: said })}
-              sounding={sounding === place}
-              onClick={() => playChord(place)}
-              move={stepAfter(place)}
-            />
-          )
-        })}
-      </ChordFunctionTiles>
-      <ChordFunctionLegend />
-    </div>
+    <ChordFunctionTiles
+      label={t('harmony.roles')}
+      chords={tiles}
+      sounding={playing === null ? null : marked}
+      chosen={playing === null ? marked : null}
+      onPlay={(at) => {
+        const tile = tiles[at]
+        if (tile) playChord(tile.place)
+      }}
+      legend
+    />
   )
 }
 
@@ -255,14 +244,12 @@ export function ProgressionPlayRow({ title, detail }: { title: string; detail: s
   const { playing, playRow } = useRow()
   return (
     <Row
-      as="link"
       size="place"
-      lead={<IconTile icon={Play} paint="yellow" size="medium" />}
-      opens={false}
-      current
+      plays
+      aria-pressed={playing === 'row'}
       title={title}
       detail={detail}
-      render={<button type="button" aria-pressed={playing === 'row'} onClick={playRow} />}
+      onClick={playRow}
     />
   )
 }
@@ -284,25 +271,19 @@ export function ProgressionPlayButton({
   if (variant === 'bar' && menu)
     return (
       <ActionBar label={t('practice:transport')}>
-        <ActionBarButton
-          label={t('player:loop')}
-          icon={Repeat}
-          pressed={looping}
-          onClick={toggleLoop}
-        />
-        <ActionBarPlay
+        <Button icon={Repeat} pressed={looping} onClick={toggleLoop}>
+          {t('player:loop')}
+        </Button>
+        <PlayButton
           label={label ?? t('music:play')}
           playing={playing === 'row'}
           onPlay={playRow}
           menu={menu}
         />
         {practise ? (
-          <ActionBarButton
-            label={practise.label}
-            caption={practise.caption}
-            icon={KeysIcon}
-            render={practise.render}
-          />
+          <Button label={practise.label} icon={KeysIcon} render={practise.render}>
+            {practise.caption}
+          </Button>
         ) : null}
       </ActionBar>
     )

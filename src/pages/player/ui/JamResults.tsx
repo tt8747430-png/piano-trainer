@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { RunReport } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -5,7 +6,6 @@ import { useQualityName } from '@/shared/i18n'
 import { jamTally, weakestOf, type JamBar, type JamCount, type JamSetup } from '@/features/jam'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedNote } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 import { AllPractice } from '@/widgets/player'
 import { degreeNumeral } from '../model/jam-names'
 import { JamTiles } from './JamTiles'
@@ -82,10 +82,10 @@ export function JamResults({
   const r = 'account:profile.history.result'
   const acts = (
     <div className="grid gap-2 landscape-phone:grid-cols-2">
-      <Button size="lg" onClick={onRetry}>
+      <Button onClick={onRetry} size="large">
         {t(`${r}.retry`)}
       </Button>
-      <Button variant="quiet" size="lg" onClick={done}>
+      <Button tone="quiet" onClick={done} size="large">
         {t(`${r}.done`)}
       </Button>
     </div>

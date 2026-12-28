@@ -10,7 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { FieldLabel } from './FieldLabel'
-import { Problem } from './Problem'
+import { FieldError } from './FieldError'
 import {
   InputGroup,
   InputGroupAddon,
@@ -50,6 +50,7 @@ const EMAIL = {
 
 export function TextField({
   label,
+  labelHidden = false,
   value,
   onChange,
   holds = 'text',
@@ -64,6 +65,7 @@ export function TextField({
   ...given
 }: {
   label: string
+  labelHidden?: boolean
   value: string
   onChange: (value: string) => void
   info?: ReactNode
@@ -94,6 +96,7 @@ export function TextField({
     | 'inputMode'
     | 'readOnly'
     | 'autoCapitalize'
+    | 'autoCorrect'
     | 'spellCheck'
     | 'disabled'
     | 'aria-invalid'
@@ -113,20 +116,24 @@ export function TextField({
     id,
     value,
     ref,
+    ...(labelHidden ? { 'aria-label': label } : {}),
     'aria-invalid': error === undefined ? invalid : true,
     'aria-describedby': said,
   }
   return (
     <div data-slot="text-field" className={cn('flex min-w-0 flex-col gap-2', className)}>
-      <FieldLabel htmlFor={id} info={info}>
-        {label}
-      </FieldLabel>
+      {labelHidden ? null : (
+        <FieldLabel htmlFor={id} info={info}>
+          {label}
+        </FieldLabel>
+      )}
       {rows ? (
         <Textarea
           autoCapitalize="sentences"
           {...shared}
           rows={rows}
           onChange={(event) => onChange(event.target.value)}
+          style={{ minHeight: `calc(${rows}lh + 1.625rem)` }}
           className="resize-y px-4 py-3 md:text-base"
         />
       ) : (
@@ -158,7 +165,7 @@ export function TextField({
           {note}
         </p>
       ) : null}
-      {error === undefined ? null : <Problem id={`${id}-error`}>{error}</Problem>}
+      {error === undefined ? null : <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   )
 }

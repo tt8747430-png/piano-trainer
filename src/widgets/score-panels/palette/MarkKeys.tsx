@@ -1,6 +1,5 @@
-import { SmuflGlyph } from '@piano/ui/smufl'
-import { StrokeIcon } from '@piano/ui'
-import { BreathMarkIcon } from '@piano/ui/music'
+import { StrokeIcon } from './StrokeIcon'
+import { BreathMarkIcon, MusicSign } from '@piano/ui/music'
 import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { use, useState, type ReactNode } from 'react'
@@ -433,10 +432,10 @@ export function OrnamentKeys() {
         </StrokeIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'up' }} label={t('marks.arpeggioUp')}>
-        <SmuflGlyph names="arpeggiatoUp" />
+        <MusicSign sign="arpeggiatoUp" />
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'down' }} label={t('marks.arpeggioDown')}>
-        <SmuflGlyph names="arpeggiatoDown" />
+        <MusicSign sign="arpeggiatoDown" />
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'nonarp' }} label={t('marks.nonArpeggio')}>
         <StrokeIcon>
@@ -492,13 +491,13 @@ export function OrnamentKeys() {
         </span>
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'slashed-turn' }} label={t('marks.slashedTurn')}>
-        <SmuflGlyph names="ornamentTurnSlash" em={40} />
+        <MusicSign sign="ornamentTurnSlash" em={40} />
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'haydn' }} label={t('marks.haydn')}>
-        <SmuflGlyph names="ornamentHaydn" em={40} />
+        <MusicSign sign="ornamentHaydn" em={40} />
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'schleifer' }} label={t('marks.schleifer')}>
-        <SmuflGlyph names="ornamentSchleifer" em={40} />
+        <MusicSign sign="ornamentSchleifer" em={40} />
       </MarkKey>
     </>
   )

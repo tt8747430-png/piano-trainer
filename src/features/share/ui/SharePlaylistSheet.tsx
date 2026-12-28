@@ -4,8 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, Picker, Group, Problem, Sheet, SheetContent, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Picker, Group, FieldError, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { useGroupsData } from '../model/use-groups-data'
 
@@ -66,7 +65,7 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
       title={t('groups.share')}
       footer={
         data.kind === 'ready' && data.groups.length > 0 ? (
-          <Button size="lg" className="w-full" disabled={busy} onClick={() => void done()}>
+          <Button wide waiting={busy} onClick={() => void done()}>
             {t('groups.done')}
           </Button>
         ) : null
@@ -78,19 +77,19 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
           title={t('groups.guestTitle')}
           description={t('groups.guestLine')}
           action={
-            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+            <Button size="large" render={<Link to="/account/sign-in" />}>
               {t('groups.signIn')}
-            </ButtonLink>
+            </Button>
           }
         />
       ) : data.kind === 'loading' ? (
         <Group loading={t('groups.loading')} loadingRows={2} />
       ) : data.kind === 'failed' ? (
-        <Problem>{t(data.reason === 'offline' ? 'groups.offline' : 'groups.failed')}</Problem>
+        <FieldError>{t(data.reason === 'offline' ? 'groups.offline' : 'groups.failed')}</FieldError>
       ) : data.groups.length === 0 ? (
         <p className="text-pretty text-muted-foreground">{t('groups.noneToShare')}</p>
       ) : (
-        <ul className="flex flex-col rows-hairline card">
+        <Group list label={t('groups.share')}>
           {data.groups.map((group) => {
             const choice = chosen(group.id)
             return (
@@ -119,9 +118,9 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
               </li>
             )
           })}
-        </ul>
+        </Group>
       )}
-      {problem ? <Problem>{problem}</Problem> : null}
+      {problem ? <FieldError>{problem}</FieldError> : null}
     </SheetContent>
   )
 }

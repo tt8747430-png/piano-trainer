@@ -10,10 +10,12 @@ import { useRowSurface } from './row-surface'
 import { LabelledControl } from './LabelledControl'
 import { ToolbarItem } from './primitives/toolbar'
 
-type ChoiceLook = 'segmented' | 'chips' | 'tiles' | 'cards' | 'rows'
+type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'cards' | 'rows'
+
+const MOST_SEGMENTS = 4
 
 interface ChoiceBase<V extends OptionValue> {
-  readonly look?: ChoiceLook
+  readonly look?: ChoiceLook | 'auto'
   readonly label: string
   readonly options: readonly Option<V>[]
   readonly disabled?: boolean
@@ -22,12 +24,8 @@ interface ChoiceBase<V extends OptionValue> {
   readonly setting?: string
   readonly info?: ReactNode
   readonly size?: 'row' | 'dense'
-  readonly scroll?: boolean
   readonly columns?: 2 | 3 | 4 | 6 | 7
   readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
-  readonly again?: boolean
-  readonly bare?: boolean
-  readonly tileClassName?: string
 }
 
 interface OneChoice<V extends OptionValue> extends ChoiceBase<V> {
@@ -58,7 +56,7 @@ const SEGMENT = {
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {
-  segmented:
+  segments:
     'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:not-data-checked:bg-muted-strong data-checked:bg-chosen data-checked:text-chosen-foreground data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)]',
   chips:
     'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
@@ -69,7 +67,7 @@ const ITEM: Record<ChoiceLook, string> = {
 }
 
 const GROUP: Record<ChoiceLook, string> = {
-  segmented: 'grid w-full bg-muted p-1',
+  segments: 'grid w-full bg-muted p-1',
   chips: 'flex gap-2',
   tiles: 'grid gap-2',
   cards: 'gap-2',
@@ -93,8 +91,13 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   )
 }
 
+function lookOf<V extends OptionValue>(props: ChoiceBase<V>, few: ChoiceLook): ChoiceLook {
+  if (props.look && props.look !== 'auto') return props.look
+  return props.options.length > MOST_SEGMENTS ? 'chips' : few
+}
+
 function drawnAsSign(look: ChoiceLook, option: Option<OptionValue>): boolean {
-  return look === 'segmented' && option.face !== undefined
+  return look === 'segments' && option.face !== undefined
 }
 
 function hoverText(option: Option<OptionValue>): string | undefined {
@@ -195,20 +198,18 @@ function Face<V extends OptionValue>({
 }
 
 function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V>): string {
-  const look = props.look ?? 'segmented'
+  const look = lookOf(props, 'segments')
   return cn(
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
-    !(look === 'tiles' && props.bare) && ITEM[look],
-    look === 'segmented' && SEGMENT[props.size ?? 'row'],
+    ITEM[look],
+    look === 'segments' && SEGMENT[props.size ?? 'row'],
     look === 'chips' &&
-      !props.scroll &&
       'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
     look === 'tiles' &&
       !props.tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
     look === 'tiles' && !props.tile && option.icon === undefined && 'justify-center',
     look === 'cards' && (option.icon === undefined ? 'min-h-12 ps-4' : 'min-h-16 ps-2'),
-    props.tileClassName,
   )
 }
 
@@ -225,20 +226,17 @@ function itemName(look: ChoiceLook, option: Option<OptionValue>): string | undef
   if (look === 'tiles') return optionName(option) ?? option.label
   return (
     optionName(option) ??
-    ((option.detail || option.face) && look === 'segmented' ? option.label : undefined)
+    ((option.detail || option.face) && look === 'segments' ? option.label : undefined)
   )
 }
 
 function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean): string {
-  const look = props.look ?? 'segmented'
+  const look = lookOf(props, 'segments')
   return cn(
     GROUP[look],
-    look === 'segmented' && segmentedGrid(props.options),
-    look === 'segmented' && 'rounded-control',
-    look === 'chips' &&
-      (props.scroll
-        ? '-mx-(--gutter) scrollbar-none overflow-x-auto overscroll-x-contain px-(--gutter)'
-        : 'flex-wrap'),
+    look === 'segments' && segmentedGrid(props.options),
+    look === 'segments' && 'rounded-control',
+    look === 'chips' && 'flex-wrap',
     look === 'tiles' && props.columns !== undefined && COLUMNS[props.columns],
     look === 'cards' &&
       (props.options.every((option) => option.more === undefined)
@@ -254,7 +252,7 @@ function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean)
 
 function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   const id = useId()
-  const look = props.look ?? 'segmented'
+  const look = lookOf(props, 'segments')
   const flush = useRowSurface() !== 'page'
   const radio = (option: Option<V>, index: number) => {
     const chosen = option.value === props.value
@@ -268,7 +266,6 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
         title={hoverText(option)}
         disabled={option.reason !== undefined}
         data-empty={option.count === 0 ? '' : undefined}
-        onClick={props.again && chosen ? () => props.onChange(option.value) : undefined}
         className={itemClass(props, option)}
       >
         <Face option={option} look={look} chosen={chosen} id={own} tile={props.tile} />
@@ -328,7 +325,7 @@ function Card<V extends OptionValue>({
 
 function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   const id = useId()
-  const look = props.look ?? 'chips'
+  const look = lookOf(props, 'chips')
   const flush = useRowSurface() !== 'page'
   const disabled = props.disabled ?? false
   return (

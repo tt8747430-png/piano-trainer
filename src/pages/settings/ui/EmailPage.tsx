@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createVisitState, useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { Group, Row, say, TextField } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Group, Row, say, TextField, Button } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -70,7 +69,7 @@ function EmailForm() {
             {t('account:editProfile.offline')}
           </p>
         )}
-        <Button type="submit" size="lg" className="mt-2" disabled={!ready}>
+        <Button type="submit" className="mt-2" disabled={!ready} size="large">
           {t('accountPage.emailPage.send')}
         </Button>
         {sent ? (

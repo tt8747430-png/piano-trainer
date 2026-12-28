@@ -17,8 +17,7 @@ import {
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
-import { Picker, Group, Row, sayUndo, Choice, LabelledControl } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Picker, Group, Row, sayUndo, Choice, LabelledControl, Button } from '@piano/ui'
 import { ScoreView } from '@piano/ui/score'
 import { gridKey, reviewGrids, reviewMusic } from './review'
 import { useTakePlay } from './use-take-play'
@@ -164,8 +163,8 @@ export function RecordReview({ take }: { take: Take }) {
       </Group>
       <div className="grid grid-cols-2 gap-3">
         <Button
-          size="lg"
-          variant="quiet"
+          size="large"
+          tone="quiet"
           onClick={() => {
             const undo = takes.remove(take.id)
             takes.show(TAKES_PAGE)
@@ -175,7 +174,7 @@ export function RecordReview({ take }: { take: Take }) {
           {t('review.discard')}
         </Button>
         <Button
-          size="lg"
+          size="large"
           title={t('recorder.writeFrom', { n: fromBar })}
           onClick={() => {
             if (!grid) return

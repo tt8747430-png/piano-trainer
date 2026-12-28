@@ -19,7 +19,7 @@ import { ActionMenu } from './ActionMenu'
 import { DragHandle } from './DragHandle'
 import { placeIn, useDragWords } from './use-drag-words'
 import { sayUndo } from './say'
-import { Button } from './primitives/button'
+import { Button } from './Button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from './row-order'
 
 export interface ReorderableRow {
@@ -79,11 +79,7 @@ function RowMenu({ title, onRemove }: { title: string; onRemove: () => void }) {
   return (
     <ActionMenu
       label={label}
-      button={
-        <Button variant="ghost" size="icon" className="shrink-0" aria-label={label} title={label}>
-          <Ellipsis aria-hidden />
-        </Button>
-      }
+      button={<Button tone="ghost" icon={Ellipsis} label={label} />}
       align="end"
       actions={[
         {
@@ -116,7 +112,7 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="group/row relative flex min-h-16 items-center gap-2 bg-card py-1 pr-1 first:rounded-t-card last:rounded-b-card data-dragging:z-10 data-dragging:rounded-control data-dragging:shadow-lg"
+      className="group/row relative flex min-h-16 items-center gap-2 bg-card py-1 pr-1 first:rounded-t-card last:rounded-b-card data-dragging:z-10 data-dragging:rounded-control data-dragging:elevation-menu"
     >
       <Handle label={t('edit.doc.drag', { title: row.title })} handle={sortable} />
       <span
@@ -178,7 +174,7 @@ function SortableGroup({
       aria-label={group.region}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="flex flex-col gap-2 rounded-control data-dragging:z-10 data-dragging:bg-background data-dragging:shadow-lg"
+      className="flex flex-col gap-2 rounded-control data-dragging:z-10 data-dragging:bg-background data-dragging:elevation-menu"
     >
       {children(
         sorts ? (

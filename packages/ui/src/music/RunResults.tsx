@@ -2,13 +2,13 @@ import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { cn, LAPTOP, useElementSize, useMediaQuery } from '../lib'
-import { Button } from '../primitives/button'
+import { Button } from '../Button'
 import { mistakeBars, type RunStep } from './mistake-bars'
 import { RunReport, type RunFigure } from './RunReport'
 import { RunStaff } from './RunStaff'
 import { signedMs, timingLean } from './timing-lean'
 
-export interface RunRhythm {
+interface RunRhythm {
   readonly notes: number
   readonly hit: number
   readonly missed: number
@@ -38,7 +38,7 @@ function Mark({ step }: { step: RunStep }) {
     return (
       <span
         aria-label={t('profile.history.result.clean')}
-        className="font-bold text-tint-green-text"
+        className="font-semibold text-tint-green-text"
       >
         ✓
       </span>
@@ -106,15 +106,15 @@ export function RunResults({
     <div className="grid gap-2 landscape-phone:flex landscape-phone:*:flex-1">
       {mistakes ? (
         <>
-          <Button size="lg" onClick={() => onMistakes(mistakes)}>
+          <Button size="large" onClick={() => onMistakes(mistakes)}>
             {t(`${r}.mistakes`)}
           </Button>
           <div className="flex gap-2 landscape-phone:flex-2">
-            <Button variant="quiet" size="lg" className="flex-1" onClick={() => onRetry(run.tempo)}>
+            <Button tone="quiet" size="large" className="flex-1" onClick={() => onRetry(run.tempo)}>
               {t(`${r}.retry`)}
             </Button>
             {done ? (
-              <Button variant="quiet" size="lg" className="flex-1" onClick={done}>
+              <Button tone="quiet" size="large" className="flex-1" onClick={done}>
                 {t(`${r}.done`)}
               </Button>
             ) : null}
@@ -122,11 +122,11 @@ export function RunResults({
         </>
       ) : (
         <>
-          <Button size="lg" onClick={() => onRetry(perfect ? run.tempo + FASTER : run.tempo)}>
+          <Button size="large" onClick={() => onRetry(perfect ? run.tempo + FASTER : run.tempo)}>
             {perfect ? t(`${r}.retryAt`, { tempo: run.tempo + FASTER }) : t(`${r}.retry`)}
           </Button>
           {done ? (
-            <Button variant="quiet" size="lg" onClick={done}>
+            <Button tone="quiet" size="large" onClick={done}>
               {t(`${r}.done`)}
             </Button>
           ) : null}

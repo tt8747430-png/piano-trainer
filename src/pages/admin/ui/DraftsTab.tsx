@@ -1,46 +1,35 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
-import { Fragment, useCallback, type ReactElement, type ReactNode } from 'react'
+import { useCallback, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftListing } from '@/shared/api/content-editing'
 import { isLocalText, localText } from '@/shared/i18n'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { Group, OpensPageChevron } from '@piano/ui'
+import { Badge, Group, Row } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 
 const VISITS = createVisitMemory<readonly DraftListing[]>()
 
-function editorOf(
-  { kind, id }: Pick<DraftListing, 'kind' | 'id'>,
-  row: { className: string; children: ReactNode },
-): ReactElement {
+function editorOf({ kind, id }: Pick<DraftListing, 'kind' | 'id'>): ReactElement {
   switch (kind) {
     case 'piece':
-      return <Link {...row} to="/edit/$pieceId" params={{ pieceId: id }} />
+      return <Link to="/edit/$pieceId" params={{ pieceId: id }} />
     case 'course':
-      return <Link {...row} to="/courses/$courseId/edit" params={{ courseId: id }} />
+      return <Link to="/courses/$courseId/edit" params={{ courseId: id }} />
     case 'journey':
-      return (
-        <Link {...row} to="/levels/$levelId" params={{ levelId: id }} search={{ edit: true }} />
-      )
+      return <Link to="/levels/$levelId" params={{ levelId: id }} search={{ edit: true }} />
     case 'catalog':
-      return <Link {...row} to="/courses" search={{ edit: true }} />
+      return <Link to="/courses" search={{ edit: true }} />
     case 'progression':
-      return (
-        <Link
-          {...row}
-          to="/practice/progressions/$progressionId/edit"
-          params={{ progressionId: id }}
-        />
-      )
+      return <Link to="/practice/progressions/$progressionId/edit" params={{ progressionId: id }} />
     case 'lesson': {
       const [courseId, lessonId] = id.split('/')
       return courseId && lessonId ? (
-        <Link {...row} to="/courses/$courseId/$lessonId/edit" params={{ courseId, lessonId }} />
+        <Link to="/courses/$courseId/$lessonId/edit" params={{ courseId, lessonId }} />
       ) : (
-        <Link {...row} to="/lessons/$lessonId/edit" params={{ lessonId: id }} />
+        <Link to="/lessons/$lessonId/edit" params={{ lessonId: id }} />
       )
     }
   }
@@ -70,34 +59,22 @@ export function DraftsTab() {
         ) : (
           <Group>
             {drafts.map((draft) => (
-              <Fragment key={`${draft.kind} ${draft.id}`}>
-                {editorOf(draft, {
-                  className:
-                    'flex min-h-16 items-center gap-3 py-2 ps-4 pe-3 leading-natural transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/40 focus-visible:-outline-offset-3',
-                  children: (
-                    <>
-                      <span className="flex h-6.5 min-w-16 shrink-0 items-center justify-center rounded-control bg-muted px-2 text-xs font-bold">
-                        {t(`drafts.kinds.${draft.kind}`)}
-                      </span>
-                      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <span className="truncate font-semibold">{nameOf(draft)}</span>
-                        <span className="truncate text-sm leading-natural text-muted-foreground">
-                          {t('drafts.edited', {
-                            date: daySaid(draft.updatedAt, locale, now, false),
-                          })}
-                          {draft.published ? null : (
-                            <>
-                              {' · '}
-                              {t('drafts.unpublished')}
-                            </>
-                          )}
-                        </span>
-                      </span>
-                      <OpensPageChevron />
-                    </>
-                  ),
-                })}
-              </Fragment>
+              <Row
+                key={`${draft.kind} ${draft.id}`}
+                as="link"
+                size="place"
+                title={nameOf(draft)}
+                detail={[
+                  t('drafts.edited', { date: daySaid(draft.updatedAt, locale, now, false) }),
+                  ...(draft.published ? [] : [t('drafts.unpublished')]),
+                ].join(' · ')}
+                lead={
+                  <span className="flex min-w-20">
+                    <Badge>{t(`drafts.kinds.${draft.kind}`)}</Badge>
+                  </span>
+                }
+                render={editorOf(draft)}
+              />
             ))}
           </Group>
         )

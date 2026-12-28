@@ -38,7 +38,6 @@ export function NewProgressionSheet({
       name={name}
       onName={setName}
       submitLabel={t('progressions.edit.create')}
-      busyLabel={t('progressions.edit.creating')}
       busy={creating}
       error={failed ? t('progressions.edit.createFailed') : null}
       onSubmit={() => void make()}

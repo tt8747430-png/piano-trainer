@@ -58,7 +58,6 @@ export {
   PERSONAL,
   PRACTICE_SORTS,
   RECENT,
-  libraryFiltersOn,
   libraryShown,
   type KeyMode,
   type LibraryGroup,

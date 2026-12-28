@@ -2,8 +2,7 @@ import { Heart, History, Inbox, ListFilter } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, StatusMessage } from '@piano/ui'
 import {
   ALL,
   LIBRARY_FILTERS_OFF,
@@ -42,8 +41,8 @@ export function PracticeLibraryEmpty({
         }
         action={
           <Button
-            size="lg"
-            variant="outline"
+            size="large"
+            tone="outline"
             onClick={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
           >
             {searched ? t('common:clearSearch') : t('common:library.clearFilters')}
@@ -59,7 +58,7 @@ export function PracticeLibraryEmpty({
         title={t('library.noRecent')}
         description={t('library.noRecentHint')}
         action={
-          <Button size="lg" variant="outline" onClick={() => set({ place: ALL })}>
+          <Button size="large" tone="outline" onClick={() => set({ place: ALL })}>
             {t(`library.kinds.${kind}.all`)}
           </Button>
         }
@@ -72,7 +71,7 @@ export function PracticeLibraryEmpty({
         title={t('library.noFavourites')}
         description={t(`library.kinds.${kind}.favouritesHint`)}
         action={
-          <Button size="lg" variant="outline" onClick={() => set({ place: ALL })}>
+          <Button size="large" tone="outline" onClick={() => set({ place: ALL })}>
             {t(`library.kinds.${kind}.all`)}
           </Button>
         }

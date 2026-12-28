@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { TextField } from '@piano/ui'
+import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import {
@@ -11,7 +12,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Textarea } from '@piano/ui/primitives/textarea'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation('editor')
@@ -20,6 +20,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
     verseText(state.draft, verse, caretLine(state.draft, state.layer, state.voice)),
   )
   const [text, setText] = useState(written)
+  const field = useRef<HTMLElement | null>(null)
   return (
     <AlertDialog
       open
@@ -27,17 +28,21 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
         if (!next) onClose()
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent initialFocus={() => field.current ?? true}>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('lyrics.wholeVerse', { n: verse + 1 })}</AlertDialogTitle>
           <AlertDialogDescription>{t('lyrics.wholeVerseHint')}</AlertDialogDescription>
         </AlertDialogHeader>
-        <Textarea
-          aria-label={t('lyrics.wholeVerse', { n: verse + 1 })}
+        <TextField
+          ref={(node) => {
+            field.current = node
+          }}
+          label={t('lyrics.wholeVerse', { n: verse + 1 })}
+          labelHidden
           value={text}
           rows={6}
-          className="max-h-[40dvh] overflow-y-auto"
-          onChange={(event) => setText(event.target.value)}
+          className="*:max-h-[40dvh] *:overflow-y-auto"
+          onChange={setText}
         />
         <AlertDialogFooter>
           <AlertDialogCancel>{t('lyrics.cancel')}</AlertDialogCancel>

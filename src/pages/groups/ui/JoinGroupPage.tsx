@@ -5,9 +5,8 @@ import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
+import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
-import { Button } from '@piano/ui/primitives/button'
 
 type Read =
   | { readonly kind: 'loading' }
@@ -66,9 +65,9 @@ export function JoinGroupPage() {
           title={t('groups.joinGuestTitle')}
           description={t('groups.joinGuestLine')}
           action={
-            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+            <Button render={<Link to="/account/sign-in" />} size="large">
               {t('groups.signIn')}
-            </ButtonLink>
+            </Button>
           }
         />
       ) : shown.kind === 'loading' ? (
@@ -94,9 +93,8 @@ export function JoinGroupPage() {
           title={t('groups.joinTitle', { name: shown.invite.name })}
           description={t('groups.members', { count: shown.invite.members })}
           action={
-            <Button size="lg" disabled={joining} onClick={() => void join()}>
-              {' '}
-              {t('groups.join')}{' '}
+            <Button disabled={joining} onClick={() => void join()} size="large">
+              {t('groups.join')}
             </Button>
           }
         />

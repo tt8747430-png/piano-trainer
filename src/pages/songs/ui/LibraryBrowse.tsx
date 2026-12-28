@@ -6,7 +6,7 @@ import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
-import { type Fold, Group, ShowAll } from '@piano/ui'
+import { type Fold, Group } from '@piano/ui'
 
 const FOLDED = 10
 const NONE: ReadonlySet<string> = new Set()
@@ -71,8 +71,23 @@ export function LibraryBrowse({
         {(playlistsOnly ? [] : view.groups).map((group) => {
           if (group.entries.length === 0) return null
           const folds = group.key === 'all' && !unfolded && group.entries.length > FOLDED
-          const rows = (
-            <>
+          return (
+            <Group
+              key={group.key}
+              level="section"
+              surface="bare"
+              title={group.heading}
+              label={t('title')}
+              {...(group.heading ? { count: group.entries.length, fold: fold(group.key) } : {})}
+              more={
+                folds
+                  ? {
+                      label: t('library.showAll', { count: group.entries.length }),
+                      onClick: () => setUnfolded(true),
+                    }
+                  : undefined
+              }
+            >
               <LibraryRows>
                 {firstRows(folds ? group.entries.slice(0, FOLDED) : group.entries).map((entry) => (
                   <SongRow
@@ -83,29 +98,7 @@ export function LibraryBrowse({
                   />
                 ))}
               </LibraryRows>
-              {folds ? (
-                <ShowAll
-                  label={t('library.showAll', { count: group.entries.length })}
-                  onClick={() => setUnfolded(true)}
-                />
-              ) : null}
-            </>
-          )
-          return group.heading ? (
-            <Group
-              key={group.key}
-              level="section"
-              surface="bare"
-              title={group.heading}
-              count={group.entries.length}
-              fold={fold(group.key)}
-            >
-              {rows}
             </Group>
-          ) : (
-            <section key={group.key} aria-label={t('title')} className="flex flex-col gap-3">
-              {rows}
-            </section>
           )
         })}
       </div>

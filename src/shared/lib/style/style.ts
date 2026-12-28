@@ -79,15 +79,22 @@ export function sanitiseStyle(value: unknown): BlockStyle {
   }
 }
 
+const TINTS: Readonly<Record<Exclude<StylePaint, 'plain'>, string>> = {
+  sand: 'tint-orange',
+  sky: 'tint-sky',
+  grass: 'tint-green',
+  yellow: 'tint-yellow',
+  lilac: 'tint-violet',
+}
+
+const isTint = (paint: BlockStyle['surface']): paint is keyof typeof TINTS =>
+  Object.hasOwn(TINTS, paint)
+
 const paintVar = (paint: BlockStyle['surface'], plain: string) =>
-  paint === 'plain' ? plain : paint.startsWith('#') ? paint : `var(--paint-${paint})`
+  paint === 'plain' ? plain : isTint(paint) ? `var(--${TINTS[paint]})` : paint
 
 const inkVar = (paint: BlockStyle['text']) =>
-  paint === 'plain'
-    ? 'var(--foreground)'
-    : paint.startsWith('#')
-      ? paint
-      : `var(--on-paint-${paint})`
+  paint === 'plain' ? 'var(--foreground)' : isTint(paint) ? `var(--${TINTS[paint]}-text)` : paint
 
 export function styleVars(style: BlockStyle): Readonly<Record<`--block-${string}`, string>> {
   return {

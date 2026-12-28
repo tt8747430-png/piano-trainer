@@ -1,18 +1,32 @@
-import { Button } from '@piano/ui/primitives/button'
 import { Link } from '@tanstack/react-router'
-import { Bell, Music } from 'lucide-react'
+import { Bell, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Group,
-  LoadingRows,
   Row,
   LessonPath,
   LessonRow,
   LessonPathStep,
-  RowFace,
   StatusMessage,
+  Button,
+  ActionMenu,
+  Badge,
+  ItemTable,
 } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
+
+interface Song {
+  readonly id: 'movement' | 'playlist' | 'song'
+  readonly level: 'easy' | 'medium' | 'hard'
+}
+const SONGS: readonly Song[] = [
+  { id: 'playlist', level: 'easy' },
+  { id: 'song', level: 'medium' },
+  { id: 'movement', level: 'hard' },
+]
+const TABLE: { readonly direction: 'ascending' | 'descending' } = { direction: 'ascending' }
+const TICKED: readonly Song['id'][] = ['song']
+const nothing = () => undefined
 
 export function Rows() {
   const { t } = useTranslation('design')
@@ -21,8 +35,25 @@ export function Rows() {
       <Specimen name="Group">
         <Show wide>
           <Group title={t('words.practice')} footnote={t('words.titleNote')}>
-            <Row title={t('words.song')} icon={Music} paint="sand" onClick={() => undefined} />
-            <Row title={t('words.playlist')} icon={Music} paint="sky" onClick={() => undefined} />
+            <Row title={t('words.song')} icon={Music} paint="sand" onClick={nothing} />
+            <Row title={t('words.playlist')} icon={Music} paint="sky" onClick={nothing} />
+          </Group>
+        </Show>
+        <Show wide title={t('shows.withAction')}>
+          <Group
+            title={t('words.practice')}
+            action={{ label: t('words.edit'), onClick: nothing }}
+            more={{ label: t('words.show'), onClick: nothing }}
+          >
+            <Row title={t('words.song')} onClick={nothing} />
+            <Row title={t('words.playlist')} onClick={nothing} />
+          </Group>
+        </Show>
+        <Show wide title={t('shows.columns')}>
+          <Group surface="columns" label={t('words.songs')}>
+            <Row title={t('words.song')} icon={Music} paint="sand" onClick={nothing} />
+            <Row title={t('words.playlist')} icon={Music} paint="sky" onClick={nothing} />
+            <Row title={t('words.movement')} icon={Music} paint="grass" onClick={nothing} />
           </Group>
         </Show>
         <Live start={{ countIn: true, loop: false }} wide>
@@ -45,8 +76,8 @@ export function Rows() {
         </Live>
         <Show wide>
           <Group surface="fill" title={t('words.practice')}>
-            <Row title={t('words.tempo')} value="96" opens onClick={() => undefined} />
-            <Row title={t('words.bars')} value="1–8" opens onClick={() => undefined} />
+            <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
+            <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
           </Group>
         </Show>
         <Show wide>
@@ -54,7 +85,7 @@ export function Rows() {
             <p>{t('words.countInHelp')}</p>
           </Group>
         </Show>
-        <Live start={true} wide>
+        <Live start={true} wide title={t('shows.folds')}>
           {(open, set) => (
             <Group
               surface="bare"
@@ -69,23 +100,23 @@ export function Rows() {
         </Live>
         <Show wide>
           <Group tone="danger" title={t('kinds.danger')}>
-            <Row title={t('words.remove')} tone="danger" onClick={() => undefined} />
+            <Row title={t('words.remove')} tone="danger" onClick={nothing} />
           </Group>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.loading')}>
           <Group title={t('words.songs')} loading={t('words.songs')} />
         </Show>
         <Show wide>
-          <Group surface="framed" title={t('words.settings')}>
+          <Group surface="bare" title={t('words.settings')}>
             <Group>
-              <Row title={t('words.tempo')} value="96" opens onClick={() => undefined} />
+              <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
             </Group>
           </Group>
         </Show>
         <Show wide>
           <Group surface="band" label={t('words.settings')}>
-            <Row title={t('words.tempo')} value="96" opens onClick={() => undefined} />
-            <Row title={t('words.bars')} value="1–8" opens onClick={() => undefined} />
+            <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
+            <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
           </Group>
         </Show>
       </Specimen>
@@ -97,7 +128,7 @@ export function Rows() {
               detail={t('words.composer')}
               icon={Music}
               paint="grass"
-              onClick={() => undefined}
+              onClick={nothing}
             />
           </Group>
         </Show>
@@ -129,7 +160,7 @@ export function Rows() {
         </Show>
         <Show wide>
           <Group>
-            <Row icon={Bell} title={t('words.tempo')} value="96" opens onClick={() => undefined} />
+            <Row icon={Bell} title={t('words.tempo')} value="96" opens onClick={nothing} />
           </Group>
         </Show>
         <Show wide title={t('kinds.menu')}>
@@ -142,14 +173,63 @@ export function Rows() {
             <Row
               as="static"
               title={t('words.countIn')}
-              control={<Button variant="outline">{t('words.listen')}</Button>}
+              control={<Button tone="outline">{t('words.listen')}</Button>}
             />
           </Group>
         </Show>
         <Show wide title={t('kinds.danger')}>
           <Group>
-            <Row title={t('words.remove')} tone="danger" onClick={() => undefined} />
+            <Row title={t('words.remove')} tone="danger" onClick={nothing} />
           </Group>
+        </Show>
+        <Show wide title={t('shows.plays')}>
+          <Group>
+            <Row plays title={t('words.song')} detail={t('words.composer')} onClick={nothing} />
+          </Group>
+        </Show>
+        <Show wide title={t('shows.withControls')}>
+          <Group>
+            <Row
+              title={t('words.song')}
+              trailing={<Badge tone="learned" />}
+              controls={
+                <ActionMenu
+                  label={t('words.song')}
+                  actions={[
+                    {
+                      key: 'delete',
+                      label: t('words.delete'),
+                      icon: Trash2,
+                      destructive: true,
+                      onSelect: nothing,
+                    },
+                    {
+                      key: 'edit',
+                      label: t('words.edit'),
+                      icon: Pencil,
+                      onSelect: nothing,
+                    },
+                  ]}
+                />
+              }
+              onClick={nothing}
+            />
+          </Group>
+        </Show>
+        <Show wide title={t('shows.disabled')}>
+          <Group>
+            <Row title={t('words.tie')} reason={t('words.tieReason')} onClick={nothing} />
+          </Group>
+        </Show>
+        <Show wide title={t('shows.head')}>
+          <Row
+            as="static"
+            size="head"
+            title={t('words.song')}
+            detail={t('words.composer')}
+            icon={Music}
+            paint="sand"
+          />
         </Show>
         <Show wide title={t('shows.wide')}>
           <Group>
@@ -159,21 +239,69 @@ export function Rows() {
               detail={t('words.saves')}
               icon={Music}
               paint="sky"
-              onClick={() => undefined}
+              onClick={nothing}
             />
           </Group>
         </Show>
       </Specimen>
-      <Specimen name="RowFace">
-        <Show wide>
-          <RowFace
-            title={t('words.song')}
-            detail={t('words.composer')}
-            icon={Music}
-            paint="grass"
-            value={t('words.easy')}
-          />
-        </Show>
+      <Specimen name="ItemTable">
+        <Live start={TABLE} wide>
+          {(now, set) => (
+            <ItemTable
+              label={t('words.songs')}
+              columns={[
+                {
+                  id: 'title',
+                  label: t('words.title'),
+                  sort: 'title',
+                  cell: ({ id }: Song) => t(`words.${id}`),
+                },
+                { id: 'level', label: t('words.level'), cell: ({ level }) => t(`words.${level}`) },
+              ]}
+              groups={[
+                {
+                  id: 'all',
+                  rows: now.direction === 'ascending' ? SONGS : SONGS.toReversed(),
+                },
+              ]}
+              nameOf={({ id }) => t(`words.${id}`)}
+              rowLink={() => <a href="#ItemTable" />}
+              sorting={{
+                by: 'title',
+                direction: now.direction,
+                onSort: (_, direction) => set({ direction }),
+              }}
+              rowActions={({ id }) => (
+                <ActionMenu
+                  label={t(`words.${id}`)}
+                  actions={[
+                    { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
+                    { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
+                  ]}
+                />
+              )}
+            />
+          )}
+        </Live>
+        <Live start={TICKED} wide title={t('shows.selecting')}>
+          {(ticked, set) => (
+            <ItemTable
+              label={t('words.songs')}
+              columns={[
+                { id: 'title', label: t('words.title'), cell: ({ id }: Song) => t(`words.${id}`) },
+                { id: 'level', label: t('words.level'), cell: ({ level }) => t(`words.${level}`) },
+              ]}
+              groups={[{ id: 'all', rows: SONGS }]}
+              nameOf={({ id }) => t(`words.${id}`)}
+              rowLink={() => <a href="#ItemTable" />}
+              selection={{
+                has: (id) => ticked.includes(id),
+                toggle: (id) =>
+                  set(ticked.includes(id) ? ticked.filter((each) => each !== id) : [...ticked, id]),
+              }}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="LessonRow">
         <Show wide>
@@ -206,17 +334,12 @@ export function Rows() {
           </LessonPath>
         </Show>
       </Specimen>
-      <Specimen name="LoadingRows">
-        <Show wide>
-          <LoadingRows label={t('words.song')} />
-        </Show>
-      </Specimen>
       <Specimen name="StatusMessage">
         <Show wide>
           <StatusMessage
             title={t('words.empty')}
             description={t('words.titleNote')}
-            action={<Button size="lg">{t('words.add')}</Button>}
+            action={<Button size="large">{t('words.add')}</Button>}
           />
         </Show>
         <Show wide>
@@ -224,7 +347,7 @@ export function Rows() {
             kind="no-match"
             title={t('words.empty')}
             action={
-              <Button size="lg" variant="outline">
+              <Button size="large" tone="outline">
                 {t('words.showAgain')}
               </Button>
             }
@@ -239,7 +362,7 @@ export function Rows() {
           )}
         </Live>
         <Show wide>
-          <StatusMessage kind="failed" onRetry={() => undefined} />
+          <StatusMessage kind="failed" onRetry={nothing} />
         </Show>
         <Show wide>
           <StatusMessage kind="missing" title={t('words.song')} />

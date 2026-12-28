@@ -1,5 +1,4 @@
 import {
-  ChordButton,
   ChordSymbol,
   KeyDiagram,
   PianoKeyboard,
@@ -9,7 +8,7 @@ import {
 } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { midi, note, type Midi } from '@piano/music'
-import { Live, Show, Specimen } from '../Specimen'
+import { Show, Specimen } from '../Specimen'
 
 const CHORD = [60, 64, 67, 71].map(midi)
 const RANGE = { from: midi(60), to: midi(83) }
@@ -96,18 +95,6 @@ export function Music() {
         <Show>
           <ChordDiagram chord={C_CHORD} />
         </Show>
-      </Specimen>
-      <Specimen name="ChordButton">
-        <Live start={false}>
-          {(playing, set) => (
-            <ChordButton
-              symbol={t('words.chord')}
-              numeral="I"
-              playing={playing}
-              onClick={() => set(!playing)}
-            />
-          )}
-        </Live>
       </Specimen>
       <Specimen name="ChordSymbol">
         <Show>

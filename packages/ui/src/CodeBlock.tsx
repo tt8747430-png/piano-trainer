@@ -2,7 +2,7 @@ import { codeParts, type CodeKind } from './lib/code-parts'
 import { useCopy } from './lib/use-copy'
 import { Check, Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { IconButton } from './IconButton'
+import { Button } from './Button'
 
 const PAINT: Readonly<Record<CodeKind, string>> = {
   tag: 'text-tint-violet-text',
@@ -20,10 +20,10 @@ export function CodeBlock({ code }: { code: string }) {
         <span role="status" className="text-sm text-muted-foreground">
           {state === 'rest' ? '' : t(`codeBlock.${state}`)}
         </span>
-        <IconButton
+        <Button
           label={t('codeBlock.copy')}
           icon={state === 'copied' ? Check : Copy}
-          variant="ghost"
+          tone="ghost"
           onClick={copy}
         />
       </div>

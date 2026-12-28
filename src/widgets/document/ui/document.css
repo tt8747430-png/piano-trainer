@@ -67,7 +67,7 @@
 }
 .lesson-doc aside[data-takeaway] {
   border-radius: var(--radius-card);
-  background: var(--paint-lilac);
+  background: var(--tint-violet);
   padding: 1rem;
   font-family: var(--font-sans);
   font-size: 1.25rem;
@@ -78,7 +78,7 @@
   display: block;
   font-family: var(--font-sans);
   font-size: 0.875rem;
-  color: var(--on-paint-lilac);
+  color: var(--tint-violet-text);
 }
 .lesson-doc [data-placeholder].is-empty:not(aside)::before,
 .lesson-doc aside[data-placeholder].is-empty::after {
@@ -101,5 +101,5 @@
 }
 .doc-drop-cursor {
   background: var(--ring);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-full);
 }

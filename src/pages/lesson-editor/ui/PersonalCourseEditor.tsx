@@ -1,17 +1,16 @@
 import { ItemPicture, CoverFields } from '@piano/ui/music'
-import { EditScreen } from '@piano/ui'
-import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
-import type { CoverLook } from '@piano/ui/music'
 import {
+  Group,
+  Row,
+  ScreenHeader,
   type AddGroup,
   type ReorderableRow,
   type EditAction,
-  PropertyList,
-  PropertyRow,
   Sheet,
-  SheetContent,
-  SheetTrigger,
+  Button,
 } from '@piano/ui'
+import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
+import type { CoverLook } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -20,7 +19,6 @@ import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/
 import type { Course, CourseEditing } from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import { Button } from '@piano/ui/primitives/button'
 import { CourseParts } from './CourseParts'
 
 const levelLessons = (locale: Locale) =>
@@ -51,29 +49,29 @@ interface Written {
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
   const { t } = useTranslation(['learn', 'songs'])
   const value = t(`songs:playlist.paints.${course.look.paint}`)
-  const [open, setOpen] = useState(false)
   return (
-    <Sheet laptop="popover" width="w-auto" align="end" open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="h-auto min-h-11 max-w-full gap-3 px-2"
-            aria-label={t('learn:personal.coverIs', { cover: value })}
-          >
-            <ItemPicture picture={{ kind: 'pages', paint: course.look.paint }} size="small" />
-            <span className="truncate">{value}</span>
-            <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-          </Button>
-        }
+    <Sheet
+      title={t('learn:personal.cover')}
+      laptop="popover"
+      width="w-auto"
+      align="end"
+      button={
+        <Button
+          tone="ghost"
+          className="h-auto min-h-11 max-w-full gap-3 px-2"
+          label={t('learn:personal.coverIs', { cover: value })}
+        >
+          <ItemPicture picture={{ kind: 'pages', paint: course.look.paint }} size="small" />
+          <span className="truncate">{value}</span>
+          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        </Button>
+      }
+    >
+      <CoverFields
+        parts="cover-colour"
+        look={course.look}
+        onChange={(look) => onChange({ ...course, look })}
       />
-      <SheetContent title={t('learn:personal.cover')}>
-        <CoverFields
-          parts="cover-colour"
-          look={course.look}
-          onChange={(look) => onChange({ ...course, look })}
-        />
-      </SheetContent>
     </Sheet>
   )
 }
@@ -179,7 +177,13 @@ export function PersonalCourseEditor({
     },
   }
   return (
-    <EditScreen heading={localText(course.title, locale)} back={back} edit={done}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-8">
+      <ScreenHeader
+        title={localText(course.title, locale)}
+        back={back}
+        titleStyle="on-page"
+        edit={done}
+      />
       <CourseParts
         locale={locale}
         title={value.title}
@@ -193,12 +197,14 @@ export function PersonalCourseEditor({
         onCreate={create}
         onOrder={(order) => change({ ...value, lessons: order })}
       >
-        <PropertyList label={t('edit.doc.properties')}>
-          <PropertyRow name={t('personal.cover')}>
-            <CoverChoice course={value} onChange={change} />
-          </PropertyRow>
-        </PropertyList>
+        <Group label={t('edit.doc.properties')}>
+          <Row
+            as="static"
+            title={t('personal.cover')}
+            control={<CoverChoice course={value} onChange={change} />}
+          />
+        </Group>
       </CourseParts>
-    </EditScreen>
+    </div>
   )
 }

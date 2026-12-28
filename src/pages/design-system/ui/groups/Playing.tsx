@@ -4,16 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { chordSymbol, midi, note, parseNumerals } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import type { ShownKeys } from '@piano/ui/music'
-import { Button } from '@piano/ui/primitives/button'
 import {
   PlayableProgression,
   chordsMusic,
   ExampleKeyboard,
+  KeyboardSettings,
   LiveHands,
   LiveKeyboard,
   ConnectMidiPiano,
   MidiSettingsRows,
-  PianoSheet,
   progressionRow,
   ProgressionPlayRow,
   ProgressionFunctions,
@@ -55,9 +54,8 @@ const LINE = chordsMusic(
 )
 const MUSIC = written(LINE, 'music')
 const SCORE = written(notate(LINE), 'notate(music)', notate)
-const PIANO = { keys: true, hands: false }
 const at = written(() => 0, '() => audio.currentTime')
-const LABELS: NonNullable<ComponentProps<typeof PianoSheet>['labels']>['value'] = 'none'
+const LABELS: NonNullable<ComponentProps<typeof KeyboardSettings>['labels']>['value'] = 'none'
 
 export function Playing() {
   const { t } = useTranslation('design')
@@ -100,17 +98,12 @@ export function Playing() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PianoSheet">
-        <Live start={PIANO}>
-          {(shown, set) => (
-            <PianoSheet
-              keys={shown.keys}
-              onKeys={(keys) => set({ ...shown, keys })}
-              hands={shown.hands}
-              onHands={(hands) => set({ ...shown, hands })}
+      <Specimen name="KeyboardSettings">
+        <Live start={true}>
+          {(shown: boolean, set) => (
+            <KeyboardSettings
+              hands={{ shown, onShown: set }}
               labels={{ value: LABELS, onChange: nothing }}
-              trigger={<Button variant="outline">{t('words.keyboard')}</Button>}
-              midi={t('words.notConnected')}
             />
           )}
         </Live>

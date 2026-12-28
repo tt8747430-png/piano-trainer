@@ -7,7 +7,7 @@ import { type LibraryItem } from '@/features/manage-items'
 import { PLACE_HOOK } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
 import { LibraryRow } from './LibraryRow'
-import { FoldHeadRow, ItemRow } from './PracticeTable'
+import { ArrangedRow, FoldHeadRow } from './ArrangeTable'
 import { spanOf } from './span-of'
 
 export function SortablePlace({
@@ -55,7 +55,7 @@ export function SortablePlace({
             <>
               {menu}
               <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
-              <span aria-hidden className="w-12" />
+              <span aria-hidden className="w-11" />
             </>
           }
         />
@@ -108,11 +108,11 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   }
   if (table)
     return (
-      <ItemRow
+      <ArrangedRow
         item={item}
         levels={table.levels}
         columns={table.columns}
-        arrange={arrange}
+        {...arrange}
         trailing={
           <>
             {handle}

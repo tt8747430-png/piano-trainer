@@ -36,13 +36,10 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
-  --color-secondary-hover: var(--secondary-hover);
   --color-track: var(--track);
   --color-destructive-hover: var(--destructive-hover);
   --color-muted-foreground: var(--muted-foreground);
   --color-chosen-foreground: var(--chosen-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-muted-strong: var(--muted-strong);
@@ -58,7 +55,6 @@
   --color-warning: var(--warning);
   --color-link: var(--link);
   --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
   --color-tint-orange: var(--tint-orange);
   --color-tint-yellow: var(--tint-yellow);
   --color-tint-green: var(--tint-green);
@@ -318,11 +314,8 @@
 @utility lip-primary {
   --lip: var(--primary-lip);
 }
-@utility lip-secondary {
-  --lip: var(--secondary-lip);
-}
 @utility lip-outline {
-  --lip: var(--outline-lip);
+  --lip: var(--border);
 }
 @utility lip-destructive {
   --lip: var(--destructive-lip);
@@ -344,7 +337,7 @@
     font-size: 1.875rem;
   }
   line-height: 1.1;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
   @media (max-width: 18rem) {
@@ -864,7 +857,7 @@
 ::view-transition-group(keys),
 ::view-transition-group(action-bar) {
   animation-duration: var(--duration-move);
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-timing-function: var(--ease-out);
 }
 ::view-transition-image-pair(keys) {
   overflow: clip;
@@ -889,16 +882,16 @@
   object-position: right top;
 }
 :root[data-morph^='keys-unfold']::view-transition-old(keys) {
-  animation: keys-leave 120ms ease-out both;
+  animation: keys-leave var(--duration-press) var(--ease-out) both;
 }
 :root[data-morph^='keys-unfold']::view-transition-new(keys) {
-  animation: keys-come 220ms 80ms ease-out both;
+  animation: keys-come var(--duration-move) var(--duration-press) var(--ease-out) both;
 }
 :root[data-morph^='keys-fold']::view-transition-old(keys) {
-  animation: keys-leave 180ms ease-out both;
+  animation: keys-leave var(--duration-quick) var(--ease-out) both;
 }
 :root[data-morph^='keys-fold']::view-transition-new(keys) {
-  animation: keys-come 180ms 160ms ease-out both;
+  animation: keys-come var(--duration-quick) var(--duration-quick) var(--ease-out) both;
 }
 @keyframes keys-leave {
   to {

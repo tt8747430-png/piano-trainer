@@ -3,10 +3,10 @@ import { Download, NotebookPen, Trash2 } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Take } from '@/entities/take'
-import { ActionMenu, CheckMark, PlayButton, sayUndo } from '@piano/ui'
+import { ActionMenu, PlayButton, sayUndo, Row } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { useScoreEditorContext } from '@/features/edit-score'
-import { useTakeTitle } from './use-take-title'
+import { useTakeDetail, useTakeTitle } from './use-take-title'
 import { TakeName } from './TakeName'
 
 export function TakeRow({
@@ -30,23 +30,11 @@ export function TakeRow({
   const { takes } = useScoreEditorContext()
   const name = useId()
   const title = useTakeTitle(take)
+  const detail = useTakeDetail(take)
   if (chosen !== undefined)
     return (
-      <li className="relative">
-        <button
-          type="button"
-          role="checkbox"
-          aria-checked={chosen}
-          onClick={onChoose}
-          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
-        >
-          <span className="grid size-11 shrink-0 place-items-center">
-            <CheckMark checked={chosen} />
-          </span>
-          <span className="min-w-0 flex-1">
-            <TakeName take={take} />
-          </span>
-        </button>
+      <li>
+        <Row as="check" title={title} detail={detail} checked={chosen} onCheckedChange={onChoose} />
       </li>
     )
   return (
@@ -62,10 +50,7 @@ export function TakeRow({
         label={t('recorder.play')}
         playing={playing}
         onPlay={onPlay}
-        className={cn(
-          'border-0 [&_svg]:size-4.5',
-          current ? 'bg-card hover:bg-card/70' : 'bg-muted hover:bg-muted/70',
-        )}
+        className={cn(current && 'bg-card hover:bg-card/70')}
       />
       <div className="min-w-0 flex-1">
         <TakeName

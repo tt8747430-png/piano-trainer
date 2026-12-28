@@ -33,7 +33,7 @@ export function IconTile({
         'grid shrink-0 place-items-center font-semibold large-text:hidden',
         SIZES[size].tile,
         size === 'small'
-          ? cn('text-white', PAINT[paint].tile)
+          ? cn('text-paper', PAINT[paint].tile)
           : cn(PAINT[paint].fill, PAINT[paint].ink),
         className,
       )}

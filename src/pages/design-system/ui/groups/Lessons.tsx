@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui'
 import { written } from '../../model/code-of'
 import { useLocale } from '@piano/ui/lib'
 import { useTrainer } from '@/features/trainer'
@@ -6,7 +7,6 @@ import { type About } from '@/entities/lesson'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keyParam, note } from '@piano/music'
-import { Button } from '@piano/ui/primitives/button'
 import { AboutView, LearningStepHeader, AboutTextEditor } from '@/widgets/document'
 import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/explorer'
 import { Live, Show, Specimen } from '../Specimen'
@@ -95,7 +95,7 @@ export function Lessons() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <SaveProgressionSheet open={open} start={START} onKept={nothing} onOpenChange={set} />

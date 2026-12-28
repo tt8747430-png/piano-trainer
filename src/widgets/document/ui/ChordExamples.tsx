@@ -1,4 +1,3 @@
-import { PlayableExample } from '@piano/ui/music'
 import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +5,7 @@ import { chordsMusic, ROW_TEMPO, staffLines, TappableLines } from '@/features/pl
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { PlayButton, PlayToggle } from '@piano/ui'
+import { PlayButton } from '@piano/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
 const ON_A_STAFF = 8
@@ -40,20 +39,19 @@ export function ChordExamples({
   if (lines) {
     const keys = examples.map((example) => example.keys)
     return (
-      <PlayableExample
-        play={
-          <PlayButton
-            label={t('play')}
-            playing={playback.playing === 'row'}
-            onPlay={() => {
-              onShow(unmarked(keys.flat()))
-              playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
-            }}
-          />
-        }
-      >
-        <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
-      </PlayableExample>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1 lg:flex-initial">
+          <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
+        </div>
+        <PlayButton
+          label={t('play')}
+          playing={playback.playing === 'row'}
+          onPlay={() => {
+            onShow(unmarked(keys.flat()))
+            playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
+          }}
+        />
+      </div>
     )
   }
   return (
@@ -61,19 +59,19 @@ export function ChordExamples({
       {symbols.map((symbol, place) => {
         const example = examples[place]
         if (!example) return null
-        const playing = playback.playing === place
         return (
-          <PlayToggle
+          <PlayButton
             key={place}
-            playing={playing}
-            className="h-12 min-w-16 px-4"
-            onClick={() => {
+            label={printedSymbol(symbol)}
+            playing={playback.playing === place}
+            className="min-w-16 justify-center px-4"
+            onPlay={() => {
               onShow(example)
               playback.toggle(place, () => chordSounds(example.keys, { arpeggio: false }))
             }}
           >
             <span className="text-xl font-semibold">{printedSymbol(symbol)}</span>
-          </PlayToggle>
+          </PlayButton>
         )
       })}
     </div>

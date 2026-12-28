@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { onSavesHeld } from '@/shared/lib'
-import { ButtonLink, Notice } from '@piano/ui'
+import { Button, Notice } from '@piano/ui'
 
 export function StorageFullNotice() {
   const { t } = useTranslation('common')
@@ -15,13 +15,13 @@ export function StorageFullNotice() {
       detail={t('storageFull.help')}
       onClose={() => setFull(false)}
     >
-      <ButtonLink
+      <Button
+        tone="outline"
         render={<Link to="/settings/storage" />}
-        className="bg-destructive-text px-4 text-destructive-soft hover:brightness-110"
         onClick={() => setFull(false)}
       >
         {t('storageFull.settings')}
-      </ButtonLink>
+      </Button>
     </Notice>
   )
 }

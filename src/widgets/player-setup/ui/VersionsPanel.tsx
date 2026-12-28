@@ -73,7 +73,7 @@ export function VersionsPanel({
           const row = rows.find((each) => each.id === next)
           if (row && row.id !== current) onPick(row.id)
         }}
-        className="flex flex-col rounded-control bg-card ring-1 ring-border"
+        className="flex flex-col card"
       >
         {rows.map((row, place) => {
           const on = row.id === current
@@ -125,27 +125,11 @@ export function VersionsPanel({
             </div>
           )
         })}
-        <button
-          type="button"
-          onClick={onNew}
-          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'line-t')}
-        >
-          <Slot>
-            <Plus className="size-4" />
-          </Slot>
-          <span className="flex-1">{t('versions.new')}</span>
-        </button>
-        <button
-          type="button"
-          onClick={onImport}
-          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'line-t')}
-        >
-          <Slot>
-            <FileUp className="size-4" />
-          </Slot>
-          <span className="flex-1">{t('versions.importFile')}</span>
-        </button>
       </RadioGroup>
+      <Group surface="panel" className="mt-2">
+        <Row icon={Plus} title={t('versions.new')} onClick={onNew} />
+        <Row icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
+      </Group>
       {marking && changed.length > 0 ? (
         <Group className="mt-4">
           <Row

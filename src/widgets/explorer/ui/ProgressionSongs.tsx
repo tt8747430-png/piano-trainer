@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
-import { useId, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, isPiece, useRepertoire, type Piece } from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
@@ -8,7 +8,6 @@ import { loopParam } from '@/features/playback'
 import { createVisitState, OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, numeralText, parseNumerals } from '@piano/music'
 import { Group, Row } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 
 const FIRST_ROWS = 8
 
@@ -24,7 +23,6 @@ export function ProgressionSongs({
   modal: boolean
 }) {
   const { t } = useTranslation('practice')
-  const id = useId()
   const repertoire = useRepertoire()
   const numerals = useMemo(() => heardLine(parseNumerals(line) ?? [], modal), [line, modal])
   const songs = useMemo(() => {
@@ -37,21 +35,22 @@ export function ProgressionSongs({
   if (new Set(numerals.map(numeralText)).size < 2 || songs.length === 0) return null
   const shown = all ? songs : songs.slice(0, FIRST_ROWS)
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="font-sans text-sm font-semibold text-foreground">
-        {t('progressions.songs.title')}
-      </h3>
-      <Group>
-        {shown.map(({ piece, places }) =>
-          places[0] ? <SongRow key={piece.id} piece={piece} place={places[0]} /> : null,
-        )}
-      </Group>
-      {songs.length > shown.length ? (
-        <Button variant="outline" className="self-start" onClick={() => setAll(true)}>
-          {t('progressions.songs.all', { count: songs.length })}
-        </Button>
-      ) : null}
-    </section>
+    <Group
+      tag="h3"
+      title={t('progressions.songs.title')}
+      more={
+        songs.length > shown.length
+          ? {
+              label: t('progressions.songs.all', { count: songs.length }),
+              onClick: () => setAll(true),
+            }
+          : undefined
+      }
+    >
+      {shown.map(({ piece, places }) =>
+        places[0] ? <SongRow key={piece.id} piece={piece} place={places[0]} /> : null,
+      )}
+    </Group>
   )
 }
 

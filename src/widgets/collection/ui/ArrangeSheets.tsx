@@ -11,7 +11,7 @@ import {
   type ArrangedPlace,
 } from '@/entities/practice-library'
 import { useMoveItem, type ArrangeSheet, type LibraryKind } from '@/features/manage-items'
-import { say, Sheet, SheetContent, NameDialog } from '@piano/ui'
+import { Group, Row, say, Sheet, SheetContent, NameDialog } from '@piano/ui'
 
 export function NameSheet({
   sheet,
@@ -72,32 +72,27 @@ function MoveSheet({
   return (
     <Sheet laptop="popover" open onOpenChange={(open) => (open ? null : onClose())}>
       <SheetContent title={t('library.edit.moveTitle', { name: sheet.name })}>
-        <ul className="card flex flex-col rows-hairline overflow-hidden">
+        <Group list label={t('library.edit.places')}>
           {places.map((place) => (
             <li key={place.id}>
-              <button
-                type="button"
-                aria-current={place.id === current ? 'true' : undefined}
+              <Row
+                icon={Folder}
+                title={place.name}
+                value={place.id === sheet.home ? t('library.edit.originalPlace') : undefined}
+                current={place.id === current}
+                trailing={
+                  place.id === current ? (
+                    <Check aria-hidden className="size-5 shrink-0 text-primary" />
+                  ) : null
+                }
                 onClick={() => {
                   onClose()
                   if (place.id !== current) move(sheet, place)
                 }}
-                className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
-              >
-                <Folder aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-                <span className="min-w-0 flex-1">{place.name}</span>
-                {place.id === sheet.home ? (
-                  <span className="text-sm text-muted-foreground">
-                    {t('library.edit.originalPlace')}
-                  </span>
-                ) : null}
-                {place.id === current ? (
-                  <Check aria-hidden className="size-5 shrink-0 text-primary" />
-                ) : null}
-              </button>
+              />
             </li>
           ))}
-        </ul>
+        </Group>
       </SheetContent>
     </Sheet>
   )

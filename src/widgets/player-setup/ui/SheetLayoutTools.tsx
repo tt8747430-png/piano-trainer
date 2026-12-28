@@ -1,8 +1,7 @@
 import type { PhoneSheetView } from '@piano/ui/lib'
 import { FileText, GalleryHorizontalEnd, Rows3, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, Choice } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, Choice, Button } from '@piano/ui'
 import { useSheetLayout } from '../model/use-sheet-layout'
 
 const ICONS: Readonly<Record<PhoneSheetView, LucideIcon>> = {
@@ -43,14 +42,16 @@ export function SheetLayoutTools({ face = 'icons' }: { face?: 'icons' | 'names' 
 export function SheetLayoutKey({ className }: { className: string }) {
   const { t } = useTranslation('music')
   const { layout, views, onLayout } = useSheetLayout()
-  const Icon = ICONS[layout]
   return (
     <ActionMenu
       label={t('sheet.layout.label')}
       button={
-        <Button variant="ghost" aria-label={t('sheet.layout.label')} className={className}>
-          <Icon aria-hidden />
-        </Button>
+        <Button
+          tone="ghost"
+          icon={ICONS[layout]}
+          label={t('sheet.layout.label')}
+          className={className}
+        />
       }
       align="end"
       actions={views.map((each) => ({

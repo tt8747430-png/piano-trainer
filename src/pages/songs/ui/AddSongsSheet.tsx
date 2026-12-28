@@ -11,8 +11,8 @@ import {
   ReservedHeight,
   SearchField,
   StatusMessage,
-  ButtonLink,
   AdaptiveDialog,
+  Button,
 } from '@piano/ui'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
@@ -102,10 +102,9 @@ function SongsToAdd({
         title={t('homeEmpty.title')}
         description={t('homeEmpty.description')}
         action={
-          <ButtonLink size="lg" render={<Link to="/songs" search={{ view: 'explore' }} />}>
-            {' '}
-            {t('homeEmpty.explore')}{' '}
-          </ButtonLink>
+          <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
+            {t('homeEmpty.explore')}
+          </Button>
         }
       />
     )

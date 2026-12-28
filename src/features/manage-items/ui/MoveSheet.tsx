@@ -16,7 +16,7 @@ import {
 } from '@/entities/library'
 import { cn, elementsIn, queryMatcher } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { ReservedHeight, say, SearchField, Sheet, SheetContent } from '@piano/ui'
+import { ReservedHeight, say, SearchField, Sheet, SheetContent, Button, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { NewPlaylistSheet } from './NewPlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
@@ -34,9 +34,6 @@ const stepRows = (event: KeyboardEvent<HTMLElement>) => {
   const next = event.key === 'ArrowDown' ? at + 1 : at < 0 ? rows.length - 1 : at - 1
   rows[Math.min(Math.max(next, 0), rows.length - 1)]?.focus()
 }
-
-const ROW =
-  'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-1.5 text-left text-lg leading-snug font-semibold transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3'
 
 export function MoveSheet({
   moving,
@@ -260,20 +257,13 @@ function MovePicker({
           )}
           <li>
             <div className="flex items-center">
-              <button
-                type="button"
+              <Row
                 data-row
+                tone="link"
+                icon={FolderPlus}
+                title={t('move.newPlaylist')}
                 onClick={onNewPlaylist}
-                className={cn(ROW, 'text-link')}
-              >
-                <span
-                  aria-hidden
-                  className="grid size-11 shrink-0 place-items-center rounded-control border border-dashed border-border large-text:hidden [&_svg]:size-5"
-                >
-                  <FolderPlus />
-                </span>
-                <span className="min-w-0 flex-1 break-words">{t('move.newPlaylist')}</span>
-              </button>
+              />
             </div>
           </li>
         </ul>
@@ -303,45 +293,40 @@ function PlaceRow({
   const nameOf = usePlaylistName()
   return (
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
-      <button
-        type="button"
+      <Row
         data-row
         aria-disabled={here || barred !== null || undefined}
-        title={barred ?? undefined}
+        title={name}
+        lead={tile}
+        detail={barred ?? undefined}
+        trailing={
+          here ? (
+            <span className="flex shrink-0 items-center gap-1 text-base font-medium text-muted-foreground">
+              <Check aria-hidden className="size-4" />
+              {t('move.here')}
+            </span>
+          ) : null
+        }
+        className="aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
         onClick={here ? undefined : barred ? () => say(barred) : onPick}
-        className={cn(
-          ROW,
-          here && 'cursor-default hover:bg-transparent',
-          barred && 'cursor-not-allowed opacity-50 hover:bg-transparent',
-        )}
-      >
-        {tile}
-        <span className="min-w-0 flex-1 break-words">{name}</span>{' '}
-        {here ? (
-          <span className="flex shrink-0 items-center gap-1 text-base font-medium text-muted-foreground">
-            <Check aria-hidden className="size-4" />
-            {t('move.here')}
-          </span>
-        ) : null}
-      </button>
+      />
       {toggle ? (
-        <button
-          type="button"
+        <Button
+          tone="ghost"
           aria-expanded={toggle.open}
-          aria-label={t(toggle.open ? 'move.collapse' : 'move.expand', {
+          label={t(toggle.open ? 'move.collapse' : 'move.expand', {
             name: nameOf(toggle.playlist),
           })}
           onClick={toggle.onToggle}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
-        >
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              'transition-transform duration-quick ease-out',
-              !toggle.open && '-rotate-90',
-            )}
-          />
-        </button>
+          icon={
+            <ChevronDown
+              className={cn(
+                'size-5 transition-transform duration-quick ease-out',
+                !toggle.open && '-rotate-90',
+              )}
+            />
+          }
+        />
       ) : null}
     </div>
   )

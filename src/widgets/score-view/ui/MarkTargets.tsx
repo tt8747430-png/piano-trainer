@@ -1,4 +1,4 @@
-import { EditHandle } from '@piano/ui/music'
+import { ScoreEditHandle } from '@piano/ui/music'
 import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -487,7 +487,7 @@ export function MarkTargets({
                   height: GRIP,
                 }}
               >
-                <EditHandle kind={curved(mark.kind) ? 'end' : 'edge'} />
+                <ScoreEditHandle kind={curved(mark.kind) ? 'end' : 'edge'} />
               </span>
             )
           })
@@ -510,7 +510,7 @@ export function MarkTargets({
             height: GRIP,
           }}
         >
-          <EditHandle kind="bend" />
+          <ScoreEditHandle kind="bend" />
         </span>
       ) : null
     const attached =

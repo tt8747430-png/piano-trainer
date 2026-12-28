@@ -4,7 +4,6 @@ import {
   SearchField,
   AddNameForm,
   LocalizedTextArea,
-  LinkField,
   ShareRightsCheckbox,
   Group,
   Row,
@@ -12,12 +11,8 @@ import {
   LabelledControl,
   Stepper,
 } from '@piano/ui'
-import { Input } from '@piano/ui/primitives/input'
-import { Textarea } from '@piano/ui/primitives/textarea'
-import { Live, Show, Specimen } from '../Specimen'
-
-const ADDRESS = 'https://piano-trainer.example/songs/public/fur-elise'
-const nothing = () => undefined
+import { Switch } from '@piano/ui/primitives/switch'
+import { Live, Specimen } from '../Specimen'
 
 const NONE: readonly string[] = []
 
@@ -25,16 +20,6 @@ export function Fields() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Input">
-        <Show>
-          <Input aria-label={t('words.title')} placeholder={t('words.title')} />
-        </Show>
-      </Specimen>
-      <Specimen name="Textarea">
-        <Show>
-          <Textarea aria-label={t('words.notes')} placeholder={t('words.notes')} />
-        </Show>
-      </Specimen>
       <Specimen name="TextField">
         <Live start={t('words.playlist')}>
           {(value, set) => (
@@ -94,11 +79,13 @@ export function Fields() {
         </Live>
       </Specimen>
       <Specimen name="LabelledControl">
-        <Show wide>
-          <LabelledControl label={t('words.title')} info={t('words.titleNote')}>
-            <Input aria-label={t('words.title')} />
-          </LabelledControl>
-        </Show>
+        <Live start={true} wide>
+          {(on, set) => (
+            <LabelledControl label={t('words.countIn')} info={t('words.countInHelp')}>
+              <Switch aria-label={t('words.countIn')} checked={on} onCheckedChange={set} />
+            </LabelledControl>
+          )}
+        </Live>
         <Live start={4} wide>
           {(bars, set) => (
             <Group>
@@ -138,11 +125,6 @@ export function Fields() {
             </div>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="LinkField">
-        <Show wide>
-          <LinkField url={ADDRESS} onCopy={nothing} />
-        </Show>
       </Specimen>
       <Specimen name="ShareRightsCheckbox">
         <Live start={false} wide>

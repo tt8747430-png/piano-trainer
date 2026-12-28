@@ -141,7 +141,7 @@ export function CommentKeys() {
                     layer: staffLayer(comment.staff),
                   })
                 }}
-                className="flex w-full flex-col items-start gap-0.5 rounded-control px-3 py-2 text-left hover:bg-muted aria-pressed:bg-muted"
+                className="flex w-full flex-col items-start gap-0.5 rounded-control px-3 py-2 text-left hover:bg-muted aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
               >
                 <span className="text-sm text-muted-foreground">
                   {where(comment)}

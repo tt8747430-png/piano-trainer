@@ -90,10 +90,11 @@ it('switches the options of a live component, its code and a held state', async 
 })
 
 it('keeps a switch and the component it drives in step', async () => {
-  await open('/Toggle')
+  await open('/MarkButton')
   const stage = page.elementLocator(document.querySelector('[data-stage]') ?? document.body)
   const pressed = page.getByRole('group', { name: 'Controls' }).getByRole('switch', {
-    name: 'pressed',
+    name: 'on',
+    exact: true,
   })
   await expect.element(pressed).toBeChecked()
   await pressed.click()

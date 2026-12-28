@@ -1,20 +1,19 @@
 import { written } from '../../model/code-of'
 import { useTranslation } from 'react-i18next'
 import {
+  Choice,
   ConfirmDialog,
   AdaptiveDialog,
   Row,
   SearchField,
   Sheet,
-  SheetContent,
-  SheetTrigger,
-  VersionsWindow,
+  PublishedVersionsDialog,
   type VersionsFound,
   NameDialog,
   TextField,
   Group,
+  Button,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { Live, Show, Specimen } from '../Specimen'
 
 const KEPT: VersionsFound = {
@@ -26,50 +25,78 @@ const KEPT: VersionsFound = {
 }
 const keptVersions = written(() => Promise.resolve(KEPT), '() => Promise.resolve(kept)')
 
+const LEVELS = ['easy', 'medium', 'hard'] as const
+const FIRST_LEVEL: (typeof LEVELS)[number] = 'easy'
 const nothing = () => undefined
 
 export function Dialogs() {
   const { t } = useTranslation('design')
   const opener = (set: (open: boolean) => void) => (
-    <Button variant="outline" onClick={() => set(true)}>
+    <Button tone="outline" onClick={() => set(true)}>
       {t('words.open')}
     </Button>
   )
   return (
     <>
       <Specimen name="Sheet">
-        <Live start={false}>
-          {(open, set) => (
-            <>
-              {opener(set)}
-              <Sheet open={open} onOpenChange={set}>
-                <SheetContent title={t('words.settings')}>
-                  <p>{t('words.titleNote')}</p>
-                </SheetContent>
-              </Sheet>
-            </>
-          )}
-        </Live>
         <Show>
-          <Sheet laptop="popover" width="w-72">
-            <SheetTrigger render={<Button variant="outline">{t('words.level')}</Button>} />
-            <SheetContent title={t('words.level')}>
-              <p>{t('words.titleNote')}</p>
-            </SheetContent>
+          <Sheet
+            title={t('words.settings')}
+            button={<Button tone="outline">{t('words.settings')}</Button>}
+          >
+            <p>{t('words.titleNote')}</p>
           </Sheet>
         </Show>
-        <Live start={false}>
-          {(open, set) => (
-            <>
-              {opener(set)}
-              <Sheet laptop="side" open={open} onOpenChange={set}>
-                <SheetContent title={t('words.settings')}>
-                  <p>{t('words.titleNote')}</p>
-                </SheetContent>
-              </Sheet>
-            </>
+        <Live start={FIRST_LEVEL} title={t('shows.besideButton')}>
+          {(level, set) => (
+            <Sheet
+              laptop="popover"
+              width="w-72"
+              title={t('words.level')}
+              button={<Button tone="outline">{t(`words.${level}`)}</Button>}
+            >
+              <Choice
+                look="rows"
+                label={t('words.level')}
+                value={level}
+                options={LEVELS.map((value) => ({ value, label: t(`words.${value}`) }))}
+                onChange={set}
+              />
+            </Sheet>
           )}
         </Live>
+        <Show wide title={t('shows.appliesFromRow')}>
+          <Group>
+            <Sheet
+              laptop="popover"
+              width="w-72"
+              title={t('words.countIn')}
+              button={<Row as="select" title={t('words.countIn')} value={t('words.easy')} />}
+              apply={{ label: t('words.save'), onApply: nothing }}
+            >
+              <p>{t('words.countInHelp')}</p>
+            </Sheet>
+          </Group>
+        </Show>
+        <Show title={t('shows.atSide')}>
+          <Sheet
+            laptop="side"
+            title={t('words.settings')}
+            button={<Button tone="outline">{t('words.open')}</Button>}
+          >
+            <p>{t('words.titleNote')}</p>
+          </Sheet>
+        </Show>
+        <Show title={t('shows.doublePress')}>
+          <Sheet
+            laptop="popover"
+            opens="double-press"
+            title={t('words.tempo')}
+            button={<Button tone="outline">{t('words.tempo')}</Button>}
+          >
+            <p>{t('words.countInHelp')}</p>
+          </Sheet>
+        </Show>
       </Specimen>
       <Specimen name="AdaptiveDialog">
         <Live start={{ open: false, name: t('words.playlist') }}>
@@ -188,12 +215,12 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="VersionsWindow">
+      <Specimen name="PublishedVersionsDialog">
         <Live start={false}>
           {(open, set) => (
             <>
               {opener(set)}
-              <VersionsWindow
+              <PublishedVersionsDialog
                 open={open}
                 onOpenChange={set}
                 title={t('words.song')}

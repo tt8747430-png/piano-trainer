@@ -8,7 +8,7 @@ import { ScreenKeyboard, intervalExample, writesInterval } from '@/features/play
 import { keysAround, noteFromParam, noteParam } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
-import { ActionBar, ActionBarButton, ActionBarPlay } from '@piano/ui'
+import { ActionBar, Button, PlayButton } from '@piano/ui'
 import { ROW_INTERVALS, everyInterval, oneInterval, type RowInterval } from '../model/interval-rows'
 import { intervalMusic } from '../model/interval-music'
 import { INTERVAL_PLAY_WAYS, type IntervalView } from '../model/interval-view'
@@ -91,15 +91,16 @@ export function IntervalExplorer({
           spellings="usual"
           onChange={(note) => onChange({ root: noteParam(note) })}
           trigger={
-            <ActionBarButton
+            <Button
               label={t('intervals.fromNote', { note: fromName })}
-              caption={t('intervals.from')}
-              picture={fromName}
+              icon={<>{fromName}</>}
               aria-haspopup="dialog"
-            />
+            >
+              {t('intervals.from')}
+            </Button>
           }
         />
-        <ActionBarPlay
+        <PlayButton
           label={t('intervals.play', { name: said(chosen).short })}
           playing={playback.playing === chosen}
           onPlay={() => play(chosen)}
@@ -114,13 +115,14 @@ export function IntervalExplorer({
             })),
           }}
         />
-        <ActionBarButton
+        <Button
           label={t('intervals.playAll')}
-          caption={t('intervals.all')}
           icon={ListVideo}
           pressed={playback.playing === 'all'}
           onClick={playAll}
-        />
+        >
+          {t('intervals.all')}
+        </Button>
       </ActionBar>
     </div>
   )

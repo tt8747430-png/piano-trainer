@@ -1,4 +1,4 @@
-import { EditScreen } from '@piano/ui'
+import { ScreenHeader } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
@@ -49,9 +49,15 @@ function PersonalLessonEditor({
     },
   }
   return (
-    <EditScreen heading={localText(lesson.title, locale)} back={back} edit={done}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-8">
+      <ScreenHeader
+        title={localText(lesson.title, locale)}
+        back={back}
+        titleStyle="on-page"
+        edit={done}
+      />
       <LessonDocument locale={locale} initial={initial} onChange={saving.save} />
-    </EditScreen>
+    </div>
   )
 }
 

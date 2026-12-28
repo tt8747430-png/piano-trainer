@@ -1,28 +1,18 @@
-import type { OptionShape } from './controls'
 import type { ComponentName } from './pages'
 
 export const INNER: Partial<Record<ComponentName, readonly string[]>> = {
   Sheet: ['SheetContent'],
 }
 
-const INVALID: OptionShape = { name: 'aria-invalid', type: 'boolean', required: false }
-
-export const ADDED: Readonly<Record<string, readonly OptionShape[]>> = {
-  Input: [INVALID],
-  Textarea: [INVALID],
-}
-
 export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   Avatar: ['picture'],
-  Choice: ['again', 'bare'],
-  Group: ['label', 'value', 'loadingRows', 'size'],
+  Group: ['label', 'value', 'loadingRows', 'action'],
   InlineText: ['max'],
-  Input: ['checked'],
   PianoKeyboard: ['swipe', 'markNotes'],
   Picker: ['spoken', 'none'],
-  ProgressRing: ['track'],
+  PlayButton: ['title'],
   Rail: ['value'],
-  ResizeGrip: ['flip'],
+  ResizeHandle: ['flip'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
   IconTile: ['numeral'],
 }
@@ -30,7 +20,7 @@ export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
 export const ONLY_WITH: Readonly<
   Record<string, Readonly<Record<string, readonly [prop: string, value: unknown]>>>
 > = {
-  Choice: { columns: ['look', 'tiles'], scroll: ['look', 'chips'] },
+  Choice: { columns: ['look', 'tiles'] },
   Row: { reason: ['disabled', true] },
 }
 

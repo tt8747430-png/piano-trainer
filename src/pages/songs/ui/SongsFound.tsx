@@ -2,9 +2,10 @@ import { Link } from '@tanstack/react-router'
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Group, OpensPageChevron, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { PlaylistFace } from '@/widgets/collection'
+import { Button, Group, Row, StatusMessage } from '@piano/ui'
+import { ItemPicture } from '@piano/ui/music'
+import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
+import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import type { LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
@@ -12,8 +13,19 @@ import { LibrarySelect } from './LibrarySelect'
 import { SelectionBar } from './SelectionBar'
 import { FRESH } from './songs-fresh'
 
-const ROW =
-  'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted'
+function FoundPlaylist({ playlist, holds }: { playlist: ShelvedPlaylist; holds: PlaylistHolds }) {
+  const nameOf = usePlaylistName()
+  return (
+    <Row
+      as="link"
+      size="place"
+      title={nameOf(playlist)}
+      detail={useHoldsLine(holds)}
+      lead={<ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />}
+      render={<Link to="/songs/playlists/$playlistId" params={{ playlistId: playlist.id }} />}
+    />
+  )
+}
 
 export function SongsFound({
   page,
@@ -36,7 +48,7 @@ export function SongsFound({
           title={t('found.none', { query })}
           description={t('found.noneLine')}
           action={
-            <Button size="lg" variant="outline" onClick={onClear}>
+            <Button tone="outline" onClick={onClear} size="large">
               {t('found.clear')}
             </Button>
           }
@@ -57,32 +69,22 @@ export function SongsFound({
         <Group level="section" surface="bare" title={t('playlist.list')}>
           <ul className="grid gap-3 lg:grid-cols-3">
             {playlists.map(({ playlist, ...holds }) => (
-              <li key={playlist.id} className="flex min-w-0">
-                <Link
-                  to="/songs/playlists/$playlistId"
-                  params={{ playlistId: playlist.id }}
-                  className={`${ROW} flex-1`}
-                >
-                  <PlaylistFace playlist={playlist} holds={holds} />
-                  <OpensPageChevron />
-                </Link>
+              <li key={playlist.id} className="card min-w-0">
+                <FoundPlaylist playlist={playlist} holds={holds} />
               </li>
             ))}
           </ul>
         </Group>
       ) : null}
       <Group level="section" surface="bare" title={t('found.inExplore')}>
-        <button
-          type="button"
-          onClick={() => show({ ...FRESH, view: 'explore', q: query })}
-          className={`${ROW} text-left lg:w-[calc((100%-1.5rem)/3)]`}
-        >
-          <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate text-base font-semibold">
-            {t('found.searchExplore', { query })}
-          </span>
-          <OpensPageChevron />
-        </button>
+        <Group className="lg:w-[calc((100%-1.5rem)/3)]">
+          <Row
+            opens
+            icon={Search}
+            title={t('found.searchExplore', { query })}
+            onClick={() => show({ ...FRESH, view: 'explore', q: query })}
+          />
+        </Group>
       </Group>
     </div>
   )

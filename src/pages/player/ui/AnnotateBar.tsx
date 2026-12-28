@@ -1,25 +1,22 @@
-import { BreathMarkIcon } from '@piano/ui/music'
+import { BreathMarkIcon, MusicSign } from '@piano/ui/music'
 import { Check, Circle, Eraser } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, Toolbar, ToolSeparator } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { Input } from '@piano/ui/primitives/input'
+import { Choice, TextField, Toolbar, ToolSeparator, Button } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
-import { SmuflGlyph } from '@piano/ui/smufl'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
 const FINGERS = [1, 2, 3, 4, 5] as const
 type Choice = readonly [string | number, Annotation]
 
-const FACE: Readonly<Record<AnnotationKind, ReactNode>> = {
-  text: 'Aa',
-  fingering: '1–5',
-  dynamic: 'mf',
+const FACE: Readonly<Record<AnnotationKind, ReactElement>> = {
+  text: <span>Aa</span>,
+  fingering: <span>1–5</span>,
+  dynamic: <i className="font-score">mf</i>,
   breath: <BreathMarkIcon aria-hidden className="size-6" />,
-  pause: <SmuflGlyph names="fermataAbove" em={24} cell={24} />,
+  pause: <MusicSign sign="fermataAbove" em={24} cell={24} />,
   circle: <Circle aria-hidden className="size-5" />,
 }
 
@@ -44,7 +41,7 @@ export function AnnotateBar({
   const [text, setText] = useState('')
   const [open, setOpen] = useState<AnnotationKind | null>(null)
   const barRef = useRef<HTMLDivElement>(null)
-  const textRef = useRef<HTMLInputElement>(null)
+  const textRef = useRef<HTMLElement>(null)
   const mark = (made: Annotation) => {
     onMark(made)
     setOpen(null)
@@ -52,16 +49,8 @@ export function AnnotateBar({
   const chooser = (kind: 'text' | 'fingering' | 'dynamic') => (
     <Popover open={open === kind} onOpenChange={(next) => setOpen(next ? kind : null)}>
       <PopoverTrigger
-        render={
-          <Button
-            variant="tool"
-            aria-label={t(`annotate.kind.${kind}`)}
-            title={t(`annotate.kind.${kind}`)}
-          />
-        }
-      >
-        {kind === 'dynamic' ? <i className="font-score">{FACE.dynamic}</i> : FACE[kind]}
-      </PopoverTrigger>
+        render={<Button tone="ghost" label={t(`annotate.kind.${kind}`)} icon={FACE[kind]} />}
+      />
       <PopoverContent
         anchor={barRef}
         sideOffset={8}
@@ -79,12 +68,15 @@ export function AnnotateBar({
               setText('')
             }}
           >
-            <Input
-              ref={textRef}
-              aria-label={t('annotate.kind.text')}
+            <TextField
+              ref={(field) => {
+                textRef.current = field
+              }}
+              label={t('annotate.kind.text')}
+              labelHidden
               value={text}
               maxLength={ANNOTATION_TEXT_MAX}
-              onChange={(event) => setText(event.target.value)}
+              onChange={setText}
             />
             <Button type="submit">{t('annotate.add')}</Button>
           </form>
@@ -95,8 +87,8 @@ export function AnnotateBar({
               : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
             ).map(([value, made]) => (
               <Button
+                tone="outline"
                 key={value}
-                variant="outline"
                 className="min-w-11 rounded-control"
                 onClick={() => mark(made)}
               >
@@ -132,28 +124,21 @@ export function AnnotateBar({
         {chooser('dynamic')}
         {(['breath', 'pause', 'circle'] as const).map((kind) => (
           <Button
+            tone="ghost"
             key={kind}
-            variant="tool"
-            size="icon"
-            aria-label={t(`annotate.kind.${kind}`)}
-            title={t(`annotate.kind.${kind}`)}
             onClick={() => mark({ at, staff, kind })}
-          >
-            {FACE[kind]}
-          </Button>
+            label={t(`annotate.kind.${kind}`)}
+            icon={FACE[kind]}
+          />
         ))}
         <ToolSeparator />
         <Button
-          variant="tool"
-          size="icon"
-          aria-label={t('annotate.clear')}
-          title={t('annotate.clear')}
+          tone="ghost"
           onClick={() => onClear(at, staff)}
-        >
-          <Eraser aria-hidden />
-        </Button>
-        <Button variant="tool" onClick={onDone}>
-          <Check data-icon="inline-start" />
+          label={t('annotate.clear')}
+          icon={Eraser}
+        />
+        <Button tone="ghost" onClick={onDone} icon={Check}>
           {t('annotate.done')}
         </Button>
       </Toolbar>

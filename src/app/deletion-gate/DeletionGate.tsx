@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
 import { dateSaid } from '@/shared/lib'
-import { Problem } from '@piano/ui'
+import { FieldError } from '@piano/ui'
 
 export function DeletionGate() {
   const { t } = useTranslation('settings')
@@ -47,7 +47,7 @@ export function DeletionGate() {
           <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deletionGate.body', { date })}</AlertDialogDescription>
         </AlertDialogHeader>
-        {keeping === 'failed' ? <Problem>{t('deletionGate.failed')}</Problem> : null}
+        {keeping === 'failed' ? <FieldError>{t('deletionGate.failed')}</FieldError> : null}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => void auth.signOut()}>
             {t('deletionGate.signOut')}

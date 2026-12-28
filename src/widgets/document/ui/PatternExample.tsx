@@ -8,7 +8,7 @@ import { entryTitles, type Piece } from '@/entities/piece'
 
 import { localText } from '@/shared/i18n'
 import { usePlayback } from '@/shared/lib/services'
-import { ButtonLink, PlayButton } from '@piano/ui'
+import { Button, PlayButton } from '@piano/ui'
 import { patternOpening } from '../model/pattern-example'
 
 export function PatternExample({
@@ -46,12 +46,12 @@ export function PatternExample({
             })
           }
         />
-        <ButtonLink
-          variant="outline"
+        <Button
+          tone="outline"
           render={<Link to="/play/$pieceId" params={{ pieceId: piece.id }} search={{ pattern }} />}
         >
           {t('learn:example.openInPlayer')}
-        </ButtonLink>
+        </Button>
       </div>
     </article>
   )

@@ -108,7 +108,7 @@ export { TypingSwitch } from './ui/TypingSwitch'
 export { LiveHands } from './ui/LiveHands'
 export { LiveKeyboard } from './ui/LiveKeyboard'
 export { ExampleKeyboard } from './ui/ExampleKeyboard'
-export { PianoKeysSettings, PianoSheet, type PianoKeysShown } from './ui/PianoSheet'
+export { KeyboardSettings, PianoKeysSettings, type PianoKeysShown } from './ui/KeyboardSettings'
 
 export { type LiveGraph } from './live-graph'
 

@@ -1,5 +1,5 @@
-import { HandsPicture, usePlayKey } from '@piano/ui/music'
-import { ChevronDown, Play, Square } from 'lucide-react'
+import { OptionPicture, usePlayKey } from '@piano/ui/music'
+import { ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -10,15 +10,7 @@ import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar, HANDS } from '@piano/music'
 import { chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
-import {
-  ActionMenu,
-  type MenuAction,
-  sayUndo,
-  ActionBar,
-  ActionBarButton,
-  ActionBarPlay,
-} from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ActionMenu, type MenuAction, sayUndo, ActionBar, Button, PlayButton } from '@piano/ui'
 import {
   addedChord,
   changedChord,
@@ -41,7 +33,6 @@ import { ChordStaff } from './ChordStaff'
 import { ChordStage } from './ChordStage'
 import { NextChordSheet } from './NextChordSheet'
 import { staffKey } from '../model/next-chords'
-import { VoicingPicture } from './VoicingPicture'
 
 export function ChordExplorer({
   chord,
@@ -210,7 +201,7 @@ export function ChordExplorer({
       <ActionMenu
         label={t('practice:chords.voicing.label')}
         button={
-          <Button variant="outline">
+          <Button tone="outline">
             <span className="text-muted-foreground max-xl:sr-only">
               {t('practice:chords.voicing.label')}
             </span>
@@ -225,7 +216,7 @@ export function ChordExplorer({
         <ActionMenu
           label={t('practice:hands')}
           button={
-            <Button variant="outline">
+            <Button tone="outline">
               {t(`common:hands.${handsShown}`)}
               <ChevronDown aria-hidden />
             </Button>
@@ -234,34 +225,13 @@ export function ChordExplorer({
           actions={handWays}
         />
       ) : null}
-      <div className="flex">
-        <Button
-          aria-pressed={playing}
-          onClick={() => sound(playAs)}
-          className="rounded-r-none pe-3"
-        >
-          {playing ? (
-            <Square aria-hidden className="fill-current" />
-          ) : (
-            <Play aria-hidden className="fill-current" />
-          )}
-          {playing ? t('common:stop') : playLabel}
-        </Button>
-        <ActionMenu
-          label={t('practice:chords.playAs.label')}
-          button={
-            <Button
-              size="icon"
-              aria-label={t('practice:chords.playAs.label')}
-              className="w-9 rounded-l-none border-s border-s-current/20"
-            >
-              <ChevronDown aria-hidden />
-            </Button>
-          }
-          align="end"
-          actions={playWays}
-        />
-      </div>
+      <PlayButton
+        labelled
+        label={playLabel}
+        playing={playing}
+        onPlay={() => sound(playAs)}
+        menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
+      />
     </div>
   )
 
@@ -308,31 +278,33 @@ export function ChordExplorer({
           <ActionMenu
             label={t('practice:chords.voicing.label')}
             button={
-              <ActionBarButton
+              <Button
                 label={t('practice:chords.voicing.labelled', {
                   voicing: voicingName(chord.voicing),
                 })}
-                caption={t('practice:chords.voicing.label')}
-                picture={<VoicingPicture placed={placed} />}
-              />
+                icon={<OptionPicture of={{ voicing: placed }} />}
+              >
+                {t('practice:chords.voicing.label')}
+              </Button>
             }
             actions={voicings}
           />
-          <ActionBarPlay
+          <PlayButton
             label={playLabel}
-            playing={playback.playing === playAs}
+            playing={playing}
             onPlay={() => sound(playAs)}
             menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
           />
           <ActionMenu
             label={t('practice:hands')}
             button={
-              <ActionBarButton
+              <Button
                 label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
-                caption={t('practice:hands')}
-                picture={<HandsPicture hands={handsShown} />}
+                icon={<OptionPicture of={handsShown} />}
                 disabled={!handsChoice}
-              />
+              >
+                {t('practice:hands')}
+              </Button>
             }
             align="end"
             actions={handWays}

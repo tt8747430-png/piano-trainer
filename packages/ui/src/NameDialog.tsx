@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react'
 import { AdaptiveDialog } from './AdaptiveDialog'
+import type { ButtonIcon } from './Button'
 import { TextField } from './TextField'
 
 export function NameDialog({
@@ -12,14 +13,11 @@ export function NameDialog({
   maxLength,
   placeholder,
   submitLabel,
-  busyLabel,
   icon,
   ready = true,
   busy = false,
   error,
   onSubmit,
-  hint,
-  lead,
   children,
 }: {
   open: boolean
@@ -31,14 +29,11 @@ export function NameDialog({
   maxLength?: number
   placeholder?: string
   submitLabel: string
-  busyLabel?: string
-  icon?: ReactNode
+  icon?: ButtonIcon
   ready?: boolean
   busy?: boolean
   error?: string | null
   onSubmit: () => void
-  hint?: string
-  lead?: ReactNode
   children?: ReactNode
 }) {
   const nameId = useId()
@@ -47,9 +42,8 @@ export function NameDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      initialFocus={() => document.getElementById(nameId) ?? true}
       submit={{
-        label: busy && busyLabel ? busyLabel : submitLabel,
+        label: submitLabel,
         onSubmit,
         icon,
         disabled: name.trim() === '' || !ready,
@@ -57,7 +51,6 @@ export function NameDialog({
         error,
       }}
     >
-      {lead}
       <TextField
         holds="name"
         id={nameId}
@@ -68,7 +61,6 @@ export function NameDialog({
         onChange={onName}
         onFocus={(event) => event.currentTarget.select()}
       />
-      {hint ? <p className="-mt-2 text-sm text-muted-foreground">{hint}</p> : null}
       {children}
     </AdaptiveDialog>
   )

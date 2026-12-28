@@ -1,4 +1,4 @@
-import { ChordSymbol, LoopGrip } from '@piano/ui/music'
+import { ChordSymbol, LoopHandle } from '@piano/ui/music'
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
 import {
@@ -127,7 +127,7 @@ export function BeatStrip({
                 )
               })}
               {loop && onLoop && played === loop.first ? (
-                <LoopGrip
+                <LoopHandle
                   pointerOnly
                   end="start"
                   bar={loop.first}
@@ -141,7 +141,7 @@ export function BeatStrip({
                 />
               ) : null}
               {loop && onLoop && played === loop.last ? (
-                <LoopGrip
+                <LoopHandle
                   pointerOnly
                   end="end"
                   bar={loop.last}

@@ -19,14 +19,7 @@ import { Glossed, glossedTexts } from './glossary-words-context'
 import { LessonBlock, StyledBlock } from './LessonBlock'
 import { SectionHeading, Takeaway } from './SectionParts'
 import { QuestionBlock } from './QuestionBlock'
-import {
-  ButtonLink,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  ActionBar,
-  ActionBarButton,
-} from '@piano/ui'
+import { Button, Row, Sheet, SheetContent, SheetTrigger, ActionBar } from '@piano/ui'
 
 const sectionId = (index: number) => `section-${index + 1}`
 
@@ -78,18 +71,15 @@ function SectionLinks({
 
 function UpRow({ up, onGo }: { up: UpLink; onGo: () => void }) {
   return (
-    <ButtonLink
-      variant="ghost"
-      onClick={onGo}
-      className="h-auto min-h-12 justify-start gap-3 rounded-control px-2 py-2 text-left whitespace-normal"
+    <Row
+      as="link"
+      icon={CornerLeftUp}
+      title={up.title}
+      detail={up.label}
+      opens={false}
+      press={{ onClick: onGo }}
       render={up.link}
-    >
-      <CornerLeftUp aria-hidden className="size-5 shrink-0 text-muted-foreground" />
-      <span className="flex min-w-0 flex-col">
-        <span className="text-xs font-medium text-muted-foreground">{up.label}</span>
-        <span className="font-semibold text-pretty">{up.title}</span>
-      </span>
-    </ButtonLink>
+    />
   )
 }
 
@@ -120,12 +110,13 @@ function LessonBar({
       <Sheet laptop="popover" side="bottom" width="w-130" open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
-            <ActionBarButton
+            <Button
               label={`${t('sectionOf', { at: at + 1, of })}. ${sectionName(lesson, at, locale)}`}
-              caption={sectionName(lesson, at, locale)}
-              picture={`${at + 1}/${of}`}
+              icon={<>{`${at + 1}/${of}`}</>}
               aria-haspopup="dialog"
-            />
+            >
+              {sectionName(lesson, at, locale)}
+            </Button>
           }
         />
         <SheetContent title={t('contents')} footer={<UpRow up={up} onGo={() => setOpen(false)} />}>
@@ -134,13 +125,14 @@ function LessonBar({
           </nav>
         </SheetContent>
       </Sheet>
-      <ActionBarButton
-        emphasis="main"
-        label={onward.label}
+      <Button
+        tone="primary"
         {...(onward.ahead ? { icon: ChevronRight } : {})}
         render={onward.link}
         onClick={onward.onGo}
-      />
+      >
+        {onward.label}
+      </Button>
     </ActionBar>
   )
 }

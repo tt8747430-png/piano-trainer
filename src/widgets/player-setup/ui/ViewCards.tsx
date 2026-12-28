@@ -142,7 +142,7 @@ export function ViewCards({
               'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left',
               laptop ? 'text-sm/5' : 'text-base/5',
               on
-                ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
+                ? 'bg-chosen font-semibold text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
                 : 'font-medium line-in',
               reason !== undefined && 'cursor-not-allowed opacity-50',
             )}

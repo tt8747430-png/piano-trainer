@@ -1,10 +1,16 @@
 import { useKeyName } from '@piano/ui/lib'
-import { ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { partsFromParams, qualityParams } from '@/shared/lib'
-import { buildChord, noteFromParam, printedSymbol, writtenSymbol } from '@piano/music'
-import { Choice, PickerList, Sheet, SheetContent } from '@piano/ui'
+import {
+  buildChord,
+  noteFromParam,
+  printedSymbol,
+  writtenSymbol,
+  type ChordQuality,
+} from '@piano/music'
+import { BackButton, Button, Choice, Group, Picker, Row, Sheet, SheetContent } from '@piano/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
 import { NEXT_WAYS, nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
@@ -40,6 +46,9 @@ export function NextChordSheet({
   const parallel = keyName({ ...home, minor: !home.minor })
   const types = useChordTypes(noteFromParam(view.root))
   const what = (each: NextChord) => each.numeral ?? t(`chords.next.moves.${each.move ?? 1}`)
+  const heading = changing
+    ? t('chords.next.change', { chord: symbolOf(changing) })
+    : t('chords.next.title')
   const close = (next: boolean) => {
     if (!next) setAll(false)
     onOpenChange(next)
@@ -47,32 +56,20 @@ export function NextChordSheet({
   return (
     <Sheet laptop="popover" width="w-100" open={open} onOpenChange={close}>
       <SheetContent
-        title={
-          changing ? t('chords.next.change', { chord: symbolOf(changing) }) : t('chords.next.title')
-        }
+        title={all ? t('chords.next.all') : heading}
+        {...(all ? { back: <BackButton label={heading} onClick={() => setAll(false)} /> } : {})}
       >
         {all ? (
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={() => setAll(false)}
-              className="-ms-2 flex min-h-11 items-center gap-1 self-start rounded-control px-2 text-base font-semibold text-link"
-            >
-              <ChevronLeft aria-hidden className="size-5" />
-              {changing
-                ? t('chords.next.change', { chord: symbolOf(changing) })
-                : t('chords.next.title')}
-            </button>
-            <PickerList
-              label={t('chords.next.all')}
-              groups={types}
-              chosen={() => false}
-              onChoose={(quality) => {
-                setAll(false)
-                onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
-              }}
-            />
-          </div>
+          <Picker<ChordQuality>
+            look="list"
+            label={t('chords.next.all')}
+            value={null}
+            groups={types}
+            onChange={(quality) => {
+              setAll(false)
+              onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
+            }}
+          />
         ) : (
           <div className="flex flex-col gap-3">
             <Choice
@@ -100,13 +97,12 @@ export function NextChordSheet({
                       ? t('chords.next.allBorrowed', { key: parallel })
                       : t('chords.next.allMoves')}
                 </p>
-                <button
-                  type="button"
+                <Button
+                  tone="quiet"
                   onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
-                  className="h-11 rounded-control bg-muted px-4.5 text-sm font-semibold text-foreground"
                 >
                   {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}
-                </button>
+                </Button>
               </div>
             ) : (
               <div
@@ -117,45 +113,40 @@ export function NextChordSheet({
                 {offered.map((each) => {
                   const symbol = symbolOf(each.step)
                   return (
-                    <button
+                    <Button
                       key={symbol}
-                      type="button"
-                      aria-label={t(changing ? 'chords.next.changeTo' : 'chords.next.addThis', {
+                      tone="outline"
+                      label={t(changing ? 'chords.next.changeTo' : 'chords.next.addThis', {
                         chord: symbol,
                         what: what(each),
                       })}
                       onClick={() => onPick(each.step)}
-                      className="flex h-full flex-col items-center justify-center gap-0.5 card text-foreground"
+                      className="h-full flex-col gap-0"
                     >
                       <span
-                        className={`font-bold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
+                        className={`font-semibold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
                       >
                         {symbol}
                       </span>
-                      <span className="text-sm text-muted-foreground">{what(each)}</span>
-                    </button>
+                      <span className="text-sm font-normal text-muted-foreground">
+                        {what(each)}
+                      </span>
+                    </Button>
                   )
                 })}
               </div>
             )}
-            <button
-              type="button"
-              onClick={() => setAll(true)}
-              className="flex min-h-12 items-center justify-between gap-3 card px-4 text-base text-foreground"
-            >
-              {t('chords.next.all')}
-              <ChevronRight aria-hidden className="size-4.5 text-muted-foreground" />
-            </button>
-            {changing && steps.length > 1 ? (
-              <button
-                type="button"
-                onClick={onRemove}
-                className="flex h-12 items-center gap-2.5 card px-4 text-base font-semibold text-destructive"
-              >
-                <Trash2 aria-hidden className="size-5" />
-                {t('chords.next.remove', { chord: symbolOf(changing) })}
-              </button>
-            ) : null}
+            <Group>
+              <Row title={t('chords.next.all')} opens onClick={() => setAll(true)} />
+              {changing && steps.length > 1 ? (
+                <Row
+                  tone="danger"
+                  icon={Trash2}
+                  title={t('chords.next.remove', { chord: symbolOf(changing) })}
+                  onClick={onRemove}
+                />
+              ) : null}
+            </Group>
           </div>
         )}
       </SheetContent>

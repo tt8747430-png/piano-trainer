@@ -1,9 +1,10 @@
-import { SongPreviewSkeleton } from '@piano/ui/music'
+import { Bookmark } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { Avatar, Skeleton, SavesCount } from '@piano/ui'
+import { Avatar, Badge, Skeleton } from '@piano/ui'
 import { useAuthorName } from '@/widgets/collection'
+import { SongPreview } from '@/widgets/score-view'
 
 export function Byline({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')
@@ -17,8 +18,10 @@ export function Byline({ entry }: { entry: PublicEntry }) {
           {author}
         </span>
       </span>
-      <span className="ml-auto flex shrink-0 items-center gap-3 text-sm font-semibold text-muted-foreground">
-        <SavesCount count={entry.saves} label={t('explore.saves', { count: entry.saves })} />
+      <span className="ml-auto flex shrink-0">
+        <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
+          {entry.saves}
+        </Badge>
       </span>
     </div>
   )
@@ -56,7 +59,7 @@ export function ReadingItem({ label }: { label: string }) {
         <Skeleton className="h-4 w-44 rounded-full" />
         <Skeleton className="h-12 rounded-control" />
       </div>
-      <SongPreviewSkeleton />
+      <SongPreview song={undefined} />
     </div>
   )
 }

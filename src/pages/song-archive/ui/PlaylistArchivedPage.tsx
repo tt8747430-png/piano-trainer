@@ -3,7 +3,7 @@ import { RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { playlistArchive, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useLibraryActs } from '@/features/manage-items'
-import { ButtonLink, BackButton, PageFailure } from '@piano/ui'
+import { BackButton, PageFailure, Button } from '@piano/ui'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -17,7 +17,7 @@ export function PlaylistArchivedPage() {
   if (!playlist)
     return (
       <PageFailure kind="missing">
-        <ButtonLink render={<Link to="/songs" />}>{t('title')}</ButtonLink>
+        <Button render={<Link to="/songs" />}>{t('title')}</Button>
       </PageFailure>
     )
   const songs = playlistArchive(layout, playlist.id)

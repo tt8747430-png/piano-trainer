@@ -37,7 +37,7 @@ import {
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
 import {
   AREA_HOOK,
-  ResizeGrip,
+  ResizeHandle,
   Sheet,
   SheetContent,
   Toolbar,
@@ -408,7 +408,7 @@ function EditorScreen({
               {rail ? (
                 <>
                   {keysFolded ? null : (
-                    <ResizeGrip
+                    <ResizeHandle
                       orientation="horizontal"
                       label={t('editor:resize.keys')}
                       value={keysHeight}

@@ -15,9 +15,9 @@ import {
   Sheet,
   SheetContent,
   TextField,
+  Button,
 } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
-import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -95,9 +95,8 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
     <SettingsScreen
       title={t('editProfile.title')}
       actions={
-        <Button type="submit" form={FORM} variant="outline" disabled={!ready}>
-          {saving ? <Spinner data-icon="inline-start" /> : null}
-          {saving ? t('editProfile.saving') : t('editProfile.save')}
+        <Button tone="outline" type="submit" form={FORM} disabled={!ready} waiting={saving}>
+          {t('editProfile.save')}
         </Button>
       }
     >
@@ -113,12 +112,12 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
         <div className="flex flex-col items-center gap-3">
           <Avatar name={name || null} picture={profile.avatar} size="hero" />
           <Button
+            tone="outline"
             type="button"
-            variant="outline"
             disabled={readOnly}
             onClick={() => setPhoto(true)}
+            icon={Camera}
           >
-            <Camera data-icon="inline-start" aria-hidden />
             {t('editProfile.changePhoto')}
           </Button>
           {readOnly ? (

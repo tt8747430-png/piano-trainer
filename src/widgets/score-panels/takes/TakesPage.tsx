@@ -5,15 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { flipped } from '@/shared/lib'
 import { useMediaQuery, LAPTOP } from '@piano/ui/lib'
-import {
-  sayUndo,
-  BackButton,
-  ScreenHeader,
-  ActionBar,
-  ActionBarButton,
-  ActionBarHost,
-} from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { sayUndo, BackButton, ScreenHeader, ActionBar, ActionBarHost, Button } from '@piano/ui'
 import { useScoreEditorContext, TAKES_PAGE } from '@/features/edit-score'
 import { TakeList } from './TakeList'
 import { RecordReview } from './RecordReview'
@@ -77,7 +69,7 @@ export function TakesPage() {
             }
             tools={
               (!writing || laptop) && list.length > 0 ? (
-                <Button variant="bar" onClick={() => setPicked(selecting ? null : new Set())}>
+                <Button tone="outline" onClick={() => setPicked(selecting ? null : new Set())}>
                   {t(selecting ? 'recorder.cancel' : 'recorder.select')}
                 </Button>
               ) : undefined
@@ -112,17 +104,12 @@ export function TakesPage() {
               ) : null}
               {selecting ? (
                 <ActionBar label={title} purpose="selection">
-                  <ActionBarButton
-                    label={t(chosen.length > 0 ? 'recorder.download' : 'recorder.downloadAll')}
-                    icon={Download}
-                    onClick={download}
-                  />
-                  <ActionBarButton
-                    label={t(chosen.length > 0 ? 'recorder.delete' : 'recorder.deleteAll')}
-                    icon={Trash2}
-                    destructive
-                    onClick={remove}
-                  />
+                  <Button icon={Download} onClick={download}>
+                    {t(chosen.length > 0 ? 'recorder.download' : 'recorder.downloadAll')}
+                  </Button>
+                  <Button icon={Trash2} tone="destructive" onClick={remove}>
+                    {t(chosen.length > 0 ? 'recorder.delete' : 'recorder.deleteAll')}
+                  </Button>
                 </ActionBar>
               ) : null}
             </div>

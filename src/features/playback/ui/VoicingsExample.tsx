@@ -1,9 +1,8 @@
-import { PlayableExample } from '@piano/ui/music'
-import { ChordButton, NO_KEYS, type ShownKeys } from '@piano/ui/music'
+import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
-import { useEffect, useEffectEvent, useMemo } from 'react'
+import { useEffect, useEffectEvent, useMemo, Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseChordSymbol, type Key, type Midi } from '@piano/music'
+import { parseChordSymbol, type Key, type Midi, printedSymbol } from '@piano/music'
 import {
   chordSounds,
   voicingKeys,
@@ -20,6 +19,49 @@ import { TappableLines } from './TappableLines'
 import { ROW_TEMPO } from '../model/example-sounds'
 
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
+
+function VoicingFace({
+  symbol,
+  numeral,
+  detail,
+}: {
+  symbol: string
+  numeral: string | undefined
+  detail: string | undefined
+}) {
+  return (
+    <>
+      <span
+        className={cn(
+          'max-w-full leading-tight font-semibold whitespace-normal wrap-anywhere',
+          symbol.length > 7 ? 'text-base' : symbol.length > 5 ? 'text-lg' : 'text-xl',
+        )}
+      >
+        {printedSymbol(symbol)
+          .split(/(?=\()/)
+          .map((part, at) => (
+            <Fragment key={at}>
+              {at > 0 ? <wbr /> : null}
+              {part}
+            </Fragment>
+          ))}
+      </span>
+      {numeral ? (
+        <span className="max-w-full text-sm text-balance text-muted-foreground in-aria-pressed:text-current">
+          {printedSymbol(numeral)}
+        </span>
+      ) : null}
+      {detail ? (
+        <span
+          data-detail=""
+          className="max-w-full text-xs text-balance text-muted-foreground in-aria-pressed:text-current"
+        >
+          {detail}
+        </span>
+      ) : null}
+    </>
+  )
+}
 
 export function VoicingsExample({
   voicings,
@@ -73,32 +115,39 @@ export function VoicingsExample({
       >
         {voicings.map(({ symbol, caption, degrees }, place) => (
           <li key={`${place} ${symbol}`} className="grid">
-            <ChordButton
-              symbol={symbol}
-              numeral={caption}
-              detail={degrees?.replace(EMPTY_HAND, '')}
+            <PlayButton
+              label={[symbol, caption]
+                .filter(Boolean)
+                .map((each) => printedSymbol(each ?? ''))
+                .join(' ')}
               playing={playback.playing === place}
-              onClick={() => {
+              className="min-h-16 px-1"
+              onPlay={() => {
                 const own = keys[place] ?? []
                 onShow(shownAt(place))
                 playback.toggle(place, () => chordSounds(own, { arpeggio: false }))
               }}
-            />
+            >
+              <VoicingFace
+                symbol={symbol}
+                numeral={caption}
+                detail={degrees?.replace(EMPTY_HAND, '')}
+              />
+            </PlayButton>
           </li>
         ))}
       </ul>
-      <PlayableExample
-        play={
-          <PlayButton label={t('play')} playing={playback.playing === 'row'} onPlay={playRow} />
-        }
-      >
-        <TappableLines
-          lines={lines}
-          voices={satb ? VOICES : undefined}
-          shownAt={shownAt}
-          onShow={onShow}
-        />
-      </PlayableExample>
+      <div className="flex items-center gap-3">
+        <div className="min-w-0 flex-1 lg:flex-initial">
+          <TappableLines
+            lines={lines}
+            voices={satb ? VOICES : undefined}
+            shownAt={shownAt}
+            onShow={onShow}
+          />
+        </div>
+        <PlayButton label={t('play')} playing={playback.playing === 'row'} onPlay={playRow} />
+      </div>
     </div>
   )
 }

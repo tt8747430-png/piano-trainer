@@ -5,8 +5,7 @@ import type { DiagramChord } from '@/features/playback'
 import { printedSymbol } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { PlayButton, Sheet, SheetContent } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { PlayButton, Sheet, SheetContent, Button } from '@piano/ui'
 import { ChordLearning, type ChordLearn } from './ChordLearning'
 import { DiagramInversionField } from './DiagramInversionField'
 
@@ -32,8 +31,8 @@ export function ChordDetailsSheet({
         footer={
           <div className="flex gap-3">
             <Button
-              size="lg"
-              variant="outline"
+              size="large"
+              tone="outline"
               className="flex-1"
               onClick={() => onOpenChange(false)}
             >

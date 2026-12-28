@@ -1,12 +1,5 @@
 import { PAGE, paginate } from '@piano/ui/lib'
-import {
-  endTextHeight,
-  ScoreCredits,
-  pageHeadRoom,
-  ScoreEndText,
-  ScorePaper,
-  ScoreTitle,
-} from '@piano/ui/music'
+import { endTextHeight, ScoreCredits, pageHeadRoom, ScorePaper, ScoreTitle } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import type { SheetHeader } from '@/entities/piece'
 import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
@@ -53,7 +46,7 @@ export function SheetPages({
     (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
   const shown = (item: PageItem) =>
-    item.kind === 'system' ? drawSystem(item.system) : <ScoreEndText text={item.text} />
+    item.kind === 'system' ? drawSystem(item.system) : <ScoreCredits place="end" text={item.text} />
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex((page) => page.items.length > 0)
   const heading =

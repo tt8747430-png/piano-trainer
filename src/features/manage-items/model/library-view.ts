@@ -4,7 +4,6 @@ import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
 import { queryMatcher } from '@piano/ui/lib'
 import type { RowAction } from '@piano/ui'
-import type { GroupWord } from './library-words'
 
 export const PRACTICE_SORTS = ['group', 'name', 'level'] as const
 type PracticeSort = (typeof PRACTICE_SORTS)[number]
@@ -237,14 +236,3 @@ export function libraryShown(
     },
   }
 }
-
-export const libraryFiltersOn = (
-  view: PracticeLibraryView,
-  groups: readonly LibraryGroup[],
-  groupWord: GroupWord,
-): number =>
-  Number(view.stage !== 'any') +
-  Number(view.mode !== 'any') +
-  Number(view.texture !== 'any') +
-  Number(view.feel !== 'any') +
-  Number(groupWord === 'style' && groups.some((group) => group.id === view.place))

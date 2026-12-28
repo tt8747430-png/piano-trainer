@@ -10,7 +10,7 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { note } from '@piano/music'
-import { IconButton } from '@piano/ui'
+import { Button } from '@piano/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -20,7 +20,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
 
 const MOST = 12
 
@@ -66,7 +65,8 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
                 onChange={(to) => set(at, { ...map, to })}
               />
               {maps.length > 1 ? (
-                <IconButton
+                <Button
+                  tone="ghost"
                   label={t('mapPitches.remove', { from: spell(map.from) })}
                   icon={X}
                   className="ml-auto"
@@ -78,11 +78,11 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
         </ul>
         {maps.length < MOST ? (
           <Button
-            variant="ghost"
+            tone="ghost"
+            icon={Plus}
             className="self-start"
             onClick={() => setMaps((all) => [...all, { from: note('C'), to: note('C') }])}
           >
-            <Plus aria-hidden />
             {t('mapPitches.add')}
           </Button>
         ) : null}

@@ -1,19 +1,11 @@
-import {
-  CodeBlock,
-  ControlRow,
-  ExampleFrame,
-  OptionPicker,
-  SearchTrigger,
-  SideNav,
-} from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { CodeBlock, ControlRow, ExampleFrame, SearchTrigger, SideNav, Button } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { written } from '../../model/code-of'
-import { Live, Show, Specimen } from '../Specimen'
+import { Show, Specimen } from '../Specimen'
 
-const CODE = '<Button variant="outline">Listen</Button>'
+const CODE = '<Button tone="outline">Listen</Button>'
 const nothing = () => undefined
 
 const link = written(
@@ -37,7 +29,7 @@ export function Docs() {
       <Specimen name="ExampleFrame">
         <Show wide>
           <ExampleFrame title={t('words.listen')} code={CODE}>
-            <Button variant="outline">{t('words.listen')}</Button>
+            <Button tone="outline">{t('words.listen')}</Button>
           </ExampleFrame>
         </Show>
       </Specimen>
@@ -53,21 +45,6 @@ export function Docs() {
             )}
           </ControlRow>
         </Show>
-      </Specimen>
-      <Specimen name="OptionPicker">
-        <Live start="easy">
-          {(value, set) => (
-            <OptionPicker
-              label={t('words.level')}
-              value={value}
-              options={[
-                { value: 'easy', label: t('words.easy') },
-                { value: 'hard', label: t('words.hard') },
-              ]}
-              onChange={set}
-            />
-          )}
-        </Live>
       </Specimen>
       <Specimen name="SideNav">
         <Show>

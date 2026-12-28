@@ -1,6 +1,5 @@
-import { ToolPage } from '@piano/ui'
+import { ToolPage, Button } from '@piano/ui'
 import { TempoStepper } from '@piano/ui/music'
-import { ActionBarButton } from '@piano/ui'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome } from '@/features/playback'
@@ -53,12 +52,9 @@ export function MetronomePage() {
         onToggle: metronome.toggle,
       }}
       before={
-        <ActionBarButton
-          label={t('practice:metronome.tap')}
-          caption={t('practice:metronome.tapShort')}
-          icon={Hand}
-          onClick={metronome.tap}
-        />
+        <Button icon={Hand} onClick={metronome.tap} label={t('practice:metronome.tap')}>
+          {t('practice:metronome.tapShort')}
+        </Button>
       }
       column={760}
       side={<MetronomeSettings metronome={metronome} />}

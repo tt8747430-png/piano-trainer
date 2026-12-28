@@ -1,5 +1,5 @@
 import type { KeyMark } from '@piano/ui/music'
-import { Square, Volume2 } from 'lucide-react'
+import { Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LiveKeyboard, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
@@ -22,8 +22,7 @@ import {
 import { cn, LAPTOP, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@piano/music'
-import { IconButton } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, PlayButton } from '@piano/ui'
 import { AnsweredChoices } from './AnsweredChoices'
 import { ANSWERS_ROW } from './answers-row'
 import { DegreeSlots } from './DegreeSlots'
@@ -34,9 +33,8 @@ import { useRoundWords } from './use-round-words'
 
 const FOOT =
   'h-12.5 min-w-0 rounded-control px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
-const QUIET = 'font-semibold text-foreground hover:bg-foreground/6 lg:-ms-4'
-const MAIN =
-  'flex-1 font-bold disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100 lg:ms-auto lg:max-w-60'
+const QUIET = 'lg:-ms-4'
+const MAIN = 'flex-1 lg:ms-auto lg:max-w-60'
 
 const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
@@ -54,7 +52,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
   const [shown, setShown] = useState(false)
   return (
     <Button
-      variant="link"
+      tone="link"
       className="min-h-11 px-2 text-sm font-semibold"
       aria-expanded={shown}
       onClick={() => setShown((was) => !was)}
@@ -243,10 +241,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               ) : null}
             </div>
             {hears ? (
-              <IconButton
-                label={trainer.hearing ? t('common:stop') : t('quiz:playAgain')}
-                icon={trainer.hearing ? Square : Volume2}
-                onClick={trainer.hear}
+              <PlayButton
+                label={t('quiz:playAgain')}
+                playing={trainer.hearing}
+                onPlay={trainer.hear}
+                icon={Volume2}
               />
             ) : seenFirst ? (
               <span
@@ -287,9 +286,9 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 {choices.map(({ value, label }) => (
                   <Button
                     key={value}
-                    variant="outline"
-                    size="lg"
-                    className="h-auto min-h-12 py-2 text-balance wrap-break-word hyphens-long-words whitespace-normal narrow-phone:px-1.5 narrow-phone:text-sm"
+                    tone="outline"
+                    wide
+                    className="wrap-break-word hyphens-long-words narrow-phone:px-1.5 narrow-phone:text-sm"
                     onClick={() => trainer.choose(value)}
                   >
                     {label}
@@ -364,11 +363,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </div>
         <div className="mx-auto flex min-h-12.5 w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
           {choosing && selected.length > 0 ? (
-            <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
+            <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
               {t('quiz:clear')}
             </Button>
           ) : !result && !card && !isChoice(question) ? (
-            <Button variant="ghost" className={cn(FOOT, QUIET)} onClick={trainer.reveal}>
+            <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.reveal}>
               {t('quiz:showAnswer')}
             </Button>
           ) : null}

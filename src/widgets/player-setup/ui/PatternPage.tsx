@@ -1,3 +1,4 @@
+import { STAGES, type Stage } from '@/entities/step'
 import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
@@ -19,13 +20,13 @@ import {
   PERSONAL,
   RECENT,
   type PracticeLibraryView,
+  PRACTICE_SORTS,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, ActiveFilterChips, Group, Row, ReservedHeight, SearchField } from '@piano/ui'
+import { Choice, Group, Row, ReservedHeight, Button, FilteredSearch, filterOf } from '@piano/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
-import { FilterButton } from './FilterButton'
 import { PatternFoldCard } from './PatternFoldCard'
 import { PatternRow } from './PatternRow'
 import { elementIn } from '@piano/ui/lib'
@@ -37,14 +38,12 @@ export function PatternPage({
   view,
   onView,
   onChoose,
-  onFilter,
 }: {
   value: PatternChoice
   fit: PatternFit
   view: PracticeLibraryView
   onView: (change: Partial<PracticeLibraryView>) => void
   onChoose: (pattern: PatternChoice) => void
-  onFilter: () => void
 }) {
   const { t } = useTranslation(['player', 'practice', 'common'])
   const repository = usePatternsRepository()
@@ -86,73 +85,88 @@ export function PatternPage({
     id === ALL
       ? t('practice:library.all')
       : (names[id] ?? groups.find((group) => group.id === id)?.name ?? id)
+  const sortName = (sort: PracticeLibraryView['sort']) =>
+    t(sort === 'group' ? 'practice:library.table.book' : `practice:library.table.${sort}`)
   const choose = (pattern: PatternChoice, id?: string) => {
     if (id) markPracticeUsed(store, 'accompaniment', id)
     onChoose(pattern)
   }
   return (
     <div ref={page} className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <SearchField
-            value={view.q}
-            onChange={(q) => onView({ q })}
-            label={t('player:patternSheet.search')}
-            surface="sheet"
-          />
-        </div>
-        <FilterButton
-          count={Number(view.stage !== 'any')}
-          sorted={view.sort !== 'group'}
-          onOpen={onFilter}
-        />
-      </div>
-      <Choice
-        look="chips"
-        label={t('practice:library.placesLabel')}
-        value={places.includes(shown.place) ? shown.place : ALL}
-        options={places.map((id) => ({ value: id, label: placeName(id) }))}
-        onChange={(place) => onView({ place })}
-      />
-      <ActiveFilterChips
-        chips={
-          view.stage === 'any'
-            ? []
-            : [
-                {
-                  id: 'stage',
-                  name: t(`common:stage.${view.stage}`),
-                  off: () => onView({ stage: 'any' }),
-                },
-              ]
+      <FilteredSearch
+        at="row"
+        search={{
+          value: view.q,
+          onChange: (q) => onView({ q }),
+          label: t('player:patternSheet.search'),
+        }}
+        filters={[
+          filterOf({
+            id: 'sort',
+            title: t('practice:library.sortBy'),
+            value: view.sort,
+            options: PRACTICE_SORTS.map((sort) => ({ value: sort, label: sortName(sort) })),
+            onChange: (sort) => onView({ sort }),
+            counts: false,
+          }),
+          filterOf<Stage | 'any'>({
+            id: 'stage',
+            title: t('practice:library.table.level'),
+            value: view.stage,
+            any: 'any',
+            options: [
+              { value: 'any', label: t('practice:library.anyLevel') },
+              ...STAGES.filter((stage) => shown.stages.includes(stage) || stage === view.stage).map(
+                (stage) => ({
+                  value: stage,
+                  label: t(`common:stage.${stage}`),
+                  count: shown.stageCounts[stage] ?? 0,
+                }),
+              ),
+            ],
+            onChange: (stage) => onView({ stage }),
+          }),
+        ]}
+        showLabel={
+          shown.items.length > 0
+            ? t('practice:library.kinds.accompaniment.show', { count: shown.items.length })
+            : t('practice:library.showNone')
         }
-      />
+        onClear={() => onView({ stage: 'any', sort: 'group' })}
+      >
+        <Choice
+          look="chips"
+          label={t('practice:library.placesLabel')}
+          value={places.includes(shown.place) ? shown.place : ALL}
+          options={places.map((id) => ({ value: id, label: placeName(id) }))}
+          onChange={(place) => onView({ place })}
+        />
+      </FilteredSearch>
       {fit.methodCodes ? (
-        <button
-          type="button"
-          aria-pressed={value === 'chart'}
-          {...CHOSEN_HOOK.when(value === 'chart')}
-          onClick={() => choose('chart')}
-          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-sm font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:font-bold"
-        >
-          {t('player:fromChart')}
-        </button>
+        <Group>
+          <Row
+            {...CHOSEN_HOOK.when(value === 'chart')}
+            aria-pressed={value === 'chart'}
+            className="aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
+            title={t('player:fromChart')}
+            onClick={() => choose('chart')}
+          />
+        </Group>
       ) : null}
       <ReservedHeight held={view.q.trim() !== ''} className="flex flex-col gap-3">
         {folds.length > 1 ? (
           <div className="mx-0.5 -mt-3 -mb-3.5 flex justify-end">
-            <button
-              type="button"
+            <Button
+              tone="link"
               onClick={() =>
                 setOpened({
                   ...opened,
                   ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
                 })
               }
-              className="min-h-11 rounded-control text-sm font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
             >
               {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
-            </button>
+            </Button>
           </div>
         ) : null}
         {folds.length === 0 ? (

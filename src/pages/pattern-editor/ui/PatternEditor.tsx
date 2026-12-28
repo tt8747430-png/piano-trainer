@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Choice, BackButton, ScreenHeader, TextField, LabelledControl } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Choice, BackButton, ScreenHeader, TextField, LabelledControl, Button } from '@piano/ui'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 const rollNotes = (sample: PatternSample): readonly RollNote[] =>
@@ -32,10 +31,10 @@ export function PatternEditor({
   const lhName = localText(figureBook().lh.get(draft.lh).name, locale)
   const acts = (
     <div className="flex w-full gap-2">
-      <Button type="button" size="lg" variant="quiet" className="flex-1" onClick={cancel}>
+      <Button tone="quiet" type="button" className="flex-1" onClick={cancel} size="large">
         {t('practice:patterns.editor.cancel')}
       </Button>
-      <Button type="submit" size="lg" className="flex-1" disabled={!savable}>
+      <Button type="submit" className="flex-1" disabled={!savable} size="large">
         {t('practice:patterns.editor.save')}
       </Button>
     </div>

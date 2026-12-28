@@ -1,4 +1,4 @@
-import { ScreenHeader, Choice, ActiveFilterChips, SearchField, BackButton } from '@piano/ui'
+import { ScreenHeader, Choice, FilteredSearch, filterOf, SearchField, BackButton } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -23,8 +23,21 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   )
   const sort = <ExploreSort home={home} feed={feed} onSort={(shelf) => show({ shelf })} />
   const byChip = home.by ? (
-    <ActiveFilterChips
-      chips={[{ id: 'by', name: t('explore.by', { name: home.by }), off: () => show({ by: '' }) }]}
+    <FilteredSearch
+      at="under"
+      filters={[
+        filterOf({
+          id: 'by',
+          title: t('explore.people'),
+          value: home.by,
+          any: '',
+          options: [{ value: home.by, label: home.by }],
+          onChange: (by) => show({ by }),
+          chip: (name) => t('explore.by', { name }),
+        }),
+      ]}
+      showLabel={t('explore.songCount', { count: feed.entries.length })}
+      onClear={() => show({ by: '' })}
     />
   ) : null
   const results = <ExploreResults home={home} feed={feed} onClear={() => show({ q: '' })} />
@@ -49,7 +62,6 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
         label: t(`explore.categories.${cat}`),
       }))}
       onChange={(cat) => show({ cat })}
-      scroll={!laptop}
     />
   )
   if (laptop)

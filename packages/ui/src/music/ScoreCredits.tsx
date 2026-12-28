@@ -192,19 +192,32 @@ function CreditsOnBothSides({
   )
 }
 
-export function ScoreCredits({
-  credits,
-  place,
-  edit,
-  empty,
-  className,
-}: {
-  credits: ScoreCreditLines | undefined
-  place: TitlePlace
-  edit?: CreditEdit | undefined
-  empty?: EmptyCredits
-  className?: string
-}) {
+function EndText({ text }: { text: string }) {
+  const style = usePageText()
+  return (
+    <p
+      data-slot="score-end-text"
+      style={style}
+      className="font-(family-name:--credits-font) text-base/[22px] wrap-break-word whitespace-pre-line text-pretty"
+    >
+      {text}
+    </p>
+  )
+}
+
+type ScoreCreditsProps =
+  | {
+      place: TitlePlace
+      credits: ScoreCreditLines | undefined
+      edit?: CreditEdit | undefined
+      empty?: EmptyCredits
+      className?: string
+    }
+  | { place: 'end'; text: string }
+
+export function ScoreCredits(props: ScoreCreditsProps) {
+  if (props.place === 'end') return <EndText text={props.text} />
+  const { credits, place, edit, empty, className } = props
   if (place === 'lines')
     return hasCredits(credits) ? (
       <CreditsInOneLine credits={credits} edit={edit} className={className} />

@@ -15,8 +15,9 @@ import {
   useDragWords,
   type MenuAction,
   type MenuItem,
+  Button,
+  TextField,
 } from '@piano/ui'
-import { Input } from '@piano/ui/primitives/input'
 
 type StaffGlyph = 'voice' | 'piano' | 'staff'
 
@@ -44,8 +45,6 @@ export interface StaffGroupHead {
 const GLYPHS = { voice: Mic, piano: KeysIcon, staff: Music } as const
 
 const BRACKETED = '-my-1 ms-6 py-1 ps-2 shadow-[inset_2px_0_0_var(--color-foreground)]'
-
-const ROUND = 'grid shrink-0 cursor-pointer place-items-center rounded-control transition-colors'
 
 function RowName({
   name,
@@ -76,17 +75,18 @@ function RowName({
     onDone()
   }
   return (
-    <Input
+    <TextField
       autoFocus
-      aria-label={t('instruments.name')}
+      label={t('instruments.name')}
+      labelHidden
       value={text}
-      onChange={(event) => setText(event.target.value)}
+      onChange={setText}
       onBlur={keep}
       onKeyDown={(event) => {
         if (event.key === 'Enter') keep()
         if (event.key === 'Escape') onDone()
       }}
-      className="h-10 min-w-0 flex-1"
+      className="flex-1"
     />
   )
 }
@@ -108,7 +108,6 @@ function RowCard({
   const solo = t('instruments.solo', { staff: row.name })
   const show = t(row.shown ? 'instruments.hide' : 'instruments.show', { staff: row.name })
   const more = t('instruments.more', { staff: row.name })
-  const size = laptop ? 'size-10' : 'size-11'
   return (
     <>
       <div
@@ -126,54 +125,18 @@ function RowCard({
           onRename={row.onRename}
           onDone={onDone}
         />
-        <button
-          type="button"
-          aria-label={solo}
-          title={solo}
-          aria-pressed={row.solo}
-          onClick={row.onSolo}
-          className={cn(
-            ROUND,
-            size,
-            row.solo
-              ? 'bg-foreground text-background'
-              : 'text-foreground hover:bg-foreground/[0.06]',
-          )}
-        >
-          <SoloIcon aria-hidden className="size-6" strokeWidth={1.6} />
-        </button>
-        <button
-          type="button"
-          aria-label={show}
-          title={show}
-          aria-pressed={row.shown}
+        <Button tone="ghost" label={solo} icon={SoloIcon} pressed={row.solo} onClick={row.onSolo} />
+        <Button
+          tone="ghost"
+          label={show}
+          icon={row.shown ? Eye : EyeOff}
           onClick={() => row.onShow(!row.shown)}
-          className={cn(
-            ROUND,
-            size,
-            'hover:bg-foreground/[0.06]',
-            row.shown ? 'text-foreground' : 'text-muted-foreground',
-          )}
-        >
-          {row.shown ? (
-            <Eye aria-hidden className="size-5.5" strokeWidth={2} />
-          ) : (
-            <EyeOff aria-hidden className="size-5.5" strokeWidth={2} />
-          )}
-        </button>
+          className={cn(!row.shown && 'text-muted-foreground')}
+        />
       </div>
       <ActionMenu
         label={more}
-        button={
-          <button
-            type="button"
-            aria-label={more}
-            title={more}
-            className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
-          >
-            <Ellipsis aria-hidden className="size-6" />
-          </button>
-        }
+        button={<Button tone="ghost" label={more} icon={Ellipsis} />}
         align="end"
         actions={[
           ...(row.onRename
@@ -239,16 +202,7 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
       </span>
       <ActionMenu
         label={more}
-        button={
-          <button
-            type="button"
-            aria-label={more}
-            title={more}
-            className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
-          >
-            <Ellipsis aria-hidden className="size-6" />
-          </button>
-        }
+        button={<Button tone="ghost" label={more} icon={Ellipsis} />}
         align="end"
         actions={group.actions}
       />
@@ -270,7 +224,6 @@ export function StaffList({
   onNew?: (() => void) | undefined
 }) {
   const { t } = useTranslation('editor')
-  const laptop = useMediaQuery(LAPTOP)
   const [renaming, setRenaming] = useState<string | null>(null)
   const movable = rows.filter((row) => row.movable)
   const fixed = rows.filter((row) => !row.movable)
@@ -336,18 +289,14 @@ export function StaffList({
         </SortableContext>
       </DndContext>
       {onNew ? (
-        <button
-          type="button"
+        <Button
+          tone="ghost"
+          icon={Plus}
           onClick={onNew}
-          className={cn(
-            'flex h-11 cursor-pointer items-center gap-2 self-start rounded-control px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
-            laptop ? 'text-sm' : 'text-base',
-            alone ? null : 'ms-6',
-          )}
+          className={cn('self-start', !alone && 'ms-6')}
         >
-          <Plus aria-hidden className="size-5" strokeWidth={2} />
           {t('instruments.new')}
-        </button>
+        </Button>
       ) : null}
     </div>
   )

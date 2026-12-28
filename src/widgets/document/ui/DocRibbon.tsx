@@ -1,4 +1,4 @@
-import { ToolButton } from '@piano/ui'
+import { Button, ToolButton } from '@piano/ui'
 import { Tabs } from '@base-ui/react/tabs'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
@@ -36,17 +36,17 @@ function RibbonTiles({ actions }: { actions: readonly MenuAction[] }) {
   return (
     <div className="grid grid-flow-col grid-rows-3 gap-x-1">
       {actions.map(({ key, icon: Icon, label, checked, onSelect }) => (
-        <button
+        <Button
           key={key}
-          type="button"
-          aria-pressed={checked}
+          tone="ghost"
+          {...(Icon ? { icon: Icon } : {})}
+          {...(checked === undefined ? {} : { pressed: checked })}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onSelect}
-          className="flex h-8 items-center gap-2 rounded-inner px-2 text-start text-sm whitespace-nowrap transition-colors duration-quick hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground pointer-coarse:h-11"
+          className="h-8 justify-start px-2 text-sm font-normal pointer-coarse:h-11"
         >
-          {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
           {label}
-        </button>
+        </Button>
       ))}
     </div>
   )

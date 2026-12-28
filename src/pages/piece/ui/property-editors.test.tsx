@@ -1,4 +1,4 @@
-import { PropertyPickerRow } from '@piano/ui'
+import { Row, Sheet } from '@piano/ui'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -17,9 +17,15 @@ function About() {
   const [about, setAbout] = useState('A slow waltz')
   return (
     <div className="pt-4">
-      <PropertyPickerRow title="About" value={about} empty="None">
+      <Sheet
+        title="About"
+        laptop="popover"
+        width="w-96"
+        align="end"
+        button={<Row opens title="About" value={about} />}
+      >
         <TextEditor label="About" initial={about} maxLength={200} multiline onSave={setAbout} />
-      </PropertyPickerRow>
+      </Sheet>
     </div>
   )
 }

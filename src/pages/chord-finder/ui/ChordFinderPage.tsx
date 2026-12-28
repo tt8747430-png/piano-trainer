@@ -1,25 +1,20 @@
-import {
-  ToolPage,
-  Group,
-  Row,
-  Sheet,
-  SheetContent,
-  ActionBarButton,
-  SettingsButton,
-} from '@piano/ui'
+import { ToolPage, Group, Row, Sheet, SheetContent, Button } from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { KeyPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
-import { Eraser, Mic, Music2 } from 'lucide-react'
+import { Eraser, Mic, Music2, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScreenKeyboard, useFoldKeys, useMicrophoneChords } from '@/features/playback'
+import {
+  ScreenKeyboard,
+  useFoldKeys,
+  useMicrophoneChords,
+  KeyboardSettings,
+} from '@/features/playback'
 import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { Button } from '@piano/ui/primitives/button'
-import { KeyboardSettingsButton } from '@/widgets/collection'
 import { scaleOverlay } from '../model/scale-overlay'
 import {
   ChordKeys,
@@ -86,11 +81,15 @@ export function ChordFinderPage() {
       title={t('practice:pages.chordFinder')}
       start
       column={880}
-      actions={<KeyboardSettingsButton screen="playing" />}
+      actions={<KeyboardSettings screen="playing" />}
       settings={
-        <SettingsButton label={t('practice:chordFinder.settings')}>
+        <Sheet
+          laptop="side"
+          title={t('practice:chordFinder.settings')}
+          button={<Button icon={Settings} label={t('practice:chordFinder.settings')} />}
+        >
           <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
-        </SettingsButton>
+        </Sheet>
       }
       keys={
         <ScreenKeyboard
@@ -116,19 +115,14 @@ export function ChordFinderPage() {
       }
       before={
         keys.length > 0 ? (
-          <ActionBarButton
-            label={t('practice:chordFinder.clear')}
-            caption={t('practice:chordFinder.clearShort')}
-            icon={Eraser}
-            onClick={finder.clear}
-          />
+          <Button icon={Eraser} onClick={finder.clear} label={t('practice:chordFinder.clear')}>
+            {t('practice:chordFinder.clearShort')}
+          </Button>
         ) : undefined
       }
       after={
         reading && opensInChords ? (
-          <ActionBarButton
-            label={t('practice:chordFinder.open')}
-            caption={t('practice:chordFinder.openShort')}
+          <Button
             icon={Music2}
             render={
               <Link
@@ -140,7 +134,10 @@ export function ChordFinderPage() {
                 }}
               />
             }
-          />
+            label={t('practice:chordFinder.open')}
+          >
+            {t('practice:chordFinder.openShort')}
+          </Button>
         ) : undefined
       }
       side={
@@ -185,12 +182,11 @@ export function ChordFinderPage() {
         />
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            variant="quiet"
-            aria-pressed={listens}
-            className="aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            tone="quiet"
             onClick={() => microphone.turn(!listens)}
+            pressed={listens}
+            icon={Mic}
           >
-            <Mic aria-hidden />
             {t(`practice:chordFinder.${listens ? 'listening' : 'listen'}`)}
           </Button>
           <KeyPicker
@@ -216,13 +212,13 @@ export function ChordFinderPage() {
         <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
           {TRY.map(([name, chord]) => (
             <li key={name} className="max-w-full">
-              <button
-                type="button"
+              <Button
+                tone="quiet"
+                className="h-auto min-h-11 max-w-full text-start whitespace-normal hyphens-long-words wrap-break-word"
                 onClick={() => change({ keys: chord })}
-                className="min-h-11 max-w-full rounded-control bg-muted px-4 py-1.5 text-start text-sm font-semibold hyphens-long-words wrap-break-word large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
               >
                 {t(`practice:chordFinder.try.${name}`)}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

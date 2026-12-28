@@ -1,7 +1,7 @@
 import { useLocale } from '@piano/ui/lib'
 import type { DocumentSection } from '@/entities/document'
 import { localText } from '@/shared/i18n'
-import { FoldSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 
 export function GuideSection({
   section,
@@ -14,20 +14,18 @@ export function GuideSection({
 }) {
   const locale = useLocale()
   return (
-    <FoldSection
-      tag="h2"
+    <Group
+      level="row"
+      surface="bare"
       title={localText(section.heading, locale)}
-      open={open}
-      onOpen={onToggle}
-      className="card overflow-hidden"
-      headClassName="min-h-14 gap-2.5 px-4 py-2 text-lg/6"
-      bodyClassName="gap-2 px-4 pb-4"
+      fold={{ open, toggle: onToggle }}
+      className="card"
     >
       {(section.steps ?? []).map((step, i) => (
         <p key={i} className="max-w-[65ch] text-base/normal text-pretty">
           {localText(step, locale)}
         </p>
       ))}
-    </FoldSection>
+    </Group>
   )
 }

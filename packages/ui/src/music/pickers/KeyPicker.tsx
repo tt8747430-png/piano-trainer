@@ -1,5 +1,5 @@
 import { useKeyName } from '../../lib/use-key-name'
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sameKey, type Key } from '@piano/music'
 import { KeySignaturePicker } from './KeySignaturePicker'
@@ -9,28 +9,42 @@ export function KeyPicker({
   value,
   onChange,
   label,
-  bare,
+  look = 'field',
+  oneMode = false,
+  atonal = false,
+  after,
   trigger,
   className,
-  oneMode = false,
 }: {
   value: Key
   onChange: (key: Key) => void
   label?: string
-  bare?: boolean
+  look?: 'field' | 'bare' | 'open'
+  oneMode?: boolean
+  atonal?: boolean
+  after?: ReactNode
   trigger?: ReactElement
   className?: string
-  oneMode?: boolean
 }) {
   const { t } = useTranslation('music')
   const name = useKeyName()
+  if (look === 'open')
+    return (
+      <KeySignaturePicker
+        value={value}
+        onChange={onChange}
+        oneMode={oneMode}
+        atonal={atonal}
+        after={after}
+      />
+    )
   const title = label ?? t('key.label')
   return (
     <Picker
       label={title}
       face={name(value)}
       spoken={name(value)}
-      look={bare ? 'bare' : 'field'}
+      look={look}
       trigger={trigger}
       wide
       className={className}
@@ -40,6 +54,8 @@ export function KeyPicker({
           <KeySignaturePicker
             value={value}
             oneMode={oneMode}
+            atonal={atonal}
+            after={after}
             onChange={(key) => {
               if (key.minor !== value.minor) {
                 onChange(key)

@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2, Play } from 'lucide-react'
+import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -15,23 +15,27 @@ import {
   type BookPattern,
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
-import { ScreenKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
-import { KeyboardSettingsButton, EntryRow } from '@/widgets/collection'
+import {
+  ScreenKeyboard,
+  useShownKeys,
+  PROGRESSION,
+  usePatternSample,
+  KeyboardSettings,
+} from '@/features/playback'
+import { EntryRow } from '@/widgets/collection'
 import { toggleHidden, useMarkPracticeUsed, usePatternFavourites } from '@/features/manage-items'
-import { Button } from '@piano/ui/primitives/button'
 import { localText } from '@/shared/i18n'
 import {
   ActionMenu,
-  ButtonLink,
   Group,
   type MenuAction,
   Row,
   sayUndo,
   BackButton,
   ScreenHeader,
-  FavouriteButton,
-  IconTile,
   PageFailure,
+  MarkButton,
+  Button,
 } from '@piano/ui'
 import { PatternBar, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
@@ -148,7 +152,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <ScreenHeader
         title={t('patterns.title')}
         back={<BackButton />}
-        settings={<KeyboardSettingsButton />}
+        settings={<KeyboardSettings />}
         more={<ActionMenu actions={more.actions} />}
       />
       {editable ? (
@@ -164,9 +168,10 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title">{name}</h2>
-              <FavouriteButton
-                pressed={favourites.list.includes(pattern.id)}
+              <MarkButton
+                mark="favourite"
                 onToggle={() => favourites.toggle(pattern.id)}
+                on={favourites.list.includes(pattern.id)}
               />
             </div>
             <p className="ms-0.5 text-sm/[normal] text-muted-foreground">
@@ -189,7 +194,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
                   <Row
                     as="link"
                     size="place"
-                    lead={<IconTile icon={Play} paint="yellow" size="medium" />}
+                    plays
                     title={entryTitles(sample.piece, locale).primary}
                     detail={t('patterns.practise')}
                     render={
@@ -210,21 +215,23 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
             />
           )}
           {pieces.length > 0 ? (
-            <section className="flex flex-col gap-2">
-              <h3 className="font-sans text-sm font-semibold text-foreground">
-                {t('patterns.usedIn')}
-              </h3>
-              <ul className="card flex flex-col p-1.5">
-                {(allUses ? pieces : pieces.slice(0, FOLDED)).map((piece) => (
-                  <EntryRow key={piece.id} entry={piece} tile={false} />
-                ))}
-              </ul>
-              {!allUses && pieces.length > FOLDED ? (
-                <Button variant="outline" className="self-start" onClick={() => setAllUses(true)}>
-                  {t('library.showAll', { count: pieces.length })}
-                </Button>
-              ) : null}
-            </section>
+            <Group
+              list
+              tag="h3"
+              title={t('patterns.usedIn')}
+              more={
+                !allUses && pieces.length > FOLDED
+                  ? {
+                      label: t('library.showAll', { count: pieces.length }),
+                      onClick: () => setAllUses(true),
+                    }
+                  : undefined
+              }
+            >
+              {(allUses ? pieces : pieces.slice(0, FOLDED)).map((piece) => (
+                <EntryRow key={piece.id} entry={piece} tile={false} />
+              ))}
+            </Group>
           ) : null}
         </div>
       </div>
@@ -254,9 +261,9 @@ export function PatternPage() {
     <PatternView key={pattern.id} pattern={pattern} />
   ) : (
     <PageFailure kind="missing">
-      <ButtonLink render={<Link to="/practice/accompaniment" />}>
+      <Button render={<Link to="/practice/accompaniment" />}>
         {t('notFound.toAccompaniment')}
-      </ButtonLink>
+      </Button>
     </PageFailure>
   )
 }

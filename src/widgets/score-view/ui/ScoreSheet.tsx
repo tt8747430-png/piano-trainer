@@ -11,12 +11,12 @@ import {
   PageCanvas,
   endTextHeight,
   pageHeadRoom,
-  ScoreEndText,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
   PhoneScorePaper,
   ScorePaper,
   type TitlePlace,
+  ScoreCredits,
 } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
@@ -255,7 +255,7 @@ export function ScoreSheet({
             <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
               {heading('phone')}
               {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet, sized)) : null}
-              {endText ? <ScoreEndText text={endText} /> : null}
+              {endText ? <ScoreCredits place="end" text={endText} /> : null}
             </div>
           </PhoneScorePaper>
         </section>
@@ -322,7 +322,7 @@ export function ScoreSheet({
                               {heading('page')}
                             </div>
                           ) : item.kind === 'end' ? (
-                            <ScoreEndText key="end" text={item.text} />
+                            <ScoreCredits place="end" key="end" text={item.text} />
                           ) : (
                             drawSystem(item.sheet, scale, true)
                           ),

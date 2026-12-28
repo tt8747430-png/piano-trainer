@@ -17,8 +17,7 @@ import { dateSaid } from '@/shared/lib'
 import { LAPTOP, useMediaQuery, useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
 import { About, Byline, Facts, ReadingItem } from './PublicItemParts'
@@ -146,21 +145,21 @@ export function PublicSongPage() {
               : {})}
             action={
               reading.kind === 'failed' && reading.reason === 'offline' ? (
-                <ButtonLink
-                  size="lg"
-                  variant="outline"
+                <Button
+                  tone="outline"
                   render={<Link to="/songs" search={{ view: 'library' }} />}
+                  size="large"
                 >
                   {t('explore.views.library')}
-                </ButtonLink>
+                </Button>
               ) : (
-                <ButtonLink
-                  size="lg"
-                  variant="outline"
+                <Button
+                  tone="outline"
                   render={<Link to="/songs" search={{ view: 'explore' }} />}
+                  size="large"
                 >
                   {t('common:nav.explore')}
-                </ButtonLink>
+                </Button>
               )
             }
           />
@@ -208,12 +207,7 @@ export function PublicSongPage() {
         <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
         {owned ? t('explore.yours') : t('explore.notYours')}
       </p>
-      <Button size="lg" onClick={owned ? open : add}>
-        {owned ? (
-          <FolderOpen aria-hidden data-icon="inline-start" />
-        ) : (
-          <Plus aria-hidden data-icon="inline-start" />
-        )}
+      <Button icon={owned ? FolderOpen : Plus} onClick={owned ? open : add} size="large">
         {owned ? t('explore.open') : t('explore.add')}
       </Button>
     </>
@@ -229,14 +223,14 @@ export function PublicSongPage() {
     </>
   )
   const report = (
-    <button
-      type="button"
+    <Button
+      tone="ghost"
+      icon={Flag}
+      className="self-start text-muted-foreground"
       onClick={() => setReporting(true)}
-      className="flex h-11 items-center gap-2.5 self-start rounded-control px-1 text-sm font-semibold text-muted-foreground hover:text-foreground"
     >
-      <Flag aria-hidden className="size-5" />
       {t(reading.kind === 'song' ? 'public.reportSong' : 'public.reportPattern')}
-    </button>
+    </Button>
   )
   const music = reading.kind === 'song' ? <SongPreview song={reading.song} /> : null
   return (

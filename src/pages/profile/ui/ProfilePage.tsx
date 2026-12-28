@@ -8,7 +8,7 @@ import { useProfileFigures } from '@/features/progress'
 import { cn } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { Avatar, ButtonLink, Skeleton, ScreenHeader } from '@piano/ui'
+import { Avatar, Skeleton, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { AchievementsPreview } from './AchievementsPreview'
@@ -37,7 +37,7 @@ export function ProfilePage() {
         tools={
           <div className="flex items-center gap-2">
             <span className="relative">
-              <ButtonLink icon={Bell} label={bell} render={<Link to="/profile/notifications" />} />
+              <Button label={bell} render={<Link to="/profile/notifications" />} icon={Bell} />
               {unread > 0 ? (
                 <span
                   aria-hidden
@@ -48,7 +48,7 @@ export function ProfilePage() {
               ) : null}
             </span>
             <span className="relative">
-              <ButtonLink icon={Settings} label={gear} render={<Link to="/settings" />} />
+              <Button label={gear} render={<Link to="/settings" />} icon={Settings} />
               {updateReady ? (
                 <span
                   aria-hidden
@@ -155,9 +155,9 @@ function Hero() {
           <p className="text-sm/[1.4] text-pretty text-muted-foreground">
             {t('profile.guestKept')}
           </p>
-          <ButtonLink className="px-5" render={<Link to="/account/sign-in" />}>
+          <Button className="px-5" render={<Link to="/account/sign-in" />}>
             {t('profile.signIn')}
-          </ButtonLink>
+          </Button>
         </div>
       )}
     </section>

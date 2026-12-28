@@ -1,4 +1,4 @@
-import { SignPicker, UnitNote, FieldRow, TempoForm, type TempoValue } from '@piano/ui/music'
+import { FieldRow, TempoForm, type TempoValue, MusicSign } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,8 +12,7 @@ import {
   type TempoUnit,
   type Tick,
 } from '@piano/music'
-import { Choice, Stepper } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Choice, Stepper, Button, Sheet, useSheetDraft } from '@piano/ui'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHearTempo } from './use-hear-tempo'
@@ -44,13 +43,12 @@ function UpTo({
     <FieldRow name={t('tempo.upTo')}>
       {upTo === null ? (
         <Button
-          type="button"
-          variant="outline"
+          tone="outline"
+          icon={Plus}
           disabled={mark >= high}
           className="large-text:button-wraps"
           onClick={() => onChange(Math.min(high, mark + RANGE_STEP))}
         >
-          <Plus aria-hidden />
           {t('tempo.addRange')}
         </Button>
       ) : (
@@ -67,16 +65,11 @@ function UpTo({
             increase={t('music:tempoForm.faster')}
           />
           <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t('tempo.clearRange')}
-            title={t('tempo.clearRange')}
-            className="shrink-0"
+            tone="ghost"
+            icon={X}
+            label={t('tempo.clearRange')}
             onClick={() => onChange(null)}
-          >
-            <X aria-hidden />
-          </Button>
+          />
         </div>
       )}
     </FieldRow>
@@ -96,7 +89,7 @@ function Actions({
   return (
     <div className="flex items-center justify-end gap-2 pt-1">
       {onDelete ? (
-        <Button variant="ghost" className="mr-auto text-destructive" onClick={onDelete}>
+        <Button tone="destructive" className="mr-auto" onClick={onDelete}>
           {t('tempo.delete')}
         </Button>
       ) : null}
@@ -107,7 +100,8 @@ function Actions({
   )
 }
 
-function TempoPicker({ onDone }: { onDone: () => void }) {
+function TempoPicker() {
+  const { close } = useSheetDraft()
   const { actions } = useScoreEditorContext()
   const meter = useEditorState((state) => state.draft.meter)
   const wasUnit = useEditorState((state) => state.draft.tempoUnit ?? beatUnit(state.draft.meter))
@@ -172,7 +166,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
               face: (
                 <>
                   {before}
-                  <UnitNote unit={value.unit} />
+                  <MusicSign sign={{ note: value.unit }} />
                   {after}
                 </>
               ),
@@ -192,14 +186,15 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
             to: upTo,
             look,
           })
-          onDone()
+          close()
         }}
       />
     </div>
   )
 }
 
-function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | undefined }) {
+function TempoChangePicker({ at }: { at?: Tick | undefined }) {
+  const { close } = useSheetDraft()
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => tempoHere(state, at).unit)
   const mark = useEditorState((state) => tempoHere(state, at).mark)
@@ -221,14 +216,14 @@ function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | und
         changed={value.mark !== marked}
         onSave={() => {
           actions.dispatch({ type: 'tempoChange', tempo: value.mark, keepsWords: true, at })
-          onDone()
+          close()
         }}
         onDelete={
           marked === undefined
             ? undefined
             : () => {
                 actions.dispatch({ type: 'tempoChange', tempo: null, at })
-                onDone()
+                close()
               }
         }
       />
@@ -239,25 +234,32 @@ function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | und
 export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   const { t } = useTranslation('editor')
   return (
-    <SignPicker title={t('song.tempo')} trigger={trigger}>
-      {(close) => <TempoPicker onDone={close} />}
-    </SignPicker>
+    <Sheet laptop="popover" width="w-96" title={t('song.tempo')} button={trigger} dismiss="cancel">
+      <TempoPicker />
+    </Sheet>
   )
 }
 
 export function TempoChangePopover({
   trigger,
-  opens = 'click',
+  opens = 'press',
   at,
 }: {
   trigger: ReactElement
-  opens?: 'click' | 'double'
+  opens?: 'press' | 'double-press'
   at?: Tick | undefined
 }) {
   const { t } = useTranslation('editor')
   return (
-    <SignPicker title={t('tempo.change')} trigger={trigger} opens={opens}>
-      {(close) => <TempoChangePicker onDone={close} at={at} />}
-    </SignPicker>
+    <Sheet
+      laptop="popover"
+      width="w-96"
+      title={t('tempo.change')}
+      button={trigger}
+      opens={opens}
+      dismiss="cancel"
+    >
+      <TempoChangePicker at={at} />
+    </Sheet>
   )
 }

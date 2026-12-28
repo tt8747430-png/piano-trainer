@@ -12,7 +12,7 @@ import {
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-import { Button } from './primitives/button'
+import { Button } from './Button'
 
 const LOOKS = {
   empty: { icon: Inbox, tile: 'bg-tint-yellow text-tint-yellow-text' },
@@ -27,8 +27,6 @@ const LOOKS = {
 type Said =
   | { readonly kind?: 'empty' | 'no-match' | 'missing' | 'locked'; readonly title: string }
   | { readonly kind: 'loading' | 'offline' | 'failed'; readonly title?: string | undefined }
-
-export type StatusKind = keyof typeof LOOKS
 
 export function StatusMessage({
   kind = 'empty',
@@ -57,7 +55,7 @@ export function StatusMessage({
     <div
       data-slot="status-message"
       data-kind={kind}
-      className="flex flex-col items-center gap-2 px-4 py-14 text-center landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:items-start landscape-phone:gap-x-4 landscape-phone:py-6 landscape-phone:text-start"
+      className="flex flex-col items-center gap-2 px-4 py-12 text-center landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:items-start landscape-phone:gap-x-4 landscape-phone:py-6 landscape-phone:text-start"
     >
       <span
         aria-hidden
@@ -68,10 +66,7 @@ export function StatusMessage({
       >
         <Icon className={cn('size-7', kind === 'loading' && 'motion-safe:animate-spin')} />
       </span>
-      <p
-        role="status"
-        className="mt-1 text-[1.125rem]/natural font-semibold text-balance wrap-break-word"
-      >
+      <p role="status" className="mt-1 text-lg font-semibold text-balance wrap-break-word">
         {title ?? words}
       </p>
       {line ? (
@@ -80,8 +75,7 @@ export function StatusMessage({
       {retry || action ? (
         <div className="mt-3 flex max-w-full flex-wrap justify-center gap-3 landscape-phone:justify-start">
           {retry ? (
-            <Button size="lg" onClick={onRetry}>
-              <RotateCw aria-hidden />
+            <Button size="large" icon={RotateCw} onClick={onRetry}>
               {t('status.retry')}
             </Button>
           ) : null}

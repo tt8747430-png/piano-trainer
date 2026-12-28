@@ -1,21 +1,7 @@
-import { Play, Plus, Search, Settings } from 'lucide-react'
+import { Plus, Search, Settings, Turtle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  ButtonLink,
-  Group,
-  HeadingAction,
-  PlayButton,
-  PlayToggle,
-  IconButton,
-  Row,
-  SortButton,
-  FavouriteButton,
-  LearnedToggle,
-} from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, Group, MarkButton, PlayButton, Row } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
-
-const UP: 'ascending' | 'descending' = 'ascending'
 
 const nothing = () => undefined
 
@@ -24,138 +10,126 @@ export function Buttons() {
   return (
     <>
       <Specimen name="Button">
-        <Show title={t('shows.variants')}>
+        <Show>
           <Button>{t('words.practise')}</Button>
-          <Button variant="outline">{t('words.listen')}</Button>
-          <Button variant="secondary">{t('words.open')}</Button>
-          <Button variant="outline">{t('words.edit')}</Button>
-          <Button variant="quiet">{t('words.skip')}</Button>
-          <Button variant="ghost">{t('words.cancel')}</Button>
-          <Button variant="link">{t('words.show')}</Button>
-          <Button variant="destructive">{t('words.delete')}</Button>
+          <Button tone="outline">{t('words.edit')}</Button>
+        </Show>
+        <Show title={t('shows.tones')}>
+          <Button>{t('words.save')}</Button>
+          <Button tone="outline">{t('words.edit')}</Button>
+          <Button tone="quiet">{t('words.skip')}</Button>
+          <Button tone="ghost">{t('words.cancel')}</Button>
+          <Button tone="link">{t('words.show')}</Button>
+          <Button tone="destructive">{t('words.delete')}</Button>
+        </Show>
+        <Show title={t('shows.icon')}>
+          <Button icon={Plus}>{t('words.add')}</Button>
+          <Button tone="outline" icon={Settings}>
+            {t('words.settings')}
+          </Button>
+        </Show>
+        <Show title={t('shows.iconAlone')}>
+          <Button label={t('words.add')} icon={Plus} />
+          <Button tone="primary" label={t('words.add')} icon={Plus} />
+          <Button tone="ghost" label={t('words.search')} icon={Search} />
         </Show>
         <Show title={t('shows.sizes')}>
           <Button>{t('words.practise')}</Button>
-          <Button size="lg">{t('words.practise')}</Button>
-          <Button size="icon" aria-label={t('words.add')}>
-            <Plus aria-hidden />
-          </Button>
-          <Button size="icon-lg" aria-label={t('words.add')}>
-            <Plus aria-hidden />
-          </Button>
+          <Button size="large">{t('words.practise')}</Button>
         </Show>
-        <Show title={t('shows.icon')}>
-          <Button>
-            <Play data-icon="inline-start" aria-hidden />
-            {t('words.practise')}
-          </Button>
-          <Button variant="outline">
-            <Plus data-icon="inline-start" aria-hidden />
-            {t('words.add')}
-          </Button>
+        <Show wide title={t('shows.wide')}>
+          <Button wide>{t('words.practise')}</Button>
         </Show>
+        <Live start={false} title={t('shows.stays')}>
+          {(pressed, set) => (
+            <Button tone="outline" pressed={pressed} onClick={() => set(!pressed)}>
+              {t('words.loop')}
+            </Button>
+          )}
+        </Live>
         <Show title={t('shows.disabled')}>
           <Button disabled>{t('words.practise')}</Button>
-          <Button variant="outline" disabled>
-            {t('words.listen')}
+          <Button tone="outline" reason={t('words.tieReason')}>
+            {t('words.tie')}
           </Button>
+          <Button waiting>{t('words.save')}</Button>
         </Show>
-      </Specimen>
-      <Specimen name="ButtonLink">
-        <Show>
-          <ButtonLink variant="outline" href="#ButtonLink">
-            {t('words.song')}
-          </ButtonLink>
-        </Show>
-        <Show>
-          <ButtonLink icon={Settings} label={t('words.settings')} href="#ButtonLink" />
-        </Show>
-        <Show wide>
-          <ButtonLink size="wide" href="#ButtonLink">
-            {t('words.practise')}
-          </ButtonLink>
-        </Show>
-      </Specimen>
-      <Specimen name="IconButton">
-        <Show>
-          <IconButton label={t('words.search')} icon={Search} />
-          <IconButton label={t('words.add')} icon={Plus} />
-          <IconButton label={t('words.settings')} icon={Settings} disabled />
+        <Show title={t('kinds.opens')}>
+          <Button render={<a href="#Button" />}>{t('words.songs')}</Button>
+          <Button label={t('words.settings')} icon={Settings} render={<a href="#Button" />} />
         </Show>
       </Specimen>
       <Specimen name="PlayButton">
         <Live start={false}>
           {(playing, set) => (
+            <PlayButton
+              labelled
+              label={t('words.listen')}
+              playing={playing}
+              onPlay={() => set(!playing)}
+            />
+          )}
+        </Live>
+        <Live start={false} title={t('shows.iconAlone')}>
+          {(playing, set) => (
             <PlayButton label={t('words.listen')} playing={playing} onPlay={() => set(!playing)} />
           )}
         </Live>
-        <Show title={t('shows.labelledPlay')}>
-          <PlayButton labelled label={t('words.listen')} playing={false} onPlay={nothing} />
-          <PlayButton labelled label={t('words.listen')} playing onPlay={nothing} />
-        </Show>
-        <Show title={t('shows.mainPlay')}>
-          <PlayButton size="large" label={t('words.listen')} playing={false} onPlay={nothing} />
-          <PlayButton
-            labelled
-            size="large"
-            label={t('words.listen')}
-            playing={false}
-            onPlay={nothing}
-          />
-        </Show>
-      </Specimen>
-      <Specimen name="PlayToggle">
-        <Live start={false}>
+        <Live start={false} title={t('shows.mainPlay')}>
           {(playing, set) => (
-            <PlayToggle playing={playing} onClick={() => set(!playing)}>
-              {t('words.chord')}
-            </PlayToggle>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="HeadingAction">
-        <Show wide>
-          <Group
-            title={t('words.practice')}
-            action={<HeadingAction label={t('words.edit')} onClick={() => undefined} />}
-          >
-            <Row title={t('words.song')} onClick={() => undefined} />
-          </Group>
-        </Show>
-      </Specimen>
-      <Specimen name="FavouriteButton">
-        <Live start={true}>
-          {(loved, set) => <FavouriteButton pressed={loved} onToggle={() => set(!loved)} />}
-        </Live>
-        <Live start={true}>
-          {(loved, set) => (
-            <FavouriteButton place="row" pressed={loved} onToggle={() => set(!loved)} />
-          )}
-        </Live>
-        <Live start={true}>
-          {(loved, set) => (
-            <FavouriteButton place="bar" pressed={loved} onToggle={() => set(!loved)} />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="LearnedToggle">
-        <Live start={false}>
-          {(learned, set) => <LearnedToggle learned={learned} onToggle={() => set(!learned)} />}
-        </Live>
-        <Live start={true}>
-          {(learned, set) => (
-            <LearnedToggle look="bar" learned={learned} onToggle={() => set(!learned)} />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="SortButton">
-        <Live start={UP}>
-          {(way, set) => (
-            <SortButton
-              label={t('words.title')}
-              way={way}
-              onSort={() => set(way === 'ascending' ? 'descending' : 'ascending')}
+            <PlayButton
+              size="large"
+              resumes
+              label={t('words.listen')}
+              playing={playing}
+              onPlay={() => set(!playing)}
             />
+          )}
+        </Live>
+        <Live start={false} title={t('shows.withMenu')}>
+          {(playing, set) => (
+            <PlayButton
+              labelled
+              label={t('words.practise')}
+              playing={playing}
+              onPlay={() => set(!playing)}
+              menu={{
+                label: t('words.actions'),
+                actions: [
+                  { key: 'slow', label: t('words.slower'), icon: Turtle, onSelect: nothing },
+                ],
+              }}
+            />
+          )}
+        </Live>
+        <Live start={false} title={t('shows.chordTile')}>
+          {(playing, set) => (
+            <PlayButton label={t('words.chord')} playing={playing} onPlay={() => set(!playing)}>
+              {t('words.chord')}
+            </PlayButton>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="MarkButton">
+        <Live start={true}>
+          {(on, set) => <MarkButton mark="favourite" on={on} onToggle={() => set(!on)} />}
+        </Live>
+        <Live start={true} title={t('words.learned')}>
+          {(on, set) => <MarkButton mark="learned" on={on} onToggle={() => set(!on)} />}
+        </Live>
+        <Live start={false} title={t('shows.labelledPlay')}>
+          {(on, set) => <MarkButton labelled mark="learned" on={on} onToggle={() => set(!on)} />}
+        </Live>
+        <Live start={false} wide title={t('shows.inARowOfList')}>
+          {(on, set) => (
+            <Group label={t('words.songs')}>
+              <Row
+                title={t('words.song')}
+                detail={t('words.composer')}
+                onClick={nothing}
+                controls={<MarkButton mark="favourite" on={on} onToggle={() => set(!on)} />}
+              />
+            </Group>
           )}
         </Live>
       </Specimen>

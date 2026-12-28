@@ -3,12 +3,10 @@ import { cn } from './lib/cn'
 
 export function ProgressRing({
   share,
-  track = false,
   className,
   children,
 }: {
   share: number
-  track?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -16,7 +14,7 @@ export function ProgressRing({
   return (
     <span className="relative inline-grid place-items-center">
       {children}
-      {done > 0 || track ? (
+      {done > 0 ? (
         <svg
           aria-hidden
           viewBox="0 0 40 40"
@@ -26,19 +24,17 @@ export function ProgressRing({
           )}
         >
           <circle cx="20" cy="20" r="18.5" fill="none" strokeWidth="2.5" className="stroke-track" />
-          {done > 0 ? (
-            <circle
-              cx="20"
-              cy="20"
-              r="18.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              pathLength={100}
-              strokeDasharray={`${done * 100} 100`}
-            />
-          ) : null}
+          <circle
+            cx="20"
+            cy="20"
+            r="18.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            pathLength={100}
+            strokeDasharray={`${done * 100} 100`}
+          />
         </svg>
       ) : null}
     </span>

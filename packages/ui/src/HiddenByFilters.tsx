@@ -1,6 +1,6 @@
 import { ListFilter } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button } from './primitives/button'
+import { Button } from './Button'
 
 export function HiddenByFilters({
   shown,
@@ -19,7 +19,7 @@ export function HiddenByFilters({
         <ListFilter aria-hidden className="size-4 shrink-0" />
         {t('library.filtered', { shown, total: shown + hidden })}
       </p>
-      <Button variant="link" className="px-0" onClick={onClear}>
+      <Button tone="link" className="px-0" onClick={onClear}>
         {t('library.clearFilters')}
       </Button>
     </div>

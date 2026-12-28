@@ -4,8 +4,7 @@ import { Link2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSafeHref } from '@/shared/lib/inline-markup'
-import { Button } from '@piano/ui/primitives/button'
-import { Input } from '@piano/ui/primitives/input'
+import { Button, TextField } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boolean }) {
@@ -37,45 +36,37 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
       <PopoverTrigger
         render={
           <Button
-            variant="tool"
-            size="icon"
-            className="shrink-0"
-            aria-label={t('edit.doc.link')}
-            title={t('edit.doc.link')}
-            aria-pressed={href !== ''}
+            tone="ghost"
+            icon={Link2}
+            label={t('edit.doc.link')}
+            pressed={href !== ''}
             disabled={disabled || (empty && href === '')}
           />
         }
-      >
-        <Link2 aria-hidden />
-      </PopoverTrigger>
+      />
       <PopoverContent aria-label={t('edit.doc.link')} className="w-80 max-w-[calc(100vw-2rem)] p-3">
         <form onSubmit={submit} className="flex flex-col gap-2">
-          <Input
+          <TextField
             autoFocus
-            aria-label={t('edit.doc.linkTo')}
+            labelHidden
+            label={t('edit.doc.linkTo')}
             placeholder={t('edit.doc.linkExample')}
             value={typed}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"
-            aria-invalid={wrong || undefined}
-            onChange={(event) => {
-              setTyped(event.target.value)
+            error={wrong ? t('edit.doc.linkHow') : undefined}
+            note={wrong ? undefined : t('edit.doc.linkHow')}
+            onChange={(next) => {
+              setTyped(next)
               setWrong(false)
             }}
           />
-          <p
-            role={wrong ? 'alert' : undefined}
-            className={wrong ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}
-          >
-            {t('edit.doc.linkHow')}
-          </p>
           <div className="flex justify-end gap-2">
             {href === '' ? null : (
               <Button
                 type="button"
-                variant="quiet"
+                tone="quiet"
                 onClick={() => {
                   editor.chain().focus().extendMarkRange('link').unsetLink().run()
                   setOpen(false)

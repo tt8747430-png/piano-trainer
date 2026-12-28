@@ -48,7 +48,7 @@ export function BarCells({
             held !== null && heldBy(cells, beat) === held
               ? 'bg-foreground'
               : playing
-                ? 'bg-secondary'
+                ? 'bg-tint-sky'
                 : looped
                   ? 'bg-tint-yellow'
                   : face === 'grid'
@@ -77,7 +77,7 @@ export function BarCells({
               face === 'grid'
                 ? cn('items-center ps-2 sm:ps-3.5', beat === 0 && 'ms-[3px]')
                 : 'items-end px-1 pb-1.5',
-              held === beat ? 'text-background' : playing ? 'text-secondary-foreground' : undefined,
+              held === beat ? 'text-background' : playing ? 'text-tint-sky-text' : undefined,
             )}
             style={{ gridColumn: `${beat + 1} / span ${roomAfter(cells, beat)}` }}
           >

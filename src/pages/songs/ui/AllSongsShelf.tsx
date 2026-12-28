@@ -5,7 +5,7 @@ import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/en
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { printedBarNumber, barsCounted } from '@piano/music'
-import { Group, HeadingAction } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
 
 const SHOWN = 8
@@ -26,7 +26,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
       level="section"
       surface="bare"
       title={t('all.title')}
-      action={<HeadingAction label={t('all.seeAll')} render={<Link to="/songs/all" />} />}
+      action={{ label: t('all.seeAll'), render: <Link to="/songs/all" /> }}
     >
       <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">
         {songs.slice(0, SHOWN).map((entry) => {

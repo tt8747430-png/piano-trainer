@@ -1,9 +1,9 @@
+import { Button } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Trash2, Hand } from 'lucide-react'
 import type { RowAction } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import {
   DraftHistoryRows,
   DraftStatus,
@@ -11,10 +11,10 @@ import {
   useLessonDraft,
 } from '@/features/edit-score'
 import { DeletePlaylistDialog, MoveSheet, NewPlaylistSheet } from '@/features/manage-items'
-import { ResetStepsRow } from '@/features/progress'
+import {} from '@/features/progress'
 import { PublicLibraryForm, SharePlaylistSheet } from '@/features/share'
 import { ReportDialog, SongTable, PracticeLibrary } from '@/widgets/collection'
-import { PublishRow, DraftScreen, DraftPublishScreen } from '@/widgets/document'
+import { DraftScreen, DraftPublishScreen } from '@/widgets/document'
 import { written } from '../../model/code-of'
 import { SONG } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
@@ -150,7 +150,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <NewPlaylistSheet target={open ? NEW : null} onOpenChange={set} />
@@ -162,7 +162,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <MoveSheet moving={open ? MOVING : null} what={t('words.song')} onOpenChange={set} />
@@ -174,7 +174,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <DeletePlaylistDialog
@@ -199,7 +199,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <SharePlaylistSheet
@@ -215,7 +215,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="outline" onClick={() => set(true)}>
+              <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <ReportDialog open={open} itemId="example" onOpenChange={set} />
@@ -259,16 +259,6 @@ export function Library() {
           <DraftStatus look="text" draft={{ drafted: true, saved: 'failed' }} />
         </Show>
       </Specimen>
-      <Specimen name="PublishRow">
-        <Show wide>
-          <PublishRow
-            kind="lesson"
-            id="example"
-            draft={{ drafted: true, opened: 0 }}
-            onOpen={nothing}
-          />
-        </Show>
-      </Specimen>
       <Specimen name="DraftScreen">
         <Drafted>
           {(draft) => (
@@ -305,14 +295,6 @@ export function Library() {
             </Show>
           )}
         </Drafted>
-      </Specimen>
-      <Specimen name="ResetStepsRow">
-        <Show wide>
-          <ResetStepsRow
-            steps={[]}
-            words={{ row: t('words.resetProgress'), done: t('words.progressReset') }}
-          />
-        </Show>
       </Specimen>
     </>
   )

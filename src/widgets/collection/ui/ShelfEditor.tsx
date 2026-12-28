@@ -8,8 +8,7 @@ import { hasAbout, type About } from '@/entities/lesson'
 import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
-import { PAINT, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Button, PAINT, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
 
 export interface AboutEditing {
   readonly initial: About
@@ -99,11 +98,11 @@ function ShelvesDocument({
           }),
           foot: (
             <Button
-              variant="ghost"
+              tone="ghost"
+              icon={Plus}
               className="self-start text-muted-foreground"
               onClick={() => onNew(shelf.key)}
             >
-              <Plus data-icon="inline-start" aria-hidden />
               {t('edit.course.new')}
             </Button>
           ),

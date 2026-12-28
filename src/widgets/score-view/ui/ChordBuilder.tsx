@@ -20,7 +20,7 @@ import {
   builderChord,
   type BuilderChoice,
 } from '../model/chord-builder'
-import { TabPanel } from '@piano/ui'
+import { TabPanel, Button } from '@piano/ui'
 
 function Cell({
   pressed,
@@ -41,7 +41,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-10 min-w-10 rounded-control px-1.5 font-score text-sm leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-10 min-w-10 rounded-control px-1.5 font-score text-sm leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
@@ -149,7 +149,7 @@ export function ChordBuilder({
                   aria-pressed={family === each}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => setFamily(each)}
-                  className="h-10 shrink-0 rounded-control px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="h-10 shrink-0 rounded-control px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset aria-pressed:font-medium focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   {t(`music:family.${each}`)}
                 </button>
@@ -197,14 +197,9 @@ export function ChordBuilder({
         )}
       </TabPanel>
       <div className="mt-1 flex justify-end border-t border-border px-0.5 pt-1">
-        <button
-          type="button"
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={onAdd}
-          className="h-10 rounded-control bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
-        >
+        <Button onPointerDown={(event) => event.preventDefault()} onClick={onAdd}>
           {t('chord.add')}
-        </button>
+        </Button>
       </div>
     </Tabs.Root>
   )

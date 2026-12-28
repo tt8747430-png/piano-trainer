@@ -1,6 +1,6 @@
 import { AlignLeft, Book, Heart, History, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { FoldSection } from '@piano/ui'
+import { Group } from '@piano/ui'
 import type { FoldIcon, PatternFold } from '../model/pattern-folds'
 
 const ICONS: Readonly<Record<FoldIcon, LucideIcon>> = {
@@ -23,32 +23,23 @@ export function PatternFoldCard({
 }) {
   const Icon = ICONS[fold.icon]
   return (
-    <FoldSection
-      label={fold.title}
+    <Group
+      tag="h3"
       title={
-        <>
-          <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 flex-1 truncate">{fold.title}</span>
-          <span className="shrink-0 text-sm font-normal text-muted-foreground tabular-nums">
-            {fold.count}
-          </span>
-        </>
+        <span className="flex min-w-0 items-center gap-2">
+          <Icon aria-hidden className="size-5 shrink-0" />
+          {fold.title}
+        </span>
       }
-      open={open}
-      onOpen={onToggle}
-      className="overflow-hidden rounded-control bg-card"
-      headClassName="min-h-12.5 px-4"
+      count={fold.count}
+      fold={{ open, toggle: onToggle }}
     >
       {fold.parts.map((part) => (
-        <div key={part.title ?? ''} className="flex flex-col">
-          {part.title ? (
-            <h3 className="border-t border-border bg-card px-3.5 pt-3 pb-1 font-sans text-xs font-semibold text-muted-foreground ">
-              {part.title}
-            </h3>
-          ) : null}
+        <div key={part.title ?? ''} className="flex flex-col rows-hairline">
+          {part.title ? <h4 className="px-4 pt-3 pb-1 section-label">{part.title}</h4> : null}
           {part.rows.map(row)}
         </div>
       ))}
-    </FoldSection>
+    </Group>
   )
 }

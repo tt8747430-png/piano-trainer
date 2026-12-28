@@ -59,7 +59,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            'z-layer inline-flex w-fit max-w-xs items-center rounded-control bg-inverse px-3 py-2 font-sans text-sm font-medium text-inverse-foreground transition-opacity duration-100 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none',
+            'z-layer inline-flex w-fit max-w-xs items-center rounded-control bg-inverse px-3 py-2 font-sans text-sm font-medium text-inverse-foreground transition-opacity duration-press ease-out data-starting-style:opacity-0 data-ending-style:opacity-0 data-instant:transition-none',
             className,
           )}
           {...props}

@@ -12,7 +12,11 @@ const YELLOW_SIGN = 'text-tint-yellow-strong dark:text-tint-yellow-solid'
 
 const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-3 py-2 whitespace-normal'
 
-const PAIR: Partial<Record<ButtonPlace, string>> = { foot: 'flex-2', side: 'w-full shrink-0' }
+const PAIR: Partial<Record<ButtonPlace, string>> = {
+  header: 'shrink-0',
+  foot: 'flex-[2_1_auto]',
+  side: 'w-full shrink-0',
+}
 
 interface PlayMenu {
   readonly label: string
@@ -106,7 +110,7 @@ export function PlayButton({
       <ButtonBase
         {...look}
         {...press}
-        className={cn('rounded-r-none', inActionBar(place) && 'w-auto flex-1')}
+        className={cn('rounded-r-none', inActionBar(place) && 'w-auto flex-auto')}
       />
       <ActionMenu
         label={menu.label}
@@ -121,7 +125,7 @@ export function PlayButton({
             disabled={disabled}
             className={cn(
               'flex-none shrink-0 rounded-l-none border-s border-s-play-foreground/20',
-              place === 'foot' && 'w-11',
+              place === 'foot' && 'w-11 min-w-0 small-phone:min-w-0',
               place === 'side' && 'h-auto max-h-none w-8',
             )}
           />

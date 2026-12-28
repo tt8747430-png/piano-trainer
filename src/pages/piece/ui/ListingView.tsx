@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Music, PencilLine } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Listing } from '@/entities/piece'
-import { StatusMessage, ActionBar, ActionBarButton } from '@piano/ui'
+import { StatusMessage, ActionBar, Button } from '@piano/ui'
 import { PieceAbout, PieceCredits } from './PieceAbout'
 import { PieceFacts } from './PieceFacts'
 import { PieceHeader } from './PieceHeader'
@@ -21,12 +21,13 @@ export function ListingView({ listing }: { listing: Listing }) {
       />
       <PieceAbout entry={listing} />
       <ActionBar label={t('writeChart')}>
-        <ActionBarButton
-          label={t('writeChart')}
+        <Button
           icon={PencilLine}
           render={<Link to="/edit/$pieceId" params={{ pieceId: listing.id }} />}
-          emphasis="main"
-        />
+          tone="primary"
+        >
+          {t('writeChart')}
+        </Button>
       </ActionBar>
     </div>
   )

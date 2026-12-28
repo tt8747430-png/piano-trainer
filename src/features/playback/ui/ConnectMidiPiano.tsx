@@ -1,8 +1,7 @@
+import { Button } from '@piano/ui'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings } from '@/entities/settings'
-import { Button } from '@piano/ui/primitives/button'
-import { Spinner } from '@piano/ui/primitives/spinner'
 import { isMidiConnected, type MidiConnection } from '../use-midi-connection'
 import { useMidiInput } from '../use-midi-input'
 
@@ -42,12 +41,11 @@ export function ConnectMidiPiano() {
       </p>
       {connection.kind === 'unsupported' || isMidiConnected(connection) ? null : (
         <Button
-          variant="outline"
+          tone="outline"
           onClick={() => turn(true)}
-          disabled={connection.kind === 'connecting'}
+          waiting={connection.kind === 'connecting'}
           className="h-auto min-h-11 max-w-full self-start py-2 whitespace-normal"
         >
-          {connection.kind === 'connecting' ? <Spinner data-icon="inline-start" /> : null}
           {connection.kind === 'connecting'
             ? t('midi.connecting')
             : connection.kind === 'ready'

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useLocale } from '@piano/ui/lib'
 import { momentSaid, copyText } from '@/shared/lib'
 import { openingOf } from '@/features/edit-score'
-import { History } from 'lucide-react'
+import { Copy, History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ContentDraft, type Unreadable } from '@/features/edit-score'
@@ -11,19 +11,17 @@ import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import {
-  ButtonLink,
+  Button,
   ConfirmDialog,
   Group,
   InfoTip,
-  OpensPageChevron,
+  Row,
   say,
-  VersionsWindow,
-  LinkField,
+  PublishedVersionsDialog,
   ShareRightsCheckbox,
   StatusMessage,
   StatusDot,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
 
 const STANDING_DOT = { unpublished: 'idle', published: 'good', changed: 'attention' } as const
@@ -80,6 +78,7 @@ export function DraftPublishScreen<T>({
           : t('original.actionFailed'),
     )
   }
+  const url = `${window.location.origin}${path}`
   const publish = () =>
     void run(draft.publish, t('original.published'), () => {
       setRights(false)
@@ -113,29 +112,32 @@ export function DraftPublishScreen<T>({
           </Group>
           {published ? (
             <Group surface="bare" title={t('publishPage.link')} className="gap-3">
-              <LinkField
-                url={`${window.location.origin}${path}`}
-                onCopy={() =>
-                  void copyText(`${window.location.origin}${path}`).then((copied) =>
-                    say(t(copied ? 'songs:public.linkCopied' : 'songs:public.linkNotCopied')),
-                  )
-                }
-              />
-              <ButtonLink variant="outline" size="lg" render={view}>
-                {t('publishPage.view')}
-              </ButtonLink>
-              <Button
-                variant="ghost"
-                size="lg"
-                className="justify-between"
-                onClick={() => setAsked('versions')}
-              >
-                <span className="flex items-center gap-2">
-                  <History aria-hidden />
-                  {t('publishPage.versions')}
+              <div className="flex min-h-14 items-center gap-2 rounded-control bg-muted pe-2 ps-4">
+                <span className="min-w-0 flex-1 truncate text-muted-foreground select-text">
+                  {url}
                 </span>
-                <OpensPageChevron />
+                <Button
+                  tone="ghost"
+                  icon={Copy}
+                  label={t('songs:public.copyLink')}
+                  onClick={() =>
+                    void copyText(url).then((copied) =>
+                      say(t(copied ? 'songs:public.linkCopied' : 'songs:public.linkNotCopied')),
+                    )
+                  }
+                />
+              </div>
+              <Button tone="outline" size="large" render={view}>
+                {t('publishPage.view')}
               </Button>
+              <Group>
+                <Row
+                  icon={History}
+                  title={t('publishPage.versions')}
+                  opens
+                  onClick={() => setAsked('versions')}
+                />
+              </Group>
             </Group>
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
@@ -145,7 +147,7 @@ export function DraftPublishScreen<T>({
               terms={<Link to="/legal/terms" />}
             />
             <Button
-              size="lg"
+              size="large"
               disabled={busy || !rights || (published === true && !draft.drafted)}
               onClick={publish}
             >
@@ -153,8 +155,8 @@ export function DraftPublishScreen<T>({
             </Button>
             {published && removable ? (
               <Button
-                size="lg"
-                variant="outline"
+                size="large"
+                tone="outline"
                 className="text-destructive"
                 disabled={busy}
                 onClick={() => setAsked('unpublish')}
@@ -165,7 +167,7 @@ export function DraftPublishScreen<T>({
           </div>
         </>
       )}
-      <VersionsWindow
+      <PublishedVersionsDialog
         open={asked === 'versions'}
         onOpenChange={(open) => (open ? undefined : setAsked(null))}
         title={title}

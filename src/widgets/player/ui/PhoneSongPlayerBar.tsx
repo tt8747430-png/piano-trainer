@@ -1,7 +1,7 @@
-import { useModeTabs, ViewIcon, PlayerBar, PlayerBarButton, PlayerTransport } from '@piano/ui/music'
+import { useModeTabs, ViewIcon, PlayerBar, PlayerTransport } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ArrowUpDown, Cable, Menu, Volume2, type LucideIcon } from 'lucide-react'
-import { Fragment, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useAllNotesOff,
@@ -23,9 +23,8 @@ import {
   Sheet,
   SheetContent,
   BackButton,
-  PhoneMenuPanel,
-  PhoneMenuRule,
-  PhonePage,
+  Button,
+  AdaptiveDialog,
 } from '@piano/ui'
 import { ChoiceRow } from './ChoiceRow'
 import {
@@ -282,10 +281,9 @@ export function PhoneSongPlayerBar({
   return (
     <>
       <PlayerBar label={title} form="phone">
-        <PlayerBarButton
+        <Button
           icon={ViewIcon}
           label={t('rail.view')}
-          on={page === 'view'}
           aria-haspopup="dialog"
           aria-expanded={page === 'view'}
           onClick={() => open('view', null)}
@@ -293,38 +291,30 @@ export function PhoneSongPlayerBar({
         <PlayerTransport
           playback={{ ...playback, playLabel: t(playWord(playback)) }}
           options={
-            <PlayerBarButton
+            <Button
               icon={Volume2}
               label={t('common:playbackOptions')}
-              on={page === 'options' || from === 'options'}
               aria-haspopup="dialog"
               aria-expanded={page === 'options' || from === 'options'}
               onClick={() => open('options', null)}
             />
           }
         />
-        <PlayerBarButton
+        <Button
           icon={KeysIcon}
           label={t('common:pianoKeys')}
-          on={page === 'keys' || keysShown !== 'off'}
-          end
+          className="min-[27.5rem]:ms-auto"
+          pressed={keysShown !== 'off'}
           aria-haspopup="dialog"
           aria-expanded={page === 'keys'}
           onClick={() => open('keys', null)}
         />
-        <PhoneMenuPanel
+        <Sheet
           open={menuOpen}
           onOpenChange={setMenuOpen}
           title={title}
-          trigger={
-            <PlayerBarButton
-              icon={Menu}
-              label={t('common:menu')}
-              on={menuOpen}
-              aria-haspopup="dialog"
-              aria-expanded={menuOpen}
-            />
-          }
+          aside="end"
+          button={<Button icon={Menu} label={t('common:menu')} />}
         >
           {saveState ? (
             <p className="-mt-1 px-3 text-center text-sm text-muted-foreground">{saveState}</p>
@@ -346,7 +336,7 @@ export function PhoneSongPlayerBar({
               }
             />
           ) : null}
-          <div className="flex flex-col">
+          <Group>
             {places.map(row)}
             {transpose ? (
               <Row
@@ -366,9 +356,8 @@ export function PhoneSongPlayerBar({
             />
             {songRows.map(row)}
             {moreRows.map(row)}
-          </div>
-          <PhoneMenuRule />
-          <div className="flex flex-col">
+          </Group>
+          <Group>
             {fileActs.map((act) => (
               <Row
                 key={act.key}
@@ -382,20 +371,22 @@ export function PhoneSongPlayerBar({
                 }}
               />
             ))}
-          </div>
+          </Group>
           {lastRows
             .filter((group) => group.length > 0)
             .map((group) => (
-              <Fragment key={group[0]?.key}>
-                <PhoneMenuRule />
-                <div className="flex flex-col">{group.map(row)}</div>
-              </Fragment>
+              <Group key={group[0]?.key}>{group.map(row)}</Group>
             ))}
-        </PhoneMenuPanel>
+        </Sheet>
       </PlayerBar>
-      <PhonePage open={page !== null && !drawn} title={pageTitle} onBack={back}>
+      <AdaptiveDialog
+        phone="page"
+        open={page !== null && !drawn}
+        onOpenChange={(next) => (next ? null : back())}
+        title={pageTitle}
+      >
         {drawn ? null : body()}
-      </PhonePage>
+      </AdaptiveDialog>
       <Sheet open={drawn} onOpenChange={(next) => (next ? null : shut())}>
         <SheetContent
           title={pageTitle}
@@ -422,7 +413,9 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
             onClick={onClick}
             className={cn(
               'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-inner text-sm text-foreground large-text:min-w-0 large-text:gap-1 large-text:text-[4.5vw] aria-disabled:cursor-default aria-disabled:opacity-50',
-              chosen ? 'bg-card font-semibold elevation-thumb' : 'font-medium',
+              chosen
+                ? 'bg-chosen font-semibold text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
+                : 'font-medium',
             )}
           >
             <Icon aria-hidden className="size-5" strokeWidth={2} />

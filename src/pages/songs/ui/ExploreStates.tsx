@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next'
 import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
-import { StatusMessage } from '@piano/ui'
+import { StatusMessage, Button } from '@piano/ui'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
-import { Button } from '@piano/ui/primitives/button'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
   const { t } = useTranslation('songs')
@@ -20,9 +19,8 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
       onRetry={offline ? undefined : onRetry}
       action={
         offline ? (
-          <Button size="lg" variant="outline" onClick={() => show({ view: 'library' })}>
-            {' '}
-            {t('explore.views.library')}{' '}
+          <Button tone="outline" onClick={() => show({ view: 'library' })} size="large">
+            {t('explore.views.library')}
           </Button>
         ) : undefined
       }

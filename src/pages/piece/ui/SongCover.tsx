@@ -1,11 +1,10 @@
 import { CoverFields } from '@piano/ui/music'
-import { Sheet, SheetContent, SheetTrigger } from '@piano/ui'
+import { Sheet, SheetContent, SheetTrigger, Button } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { useLibrary, useLibraryStoreApi, PieceCover } from '@/entities/library'
 import type { Piece } from '@/entities/piece'
 import { setSongLook } from '@/features/manage-items'
 import { cn } from '@piano/ui/lib'
-import { Button } from '@piano/ui/primitives/button'
 
 export function SongCoverPicker({ piece, className }: { piece: Piece; className?: string }) {
   const { t } = useTranslation('piece')
@@ -36,7 +35,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             />
             {saved ? (
               <Button
-                variant="link"
+                tone="link"
                 className="h-auto min-h-11 px-0 text-destructive"
                 onClick={() => setSongLook(store, piece.id, null)}
               >

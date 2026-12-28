@@ -169,7 +169,7 @@ function KeyButton({
               'tabular-nums',
               look.label.kind === 'name' && !look.down && look.fill === 'white'
                 ? 'font-medium opacity-60'
-                : 'font-bold',
+                : 'font-semibold',
               look.label.kind === 'name' || look.label.caption
                 ? 'text-xs large-text:text-[3.2vw]'
                 : 'text-sm large-text:text-[3.6vw]',

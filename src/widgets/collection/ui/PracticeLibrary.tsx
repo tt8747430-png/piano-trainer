@@ -4,7 +4,7 @@ import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useMediaQuery, LAPTOP, WIDE, useLocale } from '@piano/ui/lib'
 import { createVisitState, useSetSearch } from '@/shared/lib'
-import { HiddenByFilters, Group, ShowAll, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
+import { Group, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
 import {
   FAVOURITES,
   RECENT,
@@ -18,7 +18,6 @@ import {
   libraryFoldId,
   type GroupWord,
   type LibraryKind,
-  LIBRARY_FILTERS_OFF,
   useArrangedLibrary,
   type ArrangeSheet,
 } from '@/features/manage-items'
@@ -27,7 +26,8 @@ import { ArrangeSheets } from './ArrangeSheets'
 import { PracticeLibraryEmpty } from './PracticeLibraryEmpty'
 import { LibraryRow } from './LibraryRow'
 import { PracticeLibrarySearch } from './PracticeLibrarySearch'
-import { PracticeTable, type TableColumns } from './PracticeTable'
+import { PracticeTable } from './PracticeTable'
+import type { TableColumns } from './table-columns'
 
 const FOLDED = 5
 
@@ -55,17 +55,21 @@ function Section({
       count={section.items.length}
       fold={fold}
     >
-      <Group list size="place">
+      <Group
+        list
+        {...(folded
+          ? {
+              more: {
+                label: t('library.showAll', { count: section.items.length }),
+                onClick: () => setOpen(true),
+              },
+            }
+          : {})}
+      >
         {(folded ? section.items.slice(0, FOLDED) : section.items).map((item) => (
           <LibraryRow key={item.id} item={item} />
         ))}
       </Group>
-      {folded ? (
-        <ShowAll
-          label={t('library.showAll', { count: section.items.length })}
-          onClick={() => setOpen(true)}
-        />
-      ) : null}
     </Group>
   )
 }
@@ -170,11 +174,6 @@ export function PracticeLibrary({
       >
         <PracticeLibrarySearch at={wide ? 'under' : 'row'} {...search} />
       </div>
-      <HiddenByFilters
-        shown={shown.items.length}
-        hidden={shown.filtering ? shown.scope - shown.items.length : 0}
-        onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
-      />
       {editing ? (
         <ArrangeList
           kind={kind}

@@ -1,30 +1,21 @@
 import { type ComponentProps } from 'react'
 import { midi, parseNumerals } from '@piano/music'
 import { Music } from 'lucide-react'
-import { PlayButton } from '@piano/ui'
+import {} from '@piano/ui'
 import {
-  AnswerNotehead,
-  EditHandle,
-  HandleShape,
+  ScoreEditHandle,
   LazyScoreView,
-  LoopGrip,
+  LoopHandle,
   PageCanvas,
   PhoneScorePaper,
   RunReport,
   ScoreSkeleton,
   ScoreCredits,
-  ScoreEndText,
   ScorePaper,
-  ScoreCornerTools,
   ScoreTitle,
-  SongPreviewSkeleton,
-  PlayableExample,
-  StaffLines,
   CoverFields,
   type CoverLook,
   ItemPicture,
-  RunStaff,
-  PractiseMistakesButton,
   PatternRoll,
   type RollNote,
   RunResults,
@@ -43,8 +34,6 @@ const playhead = written(
   Playhead,
 )
 
-const STILL = false
-
 const nothing = () => undefined
 const LINE = 'I vi IV V'
 const TILE = written(
@@ -56,7 +45,7 @@ const OPENING = [-2, 0, 2, 4, 1]
 const OPENINGS = [OPENING, [0, 1, 0, 1, 0], [4, 2, 0, -2, -4], [-3, 0, 2, 0, 3]]
 const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
 const LOOK: CoverLook = { picture: 'piano', paint: 'sky' }
-const RUN_CHORDS: ComponentProps<typeof RunStaff>['chords'] = [
+const RUN_CHORDS: RunShown['chords'] = [
   [
     { step: 0, accidental: 0 },
     { step: 2, accidental: 0 },
@@ -122,6 +111,9 @@ export function Scores() {
         <Show wide>
           <ScoreView score={SCORE} scale={1} fingers={false} staff="treble" />
         </Show>
+        <Show wide title={t('shows.loading')}>
+          <ScoreSkeleton systems={1} staves={2} />
+        </Show>
       </Specimen>
       <Specimen name="LazyScoreView">
         <Show wide>{music}</Show>
@@ -150,14 +142,14 @@ export function Scores() {
           </Show>
         ))}
       </Specimen>
-      <Specimen name="LoopGrip">
+      <Specimen name="LoopHandle">
         <Live start={{ from: 1, to: 2 }} wide>
           {(loop, set) => (
             <div
               className="relative mx-auto grid h-18 grid-cols-4 divide-x divide-border border-x border-border"
               style={{ width: BAR * LOOPED.length }}
             >
-              <LoopGrip
+              <LoopHandle
                 end="start"
                 bar={loop.from}
                 bars={LOOPED}
@@ -168,7 +160,7 @@ export function Scores() {
                 style={gripAt(loop.from * BAR)}
                 onMove={(from) => set({ ...loop, from })}
               />
-              <LoopGrip
+              <LoopHandle
                 end="end"
                 bar={loop.to}
                 bars={LOOPED}
@@ -191,11 +183,6 @@ export function Scores() {
             </div>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="ScoreSkeleton">
-        <Show wide>
-          <ScoreSkeleton systems={1} staves={2} />
-        </Show>
       </Specimen>
       <Specimen name="ScorePaper">
         <Show wide>
@@ -231,21 +218,6 @@ export function Scores() {
           </div>
         </Show>
       </Specimen>
-      <Specimen name="ScoreCornerTools">
-        <Live start={STILL} wide>
-          {(playing, set) => (
-            <div className="relative h-24">
-              <ScoreCornerTools>
-                <PlayButton
-                  label={t('words.listen')}
-                  playing={playing}
-                  onPlay={() => set(!playing)}
-                />
-              </ScoreCornerTools>
-            </div>
-          )}
-        </Live>
-      </Specimen>
       <Specimen name="ScoreTitle">
         <Show wide title={t('shows.page')}>
           <ScoreTitle title={t('words.song')} place="page" />
@@ -270,53 +242,17 @@ export function Scores() {
         <Show wide title={t('shows.lines')}>
           <ScoreCredits credits={credits} place="lines" />
         </Show>
-      </Specimen>
-      <Specimen name="ScoreEndText">
-        <Show wide>
-          <ScoreEndText text="Fine" />
+        <Show wide title={t('shows.end')}>
+          <ScoreCredits place="end" text="Fine" />
         </Show>
       </Specimen>
-      <Specimen name="EditHandle">
+      <Specimen name="ScoreEditHandle">
         <Show>
-          <EditHandle kind="end" />
-          <EditHandle kind="bend" />
-          <EditHandle kind="stem" />
-          <EditHandle kind="hairpin" />
+          <ScoreEditHandle kind="end" />
+          <ScoreEditHandle kind="bend" />
+          <ScoreEditHandle kind="stem" />
+          <ScoreEditHandle kind="hairpin" />
         </Show>
-      </Specimen>
-      <Specimen name="HandleShape">
-        <Show>
-          <svg aria-hidden viewBox="0 0 48 48" className="size-12">
-            <HandleShape kind="end" x={24} y={24} />
-          </svg>
-        </Show>
-      </Specimen>
-      <Specimen name="AnswerNotehead">
-        <Show>
-          <svg aria-hidden viewBox="0 0 120 82" width={240}>
-            <StaffLines width={120} />
-            <AnswerNotehead x={30} y={40} verdict="right" />
-            <AnswerNotehead x={60} y={32} verdict="wrong" />
-            <AnswerNotehead x={90} y={24} verdict="shown" />
-          </svg>
-        </Show>
-      </Specimen>
-      <Specimen name="PlayableExample">
-        <Live start={STILL} wide>
-          {(playing, set) => (
-            <PlayableExample
-              play={
-                <PlayButton
-                  label={t('words.listen')}
-                  playing={playing}
-                  onPlay={() => set(!playing)}
-                />
-              }
-            >
-              {music}
-            </PlayableExample>
-          )}
-        </Live>
       </Specimen>
       <Specimen name="RunReport">
         <Show title={t('shows.newBest')} wide>
@@ -356,21 +292,6 @@ export function Scores() {
       <Specimen name="RunResults">
         <Show wide>
           <RunResults run={RUN} best={88} attempt={3} onMistakes={nothing} onRetry={nothing} />
-        </Show>
-      </Specimen>
-      <Specimen name="RunStaff">
-        <Show>
-          <RunStaff chords={RUN_CHORDS} width={280} scale={1} />
-        </Show>
-      </Specimen>
-      <Specimen name="PractiseMistakesButton">
-        <Show wide>
-          <PractiseMistakesButton
-            names={['F♯', 'B♭']}
-            count={5}
-            onStart={nothing}
-            className="max-w-90"
-          />
         </Show>
       </Specimen>
       <Specimen name="PatternRoll">
@@ -448,11 +369,6 @@ export function Scores() {
         </Show>
         <Show title={t('shows.favourites')}>
           <ItemPicture picture={{ kind: 'favourites' }} size="card" />
-        </Show>
-      </Specimen>
-      <Specimen name="SongPreviewSkeleton">
-        <Show wide>
-          <SongPreviewSkeleton />
         </Show>
       </Specimen>
     </>

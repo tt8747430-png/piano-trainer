@@ -1,5 +1,5 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { HandsPicture, usePlayKey } from '@piano/ui/music'
+import { OptionPicture, usePlayKey } from '@piano/ui/music'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleName } from '@/shared/i18n'
@@ -29,8 +29,8 @@ import {
   SheetContent,
   Stepper,
   ActionBar,
-  ActionBarButton,
-  ActionBarPlay,
+  Button,
+  PlayButton,
 } from '@piano/ui'
 import { keyOfScale } from '../model/scale-key'
 import { runStaff } from '../model/run-staff'
@@ -199,16 +199,17 @@ export function RunView({
       bar={
         <>
           <ActionBar label={t('practice:transport')}>
-            <ActionBarButton
+            <Button
               label={t('practice:scales.tempoIs', {
                 tempo: t('music:bpm', { tempo: scale.tempo }),
               })}
-              caption={t('music:tempoForm.unit')}
-              picture={scale.tempo}
+              icon={<>{scale.tempo}</>}
               aria-haspopup="dialog"
               onClick={() => setTempoOpen(true)}
-            />
-            <ActionBarPlay
+            >
+              {t('music:tempoForm.unit')}
+            </Button>
+            <PlayButton
               label={t('practice:scales.playScale')}
               playing={playback.playing === 'up-down'}
               onPlay={play}
@@ -235,11 +236,12 @@ export function RunView({
             <ActionMenu
               label={t('practice:hands')}
               button={
-                <ActionBarButton
+                <Button
                   label={t('practice:handsAre', { hands: t(`common:hands.${hands}`) })}
-                  caption={t('practice:hands')}
-                  picture={<HandsPicture hands={hands} />}
-                />
+                  icon={<OptionPicture of={hands} />}
+                >
+                  {t('practice:hands')}
+                </Button>
               }
               align="end"
               actions={HANDS.map((each) => ({

@@ -1,9 +1,8 @@
-import { Button } from '@piano/ui/primitives/button'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { printedSymbol, type FoundChord, type Midi } from '@piano/music'
-import { Group } from '@piano/ui'
+import { Button, Group } from '@piano/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 
@@ -148,8 +147,8 @@ export function ChordReadings({
         {others.map(({ at, label }) => (
           <Button
             key={label}
-            variant="quiet"
-            aria-label={t('chordFinder.reading', { symbol: printedSymbol(label) })}
+            tone="quiet"
+            label={t('chordFinder.reading', { symbol: printedSymbol(label) })}
             onClick={() => onReading(at)}
           >
             {printedSymbol(label)}

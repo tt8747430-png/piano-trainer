@@ -13,8 +13,7 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { Choice, LabelledControl } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Choice, LabelledControl, Button } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
@@ -131,7 +130,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       next={
         goOn ? (
           <Button
-            variant="link"
+            tone="link"
             className="-my-1 shrink-0 px-0 has-data-[icon=inline-end]:pr-0 text-sm large-text:my-0 large-text:min-w-0 large-text:shrink large-text:text-end large-text:button-wraps"
             onClick={goOn}
           >

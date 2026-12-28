@@ -1,4 +1,4 @@
-import { RootChoice } from '@piano/ui/music'
+import { NotePicker } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -106,24 +106,21 @@ export function VoicingSheet({
       submitLabel={t('voicings.capture.save')}
       ready={canKeep(keys)}
       onSubmit={create}
-      lead={
-        <>
-          <div className="-mx-4 lg:-mx-5">
-            <LiveKeyboard
-              range={RANGE}
-              height={120}
-              marks={shapeMarks(shape)}
-              selected={new Set(keys)}
-              onKeyPress={toggle}
-            />
-          </div>
-          <NoteTiles shape={shape} />
-        </>
-      }
     >
+      <div className="-mx-4 lg:-mx-5">
+        <LiveKeyboard
+          range={RANGE}
+          height={120}
+          marks={shapeMarks(shape)}
+          selected={new Set(keys)}
+          onKeyPress={toggle}
+        />
+      </div>
+      <NoteTiles shape={shape} />
       <LabelledControl label={t('voicings.capture.root')}>
-        <RootChoice
-          chord
+        <NotePicker
+          look="open"
+          naming="chord"
           label={t('voicings.capture.root')}
           value={shapeRoot(shape)}
           onChange={(next) => change({ root: pitchClassOf(next) })}

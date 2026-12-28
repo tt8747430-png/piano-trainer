@@ -31,7 +31,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, ItemSummary, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, AdaptiveDialog } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -142,7 +142,13 @@ export function SongSettingsWindow({
         />
       ) : (
         <div className="flex flex-col gap-6">
-          <ItemSummary mark={<SongCoverPicker piece={piece} />} name={title} line={byline} />
+          <Row
+            as="static"
+            size="head"
+            lead={<SongCoverPicker piece={piece} />}
+            title={title}
+            detail={byline}
+          />
           {inLibrary ? (
             <Group title={t('settings.library')}>
               {archived || !library.actions.some((each) => each.key === 'move') ? null : (

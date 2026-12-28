@@ -1,4 +1,4 @@
-import { LoopGrip } from '@piano/ui/music'
+import { LoopHandle } from '@piano/ui/music'
 import type { SheetHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -118,7 +118,7 @@ function GridLoopGrips({
     <div ref={frame} className="pointer-events-none absolute inset-0 *:pointer-events-auto">
       {places ? (
         <>
-          <LoopGrip
+          <LoopHandle
             end="start"
             bar={first}
             bars={marks}
@@ -132,7 +132,7 @@ function GridLoopGrips({
               if (played !== null) onLoop({ first: played, last: loop.last })
             }}
           />
-          <LoopGrip
+          <LoopHandle
             end="end"
             bar={last}
             bars={marks}

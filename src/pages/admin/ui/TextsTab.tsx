@@ -7,7 +7,7 @@ import { isLocalText, localText } from '@/shared/i18n'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, OpensPageChevron } from '@piano/ui'
+import { Badge, Group, Row } from '@piano/ui'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 
@@ -52,23 +52,24 @@ export function TextsTab() {
         ) : (
           <Group>
             {texts.map((text) => (
-              <Link
+              <Row
                 key={`${text.kind} ${text.id}`}
-                to="/admin/texts/$kind/$textId"
-                params={{ kind: text.kind, textId: text.id }}
-                className="flex min-h-16 items-center gap-3 py-2 ps-4 pe-3 leading-natural transition-colors duration-quick ease-out hover:bg-muted/40 hover:duration-0 focus-visible:-outline-offset-3"
-              >
-                <span className="flex h-6.5 min-w-16 shrink-0 items-center justify-center rounded-control bg-muted px-2 text-xs font-bold">
-                  {t(`drafts.kinds.${text.kind}`)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-semibold">{nameOf(text)}</span>
-                  <span className="truncate text-sm leading-natural text-muted-foreground">
-                    {statesOf(text)}
+                as="link"
+                size="place"
+                title={nameOf(text)}
+                detail={statesOf(text)}
+                lead={
+                  <span className="flex min-w-20">
+                    <Badge>{t(`drafts.kinds.${text.kind}`)}</Badge>
                   </span>
-                </span>
-                <OpensPageChevron />
-              </Link>
+                }
+                render={
+                  <Link
+                    to="/admin/texts/$kind/$textId"
+                    params={{ kind: text.kind, textId: text.id }}
+                  />
+                }
+              />
             ))}
           </Group>
         )

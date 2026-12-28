@@ -1,86 +1,72 @@
+import { note } from '@piano/music'
+import { AppLogo, FilterIcon, KeysIcon, OpensPageChevron } from '@piano/ui'
 import {
   BreathMarkIcon,
-  KeySignatureIcon,
-  OctaveLineGlyph,
+  MusicSign,
   ScaleIcon,
   SelectionBarIcon,
   SoloIcon,
-  TupletGlyph,
   ViewIcon,
 } from '@piano/ui/music'
-import { SmuflGlyph, SmuflPath, SmuflRun, TimeSignatureSign } from '@piano/ui/smufl'
 import { useTranslation } from 'react-i18next'
 import { Show, Specimen } from '../Specimen'
-
-const ICONS = { ScaleIcon, BreathMarkIcon, SoloIcon, SelectionBarIcon, ViewIcon }
-const ICON_NAMES = [
-  'ScaleIcon',
-  'BreathMarkIcon',
-  'SoloIcon',
-  'SelectionBarIcon',
-  'ViewIcon',
-] as const
 
 export function Signs() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="SmuflGlyph">
+      <Specimen name="MusicSign">
         <Show>
-          <SmuflGlyph names="gClef" em={40} />
+          <MusicSign sign="gClef" em={40} />
         </Show>
         <Show title={t('shows.severalSigns')}>
-          <SmuflGlyph names={['graceNoteAcciaccaturaStemUp', 'graceNoteAcciaccaturaStemUp']} />
+          <MusicSign
+            em={40}
+            sign={['graceNoteAcciaccaturaStemUp', 'graceNoteAcciaccaturaStemUp']}
+          />
         </Show>
-      </Specimen>
-      <Specimen name="SmuflPath">
-        <Show>
-          <svg aria-hidden viewBox="0 0 40 60" className="h-24 fill-current">
-            <SmuflPath name="gClef" x={8} y={40} space={7} />
-          </svg>
+        <Show title={t('words.time')}>
+          <MusicSign em={40} sign={{ time: { count: 6, unit: 8 } }} label={t('words.time')} />
         </Show>
-      </Specimen>
-      <Specimen name="SmuflRun">
-        <Show>
-          <svg aria-hidden viewBox="0 0 60 40" className="h-20 fill-current">
-            <SmuflRun names={['dynamicForte', 'dynamicForte']} x={10} y={28} space={9} />
-          </svg>
+        <Show title={t('shows.beatNote')}>
+          <MusicSign em={40} sign={{ note: '4' }} />
+          <MusicSign em={40} sign={{ note: '4.' }} />
+          <MusicSign em={40} sign={{ note: '8' }} />
         </Show>
-      </Specimen>
-      <Specimen name="TimeSignatureSign">
-        <Show>
-          <svg aria-hidden viewBox="0 0 40 40" className="size-20 fill-current">
-            <TimeSignatureSign count={6} unit={8} x={20} y={20} space={8} />
-          </svg>
+        <Show title={t('shows.tuplet')}>
+          <MusicSign sign={{ tuplet: 3 }} />
+          <MusicSign sign={{ tuplet: 5, of: 4 }} />
         </Show>
-      </Specimen>
-      <Specimen name="TupletGlyph">
-        <Show>
-          <TupletGlyph num={3} />
-        </Show>
-      </Specimen>
-      <Specimen name="OctaveLineGlyph">
-        <Show>
+        <Show title={t('shows.octaveLine')}>
           <div className="w-14">
-            <OctaveLineGlyph line="8va" />
+            <MusicSign sign={{ octave: '8va' }} />
           </div>
         </Show>
-      </Specimen>
-      <Specimen name="KeySignatureIcon">
-        <Show>
-          <KeySignatureIcon />
+        <Show title={t('words.keys')}>
+          <MusicSign sign={{ key: { tonic: note('D'), minor: false } }} />
+        </Show>
+        <Show title={t('words.clef')}>
+          <MusicSign sign={{ clef: 'treble' }} label={t('words.treble')} />
+          <MusicSign sign={{ clef: 'bass' }} label={t('words.bass')} />
         </Show>
       </Specimen>
-      {ICON_NAMES.map((name) => {
-        const Icon = ICONS[name]
-        return (
-          <Specimen key={name} name={name}>
-            <Show>
-              <Icon aria-hidden className="size-6" />
-            </Show>
-          </Specimen>
-        )
-      })}
+      <Specimen name="Icons">
+        <Show title={t('shows.musicIcons')}>
+          <KeysIcon aria-hidden className="size-6" />
+          <ScaleIcon aria-hidden className="size-6" />
+          <BreathMarkIcon aria-hidden className="size-6" />
+          <SoloIcon aria-hidden className="size-6" />
+          <ViewIcon aria-hidden className="size-6" />
+        </Show>
+        <Show title={t('shows.toolIcons')}>
+          <FilterIcon aria-hidden className="size-6" />
+          <SelectionBarIcon aria-hidden className="size-6" />
+          <OpensPageChevron />
+        </Show>
+        <Show title={t('shows.logo')}>
+          <AppLogo />
+        </Show>
+      </Specimen>
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { OctaveLineGlyph } from '@piano/ui/music'
+import { MusicSign } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import type { BarEdit } from '@/features/edit-score'
 
@@ -135,12 +135,12 @@ const LINE_ICONS = {
       <path d="M3 7 L21 12 L3 17" strokeWidth="2" />
     </Icon>
   ),
-  '8va': <OctaveLineGlyph line="8va" />,
-  '8vb': <OctaveLineGlyph line="8vb" />,
-  '15ma': <OctaveLineGlyph line="15ma" />,
-  '15mb': <OctaveLineGlyph line="15mb" />,
-  '22ma': <OctaveLineGlyph line="22ma" />,
-  '22mb': <OctaveLineGlyph line="22mb" />,
+  '8va': <MusicSign sign={{ octave: '8va' }} />,
+  '8vb': <MusicSign sign={{ octave: '8vb' }} />,
+  '15ma': <MusicSign sign={{ octave: '15ma' }} />,
+  '15mb': <MusicSign sign={{ octave: '15mb' }} />,
+  '22ma': <MusicSign sign={{ octave: '22ma' }} />,
+  '22mb': <MusicSign sign={{ octave: '22mb' }} />,
   bracket: (
     <Icon>
       <path d="M3 13 V7 H21 V13" strokeWidth="1.8" />

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   ALL,
   LIBRARY_FILTERS_OFF,
-  libraryFiltersOn,
   libraryShown,
   type LibraryItem,
   type PracticeLibraryView,
@@ -43,9 +42,5 @@ describe('the accompaniment library by texture and feel', () => {
     const all = libraryShown(ITEMS, VIEW, OPTIONS)
     expect(all.textureCounts).toEqual({ block: 3, broken: 1, mixed: 0 })
     expect(all.feelCounts).toEqual({ straight: 2, swing: 1, syncopated: 1 })
-  })
-
-  it('counts each filter that is on for the Sort and filter button', () => {
-    expect(libraryFiltersOn({ ...VIEW, texture: 'broken', feel: 'swing' }, [], 'book')).toBe(2)
   })
 })

@@ -1,16 +1,13 @@
-import { SortButton } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PieceLink, type Entry } from '@/entities/piece'
-import { CheckMark, menuOf, type RowAction, ActionMenu } from '@piano/ui'
+import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
+import { ActionMenu, ItemTable, menuOf, type RowAction } from '@piano/ui'
 import { PieceCover, type LibrarySort, type SortDirection } from '@/entities/library'
-import { cn } from '@piano/ui/lib'
+import { unbroken, useLocale } from '@piano/ui/lib'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
-const COLUMNS =
-  'grid grid-cols-[minmax(0,1fr)_8rem_9.5rem_2.75rem] items-center gap-3 pr-2 pl-3 xl:gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem_9.5rem_2.75rem]'
-const COMPOSER = 'hidden'
+const FACTS = { key: true, chords: false, progress: false } as const
 
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
@@ -25,124 +22,43 @@ export interface TableSorting {
   readonly menu: ReactNode
 }
 
-const HEADING = 'text-sm font-semibold text-muted-foreground'
-
-function Heading({
-  label,
-  by,
-  sorting,
-  className,
-}: {
-  label: string
-  by: LibrarySort
-  sorting: TableSorting | null
-  className?: string
-}) {
-  if (!sorting)
-    return (
-      <span role="columnheader" className={cn(HEADING, className)}>
-        {label}
-      </span>
-    )
-  const current = sorting.sort === by
+function SongName({ entry }: { entry: Entry }) {
+  const { face, composer, keyIs } = useEntryFace(entry, FACTS)
+  const credit = [keyIs, composer].filter(Boolean).join(' · ')
   return (
-    <span
-      role="columnheader"
-      aria-sort={current ? sorting.direction : undefined}
-      className={cn('min-w-0', className)}
-    >
-      <SortButton
-        label={label}
-        way={current ? sorting.direction : null}
-        onSort={() =>
-          current
-            ? sorting.onDirection(sorting.direction === 'ascending' ? 'descending' : 'ascending')
-            : sorting.onSort(by)
-        }
-      />
-    </span>
+    <>
+      <PieceCover entry={entry} size="table" />
+      <span className="flex min-w-0 flex-col">
+        <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{face.title}</span>
+        {credit ? (
+          <span className="truncate text-sm text-muted-foreground xl:hidden">{credit}</span>
+        ) : null}
+      </span>
+    </>
   )
 }
 
-function SongName({ title, credit }: { title: string; credit: string }) {
+function SongCredit({ entry }: { entry: Entry }) {
+  const { composer, keyIs } = useEntryFace(entry, FACTS)
   return (
-    <span className="flex min-w-0 flex-col">
-      <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{title}</span>
-      {credit ? (
-        <span className="truncate text-sm text-muted-foreground xl:hidden">{credit}</span>
+    <span className="flex min-w-0">
+      {composer ? <span className="truncate">{composer}</span> : null}
+      {keyIs ? (
+        <span className="shrink-0 whitespace-pre">{composer ? ` · ${keyIs}` : keyIs}</span>
       ) : null}
     </span>
   )
 }
 
-function SongTableRow({
-  entry,
-  actions,
-  select,
-}: {
-  entry: Entry
-  actions: readonly RowAction[]
-  select: TableSelect | undefined
-}) {
-  const { t } = useTranslation(['common', 'songs'])
-  const { face, composer, keyIs } = useEntryFace(entry, {
-    key: true,
-    chords: false,
-    progress: false,
-  })
-  const { status, when } = useSongStanding(entry)
-  const credit = [keyIs, composer].filter(Boolean).join(' · ')
+function SongProgress({ entry }: { entry: Entry }) {
+  return <span className="block truncate tabular-nums">{useSongStanding(entry).status}</span>
+}
+
+function SongPlayed({ entry }: { entry: Entry }) {
+  const { t } = useTranslation('songs')
+  const { when } = useSongStanding(entry)
   return (
-    <div
-      role="row"
-      className={`${COLUMNS} min-h-15 relative border-b border-border hover:bg-muted/60`}
-    >
-      <span role="cell" className="min-w-0">
-        {select ? (
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={select.chosen(entry.id)}
-            aria-label={face.title}
-            onClick={() => select.toggle(entry.id)}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground"
-          >
-            <CheckMark checked={select.chosen(entry.id)} />
-            <PieceCover entry={entry} size="table" />
-            <SongName title={face.title} credit={credit} />
-          </button>
-        ) : (
-          <PieceLink
-            entry={entry}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground"
-          >
-            <PieceCover entry={entry} size="table" />
-            <SongName title={face.title} credit={credit} />
-          </PieceLink>
-        )}
-      </span>
-      <span role="cell" className={`${COMPOSER} min-w-0 text-sm text-muted-foreground xl:flex`}>
-        {composer ? <span className="truncate">{composer}</span> : null}
-        {keyIs ? (
-          <span className="shrink-0 whitespace-pre">{composer ? ` · ${keyIs}` : keyIs}</span>
-        ) : null}
-      </span>
-      <span role="cell" className="truncate text-sm text-muted-foreground tabular-nums">
-        {status}
-      </span>
-      <span role="cell" className="truncate text-sm text-muted-foreground">
-        {when ?? <span aria-label={t('songs:row.notPlayed')}>—</span>}
-      </span>
-      <span role="cell" className="relative flex justify-end">
-        {select ? null : (
-          <ActionMenu
-            on="row"
-            label={t('library.moreOf', { name: face.title })}
-            actions={menuOf(actions)}
-          />
-        )}
-      </span>
-    </div>
+    <span className="block truncate">{when ?? <span aria-label={t('row.notPlayed')}>—</span>}</span>
   )
 }
 
@@ -159,32 +75,63 @@ export function SongTable({
   sorting: TableSorting | null
   select?: TableSelect | undefined
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
+  const locale = useLocale()
+  const nameOf = (entry: Entry) => unbroken(entryTitles(entry, locale).primary)
   return (
-    <div role="table" aria-label={label} className="border-t border-border">
-      <div role="row" className={`${COLUMNS} h-10 border-b border-border`}>
-        <Heading label={t('table.title')} by="title" sorting={sorting} />
-        <Heading
-          label={t('table.composerKey')}
-          by="composer"
-          sorting={sorting}
-          className={`${COMPOSER} xl:block`}
-        />
-        <span role="columnheader" className={HEADING}>
-          {t('table.progress')}
-        </span>
-        <Heading label={t('sort.played')} by="played" sorting={sorting} />
-        <span
-          role="columnheader"
-          aria-hidden={sorting ? undefined : true}
-          className="flex justify-end"
-        >
-          {sorting?.menu}
-        </span>
-      </div>
-      {entries.map((entry) => (
-        <SongTableRow key={entry.id} entry={entry} actions={actionsOf(entry)} select={select} />
-      ))}
+    <div className="relative">
+      {sorting?.menu ? <div className="absolute end-0 top-0">{sorting.menu}</div> : null}
+      <ItemTable<Entry, LibrarySort>
+        label={label}
+        columns={[
+          {
+            id: 'title',
+            label: t('songs:table.title'),
+            sort: 'title',
+            cell: (entry) => <SongName entry={entry} />,
+          },
+          {
+            id: 'composer',
+            label: t('songs:table.composerKey'),
+            sort: 'composer',
+            wideOnly: true,
+            cell: (entry) => <SongCredit entry={entry} />,
+          },
+          {
+            id: 'progress',
+            label: t('songs:table.progress'),
+            width: 'w-36',
+            cell: (entry) => <SongProgress entry={entry} />,
+          },
+          {
+            id: 'played',
+            label: t('songs:sort.played'),
+            width: 'w-40',
+            sort: 'played',
+            cell: (entry) => <SongPlayed entry={entry} />,
+          },
+        ]}
+        groups={[{ id: 'songs', rows: entries }]}
+        nameOf={nameOf}
+        rowLink={(entry) => <PieceLink entry={entry} />}
+        {...(sorting
+          ? {
+              sorting: {
+                by: sorting.sort,
+                direction: sorting.direction,
+                onSort: (by, direction) =>
+                  by === sorting.sort ? sorting.onDirection(direction) : sorting.onSort(by),
+              },
+            }
+          : {})}
+        {...(select ? { selection: { has: select.chosen, toggle: select.toggle } } : {})}
+        rowActions={(entry) => (
+          <ActionMenu
+            label={t('common:library.moreOf', { name: nameOf(entry) })}
+            actions={menuOf(actionsOf(entry))}
+          />
+        )}
+      />
     </div>
   )
 }

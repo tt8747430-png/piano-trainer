@@ -1,9 +1,11 @@
-import { EllipsisVertical, X, type LucideIcon } from 'lucide-react'
+import { EllipsisVertical, X } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { followPointer } from './lib/follow-pointer'
+import { Button } from './Button'
+import { RailActions, type RailSearch } from './RailActions'
 import { TabPanel } from './TabPanel'
 import {
   DropdownMenu,
@@ -24,13 +26,13 @@ export function Rail({
   label,
   value,
   children,
-  foot,
+  search,
   panel,
 }: {
   label: string
   value: string | null
   children: ReactNode
-  foot?: ReactNode
+  search?: RailSearch
   panel?: ReactNode
 }) {
   return (
@@ -43,7 +45,7 @@ export function Rail({
           {children}
         </Tabs.List>
         <span className="flex-1" />
-        {foot}
+        {search ? <RailActions {...search} /> : null}
       </nav>
       <RailOpen value={value}>{panel}</RailOpen>
     </Tabs.Root>
@@ -51,62 +53,6 @@ export function Rail({
 }
 
 const RailOpen = createContext<string | null>(null)
-
-const RAIL_BUTTON =
-  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-chosen'
-
-function RailFace({
-  label,
-  icon: Icon,
-  selected,
-}: {
-  label: string
-  icon: LucideIcon
-  selected: boolean
-}) {
-  return (
-    <>
-      <Icon aria-hidden className="size-5.5" strokeWidth={2} />
-      <span className={cn('text-xs/[1.2]', selected ? 'font-semibold' : 'font-medium')}>
-        {label}
-      </span>
-    </>
-  )
-}
-
-export function RailButton({
-  label,
-  icon,
-  value,
-  tip,
-  onClick,
-}: {
-  label: string
-  icon: LucideIcon
-  value?: string
-  tip?: string
-  onClick(): void
-}) {
-  if (value === undefined)
-    return (
-      <button type="button" title={tip} onClick={onClick} className={RAIL_BUTTON}>
-        <RailFace label={label} icon={icon} selected={false} />
-      </button>
-    )
-  return (
-    <Tabs.Tab
-      value={value}
-      title={tip}
-      onClick={onClick}
-      className={RAIL_BUTTON}
-      render={(props, state) => (
-        <button {...props}>
-          <RailFace label={label} icon={icon} selected={state.active} />
-        </button>
-      )}
-    />
-  )
-}
 
 const MODE_LABEL = {
   left: 'dockLeft',
@@ -119,11 +65,9 @@ const MODE_LABEL = {
 const PANEL_PLACE = {
   left: 'line-e',
   right: 'order-3 line-s',
-  bottom:
-    'absolute inset-x-0 bottom-0 left-rail z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--none)]',
+  bottom: 'absolute inset-x-0 bottom-0 left-rail z-30 h-90 border-t border-border bg-card',
   max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
-  float:
-    'fixed z-30 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--none)]',
+  float: 'fixed z-30 overflow-hidden rounded-card border border-border bg-card elevation-menu',
 } as const
 
 const PANEL_BODY = {
@@ -135,16 +79,13 @@ const PANEL_BODY = {
     'block columns-[340px] gap-x-8 overflow-x-auto overflow-y-hidden [column-fill:auto] [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
 } as const
 
-const HEAD_BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-control text-muted-foreground hover:bg-muted'
-
 function PanelModes({ win }: { win: PanelWindow }) {
   const { t } = useTranslation('common')
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={t('viewMode')} title={t('viewMode')} className={HEAD_BUTTON}>
-        <EllipsisVertical aria-hidden className="size-5" strokeWidth={1.75} />
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger
+        render={<Button tone="ghost" icon={EllipsisVertical} label={t('viewMode')} />}
+      />
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuRadioGroup
           value={win.mode}
@@ -257,15 +198,7 @@ export function RailPanel({
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
         {acts}
         {win ? <PanelModes win={win} /> : null}
-        <button
-          type="button"
-          aria-label={t('hidePanel')}
-          title={t('hidePanel')}
-          onClick={onFold}
-          className={HEAD_BUTTON}
-        >
-          <X aria-hidden className="size-5" strokeWidth={2} />
-        </button>
+        <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>
       {floating ? (

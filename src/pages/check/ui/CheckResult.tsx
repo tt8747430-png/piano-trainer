@@ -7,8 +7,7 @@ import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/enti
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@piano/music'
 import { qualityParams } from '@/shared/lib'
-import { Group, Row } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Group, Row, Button } from '@piano/ui'
 
 export function CheckResult({
   plan,
@@ -85,10 +84,10 @@ export function CheckResult({
         </>
       ) : null}
       <div className="flex gap-2">
-        <Button variant="quiet" size="lg" className="flex-1" onClick={onAgain}>
+        <Button tone="quiet" className="flex-1" onClick={onAgain} size="large">
           {t('again')}
         </Button>
-        <Button size="lg" className="flex-1" onClick={onDone}>
+        <Button className="flex-1" onClick={onDone} size="large">
           {t('done')}
         </Button>
       </div>

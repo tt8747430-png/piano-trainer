@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Button } from '@piano/ui/primitives/button'
-import { Spinner } from '@piano/ui/primitives/spinner'
+import { Button, Spinner } from '@piano/ui'
 
 export function UpdateBanner({
   installing,
@@ -24,7 +23,7 @@ export function UpdateBanner({
       {installing ? null : (
         <>
           <Button
-            variant="ghost"
+            tone="ghost"
             className="px-3 text-sm font-normal text-background hover:bg-background/10 hover:text-background"
             onClick={onLater}
           >

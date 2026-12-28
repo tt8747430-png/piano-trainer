@@ -1,10 +1,11 @@
-import { BackButton, ScreenHeader, SettingsButton } from '@piano/ui'
+import { Settings } from 'lucide-react'
+import { KeyboardSettings } from '@/features/playback'
+import { BackButton, ScreenHeader, Button } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
-import { KeyboardSettingsButton } from '@/widgets/collection'
 import { LearningStepHeader } from '@/widgets/document'
 
 export function ScalesPage() {
@@ -19,12 +20,14 @@ export function ScalesPage() {
         back={<BackButton />}
         settings={
           <>
-            <SettingsButton
+            <Button
+              icon={Settings}
               label={t('scales.settings')}
-              open={settingsOpen}
+              aria-expanded={settingsOpen}
               onClick={() => setSettingsOpen(!settingsOpen)}
+              aria-haspopup="dialog"
             />
-            <KeyboardSettingsButton />
+            <KeyboardSettings />
           </>
         }
       />

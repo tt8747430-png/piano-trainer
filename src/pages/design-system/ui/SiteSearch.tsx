@@ -41,7 +41,6 @@ export function SiteSearch() {
           all: t('search.all'),
           found: t('search.found'),
           none: (query) => t('search.none', { query }),
-          go: t('search.go'),
         }}
       />
     </>

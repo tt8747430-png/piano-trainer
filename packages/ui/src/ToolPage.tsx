@@ -2,15 +2,15 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { useEmbeddedPage } from './lib/embedded-page'
-import { ActionBar, ActionBarPlay } from './ActionBar'
+import { ActionBar } from './ActionBar'
 import { BackButton } from './BackButton'
+import { PlayButton } from './PlayButton'
 import { ScreenHeader } from './ScreenHeader'
 
 export interface ToolPlay {
   readonly label: string
   readonly playing: boolean
   readonly icon?: LucideIcon
-  readonly stopLabel?: string
   readonly disabled?: boolean
   onToggle(): void
 }
@@ -28,7 +28,6 @@ export function ToolPage({
   settings,
   column,
   actions,
-  controls,
   side,
   play,
   before,
@@ -41,7 +40,6 @@ export function ToolPage({
   settings?: ReactNode
   column?: Column
   actions?: ReactNode
-  controls?: ReactNode
   side?: ReactNode
   play?: ToolPlay
   before?: ReactNode
@@ -71,9 +69,8 @@ export function ToolPage({
           className={cn(
             column
               ? cn(
-                  'mx-auto flex w-full flex-1 flex-col pt-2 lg:gap-6',
+                  'mx-auto flex w-full flex-1 flex-col gap-4 pt-2 lg:gap-6',
                   play ? 'pb-8' : '-mb-4.5 lg:mb-0 lg:pb-8',
-                  start ? 'gap-4' : 'gap-4',
                   COLUMNS[column],
                 )
               : 'mx-auto grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] content-start items-start gap-4 pb-8 lg:mx-0 lg:max-w-none lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8',
@@ -84,7 +81,7 @@ export function ToolPage({
             aria-label={title}
             className={
               start
-                ? 'flex min-w-0 flex-col gap-4 lg:gap-4'
+                ? 'flex min-w-0 flex-col gap-4'
                 : column
                   ? cn(
                       'flex min-w-0 flex-col items-center gap-4 text-center max-lg:has-data-fill:flex-1',
@@ -105,16 +102,14 @@ export function ToolPage({
           >
             {children}
           </section>
-          {controls ? <div className="flex w-full flex-col gap-6">{controls}</div> : null}
         </div>
       )}
       {play ? (
         <ActionBar label={title}>
           {before}
-          <ActionBarPlay
+          <PlayButton
             label={play.label}
-            stopLabel={play.stopLabel}
-            icon={play.icon}
+            {...(play.icon ? { icon: play.icon } : {})}
             playing={play.playing}
             disabled={play.disabled === true && !play.playing}
             onPlay={play.onToggle}

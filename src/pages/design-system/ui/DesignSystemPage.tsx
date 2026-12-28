@@ -3,7 +3,7 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CodeBlock, IconButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
+import { BackButton, Button, CodeBlock, Sheet, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
@@ -45,10 +45,10 @@ function ThemeSwitch() {
   const settings = useSettingsStoreApi()
   const dark = resolveTheme(useSettings(selectTheme), useMediaQuery(DARK_SCHEME)) === 'dark'
   return (
-    <IconButton
+    <Button
+      tone="ghost"
       label={t(dark ? 'light' : 'dark')}
       icon={dark ? Sun : Moon}
-      variant="ghost"
       onClick={() => setTheme(settings, dark ? 'light' : 'dark')}
     />
   )
@@ -203,18 +203,15 @@ export function DesignSystemPage() {
         <SiteSearch />
         <ThemeSwitch />
         <div className="lg:hidden">
-          <IconButton
-            label={t('components')}
-            icon={Menu}
-            variant="ghost"
-            onClick={() => setOpen(true)}
-          />
-        </div>
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetContent title={t('title')}>
+          <Sheet
+            title={t('title')}
+            open={open}
+            onOpenChange={setOpen}
+            button={<Button tone="ghost" label={t('components')} icon={Menu} />}
+          >
             <SiteNav page={page} onGo={() => setOpen(false)} />
-          </SheetContent>
-        </Sheet>
+          </Sheet>
+        </div>
       </header>
       <div
         data-overview={page ? undefined : ''}

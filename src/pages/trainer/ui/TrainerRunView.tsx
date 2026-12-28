@@ -4,9 +4,8 @@ import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
 import { useAnswerRecord } from '@/features/progress'
 import { isCard, useTrainer, type Asks, type Question, type RunState } from '@/features/trainer'
-import { Button } from '@piano/ui/primitives/button'
 import { cn } from '@piano/ui/lib'
-import { ProgressBar } from '@piano/ui'
+import { ProgressBar, Button } from '@piano/ui'
 import { TrainerRunResults, TimeLeft, TrainerBoard } from '@/widgets/player'
 
 export function TrainerRunView({
@@ -80,7 +79,7 @@ export function TrainerRunView({
           ) : null}
         </div>
         <Button
-          variant="link"
+          tone="link"
           className={cn(
             'px-0 large-text:-mt-2.5 large-text:self-start large-text:text-[5vw] landscape-phone:-my-1.5 short-window:-my-1.5',
             answered.length === 0 && 'invisible',

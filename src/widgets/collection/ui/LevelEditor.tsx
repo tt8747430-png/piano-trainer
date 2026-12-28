@@ -18,16 +18,16 @@ import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
 import {
   ActionMenu,
+  Button,
   PAINT,
   say,
   sayUndo,
-  AddItemRow,
+  AddItemButton,
   ReorderableList,
   type RowOrder,
   LocalizedTextArea,
   StatusMessage,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { rowKey, withOrder } from '../model/journey-order'
 import { useStepTitle } from '@/entities/course'
 
@@ -69,11 +69,7 @@ function ChapterHead({
       </div>
       <ActionMenu
         label={menu}
-        button={
-          <Button variant="ghost" size="icon" className="shrink-0" aria-label={menu} title={menu}>
-            <Ellipsis aria-hidden />
-          </Button>
-        }
+        button={<Button tone="ghost" icon={Ellipsis} label={menu} />}
         align="end"
         actions={[
           {
@@ -183,7 +179,7 @@ function LevelDocument({
             ),
             rows: chapter.steps.map((step) => rowOf(chapter, step)),
             foot: (
-              <AddItemRow
+              <AddItemButton
                 label={t('edit.order.addLesson')}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
@@ -196,7 +192,7 @@ function LevelDocument({
         onChange={reorder}
       />
       <div className="mt-6 border-t border-border pt-4">
-        <AddItemRow
+        <AddItemButton
           label={t('edit.order.addChapter')}
           title={t('edit.order.newChapter')}
           createLabel={t('edit.order.createChapter')}

@@ -108,12 +108,7 @@ export function WorkOnPreview() {
       ) : (
         <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-x-8">
           {groups.map((group) => (
-            <Group
-              key={group.kind}
-              title={t(`profile.workOn.${group.kind}`)}
-              list
-              className="lg:[&_[data-slot=row-chevron]]:hidden"
-            >
+            <Group key={group.kind} title={t(`profile.workOn.${group.kind}`)} list>
               {group.weak.map((weak) => (
                 <WeakRow key={weak.skill} weak={weak} />
               ))}

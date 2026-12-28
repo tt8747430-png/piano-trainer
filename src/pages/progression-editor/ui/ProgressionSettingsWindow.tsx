@@ -1,5 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
-import { NumeralTiles, ItemPicture } from '@piano/ui/music'
+import { chordRole, numeralsLine, numeralText } from '@piano/music'
+import { ChordFunctionTiles, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +20,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, ItemSummary, DeleteGroup, StatusMessage, AdaptiveDialog } from '@piano/ui'
+import { Group, Row, say, DeleteGroup, StatusMessage, AdaptiveDialog } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
@@ -97,8 +98,10 @@ function ProgressionEditorSettings({
   })
   return (
     <div className="flex flex-col gap-6">
-      <ItemSummary
-        mark={
+      <Row
+        as="static"
+        size="head"
+        lead={
           <ItemPicture
             size="head"
             picture={{
@@ -108,8 +111,8 @@ function ProgressionEditorSettings({
             }}
           />
         }
-        name={title}
-        line={progressionLine(written, progressionMode(written, false))}
+        title={title}
+        detail={progressionLine(written, progressionMode(written, false))}
       />
       {editsContent(account) ? (
         <>
@@ -148,6 +151,8 @@ function ProgressionPublish({
   const written = draft.load.state === 'ready' ? draft.load.value : progression
   const title = localText(written.name, locale) || written.id
   const path = progressionPath(written)
+  const minor = progressionMode(written, false)
+  const numerals = progressionNumerals(written, minor)
   return (
     <DraftPublishScreen
       kind="progression"
@@ -164,9 +169,12 @@ function ProgressionPublish({
         <div className="card flex min-h-16 items-center gap-3 p-2">
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-lg font-semibold text-balance">{title}</span>
-            <NumeralTiles
-              numerals={progressionNumerals(written, progressionMode(written, false))}
-              minor={progressionMode(written, false)}
+            <ChordFunctionTiles
+              label={numeralsLine(numerals)}
+              chords={numerals.map((numeral) => ({
+                numeral: numeralText(numeral),
+                role: chordRole(numeral, minor),
+              }))}
             />
           </span>
         </div>

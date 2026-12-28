@@ -1,9 +1,8 @@
-import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UnitNote } from '../unit-note'
+import { MusicSign } from '../MusicSign'
 import { TEMPO_TERMS, type TempoUnit } from '@piano/music'
-import { Button } from '../../primitives/button'
+import { PlayButton } from '../../PlayButton'
 import { Input } from '../../primitives/input'
 import { Stepper } from '../../Stepper'
 import { Picker } from '../../Picker'
@@ -47,7 +46,7 @@ export function TempoForm({
             look="bare"
             label={t('tempoForm.beat')}
             value={value.unit}
-            face={(unit) => <UnitNote unit={unit} className="text-2xl leading-none" />}
+            face={(unit) => <MusicSign sign={{ note: unit }} em={24} />}
             options={units.map((unit) => ({
               value: unit,
               label: t(`editor:tempo.units.${unit}`),
@@ -62,7 +61,7 @@ export function TempoForm({
             t('tempoForm.bpm')
           ) : (
             <>
-              <UnitNote unit={value.unit} className="text-2xl leading-none" /> =
+              <MusicSign sign={{ note: value.unit }} em={24} /> =
             </>
           )
         }
@@ -79,17 +78,11 @@ export function TempoForm({
             decrease={t('tempoForm.slower')}
             increase={t('tempoForm.faster')}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={t('tempoForm.hear')}
-            title={t('tempoForm.hear')}
-            className="shrink-0 text-link"
-            onClick={() => onHear(value.mark)}
-          >
-            <Play aria-hidden className="fill-current" />
-          </Button>
+          <PlayButton
+            label={t('tempoForm.hear')}
+            playing={false}
+            onPlay={() => onHear(value.mark)}
+          />
         </div>
       </FieldRow>
       {children}

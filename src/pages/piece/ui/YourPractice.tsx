@@ -9,7 +9,7 @@ import { nextStep, practiceSummary, useTakes, type NextStep } from '@/entities/t
 import { loopParam } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { printedBarNumber, opensOnPickup, type BarMarks, HANDS } from '@piano/music'
-import { ButtonLink, Group, ProgressBar } from '@piano/ui'
+import { Group, ProgressBar, Button } from '@piano/ui'
 import { monthDaySaid } from '@/shared/lib'
 
 const ROW = 'flex min-h-12 items-center justify-between gap-3 py-1.5 ps-4 pe-3'
@@ -163,9 +163,10 @@ function StepLink({
           })
   return (
     <div className="p-3">
-      <ButtonLink
-        variant="outline"
+      <Button
+        tone="outline"
         className="min-h-11 w-full"
+        icon={step.kind === 'loop' ? Repeat : Gauge}
         render={
           <Link
             to="/play/$pieceId"
@@ -174,9 +175,8 @@ function StepLink({
           />
         }
       >
-        {step.kind === 'loop' ? <Repeat aria-hidden /> : <Gauge aria-hidden />}
         {label}
-      </ButtonLink>
+      </Button>
     </div>
   )
 }

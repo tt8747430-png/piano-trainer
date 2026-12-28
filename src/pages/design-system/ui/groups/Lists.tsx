@@ -1,15 +1,5 @@
-import { Archive, Heart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  AddItemRow,
-  FoldSection,
-  Group,
-  Listbox,
-  Row,
-  ReorderableList,
-  ShowAll,
-  SwipeRow,
-} from '@piano/ui'
+import { AddItemButton, Group, ReorderableList } from '@piano/ui'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -18,7 +8,6 @@ type Item = (typeof ORDER)[number]
 
 export function Lists() {
   const { t } = useTranslation('design')
-  const nothing = () => undefined
   return (
     <>
       <Specimen name="ReorderableList">
@@ -43,57 +32,10 @@ export function Lists() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="SwipeRow">
+      <Specimen name="AddItemButton">
         <Show wide>
           <Group label={t('words.practice')}>
-            <SwipeRow
-              leading={[
-                {
-                  id: 'love',
-                  icon: Heart,
-                  label: t('words.favourite'),
-                  paint: 'grass',
-                  onAction: nothing,
-                },
-              ]}
-              trailing={[
-                {
-                  id: 'archive',
-                  icon: Archive,
-                  label: t('words.archive'),
-                  paint: 'sand',
-                  onAction: nothing,
-                },
-              ]}
-            >
-              <Row title={t('words.song')} detail={t('words.composer')} onClick={nothing} />
-            </SwipeRow>
-          </Group>
-        </Show>
-      </Specimen>
-      <Specimen name="Listbox">
-        <Live start="song" wide>
-          {(chosen: string, set) => (
-            <Listbox
-              label={t('words.practice')}
-              groups={[
-                {
-                  options: ORDER.map((key) => ({
-                    key,
-                    selected: key === chosen,
-                    content: t(`words.${key}`),
-                    onChoose: () => set(key),
-                  })),
-                },
-              ]}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="AddItemRow">
-        <Show wide>
-          <Group label={t('words.practice')}>
-            <AddItemRow
+            <AddItemButton
               label={t('words.add')}
               title={t('words.newPlaylist')}
               createLabel={t('words.create')}
@@ -101,20 +43,6 @@ export function Lists() {
               onCreate={written(() => Promise.resolve(true), '() => Promise.resolve(true)')}
             />
           </Group>
-        </Show>
-      </Specimen>
-      <Specimen name="FoldSection">
-        <Live start={true} wide>
-          {(open, set) => (
-            <FoldSection title={t('words.notes')} open={open} onOpen={set}>
-              <p className="p-4">{t('words.titleNote')}</p>
-            </FoldSection>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="ShowAll">
-        <Show>
-          <ShowAll label={t('words.show')} onClick={nothing} />
         </Show>
       </Specimen>
     </>

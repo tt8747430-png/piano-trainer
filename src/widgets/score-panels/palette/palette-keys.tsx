@@ -8,7 +8,7 @@ import {
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { FoldSection, ToolButton } from '@piano/ui'
+import { ToolButton, Group } from '@piano/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -365,7 +365,7 @@ export function FoldingPaletteGroup({
     <PaletteFold
       fold={fold}
       title={title}
-      edge="-mx-4 mt-1 [[data-slot=fold-section]+&]:-mt-2"
+      edge="-mx-4 mt-1 [[data-slot=group]+&]:-mt-2"
       inset="px-4"
     >
       {children}
@@ -389,15 +389,14 @@ export function PaletteFold({
   const settings = useSettingsStoreApi()
   const shut = useSettings(selectSectionFolded(fold))
   return (
-    <FoldSection
+    <Group
+      surface="bare"
+      tag="h3"
       title={title}
-      open={!shut}
-      onOpen={(open) => setSectionFolded(settings, fold, !open)}
-      className={cn('border-t border-border', edge)}
-      headClassName={inset}
-      bodyClassName={cn('gap-3 pt-1 pb-4', inset)}
+      fold={{ open: !shut, toggle: () => setSectionFolded(settings, fold, !shut) }}
+      className={cn('gap-1 border-t border-border has-data-panel-open:pb-4', edge, inset)}
     >
       {children}
-    </FoldSection>
+    </Group>
   )
 }

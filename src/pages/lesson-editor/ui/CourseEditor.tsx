@@ -15,7 +15,7 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { Picker, type EditAction, LocalizedTextArea, PropertyList, PropertyRow } from '@piano/ui'
+import { Picker, type EditAction, Group, LocalizedTextArea, Row } from '@piano/ui'
 import { AboutTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
@@ -81,8 +81,8 @@ function CourseDocument({
       onCreate={(name) => onAdd(name, { ...record, lessons: ids })}
       onOrder={(order) => change({ ...record, lessons: order })}
     >
-      <PropertyList label={t('learn:edit.doc.properties')}>
-        <PropertyRow name={t('learn:edit.course.line')}>
+      <Group label={t('learn:edit.doc.properties')}>
+        <Row as="static" title={t('learn:edit.course.line')}>
           <LocalizedTextArea
             label={t('learn:edit.course.line')}
             value={record.line ?? course.line}
@@ -90,44 +90,56 @@ function CourseDocument({
             placeholder={words('edit.course.linePlaceholder')}
             onChange={(line) => change({ ...record, line })}
           />
-        </PropertyRow>
-        <PropertyRow name={t('learn:edit.course.shelf')}>
-          <Picker
-            look="quiet"
-            className="max-w-full"
-            label={t('learn:edit.course.shelf')}
-            value={record.shelf ?? course.shelf ?? ''}
-            options={courseShelves().map(({ key, name }) => ({
-              value: key,
-              label: localText(name, locale),
-            }))}
-            onChange={(shelf) => change({ ...record, shelf })}
-          />
-        </PropertyRow>
-        <PropertyRow name={t('learn:edit.course.stage')}>
-          <Picker
-            look="quiet"
-            className="max-w-full"
-            label={t('learn:edit.course.stage')}
-            value={record.stage ?? course.stage ?? STAGES[0]}
-            options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}
-            onChange={(stage) => change({ ...record, stage })}
-          />
-        </PropertyRow>
-        <PropertyRow name={t('learn:edit.course.weeks')}>
-          <Picker
-            look="quiet"
-            className="max-w-full"
-            label={t('learn:edit.course.weeks')}
-            value={record.weeks ?? course.weeks ?? 1}
-            options={COURSE_WEEKS.map((value) => ({
-              value,
-              label: t('learn:course.weekCount', { count: value }),
-            }))}
-            onChange={(weeks) => change({ ...record, weeks })}
-          />
-        </PropertyRow>
-      </PropertyList>
+        </Row>
+        <Row
+          as="static"
+          title={t('learn:edit.course.shelf')}
+          control={
+            <Picker
+              look="quiet"
+              className="max-w-full"
+              label={t('learn:edit.course.shelf')}
+              value={record.shelf ?? course.shelf ?? ''}
+              options={courseShelves().map(({ key, name }) => ({
+                value: key,
+                label: localText(name, locale),
+              }))}
+              onChange={(shelf) => change({ ...record, shelf })}
+            />
+          }
+        />
+        <Row
+          as="static"
+          title={t('learn:edit.course.stage')}
+          control={
+            <Picker
+              look="quiet"
+              className="max-w-full"
+              label={t('learn:edit.course.stage')}
+              value={record.stage ?? course.stage ?? STAGES[0]}
+              options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}
+              onChange={(stage) => change({ ...record, stage })}
+            />
+          }
+        />
+        <Row
+          as="static"
+          title={t('learn:edit.course.weeks')}
+          control={
+            <Picker
+              look="quiet"
+              className="max-w-full"
+              label={t('learn:edit.course.weeks')}
+              value={record.weeks ?? course.weeks ?? 1}
+              options={COURSE_WEEKS.map((value) => ({
+                value,
+                label: t('learn:course.weekCount', { count: value }),
+              }))}
+              onChange={(weeks) => change({ ...record, weeks })}
+            />
+          }
+        />
+      </Group>
       <section aria-labelledby={courseAboutId} className="flex flex-col gap-2">
         <h2 id={courseAboutId} className="font-sans text-xl font-bold">
           {t('learn:course.about')}

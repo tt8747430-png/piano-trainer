@@ -1,16 +1,12 @@
-import { beatsToTicks, midi, note, parseNumerals, printedSymbol, type Letter } from '@piano/music'
+import { beatsToTicks, midi, note, type Letter, spellChord, voiceChord } from '@piano/music'
 import {
-  HandsPicture,
-  PianoPicture,
   PianoHands,
-  StartingPositionFields,
   ProgressionField,
-  NumeralTiles,
-  ChordFunctionLegend,
-  ChordFunctionTile,
   ChordFunctionTiles,
+  type FunctionChord,
   SongChordList,
   type DrawnChord,
+  OptionPicture,
 } from '@piano/ui/music'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,11 +15,6 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const LINE = 'I vi IV V'
-const NUMERALS = written(
-  [...(parseNumerals(LINE) ?? [])],
-  `parseNumerals('${LINE}') ?? []`,
-  parseNumerals,
-)
 const HELD = written(new Set([60, 64, 67].map(midi)), 'new Set([60, 64, 67].map(midi))', midi)
 const NONE = written(new Set<ReturnType<typeof midi>>(), 'new Set()')
 const NO_MARKS = written(new Map(), 'new Map()')
@@ -43,10 +34,25 @@ const PLAYED = CHORD.map(([key, letter, finger]) => ({
 }))
 const FULL = { low: midi(48), high: midi(84) }
 const SEAT: ComponentProps<typeof PianoHands>['angle'] = 'seat'
-const HOME = { inversion: 0, nearest: true }
+const TONES = spellChord(note('C'), 'maj7')
+const voicedAs = (voicing: 'close' | 'drop2') =>
+  written(
+    voiceChord(TONES, voicing, 0),
+    `voiceChord(spellChord(note('C'), 'maj7'), '${voicing}', 0)`,
+    voiceChord,
+    spellChord,
+    note,
+  )
+const CLOSE = voicedAs('close')
+const SPREAD = voicedAs('drop2')
 const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
 
-const SILENT = ''
+const SILENT: number | null = null
+const FUNCTIONS: readonly FunctionChord[] = [
+  { numeral: 'I', chord: 'C', role: { role: 'home' } },
+  { numeral: 'IV', chord: 'F', role: { role: 'away' } },
+  { numeral: 'V', chord: 'G', role: { role: 'tension' } },
+]
 
 const SOUNDING = 'C'
 const SONG_CHORDS: readonly DrawnChord[] = [
@@ -102,17 +108,24 @@ export function Chords() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PianoPicture">
-        <Show>
-          <PianoPicture view="keys" />
-          <PianoPicture view="hands" />
+      <Specimen name="OptionPicture">
+        <Show title={t('words.hands')}>
+          <OptionPicture of="both" />
+          <OptionPicture of="lh" />
+          <OptionPicture of="rh" />
         </Show>
-      </Specimen>
-      <Specimen name="HandsPicture">
-        <Show>
-          <HandsPicture hands="both" />
-          <HandsPicture hands="lh" />
-          <HandsPicture hands="rh" />
+        <Show title={t('words.keyboard')}>
+          <OptionPicture of="keys" />
+          <OptionPicture of="hands" />
+        </Show>
+        <Show title={t('shows.inversions')}>
+          <OptionPicture of={{ inversion: 0, notes: 3 }} />
+          <OptionPicture of={{ inversion: 1, notes: 3 }} />
+          <OptionPicture of={{ inversion: 2, notes: 3 }} />
+        </Show>
+        <Show title={t('shows.voicings')}>
+          <OptionPicture of={{ voicing: CLOSE }} />
+          <OptionPicture of={{ voicing: SPREAD }} />
         </Show>
       </Specimen>
       <Specimen name="SongChordList">
@@ -124,47 +137,18 @@ export function Chords() {
       </Specimen>
       <Specimen name="ChordFunctionTiles">
         <Live start={SILENT} wide>
-          {(sounding, set) => (
-            <ChordFunctionTiles label={t('words.chords')}>
-              <ChordFunctionTile
-                numeral="I"
-                chord="C"
-                role={{ role: 'home' }}
-                sounding={sounding === 'I'}
-                label={printedSymbol('C')}
-                move=""
-                onClick={() => set(sounding === 'I' ? '' : 'I')}
-              />
-              <ChordFunctionTile
-                numeral="IV"
-                chord="F"
-                role={{ role: 'away' }}
-                sounding={sounding === 'IV'}
-                label={printedSymbol('F')}
-                move=""
-                onClick={() => set(sounding === 'IV' ? '' : 'IV')}
-              />
-              <ChordFunctionTile
-                numeral="V"
-                chord="G"
-                role={{ role: 'tension' }}
-                sounding={sounding === 'V'}
-                label={printedSymbol('G')}
-                move=""
-                onClick={() => set(sounding === 'V' ? '' : 'V')}
-              />
-            </ChordFunctionTiles>
+          {(sounding: number | null, set) => (
+            <ChordFunctionTiles
+              label={t('words.chords')}
+              chords={FUNCTIONS}
+              sounding={sounding}
+              onPlay={(place) => set(sounding === place ? null : place)}
+              legend
+            />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="ChordFunctionLegend">
-        <Show>
-          <ChordFunctionLegend />
-        </Show>
-      </Specimen>
-      <Specimen name="NumeralTiles">
-        <Show>
-          <NumeralTiles numerals={NUMERALS} minor={false} />
+        <Show title={t('shows.still')}>
+          <ChordFunctionTiles label={t('words.chords')} chords={FUNCTIONS} />
         </Show>
       </Specimen>
       <Specimen name="ProgressionField">
@@ -174,17 +158,6 @@ export function Chords() {
               {...now}
               inMode={false}
               onChange={(progression, musicKey) => set({ progression, musicKey })}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="StartingPositionFields">
-        <Live start={HOME} wide>
-          {(position, set) => (
-            <StartingPositionFields
-              notes={4}
-              position={position}
-              onChange={(change) => set({ ...position, ...change })}
             />
           )}
         </Live>

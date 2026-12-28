@@ -1,12 +1,11 @@
 import { Link } from '@tanstack/react-router'
-import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { selectSongPlay, useProgress } from '@/entities/progress'
 import { cn } from '@piano/ui/lib'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, barsCounted, type BarMarks } from '@piano/music'
-import { ButtonLink } from '@piano/ui'
+import { Button, PlayButton } from '@piano/ui'
 
 export function SongPlace({
   piece,
@@ -24,14 +23,13 @@ export function SongPlace({
   if (!play)
     return (
       <div className="flex">
-        <ButtonLink
-          size="lg"
-          className="min-w-0 flex-1 [&_svg]:size-4.5"
+        <PlayButton
+          labelled
+          size="large"
+          className="min-w-0 flex-1"
+          label={t('practise')}
           render={<Link to="/play/$pieceId" params={{ pieceId: piece.id }} state={OPEN_PLAINLY} />}
-        >
-          <Play aria-hidden className="fill-current" />
-          {t('practise')}
-        </ButtonLink>
+        />
       </div>
     )
   const played = new Set(
@@ -51,30 +49,22 @@ export function SongPlace({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex gap-2.5">
-        {goesOn ? (
-          <ButtonLink
-            size="lg"
-            className="min-w-0 flex-1 [&_svg]:size-4.5"
-            render={from(play.at + 1)}
-          >
-            <Play aria-hidden className="fill-current" />
-            {t('place.continue', { bar: printedBarNumber(marks, play.at, pickup) })}
-          </ButtonLink>
-        ) : null}
-        <ButtonLink
-          size="lg"
-          variant={goesOn ? 'ghost' : 'default'}
-          className={cn(
-            'min-w-0',
+        <PlayButton
+          labelled
+          size="large"
+          className="min-w-0 flex-1"
+          label={
             goesOn
-              ? 'flex-none bg-muted hover:bg-muted hover:brightness-95'
-              : 'flex-1 [&_svg]:size-4.5',
-          )}
-          render={from(1)}
-        >
-          {goesOn ? null : <Play aria-hidden className="fill-current" />}
-          {t('place.start')}
-        </ButtonLink>
+              ? t('place.continue', { bar: printedBarNumber(marks, play.at, pickup) })
+              : t('place.start')
+          }
+          render={from(goesOn ? play.at + 1 : 1)}
+        />
+        {goesOn ? (
+          <Button tone="quiet" size="large" className="flex-none" render={from(1)}>
+            {t('place.start')}
+          </Button>
+        ) : null}
       </div>
       <div
         role="img"

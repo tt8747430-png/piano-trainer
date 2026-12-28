@@ -1,4 +1,4 @@
-import { LoopGrip } from '@piano/ui/music'
+import { LoopHandle } from '@piano/ui/music'
 import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@piano/music'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@piano/ui/score'
@@ -34,7 +34,7 @@ export function LoopBand({
     <>
       <ScoreMark slot="loop" kind="loop" box={box} />
       {from === loop.first ? (
-        <LoopGrip
+        <LoopHandle
           end="start"
           bar={loop.first}
           bars={bars}
@@ -47,7 +47,7 @@ export function LoopBand({
         />
       ) : null}
       {to === loop.last ? (
-        <LoopGrip
+        <LoopHandle
           end="end"
           bar={loop.last}
           bars={bars}

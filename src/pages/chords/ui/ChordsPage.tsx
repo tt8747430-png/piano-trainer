@@ -8,10 +8,10 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
-import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
+import { KeyboardSettings } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
-import { Group, IconButton, Row, KeysIcon, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, Row, BackButton, ScreenHeader } from '@piano/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
 import { LearningStepHeader } from '@/widgets/document'
 
@@ -19,12 +19,10 @@ export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])
   const { step, ...chord } = useSearch({ from: '/shell/practice/chords' })
   const onChange = useSetSearch<ChordView>()
-  const { folded, fold } = useFoldKeys()
   const { hands } = useSettings(selectScoreView)
   const { labels, range, rangeFrom, handsOnKeys } = useSettings(selectChords)
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
-  const midi = useMidiSummary()
   const voicings = useVoicings(selectVoicings)
   return (
     <div className="flex flex-col gap-4">
@@ -32,17 +30,16 @@ export function ChordsPage() {
         title={t('pages.chords')}
         back={<BackButton />}
         tools={
-          <PianoSheet
-            midi={midi}
-            keys={!folded}
-            hands={hands}
-            onKeys={(shown) => fold(!shown)}
-            onHands={(shown) => setScoreView(settings, { hands: shown })}
-            labels={{ value: labels, onChange: (next) => setChords(settings, { labels: next }) }}
-            stage={{
-              handsOnKeys,
-              onHandsOnKeys: (shown) => setChords(settings, { handsOnKeys: shown }),
+          <KeyboardSettings
+            hands={{
+              shown: hands,
+              onShown: (shown) => setScoreView(settings, { hands: shown }),
+              onKeys: {
+                shown: handsOnKeys,
+                onShown: (shown) => setChords(settings, { handsOnKeys: shown }),
+              },
             }}
+            labels={{ value: labels, onChange: (next) => setChords(settings, { labels: next }) }}
             range={{
               value: range,
               options: CHORD_RANGES.map((each) => ({
@@ -65,13 +62,6 @@ export function ChordsPage() {
                   }),
               },
             }}
-            trigger={
-              <IconButton
-                label={t('player:pianoSheet.title')}
-                icon={KeysIcon}
-                aria-haspopup="dialog"
-              />
-            }
           />
         }
       />

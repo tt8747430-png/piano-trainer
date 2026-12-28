@@ -26,8 +26,8 @@ import {
   ScreenHeader,
   StatusMessage,
   ActionMenu,
+  Button,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { LoaderCircle } from 'lucide-react'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'
@@ -103,7 +103,7 @@ function ProblemStrip({
           </span>
           {problem.line === null ? null : (
             <Button
-              variant="link"
+              tone="link"
               className="h-10 shrink-0 px-3 text-sm"
               onClick={() => onGo(problem.line ?? 1)}
             >
@@ -310,8 +310,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         tools={
           <>
             {wide ? <div className="w-60">{languages}</div> : null}
-            <Button variant="bar" disabled={blocked} onClick={() => void save()}>
-              <Save aria-hidden />
+            <Button tone="outline" disabled={blocked} onClick={() => void save()} icon={Save}>
               {t('texts.save')}
             </Button>
             <ActionMenu

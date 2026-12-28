@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import { ActionBar, ActionBarButton, ActionMenu } from '@piano/ui'
+import { ActionBar, ActionMenu, Button } from '@piano/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -106,13 +106,21 @@ export function SelectionBar({
   }
   return (
     <ActionBar label={t('select.actions')} purpose="selection">
-      {shown.map(({ name, run, ...action }) => (
-        <ActionBarButton key={name} {...action} onClick={run} />
+      {shown.map(({ name, run, label, icon, disabled, destructive }) => (
+        <Button
+          key={name}
+          icon={icon}
+          disabled={disabled}
+          onClick={run}
+          {...(destructive ? { tone: 'destructive' } : {})}
+        >
+          {label}
+        </Button>
       ))}
       <ActionMenu
         label={t('select.more')}
         align="end"
-        button={<ActionBarButton label={t('select.more')} icon={Ellipsis} />}
+        button={<Button icon={Ellipsis}>{t('select.more')}</Button>}
         actions={rest.map(({ name, run, disabled, ...action }) => ({
           key: name,
           hidden: disabled,

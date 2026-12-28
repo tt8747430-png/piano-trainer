@@ -39,10 +39,10 @@ export function TempoStepper({
         {STEPS.slice(0, 2).map(step)}
         <p
           className={cn(
-            'min-w-[1.75em] narrow-phone:min-w-0 large-text:order-first large-text:basis-full shrink-0 text-center font-bold tracking-figures tabular-nums',
+            'min-w-[1.75em] narrow-phone:min-w-0 large-text:order-first large-text:basis-full shrink-0 text-center font-semibold tracking-figures tabular-nums',
             size === 'large'
               ? 'text-[4.5rem]/natural narrow-phone:text-[3.75rem]/natural lg:text-[7.5rem]/natural'
-              : 'text-[2.5rem]/natural',
+              : 'text-4xl/natural',
           )}
         >
           <span className="sr-only">{t('metronome.tempo', { bpm })}</span>

@@ -1,4 +1,4 @@
-import { HandleShape } from '@piano/ui/music'
+import { ScoreEditHandle } from '@piano/ui/music'
 import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
@@ -83,7 +83,7 @@ export function HairpinGrip({
             strokeLinejoin="round"
           />
         ) : null}
-        <HandleShape kind="hairpin" x={pen ? pen.x : start} y={y} />
+        <ScoreEditHandle kind="hairpin" x={pen ? pen.x : start} y={y} />
       </svg>
       <span
         role="presentation"

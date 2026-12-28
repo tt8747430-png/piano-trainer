@@ -1,5 +1,4 @@
-import { PageSection } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { PageSection, Button } from '@piano/ui'
 import { tokens } from '@piano/tokens'
 import { Play } from 'lucide-react'
 import { useState } from 'react'
@@ -20,8 +19,7 @@ export function Motion() {
       <PageSection id="durations" title={t('parts.durations')}>
         <div className="flex items-center justify-between gap-6">
           <p className="max-w-prose text-muted-foreground">{t('motion.note')}</p>
-          <Button onClick={() => setAcross(!across)}>
-            <Play aria-hidden data-icon="inline-start" className="fill-current" />
+          <Button icon={Play} onClick={() => setAcross(!across)}>
             {t('motion.run')}
           </Button>
         </div>

@@ -1,5 +1,4 @@
 import { useSearch } from '@tanstack/react-router'
-import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stepOf, type StepId } from '@/entities/step'
@@ -7,7 +6,7 @@ import { selectAnswers, selectIsLearned, useProgressStoreApi } from '@/entities/
 import { useAnswerRecord } from '@/features/progress'
 import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useShortcuts, useUp } from '@piano/ui/lib'
-import { ProgressBar, IconButton, ScreenHeader } from '@piano/ui'
+import { ProgressBar, ScreenHeader, BackButton } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import { TrainerBoard } from '@/widgets/player'
 import { CheckResult } from './CheckResult'
@@ -33,7 +32,7 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
     <div className="board-screen flex min-h-screen-free flex-col gap-3 lg:gap-4">
       <ScreenHeader
         title={t('quiz:checkTitle', { title })}
-        back={<IconButton label={t('common:close')} icon={X} onClick={close} />}
+        back={<BackButton close onClick={close} />}
       />
       {trainer.summary ? null : (
         <div className="mx-auto -mt-2 flex w-full max-w-190 items-center gap-3">

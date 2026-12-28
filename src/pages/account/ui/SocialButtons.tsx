@@ -1,10 +1,10 @@
+import { Button } from '@piano/ui'
 import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OAuthProvider } from '@/shared/api/auth'
 import { keepSignInReturn } from '@/shared/lib'
 import { authProblem, useAccount, type AuthProblem } from '@/shared/lib/account'
-import { Button } from '@piano/ui/primitives/button'
 
 const GOOGLE = (
   <svg viewBox="0 0 24 24" aria-hidden className="size-5">
@@ -52,11 +52,11 @@ export function SocialButtons({
   return (
     <div className="flex flex-col gap-4">
       <Button
-        variant="outline"
-        size="lg"
+        tone="outline"
         className={PILL}
         disabled={!online || leaving}
         onClick={() => void signInWith('google')}
+        size="large"
       >
         {GOOGLE}
         {t('google')}

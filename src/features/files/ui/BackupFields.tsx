@@ -10,7 +10,7 @@ import {
   mediaType,
   safeLocalStorage,
 } from '@/shared/lib'
-import { ConfirmDialog, Problem, Row } from '@piano/ui'
+import { ConfirmDialog, FieldError, Row } from '@piano/ui'
 import {
   backupTitle,
   hasOtherVersions,
@@ -87,7 +87,7 @@ export function BackupFields({
           event.target.value = ''
         }}
       />
-      {failed ? <Problem className="px-4 py-3">{t(`backup.${failed}`)}</Problem> : null}
+      {failed ? <FieldError className="px-4 py-3">{t(`backup.${failed}`)}</FieldError> : null}
       <ConfirmDialog
         open={found !== null}
         onOpenChange={(opened) => (opened ? null : setFound(null))}

@@ -1,14 +1,17 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import type { LucideIcon } from 'lucide-react'
-import { useId, type ComponentProps, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { Play, type LucideIcon } from 'lucide-react'
+import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { ButtonPlaceContext } from './button-place'
 import { CheckMark } from './CheckMark'
 import { useDisabledReason } from './disabled-reason'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
 import { OpensPageChevron } from './OpensPageChevron'
 import type { Paint } from './paint'
+import { PLAY_LOOK } from './play-look'
+import { Kbd } from './primitives/kbd'
 import { Switch } from './primitives/switch'
 import { useRowSurface } from './row-surface'
 import { settingTip } from './setting-tip'
@@ -24,7 +27,7 @@ type RowTile =
   | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
 
 type RowTone = 'default' | 'link' | 'danger'
-export type RowSize = 'row' | 'place'
+export type RowSize = 'row' | 'place' | 'head'
 
 interface RowText {
   title: ReactNode
@@ -36,13 +39,12 @@ interface RowText {
   children?: ReactNode
   mark?: ReactNode
   lead?: ReactNode
+  plays?: boolean
   tone?: RowTone
   size?: RowSize
 }
 
 export type RowFaceProps = RowText & RowTile
-
-const TONE_TILE = 'bg-destructive/10 text-destructive'
 
 export function RowFace({
   title,
@@ -58,47 +60,52 @@ export function RowFace({
   children,
   mark,
   lead,
+  plays = false,
   tone = 'default',
   size = 'row',
   end,
 }: RowFaceProps & { end?: ReactNode }) {
+  const head = size === 'head'
   const place = size === 'place'
   const compact = useCompact()
   const name = (
     <span
       data-slot="row-title"
       className={cn(
-        'line-clamp-2 large-text:line-clamp-4 text-base text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
-        place ? 'leading-tight font-semibold' : 'leading-snug',
-        !place && (detail ? 'font-semibold' : 'font-normal'),
+        'line-clamp-2 large-text:line-clamp-4 text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
+        head ? 'text-xl' : 'text-base',
+        place ? 'leading-tight' : 'leading-snug',
+        detail || place || head ? 'font-semibold' : 'font-normal',
         tone === 'link' && 'text-link',
       )}
     >
       {title}
     </span>
   )
-  const tint = tone === 'danger' ? TONE_TILE : undefined
   return (
     <>
       {mark}
       {lead}
-      {paint ? (
-        Icon ? (
-          <IconTile
-            icon={Icon}
-            picture={picture}
-            paint={paint}
-            size={place ? 'large' : 'small'}
-            className={tint}
-          />
-        ) : numeral === undefined ? null : (
-          <IconTile
-            numeral={numeral}
-            paint={paint}
-            size={place ? 'large' : 'small'}
-            className={tint}
-          />
-        )
+      {plays ? (
+        <span
+          aria-hidden
+          className={cn(
+            'grid size-10 shrink-0 place-items-center rounded-control large-text:hidden',
+            PLAY_LOOK,
+          )}
+        >
+          <Play className="size-5 fill-current" />
+        </span>
+      ) : null}
+      {Icon && paint ? (
+        <IconTile
+          icon={Icon}
+          picture={picture}
+          paint={paint}
+          size={place || head ? 'large' : 'small'}
+        />
+      ) : numeral !== undefined && paint ? (
+        <IconTile numeral={numeral} paint={paint} size={place || head ? 'large' : 'small'} />
       ) : Icon ? (
         <Icon aria-hidden className="size-6 shrink-0 large-text:hidden" />
       ) : null}
@@ -147,7 +154,7 @@ export function RowFace({
         ) : null}
         {children ? <> {children}</> : null}
       </span>
-      {trailing ? <> {trailing}</> : null}
+      {trailing ? <ButtonPlaceContext value="row"> {trailing}</ButtonPlaceContext> : null}
       {value ? (
         <>
           {' '}
@@ -173,16 +180,19 @@ interface RowFrame {
   controls?: ReactNode
 }
 
-interface RowButtonKind extends RowFrame {
+type Native = Omit<
+  ComponentProps<'button'>,
+  keyof RowText | keyof RowFrame | 'type' | 'onClick' | 'disabled'
+>
+
+interface RowButtonKind extends RowFrame, Native {
   as?: 'button'
-  onClick?: (() => void) | undefined
-  disabled?: boolean
+  onClick?: ComponentProps<'button'>['onClick']
+  disabled?: boolean | undefined
   reason?: string | undefined
   current?: boolean
   opens?: boolean
   keys?: string | undefined
-  trigger?: ComponentProps<'button'>
-  ref?: Ref<HTMLButtonElement>
 }
 
 interface RowLinkKind extends RowFrame {
@@ -208,11 +218,10 @@ interface RowSwitchKind extends RowFrame {
   description?: string | undefined
 }
 
-interface RowSelectKind extends RowFrame {
+interface RowSelectKind extends RowFrame, Native {
   as: 'select'
   render?: useRender.RenderProp
-  onClick?: (() => void) | undefined
-  trigger?: Omit<ComponentProps<'button'>, 'value' | 'children'>
+  onClick?: ComponentProps<'button'>['onClick']
 }
 
 interface RowStaticKind extends RowFrame {
@@ -231,6 +240,7 @@ export type RowProps =
 const ROOM = {
   row: 'min-h-12 gap-3 py-2 ps-4 pe-3 text-base',
   place: 'min-h-16 gap-3 py-2 ps-4 pe-3 text-base',
+  head: 'gap-4 py-1',
   compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
@@ -249,6 +259,7 @@ function useRoom(size: RowSize) {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
+      surface === 'columns' && 'lg:px-0',
       surface === 'page' ? 'rounded-card' : 'rounded-none',
     ),
     flush: surface !== 'page',
@@ -270,7 +281,7 @@ function Frame({
       )}
     >
       {children}
-      {controls}
+      <ButtonPlaceContext value="row">{controls}</ButtonPlaceContext>
     </div>
   ) : (
     children
@@ -326,6 +337,7 @@ function faceOf({
   children,
   mark,
   lead,
+  plays,
   tone,
   size,
 }: RowFaceProps): RowFaceProps {
@@ -347,10 +359,16 @@ function faceOf({
     children,
     mark,
     lead,
+    plays: plays ?? false,
     tone: tone ?? 'default',
     size: size ?? 'row',
     ...tile,
   }
+}
+
+function RowChevron() {
+  const columns = useRowSurface() === 'columns'
+  return <OpensPageChevron {...(columns ? { className: 'lg:hidden' } : {})} />
 }
 
 function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
@@ -361,20 +379,37 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
     current = false,
     opens = false,
     keys,
-    trigger,
-    ref,
     setting,
     room,
     controls,
+    as: _as,
+    swipe: _swipe,
+    title: _title,
+    info: _info,
+    detail: _detail,
+    count: _count,
+    trailing: _trailing,
+    value: _value,
+    children: _children,
+    mark: _mark,
+    lead: _lead,
+    plays: _plays,
+    tone: _tone,
+    size: _size,
+    icon: _icon,
+    numeral: _numeral,
+    paint: _paint,
+    picture: _picture,
+    className,
+    ...native
   } = props
   const greyed = useDisabledReason(disabled, reason)
   const face = faceOf(props)
   return (
     <button
-      ref={ref}
+      {...native}
       type="button"
-      {...trigger}
-      {...(onClick ? { onClick } : {})}
+      onClick={onClick}
       disabled={disabled}
       {...greyed.props}
       data-setting={setting}
@@ -386,18 +421,16 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
         PRESS,
         'disabled:opacity-50 disabled:hover:bg-transparent',
         face.tone === 'danger' && 'text-destructive',
-        trigger?.className,
+        className,
       )}
     >
       <RowFace
         {...face}
         end={
           keys ? (
-            <kbd className="not-any-pointer-fine:hidden font-sans text-sm text-muted-foreground">
-              {keys}
-            </kbd>
+            <Kbd className="not-any-pointer-fine:hidden">{keys}</Kbd>
           ) : opens ? (
-            <OpensPageChevron />
+            <RowChevron />
           ) : undefined
         }
       />
@@ -415,7 +448,7 @@ function LinkRow(props: RowFaceProps & RowLinkKind & { room: string }) {
       ...dataOf(setting, controls ? 'row-main' : 'row'),
       className: cn(room, PRESS),
       'aria-current': current ? 'page' : undefined,
-      children: <RowFace {...faceOf(props)} end={opens ? <OpensPageChevron /> : undefined} />,
+      children: <RowFace {...faceOf(props)} end={opens ? <RowChevron /> : undefined} />,
     }),
   })
 }
@@ -438,11 +471,24 @@ function CheckRow(props: RowFaceProps & RowCheckKind & { room: string }) {
 }
 
 function SelectRow(props: RowSelectProps & { room: string }) {
-  const { render, trigger, onClick, setting, room, title, value, mark } = props
+  const {
+    render,
+    onClick,
+    setting,
+    room,
+    title,
+    value,
+    mark,
+    as: _as,
+    size: _size,
+    swipe: _swipe,
+    controls: _controls,
+    ...native
+  } = props
   return useRender({
     defaultTagName: 'button',
     render: render ?? <button type="button" aria-haspopup="dialog" />,
-    props: mergeProps<'button'>(trigger ?? {}, {
+    props: mergeProps<'button'>(native, {
       ...(onClick ? { onClick } : {}),
       ...dataOf(setting, 'row'),
       className: cn(room, PRESS),
@@ -467,7 +513,7 @@ function SelectRow(props: RowSelectProps & { room: string }) {
               {value}
             </span>
           )}
-          <OpensPageChevron />
+          <RowChevron />
         </>
       ),
     }),
@@ -485,7 +531,10 @@ function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
         'small-phone:has-[>:is(div,[aria-haspopup=dialog])]:flex-wrap small-phone:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-auto large-text:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-full large-text:[&>div:not([role=group])]:w-full',
       )}
     >
-      <RowFace {...faceOf(props)} end={control} />
+      <RowFace
+        {...faceOf(props)}
+        end={control ? <ButtonPlaceContext value="row">{control}</ButtonPlaceContext> : undefined}
+      />
     </div>
   )
 }
