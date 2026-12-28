@@ -8,7 +8,6 @@ import {
   RotateCw,
   Replace,
   Shuffle,
-  ChevronDown,
   Lock,
   Merge,
   MousePointer2,
@@ -60,10 +59,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from '@piano/ui/primitives/dropdown-menu'
-import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
-import { PaletteFormContext, ToolbarHere } from './palette-form'
-import { CommandKey, KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
+import { ToolbarHere } from './palette-form'
+import { CommandKey, KeyGrid, PaletteKey, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import type { SmuflName } from '@piano/ui/smufl'
 
@@ -721,36 +719,20 @@ export function TupletsKey({ upright = false }: { upright?: boolean }) {
   const on = useShown()?.tuplet !== undefined
   const label = t('palette.groups.tuplets')
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <PaletteKey label={label} pressed={on} {...(upright ? {} : { span: 'wide' as const })}>
-            {upright ? (
-              <MusicSign sign={{ tuplet: compound ? 2 : 3 }} />
-            ) : (
-              <span aria-hidden className="flex items-center gap-0.5">
-                <MusicSign sign={{ tuplet: compound ? 2 : 3 }} />
-                <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-              </span>
-            )}
-          </PaletteKey>
-        }
-      />
-      <PopoverContent
-        aria-label={label}
-        side={upright ? 'right' : 'top'}
-        className="w-72 max-w-[calc(100vw-2rem)] p-3"
-      >
-        <PaletteFormContext value="grid">
-          <KeyGrid label={label} fit>
-            {TUPLET_COUNTS.map((num) => (
-              <TupletKey key={num} num={num} />
-            ))}
-            <FieldKey field="tuplet" />
-          </KeyGrid>
-        </PaletteFormContext>
-      </PopoverContent>
-    </Popover>
+    <PopoverKey
+      label={label}
+      pressed={on}
+      upright={upright}
+      {...(upright ? {} : { span: 'wide' as const })}
+      face={<MusicSign sign={{ tuplet: compound ? 2 : 3 }} />}
+    >
+      <KeyGrid label={label} fit>
+        {TUPLET_COUNTS.map((num) => (
+          <TupletKey key={num} num={num} />
+        ))}
+        <FieldKey field="tuplet" />
+      </KeyGrid>
+    </PopoverKey>
   )
 }
 
@@ -1342,28 +1324,19 @@ function NoteheadsKey() {
   const head = useEditorState((state) => headOf(state))
   const label = t('noteheads.label')
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <PaletteKey label={label} pressed={Boolean(head)} span="wide">
-            <span aria-hidden className="flex items-center gap-0.5">
-              <HeadGlyph head={head ?? 'cross'} />
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
-          </PaletteKey>
-        }
-      />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
-        <PaletteFormContext value="grid">
-          <KeyGrid label={label} fit>
-            <NoteheadKey head={null} />
-            {NOTEHEADS.map((each) => (
-              <NoteheadKey key={each} head={each} />
-            ))}
-          </KeyGrid>
-        </PaletteFormContext>
-      </PopoverContent>
-    </Popover>
+    <PopoverKey
+      label={label}
+      pressed={Boolean(head)}
+      span="wide"
+      face={<HeadGlyph head={head ?? 'cross'} />}
+    >
+      <KeyGrid label={label} fit>
+        <NoteheadKey head={null} />
+        {NOTEHEADS.map((each) => (
+          <NoteheadKey key={each} head={each} />
+        ))}
+      </KeyGrid>
+    </PopoverKey>
   )
 }
 

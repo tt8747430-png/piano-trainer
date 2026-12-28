@@ -41,7 +41,7 @@ import {
   type Pedal,
   type SwingUnit,
 } from '@piano/music'
-import { PaletteFormContext, RecentTools } from './palette-form'
+import { RecentTools } from './palette-form'
 import { useNotesChosen } from './use-notes-chosen'
 import {
   CommandKey,
@@ -527,21 +527,19 @@ function SwingUnitKey({ unit }: { unit: SwingUnit }) {
   const label = t(unit === 'eighths' ? 'words.swingEighths' : 'words.swingSixteenths')
   return (
     <PopoverKey label={label} pressed={on} span="wide" face={<SwingGlyph unit={unit} />}>
-      <PaletteFormContext value="grid">
-        <KeyGrid label={label} fit>
-          {SWING_STRENGTHS.map((strength) => (
-            <MarkKey
-              key={strength}
-              mark={{ kind: 'swing', swing: swingMark(unit, strength) }}
-              label={t(`swing.${strength}`)}
-            >
-              <span aria-hidden className="text-xs font-semibold">
-                {t(`swing.short.${strength}`)}
-              </span>
-            </MarkKey>
-          ))}
-        </KeyGrid>
-      </PaletteFormContext>
+      <KeyGrid label={label} fit>
+        {SWING_STRENGTHS.map((strength) => (
+          <MarkKey
+            key={strength}
+            mark={{ kind: 'swing', swing: swingMark(unit, strength) }}
+            label={t(`swing.${strength}`)}
+          >
+            <span aria-hidden className="text-xs font-semibold">
+              {t(`swing.short.${strength}`)}
+            </span>
+          </MarkKey>
+        ))}
+      </KeyGrid>
     </PopoverKey>
   )
 }

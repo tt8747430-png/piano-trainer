@@ -606,7 +606,7 @@ const POPOVERS = [
   face: keyof typeof FACE
 }[]
 
-function PopoverKey({
+function NotationFieldKey({
   field,
   sign,
   face,
@@ -768,7 +768,7 @@ export function NotationsZone({
               className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-none"
             >
               {POPOVERS.map(({ field, sign, face }) => (
-                <PopoverKey key={field} field={field} sign={sign} face={face} />
+                <NotationFieldKey key={field} field={field} sign={sign} face={face} />
               ))}
               <ToolbarItem>
                 <button

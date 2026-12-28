@@ -25,6 +25,7 @@ import {
   WrittenTools,
   useKeyTip,
   usePaletteForm,
+  PaletteFormContext,
 } from './palette-form'
 import { useTileDrag } from './use-tile-drag'
 
@@ -237,12 +238,14 @@ export function PopoverKey({
   label,
   pressed,
   span,
+  upright = false,
   face,
   children,
 }: {
   label: string
   pressed: boolean
   span?: 'wide'
+  upright?: boolean
   face: ReactNode
   children: ReactNode
 }) {
@@ -251,15 +254,23 @@ export function PopoverKey({
       <PopoverTrigger
         render={
           <PaletteKey label={label} pressed={pressed} {...(span && { span })}>
-            <span aria-hidden className="flex items-center gap-0.5">
-              {face}
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
+            {upright ? (
+              face
+            ) : (
+              <span aria-hidden className="flex items-center gap-0.5">
+                {face}
+                <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+              </span>
+            )}
           </PaletteKey>
         }
       />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
-        {children}
+      <PopoverContent
+        aria-label={label}
+        side={upright ? 'right' : 'top'}
+        className="w-72 max-w-[calc(100vw-2rem)] p-3"
+      >
+        <PaletteFormContext value="grid">{children}</PaletteFormContext>
       </PopoverContent>
     </Popover>
   )
