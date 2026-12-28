@@ -74,8 +74,12 @@ function MonthChart() {
                 })}
                 title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
-                  'relative min-w-0 flex-1 rounded-t-[2px]',
-                  day === today ? 'bg-tint-orange-solid' : 'bg-tint-orange-solid/50',
+                  'relative min-h-1 min-w-0 flex-1 rounded-t-[2px]',
+                  played === 0
+                    ? 'bg-border'
+                    : day === today
+                      ? 'bg-tint-orange-solid'
+                      : 'bg-tint-orange-solid/60',
                 )}
                 style={{ height: `${(played / MINUTE / top) * 100}%` }}
               />

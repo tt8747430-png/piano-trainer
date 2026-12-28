@@ -1,4 +1,5 @@
-import { BackButton, ScreenHeader, Group } from '@piano/ui'
+import { BackButton, Group, PAINT, ScreenHeader, type Paint } from '@piano/ui'
+import { cn } from '@piano/ui/lib'
 import { useParams } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,26 +10,48 @@ import { useMilestones } from '../model/use-milestones'
 import { MilestoneRow } from './AchievementsPreview'
 import { MilestoneMark } from './marks'
 
+interface PersonalRecord {
+  readonly label: string
+  readonly value: string
+  readonly reached: boolean
+  readonly paint: Paint
+}
+
 export function AchievementsPage() {
   const { t } = useTranslation('account')
   const recordsId = useId()
   const milestonesId = useId()
   const figures = useProfileFigures()
   const milestones = useMilestones()
-  const records = [
-    [t('profile.achievements.level'), String(levelOf(figures.practiceSeconds))],
-    [
-      t('profile.achievements.longestStreak'),
-      t('profile.achievements.days', { count: figures.bestStreak }),
-    ],
-    [
-      t('profile.achievements.bestAccuracy'),
-      figures.bestAccuracy > 0
-        ? t('profile.achievements.percent', { percent: figures.bestAccuracy })
-        : '—',
-    ],
-    [t('profile.achievements.daysPractised'), String(figures.daysPractised)],
-  ] as const
+  const records: readonly PersonalRecord[] = [
+    {
+      label: t('profile.achievements.level'),
+      value: String(levelOf(figures.practiceSeconds)),
+      reached: levelOf(figures.practiceSeconds) > 0,
+      paint: 'lilac',
+    },
+    {
+      label: t('profile.achievements.longestStreak'),
+      value: t('profile.achievements.days', { count: figures.bestStreak }),
+      reached: figures.bestStreak > 0,
+      paint: 'sand',
+    },
+    {
+      label: t('profile.achievements.bestAccuracy'),
+      value:
+        figures.bestAccuracy > 0
+          ? t('profile.achievements.percent', { percent: figures.bestAccuracy })
+          : '—',
+      reached: figures.bestAccuracy > 0,
+      paint: 'grass',
+    },
+    {
+      label: t('profile.achievements.daysPractised'),
+      value: String(figures.daysPractised),
+      reached: figures.daysPractised > 0,
+      paint: 'sky',
+    },
+  ]
   return (
     <div className="flex flex-col gap-2">
       <ScreenHeader column="always" title={t('profile.achievements.title')} back={<BackButton />} />
@@ -38,12 +61,18 @@ export function AchievementsPage() {
             {t('profile.achievements.records')}
           </h2>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {records.map(([label, value]) => (
-              <div key={label} className="flex min-w-0 flex-col-reverse gap-0.5 card px-4 py-3">
-                <dt className="text-sm leading-natural text-pretty text-muted-foreground">
-                  {label}
-                </dt>
-                <dd className="font-sans text-2xl leading-natural font-semibold text-balance tabular-nums">
+            {records.map(({ label, value, reached, paint }) => (
+              <div
+                key={label}
+                className={cn(
+                  'flex min-w-0 flex-col-reverse justify-end gap-0.5 rounded-card px-4 py-3 picture-edge',
+                  reached
+                    ? cn(PAINT[paint].full, 'text-ink')
+                    : cn(PAINT[paint].fill, PAINT[paint].ink),
+                )}
+              >
+                <dt className="text-sm leading-natural font-medium text-pretty">{label}</dt>
+                <dd className="font-sans text-3xl leading-natural font-semibold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>
