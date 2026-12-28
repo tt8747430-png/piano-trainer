@@ -1,20 +1,15 @@
+import type { BeamletSide } from '@piano/music'
 import { layerNumber, noteId, type Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 
-type Side = 'left' | 'right'
-
-function turned(score: Score): Map<string, Side> {
-  const found = new Map<string, Side>()
+function turned(score: Score): Map<string, BeamletSide> {
+  const found = new Map<string, BeamletSide>()
   for (const measure of score.measures)
     for (const staff of score.staves)
       for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events) {
           if (event.kind !== 'notes') continue
-          const side = event.marks?.beamletLeft
-            ? 'left'
-            : event.marks?.beamletRight
-              ? 'right'
-              : undefined
+          const side = event.marks?.beamlet
           if (side) found.set(noteId(staff, event.tick, layerNumber(voice, v), 0), side)
         }
   return found

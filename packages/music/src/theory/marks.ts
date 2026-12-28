@@ -539,6 +539,10 @@ export interface TextRun {
   readonly to?: number
 }
 
+export type BeamletSide = 'left' | 'right'
+
+export type Feather = 'accel' | 'rit'
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
@@ -598,14 +602,12 @@ export interface NoteMarks {
   readonly dynamicLinked?: true
   readonly dynamicVoice?: true
   readonly beamCentred?: true
-  readonly beamletLeft?: true
-  readonly beamletRight?: true
+  readonly beamlet?: BeamletSide
   readonly tupletNoBracket?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger
   readonly uncautioned?: true
-  readonly featherAccel?: true
-  readonly featherRit?: true
+  readonly feather?: Feather
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]

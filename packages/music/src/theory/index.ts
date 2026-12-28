@@ -454,6 +454,7 @@ export {
   qualifiesAfter,
   type DynamicQualifier,
   FERMATA_HOLDS,
+  type BeamletSide,
   type FermataHold,
   TRILL_ACCIDENTALS,
   type TrillAccidental,

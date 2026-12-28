@@ -696,9 +696,7 @@ function beamOpen(
   const place = centred ? ' place="mixed"' : ''
   const marked = group
     .map((at) => events[at])
-    .find(
-      (event) => event?.kind === 'notes' && (event.marks?.featherAccel || event.marks?.featherRit),
-    )
+    .find((event) => event?.kind === 'notes' && event.marks?.feather)
   const first = events[index]
   const tick = first?.tick ?? 0
   const lift = first?.kind === 'notes' ? first.marks?.offset : undefined
@@ -708,7 +706,7 @@ function beamOpen(
     return head || tail
       ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}"${place}>`
       : `<beam${place}>`
-  const form = marked.marks?.featherAccel ? 'acc' : 'rit'
+  const form = marked.marks?.feather === 'accel' ? 'acc' : 'rit'
   return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}"${place}>`
 }
 

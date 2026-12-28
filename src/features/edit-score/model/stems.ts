@@ -267,6 +267,7 @@ export function beamedAs(state: EditorState, beam: BeamMark): boolean {
 }
 
 export type NoteFlag =
+  | PairedFlag
   | 'cue'
   | 'laissezVibrer'
   | 'forced'
@@ -282,18 +283,34 @@ export type NoteFlag =
   | 'dynamicLinked'
   | 'dynamicVoice'
   | 'beamCentred'
-  | 'beamletLeft'
-  | 'beamletRight'
   | 'tupletNoBracket'
   | 'trillUpper'
-  | 'featherAccel'
-  | 'featherRit'
 
-const EXCLUDED: Partial<Record<NoteFlag, NoteFlag>> = {
-  featherAccel: 'featherRit',
-  featherRit: 'featherAccel',
-  beamletLeft: 'beamletRight',
-  beamletRight: 'beamletLeft',
+type PairedFlag = 'featherAccel' | 'featherRit' | 'beamletLeft' | 'beamletRight'
+
+const PAIRED: Readonly<Record<PairedFlag, Pick<NoteMarks, 'feather' | 'beamlet'>>> = {
+  featherAccel: { feather: 'accel' },
+  featherRit: { feather: 'rit' },
+  beamletLeft: { beamlet: 'left' },
+  beamletRight: { beamlet: 'right' },
+}
+
+const isPaired = (flag: NoteFlag): flag is PairedFlag => flag in PAIRED
+
+function hasFlag(marks: NoteMarks | undefined, flag: NoteFlag): boolean {
+  if (!isPaired(flag)) return marks?.[flag] !== undefined
+  const { feather, beamlet } = PAIRED[flag]
+  return feather ? marks?.feather === feather : marks?.beamlet === beamlet
+}
+
+function withFlag(marks: NoteMarks, flag: NoteFlag, on: boolean): NoteMarks {
+  if (hasFlag(marks, flag) === on) return marks
+  if (on) return { ...marks, ...(isPaired(flag) ? PAIRED[flag] : { [flag]: true }) }
+  const kept: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...marks }
+  if (!isPaired(flag)) delete kept[flag]
+  else if (PAIRED[flag].feather) delete kept.feather
+  else delete kept.beamlet
+  return kept
 }
 
 export const flagTurnsOn = (
@@ -303,7 +320,7 @@ export const flagTurnsOn = (
   flag: NoteFlag,
 ): boolean | null => {
   const taken = notesOf(draft, layer).filter(isAt(where))
-  return taken.length === 0 ? null : !taken.every((n) => n.marks?.[flag])
+  return taken.length === 0 ? null : !taken.every((n) => hasFlag(n.marks, flag))
 }
 
 export function flagNotes(
@@ -316,13 +333,9 @@ export function flagNotes(
   const notes = notesOf(draft, layer)
   const taken = new Set(notes.filter(isAt(where)))
   if (taken.size === 0) return draft
-  const all = turnsOn === undefined ? [...taken].every((n) => n.marks?.[flag]) : !turnsOn
+  const all = turnsOn === undefined ? [...taken].every((n) => hasFlag(n.marks, flag)) : !turnsOn
   const flagged = (n: DraftNote): DraftNote => {
-    const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...n.marks }
-    delete marks[flag]
-    const other = EXCLUDED[flag]
-    if (other && !all) delete marks[other]
-    if (!all) marks[flag] = true
+    const marks = withFlag(n.marks ?? {}, flag, !all)
     const { marks: _old, ...kept } = n
     const { courtesy: _bracketed, ...unbracketed } = kept
     const plain = flag === 'uncautioned' && !all ? unbracketed : kept
@@ -376,7 +389,7 @@ export const flaggedAs =
   (flag: NoteFlag) =>
   (state: EditorState): boolean => {
     const notes = spellNotesAcross(state)
-    return notes.length > 0 && notes.every((n) => n.marks?.[flag])
+    return notes.length > 0 && notes.every((n) => hasFlag(n.marks, flag))
   }
 
 export const holdFermatas = (

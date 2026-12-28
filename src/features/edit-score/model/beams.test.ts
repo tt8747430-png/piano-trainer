@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { createEditorStore } from './store'
@@ -56,4 +56,26 @@ it('takes the start of the note whose tied half stands at the beat', () => {
   const draft = readDraft({ ...MUSIC, staves: [{ notes: 'E5/1.5 D5/2.5' }] })
   expect(stemTickAt(draft, 'staff0', TICKS_PER_BEAT)).toBe(0)
   expect(stemTickAt(draft, 'staff0', 2 * TICKS_PER_BEAT)).toBe(1.5 * TICKS_PER_BEAT)
+})
+
+describe('a beam slant and a beamlet side are one of two', () => {
+  it.each([
+    ['featherAccel', 'facc', 'featherRit', 'frit'],
+    ['beamletLeft', 'bll', 'beamletRight', 'blr'],
+  ] as const)(
+    '%s (%s) gives way to %s (%s), and the same one again clears it',
+    (one, code, other, otherCode) => {
+      const store = createEditorStore(
+        readDraft({ ...MUSIC, staves: [{ notes: `E5/1[${code},p] D5/1 C5/2` }] }),
+        () => undefined,
+      )
+      const written = () => writeDraft(store.getState().draft).staves?.[0]?.notes
+      store.dispatch({ type: 'place', tick: 0, layer: 'staff0' })
+      store.dispatch({ type: 'flag', flag: other })
+      expect(written()).toBe(`E5/1[${otherCode},p] D5/1 C5/2`)
+      store.dispatch({ type: 'flag', flag: one })
+      store.dispatch({ type: 'flag', flag: one })
+      expect(written()).toBe('E5/1[p] D5/1 C5/2')
+    },
+  )
 })

@@ -353,8 +353,10 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('dynamicLinked', 'dynlk'),
   flag('dynamicVoice', 'dynv'),
   flag('beamCentred', 'bmc'),
-  flag('beamletLeft', 'bll'),
-  flag('beamletRight', 'blr'),
+  spelled('beamlet', [
+    ['bll', 'left'],
+    ['blr', 'right'],
+  ]),
   flag('tupletNoBracket', 'tupnobr'),
   prefixed('finalSpeed', FINAL, among(FINAL_SPEEDS)),
   prefixed('level', LEVEL, among(NOTE_LEVELS)),
@@ -380,8 +382,10 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('fingerCautionary', 'fcaut'),
   flag('noAccid', 'noaccid'),
   flag('uncautioned', 'unc'),
-  flag('featherAccel', 'facc'),
-  flag('featherRit', 'frit'),
+  spelled('feather', [
+    ['facc', 'accel'],
+    ['frit', 'rit'],
+  ]),
   flag('tieIn', 'tiein'),
   spelled('articSide', [
     ['art^', 'above'],
