@@ -51,10 +51,10 @@ import {
   FoldingPaletteGroup,
   KeyGrid,
   PaletteKey,
+  Printed,
   PopoverKey,
   type Remembered,
 } from './palette-keys'
-import { BarFermataKey } from './ScoreKeys'
 import { useNotesChosen } from './use-notes-chosen'
 
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
@@ -382,5 +382,21 @@ export function DynamicKeys() {
         </KeyGrid>
       </FoldingPaletteGroup>
     </>
+  )
+}
+
+function BarFermataKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  return (
+    <PaletteKey
+      label={t('barline.barFermata')}
+      onClick={() => actions.dispatch({ type: 'barMarks', choice: 'barFermata' })}
+    >
+      <span aria-hidden className="relative flex h-7 w-6 items-end justify-center">
+        <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
+        <Printed text="𝄐" music />
+      </span>
+    </PaletteKey>
   )
 }

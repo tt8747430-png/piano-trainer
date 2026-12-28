@@ -22,7 +22,9 @@ import {
 import type { FreeColumns } from './palette-place'
 import { RecentKeys } from './RecentKeys'
 import { ScoreKeyPalette } from './ScoreKeyPalette'
-import { ClefKeys, RepeatKeys, SymbolKeys, TempoKeys, TextKeys } from './ScoreKeys'
+import { ClefKeys, RepeatKeys } from './RepeatKeys'
+import { TempoKeys } from './TempoKeys'
+import { SymbolKeys, TextKeys } from './TextKeys'
 import { TimePicker } from './TimePicker'
 import { useCategoryWait } from './use-category-wait'
 

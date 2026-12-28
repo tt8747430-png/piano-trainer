@@ -25,7 +25,7 @@ import {
 } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { OCTAVE_LINES } from './key-lists'
-import { KeyAccidentalKeys } from './NoteKeys'
+import { KeyAccidentalKeys } from './AccidentalKeys'
 import { PaletteAt } from './PaletteAt'
 import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'

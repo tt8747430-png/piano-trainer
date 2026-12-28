@@ -4,29 +4,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { meterAt } from '@/entities/piece'
 import {
-  BARLINE_CHOICES,
-  commandFor,
-  JUMP_CHOICES,
-  type BarMarkChoice,
   useEditorState,
   useScoreEditorContext,
-  isJumpWords,
-  JUMP_SIGNS,
-  JUMP_WORDS,
   TempoChangePopover,
   tempoHere,
   chosenTick,
-  useClefAt,
   chosenMarks,
 } from '@/features/edit-score'
 import {
-  EXPRESSION_GROUP_IDS,
-  expressionsIn,
-  isUprightExpression,
-  expressionGlyph,
-  expressionMeaning,
-  expressionName,
-  expressionWords,
   type Expression,
   TEMPO_TERMS,
   TEMPO_QUALIFIERS,
@@ -41,142 +26,10 @@ import {
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
-import { SMUFL, type SmuflName } from '@piano/ui/smufl'
 import { useNotesChosen } from './use-notes-chosen'
-import { PassKeys } from './PassKeys'
 import { SERIF_SIGN } from './faces/key-face'
-import {
-  CommandKey,
-  CommandKeys,
-  KeyGrid,
-  PaletteKey,
-  FoldingPaletteGroup,
-  Printed,
-  SignTile,
-  TermKey,
-} from './palette-keys'
-import { ClefPicker } from './ClefPicker'
-import { BarlinePicture } from './sign-pictures'
-
-const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
-  (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
-)
-
-export function ClefKeys() {
-  const at = useClefAt()
-  return <ClefPicker staff={at.staff} bar={at.bar} to={at.to} current={at.current} />
-}
-
-export function RepeatKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const mark = (choice: BarMarkChoice) => () => actions.dispatch({ type: 'barMarks', choice })
-  const key = (choice: BarMarkChoice) =>
-    isJumpWords(choice) ? (
-      <TermKey
-        key={choice}
-        label={t(`barline.${choice}`)}
-        term={JUMP_WORDS[choice]}
-        meaning={t(`jumpMeaning.${choice}`)}
-        onClick={mark(choice)}
-      />
-    ) : (
-      <PaletteKey key={choice} label={t(`barline.${choice}`)} onClick={mark(choice)}>
-        {choice === 'coda' ? (
-          <span aria-hidden className="size-7">
-            <MusicSign sign="coda" />
-          </span>
-        ) : (
-          <Printed text={JUMP_SIGNS.segno} music />
-        )}
-      </PaletteKey>
-    )
-  const words = JUMP_CHOICES.filter(isJumpWords)
-  const signs = JUMP_CHOICES.filter((choice) => !isJumpWords(choice))
-  return (
-    <KeyGrid>
-      {BARLINE_CHOICES.map((choice) => (
-        <SignTile
-          key={choice}
-          label={t(`barline.${choice}`)}
-          command={commandFor({ type: 'barMarks', choice })}
-          onClick={mark(choice)}
-        >
-          <BarlinePicture choice={choice} />
-        </SignTile>
-      ))}
-      {signs.map(key)}
-      {words.map(key)}
-      <PassKeys />
-      <CommandKey command="score/unroll" />
-    </KeyGrid>
-  )
-}
-
-const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
-
-function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
-  const locale = useLocale()
-  const { actions } = useScoreEditorContext()
-  return expressions.map((expression) => {
-    const glyph = expressionGlyph(expression)
-    const add = () => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })
-    return glyph && isSmuflName(glyph) ? (
-      <PaletteKey
-        key={expression}
-        label={expressionName(expression, locale)}
-        description={expressionMeaning(expression, locale)}
-        onClick={add}
-      >
-        <MusicSign sign={glyph} em={16} />
-      </PaletteKey>
-    ) : (
-      <TermKey
-        key={expression}
-        label={expressionName(expression, locale)}
-        term={expressionWords(expression)}
-        meaning={expressionMeaning(expression, locale)}
-        upright={isUprightExpression(expression)}
-        onClick={add}
-      />
-    )
-  })
-}
-
-export function BarFermataKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  return (
-    <PaletteKey
-      label={t('barline.barFermata')}
-      onClick={() => actions.dispatch({ type: 'barMarks', choice: 'barFermata' })}
-    >
-      <span aria-hidden className="relative flex h-7 w-6 items-end justify-center">
-        <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
-        <Printed text="𝄐" music />
-      </span>
-    </PaletteKey>
-  )
-}
-
-export function SymbolKeys() {
-  const { t } = useTranslation('editor')
-  const chosen = useNotesChosen()
-  return (
-    <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-      <FoldingPaletteGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
-        <KeyGrid>
-          <ExpressionKeys expressions={expressionsIn('conductor')} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="comments/function" title={t('palette.groups.function')}>
-        <KeyGrid>
-          <ExpressionKeys expressions={expressionsIn('function')} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-    </ToolsPaused>
-  )
-}
+import { KeyGrid, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
+import { ExpressionKeys } from './TextKeys'
 
 const GRADUAL_TEMPI = [
   'accel',
@@ -436,48 +289,5 @@ function TempoWordKeys() {
         />
       ))}
     </ToolsPaused>
-  )
-}
-
-export function TextKeys() {
-  const { t } = useTranslation('editor')
-  const chosen = useNotesChosen()
-  return (
-    <>
-      <KeyGrid>
-        <CommandKeys
-          commands={[
-            'score/field-lyrics',
-            'score/field-chord',
-            'score/rename-chord',
-            'score/chord-brackets',
-            'score/hide-chord',
-            'score/answer',
-            'score/numeral',
-            'score/nashville',
-            'score/field-text',
-            'score/text-box',
-            'score/bold',
-            'score/italic',
-            'score/underline',
-            'score/strikethrough',
-            'score/text-erase',
-            'score/text-below',
-            'score/text-system',
-            'score/field-figures',
-            'score/rehearsal-mark',
-          ]}
-        />
-      </KeyGrid>
-      <PaletteAt columns="words">
-        <KeyGrid label={t('palette.groups.words')}>
-          <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-            {TEXT_GROUPS.map((group) => (
-              <ExpressionKeys key={group} expressions={expressionsIn(group)} />
-            ))}
-          </ToolsPaused>
-        </KeyGrid>
-      </PaletteAt>
-    </>
   )
 }

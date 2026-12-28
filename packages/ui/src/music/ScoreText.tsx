@@ -49,7 +49,7 @@ function TypedInPlace({
       onBlur={commit}
       onKeyDown={onKeyDown}
       className={cn(
-        'cursor-text rounded-inner outline-none reacts focus:bg-transparent focus:shadow-[0_0_0_2px_var(--key-played)]',
+        'cursor-text rounded-inner outline-none reacts focus:bg-transparent focus:ring-2 focus:ring-primary',
         placeholder !== undefined &&
           'inline-block min-w-11 empty:before:text-muted-foreground/60 empty:before:content-[attr(data-placeholder)]',
       )}
