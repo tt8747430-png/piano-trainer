@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [merge-audit]
-- Reached: merged back: ChordFunctionLine, RhythmLean, PageSection, KeyboardAnchor, OverTheSheet, PhoneEditBar, AttachmentLine (d85c2aec7 and the next commit); chord player's rail, foot, title and RunStaves, NumberInput, SheetStatus, ScoreLookShown stay; next the pairs that sound alike
+- Item: [fc-practices]
+- Reached: merge audit done and told; next the options list, each line checked in today's code
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (90%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (98%)
+- Steps: Remove useless parts and leftovers (90%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (99%)
 
 ## The owner's asks, verbatim (open)
 
@@ -179,23 +179,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-3-left] After the merges: key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the note bar over a chart, reminders after a key change, the chord dialog's pickers opened. (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
-- [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
-      Found by the audit (each line checked in the code before it is changed):
-  - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
-  - The place a button stands in overrides the caller's `tone` (ButtonPlaceContext): an explicit tone wins
-  - Options that work only together: PlayableScore `fingers`/`names`/`positions`; EditActions `inBar`/`layout` with `phone`; ToolPage `start` with `column`; Piano `within`/`screen`/`least`; Field `bare` ignores `info`/`note`/`error`; Picker's open looks ignore `trigger`
-  - Handed by hand though the context knows: ActionMenu `on="row"`, PianoSettings and MidiSettings `surface`
-  - Nobody uses: ActionSearch `words`; only on the design site: ControlRow, ExampleFrame, SearchTrigger, SideNav, EmbeddedScreen
-  - App features in the kit: PublishedVersionsDialog, AddItemButton
-  - Repeated: publish error wording, favourite lookup, keeping the text selection on mouse-down
-  - Classes that fight Button (a compact and a stacked size are missing): IntervalTiles, NextChordSheet, ChordBuilder, ChordDialog, SheetSection, ArrangerStrip, TrainerBoard
-  - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
-- [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
-      Found by the review of the music parts (each checked in the code before it is fixed):
-  - Bugs: fixed and tested on 2026-12-28
-    Found by the review of the general parts (each checked in the code before it is fixed):
-  - Bugs: fixed and tested on 2026-12-28
-  - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
 - [ ] [repeats-more] D.C. al Fine and the chord grid seen (2026-12-28; the grid and the printed chart now show repeats, endings and jumps). Not looked at: Rhythm, a recording and a take through a repeat; the printed chart; D.S.
