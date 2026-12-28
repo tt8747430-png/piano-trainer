@@ -809,3 +809,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-site-rest] The design site's remaining details: the note toolbar spilling out of its bar, internal names in ScoreMark's `slot` and MusicSign's list, then whole pages (options, related) in Russian (2026-12-28)
 - [x] [ds-site-phone-night] The design site at phone size by night, every page, then its menu, search, controls and pop-ups tried in the owner's Chrome (done 2026-12-28: 664bdc04f, 4b5f5a1ae, 274fe7d70)
 - [x] [ds-twins] Looks drawn twice in the components, as the two tooltips were: each repeated look found, and merged where it is one thing (done 2026-12-28: 5ea542532)
+- [x] [ds-hand-made] Buttons, rows and fields drawn by hand in the app where the design system has a component for them: found, and moved onto it (done 2026-12-28: eed2707bc)

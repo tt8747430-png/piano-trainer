@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-hand-made] Controls drawn by hand where a component exists
-- Reached: twins merged; listing hand-made controls
-- Checklist: Replace hand-made controls
-- Steps: List hand-made buttons, rows and fields (0%); Move them onto the components (0%); Try the changed screens in real Chrome (0%); Commit and push (0%)
+- Item: [ds-tiles] Icon boxes drawn by hand
+- Reached: hand-made controls done; listing boxes
+- Checklist: Put icon boxes on IconTile
+- Steps: List the hand-made boxes (0%); Move them onto IconTile (0%); Try the changed screens in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-hand-made] Buttons, rows and fields drawn by hand in the app where the design system has a component for them: found, and moved onto it
+- [ ] [ds-tiles] Icon and number boxes drawn by hand (mostly grey) where IconTile belongs: moved onto it, in colour where colour says something
 
 ## Parked
 
