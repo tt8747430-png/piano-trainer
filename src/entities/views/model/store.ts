@@ -2,10 +2,11 @@ import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { VIEWS_STEPS } from './steps'
 import { panelWindowOf, PROPERTIES_PLACES, type PanelWindow, type PropertiesPlace } from './panels'
+import { layoutTabsOf, type LayoutTabs } from './layout-tabs'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
-export const VIEWS_VERSION = 6
+export const VIEWS_VERSION = 7
 
 export interface ViewsState {
   readonly views: Views
@@ -14,6 +15,7 @@ export interface ViewsState {
   readonly hiddenPanels: readonly string[]
   readonly panelWindow: PanelWindow | null
   readonly propertiesPlace: PropertiesPlace
+  readonly layoutTabs: LayoutTabs
 }
 
 export const MOST_RECENT_SEARCHES = 8
@@ -32,6 +34,7 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
         hiddenPanels: [],
         panelWindow: null,
         propertiesPlace: 'bottom',
+        layoutTabs: {},
       },
       read: sanitize,
       steps: VIEWS_STEPS,
@@ -54,6 +57,7 @@ function mergeViews(recovered: ViewsState, current: ViewsState): ViewsState {
     hiddenPanels: current.hiddenPanels,
     panelWindow: current.panelWindow ?? recovered.panelWindow,
     propertiesPlace: current.propertiesPlace,
+    layoutTabs: layoutTabsOf({ ...recovered.layoutTabs, ...current.layoutTabs }),
   }
 }
 
@@ -65,6 +69,7 @@ function sanitize(persisted: unknown): ViewsState {
     hiddenPanels,
     panelWindow,
     propertiesPlace,
+    layoutTabs,
   } = savedObject<ViewsState>(persisted)
   return {
     views: latestViews(
@@ -89,5 +94,6 @@ function sanitize(persisted: unknown): ViewsState {
     panelWindow: panelWindowOf(panelWindow),
     propertiesPlace:
       PROPERTIES_PLACES.find((place) => place === propertiesPlace) ?? PROPERTIES_PLACES[0],
+    layoutTabs: layoutTabsOf(layoutTabs),
   }
 }
