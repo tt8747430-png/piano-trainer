@@ -97,8 +97,7 @@ const ROLL: readonly RollNote[] = [
   })),
 ]
 
-const RUN: RunShown = {
-  title: 'Für Elise',
+const RUN: Omit<RunShown, 'title'> = {
   tempo: 72,
   accuracy: 75,
   steps: ['clean', 'slip', 'pause', 'clean'],
@@ -316,7 +315,13 @@ export function Scores() {
       </Specimen>
       <Specimen name="RunResults">
         <Show wide>
-          <RunResults run={RUN} best={88} attempt={3} onMistakes={nothing} onRetry={nothing} />
+          <RunResults
+            run={{ ...RUN, title: t('words.song') }}
+            best={88}
+            attempt={3}
+            onMistakes={nothing}
+            onRetry={nothing}
+          />
         </Show>
       </Specimen>
       <Specimen name="PatternRoll">

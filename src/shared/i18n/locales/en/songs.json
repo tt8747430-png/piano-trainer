@@ -415,6 +415,7 @@
     "tags": "Tags",
     "addTag": "Add a tag",
     "tagRemove": "Remove {{tag}}",
+    "tagEasy": "Easy",
     "tagAdd": "Add {{tag}}",
     "licence": "Licence",
     "licences": {

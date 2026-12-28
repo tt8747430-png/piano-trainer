@@ -45,16 +45,7 @@ export interface PublishPreview extends Pick<PublicEntry, 'kind' | 'title' | 'me
   readonly line?: string
 }
 
-const SUGGESTED = [
-  'Easy',
-  'Classical',
-  'Folk',
-  'Pop',
-  'Hymn',
-  'Study',
-  'Jazz',
-  'Christmas',
-] as const
+const SUGGESTED_GENRES = ['classical', 'folk', 'pop', 'hymn', 'study', 'jazz', 'christmas'] as const
 
 const KIND_ICON = { song: Music, pattern: AudioWaveform } as const
 
@@ -188,6 +179,7 @@ function PublishForm({
   publishing: ReturnType<typeof usePublish>
 }) {
   const { t } = useTranslation('songs')
+  const { t: tPiece } = useTranslation('piece')
   const laptop = useMediaQuery(LAPTOP)
   const [face, setFace] = useState<PublishFace>(publishing.face)
   const [tag, setTag] = useState('')
@@ -204,9 +196,10 @@ function PublishForm({
       set({ tags: [...face.tags, each] })
     setTag('')
   }
-  const suggested = SUGGESTED.filter(
-    (each) => !face.tags.some((had) => had.toLocaleLowerCase() === each.toLocaleLowerCase()),
-  )
+  const suggested = [
+    t('public.tagEasy'),
+    ...SUGGESTED_GENRES.map((genre) => tPiece(`details.genres.${genre}`)),
+  ].filter((each) => !face.tags.some((had) => had.toLocaleLowerCase() === each.toLocaleLowerCase()))
   const publish = async () => {
     await publishing.publish(face)
     setRights(false)

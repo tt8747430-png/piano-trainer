@@ -30,7 +30,7 @@ const TICKED: readonly Song['id'][] = ['song']
 const nothing = () => undefined
 
 export function Rows() {
-  const { t } = useTranslation('design')
+  const { t } = useTranslation(['design', 'common'])
   return (
     <>
       <Specimen name="Group">
@@ -340,10 +340,10 @@ export function Rows() {
         <Show wide title={t('shows.nothingFound')}>
           <StatusMessage
             kind="no-match"
-            title={t('words.empty')}
+            title={t('shows.nothingFound')}
             action={
               <Button size="large" tone="outline">
-                {t('words.showAgain')}
+                {t('common:clearSearch')}
               </Button>
             }
           />

@@ -431,6 +431,7 @@
     "tags": "Метки",
     "addTag": "Добавить метку",
     "tagRemove": "Убрать {{tag}}",
+    "tagEasy": "Лёгкая",
     "tagAdd": "Добавить {{tag}}",
     "licence": "Лицензия",
     "licences": {

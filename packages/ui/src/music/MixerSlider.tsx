@@ -51,7 +51,7 @@ export function MixerSlider({
         {row ? (
           <>
             {kind === 'pan' ? (
-              <SliderLabel className="order-first w-7 shrink-0 text-sm text-muted-foreground">
+              <SliderLabel className="order-first min-w-7 shrink-0 text-sm text-muted-foreground">
                 <span aria-hidden>{t('pan.label')}</span>
                 <span className="sr-only">{label}</span>
               </SliderLabel>
