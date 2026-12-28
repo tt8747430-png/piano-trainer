@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
 import { OWN_TIP_HOOK } from './lib/dom-hooks'
@@ -7,7 +7,8 @@ import { TIP_LOOK } from './tip-look'
 
 const PLACED_HOOK = dataHook('placed')
 
-const CONTROL = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="switch"]'
+const CONTROL =
+  '[title]:not(iframe), button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="switch"]'
 const FIRST_MS = 100
 const HINT_FIRST_MS = 400
 const STILL_WARM_MS = 400
@@ -56,8 +57,17 @@ function holdTitle(control: Element, held: HeldTitle | null): HeldTitle | null {
   return title === '' && held?.control === control ? held : null
 }
 
-function giveBackTitle({ control, title }: HeldTitle) {
+function giveBackTitle({ control, title }: HeldTitle, description: string) {
   if (control.getAttribute('title') === '') control.setAttribute('title', title)
+  if (control.getAttribute('aria-describedby') === description)
+    control.removeAttribute('aria-describedby')
+}
+
+function describe(control: Element, title: string, description: HTMLElement | null) {
+  if (!description) return
+  description.textContent = title
+  if (title !== control.getAttribute('aria-label') && !control.hasAttribute('aria-describedby'))
+    control.setAttribute('aria-describedby', description.id)
 }
 
 function tipOf(control: Element, hint: string | undefined): { text: string; name: boolean } | null {
@@ -75,10 +85,16 @@ export function HoverTips() {
   const held = useRef<HeldTitle | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const count = useRef(0)
+  const descriptionId = useId()
+  const description = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
+    const gone = new MutationObserver(() => {
+      if (open.current?.isConnected === false) leave()
+    })
     const hide = () => {
       window.clearTimeout(timer.current)
+      gone.disconnect()
       if (open.current) closedAt.current = performance.now()
       open.current = null
       setShown(null)
@@ -86,8 +102,10 @@ export function HoverTips() {
     const consider = (control: Element | null) => {
       if (!control || control === open.current) return
       if (control.closest(OWN_TIP_HOOK.any)) return
-      if (held.current && held.current.control !== control) giveBackTitle(held.current)
+      if (held.current && held.current.control !== control)
+        giveBackTitle(held.current, descriptionId)
       held.current = holdTitle(control, held.current)
+      if (held.current) describe(control, held.current.title, description.current)
       const found = tipOf(control, held.current?.title)
       window.clearTimeout(timer.current)
       if (!found) {
@@ -96,7 +114,9 @@ export function HoverTips() {
       }
       const warm = open.current !== null || performance.now() - closedAt.current < STILL_WARM_MS
       const show = () => {
+        if (!control.isConnected) return leave()
         open.current = control
+        gone.observe(document.body, { childList: true, subtree: true })
         count.current += 1
         setShown({ text: found.text, control, warm, id: count.current })
       }
@@ -105,7 +125,7 @@ export function HoverTips() {
     }
     const leave = () => {
       hide()
-      if (held.current) giveBackTitle(held.current)
+      if (held.current) giveBackTitle(held.current, descriptionId)
       held.current = null
     }
     const over = (event: PointerEvent) => {
@@ -133,6 +153,7 @@ export function HoverTips() {
     document.addEventListener('focusout', leave)
     return () => {
       window.clearTimeout(timer.current)
+      gone.disconnect()
       document.removeEventListener('pointerover', over)
       document.removeEventListener('pointerout', out)
       document.removeEventListener('pointerdown', hide, true)
@@ -141,7 +162,7 @@ export function HoverTips() {
       document.removeEventListener('focusin', focus)
       document.removeEventListener('focusout', leave)
     }
-  }, [])
+  }, [descriptionId])
 
   useLayoutEffect(() => {
     const element = tip.current
@@ -159,21 +180,27 @@ export function HoverTips() {
     element.setAttribute(PLACED_HOOK.attribute, '')
   }, [shown])
 
-  if (!shown) return null
-  return createPortal(
-    <div
-      key={shown.id}
-      ref={tip}
-      role="tooltip"
-      className={cn(
-        TIP_LOOK,
-        'pointer-events-none invisible fixed top-0 left-0 data-placed:visible print:hidden',
-        !shown.warm &&
-          'opacity-0 transition-opacity duration-press ease-out data-placed:opacity-100',
-      )}
-    >
-      {shown.text}
-    </div>,
-    document.body,
+  return (
+    <>
+      <span ref={description} id={descriptionId} hidden />
+      {shown
+        ? createPortal(
+            <div
+              key={shown.id}
+              ref={tip}
+              role="tooltip"
+              className={cn(
+                TIP_LOOK,
+                'pointer-events-none invisible fixed top-0 left-0 data-placed:visible print:hidden',
+                !shown.warm &&
+                  'opacity-0 transition-opacity duration-press ease-out data-placed:opacity-100',
+              )}
+            >
+              {shown.text}
+            </div>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }

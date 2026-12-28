@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { HoverTips } from './HoverTips'
@@ -83,4 +83,55 @@ it('forgets a reason once the button no longer has one', async () => {
   pointer('pointerover')
   await rests(600)
   expect(page.getByRole('tooltip').query()).toBeNull()
+})
+
+it('draws the hint of a control that is no button', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <span role="radio" aria-checked="false" aria-label="Half" title="Half note" tabIndex={0}>
+        2
+      </span>
+      <div role="separator" aria-label="Panel width" title="Drag to resize" className="h-11" />
+      <iframe title="The video" />
+    </>,
+  )
+  const rest = async (on: Element | null) => {
+    on?.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+    await rests(600)
+    return page.getByRole('tooltip').query()?.textContent
+  }
+  expect(await rest(page.getByRole('radio').element())).toBe('Half note')
+  expect(await rest(page.getByRole('separator').element())).toBe('Drag to resize')
+  expect(await rest(document.querySelector('iframe'))).not.toBe('The video')
+})
+
+it('keeps a control’s description while it has the focus', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <button type="button" aria-label="Loop" title="Repeat the chosen bars">
+        L
+      </button>
+      <button type="button">Next</button>
+    </>,
+  )
+  const loop = page.getByRole('button', { name: 'Loop' })
+  await userEvent.keyboard('{Tab}')
+  await expect.element(loop).toHaveFocus()
+  await rests(500)
+  await expect.element(loop).toHaveAccessibleDescription('Repeat the chosen bars')
+  await userEvent.keyboard('{Shift}')
+  await expect.element(loop).toHaveAccessibleDescription('Repeat the chosen bars')
+  await userEvent.keyboard('{Tab}')
+  await expect.element(loop).toHaveAttribute('title', 'Repeat the chosen bars')
+  await expect.element(loop).not.toHaveAttribute('aria-describedby')
+})
+
+it('goes when its button goes', async () => {
+  const screen = await open()
+  over(0)
+  await rests(250)
+  await screen.rerender(<HoverTips />)
+  await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
 })
