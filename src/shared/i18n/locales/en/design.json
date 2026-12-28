@@ -102,6 +102,26 @@
     "blocks": {
       "title": "Blocks of the app",
       "lead": "Navigation, the Player and the score editor. They depend on the app’s own data, so they live in the app and not in the package."
+    },
+    "playing": {
+      "title": "Keyboards and examples",
+      "lead": "Keyboards and music that sound, and MIDI."
+    },
+    "songs": {
+      "title": "Song blocks",
+      "lead": "A song’s cover, its music and its chords."
+    },
+    "library": {
+      "title": "Library and publishing",
+      "lead": "Songs, playlists, sharing and drafts."
+    },
+    "playerSettings": {
+      "title": "Player settings",
+      "lead": "How a song looks and sounds in the Player."
+    },
+    "lessons": {
+      "title": "Lessons and progressions",
+      "lead": "Reading a lesson and practising what it teaches."
     }
   },
   "about": {
@@ -348,7 +368,57 @@
     "ChordDiagram": "A chord on a short keyboard, with its bass ringed when it isn’t in the chord.",
     "ChordSummary": "Every chord of a song once, the sounding one marked.",
     "RunResults": "What a run through the song came to, with what to practise next.",
-    "TakeRoll": "A recording drawn as notes over its bars, with the point where the hands divide."
+    "TakeRoll": "A recording drawn as notes over its bars, with the point where the hands divide.",
+    "LiveKeyboard": "A keyboard that sounds when pressed and lights the keys being played.",
+    "ScreenKeyboard": "The keyboard at the foot of a screen, showing the notes in hand.",
+    "ExampleKeys": "A few keys showing one chord or scale; press them to hear it.",
+    "LiveHands": "Two hands on a 3D keyboard, playing the notes as they sound.",
+    "PianoSheet": "Shows or hides the keyboard and the hands, and names the keys.",
+    "MidiKeyboardRows": "Settings for a connected MIDI keyboard.",
+    "MidiControl": "Connects a MIDI keyboard and says whether it is connected.",
+    "TappableStaff": "Written music that sounds from the bar you press.",
+    "ChordRow": "A progression as notes, as chord functions or as one row to play.",
+    "PieceCover": "A song’s cover: its opening notes, or the picture chosen for it.",
+    "PieceMark": "A song’s small cover, for a row in a list.",
+    "SongPreview": "A song to read and hear before adding it.",
+    "ChordView": "A song as a grid of chords, as lyrics or as chord diagrams.",
+    "ChordSheet": "One chord up close: its keys, its inversion and its sound.",
+    "SongTable": "Songs in a table, to sort by title, composer or date.",
+    "PlaylistSheet": "Makes a playlist or changes its name and cover.",
+    "MoveSheet": "Moves songs and playlists to another place in the library.",
+    "DeletePlaylistAsk": "Asks before a playlist is deleted.",
+    "SharePlaylistSheet": "Shares a playlist with a group, to view or to edit.",
+    "ReportDialog": "Reports a song in the public library.",
+    "PublishScreen": "Publishes a song or a pattern to the public library.",
+    "PublishWord": "Publishes a draft from the top bar.",
+    "DraftPublishing": "A draft’s actions: publish it, see its versions or discard it.",
+    "DraftStatus": "Whether a draft is saved.",
+    "PublishRow": "Opens the publishing page and says where the page stands.",
+    "ResetStepsRow": "Clears the progress on some lessons, with Undo.",
+    "SettingsSheet": "The Player’s settings, page by page.",
+    "ViewPanel": "Chooses how a song is shown: notes, chords, lyrics or diagrams.",
+    "AudioPanel": "The volume of each part, and what is muted.",
+    "LayoutRows": "Chooses the layout, and a second one to open beside it.",
+    "LaidSheets": "The score in its layouts: in tabs, or two side by side.",
+    "PianoButton": "Turns the keyboard on screens on or off.",
+    "PhoneScoreBand": "The Player’s bar on a phone.",
+    "AboutView": "What a lesson or course is about, to read.",
+    "StepPanel": "One step of the learning path: what it is and where to practise it.",
+    "ProgressionPractice": "Ways to practise a progression through the keys.",
+    "KeepProgressionSheet": "Names a progression and keeps it.",
+    "NoteInputKeys": "The note values, rests and accidentals to write with.",
+    "TempoPopover": "Sets the tempo of a song, or changes it from one bar on.",
+    "SettingsScreen": "One page of settings.",
+    "AboutDocument": "Writes what a lesson or course is about.",
+    "TrainerBoard": "One question of a quiz, its answers and the keyboard.",
+    "PlayerSetup": "The accompaniment’s settings: its pattern and how it is played.",
+    "SongVersions": "A song’s versions: the original, simpler ones and your own.",
+    "AudioRecordings": "Recordings to play along with, in time with the score.",
+    "SongPrint": "Prints a song as it is shown: notes, chords or lyrics.",
+    "PracticeLibrary": "Exercises, patterns or progressions to search, sort and open.",
+    "DraftScreen": "The page a lesson or course is edited on.",
+    "DraftPublishScreen": "Publishes a lesson or course, and brings back earlier versions.",
+    "PlaceActions": "Search, in a phone screen’s top bar."
   },
   "hands": {
     "both": "Both hands",
@@ -431,7 +501,18 @@
     "saves": "24 saves",
     "lessonOne": "Finding middle C",
     "lessonTwo": "The right hand alone",
-    "lessonThree": "Both hands together"
+    "lessonThree": "Both hands together",
+    "keyboard": "Keyboard",
+    "notConnected": "Not connected",
+    "progression": "Progression",
+    "resetProgress": "Reset progress",
+    "progressReset": "Progress reset",
+    "tempoChange": "Tempo change",
+    "middleC": "Middle C is the white key left of the two black keys in the middle of the piano.",
+    "middleCShort": "Find the two black keys first.",
+    "print": "Print",
+    "exercises": "Exercises",
+    "editorsOnly": "Only editors can change this."
   },
   "foundations": "Foundations",
   "light": "Light theme",

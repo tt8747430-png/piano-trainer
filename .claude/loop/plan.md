@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-docs`
 - Item: [design-docs] every shared component on the site, every page and the site itself checked
-- Reached: 17 of 22 moves committed; left: TakeRoll, VersionsDialog, RightsCheck, ChordSummary, RunResults (LessonRow too). Then pages for app blocks, then findings.json
+- Reached: 22 moves committed and seen in Chrome (RunResults, TakeRoll, LessonRow, PlaylistCover, ChordSummary); writing pages for the app's blocks, playback parts first
 - Checklist: Check the whole design system
-- Steps: List every shared component without a page (100%); Move what needs no app data into the package (70%); Give the rest a page (0%); Check every component page (0%); Check the site itself (25%); Test, commit and push (0%)
+- Steps: List every shared component without a page (100%); Move what needs no app data into the package (100%); Give the rest a page (0%); Check every component page (0%); Check the site itself (25%); Test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 

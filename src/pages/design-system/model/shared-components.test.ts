@@ -1,0 +1,58 @@
+import { expect, it } from 'vitest'
+import { GROUPS } from './pages'
+
+const REASONS: Readonly<Record<string, string>> = {
+  PieceLink: 'a link with no look of its own',
+  StepLink: 'a link with no look of its own',
+  CourseLessonLink: 'a link with no look of its own',
+  TempoChangePopover: 'shown on the page of TempoPopover',
+  RowStaff: 'shown inside ChordRow',
+  RowRoles: 'shown inside ChordRow',
+  RowPlay: 'shown inside ChordRow',
+  PieceInversions: 'context',
+  SearchPaletteProvider: 'context',
+  LearnedButton: 'LearnedToggle with the learner’s progress',
+  PublicCover: 'OpeningCover with a public song',
+  PractiseMistakes: 'MistakesButton with a run of the Player',
+  PlayerArea: 'names an area of the screen, draws nothing',
+  NotFoundPage: 'a whole page',
+}
+
+const FILES: Readonly<Record<string, string>> = import.meta.glob(
+  ['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/pages/design-system/**'],
+  { query: '?raw', import: 'default', eager: true },
+)
+
+const sliceOf = (path: string) => /^\/src\/([\w-]+\/[\w-]+)/.exec(path)?.[1] ?? path
+
+const namesIn = (list: string) =>
+  list.split(',').flatMap((each) => {
+    const name = each.trim().split(' as ')[0] ?? ''
+    return /^[A-Z]\w*[a-z]\w*$/.test(name) ? [name] : []
+  })
+
+function sharedComponents(): string[] {
+  const made = new Map<string, Set<string>>()
+  for (const [path, text] of Object.entries(FILES))
+    if (path.endsWith('.tsx'))
+      for (const [, name] of text.matchAll(/^export (?:function|const) ([A-Z]\w*)\b/gm))
+        if (name && namesIn(name).length > 0) made.set(`${sliceOf(path)}:${name}`, new Set())
+  for (const [path, text] of Object.entries(FILES))
+    for (const [, list = '', from = ''] of text.matchAll(
+      /^import \{([^}]*)\} from '@\/([\w-]+\/[\w-]+)[^']*'/gm,
+    ))
+      for (const name of namesIn(list)) made.get(`${from}:${name}`)?.add(sliceOf(path))
+  return [...made]
+    .filter(([, users]) => users.size > 1)
+    .map(([key]) => key.slice(key.indexOf(':') + 1))
+}
+
+it('shows every component that two parts of the app use, or says why not', () => {
+  const shown = new Set<string>(Object.values(GROUPS).flat())
+  const shared = sharedComponents()
+  expect(shared.length).toBeGreaterThan(40)
+  expect(shared.filter((name) => !shown.has(name) && !(name in REASONS))).toEqual([])
+  expect(Object.keys(REASONS).filter((name) => shown.has(name) || !shared.includes(name))).toEqual(
+    [],
+  )
+})

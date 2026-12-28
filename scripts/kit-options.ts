@@ -22,16 +22,38 @@ const ENTRIES = {
   'music/index.ts': '@piano/ui/music',
 } as const
 const BLOCKS = [
-  'app-nav',
-  'explorer',
-  'player',
-  'practice-days',
-  'score-panels',
-  'score-view',
-  'settings-screen',
-].map((name) => `@/widgets/${name}`)
+  '@/entities/library',
+  '@/features/edit-score',
+  '@/features/manage-items',
+  '@/features/playback',
+  '@/features/progress',
+  '@/features/share',
+  '@/widgets/app-nav',
+  '@/widgets/collection',
+  '@/widgets/document',
+  '@/widgets/explorer',
+  '@/widgets/item-head',
+  '@/widgets/player',
+  '@/widgets/player-setup',
+  '@/widgets/practice-days',
+  '@/widgets/score-panels',
+  '@/widgets/score-view',
+  '@/widgets/settings-screen',
+]
 const LONG = 90
-const PLAIN = new Set(['disabled', 'checked', 'pressed', 'placeholder'])
+const PLAIN = new Set(['disabled', 'placeholder'])
+const BASE_UI = new Set([
+  'disabled',
+  'value',
+  'checked',
+  'pressed',
+  'min',
+  'max',
+  'step',
+  'onValueChange',
+  'onCheckedChange',
+  'onPressedChange',
+])
 const FORMAT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 
@@ -54,8 +76,12 @@ export function kitOptions(root: string): Record<string, KitPart> {
   const ours = (symbol: ts.Symbol) =>
     symbol.declarations?.some(({ parent }) => {
       const { fileName } = parent.getSourceFile()
-      return fileName.startsWith(kit) || fileName.startsWith(`${root}src/widgets/`)
+      return fileName.startsWith(kit) || fileName.startsWith(`${root}src/`)
     }) ?? false
+  const given = (symbol: ts.Symbol) =>
+    symbol.declarations?.some((each) =>
+      (each.getSourceFile().fileName.includes('/@base-ui/') ? BASE_UI : PLAIN).has(symbol.name),
+    ) ?? false
 
   function typeOf(symbol: ts.Symbol, at: ts.Node): string {
     const own = symbol.valueDeclaration
@@ -63,10 +89,12 @@ export function kitOptions(root: string): Record<string, KitPart> {
     const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, at))
     const full = checker.typeToString(type, at, FORMAT).replaceAll('"', "'")
     const text = full.length > LONG || /=>|<|\{|bigint/.test(full) ? (source ?? full) : full
-    return text
+    const said = text
       .replace(/\s+/g, ' ')
+      .replace(/, eventDetails: [\w.]+\)/, ')')
       .replace(/( \| (undefined|null))+$/, '')
       .trim()
+    return source && /\bnull\b/.test(source) && !said.includes('null') ? `${said} | null` : said
   }
 
   function valuesOf(symbol: ts.Symbol, at: ts.Node): readonly (string | number)[] {
@@ -88,8 +116,11 @@ export function kitOptions(root: string): Record<string, KitPart> {
     )
   }
 
+  const realOf = (symbol: ts.Symbol) =>
+    symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+
   function optionsOf(symbol: ts.Symbol): readonly KitOption[] {
-    const real = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+    const real = realOf(symbol)
     const at = real.valueDeclaration
     if (!at || !ours(real)) return []
     const call = checker.getTypeOfSymbolAtLocation(real, at).getCallSignatures().at(-1)
@@ -104,7 +135,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
     for (const part of type.isUnion() ? type.types : [type])
       for (const each of checker
         .getPropertiesOfType(part)
-        .filter((one) => ours(one) || PLAIN.has(one.name))) {
+        .filter((one) => ours(one) || given(one))) {
         const known = found.get(each.name) ?? {
           types: new Set<string>(),
           values: new Set<string | number>(),
@@ -145,6 +176,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
       const module = source && checker.getSymbolAtLocation(source)
       return (module ? checker.getExportsOfModule(module) : [])
         .filter(({ name }) => /^[A-Z]/.test(name) && name !== name.toUpperCase())
+        .filter((symbol) => realOf(symbol).valueDeclaration)
         .map((symbol): [string, KitPart] => [
           symbol.name,
           { from: fromOf(file), options: optionsOf(symbol) },

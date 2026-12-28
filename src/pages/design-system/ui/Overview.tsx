@@ -40,6 +40,11 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   pages: ['BackButton', 'PageName'],
   settings: ['GearButton'],
   blocks: ['WaitLine'],
+  playing: ['ExampleKeys'],
+  songs: ['PieceMark'],
+  library: ['PublishWord'],
+  playerSettings: ['PianoButton'],
+  lessons: ['ProgressionPractice'],
   docs: ['OptionPicker'],
 }
 

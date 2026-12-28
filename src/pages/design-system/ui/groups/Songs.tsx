@@ -1,0 +1,101 @@
+import { chordSummary } from '@/features/playback'
+import { CHART, PERFORMANCE, SONG } from '../../model/example-song'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@piano/ui/primitives/button'
+import { PieceMark } from '@/entities/library'
+import { PieceCover } from '@/widgets/item-head'
+import { ChordSheet, ChordView, SongPreview, SongPrint } from '@/widgets/score-view'
+import { written } from '../../model/code-of'
+import { Live, Show, Specimen } from '../Specimen'
+
+const ENTRY = written(SONG, 'song')
+const MUSIC = written(CHART, 'music')
+const PLAYED = written(PERFORMANCE, 'performance')
+const AT: { beatGroup: number; loop: { first: number; last: number } | null } = {
+  beatGroup: 0,
+  loop: null,
+}
+const [FIRST = null] = chordSummary(PERFORMANCE)
+const CHORD = FIRST && written(FIRST, 'chord')
+
+export function Songs() {
+  const { t } = useTranslation('design')
+  return (
+    <>
+      <Specimen name="PieceCover">
+        <Show>
+          <PieceCover entry={ENTRY} className="w-32" />
+        </Show>
+      </Specimen>
+      <Specimen name="PieceMark">
+        <Show>
+          <PieceMark entry={ENTRY} />
+          <PieceMark entry={ENTRY} large />
+        </Show>
+      </Specimen>
+      <Specimen name="SongPreview">
+        <Show wide>
+          <SongPreview song={{ title: t('words.song'), music: MUSIC }} />
+        </Show>
+      </Specimen>
+      <Specimen name="ChordView">
+        <Live start={AT} wide>
+          {(now, set) => (
+            <div className="relative h-100">
+              <ChordView
+                view="grid"
+                title={t('words.song')}
+                performance={PLAYED}
+                headings={[]}
+                beatGroup={now.beatGroup}
+                clock={null}
+                playing={false}
+                onJump={(beatGroup) => set({ ...now, beatGroup })}
+                loop={now.loop}
+                onLoopChange={(loop) => set({ ...now, loop })}
+                words
+                diagramsStrip
+                lyricsStrip
+                pinned
+                textSize="medium"
+              />
+            </div>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="SongPrint">
+        <Live start={false}>
+          {(printing: boolean, set) => (
+            <>
+              <Button variant="soft" onClick={() => set(true)}>
+                {t('words.print')}
+              </Button>
+              {printing ? (
+                <SongPrint
+                  view="grid"
+                  title={t('words.song')}
+                  performance={PLAYED}
+                  headings={[]}
+                  tempo={CHART.tempo}
+                  onDone={() => set(false)}
+                />
+              ) : null}
+            </>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="ChordSheet">
+        <Live start={false}>
+          {(open: boolean, set) => (
+            <>
+              <Button variant="soft" onClick={() => set(true)}>
+                {t('words.open')}
+              </Button>
+              {CHORD ? <ChordSheet open={open} onOpenChange={set} chord={CHORD} /> : null}
+            </>
+          )}
+        </Live>
+      </Specimen>
+    </>
+  )
+}

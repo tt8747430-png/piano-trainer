@@ -6,6 +6,11 @@ import { Buttons } from './groups/Buttons'
 import { Choices } from './groups/Choices'
 import { Docs } from './groups/Docs'
 import { Floating } from './groups/Floating'
+import { Playing } from './groups/Playing'
+import { Library } from './groups/Library'
+import { PlayerSettings } from './groups/PlayerSettings'
+import { Lessons } from './groups/Lessons'
+import { Songs } from './groups/Songs'
 import { Pages } from './groups/Pages'
 import { Settings } from './groups/Settings'
 import { Chords } from './groups/Chords'
@@ -46,6 +51,11 @@ const SPECIMENS: Readonly<Record<GroupId, () => JSX.Element>> = {
   pages: Pages,
   settings: Settings,
   blocks: Blocks,
+  playing: Playing,
+  songs: Songs,
+  library: Library,
+  playerSettings: PlayerSettings,
+  lessons: Lessons,
   docs: Docs,
 }
 

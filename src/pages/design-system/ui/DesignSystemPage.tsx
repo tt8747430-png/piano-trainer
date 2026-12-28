@@ -1,3 +1,4 @@
+import { StandIns } from './StandIns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { useState, type JSX } from 'react'
@@ -163,7 +164,7 @@ export function DesignSystemPage() {
           <SiteNav page={page} />
         </div>
         <div key={page} className="min-w-0 overflow-y-auto">
-          {page ? <Article page={page} /> : <Overview />}
+          <StandIns>{page ? <Article page={page} /> : <Overview />}</StandIns>
         </div>
         {page ? <OnThisPage key={`sections-${page}`} page={page} /> : null}
       </div>

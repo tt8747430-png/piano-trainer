@@ -1,4 +1,13 @@
-import { ScoreEditorContext } from '@/features/edit-score'
+import * as manageItems from '@/features/manage-items'
+import * as progress from '@/features/progress'
+import * as share from '@/features/share'
+import * as collection from '@/widgets/collection'
+import * as document from '@/widgets/document'
+import * as playerSetup from '@/widgets/player-setup'
+import * as library from '@/entities/library'
+import * as playback from '@/features/playback'
+import * as itemHead from '@/widgets/item-head'
+import * as editScore from '@/features/edit-score'
 import * as appNav from '@/widgets/app-nav'
 import * as explorer from '@/widgets/explorer'
 import * as player from '@/widgets/player'
@@ -53,14 +62,23 @@ const SOURCES = new Map<unknown, Source>(
     '@piano/ui/primitives/textarea': textarea,
     '@piano/ui/primitives/toggle': toggle,
     '@piano/ui': kit,
+    '@/entities/library': library,
+    '@/features/playback': playback,
+    '@/features/manage-items': manageItems,
+    '@/features/progress': progress,
+    '@/features/share': share,
+    '@/widgets/collection': collection,
+    '@/widgets/document': document,
+    '@/widgets/player-setup': playerSetup,
     '@/widgets/app-nav': appNav,
+    '@/widgets/item-head': itemHead,
     '@/widgets/explorer': explorer,
     '@/widgets/player': player,
     '@/widgets/practice-days': practiceDays,
     '@/widgets/score-panels': scorePanels,
     '@/widgets/score-view': scoreView,
     '@/widgets/settings-screen': settingsScreen,
-    '@/features/edit-score': { ScoreEditorContext },
+    '@/features/edit-score': editScore,
   }).flatMap(([from, module]) =>
     Object.entries(module).map(([name, value]): [unknown, Source] => [value, { name, from }]),
   ),

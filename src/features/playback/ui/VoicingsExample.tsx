@@ -16,7 +16,7 @@ import { PlayButton } from '@piano/ui'
 import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'
-import { StaffLines } from './StaffLines'
+import { TappableLines } from './TappableLines'
 import { ROW_TEMPO } from '../model/example-sounds'
 
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
@@ -92,7 +92,7 @@ export function VoicingsExample({
           <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
         }
       >
-        <StaffLines
+        <TappableLines
           lines={lines}
           voices={satb ? VOICES : undefined}
           shownAt={shownAt}

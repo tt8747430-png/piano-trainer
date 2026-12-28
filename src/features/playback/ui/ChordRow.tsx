@@ -48,7 +48,7 @@ import { chordsMusic } from '../model/chords-music'
 import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'
 import { ROW_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
-import { StaffLines } from './StaffLines'
+import { TappableLines } from './TappableLines'
 import { TappableStaff } from './TappableStaff'
 
 const rowOnsets = (count: number): number[] =>
@@ -204,7 +204,7 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
     )
   return (
     <div role="group" aria-label={t('rowChords')} className="max-w-full">
-      <StaffLines
+      <TappableLines
         lines={lines}
         captions={chords.map(({ caption }) => caption)}
         shownAt={shownAt}

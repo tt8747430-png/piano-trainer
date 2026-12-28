@@ -1,10 +1,18 @@
+import { Button } from '@piano/ui/primitives/button'
+import { Group, Row } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { note, noteParam } from '@piano/music'
 import { catalogPatterns } from '@/entities/pattern'
 import { arrangePiece, ownChoice, readDraft, type ChartPiece } from '@/entities/piece'
-import { createEditorStore, ScoreEditorContext, stillEditor } from '@/features/edit-score'
-import { AppNav } from '@/widgets/app-nav'
+import {
+  createEditorStore,
+  ScoreEditorContext,
+  stillEditor,
+  TempoPopover,
+  TempoChangePopover,
+} from '@/features/edit-score'
+import { AppNav, PlaceActions } from '@/widgets/app-nav'
 import {
   ChordExplorer,
   IntervalExplorer,
@@ -13,9 +21,15 @@ import {
 } from '@/widgets/explorer'
 import { ScoreBand, TapPad, TimeLeft, WaitLine } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
-import { NotationsZone, NotesZone, PaletteSheet, PropertiesPanel } from '@/widgets/score-panels'
+import {
+  NotationsZone,
+  NotesZone,
+  PaletteSheet,
+  PropertiesPanel,
+  NoteInputKeys,
+} from '@/widgets/score-panels'
 import { SheetMusic } from '@/widgets/score-view'
-import { SettingsList } from '@/widgets/settings-screen'
+import { SettingsList, SettingsScreen } from '@/widgets/settings-screen'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -68,6 +82,11 @@ export function Blocks() {
           <div className="relative h-140 overflow-clip contain-layout">
             <AppNav keep />
           </div>
+        </Show>
+      </Specimen>
+      <Specimen name="PlaceActions">
+        <Show>
+          <PlaceActions />
         </Show>
       </Specimen>
       <Specimen name="ScoreBand">
@@ -160,6 +179,25 @@ export function Blocks() {
           </ScoreEditorContext>
         </Show>
       </Specimen>
+      <Specimen name="NoteInputKeys">
+        <Show wide>
+          <ScoreEditorContext value={EDITOR}>
+            <NoteInputKeys form="toolbar" />
+          </ScoreEditorContext>
+        </Show>
+      </Specimen>
+      <Specimen name="TempoPopover">
+        <Show>
+          <ScoreEditorContext value={EDITOR}>
+            <TempoPopover trigger={<Button variant="soft">{t('words.tempo')}</Button>} />
+          </ScoreEditorContext>
+          <ScoreEditorContext value={EDITOR}>
+            <TempoChangePopover
+              trigger={<Button variant="soft">{t('words.tempoChange')}</Button>}
+            />
+          </ScoreEditorContext>
+        </Show>
+      </Specimen>
       <Specimen name="ChordExplorer">
         <Live start={CHORD} wide>
           {(chord, set) => <ChordExplorer chord={chord} onChange={set} />}
@@ -180,6 +218,21 @@ export function Blocks() {
       <Specimen name="SettingsList">
         <Show wide>
           <SettingsList />
+        </Show>
+      </Specimen>
+      <Specimen name="SettingsScreen">
+        <Show wide>
+          <div className="bg-background p-4">
+            <SettingsScreen title={t('words.settings')}>
+              <Group>
+                <Row
+                  title={t('words.keyboard')}
+                  value={t('words.notConnected')}
+                  onClick={nothing}
+                />
+              </Group>
+            </SettingsScreen>
+          </div>
         </Show>
       </Specimen>
       <Specimen name="WaitLine">

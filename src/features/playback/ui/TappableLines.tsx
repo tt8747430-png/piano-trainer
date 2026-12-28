@@ -9,7 +9,7 @@ interface Measured {
   readonly widths: Readonly<Record<number, number>>
 }
 
-export function StaffLines({
+export function TappableLines({
   lines,
   voices,
   captions,
