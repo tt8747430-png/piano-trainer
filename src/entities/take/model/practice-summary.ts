@@ -61,6 +61,27 @@ export function nextStep(summary: Pick<PracticeSummary, 'bars' | 'speed'>): Next
   return null
 }
 
+export function weakZones(shares: readonly (number | null)[]): readonly Bars[] {
+  const zones: Bars[] = []
+  for (const [bar, share] of shares.entries()) {
+    if (share === null || share >= WEAK) continue
+    const before = zones.at(-1)
+    if (before?.last === bar - 1) zones[zones.length - 1] = { first: before.first, last: bar }
+    else zones.push({ first: bar, last: bar })
+  }
+  return zones
+}
+
+export function weakAfter(
+  before: readonly Bars[],
+  played: Bars | null,
+  found: readonly Bars[],
+): readonly Bars[] {
+  if (!played) return found
+  const left = before.filter(({ first, last }) => last < played.first || first > played.last)
+  return [...left, ...found].toSorted((a, b) => a.first - b.first)
+}
+
 export function weakestBars(
   bars: readonly (number | null)[],
   pausesIn: (bar: number) => number = () => 0,

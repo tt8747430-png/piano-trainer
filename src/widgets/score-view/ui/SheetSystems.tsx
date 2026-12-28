@@ -89,6 +89,7 @@ export function SheetSystems({
   playing,
   loop,
   washed,
+  weak,
   systems: shown,
   fingers,
   names,
@@ -124,6 +125,7 @@ export function SheetSystems({
   playing: boolean
   loop: BarRange | null
   washed?: readonly number[] | undefined
+  weak?: readonly BarRange[] | undefined
   systems?: number | undefined
   fingers: boolean
   names: boolean
@@ -206,6 +208,7 @@ export function SheetSystems({
         playing={here && playing}
         loop={loop}
         washed={washed}
+        weak={weak}
         playheadShown={playheadShown}
         verdicts={verdicts}
         annotations={annotations}

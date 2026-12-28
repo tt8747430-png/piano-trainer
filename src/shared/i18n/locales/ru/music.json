@@ -245,6 +245,8 @@
     "barChords": "Такт {{n}}: {{chords}}",
     "pickup": "Затакт",
     "pickupChords": "Затакт: {{chords}}",
+    "loopWeakBar": "Повторять такт {{n}}: в нём были ошибки",
+    "loopWeakBars": "Повторять такты {{first}}–{{last}}: в них были ошибки",
     "loopStart": "Начало цикла",
     "loopEnd": "Конец цикла",
     "staves": {

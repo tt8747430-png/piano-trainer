@@ -5,7 +5,7 @@ import {
   type BarRange,
   type PracticeState,
 } from '@/features/playback'
-import { WEAK, weakestBars } from '@/entities/take'
+import { WEAK, weakestBars, weakZones } from '@/entities/take'
 import type { Performance } from '@piano/music/arrangement'
 import { pitchClass, type SpelledNote } from '@piano/music'
 
@@ -33,6 +33,7 @@ export type WaitFeedback =
       readonly kind: 'finished'
       readonly score: number
       readonly hardest: BarRange | null
+      readonly weak: readonly BarRange[]
       readonly slips: PracticeState['slips']
       readonly pauses: PracticeState['pauses']
       readonly bars: number
@@ -109,7 +110,7 @@ export function passReport(
   slips: PracticeState['slips'],
   groups: PracticeState['loop'] = null,
   pauses: PracticeState['pauses'] = {},
-): { score: number; hardest: BarRange | null } {
+): { score: number; hardest: BarRange | null; weak: readonly BarRange[] } {
   const practised = practisedHands(hands)
   const steps = performance.bars.map(() => 0)
   const { first, last } = groups ?? { first: 0, last: performance.beatGroups.length - 1 }
@@ -130,5 +131,6 @@ export function passReport(
   return {
     score: percent >= FULL_FROM ? 100 : percent,
     hardest: worst && worst.share < WEAK ? worst.bars : null,
+    weak: weakZones(shares),
   }
 }

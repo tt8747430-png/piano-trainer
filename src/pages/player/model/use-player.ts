@@ -18,7 +18,7 @@ import {
 import type { StaffId } from '@piano/music/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
-import { WEAK } from '@/entities/take'
+import { WEAK, weakAfter } from '@/entities/take'
 import {
   readStaves,
   trackOf,
@@ -27,6 +27,7 @@ import {
   writtenBarOf,
   type PlayerStaves,
   waitsForNotes,
+  type BarRange,
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
@@ -41,10 +42,13 @@ import {
 } from '@/features/progress'
 import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
+import type { Performance } from '@piano/music/arrangement'
 import type { SetupChange } from '@/widgets/player-setup'
 import { passReport, usePracticePlayer } from '@/widgets/player'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
+
+const NO_ZONES: readonly BarRange[] = []
 
 interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly staves: PlayerStaves
@@ -54,6 +58,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   readonly live: LiveTempoControls
   readonly mine: readonly StaffId[] | null
   readonly bestBefore: number | null
+  readonly weak: readonly BarRange[]
 }
 
 const GOOD_PASS = WEAK * 100
@@ -162,6 +167,26 @@ export function usePlayer(
   if (before.passes !== passes)
     setBefore({ passes, best: state.loop || state.lastPassSlips === null ? before.best : bestNow })
   const bestBefore = before.best
+  const [marked, setMarked] = useState<{
+    passes: number
+    performance: Performance
+    zones: readonly BarRange[]
+  }>({ passes, performance, zones: NO_ZONES })
+  if (marked.passes !== passes || marked.performance !== performance) {
+    const zones = marked.performance === performance ? marked.zones : NO_ZONES
+    setMarked({
+      passes,
+      performance,
+      zones:
+        marked.passes === passes || state.lastPassSlips === null
+          ? zones
+          : weakAfter(
+              zones,
+              player.loop,
+              passReport(performance, state.hands, state.lastPassSlips, state.loop).weak,
+            ),
+    })
+  }
   const recordFinished = useEffectEvent(() => {
     const { lastPassSlips, loop, hands } = state
     if (lastPassSlips === null) return
@@ -181,6 +206,7 @@ export function usePlayer(
     performance,
     player,
     bestBefore,
+    weak: marked.zones,
     fit,
     headings,
     staves,

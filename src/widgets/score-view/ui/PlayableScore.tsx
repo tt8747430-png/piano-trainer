@@ -67,6 +67,7 @@ export function PlayableScore({
   cursor = true,
   loop,
   washed,
+  weak,
   systems,
   playing = false,
   fingers,
@@ -102,6 +103,7 @@ export function PlayableScore({
   cursor?: boolean
   loop: BarRange | null
   washed?: readonly number[] | undefined
+  weak?: readonly BarRange[] | undefined
   systems?: number | undefined
   playing?: boolean
   fingers: boolean
@@ -183,6 +185,7 @@ export function PlayableScore({
           playing={playing}
           loop={loop}
           washed={washed}
+          weak={weak}
           systems={systems}
           fingers={fingers}
           names={names}
@@ -252,6 +255,7 @@ export function PlayableScore({
                             clock={clock}
                             loop={loop}
                             washed={washed}
+                            weak={weak}
                             playheadShown={playheadShown}
                             onJump={onJump}
                             onPick={onPick}

@@ -108,6 +108,7 @@ function PiecePlayer({
     played,
     syncBars,
     bestBefore,
+    weak,
     live,
     mine,
   } = usePlayer(piece, search, setSearch, () => setTimesThrough((times) => times + 1))
@@ -266,6 +267,7 @@ function PiecePlayer({
     <PieceInversions pieceId={piece.id}>
       <PlayerLayout
         bestBefore={bestBefore}
+        weak={weak}
         title={title}
         history={history}
         version={versions.nameOf(openVersion)}

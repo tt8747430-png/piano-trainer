@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-all] player bars
-- Reached: agents D (score, covers; port 5314) and E (menus, options; port 5315) started; lead: PlayerBar and its parts
+- Item: [met-weak] weak bars on the score after a run
+- Reached: agents D (5314) and E (5315) at work; C merged; the player bars are one PlayerBar already; next: weak bars marked on the score
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (65%); Make one picker, one palette, one menu (75%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (0%)
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (65%); Make one picker, one palette, one menu (75%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (5%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,7 +170,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
-- [ ] [met-weak] The weak bars marked on the score itself after a run (Metronaut's practice zones), a press loops them
 - [ ] [met-scroll] A choice between turning the page and scrolling with the music; a sideways phone that holds one line
 - [ ] [met-follow] An accompaniment that follows the player's tempo (large, last)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
