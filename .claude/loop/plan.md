@@ -9,12 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [page-deal]
-- Reached: review 5 read, its 21 fixes with an agent; page-deal in work (model/deal-pages.ts, SheetPages)
+- Item: [e-look]
+- Reached: e-look: editor switches use the kit's Row; exercise player and settings seen; next the Courses tiles' uneven titles, chord dialog, level page, admin and editors in the owner's Chrome (look only)
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (92%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (92%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-28) "now clean up everything left and running"
 
 - (2026-12-28, 19:40) "And also refactor everything from the reviews that needs to be refactored properly, without these strange excuses to not refactor something."
 - (2026-12-28, 19:30) "Also add to the plan checklist to call at least 3 up to 5 code reviews for the whole UI package and all the other packages, components and such things, and all the design system"
