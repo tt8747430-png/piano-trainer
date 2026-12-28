@@ -10,7 +10,7 @@ export const MARK_CLASS = {
   band: 'rounded-control bg-ring/15',
   line: 'w-0.5 rounded-full bg-ring',
   playhead: 'w-0.5 rounded-full bg-key-played',
-  loop: 'rounded-inner bg-primary/38',
+  loop: 'rounded-inner bg-loop/20',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS

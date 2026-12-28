@@ -140,7 +140,7 @@ export function Waveform({
               <span
                 className={cn(
                   'mt-1 min-w-7 rounded-control px-1.5 text-center text-sm leading-7 font-semibold tabular-nums',
-                  picked === point.bar ? 'bg-foreground text-background' : 'bg-muted',
+                  picked === point.bar ? 'chosen-look' : 'bg-muted',
                 )}
               >
                 {said}
@@ -148,7 +148,7 @@ export function Waveform({
               <span
                 className={cn(
                   'w-0.5 flex-1',
-                  picked === point.bar ? 'bg-foreground' : 'bg-foreground/40',
+                  picked === point.bar ? 'bg-chosen-edge' : 'bg-foreground/40',
                 )}
               />
             </div>

@@ -97,9 +97,9 @@ export function BeatStrip({
                       'relative size-11 shrink-0 rounded-inner lg:size-13',
                       at === 0 && 'border-l-3 border-foreground',
                       now
-                        ? 'bg-foreground text-background'
+                        ? 'bg-play text-play-foreground'
                         : looped
-                          ? 'bg-tint-yellow text-foreground'
+                          ? 'bg-loop/20 text-foreground'
                           : 'bg-card text-foreground',
                     )}
                   >

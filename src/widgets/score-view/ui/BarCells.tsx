@@ -46,18 +46,18 @@ export function BarCells({
               ? 'h-11 rounded-inner first:border-l-3 first:border-foreground sm:h-[66px]'
               : 'h-12 border-l border-border first:border-l-0 sm:h-14 landscape-phone:h-11',
             held !== null && heldBy(cells, beat) === held
-              ? 'bg-foreground'
+              ? 'bg-play'
               : playing
-                ? 'bg-tint-sky'
+                ? 'bg-play/25'
                 : looped
-                  ? 'bg-tint-yellow'
+                  ? 'bg-loop/20'
                   : face === 'grid'
                     ? 'bg-card group-hover/bar:bg-muted'
                     : 'group-hover/bar:bg-muted/60',
           )}
         >
           {sounding === beat ? (
-            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-background/70" />
+            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-play-foreground/70" />
           ) : null}
           {beat === 0 && face === 'chart' ? (
             <span className="absolute top-1 left-1 text-xs leading-none tabular-nums opacity-60">
@@ -77,7 +77,7 @@ export function BarCells({
               face === 'grid'
                 ? cn('items-center ps-2 sm:ps-3.5', beat === 0 && 'ms-[3px]')
                 : 'items-end px-1 pb-1.5',
-              held === beat ? 'text-background' : playing ? 'text-tint-sky-text' : undefined,
+              held === beat && 'text-play-foreground',
             )}
             style={{ gridColumn: `${beat + 1} / span ${roomAfter(cells, beat)}` }}
           >
