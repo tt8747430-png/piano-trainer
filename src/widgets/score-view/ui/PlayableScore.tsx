@@ -186,6 +186,7 @@ export function PlayableScore({
           headings={headings}
           current={current}
           clock={clock}
+          playing={playing}
           loop={loop}
           washed={washed}
           fingers={fingers}

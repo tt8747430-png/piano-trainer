@@ -38,6 +38,7 @@ interface SheetSystemProps {
   readonly tempos: readonly (number | undefined)[]
   readonly current: number
   readonly clock: (() => Tick | null) | null | undefined
+  readonly playing: boolean
   readonly loop: BarRange | null
   readonly washed?: readonly number[] | undefined
   readonly playheadShown: boolean

@@ -11,6 +11,7 @@ import { LoopBand } from './LoopBand'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from '../model/dom-hooks'
+import { lineOfBar, nextLineBar } from '../model/next-line'
 
 export function SheetOverlay({
   layout,
@@ -20,6 +21,7 @@ export function SheetOverlay({
   positions,
   current,
   clock,
+  playing = false,
   loop,
   washed,
   playheadShown = true,
@@ -48,6 +50,7 @@ export function SheetOverlay({
   positions: boolean
   current: number
   clock?: (() => Tick | null) | null | undefined
+  playing?: boolean
   loop: BarRange | null
   playheadShown?: boolean
   onJump: (beatGroup: number) => void
@@ -108,9 +111,17 @@ export function SheetOverlay({
           layout={layout}
           tick={group.tick}
           clock={clock}
+          playing={playing}
           scroller={scroller}
           hidden={!playheadShown}
           lights
+          nextLine={() => {
+            const bar = nextLineBar(performance.beatGroups, current, loop, {
+              first: firstBar,
+              last: firstBar + layout.measures.length - 1,
+            })
+            return bar === null ? null : lineOfBar(bar)
+          }}
         />
       ) : null}
       <BarTargets

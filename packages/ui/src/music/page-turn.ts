@@ -1,0 +1,50 @@
+import { createContext, useContext } from 'react'
+
+interface Span {
+  readonly top: number
+  readonly bottom: number
+}
+
+export const TURN_ROOM = 12
+
+const HAIR = 2
+
+const inSight = (line: Span, view: Span) =>
+  line.top >= view.top - HAIR && line.bottom <= view.bottom + HAIR
+
+export type Ahead =
+  | { readonly kind: 'stay' }
+  | { readonly kind: 'scroll'; readonly by: number }
+  | { readonly kind: 'preview'; readonly by: number }
+
+export function aheadOf({
+  here,
+  next,
+  view,
+  room,
+}: {
+  readonly here: Span
+  readonly next: Span
+  readonly view: Span
+  readonly room: { readonly up: number; readonly down: number }
+}): Ahead {
+  if (inSight(next, view) || !inSight(here, view)) return { kind: 'stay' }
+  const wanted = next.top - view.top - TURN_ROOM
+  const by = Math.max(-room.up, Math.min(room.down, wanted))
+  if (Math.abs(by - wanted) > HAIR)
+    return inSight({ top: here.top - by, bottom: here.bottom - by }, view)
+      ? { kind: 'scroll', by }
+      : { kind: 'stay' }
+  const covered = view.top + next.bottom - next.top + 2 * TURN_ROOM
+  return here.top >= covered - TURN_ROOM ? { kind: 'preview', by } : { kind: 'stay' }
+}
+
+export interface PageTurner {
+  readonly open: (line: HTMLElement) => boolean
+  readonly prepare: (line: HTMLElement, next: HTMLElement) => void
+  readonly clear: () => void
+}
+
+export const PageTurnContext = createContext<PageTurner | null>(null)
+
+export const usePageTurn = () => useContext(PageTurnContext)

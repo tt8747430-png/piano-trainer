@@ -2,6 +2,7 @@ import {
   hasCredits,
   LINES_HEAD,
   PageCanvas,
+  PageTurn,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
   PhoneScorePaper,
@@ -85,6 +86,7 @@ export function SheetSystems({
   headings,
   current,
   clock,
+  playing,
   loop,
   washed,
   fingers,
@@ -118,6 +120,7 @@ export function SheetSystems({
   headings: readonly string[]
   current: number
   clock?: (() => Tick | null) | null | undefined
+  playing: boolean
   loop: BarRange | null
   washed?: readonly number[] | undefined
   fingers: boolean
@@ -197,6 +200,7 @@ export function SheetSystems({
         tempos={tempos}
         current={here ? current : ELSEWHERE}
         clock={here ? clock : null}
+        playing={here && playing}
         loop={loop}
         washed={washed}
         playheadShown={playheadShown}
@@ -217,17 +221,19 @@ export function SheetSystems({
         aria-label={t('sheet.label')}
         className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
       >
-        <PhoneScorePaper label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
-          <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
-            <div>
-              <ScoreTitle title={title} place="phone" />
-              <ScoreCredits credits={credits} place="phone" />
+        <PageTurn view={box}>
+          <PhoneScorePaper label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
+            <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
+              <div>
+                <ScoreTitle title={title} place="phone" />
+                <ScoreCredits credits={credits} place="phone" />
+              </div>
+              {systems.map(drawSystem)}
+              {credits?.endText ? <ScoreCredits place="end" text={credits.endText} /> : null}
+              {after}
             </div>
-            {systems.map(drawSystem)}
-            {credits?.endText ? <ScoreCredits place="end" text={credits.endText} /> : null}
-            {after}
-          </div>
-        </PhoneScorePaper>
+          </PhoneScorePaper>
+        </PageTurn>
       </section>
     )
 
@@ -240,20 +246,26 @@ export function SheetSystems({
         className="-mr-4 -ml-3 flex h-full scroll-pb-(--float-room) flex-col overflow-x-hidden overflow-y-auto overscroll-contain pr-4 pl-3"
         style={{ gap: SYSTEM_GAP, minHeight: systems.length > 0 ? undefined : '100dvh' }}
       >
-        {title || hasCredits(credits) ? (
-          <div className={LINES_HEAD}>
-            <ScoreTitle title={title} place="lines" />
-            <ScoreCredits credits={credits} place="lines" />
-          </div>
-        ) : null}
-        {systems.map(drawSystem)}
-        {credits?.endText ? (
-          <div className={LINES_HEAD}>
-            <ScoreCredits place="end" text={credits.endText} />
-          </div>
-        ) : null}
-        {after}
-        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -SYSTEM_GAP }} />
+        <PageTurn view={box}>
+          {title || hasCredits(credits) ? (
+            <div className={LINES_HEAD}>
+              <ScoreTitle title={title} place="lines" />
+              <ScoreCredits credits={credits} place="lines" />
+            </div>
+          ) : null}
+          {systems.map(drawSystem)}
+          {credits?.endText ? (
+            <div className={LINES_HEAD}>
+              <ScoreCredits place="end" text={credits.endText} />
+            </div>
+          ) : null}
+          {after}
+          <div
+            aria-hidden
+            className="h-(--float-room) shrink-0"
+            style={{ marginTop: -SYSTEM_GAP }}
+          />
+        </PageTurn>
       </section>
     )
 

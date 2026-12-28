@@ -31,6 +31,7 @@ import { useElementSize } from '../lib/use-element-size'
 import { useLatestCallback } from '../lib/use-latest-callback'
 import { useShortcuts } from '../lib/shortcuts/use-shortcuts'
 import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
+import { PageTurn } from './PageTurn'
 import { ScoreCornerTools } from './ScoreCornerTools'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
@@ -163,6 +164,13 @@ export function PageCanvas({
     [show],
   )
   const revealed = useRef<Element | null>(null)
+  const turnTo = useCallback(
+    (line: HTMLElement, by: number) => {
+      revealed.current = line
+      show({ ...view.current, y: view.current.y - by })
+    },
+    [show],
+  )
   const revealElement = useCallback(
     (target: Revealed) => {
       if (target instanceof Element) revealed.current = target
@@ -451,15 +459,17 @@ export function PageCanvas({
       onPointerCancel={onPointerUp}
       onFocus={onFocus}
     >
-      <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
-        <RevealContext value={revealElement}>
-          <ShiftContext value={shift}>
-            <PinContext value={pin}>
-              <CanvasScale value={zoom}>{children}</CanvasScale>
-            </PinContext>
-          </ShiftContext>
-        </RevealContext>
-      </div>
+      <PageTurn view={viewport} move={turnTo}>
+        <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
+          <RevealContext value={revealElement}>
+            <ShiftContext value={shift}>
+              <PinContext value={pin}>
+                <CanvasScale value={zoom}>{children}</CanvasScale>
+              </PinContext>
+            </ShiftContext>
+          </RevealContext>
+        </div>
+      </PageTurn>
       {tools ? <ScoreCornerTools covered={covered}>{tools}</ScoreCornerTools> : null}
     </div>
   )

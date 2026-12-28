@@ -6,6 +6,7 @@ import { useScrollMotion } from '../../lib/use-scroll-motion'
 import type { Tick } from '@piano/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
+import { usePageTurn } from '../page-turn'
 import { followScroll, marginOf, playheadSpan, playheadX, turnedTo } from './playhead-place'
 import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
@@ -22,6 +23,8 @@ export function Playhead({
   scroller,
   hidden = false,
   lights = false,
+  playing = false,
+  nextLine,
 }: {
   layout: ScoreLayout
   tick: Tick
@@ -29,6 +32,8 @@ export function Playhead({
   scroller?: RefObject<HTMLElement | null> | undefined
   hidden?: boolean
   lights?: boolean
+  playing?: boolean
+  nextLine?: (() => HTMLElement | null) | undefined
 }) {
   const line = useRef<HTMLDivElement>(null)
   const first = layout.measures[0]
@@ -85,10 +90,12 @@ export function Playhead({
   const reveal = useCanvasReveal()
   const follow = useFollowPlayhead()
   const motion = useScrollMotion()
+  const turner = usePageTurn()
   const bring = useEffectEvent(() => {
     if (!follow) return
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     if (!shown) return
+    if (playing && shown instanceof HTMLElement && turner?.open(shown)) return
     const box = scrollerOf(shown)
     if (reveal) reveal(shown)
     else if (firstSystem(shown)) box?.scrollTo({ top: 0, behavior: motion })
@@ -102,6 +109,15 @@ export function Playhead({
     const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
     return shown ? keepInSight(shown, () => bring()) : undefined
   }, [])
+  const lookAhead = useEffectEvent(() => {
+    const shown = line.current?.closest(SLOT_HOOK.is('sheet-system'))
+    const next = nextLine?.()
+    if (follow && shown instanceof HTMLElement && next) turner?.prepare(shown, next)
+  })
+  useEffect(() => {
+    if (playing) lookAhead()
+    else turner?.clear()
+  }, [playing, turner])
   const x = playheadX(layout, tick)
   useEffect(() => {
     const view = scroller?.current

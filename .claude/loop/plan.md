@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-review] Code review of the UI package
-- Reached: Music leftovers and doubles cleared; next: the audit's families: ActionMenu, Button's place, Row
+- Item: [metronaut] The next line shown before the page turns
+- Reached: page turn built after Metronaut's video, next: try in Chrome, phone, commit
 - Checklist: Have far fewer components
 - Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
@@ -19,6 +19,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - (2026-12-28) "and also run code reviews on these components and the whole UI package, and make proper code review, proper refactoring, and proper no backward compatibility or legacy components or legacy code or some other things, leftovers and so on." → [fc-review]
 
 - (2026-12-28) "Look also how it does it, so you have a better implementation and better flows and animations and so on." → [metronaut]
+
+- (2026-12-28) "But I don't see in the images you looked the image with the preview. Something you didn't do a proper research." → [metronaut]: see the preview itself (picture, video or the app) before building
 
 - (2026-12-28) "And also look at the Metronaut app. It has some cool features for the score, like previewing the next part and some other cool features. Check it also." → [metronaut]
 
@@ -175,6 +177,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [props-rail] Properties: its look, and its place among the other choices of the rail; research Dorico, MuseScore, Figma first
 - [ ] [panels-minimize] Every side panel and the rails can be minimised and brought back by a button that is seen; what is shown and where is the learner's choice, and it is remembered
 - [ ] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
+  - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
+  - Left: the same in the editor's playback; a sideways phone that holds one line; a choice between turning and
+    scrolling; then compare the rest (visual count-in, early/late colours, practice zones, cursor by beats)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
   Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
