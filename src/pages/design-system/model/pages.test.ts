@@ -54,7 +54,6 @@ const PARTS: Readonly<Record<string, string>> = {
   PageStyles: 'context',
   ButtonPlaceContext: 'context',
   GroupsHeaded: 'context',
-  PickerLayoutContext: 'context',
   SheetToolsContext: 'context',
   TempoLookShown: 'context',
   TranslatedVerses: 'context',

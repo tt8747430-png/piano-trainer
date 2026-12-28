@@ -1,26 +1,36 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { meterParts, meterSymbol, type Meter } from '@piano/music'
 import { TileGrid } from '../../TileGrid'
 import { MusicSign } from '../MusicSign'
 import { BeatGrouping } from './BeatGrouping'
 import { CustomTime } from './CustomTime'
 import { PickerCell } from './PickerGrid'
-import { isTime, USUAL_TIMES, useTimeName, withTime, type WrittenTime } from './time-value'
+import {
+  isTime,
+  NONE_BARRED,
+  USUAL_TIMES,
+  useTimeName,
+  withTime,
+  type WrittenTime,
+} from './time-value'
 
 export function TimeTiles({
-  label,
+  label: given,
   value,
   onChange,
-  barred,
+  barred = NONE_BARRED,
   after,
 }: {
-  label: string
+  label?: string
   value: WrittenTime
   onChange: (value: WrittenTime) => void
-  barred: (meter: Meter) => boolean
+  barred?: (meter: Meter) => boolean
   after?: ReactNode
 }) {
+  const { t } = useTranslation('music')
   const name = useTimeName()
+  const label = given ?? t('timeField.label')
   return (
     <div className="flex flex-col gap-2">
       <TileGrid label={label} className="grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))]">

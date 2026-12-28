@@ -10,84 +10,110 @@ import { KeyRing } from './KeyRing'
 import { KeysRing } from './KeysRing'
 import { KeyTiles } from './KeyTiles'
 import { NoteRing } from './NoteRing'
-import { usePickerLayout } from './picker-layout'
 import { KEY_COUNTS, sameChoice, type NoteSpellings } from './ring-places'
 import { TimeRing } from './TimeRing'
 import { TimeTiles } from './TimeTiles'
-import { sameTime, useTimeName, type WrittenTime } from './time-value'
+import { NONE_BARRED, sameTime, useTimeName, type WrittenTime } from './time-value'
 
-interface Frame {
-  readonly label?: string
-  readonly look?: 'field' | 'bare' | 'title' | 'row' | 'open'
-  readonly trigger?: ReactElement
+interface OwnButton {
+  readonly look?: 'field' | 'bare' | 'title'
   readonly className?: string
+  readonly trigger?: never
+}
+
+interface GivenButton {
+  readonly trigger: ReactElement
+  readonly look?: never
+  readonly className?: never
+}
+
+interface NoButton<Look extends 'row' | 'open'> {
+  readonly look: Look
+  readonly trigger?: never
+  readonly className?: never
+}
+
+type Frame = OwnButton | GivenButton | NoButton<'row'> | NoButton<'open'>
+
+interface Palette {
+  readonly look: 'palette'
+  readonly label?: string
+  readonly after?: ReactNode
 }
 
 interface NotePick {
   readonly picks: 'note'
+  readonly label: string
   readonly value: SpelledNote
   readonly onChange: (note: SpelledNote) => void
   readonly spellings?: NoteSpellings
   readonly naming?: 'note' | 'chord' | 'tonic'
 }
 
-interface KeyPick {
+interface KeyValue {
   readonly picks: 'key'
   readonly value: Key
   readonly onChange: (key: Key) => void
+}
+
+interface KeyPick extends KeyValue {
+  readonly label?: string
   readonly spellings?: NoteSpellings
   readonly oneMode?: boolean
+}
+
+interface KeyPalette extends KeyValue, Palette {
   readonly atonal?: boolean
-  readonly after?: ReactNode
 }
 
 interface KeysPick {
   readonly picks: 'keys'
+  readonly label?: string
   readonly value: readonly Key[]
   readonly onChange: (keys: Key[]) => void
 }
 
-interface TimePick {
+interface TimeValue {
   readonly picks: 'time'
   readonly value: WrittenTime
   readonly onChange: (time: WrittenTime) => void
   readonly barred?: (meter: Meter) => boolean
-  readonly after?: ReactNode
 }
 
-type MusicPickerProps = Frame & (NotePick | KeyPick | KeysPick | TimePick)
+interface TimePick extends TimeValue {
+  readonly label?: string
+}
+
+interface TimePalette extends TimeValue, Palette {}
+
+type MusicPickerProps =
+  (Frame & (NotePick | KeyPick | KeysPick | TimePick)) | KeyPalette | TimePalette
 
 function Framed({
-  label = '',
-  look = 'field',
-  trigger,
-  className,
+  label,
+  frame,
   face,
   children,
-}: Frame & {
+}: {
+  label: string
+  frame: Frame
   face: string
   children: (close: () => void, fills: boolean) => ReactNode
 }) {
-  if (look === 'open') return children(() => undefined, true)
+  if (frame.look === 'open') return children(() => undefined, true)
+  const button =
+    frame.look === 'row'
+      ? { align: 'end' as const, trigger: <Row as="select" title={label} value={face} /> }
+      : frame
   return (
-    <Picker
-      label={label}
-      face={face}
-      look={look === 'row' ? 'field' : look}
-      align={look === 'row' ? 'end' : 'start'}
-      {...(look === 'row'
-        ? { trigger: <Row as="select" title={label} value={face} /> }
-        : trigger
-          ? { trigger }
-          : {})}
-      {...(className ? { className } : {})}
-    >
+    <Picker label={label} face={face} {...button}>
       {({ close }) => children(close, false)}
     </Picker>
   )
 }
 
 function NotePicker({
+  label,
   value,
   onChange,
   spellings = 'both',
@@ -98,10 +124,14 @@ function NotePicker({
   const nameTonic = useTonicName()
   const nameOf = naming === 'chord' ? printedNote : spell
   return (
-    <Framed {...frame} face={naming === 'tonic' ? nameTonic(value) : nameOf(value)}>
+    <Framed
+      label={label}
+      frame={frame}
+      face={naming === 'tonic' ? nameTonic(value) : nameOf(value)}
+    >
       {(close, fills) => (
         <NoteRing
-          label={frame.label ?? ''}
+          label={label}
           value={value}
           spellings={spellings}
           nameOf={nameOf}
@@ -117,48 +147,42 @@ function NotePicker({
 }
 
 function KeyPicker({
+  label: given,
   value,
   onChange,
   spellings = 'both',
   oneMode = false,
-  atonal = false,
-  after,
   ...frame
 }: Frame & KeyPick) {
   const { t } = useTranslation('music')
   const name = useKeyName()
-  const layout = usePickerLayout()
-  const label = frame.label ?? t('key.label')
+  const label = given ?? t('key.label')
   return (
-    <Framed {...frame} label={label} face={name(value)}>
-      {(close, fills) =>
-        layout === 'palette' ? (
-          <KeyTiles label={label} value={value} onChange={onChange} atonal={atonal} after={after} />
-        ) : (
-          <KeyRing
-            label={label}
-            value={value}
-            oneMode={oneMode}
-            spellings={spellings}
-            fills={fills}
-            onChange={(next) => {
-              if (next.minor === value.minor) close()
-              if (!sameKey(next, value)) onChange(next)
-            }}
-          />
-        )
-      }
+    <Framed label={label} frame={frame} face={name(value)}>
+      {(close, fills) => (
+        <KeyRing
+          label={label}
+          value={value}
+          oneMode={oneMode}
+          spellings={spellings}
+          fills={fills}
+          onChange={(next) => {
+            if (next.minor === value.minor) close()
+            if (!sameKey(next, value)) onChange(next)
+          }}
+        />
+      )}
     </Framed>
   )
 }
 
-function KeysPicker({ value, onChange, ...frame }: Frame & KeysPick) {
+function KeysPicker({ label: given, value, onChange, ...frame }: Frame & KeysPick) {
   const { t } = useTranslation(['music', 'common'])
-  const label = frame.label ?? t('music:key.label')
+  const label = given ?? t('music:key.label')
   return (
     <Framed
-      {...frame}
       label={label}
+      frame={frame}
       face={t('common:picker.chosen', { count: value.length, total: KEY_COUNTS.length })}
     >
       {(_close, fills) => (
@@ -168,31 +192,31 @@ function KeysPicker({ value, onChange, ...frame }: Frame & KeysPick) {
   )
 }
 
-const NONE_BARRED = () => false
-
-function TimePicker({ value, onChange, barred = NONE_BARRED, after, ...frame }: Frame & TimePick) {
+function TimePicker({
+  label: given,
+  value,
+  onChange,
+  barred = NONE_BARRED,
+  ...frame
+}: Frame & TimePick) {
   const { t } = useTranslation('music')
   const name = useTimeName()
-  const layout = usePickerLayout()
-  const label = frame.label ?? t('timeField.label')
-  const shown = { label, value, barred }
+  const label = given ?? t('timeField.label')
   return (
-    <Framed {...frame} label={label} face={name(value)}>
-      {(close, fills) =>
-        layout === 'palette' ? (
-          <TimeTiles {...shown} onChange={onChange} after={after} />
-        ) : (
-          <TimeRing
-            {...shown}
-            fills={fills}
-            onCustom={onChange}
-            onChange={(next) => {
-              close()
-              if (!sameTime(next, value)) onChange(next)
-            }}
-          />
-        )
-      }
+    <Framed label={label} frame={frame} face={name(value)}>
+      {(close, fills) => (
+        <TimeRing
+          label={label}
+          value={value}
+          barred={barred}
+          fills={fills}
+          onCustom={onChange}
+          onChange={(next) => {
+            close()
+            if (!sameTime(next, value)) onChange(next)
+          }}
+        />
+      )}
     </Framed>
   )
 }
@@ -202,10 +226,10 @@ export function MusicPicker(props: MusicPickerProps) {
     case 'note':
       return <NotePicker {...props} />
     case 'key':
-      return <KeyPicker {...props} />
+      return props.look === 'palette' ? <KeyTiles {...props} /> : <KeyPicker {...props} />
     case 'keys':
       return <KeysPicker {...props} />
     case 'time':
-      return <TimePicker {...props} />
+      return props.look === 'palette' ? <TimeTiles {...props} /> : <TimePicker {...props} />
   }
 }

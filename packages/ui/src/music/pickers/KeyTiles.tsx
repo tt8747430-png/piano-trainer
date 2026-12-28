@@ -10,20 +10,21 @@ const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
 export function KeyTiles({
-  label,
+  label: given,
   value,
   onChange,
-  atonal,
+  atonal = false,
   after,
 }: {
-  label: string
+  label?: string
   value: Key
   onChange: (key: Key) => void
-  atonal: boolean
+  atonal?: boolean
   after?: ReactNode
 }) {
   const { t } = useTranslation(['music', 'common'])
   const name = useKeyName()
+  const label = given ?? t('music:key.label')
   const count = value.open ? null : keySignature(value)
   const cell = (each: number) => {
     const major = signatureKey(each, false)

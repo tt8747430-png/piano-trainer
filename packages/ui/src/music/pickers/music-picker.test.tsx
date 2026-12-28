@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
-import { C_MAJOR, note, signatureKey, type Key } from '@piano/music'
+import { C_MAJOR, note, OPEN_KEY, signatureKey, type Key } from '@piano/music'
 import '@/styles/index.css'
 import { MusicPicker } from './MusicPicker'
 import type { WrittenTime } from './time-value'
@@ -154,5 +154,24 @@ describe('a time signature', () => {
     await apply.click()
     expect(onChange).toHaveBeenCalledExactlyOnceWith({ ...WRITTEN, hidden: true })
     await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+  })
+})
+
+describe('the tiles of a score palette', () => {
+  it('offer an atonal key and hold what stands after them', async () => {
+    const onChange = vi.fn()
+    await render(
+      <MusicPicker
+        picks="key"
+        look="palette"
+        value={C_MAJOR}
+        onChange={onChange}
+        after={<span>After</span>}
+        atonal
+      />,
+    )
+    await expect.element(page.getByText('After')).toBeVisible()
+    await button('Atonal (open key)').click()
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(OPEN_KEY)
   })
 })

@@ -12,5 +12,7 @@ export function ScoreKeyPalette({ after }: { after?: ReactNode }) {
     actions.dispatch(
       song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
     )
-  return <MusicPicker picks="key" look="open" value={key} onChange={choose} after={after} atonal />
+  return (
+    <MusicPicker picks="key" look="palette" value={key} onChange={choose} after={after} atonal />
+  )
 }
