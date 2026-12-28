@@ -2,11 +2,28 @@ import { Badge, Button, Listbox } from '@piano/ui'
 import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Moment } from '@/entities/piece'
+import type { Moment, SharedSong } from '@/entities/piece'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
-import { SongPreview } from './SongPreview'
+import { PlayableScore } from './PlayableScore'
+import { PAGE_VIEW, useSongSheet } from './use-song-sheet'
+
+const STILL = () => undefined
+
+function OldPage({ title, music, changed }: SharedSong & { changed: readonly number[] }) {
+  const { sheet } = useSongSheet({ title, music })
+  return (
+    <PlayableScore
+      {...sheet}
+      view={PAGE_VIEW}
+      current={0}
+      cursor={false}
+      washed={changed}
+      onJump={STILL}
+    />
+  )
+}
 
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')
@@ -81,11 +98,7 @@ export function VersionHistory({
         <div className="flex min-h-0 flex-1">
           {laptop && chosen?.music ? (
             <main className="min-w-0 flex-1 overflow-hidden bg-muted">
-              <SongPreview
-                shows="page"
-                song={{ title, music: chosen.music }}
-                washed={chosen.bars}
-              />
+              <OldPage title={title} music={chosen.music} changed={chosen.bars} />
             </main>
           ) : null}
           <aside

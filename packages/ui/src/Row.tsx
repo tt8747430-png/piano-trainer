@@ -119,10 +119,10 @@ export function RowFace({
           icon={Icon}
           picture={picture}
           paint={paint}
-          size={place || head ? 'large' : 'small'}
+          size={place || head ? 'row' : 'small'}
         />
       ) : numeral !== undefined && paint ? (
-        <IconTile numeral={numeral} paint={paint} size={place || head ? 'large' : 'small'} />
+        <IconTile numeral={numeral} paint={paint} size={place || head ? 'row' : 'small'} />
       ) : Icon ? (
         <Icon aria-hidden className="size-6 shrink-0 large-text:hidden" />
       ) : null}

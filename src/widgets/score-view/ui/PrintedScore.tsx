@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { SheetHeader } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
 import { systemLead, measureWidths, type NotationLayout } from '@piano/music/notation'
-import { labelRow, ScoreView, scoreHeight } from '@piano/ui/score'
+import { ScoreView } from '@piano/ui/music'
+import { labelRow, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
@@ -26,9 +27,6 @@ export function PrintedScore({
   title,
   credits,
   headings,
-  fingers,
-  names,
-  positions,
   onReady,
 }: {
   performance: Performance
@@ -39,9 +37,6 @@ export function PrintedScore({
   title: string
   credits: SheetHeader | undefined
   headings: readonly string[]
-  fingers: boolean
-  names: boolean
-  positions: boolean
   onReady: () => void
 }) {
   const { score, tempos, staves, labels, systemNames } = useSheetScore(
@@ -81,10 +76,11 @@ export function PrintedScore({
         system={(each) => (
           <div className="relative" style={{ paddingTop: row }}>
             <ScoreView
+              draw="now"
               score={each.score}
               scale={PRINT_SCALE}
-              fingers={fingers}
-              names={names}
+              fingers={view.fingers === true}
+              names={view.names === true}
               staves={staves}
               timeBefore={each.timeBefore}
               next={each.next}
@@ -98,7 +94,7 @@ export function PrintedScore({
                     layout={layout}
                     performance={performance}
                     headings={headings}
-                    positions={positions}
+                    positions={view.positions === true}
                     chordSymbols={chordSymbols}
                     tempos={tempos}
                     firstBar={each.first}

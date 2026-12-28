@@ -1,5 +1,5 @@
-import { Group, IconTile, Row } from '@piano/ui'
-import { PAGE_TILES } from '@piano/ui/music'
+import { Group, Row } from '@piano/ui'
+import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -108,13 +108,13 @@ export function WorkOnPreview() {
           </p>
           <Row
             as="link"
-            mark={<IconTile {...PAGE_TILES.chords} size="large" />}
+            mark={<ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.chords }} size="row" />}
             title={t('quiz:trainers.chords')}
             render={<Link to="/practice/trainer/$trainerId" params={{ trainerId: 'chords' }} />}
           />
           <Row
             as="link"
-            mark={<IconTile {...PAGE_TILES.scales} size="large" />}
+            mark={<ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.scales }} size="row" />}
             title={t('quiz:trainers.build-scale')}
             render={
               <Link to="/practice/trainer/$trainerId" params={{ trainerId: 'build-scale' }} />

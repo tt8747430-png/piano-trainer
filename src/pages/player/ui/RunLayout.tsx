@@ -1,4 +1,4 @@
-import { CountInBeat, type KeyMark, nameMark, RunResults } from '@piano/ui/music'
+import { CountInBeat, type KeyMark, nameMark, RunSummary } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
@@ -157,7 +157,7 @@ export function RunLayout({
   if (result)
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
-        <RunResults
+        <RunSummary
           run={result.run}
           best={result.best}
           attempt={result.attempt}

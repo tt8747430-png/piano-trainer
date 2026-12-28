@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,7 +10,7 @@ import {
   type SharedPlaylist,
 } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { IconTile, confirm, Group, ScreenHeader, Field, ActionMenu, StatusMessage } from '@piano/ui'
+import { confirm, Group, ScreenHeader, Field, ActionMenu, StatusMessage } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
 import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'
@@ -144,7 +145,7 @@ function GroupView({
             </form>
           ) : null}
           <div className="flex items-center gap-4">
-            <IconTile {...groupTile(group)} size="head" />
+            <ItemPicture picture={{ kind: 'icon', ...groupTile(group) }} size="card" />
             <p className="text-muted-foreground">
               {t('groups.members', { count: group.members })}
               {group.mine ? ` · ${t('groups.owner')}` : ''}

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [n-progressions] PlayableProgression
-- Reached: [n-tabs] committed 04c52107e; reading PlayableProgression and who uses it
+- Item: [side-lengths] then review of agents E and F
+- Reached: agent D merged and pushed
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (65%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (76%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (45%); Run five code reviews and fix the findings (0%)
+- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (55%); Run five code reviews and fix the findings (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,16 +170,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [n-toolbar] Toolbar's page: the button is stretched over half the example and the divider stands at its top; every example of a bar drawn as the app draws it
-- [ ] [n-title] ScoreTitle: title and subtitle are two fields; is it only a Field with a text style? The same for ScoreCredits (agent D has both)
-- [ ] [n-rolls] PatternRoll and TakeRoll: one roll (agent D)
-- [ ] [n-coverfields] CoverFields: from the fields and pickers we already have
-- [ ] [n-pictures] ItemPicture, OpeningNotes, PieceCover, IconTile: one picture (agent D has the first two)
 - [ ] [n-slider] Slider and MixerSlider: one slider ("Good to have a slider and then a mixer slider, separate thing": read as a complaint about the pair)
 - [ ] [n-signs] MusicSign, Icons and the music icons: one way to draw a sign, one page
 - [ ] [n-rail] Rail's small interactions, researched and built: double-click on the edge, drag past the least width to close, keys, snapping, sizes kept, hints
 - [ ] [n-pagesection] PageSection: needed or not, judged with its reason (question, not a removal)
 - [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files)
-- [ ] [n-scores] ScoreView, LazyScoreView, PlayableScore, WrittenMusic, SongPreview, SongPrint: one score with few options; each one left has a written reason (agent D has the first three)
 - [ ] [n-dotted] The dotted note in the palette and its small arrow, and every such split button elsewhere (my reading of "dotted notes traces"; asked in chat)
 - [ ] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note
 - [ ] [n-blocks] PracticeCalendar, SettingsList, SettingsScreen, WaitModePrompt: each judged: a component, a part of a page, or merged
@@ -193,7 +188,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
-- [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [met-follow] An accompaniment that follows the player's tempo (large, last)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
@@ -214,6 +208,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings
+- [ ] [player-repeats] (my finding, phone sweep 2026-12-28) With "Play repeats" on, the Player prints every repeat written out: no repeat signs, other bar numbers than the editor and the print. As Dorico, MuseScore and our editor do: the page keeps its repeat signs, only playback jumps back. Check Wait mode, loops, weak bars and the next-line preview with it. Starts once agents D and F are merged: same files. The editor already does it (`written-ticks.ts`)
+- [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
+- [ ] [side-lengths] (my finding, sideways phone) The editor's note lengths are cut off after the half note; the chosen quarter is half hidden
+- [ ] [lyrics-tight] (agent D's finding) The lyrics example on SongPreview's page is set tight: "Götterfunken" without hyphens
+- [ ] [seat-above] (my finding, same sweep) On the phone the Seat/Above switch lies over the keys and the hand: look again once agent F's piano is merged
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 
 ## Parked
@@ -221,5 +220,4 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Postponed on the owner's word (2026-12-18): the other 153 choir songs and the alto "O noapte sfântă".
 - Ruled out for now: falling notes, mode guides, Harmonise a melody note, a Verovio fork, our own engraver, share-alike sources.
 - Small leftovers found when the old plans were removed (2026-12-27): a shared playlist still writes a personal song as `kind: 'own'` (needs a migration, `content-model.md`); `LOWER_TAILS` and `onRaisedDegree` in `src/shared/lib/music/numerals.ts` are still written by hand; the old canvas kit has colours typed into its boards and private names shared between modules (goes with the old look); the choir score builder's refactor (its README). What the score editor, lessons and practice still lack is under "Not built yet" in their specs.
-- [ ] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven)
 - [ ] [cover-speed] Covers appear later than before (agent C: 3.4-5.4 s on the dev server under load); measure on a production build

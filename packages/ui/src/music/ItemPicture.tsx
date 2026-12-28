@@ -1,19 +1,27 @@
 import type { ReactNode } from 'react'
-import { AudioWaveform, Heart, Music, type LucideIcon } from 'lucide-react'
+import { AudioWaveform, Heart, type LucideIcon } from 'lucide-react'
 import { chordRole, type Numeral } from '@piano/music'
 import type { Score } from '@piano/music/notation'
 import { Avatar } from '../Avatar'
 import { cn } from '../lib/cn'
-import { PAINT, type Paint } from '../paint'
+import { IconTile, type TilePicture } from '../IconTile'
+import { PAINT, painted, type Paint } from '../paint'
+import { PictureTile, type PictureSize } from '../PictureTile'
 import { ChordSymbol } from './ChordSymbol'
+import { FittedSign } from './FittedSign'
 import { OpeningNotes } from './OpeningNotes'
 import { PagesDrawing } from './item-picture-drawings'
 import { ROLE_PAINT } from './role-paint'
 
 export type ItemPictureOf =
-  | { readonly kind: 'icon'; readonly icon: LucideIcon; readonly paint: Paint }
+  | {
+      readonly kind: 'icon'
+      readonly icon: LucideIcon
+      readonly picture?: TilePicture
+      readonly paint: Paint
+    }
   | { readonly kind: 'word'; readonly text: string; readonly paint: Paint }
-  | { readonly kind: 'pages'; readonly paint: Paint }
+  | { readonly kind: 'sign'; readonly sign: string; readonly paint: Paint }
   | { readonly kind: 'functions'; readonly chords: readonly Numeral[]; readonly minor: boolean }
   | { readonly kind: 'opening'; readonly opening: Score | null; readonly paint: Paint }
   | {
@@ -22,29 +30,23 @@ export type ItemPictureOf =
       readonly paint: Paint
     }
   | {
-      readonly kind: 'playlist'
+      readonly kind: 'pages'
       readonly paint: Paint
-      readonly openings: readonly Score[]
+      readonly openings?: readonly Score[]
       readonly owner?: string | undefined
     }
   | { readonly kind: 'drawn'; readonly node: ReactNode }
   | { readonly kind: 'favourites' }
 
-const SIZE = {
-  row: 'size-11 rounded-control text-sm large-text:hidden',
-  card: 'size-14 rounded-control text-xl large-text:hidden',
-  wide: 'aspect-[16/9] w-full rounded-control text-2xl',
-  fill: '@container aspect-square w-full rounded-control',
-} as const
+export type ItemPictureSize = PictureSize
 
-export type ItemPictureSize = keyof typeof SIZE
-
-const FILL_TEXT = 'text-[max(1rem,20cqi)]'
 const MOSAIC = 4
 const FUNCTIONS_A_ROW = 4
 const MOST_FUNCTION_ROWS = 3
 
-function fillOf(picture: ItemPictureOf): string | undefined {
+type Drawn = Exclude<ItemPictureOf, { readonly kind: 'icon' }>
+
+function fillOf(picture: Drawn): string | undefined {
   switch (picture.kind) {
     case 'drawn':
       return undefined
@@ -53,7 +55,7 @@ function fillOf(picture: ItemPictureOf): string | undefined {
     case 'functions':
       return 'bg-card ring-1 ring-border'
     default:
-      return cn(PAINT[picture.paint].full, PAINT[picture.paint].onFull, 'picture-edge')
+      return painted(picture.paint)
   }
 }
 
@@ -107,37 +109,26 @@ function Openings({ openings }: { openings: readonly Score[] }) {
   )
 }
 
-function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureSize }) {
-  const wide = size === 'wide'
-  const iconSize = wide ? 'size-8' : size === 'fill' ? 'size-1/3' : 'size-[55%]'
+function Drawing({ picture, wide }: { picture: Drawn; wide: boolean }) {
   switch (picture.kind) {
-    case 'icon':
-      return <picture.icon className={iconSize} />
     case 'word':
-      return <span className={cn(size === 'fill' && FILL_TEXT)}>{picture.text}</span>
-    case 'pages':
-      return <PagesDrawing />
+      return picture.text
+    case 'sign':
+      return <FittedSign sign={picture.sign} />
     case 'functions':
       return <FunctionBars chords={picture.chords} minor={picture.minor} />
     case 'opening':
       return <OpeningNotes score={picture.opening} shows={wide ? 'bars' : 'notes'} />
     case 'chords': {
       const first = picture.bars?.[0]?.[0]
-      if (!picture.bars || !first) return <AudioWaveform className={iconSize} />
-      return wide ? (
-        <ChordBars bars={picture.bars} />
-      ) : (
-        <ChordSymbol symbol={first} className={cn(size === 'fill' && FILL_TEXT)} />
-      )
+      if (!picture.bars || !first)
+        return <AudioWaveform className={wide ? 'size-8' : 'size-[55%]'} />
+      return wide ? <ChordBars bars={picture.bars} /> : <ChordSymbol symbol={first} />
     }
-    case 'playlist':
+    case 'pages':
       return (
         <>
-          {picture.openings.length > 0 ? (
-            <Openings openings={picture.openings} />
-          ) : (
-            <Music className="size-1/2" />
-          )}
+          {picture.openings?.length ? <Openings openings={picture.openings} /> : <PagesDrawing />}
           {picture.owner ? (
             <span className="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card">
               <Avatar name={picture.owner} picture={null} size="small" />
@@ -159,21 +150,22 @@ export function ItemPicture({
 }: {
   picture: ItemPictureOf
   size: ItemPictureSize
-  className?: string
+  className?: string | undefined
 }) {
-  return (
-    <span
-      aria-hidden
-      data-slot="item-picture"
-      className={cn(
-        'relative grid shrink-0 place-items-center leading-none font-semibold whitespace-nowrap',
-        picture.kind !== 'playlist' && 'overflow-hidden',
-        SIZE[size],
-        fillOf(picture),
-        className,
-      )}
+  return picture.kind === 'icon' ? (
+    <IconTile
+      icon={picture.icon}
+      picture={picture.picture}
+      paint={picture.paint}
+      size={size}
+      className={className}
+    />
+  ) : (
+    <PictureTile
+      size={size}
+      className={cn(picture.kind !== 'pages' && 'overflow-hidden', fillOf(picture), className)}
     >
-      <Drawing picture={picture} size={size} />
-    </span>
+      <Drawing picture={picture} wide={size === 'wide'} />
+    </PictureTile>
   )
 }

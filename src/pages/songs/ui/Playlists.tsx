@@ -37,10 +37,7 @@ function useOwnFace({ playlist, holds }: OwnPlaylist) {
     title: nameOf(playlist),
     detail: useHoldsLine(holds),
     lead: (
-      <ItemPicture
-        size="card"
-        picture={{ kind: 'playlist', paint: playlist.look.paint, openings }}
-      />
+      <ItemPicture size="card" picture={{ kind: 'pages', paint: playlist.look.paint, openings }} />
     ),
   } satisfies RowFaceProps
 }
@@ -139,7 +136,7 @@ export function Playlists({
                 <ItemPicture
                   size="card"
                   picture={{
-                    kind: 'playlist',
+                    kind: 'pages',
                     paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
                     openings: songs.map(incipitOf),
                     owner: playlist.ownerName,

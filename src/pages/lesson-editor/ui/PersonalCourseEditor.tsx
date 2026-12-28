@@ -1,5 +1,6 @@
-import { ItemPicture, CoverFields } from '@piano/ui/music'
+import { ItemPicture, useCoverColours } from '@piano/ui/music'
 import {
+  ColourChoice,
   Group,
   Row,
   ScreenHeader,
@@ -49,6 +50,7 @@ interface Written {
 
 function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
   const { t } = useTranslation(['learn', 'songs'])
+  const coverColours = useCoverColours()
   const value = t(`songs:playlist.paints.${course.look.paint}`)
   return (
     <Sheet
@@ -68,10 +70,10 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
         </Button>
       }
     >
-      <CoverFields
-        parts="cover-colour"
-        look={course.look}
-        onChange={(look) => onChange({ ...course, look })}
+      <ColourChoice
+        {...coverColours}
+        value={course.look.paint}
+        onChange={(paint) => onChange({ ...course, look: { ...course.look, paint } })}
       />
     </Sheet>
   )

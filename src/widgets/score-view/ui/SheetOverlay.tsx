@@ -1,32 +1,26 @@
 import type { VerdictMark } from '@piano/ui/music'
-import type { RefObject } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
-import { opensOnPickup, type Tick } from '@piano/music'
+import { opensOnPickup } from '@piano/music'
 import type { ScoreAnnotation } from '@piano/music/notation'
-import { barsBand, Playhead, ScoreMark, type Picked, type ScoreLayout } from '@piano/ui/score'
+import type { Picked, ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
-import { WeakZone } from './WeakZone'
-import { LoopBand } from './LoopBand'
+import { LoopWeakBars } from './LoopWeakBars'
+import { LoopHandles } from './LoopHandles'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
+import { weakShown } from '../model/sheet-marks'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from '../model/dom-hooks'
-import { lineOfBar, nextLineBar } from '../model/next-line'
 
 export function SheetOverlay({
   layout,
-  scroller,
   performance,
   headings,
   positions,
   current,
-  clock,
-  playing = false,
   loop,
-  washed,
   weak,
-  playheadShown = true,
   onJump,
   onPick,
   onLoopChange,
@@ -38,7 +32,6 @@ export function SheetOverlay({
   verdicts,
   annotations,
 }: {
-  washed?: readonly number[] | undefined
   weak?: readonly BarRange[] | undefined
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   annotations?: readonly ScoreAnnotation[] | undefined
@@ -47,23 +40,17 @@ export function SheetOverlay({
   tempos?: readonly (number | undefined)[]
   firstBar?: number
   layout: ScoreLayout
-  scroller?: RefObject<HTMLElement | null> | undefined
   performance: Performance
   headings: readonly string[]
   positions: boolean
   current: number
-  clock?: (() => Tick | null) | null | undefined
-  playing?: boolean
   loop: BarRange | null
-  playheadShown?: boolean
   onJump: (beatGroup: number) => void
   onPick: (picked: Picked) => void
   onLoopChange: (loop: BarRange) => void
   onChoose: (bar: number, extend: boolean) => void
 }) {
   const group = performance.beatGroups[current]
-  const here =
-    group !== undefined && group.bar >= firstBar && group.bar < firstBar + layout.measures.length
   return (
     <>
       <SheetLabels
@@ -85,34 +72,19 @@ export function SheetOverlay({
         {...BAR_ENDS_HOOK.on(layout.measures.map((measure) => measure.x + measure.width).join(','))}
         className="pointer-events-none absolute inset-0"
       />
-      {washed
-        ?.filter((bar) => bar >= firstBar && bar < firstBar + layout.measures.length)
-        .map((bar) => (
-          <ScoreMark
-            key={bar}
-            slot="washed"
-            kind="loop"
-            box={barsBand(layout, bar - firstBar, bar - firstBar, {
-              top: layout.staffTop,
-              bottom: layout.staffBottom,
-            })}
-          />
-        ))}
-      {weak
-        ?.filter((zone) => !loop || zone.last < loop.first || zone.first > loop.last)
-        .map((zone) => (
-          <WeakZone
-            key={zone.first}
-            layout={layout}
-            zone={zone}
-            firstBar={firstBar}
-            bars={performance.bars}
-            pickup={opensOnPickup(performance.bars, performance.meter)}
-            onLoop={onLoopChange}
-          />
-        ))}
+      {weakShown({ loop, weak }).map((zone) => (
+        <LoopWeakBars
+          key={zone.first}
+          layout={layout}
+          zone={zone}
+          firstBar={firstBar}
+          bars={performance.bars}
+          pickup={opensOnPickup(performance.bars, performance.meter)}
+          onLoop={onLoopChange}
+        />
+      ))}
       {loop ? (
-        <LoopBand
+        <LoopHandles
           layout={layout}
           loop={loop}
           onChange={onLoopChange}
@@ -120,24 +92,6 @@ export function SheetOverlay({
           lastPieceBar={performance.bars.length - 1}
           bars={performance.bars}
           pickup={opensOnPickup(performance.bars, performance.meter)}
-        />
-      ) : null}
-      {group && here ? (
-        <Playhead
-          layout={layout}
-          tick={group.tick}
-          clock={clock}
-          playing={playing}
-          scroller={scroller}
-          hidden={!playheadShown}
-          lights
-          nextLine={() => {
-            const bar = nextLineBar(performance.beatGroups, current, loop, {
-              first: firstBar,
-              last: firstBar + layout.measures.length - 1,
-            })
-            return bar === null ? null : lineOfBar(bar)
-          }}
         />
       ) : null}
       <BarTargets

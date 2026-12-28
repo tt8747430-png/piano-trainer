@@ -1,15 +1,6 @@
 import { useTextScale } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
-import type { SheetPlayhead } from '../model/use-heard-playhead'
-import {
-  Fragment,
-  use,
-  useRef,
-  useState,
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-} from 'react'
+import { Fragment, use, useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import { MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SheetCommentsShown } from '../model/sheet-comments'
@@ -52,17 +43,14 @@ import {
   verseRef,
   type MoveTarget,
   staffClefAt,
-  type BeatMark,
   type StaffId,
   type TimedMusic,
 } from '@piano/music/notation'
 import {
   MARK,
   pickAt,
-  Playhead,
   rowChords,
   useChordLift,
-  ScoreMark,
   MovesShown,
   spaceOf,
   ChordsBetween,
@@ -74,14 +62,8 @@ import {
   type ScoreLayout,
   type SheetPoint,
 } from '@piano/ui/score'
-import {
-  layerAt,
-  layerOfNote,
-  staffOfLayer,
-  stavesSpan,
-  type SystemBars,
-} from '../model/system-music'
-import { chordRow, chosenBand } from '../model/chosen-band'
+import { layerAt, layerOfNote, staffOfLayer, type SystemBars } from '../model/system-music'
+import { caretBox } from '../model/editor-marks'
 import {
   chordFieldBox,
   chordRowTick,
@@ -94,7 +76,7 @@ import { nearestPlace, roomAt } from '../model/nearest'
 import { atCaret } from '../model/at-caret'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted, Printed } from '../model/printed'
-import { EditorCaret } from './EditorCaret'
+import { CaretInSight } from './CaretInSight'
 import { AlongTargets } from './AlongTargets'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
@@ -139,9 +121,6 @@ export function SystemOverlay({
   layer,
   caret,
   chordNote = null,
-  playhead,
-  nextLine,
-  scroller,
   selection,
   onPlace,
   onReach,
@@ -149,7 +128,6 @@ export function SystemOverlay({
   placesOf,
   tapsOf,
   chordSymbols,
-  beats,
   row,
   labels,
   headings,
@@ -197,12 +175,8 @@ export function SystemOverlay({
   layer: Layer
   caret: Tick | null
   chordNote?: Midi | null
-  playhead: SheetPlayhead | null
-  nextLine: (() => HTMLElement | null) | undefined
-  scroller?: RefObject<HTMLElement | null> | undefined
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
   chordSymbols: boolean
-  beats: readonly BeatMark[]
   edit: EditPrinted
 }) {
   const { t } = useTranslation('editor')
@@ -352,13 +326,6 @@ export function SystemOverlay({
   const sungPlaces = (layout.columns ?? [])
     .filter((column) => column.staff === sungStaff)
     .map((column) => system.start + column.tick)
-  const chosen = chosenBand(layout, system.start, selection, {
-    row,
-    staff: stavesSpan(
-      (selection?.staves ?? [layer]).flatMap((each) => staffOfLayer(layout.staves, each) ?? []),
-    ),
-    beats,
-  })
   const caretOnNote =
     caret !== null &&
     layer !== 'chords' &&
@@ -771,33 +738,9 @@ export function SystemOverlay({
   }
   return (
     <>
-      {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
       <PointerShadow ref={shadow} />
       {loupe?.shadow ? <ShadowNote at={loupe.shadow} /> : null}
-      {caret === null ? null : (
-        <EditorCaret
-          layout={layout}
-          layer={layer}
-          tick={caret}
-          chords={chordRow(layout, row)}
-          shown={
-            !selection && chordChosen === null && field?.kind !== 'chord' && !marks?.chosen.length
-          }
-        />
-      )}
-      {playhead ? (
-        <Playhead
-          layout={layout}
-          tick={playhead.tick - system.start}
-          clock={() => {
-            const at = playhead.clock()
-            return at === null ? null : at - system.start
-          }}
-          scroller={scroller}
-          playing={playhead.after !== null}
-          nextLine={nextLine}
-        />
-      ) : null}
+      {caret === null ? null : <CaretInSight box={caretBox(layout, { layer, tick: caret, row })} />}
       <SystemLabels
         layout={layout}
         music={music}

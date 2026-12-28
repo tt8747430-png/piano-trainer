@@ -1,4 +1,4 @@
-import { TakeRoll } from '@piano/ui/music'
+import { NoteRoll, takeRoll } from '@piano/ui/music'
 import { useServices } from '@/shared/lib/services'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter } from '@tanstack/react-router'
@@ -74,16 +74,20 @@ function TakeView({ take }: { take: Take }) {
             </p>
           </div>
         </div>
-        <TakeRoll
-          take={take}
-          kept={kept}
-          pickup={pickup}
-          playing={play.playing}
-          now={() => audio.now()}
-          onPlayFrom={(bar) => play.playFrom(take, bar)}
-          bars
-          className="h-30 lg:h-55"
-        />
+        <div className="card p-3">
+          <NoteRoll
+            roll={takeRoll(take)}
+            kept={kept}
+            pickup={pickup}
+            playback={{
+              playing: play.playing,
+              now: () => audio.now(),
+              onPlayFrom: (bar) => play.playFrom(take, bar),
+            }}
+            numbered
+            className="h-30 lg:h-55"
+          />
+        </div>
         <div className="flex w-full flex-col lg:max-w-140">
           <KeepBars
             take={take}

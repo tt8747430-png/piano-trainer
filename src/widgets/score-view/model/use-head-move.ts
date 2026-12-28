@@ -1,9 +1,10 @@
 import { use, type CSSProperties } from 'react'
 import { moveOf, TEXT } from '@piano/music/notation'
-import { HEAD_STEP, MovesShown } from './score/score-shown'
+import { HEAD_STEP, MovesShown } from '@piano/ui/score'
 
-export function useHeadMove(ref: string): CSSProperties | undefined {
-  const moved = moveOf(use(MovesShown), ref, TEXT)
+export function useHeadMove(ref: string | undefined): CSSProperties | undefined {
+  const moves = use(MovesShown)
+  const moved = ref === undefined ? undefined : moveOf(moves, ref, TEXT)
   return moved && (moved.x !== 0 || moved.y !== 0)
     ? { translate: `${moved.x * HEAD_STEP}px ${-moved.y * HEAD_STEP}px` }
     : undefined

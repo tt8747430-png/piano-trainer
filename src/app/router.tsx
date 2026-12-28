@@ -104,7 +104,12 @@ import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-
 import { adminScreens, designScreens, settingsScreens, withWords } from './routes/with-words'
 import { ShellLayout } from './ShellLayout'
 
-const homeScreens = () => withWords(import('@/pages/learn'), ['learn', 'music'])
+const warmCovers = () =>
+  void import('@piano/ui/music').then(({ warmOpenings }) => warmOpenings()).catch(() => undefined)
+const homeScreens = () => {
+  warmCovers()
+  return withWords(import('@/pages/learn'), ['learn', 'music'])
+}
 const searchScreens = () =>
   withWords(import('@/pages/search'), [
     'search',
@@ -116,7 +121,7 @@ const searchScreens = () =>
     'account',
   ])
 const songsScreens = () => {
-  void import('@piano/ui/music').then(({ loadOpenings }) => loadOpenings()).catch(() => undefined)
+  warmCovers()
   return withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
 }
 const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])

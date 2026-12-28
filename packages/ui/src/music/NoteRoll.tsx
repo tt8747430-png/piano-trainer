@@ -1,0 +1,211 @@
+import { useMemo, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '../lib/cn'
+import { printedBarNumber, midi, PIANO, type Midi } from '@piano/music'
+import { RollPlayhead } from './RollPlayhead'
+import { barIndexAt, lanesOf, type Roll } from './note-roll'
+import { usePitchName } from './use-pitch-name'
+
+const BAR = 100
+const LANE = 8
+const LEAST_BAR_PX = { roll: 24, numbered: 44 } as const
+
+function SplitHandle({
+  split,
+  top,
+  keyAt,
+}: {
+  split: { readonly key: Midi; readonly onChange: (key: Midi) => void }
+  top: number
+  keyAt: (share: number) => Midi
+}) {
+  const { t } = useTranslation('editor')
+  const dragging = useRef(false)
+  const name = usePitchName()(split.key)
+  const move = (key: number) => {
+    const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
+    if (kept !== split.key) split.onChange(midi(kept))
+  }
+  return (
+    <div
+      role="slider"
+      tabIndex={0}
+      aria-label={t('review.split')}
+      aria-valuemin={PIANO.from + 1}
+      aria-valuemax={PIANO.to}
+      aria-valuenow={split.key}
+      aria-valuetext={name}
+      aria-orientation="vertical"
+      onPointerDown={(event) => {
+        dragging.current = true
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }}
+      onPointerMove={(event) => {
+        if (!dragging.current) return
+        const box = event.currentTarget.parentElement?.getBoundingClientRect()
+        if (box && box.height > 0) move(keyAt((event.clientY - box.top) / box.height))
+      }}
+      onPointerUp={() => (dragging.current = false)}
+      onPointerCancel={() => (dragging.current = false)}
+      onKeyDown={(event) => {
+        const octave = event.shiftKey ? 12 : 1
+        const to: Partial<Record<string, number>> = {
+          ArrowUp: split.key + octave,
+          ArrowDown: split.key - octave,
+          PageUp: split.key + 12,
+          PageDown: split.key - 12,
+          Home: PIANO.from + 1,
+          End: PIANO.to,
+        }
+        const next = to[event.key]
+        if (next === undefined) return
+        event.preventDefault()
+        move(next)
+      }}
+      className="group absolute inset-x-0 z-10 -mt-3 flex h-6 pointer-coarse:-mt-5.5 pointer-coarse:h-11 cursor-ns-resize touch-none items-center focus-visible:outline-none"
+      style={{ top: `${top * 100}%` }}
+    >
+      <span className="h-0.5 w-full bg-destructive group-focus-visible:h-1" />
+      <span className="absolute left-2 flex h-6 items-center rounded-control bg-destructive px-2 text-sm font-semibold whitespace-nowrap text-destructive-foreground group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--focus-ring)">
+        {t('review.splitAt', { key: name })}
+      </span>
+    </div>
+  )
+}
+
+interface RollPlayback {
+  readonly playing: { readonly at: number; readonly fromMs: number } | null
+  readonly now: () => number
+  readonly onPlayFrom: (bar: number) => void
+}
+
+export function NoteRoll({
+  roll,
+  label,
+  beats = 1,
+  playback,
+  kept,
+  pickup = false,
+  split,
+  numbered = false,
+  className,
+}: {
+  roll: Roll
+  label?: string
+  beats?: number
+  playback?: RollPlayback
+  kept?: { readonly first: number; readonly last: number } | undefined
+  pickup?: boolean
+  split?: { readonly key: Midi; readonly onChange: (key: Midi) => void } | undefined
+  numbered?: boolean
+  className?: string
+}) {
+  const { t } = useTranslation('editor')
+  const { bars, notes, length } = roll
+  const lanes = useMemo(() => lanesOf(roll.notes, split?.key), [roll, split?.key])
+  const count = bars.length
+  const width = count * BAR
+  const height = (lanes.highest - lanes.lowest + 1) * LANE
+  const x = (ms: number) => (ms / length) * width
+  const laneY = (key: number) => (lanes.highest - key) * LANE
+  const said = (number: number) => printedBarNumber([], number - 1, pickup)
+  const playing = playback?.playing ?? null
+  const playingBar = playing ? bars[barIndexAt(roll, playing.fromMs)]?.number : undefined
+  const barButtons = (from: RollPlayback) => (
+    <ol
+      className={cn('grid', !numbered && 'absolute inset-0')}
+      style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}
+    >
+      {bars.map(({ at, number }, bar) => (
+        <li key={at} className="min-w-0">
+          <button
+            type="button"
+            aria-label={t('roll.playFrom', { n: said(number) })}
+            data-kept={kept && bar >= kept.first && bar <= kept.last ? '' : undefined}
+            onClick={() => from.onPlayFrom(bar)}
+            className={
+              numbered
+                ? 'flex h-11 w-full items-center justify-center py-2 text-xs text-muted-foreground tabular-nums focus-visible:-outline-offset-3 data-kept:[&>span]:bg-tint-yellow'
+                : 'block size-full rounded-control reacts focus-visible:-outline-offset-3'
+            }
+          >
+            {numbered ? (
+              <span className="flex size-full items-center justify-center rounded-control reacts">
+                {said(number)}
+              </span>
+            ) : null}
+          </button>
+        </li>
+      ))}
+    </ol>
+  )
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain scrollbar-none">
+        <div
+          className="flex flex-col gap-2"
+          style={{ width: `max(100%, ${count * LEAST_BAR_PX[numbered ? 'numbered' : 'roll']}px)` }}
+        >
+          <div className={cn('relative', className)}>
+            <svg
+              role="img"
+              aria-label={label ?? t('roll.label', { notes: notes.length, bars: count })}
+              viewBox={`0 0 ${width} ${height}`}
+              preserveAspectRatio="none"
+              className="block size-full"
+            >
+              {Array.from({ length: count * beats }, (_, beat) => {
+                const bar = bars[Math.floor(beat / beats)]?.at ?? 0
+                const next = bars[Math.floor(beat / beats) + 1]?.at ?? length
+                const at = x(bar + ((next - bar) * (beat % beats)) / beats)
+                return (
+                  <line
+                    key={beat}
+                    x1={at}
+                    x2={at}
+                    y1={0}
+                    y2={height}
+                    vectorEffect="non-scaling-stroke"
+                    className={beat % beats === 0 && beats > 1 ? 'stroke-border' : 'stroke-muted'}
+                  />
+                )
+              })}
+              {notes.map((note, index) => (
+                <rect
+                  key={index}
+                  x={x(note.at)}
+                  y={laneY(note.midi) + 1}
+                  width={Math.max(2, x(note.held) - 1)}
+                  height={LANE - 2}
+                  className={cn(
+                    note.hand === 'rh' ? 'fill-hand-rh' : 'fill-hand-lh',
+                    note.faint && 'opacity-25',
+                  )}
+                />
+              ))}
+            </svg>
+            {playback && !numbered ? barButtons(playback) : null}
+            {playback && playing ? (
+              <RollPlayhead playing={playing} length={length} now={playback.now} />
+            ) : null}
+            {split ? (
+              <SplitHandle
+                split={split}
+                top={(laneY(split.key) + LANE) / height}
+                keyAt={(share) => midi(Math.round(lanes.highest - (share * height) / LANE + 1))}
+              />
+            ) : null}
+          </div>
+          {playback && numbered ? barButtons(playback) : null}
+        </div>
+      </div>
+      {numbered ? (
+        <p role="status" className="text-sm/4 text-muted-foreground tabular-nums">
+          {playingBar === undefined
+            ? t('roll.notes', { count: notes.length })
+            : t('roll.playingFrom', { n: said(playingBar) })}
+        </p>
+      ) : null}
+    </div>
+  )
+}

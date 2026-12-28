@@ -1,5 +1,5 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, ModePanel, ModeScreen, ViewIcon, RunResults, type KeyMark } from '@piano/ui/music'
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon, RunSummary, type KeyMark } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -197,8 +197,15 @@ export function PlayerLayout({
   )
   const { layout: sheetLayout } = useSheetLayout()
   const sheetView = useMemo(
-    () => ({ ...scoreView, layout: sheetLayout, hidden }),
-    [scoreView, sheetLayout, hidden],
+    () => ({
+      ...scoreView,
+      layout: sheetLayout,
+      hidden,
+      fingers: player.fingers,
+      names: player.names,
+      positions: player.positions,
+    }),
+    [scoreView, sheetLayout, hidden, player.fingers, player.names, player.positions],
   )
   const names = useStaffNames(staves)
   const needs = useMemo(() => viewNeeds(performance), [performance])
@@ -518,7 +525,7 @@ export function PlayerLayout({
   if (played.shown)
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
-        <RunResults
+        <RunSummary
           run={played.shown.run}
           best={played.shown.best}
           attempt={played.shown.attempt}
@@ -613,9 +620,6 @@ export function PlayerLayout({
                           loop={player.loop}
                           washed={washed}
                           weak={practice.state.playing ? undefined : weak}
-                          fingers={player.fingers}
-                          names={player.names}
-                          positions={player.positions}
                           muted={player.muted}
                           onJump={practice.jumpToBeatGroup}
                           playing={practice.state.playing}
@@ -704,9 +708,6 @@ export function PlayerLayout({
                         piano,
                         staffNames: names,
                         laidOut,
-                        fingers: player.fingers,
-                        names: player.names,
-                        positions: player.positions,
                       }}
                       onDone={() => setPrinting(false)}
                     />

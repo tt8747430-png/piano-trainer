@@ -1,5 +1,5 @@
 import { PAGE, PRINT_SCALE } from '@piano/ui/lib'
-import { LazyScoreView } from '@piano/ui/music'
+import { ScoreView } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { usePatternsRepository } from '@/entities/pattern'
 import {
@@ -72,7 +72,7 @@ export function MovementPages({
       styles={[format?.styles]}
       system={(each) => (
         <div className="relative" style={{ paddingTop: row }}>
-          <LazyScoreView
+          <ScoreView
             score={each.score}
             scale={scale}
             staves={staves}
@@ -92,7 +92,7 @@ export function MovementPages({
                 firstBar={each.first}
               />
             )}
-          </LazyScoreView>
+          </ScoreView>
         </div>
       )}
     />

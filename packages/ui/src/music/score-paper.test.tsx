@@ -1,3 +1,4 @@
+import { createRef } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
@@ -13,14 +14,19 @@ it.each([
   async (sides, drawn) => {
     await render(
       <ScorePaper
-        number={1}
-        filled={false}
+        form="printed"
         gap={20}
         dividers={{ sides, space: 5, braced: true }}
-        blocks={[
-          { key: '1', system: true, content: <div /> },
-          { key: '2', system: true, content: <div /> },
-          { key: 'end', content: <p /> },
+        pages={[
+          {
+            number: 1,
+            filled: false,
+            blocks: [
+              { key: '1', system: true, content: <div /> },
+              { key: '2', system: true, content: <div /> },
+              { key: 'end', content: <p /> },
+            ],
+          },
         ]}
       />,
     )
@@ -39,7 +45,7 @@ it.each(['4px', '8px'])('leaves the music the width it is laid out for at %s', a
   document.documentElement.style.setProperty('--spacing', spacing)
   await render(
     <div style={{ width: DESK }}>
-      <ScorePaper form="phone" label="Page 1 of 1">
+      <ScorePaper form="phone" view={createRef()}>
         <div data-testid="music" />
       </ScorePaper>
     </div>,

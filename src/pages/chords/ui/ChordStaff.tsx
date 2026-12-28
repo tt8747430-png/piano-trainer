@@ -1,4 +1,4 @@
-import { LazyScoreView } from '@piano/ui/music'
+import { ScoreView } from '@piano/ui/music'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -157,7 +157,7 @@ export function ChordStaff({
         >
           {across > 0 ? (
             <div style={{ marginBottom: -VEROVIO_FOOT * unit }}>
-              <LazyScoreView score={score} scale={unit} fill={engraved} />
+              <ScoreView score={score} scale={unit} fill={engraved} />
             </div>
           ) : null}
           {empty ? (

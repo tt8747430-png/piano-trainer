@@ -8,8 +8,8 @@ import { lessonStepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, IconTile, Row } from '@piano/ui'
-import { PAGE_TILES } from '@piano/ui/music'
+import { Group, Row } from '@piano/ui'
+import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
 
 export function YourLessons() {
   const { t } = useTranslation('learn')
@@ -37,9 +37,9 @@ export function YourLessons() {
             size="place"
             lead={
               isLearned(learned, lessonStepId(lesson.id)) ? (
-                <IconTile icon={Check} paint="grass" size="large" />
+                <ItemPicture picture={{ kind: 'icon', icon: Check, paint: 'grass' }} size="row" />
               ) : (
-                <IconTile {...PAGE_TILES.lesson} size="large" />
+                <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.lesson }} size="row" />
               )
             }
             title={localText(lesson.title, locale)}

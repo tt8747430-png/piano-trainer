@@ -1,17 +1,18 @@
 import { PAGE, paginate } from '@piano/ui/lib'
 import {
   endTextHeight,
-  ScoreCredits,
   pageHeadRoom,
   ScorePaper,
-  ScoreTitle,
+  ScoreText,
+  SYSTEM_GAP,
   type Dividers,
+  type PrintedPage,
 } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import type { SheetHeader } from '@/entities/piece'
 import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
 import type { ScoreSystem } from '../model/score-systems'
-import { SYSTEM_GAP } from '../model/system-gap'
+import { ScoreHead } from './ScoreHead'
 import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
 
 type PageItem =
@@ -19,7 +20,9 @@ type PageItem =
   | { readonly kind: 'end'; readonly text: string }
 
 export function SheetPages({
-  systems: systems,
+  form = 'printed',
+  after,
+  systems,
   height,
   title,
   credits,
@@ -29,6 +32,8 @@ export function SheetPages({
   dividers,
   system: drawSystem,
 }: {
+  form?: 'printed' | 'pages'
+  after?: ReactNode
   systems: readonly ScoreSystem[]
   height: (system: ScoreSystem) => number
   title: string | { readonly movement: string }
@@ -55,41 +60,32 @@ export function SheetPages({
     (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
   const shown = (item: PageItem) =>
-    item.kind === 'system' ? drawSystem(item.system) : <ScoreCredits place="end" text={item.text} />
+    item.kind === 'system' ? drawSystem(item.system) : <ScoreText look="closing" text={item.text} />
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex((page) => page.items.length > 0)
-  const heading =
-    typeof title === 'string'
-      ? ({ title, place: 'page' } as const)
-      : ({ title: title.movement, place: 'movement' } as const)
-  const facts = headerFacts(heading.title, credits)
-  return laid.map((page, at) => {
+  const movement = typeof title !== 'string'
+  const name = movement ? title.movement : title
+  const facts = headerFacts(name, credits)
+  const printed = laid.map((page, at): PrintedPage => {
     const titled = titledPage(page, at === opening)
-    return (
-      <ScorePaper
-        key={page.number}
-        number={page.number}
-        filled={at < laid.length - 1}
-        frames={pageFrames(page, titled, facts, styles)}
-        gap={between}
-        dividers={dividers}
-        blocks={page.items.map((item, index) => ({
-          key: item.kind === 'system' ? String(item.system.first) : 'end',
-          system: item.kind === 'system',
-          content:
-            titled && index === 0 ? (
-              <div className="flex flex-col" style={{ gap: between }}>
-                <div>
-                  <ScoreTitle {...heading} credits={credits} />
-                  <ScoreCredits credits={credits} place="page" />
-                </div>
-                {shown(item)}
-              </div>
-            ) : (
-              shown(item)
-            ),
-        }))}
-      />
-    )
+    return {
+      number: page.number,
+      filled: at < laid.length - 1,
+      frames: pageFrames(page, titled, facts, styles),
+      blocks: page.items.map((item, index) => ({
+        key: item.kind === 'system' ? String(item.system.first) : 'end',
+        system: item.kind === 'system',
+        content:
+          titled && index === 0 ? (
+            <div className="flex flex-col" style={{ gap: between }}>
+              <ScoreHead title={name} movement={movement} credits={credits} place="page" />
+              {shown(item)}
+            </div>
+          ) : (
+            shown(item)
+          ),
+      })),
+    }
   })
+  return <ScorePaper form={form} pages={printed} gap={between} dividers={dividers} after={after} />
 }
