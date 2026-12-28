@@ -97,7 +97,7 @@ export function ChordStaff({
     const place = () => {
       setAcross(box.clientWidth)
       const measures = elementsIn(staff, 'g.measure', SVGGElement)
-      measures.forEach((measure, i) => measure.toggleAttribute('data-chosen', i === at))
+      measures.forEach((measure, i) => measure.toggleAttribute('data-chosen', several && i === at))
       measures.forEach((measure, i) => {
         const { rh = [], lh = [] } = chords[i]?.fingers ?? {}
         const numbered = [...rh, ...lh].some((finger) => finger !== undefined)
@@ -122,7 +122,7 @@ export function ChordStaff({
       watch.disconnect()
       resize.disconnect()
     }
-  }, [chords, at, unit])
+  }, [chords, at, several, unit])
   const chosen = bars[at]
   useLayoutEffect(() => {
     const staff = scroller.current
@@ -216,10 +216,8 @@ export function ChordStaff({
                   aria-label={t('practice:chords.next.change', { chord: name })}
                   title={t('practice:chords.next.change', { chord: name })}
                   onClick={() => onName(i)}
-                  className={`absolute top-0 flex h-11 items-center justify-center rounded-inner font-score text-lg whitespace-nowrap focus-visible:-outline-offset-3 ${
-                    i === at || !several
-                      ? 'font-semibold text-link'
-                      : 'font-semibold text-muted-foreground'
+                  className={`absolute top-0 flex h-11 items-center justify-center rounded-inner font-score text-lg whitespace-nowrap font-semibold focus-visible:-outline-offset-3 ${
+                    !several ? 'text-foreground' : i === at ? 'text-link' : 'text-muted-foreground'
                   }`}
                   style={{ insetInline: NAME_INSET * unit }}
                 >

@@ -836,3 +836,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [note-hover-tip] The note under the pointer and its tooltip: neither the blue nor the way the tip appears is right; one calm hover, seen in Chrome (done 2026-12-28; a yellow spot, no tip, ink unchanged)
 - [x] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score (done 2026-12-28; every kind of edit makes a version, with its bars)
 - (2026-12-28) "i dont like how the tooltips appear when hovering the note and it turns blue" (done 2026-12-28)
+- [x] [sweep-1228] Seen in a fresh look: the Chords staff drawn as if chosen (blue rings, blue name); Learn's fourth level alone on a second row; stray corner lines over a song's score preview (done 2026-12-28)

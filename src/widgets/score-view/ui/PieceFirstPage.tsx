@@ -14,7 +14,7 @@ export function PieceFirstPage({ piece }: { piece: Piece }) {
     <figure
       role="img"
       aria-label={t('firstPage')}
-      className="h-112 overflow-hidden mask-b-from-85% landscape-phone:h-72"
+      className="h-112 overflow-hidden p-px mask-b-from-85% landscape-phone:h-72"
     >
       <div aria-hidden inert>
         <WrittenMusic
