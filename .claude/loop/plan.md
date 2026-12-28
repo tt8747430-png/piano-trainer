@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [repeats-more]
-- Reached: [e-left] done; looking at repeats in the chart, the grid and D.C./D.S. songs
+- Item: [review-4]
+- Reached: review 1 group A merged; repeats in the chord grid; three agents fix 1-B, 2-A, 2-B; reviewing the app's own components
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (80%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (36%)
+- Steps: Remove useless parts and leftovers (80%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (52%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,10 +170,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
-- [ ] [review-1-a] Fix review 1's group A (`.claude/loop/review-ui.md`: movement, focus, numbers, hints, windows): 1-5, 8-13, 24, 25, 30-34, 36 (Toaster), 38, with their tests
 - [ ] [review-1-b] Fix review 1's group B (`.claude/loop/review-ui.md`: choices, menus, rows, looks): 6, 7, 14-23, 26-29, 32 (theme.css), 35, 36 (button), with their tests
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
-- [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
 - [ ] [review-2-a] `.claude/loop/review-music.md` findings 1, 2, 4, 6-12, 18 and 19 for [A], with their tests: the keyboards, the 3D piano, the pickers (an agent)
 - [ ] [review-2-b] findings 3, 5, 13-15, 17, 18 for [B], 20, with their tests: the rest of the music parts and the score
 - [ ] [review-2-words] finding 16, after both; and [A] takes over [B]'s shared drag hook
@@ -202,7 +200,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
-- [ ] [repeats-more] D.C. al Fine seen and its preview fixed (2026-12-28). Not looked at: Rhythm, a recording and a take through a repeat; the chord chart and grid; D.S.
+- [ ] [repeats-more] D.C. al Fine and the chord grid seen (2026-12-28; the grid and the printed chart now show repeats, endings and jumps). Not looked at: Rhythm, a recording and a take through a repeat; the printed chart; D.S.
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 

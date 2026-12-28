@@ -931,3 +931,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests (2026-12-28: 8 commits merged, bugs 2-8, content as JSON, tests)
 - [x] [review-3-theory] Fixes from the same file: 1, 9 to 19, theory's and arrangement's duplicates and unused exports, the snapshot file replaced by tables, the empty test file, their tests (2026-12-28: 16 commits merged, bugs 1, 9-19, tables in place of the snapshot, tests)
 - [x] [e-left] After E: Russian note names overlap on the 3D scale at 402 px; the Versions row is squeezed at the panel's least width (2026-12-28: names in two rows, with tests; default on the second line; seen headless in Russian)
+- [x] (2026-12-28) [review-1-a] Fix review 1's group A (`.claude/loop/review-ui.md`: movement, focus, numbers, hints, windows): 1-5, 8-13, 24, 25, 30-34, 36 (Toaster), 38, with their tests
+- [x] (2026-12-28) [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
