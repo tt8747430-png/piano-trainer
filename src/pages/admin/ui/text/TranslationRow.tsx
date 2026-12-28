@@ -1,4 +1,4 @@
-import { Button, Field } from '@piano/ui'
+import { Button, Field, Group, Row } from '@piano/ui'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -42,9 +42,6 @@ function useContextName() {
     return attribute ? t('texts.tagContext', { tag: named, attribute }) : named
   }
 }
-
-const SUGGESTION =
-  'flex min-h-13 w-full items-center gap-3 rounded-control bg-background px-3 py-1.5 text-left ring-1 ring-border ring-inset reacts focus-visible:-outline-offset-3'
 
 export function TranslationRow({
   segment,
@@ -145,29 +142,20 @@ export function TranslationRow({
           </div>
         ) : null}
         {suggestions.length > 0 ? (
-          <div className="flex flex-col gap-1">
-            <span className="text-sm font-semibold text-muted-foreground">{t('texts.memory')}</span>
+          <Group title={t('texts.memory')}>
             {suggestions.map((suggestion) => (
-              <button
+              <Row
                 key={suggestion.tgt}
-                type="button"
-                className={SUGGESTION}
+                title={<ShownText text={suggestion.tgt} shown={segment.shown} />}
+                value={formatPercent(locale, suggestion.score * 100)}
                 onClick={() => put(suggestion.tgt)}
               >
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-sm wrap-break-word">
-                    <ShownText text={suggestion.tgt} shown={segment.shown} />
-                  </span>
-                  <span className="text-sm text-muted-foreground wrap-break-word">
-                    <ShownText text={suggestion.src} shown={segment.shown} />
-                  </span>
+                <span className="text-sm wrap-break-word text-muted-foreground">
+                  <ShownText text={suggestion.src} shown={segment.shown} />
                 </span>
-                <span className="shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">
-                  {formatPercent(locale, suggestion.score * 100)}
-                </span>
-              </button>
+              </Row>
             ))}
-          </div>
+          </Group>
         ) : null}
         {marks.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">

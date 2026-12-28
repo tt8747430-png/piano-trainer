@@ -2,7 +2,7 @@ import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, unbroken } from '@piano/ui/lib'
-import { Chevron } from '@piano/ui'
+import { Button, Chevron } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { columnWidths, type TableColumns } from './table-columns'
 
@@ -28,21 +28,14 @@ export function FoldHeadRow({
 }) {
   return (
     <tr>
-      <th scope="colgroup" colSpan={span} className="ps-3 pt-3 text-start">
+      <th scope="colgroup" colSpan={span} className="pt-3 text-start">
         <span className="flex items-center">
-          <button
-            type="button"
-            aria-expanded={!shut}
-            onClick={onToggle}
-            className="flex min-h-11 items-center gap-2 rounded-control text-base font-semibold text-foreground"
-          >
+          <Button tone="ghost" aria-expanded={!shut} onClick={onToggle}>
             {name}
-            <span className="text-sm font-normal text-muted-foreground tabular-nums">{count}</span>
-            {mark ? (
-              <span className="text-sm font-normal text-muted-foreground">· {mark}</span>
-            ) : null}
+            <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
+            {mark ? <span className="font-normal text-muted-foreground">· {mark}</span> : null}
             <Chevron opens="down" />
-          </button>
+          </Button>
           {action ? <span className="ms-auto flex items-center">{action}</span> : null}
         </span>
       </th>

@@ -8,6 +8,7 @@ import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import {
   Avatar,
   BUILT_IN_AVATARS,
+  Choice,
   Group,
   isBuiltInAvatar,
   Row,
@@ -171,7 +172,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           </p>
         </div>
       </form>
-      <PhotoSheet open={photo} onOpenChange={setPhoto} hasPhoto={profile.avatar !== null} />
+      <PhotoSheet open={photo} onOpenChange={setPhoto} picture={profile.avatar} />
     </SettingsScreen>
   )
 }
@@ -206,11 +207,11 @@ function useHandleCheck(
 function PhotoSheet({
   open,
   onOpenChange,
-  hasPhoto,
+  picture,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  hasPhoto: boolean
+  picture: string | null
 }) {
   const { t } = useTranslation('account')
   const { save, uploadAvatar, removeAvatar } = useLearnerProfile()
@@ -219,14 +220,14 @@ function PhotoSheet({
     say(t('editProfile.saved'))
     onOpenChange(false)
   }
-  const choose = async (picture: Blob) => {
-    const made = await avatarOf(picture)
+  const choose = async (photo: Blob) => {
+    const made = await avatarOf(photo)
     if (!made) return done(false)
     done((await uploadAvatar(made)).ok)
   }
   const file = useFileChooser({
     accept: 'image/*',
-    onChoose: ([picture]) => void choose(picture),
+    onChoose: ([photo]) => void choose(photo),
   })
   return (
     <Sheet
@@ -241,24 +242,23 @@ function PhotoSheet({
           <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />
         </Group>
         <Group title={t('editProfile.pictures')}>
-          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-            {Object.keys(BUILT_IN_AVATARS)
+          <Choice
+            look="tiles"
+            columns={4}
+            label={t('editProfile.pictures')}
+            value={isBuiltInAvatar(picture) ? picture : null}
+            options={Object.keys(BUILT_IN_AVATARS)
               .filter(isBuiltInAvatar)
-              .map((id) => (
-                <li key={id} className="grid place-items-center">
-                  <button
-                    type="button"
-                    aria-label={t(`editProfile.avatars.${id}`)}
-                    className="rounded-control focus-visible:outline-offset-2"
-                    onClick={() => void save({ avatar: id }).then((result) => done(result.ok))}
-                  >
-                    <Avatar name={null} picture={id} size="large" />
-                  </button>
-                </li>
-              ))}
-          </ul>
+              .map((id) => ({ value: id, label: t(`editProfile.avatars.${id}`) }))}
+            tile={({ value }) => (
+              <span className="grid place-items-center p-2">
+                <Avatar name={null} picture={value} size="large" />
+              </span>
+            )}
+            onChange={(avatar) => void save({ avatar }).then((result) => done(result.ok))}
+          />
         </Group>
-        {hasPhoto ? (
+        {picture !== null ? (
           <Group>
             <Row
               title={t('editProfile.removePhoto')}

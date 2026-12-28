@@ -1,6 +1,6 @@
 import { PIANO, midi } from '@piano/music'
 import { ItemPicture, usePitchName } from '@piano/ui/music'
-import { Clipboard, FileUp, Music, type LucideIcon } from 'lucide-react'
+import { Clipboard, FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
@@ -82,23 +82,25 @@ export function ImportSheet({
       submit={submit}
     >
       {state.kind === 'choosing' ? (
-        <div className="flex flex-col gap-4">
-          <ImportTile
+        <Group>
+          <Row
+            size="place"
             icon={FileUp}
             paint="sky"
             title={t('import.choose')}
-            kinds={t('import.kinds')}
-            more={t('import.movements')}
+            detail={t('import.kinds')}
+            note={t('import.movements')}
             onClick={onChoose}
           />
-          <ImportTile
+          <Row
+            size="place"
             icon={Clipboard}
             paint="yellow"
             title={t('import.paste.action')}
-            kinds={t('import.paste.kinds')}
+            detail={t('import.paste.kinds')}
             onClick={onPaste}
           />
-        </div>
+        </Group>
       ) : state.kind === 'midi' ? (
         <MidiChoice name={state.name} choice={state.choice} onChange={onMidiChoice} />
       ) : state.kind === 'printed' ? (
@@ -154,35 +156,6 @@ export function ImportSheet({
         </div>
       ) : null}
     </Dialog>
-  )
-}
-
-function ImportTile({
-  icon,
-  paint,
-  title,
-  kinds,
-  more,
-  onClick,
-}: {
-  icon: LucideIcon
-  paint: 'sky' | 'yellow'
-  title: string
-  kinds: string
-  more?: string
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-card border border-border bg-card px-4 py-7 text-foreground reacts"
-    >
-      <ItemPicture picture={{ kind: 'icon', icon, paint }} size="row" />
-      <span className="text-base font-semibold">{title}</span>
-      <span className="text-sm text-muted-foreground">{kinds}</span>
-      {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
-    </button>
   )
 }
 
