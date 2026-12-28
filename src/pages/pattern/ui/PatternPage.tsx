@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
+import { Play, CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -192,7 +192,8 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
                   <Row
                     as="link"
                     size="place"
-                    plays
+                    icon={Play}
+                    paint="yellow"
                     title={entryTitles(sample.piece, locale).primary}
                     detail={t('patterns.practise')}
                     render={

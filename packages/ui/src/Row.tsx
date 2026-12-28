@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { Play, type LucideIcon } from 'lucide-react'
+import { type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { ButtonPlaceContext } from './button-place'
@@ -9,7 +9,6 @@ import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
 import { Chevron } from './Chevron'
 import type { Paint } from './paint'
-import { PLAY_LOOK } from './play-look'
 import { Kbd } from './primitives/kbd'
 import { Switch } from './primitives/switch'
 import { useRowSurface } from './row-surface'
@@ -38,7 +37,6 @@ interface RowText {
   children?: ReactNode
   mark?: ReactNode
   lead?: ReactNode
-  plays?: boolean
   tone?: RowTone
   size?: RowSize
 }
@@ -89,7 +87,6 @@ export function RowFace({
   children,
   mark,
   lead,
-  plays = false,
   tone = 'default',
   size = 'row',
   end,
@@ -117,17 +114,6 @@ export function RowFace({
     <>
       {mark}
       {lead}
-      {plays ? (
-        <span
-          aria-hidden
-          className={cn(
-            'grid size-10 shrink-0 place-items-center rounded-control large-text:hidden',
-            PLAY_LOOK,
-          )}
-        >
-          <Play className="size-5 fill-current" />
-        </span>
-      ) : null}
       {Icon && paint ? (
         <IconTile
           icon={Icon}
@@ -216,6 +202,7 @@ interface RowButtonKind extends RowFrame, Native {
   disabled?: boolean | undefined
   reason?: string | undefined
   current?: boolean
+  chosen?: boolean | undefined
   opens?: boolean
   keys?: string | undefined
 }
@@ -376,7 +363,6 @@ function faceOf({
   children,
   mark,
   lead,
-  plays,
   tone,
   size,
 }: RowFaceProps): RowFaceProps {
@@ -399,7 +385,6 @@ function faceOf({
     children,
     mark,
     lead,
-    plays: plays ?? false,
     tone: tone ?? 'default',
     size: size ?? 'row',
     ...tile,
@@ -417,6 +402,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     disabled = false,
     reason,
     current = false,
+    chosen,
     opens = false,
     keys,
     setting,
@@ -433,7 +419,6 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     children: _children,
     mark: _mark,
     lead: _lead,
-    plays: _plays,
     tone: _tone,
     size: _size,
     icon: _icon,
@@ -453,11 +438,13 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
       aria-current={current ? 'true' : undefined}
+      aria-pressed={chosen}
       className={cn(
         room,
         PRESS,
         'disabled:cursor-not-allowed disabled:text-muted-foreground disabled:hover:bg-transparent disabled:*:not-has-data-[slot=row-title]:opacity-50 disabled:**:data-[slot=row-title]:text-muted-foreground',
         face.tone === 'destructive' && 'text-destructive',
+        chosen && 'chosen-look',
         className,
       )}
     >

@@ -9,12 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-parts]
-- Reached: ToolButton, Tipped, PageFailure, ToolPage gone; next RunSummary, OpeningNotes, ScoreMark, ScoreTitle, ScreenHeader
+- Item: [fc-practices]
+- Reached: three agents: A pickers+tempo, B nav+rail+lists, C written music+covers (briefs in scratchpad/briefs); the lead merges, does fc-practices and fc-explorers
 - Checklist: Finish the whole component plan
 - Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (50%); Make one score and one written music (0%); Make one picker, one palette, one menu (0%); Rework sidebar, search, tempo, Wait mode (0%); Clean up explorers and the design site (0%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-28) "Do the agents use so much memory?" → answered in chat: the agents run inside Claude Code; servers, test browsers and type checks are the heavy part
 
 - (2026-12-28) "Why does it take so long? Can you use more agents or something like that, or other things to improve the speed, and proper models and effort and so on? Check how the superpowers work. Superpowers, orchestration and other things." → parallel agents by files, checks once per merge
 

@@ -75,7 +75,7 @@ interface MenuOptions {
   actions: readonly MenuItem[]
   align?: 'start' | 'end'
   wide?: boolean
-  releases?: boolean
+  opensOnRelease?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -168,7 +168,7 @@ function MenuFrom({
   align = 'start',
   actions,
   wide = false,
-  releases = false,
+  opensOnRelease = false,
   ref,
 }: MenuOptions & { label: string; button: ReactElement }) {
   const [open, setOpen] = useState(false)
@@ -255,7 +255,7 @@ function MenuFrom({
   return (
     <DropdownMenu
       modal={false}
-      {...(releases
+      {...(opensOnRelease
         ? {
             open,
             onOpenChange: (next: boolean) => {
@@ -267,7 +267,7 @@ function MenuFrom({
       <DropdownMenuTrigger
         ref={ref}
         render={button}
-        {...(releases
+        {...(opensOnRelease
           ? {
               onClick: () => setOpen(!open),
               onKeyDown: (event: KeyboardEvent<HTMLElement>) => {

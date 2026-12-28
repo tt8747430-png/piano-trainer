@@ -1,6 +1,6 @@
 import { written } from '../../model/code-of'
 import { Link } from '@tanstack/react-router'
-import { Bell, Check, Music, Pencil, Trash2 } from 'lucide-react'
+import { Play, Bell, Check, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Group,
@@ -229,7 +229,14 @@ export function Rows() {
         </Show>
         <Show wide title={t('shows.plays')}>
           <Group>
-            <Row plays title={t('words.song')} detail={t('words.composer')} onClick={nothing} />
+            <Row
+              size="place"
+              icon={Play}
+              paint="yellow"
+              title={t('words.song')}
+              detail={t('words.composer')}
+              onClick={nothing}
+            />
           </Group>
         </Show>
         <Show wide title={t('shows.withControls')}>
