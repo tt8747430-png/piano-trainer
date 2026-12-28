@@ -1,11 +1,8 @@
 import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
-import { Link } from '@tanstack/react-router'
-import { ArrowUpRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   imageSource,
-  readProgression,
   type LessonBlock as Block,
   type LessonLink,
   type LessonVariant,
@@ -15,20 +12,14 @@ import {
   Piano,
   intervalExample,
   IntervalCard,
-  PlayableProgression,
-  ProgressionFunctions,
-  symbolsRow,
-  progressionRow,
-  ProgressionStaff,
-  ProgressionPlayButton,
   ScaleExample,
   VoicingsExample,
   voicingShown,
 } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
-import { cn, useLocale } from '@piano/ui/lib'
-import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam, type Midi } from '@piano/music'
+import { useLocale } from '@piano/ui/lib'
+import { C_MAJOR, noteFromParam, noteParam, type Midi } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
 import { isProgressionRow, placeExample } from '../model/chord-example'
@@ -40,8 +31,9 @@ import { LessonTable } from './LessonTable'
 import { NotesExample } from './NotesExample'
 import { LessonText } from './LessonText'
 import { ListenFirst } from './ListenFirst'
+import { ChordRowExample, ProgressionExample } from './ProgressionExample'
 import { PatternExample } from './PatternExample'
-import { Button, Choice, Group } from '@piano/ui'
+import { Choice, Group } from '@piano/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
@@ -194,12 +186,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return <VariantsBlock variants={block.variants} />
     case 'chords':
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
-        <PlayableProgression chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
-          <div className="flex items-center gap-3">
-            <ProgressionPlayButton variant="outline" />
-            <ProgressionStaff />
-          </div>
-        </PlayableProgression>
+        <ChordRowExample symbols={block.symbols} />
       ) : (
         <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
       )
@@ -258,43 +245,8 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       if (!piece) throw new RangeError(`A lesson plays a pattern over "${block.piece}": no piece`)
       return <PatternExample pattern={block.pattern} piece={piece} onShow={SOUNDS_ONLY} />
     }
-    case 'progression': {
-      const { numerals, key, size } = readProgression(block)
-      const motion = block.show === 'motion'
-      return (
-        <PlayableProgression
-          chords={progressionRow(numerals, key, size)}
-          musicKey={key}
-          onShow={SOUNDS_ONLY}
-        >
-          <ProgressionStaff />
-          <ProgressionFunctions />
-          <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>
-            <ProgressionPlayButton
-              variant="outline"
-              {...(motion ? { label: t('music:harmony.playChain') } : {})}
-            />
-            <Button
-              tone="outline"
-              wraps
-              render={
-                <Link
-                  to="/practice/progressions/line"
-                  search={{
-                    key: keyParam(key),
-                    p: numeralsParam(numerals),
-                    size,
-                  }}
-                />
-              }
-            >
-              {t('example.inProgressions')}
-              <ArrowUpRight aria-hidden />
-            </Button>
-          </div>
-        </PlayableProgression>
-      )
-    }
+    case 'progression':
+      return <ProgressionExample block={block} />
     case 'link':
       return <LinkCard title={localText(block.title, locale)} target={block.target} />
     case 'image':

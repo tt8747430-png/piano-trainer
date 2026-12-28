@@ -208,7 +208,6 @@
     "PianoSettings": "Shows the piano in 2D, in 3D or not at all, and names its keys.",
     "MidiSettings": "Connects a MIDI keyboard and sets how it is heard.",
     "WrittenMusic": "A short passage of written music: an example in a lesson, a scale, a pattern, a progression. Press a note, a bar or Play to hear it.",
-    "PlayableProgression": "A progression as notes, as chord functions or as one row to play.",
     "PieceCover": "A song’s cover: the picture chosen for it, or its opening bars.",
     "SongPreview": "A song’s music shown outside the Player: the whole song to read and hear, its opening, or a page of an earlier version.",
     "SongChartView": "A song as a grid of chords, as lyrics or as chord diagrams.",
