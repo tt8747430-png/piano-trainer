@@ -28,7 +28,7 @@ import {
   staffLayer,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { AdaptiveDialog, say, TextField } from '@piano/ui'
+import { AdaptiveDialog, Listbox, say, TextField } from '@piano/ui'
 import { RecentTools } from './palette-form'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
@@ -127,32 +127,35 @@ export function CommentKeys() {
         </WrittenKeys>
       )}
       {!inRecent && ordered.length > 0 && (
-        <ul aria-label={t('comments.list')} className="flex flex-col gap-1">
-          {ordered.map((comment) => (
-            <li key={comment.id}>
-              <button
-                type="button"
-                aria-pressed={comment.id === current?.id}
-                onClick={() => {
+        <Listbox
+          label={t('comments.list')}
+          groups={[
+            {
+              options: ordered.map((comment) => ({
+                key: comment.id,
+                selected: comment.id === current?.id,
+                onChoose: () => {
                   choose(comment.id)
                   actions.dispatch({
                     type: 'place',
                     tick: comment.at,
                     layer: staffLayer(comment.staff),
                   })
-                }}
-                className="flex w-full flex-col items-start gap-0.5 rounded-control px-3 py-2 text-left hover:bg-muted aria-pressed:chosen-look"
-              >
-                <span className="text-sm text-muted-foreground">
-                  {where(comment)}
-                  {comment.replies.length > 0 &&
-                    ` · ${t('comments.replies', { count: comment.replies.length })}`}
-                </span>
-                <span className="line-clamp-2 text-sm">{comment.text}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                },
+                content: (
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="text-sm text-muted-foreground">
+                      {where(comment)}
+                      {comment.replies.length > 0 &&
+                        ` · ${t('comments.replies', { count: comment.replies.length })}`}
+                    </span>
+                    <span className="line-clamp-2 text-sm">{comment.text}</span>
+                  </span>
+                ),
+              })),
+            },
+          ]}
+        />
       )}
     </>
   )

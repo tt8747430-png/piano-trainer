@@ -5,6 +5,7 @@ import {
   Group,
   Row,
   LessonPath,
+  Listbox,
   LessonRow,
   LessonPathStep,
   StatusMessage,
@@ -347,6 +348,25 @@ export function Rows() {
             </LessonPathStep>
           </LessonPath>
         </Show>
+      </Specimen>
+      <Specimen name="Listbox">
+        <Live start="medium" wide>
+          {(value, set) => (
+            <Listbox
+              label={t('words.level')}
+              groups={[
+                {
+                  options: (['easy', 'medium', 'hard'] as const).map((level) => ({
+                    key: level,
+                    selected: level === value,
+                    content: t(`words.${level}`),
+                    onChoose: () => set(level),
+                  })),
+                },
+              ]}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Shelf">
         <Show wide>

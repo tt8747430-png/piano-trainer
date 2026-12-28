@@ -1,9 +1,9 @@
-import { Badge, Button } from '@piano/ui'
+import { Badge, Button, Listbox } from '@piano/ui'
 import { X } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ChartPiece, type Moment } from '@/entities/piece'
-import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
 import { WrittenMusic } from './WrittenMusic'
@@ -41,8 +41,6 @@ export function VersionHistory({
   const said = useMomentSaid()
   const changes = useChanges()
   const [chosenAt, setChosenAt] = useState<number | null>(null)
-  const momentList = useRef<HTMLDivElement>(null)
-  const momentKeys = useListboxKeys(momentList)
   const chosen = moments.find((moment) => moment.at === chosenAt) ?? moments[0]
   const music = chosen?.music
   const shown = useMemo<ChartPiece | undefined>(
@@ -95,44 +93,36 @@ export function VersionHistory({
             <h2 className="flex h-16 shrink-0 items-center px-4 font-sans text-lg font-semibold line-b">
               {t('history.title')}
             </h2>
-            <div
-              ref={momentList}
-              role="listbox"
-              aria-label={t('history.moments')}
-              onKeyDown={momentKeys.onKeyDown}
-              onFocus={momentKeys.onFocus}
-              className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-            >
-              {moments.map((moment, place) => {
-                const on = moment === chosen
-                return (
-                  <button
-                    key={moment.at}
-                    type="button"
-                    role="option"
-                    aria-selected={on}
-                    onClick={() => setChosenAt(moment.at)}
-                    className={cn(
-                      'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                      on ? 'chosen-look' : 'hover:bg-muted',
-                    )}
-                  >
-                    <span className="flex items-baseline gap-2">
-                      <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
-                      {place === 0 ? (
-                        <span className="text-sm text-muted-foreground">
-                          {t('history.current')}
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
+              <Listbox
+                label={t('history.moments')}
+                groups={[
+                  {
+                    options: moments.map((moment, place) => ({
+                      key: `${moment.at}`,
+                      selected: moment === chosen,
+                      onChoose: () => setChosenAt(moment.at),
+                      content: (
+                        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                          <span className="flex items-baseline gap-2">
+                            <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
+                            {place === 0 ? (
+                              <span className="text-sm text-muted-foreground">
+                                {t('history.current')}
+                              </span>
+                            ) : null}
+                          </span>
+                          <span className="flex flex-wrap gap-1">
+                            {changes(moment).map((change) => (
+                              <Badge key={change}>{change}</Badge>
+                            ))}
+                          </span>
                         </span>
-                      ) : null}
-                    </span>
-                    <span className="flex flex-wrap gap-1">
-                      {changes(moment).map((change) => (
-                        <Badge key={change}>{change}</Badge>
-                      ))}
-                    </span>
-                  </button>
-                )
-              })}
+                      ),
+                    })),
+                  },
+                ]}
+              />
             </div>
             {!laptop && restore ? (
               <div className="flex shrink-0 justify-center px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">

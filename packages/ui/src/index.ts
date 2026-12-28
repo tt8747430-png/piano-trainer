@@ -5,6 +5,7 @@ export { SearchWindow, type SearchedGroup, type SearchedItem } from './SearchWin
 export { Badge } from './Badge'
 export { FoldChevron } from './FoldChevron'
 export { FieldLabel } from './FieldLabel'
+export { Listbox } from './Listbox'
 export { TIP_LOOK } from './tip-look'
 export { Shelf, ShelfItem } from './Shelf'
 export { FilteredSearch } from './FilteredSearch'

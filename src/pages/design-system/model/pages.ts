@@ -20,7 +20,7 @@ export const GROUPS = {
     'AddNameForm',
     'ShareRightsCheckbox',
   ],
-  rows: ['Group', 'Row', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
+  rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
   menus: ['ActionMenu', 'ActionSearch', 'SearchWindow', 'InfoTip'],
   dialogs: ['AdaptiveDialog', 'Sheet', 'NameDialog', 'ConfirmDialog', 'PublishedVersionsDialog'],
   feedback: [
@@ -188,7 +188,7 @@ export function neighbours(page: DesignPageId): {
 
 const CHOICES = [
   ['Button', 'PlayButton', 'MarkButton', 'ToolButton', 'AddItemButton'],
-  ['Choice', 'Picker', 'Switch', 'Checkbox'],
+  ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['TextField', 'InlineText', 'SearchField'],
   ['SearchField', 'FilteredSearch', 'SearchWindow', 'ActionSearch'],
@@ -237,6 +237,7 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   NoteProgress: 'progress notehead lesson',
   Row: 'list item cell',
   SearchWindow: 'command palette spotlight',
+  Listbox: 'select list options choose one',
   Shelf: 'carousel scroller row of covers',
   Sheet: 'drawer popover side panel bottom sheet',
   Skeleton: 'placeholder loading shimmer',

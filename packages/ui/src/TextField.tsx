@@ -145,6 +145,13 @@ export function TextField({
           {...shared}
           rows={rows}
           onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            given.onKeyDown?.(event)
+            if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return
+            if (event.defaultPrevented || event.nativeEvent.isComposing) return
+            event.preventDefault()
+            event.currentTarget.form?.requestSubmit()
+          }}
           style={{ minHeight: `calc(${rows}lh + 1.625rem)` }}
           className={cn('resize-y px-4 py-3', look.input)}
         />
