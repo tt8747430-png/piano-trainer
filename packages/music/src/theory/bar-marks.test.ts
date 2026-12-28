@@ -33,3 +33,33 @@ describe('endings that skip a pass', () => {
     expect(playOrder(bars)).toEqual([0, 1, 0, 2, 0, 1, 3])
   })
 })
+
+describe('a jump back that plays the repeats again', () => {
+  const start: BarMarks = { repeatStart: true }
+  const back: BarMarks = { barline: 'repeat' }
+  it.each<[string, BarMarks[], number[]]>([
+    ['D.C. to a repeat from the top', [{}, back, { jump: 'dc' }], [0, 1, 0, 1, 2, 0, 1, 0, 1, 2]],
+    [
+      'the same with its start written',
+      [start, back, { jump: 'dc' }],
+      [0, 1, 0, 1, 2, 0, 1, 0, 1, 2],
+    ],
+    [
+      'D.S. to a sign before a repeat',
+      [{}, { segno: true }, start, back, { jump: 'ds' }],
+      [0, 1, 2, 3, 2, 3, 4, 1, 2, 3, 2, 3, 4],
+    ],
+    [
+      'D.S. to a sign inside a repeat, which goes back to the repeat’s own start',
+      [{}, start, { segno: true }, back, { jump: 'ds' }],
+      [0, 1, 2, 3, 1, 2, 3, 4, 2, 3, 1, 2, 3, 4],
+    ],
+    [
+      'D.S. to a sign after an earlier repeat',
+      [back, { segno: true }, back, { jump: 'ds' }],
+      [0, 0, 1, 2, 1, 2, 3, 1, 2, 1, 2, 3],
+    ],
+  ])('%s', (_, bars, order) => {
+    expect(playOrder(bars, true)).toEqual(order)
+  })
+})

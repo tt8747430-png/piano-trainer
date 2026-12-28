@@ -200,6 +200,19 @@ export function writtenOutCloses(bars: readonly BarMarks[], order: readonly numb
   )
 }
 
+function repeatFrom(bars: readonly BarMarks[], at: number): number {
+  const starts = (bar: BarMarks, i: number): boolean => {
+    const before = bars[i - 1]
+    return (
+      i === 0 ||
+      bar.repeatStart === true ||
+      before?.barline === 'repeat' ||
+      (before?.ending !== undefined && bar.ending === undefined)
+    )
+  }
+  return bars.slice(0, at + 1).findLastIndex(starts)
+}
+
 export function playOrder(bars: readonly BarMarks[], again = false): number[] {
   const order: number[] = []
   let start = 0
@@ -254,6 +267,7 @@ export function playOrder(bars: readonly BarMarks[], again = false): number[] {
             bars.findIndex((each) => each.segno),
           )
         : 0
+      start = repeatFrom(bars, i)
       continue
     }
     i += 1
