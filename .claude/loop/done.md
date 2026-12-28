@@ -890,3 +890,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [n-chart] SongChartView and its grid of chords redrawn: hover shows grey slices and lines through the chord name, thick bar lines, the yellow stub; lyrics and diagrams too (2026-12-28)
 - [x] [n-tabs] Tabs in the editor and the Player as Dorico has them: open, close, the full score, parts, several layouts; research first (2026-12-28)
 - [x] [n-progressions] PlayableProgression: from WrittenMusic, chord tiles and Play, or gone as a component (2026-12-28)
+- [x] [n-stripes] Everywhere else black and white alternate as slices or stripes that are not piano keys: found and redrawn (2026-12-28: only drawn keyboards alternate now)
+- [x] [time-custom] Customise time signature still scrolls at 1280×800 (2026-12-28)

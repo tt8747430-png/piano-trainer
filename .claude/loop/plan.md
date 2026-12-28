@@ -170,7 +170,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [n-toolbar] Toolbar's page: the button is stretched over half the example and the divider stands at its top; every example of a bar drawn as the app draws it
-- [ ] [n-stripes] Everywhere else black and white alternate as slices or stripes that are not piano keys: found and redrawn
 - [ ] [n-title] ScoreTitle: title and subtitle are two fields; is it only a Field with a text style? The same for ScoreCredits (agent D has both)
 - [ ] [n-rolls] PatternRoll and TakeRoll: one roll (agent D)
 - [ ] [n-coverfields] CoverFields: from the fields and pickers we already have
@@ -179,7 +178,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [n-signs] MusicSign, Icons and the music icons: one way to draw a sign, one page
 - [ ] [n-rail] Rail's small interactions, researched and built: double-click on the edge, drag past the least width to close, keys, snapping, sizes kept, hints
 - [ ] [n-pagesection] PageSection: needed or not, judged with its reason (question, not a removal)
-- [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component
+- [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files)
 - [ ] [n-scores] ScoreView, LazyScoreView, PlayableScore, WrittenMusic, SongPreview, SongPrint: one score with few options; each one left has a written reason (agent D has the first three)
 - [ ] [n-dotted] The dotted note in the palette and its small arrow, and every such split button elsewhere (my reading of "dotted notes traces"; asked in chat)
 - [ ] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note
@@ -222,6 +221,5 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Postponed on the owner's word (2026-12-18): the other 153 choir songs and the alto "O noapte sfântă".
 - Ruled out for now: falling notes, mode guides, Harmonise a melody note, a Verovio fork, our own engraver, share-alike sources.
 - Small leftovers found when the old plans were removed (2026-12-27): a shared playlist still writes a personal song as `kind: 'own'` (needs a migration, `content-model.md`); `LOWER_TAILS` and `onRaisedDegree` in `src/shared/lib/music/numerals.ts` are still written by hand; the old canvas kit has colours typed into its boards and private names shared between modules (goes with the old look); the choir score builder's refactor (its README). What the score editor, lessons and practice still lack is under "Not built yet" in their specs.
-- [ ] [time-custom] Customise time signature still scrolls at 1280×800
 - [ ] [cover-crop] Small covers show a cut piece of a slur or stem crossing the staff (Hot Cross Buns, What Will Your Heaven)
 - [ ] [cover-speed] Covers appear later than before (agent C: 3.4-5.4 s on the dev server under load); measure on a production build
