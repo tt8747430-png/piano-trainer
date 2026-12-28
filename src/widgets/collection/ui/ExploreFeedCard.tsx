@@ -3,6 +3,7 @@ import { Bookmark, MoreHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
+import { titled } from '@/shared/lib'
 import { cn, useKeyName, unbroken } from '@piano/ui/lib'
 import { parseKey } from '@piano/music'
 import { Avatar, Badge, Button } from '@piano/ui'
@@ -53,6 +54,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     <Link
       to="/songs/public/$itemId"
       params={{ itemId: entry.id }}
+      state={titled(entry.title)}
       className={cn('flex min-w-0 items-center text-foreground', className)}
     >
       {children}

@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate, useParams } from '@tanstack/react-router'
 import { Flag, FolderOpen, Plus } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,13 +14,13 @@ import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText } from '@/shared/i18n'
 import { dateSaid } from '@/shared/lib'
-import { LAPTOP, useMediaQuery, useKeyName, useLocale } from '@piano/ui/lib'
+import { useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { BackButton, ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
-import { About, Byline, Facts, ReadingItem } from './PublicItemParts'
+import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
 import { RateStars } from './RateStars'
 
 type Reading =
@@ -70,6 +70,7 @@ function useItem(itemId: string) {
 export function PublicSongPage() {
   const { t } = useTranslation(['songs', 'common'])
   const { itemId } = useParams({ from: '/shell/songs/public/$itemId' })
+  const titleSoFar = useLocation({ select: (location) => location.state.title })
   const library = usePublicLibrary()
   const { account } = useAccount()
   const songs = useSongsRepository()
@@ -78,7 +79,6 @@ export function PublicSongPage() {
   const navigate = useNavigate()
   const { t: tm, i18n } = useTranslation(['music', 'piece'])
   const keyName = useKeyName()
-  const laptop = useMediaQuery(LAPTOP)
   const keyLabel = tm('music:key.label')
   const timeLabel = tm('piece:time')
   const { reading, rated } = useItem(itemId)
@@ -113,7 +113,9 @@ export function PublicSongPage() {
       ? reading.song.title
       : reading.kind === 'pattern'
         ? reading.pattern.name
-        : t('common:nav.explore')
+        : reading.kind === 'reading' && titleSoFar
+          ? titleSoFar
+          : t('common:nav.explore')
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
       <div className="flex flex-col gap-5">
@@ -236,27 +238,18 @@ export function PublicSongPage() {
   return (
     <div className="flex flex-col gap-5 pb-8">
       <ScreenHeader title={title} back={<BackButton />} />
-      {laptop ? (
-        <div className="grid grid-cols-[18.75rem_minmax(0,1fr)] items-start gap-12">
-          <aside className="flex flex-col gap-5">
-            {head}
+      <ItemFrame
+        head={head}
+        music={music}
+        about={
+          <>
             {rule}
             {about}
             {rule}
             {report}
-          </aside>
-          <div className="min-w-0">{music}</div>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
-          {head}
-          {music}
-          {rule}
-          {about}
-          {rule}
-          {report}
-        </div>
-      )}
+          </>
+        }
+      />
       <ReportDialog itemId={itemId} open={reporting} onOpenChange={setReporting} />
     </div>
   )

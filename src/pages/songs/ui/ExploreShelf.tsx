@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useSetSearch } from '@/shared/lib'
+import { titled, useSetSearch } from '@/shared/lib'
 import { Group, Row } from '@piano/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
@@ -17,6 +17,7 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
     <Link
       to="/songs/public/$itemId"
       params={{ itemId: entry.id }}
+      state={titled(entry.title)}
       className="flex flex-col gap-1.5 rounded-inner text-foreground focus-visible:outline-offset-2"
     >
       <PublicCover entry={entry} size="wide" />

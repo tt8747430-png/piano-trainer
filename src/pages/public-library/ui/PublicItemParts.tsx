@@ -1,8 +1,9 @@
 import { Bookmark } from 'lucide-react'
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Badge, Skeleton } from '@piano/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAuthorName } from '@/widgets/collection'
 import { SongPreview } from '@/widgets/score-view'
 
@@ -42,24 +43,57 @@ export function About({ entry }: { entry: PublicEntry }) {
   )
 }
 
+export function ItemFrame({
+  head,
+  music,
+  about,
+}: {
+  head: ReactNode
+  music: ReactNode
+  about?: ReactNode
+}) {
+  const laptop = useMediaQuery(LAPTOP)
+  return laptop ? (
+    <div className="grid grid-cols-[18.75rem_minmax(0,1fr)] items-start gap-12">
+      <aside className="flex flex-col gap-5">
+        {head}
+        {about}
+      </aside>
+      <div className="min-w-0">{music}</div>
+    </div>
+  ) : (
+    <div className="flex flex-col gap-4">
+      {head}
+      {music}
+      {about}
+    </div>
+  )
+}
+
 export function ReadingItem({ label }: { label: string }) {
   return (
-    <div aria-busy className="flex flex-col gap-5">
+    <div aria-busy>
       <p role="status" className="sr-only">
         {label}
       </p>
-      <div aria-hidden className="flex flex-col gap-4 lg:max-w-75">
-        <div className="flex items-center gap-3">
-          <Skeleton className="size-11 rounded-control" />
-          <span className="flex flex-col gap-2">
-            <Skeleton className="h-3 w-16 rounded-full" />
-            <Skeleton className="h-4 w-36 rounded-full" />
-          </span>
-        </div>
-        <Skeleton className="h-4 w-44 rounded-full" />
-        <Skeleton className="h-12 rounded-control" />
-      </div>
-      <SongPreview song={undefined} />
+      <ItemFrame
+        head={
+          <>
+            <div aria-hidden className="flex items-center gap-3">
+              <Skeleton className="size-11 rounded-full" />
+              <span className="flex flex-col gap-2">
+                <Skeleton className="h-3 w-16 rounded-full" />
+                <Skeleton className="h-4 w-36 rounded-full" />
+              </span>
+            </div>
+            <span aria-hidden className="flex h-5 items-center">
+              <Skeleton className="h-3.5 w-44 rounded-full" />
+            </span>
+            <Skeleton className="h-12 rounded-control" />
+          </>
+        }
+        music={<SongPreview song={undefined} />}
+      />
     </div>
   )
 }

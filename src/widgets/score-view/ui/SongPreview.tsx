@@ -1,4 +1,4 @@
-import { useKeyName } from '@piano/ui/lib'
+import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
@@ -17,19 +17,25 @@ import { ScoreSkeleton } from '@piano/ui/music'
 import { WrittenMusic } from './WrittenMusic'
 
 const READING_SYSTEMS = 3
-const READING_SCALE = 0.62
+const READING_SCALE = { phone: 0.62, laptop: 0.92 }
 
 function SongPreviewSkeleton() {
+  const laptop = useMediaQuery(LAPTOP)
   return (
     <div aria-hidden className="flex flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
         <Skeleton className="h-4 w-36 rounded-full" />
         <Skeleton className="h-11 w-22 rounded-control" />
       </div>
-      <div className="flex flex-col gap-8 rounded-card bg-card px-4 pt-6 pb-8">
-        <Skeleton className="mx-auto h-7 w-3/5 rounded-full" />
+      <div className="flex flex-col gap-8 card px-4 pt-6 pb-8">
+        <Skeleton className="mx-auto mt-3 h-7 w-2/5 max-w-60 lg:mt-9 rounded-full" />
         {Array.from({ length: READING_SYSTEMS }, (_, at) => (
-          <ScoreSkeleton key={at} systems={1} staves={2} scale={READING_SCALE} />
+          <ScoreSkeleton
+            key={at}
+            systems={1}
+            staves={2}
+            scale={READING_SCALE[laptop ? 'laptop' : 'phone']}
+          />
         ))}
       </div>
     </div>
