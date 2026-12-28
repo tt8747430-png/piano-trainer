@@ -20,17 +20,12 @@ import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@p
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { scaleOverlay } from '../model/scale-overlay'
-import {
-  ChordKeys,
-  FoundChordName,
-  ChordNotes,
-  ChordReadings,
-  ChordTrail,
-  readingAt,
-  readingMarks,
-  useChordNumeral,
-  useKeysHolding,
-} from '@/widgets/explorer'
+import { ChordKeys } from './ChordKeys'
+import { FoundChordName, ChordNotes, ChordReadings } from './FoundChordName'
+import { ChordTrail } from './ChordTrail'
+import { readingAt, readingMarks } from '../model/finding'
+import { useChordNumeral } from './use-chord-about'
+import { useKeysHolding } from './use-keys-holding'
 import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
 import { ChordFinderSettings } from './ChordFinderSettings'

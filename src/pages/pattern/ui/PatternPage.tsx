@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
+import { Play, CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -39,7 +39,7 @@ import {
 import { PatternBar, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'
-import { ProgressionPractice } from '@/widgets/explorer'
+import { ProgressionPractice } from '@/widgets/progression'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
 const FOLDED = 5
@@ -192,7 +192,8 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
                   <Row
                     as="link"
                     size="place"
-                    plays
+                    icon={Play}
+                    paint="yellow"
                     title={entryTitles(sample.piece, locale).primary}
                     detail={t('patterns.practise')}
                     render={

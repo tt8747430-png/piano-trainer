@@ -7,7 +7,7 @@ import {
 import { useMarkPracticeUsed } from '@/features/manage-items'
 import { useSetSearch } from '@/shared/lib'
 import { keyFromParam } from '@piano/music'
-import { progressionSearch, progressionView, type ProgressionSearch } from '@/widgets/explorer'
+import { progressionSearch, progressionView, type ProgressionSearch } from '@/widgets/progression'
 import { ProgressionScreen } from './ProgressionScreen'
 
 export function ProgressionPage() {

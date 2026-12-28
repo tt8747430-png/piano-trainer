@@ -11,16 +11,9 @@ import {
   type Key,
   type Midi,
 } from '@piano/music'
-import {
-  EMPTY_LOG,
-  findChord,
-  logKeys,
-  namesChord,
-  readingAt,
-  type ChordLog,
-  type ChordSource,
-  type Finding,
-} from '@/widgets/explorer'
+import { EMPTY_LOG, logKeys, type ChordLog } from './chord-log'
+import { findChord, namesChord, readingAt, type Finding } from './finding'
+import type { ChordSource } from '../ui/FoundChordName'
 import type { ChordFinderView } from './chord-finder-view'
 
 interface ChordFinder {

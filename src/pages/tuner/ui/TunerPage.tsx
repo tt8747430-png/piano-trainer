@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { A4_RANGE, selectTuner, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTunerA4 } from '@/features/preferences'
 import { Group, Row, ScreenHeader, Stepper } from '@piano/ui'
-import { TunerReadout } from '@/widgets/explorer'
+import { TunerReadout } from './TunerReadout'
 
 export function TunerPage() {
   const { t } = useTranslation(['practice', 'player'])

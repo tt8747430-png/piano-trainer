@@ -4,7 +4,8 @@ import { ScreenHeader, Button, Sheet } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { IntervalExplorer, type IntervalView } from '@/widgets/explorer'
+import { IntervalExplorer } from './IntervalExplorer'
+import type { IntervalView } from '../model/interval-view'
 import { IntervalSettings } from './IntervalSettings'
 
 export function IntervalsPage() {

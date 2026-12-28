@@ -2,7 +2,7 @@ import { useSearch } from '@tanstack/react-router'
 import { catalogProgressionOfLine } from '@/entities/progression-library'
 import { useSetSearch } from '@/shared/lib'
 import { keyFromParam, numeralsLine, parseNumerals } from '@piano/music'
-import type { ProgressionsView } from '@/widgets/explorer'
+import type { ProgressionsView } from '@/widgets/progression'
 import { ProgressionScreen } from './ProgressionScreen'
 
 export function ProgressionLinePage() {

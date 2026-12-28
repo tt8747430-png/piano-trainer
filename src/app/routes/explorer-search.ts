@@ -44,17 +44,10 @@ import {
   INTERVAL_WAYS,
   type IntervalWay,
 } from '@/shared/lib/schedule'
-import {
-  MOST_CHORDS,
-  type ChordStep,
-  type ChordView,
-  isRowInterval,
-  type IntervalView,
-  type ProgressionSearch,
-  type ProgressionsView,
-  STAFF_MARKS,
-  type ScaleView,
-} from '@/widgets/explorer'
+import { MOST_CHORDS, type ChordStep, type ChordView } from '@/pages/chords'
+import { isRowInterval, type IntervalView } from '@/pages/intervals'
+import type { ProgressionSearch, ProgressionsView } from '@/widgets/progression'
+import { STAFF_MARKS, type ScaleView } from '@/pages/scales'
 import {
   C_MAJOR_PARAM,
   type Input,

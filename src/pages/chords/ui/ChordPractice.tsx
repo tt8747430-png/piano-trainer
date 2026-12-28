@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react'
 import { useKeyName, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -68,7 +69,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={t('chords.changes')}
             detail={changes.line}
             render={progression(changes)}
@@ -80,7 +82,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={localText(inversions.name, locale)}
             detail={names
               .map((_, at) => [...names.slice(at), ...names.slice(0, at)].join(' '))
@@ -100,7 +103,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={localText(arpeggio.name, locale)}
             detail={`${names.join(' ')} ${names[0]} …`}
             render={
@@ -118,7 +122,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={t('chords.overRoot')}
             detail={over.line}
             render={progression(over, OVER_THE_ROOT)}
@@ -131,7 +136,8 @@ export function ChordPractice({
               <Row
                 as="link"
                 size="place"
-                plays
+                icon={Play}
+                paint="yellow"
                 title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
                 detail={walkedLine(chords, direction === 'up' ? 1 : 5)}
                 render={progression(changes, {
@@ -146,7 +152,8 @@ export function ChordPractice({
                 <Row
                   as="link"
                   size="place"
-                  plays
+                  icon={Play}
+                  paint="yellow"
                   title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
                   detail={walkOpening(root, quality, direction)}
                   render={
@@ -170,7 +177,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={t('chords.diatonically', { key: keyName(home.home) })}
             detail={home.line}
             render={progression(home)}
@@ -182,7 +190,8 @@ export function ChordPractice({
           <Row
             as="link"
             size="place"
-            plays
+            icon={Play}
+            paint="yellow"
             title={t('chords.shuffle')}
             detail={shuffle.line}
             render={progression(shuffle)}

@@ -1,6 +1,6 @@
 import { useElementSize, useListFormat } from '@piano/ui/lib'
 import { ChordFunctionTiles, type ShownKeys, unmarked, usePlayKey } from '@piano/ui/music'
-import { Repeat } from 'lucide-react'
+import { Play, Repeat } from 'lucide-react'
 import {
   createContext,
   use,
@@ -245,7 +245,8 @@ export function ProgressionPlayRow({ title, detail }: { title: string; detail: s
   return (
     <Row
       size="place"
-      plays
+      icon={Play}
+      paint="yellow"
       aria-pressed={playing === 'row'}
       title={title}
       detail={detail}

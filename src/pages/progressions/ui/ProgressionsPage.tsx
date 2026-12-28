@@ -8,7 +8,7 @@ import { C_MAJOR, keyParam } from '@piano/music'
 import { askName, type MenuAction, Button } from '@piano/ui'
 import { useCreateProgression } from '@/features/edit-score'
 import { PracticeLibrary, useArrangeMode, NewInLibrary } from '@/widgets/collection'
-import { SaveProgressionSheet } from '@/widgets/explorer'
+import { SaveProgressionSheet } from '@/widgets/progression'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }

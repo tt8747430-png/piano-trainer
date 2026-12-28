@@ -9,7 +9,7 @@ import * as playback from '@/features/playback'
 import * as itemHead from '@/widgets/item-head'
 import * as editScore from '@/features/edit-score'
 import * as appNav from '@/widgets/app-nav'
-import * as explorer from '@/widgets/explorer'
+import * as progression from '@/widgets/progression'
 import * as player from '@/widgets/player'
 import * as practiceDays from '@/widgets/practice-days'
 import * as scorePanels from '@/widgets/score-panels'
@@ -73,7 +73,7 @@ const SOURCES = new Map<unknown, Source>(
     '@/widgets/player-setup': playerSetup,
     '@/widgets/app-nav': appNav,
     '@/widgets/item-head': itemHead,
-    '@/widgets/explorer': explorer,
+    '@/widgets/progression': progression,
     '@/widgets/player': player,
     '@/widgets/practice-days': practiceDays,
     '@/widgets/score-panels': scorePanels,
