@@ -36,13 +36,7 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
       />
       {trainer.summary ? null : (
         <div className="mx-auto -mt-2 flex w-full max-w-190 items-center gap-3">
-          <ProgressBar
-            done={answered}
-            total={plan.length}
-            label={progress}
-            said={progress}
-            className="h-2 min-h-2"
-          />
+          <ProgressBar done={answered} total={plan.length} label={progress} said={progress} />
           <span
             aria-hidden
             className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"

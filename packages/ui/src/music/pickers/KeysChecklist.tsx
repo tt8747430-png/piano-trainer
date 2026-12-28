@@ -58,10 +58,10 @@ export function KeysChecklist({
         }}
       >
         <div className="flex gap-4 pb-2">
-          <Button tone="link" className="px-0" onClick={() => setDraft(new Set(SIGNATURES))}>
+          <Button tone="link" onClick={() => setDraft(new Set(SIGNATURES))}>
             {t('picker.selectAll')}
           </Button>
-          <Button tone="link" className="px-0" onClick={() => setDraft(new Set())}>
+          <Button tone="link" onClick={() => setDraft(new Set())}>
             {t('picker.clearAll')}
           </Button>
         </div>

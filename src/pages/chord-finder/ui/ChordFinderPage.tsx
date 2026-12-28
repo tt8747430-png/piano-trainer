@@ -212,11 +212,7 @@ export function ChordFinderPage() {
         <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
           {TRY.map(([name, chord]) => (
             <li key={name} className="max-w-full">
-              <Button
-                tone="quiet"
-                className="h-auto min-h-11 max-w-full text-start whitespace-normal hyphens-long-words wrap-break-word"
-                onClick={() => change({ keys: chord })}
-              >
+              <Button tone="quiet" wraps onClick={() => change({ keys: chord })}>
                 {t(`practice:chordFinder.try.${name}`)}
               </Button>
             </li>

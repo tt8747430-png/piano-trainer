@@ -35,8 +35,8 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             />
             {saved ? (
               <Button
-                tone="link"
-                className="h-auto min-h-11 px-0 text-destructive"
+                tone="destructive-ghost"
+                className="-ms-4"
                 onClick={() => setSongLook(store, piece.id, null)}
               >
                 {t('removeCover')}

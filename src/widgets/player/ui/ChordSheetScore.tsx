@@ -75,7 +75,7 @@ export function ChordSheetScore({
     return (
       <div className="flex flex-col items-start gap-2">
         <p className="text-base text-muted-foreground">{t('chordPlayer.settings.scoreEmpty')}</p>
-        <Button tone="link" className="px-0" onClick={onChords}>
+        <Button tone="link" onClick={onChords}>
           {t('chordPlayer.settings.scoreWrite')}
         </Button>
       </div>

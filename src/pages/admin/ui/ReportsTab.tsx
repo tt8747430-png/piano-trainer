@@ -53,7 +53,7 @@ export function ReportsTab() {
                           : report.reason),
                     })}
                   </span>
-                  <div className="-ms-2 flex flex-wrap items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-x-5">
                     <Button
                       tone="link"
                       onClick={() => void admin.hide(report.itemId, !report.hidden).then(after)}

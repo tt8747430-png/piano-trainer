@@ -33,6 +33,7 @@ interface Look {
   tone?: ButtonTone
   size?: ButtonSize
   wide?: boolean
+  wraps?: boolean
 }
 
 type NamedHere = 'aria-label' | 'aria-pressed' | 'aria-busy' | 'children'
@@ -63,7 +64,16 @@ interface Marked {
 }
 
 function lookOf(
-  { children, label, tone, size = 'default', wide = false, fill, main = false }: LookProps,
+  {
+    children,
+    label,
+    tone,
+    size = 'default',
+    wide = false,
+    wraps = false,
+    fill,
+    main = false,
+  }: LookProps,
   place: ButtonPlace,
   { pressed = false, off = false }: { pressed?: boolean; off?: boolean },
 ) {
@@ -75,7 +85,7 @@ function lookOf(
   return {
     variant: face.variant,
     size: words ? (large ? 'lg' : 'default') : large ? 'icon-lg' : 'icon',
-    className: cn(buttonShape({ place, main: leads, words, wide }), face.className),
+    className: cn(buttonShape({ place, main: leads, words, wide, wraps }), face.className),
     main: leads,
     tip,
   } as const
@@ -138,6 +148,7 @@ function PressFace({
   tone,
   size,
   wide,
+  wraps,
   fill,
   main,
   marked,
@@ -152,7 +163,10 @@ function PressFace({
   const place = use(ButtonPlaceContext)
   const reasonId = useId()
   const off = disabled || Boolean(reason)
-  const look = lookOf({ children, label, tone, size, wide, fill, main }, place, { pressed, off })
+  const look = lookOf({ children, label, tone, size, wide, wraps, fill, main }, place, {
+    pressed,
+    off,
+  })
   const why = reason && children === undefined && label ? [label, reason].join(': ') : reason
   const contents = (
     <Contents icon={icon} place={place} main={look.main}>
@@ -199,6 +213,7 @@ function LinkFace({
   tone,
   size,
   wide,
+  wraps,
   fill,
   main,
   render,
@@ -207,7 +222,7 @@ function LinkFace({
   ...native
 }: LookProps & Go) {
   const place = use(ButtonPlaceContext)
-  const look = lookOf({ children, label, tone, size, wide, fill, main }, place, {})
+  const look = lookOf({ children, label, tone, size, wide, wraps, fill, main }, place, {})
   const link = useRender({
     defaultTagName: 'a',
     render,

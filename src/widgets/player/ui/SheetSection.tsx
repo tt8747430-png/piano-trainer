@@ -196,7 +196,7 @@ export const SheetSection = memo(function SheetSection({
             name,
             marks: tag || t('chordPlayer.arranger.unset'),
           })}
-          className={cn('max-w-full self-start px-3', !tag && 'text-muted-foreground')}
+          className={cn('max-w-full self-start', !tag && 'text-muted-foreground')}
         >
           <span className="truncate">{tag || t('chordPlayer.arranger.unset')}</span>
         </Button>

@@ -2,7 +2,8 @@ import type { ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { COARSE_REACH } from './music/coarse-reach'
 
-export type ButtonTone = 'primary' | 'outline' | 'quiet' | 'ghost' | 'link' | 'destructive'
+export type ButtonTone =
+  'primary' | 'outline' | 'quiet' | 'ghost' | 'link' | 'destructive' | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
@@ -18,6 +19,7 @@ const VARIANTS = {
   ghost: 'ghost',
   link: 'link',
   destructive: 'destructive',
+  'destructive-ghost': 'ghost',
 } as const
 
 const RESTING: Record<ButtonPlace, ButtonTone> = {
@@ -43,8 +45,10 @@ const GHOST: Partial<Record<ButtonPlace, string>> = {
     'text-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 aria-expanded:bg-inverse-foreground/20',
 }
 
-const LOSS_IN_A_BAR =
+const LOSS =
   'text-destructive-text hover:bg-destructive-soft active:bg-destructive-soft aria-expanded:bg-destructive-soft'
+
+const LINK = 'relative px-0 before:absolute before:inset-y-0 before:-inset-x-2 before:content-[""]'
 
 const OFF = 'cursor-not-allowed disabled:opacity-100'
 
@@ -81,8 +85,7 @@ export function buttonFace({
   off: boolean
 }) {
   const own = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
-  const lossInABar = own === 'destructive' && inActionBar(place)
-  const shown = lossInABar ? RESTING[place] : own
+  const shown = own === 'destructive' && inActionBar(place) ? 'destructive-ghost' : own
   const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
   if (pressed)
@@ -98,7 +101,8 @@ export function buttonFace({
     className: cn(
       shown === 'outline' && BARE_IN_PHONE_SCREEN_BAR,
       shown === 'ghost' && GHOST[place],
-      lossInABar && LOSS_IN_A_BAR,
+      shown === 'link' && words && LINK,
+      shown === 'destructive-ghost' && LOSS,
     ),
   } as const
 }
@@ -108,6 +112,9 @@ const STACKED =
 
 const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
+const WRAPS =
+  'h-auto min-h-11 max-w-full py-2 whitespace-normal min-w-0 shrink text-start hyphens-long-words wrap-break-word'
+
 const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
 
 export function buttonShape({
@@ -115,11 +122,13 @@ export function buttonShape({
   main,
   words,
   wide,
+  wraps,
 }: {
   place: ButtonPlace
   main: boolean
   words: boolean
   wide: boolean
+  wraps: boolean
 }): string {
   switch (place) {
     case 'header':
@@ -144,6 +153,6 @@ export function buttonShape({
         words ? cn('h-11', PLAYER_WORDS) : 'h-11 w-11 min-w-6 shrink',
       )
     default:
-      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wide && WIDE)
+      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wraps && WRAPS, wide && WIDE)
   }
 }

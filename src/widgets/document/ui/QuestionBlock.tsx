@@ -109,7 +109,6 @@ export function QuestionBlock({
           <Button
             ref={again}
             tone="link"
-            className="px-3"
             onClick={() => {
               flushSync(() => dispatch({ type: 'retry' }))
               show.current?.focus()

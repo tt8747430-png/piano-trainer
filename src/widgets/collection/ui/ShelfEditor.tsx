@@ -100,7 +100,7 @@ function ShelvesDocument({
             <Button
               tone="ghost"
               icon={Plus}
-              className="self-start text-muted-foreground"
+              className="self-start"
               onClick={() => onNew(shelf.key)}
             >
               {t('edit.course.new')}

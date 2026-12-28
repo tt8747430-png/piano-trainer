@@ -155,9 +155,7 @@ function Hero() {
           <p className="text-sm/[1.4] text-pretty text-muted-foreground">
             {t('profile.guestKept')}
           </p>
-          <Button className="px-5" render={<Link to="/account/sign-in" />}>
-            {t('profile.signIn')}
-          </Button>
+          <Button render={<Link to="/account/sign-in" />}>{t('profile.signIn')}</Button>
         </div>
       )}
     </section>

@@ -37,7 +37,7 @@ export function PlayingSection({
   const field = swing === null ? null : <SwingField swing={swing} onSwing={onSwing} />
   if (Children.toArray(children).length === 0) return field
   return (
-    <Group surface="bare" title={t('playing')} className="gap-5">
+    <Group surface="bare" title={t('playing')}>
       {field}
       {children}
     </Group>

@@ -283,7 +283,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
             />
             <Button
               tone="outline"
-              className="h-auto min-h-11 min-w-0 shrink px-4 py-1.5 whitespace-normal"
+              wraps
               render={
                 <Link
                   to="/practice/progressions/line"

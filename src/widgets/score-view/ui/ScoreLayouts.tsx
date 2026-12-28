@@ -58,7 +58,6 @@ function Beside({
           label={t('parts.closeBeside')}
           icon={X}
           onClick={() => layouts.onBeside(undefined)}
-          className="size-10 pointer-coarse:size-11"
         />
       </header>
       <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>

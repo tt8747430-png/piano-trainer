@@ -97,7 +97,7 @@ export function TrainerRunView({
           total={asked}
           label={t('progress', { n: trainer.number, total: asked })}
           said={t('progress', { n: trainer.number, total: asked })}
-          className="-mt-2 short-window:mt-0 h-2 min-h-2 flex-none"
+          className="-mt-2 short-window:mt-0 flex-none"
         />
       ) : null}
       <TrainerBoard trainer={trainer} asks={asks} />

@@ -260,12 +260,7 @@ export function ChordDialog({
                 icon={Trash2}
                 onClick={onRemove}
               />
-              <Button
-                tone="quiet"
-                icon={Copy}
-                className="min-w-0 flex-auto px-3"
-                onClick={onDuplicate}
-              >
+              <Button tone="quiet" icon={Copy} className="min-w-0 flex-auto" onClick={onDuplicate}>
                 <span className="truncate">{t('chordPlayer.chord.duplicate')}</span>
               </Button>
               <PlayButton

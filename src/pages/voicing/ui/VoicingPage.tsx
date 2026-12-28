@@ -152,9 +152,7 @@ function Drill({
       </ol>
       {drill.done ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Button className="h-12.5 rounded-control px-5 font-semibold" onClick={onAgain}>
-            {t('voicings.drill.again')}
-          </Button>
+          <Button onClick={onAgain}>{t('voicings.drill.again')}</Button>
           <Link
             to="/practice/chords/voicings"
             className="inline-flex min-h-11 items-center px-2 font-semibold text-link"

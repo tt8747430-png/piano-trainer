@@ -51,12 +51,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
   const spell = useNoteSpelling()
   const [shown, setShown] = useState(false)
   return (
-    <Button
-      tone="link"
-      className="min-h-11 px-2 text-sm font-semibold"
-      aria-expanded={shown}
-      onClick={() => setShown((was) => !was)}
-    >
+    <Button tone="link" aria-expanded={shown} onClick={() => setShown((was) => !was)}>
       {shown
         ? t('hintNotes', { notes: tones.map((tone) => spell(tone.note)).join(' ') })
         : t('hint')}

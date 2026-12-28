@@ -140,7 +140,7 @@ export function TranslationRow({
                 ),
               )}
             </p>
-            <Button tone="link" className="-ms-2 mt-1 h-10 self-start px-2" onClick={onKeep}>
+            <Button tone="link" className="self-start" onClick={onKeep}>
               {t('texts.keep')}
             </Button>
           </div>
@@ -177,7 +177,6 @@ export function TranslationRow({
               <Button
                 tone="quiet"
                 key={mark.n}
-                className="h-9 gap-1.5 px-3 text-sm font-semibold"
                 onClick={() => {
                   const element = field.current
                   const from = element?.selectionStart ?? text.length

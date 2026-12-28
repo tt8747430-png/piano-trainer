@@ -103,11 +103,7 @@ function ProblemStrip({
             {words(problem)}
           </span>
           {problem.line === null ? null : (
-            <Button
-              tone="link"
-              className="h-10 shrink-0 px-3 text-sm"
-              onClick={() => onGo(problem.line ?? 1)}
-            >
+            <Button tone="link" className="shrink-0" onClick={() => onGo(problem.line ?? 1)}>
               {t('texts.goTo')}
             </Button>
           )}

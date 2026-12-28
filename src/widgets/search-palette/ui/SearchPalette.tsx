@@ -176,7 +176,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
           <section className="flex flex-col gap-1 px-3">
             <div className="flex items-center justify-between">
               <p className="section-label">{t('recent')}</p>
-              <Button tone="link" className="px-0" onClick={() => forgetSearches(views)}>
+              <Button tone="link" onClick={() => forgetSearches(views)}>
                 {t('clearRecent')}
               </Button>
             </div>

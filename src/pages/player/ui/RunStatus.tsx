@@ -29,13 +29,7 @@ export function RunStatus({
       </div>
       {place === null ? null : (
         <div className="flex">
-          <ProgressBar
-            done={place.done}
-            total={place.of}
-            label={where}
-            said={where}
-            className="h-1 min-h-1"
-          />
+          <ProgressBar done={place.done} total={place.of} label={where} said={where} />
         </div>
       )}
       {children}

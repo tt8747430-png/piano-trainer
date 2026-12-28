@@ -21,6 +21,7 @@ export function Buttons() {
           <Button tone="ghost">{t('words.cancel')}</Button>
           <Button tone="link">{t('words.show')}</Button>
           <Button tone="destructive">{t('words.delete')}</Button>
+          <Button tone="destructive-ghost">{t('words.delete')}</Button>
         </Show>
         <Show title={t('shows.icon')}>
           <Button icon={Plus}>{t('words.add')}</Button>
@@ -39,6 +40,13 @@ export function Buttons() {
         </Show>
         <Show wide title={t('shows.wide')}>
           <Button wide>{t('words.save')}</Button>
+        </Show>
+        <Show title={t('shows.wraps')}>
+          <div className="w-44">
+            <Button wraps tone="outline">
+              {t('words.offlineDetail')}
+            </Button>
+          </div>
         </Show>
         <Live<boolean> start title={t('shows.stays')}>
           {(pressed, set) => (

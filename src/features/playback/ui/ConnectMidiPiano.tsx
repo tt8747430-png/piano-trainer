@@ -44,7 +44,8 @@ export function ConnectMidiPiano() {
           tone="outline"
           onClick={() => turn(true)}
           waiting={connection.kind === 'connecting'}
-          className="h-auto min-h-11 max-w-full self-start py-2 whitespace-normal"
+          wraps
+          className="self-start"
         >
           {connection.kind === 'connecting'
             ? t('midi.connecting')

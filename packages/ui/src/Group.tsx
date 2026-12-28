@@ -131,7 +131,7 @@ export function Group({
     </p>
   ) : null
   const rest = more ? (
-    <Button tone="link" className="self-start px-1 tabular-nums" onClick={more.onClick}>
+    <Button tone="link" className="self-start tabular-nums" onClick={more.onClick}>
       {more.label}
       <ChevronRight aria-hidden />
     </Button>

@@ -126,7 +126,7 @@ function ShareRow({
           label={label}
           said={t('practice.share', { percent: said(value) })}
           tone={solid ? 'ink' : 'soft'}
-          className="h-2 min-h-2 max-w-40"
+          className="max-w-40"
         />
         <span className="w-12 text-end text-muted-foreground tabular-nums">{said(value)}</span>
       </dd>
@@ -165,7 +165,7 @@ function StepLink({
     <div className="p-3">
       <Button
         tone="outline"
-        className="min-h-11 w-full"
+        className="w-full"
         icon={step.kind === 'loop' ? Repeat : Gauge}
         render={
           <Link

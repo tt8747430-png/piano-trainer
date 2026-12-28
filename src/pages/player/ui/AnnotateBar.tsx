@@ -86,12 +86,7 @@ export function AnnotateBar({
               ? FINGERS.map((value): Choice => [value, { at, staff, kind, value }])
               : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
             ).map(([value, made]) => (
-              <Button
-                tone="outline"
-                key={value}
-                className="min-w-11 rounded-control"
-                onClick={() => mark(made)}
-              >
+              <Button tone="outline" key={value} className="min-w-11" onClick={() => mark(made)}>
                 {value}
               </Button>
             ))}

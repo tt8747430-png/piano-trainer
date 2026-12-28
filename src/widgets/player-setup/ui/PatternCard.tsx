@@ -75,7 +75,7 @@ export function PatternCard() {
       ? figureBook().rh.get(pattern.rh)
       : null
   return (
-    <Group surface="bare" title={t('accompaniment')} className="gap-5">
+    <Group surface="bare" title={t('accompaniment')}>
       <section aria-label={t('pattern')}>
         <LabelledControl label={t('pattern')} info={t('patternAbout')}>
           <Group>

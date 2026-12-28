@@ -225,12 +225,7 @@ export function PublicSongPage() {
     </>
   )
   const report = (
-    <Button
-      tone="ghost"
-      icon={Flag}
-      className="self-start text-muted-foreground"
-      onClick={() => setReporting(true)}
-    >
+    <Button tone="ghost" icon={Flag} className="self-start" onClick={() => setReporting(true)}>
       {t(reading.kind === 'song' ? 'public.reportSong' : 'public.reportPattern')}
     </Button>
   )

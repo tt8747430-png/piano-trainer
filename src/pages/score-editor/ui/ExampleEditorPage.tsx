@@ -119,7 +119,7 @@ function ExampleScore({
     <ScoreEditor
       target={target}
       done={
-        <Button tone="ghost" className="px-4 font-semibold" onClick={back}>
+        <Button tone="ghost" onClick={back}>
           {tc('editMode.done')}
         </Button>
       }

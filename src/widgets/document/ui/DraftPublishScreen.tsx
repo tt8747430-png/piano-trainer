@@ -111,7 +111,7 @@ export function DraftPublishScreen<T>({
             {preview}
           </Group>
           {published ? (
-            <Group surface="bare" title={t('publishPage.link')} className="gap-3">
+            <Group surface="bare" title={t('publishPage.link')}>
               <div className="flex min-h-14 items-center gap-2 rounded-control bg-muted pe-2 ps-4">
                 <span className="min-w-0 flex-1 truncate text-muted-foreground select-text">
                   {url}
@@ -156,8 +156,7 @@ export function DraftPublishScreen<T>({
             {published && removable ? (
               <Button
                 size="large"
-                tone="outline"
-                className="text-destructive"
+                tone="destructive-ghost"
                 disabled={busy}
                 onClick={() => setAsked('unpublish')}
               >

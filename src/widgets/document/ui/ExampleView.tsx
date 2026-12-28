@@ -438,7 +438,6 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
             <Button
               tone="ghost"
               icon={SlidersHorizontal}
-              className="px-3"
               aria-expanded={open}
               aria-controls={open ? panelId : undefined}
               onClick={() => setOpened(!open)}
@@ -467,10 +466,9 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
             .map((action) => (
               <Button
                 key={action.key}
-                tone="ghost"
+                tone={action.destructive ? 'destructive-ghost' : 'ghost'}
                 icon={action.key === 'duplicate' ? Copy : Trash2}
                 label={action.label}
-                className={action.destructive ? 'text-destructive' : undefined}
                 onClick={action.onSelect}
               />
             ))}

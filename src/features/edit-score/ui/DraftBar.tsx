@@ -111,12 +111,12 @@ export function DraftActions({
         ]}
       />
       {toPublish ? (
-        <Button className="shrink-0 px-4" render={toPublish.link}>
+        <Button className="shrink-0" render={toPublish.link}>
           {t('original.publish')}
         </Button>
       ) : (
         <Button
-          className="shrink-0 px-4"
+          className="shrink-0"
           disabled={!draft.drafted}
           waiting={busy}
           onClick={() => setAsked('publish')}
@@ -189,7 +189,7 @@ export function PublishDraftButton({
   return (
     <Button
       tone="outline"
-      className="shrink-0 px-4"
+      className="shrink-0"
       disabled={!draft.drafted}
       waiting={busy}
       onClick={() => void publish()}

@@ -145,7 +145,7 @@ export function JamPlayerPage() {
           dismiss="close"
           footer={
             laptop ? null : (
-              <Button className="h-13 w-full text-lg" onClick={start} size="large">
+              <Button className="w-full" onClick={start} size="large">
                 {t('player:run.start')}
               </Button>
             )

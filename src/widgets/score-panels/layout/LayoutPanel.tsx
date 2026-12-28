@@ -485,11 +485,7 @@ function CustomFields({
           </label>
         ))}
       </div>
-      <Button
-        tone="ghost"
-        className="-ms-3 self-start text-destructive-text hover:text-destructive-text"
-        onClick={remove}
-      >
+      <Button tone="destructive-ghost" className="-ms-4 self-start" onClick={remove}>
         {t('layout.custom.delete')}
       </Button>
     </div>

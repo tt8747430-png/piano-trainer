@@ -74,11 +74,11 @@ export function LibrarySheet({
   }
   const body = (
     <div className="flex flex-col gap-6">
-      <Group surface="bare" title={t('chordPlayer.savedSheets')} className="gap-1">
+      <Group surface="bare" title={t('chordPlayer.savedSheets')}>
         {sheets.length === 0 ? (
           <>
             <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneSaved')}</p>
-            <Button tone="link" onClick={onSaveAs} className="self-start px-0">
+            <Button tone="link" onClick={onSaveAs} className="self-start">
               {t('chordPlayer.saveAs')}
             </Button>
           </>
@@ -133,7 +133,7 @@ export function LibrarySheet({
           </Group>
         )}
       </Group>
-      <Group surface="bare" title={t('chordPlayer.songs')} className="gap-3">
+      <Group surface="bare" title={t('chordPlayer.songs')}>
         <Choice
           look="chips"
           label={t('chordPlayer.songs')}
@@ -158,7 +158,7 @@ export function LibrarySheet({
           ))}
         </Group>
       </Group>
-      <Group surface="bare" title={t('chordPlayer.progressions')} className="gap-3">
+      <Group surface="bare" title={t('chordPlayer.progressions')}>
         <Choice
           look="chips"
           label={t('chordPlayer.progressions')}
