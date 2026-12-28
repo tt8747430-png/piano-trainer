@@ -5,6 +5,7 @@ import { useFirstMidiSession, useTrackAchievements } from '@/features/progress'
 import { ShortcutsHelp } from '@/features/shortcuts-help'
 import {
   startFocusReveal,
+  startFocusRing,
   dropStrayPresses,
   startKeyboardReveal,
   startKeyboardViewport,
@@ -46,7 +47,9 @@ export function RootLayout() {
     const stopRevealing = startKeyboardReveal()
     const stopDropping = dropStrayPresses(window)
     const stopFocusReveal = startFocusReveal()
+    const stopFocusRing = startFocusRing()
     return () => {
+      stopFocusRing()
       stopFocusReveal()
       stopRevealing()
       stopDropping()

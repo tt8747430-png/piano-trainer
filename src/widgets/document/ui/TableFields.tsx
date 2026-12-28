@@ -48,7 +48,7 @@ export function TableFields({
                       aria-label={t('edit.doc.table.cell', { row: r + 1, column: c + 1 })}
                       placeholder={r === 0 ? t('edit.doc.table.head') : undefined}
                       value={cell[locale]}
-                      className="min-h-11 resize-none rounded-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus-visible:-outline-offset-2 md:text-base dark:bg-transparent"
+                      className="min-h-11 resize-none rounded-none border-0 bg-transparent px-3 py-2.5 text-base shadow-none focus:bg-chosen focus:inset-ring-0 md:text-base dark:bg-transparent"
                       onKeyDown={(event) => {
                         if (event.key === 'Enter') event.preventDefault()
                       }}

@@ -59,15 +59,15 @@ export function NotesExample({
   }, [line, score, width])
   return (
     <figure ref={space} className="mt-2 flex w-full flex-col gap-1">
-      <div className="relative z-30 flex min-h-11 items-center gap-2">
-        <figcaption className="flex-1 text-lg font-semibold text-balance [word-spacing:0.2em]">
-          {played.map(spell).join(' ')}
-        </figcaption>
+      <div className="flex min-h-11 items-center gap-3">
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'line'}
           onPlay={() => playback.toggle('line', () => runSounds(line, LINE_TEMPO))}
         />
+        <figcaption className="text-lg font-semibold text-balance [word-spacing:0.2em]">
+          {played.map(spell).join(' ')}
+        </figcaption>
       </div>
       {rows.map((row) => (
         <ShrinkToFit key={row.from}>

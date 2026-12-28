@@ -1,6 +1,6 @@
 export { cn } from './cn'
 export { dataHook, type DataHook } from './data-hook'
-export { BAR_HOOK, GRIP_HOOK, SLOT_HOOK } from './dom-hooks'
+export { BAR_HOOK, GRIP_HOOK, POINTER_HOOK, SLOT_HOOK } from './dom-hooks'
 export { closestOf, elementIn, elementsIn } from './elements'
 export { almostMatchesQuery, foldText, matchesQuery, queryMatcher, WORD_BREAK } from './fold-text'
 export { followPointer } from './follow-pointer'

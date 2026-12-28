@@ -230,10 +230,23 @@
   html {
     scrollbar-color: var(--color-border) transparent;
   }
+  :root {
+    --focus-ring: var(--ring);
+  }
+  :root[data-pointer] {
+    --focus-ring: transparent;
+  }
   :focus-visible {
-    outline: 3px solid var(--color-ring);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
     scroll-margin: 5px;
+  }
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
+    textarea,
+    [contenteditable]
+  ):focus-visible {
+    outline: none;
   }
   html:has([data-slot='screen-bar']) {
     --head-room: calc(--spacing(18) + max(--spacing(4), env(safe-area-inset-top)));

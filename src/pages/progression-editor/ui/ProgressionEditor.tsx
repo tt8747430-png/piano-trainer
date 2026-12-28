@@ -108,7 +108,7 @@ function LineRow({
   onChange: (line: string) => void
 }) {
   return (
-    <label className="flex min-h-12 items-center gap-3 rounded-control ps-4 pe-4 text-base has-[input:focus-visible]:outline-3 has-[input:focus-visible]:-outline-offset-3 has-[input:focus-visible]:outline-ring">
+    <label className="flex min-h-12 items-center gap-3 rounded-control ps-4 pe-4 text-base has-[input:focus]:bg-muted">
       <span className="shrink-0">{label}</span>
       <input
         value={value}

@@ -1,5 +1,12 @@
 import { LazyScoreView, type ShownKeys } from '@piano/ui/music'
-import { useEffectEvent, useLayoutEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlayHandle } from '@/shared/api/audio'
 import { printedSymbol, type Tick } from '@piano/music'
@@ -23,6 +30,23 @@ const BAND_INSET = 4
 const NOTE_STOP_HOOK = dataHook<number>('note')
 const BAR_BAND = { normal: 24, large: 36 } as const
 const SIGN_RISE = 8
+
+interface Edges {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+function headsBox(heads: readonly Edges[]): Edges | null {
+  if (heads.length === 0) return null
+  return {
+    left: Math.min(...heads.map((head) => head.left)),
+    right: Math.max(...heads.map((head) => head.right)),
+    top: Math.min(...heads.map((head) => head.top)),
+    bottom: Math.max(...heads.map((head) => head.bottom)),
+  }
+}
 
 function LineWidth({ px, onWidth }: { px: number; onWidth: (px: number) => void }) {
   const report = useEffectEvent(onWidth)
@@ -80,6 +104,7 @@ export function TappableStaff({
   const band = BAR_BAND[useMediaQuery(LARGE_TEXT) ? 'large' : 'normal']
   const [stop, setStop] = useState<Tick | null>(null)
   const [room, setRoom] = useState(0)
+  const [over, setOver] = useState<{ from: Tick; to: Tick } | null>(null)
   const bars = useMemo(
     () =>
       music.bars.map((bar, i) => ({
@@ -108,6 +133,12 @@ export function TappableStaff({
     onShow?.(shown ?? notesShown(heard))
     playback.toggle(id, () => runSounds(heard, tempo))
   }
+  const pointsAt = (from: Tick, to: Tick) => ({
+    onPointerEnter: (event: PointerEvent<HTMLButtonElement>) => {
+      if (event.pointerType === 'mouse') setOver({ from, to })
+    },
+    onPointerLeave: () => setOver(null),
+  })
   const playingTick = playback.playing?.startsWith('note:')
     ? Number(playback.playing.slice('note:'.length))
     : null
@@ -138,7 +169,7 @@ export function TappableStaff({
         {...(fingers === undefined ? {} : { fingers })}
         selected={
           marked === null
-            ? undefined
+            ? (over ?? undefined)
             : { staff: staff ?? staffAt(music, marked), from: marked, to: marked + 1 }
         }
       >
@@ -214,8 +245,9 @@ export function TappableStaff({
                         }
                         aria-pressed={playback.playing === id}
                         onClick={() => play(id, bar.from, bar.to, barShown?.(i))}
+                        {...pointsAt(bar.from, bar.to)}
                         className={cn(
-                          "absolute z-20 flex items-start rounded-control px-1 choice pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px/var(--fit,1))] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
+                          "absolute z-20 flex items-start rounded-control px-1 transition-colors duration-quick ease-out hover:text-link hover:duration-0 aria-pressed:text-link pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px/var(--fit,1))] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
                           bar.symbol
                             ? 'font-score text-sm font-semibold text-foreground'
                             : 'text-xs font-semibold text-muted-foreground tabular-nums',
@@ -248,6 +280,9 @@ export function TappableStaff({
               {onsets.map((column) => {
                 const id = `note:${column.tick}`
                 const next = ticks[ticks.indexOf(column.tick) + 1]
+                const box = headsBox(
+                  (layout.heads ?? []).filter((head) => head.tick === column.tick),
+                )
                 return (
                   <button
                     key={id}
@@ -259,14 +294,28 @@ export function TappableStaff({
                     aria-label={t('playNotes', { notes: namesAt(music, column.tick, spell) })}
                     aria-pressed={playback.playing === id}
                     onClick={() => play(id, column.tick, next ?? Number.POSITIVE_INFINITY)}
-                    className="absolute z-20 rounded-control transition-colors hover:bg-foreground/8"
+                    {...pointsAt(column.tick, column.tick + 1)}
+                    className="group absolute z-20 focus-visible:outline-none"
                     style={{
                       left: column.left,
                       width: column.width,
                       top: lines.top - REACH,
                       height: lines.bottom - lines.top + 2 * REACH,
                     }}
-                  />
+                  >
+                    {box ? (
+                      <span
+                        aria-hidden
+                        className="pointer-events-none absolute rounded-inner group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-(--focus-ring)"
+                        style={{
+                          left: box.left - column.left,
+                          top: box.top - (lines.top - REACH),
+                          width: box.right - box.left,
+                          height: box.bottom - box.top,
+                        }}
+                      />
+                    ) : null}
+                  </button>
                 )
               })}
             </>
