@@ -1,4 +1,4 @@
-import { expect, it, vi } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -8,7 +8,11 @@ import { PracticeTable } from './PracticeTable'
 
 await allLocalesReady()
 
+const { innerWidth, innerHeight } = window
+afterEach(() => page.viewport(innerWidth, innerHeight))
+
 it('sorts by a heading, and goes back to the folders on the heading already sorting', async () => {
+  await page.viewport(1280, 800)
   const onSort = vi.fn()
   await render(
     <SettingsStoreProvider store={createSettingsStore()}>

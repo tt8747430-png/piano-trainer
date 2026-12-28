@@ -160,7 +160,7 @@ function Article({ page }: { page: DesignPageId }) {
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
         </p>
         {importLine ? (
-          <div className="mt-3 rounded-control border border-border bg-background">
+          <div className="mt-3 rounded-control border border-border bg-card">
             <CodeBlock code={importLine} />
           </div>
         ) : null}
