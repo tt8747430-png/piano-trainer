@@ -44,7 +44,6 @@ function VelocityField() {
       <Slider
         layout="beside"
         label={t('velocity.label')}
-        start={t('velocity.label')}
         end={velocity ?? t('velocity.usual')}
         min={NOTE_VELOCITY.min}
         max={NOTE_VELOCITY.max}

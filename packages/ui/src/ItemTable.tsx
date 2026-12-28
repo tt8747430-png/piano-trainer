@@ -210,7 +210,6 @@ function GroupName({
     <button
       type="button"
       aria-expanded={fold.open}
-      data-panel-open={fold.open ? '' : undefined}
       onClick={() => fold.toggle()}
       className="flex min-h-11 items-center gap-2 rounded-control"
     >

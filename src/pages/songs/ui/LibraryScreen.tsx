@@ -22,7 +22,7 @@ import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
 import { SongLibraryEmpty } from './SongLibraryEmpty'
 import { LibraryHeader } from './LibraryHeader'
-import { SongLibrarySearch } from './SongLibrarySearch'
+import { SearchEverywhere, SongLibrarySearch } from './SongLibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
 import { SongLibraryTable } from './SongLibraryTable'
 import { NewActions } from './NewActions'
@@ -91,16 +91,17 @@ export function LibraryScreen({
     : all === 'favourites'
       ? t('places.favourites')
       : t('all.title')
-  const searchAt = (at: 'row' | 'bar' | 'under') =>
-    empty && !view.filtering ? null : (
-      <SongLibrarySearch
-        at={at}
-        filter={filter}
-        page={page}
-        screen={screen}
-        label={playlist ? t('playlist.search') : undefined}
-      />
-    )
+  const searches = !empty || view.filtering
+  const search = searches ? (
+    <SongLibrarySearch
+      filter={filter}
+      page={page}
+      screen={screen}
+      label={playlist ? t('playlist.search') : undefined}
+    />
+  ) : null
+  const everywhere =
+    searches && filter.q.trim() !== '' ? <SearchEverywhere query={filter.q} /> : null
   const count = empty ? null : (
     <div className="flex flex-wrap items-center justify-between gap-x-3">
       <span className="text-sm font-semibold text-muted-foreground tabular-nums">
@@ -119,7 +120,7 @@ export function LibraryScreen({
         page={page}
         playlist={playlist}
         all={all}
-        search={laptop ? searchAt('bar') : undefined}
+        search={laptop ? search : undefined}
         create={create}
         count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
         edit={
@@ -143,10 +144,13 @@ export function LibraryScreen({
         </div>
       ) : null}
       {laptop ? (
-        searchAt('under')
+        everywhere
       ) : (
         <>
-          <div className="-mt-2">{searchAt('row')}</div>
+          <div className="-mt-2 flex flex-col gap-3">
+            {search}
+            {everywhere}
+          </div>
           {count}
         </>
       )}

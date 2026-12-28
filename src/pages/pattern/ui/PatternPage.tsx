@@ -243,7 +243,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
             key: each.id ?? 'c',
             heading: t('patterns.playOver'),
             label: each.label,
-            checked: overId === each.id,
+            chosen: overId === each.id,
             onSelect: () => setOverId(each.id),
           })),
         }}

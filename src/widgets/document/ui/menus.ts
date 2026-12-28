@@ -127,7 +127,7 @@ export function turnActions(editor: Editor, index: number, t: TFunction<'learn'>
     heading: t('edit.doc.turnInto'),
     label: t(`edit.doc.turn.${into}`),
     icon: TURN_ICONS[into],
-    checked: into === is,
+    chosen: into === is,
     onSelect: () => turnInto(editor, index, into),
   }))
 }

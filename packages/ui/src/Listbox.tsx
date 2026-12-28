@@ -1,51 +1,120 @@
 import { Check } from 'lucide-react'
-import { useId, useRef, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { matchesQuery } from './lib/fold-text'
 import { MENU_LABEL, MENU_ROW, MENU_ROW_FACE, MENU_TICK } from './lib/menu-look'
 import { useListboxKeys } from './lib/use-listbox-keys'
+import {
+  optionName,
+  optionsIn,
+  type Option,
+  type OptionGroup,
+  type OptionSet,
+  type OptionValue,
+} from './option'
+import { SearchBox } from './SearchBox'
 
-interface ListboxOption {
-  readonly key: string
-  readonly selected: boolean
-  readonly disabled?: boolean
-  readonly name?: string | undefined
-  readonly content: ReactNode
-  onChoose(): void
+const LONG = 24
+
+type ListboxProps<V extends OptionValue> = OptionSet<V> & {
+  readonly label: string
+  readonly searched?: boolean
+} & (
+    | {
+        readonly multiple?: false
+        readonly value: V | null
+        readonly onChange: (value: V) => void
+      }
+    | {
+        readonly multiple: true
+        readonly value: readonly V[]
+        readonly onChange: (value: V[]) => void
+      }
+  )
+
+const LONGEST_SYMBOL = 10
+const SYMBOL_WIDTH = 0.85
+
+function symbolColumn<V extends OptionValue>(options: readonly Option<V>[]): number {
+  const longest = Math.max(0, ...options.map((o) => (o.detail ? o.label.length : 0)))
+  return longest <= LONGEST_SYMBOL ? longest : 0
 }
 
-interface ListboxGroup {
-  readonly label?: string
-  readonly options: readonly ListboxOption[]
-}
-
-export function Listbox({
-  label,
-  groups,
-  multiple = false,
+function OptionFace<V extends OptionValue>({
+  option,
+  column,
 }: {
-  label: string
-  groups: readonly ListboxGroup[]
-  multiple?: boolean
-}) {
+  option: Option<V>
+  column: number
+}): ReactNode {
+  if (option.face !== undefined) return option.face
+  const inColumn = option.detail !== undefined && column > 0
+  return (
+    <span className="flex min-w-0 items-center gap-2 large-text:flex-wrap large-text:gap-y-0">
+      {option.icon}
+      <span
+        className={cn(
+          'min-w-0 wrap-break-word large-text:hyphens-long-words',
+          inColumn && 'shrink-0 large-text:shrink',
+        )}
+        style={inColumn ? { minWidth: `${column * SYMBOL_WIDTH}ch` } : undefined}
+      >
+        {option.label}
+      </span>
+      {option.detail ? (
+        <span className="min-w-0 leading-snug wrap-break-word text-muted-foreground">
+          {option.detail}
+        </span>
+      ) : null}
+    </span>
+  )
+}
+
+export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
+  const { label, searched = false } = props
+  const { t } = useTranslation('common')
   const id = useId()
   const list = useRef<HTMLDivElement>(null)
   const keys = useListboxKeys(list)
+  const [query, setQuery] = useState('')
 
-  const choose = (option: ListboxOption) => {
-    if (!option.disabled) option.onChoose()
+  const groups: readonly OptionGroup<V>[] = props.groups ?? [{ options: props.options }]
+  const all = optionsIn(props)
+  const searches = searched && all.length >= LONG
+  const shown = groups
+    .map((group) => ({
+      ...group,
+      options: searches
+        ? group.options.filter(({ label: name, title = '', detail = '' }) =>
+            matchesQuery([name, title, detail], query),
+          )
+        : group.options,
+    }))
+    .filter((group) => group.options.length > 0)
+  const column = symbolColumn(shown.flatMap((group) => group.options))
+
+  const isChosen = (value: V) =>
+    props.multiple ? props.value.includes(value) : value === props.value
+  const choose = (option: Option<V>) => {
+    if (option.reason !== undefined) return
+    if (!props.multiple) return props.onChange(option.value)
+    props.onChange(
+      all.map(({ value }) => value).filter((value) => isChosen(value) !== (value === option.value)),
+    )
   }
 
-  return (
+  const rows = (
     <div
       ref={list}
       role="listbox"
       aria-label={label}
-      aria-multiselectable={multiple ? true : undefined}
+      aria-multiselectable={props.multiple ? true : undefined}
       onKeyDown={keys.onKeyDown}
       onFocus={keys.onFocus}
       className="flex flex-col"
     >
-      {groups.map((group, g) => (
+      {shown.map((group, g) => (
         <div
           key={group.label ?? g}
           role="group"
@@ -57,30 +126,58 @@ export function Listbox({
               {group.label}
             </p>
           ) : null}
-          {group.options.map((option) => (
-            <div
-              key={option.key}
-              role="option"
-              aria-label={option.name}
-              aria-selected={option.selected}
-              aria-disabled={option.disabled ? true : undefined}
-              onClick={() => choose(option)}
-              onKeyDown={(event) => {
-                if (event.key !== 'Enter' && event.key !== ' ') return
-                event.preventDefault()
-                choose(option)
-              }}
-              className={cn(
-                MENU_ROW,
-                'aria-selected:bg-chosen aria-selected:text-chosen-foreground',
-              )}
-            >
-              <span className={MENU_ROW_FACE}>{option.content}</span>
-              <Check aria-hidden className={cn(MENU_TICK, !option.selected && 'invisible')} />
-            </div>
-          ))}
+          {group.options.map((option, at) => {
+            const { reason } = option
+            const why = `${id}-${g}-${at}-why`
+            const selected = isChosen(option.value)
+            return (
+              <div
+                key={String(option.value)}
+                role="option"
+                aria-label={optionName(option) ?? (reason === undefined ? undefined : option.label)}
+                aria-describedby={reason === undefined ? undefined : why}
+                aria-selected={selected}
+                aria-disabled={reason === undefined ? undefined : true}
+                onClick={() => choose(option)}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  event.preventDefault()
+                  choose(option)
+                }}
+                className={cn(
+                  MENU_ROW,
+                  'aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-disabled:opacity-100',
+                )}
+              >
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn(MENU_ROW_FACE, reason !== undefined && 'opacity-50')}>
+                    <OptionFace option={option} column={column} />
+                  </span>
+                  {reason === undefined ? null : (
+                    <span id={why} className="text-sm text-pretty text-muted-foreground">
+                      {reason}
+                    </span>
+                  )}
+                </span>
+                <Check aria-hidden className={cn(MENU_TICK, !selected && 'invisible')} />
+              </div>
+            )
+          })}
         </div>
       ))}
+    </div>
+  )
+  if (!searches) return rows
+  return (
+    <div className="flex flex-col gap-3">
+      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} />
+      {shown.length > 0 ? (
+        rows
+      ) : (
+        <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
+          {t('picker.none', { query: query.trim() })}
+        </p>
+      )}
     </div>
   )
 }

@@ -1,18 +1,16 @@
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch, useSearchPalette } from '@/shared/lib'
-import { Button, FilteredSearch, filterOf } from '@piano/ui'
+import { Button, filterOf, SearchBox } from '@piano/ui'
 import type { SongsFilter } from '../model/songs-filter'
 import type { LibraryPage } from '../model/use-library-page'
 
 export function SongLibrarySearch({
-  at,
   filter,
   page,
   screen,
   label,
 }: {
-  at: 'row' | 'bar' | 'under'
   filter: SongsFilter
   page: LibraryPage
   screen: string
@@ -27,40 +25,31 @@ export function SongLibrarySearch({
       ? view.keys
       : [...view.keys, { key: chosen, count: 0 }]
   return (
-    <FilteredSearch
-      at={at}
-      search={{
-        value: filter.q,
-        onChange: (q) => set({ q }),
-        label: label ?? t('all.search'),
-        hint: label ?? t('all.search'),
-        screen,
-      }}
-      filters={
+    <SearchBox
+      value={filter.q}
+      onChange={(q) => set({ q })}
+      label={label ?? t('all.search')}
+      screen={screen}
+      filter={
         keys.length === 0
-          ? []
-          : [
-              filterOf({
-                id: 'key',
-                title: t('music:key.label'),
-                value: chosen,
-                any: 'any',
-                options: [
-                  { value: 'any', label: t('filter.anyKey') },
-                  ...keys.map(({ key, count }) => ({ value: key, label: keyName(key), count })),
-                ],
-                onChange: (key) => set({ key }),
-              }),
-            ]
+          ? undefined
+          : filterOf({
+              id: 'key',
+              title: t('music:key.label'),
+              value: chosen,
+              any: 'any',
+              options: [
+                { value: 'any', label: t('filter.anyKey') },
+                ...keys.map(({ key, count }) => ({ value: key, label: keyName(key), count })),
+              ],
+              onChange: (key) => set({ key }),
+            })
       }
-      onClear={() => set({ key: 'any' })}
-    >
-      {filter.q.trim() === '' ? null : <SearchEverywhere query={filter.q} />}
-    </FilteredSearch>
+    />
   )
 }
 
-function SearchEverywhere({ query }: { query: string }) {
+export function SearchEverywhere({ query }: { query: string }) {
   const { t } = useTranslation('search')
   const palette = useSearchPalette()
   return (

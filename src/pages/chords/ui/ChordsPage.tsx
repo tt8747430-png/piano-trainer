@@ -130,7 +130,7 @@ export function ChordsPage() {
     (voicing) => ({
       key: voicing,
       label: voicingName(voicing),
-      checked: chord.voicing === voicing,
+      chosen: chord.voicing === voicing,
       onSelect: () => change({ voicing }),
     }),
   )
@@ -138,7 +138,7 @@ export function ChordsPage() {
     ...(['chord', 'arpeggio'] as const).map((each) => ({
       key: each,
       label: t(`practice:chords.playAs.${each === 'chord' ? 'block' : 'arpeggio'}`),
-      checked: playAs === each,
+      chosen: playAs === each,
       onSelect: () => setPlayAs(each),
     })),
     ...(several
@@ -149,14 +149,14 @@ export function ChordsPage() {
             label: t('practice:chords.playAs.inOrder', {
               count: chordSteps(chord).length,
             }),
-            checked: !only,
+            chosen: !only,
             onSelect: () => setOnly(false),
           },
           {
             key: 'one',
             group: 'order',
             label: t('practice:chords.playAs.only', { chord: printedSymbol(symbol) }),
-            checked: only,
+            chosen: only,
             onSelect: () => setOnly(true),
           },
         ]
@@ -165,7 +165,7 @@ export function ChordsPage() {
   const handWays = HANDS.map((each) => ({
     key: each,
     label: t(`common:hands.${each}`),
-    checked: handsShown === each,
+    chosen: handsShown === each,
     onSelect: () => change({ hands: each }),
   }))
   const playLabel = t(

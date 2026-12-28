@@ -125,7 +125,7 @@ function ProgressionEditorSettings({
             />
           </Group>
           {shipsWithApp(progression.id) ? null : (
-            <Group tone="destructive" className="mt-4">
+            <Group className="mt-4">
               <Row
                 tone="destructive"
                 title={t('editor:remove.delete')}

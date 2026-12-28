@@ -1,7 +1,6 @@
 export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   Avatar: ['picture'],
   Group: ['label', 'value', 'loadingRows', 'action'],
-  Picker: ['spoken', 'none'],
   PlayButton: ['title'],
   Rail: ['value'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
@@ -12,6 +11,7 @@ export const ONLY_WITH: Readonly<
   Record<string, Readonly<Record<string, readonly [prop: string, value: unknown]>>>
 > = {
   Choice: { columns: ['look', 'tiles'] },
+  Slider: { labelHidden: ['layout', 'beside'] },
 }
 
 interface Range {

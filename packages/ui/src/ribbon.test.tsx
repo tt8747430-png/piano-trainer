@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-react'
 import { Ribbon } from './Ribbon'
 import '@/styles/index.css'
 
+const nothing = () => undefined
 const LISTS = ['Steps', 'Bulleted list', 'Subheading']
 
 function drawn(width: number, onSelect = vi.fn<(name: string) => void>()) {
@@ -47,4 +48,37 @@ it('folds a group into a menu when the line is too long', async () => {
   await page.getByRole('button', { name: 'Paragraph' }).click()
   await page.getByRole('menuitem', { name: 'Steps' }).click()
   expect(onSelect).toHaveBeenCalledWith('Steps')
+})
+
+it('says a tool is on or off only when it can be, and leaves out a hidden one', async () => {
+  await render(
+    <Ribbon
+      label="Lesson"
+      value="home"
+      onChange={() => undefined}
+      tabs={[
+        {
+          key: 'home',
+          label: 'Home',
+          groups: [
+            {
+              label: 'Bars',
+              actions: [
+                { key: 'copy', label: 'Copy', onSelect: nothing },
+                { key: 'loop', label: 'Loop', checked: false, onSelect: nothing },
+                { key: 'paste', label: 'Paste', hidden: true, onSelect: nothing },
+              ],
+            },
+          ],
+        },
+      ]}
+    />,
+  )
+  await expect
+    .element(page.getByRole('button', { name: 'Copy' }))
+    .not.toHaveAttribute('aria-pressed')
+  await expect
+    .element(page.getByRole('button', { name: 'Loop' }))
+    .toHaveAttribute('aria-pressed', 'false')
+  await expect.element(page.getByRole('button', { name: 'Paste' })).not.toBeInTheDocument()
 })

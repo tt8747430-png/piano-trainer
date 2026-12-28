@@ -23,7 +23,16 @@ import {
   PRACTICE_SORTS,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, Group, Row, ReservedHeight, Button, FilteredSearch, filterOf } from '@piano/ui'
+import {
+  Choice,
+  Group,
+  Row,
+  ReservedHeight,
+  Button,
+  FilterRow,
+  filterOf,
+  SearchBox,
+} from '@piano/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -93,13 +102,12 @@ export function PatternPage({
   }
   return (
     <div ref={page} className="flex flex-col gap-3">
-      <FilteredSearch
-        at="row"
-        search={{
-          value: view.q,
-          onChange: (q) => onView({ q }),
-          label: t('player:patternSheet.search'),
-        }}
+      <SearchBox
+        value={view.q}
+        onChange={(q) => onView({ q })}
+        label={t('player:patternSheet.search')}
+      />
+      <FilterRow
         filters={[
           filterOf({
             id: 'sort',
@@ -135,7 +143,7 @@ export function PatternPage({
           options={places.map((id) => ({ value: id, label: placeName(id) }))}
           onChange={(place) => onView({ place })}
         />
-      </FilteredSearch>
+      </FilterRow>
       {fit.methodCodes ? (
         <Group>
           <Row

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PATTERN_FEELS, PATTERN_TEXTURES } from '@/entities/pattern'
 import { STAGES } from '@/entities/step'
 import { useSetSearch } from '@/shared/lib'
-import { Choice, FilteredSearch, filterOf, type SearchFilter } from '@piano/ui'
+import { Choice, FilterRow, filterOf, SearchBox, type SearchFilter } from '@piano/ui'
 import {
   ALL,
   FAVOURITES,
@@ -19,7 +19,7 @@ import {
   type LibraryKind,
 } from '@/features/manage-items'
 
-export function PracticeLibrarySearch({
+export function usePracticeLibrarySearch({
   kind,
   view,
   shown,
@@ -31,9 +31,7 @@ export function PracticeLibrarySearch({
   screen,
   names,
   personal,
-  at,
 }: {
-  at: 'row' | 'bar' | 'under'
   kind: LibraryKind
   view: PracticeLibraryView
   shown: LibraryShown
@@ -179,17 +177,20 @@ export function PracticeLibrarySearch({
         ]
       : []),
   ]
-  return (
-    <FilteredSearch
-      at={at}
-      search={{
-        value: view.q,
-        onChange: (q) => set({ q }),
-        label: t(`practice:library.kinds.${kind}.search`),
-        hint: t('practice:library.searchHint'),
-        screen,
-      }}
-      filters={filters}
+  const beside = filters.length === 1 ? filters[0] : undefined
+  const box = (
+    <SearchBox
+      value={view.q}
+      onChange={(q) => set({ q })}
+      label={t(`practice:library.kinds.${kind}.search`)}
+      hint={t('practice:library.searchHint')}
+      screen={screen}
+      filter={beside}
+    />
+  )
+  const row = (
+    <FilterRow
+      filters={beside ? [] : filters}
       onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF, ...(styled ? { place: ALL } : {}) })}
       hidden={{
         shown: shown.items.length,
@@ -206,6 +207,7 @@ export function PracticeLibrarySearch({
         }))}
         onChange={(place) => set({ place })}
       />
-    </FilteredSearch>
+    </FilterRow>
   )
+  return { box, row }
 }

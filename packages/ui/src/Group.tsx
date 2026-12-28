@@ -32,10 +32,12 @@ const HEADING = {
   row: 'text-base font-normal',
 } as const
 
+const ON_A_CARD = 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line'
+
 const BODY: Record<GroupSurface, string> = {
-  card: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
+  card: ON_A_CARD,
   bare: 'flex flex-col gap-3',
-  panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
+  panel: ON_A_CARD,
   band: '-mx-3 flex flex-col rows-line',
   columns:
     'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4)),1fr))] lg:gap-x-6',
@@ -65,6 +67,13 @@ function HeadAction({ label, onClick, render }: GroupAction) {
   )
 }
 
+type GroupHead =
+  | { title?: undefined; info?: undefined; fold?: undefined; value?: undefined }
+  | ({ title: ReactNode; info?: ReactNode } & (
+      | { fold?: undefined; value?: undefined }
+      | { fold: Fold | undefined; value?: string | undefined }
+    ))
+
 export function Group({
   title,
   label,
@@ -74,7 +83,6 @@ export function Group({
   action: given,
   more,
   footnote,
-  tone,
   surface: asked,
   list = false,
   loading,
@@ -86,26 +94,21 @@ export function Group({
   className,
   children,
 }: {
-  title?: ReactNode
   label?: string | undefined
-  info?: ReactNode
   level?: keyof typeof HEADING
   tag?: 'h2' | 'h3' | 'h4'
   action?: ReactNode | GroupAction
   more?: { readonly label: string; readonly onClick: () => void } | undefined
   footnote?: ReactNode
-  tone?: 'destructive'
   surface?: 'bare' | 'columns' | undefined
   list?: boolean
   loading?: string | undefined
   loadingRows?: number
-  fold?: Fold | undefined
   count?: number | string | undefined
-  value?: string | undefined
   setting?: string | undefined
   className?: string
   children?: ReactNode
-}) {
+} & GroupHead) {
   const headingId = useId()
   const action = isAction(given) ? <HeadAction {...given} /> : given
   const ground = use(GroundContext)
@@ -114,7 +117,7 @@ export function Group({
   const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
-    <div className="shown-late card overflow-hidden">
+    <div className={cn('shown-late', BODY[surface])}>
       <LoadingRows label={loading} rows={loadingRows} />
     </div>
   ) : children === undefined ? null : (
@@ -142,22 +145,20 @@ export function Group({
       <ChevronRight aria-hidden />
     </Button>
   ) : null
-  const tip =
-    info && title ? (
-      <InfoTip
-        {...(level === 'subject' ? { beside: 'title' as const, className: 'ms-1.5' } : {})}
-        name={typeof title === 'string' ? title : (label ?? '')}
-      >
-        {info}
-      </InfoTip>
-    ) : null
+  const tip = info ? (
+    <InfoTip
+      {...(level === 'subject' ? { beside: 'title' as const, className: 'ms-1.5' } : {})}
+      name={typeof title === 'string' ? title : (label ?? '')}
+    >
+      {info}
+    </InfoTip>
+  ) : null
   const root = cn(
     'flex flex-col',
     level === 'row' ? 'px-4 has-data-panel-open:pb-4' : 'gap-2',
-    tone === 'destructive' && 'mt-6',
     className,
   )
-  if (fold && title) {
+  if (fold) {
     return (
       <Collapsible.Root
         open={fold.open}
@@ -213,7 +214,6 @@ export function Group({
     <Root
       aria-labelledby={title ? headingId : undefined}
       data-slot="group"
-      data-tone={tone}
       data-setting={setting}
       className={root}
     >

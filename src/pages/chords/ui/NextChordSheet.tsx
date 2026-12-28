@@ -10,7 +10,7 @@ import {
   writtenSymbol,
   type ChordQuality,
 } from '@piano/music'
-import { Button, Choice, Group, Picker, Row, Sheet } from '@piano/ui'
+import { Button, Choice, Group, Listbox, Row, Sheet } from '@piano/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
 import { NEXT_WAYS, nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
@@ -63,8 +63,8 @@ export function NextChordSheet({
       {...(all ? { back: { label: heading, onClick: () => setAll(false) } } : {})}
     >
       {all ? (
-        <Picker<ChordQuality>
-          look="open"
+        <Listbox<ChordQuality>
+          searched
           label={t('chords.next.all')}
           value={null}
           groups={types}

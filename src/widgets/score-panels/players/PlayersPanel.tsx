@@ -122,7 +122,7 @@ export function PlayersPanel() {
         key: `instrument-${instrument}`,
         label: instrumentName(instrument),
         heading,
-        checked: kind === instrument,
+        chosen: kind === instrument,
         onSelect: () =>
           actions.dispatch(
             instrument === 'staff'
@@ -139,7 +139,7 @@ export function PlayersPanel() {
     return KEYBOARDS.map((instrument) => ({
       key: `instrument-${instrument}`,
       label: t(`instruments.instrumentNames.${instrument}`),
-      checked: openingInstrument(player) === instrument,
+      chosen: openingInstrument(player) === instrument,
       onSelect: () => castTo(changedPlayer(draft, player.id, { instrument })),
     }))
   }
@@ -184,13 +184,13 @@ export function PlayersPanel() {
       {
         key: 'group-none',
         label: t('instruments.noGroup'),
-        checked: inGroup === undefined,
+        chosen: inGroup === undefined,
         onSelect: () => castTo(playerInGroup(draft, player.id, null)),
       },
       ...groups.map((group, at) => ({
         key: `group-${group.id}`,
         label: groupName(at),
-        checked: inGroup?.id === group.id,
+        chosen: inGroup?.id === group.id,
         onSelect: () => castTo(playerInGroup(draft, player.id, group.id)),
       })),
       {
@@ -228,14 +228,14 @@ export function PlayersPanel() {
         key: 'solo-player',
         label: t('instruments.kinds.solo'),
         group: 'kind',
-        checked: player.kind === 'solo',
+        chosen: player.kind === 'solo',
         onSelect: () => castTo(changedPlayer(draft, player.id, { kind: 'solo' })),
       },
       {
         key: 'section-player',
         label: t('instruments.kinds.section'),
         group: 'kind',
-        checked: player.kind === 'section',
+        chosen: player.kind === 'section',
         onSelect: () => castTo(changedPlayer(draft, player.id, { kind: 'section' })),
       },
       {
@@ -243,7 +243,7 @@ export function PlayersPanel() {
         label: t('instruments.instrument'),
         group: 'settings',
         value:
-          instrumentItems(player).find((each) => each.checked)?.label ??
+          instrumentItems(player).find((each) => each.chosen)?.label ??
           t(`instruments.instrumentNames.${openingInstrument(player)}`),
         items: instrumentItems(player),
       },

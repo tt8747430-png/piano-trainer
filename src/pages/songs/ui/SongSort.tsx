@@ -26,14 +26,14 @@ export function SongSort({ page, named = false }: { page: LibraryPage; named?: b
         ...LIBRARY_SORTS.map((sort) => ({
           key: sort,
           label: t(`sort.${sort}`),
-          checked: sort === page.sort,
+          chosen: sort === page.sort,
           onSelect: () => page.setSort(sort),
         })),
         ...sortWays(page.sort).map(({ value, name }) => ({
           key: value,
           label: t(`sort.${name}`),
           group: 'direction',
-          checked: value === page.direction,
+          chosen: value === page.direction,
           onSelect: () => page.setDirection(value),
         })),
       ]}

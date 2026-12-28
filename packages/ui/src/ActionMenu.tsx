@@ -41,11 +41,16 @@ interface MenuEntry {
   readonly value?: string
 }
 
-export interface MenuAction extends MenuEntry {
+interface PlainAction extends MenuEntry {
   readonly onSelect: () => void
   readonly destructive?: boolean
-  readonly checked?: boolean
 }
+
+export type MenuAction = PlainAction &
+  (
+    | { readonly checked?: boolean; readonly chosen?: undefined }
+    | { readonly chosen: boolean; readonly checked?: undefined }
+  )
 
 interface MenuSubmenu extends MenuEntry {
   readonly items: readonly MenuAction[]
@@ -73,8 +78,6 @@ function groupsOf<Item extends MenuEntry>(actions: readonly Item[]): MenuGroup<I
 interface MenuOptions {
   actions: readonly MenuItem[]
   align?: 'start' | 'end'
-  opensOnRelease?: boolean
-  ref?: Ref<HTMLButtonElement>
 }
 
 interface OwnButton {
@@ -83,19 +86,31 @@ interface OwnButton {
   className?: string
 }
 
+interface GivenButton {
+  button: ReactElement
+  label: string
+  opensOnRelease?: boolean
+  ref?: Ref<HTMLButtonElement>
+}
+
 type ActionMenuProps = MenuOptions &
   (
     | (OwnButton & { icon?: undefined; label?: string })
     | (OwnButton & { icon: LucideIcon; label: string })
-    | { button: ReactElement; label: string }
+    | GivenButton
   )
 
 const shownOf = (actions: readonly MenuItem[]) => actions.filter((action) => !action.hidden)
 
 const onlyAction = (actions: readonly MenuItem[]): MenuAction | undefined => {
   const [only, second] = shownOf(actions)
-  return only && !second && 'onSelect' in only && only.checked === undefined ? only : undefined
+  if (!only || second || !('onSelect' in only)) return undefined
+  const { checked, chosen, value } = only
+  return (checked ?? chosen ?? value) === undefined ? only : undefined
 }
+
+const toneOf = (only: MenuAction | undefined, tone: ButtonTone | undefined) =>
+  only?.destructive ? 'destructive-ghost' : tone
 
 export function ActionMenu(menu: ActionMenuProps) {
   if (shownOf(menu.actions).length === 0) return null
@@ -114,7 +129,7 @@ function MoreMenu({
   const inRow = use(ButtonPlaceContext) === 'row'
   const name = label ?? t('more')
   const only = onlyAction(menu.actions)
-  const look = { tone, className, ...(inRow ? rowFocus : {}) }
+  const look = { tone: toneOf(only, tone), className, ...(inRow ? rowFocus : {}) }
   if (only?.icon)
     return <Button {...look} label={only.label} icon={only.icon} onClick={only.onSelect} />
   return (
@@ -137,7 +152,11 @@ function NamedMenu({
   const laptop = useMediaQuery(LAPTOP)
   const only = onlyAction(menu.actions)
   const name = only?.label ?? label
-  const look = { tone, className, ...(only ? { onClick: only.onSelect } : {}) }
+  const look = {
+    tone: toneOf(only, tone),
+    className,
+    ...(only ? { onClick: only.onSelect } : {}),
+  }
   const button = laptop ? (
     <Button {...look} icon={icon}>
       {name}
@@ -149,13 +168,7 @@ function NamedMenu({
   return only ? button : <MenuFrom align="end" {...menu} label={name} button={button} />
 }
 
-const isChecked = (action: MenuItem) => 'checked' in action && action.checked !== undefined
-
-function chosenOf(entries: readonly MenuItem[]): string | null | undefined {
-  const choices = entries.filter(isChecked)
-  const on = choices.filter((action) => 'checked' in action && action.checked)
-  return choices.length > 1 && on.length <= 1 ? (on[0]?.key ?? null) : undefined
-}
+const isOneOf = (action: MenuItem) => 'chosen' in action && action.chosen !== undefined
 
 function MenuFrom({
   label,
@@ -164,12 +177,12 @@ function MenuFrom({
   actions,
   opensOnRelease = false,
   ref,
-}: MenuOptions & { label: string; button: ReactElement }) {
+}: MenuOptions & GivenButton) {
   const [open, setOpen] = useState(false)
   const shown = shownOf(actions)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
-  const item = (action: MenuItem, oneOf = false): ReactNode => {
+  const item = (action: MenuItem): ReactNode => {
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
@@ -190,7 +203,7 @@ function MenuFrom({
           </DropdownMenuSubContent>
         </DropdownMenuSub>
       )
-    if (action.checked !== undefined && oneOf)
+    if (action.chosen !== undefined)
       return (
         <DropdownMenuRadioItem
           key={action.key}
@@ -222,17 +235,17 @@ function MenuFrom({
   }
   const grouped = (entries: readonly MenuItem[]): ReactNode =>
     groupsOf(entries).map((group, at) => {
-      const chosen = chosenOf(group.actions)
-      const items = group.actions.map((action) => item(action, chosen !== undefined))
+      const chosen = group.actions.find((action) => 'chosen' in action && action.chosen)
+      const items = group.actions.map(item)
       return (
         <Fragment key={`${group.key}-${at}`}>
           {at > 0 ? <DropdownMenuSeparator /> : null}
           <DropdownMenuGroup>
             {group.heading ? <DropdownMenuLabel>{group.heading}</DropdownMenuLabel> : null}
-            {chosen === undefined ? (
-              items
+            {group.actions.some(isOneOf) ? (
+              <DropdownMenuRadioGroup value={chosen?.key ?? null}>{items}</DropdownMenuRadioGroup>
             ) : (
-              <DropdownMenuRadioGroup value={chosen}>{items}</DropdownMenuRadioGroup>
+              items
             )}
           </DropdownMenuGroup>
         </Fragment>
@@ -270,7 +283,7 @@ function MenuFrom({
         {destructive.length > 0 ? (
           <>
             {kept.length > 0 ? <DropdownMenuSeparator /> : null}
-            <DropdownMenuGroup>{destructive.map((action) => item(action))}</DropdownMenuGroup>
+            <DropdownMenuGroup>{destructive.map(item)}</DropdownMenuGroup>
           </>
         ) : null}
       </DropdownMenuContent>

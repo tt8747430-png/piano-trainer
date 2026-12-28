@@ -3,8 +3,9 @@ import { cn } from './lib/cn'
 import { Slider as SliderPrimitive, SliderLabel } from './primitives/slider'
 
 type Layout =
-  | { layout?: 'under'; start?: undefined; end?: undefined }
-  | { layout: 'beside'; start?: ReactNode; end?: ReactNode }
+  | { layout?: 'under'; labelHidden?: undefined; start?: undefined; end?: undefined }
+  | { layout: 'beside'; labelHidden?: boolean; start?: undefined; end?: ReactNode }
+  | { layout: 'beside'; labelHidden?: undefined; start: ReactNode; end?: ReactNode }
 
 type Changes =
   | { onChange: (value: number) => void; onCommit?: (value: number) => void }
@@ -30,6 +31,7 @@ export function Slider({
   step = 1,
   said,
   layout = 'under',
+  labelHidden = false,
   start,
   end,
   onChange,
@@ -62,8 +64,8 @@ export function Slider({
     >
       {beside ? (
         <>
-          <SliderLabel className={start === undefined ? 'sr-only' : 'order-first shrink-0 text-sm'}>
-            {start === undefined || start === label ? (
+          <SliderLabel className={labelHidden ? 'sr-only' : 'order-first shrink-0 text-sm'}>
+            {start === undefined ? (
               label
             ) : (
               <>

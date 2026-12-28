@@ -172,7 +172,7 @@ export function LayoutTabs({
         .map((ref) => ({
           key: ref,
           label: nameOf(ref),
-          checked: ref === beside,
+          chosen: ref === beside,
           onSelect: () => onBeside(ref === beside ? undefined : ref),
         })),
     },

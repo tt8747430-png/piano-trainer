@@ -415,7 +415,6 @@
     "mute": "Mute {{part}}",
     "unmute": "Unmute {{part}}",
     "level": "{{part}} volume",
-    "pan": "{{part}} pan",
     "recordings": {
       "title": "Audio recordings",
       "add": "Add audio file",

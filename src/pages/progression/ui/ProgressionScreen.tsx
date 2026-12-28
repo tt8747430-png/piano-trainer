@@ -226,7 +226,7 @@ export function ProgressionScreen({
                         key: size,
                         heading: t('practice:progressions.chords'),
                         label: t(`music:chordSize.${size}`),
-                        checked: view.size === size,
+                        chosen: view.size === size,
                         onSelect: () => change({ size }),
                       }))
                     : []),
@@ -234,7 +234,7 @@ export function ProgressionScreen({
                     key: `lead-${each}`,
                     heading: t('practice:progressions.lead.label'),
                     label: t(`practice:progressions.lead.${each}`),
-                    checked: lead === each,
+                    chosen: lead === each,
                     onSelect: () => change({ lead: each === 'none' ? undefined : each }),
                   })),
                 ],

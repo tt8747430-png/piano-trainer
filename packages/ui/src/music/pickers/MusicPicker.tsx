@@ -104,9 +104,11 @@ function Framed({
   const button =
     frame.look === 'row'
       ? { align: 'end' as const, trigger: <Row as="select" title={label} value={face} /> }
-      : frame
+      : frame.trigger
+        ? { trigger: frame.trigger }
+        : { look: frame.look, className: frame.className, face }
   return (
-    <Picker label={label} face={face} {...button}>
+    <Picker label={label} {...button}>
       {({ close }) => children(close, false)}
     </Picker>
   )

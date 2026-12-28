@@ -21,15 +21,14 @@ import { PaletteAt } from './PaletteAt'
 import { useKeyTip, usePalettePlace } from './palette-place'
 import { useTileDrag } from './use-tile-drag'
 
-const TILE =
-  'min-w-12 shrink-0 px-2 text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 landscape-phone:min-w-11'
+const TILE = 'px-2 text-muted-foreground hover:text-foreground'
 
 const BAR_TILE = 'shrink-0 px-1.5 focus-visible:-outline-offset-3'
 
 const WRITTEN_TILE =
-  'h-auto min-h-10 w-full justify-start gap-2 px-2 py-1 pointer-coarse:min-h-11 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
+  'h-auto min-h-10 justify-start gap-2 px-2 py-1 pointer-coarse:min-h-11 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
 
-const WIDE = 'min-w-24 px-3'
+const WIDE = 'px-3'
 
 const WIDE_TILES = 'landscape-phone:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))]'
 const FREE_COLUMNS = {
@@ -40,7 +39,7 @@ const FREE_COLUMNS = {
 } as const
 
 const NAMED_TILE =
-  'grid h-auto min-h-11 min-w-0 grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3'
+  'grid h-auto grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3'
 
 export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
 
@@ -141,8 +140,8 @@ function useWritten() {
 }
 
 const SIZES = {
-  bar: 'size-11 text-2xl font-normal leading-none',
-  tile: "h-12 min-w-0 px-1 text-2xl font-normal leading-none landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
+  bar: 'text-2xl font-normal leading-none',
+  tile: "h-12 px-1 text-2xl font-normal leading-none landscape-phone:h-11 [&_svg:not([class*='size-'])]:size-5",
 } as const
 
 const NAME =
@@ -228,7 +227,7 @@ export function PaletteKey({
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
-        corner && ['w-full rounded-none', tile && 'pe-6'],
+        corner && tile && 'pe-6',
         className,
       )}
       style={corner ? undefined : order}

@@ -33,10 +33,9 @@ export function FigurePage({
     return {
       key: id,
       label: localText(name, locale),
-      note: need ? t(`needs.${need}`) : undefined,
+      reason: need ? t(`needs.${need}`) : undefined,
       picture: <FigureRoll hand={hand} figure={figure} className="text-muted-foreground" />,
       selected: value === id,
-      disabled: need !== null,
       onChoose: () => onChoose(id),
     }
   }

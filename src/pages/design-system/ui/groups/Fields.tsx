@@ -1,7 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Field } from '@piano/ui'
+import { SearchBox, Field, filterOf } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
+import { written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
+
+const nothing = () => undefined
+const FILTER_CODE =
+  "filterOf({ id: 'level', title: 'Level', value: level, any: 'any', options: levels, onChange: setLevel })"
 
 export function Fields() {
   const { t } = useTranslation('design')
@@ -73,6 +78,31 @@ export function Fields() {
       <Specimen name="SearchBox">
         <Live start="" wide>
           {(value, set) => <SearchBox label={t('words.search')} value={value} onChange={set} />}
+        </Live>
+        <Live start="any" wide title={t('shows.withFilter')}>
+          {(level, set) => (
+            <SearchBox
+              label={t('words.search')}
+              value=""
+              onChange={nothing}
+              filter={written(
+                filterOf({
+                  id: 'level',
+                  title: t('words.level'),
+                  value: level,
+                  any: 'any',
+                  options: [
+                    { value: 'any', label: t('words.anyLevel') },
+                    { value: 'easy', label: t('words.easy') },
+                    { value: 'hard', label: t('words.hard') },
+                  ],
+                  onChange: set,
+                }),
+                FILTER_CODE,
+                filterOf,
+              )}
+            />
+          )}
         </Live>
       </Specimen>
     </>

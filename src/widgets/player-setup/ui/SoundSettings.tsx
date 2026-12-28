@@ -330,7 +330,7 @@ function Channel({
         <div id={more} className="pb-1">
           <div className="flex items-center gap-1">
             <div className="min-w-0 flex-1">
-              <StaffPan staff={staff} part={track.label} />
+              <StaffPan staff={staff} />
             </div>
             <PartTest id={staff} part={track.label} />
           </div>
@@ -351,6 +351,7 @@ function Volume(props: {
   return (
     <Slider
       layout="beside"
+      labelHidden
       step={VOLUME_STEP}
       said={(percent) => formatPercent(locale, percent)}
       {...props}
@@ -358,20 +359,19 @@ function Volume(props: {
   )
 }
 
-function StaffPan({ staff, part }: { staff: StaffId; part: string }) {
-  const { t } = useTranslation(['player', 'common'])
+function StaffPan({ staff }: { staff: StaffId }) {
+  const { t } = useTranslation('common')
   const settings = useSettingsStoreApi()
   const pan = useSettings((state) => selectSound(state).pans[staff] ?? 0)
   return (
     <Slider
       {...PAN}
       layout="beside"
-      start={t('common:pan.label')}
-      label={t('audio.pan', { part })}
+      label={t('pan.label')}
       said={(amount) =>
         amount === 0
-          ? t('common:pan.centre')
-          : t(amount < 0 ? 'common:pan.left' : 'common:pan.right', { amount: Math.abs(amount) })
+          ? t('pan.centre')
+          : t(amount < 0 ? 'pan.left' : 'pan.right', { amount: Math.abs(amount) })
       }
       setting="sound.pans"
       value={pan}

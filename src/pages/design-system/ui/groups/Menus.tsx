@@ -44,7 +44,7 @@ export function Menus() {
                 key: value,
                 label: t(`sorts.${value}`),
                 heading: t('words.sort'),
-                checked: value === sort,
+                chosen: value === sort,
                 onSelect: () => set(value),
               }))}
             />

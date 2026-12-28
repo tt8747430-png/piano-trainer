@@ -25,8 +25,8 @@ import { ArrangeList } from './ArrangeList'
 import { MoveItemSheet } from './MoveItemSheet'
 import { PracticeLibraryEmpty } from './PracticeLibraryEmpty'
 import { LibraryRow } from './LibraryRow'
-import { PracticeLibrarySearch } from './PracticeLibrarySearch'
 import { PracticeTable } from './PracticeTable'
+import { usePracticeLibrarySearch } from './use-practice-library-search'
 import type { TableColumns } from './table-columns'
 
 const FOLDED = 5
@@ -127,7 +127,7 @@ export function PracticeLibrary({
     },
   )
   const narrowed = shown.filtering || shown.place !== 'all'
-  const search = {
+  const search = usePracticeLibrarySearch({
     kind,
     view,
     shown,
@@ -139,14 +139,14 @@ export function PracticeLibrary({
     screen,
     names,
     personal: personal !== undefined,
-  }
+  })
   const bar = (
     <ScreenHeader
       {...header}
       search={
         wide ? (
           <div inert={editing} className={cn(editing && 'opacity-50')}>
-            <PracticeLibrarySearch at="bar" {...search} />
+            {search.box}
           </div>
         ) : undefined
       }
@@ -154,11 +154,9 @@ export function PracticeLibrary({
   )
   const body = (
     <div className="flex min-w-0 flex-col gap-4 max-lg:-mt-2">
-      <div
-        inert={editing}
-        className={cn('flex flex-col gap-4 empty:hidden', editing && 'opacity-50')}
-      >
-        <PracticeLibrarySearch at={wide ? 'under' : 'row'} {...search} />
+      <div inert={editing} className={cn('flex flex-col gap-3', editing && 'opacity-50')}>
+        {wide ? null : search.box}
+        {search.row}
       </div>
       {editing ? (
         <ArrangeList

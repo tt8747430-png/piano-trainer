@@ -30,7 +30,7 @@ export function StoragePage() {
         <BackupFields />
       </Group>
       <PianoSoundGroup piano={piano} />
-      <Group tone="destructive" className="mt-4">
+      <Group className="mt-4">
         <RemovePianoRow piano={piano} />
         <Row tone="destructive" title={t('progress.reset')} onClick={() => void askToReset()} />
       </Group>

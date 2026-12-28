@@ -203,17 +203,15 @@ export function SongSettingsWindow({
             />
           </Group>
           {removable ? (
-            <div className="-mt-2">
-              <Group tone="destructive">
-                <Row
-                  tone="destructive"
-                  title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
-                  onClick={() =>
-                    removable.kind === 'song' ? trash(removable.id) : void reset(removable.id)
-                  }
-                />
-              </Group>
-            </div>
+            <Group className="mt-4">
+              <Row
+                tone="destructive"
+                title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
+                onClick={() =>
+                  removable.kind === 'song' ? trash(removable.id) : void reset(removable.id)
+                }
+              />
+            </Group>
           ) : null}
         </div>
       )}

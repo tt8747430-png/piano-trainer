@@ -109,8 +109,8 @@ it('offers one of a group as radio items and a switch as a checkbox', async () =
       label="Sort"
       button={<button>Sort</button>}
       actions={[
-        { key: 'title', label: 'Title', checked: true, onSelect: () => chosen.push('title') },
-        { key: 'played', label: 'Played', checked: false, onSelect: () => chosen.push('played') },
+        { key: 'title', label: 'Title', chosen: true, onSelect: () => chosen.push('title') },
+        { key: 'played', label: 'Played', chosen: false, onSelect: () => chosen.push('played') },
         {
           key: 'chords',
           label: 'Chord symbols',
@@ -126,4 +126,37 @@ it('offers one of a group as radio items and a switch as a checkbox', async () =
   await expect.element(page.getByRole('menuitemcheckbox', { name: 'Chord symbols' })).toBeChecked()
   await page.getByRole('menuitemradio', { name: 'Played' }).click()
   expect(chosen).toEqual(['played'])
+})
+
+it.each([
+  [false, false],
+  [true, false],
+  [true, true],
+])('keeps two switches of a group switches, on: %s and %s', async (loop, click) => {
+  await render(
+    <ActionMenu
+      label="Practice"
+      button={<button>Practice</button>}
+      actions={[
+        { key: 'loop', label: 'Loop', checked: loop, onSelect: () => undefined },
+        { key: 'click', label: 'Metronome', checked: click, onSelect: () => undefined },
+      ]}
+    />,
+  )
+  await page.getByRole('button', { name: 'Practice' }).click()
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Loop' })).toBeVisible()
+  await expect.element(page.getByRole('menuitemcheckbox', { name: 'Metronome' })).toBeVisible()
+})
+
+it('keeps the menu of a lone action whose value has to be read', async () => {
+  await render(
+    <ActionMenu
+      label="More"
+      actions={[
+        { key: 'sort', label: 'Sort by', icon: Pencil, value: 'Title', onSelect: () => undefined },
+      ]}
+    />,
+  )
+  await page.getByRole('button', { name: 'More' }).click()
+  await expect.element(page.getByRole('menuitem', { name: 'Sort by Title' })).toBeVisible()
 })

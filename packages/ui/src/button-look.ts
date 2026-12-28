@@ -12,7 +12,7 @@ export type ButtonTone =
   | 'destructive'
   | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large'
-export type PressedTone = 'blue' | 'green' | 'red' | 'yellow'
+export type PressedTone = 'blue' | 'green' | 'yellow'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
@@ -34,23 +34,24 @@ const VARIANTS = {
 const RESTING: Record<ButtonPlace, ButtonTone> = {
   page: 'outline',
   row: 'ghost',
+  tile: 'ghost',
   header: 'outline',
   ribbon: 'ghost',
   foot: 'ghost',
   side: 'ghost',
+  'score-bar': 'ghost',
   'player-laptop': 'ghost',
   'player-phone': 'ghost',
 }
 
 const LIP_ROOM = 'pb-0.75'
 
-export const CHOSEN = 'chosen-look'
+const CHOSEN = 'chosen-look'
 
 const YELLOW = 'pressable bg-play text-ink [--lip:var(--play-lip)]'
 
 const PRESSED: Partial<Record<PressedTone, string>> = {
   green: 'border-transparent [--lip:transparent] bg-tint-green text-success',
-  red: 'text-heart [&_svg]:fill-current',
 }
 
 const BARE_IN_PHONE_SCREEN_BAR =
@@ -60,6 +61,7 @@ const ON_THE_PLAYER_BAR = 'text-inverse-foreground'
 
 const GHOST: Partial<Record<ButtonPlace, string>> = {
   row: 'text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3',
+  tile: 'bg-card',
   'player-laptop': ON_THE_PLAYER_BAR,
   'player-phone': ON_THE_PLAYER_BAR,
 }
@@ -152,6 +154,15 @@ export function buttonShape({
       return main
         ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal'
         : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1 px-0.5')
+    case 'tile':
+      return cn(
+        'h-auto min-h-11 w-full min-w-0 rounded-inner focus-visible:-outline-offset-3',
+        !words && "[&_svg:not([class*='size-'])]:size-5.5",
+      )
+    case 'score-bar':
+      return words
+        ? 'narrow-phone:px-2.5'
+        : "narrow-phone:w-10 [&_svg:not([class*='size-'])]:size-5.5"
     case 'player-laptop':
       return cn(
         "relative [&_svg:not([class*='size-'])]:size-5",

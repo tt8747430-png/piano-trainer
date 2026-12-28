@@ -20,7 +20,7 @@ export function useRecentSheets(
       {
         key: each,
         label: named,
-        checked: each === open,
+        chosen: each === open,
         onSelect: () => onOpen(each === IN_HAND ? undefined : each),
       },
     ]

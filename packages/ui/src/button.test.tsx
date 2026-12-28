@@ -95,9 +95,9 @@ it('keeps the name of what it plays when that is what you press', async () => {
     .toHaveAttribute('aria-pressed', 'true')
 })
 
-it('says what a press on the heart does, and that the mark is on', async () => {
+it('says once whether the heart is on, by what a press on it does', async () => {
   await render(<FavouriteButton on onToggle={nothing} />)
   await expect
     .element(page.getByRole('button', { name: 'Remove from Favourites' }))
-    .toHaveAttribute('aria-pressed', 'true')
+    .not.toHaveAttribute('aria-pressed')
 })

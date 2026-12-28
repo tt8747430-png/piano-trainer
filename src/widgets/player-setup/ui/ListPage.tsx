@@ -1,14 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Picker } from '@piano/ui'
+import { Listbox } from '@piano/ui'
 import { elementIn } from '@piano/ui/lib'
 
 interface SheetChoice {
   readonly key: string
   readonly label: string
-  readonly note?: string | undefined
   readonly picture?: ReactNode
   readonly selected: boolean
-  readonly disabled?: boolean
+  readonly reason?: string | undefined
   onChoose(): void
 }
 
@@ -35,8 +34,8 @@ export function ListPage({
   }, [])
   return (
     <div ref={list} className="flex flex-col gap-4">
-      <Picker
-        look="open"
+      <Listbox
+        searched
         label={label}
         value={choices.find((choice) => choice.selected)?.key ?? null}
         groups={groups.map((group) => ({
@@ -44,9 +43,8 @@ export function ListPage({
           options: group.choices.map((choice) => ({
             value: choice.key,
             label: choice.label,
-            ...(choice.note ? { detail: choice.note } : {}),
             icon: choice.picture,
-            reason: choice.disabled ? (choice.note ?? choice.label) : undefined,
+            reason: choice.reason,
           })),
         }))}
         onChange={(key) => choices.find((choice) => choice.key === key)?.onChoose()}

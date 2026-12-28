@@ -342,10 +342,8 @@ function CornerKey<K extends string>({
                 title={choices}
                 disabled={disabled}
                 className={cn(
-                  'absolute end-0 grid w-6! text-muted-foreground shadow-none! reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:text-foreground',
-                  inRow
-                    ? 'inset-y-0 h-auto! place-items-center'
-                    : 'bottom-0 size-6! place-items-end p-1',
+                  'absolute end-0 grid w-6 rounded-inner bg-card text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:bg-transparent disabled:text-muted-foreground/40 aria-expanded:text-foreground',
+                  inRow ? 'inset-y-0 place-items-center' : 'bottom-0 h-6 place-items-end p-1',
                 )}
               >
                 {inRow ? (
