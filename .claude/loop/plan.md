@@ -9,14 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [creative-ui] Screens that still look like a default UI
-- Reached: Glossary pushed; Profile's records, history and streak next
-- Checklist: Check the second-level screens
-- Steps: See every second-level screen, both sizes (100%); Pick the plainest and draw their idea (100%); Build them in the shared components (90%); Try them in Chrome, commit and push (0%)
+- Item: [ds-leftovers] Design-system leftovers
+- Reached: creative-ui closed; leftovers started
+- Checklist: Fix the design-system leftovers
+- Steps: Check new parts at large text and 320 px (0%); Replace the covers' brightness hover (0%); Check a course's noteheads with progress (0%); Measure layout shift, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
-- [ ] (owner, 2026-12-20; local session) "And you should be creative with all the UI, not like this default UI, like this cloud look, beige look, and such things. We should be more creative."
+None open.
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
@@ -33,7 +33,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [creative-ui] The ask of 2026-12-20: screens that still look like a default UI, seen fresh on the new design system, phone and laptop; the plainest ones get an idea of their own
+- [ ] [ds-leftovers] Design-system leftovers noted on the way: the new parts at the largest text size and at 320 px; the covers' hover still uses a brightness filter; the course page's noteheads with progress; layout shift on the changed screens
 
 ## Parked
 
