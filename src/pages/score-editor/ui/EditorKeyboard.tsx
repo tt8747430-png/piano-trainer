@@ -12,10 +12,10 @@ import {
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { midi, rangeOf, type KeyRange, type Midi } from '@piano/music'
+import { midi, type KeyRange, type Midi } from '@piano/music'
 import { AREA_HOOK, PanelEdge } from '@piano/ui'
 
-const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }
+const MIDDLE: readonly Midi[] = [midi(48), midi(72)]
 
 const caretKeys = ({ draft, caret, layer }: EditorState): Midi[] =>
   layer === 'chords' ? [] : notesAt(draft, layer, caret).map((n) => n.midi)
@@ -42,7 +42,10 @@ export function EditorKeyboard({
   const here = useEditorState(useShallow(caretKeys))
   const range = useEditorState(useShallow(scoreSpan))
   const hands = useEditorState(useShallow(handsHere))
-  const inView = useMemo(() => rangeOf([...here, ...hands]) ?? MIDDLE, [here, hands])
+  const keys = useMemo(() => {
+    const written = [...here, ...hands]
+    return written.length > 0 ? written : MIDDLE
+  }, [here, hands])
   const selected = useMemo(() => new Set(here), [here])
   const { folded, fold } = useFoldKeys()
   const { t } = useTranslation('common')
@@ -80,13 +83,12 @@ export function EditorKeyboard({
         />
       ) : null}
       <Piano
+        place="panel"
         range={range}
-        inView={inView}
-        fitInView
+        keys={keys}
         selected={selected}
         onKeyPress={actions.play}
-        spacePedal={false}
-        typable={typable}
+        typing={typable ? 'keys' : 'off'}
         height={height}
       />
     </div>

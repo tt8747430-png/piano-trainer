@@ -1,4 +1,5 @@
 import type { ChordLabels } from '@piano/ui/lib'
+import type { KeyMark, KeyMarks } from '@piano/ui/music'
 import {
   INTERVALS,
   type ChordFingers,
@@ -21,17 +22,18 @@ function intervalUp(from: PlacedTone, to: PlacedTone): string {
   return named?.[0] ?? ''
 }
 
-export function chordKeyLabels(
+export function chordMarks(
   placed: PlacedChord,
   fingers: ChordFingers,
   labels: ChordLabels,
   spell: NoteSpeller,
-): ReadonlyMap<Midi, string> {
-  const out = new Map<Midi, string>()
-  if (labels === 'none') return out
+): KeyMarks {
+  const marks = new Map<Midi, KeyMark>()
   for (const hand of ['lh', 'rh'] as const) {
     placed[hand].forEach((key, at) => {
       const below = placed[hand][at - 1]
+      const number = fingers[hand][at]
+      const finger = number ? { hand, number } : undefined
       const label =
         labels === 'names'
           ? spell(key.tone.note)
@@ -43,9 +45,15 @@ export function chordKeyLabels(
               ? below
                 ? intervalUp(below, key)
                 : spell(key.tone.note)
-              : String(fingers[hand][at] ?? '')
-      out.set(key.midi, label)
+              : labels === 'fingers'
+                ? finger
+                : undefined
+      marks.set(key.midi, {
+        tone: key.tone.role,
+        ...(label ? { label } : {}),
+        ...(finger ? { finger } : {}),
+      })
     })
   }
-  return out
+  return marks
 }

@@ -2,6 +2,7 @@ import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { Group, Skeleton } from '@piano/ui'
+import { selectKeyboard, useSettings } from '@/entities/settings'
 
 export type PendingShape =
   | 'rows'
@@ -15,7 +16,6 @@ export type PendingShape =
   | 'chart'
   | 'run'
   | 'keys'
-  | 'stage'
   | 'docs'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
@@ -62,8 +62,8 @@ export function RoutePending() {
             <TempoShape />
           ) : shape === 'run' ? (
             <RunShape />
-          ) : shape === 'keys' || shape === 'stage' ? (
-            <KeysShape tall={shape === 'stage'} />
+          ) : shape === 'keys' ? (
+            <KeysShape />
           ) : (
             <SheetShape tall />
           )}
@@ -147,12 +147,13 @@ function RunShape() {
   )
 }
 
-function KeysShape({ tall = false }: { tall?: boolean }) {
+function KeysShape() {
+  const { view } = useSettings(selectKeyboard)
   return (
     <div className="flex flex-col gap-4">
       <Skeleton
         shape="square"
-        className={`-mx-gutter landscape-phone:hidden ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
+        className={`-mx-gutter landscape-phone:hidden ${view === '3d' ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
       />
       <Skeleton shape="control" className="h-10 w-2/5 lg:w-1/4" />
       <Skeleton shape="card" className="h-48 w-full" />

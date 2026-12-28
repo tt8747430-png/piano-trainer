@@ -1,12 +1,12 @@
-import type { KeyMark } from '@piano/ui/music'
+import type { KeyMarks } from '@piano/ui/music'
 import { Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Piano, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
-  answerLit,
   answerMarks,
+  playedMarks,
   choiceAnswer,
   choosesKeys,
   heardFirst,
@@ -21,7 +21,7 @@ import {
 } from '@/features/trainer'
 import { cn, LAPTOP, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
-import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@piano/music'
+import { type KeyRange, midi, type Midi, type Tone } from '@piano/music'
 import { Button, PlayButton } from '@piano/ui'
 import { AnsweredChoices } from './AnsweredChoices'
 import { ANSWERS_ROW } from './answers-row'
@@ -140,18 +140,15 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     result && !revealed && (choosesKeys(question) || pressesKeys(question))
       ? answerKeys(question, selected)
       : null
-  const marks: ReadonlyMap<Midi, KeyMark> | undefined = told
+  const marks: KeyMarks | undefined = told
     ? answerMarks(question)
     : checked
       ? checked.marks
       : question.mode === 'build-interval'
         ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
-        : undefined
-  const lit = told
-    ? answerLit(question)
-    : !result && !hides(question, 'keys') && (card || isChoice(question))
-      ? new Set(targetKeys(question))
-      : undefined
+        : !result && !hides(question, 'keys') && (card || isChoice(question))
+          ? playedMarks(question)
+          : undefined
   const builds = choosesKeys(question)
   const answerSaid = words.correction(question)
   const verdict = !result
@@ -342,20 +339,19 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
           <Piano
             range={round}
-            inView={rangeOf(result ? targetKeys(question) : [...(lit ?? marks?.keys() ?? [])])}
+            keys={result ? targetKeys(question) : undefined}
             height={laptopKeysPx}
             selected={
               choosing || (pressing && question.mode === 'key-degrees')
                 ? new Set(selected)
                 : undefined
             }
-            lit={lit}
             marks={marks}
             wrong={checked?.wrong}
             onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
             namesKeys={!choosesKeys(question) && !pressesKeys(question)}
-            sound={heard && result === null ? NO_SOUND : undefined}
-            spacePedal={!card}
+            sounding={heard && result === null ? NO_SOUND : undefined}
+            typing={card ? 'keys' : 'keys-and-pedal'}
           />
         </div>
         <div className="mx-auto flex min-h-12.5 w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">

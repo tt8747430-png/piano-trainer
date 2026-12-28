@@ -31,16 +31,15 @@ const MUSIC = {
 } as const
 const SONG: ChartPiece = { id: 'example', kind: 'song', title: '', ...MUSIC }
 const PERFORMANCE = written(arrangePiece(SONG, ownChoice(SONG), catalogPatterns), 'performance')
-type Keys = ComponentProps<typeof SongPlayerBar>['keysShown']
 type Popped = ComponentProps<typeof SongPlayerBar>['popped']
 const BAND: {
   playing: boolean
   speed: number
   click: boolean
   loop: boolean
-  keys: Keys
+  keys: boolean
   popped: Popped
-} = { playing: false, speed: 1, click: false, loop: false, keys: 'off', popped: null }
+} = { playing: false, speed: 1, click: false, loop: false, keys: false, popped: null }
 const AT: Pick<ComponentProps<typeof PlayableScore>, 'current' | 'loop'> = {
   current: 0,
   loop: null,

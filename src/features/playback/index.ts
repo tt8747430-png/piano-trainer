@@ -73,7 +73,14 @@ export { clickVoice } from './metronome-engine'
 export { useMetronome, type Metronome } from './use-metronome'
 export { BeatSquares } from './ui/BeatSquares'
 
-export { chordShown, firstChordShown, scaleShown, voicingShown } from './model/marks'
+export {
+  chordShown,
+  firstChordShown,
+  hasFingers,
+  scaleShown,
+  voicingShown,
+  withFingers,
+} from './model/marks'
 export { useShownKeys } from './model/use-shown-keys'
 export { intervalExample, writesInterval } from './model/interval-example'
 export { IntervalCard } from './ui/IntervalCard'
@@ -100,11 +107,11 @@ export { ScaleChordGrid } from './ui/ScaleChordGrid'
 export { voicedUnder } from './model/under-melody'
 export { chordsMusic } from './model/chords-music'
 export { WrittenMusic } from './ui/WrittenMusic'
-export { useFoldKeys, type KeysScreen } from './model/use-fold-keys'
+export { useFoldKeys } from './model/use-fold-keys'
 export { useLaptopKeysPx } from './ui/use-laptop-keys-px'
 export { TypingSwitch } from './ui/TypingSwitch'
-export { Piano, type HandsOnPiano } from './ui/Piano'
-export { PianoButton, PianoSettings, type PianoShown } from './ui/PianoSettings'
+export { Piano } from './ui/Piano'
+export { PianoBarButton, PianoButton, PianoSettings } from './ui/PianoSettings'
 
 export { type LiveGraph } from './live-graph'
 

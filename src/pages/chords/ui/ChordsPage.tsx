@@ -1,15 +1,10 @@
 import { CHORD_RANGES } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  selectChords,
-  selectScoreView,
-  useSettings,
-  useSettingsStoreApi,
-} from '@/entities/settings'
+import { selectChords, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { PianoButton } from '@/features/playback'
-import { setChords, setScoreView } from '@/features/preferences'
+import { setChords } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
 import { Group, Row, ScreenHeader } from '@piano/ui'
 import { ChordExplorer } from './ChordExplorer'
@@ -21,8 +16,7 @@ export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])
   const { step, ...chord } = useSearch({ from: '/shell/practice/chords' })
   const onChange = useSetSearch<ChordView>()
-  const { hands } = useSettings(selectScoreView)
-  const { labels, range, rangeFrom, handsOnKeys } = useSettings(selectChords)
+  const { labels, range, rangeFrom } = useSettings(selectChords)
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
   const voicings = useVoicings(selectVoicings)
@@ -33,14 +27,6 @@ export function ChordsPage() {
         back
         tools={
           <PianoButton
-            hands={{
-              shown: hands,
-              onShown: (shown) => setScoreView(settings, { hands: shown }),
-              onKeys: {
-                shown: handsOnKeys,
-                onShown: (shown) => setChords(settings, { handsOnKeys: shown }),
-              },
-            }}
             labels={{ value: labels, onChange: (next) => setChords(settings, { labels: next }) }}
             range={{
               value: range,

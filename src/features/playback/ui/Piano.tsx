@@ -1,9 +1,10 @@
-import { useState, type ComponentProps } from 'react'
-import { selectKeyboard, useSettings } from '@/entities/settings'
+import { useMemo, useState } from 'react'
+import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useSoundingKeys } from '@/shared/lib/services'
 import {
   isBlackKey,
   keyboardRange,
+  MIDDLE_C,
   MIDDLE_OCTAVES,
   midi,
   rangeOf,
@@ -13,222 +14,203 @@ import {
 } from '@piano/music'
 import { ScreenFooter } from '@piano/ui'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { PianoHands, PianoKeyboard, type ShownKeys } from '@piano/ui/music'
-import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
+import { draws3D, PianoKeyboard, type KeyMarks, type PlayedMusic } from '@piano/ui/music'
+import { setKeyboard } from '../set-keyboard'
+import { useFoldKeys } from '../model/use-fold-keys'
 import { useLiveKeys, type LiveKeysOptions } from '../model/use-live-keys'
 
-type Drawn3D = ComponentProps<typeof PianoHands>
-
-export interface HandsOnPiano extends Pick<
-  Drawn3D,
-  'notes' | 'angle' | 'onAngle' | 'onShowKeys' | 'handsShown' | 'tags' | 'pressedPaint'
-> {
-  readonly held?: ReadonlySet<Midi>
-  readonly faded?: Drawn3D['faded']
-  readonly perSecond?: number
-  readonly now?: () => number
-  readonly playing?: boolean
+interface PianoProps extends Pick<LiveKeysOptions, 'onKeyPress' | 'typing'> {
+  readonly place?: 'page' | 'panel' | 'dock' | 'example'
+  readonly range?: KeyRange | KeysAround | undefined
+  readonly keys?: readonly Midi[] | undefined
+  readonly marks?: KeyMarks | undefined
+  readonly selected?: ReadonlySet<Midi> | undefined
+  readonly wrong?: ReadonlySet<Midi> | undefined
+  readonly music?: PlayedMusic
+  readonly sounding?: ReadonlySet<Midi> | undefined
+  readonly namesKeys?: boolean
+  readonly height?: number | undefined
+  readonly className?: string
 }
 
-interface KeysProps
-  extends
-    Omit<
-      ComponentProps<typeof PianoKeyboard>,
-      'down' | 'namedKeys' | 'letters' | 'range' | keyof LiveKeysOptions
-    >,
-    LiveKeysOptions {
-  range: KeyRange
-  spotlight?: boolean
-  namesKeys?: boolean
-  sound?: ReadonlySet<Midi> | undefined
-}
+type PlacedPiano = Omit<PianoProps, 'place'>
 
-interface PianoProps extends Omit<KeysProps, 'range'> {
-  keys?: readonly Midi[]
-  range?: KeyRange | undefined
-  least?: KeysAround | undefined
-  within?: readonly Midi[] | undefined
-  place?: 'page' | 'dock' | 'example'
-  screen?: KeysScreen
-  hands?: HandsOnPiano | undefined
-  className?: string
+interface KeysProps extends Omit<PlacedPiano, 'range' | 'className'> {
+  readonly range: KeyRange
+  readonly heard?: 'struck' | 'sounding'
+  readonly asChosen?: boolean
+  readonly narrow?: boolean
 }
 
 const NOTHING: ReadonlySet<Midi> = new Set()
-const NO_KEYS: ShownKeys['keys'] = []
-const NO_MARKS: ShownKeys['marks'] = new Map()
-const AT_THE_START = () => 0
 
-const KEYS_PX = { phone: 150, laptop: 180 } as const
-const HANDS_PX = { phone: 220, laptop: 286 } as const
-const EXAMPLE_PX = { phone: 101, laptop: 155 } as const
+const HEIGHT = {
+  '2d': { phone: 150, laptop: 180 },
+  '3d': { phone: 220, laptop: 286 },
+  example: { phone: 101, laptop: 155 },
+} as const
 const EXAMPLE_SPAN = { phone: 16, laptop: 35 } as const
-const MIDDLE_C = 60
+
+const askedKeys = (marks: KeyMarks | undefined): readonly Midi[] =>
+  [...(marks ?? [])].flatMap(([key, { state }]) => (state === 'pedal' ? [] : [key]))
 
 export function Piano({ place, ...piano }: PianoProps) {
-  if (place === 'example') return <ExamplePiano {...piano} />
-  if (place) return <ScreenPiano {...piano} place={place} />
-  const { keys = NO_KEYS, range = keyboardRange(keys, MIDDLE_OCTAVES), hands, ...rest } = piano
-  return hands ? (
-    <HandsKeys {...rest} range={range} hands={hands} />
-  ) : (
-    <Keys {...rest} range={range} />
-  )
+  switch (place) {
+    case 'page':
+      return <PagePiano {...piano} />
+    case 'dock':
+      return <DockPiano {...piano} />
+    case 'example':
+      return <ExamplePiano {...piano} />
+    default:
+      return <PlainPiano {...piano} asChosen={place === 'panel'} />
+  }
 }
 
 function Keys({
-  keyPlays,
+  range,
+  keys,
+  marks,
+  selected,
+  wrong,
+  music,
+  sounding,
   onKeyPress,
-  inView,
-  spotlight = false,
-  spacePedal,
+  typing,
   namesKeys = true,
-  sound,
-  typable,
-  ...keyboard
+  height,
+  heard: hears = 'sounding',
+  asChosen = false,
+  narrow,
 }: KeysProps) {
-  const { namedKeys } = useSettings(selectKeyboard)
-  const heard = useSoundingKeys(spotlight ? 'struck' : 'sounding')
+  const store = useSettingsStoreApi()
+  const chosen = useSettings(selectKeyboard)
+  const heard = useSoundingKeys(hears)
+  const view = asChosen && draws3D() ? chosen.view : '2d'
+  const asked = useMemo(() => rangeOf(keys ?? askedKeys(marks)), [keys, marks])
   const live = useLiveKeys({
-    sounding: sound ?? heard,
-    keyPlays,
+    sounding: sounding ?? (music && view === '3d' ? NOTHING : heard),
     onKeyPress,
-    inView,
-    ...(spacePedal === undefined ? {} : { spacePedal }),
-    ...(typable === undefined ? {} : { typable }),
+    typing,
+    inView: asked,
   })
+  const { namedKeys } = chosen
   return (
     <PianoKeyboard
-      {...keyboard}
+      view={view}
+      onView={(next) => setKeyboard(store, { view: next })}
+      hands={asChosen && chosen.hands}
+      angle={chosen.angle}
       namedKeys={namesKeys || namedKeys === 'none' ? namedKeys : 'c'}
+      music={music}
+      range={range}
       inView={live.inView}
+      narrow={narrow}
+      marks={marks}
+      selected={selected}
+      wrong={wrong}
       down={live.down}
       letters={live.letters}
-      keyPlays={keyPlays}
-      onKeyPress={(key) => live.play(key)}
-      onKeyRelease={live.letGo}
-    />
-  )
-}
-
-function HandsKeys({
-  hands: {
-    held = NOTHING,
-    faded = null,
-    perSecond = 1,
-    now = AT_THE_START,
-    playing = false,
-    ...hands
-  },
-  range,
-  height,
-  marks = NO_MARKS,
-  wrong,
-  onKeyPress,
-  spacePedal,
-}: Pick<KeysProps, 'range' | 'height' | 'marks' | 'wrong' | 'onKeyPress' | 'spacePedal'> & {
-  hands: HandsOnPiano
-}) {
-  const live = useLiveKeys({
-    sounding: held,
-    onKeyPress,
-    ...(spacePedal === undefined ? {} : { spacePedal }),
-  })
-  return (
-    <PianoHands
-      {...hands}
       height={height}
-      range={{ low: range.from, high: range.to }}
-      marks={marks}
-      wrong={wrong}
-      faded={faded}
-      perSecond={perSecond}
-      now={now}
-      playing={playing}
-      held={live.down}
       onKeyPress={(key) => live.play(key)}
       onKeyRelease={live.letGo}
     />
   )
 }
 
-function ScreenPiano({
-  place,
-  screen = 'reading',
-  keys = NO_KEYS,
-  range,
-  least,
-  hands,
-  height,
-  className,
-  ...piano
-}: Omit<PianoProps, 'place'> & { place: 'page' | 'dock' }) {
-  const { folded } = useFoldKeys(screen)
-  const size = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'
-  const [opened] = useState(keys)
-  const wanted = keyboardRange([...opened, ...keys], least?.[size] ?? MIDDLE_OCTAVES)
+const isFixed = (range: PianoProps['range']): range is KeyRange =>
+  range !== undefined && 'from' in range
+
+function useShownRange(range: PianoProps['range'], keys: readonly Midi[]) {
+  const size: 'phone' | 'laptop' = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'
+  const fixed = isFixed(range)
+  const wanted = keyboardRange(keys, fixed ? range : (range?.[size] ?? MIDDLE_OCTAVES))
   const [widest, setWidest] = useState(wanted)
-  if (wanted.from < widest.from || wanted.to > widest.to)
-    setWidest({
-      from: wanted.from < widest.from ? wanted.from : widest.from,
-      to: wanted.to > widest.to ? wanted.to : widest.to,
-    })
-  const { selected } = piano
-  const showing = selected ? keys.filter((key) => !selected.has(key)) : keys
-  if (folded && place === 'page') return null
-  const body = hands ? (
-    <HandsKeys {...piano} hands={hands} range={range ?? widest} height={height ?? HANDS_PX[size]} />
-  ) : (
-    <Keys
-      {...piano}
-      range={range ?? widest}
-      inView={rangeOf(showing) ?? rangeOf(opened)}
-      spotlight
-      height={height ?? KEYS_PX[size]}
-    />
-  )
-  return place === 'dock' ? (
-    <ScreenFooter bleed className="vt-keys">
-      {body}
-    </ScreenFooter>
-  ) : (
+  const grown: KeyRange = {
+    from: wanted.from < widest.from ? wanted.from : widest.from,
+    to: wanted.to > widest.to ? wanted.to : widest.to,
+  }
+  if (grown.from !== widest.from || grown.to !== widest.to) setWidest(grown)
+  return { range: fixed ? range : grown, size }
+}
+
+function PlainPiano({ range, className, ...piano }: PlacedPiano & { asChosen: boolean }) {
+  const shown = useShownRange(range, piano.keys ?? askedKeys(piano.marks))
+  const keys = <Keys {...piano} range={shown.range} />
+  return className ? <div className={className}>{keys}</div> : keys
+}
+
+function useKeptInView({ keys, marks, selected }: PlacedPiano) {
+  const all = keys ?? askedKeys(marks)
+  const [opened] = useState(all)
+  const asked = selected ? all.filter((key) => !selected.has(key)) : all
+  return { all, asked: asked.length > 0 ? asked : opened }
+}
+
+function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
+  const { folded } = useFoldKeys(piano.onKeyPress ? 'playing' : 'reading')
+  const { view } = useSettings(selectKeyboard)
+  const { all, asked } = useKeptInView(piano)
+  const shown = useShownRange(range, all)
+  const drawn = draws3D() ? view : '2d'
+  if (folded) return null
+  return (
     <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-page-toolbar', className)}>
-      {body}
+      <Keys
+        {...piano}
+        asChosen
+        heard="struck"
+        keys={asked}
+        range={
+          drawn === '2d' && isFixed(range)
+            ? keyboardRange([range.from, range.to], MIDDLE_OCTAVES)
+            : shown.range
+        }
+        height={height ?? HEIGHT[drawn][shown.size]}
+      />
     </div>
   )
 }
 
-function ExamplePiano({
-  keys = NO_KEYS,
-  within = keys,
-  marks,
-  selected,
-  wrong,
-  onKeyPress,
-}: Omit<PianoProps, 'place'>) {
+function DockPiano({ range, height, className, ...piano }: PlacedPiano) {
+  const { all, asked } = useKeptInView(piano)
+  const shown = useShownRange(range, all)
+  return (
+    <ScreenFooter bleed className={cn('vt-keys', className)}>
+      <Keys
+        {...piano}
+        heard="struck"
+        keys={asked}
+        range={shown.range}
+        height={height ?? HEIGHT['2d'][shown.size]}
+      />
+    </ScreenFooter>
+  )
+}
+
+function ExamplePiano({ range, keys, className, ...piano }: PlacedPiano) {
   const laptop = useMediaQuery(LAPTOP)
-  const lowest = midi(within.length > 0 ? Math.min(...within) : MIDDLE_C)
-  const highest = midi(Math.max(lowest, ...within))
+  const size = laptop ? 'laptop' : 'phone'
+  const own = isFixed(range) ? range : range?.[size]
+  const spanned = own ?? rangeOf(keys ?? askedKeys(piano.marks))
+  const lowest = spanned?.from ?? MIDDLE_C
+  const highest = spanned?.to ?? MIDDLE_C
   const low = isBlackKey(lowest) ? lowest - 1 : lowest
   const high = isBlackKey(highest) ? highest + 1 : highest
   const beside = Math.max(0, Math.ceil((EXAMPLE_SPAN.laptop - (high - low)) / 2))
-  const from = midi(laptop ? low - beside : low)
-  const to = midi(laptop ? high + beside : Math.max(high, low + EXAMPLE_SPAN.phone))
-  const inView = within.length > 0 ? { from: midi(low), to: midi(high) } : undefined
   return (
-    <div className="overflow-hidden rounded-card bg-ink">
+    <div className={cn('overflow-hidden rounded-card bg-ink', className)}>
       <Keys
-        range={{ from, to }}
-        inView={inView}
-        fitInView={onKeyPress ? true : 'shown'}
-        marks={marks}
-        selected={selected}
-        wrong={wrong}
-        onKeyPress={onKeyPress}
-        sound={NOTHING}
-        typable={false}
-        spacePedal={false}
-        height={EXAMPLE_PX[laptop ? 'laptop' : 'phone']}
+        {...piano}
+        range={{
+          from: midi(laptop ? low - beside : low),
+          to: midi(laptop ? high + beside : Math.max(high, low + EXAMPLE_SPAN.phone)),
+        }}
+        keys={spanned ? [midi(low), midi(high)] : []}
+        narrow={!piano.onKeyPress}
+        sounding={NOTHING}
+        typing="off"
+        height={piano.height ?? HEIGHT.example[size]}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { voiceLead, type Midi, type RowPosition } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
@@ -58,6 +58,14 @@ export function useProgression({
       start('row', walkSounds(voiced, { arpeggio: false, tempo: ROW_TEMPO }))
     else was.row = false
   }, [playing, looping, start, voiced])
+  const showChord = useEffectEvent((place: number) => {
+    const chord = chords[place]?.chord
+    const keys = voiced[place] ?? []
+    onShow(chord ? voicedShown(chord, keys) : unmarked(keys))
+  })
+  useEffect(() => {
+    if (walking !== null) showChord(walking)
+  }, [walking])
   return {
     chords,
     voiced,
@@ -70,7 +78,6 @@ export function useProgression({
     looping,
     onLoop: () => setLooping((was) => !was),
     onPlay: () => {
-      onShow(unmarked(voiced.flat()))
       ended.current.stopped = playback.playing === 'row'
       playback.toggle('row', rowSounds)
     },

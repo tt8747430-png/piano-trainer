@@ -4,6 +4,7 @@ export { simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
 export { reharmonize } from './reharmonize'
 export { lyricsText } from './lyrics-text'
+export { noteFingers } from './note-fingers'
 export {
   addSection,
   CHORD_BEATS,

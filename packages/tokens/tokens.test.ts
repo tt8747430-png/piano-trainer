@@ -141,6 +141,19 @@ const SIGNS = [
   'voice-4',
 ] as const
 
+const KEY_COLOURS = [
+  'hand-rh',
+  'hand-lh',
+  'hand-staff',
+  'role-root',
+  'role-3rd',
+  'role-5th',
+  'role-7th',
+  'role-9th',
+  'role-11th',
+  'role-13th',
+] as const
+
 describe.each(THEME_NAMES)('contrast, %s', (theme) => {
   const ratio = (over: string, under: string) =>
     contrast(paintOf(`var(--${over})`, theme), paintOf(`var(--${under})`, theme))
@@ -153,6 +166,24 @@ describe.each(THEME_NAMES)('contrast, %s', (theme) => {
         .map((surface) => ({ pair: `${text} on ${surface}`, ratio: ratio(text, surface) }))
         .filter((each) => !(each.ratio >= least)),
     )
+    expect(weak).toEqual([])
+  })
+
+  it('keeps the names on coloured piano keys at 4.5 to 1', () => {
+    const share = Number.parseInt(paintOf('var(--mark-wash)', theme), 10) / 100
+    const part = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
+    const washed = (over: string, under: string) =>
+      `#${[1, 3, 5]
+        .map((at) => Math.round(part(over, at) * share + part(under, at) * (1 - share)))
+        .map((value) => value.toString(16).padStart(2, '0'))
+        .join('')}`
+    const weak = KEY_COLOURS.flatMap((name) => {
+      const full = paintOf(`var(--${name})`, theme)
+      const fills = [full, washed(full, paintOf('var(--key-white)', theme))]
+      return fills.some((fill) => !(contrast(paintOf('var(--ink)', theme), fill) >= 4.5))
+        ? [name]
+        : []
+    })
     expect(weak).toEqual([])
   })
 

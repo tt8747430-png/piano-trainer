@@ -1,8 +1,14 @@
 import type { Finger, Hand } from './fingering'
 import type { PlacedChord } from './place'
+import { MIDDLE_C } from './keyboard'
 import type { Midi } from './pitch'
 
 export type ChordFingers = Readonly<Record<Hand, readonly Finger[]>>
+
+export interface KeyFinger {
+  readonly hand: Hand
+  readonly number: Finger
+}
 
 export const HAND_SPAN = 15
 const HAND_NOTES = 5
@@ -91,4 +97,29 @@ export function placedFingering(placed: PlacedChord): ChordFingers {
       'rh',
     ),
   }
+}
+
+const fingersOf = (keys: readonly Midi[], hand: Hand): (readonly [Midi, KeyFinger])[] => {
+  const fingers = handFingers(keys, hand)
+  return keys.flatMap((key, i) => {
+    const number = fingers[i]
+    return number ? [[key, { hand, number }] as const] : []
+  })
+}
+
+export function chordFingering(keys: readonly Midi[]): ReadonlyMap<Midi, KeyFinger> {
+  const own = [...new Set(keys)].sort((a, b) => a - b)
+  if (fits(own)) return new Map(fingersOf(own, (own.at(-1) ?? MIDDLE_C) < MIDDLE_C ? 'lh' : 'rh'))
+  const splits = own
+    .slice(1)
+    .map((key, i) => ({ at: i + 1, gap: key - (own[i] ?? key) }))
+    .filter(({ at }) => fits(own.slice(0, at)) && fits(own.slice(at)))
+    .toSorted((a, b) => b.gap - a.gap)
+  const [widest] = splits
+  return widest
+    ? new Map([
+        ...fingersOf(own.slice(0, widest.at), 'lh'),
+        ...fingersOf(own.slice(widest.at), 'rh'),
+      ])
+    : new Map()
 }

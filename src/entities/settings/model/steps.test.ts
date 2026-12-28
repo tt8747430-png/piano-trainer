@@ -12,6 +12,7 @@ import {
   notationBecomesSheetMusic,
   paletteFoldedInEachPlace,
   paletteFoldedOnce,
+  pianoViewInOnePlace,
   playlistBarsRenamed,
   sheetViewsRenamed,
   textSizesNamed,
@@ -255,5 +256,34 @@ describe('settings version 86 to 87', () => {
 
   it('leaves a save it cannot read as it is', () => {
     expect(paletteNamesBecomeCommands('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 87 to 88', () => {
+  const saved = {
+    scoreView: { hands: false, angle: 'above', handsOnKeys: true, keys: true },
+    chords: { labels: 'degrees', angle: 'seat', handsOnKeys: false },
+    keyboard: { namedKeys: 'all' },
+  }
+
+  it('keeps the piano as it was drawn, now in one place', () => {
+    expect(pianoViewInOnePlace(saved)).toStrictEqual({
+      scoreView: { keys: true },
+      chords: { labels: 'degrees' },
+      keyboard: { namedKeys: 'all', view: '2d', hands: false, angle: 'above' },
+    })
+  })
+
+  it('is read forward by the store', () => {
+    expect(opened(savedAt(87, saved)).getState().keyboard).toMatchObject({
+      namedKeys: 'all',
+      view: '2d',
+      hands: false,
+      angle: 'above',
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(pianoViewInOnePlace('broken')).toBe('broken')
   })
 })

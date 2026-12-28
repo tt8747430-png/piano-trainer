@@ -1,4 +1,4 @@
-import type { Hand } from '@piano/music'
+import type { Hand, KeyRange, Midi } from '@piano/music'
 import {
   Color,
   DirectionalLight,
@@ -19,11 +19,11 @@ import {
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import type { PerformanceNote } from '@piano/music/arrangement'
-import type { Midi } from '@piano/music'
 import { DARK_SCHEME, REDUCED_MOTION } from '../../lib/use-media-query'
 import type { CameraAngle } from '../../lib/keyboard-choices'
-import { keyFill, type KeyFill, type KeyMark } from '../piano-keyboard'
+import { keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
+import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
+import { KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
 import { followed, frame, PITCH, VIEW, type Framing } from './camera'
 import { KEY, keyUnder, keyX } from './keys'
 import {
@@ -31,33 +31,32 @@ import {
   handPose,
   handsApart,
   pressHeld,
+  standingPose,
+  standsApart,
+  standsOf,
   type Choreography,
   type HandPose,
+  type Stand,
 } from './choreography'
 import { FINGER_NAMES } from './fingers'
 import { fingerAngles } from './poses'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
 import { placeHand, poseFinger, setUpHand, type HandRig } from './rig'
+import type { KeyPlace } from './key-tags'
 import { handsLevel, slowFrames, type HandsLevel } from './level'
 import { withPaint } from './paint'
+import type { PlayedMusic } from './played-music'
+import { createPrintedNames } from './printed-names'
 import { THEME_ATTRIBUTE } from '@piano/tokens'
 
 export interface StageInput {
-  readonly notes: readonly PerformanceNote[]
-  readonly perSecond: number
-  readonly now: () => number
-  readonly playing: boolean
-  readonly held: ReadonlySet<Midi>
-  readonly marks: ReadonlyMap<Midi, KeyMark>
-  readonly wrong: ReadonlySet<Midi> | undefined
-  readonly faded: Hand | null
-  readonly range: { readonly low: Midi; readonly high: Midi } | null
-  readonly pressedPaint?: 'hand' | 'tone'
-  readonly angle?: CameraAngle
-  readonly handsShown?: boolean
+  readonly states: KeyStates
+  readonly range: KeyRange
+  readonly angle: CameraAngle
+  readonly hands: boolean
+  readonly music: PlayedMusic | undefined
+  readonly names: ReadonlyMap<Midi, string>
 }
-
-export type KeyPlace = (key: Midi, black: boolean) => readonly [number, number]
 
 export interface Stage {
   update(input: StageInput): void
@@ -77,48 +76,26 @@ const EASE = {
   fade: 0.15,
 } as const
 
-const REST: Readonly<Record<KeyFill, string>> = {
-  white: 'var(--key-white)',
-  black: 'var(--ink)',
-  lit: 'var(--primary)',
-  selected: 'var(--primary)',
-  wrong: 'var(--destructive)',
-  root: 'var(--role-root)',
-  '3rd': 'var(--role-3rd)',
-  '5th': 'var(--role-5th)',
-  '7th': 'var(--role-7th)',
-  '9th': 'var(--role-9th)',
-  '11th': 'var(--role-11th)',
-  '13th': 'var(--role-13th)',
-  rh: 'var(--hand-rh-wash)',
-  lh: 'var(--hand-lh-wash)',
-  staff: 'var(--hand-staff-wash)',
-  tonic: 'var(--key-tonic)',
-  scale: 'var(--key-scale)',
-}
-const DOWN: Readonly<Record<KeyFill, string>> = {
-  ...REST,
-  white: 'var(--key-played)',
-  black: 'var(--key-played)',
-  rh: 'var(--hand-rh)',
-  lh: 'var(--hand-lh)',
-  staff: 'var(--hand-staff)',
-}
-
-const FILLS = Object.keys(REST).filter((fill): fill is KeyFill => fill in REST)
+const FILLS = Object.keys(KEY_PAINT).filter((fill): fill is KeyFill => fill in KEY_PAINT)
+const RING_TINT = 0.4
+const NO_KEYS: ReadonlySet<Midi> = new Set()
+const SIDES = ['rh', 'lh'] as const
 
 interface Paints {
   readonly rest: ReadonlyMap<KeyFill, Color>
   readonly down: ReadonlyMap<KeyFill, Color>
   readonly hand: Readonly<Record<Hand, Color>>
+  readonly ring: Color
   readonly piano: PianoPaint
+  readonly ink: ReadonlyMap<KeyFill, Color>
 }
 
 const readPaints = (host: HTMLElement): Paints =>
   withPaint(host, (paint) => ({
-    rest: new Map(FILLS.map((fill) => [fill, paint(REST[fill])])),
-    down: new Map(FILLS.map((fill) => [fill, paint(DOWN[fill])])),
+    rest: new Map(FILLS.map((fill) => [fill, paint(KEY_PAINT[fill].rest)])),
+    down: new Map(FILLS.map((fill) => [fill, paint(KEY_PAINT[fill].down)])),
     hand: { rh: paint('var(--hand-rh)'), lh: paint('var(--hand-lh)') },
+    ring: paint(KEY_RING),
     piano: {
       white: paint('var(--key-white)'),
       black: paint('var(--ink)'),
@@ -126,6 +103,7 @@ const readPaints = (host: HTMLElement): Paints =>
       felt: paint('var(--key-felt)'),
       case: paint('var(--ink)'),
     },
+    ink: new Map(FILLS.map((fill) => [fill, paint(KEY_PAINT[fill].ink)])),
   }))
 
 interface DrawnHand {
@@ -200,11 +178,29 @@ function release(hand: DrawnHand) {
   hand.skin.dispose()
 }
 
+type Stands = Readonly<Partial<Record<Hand, Stand>>>
+
+const holds = (stand: Stand, down: ReadonlySet<Midi>) => stand.some(({ key }) => down.has(key))
+
+function standsIn({ marks, down = NO_KEYS }: KeyStates, before: Stands = {}): Stands {
+  if (!marks) return {}
+  return Object.fromEntries(
+    SIDES.flatMap((side) => {
+      const places = standsOf(marks, side)
+      const first = before[side]?.[0]
+      const stand =
+        places.find((place) => holds(place, down)) ??
+        places.find((place) => place[0]?.key === first?.key) ??
+        places[0]
+      return stand ? [[side, stand] as const] : []
+    }),
+  )
+}
+
 export function createStage(
   canvas: HTMLCanvasElement,
   input: StageInput,
   events: {
-    readonly onLoaded: () => void
     readonly onFailed: () => void
     readonly onDrawn?: (place: KeyPlace) => void
   },
@@ -239,16 +235,20 @@ export function createStage(
   scene.add(sun, sun.target)
   const keyboard: Keyboard = createKeyboard()
   scene.add(keyboard.group)
+  const printed = createPrintedNames()
+  scene.add(printed.mesh)
   const camera = new PerspectiveCamera((VIEW.fov * 180) / Math.PI, 1, 0.05, 5)
-  camera.rotation.x = -PITCH[input.angle ?? 'seat']
+  camera.rotation.x = -PITCH[input.angle]
 
   let now = input
   let size = { width: 1, height: 1 }
-  let part: Choreography = choreograph(now.notes)
-  let apart = handsApart(part)
+  let part: Choreography | null = now.music ? choreograph(now.music.notes) : null
+  let stands = standsIn(now.states)
+  const apartNow = () => (!now.hands ? 0 : part ? handsApart(part) : standsApart(stands))
+  let apart = apartNow()
   let framing: Framing = frame(size, now.range, apart, now.angle)
   let cameraX = framing.x
-  let tilt = PITCH[input.angle ?? 'seat']
+  let tilt = PITCH[input.angle]
   let cameraY = framing.y
   let cameraZ = framing.z
   let paints = readPaints(canvas.parentElement ?? document.body)
@@ -259,6 +259,7 @@ export function createStage(
   let last = 0
   let disposed = false
   let level = handsLevel()
+  let handsAsked = false
   const watch = slowFrames()
 
   const aim = () => {
@@ -276,25 +277,37 @@ export function createStage(
   const still = window.matchMedia(REDUCED_MOTION)
   const eased = (dt: number, tau: number) => (still.matches ? 1 : 1 - Math.exp(-dt / tau))
 
+  const poseOf = (side: Hand, down: ReadonlySet<Midi>): HandPose | null => {
+    const played = part?.[side]
+    if (played && now.music)
+      return pressHeld(handPose(played, now.music.tick(), now.music.perSecond), down)
+    const stand = part ? undefined : stands[side]
+    return stand ? standingPose(side, stand, down) : null
+  }
+
   const step = (dt: number): boolean => {
     let moving = false
-    const tick = now.now()
-    const k = now.playing ? 1 - Math.exp(-dt / EASE.playing) : eased(dt, EASE.stepping)
-    const kPlace = now.playing ? k : eased(dt, EASE.place)
+    const { states, music } = now
+    const down = states.down ?? NO_KEYS
+    const playing = music?.playing ?? false
+    const k = playing ? 1 - Math.exp(-dt / EASE.playing) : eased(dt, EASE.stepping)
+    const kPlace = playing ? k : eased(dt, EASE.place)
     const pressedBy = new Map<Midi, { side: Hand; press: number }>()
     const centres: number[] = []
-    for (const side of ['rh', 'lh'] as const) {
+    for (const side of SIDES) {
+      const target = poseOf(side, down)
+      for (const [key, press] of target?.keys ?? []) {
+        const had = pressedBy.get(key)
+        if (!had || had.press < press) pressedBy.set(key, { side, press })
+      }
+      if (target && music?.resting !== side) centres.push(target.x)
       const hand = hands[side]
-      const music = part[side]
       if (!hand) continue
-      const target =
-        music && now.handsShown !== false
-          ? pressHeld(handPose(music, tick, now.perSecond), now.held)
-          : null
-      const fadeTo = target === null ? 0 : now.faded === side ? 1 / 3 : 1
+      const drawnHere = now.hands && target !== null
+      const fadeTo = !drawnHere ? 0 : music?.resting === side ? 1 / 3 : 1
       const kFade = eased(dt, EASE.fade)
       hand.opacity = approach(hand.opacity, fadeTo, kFade)
-      hand.rig.root.visible = target !== null || (hand.pose !== null && hand.opacity > 0)
+      hand.rig.root.visible = drawnHere || (hand.pose !== null && hand.opacity > 0)
       if (hand.opacity !== fadeTo) moving = true
       hand.skin.opacity = hand.opacity
       hand.skin.transparent = hand.opacity < 1
@@ -337,36 +350,36 @@ export function createStage(
         const aim = pose.fingers[i]
         if (aim) poseFinger(hand.rig, name, fingerAngles(side, name, aim))
       })
-      for (const [key, press] of target.keys) {
-        const had = pressedBy.get(key)
-        if (!had || had.press < press) pressedBy.set(key, { side, press })
-      }
-      if (now.faded !== side) centres.push(pose.x)
     }
     const keys = new Set<Midi>([
       ...painted.keys(),
-      ...now.marks.keys(),
-      ...(now.wrong ?? []),
-      ...now.held,
+      ...(states.marks?.keys() ?? []),
+      ...(states.selected ?? []),
+      ...(states.wrong ?? []),
+      ...down,
       ...pressedBy.keys(),
     ])
     for (const key of keys) {
       const by = pressedBy.get(key)
-      const held = now.held.has(key)
+      const held = down.has(key)
       const target = Math.max(by?.press ?? 0, held ? 1 : 0)
       const press = approach(keyPress.get(key) ?? 0, target, k)
       if (press !== target) moving = true
-      const fill = keyFill(key, { marks: now.marks, ...(now.wrong ? { wrong: now.wrong } : {}) })
-      const rest = paints.rest.get(fill) ?? paints.piano.white
+      const fill = keyFill(key, states)
       const plain = fill === 'white' || fill === 'black'
-      const toned = now.pressedPaint === 'tone' && !plain ? (paints.down.get(fill) ?? rest) : null
-      const paint = by
-        ? rest.clone().lerp(toned ?? paints.hand[by.side], Math.min(1, press * 1.5))
-        : held
-          ? (paints.down.get(fill) ?? rest)
+      const state = states.marks?.get(key)?.state
+      const ringed = state === 'missing' || state === 'pedal'
+      const own = paints.rest.get(fill) ?? paints.piano.white
+      const rest = ringed ? own.clone().lerp(paints.ring, RING_TINT) : own
+      const pressed = by && plain ? paints.hand[by.side] : (paints.down.get(fill) ?? rest)
+      const paint = held
+        ? pressed
+        : by
+          ? rest.clone().lerp(pressed, Math.min(1, press * 1.5))
           : rest
       keyboard.set(key, press, paint)
-      if (press === 0 && plain && !held) {
+      printed.set(key, press, inkFor(fill === 'black' && (held || by) ? 'white' : fill))
+      if (press === 0 && plain && !ringed && !held) {
         painted.delete(key)
         keyPress.delete(key)
       } else {
@@ -375,11 +388,13 @@ export function createStage(
       }
     }
     keyboard.commit()
-    const handsX =
+    if (centres.length === 0)
+      centres.push(...[...(states.marks?.keys() ?? []), ...down].map((key) => keyX(key)))
+    const middle =
       centres.length === 0 ? framing.x : centres.reduce((sum, x) => sum + x, 0) / centres.length
-    const toX = followed(framing, handsX)
+    const toX = followed(framing, middle)
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))
-    const toTilt = PITCH[now.angle ?? 'seat']
+    const toTilt = PITCH[now.angle]
     const kTilt = eased(dt, EASE.tilt)
     tilt = approach(tilt, toTilt, kTilt)
     cameraY = approach(cameraY, framing.y, kTilt)
@@ -404,19 +419,33 @@ export function createStage(
     if (last !== 0 && level === 'full' && hands.rh && watch(time - last)) lighten()
     last = time
     const settled = step(dt)
-    if (!settled || now.playing) frameId = requestAnimationFrame(loop)
+    if (!settled || now.music?.playing) frameId = requestAnimationFrame(loop)
     else last = 0
   }
   const wake = () => {
     if (frameId === 0 && !disposed) frameId = requestAnimationFrame(loop)
   }
 
+  const printNames = () => printed.print(now.names, getComputedStyle(canvas).fontFamily)
+  const inkFor = (fill: KeyFill) => paints.ink.get(fill) ?? paints.piano.case
+  const plainNames = () => {
+    for (const { midi: key, black } of PIANO_LAYOUT.keys)
+      printed.set(key, 0, inkFor(black ? 'black' : 'white'))
+  }
   const repaint = () => {
     paints = readPaints(canvas.parentElement ?? document.body)
     keyboard.paint(paints.piano)
+    plainNames()
     wake()
   }
   keyboard.paint(paints.piano)
+  plainNames()
+  printNames()
+  void document.fonts.ready.then(() => {
+    if (disposed) return
+    printNames()
+    wake()
+  })
   const theme = new MutationObserver(repaint)
   theme.observe(document.documentElement, {
     attributes: true,
@@ -431,9 +460,12 @@ export function createStage(
   }
   canvas.addEventListener('webglcontextlost', lost)
 
-  const skin = loadSkin()
-  const loadHands = (at: HandsLevel) =>
-    skin.then((maps) => Promise.all([loadHand('rh', at, maps), loadHand('lh', at, maps)]))
+  let skin: Promise<SkinMaps> | null = null
+  const loadHands = async (at: HandsLevel) => {
+    skin ??= loadSkin()
+    const maps = await skin
+    return Promise.all([loadHand('rh', at, maps), loadHand('lh', at, maps)])
+  }
   const show = (drawn: readonly DrawnHand[]) => {
     for (const hand of drawn) {
       const side = hand.rig.side
@@ -457,29 +489,36 @@ export function createStage(
     level = 'light'
     loadHands('light').then(show, () => undefined)
   }
-  loadHands(level).then(
-    (drawn) => {
-      show(drawn)
-      if (!disposed) events.onLoaded()
-    },
-    () => {
+  const needHands = () => {
+    if (handsAsked || !now.hands || !(part ?? stands.rh ?? stands.lh)) return
+    handsAsked = true
+    loadHands(level).then(show, () => {
       if (!disposed) events.onFailed()
-    },
-  )
+    })
+  }
+  needHands()
 
   return {
     update: (next) => {
-      const notesChanged = next.notes !== now.notes
-      const rangeChanged =
-        next.range?.low !== now.range?.low || next.range?.high !== now.range?.high
-      const angleChanged = next.angle !== now.angle
+      const before = now
       now = next
+      const notesChanged = next.music?.notes !== before.music?.notes
       if (notesChanged) {
-        part = choreograph(next.notes)
-        apart = handsApart(part)
+        part = next.music ? choreograph(next.music.notes) : null
       }
-      if (notesChanged || rangeChanged || angleChanged)
+      if (next.states !== before.states) stands = standsIn(next.states, stands)
+      const wasApart = apart
+      if (notesChanged || next.states !== before.states || next.hands !== before.hands)
+        apart = apartNow()
+      if (next.names !== before.names) printNames()
+      if (
+        apart !== wasApart ||
+        next.range.from !== before.range.from ||
+        next.range.to !== before.range.to ||
+        next.angle !== before.angle
+      )
         framing = frame(size, next.range, apart, next.angle)
+      needHands()
       wake()
     },
     keyAt: (x, y) => {
@@ -504,8 +543,9 @@ export function createStage(
       dark.removeEventListener('change', repaint)
       canvas.removeEventListener('webglcontextlost', lost)
       keyboard.dispose()
+      printed.dispose()
       for (const hand of [hands.rh, hands.lh]) if (hand) release(hand)
-      skin.then(
+      skin?.then(
         (maps) => {
           maps.paint.dispose()
           maps.gloss.dispose()

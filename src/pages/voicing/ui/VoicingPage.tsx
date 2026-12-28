@@ -95,8 +95,7 @@ function Drill({
       <Piano
         place="page"
         className="mt-2"
-        least={DRILL_KEYS}
-        screen="playing"
+        range={DRILL_KEYS}
         keys={keys}
         marks={shape ? shapeMarks(shape) : new Map()}
         wrong={wrong === null ? undefined : new Set([wrong])}

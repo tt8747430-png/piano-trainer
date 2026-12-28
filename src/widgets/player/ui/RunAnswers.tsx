@@ -6,7 +6,6 @@ import { Piano } from '@/features/playback'
 import {
   answerKeys,
   answeredOf,
-  answerLit,
   answerMarks,
   choiceAnswer,
   choosesKeys,
@@ -16,7 +15,7 @@ import {
   type AnsweredQuestion,
 } from '@/features/trainer'
 import { cn, elementIn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
-import { keyboardRange, midi, rangeOf, type KeyRange, type Midi } from '@piano/music'
+import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { Group, Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { AnsweredChoices } from './AnsweredChoices'
@@ -132,15 +131,13 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
     <div className="-mx-gutter overflow-hidden sm:mx-0 sm:rounded-card">
       <Piano
         range={keyboardRange(shown, DRAWN_LEAST)}
-        inView={rangeOf(shown)}
+        keys={shown}
         height={DRAWN_KEYS_PX}
         marks={checked ? checked.marks : answerMarks(question)}
-        lit={checked ? undefined : answerLit(question)}
         wrong={checked?.wrong}
         namesKeys={!choosesKeys(question)}
-        sound={NO_SOUND}
-        typable={false}
-        spacePedal={false}
+        sounding={NO_SOUND}
+        typing="off"
       />
     </div>
   )

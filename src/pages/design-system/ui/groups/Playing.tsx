@@ -1,15 +1,13 @@
 import { PERFORMANCE } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
 import { chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
-import type { KeyMark, ShownKeys } from '@piano/ui/music'
+import type { KeyMark } from '@piano/ui/music'
 import {
   chordsMusic,
   progressionRow,
   MidiSettings,
   Piano,
   PianoSettings,
-  type PianoShown,
-  type HandsOnPiano,
   WrittenMusic,
 } from '@/features/playback'
 import { written } from '../../model/code-of'
@@ -17,29 +15,36 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const C_MAJOR = { tonic: note('C'), minor: false }
-const KEYS = [60, 64, 67].map(midi)
-const CHORD: ShownKeys = written({ keys: KEYS, marks: new Map() }, 'cMajor')
-const HELD = written(new Set(KEYS), 'held')
 const NOTES = written(PERFORMANCE.notes, 'performance.notes')
-const ANGLE: NonNullable<HandsOnPiano['angle']> = 'seat'
-const HANDS: PianoShown = 'hands'
+const TICK = written(() => 0, 'cursor.tick')
 const RANGE = { from: midi(60), to: midi(83) }
 const CHORD_TONES = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'root', label: note('C') }],
-  [midi(64), { tone: '3rd', label: note('E') }],
-  [midi(67), { tone: '5th', label: note('G') }],
-  [midi(71), { tone: '7th', label: note('B') }],
+  [midi(48), { tone: 'root', label: note('C'), finger: { hand: 'lh', number: 5 } }],
+  [midi(55), { tone: '5th', label: note('G'), finger: { hand: 'lh', number: 1 } }],
+  [midi(64), { tone: '3rd', label: note('E'), finger: { hand: 'rh', number: 1 } }],
+  [midi(67), { tone: '5th', label: note('G'), finger: { hand: 'rh', number: 2 } }],
+  [midi(71), { tone: '7th', label: note('B'), finger: { hand: 'rh', number: 4 } }],
 ])
+const FIRST_BEAT = new Map<Midi, KeyMark>([
+  [midi(48), { tone: 'lh', label: note('C'), finger: { hand: 'lh', number: 5 } }],
+  [midi(76), { tone: 'rh', label: note('E'), finger: { hand: 'rh', number: 3 } }],
+])
+const CHORD_RANGE = { from: midi(48), to: midi(83) }
 const TWO_HANDS = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'lh', label: '5' }],
-  [midi(64), { tone: 'lh', label: '3' }],
-  [midi(67), { tone: 'lh', label: '1' }],
-  [midi(72), { tone: 'rh', label: '1' }],
-  [midi(76), { tone: 'rh', label: '3' }],
-  [midi(79), { tone: 'rh', label: '5' }],
+  [midi(60), { tone: 'lh', label: note('C') }],
+  [midi(64), { tone: 'lh', label: note('E') }],
+  [midi(67), { tone: 'lh', label: note('G') }],
+  [midi(72), { tone: 'rh', label: note('C') }],
+  [midi(76), { tone: 'rh', label: note('E') }],
+  [midi(79), { tone: 'staff', label: note('G') }],
 ])
-const RIGHT_KEYS = new Set([midi(60), midi(64)])
+const ANSWER = new Map<Midi, KeyMark>([
+  [midi(60), { tone: 'tonic', label: note('C') }],
+  [midi(64), { tone: 'scale', label: note('E') }],
+  [midi(67), { tone: 'scale', label: note('G'), state: 'missing' }],
+])
 const WRONG_KEYS = new Set([midi(66)])
+const CHOSEN = new Set([midi(60), midi(64)])
 
 const ROW = written(
   progressionRow(parseNumerals('I vi IV V') ?? [], C_MAJOR, 'triads'),
@@ -68,37 +73,35 @@ export function Playing() {
   return (
     <>
       <Specimen name="Piano">
-        <Show wide>
-          <Piano range={RANGE} marks={CHORD_TONES} height={150} />
+        <Show title={t('shows.pianoPage')} wide>
+          <Piano place="page" range={CHORD_RANGE} marks={CHORD_TONES} className="mx-0" />
         </Show>
-        <Show title={t('shows.inAnExample')} wide>
-          <Piano place="example" {...CHORD} />
+        <Show title={t('shows.pianoPanel')} wide>
+          <Piano
+            place="panel"
+            range={CHORD_RANGE}
+            height={217}
+            marks={FIRST_BEAT}
+            music={{ notes: NOTES, tick: TICK, perSecond: 1, playing: false }}
+          />
         </Show>
-        <Show title={t('shows.twoHands')} wide>
-          <Piano range={RANGE} height={150} marks={TWO_HANDS} />
+        <Show title={t('shows.pianoDock')} wide>
+          <div className="relative h-60 overflow-clip contain-layout [--panel-sidebar:0px]">
+            <Piano place="dock" range={RANGE} marks={TWO_HANDS} />
+          </div>
         </Show>
-        <Show title={t('shows.playedKeys')} wide>
-          <Piano range={RANGE} height={150} lit={RIGHT_KEYS} wrong={WRONG_KEYS} />
+        <Show title={t('shows.pianoExample')} wide>
+          <Piano place="example" marks={ANSWER} />
         </Show>
-        <Live title={t('words.hands')} start={ANGLE} wide>
-          {(angle, set) => (
-            <Piano
-              range={RANGE}
-              height={280}
-              hands={{
-                notes: NOTES,
-                held: HELD,
-                handsShown: true,
-                angle,
-                onAngle: set,
-                onShowKeys: nothing,
-              }}
-            />
-          )}
-        </Live>
+        <Show title={t('shows.pianoChoosing')} wide>
+          <Piano range={RANGE} height={150} selected={CHOSEN} onKeyPress={nothing} />
+        </Show>
+        <Show title={t('shows.pianoChecked')} wide>
+          <Piano range={RANGE} height={150} marks={ANSWER} wrong={WRONG_KEYS} />
+        </Show>
       </Specimen>
       <Specimen name="PianoSettings">
-        <Live start={HANDS}>{(shown, set) => <PianoSettings shown={shown} onShown={set} />}</Live>
+        <Live start={true}>{(shown, set) => <PianoSettings shown={shown} onShown={set} />}</Live>
       </Specimen>
       <Specimen name="MidiSettings">
         <Show wide>

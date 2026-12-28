@@ -1,4 +1,5 @@
 import type { KeyMark, ShownKeys } from '@piano/ui/music'
+import { withFingers } from './marks'
 import {
   INTERVALS,
   midi,
@@ -40,7 +41,7 @@ export function intervalExample(root: SpelledNote, name: IntervalName): Interval
   return {
     low,
     high,
-    shown: { keys: high === low ? [low] : [low, high], marks },
+    shown: { keys: high === low ? [low] : [low, high], marks: withFingers(marks) },
     music: {
       key: { tonic: note('C'), minor: false },
       meter: '4/4',

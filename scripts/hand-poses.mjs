@@ -13,10 +13,10 @@ const vite = await createServer({
   logLevel: 'error',
 })
 const load = (path) => vite.ssrLoadModule(path)
-const rig = await load('/packages/ui/src/music/piano-hands/rig.ts')
-const { KEY, KEY_TILT, PLAY_Z, handIn } = await load('/packages/ui/src/music/piano-hands/keys.ts')
-const { FINGERS, restingPlace } = await load('/packages/ui/src/music/piano-hands/fingers.ts')
-const { POSE_TABLE } = await load('/packages/ui/src/music/piano-hands/pose-table.ts')
+const rig = await load('/packages/ui/src/music/piano-3d/rig.ts')
+const { KEY, KEY_TILT, PLAY_Z, handIn } = await load('/packages/ui/src/music/piano-3d/keys.ts')
+const { FINGERS, restingPlace } = await load('/packages/ui/src/music/piano-3d/fingers.ts')
+const { POSE_TABLE } = await load('/packages/ui/src/music/piano-3d/pose-table.ts')
 await vite.close()
 
 const HOVER = 0.004
@@ -39,7 +39,7 @@ const worldMatrix = (hand, place) =>
     .compose(place.p, place.q, new Vector3(1, 1, 1))
     .multiply(new Matrix4().makeRotationFromQuaternion(hand.model.quaternion))
 
-const assets = `${root}packages/ui/src/music/piano-hands/assets`
+const assets = `${root}packages/ui/src/music/piano-3d/assets`
 const parse = (file) =>
   new Promise((resolve, reject) => {
     const bytes = readFileSync(`${assets}/${file}`)
@@ -380,10 +380,7 @@ for (const side of ['rh', 'lh']) {
   }
 }
 
-writeFileSync(
-  `${root}packages/ui/src/music/piano-hands/hand-poses.json`,
-  `${JSON.stringify(table)}\n`,
-)
+writeFileSync(`${root}packages/ui/src/music/piano-3d/hand-poses.json`, `${JSON.stringify(table)}\n`)
 worst.sort((a, b) => b.miss - a.miss)
 for (const w of worst.filter((w) => w.miss >= 0.002))
   console.log(`${w.where.padEnd(30)} up: ${w.up.padEnd(28)} down: ${w.down}`)

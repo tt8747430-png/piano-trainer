@@ -1,5 +1,5 @@
 import type { KeyMark, ShownKeys } from '@piano/ui/music'
-import type { Performance } from '@piano/music/arrangement'
+import { noteFingers, type Performance } from '@piano/music/arrangement'
 import { type Hand, type Midi } from '@piano/music'
 
 function positionKeys(performance: Performance, hand: Hand): Midi[] {
@@ -25,15 +25,23 @@ function positionKeys(performance: Performance, hand: Hand): Midi[] {
   ]
 }
 
-export function firstPosition(performance: Performance, hand: Hand, tonic: number): ShownKeys {
-  const keys = positionKeys(performance, hand).sort((a, b) => a - b)
+export function firstPosition(
+  performance: Performance,
+  hands: readonly Hand[],
+  tonic: number,
+): ShownKeys {
+  const fingers = noteFingers(performance.notes)
   const marks = new Map<Midi, KeyMark>()
-  for (const key of keys) {
-    const spelled = performance.notes.find((note) => note.midi === key)?.spelled
-    marks.set(key, {
-      tone: key % 12 === tonic ? 'tonic' : 'scale',
-      ...(spelled ? { label: spelled } : {}),
-    })
-  }
-  return { keys, marks }
+  for (const hand of hands)
+    for (const key of positionKeys(performance, hand)) {
+      const played = performance.notes.find((note) => note.midi === key && note.hand === hand)
+      const spelled = played?.spelled
+      const number = played && fingers.get(played)
+      marks.set(key, {
+        tone: key % 12 === tonic ? 'tonic' : 'scale',
+        ...(spelled ? { label: spelled } : {}),
+        ...(number ? { finger: { hand, number } } : {}),
+      })
+    }
+  return { keys: [...marks.keys()].sort((a, b) => a - b), marks }
 }

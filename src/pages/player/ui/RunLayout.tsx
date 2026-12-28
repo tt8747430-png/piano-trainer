@@ -229,7 +229,7 @@ export function RunLayout({
           keys={keysNow}
           marks={marks}
           onKeyPress={player.tapKey}
-          spacePedal={false}
+          typing="keys"
           wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
           height={keysPx}

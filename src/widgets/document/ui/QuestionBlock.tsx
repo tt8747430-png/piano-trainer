@@ -5,7 +5,7 @@ import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
 import { useMicrophoneNotes, useMidiKeyDown, Piano } from '@/features/playback'
-import type { Midi } from '@piano/music'
+import { rangeOf, type Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@piano/ui'
 import {
@@ -93,9 +93,7 @@ export function QuestionBlock({
       <Piano
         place="example"
         {...keys}
-        within={questionRoom(answer)}
-        selected={keys.selected}
-        wrong={keys.wrong}
+        range={rangeOf(questionRoom(answer))}
         onKeyPress={state.stage === 'answer' ? undefined : choose}
       />
       <div className="flex items-center gap-2 large-text:flex-wrap large-text:justify-end">
