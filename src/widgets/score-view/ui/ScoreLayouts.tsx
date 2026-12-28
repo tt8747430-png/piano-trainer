@@ -43,9 +43,9 @@ function Beside({
   return (
     <section
       aria-label={t('parts.besideHead')}
-      className="flex h-full w-1/2 max-w-140 min-w-0 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]"
+      className="flex h-full w-1/2 max-w-140 min-w-0 shrink-0 flex-col bg-muted line-s"
     >
-      <header className="flex h-11 shrink-0 items-center justify-between gap-2 ps-2 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+      <header className="flex h-11 shrink-0 items-center justify-between gap-2 ps-2 pe-2 line-b">
         <Picker
           look="bare"
           label={t('parts.beside')}

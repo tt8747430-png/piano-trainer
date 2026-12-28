@@ -92,7 +92,7 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 - NEVER use purple or multicolor gradients
 - NEVER use glow effects as primary affordances
 - SHOULD use Tailwind CSS default shadow scale unless explicitly requested
-  - **In this repo:** only menus (`elevation-menu`) and windows (`window-shadow`) have a shadow; cards take a 1px line.
+  - **In this repo:** only `layer` (menus, pickers, what is dragged) and `window` (dialogs) have a shadow; cards take a 1px line.
 - MUST give empty states one clear next action
 - SHOULD limit accent color usage to one per view
   - **In this repo:** one blue main action per screen (`primary`; Play is yellow, `play`); the chosen wears the `chosen`

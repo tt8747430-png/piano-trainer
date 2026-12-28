@@ -131,7 +131,7 @@ export function JamPlayerPage() {
         height={keysPx}
         onKeyPress={(key) => jam.press(key, null)}
         spacePedal={false}
-        className="lg:shadow-[0_-1px_0_var(--color-border)]"
+        className="lg:line-t"
       />
       <RunTransport
         playing={playing}

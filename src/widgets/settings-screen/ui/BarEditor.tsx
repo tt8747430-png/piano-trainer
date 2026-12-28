@@ -214,7 +214,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   const { t } = useTranslation('settings')
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
-      <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-control bg-card px-2 layer-shadow">
+      <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-control bg-card px-2 line-out">
         {bar.map((action) => {
           const Icon = BAR_ICONS[action]
           return (

@@ -136,7 +136,7 @@ export function NotesPanel() {
           vertical
           label={t('palette.notesPanel')}
           onKeyDown={onPanelKey}
-          className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
+          className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
         >
           <EntryMode
             hide={

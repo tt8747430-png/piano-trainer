@@ -40,7 +40,7 @@ import { usePageScroll } from './use-page-scroll'
 const POPOVER_GAP = 8
 
 const SIDE_PANEL =
-  'text-base duration-move data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:layer-shadow'
+  'text-base duration-move data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:shadow-(--shadow-window)'
 
 const BOTTOM_SHEET =
   'page-column rounded-t-window *:data-[slot=drawer-content]:flex-auto pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'

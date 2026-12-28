@@ -14,7 +14,7 @@ const LINE_HEIGHTS = new Map(
     value,
   ]),
 )
-const SHADOWS = Object.keys(tokens.day).filter((name) => name.startsWith('elevation-'))
+const SHADOWS = Object.keys(tokens.day).filter((name) => name.startsWith('shadow-'))
 const CORNERS = named('radius-').filter(([, value]) => !value.startsWith('var(--radius-'))
 const ROOT_PX = 16
 const STEP_USES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const

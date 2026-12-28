@@ -215,7 +215,7 @@ export function RunLayout({
         </div>
       )}
       {rhythm ? (
-        <ScreenFooter bleed className="lg:shadow-[0_-1px_0_var(--color-border)]">
+        <ScreenFooter bleed className="lg:line-t">
           <TapPad
             height={tapPadPx}
             verdict={practice.rhythm?.last?.verdict ?? null}
@@ -233,7 +233,7 @@ export function RunLayout({
           wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
           height={keysPx}
-          className="lg:shadow-[0_-1px_0_var(--color-border)]"
+          className="lg:line-t"
         />
       )}
       <RunTransport

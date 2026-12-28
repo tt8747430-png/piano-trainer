@@ -12,12 +12,12 @@ export type ArrangerSize = 'full' | 'compact' | 'minimized'
 
 type ArrangerPlace = 'panel' | 'dock' | 'phone' | 'header'
 
-const FLOATING = 'rounded-card bg-card layer-shadow'
+const OVER_SCORE = 'rounded-card bg-card line-out'
 
 const SURFACE: Readonly<Record<ArrangerPlace, string>> = {
   panel: 'card',
-  dock: FLOATING,
-  phone: FLOATING,
+  dock: OVER_SCORE,
+  phone: OVER_SCORE,
   header: 'rounded-card bg-card',
 }
 

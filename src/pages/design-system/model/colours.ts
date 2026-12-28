@@ -54,7 +54,7 @@ export const rampOf = (family: string) =>
     }
   })
 
-const NOT_COLOURS = /^(elevation|window|mark-wash)/
+const NOT_COLOURS = /^(shadow|window|mark-wash)/
 
 const JOBS = {
   text: /^(muted-)?foreground$/,

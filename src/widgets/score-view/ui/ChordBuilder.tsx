@@ -87,10 +87,7 @@ export function ChordBuilder({
       onValueChange={(next: Tab) => setTab(next)}
       className="flex w-80 flex-col gap-1"
     >
-      <Tabs.List
-        aria-label={t('chord.builder')}
-        className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--border)]"
-      >
+      <Tabs.List aria-label={t('chord.builder')} className="flex gap-1 px-1.5 line-b">
         {TABS.map((each) => (
           <Tabs.Tab
             key={each}

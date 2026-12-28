@@ -406,8 +406,8 @@
   --block-radius-3: var(--radius-window);
   --block-radius-4: calc(var(--radius-window) + 6px);
   --block-shadow-0: none;
-  --block-shadow-1: var(--elevation-menu);
-  --block-shadow-2: var(--elevation-menu);
+  --block-shadow-1: var(--shadow-layer);
+  --block-shadow-2: var(--shadow-layer);
   --block-padding-compact: --spacing(2);
   --block-padding-normal: --spacing(4);
   --block-padding-roomy: --spacing(6);
@@ -646,31 +646,25 @@
   background-color: var(--key-felt);
 }
 
-@utility elevation-thumb {
-  box-shadow: var(--elevation-thumb);
-}
-@utility elevation-menu {
-  box-shadow: var(--elevation-menu);
-}
 @utility layer {
+  border-radius: var(--radius-card);
   background-color: var(--popover);
+  color: var(--foreground);
   box-shadow:
     0 0 0 1px var(--border),
-    var(--elevation-menu);
+    var(--shadow-layer);
+}
+@utility window {
+  border-radius: var(--radius-window);
+  background-color: var(--popover);
+  color: var(--foreground);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-window);
 }
 @utility docked {
   background-color: var(--card);
   border: 1px solid var(--border);
-}
-@utility layer-shadow {
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--elevation-menu);
-}
-@utility window-shadow {
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--elevation-window);
 }
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;

@@ -46,7 +46,7 @@ function AlertDialogContent({
         {...SLOT_HOOK.on('alert-dialog-content')}
         data-size={size}
         className={cn(
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-layer grid w-93 max-w-[calc(100%-(--spacing(12)))] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-2 rounded-window bg-popover p-6 text-foreground window-shadow duration-quick data-closed:duration-press ease-(--ease-out) motion-reduce:animate-none outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.97]',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-layer grid w-93 max-w-[calc(100%-(--spacing(12)))] grid-cols-[minmax(0,1fr)] -translate-x-1/2 -translate-y-1/2 gap-2 window p-6 duration-quick data-closed:duration-press ease-(--ease-out) motion-reduce:animate-none outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.97]',
           className,
         )}
         {...props}

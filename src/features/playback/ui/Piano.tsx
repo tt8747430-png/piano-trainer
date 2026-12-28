@@ -216,7 +216,7 @@ function ExamplePiano({
   const to = midi(laptop ? high + beside : Math.max(high, low + EXAMPLE_SPAN.phone))
   const inView = within.length > 0 ? { from: midi(low), to: midi(high) } : undefined
   return (
-    <div className="overflow-hidden rounded-card bg-ink elevation-menu">
+    <div className="overflow-hidden rounded-card bg-ink">
       <Keys
         range={{ from, to }}
         inView={inView}

@@ -115,8 +115,7 @@ const PANEL_PLACE = {
   bottom:
     'absolute inset-x-0 bottom-0 left-rail z-30 h-[var(--panel-rail-foot,22.5rem)] border-t border-border bg-card',
   max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
-  float:
-    'fixed z-30 h-[var(--panel-rail-float,40rem)] rounded-card border border-border bg-card elevation-menu',
+  float: 'fixed z-30 h-[var(--panel-rail-float,40rem)] layer',
 } as const
 
 const PANEL_BODY = {

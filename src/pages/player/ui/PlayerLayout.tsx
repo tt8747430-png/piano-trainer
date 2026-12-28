@@ -294,7 +294,7 @@ export function PlayerLayout({
   const rhythm = view.mode === 'rhythm'
   const tapped = practice.rhythm?.last?.verdict ?? null
   const keys = rhythm ? (
-    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
+    <PlayerArea area="keys" className="-mx-gutter line-t">
       <TapPad
         height={keysPx}
         verdict={tapped}
@@ -303,7 +303,7 @@ export function PlayerLayout({
       />
     </PlayerArea>
   ) : !player.keys ? null : (
-    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
+    <PlayerArea area="keys" className="-mx-gutter line-t">
       <Piano
         height={keysPx}
         range={player.range}

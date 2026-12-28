@@ -29,7 +29,7 @@ function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace)
     if (!element) {
       element = layer.ownerDocument.createElement('span')
       element.className =
-        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full px-1.25 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--ink)_55%,transparent),var(--elevation-thumb)]'
+        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full px-1.25 text-xs font-semibold whitespace-nowrap text-ink shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--ink)_55%,transparent)]'
       layer.append(element)
     }
     const [x, y] = place(tag.key, tag.black)

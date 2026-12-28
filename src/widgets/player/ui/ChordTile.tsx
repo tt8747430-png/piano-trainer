@@ -30,7 +30,7 @@ export function ChordFace({
   names: ProgressionNames
 }) {
   return (
-    <span className="grid min-h-[60px] min-w-16 place-items-start rounded-inner bg-card px-2 pt-1 text-[21px] font-medium whitespace-nowrap text-foreground elevation-menu">
+    <span className="grid min-h-[60px] min-w-16 place-items-start layer px-2 pt-1 text-[21px] font-medium whitespace-nowrap">
       <ChordSymbol symbol={boxName(chord, musicKey, names)} />
     </span>
   )

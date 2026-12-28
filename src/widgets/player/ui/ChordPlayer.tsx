@@ -1034,10 +1034,7 @@ export function ChordPlayer({
             ) : null}
             {keysShown ? (
               <div
-                className={cn(
-                  'shrink-0 overflow-hidden shadow-[0_-1px_0_var(--color-border)]',
-                  standsOnKeys && 'relative z-60',
-                )}
+                className={cn('shrink-0 overflow-hidden line-t', standsOnKeys && 'relative z-60')}
               >
                 <Piano
                   range={widerThanPhone ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
@@ -1060,7 +1057,7 @@ export function ChordPlayer({
         ) : heldChord ? (
           <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
         ) : heldSection ? (
-          <div className="flex min-h-14 items-center gap-3 card px-4 elevation-menu">
+          <div className="flex min-h-14 items-center gap-3 layer px-4">
             <span className="font-semibold">{sectionKindName(heldSection.kind, locale)}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
               {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}

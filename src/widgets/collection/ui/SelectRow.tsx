@@ -97,7 +97,7 @@ export function RowInHand({
   children: ReactNode
 }) {
   return (
-    <div aria-hidden className={cn(SHELL, 'card relative cursor-grabbing elevation-menu')}>
+    <div aria-hidden className={cn(SHELL, 'layer relative cursor-grabbing')}>
       {carried ? null : (
         <span className={TICK}>
           <Checkbox picture checked={checked} />

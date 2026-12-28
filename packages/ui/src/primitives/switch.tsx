@@ -14,7 +14,7 @@ function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none grid size-[1.6875rem] place-items-center rounded-full bg-paper elevation-thumb transition-transform duration-quick ease-out data-checked:translate-x-[calc(1.5rem-var(--spacing))] data-unchecked:translate-x-0"
+        className="pointer-events-none grid size-[1.6875rem] place-items-center rounded-full bg-paper transition-transform duration-quick ease-out data-checked:translate-x-[calc(1.5rem-var(--spacing))] data-unchecked:translate-x-0"
       >
         <Check
           aria-hidden

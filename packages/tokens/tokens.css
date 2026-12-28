@@ -159,9 +159,8 @@
   --border: var(--p-ink-200);
   --input: var(--p-ink-500);
   --ring: var(--p-ink-950);
-  --elevation-thumb: 0 1px 2px color-mix(in oklab, var(--ink) 24%, transparent);
-  --elevation-menu: 0 8px 24px -8px color-mix(in oklab, var(--ink) 22%, transparent);
-  --elevation-window: 0 24px 48px -16px color-mix(in oklab, var(--ink) 30%, transparent);
+  --shadow-layer: 0 8px 24px -8px color-mix(in oklab, var(--ink) 22%, transparent);
+  --shadow-window: 0 24px 48px -16px color-mix(in oklab, var(--ink) 30%, transparent);
   --window-room: calc(100dvh - 6rem);
   --window-height: min(45rem, var(--window-room));
   --role-root: var(--p-red-400);
@@ -243,8 +242,8 @@
     --tint-violet-text: var(--p-violet-300);
     --track: var(--p-ink-700);
     --destructive-lip: var(--p-red-600);
-    --elevation-menu: 0 8px 24px -8px rgb(0 0 0 / 0.6);
-    --elevation-window: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+    --shadow-layer: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    --shadow-window: 0 24px 48px -16px rgb(0 0 0 / 0.7);
     --muted-strong: var(--p-ink-750);
   }
 }

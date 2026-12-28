@@ -87,7 +87,7 @@ function ProblemStrip({
   const words = useProblemWords()
   if (problems.length === 0) return null
   return (
-    <ul className="flex max-h-36 shrink-0 flex-col overflow-y-auto shadow-[inset_0_1px_0_var(--color-border)]">
+    <ul className="flex max-h-36 shrink-0 flex-col overflow-y-auto line-t">
       {problems.map((problem, index) => (
         <li
           key={index}
