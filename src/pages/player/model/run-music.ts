@@ -1,4 +1,5 @@
-import type { RunKey as HistoryKey, RunStep, StaffNote } from '@/entities/progress'
+import type { StaffStep } from '@piano/music'
+import type { RunKey as HistoryKey, RunStep } from '@/entities/progress'
 import type { Performance } from '@piano/music/arrangement'
 import {
   letterIndex,
@@ -17,7 +18,7 @@ export interface RunKey {
 }
 
 export interface RunChord {
-  readonly notes: readonly StaffNote[]
+  readonly notes: readonly StaffStep[]
   readonly keys: readonly RunKey[]
 }
 

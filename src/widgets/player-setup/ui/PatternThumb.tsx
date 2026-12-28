@@ -11,7 +11,7 @@ const NOTE = 3
 const BANDS = { rh: { top: 6, depth: 10 }, lh: { top: 29, depth: 10 } } as const
 const MIDDLE = 24.5
 
-export function PatternRoll({ pattern }: { pattern: BookPattern }) {
+export function PatternThumb({ pattern }: { pattern: BookPattern }) {
   const hands = useMemo(
     () => ({
       rh: figureRoll('rh', figureBook().rh.get(pattern.rh).figure),

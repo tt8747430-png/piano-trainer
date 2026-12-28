@@ -1,3 +1,4 @@
+import { LookFields } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,6 @@ import {
   type Course,
 } from '@/entities/course'
 import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
-import { LookFields } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'

@@ -1,5 +1,5 @@
-import type { CoverPicture } from '@piano/ui/music'
-import { KeysIcon } from '@piano/ui'
+import type { CoverPicture } from './cover-look'
+import { KeysIcon } from '../icons/KeysIcon'
 import {
   BookOpen,
   Church,

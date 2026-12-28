@@ -8,6 +8,11 @@ export type Accidental = (typeof ACCIDENTALS)[number]
 export const isAccidental = (semitones: number): semitones is Accidental =>
   ACCIDENTALS.some((accidental) => accidental === semitones)
 
+export interface StaffStep {
+  readonly step: number
+  readonly accidental: Accidental
+}
+
 export interface SpelledNote {
   readonly letter: Letter
   readonly accidental: Accidental

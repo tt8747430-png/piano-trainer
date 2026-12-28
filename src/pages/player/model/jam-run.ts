@@ -1,11 +1,12 @@
-import type { PlayedResult, RunStep, StaffNote } from '@/entities/progress'
+import type { StaffStep } from '@piano/music'
+import type { PlayedResult, RunStep } from '@/entities/progress'
 import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
 import { letterIndex, midi, pitchClassOf, spellChord, writtenOctave } from '@piano/music'
 
 const MIDDLE_C = 60
 const HIGHEST_ROOT = 67
 
-function staffNotes(chord: JamChord): StaffNote[] {
+function staffNotes(chord: JamChord): StaffStep[] {
   const pc = pitchClassOf(chord.root)
   const root = MIDDLE_C + pc > HIGHEST_ROOT ? MIDDLE_C + pc - 12 : MIDDLE_C + pc
   return spellChord(chord.root, chord.quality).map((tone) => ({

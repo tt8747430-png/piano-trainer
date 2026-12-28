@@ -1,5 +1,5 @@
 import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
-import { COVER_PAINTS } from '@piano/ui/music'
+import { COVER_PAINTS, PlaylistCover } from '@piano/ui/music'
 import {
   ButtonLink,
   ConfirmDialog,
@@ -16,9 +16,8 @@ import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
-import { entryTitles, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
+import { entryTitles, useRepertoire, type Entry, type PieceId, incipitOf } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
-import { PlaylistCover } from '@/widgets/item-head'
 import { cn, LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
@@ -104,9 +103,9 @@ export function SharedPlaylistPage() {
     <div className="flex items-center gap-4">
       <PlaylistCover
         paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
-        songs={entries.flatMap((entry) => {
+        openings={entries.flatMap((entry) => {
           const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-          return found && found.kind !== 'listing' ? [found] : []
+          return found && found.kind !== 'listing' ? [incipitOf(found)] : []
         })}
         face={playlist.mine ? undefined : playlist.ownerName}
         className="size-24 lg:size-40"

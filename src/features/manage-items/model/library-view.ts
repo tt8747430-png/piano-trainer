@@ -1,10 +1,9 @@
-import type { LucideIcon } from 'lucide-react'
+import { type LibraryPicture } from '@piano/ui/music'
 import type { ReactElement, ReactNode } from 'react'
 import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
 import { queryMatcher } from '@piano/ui/lib'
-import type { Numeral } from '@piano/music'
-import type { Paint, RowAction } from '@piano/ui'
+import type { RowAction } from '@piano/ui'
 import type { GroupWord } from './library-words'
 
 export const PRACTICE_SORTS = ['group', 'name', 'level'] as const
@@ -46,12 +45,6 @@ interface LibrarySection {
   readonly id: string
   readonly name: string
 }
-
-export type LibraryPicture =
-  | { readonly icon: LucideIcon; readonly paint: Paint }
-  | { readonly text: string; readonly paint: Paint }
-  | { readonly chords: readonly Numeral[]; readonly minor: boolean }
-  | { readonly drawn: ReactNode }
 
 export interface LibraryItem {
   readonly id: string

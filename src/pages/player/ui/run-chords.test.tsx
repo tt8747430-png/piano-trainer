@@ -1,10 +1,10 @@
+import type { StaffStep } from '@piano/music'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
-import type { StaffNote } from '@/entities/progress'
 import '@/styles/index.css'
 import { RunChords } from './RunChords'
 
-const chord = (...notes: readonly (readonly [number, StaffNote['accidental']])[]): StaffNote[] =>
+const chord = (...notes: readonly (readonly [number, StaffStep['accidental']])[]): StaffStep[] =>
   notes.map(([step, accidental]) => ({ step, accidental }))
 
 const C_MAJOR = chord([0, 0], [2, 0], [4, 0])

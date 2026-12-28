@@ -1,3 +1,6 @@
+import { type ComponentProps } from 'react'
+import { midi, parseNumerals } from '@piano/music'
+import { Music } from 'lucide-react'
 import { PlayButton } from '@piano/ui'
 import {
   AnswerHead,
@@ -21,6 +24,16 @@ import {
   StaffAndPlay,
   StaffLines,
   RunRecord,
+  PlaylistCover,
+  OpeningCover,
+  LookFields,
+  type CoverLook,
+  IncipitStaff,
+  LibraryTile,
+  RunStaff,
+  MistakesButton,
+  PatternRoll,
+  type RollNote,
 } from '@piano/ui/music'
 import { Playhead, ScoreMark, ScoreView, type ScoreLayout } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
@@ -36,6 +49,44 @@ const playhead = written(
 const HERE = written(() => null, '() => null')
 
 const STILL = false
+
+const nothing = () => undefined
+const LINE = 'I vi IV V'
+const TILE = written(
+  { chords: [...(parseNumerals(LINE) ?? [])], minor: false },
+  `{ chords: parseNumerals('${LINE}') ?? [], minor: false }`,
+  parseNumerals,
+)
+const OPENING = [-2, 0, 2, 4, 1]
+const OPENINGS = [OPENING, [0, 1, 0, 1, 0], [4, 2, 0, -2, -4], [-3, 0, 2, 0, 3]]
+const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
+const LOOK: CoverLook = { picture: 'piano', paint: 'sky' }
+const RUN_CHORDS: ComponentProps<typeof RunStaff>['chords'] = [
+  [
+    { step: 0, accidental: 0 },
+    { step: 2, accidental: 0 },
+    { step: 4, accidental: 0 },
+  ],
+  [
+    { step: 1, accidental: 0 },
+    { step: 3, accidental: 1 },
+    { step: 5, accidental: 0 },
+  ],
+]
+const ROLL: readonly RollNote[] = [
+  ...[64, 67, 72, 67].map((key, beat) => ({
+    at: beat,
+    duration: 1,
+    midi: midi(key),
+    part: 'rh' as const,
+  })),
+  ...[48, 55].map((key, half) => ({
+    at: half * 2,
+    duration: 2,
+    midi: midi(key),
+    part: 'lh' as const,
+  })),
+]
 
 export function Scores() {
   const { t } = useTranslation('design')
@@ -218,9 +269,64 @@ export function Scores() {
           <RunRecord accuracy={80} best={88} attempt={4} />
         </Show>
       </Specimen>
+      <Specimen name="RunStaff">
+        <Show>
+          <RunStaff chords={RUN_CHORDS} width={280} scale={1} />
+        </Show>
+      </Specimen>
+      <Specimen name="MistakesButton">
+        <Show wide>
+          <MistakesButton names={['F♯', 'B♭']} count={5} onStart={nothing} className="max-w-90" />
+        </Show>
+      </Specimen>
+      <Specimen name="PatternRoll">
+        <Show wide>
+          <PatternRoll notes={ROLL} meter="4/4" bars={1} label={t('words.hands')} />
+        </Show>
+      </Specimen>
       <Specimen name="CoverTile">
         <Show>
           <CoverTile look={{ picture: 'piano', paint: 'sky' }} large />
+        </Show>
+      </Specimen>
+      <Specimen name="PlaylistCover">
+        <Show title={t('shows.fourSongs')}>
+          <PlaylistCover paint="sky" openings={OPENINGS} className="size-24" />
+        </Show>
+        <Show title={t('shows.empty')}>
+          <PlaylistCover paint="grass" className="size-24" />
+        </Show>
+        <Show title={t('shows.favourites')}>
+          <PlaylistCover paint="heart" className="size-24" />
+        </Show>
+      </Specimen>
+      <Specimen name="OpeningCover">
+        <Show title={t('shows.wide')} wide>
+          <OpeningCover bars={CHORD_BARS} paint="lilac" className="w-72 rounded-thumb" />
+        </Show>
+        <Show title={t('shows.tile')}>
+          <OpeningCover bars={CHORD_BARS} paint="sand" tile className="size-20 rounded-thumb" />
+        </Show>
+      </Specimen>
+      <Specimen name="LookFields">
+        <Live start={LOOK} wide>
+          {(look, set) => <LookFields look={look} onChange={set} />}
+        </Live>
+      </Specimen>
+      <Specimen name="IncipitStaff">
+        <Show>
+          <IncipitStaff steps={OPENING} className="size-14 rounded-control" />
+        </Show>
+      </Specimen>
+      <Specimen name="LibraryTile">
+        <Show title={t('shows.chords')}>
+          <LibraryTile picture={TILE} />
+        </Show>
+        <Show title={t('shows.picture')}>
+          <LibraryTile picture={{ icon: Music, paint: 'sky' }} />
+        </Show>
+        <Show title={t('shows.text')}>
+          <LibraryTile picture={{ text: '4/4', paint: 'sand' }} />
         </Show>
       </Specimen>
       <Specimen name="SongPreviewSkeleton">

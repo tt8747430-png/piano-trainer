@@ -1,11 +1,19 @@
+import { type RollNote, PatternRoll } from '@piano/ui/music'
+import { type PatternSample } from '@/features/playback'
 import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { Choice, Labelled, NameField, BackButton, ScreenHeader } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { PatternRoll } from '@/widgets/score-view'
 import { usePatternEditor } from '../model/use-pattern-editor'
+
+const rollNotes = (sample: PatternSample): readonly RollNote[] =>
+  sample.sounds.flatMap((sound) =>
+    sound.kind === 'note' && (sound.part === 'rh' || sound.part === 'lh')
+      ? [{ at: sound.at, duration: sound.duration, midi: sound.midi, part: sound.part }]
+      : [],
+  )
 
 export function PatternEditor({
   title,
@@ -59,7 +67,9 @@ export function PatternEditor({
               </span>
             ) : null}
             <PatternRoll
-              sample={sample}
+              notes={rollNotes(sample)}
+              meter={sample.music.meter}
+              bars={sample.music.bars.length}
               label={t('practice:patterns.editor.roll', { rh: rhName, lh: lhName })}
               units={wide ? 280 : 340}
             />

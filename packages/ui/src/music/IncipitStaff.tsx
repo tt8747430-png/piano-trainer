@@ -1,21 +1,17 @@
-import { useMemo } from 'react'
-import { cn } from '@piano/ui/lib'
-import { isPiece, type Entry } from '../model/types'
-import { incipitSteps } from '../model/incipit'
+import { cn } from '../lib/cn'
 
 const LINES = [13, 17.5, 22, 26.5, 31]
 const STEP = 2.25
 
 export function IncipitStaff({
-  entry,
+  steps,
   className,
   slot,
 }: {
-  entry: Entry
+  steps: readonly number[]
   className?: string
   slot?: string
 }) {
-  const steps = useMemo(() => (isPiece(entry) ? incipitSteps(entry) : []), [entry])
   const gap = steps.length > 1 ? 24 / (steps.length - 1) : 0
   return (
     <svg

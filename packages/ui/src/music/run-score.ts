@@ -1,5 +1,4 @@
-import type { StaffNote } from '@/entities/progress'
-import { C_MAJOR, letterAt, midiOf, TICKS_PER_BEAT } from '@piano/music'
+import { C_MAJOR, letterAt, midiOf, TICKS_PER_BEAT, type StaffStep } from '@piano/music'
 import { notate, type Score } from '@piano/music/notation'
 
 const BEATS = 4
@@ -7,7 +6,7 @@ const BAR = BEATS * TICKS_PER_BEAT
 const MIDDLE_OCTAVE = 4
 const LETTERS_IN_OCTAVE = 7
 
-export function runScore(chords: readonly (readonly StaffNote[])[]): Score {
+export function runScore(chords: readonly (readonly StaffStep[])[]): Score {
   return notate({
     key: C_MAJOR,
     meter: '4/4',

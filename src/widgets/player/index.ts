@@ -28,6 +28,5 @@ export type { BandRecord } from './ui/RecordRow'
 export { RECALL_COMBO } from './ui/recall-combo'
 
 export { AllPractice, RunResults } from './ui/RunResults'
-export { RunStaff } from './ui/RunStaff'
 export { PractiseMistakes } from './ui/PractiseMistakes'
 export { RunAnswers } from './ui/RunAnswers'

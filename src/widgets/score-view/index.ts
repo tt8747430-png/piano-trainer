@@ -21,7 +21,6 @@ export { ChordSummary } from './ui/ChordSummary'
 
 export { PatternPieces } from './ui/PatternPieces'
 export { PatternStaff } from './ui/PatternStaff'
-export { PatternRoll } from './ui/PatternRoll'
 export { PatternTile } from './ui/PatternTile'
 export { PieceFirstPage } from './ui/PieceFirstPage'
 export { SongPreview } from './ui/SongPreview'

@@ -1,24 +1,25 @@
-import type { CoverPaint } from '@piano/ui/music'
-import { Avatar, PAINT } from '@piano/ui'
 import { Heart, Music } from 'lucide-react'
-import { type Entry, IncipitStaff } from '@/entities/piece'
-import { cn } from '@piano/ui/lib'
+import { Avatar } from '../Avatar'
+import { cn } from '../lib/cn'
+import { PAINT } from '../paint'
+import type { CoverPaint } from './cover-look'
+import { IncipitStaff } from './IncipitStaff'
 
 const MOSAIC = 4
 
 export function PlaylistCover({
   paint,
-  songs = [],
+  openings = [],
   face,
   className,
 }: {
   paint: CoverPaint | 'heart'
-  songs?: readonly Entry[]
+  openings?: readonly (readonly number[])[]
   face?: string
   className?: string
 }) {
   const heart = paint === 'heart'
-  const mosaic = songs.length >= MOSAIC
+  const mosaic = openings.length >= MOSAIC
   return (
     <span
       aria-hidden
@@ -30,14 +31,14 @@ export function PlaylistCover({
     >
       {heart ? (
         <Heart className="absolute top-1/2 left-1/2 size-1/2 -translate-1/2 fill-heart text-heart" />
-      ) : songs.length > 0 ? (
+      ) : openings.length > 0 ? (
         <span
           className={cn('absolute inset-[9%] grid gap-[5%]', mosaic && 'grid-cols-2 grid-rows-2')}
         >
-          {songs.slice(0, mosaic ? MOSAIC : 1).map((entry, index) => (
+          {openings.slice(0, mosaic ? MOSAIC : 1).map((steps, index) => (
             <IncipitStaff
-              key={`${entry.id}-${index}`}
-              entry={entry}
+              key={index}
+              steps={steps}
               className="h-auto w-full self-stretch rounded-mark"
             />
           ))}

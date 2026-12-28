@@ -1,14 +1,14 @@
+import { RunStaff } from '@piano/ui/music'
+import type { StaffStep } from '@piano/music'
 import { useMemo, useRef } from 'react'
-import type { StaffNote } from '@/entities/progress'
 import { LANDSCAPE_PHONE, PHONE_UPRIGHT, useMediaQuery, useElementSize } from '@piano/ui/lib'
-import { RunStaff } from '@/widgets/player'
 
 const CLEF_PX = 40
 const IN_LINE = 4
 const MOST = { phone: 76, side: 56, large: 140 }
 const SCALE = { phone: 0.8, side: 0.8, large: 1.08 }
 
-export function RunChords({ chords }: { chords: readonly (readonly StaffNote[])[] }) {
+export function RunChords({ chords }: { chords: readonly (readonly StaffStep[])[] }) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)

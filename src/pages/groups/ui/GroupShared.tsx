@@ -1,13 +1,9 @@
+import { COVER_PICTURE_ICONS } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  COVER_PICTURE_ICONS,
-  usePlaylistName,
-  useLibraryLayout,
-  type ShelvedPlaylist,
-} from '@/entities/library'
+import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet, SheetContent } from '@piano/ui'

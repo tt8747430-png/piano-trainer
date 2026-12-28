@@ -11,7 +11,6 @@ export { trashSongs } from './trash-song'
 export { DeletePlaylistAsk } from './ui/DeletePlaylistAsk'
 export { favouriteAction } from './model/favourite-action'
 export { usePatternFavourites, usePracticeFavourites, useSongFavourites } from './model/favourites'
-export { LookFields } from './ui/LookFields'
 export { PlaylistEditPanel, type PlaylistEdit } from './ui/PlaylistEditPanel'
 export { PlaylistSheet, NewPlaylistPage, type PlaylistSheetTarget } from './ui/PlaylistSheet'
 export { MovePlaces, MoveSheet } from './ui/MoveSheet'
@@ -64,7 +63,6 @@ export {
   type KeyMode,
   type LibraryGroup,
   type LibraryItem,
-  type LibraryPicture,
   type LibraryShown,
   type PracticeLibraryView,
   type ShownSection,

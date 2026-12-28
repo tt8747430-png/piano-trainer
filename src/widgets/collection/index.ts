@@ -12,7 +12,6 @@ export { SongTable } from './ui/SongTable'
 
 export { SortableRows } from './ui/SortableRows'
 
-export { LibraryTile } from './ui/LibraryTile'
 export { PracticeLibrary } from './ui/PracticeLibrary'
 export { useLibraryNew } from './ui/LibraryNew'
 export { useArrangeMode } from './model/use-arrange-mode'

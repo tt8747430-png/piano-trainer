@@ -1,7 +1,7 @@
-import { LazyScoreView } from '@piano/ui/music'
 import { useMemo, type ReactNode } from 'react'
-import type { StaffNote } from '@/entities/progress'
-import { runScore } from '../model/run-music'
+import type { StaffStep } from '@piano/music'
+import { LazyScoreView } from './LazyScoreView'
+import { runScore } from './run-score'
 
 export function RunStaff({
   chords,
@@ -9,7 +9,7 @@ export function RunStaff({
   scale,
   marks,
 }: {
-  chords: readonly (readonly StaffNote[])[]
+  chords: readonly (readonly StaffStep[])[]
   width: number
   scale: number
   marks?: readonly ReactNode[]

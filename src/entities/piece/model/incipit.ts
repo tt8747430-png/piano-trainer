@@ -1,7 +1,7 @@
 import { catalogPatterns } from '@/entities/pattern/@x/piece'
 import { LETTERS } from '@piano/music'
 import { clefIn, notate, openingOf, type Score } from '@piano/music/notation'
-import { type Piece } from './types'
+import { isPiece, type Entry, type Piece } from './types'
 import { arrangePiece, ownChoice } from './arrange-piece'
 
 const INCIPIT_BARS = 2
@@ -43,6 +43,9 @@ export function incipitSteps(piece: Piece, count: number = MARK_NOTES): readonly
   STEPS.set(piece, (STEPS.get(piece) ?? new Map()).set(count, steps))
   return steps
 }
+
+export const incipitOf = (entry: Entry): readonly number[] =>
+  isPiece(entry) ? incipitSteps(entry) : []
 
 const STEPS = new WeakMap<Piece, Map<number, readonly number[]>>()
 

@@ -1,3 +1,4 @@
+import type { StaffStep } from '@piano/music'
 import { isOneOf } from '@piano/ui/lib'
 import type { StoreApi } from 'zustand/vanilla'
 import { isStepId, type StepId } from '@/entities/step/@x/progress'
@@ -33,7 +34,6 @@ import {
   type PracticeRun,
   type QuizRun,
   type RunStep,
-  type StaffNote,
   type FirstId,
   type ProgressState,
   type RunKey,
@@ -272,7 +272,7 @@ function playedRhythm(value: unknown): PlayedRhythm | undefined {
 const isRunStep = (value: unknown): value is RunStep =>
   value === 'clean' || value === 'slip' || value === 'pause'
 
-const isStaffChord = (value: unknown): value is readonly StaffNote[] =>
+const isStaffChord = (value: unknown): value is readonly StaffStep[] =>
   Array.isArray(value) &&
   value.every((note: unknown) => {
     if (!isRecord(note)) return false

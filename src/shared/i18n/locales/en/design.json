@@ -330,7 +330,15 @@
     "OpeningState": "What a page shows while its draft opens, or when it can’t be opened.",
     "RailActions": "Search and shortcuts, at the foot of the side rail.",
     "RunRecord": "How a run compares with the personal best.",
-    "HistoryPill": "When the song was last saved; opens its earlier versions."
+    "HistoryPill": "When the song was last saved; opens its earlier versions.",
+    "PlaylistCover": "A playlist’s cover: the openings of its first songs on its colour.",
+    "OpeningCover": "A shared song’s cover: the chords of its first bars.",
+    "LookFields": "Choose a cover’s picture and colour.",
+    "IncipitStaff": "A song’s first notes on a tiny staff, to tell songs apart in a list.",
+    "LibraryTile": "The small picture at the start of a library row: chords, an icon or a word.",
+    "RunStaff": "The chords of a run, one to a bar.",
+    "MistakesButton": "Starts a round made of the recent mistakes.",
+    "PatternRoll": "An accompaniment pattern as bars of colour, one lane for each hand."
   },
   "hands": {
     "both": "Both hands",
@@ -458,7 +466,15 @@
     "icon": "With an icon",
     "disabled": "Disabled",
     "newBest": "New best",
-    "belowBest": "Below the best"
+    "belowBest": "Below the best",
+    "fourSongs": "Four songs",
+    "empty": "Empty",
+    "favourites": "Favourites",
+    "wide": "Wide",
+    "tile": "Tile",
+    "chords": "Chords",
+    "text": "Text",
+    "picture": "Icon"
   },
   "paletteNote": "Select a colour to copy it.",
   "rolesNote": "What each colour is for, by day and by night. Use a role in a screen, never a palette colour.",

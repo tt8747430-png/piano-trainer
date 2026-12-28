@@ -1,3 +1,4 @@
+import { LibraryTile } from '@piano/ui/music'
 import {
   closestCenter,
   DndContext,
@@ -37,7 +38,6 @@ import {
   rowDragId,
 } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
-import { LibraryTile } from './LibraryTile'
 import { TableFrame, type TableColumns } from './LibraryTable'
 import { PlaceMenu } from './PlaceMenu'
 import { SortablePlace, SortableRow } from './SortableParts'

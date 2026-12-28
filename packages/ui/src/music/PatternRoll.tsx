@@ -1,28 +1,33 @@
-import { meterParts } from '@piano/music'
-import { type PatternSample } from '@/features/playback'
+import { meterParts, type Meter, type Midi } from '@piano/music'
 
 const WIDTH = 340
 const HEIGHT = 68
 const LANES = { rh: { top: 4, bottom: 30 }, lh: { top: 40, bottom: 64 } } as const
 const NOTE = 7
 
+export interface RollNote {
+  readonly at: number
+  readonly duration: number
+  readonly midi: Midi
+  readonly part: 'rh' | 'lh'
+}
+
 export function PatternRoll({
-  sample,
+  notes,
+  meter,
+  bars,
   label,
   units = WIDTH,
 }: {
-  sample: PatternSample
+  notes: readonly RollNote[]
+  meter: Meter
+  bars: number
   label: string
   units?: number
 }) {
-  const notes = sample.sounds.flatMap((sound) =>
-    sound.kind === 'note' && (sound.part === 'rh' || sound.part === 'lh')
-      ? [{ ...sound, part: sound.part }]
-      : [],
-  )
   const end = Math.max(...notes.map((note) => note.at + note.duration), 0)
-  const { count } = meterParts(sample.music.meter)
-  const beats = Math.max(sample.music.bars.length, 1) * count
+  const { count } = meterParts(meter)
+  const beats = Math.max(bars, 1) * count
   const x = (seconds: number) => (end > 0 ? (seconds / end) * units : 0)
   const lane = (part: 'rh' | 'lh') => {
     const pitches = notes.filter((note) => note.part === part).map((note) => note.midi)

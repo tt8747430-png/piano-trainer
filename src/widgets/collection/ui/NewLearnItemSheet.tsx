@@ -1,3 +1,4 @@
+import { LookFields } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { Choice, NewSheet, SheetPart } from '@piano/ui'
@@ -15,7 +16,6 @@ import {
   useEditableCourses,
 } from '@/entities/course'
 import { useLessonMaking } from '@/entities/lesson'
-import { LookFields } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 
 export type LearnItemKind = 'lesson' | 'course'

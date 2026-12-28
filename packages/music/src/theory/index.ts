@@ -91,6 +91,7 @@ export {
   type Letter,
   type NoteParam,
   type SpelledNote,
+  type StaffStep,
 } from './note'
 export { INTERVALS, spellAbove, spellsAbove, type IntervalName } from './interval'
 export {

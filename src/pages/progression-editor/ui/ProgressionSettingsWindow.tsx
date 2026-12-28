@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { ProgressionTiles } from '@piano/ui/music'
+import { ProgressionTiles, LibraryTile } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -21,7 +21,6 @@ import {
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { Group, Row, say, ThingHead, DeleteGroup, NotOpen, SettingsWindow } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
-import { LibraryTile } from '@/widgets/collection'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
 

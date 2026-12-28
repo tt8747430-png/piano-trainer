@@ -5,7 +5,7 @@ import { cn } from '@piano/ui/lib'
 import { HeartToggle } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { LevelBars } from './LevelBars'
-import { PatternRoll } from './PatternRoll'
+import { PatternThumb } from './PatternThumb'
 import { CHOSEN_HOOK } from './dom-hooks'
 
 export function PatternRow({
@@ -47,7 +47,7 @@ export function PatternRow({
         onClick={onChoose}
         className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-control py-2 pr-1 pl-3 text-left focus-visible:-outline-offset-3 disabled:text-muted-foreground"
       >
-        <PatternRoll pattern={pattern} />
+        <PatternThumb pattern={pattern} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className={cn('truncate text-subhead', chosen ? 'font-bold' : 'font-medium')}>
             {item.name}

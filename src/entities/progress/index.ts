@@ -12,7 +12,6 @@ export {
   type PlayedRun,
   type QuizRun,
   type RunStep,
-  type StaffNote,
   type TrainerRecord,
 } from './model/types'
 export { ANSWERS_KEPT_PER_RUN, missedAnswers } from './model/answers'

@@ -393,8 +393,7 @@ export {
   totalTicks,
   type PlacedBar,
 } from './model/timeline'
-export { IncipitStaff } from './ui/IncipitStaff'
-export { incipitScore, incipitSteps, openingScore } from './model/incipit'
+export { incipitOf, incipitScore, incipitSteps, openingScore } from './model/incipit'
 export { readyMarks } from './model/ready-marks'
 export { savedPlayback } from './model/playback-options'
 export {

@@ -4,14 +4,14 @@ import {
   type CoverLook,
   type CoverPaint,
   type CoverPicture,
-} from '@piano/ui/music'
-import { PAINT } from '@piano/ui'
+} from './cover-look'
+import { PAINT } from '../paint'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Library } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { COVER_PICTURE_ICONS } from '@/entities/library'
-import { cn } from '@piano/ui/lib'
+import { cn } from '../lib/cn'
+import { COVER_PICTURE_ICONS } from './cover-pictures'
 
 const CHOICE =
   'grid size-12 cursor-default place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-quick ease-out data-checked:border-foreground [&_svg]:size-5'

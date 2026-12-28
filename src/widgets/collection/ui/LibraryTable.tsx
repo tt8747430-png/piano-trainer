@@ -1,3 +1,4 @@
+import { LibraryTile } from '@piano/ui/music'
 import { SortButton } from '@piano/ui'
 import { useRender } from '@base-ui/react/use-render'
 import { ChevronDown } from 'lucide-react'
@@ -14,7 +15,6 @@ import {
   type LibraryKind,
   type PracticeLibraryView,
 } from '@/features/manage-items'
-import { LibraryTile } from './LibraryTile'
 import { spanOf } from './span-of'
 
 export interface TableColumns {

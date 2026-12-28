@@ -1,14 +1,13 @@
-import { COVER_PAINTS } from '@piano/ui/music'
+import { COVER_PAINTS, PlaylistCover } from '@piano/ui/music'
 import { DragHandle, OpensMark, PAINT } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
-import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
+import { useRepertoire, type Entry, type PieceId, incipitOf } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
 import { cn, useSortableItem, isOneOf } from '@piano/ui/lib'
-import { PlaylistCover } from '@/widgets/item-head'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -74,7 +73,7 @@ function OwnFace({
       cover={
         <PlaylistCover
           paint={playlist.look.paint}
-          songs={useFirstSongs(playlist.items)}
+          openings={useFirstSongs(playlist.items).map(incipitOf)}
           className={COVER}
         />
       }
@@ -188,7 +187,7 @@ export function Playlists({
                 cover={
                   <PlaylistCover
                     paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
-                    songs={songs}
+                    openings={songs.map(incipitOf)}
                     face={playlist.ownerName}
                     className={COVER}
                   />

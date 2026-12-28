@@ -1,3 +1,4 @@
+import type { StaffStep } from '@piano/music'
 import type { StepId } from '@/entities/step/@x/progress'
 import type { PieceId } from '@/entities/piece/@x/progress'
 import type { SongPlay } from './songs'
@@ -44,11 +45,6 @@ export interface QuizRun extends RunResult {
 
 export type RunStep = 'clean' | 'slip' | 'pause'
 
-export interface StaffNote {
-  readonly step: number
-  readonly accidental: -3 | -2 | -1 | 0 | 1 | 2 | 3
-}
-
 export interface PlayedRun {
   readonly kind: 'played'
   readonly id: string
@@ -57,7 +53,7 @@ export interface PlayedRun {
   readonly href: string
   readonly tempo: number
   readonly steps: readonly RunStep[]
-  readonly chords: readonly (readonly StaffNote[])[]
+  readonly chords: readonly (readonly StaffStep[])[]
   readonly accuracy: number
   readonly rhythm?: PlayedRhythm
   readonly at: string

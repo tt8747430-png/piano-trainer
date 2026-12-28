@@ -1,8 +1,8 @@
+import { LookFields } from '@piano/ui/music'
 import type { CoverLook } from '@piano/ui/music'
 import { NameField } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { PLAYLIST_NAME_MAX } from '@/entities/library'
-import { LookFields } from './LookFields'
 
 export interface PlaylistEdit {
   readonly name: string

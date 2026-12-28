@@ -1,8 +1,16 @@
-import { ROLE_PAINT } from '@piano/ui/music'
-import { cn } from '@piano/ui/lib'
-import { chordRole } from '@piano/music'
-import { PAINT, TileMark } from '@piano/ui'
-import { type LibraryPicture } from '@/features/manage-items'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { chordRole, type Numeral } from '@piano/music'
+import { cn } from '../lib/cn'
+import { PAINT, type Paint } from '../paint'
+import { TileMark } from '../TileMark'
+import { ROLE_PAINT } from './role-paint'
+
+export type LibraryPicture =
+  | { readonly icon: LucideIcon; readonly paint: Paint }
+  | { readonly text: string; readonly paint: Paint }
+  | { readonly chords: readonly Numeral[]; readonly minor: boolean }
+  | { readonly drawn: ReactNode }
 
 export function LibraryTile({
   picture,
