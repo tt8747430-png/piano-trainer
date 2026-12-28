@@ -55,7 +55,7 @@ function Bar({ done, total, label, said, tone = 'learned', className }: BarProps
     >
       <Meter.Track
         render={<span />}
-        className="block size-full overflow-hidden rounded-full bg-track"
+        className="block h-2 w-full overflow-hidden rounded-full bg-track"
       >
         <Meter.Indicator
           render={<span />}

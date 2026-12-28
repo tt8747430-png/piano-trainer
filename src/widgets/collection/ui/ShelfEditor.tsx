@@ -92,7 +92,7 @@ function ShelvesDocument({
               title: localText(course.title, locale),
               detail: t('course.lessonCount', { count: course.lessons.length }),
               icon: Library,
-              paint: cn(paint.fill, paint.ink),
+              paint: cn(paint.full, paint.onFull),
               link: <Link to="/courses/$courseId/edit" params={{ courseId: course.id }} />,
             }
           }),

@@ -44,7 +44,7 @@ export function CoverFields({
                   value={picture}
                   aria-label={t(`playlist.pictures.${picture}`)}
                   title={t(`playlist.pictures.${picture}`)}
-                  className={cn(CHOICE, paint.fill, paint.ink)}
+                  className={cn(CHOICE, paint.full, paint.onFull)}
                 >
                   <Icon aria-hidden />
                 </Radio.Root>
@@ -65,7 +65,7 @@ export function CoverFields({
           colours={COVER_PAINTS.map((each) => ({
             value: each,
             label: t(`playlist.paints.${each}`),
-            swatch: covers ? PAINT[each].fill : cn(PAINT[each].mark, 'text-ink'),
+            swatch: cn(PAINT[each].full, PAINT[each].onFull),
           }))}
           {...(covers ? { size: 'large', icon: Library } : {})}
           onChange={(next) => onChange({ ...look, paint: next })}

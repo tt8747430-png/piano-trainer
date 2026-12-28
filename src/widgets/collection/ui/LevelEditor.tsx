@@ -119,14 +119,14 @@ function LevelDocument({
         title: stepTitle(step).primary,
         detail: t('edit.journey.check'),
         icon: step.kind === 'chords' ? KeyboardMusic : ScaleIcon,
-        paint: cn(paint.fill, paint.ink),
+        paint: cn(paint.full, paint.onFull),
       }
     const lesson = lessonById(step.lessonId)
     return {
       key,
       title: lesson ? localText(lesson.title, locale) : step.lessonId,
       detail: lesson ? t('edit.journey.lesson') : t('edit.order.unpublished'),
-      paint: cn(paint.fill, paint.ink),
+      paint: cn(paint.full, paint.onFull),
       link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: step.lessonId }} />,
     }
   }

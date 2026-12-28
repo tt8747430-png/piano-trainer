@@ -1,3 +1,4 @@
+import { cn } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { Choice, ColourChoice, PAINT, PAINTS, type Paint, Picker, Stepper } from '@piano/ui'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
@@ -74,7 +75,7 @@ export function Choices() {
               colours={PAINTS.map((paint) => ({
                 value: paint,
                 label: common(`style.paints.${paint}`),
-                swatch: PAINT[paint].fill,
+                swatch: cn(PAINT[paint].full, PAINT[paint].onFull),
               }))}
             />
           )}

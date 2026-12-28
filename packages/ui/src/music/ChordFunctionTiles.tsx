@@ -36,8 +36,8 @@ function PlayedTile({
         onPlay={onPlay}
         className={cn(
           'h-24 w-full gap-1 rounded-card px-1 lg:h-30',
-          !sounding && ['text-foreground', PAINT[ROLE_PAINT[role.role]].fill],
-          chosen && !sounding && 'ring-2 ring-chosen-edge ring-inset',
+          !sounding && ['text-ink', PAINT[ROLE_PAINT[role.role]].full],
+          chosen && !sounding && 'ring-3 ring-foreground ring-inset',
         )}
       >
         {numeral ? (
@@ -62,15 +62,13 @@ function StillTiles({ label, chords }: { label: string; chords: readonly Functio
   return (
     <span role="img" aria-label={label} className="flex flex-wrap gap-1">
       {chords.map(({ numeral, chord, role }, at) => {
-        const look = PAINT[ROLE_PAINT[role.role]]
         return (
           <DecorativeText
             key={at}
             text={printedSymbol(numeral ?? chord ?? '')}
             className={cn(
-              'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold',
-              look.fill,
-              look.ink,
+              'grid h-7 min-w-8 place-items-center rounded-control px-2 text-sm font-semibold text-ink',
+              PAINT[ROLE_PAINT[role.role]].full,
             )}
           />
         )
@@ -129,7 +127,7 @@ function ChordFunctionLegend() {
               aria-hidden
               className={cn(
                 'size-2.5 shrink-0 rounded-full ring-1 ring-border',
-                PAINT[ROLE_PAINT[role]].mark,
+                PAINT[ROLE_PAINT[role]].full,
               )}
             />
             {t(`harmony.role.${role}`)}

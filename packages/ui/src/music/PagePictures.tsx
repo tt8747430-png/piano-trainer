@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import type { TilePicture } from '../IconTile'
 
-const INK = 'fill-foreground'
-const LINE = 'stroke-foreground'
+const INK = 'fill-ink'
+const LINE = 'stroke-ink'
 const WHITE = 'fill-key-white'
 
 function Frame({ className, children }: { className?: string; children: ReactNode }) {
@@ -24,7 +24,7 @@ export const KeysPicture: TilePicture = ({ className }) => (
         width={4.6}
         height={20}
         rx={1}
-        className={i % 2 === 1 && i < 6 ? 'fill-tint-orange-solid' : WHITE}
+        className={i % 2 === 1 && i < 6 ? 'fill-tint-yellow-solid' : WHITE}
       />
     ))}
     {[0, 1, 3, 4, 5].map((i) => (
@@ -89,7 +89,7 @@ export const RollPicture: TilePicture = ({ className }) => (
         className={INK}
       />
     ))}
-    <rect x={6} y={34} width={30} height={3.5} rx={1.5} className="fill-current" />
+    <rect x={6} y={34} width={30} height={3.5} rx={1.5} className={WHITE} />
   </Frame>
 )
 
@@ -185,12 +185,7 @@ export const MetroPicture: TilePicture = ({ className }) => (
 export const NeedlePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <path d="M9 30A14 14 0 0 1 35 30" fill="none" strokeWidth={1.4} className={LINE} />
-    <path
-      d="M22 31 25 15"
-      strokeWidth={2}
-      strokeLinecap="round"
-      className="stroke-(--p-orange-500)"
-    />
+    <path d="M22 31 25 15" strokeWidth={2} strokeLinecap="round" className="stroke-key-white" />
     <circle cx={22} cy={31} r={2} className={INK} />
   </Frame>
 )
@@ -200,8 +195,19 @@ export const LensPicture: TilePicture = ({ className }) => (
     {[0, 1, 2, 3, 4, 5].map((i) => (
       <rect key={i} x={7 + i * 5} y={20} width={4.6} height={16} rx={1} className={WHITE} />
     ))}
-    <path d="m30 22 5 5" strokeWidth={4.6} strokeLinecap="round" className="stroke-muted" />
-    <circle cx={25} cy={17} r={7} strokeWidth={4.4} className="fill-muted stroke-muted" />
+    <path
+      d="m30 22 5 5"
+      strokeWidth={4.6}
+      strokeLinecap="round"
+      className="stroke-tint-sky-solid"
+    />
+    <circle
+      cx={25}
+      cy={17}
+      r={7}
+      strokeWidth={4.4}
+      className="fill-tint-sky-solid stroke-tint-sky-solid"
+    />
     <circle cx={25} cy={17} r={7} fill="none" strokeWidth={1.6} className={LINE} />
     <path d="m30 22 5 5" strokeWidth={1.8} strokeLinecap="round" className={LINE} />
   </Frame>
@@ -209,7 +215,7 @@ export const LensPicture: TilePicture = ({ className }) => (
 
 export const CirclePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
-    <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn('fill-card', LINE)} />
+    <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn(WHITE, LINE)} />
     <circle cx={22} cy={22} r={7} fill="none" strokeWidth={0.8} className={LINE} />
     <path d="M22 8 29 9.9 22 15z" strokeWidth={0.6} className={cn('fill-primary', LINE)} />
   </Frame>

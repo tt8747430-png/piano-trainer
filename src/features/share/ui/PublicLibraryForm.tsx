@@ -67,8 +67,8 @@ function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' |
       className={cn(
         'flex shrink-0 items-center justify-center',
         size === 'head' ? 'size-16 rounded-control' : 'size-18 rounded-card',
-        paint.fill,
-        paint.ink,
+        paint.full,
+        paint.onFull,
       )}
     >
       <Icon className="size-7" />

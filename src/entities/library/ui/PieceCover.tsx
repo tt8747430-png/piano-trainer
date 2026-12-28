@@ -101,7 +101,7 @@ function PageCover({ entry, className }: { entry: Entry; className?: string | un
     <ItemPicture
       picture={{ kind: 'drawn', node: <EngravedOpening piece={entry} /> }}
       size="fill"
-      className={cn(PAGE, PAINT.yellow.fill, PAINT.yellow.ink, className)}
+      className={cn(PAGE, PAINT.yellow.full, PAINT.yellow.onFull, className)}
     />
   ) : (
     <ItemPicture

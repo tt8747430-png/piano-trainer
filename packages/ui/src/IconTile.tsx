@@ -38,9 +38,9 @@ export function IconTile({
       className={cn(
         'grid shrink-0 place-items-center font-semibold large-text:hidden',
         SIZES[size].tile,
-        size === 'small' || sign !== undefined
-          ? cn(PAINT[paint].full, paint === 'plain' ? 'text-foreground' : 'text-ink')
-          : cn(PAINT[paint].fill, PAINT[paint].ink),
+        PAINT[paint].full,
+        PAINT[paint].onFull,
+        'picture-edge',
         className,
       )}
     >

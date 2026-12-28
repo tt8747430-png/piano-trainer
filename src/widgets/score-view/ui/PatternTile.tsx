@@ -32,9 +32,9 @@ export function PatternTile({ pattern }: { pattern: BookPattern }) {
     <svg
       viewBox="0 0 44 44"
       aria-hidden
-      className={cn('size-full rounded-[inherit] picture-edge', PAINT.lilac.fill, PAINT.lilac.ink)}
+      className={cn('size-full rounded-[inherit] picture-edge', PAINT.lilac.full)}
     >
-      <path d="M6 21.5h32" className="stroke-foreground/12" />
+      <path d="M6 21.5h32" className="stroke-ink/25" />
       {end > 0
         ? notes.map((note, i) => {
             const height = (note.part === 'rh' ? LEVELS : 0) + of[note.part](note.midi)
@@ -46,7 +46,7 @@ export function PatternTile({ pattern }: { pattern: BookPattern }) {
                 width={Math.max(1.6, (SPAN * note.duration) / end - 0.6)}
                 height={2.6}
                 rx={1.3}
-                className={note.part === 'rh' ? 'fill-foreground' : 'fill-current'}
+                className={note.part === 'rh' ? 'fill-ink' : 'fill-key-white'}
               />
             )
           })

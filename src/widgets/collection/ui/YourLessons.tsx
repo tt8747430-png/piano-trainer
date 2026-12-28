@@ -17,7 +17,7 @@ function ItemTile({ learned }: { learned: boolean }) {
         className={cn(
           'grid size-10 place-items-center rounded-control [&_svg]:size-5',
           learned
-            ? cn(PAINT.grass.fill, PAINT.grass.ink)
+            ? cn(PAINT.grass.full, PAINT.grass.onFull)
             : 'bg-card text-foreground ring-1 ring-border ring-inset',
         )}
       >

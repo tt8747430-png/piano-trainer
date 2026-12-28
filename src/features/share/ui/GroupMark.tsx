@@ -15,8 +15,8 @@ export function GroupMark({
       aria-hidden
       className={cn(
         'grid size-16 shrink-0 place-items-center rounded-card',
-        PAINT[paint].fill,
-        PAINT[paint].ink,
+        PAINT[paint].full,
+        PAINT[paint].onFull,
         className,
       )}
     >

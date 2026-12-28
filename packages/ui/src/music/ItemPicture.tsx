@@ -51,18 +51,14 @@ const OPENING_SPACES = { wide: 17, tile: 9 } as const
 function fillOf(picture: ItemPictureOf): string | undefined {
   switch (picture.kind) {
     case 'favourites':
-      return 'bg-destructive-soft text-heart'
+      return 'bg-destructive text-destructive-foreground'
     case 'functions':
       return 'bg-card ring-1 ring-border'
     case 'notes':
     case 'drawn':
       return undefined
-    case 'opening':
-      return cn(PAINT[picture.paint].full, 'text-ink picture-edge')
-    case 'word':
-      return cn(PAINT[picture.paint].fill, 'text-foreground')
     default:
-      return cn(PAINT[picture.paint].fill, PAINT[picture.paint].ink)
+      return cn(PAINT[picture.paint].full, PAINT[picture.paint].onFull, 'picture-edge')
   }
 }
 
