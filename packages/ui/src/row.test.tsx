@@ -33,3 +33,16 @@ it('keeps a two-line name clear of the lines around its row', async () => {
   expect(words.top - frame.top).toBeGreaterThanOrEqual(LEAST_ROOM)
   expect(frame.bottom - words.bottom).toBeGreaterThanOrEqual(LEAST_ROOM)
 })
+
+it.each(['button', 'switch'] as const)('is off when it says why, as a %s', async (as) => {
+  await render(
+    as === 'switch' ? (
+      <Row as="switch" title="Tie" checked reason="Choose a note" onCheckedChange={() => {}} />
+    ) : (
+      <Row title="Tie" reason="Choose a note" onClick={() => {}} />
+    ),
+  )
+  const row = page.getByRole(as, { name: 'Tie' })
+  await expect.element(row).toBeDisabled()
+  await expect.element(row).toHaveAccessibleDescription('Choose a note')
+})

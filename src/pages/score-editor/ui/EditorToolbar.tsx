@@ -59,14 +59,13 @@ export function EditorToolbar({
     icon: ReactNode,
     onClick: () => void,
     key?: readonly string[],
-    disabled?: { when: boolean; reason: string },
+    off?: { when: boolean; reason: string },
   ) => (
     <ToolButton
       label={label}
       tip={key ? tipWithKeys(label, key, mac) : label}
       tipSide="bottom"
-      disabled={disabled?.when}
-      reason={disabled?.reason}
+      reason={off?.when ? off.reason : undefined}
       onClick={onClick}
     >
       {icon}
@@ -122,14 +121,13 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
     icon: ReactNode,
     onClick: () => void,
     key: readonly string[],
-    disabled: { when: boolean; reason: string },
+    off: { when: boolean; reason: string },
   ) => (
     <ToolButton
       label={label}
       tip={tipWithKeys(label, key, mac)}
       tipSide="top"
-      disabled={disabled.when}
-      reason={disabled.reason}
+      reason={off.when ? off.reason : undefined}
       onClick={onClick}
     >
       {icon}

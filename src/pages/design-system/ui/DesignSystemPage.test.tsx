@@ -80,10 +80,10 @@ it('switches the options of a live component, its code and a held state', async 
   const code = () => document.querySelector('figure code')?.textContent
   await controls.getByRole('switch', { name: 'disabled' }).click()
   await expect.element(button).toBeDisabled()
-  expect(code()).toContain('<Button disabled>Practise</Button>')
+  expect(code()).toContain('<Button disabled>Save</Button>')
   await page.getByRole('button', { name: 'Reset' }).click()
   await expect.element(button).toBeEnabled()
-  expect(code()).toContain('<Button>Practise</Button>')
+  expect(code()).toContain('<Button>Save</Button>')
   const rest = getComputedStyle(button.element()).backgroundColor
   await page.getByRole('radio', { name: 'Hover' }).click()
   await expect.poll(() => getComputedStyle(button.element()).backgroundColor).not.toBe(rest)

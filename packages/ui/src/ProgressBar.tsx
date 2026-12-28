@@ -32,7 +32,11 @@ export function ProgressBar({
         className,
       )}
     >
-      <Bar {...bar} said={bar.said ?? count} />
+      <Bar
+        {...bar}
+        said={bar.said ?? count}
+        className={countPlace === 'above' ? 'w-full flex-none' : undefined}
+      />
       <span aria-hidden>{count}</span>
     </span>
   )

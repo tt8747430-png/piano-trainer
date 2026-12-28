@@ -97,7 +97,6 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
               as="switch"
               title={partName(part)}
               checked={settings[part].on}
-              disabled={last}
               reason={last ? t('chordPlayer.settings.lastOn') : undefined}
               onCheckedChange={(on) => hand.setBand({ [part]: { ...settings[part], on } })}
             />

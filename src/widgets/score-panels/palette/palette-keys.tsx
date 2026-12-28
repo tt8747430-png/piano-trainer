@@ -225,7 +225,7 @@ export function CommandKey({
       {...(className === undefined ? {} : { className })}
       {...(state.checked === undefined ? {} : { pressed: state.checked })}
       disabled={!state.enabled}
-      reason={reason}
+      reason={state.enabled ? undefined : reason}
       onClick={() => run(hasFinePointer() ? 'pointer' : 'touch')}
     >
       {children}

@@ -34,7 +34,7 @@ function ModeKey({
       tipSide="right"
       pressed={state.checked === true}
       disabled={!state.enabled}
-      reason={reason}
+      reason={state.enabled ? undefined : reason}
       onClick={() => run('pointer')}
       className="w-auto min-w-0 flex-1 gap-1.5 px-1 text-sm font-semibold"
     >

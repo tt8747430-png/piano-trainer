@@ -403,14 +403,14 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
     className,
     ...native
   } = props
-  const greyed = useDisabledReason(disabled, reason)
+  const greyed = useDisabledReason(reason)
   const face = faceOf(props)
   return (
     <button
       {...native}
       type="button"
       onClick={onClick}
-      disabled={disabled}
+      disabled={disabled || reason !== undefined}
       {...greyed.props}
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
@@ -556,18 +556,18 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
   const { head, last } = lastWord(title)
   const headId = `${id}-head`
   const lastId = `${id}-last`
-  const why = disabled ? reason : undefined
+  const off = disabled || reason !== undefined
   const tip = settingTip(description, info)
-  const whyId = `${id}-why`
+  const whyId = `${id}-reason`
   const descriptionId = `${id}-description`
-  const describedBy = [description ? descriptionId : null, why ? whyId : null]
+  const describedBy = [description ? descriptionId : null, reason ? whyId : null]
     .filter((each) => each !== null)
     .join(' ')
   return (
     <div
       data-slot="switch-row"
       data-setting={setting}
-      title={why}
+      title={reason}
       className={cn(
         room,
         'relative isolate justify-between large-text:flex-wrap large-text:gap-y-1',
@@ -578,7 +578,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
         htmlFor={id}
         className={cn(
           "min-w-0 flex-1 large-text:flex-auto after:absolute after:inset-0 after:content-['']",
-          disabled && 'text-muted-foreground',
+          off && 'text-muted-foreground',
         )}
       >
         {head ? <span id={headId}>{head} </span> : null}
@@ -595,9 +595,9 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
             {description}
           </span>
         ) : null}
-        {why ? (
+        {reason ? (
           <span id={whyId} className="sr-only">
-            {why}
+            {reason}
           </span>
         ) : null}
       </label>
@@ -607,7 +607,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
           aria-labelledby={head ? `${headId} ${lastId}` : lastId}
           aria-describedby={describedBy || undefined}
           checked={checked}
-          disabled={disabled}
+          disabled={off}
           onCheckedChange={onCheckedChange}
         />
       </span>

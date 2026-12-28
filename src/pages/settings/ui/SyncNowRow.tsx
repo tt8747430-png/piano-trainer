@@ -11,7 +11,7 @@ export function SyncNowRow() {
     <Row
       tone="link"
       title={t('sync.now')}
-      disabled={!online || status.state === 'syncing'}
+      disabled={status.state === 'syncing'}
       reason={online ? undefined : t('account:problem.offline')}
       onClick={() => void syncNow()}
     />

@@ -61,7 +61,6 @@ export function ViewPart({
       as="switch"
       title={label ?? t(`view.parts.${part}`)}
       checked={on}
-      disabled={reason !== undefined}
       reason={reason}
       onCheckedChange={turn}
     />

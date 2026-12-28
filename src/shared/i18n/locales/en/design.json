@@ -647,7 +647,7 @@
     }
   },
   "states": {
-    "note": "Every control shows each of these. A state never relies on colour alone: a chosen thing also has an edge, a tick or bolder text.",
+    "note": "Every control shows each of these. A state never relies on colour alone: a chosen thing also has an edge, or a tick in a list.",
     "sample": "Repeat",
     "names": {
       "rest": "Rest",
@@ -736,11 +736,11 @@
     },
     "plays": {
       "title": "Yellow plays",
-      "use": "The Play button and nothing else."
+      "use": "Play, and the music as it moves."
     },
     "chosen": {
       "title": "Chosen",
-      "use": "What is picked, always with a tick or heavier text."
+      "use": "What is picked, always with an edge, or a tick in a list."
     },
     "link": {
       "title": "Link",

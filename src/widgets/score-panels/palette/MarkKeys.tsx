@@ -133,8 +133,7 @@ function CatalogueMarkKey({
       label={label}
       recentName={Object.values(mark).join(':')}
       pressed={on}
-      disabled={!chosen}
-      reason={t('reason.chooseNote')}
+      reason={chosen ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'mark', mark })}
     >
       {children}
@@ -612,8 +611,7 @@ export function MergePedalsKey() {
   return (
     <PaletteKey
       label={t('mergePedals')}
-      disabled={!can}
-      reason={t('reason.noPedalGap')}
+      reason={can ? undefined : t('reason.noPedalGap')}
       onClick={() => actions.dispatch({ type: 'mergePedals' })}
     >
       <span aria-hidden className={cn(MUSIC, 'large-text:text-xs')}>
@@ -635,8 +633,7 @@ export function SplitPedalsKey() {
   return (
     <PaletteKey
       label={t('splitPedals')}
-      disabled={!can}
-      reason={t('reason.noPedalHeld')}
+      reason={can ? undefined : t('reason.noPedalHeld')}
       onClick={() => actions.dispatch({ type: 'splitPedals' })}
     >
       <span aria-hidden className={MUSIC}>
@@ -747,16 +744,14 @@ function LevelStepper({
     <div className="flex flex-col gap-1">
       <PaletteKey
         label={t(`pair.${place}Louder`, { level: name })}
-        disabled={stepped(level, true) === level}
-        reason={t('pair.loudest')}
+        reason={stepped(level, true) === level ? t('pair.loudest') : undefined}
         onClick={() => onChange(stepped(level, true))}
       >
         <Plus aria-hidden className="size-4" />
       </PaletteKey>
       <PaletteKey
         label={t(`pair.${place}Softer`, { level: name })}
-        disabled={stepped(level, false) === level}
-        reason={t('pair.softest')}
+        reason={stepped(level, false) === level ? t('pair.softest') : undefined}
         onClick={() => onChange(stepped(level, false))}
       >
         <Minus aria-hidden className="size-4" />

@@ -16,6 +16,7 @@ export function BackButton({
   const up = useUp()
   return (
     <Button
+      tone="ghost"
       label={label ?? t(close ? 'close' : 'back')}
       icon={close ? X : ChevronLeft}
       onClick={onClick ?? up}

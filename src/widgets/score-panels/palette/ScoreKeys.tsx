@@ -330,8 +330,11 @@ function TapTempoKeys() {
       <PaletteKey
         label={t('tempo.tapCreate', { mark: `${unitNote(unit)} = ${tapped ?? '…'}` })}
         span="wide"
-        disabled={tapped === null || !chosen}
-        reason={t(chosen ? 'reason.tapFirst' : 'reason.chooseNote')}
+        reason={
+          tapped === null || !chosen
+            ? t(chosen ? 'reason.tapFirst' : 'reason.chooseNote')
+            : undefined
+        }
         onClick={() => {
           if (tapped !== null)
             actions.dispatch({ type: 'tempoChange', tempo: tapped, keepsWords: true })
@@ -482,8 +485,7 @@ function TempoQualifierKeys() {
       label={t(`tempoQualifier.${each}`)}
       {...(each.startsWith('non-') ? WIDE : {})}
       pressed={qualifier === each}
-      disabled={!relative}
-      reason={t('reason.noRelativeTempo')}
+      reason={relative ? undefined : t('reason.noRelativeTempo')}
       onClick={() =>
         actions.dispatch({ type: 'mark', mark: { kind: 'tempoQualifier', qualifier: each } })
       }

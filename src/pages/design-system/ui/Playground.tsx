@@ -8,7 +8,7 @@ import { Switch } from '@piano/ui/primitives/switch'
 import { codeOf } from '../model/code-of'
 import { controlsOf, isPlain, presetValue, type Value } from '../model/controls'
 import type { ComponentName } from '../model/pages'
-import { HIDDEN, INNER, ONLY_WITH, rangeOf } from '../model/playable'
+import { HIDDEN, ONLY_WITH, rangeOf } from '../model/playable'
 import { changeTarget, targetProps } from '../model/target'
 import { ControlField } from './Controls'
 import { FORCED, statesShownBy, type ForcedState } from './forced-states'
@@ -55,7 +55,7 @@ export function Playground({
   const [round, setRound] = useState(0)
   const [more, setMore] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
-  const targets = [name, ...(INNER[name] ?? [])]
+  const targets = [name]
   const shown = targets.reduce((now, of) => changed(now, of, changes, icon), element)
 
   const sections = targets.map((of) => {

@@ -46,7 +46,7 @@ export function ToolButton({
 >) {
   const id = useId()
   const paused = use(ToolsPaused)
-  const off = Boolean(disabled) || paused !== null
+  const off = Boolean(disabled) || reason !== undefined || paused !== null
   const why = reason ?? paused ?? undefined
   const about = off && why ? why : description
   return (

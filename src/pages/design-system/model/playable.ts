@@ -1,9 +1,3 @@
-import type { ComponentName } from './pages'
-
-export const INNER: Partial<Record<ComponentName, readonly string[]>> = {
-  Sheet: ['SheetContent'],
-}
-
 export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   Avatar: ['picture'],
   Group: ['label', 'value', 'loadingRows', 'action'],
@@ -21,7 +15,6 @@ export const ONLY_WITH: Readonly<
   Record<string, Readonly<Record<string, readonly [prop: string, value: unknown]>>>
 > = {
   Choice: { columns: ['look', 'tiles'] },
-  Row: { reason: ['disabled', true] },
 }
 
 interface Range {

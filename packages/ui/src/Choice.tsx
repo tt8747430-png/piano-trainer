@@ -63,7 +63,7 @@ const ITEM: Record<ChoiceLook, string> = {
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-chosen aria-checked:text-chosen-foreground aria-checked:ring-2 aria-checked:ring-chosen-edge aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
-  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-muted-strong',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-quick ease-out hover:not-data-checked:bg-muted active:not-data-checked:bg-muted-strong data-checked:bg-chosen data-checked:text-chosen-foreground',
 }
 
 const GROUP: Record<ChoiceLook, string> = {

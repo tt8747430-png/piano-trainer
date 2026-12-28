@@ -172,8 +172,7 @@ function NaturalSignKeys() {
       key={label}
       label={t(`accidentals.${label}`)}
       pressed={carried[i] ?? false}
-      disabled={!spelt}
-      reason={t('reason.chooseNote')}
+      reason={spelt ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'naturalSign', sign })}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
@@ -199,8 +198,7 @@ function QuarterToneKeys() {
       key={kind}
       label={t(`accidentals.${kind}`)}
       pressed={carried[i] ?? false}
-      disabled={!spelt}
-      reason={t('reason.chooseNote')}
+      reason={spelt ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'quarterTone', accidental: kind })}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
@@ -240,8 +238,7 @@ function MicrotoneKeys() {
       key={kind}
       label={t(`accidentals.${kind}`)}
       pressed={carried[i] ?? false}
-      disabled={!spelt}
-      reason={t('reason.chooseNote')}
+      reason={spelt ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'microtone', accidental: kind })}
     >
       <MusicSign sign={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
@@ -327,7 +324,7 @@ function CornerKey<K extends string>({
         command={command}
         {...(state.checked === undefined ? {} : { pressed: state.checked })}
         disabled={disabled}
-        reason={reason}
+        reason={disabled ? reason : undefined}
         onClick={press.onClick}
         onPointerDown={(event) => {
           key.current = event.currentTarget

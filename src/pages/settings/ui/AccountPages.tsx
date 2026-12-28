@@ -134,7 +134,7 @@ function ProfileShown() {
         title={t('privacy.show')}
         info={t('privacy.says')}
         checked={shown}
-        disabled={state.kind !== 'ready' || !online}
+        disabled={state.kind !== 'ready'}
         reason={online ? undefined : t('editProfile.offline')}
         onCheckedChange={(on) =>
           void save({ public: on }).then((result) => {

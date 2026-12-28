@@ -11,7 +11,7 @@ export function Buttons() {
     <>
       <Specimen name="Button">
         <Show>
-          <Button>{t('words.practise')}</Button>
+          <Button>{t('words.save')}</Button>
           <Button tone="outline">{t('words.edit')}</Button>
         </Show>
         <Show title={t('shows.tones')}>
@@ -34,11 +34,11 @@ export function Buttons() {
           <Button tone="ghost" label={t('words.search')} icon={Search} />
         </Show>
         <Show title={t('shows.sizes')}>
-          <Button>{t('words.practise')}</Button>
-          <Button size="large">{t('words.practise')}</Button>
+          <Button>{t('words.save')}</Button>
+          <Button size="large">{t('words.save')}</Button>
         </Show>
         <Show wide title={t('shows.wide')}>
-          <Button wide>{t('words.practise')}</Button>
+          <Button wide>{t('words.save')}</Button>
         </Show>
         <Live start={false} title={t('shows.stays')}>
           {(pressed, set) => (
@@ -48,7 +48,7 @@ export function Buttons() {
           )}
         </Live>
         <Show title={t('shows.disabled')}>
-          <Button disabled>{t('words.practise')}</Button>
+          <Button disabled>{t('words.save')}</Button>
           <Button tone="outline" reason={t('words.tieReason')}>
             {t('words.tie')}
           </Button>

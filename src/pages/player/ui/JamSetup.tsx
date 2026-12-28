@@ -53,7 +53,6 @@ export function JamFields({
                 as="switch"
                 title={t(`player:jam.families.${family}`)}
                 checked={on}
-                disabled={last}
                 reason={last ? t('player:jam.lastFamily') : undefined}
                 onCheckedChange={(next) => toggle(family, next)}
               />

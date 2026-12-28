@@ -23,8 +23,7 @@ function PassKey({ pass }: { pass: PlayPass }) {
   return (
     <PaletteKey
       label={t('playOnPass.pass', { pass })}
-      disabled={!chosen}
-      reason={t('reason.chooseNote')}
+      reason={chosen ? undefined : t('reason.chooseNote')}
       pressed={plays}
       onClick={() => actions.dispatch({ type: 'pass', pass })}
     >

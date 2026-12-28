@@ -131,8 +131,8 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
       <Row
         tone="danger"
         title={t('accountPage.delete.button')}
-        disabled={!online || state.kind === 'deleting'}
-        reason={t('account:problem.offline')}
+        disabled={state.kind === 'deleting'}
+        reason={online ? undefined : t('account:problem.offline')}
         onClick={() => send({ type: 'open' })}
       />
       <ConfirmDialog
