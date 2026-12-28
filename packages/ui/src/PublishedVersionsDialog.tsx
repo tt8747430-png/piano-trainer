@@ -35,7 +35,7 @@ export function PublishedVersionsDialog({
   versions: () => Promise<VersionsFound>
   onRestore: (version: string) => void
 }) {
-  const { t, i18n } = useTranslation('editor')
+  const { t, i18n } = useTranslation('common')
   const moment = new Intl.DateTimeFormat(formatLocale(i18n.language), {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -61,31 +61,32 @@ export function PublishedVersionsDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title={t('original.versionsTitle', { title })}
+      title={t('publishedVersions.title', { title })}
       dismiss="close"
     >
-      <p className="text-sm text-pretty text-muted-foreground">{t('original.versionsBody')}</p>
+      <p className="text-sm text-pretty text-muted-foreground">{t('publishedVersions.about')}</p>
       {listed.state === 'loading' ? (
-        <Group loading={t('original.versionsLoading')} loadingRows={2} />
+        <Group loading={t('publishedVersions.loading')} loadingRows={2} />
       ) : listed.state === 'failed' ? (
-        <StatusMessage
-          look="line"
-          title={t(listed.offline ? 'original.actionOffline' : 'original.actionFailed')}
-        />
+        <StatusMessage look="line" title={t(listed.offline ? 'actOffline' : 'actFailed')} />
       ) : listed.versions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t('original.versionsNone')}</p>
+        <p className="text-sm text-muted-foreground">{t('publishedVersions.none')}</p>
       ) : (
         <ul className="flex flex-col rows-line">
           {listed.versions.map((kept, index) => (
             <li key={kept.version} className="flex min-h-14 items-center gap-3 py-2">
               <span className="min-w-0 flex-1 text-sm">
-                {t('original.publishedOn', { date: moment.format(new Date(kept.publishedAt)) })}
+                {t('publishedVersions.publishedOn', {
+                  date: moment.format(new Date(kept.publishedAt)),
+                })}
               </span>
               {index === 0 ? (
-                <span className="text-sm text-muted-foreground">{t('original.latest')}</span>
+                <span className="text-sm text-muted-foreground">
+                  {t('publishedVersions.latest')}
+                </span>
               ) : (
                 <Button tone="outline" disabled={busy} onClick={() => onRestore(kept.version)}>
-                  {t('original.restore')}
+                  {t('publishedVersions.restore')}
                 </Button>
               )}
             </li>

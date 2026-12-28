@@ -1,6 +1,6 @@
 import '@/styles/index.css'
 import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { Music } from 'lucide-react'
 import { useState } from 'react'
@@ -74,4 +74,14 @@ it('puts a removed row back in its place and keeps what was added since', async 
         .map((row) => row.textContent),
     )
     .toEqual(['1Scales', '2Chords', '3Triads', '4Cadences'])
+})
+
+it('hands the focus to the next row when one is removed, then to the one before', async () => {
+  await render(<Editable />)
+  const remove = (name: string) => page.getByRole('button', { name: `Remove ${name}` })
+  remove('Chords').element().focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(remove('Triads')).toHaveFocus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(remove('Scales')).toHaveFocus()
 })

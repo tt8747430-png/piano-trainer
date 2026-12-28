@@ -100,7 +100,7 @@ export function NewLearnItemSheet({
     >
       <Field
         holds="name"
-        label={t('edit.order.name')}
+        label={t('common:item.name')}
         value={name}
         maxLength={ITEM_NAME_MAX}
         onChange={setName}

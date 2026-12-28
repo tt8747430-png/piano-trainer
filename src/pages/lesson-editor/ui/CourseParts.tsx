@@ -7,7 +7,7 @@ import {
   Row,
   AddItemDialog,
   ReorderableList,
-  type AddGroup,
+  type Findable,
   type ReorderableRow,
   Field,
 } from '@piano/ui'
@@ -21,8 +21,7 @@ export function CourseParts({
   summaryPlaceholder,
   rows,
   found,
-  onPick,
-  onCreate,
+  onAddLesson,
   onOrder,
   children,
 }: {
@@ -33,9 +32,8 @@ export function CourseParts({
   onSummary: (summary: LocalText) => void
   summaryPlaceholder: string
   rows: readonly ReorderableRow[]
-  found: readonly AddGroup[]
-  onPick: (id: string) => void
-  onCreate: (name: string) => Promise<boolean>
+  found: Findable
+  onAddLesson: (name: string) => Promise<boolean>
   onOrder: (ids: readonly string[]) => void
   children: ReactNode
 }) {
@@ -75,10 +73,10 @@ export function CourseParts({
                 button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
-                failed={t('edit.order.addFailed')}
                 found={found}
-                onPick={onPick}
-                onCreate={onCreate}
+                save={async (name) =>
+                  (await onAddLesson(name)) ? null : t('edit.order.addFailed')
+                }
               />
             ),
           },

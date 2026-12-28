@@ -1,5 +1,5 @@
 import { PanelLeftOpen, PanelRightOpen } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { cn } from './lib/cn'
 
 const SIDES = {
@@ -11,12 +11,14 @@ export function HiddenPanel({
   name,
   tip,
   side,
+  ref,
   onShow,
   children,
 }: {
   name: string
   tip: string
   side: keyof typeof SIDES
+  ref: Ref<HTMLButtonElement>
   onShow(): void
   children?: ReactNode
 }) {
@@ -24,6 +26,7 @@ export function HiddenPanel({
   return (
     <div className={cn('relative flex shrink-0 print:hidden', line)}>
       <button
+        ref={ref}
         type="button"
         aria-expanded={false}
         title={tip}

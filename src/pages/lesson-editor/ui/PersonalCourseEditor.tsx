@@ -142,7 +142,7 @@ export function PersonalCourseEditor({
         ]
       : []
   })
-  const found: AddGroup[] = [
+  const groups: AddGroup[] = [
     {
       title: t('personal.lessons'),
       icon: Book,
@@ -195,9 +195,11 @@ export function PersonalCourseEditor({
         onSummary={(summary) => change({ ...value, summary })}
         summaryPlaceholder={words('personal.line')}
         rows={rows}
-        found={found}
-        onPick={(id) => change({ ...value, lessons: [...value.lessons, id] })}
-        onCreate={create}
+        found={{
+          groups,
+          onPick: (id) => change({ ...value, lessons: [...value.lessons, id] }),
+        }}
+        onAddLesson={create}
         onOrder={(order) => change({ ...value, lessons: order })}
       >
         <Group label={t('edit.doc.properties')}>

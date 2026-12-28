@@ -102,6 +102,10 @@ export function Dialog({
   const popup = useRef<HTMLDivElement>(null)
   const form = useSubmitForm(submit)
   useClearsToast(open)
+  const held = submit?.busy === true
+  const change = (next: boolean) => {
+    if (next || !held) onOpenChange(next)
+  }
   const cancels = submit !== undefined && (dismiss ?? 'cancel') === 'cancel'
   const footCloses = cancels || dismiss === 'done'
   const phoneFocus = submit ? () => form.field() ?? true : undefined
@@ -110,7 +114,7 @@ export function Dialog({
       <PhonePage
         open={open}
         title={title}
-        onBack={back?.onClick ?? (() => onOpenChange(false))}
+        onBack={back?.onClick ?? (() => change(false))}
         initialFocus={phoneFocus}
       >
         {form.wrap(children)}
@@ -123,6 +127,7 @@ export function Dialog({
       <Sheet
         open={open}
         onOpenChange={onOpenChange}
+        held={held}
         title={title}
         size={size === 'tall' ? 'tall' : 'fit'}
         dismiss={dismiss ?? (submit ? 'cancel' : 'done')}
@@ -142,7 +147,7 @@ export function Dialog({
       </Sheet>
     )
   return (
-    <Modal open={open} onOpenChange={onOpenChange}>
+    <Modal open={open} onOpenChange={change}>
       <DialogContent
         ref={popup}
         showCloseButton={false}
@@ -163,7 +168,9 @@ export function Dialog({
           {back ? <Button {...wayBack} /> : null}
           <DialogTitle className="min-w-0 flex-1 text-balance">{title}</DialogTitle>
           {footCloses ? null : (
-            <DialogClose render={<Button tone="ghost" icon={X} label={t('close')} />} />
+            <DialogClose
+              render={<Button tone="ghost" icon={X} label={t('close')} disabled={held} />}
+            />
           )}
         </header>
         <div className={cn('flex min-h-0 flex-1', nav && 'grid grid-cols-[16.5rem_minmax(0,1fr)]')}>
@@ -190,7 +197,7 @@ export function Dialog({
             {footCloses ? (
               <DialogClose
                 render={
-                  <Button tone={cancels ? 'ghost' : 'primary'} size="large">
+                  <Button tone={cancels ? 'ghost' : 'primary'} size="large" disabled={held}>
                     {t(cancels ? 'confirm.cancel' : 'done')}
                   </Button>
                 }

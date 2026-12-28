@@ -49,7 +49,7 @@ export function DraftPublishScreen<T>({
   unreadable: string
   removable?: boolean
 }) {
-  const { t } = useTranslation(['editor', 'songs'])
+  const { t } = useTranslation(['editor', 'songs', 'common'])
   const { account } = useAccount()
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
@@ -83,7 +83,7 @@ export function DraftPublishScreen<T>({
     const yes = await confirm({
       title: t('publishPage.restoreTitle'),
       body: t('publishPage.restoreBody'),
-      action: t('original.restore'),
+      action: t('common:publishedVersions.restore'),
     })
     if (yes) void run(() => draft.restore(version), t('original.restored'), draft.reopen)
   }

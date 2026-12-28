@@ -848,7 +848,7 @@ export function LayoutPanel() {
         : null
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
-    <div className="flex flex-col gap-4">
+    <>
       <Picker
         look="bare"
         label={t('layout.layouts.label')}
@@ -1508,6 +1508,6 @@ export function LayoutPanel() {
           <SongList songs={styled} onCopy={copyFrom} />
         </Sheet>
       )}
-    </div>
+    </>
   )
 }

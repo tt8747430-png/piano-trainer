@@ -1809,23 +1809,14 @@
     "unreadable": "The edited music can’t be read as a song. Correct it, then publish.",
     "more": "Publishing",
     "versions": "Versions",
-    "versionsTitle": "Versions of {{title}}",
-    "versionsBody": "Every published version is kept. Restoring a version republishes it for all learners.",
-    "versionsLoading": "Loading versions…",
-    "versionsNone": "No versions yet.",
-    "publishedOn": "Published {{date}}",
-    "latest": "Newest",
-    "restore": "Restore",
     "restored": "Restored. Learners will receive it the next time they open the app.",
     "discard": "Discard changes",
     "discardTitle": "Discard changes?",
     "discardBody": "The score will revert to its published version, and your changes will be lost.",
     "discarded": "Changes discarded",
     "cancel": "Cancel",
-    "actionOffline": "You’re offline. Try again when you reconnect.",
     "sourceUnpublished": "This lesson has saved changes in Texts and translations that are not published yet. Publish or discard them there first.",
-    "sourceUnwritable": "This can’t be written as its text source, so nothing was published.",
-    "actionFailed": "That didn’t go through. Check your connection and try again."
+    "sourceUnwritable": "This can’t be written as its text source, so nothing was published."
   },
   "scoreSettings": {
     "names": {

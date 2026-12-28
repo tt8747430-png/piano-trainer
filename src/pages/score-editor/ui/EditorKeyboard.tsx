@@ -13,7 +13,7 @@ import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { midi, type KeyRange, type Midi } from '@piano/music'
-import { AREA_HOOK, PanelEdge } from '@piano/ui'
+import { AREA_HOOK, PanelEdge, useFocusKept } from '@piano/ui'
 
 const MIDDLE: readonly Midi[] = [midi(48), midi(72)]
 
@@ -57,6 +57,7 @@ export function EditorKeyboard({
   const typesHere = shown && typable && typing && hasFinePointer()
   const { keysType } = actions
   useEffect(() => (typesHere ? keysType() : undefined), [typesHere, keysType])
+  useFocusKept(shown)
   if (!shown) return null
   return (
     <div

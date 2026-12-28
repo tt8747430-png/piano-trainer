@@ -104,20 +104,6 @@ function AlertDialogDescription({
   )
 }
 
-function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof Button>) {
-  return (
-    <Button
-      data-slot="alert-dialog-action"
-      size="lg"
-      className={cn(
-        'min-w-0 flex-[1_1_6rem] h-auto min-h-12 max-w-full py-2 whitespace-normal',
-        className,
-      )}
-      {...props}
-    />
-  )
-}
-
 function AlertDialogCancel({
   className,
   variant = 'outline',
@@ -140,7 +126,6 @@ function AlertDialogCancel({
 
 export {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,

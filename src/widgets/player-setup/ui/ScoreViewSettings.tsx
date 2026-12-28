@@ -83,9 +83,9 @@ export function ScoreViewSettings({
   onPick: (view: MusicView) => void
 }) {
   return (
-    <div className="flex flex-col gap-6">
+    <>
       <ViewCards value={view} reasons={reasons} onChange={onPick} />
       <ViewOptions view={view} words={words} />
-    </div>
+    </>
   )
 }

@@ -105,12 +105,20 @@ export function PlayerSettings() {
       </Specimen>
       <Specimen name="ScoreViewSettings">
         <Live start={VIEW} wide>
-          {(view, set) => <ScoreViewSettings view={view} words reasons={{}} onPick={set} />}
+          {(view, set) => (
+            <div className="flex flex-col gap-4">
+              <ScoreViewSettings view={view} words reasons={{}} onPick={set} />
+            </div>
+          )}
         </Live>
       </Specimen>
       <Specimen name="SoundSettings">
         <Live start={STAVES} wide>
-          {(staves, set) => <SoundSettings tracks={tracks} staves={staves} onStaves={set} />}
+          {(staves, set) => (
+            <div className="flex flex-col gap-4">
+              <SoundSettings tracks={tracks} staves={staves} onStaves={set} />
+            </div>
+          )}
         </Live>
       </Specimen>
       <Specimen name="AudioRecordings">

@@ -85,7 +85,7 @@ export function SoundSettings({
   const soloed = (id: TrackId) => ids.length > 1 && isSolo(staves, group(id), ids)
   const solo = (id: TrackId) => onStaves(withSolo(staves, group(id), ids))
   return (
-    <div className="flex flex-col gap-6 pt-1">
+    <>
       <PanelSection title={t('audio.keyboard')}>
         <KeyboardCards />
       </PanelSection>
@@ -254,7 +254,7 @@ export function SoundSettings({
           </Group>
         </PanelSection>
       )}
-    </div>
+    </>
   )
 }
 

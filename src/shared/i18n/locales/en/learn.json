@@ -225,7 +225,6 @@
         "noteText": "A note",
         "takeaway": "The section in one sentence"
       },
-      "drag": "Move: {{title}}",
       "properties": "Properties",
       "chapterMenu": "Chapter: {{title}}",
       "courseTitle": "Course title",
@@ -314,18 +313,15 @@
     "editorsOnly": "Only editors can edit lessons",
     "unreadable": "Every text needs both languages, and every example must be readable. Correct them, then publish.",
     "order": {
-      "name": "Name",
       "addBack": "Or add one back",
       "newLesson": "New lesson",
       "createLesson": "Create lesson",
       "newChapter": "New chapter",
       "createChapter": "Create chapter",
-      "removed": "Removed: {{title}}",
       "unpublished": "Not published yet",
       "addLesson": "Add lesson",
       "addChapter": "Add chapter",
-      "addFailed": "Couldn’t create it. One with that name may already exist.",
-      "removeNamed": "Remove {{title}}"
+      "addFailed": "Couldn’t create it. One with that name may already exist."
     },
     "courses": {
       "editorsOnly": "Only editors can manage courses",

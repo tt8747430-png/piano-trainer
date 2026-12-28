@@ -113,12 +113,20 @@ interface SheetApply {
   readonly reason?: string | undefined
 }
 
-interface SheetFrameProps extends PopoverPlace {
+type SheetPlace =
+  | {
+      laptop?: 'bottom' | 'side'
+      width?: undefined
+      side?: undefined
+      align?: undefined
+      height?: undefined
+      anchor?: undefined
+    }
+  | ({ laptop: 'popover'; height?: number; anchor?: Element | null } & PopoverPlace)
+
+type SheetFrameProps = SheetPlace & {
   open?: boolean | undefined
   onOpenChange?: ((open: boolean, event: Event, reason?: string) => void) | undefined
-  laptop?: 'bottom' | 'side' | 'popover'
-  height?: number
-  anchor?: Element | null
   opens?: 'press' | 'double-press'
   children?: ReactNode
 }
@@ -133,13 +141,15 @@ interface SheetContentProps {
   aside?: 'start' | 'end' | undefined
   initialFocus?: (() => HTMLElement | true) | undefined
   dismiss?: 'done' | 'cancel' | 'close' | undefined
+  held?: boolean
   children?: ReactNode
 }
 
-interface SheetProps extends SheetFrameProps, SheetContentProps {
-  button?: ReactElement | undefined
-  apply?: SheetApply
-}
+type SheetProps = SheetFrameProps &
+  SheetContentProps & {
+    button?: ReactElement | undefined
+    apply?: SheetApply
+  }
 
 export function Sheet({
   title,
@@ -152,6 +162,7 @@ export function Sheet({
   initialFocus,
   apply,
   dismiss = apply ? 'cancel' : 'done',
+  held = false,
   button,
   children,
   ...frame
@@ -165,10 +176,10 @@ export function Sheet({
     footer
   )
   return (
-    <SheetFrame {...frame}>
+    <SheetFrame {...frame} held={held}>
       {button ? <SheetTrigger button={button} /> : null}
       <SheetContent
-        {...{ title, heading, description, back, size, aside, initialFocus, dismiss }}
+        {...{ title, heading, description, back, size, aside, initialFocus, dismiss, held }}
         footer={foot}
       >
         {children}
@@ -213,13 +224,13 @@ function SheetFrame({
   align,
   height,
   anchor: given,
+  held,
   opens = 'press',
-}: SheetFrameProps) {
+}: SheetFrameProps & { held: boolean }) {
   const [drafts] = useState(createSheetDrafts)
   const [own, setOwn] = useState(false)
   const shown = open ?? own
-  const onLaptop = useMediaQuery(LAPTOP)
-  const heldLaptop = useHeldWhile(shown, onLaptop)
+  const onLaptop = useHeldWhile(shown, useMediaQuery(LAPTOP))
   const [trigger, setTrigger] = useState<HTMLElement | null>(null)
   const [pressed, setPressed] = useState<Anchor | null>(null)
   const now = shown && pressed === null ? justPressed() : null
@@ -231,6 +242,7 @@ function SheetFrame({
   const change = (next: boolean, event: Event, reason = '') => {
     if (next && opens === 'double-press' && event instanceof MouseEvent && event.detail === 1)
       return
+    if (!next && held) return
     if (!next) drafts.leave(reason)
     setOwn(next)
     onOpenChange?.(next, event, reason)
@@ -243,7 +255,7 @@ function SheetFrame({
       <FirstFocus value={drafts.focused}>{children}</FirstFocus>
     </SheetDraftContext>
   )
-  if (place === 'popover' && heldLaptop) {
+  if (place === 'popover' && onLaptop) {
     const anchor = given ?? trigger ?? pressed
     return (
       <Popover
@@ -274,7 +286,7 @@ function SheetFrame({
         const left =
           details.reason === 'focus-out' ||
           (details.reason === 'outside-press' && onControl(details.event))
-        if (panel && wide && left) return details.cancel()
+        if ((held && !next) || (panel && wide && left)) return details.cancel()
         change(next, details.event, details.reason)
       }}
     >
@@ -302,6 +314,7 @@ function SheetContent({
   aside,
   initialFocus,
   dismiss = 'done',
+  held = false,
 }: SheetContentProps) {
   const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
@@ -419,6 +432,7 @@ function SheetContent({
                 tone="ghost"
                 icon={X}
                 label={t('close')}
+                disabled={held}
                 className="col-start-3 row-start-1"
               />
             }
@@ -426,7 +440,7 @@ function SheetContent({
         ) : (
           <DrawerClose
             render={
-              <Button tone="ghost" className={SHEET_DISMISS}>
+              <Button tone="ghost" disabled={held} className={SHEET_DISMISS}>
                 {t(DISMISS[dismiss])}
               </Button>
             }

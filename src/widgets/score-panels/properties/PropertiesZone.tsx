@@ -9,11 +9,11 @@ const WIDE = { panel: 'properties', start: 336, least: 280, most: 520 } as const
 
 const PLACES = {
   bottom: {
-    look: 'h-[var(--panel-properties-foot,15rem)] line-t',
+    look: 'h-(--panel-properties-foot) line-t',
     edge: { panel: 'properties-foot', side: 'top', start: 240, least: 160, most: 560 },
   },
-  left: { look: 'w-[var(--panel-properties,21rem)] line-e', edge: { ...WIDE, side: 'right' } },
-  right: { look: 'w-[var(--panel-properties,21rem)] line-s', edge: { ...WIDE, side: 'left' } },
+  left: { look: 'w-(--panel-properties) line-e', edge: { ...WIDE, side: 'right' } },
+  right: { look: 'w-(--panel-properties) line-s', edge: { ...WIDE, side: 'left' } },
 } as const
 
 export function PropertiesZone({

@@ -20,6 +20,7 @@ export function leftToScroll(
   if (chosen || down.pointerType !== 'touch') return false
   const { clientX, clientY } = down
   followDrag(
+    down,
     () => undefined,
     (ended) => {
       if (isTap({ clientX, clientY }, ended)) onTap(ended)

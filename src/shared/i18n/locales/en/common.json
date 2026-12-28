@@ -233,6 +233,7 @@
     "leaveSelect": "Finish selecting"
   },
   "drag": {
+    "handle": "Move: {{title}}",
     "role": "sortable",
     "instructions": "To move a row, press Space or Enter on its handle, move it with the arrows, then press Space or Enter to put it down, or Escape to put it back.",
     "picked": "Picked up {{name}}.",
@@ -483,5 +484,18 @@
     "failed": "It couldn’t be opened",
     "failedLine": "Check your connection, then try again.",
     "retry": "Try again"
+  },
+  "actFailed": "That didn’t go through. Check your connection and try again.",
+  "actOffline": "You’re offline. Try again when you reconnect.",
+  "removeNamed": "Remove {{title}}",
+  "removed": "Removed: {{title}}",
+  "publishedVersions": {
+    "title": "Versions of {{title}}",
+    "about": "Every published version is kept. Restoring a version republishes it for all learners.",
+    "loading": "Loading versions…",
+    "none": "No versions yet.",
+    "publishedOn": "Published {{date}}",
+    "latest": "Newest",
+    "restore": "Restore"
   }
 }

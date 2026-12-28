@@ -95,7 +95,7 @@ function LevelDocument({
   onChange: (journey: Journey) => void
   onAddLesson: (journey: Journey, chapterId: string, name: string) => Promise<boolean>
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const shown = useLocale()
   const stepTitle = useStepTitle()
   const words = useFixedT(locale, 'learn')
@@ -133,7 +133,7 @@ function LevelDocument({
   const removeChapter = (chapter: Chapter, name: string) => {
     const at = journey.chapters.indexOf(chapter)
     chapters(journey.chapters.filter((each) => each !== chapter))
-    sayUndo(t('edit.order.removed', { title: name }), () => {
+    sayUndo(t('common:removed', { title: name }), () => {
       const now = latest.current
       change({ ...now, chapters: now.chapters.toSpliced(at, 0, chapter) })
     })
@@ -191,8 +191,11 @@ function LevelDocument({
                 button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
-                failed={t('edit.order.addFailed')}
-                onCreate={(lesson) => onAddLesson(journey, chapter.id, lesson)}
+                save={async (lesson) =>
+                  (await onAddLesson(journey, chapter.id, lesson))
+                    ? null
+                    : t('edit.order.addFailed')
+                }
               />
             ),
           }
@@ -208,8 +211,7 @@ function LevelDocument({
           }
           title={t('edit.order.newChapter')}
           createLabel={t('edit.order.createChapter')}
-          failed={t('edit.order.addFailed')}
-          onCreate={async (name) => {
+          save={(name) => {
             const id = slug(
               name,
               journey.chapters.map((chapter) => chapter.id),
@@ -218,7 +220,7 @@ function LevelDocument({
             const title = { en: '', ru: '', [locale]: name }
             chapters([...journey.chapters, { id, title, steps: [] }])
             say(t('edit.journey.chapterAdded', { title: name }))
-            return true
+            return null
           }}
         />
       </div>

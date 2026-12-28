@@ -1,14 +1,20 @@
 import {
   use,
+  useCallback,
   useLayoutEffect,
   useSyncExternalStore,
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { handOnFocus } from './hand-on-focus'
 import { cn } from './lib/cn'
+import { dataHook } from './lib/data-hook'
+import { elementIn } from './lib/elements'
+import { followPointer } from './lib/follow-pointer'
 import { PanelMemoryContext } from './panel-memory'
 
+const EDGE_OF = dataHook('panel-edge')
 const STEP = 16
 const SNAP = 8
 
@@ -35,6 +41,7 @@ interface Live {
 }
 
 let live: Live | null = null
+let held = false
 const watching = new Set<() => void>()
 const show = (next: Live | null) => {
   live = next
@@ -81,6 +88,16 @@ export function PanelEdge({
     onSize?.(size)
   }, [panel, size, onSize])
 
+  const ref = useCallback(
+    (edge: HTMLDivElement | null) => {
+      if (!edge) return
+      return () => {
+        if (document.activeElement === edge)
+          handOnFocus(() => elementIn(document, EDGE_OF.is(panel), HTMLElement))
+      }
+    },
+    [panel],
+  )
   const settle = (next: number) => {
     remember(panel, within(next))
     show(null)
@@ -89,12 +106,12 @@ export function PanelEdge({
   const at = (event: { clientX: number; clientY: number }) =>
     along === 'x' ? event.clientX : event.clientY
   const drag = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || held) return
+    held = true
     event.currentTarget.setPointerCapture(event.pointerId)
     const from = at(event)
     const base = folded ? 0 : size
     const gesture = new AbortController()
-    const { signal } = gesture
     let shut = folded
     let now = size
     const fold = (next: boolean) => {
@@ -102,14 +119,16 @@ export function PanelEdge({
       shut = next
     }
     const stop = (kept: boolean) => {
+      held = false
+      letGo()
       gesture.abort()
       if (!kept) fold(folded)
       else if (!shut && now !== size) remember(panel, now)
       show(null)
     }
     if (!folded) show({ panel, size })
-    window.addEventListener(
-      'pointermove',
+    const letGo = followPointer(
+      event,
       (moved) => {
         const wanted = base + grows * (at(moved) - from)
         if (onFold && wanted < least / 2) {
@@ -123,10 +142,8 @@ export function PanelEdge({
         show({ panel, size: now })
         fold(false)
       },
-      { signal },
+      () => stop(true),
     )
-    window.addEventListener('pointerup', () => stop(true), { signal })
-    window.addEventListener('pointercancel', () => stop(true), { signal })
     window.addEventListener(
       'keydown',
       (key) => {
@@ -135,7 +152,7 @@ export function PanelEdge({
         key.stopPropagation()
         stop(false)
       },
-      { signal, capture: true },
+      { signal: gesture.signal, capture: true },
     )
   }
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -152,6 +169,8 @@ export function PanelEdge({
   }
   return (
     <div
+      ref={ref}
+      {...EDGE_OF.on(panel)}
       role="separator"
       aria-orientation={along === 'x' ? 'vertical' : 'horizontal'}
       aria-label={label}
@@ -165,7 +184,7 @@ export function PanelEdge({
       onDoubleClick={() => settle(start)}
       onKeyDown={keys}
       className={cn(
-        'absolute z-40 touch-none select-none print:hidden pointer-coarse:before:absolute after:absolute after:rounded-pill after:bg-primary after:opacity-0 after:transition-opacity after:duration-quick hover:after:opacity-100 focus-visible:after:opacity-100 data-dragging:after:opacity-100',
+        'absolute z-bar touch-none select-none print:hidden pointer-coarse:before:absolute after:absolute after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-quick hover:after:opacity-100 focus-visible:after:opacity-100 data-dragging:after:opacity-100',
         place,
         LOOK[along],
       )}

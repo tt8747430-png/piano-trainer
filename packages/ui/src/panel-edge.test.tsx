@@ -45,11 +45,11 @@ const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
     </PanelMemoryContext>,
   )
   const edge = page.getByRole('separator', { name: 'Panel size' })
-  const point = (type: string, x: number, y = 0) =>
+  const point = (type: string, x: number, y = 0, pointerId = 1) =>
     (type === 'pointerdown' ? edge.element() : window).dispatchEvent(
       new PointerEvent(type, {
         bubbles: true,
-        pointerId: 1,
+        pointerId,
         button: 0,
         clientX: 400 + x,
         clientY: 400 + y,
@@ -137,4 +137,17 @@ it('goes back to where it was with Escape', async () => {
   await userEvent.keyboard('{Escape}')
   await expect.poll(panel.size).toBe('400px')
   expect(panel.remember).not.toHaveBeenCalled()
+})
+
+it('follows only the finger that took it', async () => {
+  const panel = await open('right', 400)
+  panel.point('pointerdown', 0)
+  panel.point('pointermove', 40)
+  panel.point('pointerdown', 0, 0, 2)
+  panel.point('pointermove', -90, 0, 2)
+  panel.point('pointerup', -90, 0, 2)
+  panel.point('pointermove', 60)
+  panel.point('pointerup', 60)
+  await expect.poll(panel.size).toBe('460px')
+  expect(panel.remember.mock.calls).toEqual([['test', 460]])
 })

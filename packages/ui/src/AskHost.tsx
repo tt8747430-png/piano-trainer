@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { confirmations, names, type AskingName, type AskingToConfirm } from './ask'
+import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { Field } from './Field'
 import { handOnFocus, screenTitle } from './hand-on-focus'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -15,15 +15,12 @@ import {
   AlertDialogTitle,
 } from './primitives/alert-dialog'
 import { StatusMessage } from './StatusMessage'
+import { useAct } from './use-act'
 import { useClearsToast } from './use-clears-toast'
 
 export function AskHost() {
   const confirming = useSyncExternalStore(confirmations.subscribe, confirmations.current)
   const naming = useSyncExternalStore(names.subscribe, names.current)
-  useEffect(() => {
-    window.addEventListener('popstate', names.close)
-    return () => window.removeEventListener('popstate', names.close)
-  }, [])
   return (
     <>
       {confirming ? <ConfirmWindow key={`confirm-${confirming.id}`} {...confirming} /> : null}
@@ -38,21 +35,12 @@ interface Shown<Question> {
   readonly question: Question
 }
 
-function useAct(act: () => string | null | Promise<string | null>, done: () => void) {
-  const [busy, setBusy] = useState(false)
-  const [problem, setProblem] = useState<string | null>(null)
-  const run = async () => {
-    setBusy(true)
-    setProblem(null)
-    try {
-      const said = await act()
-      if (said === null) done()
-      else setProblem(said)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { busy, problem, forget: () => setProblem(null), run: () => void run() }
+function useClosesOnBack(held: boolean, close: () => void) {
+  useEffect(() => {
+    if (held) return
+    window.addEventListener('popstate', close)
+    return () => window.removeEventListener('popstate', close)
+  }, [held, close])
 }
 
 function ConfirmWindow({
@@ -70,11 +58,7 @@ function ConfirmWindow({
     if (confirmations.current()?.id === id) confirmations.close()
   })
   const held = mustAnswer || busy
-  useEffect(() => {
-    if (held) return
-    window.addEventListener('popstate', confirmations.close)
-    return () => window.removeEventListener('popstate', confirmations.close)
-  }, [held])
+  useClosesOnBack(held, confirmations.close)
   useClearsToast(open)
   return (
     <AlertDialog
@@ -107,13 +91,16 @@ function ConfirmWindow({
           <AlertDialogCancel ref={stay} disabled={busy} onClick={() => confirmations.close()}>
             {cancel ?? t('confirm.cancel')}
           </AlertDialogCancel>
-          <AlertDialogAction
-            variant={destructive ? 'destructive' : 'default'}
-            disabled={busy || (typed !== undefined && written.trim() !== typed)}
+          <Button
+            tone={destructive ? 'destructive' : 'primary'}
+            size="large"
+            waiting={busy}
+            disabled={typed !== undefined && written.trim() !== typed}
+            className="h-auto min-h-12 max-w-full min-w-0 flex-[1_1_6rem] py-2 whitespace-normal"
             onClick={run}
           >
             {action}
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -129,6 +116,7 @@ function NameWindow({ id, open, question }: Shown<AskingName>) {
       if (names.current()?.id === id) names.close()
     },
   )
+  useClosesOnBack(busy, names.close)
   return (
     <Dialog
       open={open}

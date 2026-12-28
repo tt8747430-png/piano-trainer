@@ -181,3 +181,22 @@ it('takes the focus itself when it has no field, so its Close is not ringed', as
   )
   await expect.element(page.getByRole('dialog', { name: 'Setup' })).toHaveFocus()
 })
+
+it.each(['side', 'popover', 'bottom'] as const)(
+  'keeps the form it opened in while the window is resized: %s',
+  (laptop) =>
+    atSize(1440, 900, async () => {
+      await render(
+        <Sheet laptop={laptop} open onOpenChange={() => {}} title="Setup">
+          Inside setup
+        </Sheet>,
+      )
+      const sheet = page.getByRole('dialog', { name: 'Setup' })
+      const direction = () => sheet.element().getAttribute('data-swipe-direction')
+      const opened = direction()
+      await page.viewport(800, 900)
+      await new Promise((resolve) => setTimeout(resolve, 500))
+      expect(direction()).toBe(opened)
+      expect(opened).toBe({ side: 'right', popover: null, bottom: 'down' }[laptop])
+    }),
+)

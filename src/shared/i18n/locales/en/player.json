@@ -481,9 +481,7 @@
     "layout": "Layout",
     "versions": "Versions",
     "view": "View",
-    "audio": "Audio",
-    "search": "Search",
-    "shortcuts": "Shortcuts"
+    "audio": "Audio"
   },
   "playerBar": {
     "espressivo": {
@@ -586,8 +584,7 @@
     "reachNext": "Loop a bar further forward, or one less",
     "reachStart": "Loop to the first bar",
     "reachEnd": "Loop to the last bar",
-    "close": "Remove the loop, or close",
-    "panels": "Panels"
+    "close": "Remove the loop, or close"
   },
   "loop": "Loop",
   "back": "Back",

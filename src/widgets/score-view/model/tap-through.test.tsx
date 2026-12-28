@@ -48,7 +48,7 @@ it('gives a tap on a handle to the word under it, else to the bar', async () => 
         aria-label="Syllable"
         data-slot="syllable-target"
         style={{ ...BOX, width: 40 }}
-        onPointerDown={() => followDrag(() => undefined, word)}
+        onPointerDown={(event) => followDrag(event, () => undefined, word)}
         onClick={(event) => event.stopPropagation()}
       />
       <span style={BOX} />

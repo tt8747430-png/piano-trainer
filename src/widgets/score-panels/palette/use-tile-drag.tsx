@@ -14,7 +14,7 @@ interface Ghost {
 export function useTileDrag(face: ReactNode) {
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || ghost) return
     const tile = event.currentTarget
     const x = event.clientX
     const y = event.clientY
@@ -29,6 +29,7 @@ export function useTileDrag(face: ReactNode) {
         }, HOLD)
       : 0
     followPointer(
+      event,
       (moved) => {
         if (!lifted && Math.hypot(moved.clientX - x, moved.clientY - y) < SLIP) return
         if (!held) {

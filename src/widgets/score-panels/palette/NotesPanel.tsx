@@ -102,7 +102,7 @@ export function NotesPanel() {
   const { takes } = useScoreEditorContext()
   const chosen = useNotesChosen()
   const panel = useRef<HTMLDivElement>(null)
-  const [hidden, setHidden] = usePanelHidden('notes')
+  const { hidden, setHidden, strip, hider } = usePanelHidden('notes')
   const onPanelKey = (event: KeyboardEvent<HTMLDivElement>) => {
     const grid = panel.current
     const from = document.activeElement
@@ -136,6 +136,7 @@ export function NotesPanel() {
         name={t('panels.notes')}
         tip={t('common:showPanel', { panel: t('panels.notes') })}
         side="left"
+        ref={strip}
         onShow={() => setHidden(false)}
       >
         {edge}
@@ -150,11 +151,12 @@ export function NotesPanel() {
           vertical
           label={t('palette.notesPanel')}
           onKeyDown={onPanelKey}
-          className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
+          className="flex w-(--panel-notes) min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
         >
           <EntryMode
             hide={
               <Button
+                ref={hider}
                 tone="ghost"
                 icon={PanelLeftClose}
                 label={t('common:hideNamed', { panel: t('panels.notes') })}

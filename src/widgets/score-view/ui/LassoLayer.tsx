@@ -28,11 +28,12 @@ export function LassoLayer() {
   const [box, setBox] = useState<LassoBox | null>(null)
   if (!view.lasso) return null
   const down = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0 || box) return
     event.preventDefault()
     const path: [LassoPoint, ...LassoPoint[]] = [{ x: event.clientX, y: event.clientY }]
     setBox(lassoBox(path))
     followPointer(
+      event,
       (moved) => {
         path.push({ x: moved.clientX, y: moved.clientY })
         setBox(lassoBox(path))
