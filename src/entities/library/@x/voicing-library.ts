@@ -7,9 +7,4 @@ export {
   type CollectionId,
   type SavedCollection,
 } from '../model/collection'
-export {
-  savedCollectionItems,
-  type CollectionEditing,
-  type CollectionMaking,
-  type CollectionSource,
-} from '../model/collections'
+export { savedCollectionItems, type CollectionSource } from '../model/collections'

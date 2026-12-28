@@ -76,12 +76,8 @@ const INDEX_KINDS = [
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
 
-export const SEARCHED_INTERVALS = [
-  ...INTERVAL_GROUPS.simple,
-  'd5',
-  ...INTERVAL_GROUPS.compound,
-] as const
-export type SearchedInterval = (typeof SEARCHED_INTERVALS)[number]
+const SEARCHED_INTERVALS = [...INTERVAL_GROUPS.simple, 'd5', ...INTERVAL_GROUPS.compound] as const
+type SearchedInterval = (typeof SEARCHED_INTERVALS)[number]
 
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }

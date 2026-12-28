@@ -37,6 +37,6 @@ export {
   type QuantiseChoice,
   type QuantisedNote,
 } from './model/quantise'
-export { handsOf, type HandedNote, type HandSplit } from './model/hands'
+export { handsOf, type HandSplit } from './model/hands'
 export { midiFile, takeFileTitle } from './model/midi-file'
 export { feedbackOf, onBeatMs } from './model/feedback'

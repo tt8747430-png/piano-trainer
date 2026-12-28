@@ -9,7 +9,6 @@ export {
 export {
   ARRANGED_NAME_MAX,
   arrangedItems,
-  arrangedName,
   arrangedPlaces,
   moveItem,
   orderItems,
@@ -20,16 +19,10 @@ export {
   setPlaceHidden,
   type ArrangedLibrary,
   type ArrangedPlace,
-  type Arrangement,
   type PracticeShelf,
 } from './model/arrangement'
 export { practiceCollectionSource, shelve } from './model/collections'
-export {
-  selectArrangement,
-  selectRecent,
-  selectFavouritesOf,
-  usePracticeShelf,
-} from './model/selectors'
+export { selectRecent, selectFavouritesOf, usePracticeShelf } from './model/selectors'
 export {
   PracticeLibraryStoreProvider,
   usePracticeLibrary,

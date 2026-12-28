@@ -1,6 +1,6 @@
 export { movedLayout } from './model/moved-layout'
 export { shownRows, topStaff } from './model/rows'
-export { clefAt, movedClef } from './model/clefs'
+export { movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
@@ -15,30 +15,12 @@ export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
+export { chosenBars, MOST_BARS } from './model/form-edits'
+export { barLength, draftPickup } from './model/bars'
 export {
-  chosenBars,
-  systemBreaksScope,
-  MOST_BARS,
-  chordToLook,
-  chordToRename,
-  chordToRespell,
-} from './model/form-edits'
-export {
-  barLength,
-  draftPickup,
-  emptyTrailingBars,
-  hasRepeats,
-  systemBreaksIn,
-  startsSystem,
-} from './model/bars'
-export {
-  SELECT_FILTERS,
-  MARK_FILTERS,
-  LEFT_OUT_FILTERS,
   INSERT_SCOPES,
   type BarEdit,
   type CaretMove,
-  type EditMode,
   type GraceKind,
   type EditorAction,
   type EditorState,
@@ -86,14 +68,12 @@ export {
 export {
   markFlaggable,
   isMarkIn,
-  type MarkSet,
   markPlacement,
   nudgeable,
   markOffsetOf,
   slurEndKey,
   movedLocally,
   tieEndKey,
-  type MoveScope,
   moveMark,
   movesAlong,
   sameMark,
@@ -133,7 +113,6 @@ export { type OssiaEdit } from './model/ossia'
 export { undoSteps, type UndoStep } from './model/history'
 
 export {
-  chartStart,
   makeSong,
   PIANO_ONLY,
   START_BARS,
@@ -143,10 +122,9 @@ export {
   lowerClefOf,
   instrumentInfo,
   type ScoreStaves,
-  type InstrumentId,
 } from './make-song'
 export { resetVersion } from './reset-version'
-export { saveMusic, type MusicTarget } from './save-music'
+export { saveMusic } from './save-music'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
@@ -172,7 +150,7 @@ export {
   setDefaultSongVersion,
 } from './song-versions'
 export type { Along } from './model/recorder'
-export { useRecorder, type RecorderProgressSource, type RecorderStage } from './use-recorder'
+export { useRecorder } from './use-recorder'
 export { RecordingChoices } from './ui/RecordingChoices'
 export { tuneFrom } from './model/tune'
 export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
@@ -189,28 +167,23 @@ export {
 } from './model/mark-codes'
 export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 export { NewCourseSheet } from './ui/NewCourseSheet'
-export { VOICE_PAIRS, type VoicePair } from './model/voices'
+
 export { chosenVelocity } from './model/velocity'
-export { canDivide, DIVISIONS_MOST } from './model/instruments'
+
 export {
   COMMAND_LIST,
   commandDoes,
   commandFor,
   commandOf,
-  commandState,
   scopeOf,
-  type Command,
   type CommandId,
-  type CommandState,
   type CommandVia,
   type EditorKeys,
-  type EditorText,
   type KeyCombo,
   type PageAct,
-  type PageState,
 } from './model/commands'
-export { combosOf, comboOf, commandAt, commandCaps } from './model/command-keys'
-export { HELP_ROWS, type HelpCaps, type HelpRow } from './model/command-help'
+export { combosOf, commandAt, commandCaps } from './model/command-keys'
+
 export { fieldClosedBy, type FieldKind } from './model/fields'
 export { markOn } from './model/mark-on'
 export { chosenMarks } from './model/chosen-marks'
@@ -307,5 +280,5 @@ export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
 export { tempoHere } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'
 export { choosesThing, CHOSEN_MENU, PLACE_MENU, type MenuEntry } from './model/score-menu'
-export { answerState, type MarkSetState } from './model/answers'
+
 export { useMarkName } from './model/use-mark-name'

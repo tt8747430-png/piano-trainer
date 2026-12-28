@@ -8,10 +8,10 @@ export const SAMPLE_LICENCES = [
   'CC-BY-4.0',
   'MIT',
 ] as const
-export type SampleLicence = (typeof SAMPLE_LICENCES)[number]
+type SampleLicence = (typeof SAMPLE_LICENCES)[number]
 const isSampleLicence = isOneOf(SAMPLE_LICENCES)
 
-export interface SampleLoop {
+interface SampleLoop {
   readonly start: number
   readonly end: number
 }

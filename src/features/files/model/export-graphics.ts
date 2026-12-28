@@ -62,7 +62,7 @@ export interface GraphicsNames {
   readonly shown: ShownOnPage
 }
 
-export interface ShownOnPage {
+interface ShownOnPage {
   readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly fingers: boolean

@@ -48,11 +48,13 @@ const show = (
           onJump={() => {}}
           loop={null}
           onLoopChange={() => {}}
-          words
-          diagramsStrip
-          lyricsStrip
-          pinned
-          textSize="medium"
+          look={{
+            lyrics: true,
+            diagramsStrip: true,
+            lyricsStrip: true,
+            pinned: true,
+            textSize: 'medium',
+          }}
         />
       </div>
     </SettingsStoreProvider>,

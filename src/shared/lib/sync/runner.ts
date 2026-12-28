@@ -10,7 +10,7 @@ export interface SyncedSave {
   readonly key: string
 }
 
-export interface Versioned {
+interface Versioned {
   readonly state: unknown
   readonly version: number
 }

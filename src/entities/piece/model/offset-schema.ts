@@ -10,7 +10,7 @@ const reach = v.pipe(
   v.maxValue(MOVE_REACH),
 )
 
-export const offsetSchema = v.strictObject({ x: reach, y: reach })
+const offsetSchema = v.strictObject({ x: reach, y: reach })
 
 export const partOffsetsSchema = v.record(v.pipe(v.string(), v.regex(PART)), offsetSchema)
 
@@ -22,7 +22,7 @@ const fits = (by: unknown): by is number =>
 const savedOffset = (saved: unknown): Offset | undefined =>
   isRecord(saved) && fits(saved.x) && fits(saved.y) ? { x: saved.x, y: saved.y } : undefined
 
-export function savedPartOffsets(saved: unknown): PartOffsets | undefined {
+function savedPartOffsets(saved: unknown): PartOffsets | undefined {
   if (!isRecord(saved)) return undefined
   const kept = Object.entries(saved).flatMap(([part, value]) => {
     const offset = savedOffset(value)

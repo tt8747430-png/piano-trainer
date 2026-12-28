@@ -1,4 +1,4 @@
-export { NO_RECORDINGS, RECORDING_NAME_MAX, UNSYNCED, type SongRecordings } from './model/types'
+export { RECORDING_NAME_MAX, UNSYNCED, type SongRecordings } from './model/types'
 export {
   chosenRecording,
   renamedRecording,

@@ -36,7 +36,7 @@ export function trackName(name: string): string | null {
   return trimmed.length > 0 && trimmed.length <= TRACK_NAME_MAX ? trimmed : null
 }
 
-export const EMPTY_TRACK: ChordTrack = { key: 'C', meter: '4/4', lines: ['{verse} _'] }
+const EMPTY_TRACK: ChordTrack = { key: 'C', meter: '4/4', lines: ['{verse} _'] }
 
 export const newTrackInHand = (): TrackInHand => ({
   name: null,
@@ -54,7 +54,7 @@ export const newChordTracks = (): ChordTracks => ({
 
 const isText = (value: unknown): value is string => typeof value === 'string'
 
-export function trackOfSaved(saved: unknown): ChordTrack | null {
+function trackOfSaved(saved: unknown): ChordTrack | null {
   if (!isRecord(saved)) return null
   const { key, meter, lines } = saved
   if (!isKeyText(key) || !isSheetMeter(meter) || !Array.isArray(lines)) return null

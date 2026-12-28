@@ -15,7 +15,7 @@ export const selectFavouritesOf =
   (state: PracticeLibraryState): readonly string[] =>
     state.favourites[kind]
 
-export const selectArrangement =
+const selectArrangement =
   (library: ArrangedLibrary) =>
   (state: PracticeLibraryState): Arrangement =>
     state.arrangements[library]

@@ -43,7 +43,7 @@ import { pieceKey, type ChartPiece } from './types'
 
 type Fail = (problem: string) => never
 
-export const MOST_BARS_IN_AN_ODD_BAR = 4
+const MOST_BARS_IN_AN_ODD_BAR = 4
 
 interface WrittenChord {
   readonly chord: Chord | null

@@ -643,11 +643,7 @@ export function PlayerLayout({
                     onJump={practice.jumpToBeatGroup}
                     loop={player.loop}
                     onLoopChange={player.setLoop}
-                    words={scoreView.lyrics}
-                    diagramsStrip={scoreView.diagramsStrip}
-                    lyricsStrip={scoreView.lyricsStrip}
-                    pinned={scoreView.pinned}
-                    textSize={scoreView.textSize}
+                    look={scoreView}
                   />
                 )}
               </div>

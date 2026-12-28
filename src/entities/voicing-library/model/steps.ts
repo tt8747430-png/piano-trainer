@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 
-export function voicingFoldersBecomeCollections(saved: unknown): unknown {
+function voicingFoldersBecomeCollections(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const voicings = Array.isArray(saved.voicings) ? saved.voicings : []
   const names: string[] = []

@@ -2,7 +2,7 @@ import type { LocalText } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { isRecord } from '@/shared/lib'
 
-export const COLLECTION_KINDS = [
+const COLLECTION_KINDS = [
   'songs',
   'exercises',
   'accompaniment',

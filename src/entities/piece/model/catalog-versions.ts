@@ -68,9 +68,7 @@ export function editsOnMusic(edit: PieceEdit, music: PieceMusic | undefined): Pi
 
 type CatalogEdits = Pick<PiecesState, 'versions' | 'versionsMadeOn'>
 
-export function catalogEditsOnMusic(
-  state: CatalogEdits & Pick<PiecesState, 'songs'>,
-): CatalogEdits {
+function catalogEditsOnMusic(state: CatalogEdits & Pick<PiecesState, 'songs'>): CatalogEdits {
   const was = state.versionsMadeOn ?? {}
   const versions: Record<string, MusicChanges> = {}
   const versionsMadeOn: Record<string, MusicPrints> = {}
@@ -86,7 +84,7 @@ export function catalogEditsOnMusic(
   return moved ? { versions, versionsMadeOn } : state
 }
 
-export function catalogVersionsOnMusic(
+function catalogVersionsOnMusic(
   state: Pick<PiecesState, 'songVersions' | 'songs'>,
 ): PiecesState['songVersions'] {
   let moved = false

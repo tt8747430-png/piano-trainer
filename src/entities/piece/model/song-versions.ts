@@ -49,7 +49,7 @@ export function publishedOfVersion(id: string): string | null {
   return PUBLISHED_VERSION.exec(id)?.[1] ?? null
 }
 
-export const ORIGINAL_BASE = 'original'
+const ORIGINAL_BASE = 'original'
 
 export const baseOfVersion = (id: string): string =>
   PUBLISHED_VERSION.test(id) ? id : ORIGINAL_BASE

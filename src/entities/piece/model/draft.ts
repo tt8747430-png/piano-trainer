@@ -88,7 +88,7 @@ export interface DraftRest extends RestMarks {
 const partLayer = (part: PartPlace): NoteLayer =>
   part.hand === 'staff' ? singleStaff(part.staff ?? 0) : part.hand
 
-export const layerPart = (layer: NoteLayer): PartPlace =>
+const layerPart = (layer: NoteLayer): PartPlace =>
   isHandLayer(layer) ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
 
 function unplaced(span: PlacedSpan): Span {
@@ -109,7 +109,7 @@ export function spanOf(span: DraftSpan): Span {
   return own
 }
 
-export const draftSpan = (span: PlacedSpan, ossia = false): DraftSpan => ({
+const draftSpan = (span: PlacedSpan, ossia = false): DraftSpan => ({
   ...unplaced(span),
   layer: partLayer(span),
   ...(ossia ? { ossia: true } : {}),
@@ -120,7 +120,7 @@ export const placedSpan = (span: DraftSpan, shift: Tick = 0): PlacedSpan => ({
   ...layerPart(span.layer),
 })
 
-export const draftRest = (rest: PlacedRest): DraftRest => ({
+const draftRest = (rest: PlacedRest): DraftRest => ({
   startTick: rest.startTick,
   durationTicks: rest.durationTicks,
   marks: rest.marks,

@@ -6,22 +6,14 @@ export {
   type PracticeState,
 } from './practice-machine'
 export {
-  followsClock,
   followsPlayer,
   PRACTICE_MODES,
   tapsRhythm,
   waitsForNotes,
   type PracticeMode,
 } from './practice-mode'
-export {
-  judgeTaps,
-  TAP_CLOSE,
-  TAP_ON_TIME,
-  type JudgedOnset,
-  type RhythmJudgement,
-  type TapVerdict,
-} from './rhythm-judge'
-export { isRhythmKey, useRhythmKeys } from './use-rhythm-keys'
+export { judgeTaps, TAP_CLOSE, TAP_ON_TIME, type TapVerdict } from './rhythm-judge'
+export { useRhythmKeys } from './use-rhythm-keys'
 export { rhythmMarks, type RhythmOnset, type RhythmRun } from './rhythm-taps'
 export { usePractice, type Practice } from './use-practice'
 export { type Mix } from './mix'
@@ -102,7 +94,7 @@ export {
 } from './model/example-sounds'
 export { ProgressionFunctions } from './ui/ProgressionFunctions'
 export { ProgressionStaff } from './ui/ProgressionStaff'
-export { useProgression, type ProgressionPlayback } from './ui/use-progression'
+export { useProgression } from './ui/use-progression'
 export { ScaleExample } from './ui/ScaleExample'
 export { VoicingsExample } from './ui/VoicingsExample'
 export { ScaleChordGrid } from './ui/ScaleChordGrid'
@@ -141,4 +133,4 @@ export { setLatency, setMidi } from './set-midi'
 export { patternSample, type PatternSample } from './model/pattern-sample'
 export { usePatternSample } from './model/use-pattern-sample'
 export { useScoreTracks, voicesByStaff, type ScoreTrack } from './model/score-tracks'
-export { voiceTrack, type VoiceTrackId } from './staves'
+export { voiceTrack } from './staves'

@@ -9,7 +9,7 @@ import {
 import { recordPlayedRun } from '@/features/progress'
 import { playedKey } from './run-music'
 
-export interface ShownRun {
+interface ShownRun {
   readonly run: PlayedRun
   readonly best: number | null
   readonly attempt: number

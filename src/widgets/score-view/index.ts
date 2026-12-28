@@ -2,15 +2,6 @@ export { PlayableScore, type SheetViewChoice } from './ui/PlayableScore'
 export { ScoreLayoutShown } from './ui/ScoreLayoutShown'
 export { ScoreLayouts, type SheetLayouts } from './ui/ScoreLayouts'
 export { useSongHistory, type SongHistory } from './ui/use-song-history'
-export { ScoreSheet } from './ui/ScoreSheet'
-export { useHeadings } from './ui/use-headings'
-
-export type { SheetMarks } from './ui/MarkTargets'
-export type { EditPrinted, Printed, PrintedSign } from './model/printed'
-
-export { SheetCommentsShown, type SheetComments } from './model/sheet-comments'
-export { AddOnDragShown } from './model/add-on-drag'
-export { CaretShown } from './model/caret-shown'
 
 export { SongChartView } from './ui/SongChartView'
 

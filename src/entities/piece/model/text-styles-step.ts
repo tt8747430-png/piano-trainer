@@ -32,7 +32,7 @@ function marksStyled(marks: string): string {
 
 const FLAGGED = /\[[^\]]*\b(?:tbold|titalic|tunder|tstrike)\b/
 
-export const notesStyled = (notes: string): string =>
+const notesStyled = (notes: string): string =>
   FLAGGED.test(notes)
     ? notes.replace(/\[([^\]]*)\]/g, (_, marks: string) => `[${marksStyled(marks)}]`)
     : notes
@@ -81,7 +81,7 @@ function partOf(
   }
 }
 
-export function textBecomesStyles(text: Readonly<Record<string, unknown>>): ParagraphStyle[] {
+function textBecomesStyles(text: Readonly<Record<string, unknown>>): ParagraphStyle[] {
   const font = oneFont(text.font)
   return OLD_PARTS.flatMap((part) => {
     const change = partOf(text[part], part, font)

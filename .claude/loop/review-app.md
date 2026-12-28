@@ -63,4 +63,6 @@ code and not yet reproduced. Still being written.
 ## Fixed
 
 1, 2, 3 (the colour picker in `StyleEditor` is no text field: left), 4, 6 (`src`; the kit after the agents), 11 (`RunControls`, `useRunKeys`),
-12 (`TempoRow`), 13 (a 128th note from MuseScore came in as a quarter note; the field list was no copy).
+12 (`TempoRow`), 13 (a 128th note from MuseScore came in as a quarter note; the field list was no copy),
+14 (the kit after the agents), 8 (menu and exports in `useChordSheetMenu`, both bars in `ChordPlayerBar`; the chart itself still to
+split), 10 (one `look`).

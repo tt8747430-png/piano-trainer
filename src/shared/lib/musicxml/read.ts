@@ -176,7 +176,7 @@ interface ReadStaff {
   readonly transposition?: number
 }
 
-export interface ReadInstrument {
+interface ReadInstrument {
   readonly name: string
   readonly staves: readonly number[]
 }

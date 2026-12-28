@@ -6,6 +6,14 @@ import { ChordDetailsSheet, SongChartView, SongPreview } from '@/widgets/score-v
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
+const CHART_LOOK = {
+  lyrics: true,
+  diagramsStrip: true,
+  lyricsStrip: true,
+  pinned: true,
+  textSize: 'medium',
+} as const
+
 const MUSIC = written(CHART, 'music')
 const PLAYED = written(PERFORMANCE, 'performance')
 const AT: { beatGroup: number; loop: { first: number; last: number } | null } = {
@@ -43,11 +51,7 @@ export function Songs() {
                   onJump={(beatGroup) => set({ ...now, beatGroup })}
                   loop={now.loop}
                   onLoopChange={(loop) => set({ ...now, loop })}
-                  words
-                  diagramsStrip
-                  lyricsStrip
-                  pinned
-                  textSize="medium"
+                  look={CHART_LOOK}
                 />
               </div>
             )}

@@ -214,18 +214,17 @@ export const changesBecomeBarMarks = (saved: unknown): unknown =>
 export const historyChangesBecomeBarMarks = (saved: unknown): unknown =>
   everyMomentBy(saved, changesOntoBars)
 
-export const tempoMarksBecomeBarMarks = (saved: unknown): unknown =>
-  everySongBy(saved, tempoOntoBars)
+const tempoMarksBecomeBarMarks = (saved: unknown): unknown => everySongBy(saved, tempoOntoBars)
 
 export const historyTempoMarksBecomeBarMarks = (saved: unknown): unknown =>
   everyMomentBy(saved, tempoOntoBars)
 
-export const flagsBecomeSpans = (saved: unknown): unknown => everySongBy(saved, spansOfFlags)
+const flagsBecomeSpans = (saved: unknown): unknown => everySongBy(saved, spansOfFlags)
 
 export const historyFlagsBecomeSpans = (saved: unknown): unknown =>
   everyMomentBy(saved, spansOfFlags)
 
-export function textFlagsBecomeStyles(saved: unknown): unknown {
+function textFlagsBecomeStyles(saved: unknown): unknown {
   const moved = everySongBy(saved, textStylesOfFlags)
   if (!isRecord(moved) || !isRecord(moved.newLayout) || moved.newLayout.format === undefined)
     return moved
@@ -238,7 +237,7 @@ export function textFlagsBecomeStyles(saved: unknown): unknown {
 export const historyTextFlagsBecomeStyles = (saved: unknown): unknown =>
   everyMomentBy(saved, textStylesOfFlags)
 
-export function frameBreaksBecomeFrames(saved: unknown): unknown {
+function frameBreaksBecomeFrames(saved: unknown): unknown {
   const moved = everySongBy(saved, framesOfPageBreaks)
   if (!isRecord(moved) || !isRecord(moved.newLayout) || moved.newLayout.format === undefined)
     return moved
@@ -260,8 +259,7 @@ export function layoutsInBarsAndSystems(saved: unknown): unknown {
 export const historyLayoutsInBarsAndSystems = (saved: unknown): unknown =>
   everyMomentBy(saved, layoutWordsOfMusic)
 
-export const playersHoldInstruments = (saved: unknown): unknown =>
-  everySongBy(saved, instrumentsOfPlayers)
+const playersHoldInstruments = (saved: unknown): unknown => everySongBy(saved, instrumentsOfPlayers)
 
 export const historyPlayersHoldInstruments = (saved: unknown): unknown =>
   everyMomentBy(saved, instrumentsOfPlayers)
@@ -275,7 +273,7 @@ export function unisonRuleDropped(saved: unknown): unknown {
   return { ...moved, newLayout: { ...newLayout, ...rules } }
 }
 
-export const historyUnisonRuleDropped = (saved: unknown): unknown =>
+const historyUnisonRuleDropped = (saved: unknown): unknown =>
   everyMomentBy(saved, notationWithoutUnisons)
 
 export const songsHoldFlows = (saved: unknown): unknown => everySongBy(saved, songInMovements)

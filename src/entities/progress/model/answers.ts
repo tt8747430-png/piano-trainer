@@ -15,7 +15,7 @@ function given(value: unknown): SavedAnswer['given'] | null {
   return null
 }
 
-export function savedAnswer(value: unknown): SavedAnswer | undefined {
+function savedAnswer(value: unknown): SavedAnswer | undefined {
   if (!isRecord(value)) return undefined
   const { asked, correct, ms } = value
   if (typeof asked !== 'string' || asked === '' || asked.length > ASKED_LENGTH) return undefined

@@ -120,8 +120,8 @@ export const BAR_NUMBER_FRAMES = ['none', 'box', 'circle'] as const
 type BarNumberFrame = (typeof BAR_NUMBER_FRAMES)[number]
 
 export const INSTRUMENT_CHANGES = ['allow', 'ownStaff'] as const
-export const FLOW_BREAKS = ['page', 'none'] as const
-export type FlowBreak = (typeof FLOW_BREAKS)[number]
+const FLOW_BREAKS = ['page', 'none'] as const
+type FlowBreak = (typeof FLOW_BREAKS)[number]
 const FLOW_ID = /^[a-z0-9-]{1,40}$/
 type InstrumentChanges = (typeof INSTRUMENT_CHANGES)[number]
 export const CHORD_PLACES = ['above', 'between'] as const
@@ -144,7 +144,7 @@ export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 export const PITCHES = ['concert', 'written'] as const
 
 export const ANSWER_WAYS = ['shown', 'hidden'] as const
-export type AnswerWay = (typeof ANSWER_WAYS)[number]
+type AnswerWay = (typeof ANSWER_WAYS)[number]
 type Pitch = (typeof PITCHES)[number]
 
 export type LayoutKind = 'score' | 'part' | 'custom'

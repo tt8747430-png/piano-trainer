@@ -26,7 +26,6 @@ export {
   PATTERN_FEELS,
   PATTERN_TEXTURES,
   patternFacts,
-  type PatternFacts,
   type PatternFeel,
   type PatternTexture,
 } from './model/pattern-facts'
@@ -57,7 +56,6 @@ export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
 export {
   defaultPattern,
-  firstPattern,
   isPatternId,
   patternGroups,
   patternShelves,

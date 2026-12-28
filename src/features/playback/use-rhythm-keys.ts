@@ -6,7 +6,7 @@ const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
 
-export const isRhythmKey = (event: KeyboardEvent): boolean =>
+const isRhythmKey = (event: KeyboardEvent): boolean =>
   TAP_KEYS.has(event.key) &&
   !event.ctrlKey &&
   !event.metaKey &&

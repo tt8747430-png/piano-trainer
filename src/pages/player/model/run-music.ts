@@ -11,7 +11,7 @@ import {
 } from '@piano/music'
 import type { PracticeView } from '@/widgets/player'
 
-export interface RunKey {
+interface RunKey {
   readonly midi: Midi
   readonly role: ChordRole
   readonly note: SpelledNote

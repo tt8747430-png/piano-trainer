@@ -136,7 +136,7 @@ function viewStateOf(arrangement: Record<string, unknown>): Record<string, unkno
   }
 }
 
-export function foldersBecomeCollections(saved: unknown): unknown {
+function foldersBecomeCollections(saved: unknown): unknown {
   if (!isRecord(saved) || !isRecord(saved.arrangements)) return saved
   const entries = Object.entries(saved.arrangements)
   return {

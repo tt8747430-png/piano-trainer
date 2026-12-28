@@ -215,7 +215,7 @@ export function exchangeVoices(
   )
 }
 
-export function voiceChanged(state: EditorState, to: NoteVoice): Draft {
+function voiceChanged(state: EditorState, to: NoteVoice): Draft {
   return selectedStaves(state.draft, state.layer, state.selection).reduce((draft, layer) => {
     const chosen = new Set(chosenNotes({ ...state, draft, layer }))
     const notes = notesOf(draft, layer)

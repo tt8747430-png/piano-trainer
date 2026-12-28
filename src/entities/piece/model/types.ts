@@ -55,7 +55,7 @@ export const ERAS = [
   'modern',
   'contemporary',
 ] as const
-export type Era = (typeof ERAS)[number]
+type Era = (typeof ERAS)[number]
 
 export const LICENCES = [
   'public-domain',
@@ -66,7 +66,7 @@ export const LICENCES = [
   'cc-by-nc-sa',
   'all-rights-reserved',
 ] as const
-export type Licence = (typeof LICENCES)[number]
+type Licence = (typeof LICENCES)[number]
 
 interface EntryCommon {
   readonly id: PieceId
@@ -128,7 +128,7 @@ export interface PieceStaff {
   readonly spans?: readonly SavedSpan[]
 }
 
-export type BarTexts = Readonly<Record<number, string>>
+type BarTexts = Readonly<Record<number, string>>
 
 export interface TextChanges {
   readonly length?: number

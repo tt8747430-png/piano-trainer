@@ -16,7 +16,7 @@ export interface CollectionEditing {
   readonly hold: (id: CollectionId, items: readonly string[]) => boolean
 }
 
-export interface CollectionDraft {
+interface CollectionDraft {
   readonly name: string
   readonly look?: CoverLook
   readonly parent?: CollectionId | null

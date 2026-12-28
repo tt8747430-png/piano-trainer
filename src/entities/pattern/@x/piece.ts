@@ -6,7 +6,7 @@ export {
   type AccompanimentChoice,
   type PatternChoice,
 } from '../model/accompaniment'
-export { catalogPatterns, requirePattern, type Patterns } from '../model/patterns'
+export { catalogPatterns, type Patterns } from '../model/patterns'
 export { defaultPattern, isPatternId } from '../model/groups'
 export { methodPatterns, patternMethods } from '../model/method-patterns'
 export { renamePattern } from '../model/personal/ids'

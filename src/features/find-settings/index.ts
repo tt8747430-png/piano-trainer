@@ -1,5 +1,4 @@
 export {
-  findSettings,
   settingsOpenTo,
   type SearchedPage,
   type SettingEntry,

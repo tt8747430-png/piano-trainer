@@ -44,16 +44,13 @@ export const songFavourites = (store: LibraryStore): Favourites<PieceId> =>
     MOST_PIECES,
   )
 
-export const practiceFavourites = (
-  store: PracticeLibraryStore,
-  kind: PracticeKind,
-): Favourites<string> =>
+const practiceFavourites = (store: PracticeLibraryStore, kind: PracticeKind): Favourites<string> =>
   favouritesIn(
     () => store.getState().favourites[kind],
     (list) => store.setState((state) => ({ favourites: { ...state.favourites, [kind]: list } })),
   )
 
-export const patternFavourites = (store: PersonalPatternsStore): Favourites<string> =>
+const patternFavourites = (store: PersonalPatternsStore): Favourites<string> =>
   favouritesIn(
     () => store.getState().favourites,
     (favourites) => store.setState({ favourites }),

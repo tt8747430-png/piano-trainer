@@ -23,7 +23,7 @@ import type { NoteRange } from '@piano/music/notation'
 import instruments from './data/instruments.json'
 
 const FAMILIES = ['keyboards', 'woodwinds', 'plucked', 'voices', 'strings'] as const
-export type InstrumentFamily = (typeof FAMILIES)[number]
+type InstrumentFamily = (typeof FAMILIES)[number]
 
 export interface Instrument {
   readonly family: InstrumentFamily

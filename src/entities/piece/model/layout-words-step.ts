@@ -7,14 +7,14 @@ const FORMAT_FIELDS: Readonly<Record<string, string>> = {
   lastLine: 'lastSystem',
 }
 
-export function formatInBarsAndSystems(format: unknown): unknown {
+function formatInBarsAndSystems(format: unknown): unknown {
   if (!isRecord(format)) return format
   return Object.fromEntries(
     Object.entries(format).map(([field, value]) => [FORMAT_FIELDS[field] ?? field, value]),
   )
 }
 
-export const notationByTimeSignature = (notation: unknown): unknown =>
+const notationByTimeSignature = (notation: unknown): unknown =>
   isRecord(notation) && notation.beams === 'meter'
     ? { ...notation, beams: 'timeSignature' }
     : notation

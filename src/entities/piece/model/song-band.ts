@@ -5,15 +5,14 @@ import { KEYBOARD_SOUNDS, TRANSPOSITION_RANGE, type KeyboardSound } from '@piano
 import { BAND_TEMPO } from './band-tempo'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const
-export type BandPart = (typeof BAND_PARTS)[number]
 
-export interface PartLevel {
+interface PartLevel {
   readonly on: boolean
   readonly level: number
 }
 
 export const COUNT_INS = [0, 1, 2] as const
-export type CountIn = (typeof COUNT_INS)[number]
+type CountIn = (typeof COUNT_INS)[number]
 
 export interface SongBand {
   readonly style: string

@@ -5,7 +5,7 @@ import { carriedBlockOf } from '../model/carried'
 import { DOC } from '../model/lesson-doc'
 import type { Insertable } from './commands'
 
-export const blockName = (block: LessonBlock) =>
+const blockName = (block: LessonBlock) =>
   block.kind === 'note' && block.rule ? ('rule' as const) : block.kind
 
 export function nodeName(node: Node, t: TFunction<'learn'>): string {

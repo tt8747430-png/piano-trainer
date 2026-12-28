@@ -22,7 +22,7 @@ export interface SavedAnswer {
   readonly given?: string | readonly number[]
 }
 
-export interface RunResult {
+interface RunResult {
   readonly accuracy: number
   readonly streak: number
   readonly answered: number

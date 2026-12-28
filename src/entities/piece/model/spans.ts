@@ -22,7 +22,7 @@ export interface SpanBar {
   readonly ticks: Tick
 }
 
-export function barBeatOf(tick: Tick, bars: readonly SpanBar[]): BarBeat {
+function barBeatOf(tick: Tick, bars: readonly SpanBar[]): BarBeat {
   const at = Math.max(
     0,
     bars.findLastIndex((bar) => bar.start <= tick && (bar.ticks > 0 || bar.start === tick)),
@@ -32,7 +32,7 @@ export function barBeatOf(tick: Tick, bars: readonly SpanBar[]): BarBeat {
   return { bar: at + 1, beat: beatsText(Math.max(0, into)) }
 }
 
-export function tickOfBarBeat({ bar, beat }: BarBeat, bars: readonly SpanBar[]): Tick | null {
+function tickOfBarBeat({ bar, beat }: BarBeat, bars: readonly SpanBar[]): Tick | null {
   const placed = bars[bar - 1]
   if (!placed || !Number.isInteger(bar)) return null
   const beats = beat.trim() === '0' ? 0 : readBeats(beat, Infinity)
@@ -43,7 +43,7 @@ export function tickOfBarBeat({ bar, beat }: BarBeat, bars: readonly SpanBar[]):
 export const savedSpan = (span: Span, bars: readonly SpanBar[]): SavedSpan =>
   spanAt(span, barBeatOf(span.from, bars), barBeatOf(span.to, bars))
 
-export function readSpan(span: SavedSpan, bars: readonly SpanBar[]): Span | null {
+function readSpan(span: SavedSpan, bars: readonly SpanBar[]): Span | null {
   const from = tickOfBarBeat(span.from, bars)
   const to = tickOfBarBeat(span.to, bars)
   return from === null || to === null || !spanReaches(span, from, to)

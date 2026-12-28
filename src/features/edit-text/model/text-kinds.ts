@@ -29,7 +29,7 @@ interface TextRow {
   readonly body: unknown
 }
 
-export interface ContentSource extends Written {
+interface ContentSource extends Written {
   readonly kind: TextKind
   readonly id: string
   readonly body: unknown
@@ -54,7 +54,7 @@ export function decompileText(kind: TextKind, id: string, body: unknown): Parsed
   }
 }
 
-export interface RefusedSource {
+interface RefusedSource {
   readonly kind: TextKind
   readonly id: string
   readonly problem: string

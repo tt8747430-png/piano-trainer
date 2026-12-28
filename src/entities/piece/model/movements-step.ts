@@ -15,7 +15,7 @@ import { flowsOfMusic } from './flows-step'
 
 type Body = Record<string, unknown>
 
-export const WRITTEN_MOVEMENT = 'Mvt'
+const WRITTEN_MOVEMENT = 'Mvt'
 
 const isMark = (token: string): boolean =>
   token === WRITTEN_MOVEMENT ||

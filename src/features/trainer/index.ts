@@ -22,7 +22,7 @@ export {
 export type { RunState, RunSummary } from './run'
 export { answeredOf, givenNotes, mistakesOf, type AnsweredQuestion } from './mistakes'
 export { askMistakes, forgetMistakesAsk, mistakesAsked } from './practise-mistakes'
-export { questionOf, savedOf } from './saved-question'
+
 export {
   CUSTOM_CHOICES,
   CUSTOM_OWN,

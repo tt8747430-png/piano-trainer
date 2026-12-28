@@ -42,11 +42,7 @@ export function EditorSongChartView({
         const group = beatGroupFrom(performance, performance.bars[range.first]?.startTick ?? 0)
         if (group !== null) place(group)
       }}
-      words={scoreView.lyrics}
-      diagramsStrip={scoreView.diagramsStrip}
-      lyricsStrip={scoreView.lyricsStrip}
-      pinned={scoreView.pinned}
-      textSize={scoreView.textSize}
+      look={scoreView}
     />
   )
 }

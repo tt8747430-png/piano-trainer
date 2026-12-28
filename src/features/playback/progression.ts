@@ -7,7 +7,7 @@ import { PROGRESSION, type ProgressionChoice } from './progression-choice'
 const line = (numerals: readonly Numeral[]): string =>
   numerals.map((numeral) => `${numeralText(numeral)}:4`).join(' ')
 
-export function progressionSong(choice: ProgressionChoice): Piece {
+function progressionSong(choice: ProgressionChoice): Piece {
   const keys: readonly Key[] = choice.walk ? walkKeys(choice.key, choice.walk) : [choice.key]
   const [first = choice.key] = keys
   return {

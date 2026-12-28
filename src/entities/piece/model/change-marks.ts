@@ -25,7 +25,7 @@ export const TEMPO_MARK = { from: 5, to: 999 } as const
 
 const COUNT = /^[1-9]\d*$/
 
-export function groupingOf(text: string, meter: Meter): readonly number[] | null {
+function groupingOf(text: string, meter: Meter): readonly number[] | null {
   const parts = text.split('+')
   if (parts.length < 2 || !parts.every((part) => COUNT.test(part))) return null
   const grouping = parts.map(Number)
@@ -103,7 +103,7 @@ export function readChangeMark(token: string): ChangeMarks | null {
   return null
 }
 
-export const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChange): string =>
+const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChange): string =>
   `{${[
     `meter=${meter}`,
     ...(grouping ? [`group=${grouping.join('+')}`] : []),
@@ -111,7 +111,7 @@ export const meterChangeToken = ({ meter, grouping, symbol, hidden }: MeterChang
     ...(hidden ? ['hidden'] : []),
   ].join(' ')}}`
 
-export const tempoChangeToken = ({
+const tempoChangeToken = ({
   tempo,
   at,
   unit,

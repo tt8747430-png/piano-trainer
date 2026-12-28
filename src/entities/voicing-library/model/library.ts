@@ -92,7 +92,7 @@ export const filed = (
   collections: filled(itemsMoved(library.collections, ids, to)),
 })
 
-export const collectionNamed = (
+const collectionNamed = (
   library: Pick<VoicingLibrary, 'collections'>,
   name: string,
 ): VoicingCollection | undefined => {

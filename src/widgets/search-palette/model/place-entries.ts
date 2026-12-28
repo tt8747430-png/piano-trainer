@@ -53,7 +53,7 @@ const PROFILE_PLACES: readonly ProfilePlace[] = [
   },
 ]
 
-export interface Said {
+interface Said {
   readonly title: string
   readonly names: readonly string[]
 }

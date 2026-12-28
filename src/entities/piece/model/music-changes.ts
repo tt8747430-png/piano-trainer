@@ -22,7 +22,7 @@ type Body = Readonly<Record<string, unknown>>
 const HANDS: readonly Hand[] = ['rh', 'lh']
 const BAR = '|'
 
-export const SONG_FIELDS = [
+const SONG_FIELDS = [
   'title',
   'leadSheet',
   'lyricsOn',

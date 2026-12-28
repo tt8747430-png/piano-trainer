@@ -45,7 +45,7 @@ export const SONG_FILE_TYPES = [
   FILE_FORMATS.zip.type,
 ].join(',')
 
-export type ScoreSource =
+type ScoreSource =
   | { readonly kind: 'score'; readonly name: string; readonly text: string }
   | { readonly kind: 'midi'; readonly name: string; readonly bytes: Uint8Array }
 

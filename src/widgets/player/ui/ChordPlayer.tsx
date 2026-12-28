@@ -1,4 +1,4 @@
-import { HiddenTitle, CountInBeat, PlayerBar, type TransportPlayback } from '@piano/ui/music'
+import { HiddenTitle, CountInBeat, type TransportPlayback } from '@piano/ui/music'
 import {
   closestCenter,
   DndContext,
@@ -8,22 +8,9 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { useNavigate } from '@tanstack/react-router'
-import {
-  Cable,
-  Drum,
-  FileText,
-  KeyboardMusic,
-  Music,
-  Plus,
-  Undo2,
-  Volume2,
-  ChevronDown,
-} from 'lucide-react'
+import { Drum, FileText, KeyboardMusic, Music, Plus, ChevronDown } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ChordSheetSong } from '@/entities/book'
-import { usePieces, usePiecesStoreApi } from '@/entities/piece'
 import {
   defaultPattern,
   styleBook,
@@ -33,28 +20,12 @@ import {
   usePatterns,
   type Style,
 } from '@/entities/pattern'
-import {
-  PROGRESSION_NAME_MAX,
-  progressionMode,
-  progressionParam,
-  useProgressionMaking,
-} from '@/entities/progression-library'
+import { progressionMode, progressionParam } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { MidiSettings, Piano, PianoBarButton } from '@/features/playback'
-import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
-import { saveOnline } from '@/features/share'
+import { Piano } from '@/features/playback'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText } from '@/shared/i18n'
-import {
-  DROP_ANIMATION,
-  dotExtension,
-  downloadFile,
-  FILE_FORMATS,
-  fileTitle,
-  mediaType,
-  midiFileTitle,
-  useSearchPalette,
-} from '@/shared/lib'
+import { DROP_ANIMATION, useSearchPalette } from '@/shared/lib'
 import {
   cn,
   elementIn,
@@ -69,7 +40,9 @@ import {
   useKeyName,
   useLocale,
   useListFormat,
-  useReportError,
+  modifierCaps,
+  useShortcuts,
+  useShortcutsPlatform,
 } from '@piano/ui/lib'
 import {
   sectionKindName,
@@ -81,61 +54,33 @@ import {
   moveChordAcross,
   moveSection,
   MOST_SECTIONS,
-  randomSheet,
-  readChart,
   relayMeter,
   removeChord,
   removeSection,
   resizeChord,
-  SECTION_KINDS,
   sectionBars,
   sectionChords,
   setChord,
-  sheetChart,
   sheetToChart,
   withSection,
   writtenOrder,
-  type ChordSheet,
+  type SheetSection as Section,
   type PerformedChord,
   type Performance,
-  type ReadChart,
-  type SheetSection as Section,
 } from '@piano/music/arrangement'
-import { useChordShare } from '@/shared/lib/chord-share'
 import {
   beatsPerBar,
-  keyParam,
-  numeralOf,
-  numeralsParam,
   parseNumerals,
   printedChord,
   NO_CHORD_ENTRY,
   readChordEntry,
   rootsInCapitals,
   type Chord,
-  type Numeral,
 } from '@piano/music'
-import { useServices } from '@/shared/lib/services'
-import { modifierCaps, useFileChooser, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
-import {
-  ActionMenu,
-  Group,
-  type MenuAction,
-  type MenuItem,
-  Rail,
-  RailPanel,
-  Row,
-  say,
-  sayUndo,
-  sayWhile,
-  useDragWords,
-  Sheet,
-  Button,
-} from '@piano/ui'
+import { ActionMenu, Group, Rail, RailPanel, Row, say, sayUndo, useDragWords } from '@piano/ui'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { boxName } from '../model/box-name'
-import { wavFile } from '@/shared/lib/wav'
-import { bandMidi, bandSounds, type BoxPlace } from '../model/engine'
+import type { BoxPlace } from '../model/engine'
 import { keyChords } from '../model/key-chords'
 import { KEYS_PX } from '../model/keys-px'
 import {
@@ -154,24 +99,17 @@ import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
 import { ArrangerStrip, type ArrangerSize } from './ArrangerStrip'
 import { ChordDialog } from './ChordDialog'
-import {
-  AudioBody,
-  ChartBody,
-  FollowRow,
-  KeyBody,
-  PlaybackBody,
-  StyleRows,
-  TempoBody,
-} from './ChordPlayerPanels'
+import { ChartBody, FollowRow, StyleRows } from './ChordPlayerPanels'
 import { ChordFace, type TileActs } from './ChordTile'
 import { KeyChords } from './KeyChords'
 import { LibrarySheet } from './LibrarySheet'
 import { marksLine } from './marks-line'
 import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
-import { PhoneMenu, type PhoneMenuPage } from './PhoneMenu'
-import { useRecentSheets } from './use-recent-sheets'
 import { CHART_HOOK, tileAt } from './dom-hooks'
+import { useChordSheetMenu } from './use-chord-sheet-menu'
+import { ChordPlayerBar } from './ChordPlayerBar'
+import type { ChordPlayerRoutes } from '../model/chord-player-routes'
 
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
 
@@ -201,27 +139,10 @@ export interface ChordSheetPrint {
   readonly onDone: () => void
 }
 
-export interface ChordPlayerRoutes {
-  openSheet(id: string | undefined): void
-  openLine(numerals: readonly Numeral[], minor: boolean, name: string): void
-  openSong(song: ChordSheetSong): void
-  openChart(chart: ReadChart, name: string): void
-}
-
 function typedChord(typed: string, previous: Chord | undefined): Chord | null {
   const entry = readChordEntry(rootsInCapitals(typed), previous)
   return entry === NO_CHORD_ENTRY ? null : entry
 }
-
-function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
-  const numerals = sheet.sections.flatMap((section) =>
-    sectionChords(section).map(({ chord }) => numeralOf(chord, sheet.key)),
-  )
-  const known = numerals.filter((numeral) => numeral !== null)
-  return numerals.length > 0 && known.length === numerals.length ? known : null
-}
-
-type Popped = 'options' | 'key' | 'tempo' | 'style' | 'midi'
 
 const RAIL: readonly {
   readonly panel: Exclude<ChordPanel, 'none'>
@@ -270,15 +191,10 @@ export function ChordPlayer({
   sheetMusic: (shown: ChordSheetMusic) => ReactNode
   songPrint: (printed: ChordSheetPrint) => ReactNode
 }) {
-  const navigate = useNavigate()
   const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
-  const sheets = usePiecesStoreApi()
   const { t } = useTranslation(['practice', 'common', 'player', 'piece', 'songs'])
   const list = useListFormat()
-  const { audio } = useServices()
-  const report = useReportError()
-  const making = useRef(false)
   const locale = useLocale()
   const keyName = useKeyName()
   const patterns = usePatterns()
@@ -304,10 +220,6 @@ export function ChordPlayer({
   const theirs = playing ? null : online.remote
   const lit = theirs ? { section: theirs.section, index: theirs.index } : ownLit
   const beat = theirs ? theirs.beat : ownBeat
-  const link = usePieces((state) =>
-    sheetId === undefined ? null : (state.chordTracks.links[sheetId] ?? null),
-  )
-  const chordShare = useChordShare()
   const [foot, setFoot] = useState<HTMLDivElement | null>(null)
   useRootSize(foot, FOOT)
   const [over, setOver] = useState<HTMLDivElement | null>(null)
@@ -326,8 +238,6 @@ export function ChordPlayer({
   const [inHand, setInHand] = useState<string | null>(null)
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [library, setLibrary] = useState(false)
-  const [popped, setPopped] = useState<Popped | null>(null)
-  const [page, setPage] = useState<PhoneMenuPage | null>(null)
   const [phoneArranger, setPhoneArranger] = useState<ArrangerSize>('compact')
   const meter = shown.meter
   const chartBox = useRef<HTMLDivElement>(null)
@@ -442,7 +352,6 @@ export function ChordPlayer({
       inSection(index, (each) => ({ ...each, ...change })),
   )
 
-  const numerals = sheetNumerals(shown)
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
   const toggle = () => band.toggle(picked && chordAt(picked) ? picked : undefined)
   const first: BoxPlace = { section: 0, index: 0 }
@@ -458,8 +367,6 @@ export function ChordPlayer({
     band.looped !== null
       ? t('chordPlayer.looping', { name: loopName(band.looped) })
       : t('chordPlayer.loop', { name: loopName(loopSection) })
-  const metronome = setup.click
-  const toggleMetronome = () => hand.setBand({ click: !metronome })
 
   const caps = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('chordPlayer.shortcuts.group'), [
@@ -575,7 +482,6 @@ export function ChordPlayer({
       : null
   }, [dialog, shown.sections, meter, t])
 
-  const progressionMaking = useProgressionMaking()
   const styleName = localText(style.name, locale)
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
   const transport: TransportPlayback = {
@@ -597,56 +503,19 @@ export function ChordPlayer({
         ? t('chordPlayer.unsaved')
         : t('chordPlayer.saved')
 
-  const playPlan = () => ({
-    sheet: shown,
+  const [printing, setPrinting] = useState(false)
+  const menu = useChordSheetMenu({
+    hand,
+    sheetId,
+    name,
     style,
-    tempo,
-    settings: setup,
-    block: prefs.voicing === 'block',
+    routes,
+    onNew,
+    onSaveAs,
+    onShare,
+    onLibrary: () => setLibrary(true),
+    onPrint: () => setPrinting(true),
   })
-  const exportMidi = () =>
-    downloadFile(
-      bandMidi(playPlan(), name, {
-        piano: t(`chordPlayer.settings.sounds.${setup.sound}`),
-        bass: t('chordPlayer.settings.bass'),
-        drums: t('chordPlayer.settings.drums'),
-      }),
-      midiFileTitle(t('songs:export.files.midi', { title: name, tempo })),
-      FILE_FORMATS.midi,
-    )
-  const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
-    if (making.current) return
-    making.current = true
-    sayWhile(t('chordPlayer.exportMenu.making'))
-    const { sounds, seconds, gain } = bandSounds(playPlan())
-    const rendered = await audio
-      .bounce(sounds, seconds, gain)
-      .catch((error: unknown) => {
-        report(error, window.location.pathname)
-        return null
-      })
-      .finally(() => {
-        making.current = false
-      })
-    if (!rendered)
-      return say(t('chordPlayer.exportMenu.failed'), {
-        label: t('common:errors.retry'),
-        onClick: () => void makeAudio(),
-      })
-    const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
-      rendered.getChannelData(at),
-    )
-    downloadFile(wavFile(channels, rendered.sampleRate), fileTitle(name), FILE_FORMATS.wav)
-    say(t('chordPlayer.exportMenu.made'))
-  })
-  const exportChart = () =>
-    downloadFile(
-      new TextEncoder().encode(
-        sheetChart(shown, { title: name, tempo }, (kind) => sectionKindName(kind, locale)),
-      ),
-      fileTitle(name),
-      FILE_FORMATS.text,
-    )
   const sectionHeadings = useMemo(
     () =>
       shown.sections.map(
@@ -656,7 +525,6 @@ export function ChordPlayer({
       ),
     [shown.sections, locale],
   )
-  const [printing, setPrinting] = useState(false)
   useShortcuts(
     t('chordPlayer.shortcuts.group'),
     [{ label: t('player:print'), combo: PLAYER_KEYS.print, run: () => setPrinting(true) }],
@@ -679,155 +547,6 @@ export function ChordPlayer({
         : (chord: Chord) => boxName(chord, shown.key, prefs.names),
     [prefs.names, shown.key],
   )
-  const toProgressions = () => {
-    if (!numerals) return
-    const made = progressionMaking?.create({
-      name: name.slice(0, PROGRESSION_NAME_MAX),
-      line: numeralsParam(numerals),
-      minor: shown.key.minor,
-    })
-    if (made) say(t('chordPlayer.savedToProgressions'))
-  }
-  const inProgressions = () =>
-    void navigate({
-      to: '/practice/progressions/line',
-      search: { p: numeralsParam(numerals ?? []), key: keyParam(shown.key) },
-    })
-  const randomize = () => {
-    hand.edit((sheet) => randomSheet(sheet, Math.random))
-    undoable(t('chordPlayer.randomized', { key: keyName(shown.key) }))
-  }
-
-  const recent = useRecentSheets(sheetId, routes.openSheet)
-  const sheetActs: MenuAction[] = [
-    ...recent,
-    {
-      key: 'new',
-      group: 'sheets',
-      label: t('chordPlayer.sheets.new'),
-      onSelect: onNew,
-    },
-    {
-      key: 'all',
-      group: 'sheets',
-      label: t('chordPlayer.sheets.all'),
-      onSelect: () => setLibrary(true),
-    },
-  ]
-  const chartPicker = useFileChooser({
-    accept: `${dotExtension(FILE_FORMATS.text)},${mediaType(FILE_FORMATS.text)}`,
-    onChoose: ([file]) => void importChart(file),
-  })
-  const pickChart = useLatestCallback(chartPicker.open)
-  const fileActs: MenuItem[] = [
-    {
-      key: 'share',
-      group: 'file',
-      label: t('chordPlayer.shareMenu'),
-      onSelect: onShare,
-    },
-    {
-      key: 'export',
-      group: 'file',
-      label: t('chordPlayer.exportMenu.label'),
-      hidden: !hasChords,
-      items: [
-        { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
-        { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
-        {
-          key: 'export-audio',
-          label: t('chordPlayer.exportMenu.audio'),
-          onSelect: () => void exportAudio(),
-        },
-      ],
-    },
-    {
-      key: 'print',
-      group: 'file',
-      label: t('player:print'),
-      hidden: !hasChords,
-      onSelect: () => setPrinting(true),
-    },
-    {
-      key: 'import-chart',
-      group: 'file',
-      label: t('chordPlayer.import.action'),
-      onSelect: pickChart,
-    },
-    {
-      key: 'randomize',
-      group: 'file',
-      label: t('chordPlayer.randomize'),
-      onSelect: randomize,
-    },
-    {
-      key: 'to-progressions',
-      group: 'file',
-      label: t('chordPlayer.toProgressions'),
-      hidden: numerals === null,
-      onSelect: toProgressions,
-    },
-    {
-      key: 'progressions',
-      group: 'file',
-      label: t('chordPlayer.inProgressions'),
-      hidden: numerals === null,
-      onSelect: inProgressions,
-    },
-  ]
-  const saveAsAct: MenuAction = {
-    key: 'save-as',
-    group: 'save-as',
-    label: t('chordPlayer.saveAs'),
-    hidden: sheetId !== undefined,
-    onSelect: onSaveAs,
-  }
-  const draftActs: MenuAction[] = [
-    {
-      key: 'save-draft',
-      label: t('chordPlayer.draft.save'),
-      group: 'draft',
-      hidden:
-        !hand.draft || sheetId === undefined || (link !== null && !link.mine && !link.canEdit),
-      onSelect: () => {
-        if (sheetId === undefined) return
-        if (!link) {
-          saveDraft(sheets, sheetId)
-          say(t('chordPlayer.draft.saved', { name }))
-          return
-        }
-        void saveOnline(chordShare, sheets, sheetId).then((sent) =>
-          say(t(sent.ok ? 'chordPlayer.online.sent' : 'chordPlayer.online.unsent')),
-        )
-      },
-    },
-    {
-      key: 'discard-draft',
-      destructive: true,
-      label: t('chordPlayer.draft.discard'),
-      hidden: !hand.draft || sheetId === undefined,
-      onSelect: () => {
-        if (sheetId === undefined) return
-        const kept = discardDraft(sheets, sheetId)
-        sayUndo(
-          t('chordPlayer.draft.discarded'),
-          () => kept !== null && restoreDraft(sheets, sheetId, kept),
-        )
-      },
-    },
-  ]
-  const importChart = async (file: File) => {
-    const chart = readChart(
-      await file.text(),
-      (named) =>
-        SECTION_KINDS.find(
-          (kind) => sectionKindName(kind, locale).toLowerCase() === named.toLowerCase(),
-        ) ?? null,
-    )
-    if (!chart) return say(t('chordPlayer.import.failed', { name: file.name }))
-    routes.openChart(chart, chart.title ?? file.name.replace(/\.[^.]+$/, ''))
-  }
-
   const arrangerOn = prefs.follow
   const arrangerInHeader = arrangerOn && !laptop && side && phoneArranger !== 'full'
   const arrangerFloats = arrangerOn && !laptop && side && phoneArranger === 'full'
@@ -917,7 +636,7 @@ export function ChordPlayer({
                       </span>
                     </button>
                   }
-                  actions={[...sheetActs, saveAsAct, ...draftActs]}
+                  actions={[...menu.sheets, ...menu.draft]}
                 />
                 <span
                   className={cn(
@@ -1045,239 +764,21 @@ export function ChordPlayer({
     </DndContext>
   )
 
-  const pop = (which: Popped) => ({
-    open: popped === which,
-    onOpenChange: (open: boolean) => setPopped(open ? which : null),
-  })
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {chartPicker.input}
-      {laptop ? (
-        <PlayerBar
-          label={t('pages.chordPlayer')}
-          form="laptop"
-          song={{
-            title: name,
-            detail: state,
-            label: t('chordPlayer.sheets.open', { name, state }),
-            menuLabel: t('chordPlayer.sheets.menu'),
-            actions: [...sheetActs, saveAsAct, ...fileActs, ...draftActs],
-          }}
-          transport={{
-            playback: { ...transport, keys: { play: { key: ' ' } } },
-            options: (
-              <Sheet
-                laptop="popover"
-                width="w-80"
-                align="start"
-                {...pop('options')}
-                title={t('common:playbackOptions')}
-                button={
-                  <Button
-                    icon={Volume2}
-                    label={t('common:playbackOptions')}
-                    aria-haspopup="dialog"
-                  />
-                }
-              >
-                <div className="flex flex-col gap-6">
-                  <PlaybackBody hand={hand} />
-                  <AudioBody hand={hand} style={style} />
-                </div>
-              </Sheet>
-            ),
-            metronome: {
-              on: metronome,
-              label: t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`),
-              onToggle: toggleMetronome,
-            },
-            more: (
-              <>
-                {' '}
-                <Sheet
-                  laptop="popover"
-                  width="w-80"
-                  align="start"
-                  {...pop('key')}
-                  title={t('chordPlayer.playback.key')}
-                  button={
-                    <Button
-                      label={t('common:pickedValue', {
-                        value: keyName(shown.key),
-                        label: t('chordPlayer.playback.key'),
-                      })}
-                      title={t('chordPlayer.playback.key')}
-                      aria-haspopup="dialog"
-                    >
-                      {keyName(shown.key)}
-                      <ChevronDown aria-hidden className="size-4" />
-                    </Button>
-                  }
-                >
-                  <KeyBody hand={hand} />
-                </Sheet>
-                <Sheet
-                  laptop="popover"
-                  width="w-80"
-                  align="start"
-                  {...pop('tempo')}
-                  title={t('chordPlayer.tempo')}
-                  button={
-                    <Button
-                      label={t('common:pickedValue', {
-                        value: t('chordPlayer.bpm', { count: tempo }),
-                        label: t('chordPlayer.tempo'),
-                      })}
-                      title={t('chordPlayer.tempo')}
-                      aria-haspopup="dialog"
-                    >
-                      {t('chordPlayer.bpm', { count: tempo })}
-                      <ChevronDown aria-hidden className="size-4" />
-                    </Button>
-                  }
-                >
-                  <TempoBody hand={hand} />
-                </Sheet>
-                <Sheet
-                  laptop="popover"
-                  width="w-80"
-                  align="start"
-                  {...pop('style')}
-                  title={t('chordPlayer.style')}
-                  button={
-                    <Button
-                      label={t('common:pickedValue', {
-                        value: styleName,
-                        label: t('chordPlayer.style'),
-                      })}
-                      title={t('chordPlayer.style')}
-                      aria-haspopup="dialog"
-                    >
-                      {styleName}
-                      <ChevronDown aria-hidden className="size-4" />
-                    </Button>
-                  }
-                >
-                  <StyleRows
-                    book={book}
-                    value={style.id}
-                    onChoose={(chosen) => {
-                      setPopped(null)
-                      chooseStyle(chosen)
-                    }}
-                  />
-                </Sheet>
-                <Sheet
-                  laptop="popover"
-                  width="w-90"
-                  align="start"
-                  {...pop('midi')}
-                  title={t('chordPlayer.settings.midi')}
-                  button={
-                    <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
-                  }
-                >
-                  <MidiSettings />
-                </Sheet>
-              </>
-            ),
-          }}
-        >
-          <span className="flex-1" />
-          <Button
-            icon={Undo2}
-            label={t('chordPlayer.undo')}
-            disabled={!hand.canUndo}
-            onClick={hand.undo}
-          />
-          <PianoBarButton shown={keysShown} onShown={onKeys} />
-        </PlayerBar>
-      ) : (
-        <PlayerBar
-          label={t('pages.chordPlayer')}
-          form="phone"
-          transport={{
-            playback: transport,
-            options: (
-              <Button
-                icon={Volume2}
-                label={t('common:playbackOptions')}
-                aria-haspopup="dialog"
-                aria-expanded={page === 'repeats'}
-                onClick={() => setPage('repeats')}
-              />
-            ),
-          }}
-        >
-          {arrangerInHeader ? (
-            <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
-          ) : null}
-          <PianoBarButton className="min-[27.5rem]:ms-auto" shown={keysShown} onShown={onKeys} />
-          <PhoneMenu
-            page={page}
-            onPage={setPage}
-            name={name}
-            rows={{
-              styleName,
-              keyName: keyName(shown.key),
-              tempo: t('chordPlayer.bpm', { count: tempo }),
-              chart:
-                show === 'sheet'
-                  ? t('chordPlayer.settings.shows.sheet')
-                  : t(`chordPlayer.settings.names.${prefs.names}`),
-            }}
-            fileActs={fileActs.filter((act) => !act.hidden)}
-            bodies={{
-              style: (
-                <StyleRows
-                  book={book}
-                  value={style.id}
-                  onChoose={(chosen) => {
-                    setPage(null)
-                    chooseStyle(chosen)
-                  }}
-                />
-              ),
-              key: <KeyBody hand={hand} />,
-              tempo: <TempoBody hand={hand} />,
-              repeats: (
-                <div className="flex flex-col gap-6">
-                  <PlaybackBody hand={hand} metronome />
-                  <AudioBody hand={hand} style={style} />
-                </div>
-              ),
-              chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
-              midi: (
-                <>
-                  <MidiSettings />
-                  <FollowRow />
-                </>
-              ),
-              export: (
-                <Group label={t('chordPlayer.exportMenu.label')}>
-                  {(
-                    [
-                      ['midi', exportMidi],
-                      ['chart', exportChart],
-                      ['audio', () => void exportAudio()],
-                    ] as const
-                  ).map(([key, run]) => (
-                    <Row
-                      key={key}
-                      title={t(`chordPlayer.exportMenu.${key}`)}
-                      onClick={() => {
-                        setPage(null)
-                        run()
-                      }}
-                    />
-                  ))}
-                </Group>
-              ),
-            }}
-          />
-        </PlayerBar>
-      )}
+      {menu.picker}
+      <ChordPlayerBar
+        hand={hand}
+        name={name}
+        state={state}
+        menu={menu}
+        transport={transport}
+        style={{ book, value: style, onChoose: chooseStyle }}
+        keys={{ shown: keysShown, onShown: onKeys }}
+        chart={{ show, onShow }}
+      >
+        {arrangerInHeader ? arrangerStrip(phoneArranger, 'header') : null}
+      </ChordPlayerBar>
       {chart}
       {printed
         ? songPrint({

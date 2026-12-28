@@ -13,7 +13,6 @@ export {
   type ChartPiece,
   type Entry,
   type Source,
-  type Flow,
   type FlowCast,
   type FlowId,
   type Listing,
@@ -51,9 +50,9 @@ export {
   sectionCount,
 } from './model/chart'
 export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
-export { musicWithChanges, versionChanges, versionRenumbered } from './model/version-changes'
+export { versionChanges } from './model/version-changes'
 export { keepCatalogVersionsOnMusic } from './model/catalog-versions'
-export type { MusicChanges } from './model/types'
+
 export {
   addFlow,
   deleteFlow,
@@ -71,11 +70,9 @@ export {
   setFlowPlayers,
   savedMusic,
   savedPiece,
-  songFlows,
-  type SavedMusic,
 } from './model/flows'
 export { focusPiece, splitFlow } from './model/flow-edits'
-export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
+
 export { HAND_IDS, readOpeningHand, type HandId } from './model/parse-hands'
 export {
   HEADER_FIELDS,
@@ -85,7 +82,6 @@ export {
   withEndText,
   withHeaderLine,
   type HeaderField,
-  type ScoreHeader,
 } from './model/score-header'
 export {
   fullLayout,
@@ -109,7 +105,6 @@ export {
   ORIENTATIONS,
   PITCHES,
   ANSWER_WAYS,
-  type AnswerWay,
   PAGE_SIZE_GROUPS,
   pageMm,
   isPlayerId,
@@ -129,19 +124,12 @@ export {
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
-export {
-  choirPairOf,
-  groupsOf,
-  instrumentNamed,
-  INSTRUMENTS_MAX,
-  playersOf,
-  type ChoirVoice,
-} from './model/players'
+export { groupsOf, instrumentNamed, INSTRUMENTS_MAX, playersOf } from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
 export { rebarred, resectioned, retimed } from './model/rebar'
 export { restaffed } from './model/restaff'
 export { pianoReduction } from './model/piano-reduction'
-export { noteStaff, soundOfInstrument, staffSounds } from './model/staff-sounds'
+export { noteStaff, soundOfInstrument } from './model/staff-sounds'
 export {
   changedGroup,
   changedPlayer,
@@ -160,7 +148,6 @@ export {
   openingInstrument,
   playerStaves,
   type CustomLayout,
-  type Divisi,
   type DivisiChange,
   type Player,
   type PlayerId,
@@ -173,7 +160,6 @@ export {
   isLayoutRef,
   viewRefs,
   stavesOutside,
-  staffOfRef,
   layoutOf,
   newCustomId,
   newCustomName,
@@ -370,12 +356,8 @@ export {
   type DraftNote,
   type DraftSpan,
   type DraftRest,
-  draftSpan,
-  draftRest,
-  spanOf,
   placedSpan,
   placedRest,
-  layerPart,
   type DraftSection,
   type DraftStaff,
 } from './model/draft'
@@ -406,9 +388,6 @@ export {
   COUNT_INS,
   defaultBand,
   TRANSPOSE_RANGE,
-  type BandPart,
-  type CountIn,
-  type PartLevel,
   type SongBand,
 } from './model/song-band'
 export { BAND_TEMPO } from './model/band-tempo'
@@ -427,7 +406,6 @@ export {
   sameTrack,
   TRACK_NAME_MAX,
   trackName,
-  type ChordTracks,
   type OnlineLink,
   type TrackInHand,
 } from './model/chord-tracks'

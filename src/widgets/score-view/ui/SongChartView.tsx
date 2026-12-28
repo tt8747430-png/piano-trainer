@@ -1,6 +1,6 @@
 import type { SheetHeader } from '@/entities/piece'
 import { useMemo } from 'react'
-import type { MusicView, TextSize } from '@/entities/settings'
+import type { MusicView, ScoreViewSettings } from '@/entities/settings'
 import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
@@ -22,11 +22,7 @@ export function SongChartView({
   onJump,
   loop,
   onLoopChange,
-  words,
-  diagramsStrip,
-  lyricsStrip,
-  pinned,
-  textSize,
+  look,
 }: {
   view: Exclude<MusicView, 'sheet'>
   title: string
@@ -39,11 +35,7 @@ export function SongChartView({
   onJump: (beatGroup: number) => void
   loop: BarRange | null
   onLoopChange: (loop: BarRange) => void
-  words: boolean
-  diagramsStrip: boolean
-  lyricsStrip: boolean
-  pinned: boolean
-  textSize: TextSize
+  look: Pick<ScoreViewSettings, 'lyrics' | 'diagramsStrip' | 'lyricsStrip' | 'pinned' | 'textSize'>
 }) {
   const beat = useBeat(performance, beatGroup, clock)
   const bars = useMemo(() => playedBeatCells(performance), [performance])
@@ -81,9 +73,9 @@ export function SongChartView({
           beat={beat}
           written={span.written}
           loop={loop}
-          strip={lyricsStrip}
-          pinned={pinned}
-          textSize={textSize}
+          strip={look.lyricsStrip}
+          pinned={look.pinned}
+          textSize={look.textSize}
           playing={playing}
           onGo={go}
           onLoop={onLoopChange}
@@ -98,8 +90,8 @@ export function SongChartView({
           beat={beat}
           span={span}
           loop={loop}
-          words={words}
-          strip={diagramsStrip}
+          words={look.lyrics}
+          strip={look.diagramsStrip}
           onGo={go}
           onLoop={onLoopChange}
         />

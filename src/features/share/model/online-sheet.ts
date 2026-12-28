@@ -28,7 +28,7 @@ export interface SharedTrack {
 
 const SHEET_KEY_FROM = 100_000_000
 
-export const onlineSheetKey = (id: string): string =>
+const onlineSheetKey = (id: string): string =>
   `sheet-${SHEET_KEY_FROM + Number(id.slice(id.indexOf('-') + 1))}`
 
 const songOf = (store: PiecesStore, id: string) => chordTrackSong(store.getState(), id)

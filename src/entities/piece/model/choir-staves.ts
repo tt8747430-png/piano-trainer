@@ -100,7 +100,7 @@ const pairOf = (staff: DraftStaff, order: number): readonly [ChoirVoice, ChoirVo
       ? choirPairOf(staff.name)
       : undefined
 
-export const sharedNames = (name: StaffName | undefined): readonly StaffName[] => {
+const sharedNames = (name: StaffName | undefined): readonly StaffName[] => {
   if (name === undefined) return []
   if (typeof name === 'string') return name.split(', ')
   const en = name.en.split(', ')

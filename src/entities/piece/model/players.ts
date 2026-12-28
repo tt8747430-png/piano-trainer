@@ -27,7 +27,7 @@ import {
   type StaffName,
 } from './types'
 
-export const CHOIR_VOICES = ['soprano', 'alto', 'tenor', 'bass'] as const
+const CHOIR_VOICES = ['soprano', 'alto', 'tenor', 'bass'] as const
 export type ChoirVoice = (typeof CHOIR_VOICES)[number]
 
 const CHOIR_NAMES: Readonly<Record<ChoirVoice, readonly string[]>> = {

@@ -5,7 +5,7 @@ import termSigns from './term-signs.json'
 
 const SIGNS: ReadonlyMap<string, string> = new Map(Object.entries(termSigns))
 
-export interface GlossaryTerm {
+interface GlossaryTerm {
   readonly id: string
   readonly term: string
   readonly other: string
