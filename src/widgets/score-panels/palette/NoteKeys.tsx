@@ -1,6 +1,6 @@
 import { Chevron } from '@piano/ui'
 import { MusicSign } from '@piano/ui/music'
-import { type ReactNode, use, useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeftRight,
@@ -62,7 +62,7 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
-import { ToolbarHere, WrittenTools } from './palette-form'
+import { usePalettePlace } from './palette-place'
 import { CommandKey, KeyGrid, PaletteKey, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import type { SmuflName } from '@piano/ui/smufl'
@@ -318,7 +318,7 @@ function CornerKey<K extends string>({
     },
     onTap: () => run(hasFinePointer() ? 'pointer' : 'touch'),
   })
-  const inRow = use(WrittenTools) !== undefined
+  const inRow = usePalettePlace().written !== null
   const choices = t('toolbox.choices', { name: label })
   return (
     <PaletteKey
@@ -495,7 +495,7 @@ function CreateVoiceKey() {
 }
 
 function ToolboxKeys() {
-  const bar = use(ToolbarHere)
+  const bar = usePalettePlace().at !== 'panel'
   return (
     <>
       <SelectKey />
@@ -551,7 +551,7 @@ export function VoiceKey() {
 
 function NoteBar() {
   const onStaff = useEditorState((state) => state.layer !== 'chords')
-  const toolbar = use(ToolbarHere)
+  const toolbar = usePalettePlace().at !== 'panel'
   return (
     <>
       <ValueKeys {...(toolbar ? { values: PAST_TOOLBAR, className: IN_GRID } : {})} />
@@ -1399,7 +1399,7 @@ export function PitchKeys() {
   return (
     <KeyGrid>
       <KeyAccidentalKeys />
-      {use(ToolbarHere) ? null : <RespellKey />}
+      {usePalettePlace().at !== 'panel' ? null : <RespellKey />}
       <CourtesyKey />
       <RemoveAccidentalsKey />
       <FlagKey flag="uncautioned" />

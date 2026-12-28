@@ -14,7 +14,7 @@ import { hasFinePointer } from '@/shared/lib'
 import { Button, Choice, Ground, Group, Row, type ButtonIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Switch } from '@piano/ui/primitives/switch'
-import { useKeyTip } from './palette-form'
+import { useKeyTip } from './palette-place'
 
 function ModeKey({ command, word, icon }: { command: CommandId; word: string; icon: ButtonIcon }) {
   const { label, state, reason, run } = useCommand(command)

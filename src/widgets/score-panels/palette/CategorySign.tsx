@@ -4,7 +4,7 @@ import { MessageSquare } from 'lucide-react'
 import { type PaletteCategory } from '@/features/edit-score'
 import { type ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
-import { SIGN_FACE } from './palette-form'
+import { SIGN_FACE } from './palette-place'
 
 function BowSigns() {
   return (

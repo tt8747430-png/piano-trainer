@@ -18,7 +18,7 @@ import {
   ValueKeys,
 } from './NoteKeys'
 import { WrittenKeys } from './palette-keys'
-import { PaletteFormContext } from './palette-form'
+import { PaletteAt } from './PaletteAt'
 import { useNotesChosen } from './use-notes-chosen'
 
 function NamedKeys({
@@ -143,7 +143,7 @@ export function NotesPanel() {
       </HiddenPanel>
     )
   return (
-    <PaletteFormContext value="toolbar">
+    <PaletteAt form="toolbar">
       <fieldset disabled={takes.stage !== 'idle'} className="relative flex min-h-0 shrink-0">
         <Toolbar
           ref={panel}
@@ -189,6 +189,6 @@ export function NotesPanel() {
         </Toolbar>
         {edge}
       </fieldset>
-    </PaletteFormContext>
+    </PaletteAt>
   )
 }

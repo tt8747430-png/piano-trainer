@@ -2,25 +2,30 @@ import { createContext, use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { commandCaps, type CommandId, useEditorKeys } from '@/features/edit-score'
 
-type PaletteForm = 'grid' | 'bar' | 'toolbar'
-
-export const PaletteFormContext = createContext<PaletteForm>('grid')
-
-export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
-
-export type WrittenLook = 'name' | 'reason' | 'named-tile'
-export const WrittenTools = createContext<WrittenLook | undefined>(undefined)
-
-export const ToolbarHere = createContext(false)
-export const InZone = createContext(false)
-
 export type FreeColumns = 3 | 4 | 'words'
+type WrittenLook = 'name' | 'reason' | 'named-tile'
 
-export const FreeTiles = createContext<FreeColumns | null>(null)
+export interface PalettePlace {
+  readonly form: 'grid' | 'bar' | 'toolbar'
+  readonly at: 'panel' | 'toolbar' | 'zone'
+  readonly columns: FreeColumns | null
+  readonly written: WrittenLook | null
+  readonly typedAbove: boolean
+  readonly recent: readonly string[] | null
+}
 
-export const TypedOnTop = createContext(false)
+const IN_THE_PANEL: PalettePlace = {
+  form: 'grid',
+  at: 'panel',
+  columns: null,
+  written: null,
+  typedAbove: false,
+  recent: null,
+}
 
-export const RecentTools = createContext<readonly string[] | null>(null)
+export const PalettePlaceContext = createContext(IN_THE_PANEL)
+
+export const usePalettePlace = (): PalettePlace => use(PalettePlaceContext)
 
 export function useKeyTip(label: string, command?: CommandId): string {
   const { t } = useTranslation('common')

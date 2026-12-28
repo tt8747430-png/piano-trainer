@@ -3,7 +3,7 @@ import { StrokeIcon } from './StrokeIcon'
 import { MusicSign } from '@piano/ui/music'
 import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
-import { use, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   canMergePedalLines,
@@ -42,7 +42,7 @@ import {
   type Pedal,
   type SwingUnit,
 } from '@piano/music'
-import { RecentTools } from './palette-form'
+import { usePalettePlace } from './palette-place'
 import { useNotesChosen } from './use-notes-chosen'
 import {
   CommandKey,
@@ -765,7 +765,7 @@ function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
   const [second, setSecond] = useState<Level>('p')
   const name = useDynamicName()
   const pair = pairOf(first, second)
-  const inRecent = use(RecentTools) !== null
+  const inRecent = usePalettePlace().recent !== null
   const pairKey = pair ? (
     <MarkKey mark={dynamicMark(pair, qualifier)} label={name(pair)}>
       <span aria-hidden className={PRINTED}>

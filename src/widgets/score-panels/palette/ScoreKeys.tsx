@@ -1,4 +1,4 @@
-import { FreeTiles } from './palette-form'
+import { PaletteAt } from './PaletteAt'
 import { MusicSign } from '@piano/ui/music'
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useState } from 'react'
@@ -362,12 +362,12 @@ export function TempoKeys() {
   return (
     <>
       <FoldingPaletteGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
-        <FreeTiles value={4}>
+        <PaletteAt columns={4}>
           {' '}
           <KeyGrid label={t('palette.groups.tapTempo')}>
             <TapTempoKeys />
           </KeyGrid>
-        </FreeTiles>{' '}
+        </PaletteAt>{' '}
       </FoldingPaletteGroup>
       <FoldingPaletteGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
         <KeyGrid label={t('palette.groups.absoluteTempo')}>
@@ -398,9 +398,9 @@ export function TempoKeys() {
       ))}
       <FoldingPaletteGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
         <ToolsPaused value={waits}>
-          <FreeTiles value={4}>
+          <PaletteAt columns={4}>
             <TempoEquationKeys />
-          </FreeTiles>
+          </PaletteAt>
         </ToolsPaused>
       </FoldingPaletteGroup>
     </>
@@ -598,7 +598,7 @@ export function TextKeys() {
         <FieldKey field="figures" />
         <RehearsalKey />
       </KeyGrid>
-      <FreeTiles value="words">
+      <PaletteAt columns="words">
         <KeyGrid label={t('palette.groups.words')}>
           <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
             {TEXT_GROUPS.map((group) => (
@@ -606,7 +606,7 @@ export function TextKeys() {
             ))}
           </ToolsPaused>
         </KeyGrid>
-      </FreeTiles>
+      </PaletteAt>
     </>
   )
 }

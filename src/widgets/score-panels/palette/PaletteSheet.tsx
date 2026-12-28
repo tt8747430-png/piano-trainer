@@ -17,7 +17,7 @@ import { Button, Chevron, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { NoteInputKeys } from './NoteInputKeys'
-import { ToolbarHere } from './palette-form'
+import { PaletteAt } from './PaletteAt'
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { CategorySign } from './CategorySign'
@@ -257,11 +257,11 @@ export function PaletteSheet({
               transition={{ duration: FADE, ease: EASE }}
               className="relative -mx-(--edge) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-(--edge) pt-1 pb-4"
             >
-              <ToolbarHere value>
+              <PaletteAt at="toolbar">
                 <Laid>
                   <Sections />
                 </Laid>
-              </ToolbarHere>
+              </PaletteAt>
             </motion.div>
           ) : null}
           {strip ? (

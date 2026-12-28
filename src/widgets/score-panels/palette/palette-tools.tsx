@@ -35,13 +35,8 @@ import {
   TwoNoteTremoloKeys,
 } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
-import {
-  FreeTiles,
-  type FreeColumns,
-  PaletteFormContext,
-  RecentTools,
-  TypedOnTop,
-} from './palette-form'
+import { PaletteAt } from './PaletteAt'
+import type { FreeColumns } from './palette-place'
 import { PaletteFold, KeyGrid, PaletteSection, FoldingPaletteGroup } from './palette-keys'
 import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
@@ -83,9 +78,9 @@ export function TypedTools({ category }: { category: PaletteCategory }) {
   return (
     <>
       <FieldRow field={field} />
-      <TypedOnTop value>
+      <PaletteAt typedAbove>
         <Tools category={category} />
-      </TypedOnTop>
+      </PaletteAt>
     </>
   )
 }
@@ -207,11 +202,11 @@ function RecentKeys() {
   const recent = useSettings(selectPaletteRecent)
   return (
     <KeyGrid label={t('palette.category.recent')}>
-      <RecentTools value={recent}>
+      <PaletteAt recent={recent}>
         {RECENT_FROM.map((category) => (
           <RecentFrom key={category} category={category} />
         ))}
-      </RecentTools>
+      </PaletteAt>
     </KeyGrid>
   )
 }
@@ -230,9 +225,9 @@ function RecentFrom({ category }: { category: PaletteCategory }) {
 
 export function Laid({ children }: { children: ReactNode }) {
   return (
-    <PaletteFormContext value="grid">
+    <PaletteAt form="grid">
       <PickerLayoutContext value="palette">{children}</PickerLayoutContext>
-    </PaletteFormContext>
+    </PaletteAt>
   )
 }
 
@@ -260,5 +255,5 @@ export function CategoryColumns({
   category: PaletteCategory
   children: ReactNode
 }) {
-  return <FreeTiles value={FREE_COLUMNS_OF[category] ?? 4}>{children}</FreeTiles>
+  return <PaletteAt columns={FREE_COLUMNS_OF[category] ?? 4}>{children}</PaletteAt>
 }

@@ -29,7 +29,8 @@ import {
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { LineKeys } from './LineKeys'
 import { KeyAccidentalKeys } from './NoteKeys'
-import { ToolbarHere, InZone, SIGN_FACE } from './palette-form'
+import { PaletteAt } from './PaletteAt'
+import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'
 import { KeyGrid, PaletteSection } from './palette-keys'
 import { CategorySign } from './CategorySign'
@@ -180,26 +181,24 @@ export function NotationsPanel({
           >
             <GroupsHeaded value>
               <CategoryColumns category={category}>
-                <ToolbarHere value>
-                  <InZone value>
-                    <Laid>
-                      <PaletteSection category={category} title={title}>
-                        <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
-                          <TypedTools category={category} />
-                        </ToolsPaused>
-                        {category === 'clef' ? (
-                          <KeyGrid label={t('palette.octaveLines')}>
-                            <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
-                          </KeyGrid>
-                        ) : category === 'key' ? (
-                          <KeyGrid label={t('scoreMenu.accidentals')}>
-                            <KeyAccidentalKeys />
-                          </KeyGrid>
-                        ) : null}
-                      </PaletteSection>
-                    </Laid>
-                  </InZone>
-                </ToolbarHere>
+                <PaletteAt at="zone">
+                  <Laid>
+                    <PaletteSection category={category} title={title}>
+                      <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
+                        <TypedTools category={category} />
+                      </ToolsPaused>
+                      {category === 'clef' ? (
+                        <KeyGrid label={t('palette.octaveLines')}>
+                          <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
+                        </KeyGrid>
+                      ) : category === 'key' ? (
+                        <KeyGrid label={t('scoreMenu.accidentals')}>
+                          <KeyAccidentalKeys />
+                        </KeyGrid>
+                      ) : null}
+                    </PaletteSection>
+                  </Laid>
+                </PaletteAt>
               </CategoryColumns>
             </GroupsHeaded>
           </fieldset>

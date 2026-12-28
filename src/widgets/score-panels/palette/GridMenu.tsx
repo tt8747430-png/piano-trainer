@@ -11,7 +11,7 @@ import {
 import type { Tick } from '@piano/music'
 import { modifierCaps, tipWithKeys, useLocale, useShortcutsPlatform } from '@piano/ui/lib'
 import { ActionMenu, Button, Chevron } from '@piano/ui'
-import { usePaletteForm } from './palette-form'
+import { usePalettePlace } from './palette-place'
 
 export function GridMenu() {
   const { t } = useTranslation('editor')
@@ -20,7 +20,7 @@ export function GridMenu() {
   const valueWord = useValueWord()
   const locale = useLocale()
   const mac = useShortcutsPlatform()
-  const bar = usePaletteForm() === 'bar'
+  const bar = usePalettePlace().form === 'bar'
   const valueOf = (step: Tick) => GRID_VALUES[GRID_STEPS.findIndex((each) => each === step)] ?? 8
   const word = (step: Tick) => valueWord({ value: valueOf(step), dots: 0 })
   const said = t('grid.short', { value: word(grid) })

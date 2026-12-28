@@ -17,15 +17,8 @@ import {
 } from '@/features/edit-score'
 import { ChevronDown } from 'lucide-react'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
-import {
-  FreeTiles,
-  InZone,
-  RecentTools,
-  WrittenTools,
-  useKeyTip,
-  usePaletteForm,
-  PaletteFormContext,
-} from './palette-form'
+import { PaletteAt } from './PaletteAt'
+import { useKeyTip, usePalettePlace } from './palette-place'
 import { useTileDrag } from './use-tile-drag'
 
 const TILE =
@@ -84,13 +77,11 @@ export function KeyGrid({
   fit?: boolean
   children: ReactNode
 }) {
-  const inRecent = use(RecentTools) !== null
-  const free = use(FreeTiles)
+  const inRecent = usePalettePlace().recent !== null
+  const free = usePalettePlace().columns
   const names = useSettings(selectPaletteNames)
-  const outer = use(WrittenTools)
-  const keys = (
-    <WrittenTools value={names && !inRecent ? 'named-tile' : outer}>{children}</WrittenTools>
-  )
+  const outer = usePalettePlace().written
+  const keys = <PaletteAt written={names && !inRecent ? 'named-tile' : outer}>{children}</PaletteAt>
   if (inRecent)
     return (
       <div role={label ? 'group' : undefined} aria-label={label} className="contents">
@@ -131,7 +122,7 @@ export function WrittenKeys({
           'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-sm/tight',
       )}
     >
-      <WrittenTools value={written}>{children}</WrittenTools>
+      <PaletteAt written={written}>{children}</PaletteAt>
     </TileGrid>
   )
 }
@@ -145,8 +136,8 @@ const WRITTEN_TILES = {
 const UNWRITTEN = { wording: undefined, tile: undefined }
 
 function useWritten() {
-  const look = use(WrittenTools)
-  return look === undefined ? UNWRITTEN : WRITTEN_TILES[look]
+  const look = usePalettePlace().written
+  return look === null ? UNWRITTEN : WRITTEN_TILES[look]
 }
 
 const SIZES = {
@@ -219,9 +210,9 @@ export function PaletteKey({
   corner?: ReactNode
 }) {
   const settings = useSettingsStoreApi()
-  const recent = use(RecentTools)
+  const recent = usePalettePlace().recent
   const tip = useKeyTip(label, command)
-  const form = usePaletteForm()
+  const form = usePalettePlace().form
   const { tile } = useWritten()
   const drag = useTileDrag(children)
   const name = recentName ?? command
@@ -337,7 +328,7 @@ export function PopoverKey({
         side={upright ? 'right' : 'top'}
         className="w-72 max-w-[calc(100vw-2rem)] p-3"
       >
-        <PaletteFormContext value="grid">{children}</PaletteFormContext>
+        <PaletteAt form="grid">{children}</PaletteAt>
       </PopoverContent>
     </Popover>
   )
@@ -355,7 +346,7 @@ export function SignTile({
   const tip = useKeyTip(label, command)
   const drag = useTileDrag(children)
   const { tile } = useWritten()
-  if (use(RecentTools) !== null) return null
+  if (usePalettePlace().recent !== null) return null
   return (
     <>
       <SignKey
@@ -437,7 +428,7 @@ export function FoldingPaletteGroup({
   title: string
   children: ReactNode
 }) {
-  if (!use(InZone)) return children
+  if (usePalettePlace().at !== 'zone') return children
   return (
     <PaletteFold
       fold={fold}

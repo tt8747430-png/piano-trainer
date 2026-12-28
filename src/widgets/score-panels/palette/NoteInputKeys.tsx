@@ -12,12 +12,12 @@ import {
   ValueKeys,
   VoiceKey,
 } from './NoteKeys'
-import { PaletteFormContext } from './palette-form'
+import { PaletteAt } from './PaletteAt'
 
 export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
   const { t } = useTranslation('editor')
   return (
-    <PaletteFormContext value={form}>
+    <PaletteAt form={form}>
       <div
         role="group"
         aria-label={t('values.input')}
@@ -38,6 +38,6 @@ export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
         <ToolSeparator />
         <GridMenu />
       </div>
-    </PaletteFormContext>
+    </PaletteAt>
   )
 }

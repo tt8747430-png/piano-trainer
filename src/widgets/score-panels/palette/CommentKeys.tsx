@@ -1,5 +1,5 @@
 import { Download, MessageSquarePlus, Pencil, Reply, Trash2 } from 'lucide-react'
-import { use, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   createComment,
@@ -29,7 +29,7 @@ import {
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { Dialog, Listbox, say, Field } from '@piano/ui'
-import { RecentTools } from './palette-form'
+import { usePalettePlace } from './palette-place'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
 function useWhere() {
@@ -52,7 +52,7 @@ export function CommentKeys() {
   const choose = useCommentForm((state) => state.choose)
   const where = useWhere()
   const ordered = commentsInOrder(comments)
-  const inRecent = use(RecentTools) !== null
+  const inRecent = usePalettePlace().recent !== null
   const remove = () => {
     if (!current) return
     deleteComments(store, movement, [current.id])

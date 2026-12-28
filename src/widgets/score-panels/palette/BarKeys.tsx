@@ -1,6 +1,6 @@
 import { Picker, Stepper, Button } from '@piano/ui'
 import { StrokeIcon } from './StrokeIcon'
-import { use, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { LocateFixed } from 'lucide-react'
@@ -20,7 +20,7 @@ import {
 import { barsOf } from '@/entities/piece'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import { CommandKey, KeyGrid, PaletteKey, FoldingPaletteGroup, PopoverKey } from './palette-keys'
-import { RecentTools } from './palette-form'
+import { usePalettePlace } from './palette-place'
 import { BAR_NUMBERS } from '@piano/music'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
@@ -47,7 +47,7 @@ function InsertBarsForm() {
   const [place, setPlace] = useState<InsertPlace>('end')
   const [count, setCount] = useState(1)
   const wanted = Math.min(count, room)
-  if (use(RecentTools) !== null) return null
+  if (usePalettePlace().recent !== null) return null
   const insertBefore = (atStart: boolean) => {
     if (atStart) actions.dispatch({ type: 'place', tick: 0, layer: store.getState().layer })
     actions.dispatch({ type: 'bars', edit: 'insertBefore' })
