@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ENGRAVING_RANGE, PERCENT_MEASURES, type EngravingMeasure } from '@piano/music/notation'
 import { Choice, Group, Slider } from '@piano/ui'
-import { Switch } from '@piano/ui/primitives/switch'
 import { useLayoutEdit, type ChoiceId, type SectionId } from './layout-edit'
 
 export function LayoutSection({
@@ -78,19 +77,6 @@ export function LayoutMeasures({ of }: { of: readonly EngravingMeasure[] }) {
   ))
 }
 
-export function LayoutSwitch({
-  label,
-  on,
-  onChange,
-}: {
-  label: string
-  on: boolean
-  onChange: (on: boolean) => void
-}) {
-  return (
-    <label className="flex min-h-12 items-center gap-4">
-      <span className="min-w-0 flex-1">{label}</span>
-      <Switch checked={on} onCheckedChange={onChange} />
-    </label>
-  )
+export function SectionRows({ children }: { children: ReactNode }) {
+  return <div className="-ms-4 -me-3 flex flex-col rows-line">{children}</div>
 }

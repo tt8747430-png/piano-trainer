@@ -13,9 +13,9 @@ import {
   SYSTEM_SPACE,
 } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, Group, NumberInput, Picker, Slider } from '@piano/ui'
+import { Choice, Group, NumberInput, Picker, Slider, Row } from '@piano/ui'
 import { useLayoutEdit, useRounded } from './layout-edit'
-import { LayoutChoices, LayoutMeasures, LayoutSection, LayoutSwitch } from './LayoutSection'
+import { LayoutChoices, LayoutMeasures, LayoutSection, SectionRows } from './LayoutSection'
 import { PageTemplateFields } from './PageTemplateFields'
 import { useNamedStaves } from './use-named-staves'
 
@@ -62,18 +62,20 @@ export function PagesSection() {
       </Group>
       <PageTemplateFields />
       {hasFlows(draft) ? (
-        <>
-          <LayoutSwitch
-            label={t('layout.movementOwnPage')}
-            on={format?.flowBreak !== 'none'}
-            onChange={(own) => change({ flowBreak: own ? 'page' : 'none' })}
+        <SectionRows>
+          <Row
+            as="switch"
+            title={t('layout.movementOwnPage')}
+            checked={format?.flowBreak !== 'none'}
+            onCheckedChange={(own) => change({ flowBreak: own ? 'page' : 'none' })}
           />
-          <LayoutSwitch
-            label={t('layout.movementHeadings')}
-            on={format?.flowHeading !== false}
-            onChange={(flowHeading) => change({ flowHeading })}
+          <Row
+            as="switch"
+            title={t('layout.movementHeadings')}
+            checked={format?.flowHeading !== false}
+            onCheckedChange={(flowHeading) => change({ flowHeading })}
           />
-        </>
+        </SectionRows>
       ) : null}
     </LayoutSection>
   )

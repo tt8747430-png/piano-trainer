@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { condenseGroupsOf } from '@/entities/piece'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
-import { Checkbox, Choice, Group } from '@piano/ui'
+import { Checkbox, Choice, Group, Row } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import { CueFields } from './CueFields'
 import { useLayoutEdit } from './layout-edit'
-import { LayoutSection, LayoutSwitch } from './LayoutSection'
+import { LayoutSection, SectionRows } from './LayoutSection'
 import { useNamedStaves } from './use-named-staves'
 
 export function VoicesShownSection() {
@@ -96,11 +96,14 @@ export function MultiRestsSection() {
   const { layout, change } = useLayoutEdit()
   return (
     <LayoutSection id="multiRests" value={t(layout.multiRests ? 'layout.on' : 'layout.off')}>
-      <LayoutSwitch
-        label={t('layout.gatherEmptyBars')}
-        on={layout.multiRests}
-        onChange={(multiRests) => change({ multiRests })}
-      />
+      <SectionRows>
+        <Row
+          as="switch"
+          title={t('layout.gatherEmptyBars')}
+          checked={layout.multiRests}
+          onCheckedChange={(multiRests) => change({ multiRests })}
+        />
+      </SectionRows>
     </LayoutSection>
   )
 }
@@ -125,11 +128,14 @@ export function CondensingSection() {
   const groups = condenseGroupsOf(draft, format)
   return (
     <LayoutSection id="condensing" value={t(condensed ? 'layout.on' : 'layout.off')}>
-      <LayoutSwitch
-        label={t('layout.condense')}
-        on={condensed}
-        onChange={(condense) => change({ condense })}
-      />
+      <SectionRows>
+        <Row
+          as="switch"
+          title={t('layout.condense')}
+          checked={condensed}
+          onCheckedChange={(condense) => change({ condense })}
+        />
+      </SectionRows>
       <Group tag="h4" surface="bare" title={t('layout.condensingGroups')}>
         {groups.length === 0 ? (
           <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>

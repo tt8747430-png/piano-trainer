@@ -12,7 +12,7 @@ import { useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
 import { Button, Field, Group, Row } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { useLayoutEdit } from './layout-edit'
-import { LayoutSwitch } from './LayoutSection'
+import { SectionRows } from './LayoutSection'
 
 export function NewLayoutRows({ onShow }: { onShow: (layout: LayoutRef) => void }) {
   const { t } = useTranslation('editor')
@@ -106,16 +106,17 @@ export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
         }}
       />
       <Group tag="h3" surface="bare" title={t('layout.custom.players')}>
-        <div className="flex flex-col rows-line">
+        <SectionRows>
           {everyPlayer.map((player) => (
-            <LayoutSwitch
+            <Row
+              as="switch"
               key={player.id}
-              label={nameOf(player.id)}
-              on={custom.players.includes(player.id)}
-              onChange={(on) => choose(player.id, on)}
+              title={nameOf(player.id)}
+              checked={custom.players.includes(player.id)}
+              onCheckedChange={(on) => choose(player.id, on)}
             />
           ))}
-        </div>
+        </SectionRows>
       </Group>
       <Button tone="destructive-ghost" className="-ms-4 self-start" onClick={remove}>
         {t('layout.custom.delete')}

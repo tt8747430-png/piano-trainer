@@ -13,7 +13,6 @@ import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { Button, Choice, Ground, Group, Row, type ButtonIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
-import { Switch } from '@piano/ui/primitives/switch'
 import { useKeyTip } from './palette-place'
 
 function ModeKey({ command, word, icon }: { command: CommandId; word: string; icon: ButtonIcon }) {
@@ -59,20 +58,15 @@ function SwitchRow({ command }: { command: EntrySwitch }) {
   const { t } = useTranslation('editor')
   const { label, state, reason, run } = useCommand(command)
   return (
-    <label
-      title={state.enabled ? undefined : reason}
-      className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-1.5 has-disabled:cursor-not-allowed has-disabled:opacity-50"
-    >
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-base/tight">{label}</span>
-        <span className="text-sm text-muted-foreground">{t(`entry.about.${ABOUT[command]}`)}</span>
-      </span>
-      <Switch
-        checked={state.checked === true}
-        disabled={!state.enabled}
-        onCheckedChange={() => run('pointer')}
-      />
-    </label>
+    <Row
+      as="switch"
+      title={label}
+      note={t(`entry.about.${ABOUT[command]}`)}
+      checked={state.checked === true}
+      disabled={!state.enabled}
+      reason={state.enabled ? undefined : reason}
+      onCheckedChange={() => run('pointer')}
+    />
   )
 }
 
