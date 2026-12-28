@@ -23,7 +23,7 @@ export function ProgressionBetween({
   return (
     <Group
       list={found}
-      surface={found ? 'card' : 'bare'}
+      surface={found ? undefined : 'bare'}
       tag="h3"
       title={t('progressions.between.title')}
     >

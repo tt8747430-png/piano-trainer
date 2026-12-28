@@ -8,8 +8,9 @@ export function useCoverColours() {
   const { t } = useTranslation('songs')
   return useMemo(
     () => ({
+      look: 'swatches' as const,
       label: t('playlist.paint'),
-      colours: COVER_PAINTS.map((paint) => ({
+      options: COVER_PAINTS.map((paint) => ({
         value: paint,
         label: t(`playlist.paints.${paint}`),
         swatch: cn(PAINT[paint].full, PAINT[paint].onFull),

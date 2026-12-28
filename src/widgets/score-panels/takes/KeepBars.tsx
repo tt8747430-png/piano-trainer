@@ -50,6 +50,10 @@ export function KeepBars({
       set: (last: number) => onChange({ first: Math.min(kept.first, last), last }),
     },
   ] as const
+  const heard = Array.from(
+    { length: whole.last - whole.first + 1 },
+    (_, index) => whole.first + index,
+  )
   return (
     <Group title={t('take.keep')}>
       {rows.map((row) => (
@@ -60,11 +64,10 @@ export function KeepBars({
           <span className="min-w-0">{row.label}</span>
           <Stepper
             label={row.label}
-            value={take.fromBar + row.value}
-            min={take.fromBar + whole.first}
-            max={take.fromBar + whole.last}
-            onChange={(bar) => row.set(bar - take.fromBar)}
-            format={(bar) => String(printedBarNumber(bars, bar - 1, pickup))}
+            value={row.value}
+            values={heard}
+            onChange={row.set}
+            format={(bar) => printedBarNumber(bars, take.fromBar + bar - 1, pickup)}
           />
         </div>
       ))}

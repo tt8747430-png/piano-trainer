@@ -57,12 +57,7 @@ export function PieceView({ piece }: { piece: Piece }) {
         tools={
           <>
             <LearnedButton step={step} />
-            {piece.kind === 'study' ? null : (
-              <FavouriteButton
-                onToggle={() => favourites.toggle(piece.id)}
-                on={favourites.list.includes(piece.id)}
-              />
-            )}
+            {piece.kind === 'study' ? null : <FavouriteButton {...favourites.of(piece.id)} />}
           </>
         }
         titleOnPage

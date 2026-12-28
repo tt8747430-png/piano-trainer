@@ -13,10 +13,12 @@ const HAIR = 2
 const inSight = (line: Span, view: Span) =>
   line.top >= view.top - HAIR && line.bottom <= view.bottom + HAIR
 
-export type Ahead =
+export type PreviewEdge = 'top' | 'bottom'
+
+type Ahead =
   | { readonly kind: 'stay' }
   | { readonly kind: 'scroll'; readonly by: number }
-  | { readonly kind: 'preview'; readonly by: number }
+  | { readonly kind: 'preview'; readonly by: number; readonly at: PreviewEdge }
 
 export function aheadOf({
   here,
@@ -36,8 +38,10 @@ export function aheadOf({
     return inSight({ top: here.top - by, bottom: here.bottom - by }, view)
       ? { kind: 'scroll', by }
       : { kind: 'stay' }
-  const covered = view.top + next.bottom - next.top + 2 * TURN_ROOM
-  return here.top >= covered - TURN_ROOM ? { kind: 'preview', by } : { kind: 'stay' }
+  const covered = next.bottom - next.top + TURN_ROOM
+  if (here.top >= view.top + covered) return { kind: 'preview', by, at: 'top' }
+  if (here.bottom <= view.bottom - covered) return { kind: 'preview', by, at: 'bottom' }
+  return { kind: 'stay' }
 }
 
 export interface PageTurner {

@@ -1,7 +1,6 @@
 import { openingOf } from '@/features/edit-score'
-import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Ellipsis, KeyboardMusic, Trash2 } from 'lucide-react'
+import { Plus, KeyboardMusic, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -16,15 +15,17 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
 import {
-  ActionMenu,
   Button,
+  Row,
+  ActionMenu,
   say,
   sayUndo,
-  AddItemButton,
+  AddItemDialog,
   ReorderableList,
   type RowOrder,
   Field,
   StatusMessage,
+  ScaleIcon,
 } from '@piano/ui'
 import { rowKey, stepsByRow, withOrder } from '../model/journey-order'
 import { LessonsFrame } from './LessonsFrame'
@@ -66,9 +67,8 @@ function ChapterHead({
         />
       </div>
       <ActionMenu
+        tone="ghost"
         label={menu}
-        button={<Button tone="ghost" icon={Ellipsis} label={menu} />}
-        align="end"
         actions={[
           {
             key: 'remove',
@@ -187,8 +187,8 @@ function LevelDocument({
             ),
             rows: chapter.steps.map((step) => rowOf(chapter, step)),
             foot: (
-              <AddItemButton
-                label={t('edit.order.addLesson')}
+              <AddItemDialog
+                button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
                 failed={t('edit.order.addFailed')}
@@ -200,9 +200,12 @@ function LevelDocument({
         onChange={reorder}
       />
       <div className="mt-6 flex">
-        <AddItemButton
-          look="button"
-          label={t('edit.order.addChapter')}
+        <AddItemDialog
+          button={
+            <Button tone="outline" icon={Plus}>
+              {t('edit.order.addChapter')}
+            </Button>
+          }
           title={t('edit.order.newChapter')}
           createLabel={t('edit.order.createChapter')}
           failed={t('edit.order.addFailed')}

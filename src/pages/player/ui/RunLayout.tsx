@@ -14,10 +14,8 @@ import {
   Row,
   Choice,
   Sheet,
-  SheetContent,
   Stepper,
   ScreenHeader,
-  Field,
   Button,
   Badge,
 } from '@piano/ui'
@@ -192,7 +190,7 @@ export function RunLayout({
         prompt={
           waits ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
-              <WaitModePrompt feedback={player.feedback} align="start" />
+              <WaitModePrompt feedback={player.feedback} className="justify-start" />
             </div>
           ) : rhythm && low ? (
             <RhythmMeter
@@ -248,58 +246,57 @@ export function RunLayout({
         onSetupOpen={setSetupOpen}
       />
       <CountInBeat count={practice.counting} />
-      <Sheet laptop="side" open={setupOpen} onOpenChange={setSetupOpen}>
-        <SheetContent
-          title={t('player:setup')}
-          dismiss="close"
-          footer={
-            laptop ? null : (
-              <Button className="w-full" onClick={start} size="large">
-                {t('player:run.start')}
-              </Button>
-            )
-          }
-        >
-          <div className="flex flex-col gap-6">
-            <Field label={t('player:pace.title')}>
-              <Choice
-                label={t('player:pace.title')}
-                value={view.mode}
-                options={[
-                  { value: 'listen', label: t('player:practiceSheet.play') },
-                  { value: 'wait', label: t('player:playerBar.wait') },
-                  { value: 'follow', label: t('player:playerBar.follow') },
-                  { value: 'rhythm', label: t('player:modes.rhythm.name') },
-                ]}
-                onChange={(mode) =>
-                  mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
-                }
-              />
-            </Field>
-            {setup}
-            <Group>
-              <Row
-                as="static"
-                title={t('player:run.tempo')}
-                info={tempoInfo}
-                control={
-                  <Stepper
-                    label={t('player:run.tempo')}
-                    value={player.tempo}
-                    min={TEMPO_RANGE.min}
-                    max={TEMPO_RANGE.max}
-                    step={TEMPO_STEP}
-                    typed
-                    format={(tempo) => t('music:bpm', { tempo })}
-                    onChange={player.setTempo}
-                    decrease={t('player:run.slower')}
-                    increase={t('player:run.faster')}
-                  />
-                }
-              />
-            </Group>
-          </div>
-        </SheetContent>
+      <Sheet
+        laptop="side"
+        open={setupOpen}
+        onOpenChange={setSetupOpen}
+        title={t('player:setup')}
+        dismiss="close"
+        footer={
+          laptop ? null : (
+            <Button className="w-full" onClick={start} size="large">
+              {t('player:run.start')}
+            </Button>
+          )
+        }
+      >
+        <div className="flex flex-col gap-6">
+          <Choice
+            field
+            label={t('player:pace.title')}
+            value={view.mode}
+            options={[
+              { value: 'listen', label: t('player:practiceSheet.play') },
+              { value: 'wait', label: t('player:playerBar.wait') },
+              { value: 'follow', label: t('player:playerBar.follow') },
+              { value: 'rhythm', label: t('player:modes.rhythm.name') },
+            ]}
+            onChange={(mode) =>
+              mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
+            }
+          />
+          {setup}
+          <Group>
+            <Row
+              as="static"
+              title={t('player:run.tempo')}
+              info={tempoInfo}
+              control={
+                <Stepper
+                  label={t('player:run.tempo')}
+                  value={player.tempo}
+                  min={TEMPO_RANGE.min}
+                  max={TEMPO_RANGE.max}
+                  step={TEMPO_STEP}
+                  format={(tempo) => t('music:bpm', { tempo })}
+                  onChange={player.setTempo}
+                  decrease={t('player:run.slower')}
+                  increase={t('player:run.faster')}
+                />
+              }
+            />
+          </Group>
+        </div>
       </Sheet>
     </div>
   )

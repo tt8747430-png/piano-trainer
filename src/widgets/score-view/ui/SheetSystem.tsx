@@ -33,6 +33,7 @@ interface SheetSystemProps {
   readonly chordSymbols: boolean
   readonly tempos: readonly (number | undefined)[]
   readonly current: number
+  readonly ahead: (() => readonly number[]) | undefined
   readonly draw: 'near' | 'now'
   readonly clock: (() => Tick | null) | null | undefined
   readonly playing: boolean
@@ -62,6 +63,7 @@ function SheetSystemView({
   gap,
   selected,
   draw,
+  ahead,
   clock,
   playing,
   washed,
@@ -95,6 +97,7 @@ function SheetSystemView({
         marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
         playhead={sheetPlayhead(performance, line, {
           current,
+          ahead,
           clock,
           loop,
           playing,

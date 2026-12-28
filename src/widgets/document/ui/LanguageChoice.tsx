@@ -11,7 +11,7 @@ export function languageActions(
 ): MenuAction[] {
   return (['en', 'ru'] as const).map((locale) => ({
     key: `language-${locale}`,
-    group: t('edit.doc.language'),
+    heading: t('edit.doc.language'),
     label: LANGUAGE_NAMES[locale],
     checked: locale === value,
     onSelect: () => onChange(locale),

@@ -102,7 +102,7 @@ function CategoryStrip({
     <Toolbar
       label={t('palette.categories')}
       render={<motion.div ref={strip} layoutScroll />}
-      className="flex min-w-0 flex-1 overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
+      className="min-w-0 flex-1 items-stretch overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
     >
       {categories.map((category) => {
         const name = t(`palette.category.${category}`)

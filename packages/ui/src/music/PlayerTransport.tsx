@@ -2,14 +2,12 @@ import { Repeat } from 'lucide-react'
 import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../Button'
-import { cn } from '../lib/cn'
+import { MetronomeIcon, ToStartIcon } from '../icons'
 import { keyHint, type Combo } from '../lib/shortcuts/combo'
 import { useShortcutsPlatform } from '../lib/shortcuts/use-shortcuts'
 import { PlayButton } from '../PlayButton'
 import { Toolbar } from '../Toolbar'
-import { MetronomeIcon } from './icons/MetronomeIcon'
 import { PlayerBarFormContext } from './player-bar-form'
-import { GoToStartGlyph } from './transport-glyphs'
 
 export interface TransportKeys {
   readonly start?: Combo
@@ -66,11 +64,11 @@ export function PlayerTransport({
   const tip = (label: string, combo: Combo | undefined) =>
     combo ? keyHint(label, combo, mac) : label
   return (
-    <Toolbar label={t('transport')} className={cn('flex items-center', form.row)}>
+    <Toolbar label={t('transport')} className={form.row}>
       <Button
         label={back}
         title={tip(back, keys.start)}
-        icon={<GoToStartGlyph className={form.small} />}
+        icon={<ToStartIcon className={form.small} />}
         disabled={!canPlay}
         onClick={onStart}
       />

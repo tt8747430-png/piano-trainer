@@ -1,13 +1,12 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 import { ChevronRight } from 'lucide-react'
-import { useId, type ReactElement, type ReactNode } from 'react'
+import { use, useId, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './lib/cn'
-import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { Chevron } from './Chevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
-import { Surface, type RowSurface } from './row-surface'
+import { GroundContext, Surface, type GroundKind, type RowSurface } from './row-surface'
 
 export interface Fold {
   readonly open: boolean
@@ -15,6 +14,12 @@ export interface Fold {
 }
 
 type GroupSurface = 'card' | 'bare' | 'panel' | 'band' | 'columns'
+
+const ON_GROUND: Record<GroundKind, GroupSurface> = {
+  page: 'card',
+  panel: 'panel',
+  popover: 'band',
+}
 
 type GroupAction =
   | { readonly label: string; readonly onClick: () => void; readonly render?: undefined }
@@ -70,7 +75,7 @@ export function Group({
   more,
   footnote,
   tone,
-  surface: asked = 'card',
+  surface: asked,
   list = false,
   loading,
   loadingRows = 3,
@@ -90,7 +95,7 @@ export function Group({
   more?: { readonly label: string; readonly onClick: () => void } | undefined
   footnote?: ReactNode
   tone?: 'destructive'
-  surface?: GroupSurface
+  surface?: 'bare' | 'columns' | undefined
   list?: boolean
   loading?: string | undefined
   loadingRows?: number
@@ -103,8 +108,8 @@ export function Group({
 }) {
   const headingId = useId()
   const action = isAction(given) ? <HeadAction {...given} /> : given
-  const laptop = useMediaQuery(LAPTOP)
-  const surface = asked === 'panel' && !laptop ? 'card' : asked
+  const ground = use(GroundContext)
+  const surface = asked ?? ON_GROUND[ground]
   const Heading = tag
   const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
   const Body = list ? 'ul' : 'div'

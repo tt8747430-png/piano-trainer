@@ -156,7 +156,7 @@ export function LayoutTabs({
         .map(({ value, label }) => ({
           key: value,
           label,
-          group: group.label,
+          heading: group.label,
           onSelect: () => tabs.onChange([...open, value], value),
         })),
     ),
@@ -187,7 +187,6 @@ export function LayoutTabs({
       label: t('parts.moveLeft'),
       icon: ArrowLeft,
       group: 'place',
-      unnamed: true,
       hidden: at === 0,
       onSelect: () => tabs.onChange(movedTab(open, shown, at - 1), shown),
     },
@@ -196,7 +195,6 @@ export function LayoutTabs({
       label: t('parts.moveRight'),
       icon: ArrowRight,
       group: 'place',
-      unnamed: true,
       hidden: at === open.length - 1,
       onSelect: () => tabs.onChange(movedTab(open, shown, at + 1), shown),
     },
@@ -205,7 +203,6 @@ export function LayoutTabs({
       label: t('parts.closeOthers'),
       icon: X,
       group: 'close',
-      unnamed: true,
       hidden: alone,
       onSelect: () => tabs.onChange([shown], shown),
     },
@@ -260,8 +257,11 @@ export function LayoutTabs({
       {alone ? (
         <ActionMenu
           align="start"
-          shows="label"
-          tone="ghost"
+          button={
+            <Button tone="ghost" icon={Plus}>
+              {t('parts.open')}
+            </Button>
+          }
           label={t('parts.open')}
           actions={toOpen}
         />

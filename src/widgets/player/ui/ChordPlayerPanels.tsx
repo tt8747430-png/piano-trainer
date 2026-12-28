@@ -9,18 +9,15 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiSettings } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, Field, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
+import { Group, Choice, Field, Listbox, Row, sayUndo, Slider, Stepper } from '@piano/ui'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 
-const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
 
 function Level({
@@ -35,20 +32,13 @@ function Level({
   const locale = useLocale()
   return (
     <Slider
-      min={0}
-      max={100}
-      step={STEP}
+      label={label}
       value={value}
-      onValueChange={onChange}
-      format={PERCENT}
-      locale={locale}
-      className="flex flex-col gap-2"
-    >
-      <div className="flex justify-between gap-3 text-base/[normal] lg:text-sm/[normal]">
-        <SliderLabel>{label}</SliderLabel>
-        <span className="text-muted-foreground tabular-nums">{formatPercent(locale, value)}</span>
-      </div>
-    </Slider>
+      step={STEP}
+      said={(percent) => formatPercent(locale, percent)}
+      onChange={onChange}
+      className="lg:text-sm"
+    />
   )
 }
 
@@ -82,18 +72,17 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           )
         })}
       </Group>
-      <Field label={t('chordPlayer.settings.keyboard')}>
-        <Choice
-          look="rows"
-          label={t('chordPlayer.settings.keyboard')}
-          value={settings.sound}
-          options={KEYBOARD_SOUNDS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.sounds.${value}`),
-          }))}
-          onChange={(sound) => hand.setBand({ sound })}
-        />
-      </Field>
+      <Choice
+        field
+        look="rows"
+        label={t('chordPlayer.settings.keyboard')}
+        value={settings.sound}
+        options={KEYBOARD_SOUNDS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.sounds.${value}`),
+        }))}
+        onChange={(sound) => hand.setBand({ sound })}
+      />
       <Field label={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
@@ -113,17 +102,17 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
             ))}
         </div>
       </Field>
-      <Field label={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
-        <Choice
-          label={t('chordPlayer.settings.voicing')}
-          value={prefs.voicing}
-          options={PROGRESSION_VOICINGS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.voicings.${value}`),
-          }))}
-          onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
-        />
-      </Field>
+      <Choice
+        field
+        setting="chordPlayer.voicing"
+        label={t('chordPlayer.settings.voicing')}
+        value={prefs.voicing}
+        options={PROGRESSION_VOICINGS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.voicings.${value}`),
+        }))}
+        onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
+      />
     </div>
   )
 }
@@ -142,56 +131,39 @@ export function ChartBody({
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
-      <Field label={t('chordPlayer.settings.showAs')}>
-        <Choice
-          label={t('chordPlayer.settings.showAs')}
-          value={show}
-          options={CHORD_SHOWS.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.shows.${value}`),
-          }))}
-          onChange={onShow}
-        />
-      </Field>
-      <Field label={t('chordPlayer.settings.time')}>
-        <Choice
-          label={t('chordPlayer.settings.time')}
-          value={hand.sheet.meter}
-          options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
-          onChange={(meter: SheetMeter) => {
-            if (meter === hand.sheet.meter) return
-            hand.edit((sheet) => relayMeter(sheet, meter))
-            sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
-          }}
-        />
-      </Field>
-      <Field label={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
-        <Choice
-          label={t('chordPlayer.settings.writtenAs')}
-          value={prefs.names}
-          options={PROGRESSION_NAMES.map((value) => ({
-            value,
-            label: t(`chordPlayer.settings.names.${value}`),
-          }))}
-          onChange={(names) => setChordPlayer(settingsStore, { names })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('chordPlayer.settings.showAs')}
+        value={show}
+        options={CHORD_SHOWS.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.shows.${value}`),
+        }))}
+        onChange={onShow}
+      />
+      <Choice
+        field
+        label={t('chordPlayer.settings.time')}
+        value={hand.sheet.meter}
+        options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
+        onChange={(meter: SheetMeter) => {
+          if (meter === hand.sheet.meter) return
+          hand.edit((sheet) => relayMeter(sheet, meter))
+          sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
+        }}
+      />
+      <Choice
+        field
+        setting="chordPlayer.names"
+        label={t('chordPlayer.settings.writtenAs')}
+        value={prefs.names}
+        options={PROGRESSION_NAMES.map((value) => ({
+          value,
+          label: t(`chordPlayer.settings.names.${value}`),
+        }))}
+        onChange={(names) => setChordPlayer(settingsStore, { names })}
+      />
     </div>
-  )
-}
-
-export function MidiBody({
-  follow = false,
-  surface = 'sheet',
-}: {
-  follow?: boolean
-  surface?: 'sheet' | 'band'
-}) {
-  return (
-    <>
-      <MidiSettings surface={surface} />
-      {follow ? <FollowRow /> : null}
-    </>
   )
 }
 
@@ -281,26 +253,22 @@ export function PlaybackBody({
         as="static"
         title={t('chordPlayer.playback.plays')}
         control={
-          <span className="contents [&_output]:text-base lg:[&_output]:text-sm">
-            <Stepper
-              label={t('chordPlayer.playback.plays')}
-              value={settings.plays}
-              min={0}
-              max={BAND_PLAYS}
-              format={(count) =>
-                count === 0
-                  ? t('chordPlayer.playback.untilStop')
-                  : t('chordPlayer.times', { count })
-              }
-              decrease={t('chordPlayer.fewer')}
-              increase={t('chordPlayer.moreTimes')}
-              onChange={(plays) => hand.setBand({ plays })}
-            />
-          </span>
+          <Stepper
+            label={t('chordPlayer.playback.plays')}
+            value={settings.plays}
+            min={0}
+            max={BAND_PLAYS}
+            format={(count) =>
+              count === 0 ? t('chordPlayer.playback.untilStop') : t('chordPlayer.times', { count })
+            }
+            decrease={t('chordPlayer.fewer')}
+            increase={t('chordPlayer.moreTimes')}
+            onChange={(plays) => hand.setBand({ plays })}
+          />
         }
       />
       <Choice
-        field="under"
+        field
         label={t('chordPlayer.settings.countIn')}
         value={settings.countIn}
         options={COUNT_INS.map((bars) => ({

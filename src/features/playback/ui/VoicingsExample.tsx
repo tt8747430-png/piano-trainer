@@ -123,13 +123,14 @@ export function VoicingsExample({
                 onShow(shownAt(place))
                 playback.toggle(place, () => chordSounds(own, { arpeggio: false }))
               }}
-            >
-              <VoicingFace
-                symbol={symbol}
-                numeral={caption}
-                detail={degrees?.replace(EMPTY_HAND, '')}
-              />
-            </PlayButton>
+              tile={
+                <VoicingFace
+                  symbol={symbol}
+                  numeral={caption}
+                  detail={degrees?.replace(EMPTY_HAND, '')}
+                />
+              }
+            />
           </li>
         ))}
       </ul>

@@ -18,7 +18,7 @@ it.each([
   ['several lines', <Field label="Note" rows={3} value="" onChange={nothing} />],
   ['a password', <Field label="Password" type="password" value="" onChange={nothing} />],
   ['a search', <SearchBox label="Search" value="" onChange={nothing} />],
-  ['a number', <Stepper typed label="Bars" value={4} min={1} max={9} onChange={nothing} />],
+  ['a number', <Stepper label="Bars" value={4} min={1} max={9} onChange={nothing} />],
 ])('draws one rounded edge around %s in focus', async (_, field) => {
   const { container } = await render(field)
   const input = elementIn(container, 'input:not([type=hidden]), textarea', HTMLElement)

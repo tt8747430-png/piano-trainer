@@ -1,6 +1,6 @@
 import { ItemPicture, useCoverColours } from '@piano/ui/music'
 import {
-  ColourChoice,
+  Choice,
   Group,
   Row,
   ScreenHeader,
@@ -70,7 +70,7 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
         </Button>
       }
     >
-      <ColourChoice
+      <Choice
         {...coverColours}
         value={course.look.paint}
         onChange={(paint) => onChange({ ...course, look: { ...course.look, paint } })}

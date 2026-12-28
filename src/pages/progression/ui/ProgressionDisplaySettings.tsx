@@ -19,7 +19,7 @@ export function ProgressionDisplaySettings() {
   return (
     <Group label={t('progressions.settings')}>
       <Choice
-        field="under"
+        field
         setting="progressions.names"
         label={t('progressions.names.label')}
         value={progressions.names}
@@ -30,7 +30,7 @@ export function ProgressionDisplaySettings() {
         onChange={(names) => setProgressions(store, { names })}
       />
       <Choice
-        field="under"
+        field
         setting="progressions.voicing"
         label={t('progressions.voicing.label')}
         value={progressions.voicing}
@@ -42,7 +42,7 @@ export function ProgressionDisplaySettings() {
       />
       {progressions.voicing === 'led' ? (
         <Choice
-          field="under"
+          field
           setting="progressions.inversion"
           label={t('progressions.inversion.label')}
           options={inversions}

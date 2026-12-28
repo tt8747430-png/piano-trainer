@@ -19,13 +19,19 @@ interface OnPage {
 
 export function Toolbar(props: { label: string } & (InPlace | OnPage)) {
   if (props.at) return <PageToolbar {...props} />
-  const { at: _at, label, ...root } = props
-  return <ToolbarRoot {...root} aria-label={label} />
+  const { at: _at, label, className, ...root } = props
+  return (
+    <ToolbarRoot
+      {...root}
+      aria-label={label}
+      className={cn('flex', root.vertical ? 'flex-col' : 'items-center', className)}
+    />
+  )
 }
 
 const LAYOUT = {
   header: 'flex items-center gap-2',
-  foot: 'mx-auto flex w-full max-w-2xl items-stretch gap-1',
+  foot: 'mx-auto flex w-full max-w-2xl items-stretch justify-center gap-1',
   side: 'flex w-24 min-h-0 flex-col gap-1',
 } as const
 
@@ -62,5 +68,7 @@ function PageToolbar({ at, label, children }: { label: string } & OnPage) {
 }
 
 export function ToolSeparator({ className }: { className?: string }) {
-  return <span aria-hidden className={cn('mx-1 h-6 w-px shrink-0 bg-border', className)} />
+  return (
+    <span aria-hidden className={cn('mx-1 h-6 w-px shrink-0 self-center bg-border', className)} />
+  )
 }

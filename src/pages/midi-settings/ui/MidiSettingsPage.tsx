@@ -32,7 +32,7 @@ export function MidiSettingsPage() {
   )
   return (
     <SettingsScreen title={t('settings:pages.keyboards')}>
-      <MidiSettings titled sound>
+      <MidiSettings titled>
         <Row
           as="link"
           title={t('midiSettings.bluetooth.connect')}
@@ -41,7 +41,7 @@ export function MidiSettingsPage() {
       </MidiSettings>
       <Group title={t('midiSettings.input.label')}>
         <Choice
-          field="under"
+          field
           setting="midi.chordWindow"
           label={t('midiSettings.chordWindow.label')}
           info={t('midiSettings.chordWindow.info')}

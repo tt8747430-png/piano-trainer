@@ -118,6 +118,18 @@ export function NotesPanel() {
       keyBelow(grid, from, VERTICAL[event.key])?.focus()
     }
   }
+  const edge = (
+    <PanelEdge
+      panel="notes"
+      side="right"
+      label={t('common:resize.width')}
+      start={288}
+      least={240}
+      most={440}
+      folded={hidden}
+      onFold={setHidden}
+    />
+  )
   if (hidden)
     return (
       <HiddenPanel
@@ -125,7 +137,9 @@ export function NotesPanel() {
         tip={t('common:showPanel', { panel: t('panels.notes') })}
         side="left"
         onShow={() => setHidden(false)}
-      />
+      >
+        {edge}
+      </HiddenPanel>
     )
   return (
     <PaletteFormContext value="toolbar">
@@ -171,15 +185,7 @@ export function NotesPanel() {
             <ArticulationKeys />
           </NamedKeys>
         </Toolbar>
-        <PanelEdge
-          panel="notes"
-          side="right"
-          label={t('common:resize.width')}
-          start={288}
-          least={240}
-          most={440}
-          onFold={() => setHidden(true)}
-        />
+        {edge}
       </fieldset>
     </PaletteFormContext>
   )

@@ -26,7 +26,6 @@ import {
   say,
   sayUndo,
   Sheet,
-  SheetContent,
   askName,
   Button,
   Row,
@@ -199,10 +198,16 @@ export function LibrarySheet({
   return (
     <>
       {laptop ? (
-        <Sheet laptop="popover" width="w-80" height={156} open={open} onOpenChange={onOpenChange}>
-          <SheetContent title={t('chordPlayer.library')} size="tall">
-            {body}
-          </SheetContent>
+        <Sheet
+          laptop="popover"
+          width="w-80"
+          height={156}
+          open={open}
+          onOpenChange={onOpenChange}
+          title={t('chordPlayer.library')}
+          size="tall"
+        >
+          {body}
         </Sheet>
       ) : (
         <Dialog

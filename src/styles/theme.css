@@ -22,7 +22,6 @@
   --color-voice-3: var(--voice-3);
   --color-voice-4: var(--voice-4);
   --color-play: var(--play);
-  --color-play-foreground: var(--play-foreground);
   --color-play-sign: var(--play-sign);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -270,10 +269,14 @@
   }
 }
 @utility button-wraps {
+  flex-shrink: 1;
+  min-width: 0;
   max-width: 100%;
   height: auto;
   min-height: calc(var(--spacing) * 11);
   padding-block: calc(var(--spacing) * 2);
+  overflow-wrap: break-word;
+  text-wrap: balance;
   white-space: normal;
 }
 

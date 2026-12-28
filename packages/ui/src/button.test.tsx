@@ -89,11 +89,7 @@ it.each([
 })
 
 it('keeps the name of what it plays when that is what you press', async () => {
-  await render(
-    <PlayButton label="C major" playing onPlay={nothing}>
-      C
-    </PlayButton>,
-  )
+  await render(<PlayButton label="C major" playing onPlay={nothing} tile="C" />)
   await expect
     .element(page.getByRole('button', { name: 'C major' }))
     .toHaveAttribute('aria-pressed', 'true')

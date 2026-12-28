@@ -37,7 +37,7 @@ import {
   CHORD_WINDOW_MS,
   selectMidi,
 } from '@/entities/settings'
-import { useMidiCommands, useMidiKeyDown, hiddenStaves } from '@/features/playback'
+import { useMidiCommands, useMidiKeyDown, hiddenStaves, writtenTicks } from '@/features/playback'
 import {
   saveMusic,
   createEditorStore,
@@ -76,7 +76,7 @@ import {
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping, takesKey } from '@piano/ui/lib'
-import { playedFrom, soundingFrom, writtenTicks } from './written-ticks'
+import { playedFrom, soundingFrom } from './played-from'
 import { keyHitOf, type KeyHit } from './keyboard'
 import { alignDynamics } from './align-dynamics'
 import { fieldOf } from './fields'

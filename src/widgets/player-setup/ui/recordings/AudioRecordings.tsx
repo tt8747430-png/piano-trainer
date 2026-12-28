@@ -115,7 +115,7 @@ export function AudioRecordings({
   }
   return (
     <>
-      <Group surface="panel">
+      <Group>
         {allRecordings(piece, song).map((recording) => (
           <Row
             key={recording.id}

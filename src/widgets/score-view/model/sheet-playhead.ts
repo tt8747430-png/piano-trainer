@@ -9,6 +9,7 @@ export function sheetPlayhead(
   line: BarRange,
   at: {
     readonly current: number
+    readonly ahead?: (() => readonly number[]) | undefined
     readonly clock?: (() => Tick | null) | null | undefined
     readonly loop: BarRange | null
     readonly playing?: boolean
@@ -24,7 +25,11 @@ export function sheetPlayhead(
     hidden: !at.shown,
     lights: true,
     nextLine: () => {
-      const bar = nextLineBar(beatGroups, at.current, at.loop, line)
+      const bar = nextLineBar(
+        at.ahead?.() ?? beatGroups.slice(at.current).map((each) => each.bar),
+        at.loop,
+        line,
+      )
       return bar === null ? null : lineOfBar(bar)
     },
   }

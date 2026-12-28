@@ -92,15 +92,15 @@ export function usePlayer(
   const repeats = useSettings((state) => selectPlayback(state).repeats)
   const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   const performance = useMemo(
-    () => arrangePiece(piece, choice, patterns, { unfold: repeats, again }),
-    [piece, choice, patterns, repeats, again],
+    () => arrangePiece(piece, choice, patterns),
+    [piece, choice, patterns],
   )
-  const syncBars = useMemo(() => {
-    const whole = repeats
-      ? performance
-      : arrangePiece(piece, choice, patterns, { unfold: true, again })
-    return printedBars(whole)
-  }, [piece, choice, patterns, repeats, again, performance])
+  const repeated = useMemo(
+    () => arrangePiece(piece, choice, patterns, { unfold: true, again }),
+    [piece, choice, patterns, again],
+  )
+  const syncBars = useMemo(() => printedBars(repeated), [repeated])
+  const inOrder = repeats && search.loop === undefined ? repeated : performance
   const headings = useSheetHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)
   const playsRecording = trackOf(staves, 'recording').play
@@ -116,12 +116,12 @@ export function usePlayer(
             recording: recordingShifted(played, offset / 1000),
             semitones,
             tempo: piece.tempo,
-            bars: performance.bars.map((bar) => bar.startTick),
+            bars: inOrder.bars.map((bar) => bar.startTick),
           }
         : null,
-    [playsRecording, played, semitones, offset, piece.tempo, performance.bars],
+    [playsRecording, played, semitones, offset, piece.tempo, inOrder.bars],
   )
-  const live = useLiveTempo(key, performance, search.tempo ?? piece.tempo)
+  const live = useLiveTempo(key, inOrder, search.tempo ?? piece.tempo)
   const mine = useMemo(() => {
     const part = (isDegreePiece(piece) ? [] : playersOf(piece)).find(
       (each) => each.id === search.part,
@@ -129,7 +129,7 @@ export function usePlayer(
     return part ? playerStaves(part) : null
   }, [piece, search.part])
   const player = usePracticePlayer(
-    live.performance,
+    performance,
     search,
     setSearch,
     piece.tempo,
@@ -137,6 +137,7 @@ export function usePlayer(
     staves,
     mine,
     onPlayedThrough,
+    live.performance,
   )
   const { passes } = player.practice.state
   const { state } = player.practice

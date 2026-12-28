@@ -21,7 +21,6 @@ import {
   PlayButton,
   Picker,
   Sheet,
-  SheetContent,
   Stepper,
 } from '@piano/ui'
 import { PlayerBar } from './music/PlayerBar'
@@ -252,10 +251,8 @@ it('writes a menu action out in full when letters are twice as big', async () =>
 it("keeps a sheet's heading clear of its closing button when letters are twice as big", async () => {
   await size(LETTERS_TWICE_AS_BIG)
   await render(
-    <Sheet open>
-      <SheetContent title="Настройки определителя аккордов">
-        <p>…</p>
-      </SheetContent>
+    <Sheet open title="Настройки определителя аккордов">
+      <p>…</p>
     </Sheet>,
   )
   const heading = page.getByRole('heading', { name: 'Настройки определителя аккордов' })

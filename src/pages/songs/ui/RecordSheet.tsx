@@ -132,7 +132,7 @@ export function RecordSheet({
             onCheckedChange={(on) => setRecorderClick(settings, on)}
           />
           <Choice
-            field="under"
+            field
             label={t('recording.countIn')}
             value={countIn}
             options={RECORDER_COUNT_INS.map((bars) => ({

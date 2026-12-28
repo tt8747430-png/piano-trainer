@@ -14,7 +14,7 @@ import {
   useScoreEditorContext,
   useCommandView,
 } from '@/features/edit-score'
-import { cn, SLOT_HOOK, useListFormat } from '@piano/ui/lib'
+import { SLOT_HOOK, useListFormat } from '@piano/ui/lib'
 import { useLongPress } from '@/shared/lib'
 import { knownParagraphs } from '@piano/music/notation'
 import { keysSaid, useShortcuts } from '@piano/ui/lib'
@@ -216,7 +216,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const sub = (label: Parameters<typeof sayText>[1], key: string, rows: ReactNode) => (
     <DropdownMenuSub key={key}>
       <DropdownMenuSubTrigger>{sayText(t, label)}</DropdownMenuSubTrigger>
-      <DropdownMenuSubContent className="w-auto min-w-65">{rows}</DropdownMenuSubContent>
+      <DropdownMenuSubContent>{rows}</DropdownMenuSubContent>
     </DropdownMenuSub>
   )
   const groups = (state: EditorState) =>
@@ -251,10 +251,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
           sideOffset={2}
           collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}
           aria-label={t('scoreMenu.label')}
-          className={cn(
-            'w-auto min-w-65',
-            byTouch && '[&_[data-slot=dropdown-menu-shortcut]]:hidden',
-          )}
+          {...(byTouch ? { className: '[&_[data-slot=dropdown-menu-shortcut]]:hidden' } : {})}
         >
           {editor === null
             ? null

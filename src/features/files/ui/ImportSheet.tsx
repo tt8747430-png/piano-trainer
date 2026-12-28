@@ -1,7 +1,7 @@
+import { PIANO, midi } from '@piano/music'
 import { ItemPicture, usePitchName } from '@piano/ui/music'
 import { Clipboard, FileUp, Music, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { midi, PIANO } from '@piano/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
@@ -28,6 +28,10 @@ export type ImportState =
     } & ScoreSources)
   | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
+
+const SPLITS = Array.from({ length: PIANO.to - PIANO.from }, (_, index) =>
+  midi(PIANO.from + 1 + index),
+)
 
 export function ImportSheet({
   state,
@@ -212,7 +216,7 @@ function PrintedChoice({
         <Group>
           {named.map((part) => (
             <Choice
-              field="under"
+              field
               key={part.part}
               label={part.name}
               value={concert.has(part.part) ? 'concert' : 'written'}
@@ -254,17 +258,16 @@ function MidiChoice({
             <Stepper
               label={t('import.midi.split')}
               value={choice.split}
-              min={PIANO.from + 1}
-              max={PIANO.to}
-              format={(key) => nameOf(midi(key))}
-              onChange={(key) => onChange({ ...choice, split: midi(key) })}
+              values={SPLITS}
+              format={nameOf}
+              onChange={(split) => onChange({ ...choice, split })}
               decrease={t('import.midi.lower')}
               increase={t('import.midi.higher')}
             />
           }
         />
         <Choice
-          field="under"
+          field
           label={t('import.midi.quantize')}
           value={choice.quantize}
           options={MIDI_QUANTIZE.map((quantize) => ({

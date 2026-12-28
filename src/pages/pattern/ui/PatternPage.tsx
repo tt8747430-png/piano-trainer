@@ -170,10 +170,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 className="subject-title">{name}</h2>
-              <FavouriteButton
-                onToggle={() => favourites.toggle(pattern.id)}
-                on={favourites.list.includes(pattern.id)}
-              />
+              <FavouriteButton {...favourites.of(pattern.id)} />
             </div>
             <p className="ms-0.5 text-sm/[normal] text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
@@ -244,7 +241,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           label: t('patterns.playOver'),
           actions: overs.map((each) => ({
             key: each.id ?? 'c',
-            group: t('patterns.playOver'),
+            heading: t('patterns.playOver'),
             label: each.label,
             checked: overId === each.id,
             onSelect: () => setOverId(each.id),

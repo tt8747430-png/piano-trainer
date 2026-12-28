@@ -2,28 +2,26 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Toggle } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { cn } from './lib/cn'
-import { Group } from './Group'
 import { optionName, type Option, type OptionValue } from './option'
 import { useRowSurface } from './row-surface'
 import { Field } from './Field'
 import { ToolbarItem } from './primitives/toolbar'
 
-type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'cards' | 'rows'
+type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'swatches' | 'rows'
 
 const MOST_SEGMENTS = 4
 
 interface ChoiceBase<V extends OptionValue> {
-  readonly look?: ChoiceLook | 'auto'
+  readonly look?: ChoiceLook
   readonly label: string
   readonly options: readonly Option<V>[]
   readonly disabled?: boolean
   readonly className?: string
-  readonly field?: 'under' | 'beside' | 'fold'
+  readonly field?: boolean
   readonly setting?: string
   readonly info?: ReactNode
-  readonly size?: 'row' | 'dense'
   readonly columns?: 2 | 3 | 4 | 6 | 7
   readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
 }
@@ -50,28 +48,23 @@ const COLUMNS = {
   7: 'grid-cols-7',
 } as const
 
-const SEGMENT = {
-  row: 'min-h-11 min-w-11 rounded-inner px-3 narrow-phone:px-1 py-1 text-sm font-medium ',
-  dense:
-    'min-h-10 min-w-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-inner px-3 low-phone:px-2 text-sm font-semibold',
-} as const
-
 const ITEM: Record<ChoiceLook, string> = {
   segments:
-    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground reacts data-checked:chosen-look',
+    'inline-flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-inner px-3 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground reacts narrow-phone:px-1 data-checked:chosen-look',
   chips:
     'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:opacity-45',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
-  cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
+  swatches:
+    'group/swatch grid size-12 place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
   rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:bg-chosen data-checked:text-chosen-foreground',
 }
 
 const GROUP: Record<ChoiceLook, string> = {
-  segments: 'grid w-full bg-muted p-1',
-  chips: 'flex gap-2',
+  segments: 'grid w-full rounded-control bg-muted p-1',
+  chips: 'flex flex-wrap gap-2',
   tiles: 'grid gap-2',
-  cards: 'gap-2',
+  swatches: 'flex flex-wrap gap-2',
   rows: 'flex flex-col',
 }
 
@@ -95,10 +88,8 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   )
 }
 
-function lookOf<V extends OptionValue>(props: ChoiceBase<V>, few: ChoiceLook): ChoiceLook {
-  if (props.look && props.look !== 'auto') return props.look
-  return props.options.length > MOST_SEGMENTS ? 'chips' : few
-}
+const lookOf = <V extends OptionValue>(props: ChoiceBase<V>, few: ChoiceLook): ChoiceLook =>
+  props.look ?? (props.options.length > MOST_SEGMENTS ? 'chips' : few)
 
 function drawnAsSign(look: ChoiceLook, option: Option<OptionValue>): boolean {
   return look === 'segments' && option.face !== undefined
@@ -106,6 +97,7 @@ function drawnAsSign(look: ChoiceLook, option: Option<OptionValue>): boolean {
 
 function hoverText(option: Option<OptionValue>): string | undefined {
   if (option.reason !== undefined) return option.reason
+  if (option.swatch !== undefined) return option.label
   return option.face === undefined
     ? undefined
     : (option.detail ?? optionName(option) ?? option.label)
@@ -150,44 +142,28 @@ function Face<V extends OptionValue>({
         {why}
       </>
     )
-  if (look === 'rows' || look === 'cards')
+  if (look === 'swatches')
     return (
       <>
-        {option.icon === undefined ? null : look === 'cards' ? (
-          <span
-            aria-hidden
-            className="grid h-12 w-16 flex-none large-text:hidden place-items-center rounded-control bg-card text-foreground ring-1 ring-border"
-          >
-            {option.icon}
-          </span>
-        ) : (
+        <Check aria-hidden className="invisible group-data-checked/swatch:visible" />
+        {why}
+      </>
+    )
+  if (look === 'rows')
+    return (
+      <>
+        {option.icon === undefined ? null : (
           <span aria-hidden className="flex shrink-0 [&_svg]:size-5">
             {option.icon}
           </span>
         )}
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className={cn('text-pretty', look === 'cards' && 'font-semibold')}>
-            {option.face ?? option.label}
-          </span>
+          <span className="text-pretty">{option.face ?? option.label}</span>
           {detail}
         </span>
-        {look === 'rows' ? (
-          chosen ? (
-            <Check aria-hidden className="size-5.5 shrink-0 text-chosen-edge" strokeWidth={2.5} />
-          ) : null
-        ) : (
-          <span
-            aria-hidden
-            className={cn(
-              'grid size-5.5 flex-none place-items-center rounded-full',
-              chosen
-                ? 'bg-primary text-primary-foreground'
-                : 'shadow-[inset_0_0_0_2px_var(--color-border)]',
-            )}
-          >
-            {chosen ? <Check className="size-3.5" strokeWidth={3} /> : null}
-          </span>
-        )}
+        {chosen ? (
+          <Check aria-hidden className="size-5.5 shrink-0 text-chosen-edge" strokeWidth={2.5} />
+        ) : null}
         {why}
       </>
     )
@@ -206,14 +182,13 @@ function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V
   return cn(
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
     ITEM[look],
-    look === 'segments' && SEGMENT[props.size ?? 'row'],
     look === 'chips' &&
       'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
     look === 'tiles' &&
       !props.tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
     look === 'tiles' && !props.tile && option.icon === undefined && 'justify-center',
-    look === 'cards' && (option.icon === undefined ? 'min-h-12 ps-4' : 'min-h-16 ps-2'),
+    look === 'swatches' && option.swatch,
   )
 }
 
@@ -227,7 +202,7 @@ function described(id: string, look: ChoiceLook, option: Option<OptionValue>): s
 }
 
 function itemName(look: ChoiceLook, option: Option<OptionValue>): string | undefined {
-  if (look === 'tiles') return optionName(option) ?? option.label
+  if (look === 'tiles' || look === 'swatches') return optionName(option) ?? option.label
   return (
     optionName(option) ??
     ((option.detail || option.face) && look === 'segments' ? option.label : undefined)
@@ -239,13 +214,7 @@ function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean)
   return cn(
     GROUP[look],
     look === 'segments' && segmentedGrid(props.options),
-    look === 'segments' && 'rounded-control',
-    look === 'chips' && 'flex-wrap',
     look === 'tiles' && props.columns !== undefined && COLUMNS[props.columns],
-    look === 'cards' &&
-      (props.options.every((option) => option.more === undefined)
-        ? 'grid grid-cols-[repeat(auto-fit,minmax(min(12rem,100%),1fr))]'
-        : 'flex flex-col'),
     look === 'rows' &&
       !flush &&
       'card overflow-hidden has-focus-visible:overflow-visible rows-line',
@@ -279,51 +248,17 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   return (
     <RadioGroup
       aria-label={props.label}
-      data-setting={props.field && props.field !== 'fold' ? undefined : props.setting}
+      data-setting={props.field ? undefined : props.setting}
       value={props.value}
       disabled={props.disabled ?? false}
       onValueChange={(next) => {
         const picked = props.options.find((option) => option.value === next)
         if (picked && picked.value !== props.value) props.onChange(picked.value)
       }}
-      className={cn(groupClass(props, flush), look === 'cards' && 'data-disabled:opacity-50')}
+      className={groupClass(props, flush)}
     >
-      {props.options.map((option, index) =>
-        look === 'cards' ? (
-          <Card key={String(option.value)} chosen={option.value === props.value} option={option}>
-            {radio(option, index)}
-          </Card>
-        ) : (
-          radio(option, index)
-        ),
-      )}
+      {props.options.map(radio)}
     </RadioGroup>
-  )
-}
-
-function Card<V extends OptionValue>({
-  chosen,
-  option,
-  children,
-}: {
-  chosen: boolean
-  option: Option<V>
-  children: ReactNode
-}) {
-  return (
-    <div
-      className={cn(
-        'overflow-hidden rounded-card',
-        chosen
-          ? 'bg-chosen ring-2 ring-chosen-edge [--color-border:color-mix(in_oklab,var(--color-chosen-edge)_30%,transparent)]'
-          : 'bg-card ring-1 ring-border',
-      )}
-    >
-      {children}
-      {(chosen || option.open) && option.more ? (
-        <div className="flex flex-col rows-line border-t border-border">{option.more}</div>
-      ) : null}
-    </div>
   )
 }
 
@@ -336,7 +271,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
     <div
       role="group"
       aria-label={props.label}
-      data-setting={props.field && props.field !== 'fold' ? undefined : props.setting}
+      data-setting={props.field ? undefined : props.setting}
       className={cn(groupClass({ ...props, look }, flush), look === 'chips' && 'gap-y-2')}
     >
       {props.options.map((option, index) => {
@@ -370,40 +305,24 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   )
 }
 
-function FoldedField({
-  label,
-  info,
-  children,
-}: {
-  label: string
-  info: ReactNode
-  children: ReactNode
-}) {
-  const [open, setOpen] = useState(true)
-  return (
-    <Group
-      level="section"
-      surface="bare"
-      title={label}
-      info={info}
-      fold={{ open, toggle: () => setOpen((was) => !was) }}
-    >
-      {children}
-    </Group>
-  )
-}
+const BESIDE_WHERE_IT_FITS =
+  'flex-row flex-wrap items-center gap-x-4 *:first:grow *:last:max-w-100 *:last:grow-999 *:last:basis-80'
 
 export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
+  const inRows = useRowSurface() !== 'page'
   const choice = props.multiple ? <ManyOf {...props} /> : <OneOf {...props} />
   if (!props.field) return choice
-  if (props.field === 'fold')
-    return (
-      <FoldedField label={props.label} info={props.info}>
-        {choice}
-      </FoldedField>
-    )
   return (
-    <Field label={props.label} info={props.info} layout={props.field} setting={props.setting}>
+    <Field
+      label={props.label}
+      info={props.info}
+      setting={props.setting}
+      className={
+        inRows && lookOf(props, props.multiple ? 'chips' : 'segments') === 'segments'
+          ? BESIDE_WHERE_IT_FITS
+          : ''
+      }
+    >
       {choice}
     </Field>
   )

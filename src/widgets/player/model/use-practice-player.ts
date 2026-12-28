@@ -117,6 +117,7 @@ export function usePracticePlayer(
   staves: PlayerStaves = NO_CHANGE,
   mine: readonly StaffId[] | null = null,
   onPlayedThrough?: () => void,
+  played: Performance = performance,
 ): PracticePlayer {
   useWakeLock()
   const settings = useSettingsStoreApi()
@@ -163,6 +164,7 @@ export function usePracticePlayer(
   const practice = usePractice(performance, {
     mode: view.mode,
     hands: practisedHand,
+    played,
     mine,
     tempo,
     ownTempo,

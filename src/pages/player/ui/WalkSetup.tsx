@@ -2,7 +2,7 @@ import { useChordSizeOptions, MusicPicker } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@piano/music'
-import { Choice, Field } from '@piano/ui'
+import { Choice } from '@piano/ui'
 import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { WalkChange } from '../model/walk-search'
@@ -26,14 +26,13 @@ export function WalkSetup({
         value={choice.root}
         onChange={(root) => onChange({ root: noteParam(root) })}
       />
-      <Field label={t('music:chordSize.label')}>
-        <Choice
-          label={t('music:chordSize.label')}
-          options={chordSizes}
-          value={choice.chordSize}
-          onChange={(chordSize) => onChange({ chordSize })}
-        />
-      </Field>
+      <Choice
+        field
+        label={t('music:chordSize.label')}
+        options={chordSizes}
+        value={choice.chordSize}
+        onChange={(chordSize) => onChange({ chordSize })}
+      />
     </>
   )
 }

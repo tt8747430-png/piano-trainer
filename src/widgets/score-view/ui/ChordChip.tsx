@@ -24,7 +24,7 @@ export function ChordChip({
       onClick={onGo}
       className={cn(
         'pointer-events-auto relative h-[1.5em] rounded-inner px-[0.4375em] text-[0.8125em] leading-none font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out before:absolute before:-inset-x-1.5 before:-inset-y-[0.25em]',
-        sounding ? 'bg-play text-play-foreground' : 'bg-muted reacts',
+        sounding ? 'bg-play text-ink' : 'bg-muted reacts',
       )}
     >
       <ChordSymbol symbol={symbol} />

@@ -3,7 +3,7 @@ import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { cn, matchesQuery, type Locale } from '@piano/ui/lib'
+import { keepFocus, cn, matchesQuery, type Locale } from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions } from './menus'
 
@@ -123,7 +123,7 @@ export function SlashMenu({
                 'flex min-h-11 items-center gap-3 rounded-control px-3 text-left text-sm reacts',
                 at === chosen && 'bg-muted',
               )}
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
               onClick={action.onSelect}
             >
               {Icon ? <Icon aria-hidden className="size-4 text-muted-foreground" /> : null}

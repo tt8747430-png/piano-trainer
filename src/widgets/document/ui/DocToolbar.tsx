@@ -20,7 +20,7 @@ export function DocToolbar({
 }) {
   const { t } = useTranslation('learn')
   return (
-    <Toolbar label={t('edit.doc.toolbar')} className="flex items-center gap-0.5">
+    <Toolbar label={t('edit.doc.toolbar')} className="gap-0.5">
       <InsertSheet editor={editor} locale={locale} />
       <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto overscroll-x-contain ps-1">
         <MarkTools editor={editor} />

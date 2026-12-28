@@ -102,7 +102,7 @@ function SongsToAdd({
     )
   return (
     <div className="flex flex-col gap-3">
-      <SearchBox surface="sheet" value={query} onChange={setQuery} label={t('all.search')} />
+      <SearchBox value={query} onChange={setQuery} label={t('all.search')} />
       <ReservedHeight held={q.trim() !== ''}>
         {songs.length > 0 ? (
           <Group list>

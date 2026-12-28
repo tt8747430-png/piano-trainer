@@ -55,8 +55,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
           <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
         )
       }
-      wide={!laptop}
-      wraps={laptop}
+      {...(laptop ? { className: 'button-wraps' } : { wide: true })}
     >
       {t(`journey.${word}`, { title })}
     </Button>

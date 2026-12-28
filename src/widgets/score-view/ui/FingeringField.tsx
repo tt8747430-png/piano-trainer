@@ -1,3 +1,4 @@
+import { keepFocus } from '@piano/ui/lib'
 import { Button } from '@piano/ui'
 import { ChevronLeft, ChevronRight, Minus } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
@@ -117,21 +118,21 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
               label={t('fingerSubstitution')}
               disabled={!/(^|[^-])[1-5]$/.test(text)}
               onClick={() => setText(`${text}-`)}
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
             />
             <Button
               tone="ghost"
               icon={ChevronLeft}
               label={t('back')}
               onClick={() => go(-1)}
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
             />
             <Button
               tone="ghost"
               icon={ChevronRight}
               label={t('on')}
               onClick={() => go(1)}
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
             />
           </>
         ) : undefined

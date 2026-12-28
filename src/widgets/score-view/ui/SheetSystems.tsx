@@ -80,6 +80,7 @@ export function SheetSystems({
   layout,
   headings,
   current,
+  ahead,
   clock,
   playing,
   loop,
@@ -116,6 +117,7 @@ export function SheetSystems({
   layout?: LayoutFormat | undefined
   headings: readonly string[]
   current: number
+  ahead?: (() => readonly number[]) | undefined
   clock?: (() => Tick | null) | null | undefined
   playing: boolean
   loop: BarRange | null
@@ -201,6 +203,7 @@ export function SheetSystems({
         chordSymbols={chordSymbols}
         tempos={tempos}
         current={here ? current : ELSEWHERE}
+        ahead={here ? ahead : undefined}
         clock={here ? clock : null}
         playing={here && playing}
         loop={loop}

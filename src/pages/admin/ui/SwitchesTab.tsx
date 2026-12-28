@@ -91,7 +91,6 @@ export function SwitchesTab() {
         loaded.kind === 'ready' && loaded.value.switches.length > 0 ? (
           <ActionMenu
             label={t('switches.new')}
-            shows="label"
             icon={Plus}
             actions={[{ key: 'new', label: t('switches.new'), onSelect: open }]}
           />

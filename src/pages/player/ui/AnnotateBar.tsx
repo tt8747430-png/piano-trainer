@@ -1,10 +1,10 @@
-import { BreathMarkIcon, MusicSign } from '@piano/ui/music'
+import { MusicSign } from '@piano/ui/music'
 import { Check, Circle, Eraser } from 'lucide-react'
 import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, Field, Toolbar, ToolSeparator, Button } from '@piano/ui'
+import { Choice, Field, Toolbar, ToolSeparator, Button, BreathMarkIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const

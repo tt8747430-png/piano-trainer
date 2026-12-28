@@ -1,16 +1,6 @@
 import { cn } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import {
-  Checkbox,
-  Choice,
-  ColourChoice,
-  PAINT,
-  PAINTS,
-  type Paint,
-  Picker,
-  Stepper,
-} from '@piano/ui'
-import { Slider } from '@piano/ui/primitives/slider'
+import { Checkbox, Choice, PAINT, PAINTS, type Paint, Picker, Slider, Stepper } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
@@ -19,7 +9,9 @@ type Hands = (typeof HANDS)[number]
 const FIRST: Hands = 'both'
 const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
+const percent = (value: number) => `${value}%`
 
+const PHRASES = [2, 4, 8, 16]
 export function Choices() {
   const { t } = useTranslation('design')
   const { t: common } = useTranslation('common')
@@ -32,7 +24,7 @@ export function Choices() {
             <Choice label={t('words.hands')} options={hands} value={value} onChange={set} />
           )}
         </Live>
-        {(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look) => (
+        {(['segments', 'chips', 'tiles', 'rows'] as const).map((look) => (
           <Live key={look} start={FIRST} wide title={t(`looks.${look}`)}>
             {(value, set) => (
               <Choice
@@ -58,29 +50,26 @@ export function Choices() {
             />
           )}
         </Live>
-        {(['under', 'beside', 'fold'] as const).map((field) => (
-          <Live key={field} start={FIRST} wide title={t(`looks.${field}`)}>
-            {(value, set) => (
-              <Choice
-                field={field}
-                label={t('words.hands')}
-                info={t('words.titleNote')}
-                options={hands}
-                value={value}
-                onChange={set}
-              />
-            )}
-          </Live>
-        ))}
-      </Specimen>
-      <Specimen name="ColourChoice">
-        <Live start={COLOUR} wide>
+        <Live start={FIRST} wide title={t('shows.withLabel')}>
           {(value, set) => (
-            <ColourChoice
+            <Choice
+              field
+              label={t('words.hands')}
+              info={t('words.titleNote')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={COLOUR} wide title={t('looks.swatches')}>
+          {(value, set) => (
+            <Choice
+              look="swatches"
               label={t('words.colour')}
               value={value}
               onChange={set}
-              colours={PAINTS.map((paint) => ({
+              options={PAINTS.map((paint) => ({
                 value: paint,
                 label: common(`style.paints.${paint}`),
                 swatch: cn(PAINT[paint].full, PAINT[paint].onFull),
@@ -122,7 +111,7 @@ export function Choices() {
         <Live start={FIRST} wide title={t('looks.list')}>
           {(value, set) => (
             <Picker
-              look="list"
+              look="open"
               label={t('words.hands')}
               options={hands}
               value={value}
@@ -159,15 +148,40 @@ export function Choices() {
         </Live>
       </Specimen>
       <Specimen name="Slider">
-        <Live start={70}>
+        <Live start={70} wide>
           {(value, set) => (
             <Slider
-              aria-label={t('words.volume')}
-              className="w-72"
+              label={t('words.volume')}
               value={value}
-              min={0}
-              max={100}
-              onValueChange={(next) => set(Number(next))}
+              step={5}
+              said={percent}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={80} wide title={t('shows.oneRow')}>
+          {(value, set) => (
+            <Slider
+              layout="beside"
+              label={t('words.volume')}
+              value={value}
+              step={5}
+              said={percent}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={90} wide title={t('shows.withEnds')}>
+          {(value, set) => (
+            <Slider
+              layout="beside"
+              label={t('words.tempo')}
+              value={value}
+              min={40}
+              max={200}
+              start={40}
+              end={200}
+              onChange={set}
             />
           )}
         </Live>
@@ -178,18 +192,22 @@ export function Choices() {
             <Stepper label={t('words.bars')} value={value} min={1} max={16} onChange={set} />
           )}
         </Live>
-        <Live start={96} title={t('shows.typed')}>
+        <Live start={60} title={t('shows.inWords')}>
           {(value, set) => (
             <Stepper
-              typed
-              label={t('words.tempo')}
+              label={t('words.volume')}
               value={value}
-              min={30}
-              max={240}
-              decrease={t('words.slower')}
-              increase={t('words.faster')}
+              min={0}
+              max={100}
+              step={10}
+              format={percent}
               onChange={set}
             />
+          )}
+        </Live>
+        <Live start={4} title={t('shows.fromList')}>
+          {(value, set) => (
+            <Stepper label={t('words.bars')} values={PHRASES} value={value} onChange={set} />
           )}
         </Live>
       </Specimen>

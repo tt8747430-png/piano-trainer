@@ -27,10 +27,12 @@ import {
   Stepper,
   Checkbox,
 } from '@piano/ui'
-import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
+import { Tabs } from '@base-ui/react/tabs'
+import { TabPanel } from './TabPanel'
+import { PlayerModeTabs } from './music/PlayerModeTabs'
 import { MusicPicker } from './music/pickers/MusicPicker'
 import { Switch } from '@piano/ui/primitives/switch'
-import { MixerSlider } from './music/MixerSlider'
+import { Slider } from './Slider'
 
 await localeReady
 
@@ -104,14 +106,7 @@ function FoldCase() {
 function ManyKeys({ picker = false }: { picker?: boolean }) {
   const [value, setValue] = useState<KeyName[]>(['g'])
   return picker ? (
-    <Picker<KeyName>
-      multiple
-      label="Keys"
-      none="None"
-      value={value}
-      onChange={setValue}
-      options={KEYS}
-    />
+    <Picker<KeyName> multiple label="Keys" value={value} onChange={setValue} options={KEYS} />
   ) : (
     <Choice look="chips" multiple label="Keys" value={value} onChange={setValue} options={KEYS} />
   )
@@ -120,7 +115,13 @@ function ManyKeys({ picker = false }: { picker?: boolean }) {
 function Volume() {
   const [value, setValue] = useState(80)
   return (
-    <MixerSlider kind="volume" label="Volume" setting="Piano" value={value} onChange={setValue} />
+    <Slider
+      label="Volume"
+      step={5}
+      said={(percent) => `${percent}%`}
+      value={value}
+      onChange={setValue}
+    />
   )
 }
 
@@ -144,7 +145,7 @@ function Places() {
       value={place}
       onValue={(next) => setPlace(next ?? place)}
       panel={
-        <RailPanel title={places.find(([key]) => key === place)?.[1]} onFold={() => {}}>
+        <RailPanel title={places.find(([key]) => key === place)?.[1]}>
           <p>The panel</p>
         </RailPanel>
       }
@@ -155,7 +156,7 @@ function Places() {
 function Modes({ waiting }: { waiting?: string }) {
   const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
   return (
-    <ModeScreen mode={mode}>
+    <Tabs.Root value={mode}>
       <div className="flex bg-inverse p-3">
         <PlayerModeTabs
           mode={mode}
@@ -164,10 +165,10 @@ function Modes({ waiting }: { waiting?: string }) {
           onEdit={() => setMode('edit')}
         />
       </div>
-      <ModePanel mode={mode}>
+      <TabPanel value={mode}>
         <p>The score</p>
-      </ModePanel>
-    </ModeScreen>
+      </TabPanel>
+    </Tabs.Root>
   )
 }
 
@@ -260,7 +261,7 @@ const CASES: readonly Case[] = [
       <Chosen>
         {(value, set) => (
           <Picker
-            look="list"
+            look="open"
             label="Key"
             groups={[
               { label: 'Sharps', options: KEYS.slice(0, 3) },
@@ -283,7 +284,7 @@ const CASES: readonly Case[] = [
       return byRole('listbox')(container)
     },
   },
-  ...(['segments', 'chips', 'tiles', 'cards', 'rows'] as const).map((look): Case => ({
+  ...(['segments', 'chips', 'tiles', 'swatches', 'rows'] as const).map((look): Case => ({
     name: `the choice as ${look}`,
     pattern: 'radio-group',
     ui: (
@@ -302,13 +303,12 @@ const CASES: readonly Case[] = [
     root: byRole('radiogroup'),
   })),
   {
-    name: 'the dense choice with one option disabled and why',
+    name: 'the choice with one option disabled and why',
     pattern: 'radio-group',
     ui: (
       <Chosen>
         {(value, set) => (
           <Choice
-            size="dense"
             label="Key"
             value={value}
             onChange={set}
@@ -329,7 +329,7 @@ const CASES: readonly Case[] = [
         <Chosen>
           {(value, set) => (
             <Choice
-              field="under"
+              field
               setting="practice.key"
               info="The key each round starts in."
               label="Key"
@@ -670,7 +670,6 @@ function Tempo() {
   const [value, setValue] = useState(90)
   return (
     <Stepper
-      typed
       label="Tempo"
       value={value}
       min={40}

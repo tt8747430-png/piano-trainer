@@ -1,5 +1,5 @@
 import { sentenceStart } from './sentence-start'
-import { formatLocale } from './format-locale'
+import { formatLocale } from '@piano/ui/lib'
 const DAY = 86_400_000
 
 const formats = new Map<string, Intl.DateTimeFormat>()

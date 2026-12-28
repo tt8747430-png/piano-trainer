@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
-import { Group, Row, Sheet, SheetContent } from '@piano/ui'
+import { Group, Row, Sheet } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
 
 export function GroupShared({
@@ -87,25 +87,28 @@ function ChoosePlaylistSheet({
   const { playlists } = useLibraryLayout()
   const nameOf = usePlaylistName()
   return (
-    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('groups.choosePlaylist')}>
-        {playlists.length === 0 ? (
-          <p className="text-pretty text-muted-foreground">{t('groups.noPlaylists')}</p>
-        ) : (
-          <Group>
-            {playlists.map((playlist) => (
-              <Row
-                key={playlist.id}
-                icon={COVER_PICTURE_ICONS[playlist.look.picture]}
-                paint={playlist.look.paint}
-                title={nameOf(playlist)}
-                detail={t('playlist.songCount', { count: playlist.items.length })}
-                onClick={() => onChoose(playlist)}
-              />
-            ))}
-          </Group>
-        )}
-      </SheetContent>
+    <Sheet
+      laptop="popover"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('groups.choosePlaylist')}
+    >
+      {playlists.length === 0 ? (
+        <p className="text-pretty text-muted-foreground">{t('groups.noPlaylists')}</p>
+      ) : (
+        <Group>
+          {playlists.map((playlist) => (
+            <Row
+              key={playlist.id}
+              icon={COVER_PICTURE_ICONS[playlist.look.picture]}
+              paint={playlist.look.paint}
+              title={nameOf(playlist)}
+              detail={t('playlist.songCount', { count: playlist.items.length })}
+              onClick={() => onChoose(playlist)}
+            />
+          ))}
+        </Group>
+      )}
     </Sheet>
   )
 }

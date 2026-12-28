@@ -8,14 +8,3 @@ export const soundingFrom = (
   notes: readonly Pick<PerformanceNote, 'startTick' | 'durationTicks'>[],
   from: Tick,
 ): Tick => (notes.some((n) => n.startTick + n.durationTicks > from) ? from : 0)
-
-export function writtenTicks(
-  performance: Performance,
-  starts: readonly Tick[],
-): (tick: Tick) => Tick {
-  return (tick) => {
-    const bar = performance.bars.findLast((each) => each.startTick <= tick)
-    if (!bar || bar.written === undefined) return tick
-    return (starts[bar.written] ?? bar.startTick) + tick - bar.startTick
-  }
-}

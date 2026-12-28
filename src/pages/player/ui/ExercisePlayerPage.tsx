@@ -13,7 +13,7 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { Choice, Field, Button } from '@piano/ui'
+import { Choice, Button } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
@@ -154,30 +154,28 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               onChange={changeSetup}
             />
           ) : (
-            <Field label={tp('exercisePage.hands')}>
-              <Choice
-                options={paintedHands}
-                label={tp('exercisePage.hands')}
-                value={view.hands}
-                onChange={player.setHands}
-              />
-            </Field>
+            <Choice
+              field
+              options={paintedHands}
+              label={tp('exercisePage.hands')}
+              value={view.hands}
+              onChange={player.setHands}
+            />
           )}
           {exercise.options.oneKey ? null : (
-            <Field label={tp('exercisePage.order')}>
-              <Choice
-                label={tp('exercisePage.order')}
-                value={search.order ?? 'fifths'}
-                options={(['fifths', 'chromatic'] as const).map((each) => ({
-                  value: each,
-                  label: tp(`exercisePage.orders.${each}`),
-                }))}
-                onChange={(each) => {
-                  setFirstKey(choice.root)
-                  setSearch({ order: each === 'chromatic' ? each : undefined })
-                }}
-              />
-            </Field>
+            <Choice
+              field
+              label={tp('exercisePage.order')}
+              value={search.order ?? 'fifths'}
+              options={(['fifths', 'chromatic'] as const).map((each) => ({
+                value: each,
+                label: tp(`exercisePage.orders.${each}`),
+              }))}
+              onChange={(each) => {
+                setFirstKey(choice.root)
+                setSearch({ order: each === 'chromatic' ? each : undefined })
+              }}
+            />
           )}
         </>
       }

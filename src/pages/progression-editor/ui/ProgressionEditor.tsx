@@ -65,18 +65,17 @@ function ProgressionDocument({
           })
         }
       />
-      <Field label={t('progressions.edit.style')}>
-        <Choice
-          look="chips"
-          label={t('progressions.edit.style')}
-          value={progression.style}
-          options={progressionStyles().map(({ key, name }) => ({
-            value: key,
-            label: localText(name, shown),
-          }))}
-          onChange={(style) => change({ ...progression, style })}
-        />
-      </Field>
+      <Choice
+        field
+        look="chips"
+        label={t('progressions.edit.style')}
+        value={progression.style}
+        options={progressionStyles().map(({ key, name }) => ({
+          value: key,
+          label: localText(name, shown),
+        }))}
+        onChange={(style) => change({ ...progression, style })}
+      />
       <Group title={t('progressions.edit.lines')} info={t('progressions.edit.linesInfo')}>
         <LineRow
           label={t('progressions.edit.major')}

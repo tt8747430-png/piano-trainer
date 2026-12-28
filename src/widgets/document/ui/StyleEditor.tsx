@@ -12,7 +12,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { Choice, ColourChoice } from '@piano/ui'
+import { Choice } from '@piano/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),
@@ -208,18 +208,20 @@ function ColourRow({
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{label}</h3>
-      <ColourChoice
-        label={label}
-        value={STYLE_PAINTS.find((paint) => paint === value) ?? null}
-        colours={STYLE_PAINTS.map((paint) => ({
-          value: paint,
-          label: t(`style.paints.${paint}`),
-          swatch: swatches[paint],
-        }))}
-        onChange={onChange}
-      >
+      <div className="flex flex-wrap items-center gap-2">
+        <Choice
+          look="swatches"
+          label={label}
+          value={STYLE_PAINTS.find((paint) => paint === value) ?? null}
+          options={STYLE_PAINTS.map((paint) => ({
+            value: paint,
+            label: t(`style.paints.${paint}`),
+            swatch: swatches[paint],
+          }))}
+          onChange={onChange}
+        />
         <label
-          className="relative grid size-11 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
+          className="relative grid size-12 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
           title={t('style.custom')}
           style={custom ? { backgroundColor: value } : undefined}
         >
@@ -244,7 +246,7 @@ function ColourRow({
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
-      </ColourChoice>
+      </div>
     </div>
   )
 }

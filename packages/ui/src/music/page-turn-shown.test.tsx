@@ -1,3 +1,4 @@
+import '@/styles/index.css'
 import { useRef } from 'react'
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
@@ -53,6 +54,25 @@ it('shows the next line while the last one plays, then turns to it where it stoo
   turner?.open(fourth)
   expect(fourth.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
   await expect.poll(() => layer?.hidden, { timeout: 3000 }).toBe(true)
+})
+
+it('shows the line a repeat goes back to at the bottom while the top line plays', async () => {
+  const screen = await render(<Sheet />)
+  const view = screen.getByTestId('view').element()
+  const [, second, , , , sixth] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
+  const slip = elementIn(view, '[data-slot="page-turn"] > div', HTMLElement)
+  if (!second || !sixth || !slip) throw new Error('no lines')
+  await expect.poll(() => turner).not.toBeNull()
+  view.scrollTop = 488
+
+  turner?.prepare(sixth, second)
+  expect(slip.textContent).toBe('Line 2')
+  await expect
+    .poll(() => view.getBoundingClientRect().bottom - slip.getBoundingClientRect().bottom)
+    .toBe(0)
+
+  turner?.open(second)
+  expect(second.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
 })
 
 it('scrolls the line being played to the top, with no page turn, when that is chosen', async () => {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { PieceInversionChoice } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
 import { isInversion } from '@piano/music'
-import { Choice, Field } from '@piano/ui'
+import { Choice } from '@piano/ui'
 
 export function DiagramInversionField({
   chord,
@@ -23,16 +23,16 @@ export function DiagramInversionField({
         : t('chordSheet.offKeys'),
   )
   return (
-    <Field label={t('inversion.label')} info={t('chordSheet.inversionInfo')}>
-      <Choice
-        label={t('inversion.label')}
-        options={options}
-        value={free?.drawn ?? null}
-        onChange={(inversion) => {
-          if (free && isInversion(inversion))
-            choose(chord.symbol, { chosen: inversion, folded: free.folded })
-        }}
-      />
-    </Field>
+    <Choice
+      field
+      info={t('chordSheet.inversionInfo')}
+      label={t('inversion.label')}
+      options={options}
+      value={free?.drawn ?? null}
+      onChange={(inversion) => {
+        if (free && isInversion(inversion))
+          choose(chord.symbol, { chosen: inversion, folded: free.folded })
+      }}
+    />
   )
 }

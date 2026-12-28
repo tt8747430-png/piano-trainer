@@ -40,7 +40,7 @@ import {
   useProgressionMaking,
 } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { Piano, PianoBarButton } from '@/features/playback'
+import { MidiSettings, Piano, PianoBarButton } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
@@ -130,8 +130,6 @@ import {
   sayWhile,
   useDragWords,
   Sheet,
-  SheetContent,
-  SheetTrigger,
   Button,
 } from '@piano/ui'
 import { PLAYER_KEYS } from '../model/player-keys'
@@ -160,7 +158,6 @@ import {
   ChartBody,
   FollowRow,
   KeyBody,
-  MidiBody,
   PlaybackBody,
   StyleRows,
   TempoBody,
@@ -712,14 +709,12 @@ export function ChordPlayer({
     {
       key: 'new',
       group: 'sheets',
-      unnamed: true,
       label: t('chordPlayer.sheets.new'),
       onSelect: onNew,
     },
     {
       key: 'all',
       group: 'sheets',
-      unnamed: true,
       label: t('chordPlayer.sheets.all'),
       onSelect: () => setLibrary(true),
     },
@@ -733,14 +728,12 @@ export function ChordPlayer({
     {
       key: 'share',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.shareMenu'),
       onSelect: onShare,
     },
     {
       key: 'export',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.exportMenu.label'),
       hidden: !hasChords,
       items: [
@@ -756,7 +749,6 @@ export function ChordPlayer({
     {
       key: 'print',
       group: 'file',
-      unnamed: true,
       label: t('player:print'),
       hidden: !hasChords,
       onSelect: () => setPrinting(true),
@@ -764,21 +756,18 @@ export function ChordPlayer({
     {
       key: 'import-chart',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.import.action'),
       onSelect: pickChart,
     },
     {
       key: 'randomize',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.randomize'),
       onSelect: randomize,
     },
     {
       key: 'to-progressions',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.toProgressions'),
       hidden: numerals === null,
       onSelect: toProgressions,
@@ -786,7 +775,6 @@ export function ChordPlayer({
     {
       key: 'progressions',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.inProgressions'),
       hidden: numerals === null,
       onSelect: inProgressions,
@@ -795,7 +783,6 @@ export function ChordPlayer({
   const saveAsAct: MenuAction = {
     key: 'save-as',
     group: 'save-as',
-    unnamed: true,
     label: t('chordPlayer.saveAs'),
     hidden: sheetId !== undefined,
     onSelect: onSaveAs,
@@ -805,7 +792,6 @@ export function ChordPlayer({
       key: 'save-draft',
       label: t('chordPlayer.draft.save'),
       group: 'draft',
-      unnamed: true,
       hidden:
         !hand.draft || sheetId === undefined || (link !== null && !link.mine && !link.canEdit),
       onSelect: () => {
@@ -892,10 +878,7 @@ export function ChordPlayer({
             onValue={(next) => onPanel(next ?? 'none')}
             panel={
               panel === 'none' ? null : (
-                <RailPanel
-                  title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}
-                  onFold={() => onPanel('none')}
-                >
+                <RailPanel title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}>
                   {panel === 'chords' ? (
                     <KeyChords chords={tiles} onAdd={addKeyChord} />
                   ) : panel === 'styles' ? (
@@ -939,7 +922,6 @@ export function ChordPlayer({
                       </span>
                     </button>
                   }
-                  wide
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
                 <span
@@ -1087,22 +1069,24 @@ export function ChordPlayer({
           transport={{
             playback: { ...transport, keys: { play: { key: ' ' } } },
             options: (
-              <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
-                <SheetTrigger
-                  render={
-                    <Button
-                      icon={Volume2}
-                      label={t('common:playbackOptions')}
-                      aria-haspopup="dialog"
-                    />
-                  }
-                />
-                <SheetContent title={t('common:playbackOptions')}>
-                  <div className="flex flex-col gap-6">
-                    <PlaybackBody hand={hand} />
-                    <AudioBody hand={hand} style={style} />
-                  </div>
-                </SheetContent>
+              <Sheet
+                laptop="popover"
+                width="w-80"
+                align="start"
+                {...pop('options')}
+                title={t('common:playbackOptions')}
+                button={
+                  <Button
+                    icon={Volume2}
+                    label={t('common:playbackOptions')}
+                    aria-haspopup="dialog"
+                  />
+                }
+              >
+                <div className="flex flex-col gap-6">
+                  <PlaybackBody hand={hand} />
+                  <AudioBody hand={hand} style={style} />
+                </div>
               </Sheet>
             ),
             metronome: {
@@ -1113,82 +1097,90 @@ export function ChordPlayer({
             more: (
               <>
                 {' '}
-                <Sheet laptop="popover" width="w-80" align="start" {...pop('key')}>
-                  <SheetTrigger
-                    render={
-                      <Button
-                        label={t('common:pickedValue', {
-                          value: keyName(shown.key),
-                          label: t('chordPlayer.playback.key'),
-                        })}
-                        title={t('chordPlayer.playback.key')}
-                        aria-haspopup="dialog"
-                      >
-                        {keyName(shown.key)}
-                        <ChevronDown aria-hidden className="size-4" />
-                      </Button>
-                    }
-                  />
-                  <SheetContent title={t('chordPlayer.playback.key')}>
-                    <KeyBody hand={hand} />
-                  </SheetContent>
+                <Sheet
+                  laptop="popover"
+                  width="w-80"
+                  align="start"
+                  {...pop('key')}
+                  title={t('chordPlayer.playback.key')}
+                  button={
+                    <Button
+                      label={t('common:pickedValue', {
+                        value: keyName(shown.key),
+                        label: t('chordPlayer.playback.key'),
+                      })}
+                      title={t('chordPlayer.playback.key')}
+                      aria-haspopup="dialog"
+                    >
+                      {keyName(shown.key)}
+                      <ChevronDown aria-hidden className="size-4" />
+                    </Button>
+                  }
+                >
+                  <KeyBody hand={hand} />
                 </Sheet>
-                <Sheet laptop="popover" width="w-80" align="start" {...pop('tempo')}>
-                  <SheetTrigger
-                    render={
-                      <Button
-                        label={t('common:pickedValue', {
-                          value: t('chordPlayer.bpm', { count: tempo }),
-                          label: t('chordPlayer.tempo'),
-                        })}
-                        title={t('chordPlayer.tempo')}
-                        aria-haspopup="dialog"
-                      >
-                        {t('chordPlayer.bpm', { count: tempo })}
-                        <ChevronDown aria-hidden className="size-4" />
-                      </Button>
-                    }
-                  />
-                  <SheetContent title={t('chordPlayer.tempo')}>
-                    <TempoBody hand={hand} />
-                  </SheetContent>
+                <Sheet
+                  laptop="popover"
+                  width="w-80"
+                  align="start"
+                  {...pop('tempo')}
+                  title={t('chordPlayer.tempo')}
+                  button={
+                    <Button
+                      label={t('common:pickedValue', {
+                        value: t('chordPlayer.bpm', { count: tempo }),
+                        label: t('chordPlayer.tempo'),
+                      })}
+                      title={t('chordPlayer.tempo')}
+                      aria-haspopup="dialog"
+                    >
+                      {t('chordPlayer.bpm', { count: tempo })}
+                      <ChevronDown aria-hidden className="size-4" />
+                    </Button>
+                  }
+                >
+                  <TempoBody hand={hand} />
                 </Sheet>
-                <Sheet laptop="popover" width="w-80" align="start" {...pop('style')}>
-                  <SheetTrigger
-                    render={
-                      <Button
-                        label={t('common:pickedValue', {
-                          value: styleName,
-                          label: t('chordPlayer.style'),
-                        })}
-                        title={t('chordPlayer.style')}
-                        aria-haspopup="dialog"
-                      >
-                        {styleName}
-                        <ChevronDown aria-hidden className="size-4" />
-                      </Button>
-                    }
+                <Sheet
+                  laptop="popover"
+                  width="w-80"
+                  align="start"
+                  {...pop('style')}
+                  title={t('chordPlayer.style')}
+                  button={
+                    <Button
+                      label={t('common:pickedValue', {
+                        value: styleName,
+                        label: t('chordPlayer.style'),
+                      })}
+                      title={t('chordPlayer.style')}
+                      aria-haspopup="dialog"
+                    >
+                      {styleName}
+                      <ChevronDown aria-hidden className="size-4" />
+                    </Button>
+                  }
+                >
+                  <StyleRows
+                    book={book}
+                    value={style.id}
+                    onChoose={(chosen) => {
+                      setPopped(null)
+                      chooseStyle(chosen)
+                    }}
                   />
-                  <SheetContent title={t('chordPlayer.style')}>
-                    <StyleRows
-                      book={book}
-                      value={style.id}
-                      onChoose={(chosen) => {
-                        setPopped(null)
-                        chooseStyle(chosen)
-                      }}
-                    />
-                  </SheetContent>
                 </Sheet>
-                <Sheet laptop="popover" width="w-90" align="start" {...pop('midi')}>
-                  <SheetTrigger
-                    render={
-                      <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
-                    }
-                  />
-                  <SheetContent title={t('chordPlayer.settings.midi')}>
-                    <MidiBody surface="band" />
-                  </SheetContent>
+                <Sheet
+                  laptop="popover"
+                  width="w-90"
+                  align="start"
+                  {...pop('midi')}
+                  title={t('chordPlayer.settings.midi')}
+                  button={
+                    <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
+                  }
+                >
+                  <MidiSettings />
                 </Sheet>
               </>
             ),
@@ -1258,7 +1250,12 @@ export function ChordPlayer({
                 </div>
               ),
               chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
-              midi: <MidiBody follow />,
+              midi: (
+                <>
+                  <MidiSettings />
+                  <FollowRow />
+                </>
+              ),
               export: (
                 <Group label={t('chordPlayer.exportMenu.label')}>
                   {(

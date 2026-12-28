@@ -1,5 +1,5 @@
 import type { CoverPicture } from './cover-look'
-import { KeysIcon } from '../icons/KeysIcon'
+import { KeysIcon } from '../icons'
 import {
   BookOpen,
   Church,

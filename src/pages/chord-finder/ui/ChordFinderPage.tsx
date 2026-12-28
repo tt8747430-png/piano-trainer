@@ -1,13 +1,4 @@
-import {
-  Button,
-  Group,
-  PlayButton,
-  Row,
-  ScreenHeader,
-  Sheet,
-  SheetContent,
-  Toolbar,
-} from '@piano/ui'
+import { Button, Group, PlayButton, Row, ScreenHeader, Sheet, Toolbar } from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { MusicPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -149,7 +140,11 @@ export function ChordFinderPage() {
           <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
             {TRY.map(([name, chord]) => (
               <li key={name} className="max-w-full">
-                <Button tone="quiet" wraps onClick={() => change({ keys: chord })}>
+                <Button
+                  tone="quiet"
+                  className="button-wraps"
+                  onClick={() => change({ keys: chord })}
+                >
                   {t(`practice:chordFinder.try.${name}`)}
                 </Button>
               </li>
@@ -188,16 +183,22 @@ export function ChordFinderPage() {
         ) : null}
       </div>
       {reading ? (
-        <Sheet laptop="popover" open={keysOpen} onOpenChange={setKeysOpen}>
-          <SheetContent title={t('practice:chordFinder.inKeys')}>
-            <ChordKeys found={reading} />
-          </SheetContent>
+        <Sheet
+          laptop="popover"
+          open={keysOpen}
+          onOpenChange={setKeysOpen}
+          title={t('practice:chordFinder.inKeys')}
+        >
+          <ChordKeys found={reading} />
         </Sheet>
       ) : null}
-      <Sheet laptop="popover" open={scalesOpen} onOpenChange={setScalesOpen}>
-        <SheetContent title={t('practice:chordFinder.inScales')}>
-          <FinderScales scales={scales} />
-        </SheetContent>
+      <Sheet
+        laptop="popover"
+        open={scalesOpen}
+        onOpenChange={setScalesOpen}
+        title={t('practice:chordFinder.inScales')}
+      >
+        <FinderScales scales={scales} />
       </Sheet>
       {keys.length > 0 ? (
         <Toolbar at="page" label={t('practice:pages.chordFinder')}>

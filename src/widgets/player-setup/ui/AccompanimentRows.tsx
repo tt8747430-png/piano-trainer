@@ -24,7 +24,7 @@ export function AccompanimentRows() {
   const follows = followsInversion(patterns, figures, fit.chart)
   const own = figures.lh !== null || figures.rh !== null
   return (
-    <Group surface="panel" label={t('player:accompaniment')}>
+    <Group label={t('player:accompaniment')}>
       <Row
         as="select"
         title={t('pattern')}

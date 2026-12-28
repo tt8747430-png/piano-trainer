@@ -182,7 +182,6 @@ export function VoicingsPage() {
               {selectOn ? null : (
                 <ActionMenu
                   label={t('voicings.new')}
-                  shows="label"
                   icon={Plus}
                   actions={[
                     {

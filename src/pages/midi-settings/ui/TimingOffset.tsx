@@ -1,5 +1,5 @@
 import { TriangleAlert } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setLatency, useMidiDevices } from '@/features/playback'
@@ -36,7 +36,6 @@ export function TimingOffset() {
   const ms = useMs()
   const name = useKeyboardName()
   const [open, setOpen] = useState(false)
-  const card = useRef<HTMLDivElement>(null)
   const calibrating = useCalibration(open)
   const { result, taps } = calibrating
   const device = calibrating.device ?? current
@@ -65,19 +64,13 @@ export function TimingOffset() {
         open={open}
         onOpenChange={setOpen}
         title={title}
-        initialFocus={() => card.current ?? true}
         submit={{
           label: t('midiSettings.timing.save'),
           disabled: result === null,
           onSubmit: save,
         }}
       >
-        <div
-          ref={card}
-          role="status"
-          tabIndex={-1}
-          className="card flex flex-col items-center gap-3 px-4 py-6 text-center outline-none"
-        >
+        <div role="status" className="card flex flex-col items-center gap-3 px-4 py-6 text-center">
           <span className="text-sm text-muted-foreground">{name(device)}</span>
           {result ? (
             <>

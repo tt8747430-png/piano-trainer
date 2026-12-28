@@ -1,10 +1,9 @@
+import { Tabs } from '@base-ui/react/tabs'
 import {
   CanvasHand,
   type CanvasZoom,
   CanvasZoomHost,
   FollowPlayheadContext,
-  ModePanel,
-  ModeScreen,
   ScoreCornerTools,
   SheetToolsContext,
 } from '@piano/ui/music'
@@ -40,7 +39,7 @@ import {
   AREA_HOOK,
   PanelMemoryContext,
   Sheet,
-  SheetContent,
+  TabPanel,
   Toolbar,
   ToolSeparator,
   Button,
@@ -106,6 +105,25 @@ const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
 
 const STATUS_ROOM = { block: '--over-screen-footer' }
+
+const EDIT_BAR = {
+  row: 'z-under-dock bg-card px-3 small-phone:px-0',
+  inBar:
+    'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none',
+} as const
+
+function PhoneEditBar({ className }: { className: string }) {
+  const { t } = useTranslation('editor')
+  return (
+    <Toolbar
+      label={t('editActions')}
+      className={cn('relative h-14 shrink-0 justify-between', className)}
+    >
+      <EditActions />
+      <SheetLayoutKey className={PHONE_ACTION} />
+    </Toolbar>
+  )
+}
 
 export function ScoreEditor({
   target,
@@ -176,7 +194,7 @@ function EditorScreen({
     <PropertiesZone
       place={place}
       onPlace={(next) => views.setState({ propertiesPlace: next })}
-      onClose={() => setSearch({ properties: undefined })}
+      onOpen={(open) => setSearch({ properties: open || undefined })}
     />
   ) : null
   const [exporting, setExporting] = useState(false)
@@ -254,7 +272,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
-        <ModeScreen mode="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <Tabs.Root value="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
             <div {...AREA_HOOK.on('bar')} className="z-20">
               <ScoreBar
@@ -264,7 +282,7 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActions phone layout={<SheetLayoutKey className={PHONE_ACTION} />} />
+                  <PhoneEditBar className={EDIT_BAR.row} />
                 </div>
               )}
             </div>
@@ -277,15 +295,11 @@ function EditorScreen({
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
-                <EditActions
-                  phone
-                  inBar={sideways}
-                  layout={<SheetLayoutKey className={PHONE_ACTION} />}
-                />
+                <PhoneEditBar className={EDIT_BAR[sideways ? 'inBar' : 'row']} />
               ) : chords ? (
                 <Toolbar
                   label={t('editor:editActions')}
-                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
+                  className="h-14 shrink-0 justify-end gap-2 bg-muted px-6 line-b"
                 >
                   <EditActions />
                 </Toolbar>
@@ -304,7 +318,7 @@ function EditorScreen({
               <div ref={setStatusBar}>
                 <Toolbar
                   label={t('editor:statusBar')}
-                  className="-mx-gutter flex h-12 items-center gap-1 bg-card px-3 line-t"
+                  className="-mx-gutter h-12 gap-1 bg-card px-3 line-t"
                 >
                   <GridMenu />
                   <ToolSeparator />
@@ -334,8 +348,8 @@ function EditorScreen({
               <CaretLine />
             ) : null}
           </PlayerArea>
-          <ModePanel
-            mode="edit"
+          <TabPanel
+            value="edit"
             {...AREA_HOOK.on('work')}
             className={
               rail
@@ -428,9 +442,9 @@ function EditorScreen({
               />
             )}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
-          </ModePanel>
+          </TabPanel>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
-        </ModeScreen>
+        </Tabs.Root>
       </CanvasZoomHost>
       <FieldDocked value={typing}>
         <OpenField anchor={typing ? docked : anchor} />
@@ -444,10 +458,9 @@ function EditorScreen({
           onOpenChange={(open) => {
             if (!open) setSearch({ properties: undefined })
           }}
+          title={t('editor:properties.label')}
         >
-          <SheetContent title={t('editor:properties.label')}>
-            <PropertiesPanel />
-          </SheetContent>
+          <PropertiesPanel />
         </Sheet>
       )}
       {draft?.versions}

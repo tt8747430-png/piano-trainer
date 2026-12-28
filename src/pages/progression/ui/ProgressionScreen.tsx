@@ -1,23 +1,64 @@
-import { PianoButton } from '@/features/playback'
-import { sayUndo, ScreenHeader, ActionMenu, Button, Sheet, FavouriteButton } from '@piano/ui'
+import {
+  Piano,
+  PianoButton,
+  firstChordShown,
+  progressionRow,
+  useShownKeys,
+} from '@/features/playback'
+import {
+  ActionMenu,
+  Button,
+  FavouriteButton,
+  Group,
+  Row,
+  ScreenHeader,
+  Sheet,
+  sayUndo,
+} from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { BookmarkPlus, PencilLine, Trash2, Settings } from 'lucide-react'
+import { BookmarkPlus, PencilLine, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  progressionStyleName,
-  useProgressionEditing,
   type Progression,
   type ProgressionEditing,
+  progressionStyleName,
+  useProgressionEditing,
 } from '@/entities/progression-library'
 import { usePracticeFavourites } from '@/features/manage-items'
-import { localText } from '@/shared/i18n'
+import { localText, useScaleName } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { SaveProgressionSheet, type ProgressionsView } from '@/widgets/progression'
-import { ProgressionExplorer } from './ProgressionExplorer'
+import {
+  ProgressionPractice,
+  type ProgressionsView,
+  SaveProgressionSheet,
+  changedView,
+  playedNumerals,
+  playerSearch,
+  rowPosition,
+} from '@/widgets/progression'
 import { ProgressionDisplaySettings } from './ProgressionDisplaySettings'
+import { MusicPicker, ProgressionField } from '@piano/ui/music'
+import { selectProgressions, useSettings } from '@/entities/settings'
+import {
+  CHORD_SIZES,
+  LEAD_INS,
+  keyFromParam,
+  keyParam,
+  keysAround,
+  modeKey,
+  numeralChord,
+  numeralGrows,
+  printedSymbol,
+} from '@piano/music'
+import { ProgressionBetween } from './ProgressionBetween'
+import { ProgressionReading } from './ProgressionReading'
+import { ProgressionSongs } from './ProgressionSongs'
+import { ProgressionMusic } from './ProgressionMusic'
+
+const PROGRESSION_KEYS = keysAround(48, [0, 24], [12, 36])
 
 type ShownProgression =
   | { readonly kind: 'progression'; readonly progression: Progression }
@@ -34,7 +75,7 @@ export function ProgressionScreen({
   view: ProgressionsView
   onChange: (view: ProgressionsView) => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'music'])
   const locale = useLocale()
   const { account } = useAccount()
   const favourites = usePracticeFavourites('progressions')
@@ -57,6 +98,16 @@ export function ProgressionScreen({
       sayUndo(t('progressions.personal.deleted', { name: title }), removing.remove(id))
     })
   }
+  const typed = shown.kind === 'line' || editing !== undefined
+  const scaleName = useScaleName()
+  const settings = useSettings(selectProgressions)
+  const key = keyFromParam(view.key)
+  const played = playedNumerals(view)
+  const change = (next: Partial<ProgressionsView>) => onChange(changedView(view, next))
+  const row = progressionRow(played, key, view.size, { mode: view.mode, names: settings.names })
+  const context = `${view.key} ${view.p} ${view.mode} ${view.size} ${settings.voicing} ${settings.inversion} ${view.lead}`
+  const [keys, setKeys] = useShownKeys(context, firstChordShown(row, rowPosition(settings)))
+  const lead = view.lead ?? 'none'
   const tools = (
     <>
       {listed ? null : (
@@ -122,21 +173,101 @@ export function ProgressionScreen({
           ) : null
         }
       />
-      <ProgressionExplorer
-        view={view}
-        onChange={onChange}
-        typed={shown.kind === 'line' || editing !== undefined}
-        name={title}
-        favourite={
-          listed ? (
-            <FavouriteButton
-              onToggle={() => favourites.toggle(listed.id)}
-              on={favourites.list.includes(listed.id)}
+      <div className="flex flex-col gap-4 lg:gap-7">
+        <Piano {...keys} place="page" range={PROGRESSION_KEYS} />
+        <div className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center gap-2">
+                  <h2 className="subject-title">{title}</h2>
+                  {listed ? <FavouriteButton {...favourites.of(listed.id)} /> : null}
+                </div>
+                {about ? (
+                  <p className="ms-0.5 text-sm/[normal] text-pretty text-muted-foreground">
+                    {about}
+                  </p>
+                ) : null}
+              </div>
+              {view.mode ? (
+                <p className="text-lg font-semibold">
+                  {printedSymbol(scaleName(key.tonic, view.mode))}
+                </p>
+              ) : null}
+              <MusicPicker
+                picks="key"
+                value={key}
+                onChange={(next) => change({ key: keyParam(next) })}
+                className="self-start"
+              />
+            </div>
+            {typed ? (
+              <div className="grid-fields gap-x-10 gap-y-5">
+                <ProgressionField
+                  progression={view.p}
+                  musicKey={key}
+                  inMode={view.mode !== undefined}
+                  onChange={(p, read) => change({ p, key: keyParam(read) })}
+                />
+                <ProgressionReading view={view} onChange={change} />
+              </div>
+            ) : null}
+            <ProgressionMusic
+              key={context}
+              chords={row}
+              musicKey={view.mode ? modeKey(key.tonic, view.mode) : key}
+              position={rowPosition(settings)}
+              onShow={setKeys}
+              menu={{
+                label: t('practice:progressions.plays'),
+                actions: [
+                  ...(played.some(numeralGrows)
+                    ? CHORD_SIZES.map((size) => ({
+                        key: size,
+                        heading: t('practice:progressions.chords'),
+                        label: t(`music:chordSize.${size}`),
+                        checked: view.size === size,
+                        onSelect: () => change({ size }),
+                      }))
+                    : []),
+                  ...(['none', ...LEAD_INS] as const).map((each) => ({
+                    key: `lead-${each}`,
+                    heading: t('practice:progressions.lead.label'),
+                    label: t(`practice:progressions.lead.${each}`),
+                    checked: lead === each,
+                    onSelect: () => change({ lead: each === 'none' ? undefined : each }),
+                  })),
+                ],
+              }}
             />
-          ) : undefined
-        }
-        about={about}
-      />
+          </div>
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+            <ProgressionPractice musicKey={key} inPlayer={playerSearch(view, settings)} />
+            <ProgressionBetween
+              chords={played.map((numeral) => numeralChord(numeral, key, view.size))}
+              musicKey={key}
+              onShow={setKeys}
+            />
+            <ProgressionSongs line={view.p} minor={key.minor} modal={view.mode !== undefined} />
+            <Group>
+              <Row
+                as="select"
+                title={t('practice:progressions.inChordPlayer')}
+                render={<Link to="/practice/chord-player" search={{ p: view.p, key: view.key }} />}
+              />
+              {typed ? null : (
+                <Row
+                  as="select"
+                  title={t('practice:patterns.makeFrom')}
+                  render={
+                    <Link to="/practice/progressions/line" search={{ p: view.p, key: view.key }} />
+                  }
+                />
+              )}
+            </Group>
+          </div>
+        </div>
+      </div>
       {open === 'keep' ? (
         <SaveProgressionSheet
           open

@@ -9,7 +9,6 @@ import {
   use,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from './lib/cn'
 import { Button } from './Button'
 import type { ButtonTone } from './button-look'
 import { ButtonPlaceContext } from './button-place'
@@ -38,7 +37,7 @@ interface MenuEntry {
   readonly hidden?: boolean
   readonly icon?: LucideIcon
   readonly group?: string
-  readonly unnamed?: boolean
+  readonly heading?: string
   readonly value?: string
 }
 
@@ -55,7 +54,8 @@ interface MenuSubmenu extends MenuEntry {
 export type MenuItem = MenuAction | MenuSubmenu
 
 interface MenuGroup<Item> {
-  readonly name: string | undefined
+  readonly key: string
+  readonly heading: string | undefined
   readonly actions: Item[]
 }
 
@@ -63,33 +63,30 @@ function groupsOf<Item extends MenuEntry>(actions: readonly Item[]): MenuGroup<I
   const groups: MenuGroup<Item>[] = []
   for (const action of actions) {
     const last = groups.at(-1)
-    if (last && last.name === action.group) last.actions.push(action)
-    else groups.push({ name: action.group, actions: [action] })
+    const key = action.heading ?? action.group ?? ''
+    if (last?.key === key) last.actions.push(action)
+    else groups.push({ key, heading: action.heading, actions: [action] })
   }
   return groups
 }
 
-const ITEM = '[&_svg:not([class*=size-])]:size-5'
-
 interface MenuOptions {
   actions: readonly MenuItem[]
   align?: 'start' | 'end'
-  wide?: boolean
   opensOnRelease?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 
 interface OwnButton {
   button?: undefined
-  icon?: LucideIcon
   tone?: ButtonTone
   className?: string
 }
 
 type ActionMenuProps = MenuOptions &
   (
-    | (OwnButton & { shows?: 'icon'; label?: string })
-    | (OwnButton & { shows: 'label'; label: string })
+    | (OwnButton & { icon?: undefined; label?: string })
+    | (OwnButton & { icon: LucideIcon; label: string })
     | { button: ReactElement; label: string }
   )
 
@@ -103,12 +100,11 @@ const onlyAction = (actions: readonly MenuItem[]): MenuAction | undefined => {
 export function ActionMenu(menu: ActionMenuProps) {
   if (shownOf(menu.actions).length === 0) return null
   if (menu.button) return <MenuFrom {...menu} />
-  return menu.shows === 'label' ? <LabelMenu {...menu} /> : <IconMenu {...menu} />
+  return menu.icon ? <NamedMenu {...menu} /> : <MoreMenu {...menu} />
 }
 
-function IconMenu({
+function MoreMenu({
   label,
-  icon = Ellipsis,
   tone,
   className,
   ...menu
@@ -126,31 +122,30 @@ function IconMenu({
       align="end"
       {...menu}
       label={name}
-      button={<Button {...look} label={name} icon={icon} />}
+      button={<Button {...look} label={name} icon={Ellipsis} />}
     />
   )
 }
 
-function LabelMenu({
+function NamedMenu({
   label,
   icon,
   tone,
   className,
   ...menu
-}: MenuOptions & OwnButton & { label: string }) {
+}: MenuOptions & OwnButton & { icon: LucideIcon; label: string }) {
   const laptop = useMediaQuery(LAPTOP)
   const only = onlyAction(menu.actions)
   const name = only?.label ?? label
   const look = { tone, className, ...(only ? { onClick: only.onSelect } : {}) }
-  const button =
-    laptop || !icon ? (
-      <Button {...look} icon={icon}>
-        {name}
-        {only ? null : <ChevronDown aria-hidden />}
-      </Button>
-    ) : (
-      <Button {...look} label={name} icon={icon} />
-    )
+  const button = laptop ? (
+    <Button {...look} icon={icon}>
+      {name}
+      {only ? null : <ChevronDown aria-hidden />}
+    </Button>
+  ) : (
+    <Button {...look} label={name} icon={icon} />
+  )
   return only ? button : <MenuFrom align="end" {...menu} label={name} button={button} />
 }
 
@@ -167,7 +162,6 @@ function MenuFrom({
   button,
   align = 'start',
   actions,
-  wide = false,
   opensOnRelease = false,
   ref,
 }: MenuOptions & { label: string; button: ReactElement }) {
@@ -179,7 +173,7 @@ function MenuFrom({
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
-        <span className="min-w-0 flex-1 truncate large-text:py-2 large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
+        <span className="min-w-0 flex-1 truncate large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
           {action.label}
         </span>
         {action.value === undefined ? null : (
@@ -190,10 +184,8 @@ function MenuFrom({
     if ('items' in action)
       return (
         <DropdownMenuSub key={action.key}>
-          <DropdownMenuSubTrigger className="[&_svg:not([class*=size-])]:size-5">
-            {face}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent aria-label={action.label} className="min-w-50">
+          <DropdownMenuSubTrigger>{face}</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent aria-label={action.label}>
             {grouped(action.items.filter((each) => !each.hidden))}
           </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -204,7 +196,6 @@ function MenuFrom({
           key={action.key}
           value={action.key}
           closeOnClick
-          className={cn(ITEM, 'pr-10')}
           onClick={action.onSelect}
         >
           {face}
@@ -214,7 +205,6 @@ function MenuFrom({
       <DropdownMenuItem
         key={action.key}
         variant={action.destructive ? 'destructive' : 'default'}
-        className={ITEM}
         onClick={action.onSelect}
       >
         {face}
@@ -224,7 +214,6 @@ function MenuFrom({
         key={action.key}
         checked={action.checked}
         closeOnClick
-        className={cn(ITEM, 'pr-10')}
         onClick={action.onSelect}
       >
         {face}
@@ -236,12 +225,10 @@ function MenuFrom({
       const chosen = chosenOf(group.actions)
       const items = group.actions.map((action) => item(action, chosen !== undefined))
       return (
-        <Fragment key={`${group.name ?? ''}-${at}`}>
+        <Fragment key={`${group.key}-${at}`}>
           {at > 0 ? <DropdownMenuSeparator /> : null}
           <DropdownMenuGroup>
-            {group.name && !group.actions[0]?.unnamed ? (
-              <DropdownMenuLabel className="pt-3 pb-1">{group.name}</DropdownMenuLabel>
-            ) : null}
+            {group.heading ? <DropdownMenuLabel>{group.heading}</DropdownMenuLabel> : null}
             {chosen === undefined ? (
               items
             ) : (
@@ -278,15 +265,7 @@ function MenuFrom({
             }
           : {})}
       />
-      <DropdownMenuContent
-        aria-label={label}
-        align={align}
-        side={side}
-        className={cn(
-          'w-auto max-w-[min(20rem,calc(100vw-2rem))]',
-          wide ? 'min-w-[min(17.5rem,calc(100vw-2rem))]' : 'min-w-48',
-        )}
-      >
+      <DropdownMenuContent aria-label={label} align={align} side={side}>
         {grouped(kept)}
         {destructive.length > 0 ? (
           <>

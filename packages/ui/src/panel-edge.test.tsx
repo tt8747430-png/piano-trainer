@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -5,39 +6,63 @@ import '@/styles/index.css'
 import { PanelEdge } from './PanelEdge'
 import { PanelMemoryContext } from './panel-memory'
 
+const Shown = ({
+  side,
+  folds,
+}: {
+  side: 'left' | 'right' | 'top'
+  folds: (on: boolean) => void
+}) => {
+  const [folded, setFolded] = useState(false)
+  return (
+    <div key={String(folded)} style={{ position: 'fixed', inset: 200 }}>
+      <PanelEdge
+        panel="test"
+        side={side}
+        label="Panel size"
+        start={350}
+        least={280}
+        most={520}
+        folded={folded}
+        onFold={(next) => {
+          folds(next)
+          setFolded(next)
+        }}
+      />
+    </div>
+  )
+}
+
 const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
-  const remember = vi.fn()
+  let size = kept
+  const remember = vi.fn((_: string, next: number) => {
+    size = next
+  })
   const onFold = vi.fn()
   await render(
-    <PanelMemoryContext value={{ hidden: [], hide: () => undefined, sizeOf: () => kept, remember }}>
-      <div style={{ position: 'fixed', inset: 200 }}>
-        <PanelEdge
-          panel="test"
-          side={side}
-          label="Panel size"
-          start={350}
-          least={280}
-          most={520}
-          onFold={onFold}
-        />
-      </div>
+    <PanelMemoryContext value={{ hidden: [], hide: () => undefined, sizeOf: () => size, remember }}>
+      <Shown side={side} folds={onFold} />
     </PanelMemoryContext>,
   )
   const edge = page.getByRole('separator', { name: 'Panel size' })
+  const point = (type: string, x: number, y = 0) =>
+    (type === 'pointerdown' ? edge.element() : window).dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 1,
+        button: 0,
+        clientX: 400 + x,
+        clientY: 400 + y,
+      }),
+    )
+  vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => undefined)
   const drag = (x: number, y = 0) => {
-    const point = (type: string, clientX: number, clientY: number) =>
-      edge
-        .element()
-        .dispatchEvent(
-          new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, clientX, clientY }),
-        )
-    vi.spyOn(Element.prototype, 'setPointerCapture').mockImplementation(() => undefined)
-    point('pointerdown', 400, 400)
-    point('pointermove', 400 + x, 400 + y)
-    point('pointerup', 400 + x, 400 + y)
+    point('pointerdown', 0)
+    point('pointermove', x, y)
+    point('pointerup', x, y)
   }
-  const size = () => document.documentElement.style.getPropertyValue('--panel-test')
-  return { edge, drag, size, remember, onFold }
+  const shown = () => document.documentElement.style.getPropertyValue('--panel-test')
+  return { edge, point, drag, size: shown, remember, onFold }
 }
 
 it.each([
@@ -74,5 +99,42 @@ it('is sized with the keys and set back with a double click', async () => {
   await userEvent.dblClick(panel.edge)
   await expect.poll(panel.size).toBe('350px')
   await userEvent.keyboard('{Enter}')
-  expect(panel.onFold).toHaveBeenCalledOnce()
+  expect(panel.onFold.mock.calls).toEqual([[true]])
+})
+
+it('catches at its usual size when it passes near it', async () => {
+  const panel = await open('right', 400)
+  panel.drag(-45)
+  await expect.poll(panel.size).toBe('350px')
+})
+
+it('folds and opens again within one drag', async () => {
+  const panel = await open('right', 400)
+  panel.point('pointerdown', 0)
+  panel.point('pointermove', -300)
+  await expect.element(panel.edge).toHaveAttribute('aria-valuenow', '0')
+  panel.point('pointermove', -90)
+  panel.point('pointerup', -90)
+  await expect.element(panel.edge).toHaveAttribute('aria-valuenow', '310')
+  expect(panel.onFold.mock.calls).toEqual([[true], [false]])
+})
+
+it('opens when its folded edge is pulled out', async () => {
+  const panel = await open('right', 400)
+  panel.drag(-300)
+  await expect.element(panel.edge).toHaveAttribute('aria-valuenow', '0')
+  panel.drag(100)
+  await expect.element(panel.edge).toHaveAttribute('aria-valuenow', '0')
+  panel.drag(300)
+  await expect.element(panel.edge).toHaveAttribute('aria-valuenow', '300')
+})
+
+it('goes back to where it was with Escape', async () => {
+  const panel = await open('right', 400)
+  panel.point('pointerdown', 0)
+  panel.point('pointermove', 80)
+  await expect.poll(panel.size).toBe('480px')
+  await userEvent.keyboard('{Escape}')
+  await expect.poll(panel.size).toBe('400px')
+  expect(panel.remember).not.toHaveBeenCalled()
 })

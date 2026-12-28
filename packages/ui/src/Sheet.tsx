@@ -2,24 +2,18 @@ import { useWayBack, type WayBack } from './use-way-back'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { X } from 'lucide-react'
-import {
-  createContext,
-  use,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import { createContext, use, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { closestOf } from './lib/elements'
+import { scrollerOf } from './lib/keep-in-sight'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
 import { justPressed, type Anchor } from './pressed-anchor'
 import { Button } from './Button'
+import { Ground } from './Ground'
 import {
   Drawer,
   DrawerClose,
@@ -65,12 +59,10 @@ const FirstFocus = createContext<() => HTMLElement | true>(() => true)
 
 function regionOf(anchor: Anchor): { readonly left: number; readonly right: number } {
   const control = anchor instanceof Element ? anchor : anchor.contextElement
-  for (let box = control.parentElement; box; box = box.parentElement) {
-    const { overflowY } = getComputedStyle(box)
-    if (overflowY === 'auto' || overflowY === 'scroll' || box.getAttribute('role') === 'dialog')
-      return box.getBoundingClientRect()
-  }
-  return { left: 0, right: window.innerWidth }
+  const scroller = scrollerOf(control)
+  const dialog = control.closest('[role=dialog]')
+  const region = scroller && dialog?.contains(scroller) !== false ? scroller : dialog
+  return region?.getBoundingClientRect() ?? { left: 0, right: window.innerWidth }
 }
 
 function alignBy(anchor: Anchor | null): 'start' | 'end' {
@@ -102,13 +94,13 @@ function onControl(event: Event): boolean {
   return event.target instanceof Element && event.target.closest(CONTROL) !== null
 }
 
-type TriggerProps = Omit<ComponentProps<'button'>, 'ref'> & {
-  render?: ReactElement | ((props: ComponentProps<'button'>) => ReactElement)
-}
-
-export function SheetTrigger(props: TriggerProps) {
+function SheetTrigger({ button }: { button: ReactElement }) {
   const standBy = use(StandByContext)
-  return standBy ? <PopoverTrigger ref={standBy} {...props} /> : <DrawerTrigger {...props} />
+  return standBy ? (
+    <PopoverTrigger ref={standBy} render={button} />
+  ) : (
+    <DrawerTrigger render={button} />
+  )
 }
 
 const holdTallest = holdTallestUnder('var(--drawer-content-max-height, 100dvh)')
@@ -121,57 +113,63 @@ interface SheetApply {
   readonly reason?: string | undefined
 }
 
-interface SheetFrame extends PopoverPlace {
-  children?: ReactNode
-  open?: boolean
-  onOpenChange?: (open: boolean, event: Event, reason?: string) => void
+interface SheetFrameProps extends PopoverPlace {
+  open?: boolean | undefined
+  onOpenChange?: ((open: boolean, event: Event, reason?: string) => void) | undefined
   laptop?: 'bottom' | 'side' | 'popover'
   height?: number
   anchor?: Element | null
+  opens?: 'press' | 'double-press'
+  children?: ReactNode
 }
 
-interface SheetFace {
+interface SheetContentProps {
   title: string
   heading?: ReactNode
   description?: ReactNode
   back?: WayBack | undefined
   footer?: ReactNode
-  size?: 'fit' | 'tall'
-  aside?: 'start' | 'end'
-  initialFocus?: () => HTMLElement | true
-  finalFocus?: ComponentProps<typeof PopoverContent>['finalFocus']
-  dismiss?: 'done' | 'cancel' | 'close'
+  size?: 'fit' | 'tall' | undefined
+  aside?: 'start' | 'end' | undefined
+  initialFocus?: (() => HTMLElement | true) | undefined
+  dismiss?: 'done' | 'cancel' | 'close' | undefined
+  children?: ReactNode
 }
 
-interface WholeSheet extends SheetFrame, SheetFace {
-  button?: ReactElement
-  opens?: 'press' | 'double-press'
+interface SheetProps extends SheetFrameProps, SheetContentProps {
+  button?: ReactElement | undefined
   apply?: SheetApply
 }
 
-type SheetInParts = SheetFrame & { [Key in keyof Omit<WholeSheet, keyof SheetFrame>]?: undefined }
-
-type SheetProps = WholeSheet | SheetInParts
-
-export function Sheet(props: SheetProps) {
-  if (props.title === undefined) return <SheetFrame {...props} />
-  const { button, opens = 'press', apply, dismiss, footer, children, ...rest } = props
+export function Sheet({
+  title,
+  heading,
+  description,
+  back,
+  footer,
+  size,
+  aside,
+  initialFocus,
+  apply,
+  dismiss = apply ? 'cancel' : 'done',
+  button,
+  children,
+  ...frame
+}: SheetProps) {
+  const foot = apply ? (
+    <>
+      {footer}
+      <ApplyFoot {...apply} />
+    </>
+  ) : (
+    footer
+  )
   return (
-    <SheetFrame {...rest} doublePress={opens === 'double-press'}>
-      {button ? <SheetTrigger render={button} /> : null}
+    <SheetFrame {...frame}>
+      {button ? <SheetTrigger button={button} /> : null}
       <SheetContent
-        {...rest}
-        dismiss={dismiss ?? (apply ? 'cancel' : 'done')}
-        footer={
-          apply ? (
-            <>
-              {footer}
-              <ApplyFoot {...apply} />
-            </>
-          ) : (
-            footer
-          )
-        }
+        {...{ title, heading, description, back, size, aside, initialFocus, dismiss }}
+        footer={foot}
       >
         {children}
       </SheetContent>
@@ -215,8 +213,8 @@ function SheetFrame({
   align,
   height,
   anchor: given,
-  doublePress = false,
-}: SheetFrame & { doublePress?: boolean }) {
+  opens = 'press',
+}: SheetFrameProps) {
   const [drafts] = useState(createSheetDrafts)
   const [own, setOwn] = useState(false)
   const shown = open ?? own
@@ -231,7 +229,8 @@ function SheetFrame({
   const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
   const change = (next: boolean, event: Event, reason = '') => {
-    if (next && doublePress && event instanceof MouseEvent && event.detail === 1) return
+    if (next && opens === 'double-press' && event instanceof MouseEvent && event.detail === 1)
+      return
     if (!next) drafts.leave(reason)
     setOwn(next)
     onOpenChange?.(next, event, reason)
@@ -292,7 +291,7 @@ function SheetFrame({
   )
 }
 
-export function SheetContent({
+function SheetContent({
   title,
   description,
   heading,
@@ -302,9 +301,8 @@ export function SheetContent({
   size = 'fit',
   aside,
   initialFocus,
-  finalFocus,
   dismiss = 'done',
-}: SheetFace & { children: ReactNode }) {
+}: SheetContentProps) {
   const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
@@ -315,10 +313,6 @@ export function SheetContent({
     return field === true
       ? (closestOf(head.current, '[data-slot=drawer-popup]', HTMLElement) ?? true)
       : field
-  }
-  const focus = {
-    initialFocus: fieldOrSheet,
-    ...(finalFocus === undefined ? {} : { finalFocus }),
   }
   const wide = useMediaQuery(WIDE)
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
@@ -336,7 +330,7 @@ export function SheetContent({
         sideOffset={POPOVER_GAP}
         collisionAvoidance={{ side: 'none', align: 'shift' }}
         {...(popped.anchor ? { anchor: popped.anchor } : {})}
-        {...focus}
+        initialFocus={fieldOrSheet}
         aria-label={title}
         className={cn(
           'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] gap-3 overflow-x-hidden overflow-y-auto text-base',
@@ -355,7 +349,7 @@ export function SheetContent({
             ) : null}
           </div>
         </div>
-        {children}
+        <Ground is="popover">{children}</Ground>
         {footer ? (
           <div className="sticky -bottom-4 z-10 **:-scroll-mb-20 -mx-4 -mb-4 border-t border-border bg-popover px-4 pt-3 pb-4">
             {footer}
@@ -369,7 +363,7 @@ export function SheetContent({
   return (
     <DrawerContent
       ref={beside ? setPanel : holdTallest}
-      {...focus}
+      initialFocus={fieldOrSheet}
       style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
       className={cn(
         beside ? SIDE_PANEL : BOTTOM_SHEET,
@@ -447,7 +441,7 @@ export function SheetContent({
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
       >
-        {children}
+        <Ground is="page">{children}</Ground>
       </div>
       {footer ? (
         <DrawerFooter className="border-t border-border px-4 pt-4 pb-sheet-foot">

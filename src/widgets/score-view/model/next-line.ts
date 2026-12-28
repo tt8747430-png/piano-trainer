@@ -3,13 +3,12 @@ import type { BarRange } from '@/features/playback'
 import { FIRST_BAR_HOOK } from './dom-hooks'
 
 export function nextLineBar(
-  groups: readonly { readonly bar: number }[],
-  current: number,
+  ahead: readonly number[],
   loop: BarRange | null,
   line: BarRange,
 ): number | null {
   const looping = loop !== null && line.last >= loop.first && line.first <= loop.last
-  for (const { bar } of groups.slice(current)) {
+  for (const bar of ahead) {
     if (looping && bar > loop.last) break
     if (bar < line.first || bar > line.last) return bar
   }

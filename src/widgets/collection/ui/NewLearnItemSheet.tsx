@@ -1,7 +1,7 @@
 import { useCoverColours } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
-import { ColourChoice, Choice, Group, Dialog, Field } from '@piano/ui'
+import { Choice, Group, Dialog, Field } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -155,7 +155,7 @@ export function NewLearnItemSheet({
       ) : null}
       {kind === 'course' ? (
         <Group surface="bare" tag="h3" title={t('personal.cover')}>
-          <ColourChoice
+          <Choice
             {...coverColours}
             value={look.paint}
             onChange={(paint) => setLook({ ...look, paint })}

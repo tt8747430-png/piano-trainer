@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useId, useRef, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { MENU_LABEL, MENU_ROW, MENU_ROW_FACE, MENU_TICK } from './lib/menu-look'
 import { useListboxKeys } from './lib/use-listbox-keys'
 
 interface ListboxOption {
@@ -49,13 +50,10 @@ export function Listbox({
           key={group.label ?? g}
           role="group"
           aria-labelledby={group.label ? `${id}-${g}` : undefined}
-          className="flex flex-col gap-0.5"
+          className="flex flex-col"
         >
           {group.label ? (
-            <p
-              id={`${id}-${g}`}
-              className="px-3 pt-3 pb-1 text-sm font-semibold text-muted-foreground"
-            >
+            <p id={`${id}-${g}`} className={MENU_LABEL}>
               {group.label}
             </p>
           ) : null}
@@ -73,13 +71,12 @@ export function Listbox({
                 choose(option)
               }}
               className={cn(
-                'flex min-h-10 pointer-coarse:min-h-11 w-full cursor-default items-center gap-3 rounded-control px-3 text-left text-base py-1.5 select-none reacts aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-disabled:opacity-50 focus-visible:-outline-offset-3',
+                MENU_ROW,
+                'aria-selected:bg-chosen aria-selected:text-chosen-foreground',
               )}
             >
-              <span className="flex min-w-0 flex-1 items-center gap-3">{option.content}</span>
-              {option.selected ? (
-                <Check aria-hidden className="size-5 shrink-0 text-chosen-edge" />
-              ) : null}
+              <span className={MENU_ROW_FACE}>{option.content}</span>
+              <Check aria-hidden className={cn(MENU_TICK, !option.selected && 'invisible')} />
             </div>
           ))}
         </div>

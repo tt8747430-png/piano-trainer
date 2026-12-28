@@ -38,7 +38,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   }
   const items = exercisesOnShelf(shelf).map((exercise): LibraryItem => {
     const { group } = exercise
-    const favourite = favourites.list.includes(exercise.id)
+    const favourite = favourites.of(exercise.id)
     return {
       id: exercise.id,
       name: localText(exercise.name, locale),
@@ -47,8 +47,8 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       stage: exercise.stage,
       picture: { kind: 'word', text: exercise.mark ?? '', paint: paintOf(group) },
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
-      favourite,
-      actions: [favouriteAction(favourite, () => favourites.toggle(exercise.id))],
+      favourite: favourite.on,
+      actions: [favouriteAction(favourite)],
       ...(exercised[exercise.id] === today
         ? {
             trailing: (

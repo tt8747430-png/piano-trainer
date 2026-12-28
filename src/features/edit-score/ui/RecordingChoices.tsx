@@ -30,7 +30,6 @@ export function RecordingChoices({ tempo, countdown }: { tempo: ReactNode; count
         <div className="min-w-48">
           <Choice
             label={t('recorderSettings.countIn')}
-            size="dense"
             disabled={!countdown}
             value={String(countIn)}
             options={RECORDER_COUNT_INS.map((bars) => ({

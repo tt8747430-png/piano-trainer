@@ -9,27 +9,19 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react'
-import { Fragment, type ReactNode } from 'react'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from '../model/state'
 import { type CommandId } from '../model/commands'
-import { cn } from '@piano/ui/lib'
-import { tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
-import { ActionMenu, Toolbar, ToolSeparator, Button } from '@piano/ui'
+import { LAPTOP, tipWithKeys, useMediaQuery, useShortcutsPlatform } from '@piano/ui/lib'
+import { ActionMenu, ToolSeparator, Button } from '@piano/ui'
 import { useScoreEditorContext } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
 
-export const PHONE_ACTION = 'min-w-6 shrink text-muted-foreground'
+export const PHONE_ACTION = 'max-lg:min-w-6 max-lg:shrink max-lg:text-muted-foreground'
 
-function ActKey({
-  command,
-  icon,
-  phone,
-}: {
-  command: CommandId
-  icon: LucideIcon
-  phone: boolean
-}) {
+function ActKey({ command, icon }: { command: CommandId; icon: LucideIcon }) {
+  const laptop = useMediaQuery(LAPTOP)
   const mac = useShortcutsPlatform()
   const { label, description, caps, state, reason, run } = useCommand(command)
   return (
@@ -37,21 +29,21 @@ function ActKey({
       tone="ghost"
       icon={icon}
       label={label}
-      title={phone || caps.length === 0 ? (description ?? label) : tipWithKeys(label, caps, mac)}
+      title={!laptop || caps.length === 0 ? (description ?? label) : tipWithKeys(label, caps, mac)}
       {...(state.checked === undefined ? {} : { pressed: state.checked })}
       disabled={!state.enabled}
       {...(!state.enabled && reason ? { reason } : {})}
       onClick={() => run('pointer')}
-      {...(phone ? { className: PHONE_ACTION } : {})}
+      className={PHONE_ACTION}
     />
   )
 }
 
-export function UndoKeys({ phone = false }: { phone?: boolean }) {
+export function UndoKeys() {
   return (
     <>
-      <ActKey command="score/undo" icon={Undo2} phone={phone} />
-      <ActKey command="score/redo" icon={Redo2} phone={phone} />
+      <ActKey command="score/undo" icon={Undo2} />
+      <ActKey command="score/redo" icon={Redo2} />
     </>
   )
 }
@@ -77,24 +69,16 @@ const SELECT_COMMANDS: readonly SelectCommand[] = [
   })),
 ]
 
-export function EditActions({
-  phone = false,
-  inBar = false,
-  layout,
-}: {
-  phone?: boolean
-  inBar?: boolean
-  layout?: ReactNode
-}) {
+export function EditActions() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const labelOf = useCommandLabel()
   const action = (command: CommandId, icon: LucideIcon) => (
-    <ActKey key={command} command={command} icon={icon} phone={phone} />
+    <ActKey key={command} command={command} icon={icon} />
   )
   const groups = [
     [action('score/delete', Delete)],
-    [<UndoKeys key="undo" phone={phone} />],
+    [<UndoKeys key="undo" />],
     [
       action('score/copy', Copy),
       action('score/cut', Scissors),
@@ -107,7 +91,7 @@ export function EditActions({
             tone="ghost"
             icon={SquareDashedMousePointer}
             label={t('select.label')}
-            {...(phone ? { className: PHONE_ACTION } : {})}
+            className={PHONE_ACTION}
           />
         }
         label={t('select.label')}
@@ -115,7 +99,7 @@ export function EditActions({
         actions={SELECT_COMMANDS.map(({ command, group }) => ({
           key: command,
           label: labelOf(command),
-          ...(group === undefined ? {} : { group, unnamed: true }),
+          ...(group === undefined ? {} : { group }),
           onSelect: () => {
             actions.run(command, 'pointer')
           },
@@ -123,26 +107,11 @@ export function EditActions({
       />,
     ],
   ]
-  if (phone)
-    return (
-      <Toolbar
-        label={t('editActions')}
-        className={cn(
-          'relative flex h-14 shrink-0 items-center justify-between',
-          inBar
-            ? 'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none'
-            : 'z-under-dock bg-card px-3 small-phone:px-0 ',
-        )}
-      >
-        {groups.flat()}
-        {layout}
-      </Toolbar>
-    )
   return (
     <>
       {groups.map((group, index) => (
         <Fragment key={index}>
-          {index > 0 ? <ToolSeparator /> : null}
+          {index > 0 ? <ToolSeparator className="max-lg:hidden" /> : null}
           {group}
         </Fragment>
       ))}

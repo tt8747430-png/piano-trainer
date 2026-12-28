@@ -3,15 +3,7 @@ import { barOf, useSettings } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
 import { useLongPress } from '@/shared/lib'
-import {
-  menuOf,
-  Row,
-  RowFace,
-  swipeOf,
-  type RowAction,
-  type RowFaceProps,
-  ActionMenu,
-} from '@piano/ui'
+import { Row, RowFace, swipeOf, type RowAction, type RowFaceProps, ActionMenu } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'
@@ -67,7 +59,7 @@ export function SongRow({
         press={press}
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
-          <ActionMenu label={t('library.moreOf', { name: face.title })} actions={menuOf(actions)} />
+          <ActionMenu label={t('library.moreOf', { name: face.title })} actions={actions} />
         }
       />
     </li>

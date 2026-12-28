@@ -56,9 +56,7 @@ export function BeatSquares({
                 aria-hidden
                 className={cn(
                   'absolute start-2 top-1.5 text-xs font-semibold tabular-nums',
-                  level === 'normal' || level === 'silent'
-                    ? 'text-muted-foreground'
-                    : 'text-play-foreground',
+                  level === 'normal' || level === 'silent' ? 'text-muted-foreground' : 'text-ink',
                 )}
               >
                 {beat + 1}

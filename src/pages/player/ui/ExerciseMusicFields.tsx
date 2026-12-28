@@ -17,7 +17,7 @@ import {
   scaleKindsIn,
   spellScale,
 } from '@piano/music'
-import { Picker, Choice, Field } from '@piano/ui'
+import { Picker, Choice } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 const ARPEGGIO_GROUPS = [
@@ -83,7 +83,6 @@ export function ExerciseMusicFields({
         ) : null}
         {fields.quality ? (
           <Picker
-            wide
             label={t('player:exercise.chord')}
             value={choice.quality}
             groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
@@ -127,17 +126,16 @@ export function ExerciseMusicFields({
         ) : null}
       </div>
       {fields.tonality && !asksKey ? (
-        <Field label={t('player:exercise.tonality')}>
-          <Choice
-            label={t('player:exercise.tonality')}
-            value={choice.tonality}
-            options={TONALITIES.map((tonality) => ({
-              value: tonality,
-              label: t(`player:exercise.tonalities.${tonality}`),
-            }))}
-            onChange={(tonality) => onChange({ tonality })}
-          />
-        </Field>
+        <Choice
+          field
+          label={t('player:exercise.tonality')}
+          value={choice.tonality}
+          options={TONALITIES.map((tonality) => ({
+            value: tonality,
+            label: t(`player:exercise.tonalities.${tonality}`),
+          }))}
+          onChange={(tonality) => onChange({ tonality })}
+        />
       ) : null}
     </>
   )

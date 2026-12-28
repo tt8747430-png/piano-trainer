@@ -58,5 +58,5 @@ function useNewActions({ page, playlist, onImport }: Where): readonly MenuAction
 export function NewActions(where: Where) {
   const { t } = useTranslation('songs')
   const actions = useNewActions(where)
-  return <ActionMenu label={t('new')} shows="label" icon={Plus} actions={actions} />
+  return <ActionMenu label={t('new')} icon={Plus} actions={actions} />
 }

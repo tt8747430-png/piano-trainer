@@ -44,7 +44,13 @@ function PlaceFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   )
 }
 
-export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () => void }) {
+export function Sidebar({
+  folded,
+  onFold,
+}: {
+  folded: boolean
+  onFold: (folded: boolean) => void
+}) {
   const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
@@ -106,7 +112,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
             label={toggleLabel}
             title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
             aria-expanded={!folded}
-            onClick={onToggle}
+            onClick={() => onFold(!folded)}
           />
         </div>
         {folded ? (
@@ -184,17 +190,16 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
           <SidebarAccount collapsed={folded} />
         </div>
       </div>
-      {folded ? null : (
-        <PanelEdge
-          panel="sidebar"
-          side="right"
-          label={t('resize.sidebar')}
-          start={272}
-          least={224}
-          most={400}
-          onFold={onToggle}
-        />
-      )}
+      <PanelEdge
+        panel="sidebar"
+        side="right"
+        label={t('resize.sidebar')}
+        start={272}
+        least={224}
+        most={400}
+        folded={folded}
+        onFold={onFold}
+      />
     </nav>
   )
 }

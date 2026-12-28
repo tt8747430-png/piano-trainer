@@ -1,4 +1,4 @@
-import { SelectionBarIcon } from '@piano/ui/music'
+import { SelectionBarIcon } from '@piano/ui'
 import {
   Lock,
   Plug,
