@@ -8,15 +8,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
-- Area: `score-editor`
-- Item: [score-quality] the score looks low quality in the editor or the Player
-- Reached: score sharpness committed (1d3080f6d); next [dorico-around]
-- Checklist: Find why scores look low quality
-- Steps: Reproduce the blur in the editor and Player (100%); Find the cause (100%); Write a failing test and fix it (100%); Check zoom, phone and laptop, commit (100%)
+- Area: `explore`
+- Item: [explore-page] Explore's song page on the phone
+- Reached: dorico-around closed; starting on Explore's song page
+- Checklist: Fix Explore's song page
+- Steps: See what the page does today (5%); Fix the skeleton, engraving and Open button (0%); Try it in Chrome, phone and laptop (0%); Test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
-- [ ] (owner, 2026-12-27; local session) "and i want to be able to see each voice separately and the thing with the dorico features like merge open score to a closed score and other features like tabs and openings parts in tabs and other features" (Read as: see any one voice alone, quickly; condense or reduce an open score, a staff per voice, to a closed score on two staves, and back; tabs in the editor, with parts and layouts opened in their own tabs, as in Dorico; then Dorico's neighbouring features that we lack.)
 - [ ] (owner, 2026-12-26; local session) "and also this page and skeletons and also it behaves very strangely, doesnt have the correct music engraver engine and look at this should be everywhere, we should use the same correct engraver and also" (With two iPhone pictures of Explore › Fantaisie-Impromptu: the skeleton, a card and a grey block unlike the page that follows; and the page, its score with a blue Ped., loose systems and the "Open in my library" button over the music.)
 - [ ] (owner, 2026-12-26; local session) "you fixed it wrong, why did you think that the keyboard should be pinned, refactor properly, research properly, check other apps and examples and so on and make proper refactor. and also are this groups hardcoded or properly made , and also these floating buttons workflow and design should be refactored, i dont like how they are floating like this although i scroll, propose a better solutions. and make proper skeletons like in this administrations pages and all other pages so that the pages dont flicker, and in this storage page can happen that the text excceds the widgh and then is wrapped while downloading ... and the text flickers then . and check all kinds of such bugs" (With four iPhone pictures: Settings at rest and scrolled, where the round Back button floats over the account card and the search field blurs under the clock; Feature flags, empty, with both "New flag" and a floating +; Storage and backup, "Download for offline use Downloading… 83%". Groups: answered, ordinary database rows.)
 - [ ] (owner, 2026-12-20; local session) "And you should be creative with all the UI, not like this default UI, like this cloud look, beige look, and such things. We should be more creative."
@@ -36,7 +35,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [dorico-around] Dorico's features next to these that we lack, from its manual: list, then build in order of use
+- [ ] [explore-page] Explore's song page on the phone: a skeleton shaped like the page, the same engraver as everywhere, and the Open button off the music (ask of 2026-12-26)
+- [ ] [skeletons-floating] The rest of the ask of 2026-12-26: skeletons on every page, no floating buttons over content, no text that reflows while loading (check what is already done first)
 
 ## Parked
 
