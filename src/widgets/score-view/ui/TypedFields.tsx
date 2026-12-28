@@ -3,19 +3,6 @@ import { useTranslation } from 'react-i18next'
 import {
   barTicks,
   beatUnit,
-  TICKS_PER_BEAT,
-  EXPRESSIONS,
-  expressionWords,
-  CLEFS,
-  OCTAVE_LINES,
-  ORNAMENTS,
-  PEDALS,
-  PEDAL_CODES,
-  TECHNIQUE_ARTICULATIONS,
-  TECHNIQUE_CODES,
-  TRILL_ACCIDENTALS,
-  type Clef,
-  type Articulation,
   type Meter,
   meterParts,
   meterSymbol,
@@ -35,16 +22,11 @@ import {
   shownValue,
   takesTuplet,
   tupletChosen,
-  type BarMarkChoice,
-  type EditorAction,
   type EditorState,
-  HOLD_CODES,
   holdsCode,
   octaveCode,
-  ORNAMENT_CODES,
   ornamentsCode,
   techniquesCode,
-  TRILL_CODES,
   chosenTick,
   markTick,
   marksForField,
@@ -56,10 +38,21 @@ import {
   useSignatureFrom,
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
-import { TUPLET_COUNTS } from '@piano/music/notation'
 import { localText } from '@/shared/i18n'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
+import {
+  typedBars,
+  typedClef,
+  typedHold,
+  typedInterval,
+  typedMove,
+  typedOctaveLine,
+  typedOrnament,
+  typedRepeat,
+  typedTechnique,
+  typedTuplet,
+} from '../model/typed-text'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 
 interface Typed {
@@ -79,16 +72,9 @@ interface Typed {
     | 'tuplet'
   readonly shown: string
   readonly write: (text: string) => boolean
-  readonly hint?: string
 }
 
-const typedName = (text: string) =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[\s.-]+/g, '')
-
-function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTMLElement | null }) {
+function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const at = useEditorState((state) => `${state.layer} ${state.caret}`)
@@ -104,7 +90,7 @@ function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTML
       at={at}
       error={wrong ? t('typed.notKnown') : undefined}
       maxLength={40}
-      hint={hint}
+      hint={kind === 'section' ? undefined : t(`typedHint.${kind}`)}
       onGo={() => {
         if ((kind !== 'section' && text.trim() === '') || write(text)) close()
         else markWrong()
@@ -115,7 +101,6 @@ function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTML
 }
 
 export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions, store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => {
@@ -167,19 +152,10 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch({ type: 'tempo', mark, unit, text: typed.text })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="tempo"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.tempo')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="tempo" shown={shown} write={write} />
 }
 
 export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const { from, song } = useSignatureFrom()
   const key = useKeyAt()
@@ -193,15 +169,12 @@ export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
       )
     return true
   }
-  return (
-    <TypedField anchor={anchor} kind="key" shown={shown} write={write} hint={t('typedHint.key')} />
-  )
+  return <TypedField anchor={anchor} kind="key" shown={shown} write={write} />
 }
 
 const beatTicks = (meter: Meter) => barTicks(meter) / meterParts(meter).count
 
 export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const { from, song } = useSignatureFrom()
   const shown = useEditorState(({ draft }) => {
@@ -228,15 +201,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="time"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.time')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="time" shown={shown} write={write} />
 }
 
 export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
@@ -252,167 +217,88 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
   return <TypedField anchor={anchor} kind="section" shown={shown} write={write} />
 }
 
-const TYPED_INTERVAL = /^(t)?([+-])?([1-9]|1[0-5])$/
-
 export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const typed = TYPED_INTERVAL.exec(text.trim().toLowerCase().replace(/\s+/g, ''))
+    const typed = typedInterval(text)
     if (!typed) return false
-    const [, moved, sign, size] = typed
-    const steps = (Number(size) - 1) * (sign === '-' ? -1 : 1)
-    if (steps === 0) return true
-    actions.dispatch(moved ? { type: 'step', steps } : { type: 'interval', steps })
+    const { moves, steps } = typed
+    if (steps !== 0) actions.dispatch({ type: moves ? 'step' : 'interval', steps })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="interval"
-      shown=""
-      write={write}
-      hint={t('typedHint.interval')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="interval" shown="" write={write} />
 }
 
-const TYPED_TUPLET = /^([2-9])(?::([1-9]))?$/
-
 export function TupletField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions, store } = useScoreEditorContext()
   const shown = useEditorState((state) => {
     const tuplet = shownValue(state)?.tuplet
     return tuplet ? `${tuplet.num}:${tuplet.numbase}` : ''
   })
   const write = (text: string) => {
-    const [, num, numbase] = TYPED_TUPLET.exec(text.trim().replace(/\s+/g, '')) ?? []
-    const count = TUPLET_COUNTS.find((each) => String(each) === num)
-    if (count === undefined) return false
+    const typed = typedTuplet(text)
+    if (!typed) return false
+    const { count, inPlaceOf } = typed
     const state = store.getState()
     const chosen = shownValue(state) ?? state.value
     const meter = state.draft.meter
-    const base = numbase === undefined ? undefined : Number(numbase)
-    const tuplet = tupletChosen(count, meter, base)
+    const tuplet = tupletChosen(count, meter, inPlaceOf)
     if (!tuplet || !takesTuplet(chosen.value, count, meter, tuplet.numbase)) return false
     if (chosen.tuplet?.num === tuplet.num && chosen.tuplet.numbase === tuplet.numbase) return true
     actions.dispatch({ type: 'tuplet', num: count, numbase: tuplet.numbase })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="tuplet"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.tuplet')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="tuplet" shown={shown} write={write} />
 }
-
-const TYPED_BARS = /^([+-])(\d{1,3})$/
-const TYPED_BARLINES: Readonly<Record<string, BarMarkChoice>> = {
-  '||': 'double',
-  '|:': 'repeatStart',
-  ':|': 'repeatEnd',
-  end: 'final',
-}
-
-const TYPED_MOVE = /^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/
 
 export function MoveByField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const typed = TYPED_MOVE.exec(text.trim().replace(/\s+/g, ''))
-    if (!typed) return false
-    const [, sign, size, over] = typed
-    const beats = Number(size) / (over ? Number(over) : 1)
-    const ticks = Math.round(beats * TICKS_PER_BEAT)
-    if (ticks === 0 || !Number.isFinite(ticks)) return false
-    actions.dispatch({ type: 'markStep', direction: sign === '-' ? -1 : 1, ticks })
+    const ticks = typedMove(text)
+    if (ticks === null) return false
+    actions.dispatch({ type: 'markStep', direction: ticks < 0 ? -1 : 1, ticks: Math.abs(ticks) })
     return true
   }
-  return (
-    <TypedField anchor={anchor} kind="moveBy" shown="" write={write} hint={t('typedHint.moveBy')} />
-  )
+  return <TypedField anchor={anchor} kind="moveBy" shown="" write={write} />
 }
 
 export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const typed = text.trim().toLowerCase().replace(/\s+/g, '')
-    const barline = TYPED_BARLINES[typed]
-    if (barline) {
-      actions.dispatch({ type: 'barMarks', choice: barline })
-      return true
-    }
-    const counted = TYPED_BARS.exec(typed)
-    if (!counted) return false
-    const [, sign, size] = counted
-    actions.dispatch({ type: 'barsBy', count: Number(size) * (sign === '-' ? -1 : 1) })
+    const action = typedBars(text)
+    if (!action) return false
+    actions.dispatch(action)
     return true
   }
-  return (
-    <TypedField anchor={anchor} kind="bars" shown="" write={write} hint={t('typedHint.bars')} />
-  )
+  return <TypedField anchor={anchor} kind="bars" shown="" write={write} />
 }
 
-const TYPED_HOLDS: ReadonlyMap<string, Articulation> = new Map(
-  Object.entries(HOLD_CODES).map(([code, articulation]) => [typedName(code), articulation]),
-)
-
 export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(holdsCode)
   const write = (text: string) => {
     if (text.trim() === shown) return true
-    const articulation = TYPED_HOLDS.get(typedName(text))
+    const articulation = typedHold(text)
     if (!articulation) return false
     markDispatch({ type: 'mark', mark: { kind: 'articulation', articulation } })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="holds"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.holds')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="holds" shown={shown} write={write} />
 }
-
-const TYPED_CLEFS: Readonly<Record<string, Clef>> = {
-  ...Object.fromEntries(CLEFS.map((clef) => [typedName(clef), clef])),
-  g: 'treble',
-  f: 'bass',
-  c: 'alto',
-  treble8ba: 'treble-8vb',
-  treble15: 'treble-15ma',
-  bass8ba: 'bass-8vb',
-  bass15: 'bass-15ma',
-}
-
-const isOctaveCode = (text: string) => OCTAVE_LINES.find((each) => each === typedName(text))
 
 export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const { staff, bar, to, current } = useClefAt()
   const shown = useEditorState(octaveCode)
   const write = (text: string) => {
     if (text.trim() === shown) return true
-    const octave = isOctaveCode(text)
+    const octave = typedOctaveLine(text)
     if (octave) {
       if (staff === null) return false
       actions.dispatch({ type: 'line', line: octave })
       return true
     }
-    const clef = TYPED_CLEFS[typedName(text)]
+    const clef = typedClef(text)
     if (!clef || staff === null) return false
     if (clef !== current || to !== undefined)
       actions.dispatch({
@@ -424,166 +310,49 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
       })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="clef"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.clef')}
-    />
-  )
-}
-
-const TYPED_REPEATS: Readonly<Record<string, BarMarkChoice>> = {
-  '1': 'ending1',
-  '2': 'ending2',
-  '3': 'ending3',
-  '4': 'ending4',
-  dc: 'dc',
-  dcalfine: 'dc-fine',
-  dcalcoda: 'dc-coda',
-  ds: 'ds',
-  dsalfine: 'ds-fine',
-  dsalcoda: 'ds-coda',
-  segno: 'segno',
-  coda: 'coda',
-  tocoda: 'toCoda',
-  fine: 'fine',
-  '%': 'barRepeat1',
-  '%1': 'barRepeat1',
-  '%2': 'barRepeat2',
-  '%4': 'barRepeat4',
+  return <TypedField anchor={anchor} kind="clef" shown={shown} write={write} />
 }
 
 export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const choice = TYPED_REPEATS[typedName(text)]
+    const choice = typedRepeat(text)
     if (!choice) return false
     actions.dispatch({ type: 'barMarks', choice })
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="repeats"
-      shown=""
-      write={write}
-      hint={t('typedHint.repeats')}
-    />
-  )
-}
-
-const TYPED_ORNAMENTS: Readonly<Record<string, readonly EditorAction[]>> = {
-  ...Object.fromEntries(
-    ORNAMENTS.map((ornament) => [
-      typedName(ORNAMENT_CODES[ornament]),
-      [{ type: 'mark', mark: { kind: 'ornament', ornament } }],
-    ]),
-  ),
-  ...Object.fromEntries(
-    TRILL_ACCIDENTALS.map((accidental) => [
-      `tr${TRILL_CODES[accidental]}`,
-      [
-        { type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } },
-        { type: 'trillAccidental', accidental },
-      ],
-    ]),
-  ),
-  trill: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } }],
-  trillline: [{ type: 'line', line: 'trill-line' }],
-  invmordent: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } }],
-  invturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } }],
-  delayedturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'delayed-turn' } }],
-  delayedinvturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'delayed-inverted-turn' } }],
-  slashturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'slashed-turn' } }],
-  haydn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'haydn' } }],
-  schleifer: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'schleifer' } }],
-  arp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
-  arpup: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } }],
-  arpdown: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } }],
-  nonarp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'nonarp' } }],
-  gliss: [{ type: 'line', line: 'gliss' }],
-  scoop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'scoop' } }],
-  plop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'plop' } }],
-  doit: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'doit' } }],
-  fall: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'fall' } }],
+  return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
 }
 
 const trilled = (state: EditorState) => marksForField(state)?.ornament === 'trill'
 
 export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const { store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(ornamentsCode)
   const write = (text: string) => {
     if (text.trim() === shown) return true
-    const each = TYPED_ORNAMENTS[typedName(text)]
-    if (!each) return false
+    const typed = typedOrnament(text)
+    if (!typed) return false
     const kept =
-      each.length > 1 && trilled(store.getState())
-        ? each.filter((action) => action.type !== 'mark')
-        : each
+      typed.length > 1 && trilled(store.getState())
+        ? typed.filter((action) => action.type !== 'mark')
+        : typed
     markDispatch(...kept)
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="ornaments"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.ornaments')}
-    />
-  )
-}
-
-const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
-  ...Object.fromEntries(
-    EXPRESSIONS.flatMap((expression) => {
-      const action = { type: 'mark', mark: { kind: 'expression', expression } }
-      return [
-        [typedName(expression), action],
-        [typedName(expressionWords(expression)), action],
-      ]
-    }),
-  ),
-  ...Object.fromEntries(
-    PEDALS.map((pedal) => [PEDAL_CODES[pedal], { type: 'mark', mark: { kind: 'pedal', pedal } }]),
-  ),
-  ...Object.fromEntries(
-    TECHNIQUE_ARTICULATIONS.map((articulation) => [
-      TECHNIQUE_CODES[articulation],
-      { type: 'mark', mark: { kind: 'articulation', articulation } },
-    ]),
-  ),
-  tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-i' } },
-  pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
-  retake: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
-  pedchange: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+  return <TypedField anchor={anchor} kind="ornaments" shown={shown} write={write} />
 }
 
 export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
-  const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(techniquesCode)
   const write = (text: string) => {
     if (text.trim() === shown) return true
-    const action = TYPED_TECHNIQUES[typedName(text)]
+    const action = typedTechnique(text)
     if (!action) return false
     markDispatch(action)
     return true
   }
-  return (
-    <TypedField
-      anchor={anchor}
-      kind="techniques"
-      shown={shown}
-      write={write}
-      hint={t('typedHint.techniques')}
-    />
-  )
+  return <TypedField anchor={anchor} kind="techniques" shown={shown} write={write} />
 }

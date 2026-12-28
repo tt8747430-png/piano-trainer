@@ -1,0 +1,181 @@
+import {
+  CLEFS,
+  EXPRESSIONS,
+  expressionWords,
+  OCTAVE_LINES,
+  ORNAMENTS,
+  PEDAL_CODES,
+  PEDALS,
+  TECHNIQUE_ARTICULATIONS,
+  TECHNIQUE_CODES,
+  TICKS_PER_BEAT,
+  TRILL_ACCIDENTALS,
+  type Articulation,
+  type Clef,
+} from '@piano/music'
+import { TUPLET_COUNTS } from '@piano/music/notation'
+import {
+  HOLD_CODES,
+  ORNAMENT_CODES,
+  TRILL_CODES,
+  type BarMarkChoice,
+  type EditorAction,
+} from '@/features/edit-score'
+
+const typedName = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s.-]+/g, '')
+
+const packed = (text: string) => text.toLowerCase().replace(/\s+/g, '')
+const signed = (size: number, sign: string | undefined) => (sign === '-' ? -size : size)
+
+const INTERVAL = /^(t)?([+-])?([1-9]|1[0-5])$/
+export function typedInterval(text: string) {
+  const typed = INTERVAL.exec(packed(text))
+  if (!typed) return null
+  const [, moved, sign, size] = typed
+  return { moves: moved !== undefined, steps: signed(Number(size) - 1, sign) }
+}
+
+const TUPLET = /^([2-9])(?::([1-9]))?$/
+export function typedTuplet(text: string) {
+  const [, num, numbase] = TUPLET.exec(packed(text)) ?? []
+  const count = TUPLET_COUNTS.find((each) => String(each) === num)
+  if (count === undefined) return null
+  return { count, inPlaceOf: numbase === undefined ? undefined : Number(numbase) }
+}
+
+const MOVE = /^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/
+export function typedMove(text: string): number | null {
+  const typed = MOVE.exec(packed(text))
+  if (!typed) return null
+  const [, sign, size, over] = typed
+  const ticks = Math.round((Number(size) / (over ? Number(over) : 1)) * TICKS_PER_BEAT)
+  return ticks === 0 || !Number.isFinite(ticks) ? null : signed(ticks, sign)
+}
+
+const BARS = /^([+-])(\d{1,3})$/
+const BARLINES: Readonly<Record<string, BarMarkChoice>> = {
+  '||': 'double',
+  '|:': 'repeatStart',
+  ':|': 'repeatEnd',
+  end: 'final',
+}
+export function typedBars(text: string): EditorAction | null {
+  const typed = packed(text)
+  const choice = BARLINES[typed]
+  if (choice) return { type: 'barMarks', choice }
+  const counted = BARS.exec(typed)
+  return counted ? { type: 'barsBy', count: signed(Number(counted[2]), counted[1]) } : null
+}
+
+const HOLDS: ReadonlyMap<string, Articulation> = new Map(
+  Object.entries(HOLD_CODES).map(([code, articulation]) => [typedName(code), articulation]),
+)
+
+export const typedHold = (text: string) => HOLDS.get(typedName(text))
+
+const CLEF_NAMES: Readonly<Record<string, Clef>> = {
+  ...Object.fromEntries(CLEFS.map((clef) => [typedName(clef), clef])),
+  g: 'treble',
+  f: 'bass',
+  c: 'alto',
+  treble8ba: 'treble-8vb',
+  treble15: 'treble-15ma',
+  bass8ba: 'bass-8vb',
+  bass15: 'bass-15ma',
+}
+
+export const typedClef = (text: string) => CLEF_NAMES[typedName(text)]
+export const typedOctaveLine = (text: string) =>
+  OCTAVE_LINES.find((each) => each === typedName(text))
+
+const REPEATS: Readonly<Record<string, BarMarkChoice>> = {
+  '1': 'ending1',
+  '2': 'ending2',
+  '3': 'ending3',
+  '4': 'ending4',
+  dc: 'dc',
+  dcalfine: 'dc-fine',
+  dcalcoda: 'dc-coda',
+  ds: 'ds',
+  dsalfine: 'ds-fine',
+  dsalcoda: 'ds-coda',
+  segno: 'segno',
+  coda: 'coda',
+  tocoda: 'toCoda',
+  fine: 'fine',
+  '%': 'barRepeat1',
+  '%1': 'barRepeat1',
+  '%2': 'barRepeat2',
+  '%4': 'barRepeat4',
+}
+
+export const typedRepeat = (text: string) => REPEATS[typedName(text)]
+
+const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
+  ...Object.fromEntries(
+    ORNAMENTS.map((ornament) => [
+      typedName(ORNAMENT_CODES[ornament]),
+      [{ type: 'mark', mark: { kind: 'ornament', ornament } }],
+    ]),
+  ),
+  ...Object.fromEntries(
+    TRILL_ACCIDENTALS.map((accidental) => [
+      `tr${TRILL_CODES[accidental]}`,
+      [
+        { type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } },
+        { type: 'trillAccidental', accidental },
+      ],
+    ]),
+  ),
+  trill: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } }],
+  trillline: [{ type: 'line', line: 'trill-line' }],
+  invmordent: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } }],
+  invturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } }],
+  delayedturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'delayed-turn' } }],
+  delayedinvturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'delayed-inverted-turn' } }],
+  slashturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'slashed-turn' } }],
+  haydn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'haydn' } }],
+  schleifer: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'schleifer' } }],
+  arp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
+  arpup: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } }],
+  arpdown: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } }],
+  nonarp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'nonarp' } }],
+  gliss: [{ type: 'line', line: 'gliss' }],
+  scoop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'scoop' } }],
+  plop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'plop' } }],
+  doit: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'doit' } }],
+  fall: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'fall' } }],
+}
+
+export const typedOrnament = (text: string) => ORNAMENT_ACTIONS[typedName(text)]
+
+const TECHNIQUE_ACTIONS: Readonly<Record<string, EditorAction>> = {
+  ...Object.fromEntries(
+    EXPRESSIONS.flatMap((expression) => {
+      const action = { type: 'mark', mark: { kind: 'expression', expression } }
+      return [
+        [typedName(expression), action],
+        [typedName(expressionWords(expression)), action],
+      ]
+    }),
+  ),
+  ...Object.fromEntries(
+    PEDALS.map((pedal) => [PEDAL_CODES[pedal], { type: 'mark', mark: { kind: 'pedal', pedal } }]),
+  ),
+  ...Object.fromEntries(
+    TECHNIQUE_ARTICULATIONS.map((articulation) => [
+      TECHNIQUE_CODES[articulation],
+      { type: 'mark', mark: { kind: 'articulation', articulation } },
+    ]),
+  ),
+  tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-i' } },
+  pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
+  retake: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+  pedchange: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+}
+
+export const typedTechnique = (text: string) => TECHNIQUE_ACTIONS[typedName(text)]
