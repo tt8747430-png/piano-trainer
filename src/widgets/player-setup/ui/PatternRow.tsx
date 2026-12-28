@@ -1,7 +1,7 @@
 import { stageRank } from '@/entities/step'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
-import { LevelMark, MarkButton, PlayButton, Row } from '@piano/ui'
+import { LevelMark, FavouriteButton, PlayButton, Row } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { PatternThumb } from './PatternThumb'
 import { CHOSEN_HOOK } from './dom-hooks'
@@ -48,7 +48,7 @@ export function PatternRow({
             playing={playing}
             onPlay={onListen}
           />
-          <MarkButton mark="favourite" on={item.favourite} onToggle={onFavourite} />
+          <FavouriteButton on={item.favourite} onToggle={onFavourite} />
         </>
       }
     />

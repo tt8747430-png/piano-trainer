@@ -12,7 +12,6 @@ const PARTS: Readonly<Record<string, string>> = {
   PageToolbarHost: 'mounted once by the app, holds the page’s Toolbar',
   AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
   ScreenFooter: 'keeps a keyboard or actions at the foot of a page',
-  StickyBar: 'keeps its content on screen, draws nothing',
   TabPanel: 'wraps the panel of a tab, draws nothing',
   ReservedHeight: 'keeps a height, draws nothing',
   HoverTips: 'mounted once by the app, shows every hover name',

@@ -59,7 +59,7 @@ function AccountHead() {
     <Row
       as="static"
       size="head"
-      lead={<Avatar name={name} picture={profile?.avatar ?? null} size="account" />}
+      lead={<Avatar name={name} picture={profile?.avatar ?? null} size="huge" />}
       title={name}
       detail={account?.email}
     />

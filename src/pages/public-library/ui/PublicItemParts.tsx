@@ -12,7 +12,7 @@ export function Byline({ entry }: { entry: PublicEntry }) {
   const author = useAuthorName(entry)
   return (
     <div className="flex items-center gap-3">
-      <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="byline" />
+      <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="large" />
       <span className="flex min-w-0 flex-col">
         <span className="text-sm text-muted-foreground">{t('explore.sharedBy')}</span>
         <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">

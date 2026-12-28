@@ -1,6 +1,6 @@
 import { Plus, Search, Settings, Turtle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Button, Group, MarkButton, PlayButton, Row } from '@piano/ui'
+import { Button, Group, FavouriteButton, PlayButton, Row } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
@@ -118,15 +118,9 @@ export function Buttons() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="MarkButton">
+      <Specimen name="FavouriteButton">
         <Live start={true}>
-          {(on, set) => <MarkButton mark="favourite" on={on} onToggle={() => set(!on)} />}
-        </Live>
-        <Live start={true} title={t('words.learned')}>
-          {(on, set) => <MarkButton mark="learned" on={on} onToggle={() => set(!on)} />}
-        </Live>
-        <Live start={false} title={t('shows.labelledPlay')}>
-          {(on, set) => <MarkButton labelled mark="learned" on={on} onToggle={() => set(!on)} />}
+          {(on, set) => <FavouriteButton on={on} onToggle={() => set(!on)} />}
         </Live>
         <Live start={false} wide title={t('shows.inARowOfList')}>
           {(on, set) => (
@@ -135,7 +129,7 @@ export function Buttons() {
                 title={t('words.song')}
                 detail={t('words.composer')}
                 onClick={nothing}
-                controls={<MarkButton mark="favourite" on={on} onToggle={() => set(!on)} />}
+                controls={<FavouriteButton on={on} onToggle={() => set(!on)} />}
               />
             </Group>
           )}

@@ -252,12 +252,6 @@
     --head-room: calc(--spacing(18) + max(--spacing(4), env(safe-area-inset-top)));
     scroll-padding-top: var(--head-room);
   }
-  html:has([data-slot='sticky-bar']) {
-    --head-room: calc(
-      var(--keys-most) + --spacing(6) + max(--spacing(4), env(safe-area-inset-top))
-    );
-    scroll-padding-top: var(--head-room);
-  }
   [data-slot='screen-bar'] :focus-visible {
     scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
   }
@@ -437,20 +431,8 @@
   color: var(--block-text);
   padding: var(--block-padding);
 }
-[data-card-look][data-spacing='compact'] {
-  --row-min: --spacing(12);
-}
-[data-card-look][data-spacing='roomy'] {
-  --row-min: --spacing(20);
-}
 [data-card-look] tbody tr {
   height: var(--row-min, --spacing(16));
-}
-[data-card-look][data-layout='list'] {
-  grid-template-columns: 1fr;
-}
-[data-card-look][data-layout='grid'] {
-  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
 }
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility chosen-look {

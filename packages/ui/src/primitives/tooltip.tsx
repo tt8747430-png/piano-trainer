@@ -1,7 +1,7 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { cn } from '../lib/cn'
 import { useLayerPadding } from '../lib/safe-area'
-import { OWN_TIP_HOOK } from '../dom-hooks'
+import { OWN_TIP_HOOK } from '../lib/dom-hooks'
 import { TIP_LOOK } from '../tip-look'
 
 function TooltipProvider({

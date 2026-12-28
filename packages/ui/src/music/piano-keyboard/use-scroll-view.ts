@@ -1,4 +1,4 @@
-import type { ScrollMetrics } from '../../lib/keyboard-view'
+import type { ScrollMetrics } from './keyboard-view'
 import type { RefObject } from 'react'
 
 const NOT_LAID_OUT: ScrollMetrics = { scrollLeft: 0, clientWidth: 0, scrollWidth: 0 }

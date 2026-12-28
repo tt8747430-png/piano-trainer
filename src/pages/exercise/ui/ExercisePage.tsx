@@ -30,7 +30,7 @@ import {
   Stepper,
   ScreenHeader,
   Toolbar,
-  MarkButton,
+  FavouriteButton,
   Button,
   PlayButton,
 } from '@piano/ui'
@@ -125,8 +125,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
-              <MarkButton
-                mark="favourite"
+              <FavouriteButton
                 onToggle={() => favourites.toggle(exercise.id)}
                 on={favourites.list.includes(exercise.id)}
               />

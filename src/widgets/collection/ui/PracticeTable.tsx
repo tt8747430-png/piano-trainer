@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { ActionMenu, ItemTable, MarkButton, menuOf, type ItemColumn } from '@piano/ui'
+import { ActionMenu, ItemTable, FavouriteButton, menuOf, type ItemColumn } from '@piano/ui'
 import { setSectionFolded } from '@/features/preferences'
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
@@ -38,8 +38,7 @@ function ItemControls({ item }: { item: LibraryItem }) {
     <>
       {item.trailing}
       {favourite ? (
-        <MarkButton
-          mark="favourite"
+        <FavouriteButton
           on={item.favourite}
           label={favourite.label}
           onToggle={() => favourite.onSelect()}

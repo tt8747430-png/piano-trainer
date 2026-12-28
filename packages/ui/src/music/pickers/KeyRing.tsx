@@ -7,7 +7,7 @@ import { keySignature, signatureKey, type Key } from '@piano/music'
 import { KEY_PLACES, KEY_SECTORS, placesApart } from '../key-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
 import { useWheelSectors } from '../use-wheel-sectors'
-import { OWN_TIP_HOOK } from '../../dom-hooks'
+import { OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { KeyStaff } from '../short-staff'
 
 const BAND = [118, 198] as const

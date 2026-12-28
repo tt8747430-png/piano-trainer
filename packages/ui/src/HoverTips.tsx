@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { dataHook } from './lib/data-hook'
-import { OWN_TIP_HOOK } from './dom-hooks'
+import { OWN_TIP_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
 

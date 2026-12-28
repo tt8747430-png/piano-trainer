@@ -146,7 +146,7 @@ function Drawing({ picture, size }: { picture: ItemPictureOf; size: ItemPictureS
           )}
           {picture.owner ? (
             <span className="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card">
-              <Avatar name={picture.owner} picture={null} size="feed" />
+              <Avatar name={picture.owner} picture={null} size="small" />
             </span>
           ) : null}
         </>

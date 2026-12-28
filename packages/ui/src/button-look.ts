@@ -1,10 +1,11 @@
 import type { ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
-import { COARSE_REACH } from './music/coarse-reach'
+import { COARSE_REACH } from './lib/coarse-reach'
 
 export type ButtonTone =
   'primary' | 'outline' | 'quiet' | 'ghost' | 'link' | 'destructive' | 'destructive-ghost'
 export type ButtonSize = 'default' | 'large'
+export type PressedTone = 'blue' | 'green' | 'red'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
@@ -35,6 +36,12 @@ const RESTING: Record<ButtonPlace, ButtonTone> = {
 const LIP_ROOM = 'pb-0.75'
 
 export const CHOSEN = 'chosen-look hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
+
+const PRESSED: Record<Exclude<PressedTone, 'blue'>, string> = {
+  green:
+    'border-transparent [--lip:transparent] bg-tint-green text-success hover:bg-tint-green active:bg-tint-green',
+  red: 'text-heart hover:text-heart [&_svg]:fill-current',
+}
 
 const BARE_IN_PHONE_SCREEN_BAR =
   'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'
@@ -78,6 +85,7 @@ export function buttonFace({
   fill,
   words,
   pressed,
+  pressedTone,
   off,
 }: {
   place: ButtonPlace
@@ -85,13 +93,14 @@ export function buttonFace({
   fill: string | undefined
   words: boolean
   pressed: boolean
+  pressedTone: PressedTone
   off: boolean
 }) {
   const own = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
   const shown = own === 'destructive' && inPageToolbar(place) ? 'destructive-ghost' : own
   const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
-  if (pressed)
+  if (pressed && pressedTone === 'blue')
     return { variant: 'ghost', className: cn(CHOSEN, room, off && cn(OFF, 'opacity-50!')) } as const
   if (off)
     return {
@@ -106,6 +115,7 @@ export function buttonFace({
       shown === 'ghost' && GHOST[place],
       shown === 'link' && words && LINK,
       shown === 'destructive-ghost' && LOSS,
+      pressed && pressedTone !== 'blue' && PRESSED[pressedTone],
     ),
   } as const
 }

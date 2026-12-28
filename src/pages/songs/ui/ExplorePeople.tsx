@@ -63,7 +63,7 @@ export function ExplorePeople({
             size="place"
             title={person.name}
             detail={t('explore.songCount', { count: person.songs })}
-            lead={<Avatar name={person.name} picture={person.picture} size="person" />}
+            lead={<Avatar name={person.name} picture={person.picture} size="large" />}
             render={
               <Link
                 to="/songs"

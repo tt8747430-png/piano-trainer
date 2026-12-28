@@ -5,7 +5,7 @@ import type { Midi } from '@piano/music'
 import { DecorativeText } from '../../DecorativeText'
 import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'
-import { MIDI_HOOK } from '../../dom-hooks'
+import { MIDI_HOOK } from '../../lib/dom-hooks'
 
 const LABEL_INK = 'text-ink'
 

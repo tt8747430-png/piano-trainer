@@ -17,7 +17,7 @@ import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { MarkButton, Button } from '@piano/ui'
+import { FavouriteButton, Button } from '@piano/ui'
 import { PieceFirstPage } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
@@ -57,8 +57,7 @@ export function PieceView({ piece }: { piece: Piece }) {
           <>
             <LearnedButton step={step} />
             {piece.kind === 'study' ? null : (
-              <MarkButton
-                mark="favourite"
+              <FavouriteButton
                 onToggle={() => favourites.toggle(piece.id)}
                 on={favourites.list.includes(piece.id)}
               />

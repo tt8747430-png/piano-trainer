@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { Button } from './Button'
-import { MarkButton } from './MarkButton'
+import { FavouriteButton } from './FavouriteButton'
 import { PlayButton } from './PlayButton'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Toolbar } from './Toolbar'
@@ -100,7 +100,7 @@ it('keeps the name of what it plays when that is what you press', async () => {
 })
 
 it('says what a press on the heart does, and that the mark is on', async () => {
-  await render(<MarkButton mark="favourite" on onToggle={nothing} />)
+  await render(<FavouriteButton on onToggle={nothing} />)
   await expect
     .element(page.getByRole('button', { name: 'Remove from Favourites' }))
     .toHaveAttribute('aria-pressed', 'true')

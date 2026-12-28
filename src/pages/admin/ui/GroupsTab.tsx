@@ -110,7 +110,12 @@ export function GroupsTab() {
                     mark={
                       <span aria-hidden className="flex w-21 shrink-0">
                         {faces.map((account) => (
-                          <Avatar key={account.id} name={nameOf(account)} size="stack" />
+                          <Avatar
+                            key={account.id}
+                            name={nameOf(account)}
+                            size="medium"
+                            className="-me-1.5 ring-2 ring-card"
+                          />
                         ))}
                       </span>
                     }
@@ -186,7 +191,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                     as="static"
                     title={nameOf(account)}
                     detail={account.email}
-                    lead={<Avatar name={nameOf(account)} size="nav" />}
+                    lead={<Avatar name={nameOf(account)} size="medium" />}
                     controls={
                       <ActionMenu
                         label={t('groups.moreFor', { name: nameOf(account) })}

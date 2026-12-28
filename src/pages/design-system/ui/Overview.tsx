@@ -28,7 +28,7 @@ const MEANING_FAMILY = {
 } as const
 
 const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
-  buttons: ['Button', 'PlayButton', 'MarkButton'],
+  buttons: ['Button', 'PlayButton', 'FavouriteButton'],
   choices: ['Switch', 'Stepper', 'Picker'],
   fields: ['SearchBox'],
   rows: ['Group'],

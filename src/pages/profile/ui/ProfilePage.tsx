@@ -112,7 +112,7 @@ function Hero() {
       className="flex items-center gap-4 large-text:flex-col large-text:items-start"
     >
       <div className="relative shrink-0">
-        <Avatar name={account ? name : null} size="hero" picture={profile?.avatar ?? null} />
+        <Avatar name={account ? name : null} size="huge" picture={profile?.avatar ?? null} />
         {account ? (
           <Link
             to="/settings/account/profile"

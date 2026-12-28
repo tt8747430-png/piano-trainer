@@ -1,7 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs'
 import { cn } from '../lib/cn'
 import { TabPanel } from '../TabPanel'
-import { COARSE_REACH } from './coarse-reach'
+import { COARSE_REACH } from '../lib/coarse-reach'
 import { useModeTabs, type ScoreMode } from './mode-tabs'
 
 export function ModeScreen({

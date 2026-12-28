@@ -85,7 +85,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           )}
         </span>
         <span role="cell" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-          <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
+          <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
           <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
         </span>
         <span role="cell" className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -110,7 +110,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
               {what}
             </span>
             <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground large-text:flex-wrap">
-              <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
+              <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
               <span className="min-w-0 truncate large-text:flex-1 large-text:whitespace-normal">
                 {author}
               </span>

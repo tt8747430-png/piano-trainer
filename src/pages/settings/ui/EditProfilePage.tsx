@@ -110,7 +110,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
         }}
       >
         <div className="flex flex-col items-center gap-3">
-          <Avatar name={name || null} picture={profile.avatar} size="hero" />
+          <Avatar name={name || null} picture={profile.avatar} size="huge" />
           <Button
             tone="outline"
             type="button"
@@ -249,7 +249,7 @@ function PhotoSheet({
                       className="rounded-control focus-visible:outline-offset-2"
                       onClick={() => void save({ avatar: id }).then((result) => done(result.ok))}
                     >
-                      <Avatar name={null} picture={id} size="row" />
+                      <Avatar name={null} picture={id} size="large" />
                     </button>
                   </li>
                 ))}

@@ -70,7 +70,7 @@ function AccountCardFace({
       >
         <Avatar
           name={account ? account.name || account.email : null}
-          size={plain ? 'nav' : 'row'}
+          size={plain ? 'medium' : 'large'}
           className="large-text:hidden"
         />
         {ready ? (

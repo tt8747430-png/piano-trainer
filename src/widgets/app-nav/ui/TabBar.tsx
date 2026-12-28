@@ -21,7 +21,7 @@ function ProfileTab({ className }: { className?: string }) {
   const picture = state.kind === 'ready' ? state.profile.avatar : null
   return account ? (
     <span className={cn('place-items-center', className)}>
-      <Avatar name={account.name || account.email} picture={picture} size="icon" />
+      <Avatar name={account.name || account.email} picture={picture} size="small" />
     </span>
   ) : (
     <ProfileTabIcon className={className} />

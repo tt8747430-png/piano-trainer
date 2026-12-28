@@ -1,5 +1,5 @@
 import { useKeyName, useLocale, unbroken } from '@piano/ui/lib'
-import { FilePenLine, GraduationCap, Music, type LucideIcon } from 'lucide-react'
+import { Check, FilePenLine, GraduationCap, Music, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -63,7 +63,12 @@ export function useEntryFace(
       title: unbroken(primary),
       detail: detail === '' ? undefined : detail,
       count: undefined,
-      trailing: show.progress && learned ? <Badge tone="learned" /> : null,
+      trailing:
+        show.progress && learned ? (
+          <Badge tone="green" icon={Check}>
+            {t('common:learned.done')}
+          </Badge>
+        ) : null,
       children:
         show.chords && chords.length > 0 ? (
           <span

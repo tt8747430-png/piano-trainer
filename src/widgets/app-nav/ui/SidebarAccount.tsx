@@ -73,7 +73,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
         collapsed ? 'size-11 justify-center' : 'w-full px-3',
       )}
     >
-      <Avatar name={name} picture={picture} size="icon" />
+      <Avatar name={name} picture={picture} size="small" />
       {collapsed ? null : (
         <>
           <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">{name}</span>

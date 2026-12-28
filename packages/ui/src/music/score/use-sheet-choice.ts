@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { closestOf } from '../../lib/elements'
 import { swallowClick, zoomOf } from '../../lib/pointer-drag'
-import { CHOOSE_AT_HOOK } from '../../dom-hooks'
+import { CHOOSE_AT_HOOK } from '../../lib/dom-hooks'
 
 const HOLD_MS = 450
 const STILL_PX = 8

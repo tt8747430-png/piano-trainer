@@ -1,4 +1,4 @@
-import { Bookmark, Music, Star } from 'lucide-react'
+import { Bookmark, Check, Music, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
@@ -83,7 +83,7 @@ export function Feedback() {
             <ProgressBar done={3} total={8} label={t('words.practice')} />
           </div>
           <div className="flex">
-            <ProgressBar done={6} total={8} tone="primary" label={t('words.practice')} />
+            <ProgressBar done={6} total={8} tone="blue" label={t('words.practice')} />
           </div>
           <div className="flex">
             <ProgressBar done={4} total={8} tone="ink" label={t('words.practice')} />
@@ -91,18 +91,6 @@ export function Feedback() {
           <div className="flex">
             <ProgressBar done={2} total={8} tone="soft" label={t('words.practice')} />
           </div>
-        </Show>
-        <Show wide title={t('shows.withCount')}>
-          <ProgressBar done={3} total={8} label={t('words.practice')} count={t('words.count')} />
-        </Show>
-        <Show wide title={t('shows.countAbove')}>
-          <ProgressBar
-            done={3}
-            total={8}
-            label={t('words.practice')}
-            count={t('words.count')}
-            countPlace="above"
-          />
         </Show>
       </Specimen>
       <Specimen name="NoteProgress">
@@ -147,15 +135,20 @@ export function Feedback() {
       </Specimen>
       <Specimen name="Avatar">
         <Show>
-          <Avatar name={t('words.composer')} size="row" />
-          <Avatar name={t('words.composer')} size="row" picture="piano" />
-          <Avatar name={null} size="row" />
-          <Avatar name={t('words.composer')} size="hero" />
+          <Avatar name={t('words.composer')} size="large" />
+          <Avatar name={t('words.composer')} size="large" picture="piano" />
+          <Avatar name={null} size="large" />
+          <Avatar name={t('words.composer')} size="huge" />
         </Show>
         <Show title={t('shows.overlapping')}>
           <span className="flex">
-            <Avatar name={t('words.composer')} size="stack" />
-            <Avatar name={t('words.song')} size="stack" picture="guitar" />
+            <Avatar name={t('words.composer')} size="medium" className="-me-1.5 ring-2 ring-card" />
+            <Avatar
+              name={t('words.song')}
+              size="medium"
+              picture="guitar"
+              className="-me-1.5 ring-2 ring-card"
+            />
           </span>
         </Show>
       </Specimen>
@@ -201,8 +194,9 @@ export function Feedback() {
       <Specimen name="Badge">
         <Show>
           <Badge>{t('words.easy')}</Badge>
-          <Badge tone="learned" />
-          <Badge tone="next" />
+          <Badge tone="green" icon={Check}>
+            {t('words.learned')}
+          </Badge>
         </Show>
         <Show title={t('shows.badgeColours')}>
           <Badge tone="green">{t('words.easy')}</Badge>

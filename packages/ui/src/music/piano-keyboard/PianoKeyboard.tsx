@@ -22,7 +22,7 @@ import { useOctaveShift } from '../octave-shift'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
-import { MIDI_HOOK, OWN_TIP_HOOK } from '../../dom-hooks'
+import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36

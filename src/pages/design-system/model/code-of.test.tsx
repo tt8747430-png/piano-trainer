@@ -2,7 +2,16 @@ import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
-import { ActionMenu, Dialog, Button, MarkButton, Picker, PlayButton, say, Stepper } from '@piano/ui'
+import {
+  ActionMenu,
+  Dialog,
+  Button,
+  FavouriteButton,
+  Picker,
+  PlayButton,
+  say,
+  Stepper,
+} from '@piano/ui'
 import { MoveSheet } from '@/features/manage-items'
 import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
@@ -120,9 +129,9 @@ it.each([
     'playing={playing}\n  onPlay={() => setPlaying(!playing)}',
   ],
   [
-    <MarkButton mark="learned" on={false} onToggle={nothing} />,
+    <FavouriteButton on={false} onToggle={nothing} />,
     'const [on, setOn] = useState(false)',
-    '<MarkButton mark="learned" on={on} onToggle={() => setOn(!on)} />',
+    '<FavouriteButton on={on} onToggle={() => setOn(!on)} />',
   ],
 ])('flips a state that is on or off', (element, state, line) => {
   const code = codeOf(element)

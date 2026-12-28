@@ -2,47 +2,27 @@ import { Meter } from '@base-ui/react/meter'
 import { cn } from './lib/cn'
 
 const TONES = {
-  learned: 'bg-success',
-  primary: 'bg-chosen-edge',
+  green: 'bg-success',
+  blue: 'bg-chosen-edge',
   ink: 'bg-foreground',
   soft: 'bg-muted-foreground',
 } as const
 
-interface BarProps {
+export function ProgressBar({
+  done,
+  total,
+  label,
+  said,
+  tone = 'green',
+  className,
+}: {
   done: number
   total: number
   label?: string
   said?: string
   tone?: keyof typeof TONES
   className?: string | undefined
-}
-
-export function ProgressBar({
-  count,
-  countPlace = 'end',
-  className,
-  ...bar
-}: BarProps & { count?: string; countPlace?: 'end' | 'above' }) {
-  if (count === undefined) return <Bar {...bar} className={className} />
-  return (
-    <span
-      className={cn(
-        'flex text-sm text-muted-foreground',
-        countPlace === 'above' ? 'flex-col-reverse gap-2' : 'items-center gap-3',
-        className,
-      )}
-    >
-      <Bar
-        {...bar}
-        said={bar.said ?? count}
-        className={countPlace === 'above' ? 'w-full flex-none' : undefined}
-      />
-      <span aria-hidden>{count}</span>
-    </span>
-  )
-}
-
-function Bar({ done, total, label, said, tone = 'learned', className }: BarProps) {
+}) {
   return (
     <Meter.Root
       value={done}

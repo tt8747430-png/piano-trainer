@@ -50,7 +50,7 @@ export { printedPart, useCreditLinePartsOf, useCreditSidesOf } from './use-credi
 export { endTextHeight, hasCredits, pageHeadRoom, type ScoreCreditLines } from './score-credits'
 export { FollowPlayheadContext, useCanvasReveal, useCanvasShift } from './canvas-reveal'
 export { TempoStepper } from './TempoStepper'
-export { COARSE_REACH } from './coarse-reach'
+export { COARSE_REACH } from '../lib/coarse-reach'
 export { PlayerBar } from './PlayerBar'
 export { ModePanel, ModeScreen, PlayerModeTabs } from './PlayerModeTabs'
 export type { TransportKeys, TransportPlayback } from './PlayerTransport'

@@ -1,4 +1,4 @@
-import type { KeyGeometry } from './keyboard-layout'
+import type { KeyGeometry } from '../../lib/keyboard-layout'
 
 export interface ScrollMetrics {
   readonly scrollLeft: number

@@ -33,7 +33,7 @@ import {
   sayUndo,
   ScreenHeader,
   PageFailure,
-  MarkButton,
+  FavouriteButton,
   Button,
 } from '@piano/ui'
 import { PatternBar, PatternStaff } from '@/widgets/score-view'
@@ -167,8 +167,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 className="subject-title">{name}</h2>
-              <MarkButton
-                mark="favourite"
+              <FavouriteButton
                 onToggle={() => favourites.toggle(pattern.id)}
                 on={favourites.list.includes(pattern.id)}
               />

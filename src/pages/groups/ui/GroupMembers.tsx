@@ -58,7 +58,7 @@ export function GroupMembers({
                     ) : null}
                   </>
                 }
-                lead={<Avatar name={name} size="byline" />}
+                lead={<Avatar name={name} size="large" />}
                 trailing={member.owner ? <Badge>{t('groups.owner')}</Badge> : null}
                 controls={
                   group.mine && !member.owner ? (

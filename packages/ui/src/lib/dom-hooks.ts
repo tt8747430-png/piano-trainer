@@ -14,7 +14,6 @@ export type HookedSlot =
   | 'loop'
   | 'washed'
   | 'screen-bar'
-  | 'sticky-bar'
   | 'dialog-content'
   | 'alert-dialog-content'
   | 'notes-zone'
@@ -25,3 +24,25 @@ export const GRIP_HOOK = dataHook<'start' | 'end'>('grip')
 export const BAR_HOOK = dataHook<number>('bar')
 export const POINTER_HOOK = dataHook<never>('pointer')
 export const SLOT_HOOK = dataHook<HookedSlot>('slot')
+
+export type ScreenArea =
+  | 'bar'
+  | 'keys'
+  | 'sheet'
+  | 'status'
+  | 'work'
+  | 'dock'
+  | 'transport'
+  | 'lead'
+  | 'actions'
+  | 'middle'
+  | 'title'
+  | 'chords'
+  | 'strip'
+  | 'words'
+
+export const AREA_HOOK = dataHook<ScreenArea>('area')
+export const CHOOSE_AT_HOOK = dataHook<number>('choose-at')
+export const OWN_TIP_HOOK = dataHook('own-tip')
+export const STATUS_BAR_HOOK = dataHook<'bar'>('status-bar')
+export const MIDI_HOOK = dataHook<number>('midi')

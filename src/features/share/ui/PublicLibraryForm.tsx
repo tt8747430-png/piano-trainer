@@ -217,7 +217,7 @@ function PublishForm({
           done={found.filled}
           total={found.of}
           label={t('public.findable')}
-          tone="primary"
+          tone="blue"
           className="flex-none"
         />
       </div>

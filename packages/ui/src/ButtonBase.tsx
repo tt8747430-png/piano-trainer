@@ -15,6 +15,7 @@ import {
   inPageToolbar,
   type ButtonSize,
   type ButtonTone,
+  type PressedTone,
 } from './button-look'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { filled } from './filled'
@@ -41,6 +42,7 @@ type NamedHere = 'aria-label' | 'aria-pressed' | 'aria-busy' | 'children'
 type Press = {
   render?: undefined
   pressed?: boolean
+  pressedTone?: PressedTone
   waiting?: boolean
   reason?: string
 } & Omit<ComponentProps<'button'>, NamedHere>
@@ -48,6 +50,7 @@ type Press = {
 type Go = {
   render: ReactElement
   pressed?: undefined
+  pressedTone?: undefined
   waiting?: undefined
   reason?: undefined
 } & Omit<ComponentProps<'a'>, NamedHere>
@@ -75,12 +78,16 @@ function lookOf(
     main = false,
   }: LookProps,
   place: ButtonPlace,
-  { pressed = false, off = false }: { pressed?: boolean; off?: boolean },
+  {
+    pressed = false,
+    pressedTone = 'blue',
+    off = false,
+  }: { pressed?: boolean; pressedTone?: PressedTone; off?: boolean },
 ) {
   const words = children !== undefined
   const large = size === 'large' || wide
   const leads = main || tone === 'primary'
-  const face = buttonFace({ place, tone, fill, words, pressed, off })
+  const face = buttonFace({ place, tone, fill, words, pressed, pressedTone, off })
   const tip = label ?? (inPageToolbar(place) && typeof children === 'string' ? children : undefined)
   return {
     variant: face.variant,
@@ -153,6 +160,7 @@ function PressFace({
   main,
   marked,
   pressed,
+  pressedTone,
   waiting = false,
   reason,
   disabled = false,
@@ -165,6 +173,7 @@ function PressFace({
   const off = disabled || Boolean(reason)
   const look = lookOf({ children, label, tone, size, wide, wraps, fill, main }, place, {
     pressed,
+    pressedTone,
     off,
   })
   const why = reason && children === undefined && label ? [label, reason].join(': ') : reason

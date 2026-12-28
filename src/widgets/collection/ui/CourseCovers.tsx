@@ -42,6 +42,7 @@ function CourseCover({
   const locale = useLocale()
   const paint = PAINT[course.look.paint]
   const line = useCourseLine(course)
+  const { t } = useTranslation('learn')
   const opening = useCourseOpening(course.id)
   return (
     <Link
@@ -58,7 +59,7 @@ function CourseCover({
         )}
       >
         <span className="flex min-h-6 items-center gap-2">
-          {current ? <Badge tone="next" /> : null}
+          {current ? <Badge tone="sky">{t('upNext')}</Badge> : null}
           <span className="truncate text-xs font-semibold">{state}</span>
         </span>
         <span className="h-14 shrink-0">

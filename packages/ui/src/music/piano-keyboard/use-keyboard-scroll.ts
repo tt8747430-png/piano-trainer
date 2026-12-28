@@ -5,7 +5,7 @@ import {
   scrollToReveal,
   scrollToShow,
   type ScrollMetrics,
-} from '../../lib/keyboard-view'
+} from './keyboard-view'
 import { spanOf, type KeyGeometry, type KeySpan } from '../../lib/keyboard-layout'
 import { useScrollMotion } from '../../lib/use-scroll-motion'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'

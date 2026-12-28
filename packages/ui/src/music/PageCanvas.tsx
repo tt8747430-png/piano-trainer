@@ -34,7 +34,7 @@ import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas
 import { ScoreCornerTools } from './ScoreCornerTools'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
-import { CHOOSE_AT_HOOK } from '../dom-hooks'
+import { CHOOSE_AT_HOOK } from '../lib/dom-hooks'
 
 const RING_REACH = 5
 const DRAG_START = 6

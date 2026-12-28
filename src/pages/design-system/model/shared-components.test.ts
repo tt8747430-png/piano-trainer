@@ -11,7 +11,7 @@ const REASONS: Readonly<Record<string, string>> = {
   ProgressionPlayButton: 'shown inside PlayableProgression',
   PieceInversions: 'context',
   SearchPaletteProvider: 'context',
-  LearnedButton: 'MarkButton with the learner’s progress',
+  LearnedButton: 'FavouriteButton with the learner’s progress',
   PublicCover: 'ItemPicture with the chords of a public song',
   PractiseMistakes: 'a Button with a run of the Player',
   PlayerArea: 'names an area of the screen, draws nothing',

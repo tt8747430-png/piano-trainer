@@ -41,7 +41,7 @@ export function isTextField(node: EventTarget | null): node is HTMLElement {
   return node instanceof HTMLElement && node.isContentEditable === true
 }
 
-const TOP_CHROME = `${SLOT_HOOK.is('screen-bar')}:not([data-hidden]), ${SLOT_HOOK.is('sticky-bar')}`
+const TOP_CHROME = `${SLOT_HOOK.is('screen-bar')}:not([data-hidden])`
 
 function scrollerOf(field: HTMLElement): Element | null {
   if (field.closest('[role="dialog"], [role="alertdialog"]')) return null

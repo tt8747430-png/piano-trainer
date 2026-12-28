@@ -1,5 +1,5 @@
 import { PianoButton } from '@/features/playback'
-import { sayUndo, ScreenHeader, ActionMenu, Button, Sheet, MarkButton } from '@piano/ui'
+import { sayUndo, ScreenHeader, ActionMenu, Button, Sheet, FavouriteButton } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Trash2, Settings } from 'lucide-react'
@@ -132,8 +132,7 @@ export function ProgressionScreen({
         name={title}
         favourite={
           listed ? (
-            <MarkButton
-              mark="favourite"
+            <FavouriteButton
               onToggle={() => favourites.toggle(listed.id)}
               on={favourites.list.includes(listed.id)}
             />

@@ -33,7 +33,7 @@ function StatRows<K>({
           <ProgressBar
             done={row.right}
             total={row.count}
-            tone={row.right === row.count ? 'learned' : 'soft'}
+            tone={row.right === row.count ? 'green' : 'soft'}
             className="w-16 flex-none large-text:hidden"
           />
           <span className="min-w-13 shrink-0 text-right text-sm text-muted-foreground tabular-nums">

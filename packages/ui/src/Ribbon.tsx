@@ -4,6 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { CHOSEN } from './button-look'
 import { cn } from './lib/cn'
 import { Button } from './primitives/button'
+import { TabPanel } from './TabPanel'
 import { Toolbar } from './Toolbar'
 
 export interface RibbonTab<Key extends string> {
@@ -57,7 +58,7 @@ export function Ribbon<Key extends string>({
         </Tabs.List>
         {tools ? <div className="ms-auto flex items-center">{tools}</div> : null}
       </div>
-      <Tabs.Panel value={open?.key ?? null} tabIndex={undefined} className="min-w-0">
+      <TabPanel value={open?.key ?? null} className="min-w-0">
         <Toolbar
           label={open?.label ?? label}
           className={cn(
@@ -67,7 +68,7 @@ export function Ribbon<Key extends string>({
         >
           {open?.content}
         </Toolbar>
-      </Tabs.Panel>
+      </TabPanel>
     </Tabs.Root>
   )
 }

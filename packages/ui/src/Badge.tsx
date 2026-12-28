@@ -1,12 +1,9 @@
-import { Check, type LucideIcon } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 
 const TONES = {
   plain: 'bg-muted text-muted-foreground',
-  learned: 'bg-tint-green text-tint-green-text',
-  next: 'bg-tint-sky text-tint-sky-text',
   green: 'bg-tint-green text-tint-green-text',
   yellow: 'bg-tint-yellow text-tint-yellow-text',
   sky: 'bg-tint-sky text-tint-sky-text',
@@ -18,24 +15,19 @@ const SIZES = {
   medium: 'h-8 gap-1.5 rounded-control px-3 text-sm',
 } as const
 
-const WORDS = { learned: 'learned.done', next: 'upNext' } as const
-
 export function Badge({
   children,
-  icon,
+  icon: Icon,
   tone = 'plain',
   size = 'small',
   label,
 }: {
-  children?: ReactNode
+  children: ReactNode
   icon?: LucideIcon
   tone?: keyof typeof TONES
   size?: keyof typeof SIZES
   label?: string
 }) {
-  const { t } = useTranslation('common')
-  const Icon = icon ?? (tone === 'learned' ? Check : undefined)
-  const shown = children ?? (tone === 'learned' || tone === 'next' ? t(WORDS[tone]) : undefined)
   return (
     <span
       data-slot="badge"
@@ -47,10 +39,10 @@ export function Badge({
     >
       {Icon ? <Icon aria-hidden className="size-3.5" strokeWidth={2.5} /> : null}
       {label === undefined ? (
-        shown
+        children
       ) : (
         <>
-          <span aria-hidden>{shown}</span>
+          <span aria-hidden>{children}</span>
           <span className="sr-only">{label}</span>
         </>
       )}

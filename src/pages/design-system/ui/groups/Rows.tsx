@@ -1,6 +1,6 @@
 import { written } from '../../model/code-of'
 import { Link } from '@tanstack/react-router'
-import { Bell, Music, Pencil, Trash2 } from 'lucide-react'
+import { Bell, Check, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Group,
@@ -236,7 +236,11 @@ export function Rows() {
           <Group>
             <Row
               title={t('words.song')}
-              trailing={<Badge tone="learned" />}
+              trailing={
+                <Badge tone="green" icon={Check}>
+                  {t('words.learned')}
+                </Badge>
+              }
               controls={
                 <ActionMenu
                   label={t('words.song')}

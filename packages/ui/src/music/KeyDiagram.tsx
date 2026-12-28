@@ -11,7 +11,7 @@ import {
   type SpelledNote,
 } from '@piano/music'
 import { useNoteSpelling } from '../lib'
-import { MIDI_HOOK } from '../dom-hooks'
+import { MIDI_HOOK } from '../lib/dom-hooks'
 
 const WHITE = 15
 const HEIGHT = 72

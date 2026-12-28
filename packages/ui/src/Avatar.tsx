@@ -4,16 +4,10 @@ import { BUILT_IN_AVATARS, isBuiltInAvatar } from './avatars'
 import { PAINT } from './paint'
 
 const SIZE = {
-  icon: 'size-6 text-sm lg:size-5 lg:text-xs',
-  tree: 'size-6 text-xs',
-  byline: 'size-11 text-lg',
-  feed: 'size-6 text-xs font-semibold',
-  person: 'size-12 text-lg font-semibold',
-  row: 'size-13 text-2xl',
-  hero: 'size-19 text-4xl',
-  account: 'size-16 text-3xl',
-  nav: 'size-9 text-base',
-  stack: '-me-1.5 size-8 text-sm ring-2 ring-card',
+  small: 'size-6 text-xs',
+  medium: 'size-9 text-base',
+  large: 'size-12 text-xl',
+  huge: 'size-18 text-4xl',
 } as const
 
 const isAddress = (picture: string) => /^(https?:|blob:|data:)/.test(picture)

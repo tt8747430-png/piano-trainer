@@ -9,7 +9,7 @@ export const FOUNDATIONS = {
 } as const
 
 export const GROUPS = {
-  buttons: ['Button', 'PlayButton', 'MarkButton'],
+  buttons: ['Button', 'PlayButton', 'FavouriteButton'],
   choices: ['Choice', 'ColourChoice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
   fields: ['Field', 'SearchBox'],
   rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
@@ -149,7 +149,7 @@ export function neighbours(page: DesignPageId): {
 }
 
 const CHOICES = [
-  ['Button', 'PlayButton', 'MarkButton', 'ToolButton', 'AddItemButton'],
+  ['Button', 'PlayButton', 'FavouriteButton', 'ToolButton', 'AddItemButton'],
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['Field', 'SearchBox'],
@@ -187,7 +187,7 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   Group: 'card section panel settings',
   ItemTable: 'data table grid',
   Kbd: 'shortcut hotkey',
-  MarkButton: 'toggle favourite like heart',
+  FavouriteButton: 'toggle favourite like heart',
   Notice: 'alert banner callout',
   Picker: 'dropdown select combobox listbox',
   PlayButton: 'start stop pause',

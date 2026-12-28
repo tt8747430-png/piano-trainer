@@ -13,7 +13,7 @@ export function Guest({ scheduled = null }: { scheduled?: string | null }) {
   return (
     <>
       <div className="flex flex-col items-center gap-2 px-4 pt-6 pb-2 text-center">
-        <Avatar name={null} size="account" />
+        <Avatar name={null} size="huge" />
         <p className="text-lg font-semibold">{t('accountPage.signedOut')}</p>
         <p role="status" className="max-w-75 text-sm text-pretty text-muted-foreground">
           {scheduled === null
