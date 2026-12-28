@@ -4,18 +4,10 @@ import { Link2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSafeHref } from '@/shared/lib/inline-markup'
-import { Button, RibbonTool, Field } from '@piano/ui'
+import { Button, Field } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
-export function LinkTool({
-  editor,
-  disabled,
-  look = 'bar',
-}: {
-  editor: Editor
-  disabled: boolean
-  look?: 'bar' | 'ribbon'
-}) {
+export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   const { t } = useTranslation('learn')
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
@@ -46,15 +38,7 @@ export function LinkTool({
   }
   return (
     <Popover open={open} onOpenChange={change}>
-      <PopoverTrigger
-        render={
-          look === 'ribbon' ? (
-            <RibbonTool icon={Link2} {...tool} />
-          ) : (
-            <Button tone="ghost" icon={Link2} {...tool} />
-          )
-        }
-      />
+      <PopoverTrigger render={<Button tone="ghost" icon={Link2} {...tool} />} />
       <PopoverContent aria-label={t('edit.doc.link')} className="w-80 max-w-[calc(100vw-2rem)] p-3">
         <form onSubmit={submit} className="flex flex-col gap-2">
           <Field

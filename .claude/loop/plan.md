@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-bars] the Ribbon laid out anew
-- Reached: the chart views and the chord sheet are done; next the Ribbon
+- Item: [fc-parts]
+- Reached: the Ribbon is one line whose groups fold into menus; next fc-parts
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (75%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -191,7 +191,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
     Found by the review of the general parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
-- [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew
 - [ ] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components

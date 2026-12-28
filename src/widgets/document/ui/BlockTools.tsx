@@ -12,7 +12,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, Button, RibbonTool } from '@piano/ui'
+import { ActionMenu, Button } from '@piano/ui'
 import { blockStart, fixedBlocks, moveBlockTo, selectedBlock } from '../model/doc-blocks'
 import { nodeName } from './block-names'
 import { blockActions } from './menus'
@@ -72,11 +72,11 @@ function useChosenBlock(editor: Editor) {
 export function BlockGrip({
   editor,
   frame,
-  look = 'bar',
+  named = false,
 }: {
   editor: Editor
   frame: RefObject<HTMLDivElement | null>
-  look?: 'bar' | 'ribbon'
+  named?: boolean
 }) {
   const { t } = useTranslation('learn')
   const touch = useRef<{ y: number; moving: boolean } | null>(null)
@@ -130,8 +130,10 @@ export function BlockGrip({
             frame.current,
           )
         : null}
-      {look === 'ribbon' ? (
-        <RibbonTool icon={GripVertical} label={t('edit.doc.ribbon.drag')} {...grip} />
+      {named ? (
+        <Button tone="ghost" icon={GripVertical} {...grip}>
+          {t('edit.doc.ribbon.drag')}
+        </Button>
       ) : (
         <Button tone="ghost" icon={GripVertical} label={t('edit.doc.move')} {...grip} />
       )}

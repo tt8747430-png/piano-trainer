@@ -10,22 +10,13 @@ import {
   Turtle,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  Button,
-  PlayButton,
-  Ribbon,
-  RibbonGroup,
-  RibbonTool,
-  TileGrid,
-  Toolbar,
-  ToolButton,
-  ToolSeparator,
-} from '@piano/ui'
+import { Button, PlayButton, Ribbon, TileGrid, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const BAR = { playing: false, loop: true }
 const TEMPO = '96'
+const LEVELS = ['easy', 'medium', 'hard', 'expert'] as const
 const NOTE_SIGNS = ['♩', '♪', '♫', '♬', '♭', '♮', '♯'] as const
 
 export function Tools() {
@@ -136,22 +127,40 @@ export function Tools() {
                 {
                   key: 'practice',
                   label: t('words.practice'),
-                  content: (
-                    <RibbonGroup label={t('words.loop')}>
-                      <RibbonTool tall icon={Repeat} label={t('words.loop')} pressed />
-                      <RibbonTool icon={Link2} label={t('words.tie')} />
-                      <RibbonTool icon={Link2} label={t('words.tie')} disabled />
-                    </RibbonGroup>
-                  ),
+                  groups: [
+                    {
+                      label: t('words.loop'),
+                      children: (
+                        <>
+                          <Button icon={Repeat} pressed>
+                            {t('words.loop')}
+                          </Button>
+                          <Button icon={Link2} disabled>
+                            {t('words.tie')}
+                          </Button>
+                        </>
+                      ),
+                    },
+                    {
+                      label: t('words.level'),
+                      actions: LEVELS.map((level, at) => ({
+                        key: level,
+                        label: t(`words.${level}`),
+                        checked: at === 0,
+                        onSelect: nothing,
+                      })),
+                    },
+                  ],
                 },
                 {
                   key: 'loop',
                   label: t('words.loop'),
-                  content: (
-                    <RibbonGroup label={t('words.loop')}>
-                      <RibbonTool icon={Repeat} label={t('words.loop')} />
-                    </RibbonGroup>
-                  ),
+                  groups: [
+                    {
+                      label: t('words.loop'),
+                      children: <Button icon={Repeat}>{t('words.loop')}</Button>,
+                    },
+                  ],
                 },
               ]}
             />

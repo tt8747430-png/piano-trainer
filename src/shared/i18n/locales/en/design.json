@@ -270,7 +270,7 @@
     "TimeSignaturePicker": "Chooses a time signature: the usual ones in view, any other under Customise.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note.",
     "Icons": "The app’s own icons, for what the common set doesn’t have.",
-    "Ribbon": "Many tools in tabs, each with its name, in groups. Pinned under the page’s bar, it goes the full width.",
+    "Ribbon": "Many tools in tabs, on one line, each with its name. A group that runs out of room folds into a menu. Pinned under the page’s bar, it goes the full width.",
     "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is ringed. The tray sets the columns; the tiles do the rest."
   },
   "hands": {

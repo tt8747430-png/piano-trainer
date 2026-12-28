@@ -28,11 +28,12 @@ it('changes the block chosen in the text from its settings, without moving the t
   await render(<LessonTextEditor initial={LESSON} locale="en" onChange={changed} />)
   const field = page.getByRole('textbox', { name: 'Question' })
   await field.click()
-  const top = field.element().getBoundingClientRect().top
+  const box = field.element()
+  const { top } = box.getBoundingClientRect()
   await page.getByRole('button', { name: 'Settings and style' }).click()
   const settings = page.getByRole('dialog', { name: 'Question' })
   await settings.getByRole('textbox', { name: 'Answer' }).fill('Am')
-  expect(field.element().getBoundingClientRect().top).toBe(top)
+  expect(box.getBoundingClientRect().top).toBe(top)
   expect(changed.mock.lastCall?.[0].sections[0]?.blocks[1]).toMatchObject({
     kind: 'question',
     answer: { chord: 'Am' },

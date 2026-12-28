@@ -1,7 +1,8 @@
-import { RibbonTool, ToolButton } from '@piano/ui'
+import { Button } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
+import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectedBlock } from '../model/doc-blocks'
 import { DOC } from '../model/lesson-doc'
@@ -14,6 +15,8 @@ const MARKED_BLOCKS: ReadonlySet<string> = new Set([
   DOC.note,
   DOC.takeaway,
 ])
+
+const keepSelection = (event: MouseEvent) => event.preventDefault()
 
 function useMarks(editor: Editor) {
   const marks = useEditorState({
@@ -34,53 +37,29 @@ function useMarks(editor: Editor) {
   }
 }
 
-export function RibbonMarks({ editor }: { editor: Editor }) {
-  const { t } = useTranslation('learn')
-  const { bold, italic, canMark, toggleBold, toggleItalic } = useMarks(editor)
-  return (
-    <>
-      <RibbonTool
-        icon={Bold}
-        label={t('edit.doc.bold')}
-        pressed={bold}
-        disabled={!canMark}
-        onClick={toggleBold}
-      />
-      <RibbonTool
-        icon={Italic}
-        label={t('edit.doc.italic')}
-        pressed={italic}
-        disabled={!canMark}
-        onClick={toggleItalic}
-      />
-      <LinkTool editor={editor} disabled={!canMark} look="ribbon" />
-    </>
-  )
-}
-
 export function MarkTools({ editor }: { editor: Editor }) {
   const { t } = useTranslation('learn')
   const { bold, italic, canMark, toggleBold, toggleItalic } = useMarks(editor)
   return (
     <>
-      <ToolButton
-        keepsSelection
+      <Button
+        tone="ghost"
+        icon={Bold}
         label={t('edit.doc.bold')}
         pressed={bold}
         disabled={!canMark}
         onClick={() => toggleBold()}
-      >
-        <Bold aria-hidden />
-      </ToolButton>
-      <ToolButton
-        keepsSelection
+        onMouseDown={keepSelection}
+      />
+      <Button
+        tone="ghost"
+        icon={Italic}
         label={t('edit.doc.italic')}
         pressed={italic}
         disabled={!canMark}
         onClick={() => toggleItalic()}
-      >
-        <Italic aria-hidden />
-      </ToolButton>
+        onMouseDown={keepSelection}
+      />
       <LinkTool editor={editor} disabled={!canMark} />
     </>
   )
@@ -95,22 +74,22 @@ export function HistoryTools({ editor }: { editor: Editor }) {
   const chain = () => editor.chain().focus()
   return (
     <>
-      <ToolButton
-        keepsSelection
+      <Button
+        tone="ghost"
+        icon={Undo2}
         label={t('edit.doc.undo')}
         disabled={!canUndo}
         onClick={() => chain().undo().run()}
-      >
-        <Undo2 aria-hidden />
-      </ToolButton>
-      <ToolButton
-        keepsSelection
+        onMouseDown={keepSelection}
+      />
+      <Button
+        tone="ghost"
+        icon={Redo2}
         label={t('edit.doc.redo')}
         disabled={!canRedo}
         onClick={() => chain().redo().run()}
-      >
-        <Redo2 aria-hidden />
-      </ToolButton>
+        onMouseDown={keepSelection}
+      />
     </>
   )
 }

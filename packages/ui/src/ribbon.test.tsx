@@ -1,0 +1,50 @@
+import { expect, it, vi } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { Ribbon } from './Ribbon'
+import '@/styles/index.css'
+
+const LISTS = ['Steps', 'Bulleted list', 'Subheading']
+
+function drawn(width: number, onSelect = vi.fn<(name: string) => void>()) {
+  return render(
+    <div style={{ width }}>
+      <Ribbon
+        label="Lesson"
+        value="insert"
+        onChange={() => undefined}
+        tabs={[
+          {
+            key: 'insert',
+            label: 'Insert',
+            groups: [
+              {
+                label: 'Paragraph',
+                actions: LISTS.map((label) => ({
+                  key: label,
+                  label,
+                  onSelect: () => onSelect(label),
+                })),
+              },
+            ],
+          },
+        ]}
+      />
+    </div>,
+  )
+}
+
+it('shows every tool of a group while there is room', async () => {
+  await drawn(800)
+  for (const name of LISTS)
+    await expect.element(page.getByRole('button', { name })).toBeInTheDocument()
+})
+
+it('folds a group into a menu when the line is too long', async () => {
+  const onSelect = vi.fn<(name: string) => void>()
+  await drawn(200, onSelect)
+  await expect.element(page.getByRole('button', { name: 'Steps' })).not.toBeInTheDocument()
+  await page.getByRole('button', { name: 'Paragraph' }).click()
+  await page.getByRole('menuitem', { name: 'Steps' }).click()
+  expect(onSelect).toHaveBeenCalledWith('Steps')
+})

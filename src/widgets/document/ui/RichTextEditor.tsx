@@ -98,8 +98,8 @@ export function RichTextEditor({
 const TYPED_IN = 'input, textarea, button, a'
 
 const UNDER_THE_RIBBON = {
-  scrollThreshold: { top: 250, bottom: 40, left: 0, right: 0 },
-  scrollMargin: { top: 260, bottom: 80, left: 0, right: 0 },
+  scrollThreshold: { top: 180, bottom: 40, left: 0, right: 0 },
+  scrollMargin: { top: 190, bottom: 80, left: 0, right: 0 },
 }
 
 function TextEditorFrame({

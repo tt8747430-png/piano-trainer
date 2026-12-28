@@ -29,8 +29,6 @@ const PARTS: Readonly<Record<string, string>> = {
   LessonPathStep: 'shown around LessonRow',
   SheetTrigger: 'shown inside Sheet',
   ToolbarItem: 'shown inside Toolbar',
-  RibbonGroup: 'shown inside Ribbon',
-  RibbonTool: 'shown inside Ribbon',
   ToolSeparator: 'shown inside Toolbar',
   RowFace: 'the face of a Row inside another control',
   ShelfItem: 'shown inside Shelf',

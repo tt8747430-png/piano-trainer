@@ -1,16 +1,107 @@
 import { Tabs } from '@base-ui/react/tabs'
-import type { LucideIcon } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
-import { CHOSEN } from './button-look'
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { ActionMenu, type MenuAction } from './ActionMenu'
+import { Button } from './Button'
+import { ButtonPlaceContext } from './button-place'
 import { cn } from './lib/cn'
-import { Button } from './primitives/button'
+import { useElementSize } from './lib/use-element-size'
 import { TabPanel } from './TabPanel'
-import { Toolbar } from './Toolbar'
+import { Toolbar, ToolSeparator } from './Toolbar'
+
+type RibbonGroup = { readonly label: string } & (
+  | { readonly actions: readonly MenuAction[]; readonly children?: undefined }
+  | { readonly children: ReactNode; readonly actions?: undefined }
+)
 
 interface RibbonTab<Key extends string> {
   readonly key: Key
   readonly label: string
-  readonly content: ReactNode
+  readonly groups: readonly RibbonGroup[]
+}
+
+function keepSelection(event: MouseEvent<HTMLElement>) {
+  const { target, currentTarget } = event
+  if (!(target instanceof Element) || !currentTarget.contains(target)) return
+  if (target.closest('[draggable=true]') === null) event.preventDefault()
+}
+
+function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) {
+  if (group.actions === undefined) return group.children
+  if (!folded)
+    return group.actions.map(({ key, icon, label, checked, onSelect }) => (
+      <Button key={key} {...(icon ? { icon } : {})} pressed={checked === true} onClick={onSelect}>
+        {label}
+      </Button>
+    ))
+  const chosen = group.actions.find(({ checked }) => checked)
+  const icon = chosen?.icon
+  return (
+    <ActionMenu
+      shows="label"
+      align="start"
+      label={chosen?.label ?? group.label}
+      {...(icon ? { icon } : {})}
+      actions={group.actions.map(({ group: _named, ...action }) => action)}
+    />
+  )
+}
+
+function RibbonTools({
+  label,
+  groups,
+  className,
+}: {
+  label: string
+  groups: readonly RibbonGroup[]
+  className: string
+}) {
+  const row = useRef<HTMLDivElement>(null)
+  const { width } = useElementSize(row)
+  const names = groups.flatMap((group) => [
+    group.label,
+    ...(group.actions ?? []).map(({ label: name, checked }) => (checked ? `${name}*` : name)),
+  ])
+  const room = `${width} ${names.join(' ')}`
+  const [fold, setFold] = useState({ room, count: 0 })
+  if (fold.room !== room) setFold({ room, count: 0 })
+  const longestFirst = groups
+    .filter(({ actions }) => actions !== undefined && actions.length > 1)
+    .toSorted((a, b) => (b.actions?.length ?? 0) - (a.actions?.length ?? 0))
+  const folded = new Set(longestFirst.slice(0, fold.count).map((group) => group.label))
+  useLayoutEffect(() => {
+    const line = row.current
+    if (line && fold.count < longestFirst.length && line.scrollWidth > line.clientWidth)
+      setFold({ room, count: fold.count + 1 })
+  }, [room, fold.count, longestFirst.length])
+  return (
+    <div
+      ref={row}
+      className={cn(
+        'scroll-edges-x overflow-x-auto overscroll-x-contain scrollbar-none',
+        className,
+      )}
+    >
+      <ButtonPlaceContext value="ribbon">
+        <Toolbar
+          label={label}
+          onMouseDown={keepSelection}
+          className="flex h-12 w-max items-center gap-1"
+        >
+          {groups.map((group, at) => (
+            <div
+              key={group.label}
+              role="group"
+              aria-label={group.label}
+              className="flex items-center gap-0.5"
+            >
+              {at > 0 ? <ToolSeparator /> : null}
+              <GroupTools group={group} folded={folded.has(group.label)} />
+            </div>
+          ))}
+        </Toolbar>
+      </ButtonPlaceContext>
+    </div>
+  )
 }
 
 export function Ribbon<Key extends string>({
@@ -59,69 +150,15 @@ export function Ribbon<Key extends string>({
         {tools ? <div className="ms-auto flex items-center">{tools}</div> : null}
       </div>
       <TabPanel value={open?.key ?? null} className="min-w-0">
-        <Toolbar
-          label={open?.label ?? label}
-          className={cn(
-            'scroll-edges-x flex min-h-33 items-stretch overflow-x-auto overscroll-x-contain py-2',
-            pinned ? 'px-[calc(var(--gutter)-0.75rem)]' : 'rounded-b-card px-1',
-          )}
-        >
-          {open?.content}
-        </Toolbar>
+        {open ? (
+          <RibbonTools
+            key={open.key}
+            label={open.label}
+            groups={open.groups}
+            className={pinned ? 'px-[calc(var(--gutter)-0.625rem)]' : 'rounded-b-card px-2'}
+          />
+        ) : null}
       </TabPanel>
     </Tabs.Root>
-  )
-}
-
-export function RibbonGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex shrink-0 flex-col gap-1 px-3 not-first:line-s"
-    >
-      <div className="grid flex-1 auto-cols-max grid-flow-col grid-rows-3 gap-x-1">{children}</div>
-      <span aria-hidden className="text-center text-xs text-muted-foreground">
-        {label}
-      </span>
-    </div>
-  )
-}
-
-export function RibbonTool({
-  label,
-  icon: Icon,
-  pressed,
-  tall = false,
-  className,
-  onMouseDown,
-  ...props
-}: {
-  label: string
-  icon: LucideIcon
-  pressed?: boolean | undefined
-  tall?: boolean
-} & Omit<ComponentProps<'button'>, 'aria-label' | 'aria-pressed' | 'children' | 'ref'>) {
-  return (
-    <Button
-      variant="ghost"
-      aria-pressed={pressed}
-      onMouseDown={(event) => {
-        if (!props.draggable) event.preventDefault()
-        onMouseDown?.(event)
-      }}
-      className={cn(
-        'px-2 text-sm font-normal focus-visible:-outline-offset-2',
-        tall
-          ? "row-span-3 h-full w-24 flex-col justify-center gap-2 text-center leading-tight whitespace-normal [&_svg:not([class*='size-'])]:size-7"
-          : "h-8 justify-start gap-2 pointer-coarse:h-11 [&_svg:not([class*='size-'])]:size-4.5",
-        pressed && CHOSEN,
-        className,
-      )}
-      {...props}
-    >
-      <Icon aria-hidden strokeWidth={tall ? 1.5 : 1.75} />
-      {label}
-    </Button>
   )
 }

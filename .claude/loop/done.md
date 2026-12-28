@@ -869,3 +869,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-properties] The Properties panel laid out anew → done as [props-rail] (2026-12-28)
 - [x] [fc-chart] SongChartView's grid and lyrics, and ChordDetailsSheet, laid out anew (2026-12-28)
 - [x] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline (2026-12-28)
+- [x] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew (done 2026-12-28)
