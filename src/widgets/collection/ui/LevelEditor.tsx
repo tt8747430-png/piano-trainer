@@ -1,7 +1,7 @@
 import { openingOf } from '@/features/edit-score'
 import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Ellipsis, KeyboardMusic, Trash2 } from 'lucide-react'
+import { KeyboardMusic, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,7 +17,6 @@ import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
 import {
   ActionMenu,
-  Button,
   say,
   sayUndo,
   AddItemButton,
@@ -66,9 +65,8 @@ function ChapterHead({
         />
       </div>
       <ActionMenu
+        tone="ghost"
         label={menu}
-        button={<Button tone="ghost" icon={Ellipsis} label={menu} />}
-        align="end"
         actions={[
           {
             key: 'remove',

@@ -96,7 +96,7 @@ export function insertActions(
   const kinds = firstPattern() ? offered : offered.filter((kind) => kind !== 'pattern')
   return kinds.map((kind) => ({
     key: kind,
-    group: t(`edit.doc.groups.${GROUP_OF[kind]}`),
+    heading: t(`edit.doc.groups.${GROUP_OF[kind]}`),
     label: insertableName(kind, t),
     icon: INSERT_ICONS[kind],
     onSelect: () =>
@@ -124,7 +124,7 @@ export function turnActions(editor: Editor, index: number, t: TFunction<'learn'>
   if (is === null) return []
   return TURN_INTO.map((into) => ({
     key: `turn-${into}`,
-    group: t('edit.doc.turnInto'),
+    heading: t('edit.doc.turnInto'),
     label: t(`edit.doc.turn.${into}`),
     icon: TURN_ICONS[into],
     checked: into === is,

@@ -119,7 +119,19 @@ import {
   type NoteVoice,
 } from '@piano/music'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/arrangement'
-import { Checkbox, Choice, Picker, Group, Row, sayUndo, Stepper, Button, Field } from '@piano/ui'
+import {
+  Checkbox,
+  Choice,
+  Picker,
+  Group,
+  Row,
+  sayUndo,
+  Sheet,
+  Stepper,
+  Button,
+  Field,
+  useSheetDraft,
+} from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -130,6 +142,29 @@ const printedChords = (print: ChordPrint): string[] => [
   `B${print.diminished}`,
   `B${print.halfDiminished === 'ø' ? 'ø7' : 'm7♭5'}`,
 ]
+
+function SongList({
+  songs,
+  onCopy,
+}: {
+  songs: readonly { readonly id: string; readonly title: string }[]
+  onCopy: (id: string) => void
+}) {
+  const { t } = useTranslation('editor')
+  const { close } = useSheetDraft()
+  return (
+    <Picker<string>
+      look="open"
+      label={t('layout.copyFrom')}
+      options={songs.map((song) => ({ value: song.id, label: song.title }))}
+      value={null}
+      onChange={(id) => {
+        close()
+        onCopy(id)
+      }}
+    />
+  )
+}
 
 type Group =
   | 'pitch'
@@ -1506,27 +1541,17 @@ export function LayoutPanel() {
         </Button>
       </div>
       {shown.kind === 'score' && styled.length > 0 && (
-        <Picker
-          look="quiet"
-          label={t('layout.copyFrom')}
-          face={t('layout.copyFrom')}
-          spoken={t('layout.copyFrom')}
+        <Sheet
+          laptop="popover"
+          title={t('layout.copyFrom')}
+          button={
+            <Button tone="quiet" className="w-full">
+              {t('layout.copyFrom')}
+            </Button>
+          }
         >
-          {({ close, start }) => (
-            <div {...start}>
-              <Picker<string>
-                look="list"
-                label={t('layout.copyFrom')}
-                options={styled.map((song) => ({ value: song.id, label: song.title }))}
-                value={null}
-                onChange={(id) => {
-                  close()
-                  copyFrom(id)
-                }}
-              />
-            </div>
-          )}
-        </Picker>
+          <SongList songs={styled} onCopy={copyFrom} />
+        </Sheet>
       )}
     </div>
   )

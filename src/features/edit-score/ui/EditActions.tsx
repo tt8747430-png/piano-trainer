@@ -115,7 +115,7 @@ export function EditActions({
         actions={SELECT_COMMANDS.map(({ command, group }) => ({
           key: command,
           label: labelOf(command),
-          ...(group === undefined ? {} : { group, unnamed: true }),
+          ...(group === undefined ? {} : { group }),
           onSelect: () => {
             actions.run(command, 'pointer')
           },

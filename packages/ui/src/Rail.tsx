@@ -139,9 +139,9 @@ export function PanelPlaceMenu<Place extends PanelMode>({
   const { t } = useTranslation('common')
   return (
     <ActionMenu
-      tone="ghost"
-      icon={MODES[value].icon}
       label={t('panelPlace')}
+      align="end"
+      button={<Button tone="ghost" icon={MODES[value].icon} label={t('panelPlace')} />}
       actions={places.map((each) => ({
         key: each,
         label: t(MODES[each].name),

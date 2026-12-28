@@ -122,7 +122,7 @@ export function Choices() {
         <Live start={FIRST} wide title={t('looks.list')}>
           {(value, set) => (
             <Picker
-              look="list"
+              look="open"
               label={t('words.hands')}
               options={hands}
               value={value}

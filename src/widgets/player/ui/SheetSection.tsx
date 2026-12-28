@@ -123,7 +123,7 @@ export const SheetSection = memo(function SheetSection({
                 ...SHEET_SECTION_KINDS.map((kind) => ({
                   key: kind,
                   label: sectionKindName(kind, locale),
-                  group: t('chordPlayer.section'),
+                  heading: t('chordPlayer.section'),
                   checked: kind === section.kind,
                   onSelect: () => onChange(index, { kind }),
                 })),
@@ -157,7 +157,7 @@ export const SheetSection = memo(function SheetSection({
             actions={REPEATS.map((repeats) => ({
               key: String(repeats),
               label: t('chordPlayer.times', { count: repeats }),
-              group: t('chordPlayer.repeat'),
+              heading: t('chordPlayer.repeat'),
               checked: repeats === section.repeats,
               onSelect: () => onChange(index, { repeats }),
             }))}
@@ -173,7 +173,7 @@ export const SheetSection = memo(function SheetSection({
               actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
                 key: String(variation),
                 label: t('chordPlayer.variationN', { n: variation }),
-                group: t('chordPlayer.variationOf'),
+                heading: t('chordPlayer.variationOf'),
                 checked: variation === section.variation,
                 onSelect: () => onChange(index, { variation }),
               }))}

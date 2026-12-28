@@ -74,7 +74,6 @@ export function GroupsTab() {
         loaded.kind === 'ready' && loaded.value.groups.length > 0 ? (
           <ActionMenu
             label={t('groups.new')}
-            shows="label"
             icon={Plus}
             actions={[{ key: 'new', label: t('groups.new'), onSelect: create }]}
           />

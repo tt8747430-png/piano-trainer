@@ -26,12 +26,7 @@ export function Menus() {
           <ActionMenu actions={actions} />
         </Show>
         <Show title={t('words.add')}>
-          <ActionMenu
-            shows="label"
-            icon={Plus}
-            label={t('words.add')}
-            actions={actions.slice(0, 2)}
-          />
+          <ActionMenu icon={Plus} label={t('words.add')} actions={actions.slice(0, 2)} />
         </Show>
         <Show title={t('shows.ownButton')}>
           <ActionMenu
@@ -48,7 +43,7 @@ export function Menus() {
               actions={SORTS.map((value) => ({
                 key: value,
                 label: t(`sorts.${value}`),
-                group: t('words.sort'),
+                heading: t('words.sort'),
                 checked: value === sort,
                 onSelect: () => set(value),
               }))}

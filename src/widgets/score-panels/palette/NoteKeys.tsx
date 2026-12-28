@@ -339,7 +339,7 @@ function CornerKey<K extends string>({
               </button>
             }
           />
-          <DropdownMenuContent side="right" align="start" className="w-auto min-w-48">
+          <DropdownMenuContent side="right" align="start">
             <DropdownMenuRadioGroup
               aria-label={label}
               value={chosen}

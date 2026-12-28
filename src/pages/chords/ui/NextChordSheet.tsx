@@ -61,7 +61,7 @@ export function NextChordSheet({
       >
         {all ? (
           <Picker<ChordQuality>
-            look="list"
+            look="open"
             label={t('chords.next.all')}
             value={null}
             groups={types}

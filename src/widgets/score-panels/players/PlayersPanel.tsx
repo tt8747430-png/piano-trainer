@@ -115,14 +115,14 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       const kind = instrumentNamed(head?.name) ?? 'staff'
       const choices = [
         ...families.flatMap(({ name, instruments }) =>
-          instruments.map((instrument) => ({ instrument, group: name })),
+          instruments.map((instrument) => ({ instrument, heading: name })),
         ),
-        { instrument: 'staff', group: t('instruments.families.other') },
+        { instrument: 'staff', heading: t('instruments.families.other') },
       ]
-      return choices.map(({ instrument, group }) => ({
+      return choices.map(({ instrument, heading }) => ({
         key: `instrument-${instrument}`,
         label: instrumentName(instrument),
-        group,
+        heading,
         checked: kind === instrument,
         onSelect: () =>
           actions.dispatch(
@@ -162,7 +162,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         return {
           key: `add-${instrument}`,
           label: instrumentName(instrument),
-          group: name,
+          heading: name,
           onSelect: () =>
             actions.dispatch({
               type: 'addInstrument',
@@ -198,7 +198,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'group-new',
         label: t('instruments.newGroup'),
         group: 'new',
-        unnamed: true,
         onSelect: () => castTo(playerInNewGroup(draft, player.id)),
       },
     ]
@@ -229,7 +228,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'solo-player',
         label: t('instruments.kinds.solo'),
         group: 'kind',
-        unnamed: true,
         checked: player.kind === 'solo',
         onSelect: () => castTo(changedPlayer(draft, player.id, { kind: 'solo' })),
       },
@@ -237,7 +235,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'section-player',
         label: t('instruments.kinds.section'),
         group: 'kind',
-        unnamed: true,
         checked: player.kind === 'section',
         onSelect: () => castTo(changedPlayer(draft, player.id, { kind: 'section' })),
       },
@@ -245,7 +242,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'instrument',
         label: t('instruments.instrument'),
         group: 'settings',
-        unnamed: true,
         value:
           instrumentItems(player).find((each) => each.checked)?.label ??
           t(`instruments.instrumentNames.${openingInstrument(player)}`),
@@ -255,7 +251,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'group',
         label: t('instruments.group'),
         group: 'settings',
-        unnamed: true,
         value: inGroup ? groupName(groups.indexOf(inGroup)) : t('instruments.noGroup'),
         items: groupItems(player),
       },
@@ -263,7 +258,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'add-instrument',
         label: t('instruments.addInstrument'),
         group: 'instruments',
-        unnamed: true,
         hidden: player.instruments.length >= INSTRUMENTS_MAX,
         items: addItems(player),
       },
@@ -271,7 +265,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'move-instrument',
         label: t('instruments.moveInstrumentUp'),
         group: 'instruments',
-        unnamed: true,
         hidden: player.instruments.length < 2,
         items: laterItems(player, (at) =>
           actions.dispatch({ type: 'moveInstrumentUp', player: player.id, at }),
@@ -281,7 +274,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'remove-instrument',
         label: t('instruments.removeInstrument'),
         group: 'instruments',
-        unnamed: true,
         hidden: player.instruments.length < 2,
         items: player.instruments.map((_, at) => ({
           key: `remove-${at}`,
@@ -293,7 +285,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'chords',
         label: t('instruments.chordSymbols'),
         group: 'settings',
-        unnamed: true,
         checked: player.chords === true,
         onSelect: () => castTo(changedPlayer(draft, player.id, { chords: player.chords !== true })),
       },
@@ -301,7 +292,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'split',
         label: t('instruments.split'),
         group: 'staves',
-        unnamed: true,
         hidden: !isSplittable(player),
         onSelect: () => castTo(splitPlayer(draft, player.id)),
       },
@@ -309,7 +299,6 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
         key: 'join',
         label: t('instruments.join', { next: names[nextAt] ?? '' }),
         group: 'staves',
-        unnamed: true,
         hidden: next === undefined,
         onSelect: () => castTo(joinedPlayer(draft, player.id)),
       },

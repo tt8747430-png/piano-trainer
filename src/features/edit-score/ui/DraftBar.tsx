@@ -97,7 +97,7 @@ export function DraftActions({
             : [
                 {
                   key: 'versions',
-                  ...(more.length > 0 ? { group: t('original.draft') } : {}),
+                  ...(more.length > 0 ? { heading: t('original.draft') } : {}),
                   label: t('original.versions'),
                   icon: History,
                   onSelect: asking.showVersions,

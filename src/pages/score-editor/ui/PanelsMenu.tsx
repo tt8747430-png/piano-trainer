@@ -32,20 +32,19 @@ export function PanelsMenu() {
         {t('common:panels')}
         <Chevron opens="down" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-max min-w-64 whitespace-nowrap">
+      <DropdownMenuContent align="end">
         {EDITOR_PANELS.map((id) => (
           <DropdownMenuCheckboxItem
             key={id}
             checked={isShown(id)}
             closeOnClick={false}
             onCheckedChange={(on: boolean) => show([id], on)}
-            className="min-h-11"
           >
             {t(`panels.${id}`)}
           </DropdownMenuCheckboxItem>
         ))}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={toggleAll} className="min-h-11">
+        <DropdownMenuItem onClick={toggleAll}>
           {allLabel}
           <DropdownMenuShortcut>{keysSaid([shift, mod, '\\'], mac)}</DropdownMenuShortcut>
         </DropdownMenuItem>

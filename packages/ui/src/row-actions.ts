@@ -1,5 +1,4 @@
 import type { LucideIcon } from 'lucide-react'
-import type { MenuAction } from './ActionMenu'
 import type { Paint } from './paint'
 import type { SwipeAction } from './SwipeRow'
 
@@ -12,16 +11,6 @@ export interface RowAction {
   readonly destructive?: boolean
   readonly group?: string
 }
-
-export const menuOf = (actions: readonly RowAction[]): MenuAction[] =>
-  actions.map(({ key, label, icon, onSelect, destructive, group }) => ({
-    key,
-    label,
-    icon,
-    onSelect,
-    ...(destructive ? { destructive } : {}),
-    ...(group ? { group, unnamed: true } : {}),
-  }))
 
 export const swipeOf = (actions: readonly RowAction[], keys: readonly string[]): SwipeAction[] =>
   keys.flatMap((key) => {

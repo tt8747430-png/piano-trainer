@@ -29,7 +29,6 @@ export function ChromaticSetup({
     <>
       <Picker<ChordQuality>
         multiple
-        wide
         label={t('player:qualities')}
         value={choice.chords}
         groups={CHORD_FAMILIES.map((family) => ({

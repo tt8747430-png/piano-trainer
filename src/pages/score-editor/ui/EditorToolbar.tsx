@@ -11,17 +11,7 @@ import {
   useShortcuts,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
-import { Button, KeysIcon, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
-} from '@piano/ui/primitives/dropdown-menu'
+import { ActionMenu, Button, KeysIcon, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
 import { Palette } from '@/widgets/score-panels'
 import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
@@ -142,35 +132,40 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
         when: zoom.least,
         reason: t('reason.leastZoom'),
       })}
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          title={t('music:sheet.canvas.zoomMenu')}
-          className="relative h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums reacts"
-        >
-          <span className="sr-only">{t('music:sheet.canvas.zoomMenu')} </span>
-          {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
-        </DropdownMenuTrigger>
-        <DropdownMenuContent side="top" align="end" className="w-50">
-          <DropdownMenuRadioGroup
-            value={String(zoom.percent)}
-            onValueChange={(next: string) => zoom.to(Number(next) / 100)}
-          >
-            {ZOOM_STOPS.map((stop) => (
-              <DropdownMenuRadioItem key={stop} value={String(Math.round(stop * 100))}>
-                {t('music:sheet.canvas.zoom', { percent: Math.round(stop * 100) })}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={zoom.fitWidth}>
-            {t('music:sheet.canvas.fitWidth')}
-            <DropdownMenuShortcut>{keysSaid([mod, '0'], mac)}</DropdownMenuShortcut>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={zoom.fitPage}>
-            {t('music:sheet.canvas.fitPage')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <ActionMenu
+        label={t('music:sheet.canvas.zoomMenu')}
+        align="end"
+        button={
+          <Button tone="ghost" className="tabular-nums" title={t('music:sheet.canvas.zoomMenu')}>
+            <span className="sr-only">{t('music:sheet.canvas.zoomMenu')} </span>
+            {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
+          </Button>
+        }
+        actions={[
+          ...ZOOM_STOPS.map((stop) => {
+            const percent = Math.round(stop * 100)
+            return {
+              key: String(percent),
+              label: t('music:sheet.canvas.zoom', { percent }),
+              checked: percent === zoom.percent,
+              onSelect: () => zoom.to(stop),
+            }
+          }),
+          {
+            key: 'width',
+            group: 'fit',
+            label: t('music:sheet.canvas.fitWidth'),
+            value: keysSaid([mod, '0'], mac),
+            onSelect: zoom.fitWidth,
+          },
+          {
+            key: 'page',
+            group: 'fit',
+            label: t('music:sheet.canvas.fitPage'),
+            onSelect: zoom.fitPage,
+          },
+        ]}
+      />
       {act(t('music:sheet.canvas.zoomIn'), Plus, zoom.zoomIn, [mod, '+'], {
         when: zoom.most,
         reason: t('reason.mostZoom'),

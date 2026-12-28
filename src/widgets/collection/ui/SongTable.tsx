@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
-import { ActionMenu, ItemTable, menuOf, type RowAction } from '@piano/ui'
+import { ActionMenu, ItemTable, type RowAction } from '@piano/ui'
 import { PieceCover, type LibrarySort, type SortDirection } from '@/entities/library'
 import { unbroken, useLocale } from '@piano/ui/lib'
 import { useEntryFace } from './use-entry-face'
@@ -128,7 +128,7 @@ export function SongTable({
         rowActions={(entry) => (
           <ActionMenu
             label={t('common:library.moreOf', { name: nameOf(entry) })}
-            actions={menuOf(actionsOf(entry))}
+            actions={actionsOf(entry)}
           />
         )}
       />

@@ -2,7 +2,7 @@ import { SoloIcon } from '@piano/ui/music'
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
+import { Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery, useSortableItem } from '@piano/ui/lib'
@@ -134,9 +134,8 @@ function RowCard({
         />
       </div>
       <ActionMenu
+        tone="ghost"
         label={more}
-        button={<Button tone="ghost" label={more} icon={Ellipsis} />}
-        align="end"
         actions={[
           ...(row.onRename
             ? [
@@ -198,12 +197,7 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">
         {group.name}
       </span>
-      <ActionMenu
-        label={more}
-        button={<Button tone="ghost" label={more} icon={Ellipsis} />}
-        align="end"
-        actions={group.actions}
-      />
+      <ActionMenu tone="ghost" label={more} actions={group.actions} />
     </li>
   )
 }

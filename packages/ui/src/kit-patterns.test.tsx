@@ -104,14 +104,7 @@ function FoldCase() {
 function ManyKeys({ picker = false }: { picker?: boolean }) {
   const [value, setValue] = useState<KeyName[]>(['g'])
   return picker ? (
-    <Picker<KeyName>
-      multiple
-      label="Keys"
-      none="None"
-      value={value}
-      onChange={setValue}
-      options={KEYS}
-    />
+    <Picker<KeyName> multiple label="Keys" value={value} onChange={setValue} options={KEYS} />
   ) : (
     <Choice look="chips" multiple label="Keys" value={value} onChange={setValue} options={KEYS} />
   )
@@ -260,7 +253,7 @@ const CASES: readonly Case[] = [
       <Chosen>
         {(value, set) => (
           <Picker
-            look="list"
+            look="open"
             label="Key"
             groups={[
               { label: 'Sharps', options: KEYS.slice(0, 3) },

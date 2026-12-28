@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { ActionMenu, ItemTable, FavouriteButton, menuOf, type ItemColumn } from '@piano/ui'
+import { ActionMenu, ItemTable, FavouriteButton, type ItemColumn } from '@piano/ui'
 import { setSectionFolded } from '@/features/preferences'
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useTranslation } from 'react-i18next'
@@ -44,7 +44,7 @@ function ItemControls({ item }: { item: LibraryItem }) {
           onToggle={() => favourite.onSelect()}
         />
       ) : null}
-      <ActionMenu label={t('library.moreOf', { name: item.name })} actions={menuOf(item.actions)} />
+      <ActionMenu label={t('library.moreOf', { name: item.name })} actions={item.actions} />
     </>
   )
 }

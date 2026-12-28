@@ -35,13 +35,17 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
     ))
   const chosen = group.actions.find(({ checked }) => checked)
   const icon = chosen?.icon
+  const label = chosen?.label ?? group.label
   return (
     <ActionMenu
-      shows="label"
-      align="start"
-      label={chosen?.label ?? group.label}
-      {...(icon ? { icon } : {})}
-      actions={group.actions.map(({ group: _named, ...action }) => action)}
+      label={label}
+      button={
+        <Button {...(icon ? { icon } : {})}>
+          {label}
+          <ChevronDown aria-hidden />
+        </Button>
+      }
+      actions={group.actions.map(({ heading: _shown, ...action }) => action)}
     />
   )
 }

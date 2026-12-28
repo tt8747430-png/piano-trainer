@@ -242,49 +242,47 @@ export function PlayerLayout({
     piano,
   })
   const exportItems = useExportItems()(files)
-  const barActs: MenuItem[] = (
-    [
-      ...(recordings
-        ? [
-            {
-              key: 'recordings',
-              group: 'song',
-              label: t('playerBar.recordings'),
-              value: String(recordings.count),
-              onSelect: recordings.onSelect,
-            },
-          ]
-        : []),
-      ...(duplicate
-        ? [
-            {
-              key: 'duplicate',
-              group: 'file',
-              label: t('piece:settings.duplicate'),
-              onSelect: duplicate,
-            },
-          ]
-        : []),
-      ...(share
-        ? [
-            {
-              key: 'share',
-              group: 'file',
-              label: t('songs:library.shareLink'),
-              onSelect: share.onSelect,
-            },
-          ]
-        : []),
-      {
-        key: 'export',
-        group: 'file',
-        label: t('songs:export.title'),
-        items: exportItems,
-      },
-      { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
-      ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
-    ] satisfies MenuItem[]
-  ).map((act): MenuItem => ({ ...act, unnamed: true }))
+  const barActs: MenuItem[] = [
+    ...(recordings
+      ? [
+          {
+            key: 'recordings',
+            group: 'song',
+            label: t('playerBar.recordings'),
+            value: String(recordings.count),
+            onSelect: recordings.onSelect,
+          },
+        ]
+      : []),
+    ...(duplicate
+      ? [
+          {
+            key: 'duplicate',
+            group: 'file',
+            label: t('piece:settings.duplicate'),
+            onSelect: duplicate,
+          },
+        ]
+      : []),
+    ...(share
+      ? [
+          {
+            key: 'share',
+            group: 'file',
+            label: t('songs:library.shareLink'),
+            onSelect: share.onSelect,
+          },
+        ]
+      : []),
+    {
+      key: 'export',
+      group: 'file',
+      label: t('songs:export.title'),
+      items: exportItems,
+    },
+    { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
+    ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
+  ]
   const chordKeys = useChordKeys(
     performance,
     practice.state,

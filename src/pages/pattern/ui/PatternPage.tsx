@@ -243,7 +243,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           label: t('patterns.playOver'),
           actions: overs.map((each) => ({
             key: each.id ?? 'c',
-            group: t('patterns.playOver'),
+            heading: t('patterns.playOver'),
             label: each.label,
             checked: overId === each.id,
             onSelect: () => setOverId(each.id),

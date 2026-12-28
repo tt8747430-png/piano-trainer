@@ -73,10 +73,8 @@ function Framed({
     <Picker
       label={label}
       face={face}
-      spoken={face}
       look={look === 'row' ? 'field' : look}
       align={look === 'row' ? 'end' : 'start'}
-      fits
       {...(look === 'row'
         ? { trigger: <Row as="select" title={label} value={face} /> }
         : trigger

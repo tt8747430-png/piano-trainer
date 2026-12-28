@@ -115,7 +115,6 @@ it('offers one of a group as radio items and a switch as a checkbox', async () =
           key: 'chords',
           label: 'Chord symbols',
           group: 'show',
-          unnamed: true,
           checked: true,
           onSelect: () => chosen.push('chords'),
         },

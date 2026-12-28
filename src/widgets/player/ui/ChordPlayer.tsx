@@ -714,14 +714,12 @@ export function ChordPlayer({
     {
       key: 'new',
       group: 'sheets',
-      unnamed: true,
       label: t('chordPlayer.sheets.new'),
       onSelect: onNew,
     },
     {
       key: 'all',
       group: 'sheets',
-      unnamed: true,
       label: t('chordPlayer.sheets.all'),
       onSelect: () => setLibrary(true),
     },
@@ -735,14 +733,12 @@ export function ChordPlayer({
     {
       key: 'share',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.shareMenu'),
       onSelect: onShare,
     },
     {
       key: 'export',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.exportMenu.label'),
       hidden: !hasChords,
       items: [
@@ -758,7 +754,6 @@ export function ChordPlayer({
     {
       key: 'print',
       group: 'file',
-      unnamed: true,
       label: t('player:print'),
       hidden: !hasChords,
       onSelect: () => setPrinting(true),
@@ -766,21 +761,18 @@ export function ChordPlayer({
     {
       key: 'import-chart',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.import.action'),
       onSelect: pickChart,
     },
     {
       key: 'randomize',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.randomize'),
       onSelect: randomize,
     },
     {
       key: 'to-progressions',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.toProgressions'),
       hidden: numerals === null,
       onSelect: toProgressions,
@@ -788,7 +780,6 @@ export function ChordPlayer({
     {
       key: 'progressions',
       group: 'file',
-      unnamed: true,
       label: t('chordPlayer.inProgressions'),
       hidden: numerals === null,
       onSelect: inProgressions,
@@ -797,7 +788,6 @@ export function ChordPlayer({
   const saveAsAct: MenuAction = {
     key: 'save-as',
     group: 'save-as',
-    unnamed: true,
     label: t('chordPlayer.saveAs'),
     hidden: sheetId !== undefined,
     onSelect: onSaveAs,
@@ -807,7 +797,6 @@ export function ChordPlayer({
       key: 'save-draft',
       label: t('chordPlayer.draft.save'),
       group: 'draft',
-      unnamed: true,
       hidden:
         !hand.draft || sheetId === undefined || (link !== null && !link.mine && !link.canEdit),
       onSelect: () => {

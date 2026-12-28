@@ -239,7 +239,6 @@ export function RunView({
                   ...RUN_OCTAVES.map((count) => ({
                     key: `octaves-${count}`,
                     group: 'octaves',
-                    unnamed: true,
                     label: t('practice:scales.octaveCount', { count }),
                     checked: octaves === count,
                     onSelect: () => onChange({ octaves: count }),

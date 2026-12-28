@@ -28,7 +28,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
   const groups: { name: string; actions: MenuAction[] }[] = []
   for (const action of insertActions(editor, locale, t, versionName)) {
     if (!matchesQuery([action.label], query)) continue
-    const name = action.group ?? ''
+    const name = action.heading ?? ''
     const last = groups.at(-1)
     if (last?.name === name) last.actions.push(action)
     else groups.push({ name, actions: [action] })

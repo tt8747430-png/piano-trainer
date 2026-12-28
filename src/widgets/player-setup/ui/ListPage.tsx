@@ -36,7 +36,7 @@ export function ListPage({
   return (
     <div ref={list} className="flex flex-col gap-4">
       <Picker
-        look="list"
+        look="open"
         label={label}
         value={choices.find((choice) => choice.selected)?.key ?? null}
         groups={groups.map((group) => ({
