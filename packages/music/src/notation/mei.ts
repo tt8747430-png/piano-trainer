@@ -541,17 +541,10 @@ function courtesy(
     next.meterChange ? next.meterChange.hidden === true : hidden,
   )
   const keyed = attrs.includes('key.sig')
-  const clefs = staves
-    .map((staff, index) => {
-      const clef =
-        clefIn(last, staff) === clefIn(next, staff) ? '' : ` ${clefAttrs(clefIn(next, staff))}`
-      const key = changedStaffKey(score, next, last, staff, keyed)
-      return clef || key ? `<staffDef n="${index + 1}"${clef}${key}/>` : ''
-    })
-    .join('')
-  if (!attrs && !clefs) return ''
-  const def = clefs
-    ? `<scoreDef${attrs}><staffGrp>${clefs}</staffGrp></scoreDef>`
+  const keys = staffKeys(score, next, last, staves, keyed)
+  if (!attrs && !keys) return ''
+  const def = keys
+    ? `<scoreDef${attrs}><staffGrp>${keys}</staffGrp></scoreDef>`
     : `<scoreDef${attrs}/>`
   const empty = staves
     .map((_, index) => `<staff n="${index + 1}"><layer n="1"><mSpace/></layer></staff>`)
@@ -841,7 +834,7 @@ class Writer {
     const after =
       next < (this.options.bars?.to ?? this.score.measures.length)
         ? this.score.measures[next]
-        : undefined
+        : this.options.next
     const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
     const sign: BarSign | null =
       resting > 1

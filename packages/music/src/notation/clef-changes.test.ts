@@ -34,3 +34,10 @@ it('writes a clef change at the end of the bar before it, so a new line opens in
 it('leaves out a change that comes after the last bar drawn', () => {
   expect(scoreToMei(threeBars(), { bars: { from: 0, to: 1 } })).not.toContain('<clef ')
 })
+
+it('writes the clef of the line after it before the closing bar line, not after it', () => {
+  const score = threeBars()
+  const mei = scoreToMei(score, { bars: { from: 0, to: 1 }, next: score.measures[1] })
+  expect(barOf(mei, 0)).toMatch(/<clef xml:id="clef-1-2"[^>]*\/><\/layer>/)
+  expect(mei).not.toContain('m-next')
+})

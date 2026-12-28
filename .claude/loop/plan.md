@@ -175,9 +175,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-1-b] Fix review 1's group B (`.claude/loop/review-ui.md`: choices, menus, rows, looks): 6, 7, 14-23, 26-29, 32 (theme.css), 35, 36 (button), with their tests
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
-- [ ] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests
-- [ ] [review-3-theory] Fixes from the same file: 1, 9 to 19, theory's and arrangement's duplicates and unused exports, the snapshot file replaced by tables, the empty test file, their tests
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
+- [ ] [review-3-left] After the merges: `ossiaStaves` in `mei.ts` rewrites ids by regex; key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the chord dialog, the note bar over a chart, reminders after a key change
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
 - [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
@@ -201,7 +200,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
-- [ ] [clef-line-end] (my finding) Arabesque bar 16: the treble clef for the next line stands after the bar line and the line has no closing bar line; the clef belongs before it
 - [ ] [repeats-more] Not looked at: Wait mode, Rhythm, a recording and a take through a repeat; the chord chart and grid; D.C. and D.S. songs
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
