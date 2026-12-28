@@ -33,14 +33,29 @@ export interface TempoValue {
   readonly upTo?: number | null
 }
 
-interface TempoPickerProps<Value extends TempoValue> {
+interface TempoEnds {
+  readonly low: number
+  readonly high: number
+}
+
+interface TempoBeat extends TempoEnds {
+  readonly unit: TempoUnit
+}
+
+interface TempoPickerProps<Value extends TempoValue> extends TempoEnds {
   value: Value
-  low: number
-  high: number
   onChange: (value: Value) => void
   onHear?: (mark: number) => void
-  units?: readonly TempoUnit[]
+  beats?: readonly TempoBeat[]
   size?: 'small' | 'large'
+}
+
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
+
+function within<Value extends TempoValue>(value: Value, { low, high }: TempoEnds): Value {
+  const mark = clamp(value.mark, low, high)
+  if (value.upTo === undefined || value.upTo === null) return { ...value, mark }
+  return { ...value, mark, upTo: mark >= high ? null : clamp(value.upTo, mark + 1, high) }
 }
 
 export function TempoPicker<Value extends TempoValue>({
@@ -49,21 +64,26 @@ export function TempoPicker<Value extends TempoValue>({
   high,
   onChange,
   onHear,
-  units,
+  beats,
   size = 'small',
 }: TempoPickerProps<Value>) {
   const { mark, unit, text, upTo } = value
-  const setMark = (next: number) => onChange({ ...value, mark: next })
+  const change = (next: Value, ends: TempoEnds = { low, high }) => onChange(within(next, ends))
+  const setMark = (next: number) => change({ ...value, mark: next })
   return (
     <div className="flex w-full flex-col gap-3">
       {text === undefined ? null : (
-        <Words text={text} onChange={(next) => onChange({ ...value, text: next })} />
+        <Words text={text} onChange={(next) => change({ ...value, text: next })} />
       )}
       {unit === undefined ? (
         <TempoName mark={mark} />
       ) : (
         <div className="flex items-center gap-2">
-          <Beat unit={unit} units={units} onChange={(next) => onChange({ ...value, unit: next })} />
+          <Beat
+            unit={unit}
+            beats={beats}
+            onChange={(next) => change({ ...value, unit: next.unit }, next)}
+          />
           {onHear ? <Hear onHear={() => onHear(mark)} /> : null}
         </div>
       )}
@@ -74,7 +94,7 @@ export function TempoPicker<Value extends TempoValue>({
           mark={mark}
           upTo={upTo}
           high={high}
-          onChange={(next) => onChange({ ...value, upTo: next })}
+          onChange={(next) => change({ ...value, upTo: next })}
         />
       )}
     </div>
@@ -132,15 +152,15 @@ function Words({
 
 function Beat({
   unit,
-  units,
+  beats,
   onChange,
 }: {
   unit: TempoUnit
-  units: readonly TempoUnit[] | undefined
-  onChange: (unit: TempoUnit) => void
+  beats: readonly TempoBeat[] | undefined
+  onChange: (beat: TempoBeat) => void
 }) {
   const { t } = useTranslation(['music', 'editor'])
-  if (!units)
+  if (!beats)
     return (
       <p className="flex-1 text-base">
         <MusicSign sign={{ note: unit }} em={24} /> =
@@ -151,12 +171,15 @@ function Beat({
       look="segments"
       label={t('music:tempoPicker.beat')}
       value={unit}
-      options={units.map((each) => ({
+      options={beats.map(({ unit: each }) => ({
         value: each,
         label: t(`editor:tempo.units.${each}`),
         face: <MusicSign sign={{ note: each }} em={20} />,
       }))}
-      onChange={onChange}
+      onChange={(next) => {
+        const beat = beats.find((each) => each.unit === next)
+        if (beat) onChange(beat)
+      }}
       className="min-w-0 flex-1"
     />
   )

@@ -11,7 +11,7 @@ const ROOT: SpelledNote = note('C')
 const TEMPO: TempoValue = { mark: 96 }
 const WRITTEN_TEMPO: TempoValue = { mark: 96, unit: '4', text: 'Andante', upTo: null }
 const TIME: WrittenTime = { meter: '4/4', symbol: false, hidden: false }
-const UNITS = ['4', '8', '4.', '2'] as const
+const BEATS = (['4', '8', '4.', '2'] as const).map((unit) => ({ unit, low: 20, high: 300 }))
 
 export function Pickers() {
   const { t } = useTranslation('design')
@@ -74,7 +74,7 @@ export function Pickers() {
           {(value, set) => (
             <TempoPicker
               value={value}
-              units={UNITS}
+              beats={BEATS}
               low={20}
               high={300}
               onChange={set}
