@@ -71,6 +71,7 @@ export function PlayButton({
 }: PlayButtonProps) {
   const { t } = useTranslation('common')
   const place = use(ButtonPlaceContext)
+  const Sign = playing ? Square : Play
   if (children !== undefined)
     return (
       <ButtonBase
@@ -84,9 +85,13 @@ export function PlayButton({
         onClick={onPlay}
         className={cn(TILE, className)}
       >
-        {playing ? (
-          <Square aria-hidden className="absolute top-1 right-1 size-3 fill-current" />
-        ) : null}
+        <Sign
+          aria-hidden
+          className={cn(
+            'absolute top-1 right-1 size-3 fill-current',
+            !playing && 'text-muted-foreground',
+          )}
+        />
         {children}
       </ButtonBase>
     )

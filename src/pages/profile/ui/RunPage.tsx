@@ -1,4 +1,4 @@
-import { RunReport, RunResults } from '@piano/ui/music'
+import { RunSummary, RunResults } from '@piano/ui/music'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -138,7 +138,7 @@ function QuizResult({
   return (
     <div className="flex flex-col">
       {header(run.at)}
-      <RunReport
+      <RunSummary
         title={name}
         accuracy={run.accuracy}
         line={
@@ -165,7 +165,7 @@ function QuizResult({
         actions={<QuizActions run={run} />}
       >
         <RunAnswers answers={run.answers} />
-      </RunReport>
+      </RunSummary>
     </div>
   )
 }

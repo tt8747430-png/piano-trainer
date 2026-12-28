@@ -2,6 +2,7 @@ import { EmbeddedScreen, ExampleFrame } from '@piano/ui'
 import {
   Children,
   cloneElement,
+  Fragment,
   isValidElement,
   use,
   useMemo,
@@ -24,11 +25,13 @@ function Stage({
   wide,
   title,
   mounted,
+  opened,
 }: {
   element: ReactNode
   wide: boolean
   title?: string
   mounted?: ReactElement
+  opened?: ReactElement | undefined
 }) {
   const bare = use(ShownContext)?.bare ?? false
   if (bare)
@@ -42,7 +45,7 @@ function Stage({
     )
   return (
     <ExampleFrame
-      code={codeOf(...elementsOf(element), ...elementsOf(mounted))}
+      code={codeOf(...elementsOf(opened ?? element), ...elementsOf(mounted))}
       wide={wide}
       {...(title ? { title } : {})}
     >
@@ -99,11 +102,14 @@ export function Live<T>({
   const [value, setValue] = useState(start)
   const playing = use(ShownContext)?.playing
   const element = children(value, setValue)
+  const [open] = element.type === Fragment ? statesWith(value, true) : []
+  const opened = open === undefined ? undefined : children(open, setValue)
   if (playing)
     return (
       <Playground
         name={playing}
         element={element}
+        opened={opened}
         reach={(of, prop, wanted) => {
           const next = statesWith(value, wanted).filter(
             (state) => targetProps(children(state, setValue), of)?.[prop] === wanted,
@@ -115,7 +121,7 @@ export function Live<T>({
         wide={wide}
       />
     )
-  return <Stage element={element} wide={wide} {...(title ? { title } : {})} />
+  return <Stage element={element} opened={opened} wide={wide} {...(title ? { title } : {})} />
 }
 
 export function Specimen({ name, children }: { name: ComponentName; children: ReactNode }) {

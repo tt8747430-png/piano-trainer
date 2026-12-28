@@ -4,7 +4,13 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionSearch, SearchTrigger, type SearchedAction } from '@piano/ui'
 import { comboKeys, keysSaid, useShortcuts, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
-import { COMPONENTS, FOUNDATION_IDS, isFoundation, type DesignPageId } from '../model/pages'
+import {
+  ALSO_CALLED,
+  COMPONENTS,
+  FOUNDATION_IDS,
+  isFoundation,
+  type DesignPageId,
+} from '../model/pages'
 import { usePageTitle } from './use-page-title'
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
@@ -21,6 +27,7 @@ export function SiteSearch() {
     id: page,
     label: titleOf(page),
     detail: isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`),
+    alsoCalled: isFoundation(page) ? '' : (ALSO_CALLED[page] ?? ''),
     icon: isFoundation(page) ? Palette : ComponentIcon,
     run: () => void navigate({ to: '/docs/design-system/$page', params: { page } }),
   }))

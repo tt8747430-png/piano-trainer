@@ -5,6 +5,7 @@ import { SearchWindow, type SearchedGroup, type SearchedItem } from './SearchWin
 
 export interface SearchedAction extends SearchedItem {
   readonly run: () => void
+  readonly alsoCalled?: string
 }
 
 export interface SearchWords {
@@ -18,7 +19,9 @@ export interface SearchWords {
 function found(actions: readonly SearchedAction[], query: string): readonly SearchedAction[] {
   const named = actions.filter(({ label }) => matchesQuery([label], query))
   const told = actions.filter(
-    (action) => !named.includes(action) && matchesQuery([action.label, action.detail ?? ''], query),
+    (action) =>
+      !named.includes(action) &&
+      matchesQuery([action.label, action.detail ?? '', action.alsoCalled ?? ''], query),
   )
   return [...named, ...told]
 }

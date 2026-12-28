@@ -139,8 +139,8 @@ export function SharedPlaylistPage() {
   const stopping = (
     <>
       {playlist.mine ? (
-        <Group tone="danger" footnote={t('groups.stopBody', { group: groupName })}>
-          <Row tone="danger" title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
+        <Group tone="destructive" footnote={t('groups.stopBody', { group: groupName })}>
+          <Row tone="destructive" title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
         </Group>
       ) : null}
       <ConfirmDialog

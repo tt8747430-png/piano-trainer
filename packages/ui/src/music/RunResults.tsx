@@ -4,7 +4,7 @@ import type { StaffStep } from '@piano/music'
 import { cn, LAPTOP, useElementSize, useMediaQuery } from '../lib'
 import { Button } from '../Button'
 import { mistakeBars, type RunStep } from './mistake-bars'
-import { RunReport, type RunFigure } from './RunReport'
+import { RunSummary, type RunFigure } from './RunSummary'
 import { RunStaff } from './RunStaff'
 import { signedMs, timingLean } from './timing-lean'
 
@@ -159,7 +159,7 @@ export function RunResults({
         },
       ]
   return (
-    <RunReport
+    <RunSummary
       title={run.title}
       accuracy={run.accuracy}
       figures={figures}
@@ -201,7 +201,7 @@ export function RunResults({
           )}
         </section>
       ) : null}
-    </RunReport>
+    </RunSummary>
   )
 }
 

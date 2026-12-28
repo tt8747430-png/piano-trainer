@@ -70,7 +70,7 @@ const PARTS: Readonly<Record<string, string>> = {
   PickerCell: 'shown inside PickerGrid',
   ScoreCornerTools: 'holds the buttons in the corner of a score',
   ScoreSkeleton: 'shown on ScoreView',
-  AnswerNotehead: 'shown inside RunReport of a sight-reading run',
+  AnswerNotehead: 'shown inside RunSummary of a sight-reading run',
   StaffLines: 'shown behind AnswerNotehead',
   RunStaff: 'shown inside RunResults',
 }

@@ -1,4 +1,4 @@
-import { Bookmark, Music, Play } from 'lucide-react'
+import { Bookmark, Music, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
@@ -37,6 +37,7 @@ export function Feedback() {
               <Notice
                 line={t('words.offline')}
                 detail={t('words.offlineDetail')}
+                tone="warning"
                 onClose={() => set(false)}
               />
             ) : (
@@ -56,7 +57,7 @@ export function Feedback() {
             {t('words.save')}
           </Button>
         </Show>
-        <Show mounted={<Toaster />}>
+        <Show mounted={<Toaster />} title={t('shows.withUndo')}>
           <Button
             tone="outline"
             onClick={written(
@@ -99,10 +100,10 @@ export function Feedback() {
             <ProgressBar done={2} total={8} tone="soft" label={t('words.practice')} />
           </div>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.withCount')}>
           <ProgressBar done={3} total={8} label={t('words.practice')} count={t('words.count')} />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.countAbove')}>
           <ProgressBar
             done={3}
             total={8}
@@ -152,7 +153,7 @@ export function Feedback() {
           <Avatar name={null} size="row" />
           <Avatar name={t('words.composer')} size="hero" />
         </Show>
-        <Show>
+        <Show title={t('shows.overlapping')}>
           <span className="flex">
             <Avatar name={t('words.composer')} size="stack" />
             <Avatar name={t('words.song')} size="stack" picture="guitar" />
@@ -165,18 +166,18 @@ export function Feedback() {
             <IconTile key={paint} icon={Music} paint={paint} />
           ))}
         </Show>
-        <Show>
+        <Show title={t('shows.medium')}>
           {PAINTS.map((paint) => (
             <IconTile key={paint} icon={Music} paint={paint} size="medium" />
           ))}
         </Show>
-        <Show>
+        <Show title={t('shows.large')}>
           {PAINTS.map((paint) => (
             <IconTile key={paint} icon={Music} paint={paint} size="large" />
           ))}
         </Show>
-        <Show>
-          <IconTile icon={Play} paint="yellow" size="medium" />
+        <Show title={t('shows.withNumber')}>
+          <IconTile icon={Star} paint="yellow" size="medium" />
           <IconTile numeral={3} paint="sky" />
           <IconTile numeral={3} paint="sky" size="large" />
         </Show>

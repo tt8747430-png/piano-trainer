@@ -1,10 +1,10 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { RunReport, type RunBest } from './RunReport'
+import { RunSummary, type RunBest } from './RunSummary'
 
 const report = (accuracy: number, record: RunBest) => (
-  <RunReport
+  <RunSummary
     title="Jam in C major"
     accuracy={accuracy}
     figures={[{ figure: `${String(accuracy)}%`, label: 'Accuracy' }]}

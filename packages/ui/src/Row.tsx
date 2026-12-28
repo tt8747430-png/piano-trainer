@@ -26,7 +26,7 @@ type RowTile =
   | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
   | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
 
-type RowTone = 'default' | 'link' | 'danger'
+type RowTone = 'default' | 'link' | 'destructive'
 export type RowSize = 'row' | 'place' | 'head'
 
 interface RowText {
@@ -415,12 +415,11 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
       aria-current={current ? 'true' : undefined}
-      data-danger={face.tone === 'danger' ? '' : undefined}
       className={cn(
         room,
         PRESS,
         'disabled:opacity-50 disabled:hover:bg-transparent',
-        face.tone === 'danger' && 'text-destructive',
+        face.tone === 'destructive' && 'text-destructive',
         className,
       )}
     >

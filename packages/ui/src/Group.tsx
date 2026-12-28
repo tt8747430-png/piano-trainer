@@ -90,7 +90,7 @@ export function Group({
   action?: ReactNode | GroupAction
   more?: { readonly label: string; readonly onClick: () => void } | undefined
   footnote?: ReactNode
-  tone?: 'danger'
+  tone?: 'destructive'
   surface?: GroupSurface
   list?: boolean
   loading?: string | undefined
@@ -150,7 +150,7 @@ export function Group({
   const root = cn(
     'flex flex-col',
     level === 'row' ? 'px-4 has-data-panel-open:pb-4' : 'gap-2',
-    tone === 'danger' && 'mt-6',
+    tone === 'destructive' && 'mt-6',
     className,
   )
   if (fold && title) {

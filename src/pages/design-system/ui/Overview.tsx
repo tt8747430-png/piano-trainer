@@ -51,8 +51,8 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   playing: ['ExampleKeyboard'],
   songs: ['PieceCover'],
   library: ['PublishDraftButton'],
-  playerSettings: ['ScoreViewSettings'],
-  lessons: ['ProgressionPractice'],
+  playerSettings: ['ScoreLayoutRows'],
+  lessons: ['LearningStepHeader'],
   docs: ['SearchTrigger'],
 }
 
@@ -204,7 +204,11 @@ export function Overview() {
       </h2>
       <div className="grid gap-px border-y border-border bg-border md:grid-cols-2 xl:grid-cols-3">
         {GROUP_IDS.map((group) => (
-          <section key={group} id={group} className="flex min-w-0 scroll-mt-4 flex-col bg-card">
+          <section
+            key={group}
+            id={group}
+            className="flex min-w-0 scroll-mt-4 flex-col bg-card md:max-xl:last:odd:col-span-2 xl:last:nth-[3n+1]:col-span-3 xl:last:nth-[3n+2]:col-span-2"
+          >
             <div className="flex h-52 flex-wrap content-center items-center justify-center gap-4 overflow-hidden border-b border-border bg-background px-4 lg:px-12">
               {FACES[group].map((name) => (
                 <ShownComponent key={name} name={name} bare />

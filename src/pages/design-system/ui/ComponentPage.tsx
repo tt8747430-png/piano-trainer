@@ -7,6 +7,11 @@ import { ShownComponent } from './ShownComponent'
 
 type Option = NonNullable<(typeof parts)[string]>['options'][number]
 
+const typeSaid = ({ type, values }: Option) =>
+  values && /^\w+$/.test(type)
+    ? values.map((each) => (typeof each === 'string' ? `'${each}'` : each)).join(' | ')
+    : type
+
 function Options({ options }: { options: readonly Option[] }) {
   const { t } = useTranslation('design')
   return (
@@ -19,7 +24,7 @@ function Options({ options }: { options: readonly Option[] }) {
         </tr>
       </thead>
       <tbody className="font-mono text-sm max-md:block">
-        {options.map(({ name, type, required, preset }) => (
+        {options.map(({ name, required, preset, ...option }) => (
           <tr
             key={name}
             className="border-b border-border *:py-3 *:pe-6 *:text-start *:align-baseline max-md:flex max-md:flex-col max-md:gap-1 max-md:py-3 max-md:*:p-0"
@@ -32,7 +37,9 @@ function Options({ options }: { options: readonly Option[] }) {
                 </span>
               ) : null}
             </th>
-            <td className="wrap-anywhere text-tint-sky-text">{type}</td>
+            <td className="wrap-anywhere text-tint-sky-text">
+              {typeSaid({ name, required, ...option })}
+            </td>
             <td className="text-muted-foreground max-md:empty:hidden md:whitespace-nowrap">
               {preset === undefined ? null : (
                 <>
@@ -83,7 +90,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
         </PageSection>
       ) : null}
       {group ? (
-        <PageSection id="related" title={t(`pages.${group}.title`)}>
+        <PageSection id="related" title={t('parts.related')}>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {GROUPS[group]
               .filter((other) => other !== name)

@@ -31,12 +31,12 @@ export function Fields() {
             />
           )}
         </Live>
-        <Live start={t('words.playlist')}>
+        <Live start={t('words.playlist')} title={t('shows.aName')}>
           {(value, set) => (
             <TextField holds="name" label={t('words.title')} value={value} onChange={set} />
           )}
         </Live>
-        <Live start="Cmaj7">
+        <Live start="Cmaj7" title={t('shows.chordSymbol')}>
           {(value, set) => (
             <TextField
               holds="symbols"
@@ -47,7 +47,7 @@ export function Fields() {
             />
           )}
         </Live>
-        <Live start="">
+        <Live start="" title={t('shows.withError')}>
           {(value, set) => (
             <TextField
               label={t('words.title')}
@@ -57,12 +57,12 @@ export function Fields() {
             />
           )}
         </Live>
-        <Live start="nocturne">
+        <Live start="nocturne" title={t('shows.password')}>
           {(value, set) => (
             <TextField label={t('words.password')} type="password" value={value} onChange={set} />
           )}
         </Live>
-        <Live start={t('words.titleNote')}>
+        <Live start={t('words.titleNote')} title={t('shows.severalLines')}>
           {(value, set) => (
             <TextField label={t('words.notes')} rows={4} value={value} onChange={set} />
           )}
@@ -86,7 +86,7 @@ export function Fields() {
             </LabelledControl>
           )}
         </Live>
-        <Live start={4} wide>
+        <Live start={4} wide title={t('shows.labelBeside')}>
           {(bars, set) => (
             <Group>
               <LabelledControl label={t('words.bars')} layout="beside">

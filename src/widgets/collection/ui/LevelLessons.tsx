@@ -174,7 +174,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   }
   const counts = { learned: progress.done, total: progress.total }
   return (
-    <div className="flex flex-col gap-8 lg:gap-10">
+    <div className="flex flex-col gap-8 lg:gap-12">
       <div className="flex w-full flex-col gap-2 lg:max-w-160">
         <p className="mb-1 max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
           {localText(journey.goal, locale)}
@@ -193,7 +193,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           </Button>
         ) : null}
       </div>
-      <div className="flex flex-col gap-8 lg:gap-10">
+      <div className="flex flex-col gap-8 lg:gap-12">
         {journey.chapters.map((chapter, i) => (
           <ChapterGroup
             key={chapter.id}

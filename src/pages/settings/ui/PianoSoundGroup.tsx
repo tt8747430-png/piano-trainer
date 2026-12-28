@@ -99,7 +99,7 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
     <>
-      <Row tone="danger" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
+      <Row tone="destructive" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}

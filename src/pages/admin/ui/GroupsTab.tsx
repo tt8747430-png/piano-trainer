@@ -236,7 +236,11 @@ export function AdminGroupPage({ id }: { id: string }) {
                 />
               </Group>
               <Group>
-                <Row title={t('groups.delete')} tone="danger" onClick={() => setDeleting(true)} />
+                <Row
+                  title={t('groups.delete')}
+                  tone="destructive"
+                  onClick={() => setDeleting(true)}
+                />
               </Group>
             </>
           )

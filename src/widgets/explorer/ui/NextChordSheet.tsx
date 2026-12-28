@@ -140,7 +140,7 @@ export function NextChordSheet({
               <Row title={t('chords.next.all')} opens onClick={() => setAll(true)} />
               {changing && steps.length > 1 ? (
                 <Row
-                  tone="danger"
+                  tone="destructive"
                   icon={Trash2}
                   title={t('chords.next.remove', { chord: symbolOf(changing) })}
                   onClick={onRemove}

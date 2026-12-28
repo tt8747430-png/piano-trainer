@@ -1,6 +1,5 @@
 import { PageSection, Button } from '@piano/ui'
 import { tokens } from '@piano/tokens'
-import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,9 +18,7 @@ export function Motion() {
       <PageSection id="durations" title={t('parts.durations')}>
         <div className="flex items-center justify-between gap-6">
           <p className="max-w-prose text-muted-foreground">{t('motion.note')}</p>
-          <Button icon={Play} onClick={() => setAcross(!across)}>
-            {t('motion.run')}
-          </Button>
+          <Button onClick={() => setAcross(!across)}>{t('motion.run')}</Button>
         </div>
         <ul className="flex flex-col">
           {DURATIONS.map((name) => (

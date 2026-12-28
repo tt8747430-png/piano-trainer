@@ -151,7 +151,7 @@ export function Choices() {
             <Stepper label={t('words.bars')} value={value} min={1} max={16} onChange={set} />
           )}
         </Live>
-        <Live start={96}>
+        <Live start={96} title={t('shows.typed')}>
           {(value, set) => (
             <Stepper
               typed
@@ -165,7 +165,7 @@ export function Choices() {
             />
           )}
         </Live>
-        <Live start={96}>
+        <Live start={96} title={t('shows.buttonsApart')}>
           {(value, set) => (
             <Stepper
               typed

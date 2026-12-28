@@ -20,9 +20,9 @@ export function StoragePage() {
         <BackupFields />
       </Group>
       <PianoSoundGroup piano={piano} />
-      <Group tone="danger" className="mt-4">
+      <Group tone="destructive" className="mt-4">
         <RemovePianoRow piano={piano} />
-        <Row tone="danger" title={t('progress.reset')} onClick={() => setConfirming(true)} />
+        <Row tone="destructive" title={t('progress.reset')} onClick={() => setConfirming(true)} />
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}

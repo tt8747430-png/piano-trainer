@@ -5,7 +5,8 @@ import { useRowSurface } from './row-surface'
 
 const LAYOUTS = {
   under: 'flex flex-col gap-2',
-  beside: 'flex flex-wrap items-center justify-between gap-x-3 gap-y-2',
+  beside:
+    'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 *:not-first:w-auto *:not-first:max-w-full',
 } as const
 
 export function LabelledControl({

@@ -22,8 +22,12 @@ export function DeleteGroup({
   const { t } = useTranslation('common')
   const [asked, setAsked] = useState(false)
   return (
-    <Group tone="danger" className="mt-4">
-      <Row tone="danger" title={label} onClick={() => (confirm ? setAsked(true) : onDelete())} />
+    <Group tone="destructive" className="mt-4">
+      <Row
+        tone="destructive"
+        title={label}
+        onClick={() => (confirm ? setAsked(true) : onDelete())}
+      />
       {confirm ? (
         <ConfirmDialog
           open={asked}

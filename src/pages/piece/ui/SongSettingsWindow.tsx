@@ -163,7 +163,7 @@ export function SongSettingsWindow({
                 <Row tone="link" title={t('settings.duplicate')} onClick={duplicate} />
               ) : null}
               <Row
-                tone={archived ? 'link' : 'danger'}
+                tone={archived ? 'link' : 'destructive'}
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>
                   library.actions
@@ -200,9 +200,9 @@ export function SongSettingsWindow({
           </Group>
           {removable ? (
             <div ref={danger} className="-mt-2">
-              <Group tone="danger">
+              <Group tone="destructive">
                 <Row
-                  tone="danger"
+                  tone="destructive"
                   title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() =>
                     removable.kind === 'song' ? trash(removable.id) : setAsking(true)

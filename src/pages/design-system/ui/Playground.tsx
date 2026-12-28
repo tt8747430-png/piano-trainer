@@ -35,6 +35,7 @@ function changed(element: ReactElement, of: string, changes: Changes, icon: bool
 export function Playground({
   name,
   element,
+  opened = element,
   mounted,
   reach,
   onReset,
@@ -42,6 +43,7 @@ export function Playground({
 }: {
   name: ComponentName
   element: ReactElement
+  opened?: ReactElement | undefined
   mounted?: ReactElement
   reach: (of: string, prop: string, wanted: Value) => boolean
   onReset: () => void
@@ -55,10 +57,9 @@ export function Playground({
   const [round, setRound] = useState(0)
   const [more, setMore] = useState(false)
   const stage = useRef<HTMLDivElement>(null)
-  const targets = [name]
-  const shown = targets.reduce((now, of) => changed(now, of, changes, icon), element)
+  const shown = changed(element, name, changes, icon)
 
-  const sections = targets.map((of) => {
+  const sections = [name].map((of) => {
     const props = targetProps(shown, of) ?? {}
     const given = targetProps(element, of) ?? {}
     const unmet = Object.entries(ONLY_WITH[of] ?? {})
@@ -189,7 +190,9 @@ export function Playground({
         </div>
       ) : null}
       <div className="overflow-hidden rounded-b-control border-t border-border">
-        <CodeBlock code={codeOf(shown, ...(mounted ? [mounted] : []))} />
+        <CodeBlock
+          code={codeOf(changed(opened, name, changes, icon), ...(mounted ? [mounted] : []))}
+        />
       </div>
     </figure>
   )

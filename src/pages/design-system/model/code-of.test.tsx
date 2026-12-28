@@ -11,10 +11,18 @@ import {
   say,
   Stepper,
 } from '@piano/ui'
+import { DeletePlaylistDialog } from '@/features/manage-items'
 import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
 
 const nothing = () => undefined
+const PLAYLIST = {
+  id: 'example',
+  name: 'Songs',
+  look: { picture: 'piano', paint: 'sky' },
+  parent: null,
+  items: [],
+} as const
 
 describe('the code shown under a component', () => {
   it.each([
@@ -118,6 +126,18 @@ it.each([
   const code = codeOf(element)
   expect(code).toContain(state)
   expect(code).toContain(line)
+})
+
+it('opens a sheet that is given what it is for', () => {
+  const code = codeOf(
+    <>
+      <Button onClick={nothing}>Open</Button>
+      <DeletePlaylistDialog playlist={PLAYLIST} onOpenChange={nothing} />
+    </>,
+  )
+  expect(code).toContain('const [open, setOpen] = useState(false)')
+  expect(code).toMatch(/playlist=\{open \? \{[^?]+\} : null\}/)
+  expect(code).toContain('onOpenChange={setOpen}')
 })
 
 it('opens a sheet from the button beside it', () => {

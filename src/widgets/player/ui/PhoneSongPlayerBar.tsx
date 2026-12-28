@@ -146,7 +146,7 @@ export function PhoneSongPlayerBar({
       title={place.label}
       value={place.value}
       opens={place.page !== undefined || place.opens === true}
-      tone={place.destructive ? 'danger' : 'default'}
+      tone={place.destructive ? 'destructive' : 'default'}
       onClick={() => {
         if (place.page !== undefined) return open(`place:${place.key}`, 'menu')
         setMenuOpen(false)

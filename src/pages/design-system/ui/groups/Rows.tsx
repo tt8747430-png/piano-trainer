@@ -12,6 +12,7 @@ import {
   ActionMenu,
   Badge,
   ItemTable,
+  PlayButton,
 } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -56,7 +57,7 @@ export function Rows() {
             <Row title={t('words.movement')} icon={Music} paint="grass" onClick={nothing} />
           </Group>
         </Show>
-        <Live start={{ countIn: true, loop: false }} wide>
+        <Live start={{ countIn: true, loop: false }} wide title={t('shows.switchPanel')}>
           {(now, set) => (
             <Group surface="panel" label={t('words.practice')}>
               <Row
@@ -74,13 +75,13 @@ export function Rows() {
             </Group>
           )}
         </Live>
-        <Show wide>
+        <Show wide title={t('shows.filled')}>
           <Group surface="fill" title={t('words.practice')}>
             <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
             <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
           </Group>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.sectionCount')}>
           <Group surface="bare" level="section" title={t('words.notes')} count={3}>
             <p>{t('words.countInHelp')}</p>
           </Group>
@@ -98,22 +99,22 @@ export function Rows() {
             </Group>
           )}
         </Live>
-        <Show wide>
-          <Group tone="danger" title={t('kinds.danger')}>
-            <Row title={t('words.remove')} tone="danger" onClick={nothing} />
+        <Show wide title={t('kinds.danger')}>
+          <Group tone="destructive" title={t('kinds.danger')}>
+            <Row title={t('words.remove')} tone="destructive" onClick={nothing} />
           </Group>
         </Show>
         <Show wide title={t('shows.loading')}>
           <Group title={t('words.songs')} loading={t('words.songs')} />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.groupInGroup')}>
           <Group surface="bare" title={t('words.settings')}>
             <Group>
               <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
             </Group>
           </Group>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.edgeToEdge')}>
           <Group surface="band" label={t('words.settings')}>
             <Row title={t('words.tempo')} value="96" opens onClick={nothing} />
             <Row title={t('words.bars')} value="1–8" opens onClick={nothing} />
@@ -132,14 +133,14 @@ export function Rows() {
             />
           </Group>
         </Show>
-        <Live start={true} wide>
+        <Live start={true} wide title={t('shows.withSwitch')}>
           {(on, set) => (
             <Group>
               <Row as="switch" title={t('words.countIn')} checked={on} onCheckedChange={set} />
             </Group>
           )}
         </Live>
-        <Live start={true} wide>
+        <Live start={true} wide title={t('shows.withTick')}>
           {(on, set) => (
             <Group>
               <Row as="check" title={t('words.song')} checked={on} onCheckedChange={set} />
@@ -158,7 +159,7 @@ export function Rows() {
             />
           </Group>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.withValue')}>
           <Group>
             <Row icon={Bell} title={t('words.tempo')} value="96" opens onClick={nothing} />
           </Group>
@@ -173,13 +174,13 @@ export function Rows() {
             <Row
               as="static"
               title={t('words.countIn')}
-              control={<Button tone="outline">{t('words.listen')}</Button>}
+              control={<PlayButton label={t('words.listen')} playing={false} onPlay={nothing} />}
             />
           </Group>
         </Show>
         <Show wide title={t('kinds.danger')}>
           <Group>
-            <Row title={t('words.remove')} tone="danger" onClick={nothing} />
+            <Row title={t('words.remove')} tone="destructive" onClick={nothing} />
           </Group>
         </Show>
         <Show wide title={t('shows.plays')}>
@@ -342,7 +343,7 @@ export function Rows() {
             action={<Button size="large">{t('words.add')}</Button>}
           />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.nothingFound')}>
           <StatusMessage
             kind="no-match"
             title={t('words.empty')}
@@ -353,21 +354,21 @@ export function Rows() {
             }
           />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.loading')}>
           <StatusMessage kind="loading" />
         </Show>
-        <Live start={true} wide>
+        <Live start={true} wide title={t('shows.noConnection')}>
           {(offline, set) => (
             <StatusMessage kind={offline ? 'offline' : 'loading'} onRetry={() => set(false)} />
           )}
         </Live>
-        <Show wide>
+        <Show wide title={t('shows.failedToLoad')}>
           <StatusMessage kind="failed" onRetry={nothing} />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.notFound')}>
           <StatusMessage kind="missing" title={t('words.song')} />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.noAccess')}>
           <StatusMessage kind="locked" title={t('words.editorsOnly')} />
         </Show>
       </Specimen>

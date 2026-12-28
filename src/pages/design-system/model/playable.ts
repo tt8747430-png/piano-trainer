@@ -25,7 +25,7 @@ interface Range {
 
 const RANGES: Readonly<Record<string, Readonly<Record<string, Range>>>> = {
   MixerSlider: { value: { min: -100, max: 100, step: 5 } },
-  RunReport: { accuracy: { min: 0, max: 100, step: 5 } },
+  RunSummary: { accuracy: { min: 0, max: 100, step: 5 } },
 }
 const ANY: Range = { min: 0, max: 9999, step: 1 }
 

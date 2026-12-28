@@ -25,7 +25,7 @@ export function Pages() {
             tools={<Button label={t('words.search')} icon={Search} tone="ghost" />}
           />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.largeTitle')}>
           <ScreenHeader
             titleStyle="large"
             title={t('words.songs')}
@@ -33,13 +33,13 @@ export function Pages() {
             tools={<Button label={t('words.add')} icon={Plus} tone="ghost" />}
           />
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.withSearch')}>
           <ScreenHeader
             title={t('words.songs')}
             search={<SearchField label={t('words.search')} value="" onChange={nothing} />}
           />
         </Show>
-        <Live start={false} wide>
+        <Live start={false} wide title={t('shows.editAndDone')}>
           {(editing, set) => (
             <ScreenHeader
               title={t('words.lesson')}
@@ -78,12 +78,12 @@ export function Pages() {
             <Button>{t('words.songs')}</Button>
           </PageFailure>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.failedToLoad')}>
           <PageFailure kind="failed">
             <Button>{t('words.retry')}</Button>
           </PageFailure>
         </Show>
-        <Show wide>
+        <Show wide title={t('shows.noConnection')}>
           <PageFailure kind="offline">
             <Button>{t('words.retry')}</Button>
           </PageFailure>

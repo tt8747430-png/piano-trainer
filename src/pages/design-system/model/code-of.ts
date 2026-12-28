@@ -186,7 +186,8 @@ function printer() {
     const type = prop === 'value' ? STATE_TYPES[component] : undefined
     if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
     const start = `const [${name}, ${set}] = useState${type ? `<${type}>` : ''}(`
-    states.push(`${start}${valueOf(value, WIDTH, start.length + 1)})`)
+    const first = opens && prop === 'open' ? false : value
+    states.push(`${start}${valueOf(first, WIDTH, start.length + 1)})`)
     return { name, set }
   }
 
@@ -207,8 +208,18 @@ function printer() {
     return Object.fromEntries(found)
   }
 
+  function openedBy(props: Props): Written {
+    const target = Object.keys(props).find((prop) => isRecord(props[prop]))
+    if (!opens || !target || !('onOpenChange' in props) || 'open' in props) return {}
+    const { name, set } = keep('', 'open', false)
+    return {
+      [target]: `${name} ? ${valueOf(props[target], WIDTH, target.length + 3)} : null`,
+      onOpenChange: set,
+    }
+  }
+
   function writtenOf(component: string, props: Props): Written {
-    const written = wired.get(props) ?? wire(component, props)
+    const written = wired.get(props) ?? { ...wire(component, props), ...openedBy(props) }
     wired.set(props, written)
     return written
   }

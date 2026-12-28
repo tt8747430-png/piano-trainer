@@ -8,7 +8,7 @@ import {
   LoopHandle,
   PageCanvas,
   PhoneScorePaper,
-  RunReport,
+  RunSummary,
   ScoreSkeleton,
   ScoreCredits,
   ScorePaper,
@@ -254,9 +254,9 @@ export function Scores() {
           <ScoreEditHandle kind="hairpin" />
         </Show>
       </Specimen>
-      <Specimen name="RunReport">
+      <Specimen name="RunSummary">
         <Show title={t('shows.newBest')} wide>
-          <RunReport
+          <RunSummary
             title={t('words.song')}
             accuracy={100}
             figures={[
@@ -267,7 +267,7 @@ export function Scores() {
           />
         </Show>
         <Show title={t('shows.goodRun')} wide>
-          <RunReport
+          <RunSummary
             title={t('words.song')}
             accuracy={94}
             figures={[
@@ -278,7 +278,7 @@ export function Scores() {
           />
         </Show>
         <Show title={t('shows.belowBest')} wide>
-          <RunReport
+          <RunSummary
             title={t('words.song')}
             accuracy={60}
             figures={[
@@ -319,10 +319,10 @@ export function Scores() {
         <Live start={LOOK} wide>
           {(look, set) => <CoverFields look={look} onChange={set} />}
         </Live>
-        <Live start={LOOK} wide>
+        <Live start={LOOK} wide title={t('shows.colourOnly')}>
           {(look, set) => <CoverFields parts="colour" look={look} onChange={set} />}
         </Live>
-        <Live start={LOOK} wide>
+        <Live start={LOOK} wide title={t('shows.coverColours')}>
           {(look, set) => <CoverFields parts="cover-colour" look={look} onChange={set} />}
         </Live>
       </Specimen>

@@ -118,7 +118,7 @@ export function Dialogs() {
             </>
           )}
         </Live>
-        <Live start={false}>
+        <Live start={false} title={t('shows.tallPage')}>
           {(open, set) => (
             <>
               {opener(set)}
@@ -137,7 +137,7 @@ export function Dialogs() {
             </>
           )}
         </Live>
-        <Live start={false}>
+        <Live start={false} title={t('shows.sideColumn')}>
           {(open, set) => (
             <>
               {opener(set)}
@@ -157,7 +157,7 @@ export function Dialogs() {
             </>
           )}
         </Live>
-        <Live start={false}>
+        <Live start={false} title={t('shows.backAndError')}>
           {(open, set) => (
             <>
               {opener(set)}

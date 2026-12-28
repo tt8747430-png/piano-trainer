@@ -40,7 +40,7 @@ export function Buttons() {
         <Show wide title={t('shows.wide')}>
           <Button wide>{t('words.save')}</Button>
         </Show>
-        <Live start={false} title={t('shows.stays')}>
+        <Live<boolean> start title={t('shows.stays')}>
           {(pressed, set) => (
             <Button tone="outline" pressed={pressed} onClick={() => set(!pressed)}>
               {t('words.loop')}

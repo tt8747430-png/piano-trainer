@@ -234,7 +234,7 @@ export function DraftHistoryRows({
             onClick={() => void publish()}
           />
           <Row
-            tone="danger"
+            tone="destructive"
             title={t('original.discard')}
             onClick={() => ask.setAsked('discard')}
           />

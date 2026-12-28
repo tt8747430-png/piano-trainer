@@ -95,7 +95,7 @@ function useBestSaid(accuracy: number, { best, attempt }: RunBest): string | nul
 
 const NO_RECORD: RunBest = { best: null }
 
-export function RunReport({
+export function RunSummary({
   title,
   accuracy,
   line,

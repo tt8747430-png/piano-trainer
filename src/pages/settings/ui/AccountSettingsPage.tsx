@@ -95,8 +95,8 @@ function SignOut() {
   const { auth } = useAccount()
   const [open, setOpen] = useState(false)
   return (
-    <Group tone="danger" className="mt-0">
-      <Row tone="danger" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
+    <Group tone="destructive" className="mt-0">
+      <Row tone="destructive" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -127,9 +127,9 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     say(t(`account:problem.${authProblem(result)}`))
   }
   return (
-    <Group tone="danger" className="mt-4">
+    <Group tone="destructive" className="mt-4">
       <Row
-        tone="danger"
+        tone="destructive"
         title={t('accountPage.delete.button')}
         disabled={state.kind === 'deleting'}
         reason={online ? undefined : t('account:problem.offline')}

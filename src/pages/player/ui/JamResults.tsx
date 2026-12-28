@@ -1,5 +1,5 @@
 import { Button } from '@piano/ui'
-import { RunReport } from '@piano/ui/music'
+import { RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
@@ -98,7 +98,7 @@ export function JamResults({
     ['●', 'text-muted-foreground', 'missed'],
   ] as const
   return (
-    <RunReport
+    <RunSummary
       title={title}
       accuracy={tally.accuracy}
       figures={[
@@ -159,6 +159,6 @@ export function JamResults({
           ))}
         </p>
       </section>
-    </RunReport>
+    </RunSummary>
   )
 }

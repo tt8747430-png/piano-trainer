@@ -61,7 +61,7 @@ export function Transport() {
             </PlayerBar>
           )}
         </Live>
-        <Live start={{ ...STOPPED, options: false }} wide>
+        <Live start={{ ...STOPPED, options: false }} wide title={t('shows.phone')}>
           {(now, set) => (
             <PlayerBar label={t('words.song')} form="phone">
               <PlayerTransport
@@ -105,7 +105,7 @@ export function Transport() {
             />
           )}
         </Live>
-        <Live start={80} wide>
+        <Live start={80} wide title={t('shows.oneRow')}>
           {(value, set) => (
             <MixerSlider
               kind="volume"
@@ -117,7 +117,7 @@ export function Transport() {
             />
           )}
         </Live>
-        <Live start={0} wide>
+        <Live start={0} wide title={t('shows.panorama')}>
           {(value, set) => (
             <MixerSlider
               kind="pan"

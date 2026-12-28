@@ -172,7 +172,7 @@ function Published({
       </Group>
       <Group>
         <Row
-          tone="danger"
+          tone="destructive"
           title={t('public.unpublishShort')}
           onClick={() => setUnpublishing(true)}
         />
