@@ -7,11 +7,9 @@ type WrittenLook = 'name' | 'reason' | 'named-tile'
 
 export interface PalettePlace {
   readonly form: 'grid' | 'bar' | 'toolbar'
-  readonly at: 'panel' | 'toolbar' | 'zone'
+  readonly at: 'panel' | 'zone'
   readonly columns: FreeColumns | null
   readonly written: WrittenLook | null
-  readonly typedAbove: boolean
-  readonly recent: readonly string[] | null
 }
 
 const IN_THE_PANEL: PalettePlace = {
@@ -19,8 +17,6 @@ const IN_THE_PANEL: PalettePlace = {
   at: 'panel',
   columns: null,
   written: null,
-  typedAbove: false,
-  recent: null,
 }
 
 export const PalettePlaceContext = createContext(IN_THE_PANEL)

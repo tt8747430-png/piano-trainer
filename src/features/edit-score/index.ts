@@ -19,7 +19,6 @@ export { chosenBars, MOST_BARS } from './model/form-edits'
 export { barLength, draftPickup } from './model/bars'
 export {
   INSERT_SCOPES,
-  type BarEdit,
   type CaretMove,
   type GraceKind,
   type EditorAction,
@@ -43,14 +42,7 @@ export { tempoChangeAt, type TempoFlag } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { stillEditor } from './model/still-editor'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
-export {
-  takesTuplet,
-  tupletChosen,
-  TUPLET_WORDS,
-  valueOf,
-  DOT_COUNTS,
-  type ChosenValue,
-} from './model/values'
+export { takesTuplet, tupletChosen, TUPLET_WORDS, valueOf, DOT_COUNTS } from './model/values'
 export {
   chosenNotes,
   chosenTick,
@@ -59,12 +51,7 @@ export {
   spellNotes,
   spellNotesAcross,
 } from './model/chosen'
-export {
-  canMergePedalLines,
-  canSplitPedalLines,
-  type MarkChoice,
-  type TextFlag,
-} from './model/marks'
+export { canMergePedalLines, canSplitPedalLines, type MarkChoice } from './model/marks'
 export {
   markFlaggable,
   isMarkIn,
@@ -92,7 +79,6 @@ export {
   verseCount,
   verseText,
 } from './model/lyrics'
-export { type Line } from './model/lines'
 export {
   beamedAs,
   beamMarked,
@@ -103,13 +89,12 @@ export {
   type NoteFlag,
 } from './model/stems'
 export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
-export { SPAN_FLAGS, type SpanFlag } from './model/spans'
+export type { SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
 
 export { transposedMusic } from './model/transposed-music'
 export { draftChanges, recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
-export { type OssiaEdit } from './model/ossia'
 export { undoSteps, type UndoStep } from './model/history'
 
 export {
@@ -250,7 +235,6 @@ export {
   categoryWait,
   NOTATION_CATEGORIES,
   PALETTE_CATEGORIES,
-  RECENT_FROM,
   type PaletteCategory,
   isJumpWords,
   JUMP_SIGNS,

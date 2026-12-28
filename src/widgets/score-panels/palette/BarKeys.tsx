@@ -1,39 +1,29 @@
 import { Picker, Stepper, Button } from '@piano/ui'
-import { StrokeIcon } from './StrokeIcon'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { LocateFixed } from 'lucide-react'
 import {
   barLength,
   barNumber,
   numberChanged,
-  type OssiaEdit,
   chosenBars,
   MOST_BARS,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
-  type CommandId,
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { barsOf } from '@/entities/piece'
-import { BarIcon, type BarKeyEdit } from './palette-icons'
-import { CommandKey, KeyGrid, PaletteKey, FoldingPaletteGroup, PopoverKey } from './palette-keys'
-import { usePalettePlace } from './palette-place'
+import { SwingKeys } from './MarkKeys'
+import {
+  CommandKey,
+  CommandKeys,
+  FoldingPaletteGroup,
+  KeyGrid,
+  PaletteKey,
+  PopoverKey,
+} from './palette-keys'
 import { BAR_NUMBERS } from '@piano/music'
-
-const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
-
-const BAR_COMMANDS = {
-  insertBefore: 'score/bar-before',
-  insert: 'score/bar-after',
-  delete: 'score/bar-delete',
-  split: 'score/bar-split',
-  join: 'score/bar-join',
-  systemBreak: 'score/system-break',
-  newSection: 'score/new-section',
-} as const satisfies Readonly<Record<BarKeyEdit, CommandId>>
 
 const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
 type InsertPlace = (typeof INSERT_PLACES)[number]
@@ -47,7 +37,6 @@ function InsertBarsForm() {
   const [place, setPlace] = useState<InsertPlace>('end')
   const [count, setCount] = useState(1)
   const wanted = Math.min(count, room)
-  if (usePalettePlace().recent !== null) return null
   const insertBefore = (atStart: boolean) => {
     if (atStart) actions.dispatch({ type: 'place', tick: 0, layer: store.getState().layer })
     actions.dispatch({ type: 'bars', edit: 'insertBefore' })
@@ -85,21 +74,7 @@ function InsertBarsForm() {
   )
 }
 
-function BarRestKey() {
-  return (
-    <CommandKey command="score/bar-rest" span="wide">
-      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-        <path
-          d="M2 6h20v.6H2zM2 9h20v.6H2zM2 12h20v.6H2zM2 15h20v.6H2zM2 18h20v.6H2z"
-          opacity=".45"
-        />
-        <rect x="8" y="9" width="8" height="3" />
-      </svg>
-    </CommandKey>
-  )
-}
-
-export function BarSections({ after }: { after: ReactNode }) {
+export function BarSections() {
   const { t } = useTranslation('editor')
   const insertBars = t('palette.groups.insertBars')
   const barRest = t('palette.groups.insertBarRest')
@@ -111,13 +86,13 @@ export function BarSections({ after }: { after: ReactNode }) {
       </FoldingPaletteGroup>
       <FoldingPaletteGroup fold="measures/rest" title={barRest}>
         <KeyGrid label={barRest}>
-          <BarRestKey />
+          <CommandKey command="score/bar-rest" />
         </KeyGrid>
       </FoldingPaletteGroup>
       <FoldingPaletteGroup fold="measures/tools" title={bars}>
         <KeyGrid label={bars}>
           <BarKeys />
-          {after}
+          <SwingKeys />
         </KeyGrid>
       </FoldingPaletteGroup>
     </>
@@ -127,60 +102,30 @@ export function BarSections({ after }: { after: ReactNode }) {
 function BarKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const barKey = (edit: BarKeyEdit) => (
-    <CommandKey
-      key={edit}
-      command={BAR_COMMANDS[edit]}
-      {...(edit === 'insert' && { span: 'wide' as const })}
-    >
-      {edit === 'insert' ? (
-        <span aria-hidden className="text-sm font-semibold">
-          {t('bars.insertSign')}
-        </span>
-      ) : edit === 'systemBreak' ? (
-        <span aria-hidden className="text-lg font-semibold">
-          ↵
-        </span>
-      ) : (
-        <span aria-hidden className="size-7">
-          <BarIcon edit={edit} />
-        </span>
-      )}
-    </CommandKey>
-  )
   return (
     <>
-      {EDIT_KEYS.map(barKey)}
+      <CommandKeys
+        commands={[
+          'score/bar-before',
+          'score/bar-after',
+          'score/bar-delete',
+          'score/bar-split',
+          'score/bar-join',
+        ]}
+      />
       <BarLengthKey />
-      <CommandKey command="score/trim-end">
-        <StrokeIcon width={1.5}>
-          <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
-        </StrokeIcon>
-      </CommandKey>
-      {barKey('systemBreak')}
-      <CommandKey command="score/remove-system-breaks">
-        <StrokeIcon width={1.5}>
-          <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
-        </StrokeIcon>
-      </CommandKey>
-      <CommandKey command="score/frame-break">
-        <StrokeIcon width={1.5}>
-          <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
-          <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
-        </StrokeIcon>
-      </CommandKey>
-      <CommandKey command="score/movement">
-        <StrokeIcon width={1.5}>
-          <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
-        </StrokeIcon>
-      </CommandKey>
-      <CommandKey command="score/uncounted">
-        <StrokeIcon width={1.5}>
-          <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
-        </StrokeIcon>
-      </CommandKey>
+      <CommandKeys
+        commands={[
+          'score/trim-end',
+          'score/system-break',
+          'score/remove-system-breaks',
+          'score/frame-break',
+          'score/movement',
+          'score/uncounted',
+        ]}
+      />
       <BarNumberKey />
-      {barKey('newSection')}
+      <CommandKey command="score/new-section" />
       {REPEAT_BAR_CHOICES.map((choice) => (
         <PaletteKey
           key={choice}
@@ -190,77 +135,20 @@ function BarKeys() {
           <RepeatBarSign choice={choice} />
         </PaletteKey>
       ))}
-      <CommandKey command="score/fill-slashes">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-          <path
-            d="M2 6h20v.6H2zM2 9h20v.6H2zM2 12h20v.6H2zM2 15h20v.6H2zM2 18h20v.6H2z"
-            opacity=".45"
-          />
-          <path d="M3 15.5l4-6h2l-4 6zM10 15.5l4-6h2l-4 6zM17 15.5l4-6h1.2l-3.4 6z" />
-        </svg>
-      </CommandKey>
-      <CommandKey command="score/realize">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
-          <path
-            fill="currentColor"
-            d="M7 19.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM7 14.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM7 9.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z"
-          />
-          <path
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            d="M13 18.5V3M18 4.5a2.6 2.6 0 1 0 0 4"
-          />
-        </svg>
-      </CommandKey>
-      <CommandKey command="score/name-chords">
-        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
-          <path
-            fill="currentColor"
-            d="M4 19.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM4 14.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM4 9.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z"
-          />
-          <path
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M10 18.5V3M18 19V6M14.5 9.5L18 6l3.5 3.5"
-          />
-        </svg>
-      </CommandKey>
-      <CommandKey command="score/reset-bar-positions">
-        <LocateFixed aria-hidden className="size-6" />
-      </CommandKey>
-      {OSSIA_KEYS.map(({ edit, path }) => (
-        <CommandKey command={`score/ossia-${edit}`} key={edit}>
-          <StrokeIcon width={1.5}>
-            <path d={path} />
-          </StrokeIcon>
-        </CommandKey>
-      ))}
+      <CommandKeys
+        commands={[
+          'score/fill-slashes',
+          'score/realize',
+          'score/name-chords',
+          'score/reset-bar-positions',
+          'score/ossia-add',
+          'score/ossia-swap',
+          'score/ossia-remove',
+        ]}
+      />
     </>
   )
 }
-
-const OSSIA_KEYS = [
-  {
-    edit: 'add',
-    path: 'M3 4h9M3 6.5h9M3 9h9M3 13.5h18M3 16.5h18M3 19.5h18',
-  },
-  {
-    edit: 'swap',
-    path: 'M3 4h9M3 6.5h9M3 9h9M3 15h12M3 19h12M18.5 4v15M16.5 6l2-2 2 2M16.5 17l2 2 2-2',
-  },
-  {
-    edit: 'remove',
-    path: 'M3 4h9M3 6.5h9M3 9h9M3 13.5h18M3 16.5h18M3 19.5h18M15 3.5l5 5M20 3.5l-5 5',
-  },
-] as const satisfies readonly {
-  edit: OssiaEdit
-  path: string
-}[]
 
 const MOST_UNITS = 32
 

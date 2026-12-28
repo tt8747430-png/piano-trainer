@@ -5,19 +5,9 @@ import { PanelLeftClose } from 'lucide-react'
 import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
-import { LineKeys } from './LineKeys'
-import { ArticulationKeys } from './MarkKeys'
-import {
-  AccidentalKeys,
-  DotKey,
-  GraceKey,
-  RestKey,
-  ScissorsKey,
-  TieKey,
-  TupletsKey,
-  ValueKeys,
-} from './NoteKeys'
-import { WrittenKeys } from './palette-keys'
+import { ACCIDENTALS, ARTICULATIONS } from './key-lists'
+import { DotKey, GraceKey, TupletsKey, ValueKeys } from './NoteKeys'
+import { CommandKey, CommandKeys, WrittenKeys } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
 import { useNotesChosen } from './use-notes-chosen'
 
@@ -167,24 +157,23 @@ export function NotesPanel() {
           <Keys title={t('entry.lengths')} tall>
             <ValueKeys />
             <DotKey />
-            <RestKey />
+            <CommandKey command="score/rest-input" />
             <TupletsKey upright />
           </Keys>
           <Keys title={t('entry.accidentals')}>
-            <AccidentalKeys />
+            <CommandKeys commands={ACCIDENTALS} />
           </Keys>
           <NamedKeys title={t('entry.joins')} written="reason">
-            <TieKey />
-            <LineKeys lines={['slur']} />
+            <CommandKeys commands={['score/tie', 'score/line-slur']} />
             <GraceKey />
-            <ScissorsKey />
+            <CommandKey command="score/scissors" />
           </NamedKeys>
           <NamedKeys
             title={t('entry.articulations')}
             about={chosen ? undefined : t('reason.chooseNote')}
             written="name"
           >
-            <ArticulationKeys />
+            <CommandKeys commands={ARTICULATIONS} />
           </NamedKeys>
         </Toolbar>
         {edge}

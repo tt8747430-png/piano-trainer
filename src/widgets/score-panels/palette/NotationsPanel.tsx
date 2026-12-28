@@ -3,12 +3,9 @@ import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, Palette, PanelRightClose } from 'lucide-react'
 import {
   type SheetField,
-  chosenNotes,
-  useEditorState,
   useScoreEditorContext,
   useCommand,
   isNotationCategory,
-  categoryWait,
   NOTATION_CATEGORIES,
   type PaletteCategory,
 } from '@/features/edit-score'
@@ -27,14 +24,15 @@ import {
   usePanelHidden,
 } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
-import { LineKeys } from './LineKeys'
+import { OCTAVE_LINES } from './key-lists'
 import { KeyAccidentalKeys } from './NoteKeys'
 import { PaletteAt } from './PaletteAt'
 import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'
-import { KeyGrid, PaletteSection } from './palette-keys'
+import { CommandKeys, KeyGrid, PaletteSection } from './palette-keys'
 import { CategorySign } from './CategorySign'
-import { CategoryColumns, Laid, TypedTools } from './palette-tools'
+import { CategoryColumns, TypedTools } from './palette-tools'
+import { useCategoryWait } from './use-category-wait'
 
 const POPOVERS = [
   { field: 'clef', sign: '𝄞', face: 'music' },
@@ -135,9 +133,7 @@ export function NotationsPanel({
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
   const category = isNotationCategory(saved) ? saved : 'clef'
-  const waits = useEditorState((state) =>
-    categoryWait(category, state.layer, chosenNotes(state).length > 0),
-  )
+  const waits = useCategoryWait(category)
   const title = t(`palette.category.${category}`)
   const { hidden, setHidden, strip, hider } = usePanelHidden('notations')
   if (hidden)
@@ -182,22 +178,20 @@ export function NotationsPanel({
             <GroupsHeaded value>
               <CategoryColumns category={category}>
                 <PaletteAt at="zone">
-                  <Laid>
-                    <PaletteSection category={category} title={title}>
-                      <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
-                        <TypedTools category={category} />
-                      </ToolsPaused>
-                      {category === 'clef' ? (
-                        <KeyGrid label={t('palette.octaveLines')}>
-                          <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
-                        </KeyGrid>
-                      ) : category === 'key' ? (
-                        <KeyGrid label={t('scoreMenu.accidentals')}>
-                          <KeyAccidentalKeys />
-                        </KeyGrid>
-                      ) : null}
-                    </PaletteSection>
-                  </Laid>
+                  <PaletteSection category={category} title={title}>
+                    <ToolsPaused value={waits}>
+                      <TypedTools category={category} />
+                    </ToolsPaused>
+                    {category === 'clef' ? (
+                      <KeyGrid label={t('palette.octaveLines')}>
+                        <CommandKeys commands={OCTAVE_LINES} />
+                      </KeyGrid>
+                    ) : category === 'key' ? (
+                      <KeyGrid label={t('scoreMenu.accidentals')}>
+                        <KeyAccidentalKeys />
+                      </KeyGrid>
+                    ) : null}
+                  </PaletteSection>
                 </PaletteAt>
               </CategoryColumns>
             </GroupsHeaded>

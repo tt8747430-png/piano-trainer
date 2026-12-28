@@ -51,19 +51,6 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'text',
 ]
 
-export const RECENT_FROM: readonly PaletteCategory[] = [
-  'notes',
-  'pitch',
-  'articulations',
-  'ornaments',
-  'dynamics',
-  'holds',
-  'techniques',
-  'lines',
-  'comments',
-  'text',
-]
-
 const ON_NOTES: readonly PaletteCategory[] = [
   'pitch',
   'articulations',

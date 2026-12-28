@@ -29,7 +29,6 @@ import {
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { Dialog, Listbox, say, Field } from '@piano/ui'
-import { usePalettePlace } from './palette-place'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
 function useWhere() {
@@ -52,7 +51,6 @@ export function CommentKeys() {
   const choose = useCommentForm((state) => state.choose)
   const where = useWhere()
   const ordered = commentsInOrder(comments)
-  const inRecent = usePalettePlace().recent !== null
   const remove = () => {
     if (!current) return
     deleteComments(store, movement, [current.id])
@@ -83,50 +81,48 @@ export function CommentKeys() {
   }
   return (
     <>
-      {!inRecent && (
-        <WrittenKeys written="reason">
-          <PaletteKey label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
+      <WrittenKeys written="reason">
+        <PaletteKey label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
+          <span>
+            <MessageSquarePlus aria-hidden />
+          </span>
+        </PaletteKey>
+        {current && (
+          <>
+            <PaletteKey
+              label={t('comments.edit')}
+              onClick={() => open({ kind: 'edit', id: current.id })}
+            >
+              <span>
+                <Pencil aria-hidden />
+              </span>
+            </PaletteKey>
+            <PaletteKey
+              label={t('comments.reply')}
+              onClick={() => open({ kind: 'reply', id: current.id })}
+            >
+              <span>
+                <Reply aria-hidden />
+              </span>
+            </PaletteKey>
+          </>
+        )}
+        {ordered.length > 0 && (
+          <PaletteKey label={t('comments.export')} onClick={exportAll}>
             <span>
-              <MessageSquarePlus aria-hidden />
+              <Download aria-hidden />
             </span>
           </PaletteKey>
-          {current && (
-            <>
-              <PaletteKey
-                label={t('comments.edit')}
-                onClick={() => open({ kind: 'edit', id: current.id })}
-              >
-                <span>
-                  <Pencil aria-hidden />
-                </span>
-              </PaletteKey>
-              <PaletteKey
-                label={t('comments.reply')}
-                onClick={() => open({ kind: 'reply', id: current.id })}
-              >
-                <span>
-                  <Reply aria-hidden />
-                </span>
-              </PaletteKey>
-            </>
-          )}
-          {ordered.length > 0 && (
-            <PaletteKey label={t('comments.export')} onClick={exportAll}>
-              <span>
-                <Download aria-hidden />
-              </span>
-            </PaletteKey>
-          )}
-          {current && (
-            <PaletteKey label={t('comments.delete')} onClick={remove}>
-              <span>
-                <Trash2 aria-hidden />
-              </span>
-            </PaletteKey>
-          )}
-        </WrittenKeys>
-      )}
-      {!inRecent && ordered.length > 0 && (
+        )}
+        {current && (
+          <PaletteKey label={t('comments.delete')} onClick={remove}>
+            <span>
+              <Trash2 aria-hidden />
+            </span>
+          </PaletteKey>
+        )}
+      </WrittenKeys>
+      {ordered.length > 0 && (
         <Listbox
           label={t('comments.list')}
           value={current?.id ?? null}
