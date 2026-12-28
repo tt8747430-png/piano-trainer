@@ -6,7 +6,24 @@ export type PhoneSheetView = (typeof PHONE_SHEET_VIEWS)[number]
 
 export type SheetLayout = PhoneSheetView | 'lines'
 
-export const PAGE = { width: 794, height: 1123, margin: 65 } as const
+const MM_PER_INCH = 25.4
+export const PX_PER_MM = 96 / MM_PER_INCH
+
+export interface PageFormat {
+  readonly width: number
+  readonly height: number
+  readonly margins: {
+    readonly top: number
+    readonly bottom: number
+    readonly left: number
+    readonly right: number
+  }
+}
+
+export const pageRoom = ({ width, height, margins }: PageFormat) => ({
+  width: width - margins.left - margins.right,
+  height: height - margins.top - margins.bottom,
+})
 
 export const PRINT_SCALE = 26.5 / 40
 

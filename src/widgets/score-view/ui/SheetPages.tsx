@@ -1,4 +1,4 @@
-import { PAGE, paginate } from '@piano/ui/lib'
+import { pageRoom, paginate, type PageFormat } from '@piano/ui/lib'
 import {
   endTextHeight,
   pageHeadRoom,
@@ -22,6 +22,7 @@ type PageItem =
 export function SheetPages({
   form = 'printed',
   after,
+  page,
   systems,
   height,
   title,
@@ -34,6 +35,7 @@ export function SheetPages({
 }: {
   form?: 'printed' | 'pages'
   after?: ReactNode
+  page: PageFormat
   systems: readonly ScoreSystem[]
   height: (system: ScoreSystem) => number
   title: string | { readonly movement: string }
@@ -49,13 +51,13 @@ export function SheetPages({
     ...systems.map((each) => ({ kind: 'system', system: each }) as const),
     ...(endText ? [{ kind: 'end', text: endText } as const] : []),
   ]
+  const room = pageRoom(page)
   const dealt = paginate(
     items,
     (item) =>
-      (item.kind === 'system'
-        ? height(item.system)
-        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + between,
-    PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - between,
+      (item.kind === 'system' ? height(item.system) : endTextHeight(item.text, room.width)) +
+      between,
+    room.height - pageHeadRoom(credits) - between,
     undefined,
     (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
@@ -66,13 +68,13 @@ export function SheetPages({
   const movement = typeof title !== 'string'
   const name = movement ? title.movement : title
   const facts = headerFacts(name, credits)
-  const printed = laid.map((page, at): PrintedPage => {
-    const titled = titledPage(page, at === opening)
+  const printed = laid.map((dealtPage, at): PrintedPage => {
+    const titled = titledPage(dealtPage, at === opening)
     return {
-      number: page.number,
+      number: dealtPage.number,
       filled: at < laid.length - 1,
-      frames: pageFrames(page, titled, facts, styles),
-      blocks: page.items.map((item, index) => ({
+      frames: pageFrames(dealtPage, titled, facts, styles),
+      blocks: dealtPage.items.map((item, index) => ({
         key: item.kind === 'system' ? String(item.system.first) : 'end',
         system: item.kind === 'system',
         content:
@@ -87,5 +89,14 @@ export function SheetPages({
       })),
     }
   })
-  return <ScorePaper form={form} pages={printed} gap={between} dividers={dividers} after={after} />
+  return (
+    <ScorePaper
+      form={form}
+      page={page}
+      pages={printed}
+      gap={between}
+      dividers={dividers}
+      after={after}
+    />
+  )
 }

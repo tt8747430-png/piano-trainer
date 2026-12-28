@@ -2,7 +2,7 @@ import { useKeyName } from '@piano/ui/lib'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import type { SheetHeader } from '@/entities/piece'
+import type { LayoutFormat, SheetHeader } from '@/entities/piece'
 import type { MusicView } from '@/entities/settings'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
@@ -21,6 +21,7 @@ export interface PrintedSheet {
   readonly view: Omit<SheetViewChoice, 'layout'>
   readonly piano: boolean
   readonly staffNames: readonly (string | undefined)[]
+  readonly layout: LayoutFormat | undefined
   readonly laidOut: NotationLayout | undefined
 }
 

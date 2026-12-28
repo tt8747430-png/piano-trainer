@@ -7,6 +7,7 @@ import {
   type StaffId,
   type VoiceStems,
 } from '@piano/music/notation'
+import { PX_PER_MM, type PageFormat } from '@piano/ui/lib'
 import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
 import { movesSchema, savedMoves } from './offset-schema'
@@ -586,6 +587,23 @@ export function pageMm(layout: LayoutFormat | undefined): { width: number; heigh
   const { pageSize, orientation } = fullLayout(layout)
   const { width, height } = PAGE_MM[pageSize]
   return orientation === 'landscape' ? { width: height, height: width } : { width, height }
+}
+
+const PX_PER_CM = 10 * PX_PER_MM
+
+export function pageFormat(layout: LayoutFormat | undefined): PageFormat {
+  const { width, height } = pageMm(layout)
+  const { top, bottom, left, right } = fullLayout(layout).margins
+  return {
+    width: width * PX_PER_MM,
+    height: height * PX_PER_MM,
+    margins: {
+      top: top * PX_PER_CM,
+      bottom: bottom * PX_PER_CM,
+      left: left * PX_PER_CM,
+      right: right * PX_PER_CM,
+    },
+  }
 }
 
 export const staffScale = (layout: LayoutFormat | undefined, kind: LayoutKind = 'score'): number =>

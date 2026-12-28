@@ -5,6 +5,31 @@ import '@/styles/index.css'
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { PHONE_PAGE_INSET, ScorePaper } from './ScorePaper'
 
+const LANDSCAPE = {
+  width: 1123,
+  height: 794,
+  margins: { top: 40, right: 60, bottom: 50, left: 80 },
+}
+
+it('draws a page in its own size and leaves its own margins', async () => {
+  await render(
+    <ScorePaper
+      form="printed"
+      gap={20}
+      page={LANDSCAPE}
+      pages={[
+        { number: 1, filled: false, blocks: [{ key: '1', content: <div data-slot="music" /> }] },
+      ]}
+    />,
+  )
+  const box = (slot: string) => document.querySelector(slot)?.getBoundingClientRect()
+  const paper = box(SLOT_HOOK.is('sheet-page'))
+  const music = box('[data-slot="music"]')
+  expect(paper).toMatchObject({ width: 1123, height: 794 })
+  expect(music?.width).toBe(1123 - 60 - 80)
+  expect((music?.left ?? 0) - (paper?.left ?? 0)).toBe(80)
+})
+
 it.each([
   ['none', []],
   ['left', ['left']],
@@ -15,6 +40,7 @@ it.each([
     await render(
       <ScorePaper
         form="printed"
+        page={LANDSCAPE}
         gap={20}
         dividers={{ sides, space: 5, braced: true }}
         pages={[

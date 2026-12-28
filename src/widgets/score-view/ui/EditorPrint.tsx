@@ -32,6 +32,7 @@ export function EditorPrint({ layout, onDone }: { layout: LayoutRef; onDone: () 
           },
           piano: !draft.leadSheet,
           staffNames,
+          layout: format,
           laidOut,
         }}
         onDone={onDone}

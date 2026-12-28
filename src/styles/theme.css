@@ -1035,7 +1035,6 @@
   margin: 16mm;
 }
 @page score {
-  size: A4;
   margin: 0;
 }
 @media print {
@@ -1050,9 +1049,7 @@
     page: score;
   }
   [data-slot='printed-score'] [data-slot='sheet-page'] {
-    width: 210mm !important;
-    height: 297mm;
-    min-height: 0 !important;
+    max-height: var(--page-height);
     overflow: hidden;
     box-shadow: none;
     break-after: page;

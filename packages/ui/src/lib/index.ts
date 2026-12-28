@@ -58,7 +58,9 @@ export { usePresses } from './use-presses'
 export { followDrag, swallowClick, zoomOf } from './pointer-drag'
 export { useLatestCallback } from './use-latest-callback'
 export {
-  PAGE,
+  PX_PER_MM,
+  pageRoom,
+  type PageFormat,
   paginate,
   PANORAMA_STAFF_SPACE,
   PRINT_SCALE,

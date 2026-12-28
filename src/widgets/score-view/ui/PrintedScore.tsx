@@ -1,17 +1,22 @@
-import { PAGE, PRINT_SCALE } from '@piano/ui/lib'
+import { pageRoom, PRINT_SCALE } from '@piano/ui/lib'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import type { SheetHeader } from '@/entities/piece'
+import {
+  pageFormat,
+  staffGapOf,
+  staffScale,
+  type LayoutFormat,
+  type SheetHeader,
+} from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
 import { systemLead, measureWidths, type NotationLayout } from '@piano/music/notation'
 import { ScoreView } from '@piano/ui/music'
 import { labelRow, scoreHeight } from '@piano/ui/score'
+import { systemGap } from '../model/system-gap'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
-
-const PAGE_LINE = PAGE.width - 2 * PAGE.margin
 
 function Engraved({ first, onEngraved }: { first: number; onEngraved: (first: number) => void }) {
   useEffect(() => onEngraved(first), [first, onEngraved])
@@ -23,6 +28,7 @@ export function PrintedScore({
   view,
   piano,
   staffNames,
+  layout: format,
   laidOut,
   title,
   credits,
@@ -33,6 +39,7 @@ export function PrintedScore({
   view: Omit<SheetViewChoice, 'layout'>
   piano: boolean
   staffNames: readonly (string | undefined)[]
+  layout: LayoutFormat | undefined
   laidOut: NotationLayout | undefined
   title: string
   credits: SheetHeader | undefined
@@ -47,14 +54,18 @@ export function PrintedScore({
     laidOut,
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
+  const page = pageFormat(format)
+  const line = pageRoom(page).width
+  const scale = PRINT_SCALE * staffScale(format)
+  const gap = staffGapOf(format, chordSymbols)
   const row = labelRow(chordSymbols && performance.chords.length > 0)
   const systems = useMemo(() => {
-    const widths = measureWidths(score, PRINT_SCALE, chordSymbols, labels)
+    const widths = measureWidths(score, scale, chordSymbols, labels)
     return scoreSystems(score, performance, {
-      room: PAGE_LINE / PRINT_SCALE - systemLead(score),
+      room: line / scale - systemLead(score),
       widths,
     })
-  }, [score, performance, chordSymbols, labels])
+  }, [score, performance, line, scale, chordSymbols, labels])
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(
@@ -68,9 +79,14 @@ export function PrintedScore({
   )
   return (
     <div data-slot="printed-score" className="flex flex-col">
+      <style>{`@page score { size: ${page.width}px ${page.height}px }`}</style>
       <SheetPages
+        page={page}
+        pages={format?.pages}
+        between={systemGap(format)}
+        styles={[format?.styles]}
         systems={systems}
-        height={(each) => row + scoreHeight(each.score, staves) * PRINT_SCALE}
+        height={(each) => row + scoreHeight(each.score, staves, gap) * scale}
         title={title}
         credits={credits}
         system={(each) => (
@@ -78,14 +94,15 @@ export function PrintedScore({
             <ScoreView
               draw="now"
               score={each.score}
-              scale={PRINT_SCALE}
+              scale={scale}
+              gap={gap}
               fingers={view.fingers === true}
               names={view.names === true}
               staves={staves}
               timeBefore={each.timeBefore}
               next={each.next}
               labels={each.first === 0 ? systemNames.first : systemNames.later}
-              fill={PAGE_LINE}
+              fill={line}
               labelRow={row}
             >
               {(layout) => (

@@ -1,4 +1,10 @@
-import { PAGE, paginate, PANORAMA_STAFF_SPACE, PRINT_SCALE, useElementSize } from '@piano/ui/lib'
+import {
+  pageRoom,
+  paginate,
+  PANORAMA_STAFF_SPACE,
+  PRINT_SCALE,
+  useElementSize,
+} from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
 import {
   endTextHeight,
@@ -20,6 +26,7 @@ import {
   useSaidHeader,
   barAt,
   barsOf,
+  pageFormat,
 } from '@/entities/piece'
 import { laidPages, systemLead, measureWidths, notate, type StaffId } from '@piano/music/notation'
 import {
@@ -126,6 +133,8 @@ export function ScoreSheet({
   const headings = useHeadings(draft)
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
+  const page = pageFormat(draft.layouts.score)
+  const room = pageRoom(page)
   const fitted = reflowed
     ? widthScale(paper) * staffScale(draft.layouts.score)
     : PRINT_SCALE * staffScale(draft.layouts.score)
@@ -141,7 +150,7 @@ export function ScoreSheet({
     [whole, drawn, sized, chordSymbols, labels],
   )
   const lead = whole ? systemLead(whole) : 0
-  const roomAcross = (reflowed ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
+  const roomAcross = (reflowed ? paper : room.width) / sized - lead
   const sheets = useMemo(
     () =>
       sheetsOf(
@@ -232,28 +241,27 @@ export function ScoreSheet({
       item.kind === 'system'
         ? lineHeight(item.sheet)
         : item.kind === 'end'
-          ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + between
+          ? endTextHeight(item.text, room.width) + between
           : pageHeadRoom(sheetHeader(draft, header)) + between
-    const room = PAGE.height - 2 * PAGE.margin
     const dealt = paginate(
       items,
       heightOf,
-      room,
+      room.height,
       (item) => item.kind !== 'system',
       (item) => item.kind === 'system' && item.sheet.score.measures[0]?.frameBreak === true,
     )
     const laid = laidPages(dealt, draft.layouts.score?.pages)
     const opening = laid.findIndex((page) => page.items.length > 0)
     const facts = headerFacts(draft.title ?? '', sheetHeader(draft, header))
-    const printed = laid.map((page, at): PrintedPage => {
-      const titled = titledPage(page, at === opening)
-      const shown = page.items.filter((item) => item.kind !== 'title' || titled)
+    const printed = laid.map((dealtPage, at): PrintedPage => {
+      const titled = titledPage(dealtPage, at === opening)
+      const shown = dealtPage.items.filter((item) => item.kind !== 'title' || titled)
       return {
-        number: page.number,
+        number: dealtPage.number,
         filled:
           at < laid.length - 1 &&
-          justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room),
-        frames: pageFrames(page, titled, facts, [draft.styles, draft.layouts.score?.styles]),
+          justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room.height),
+        frames: pageFrames(dealtPage, titled, facts, [draft.styles, draft.layouts.score?.styles]),
         blocks: blocksOf(shown).map((block) => ({
           key: block.map(itemKey).join(' '),
           system: block.some((item) => item.kind === 'system'),
@@ -282,6 +290,7 @@ export function ScoreSheet({
       <LayerNames value={layerName}>
         <ScorePaper
           form="pages"
+          page={page}
           pages={printed}
           gap={between * sized}
           dividers={{

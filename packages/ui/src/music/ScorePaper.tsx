@@ -7,7 +7,7 @@ import { SheetStatus } from './score/SheetStatus'
 import { PageCanvas } from './PageCanvas'
 import { PageTurn } from './PageTurn'
 import { SystemDividers, type Dividers } from './SystemDividers'
-import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '../lib/sheet-views'
+import { PAGE_STRETCH, PANORAMA_MARGIN, PX_PER_MM, type PageFormat } from '../lib/sheet-views'
 import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
 
 const DESK_PX = 8
@@ -16,22 +16,24 @@ export const SYSTEM_GAP = 16
 export const PHONE_PAGE_INSET = 2 * (DESK_PX + MARGIN_PX)
 export const PHONE_PAGE_MOST = 3
 
-const A4_MM = 210
-const PX_PER_MM = PAGE.width / A4_MM
+const PANORAMA_LEAST = 794
 const PX_PER_POINT = 96 / 72
 
-function frameStyle(frame: FrameText, number: number): CSSProperties {
-  const side = PAGE.margin
+function frameStyle(
+  frame: FrameText,
+  number: number,
+  { top, bottom, left, right }: PageFormat['margins'],
+): CSSProperties {
   const align = frame.align === 'outside' ? (number % 2 === 1 ? 'right' : 'left') : frame.align
   return {
     ...(frame.place === 'head'
-      ? { top: side / 2 + frame.row * PX_PER_MM }
-      : { bottom: side / 2 + frame.row * PX_PER_MM }),
+      ? { top: top / 2 + frame.row * PX_PER_MM }
+      : { bottom: bottom / 2 + frame.row * PX_PER_MM }),
     ...(align === 'left'
-      ? { left: side }
+      ? { left }
       : align === 'right'
-        ? { right: side, textAlign: 'right' }
-        : { left: side, right: side, textAlign: 'center' }),
+        ? { right, textAlign: 'right' }
+        : { left, right, textAlign: 'center' }),
     fontFamily: fontFamily(frame.look.font),
     fontSize: frame.look.size * PX_PER_POINT,
     fontWeight: frame.look.bold ? 600 : undefined,
@@ -39,7 +41,15 @@ function frameStyle(frame: FrameText, number: number): CSSProperties {
   }
 }
 
-function PageFrameText({ frame, number }: { frame: FrameText; number: number }) {
+function PageFrameText({
+  frame,
+  number,
+  margins,
+}: {
+  frame: FrameText
+  number: number
+  margins: PageFormat['margins']
+}) {
   const counted = frame.lines.every((line) => line === PAGE_TOKEN)
   return (
     <p
@@ -51,7 +61,7 @@ function PageFrameText({ frame, number }: { frame: FrameText; number: number }) 
           ? 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground tabular-nums'
           : 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground'
       }
-      style={frameStyle(frame, number)}
+      style={frameStyle(frame, number, margins)}
     >
       {frame.lines.map((line) => pageNumbered(line, number)).join('\n')}
     </p>
@@ -72,6 +82,7 @@ export interface PrintedPage {
 }
 
 interface Sheets {
+  readonly page: PageFormat
   readonly pages: readonly PrintedPage[]
   readonly gap: number
   readonly dividers?: Dividers | undefined
@@ -122,7 +133,7 @@ function paperOf(paper: Paper) {
 function PagesOnDesk({ covered, leastZoom, after, ...sheets }: Of<'pages'>) {
   const { t } = useTranslation('music')
   return (
-    <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>
+    <PageCanvas column={sheets.page.width} covered={covered} leastZoom={leastZoom}>
       <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
         <Pages {...sheets} />
         {after}
@@ -143,7 +154,7 @@ function Panorama({ title, covered, leastZoom, children }: Of<'panorama'>) {
             {...SLOT_HOOK.on('sheet-page')}
             className={PAPER}
             style={{
-              minWidth: PAGE.width,
+              minWidth: PANORAMA_LEAST,
               padding: `${PANORAMA_MARGIN.top}px ${PANORAMA_MARGIN.side}px ${PANORAMA_MARGIN.bottom}px`,
             }}
           >
@@ -211,7 +222,7 @@ function Lines({ view, loading = false, children }: Of<'lines'>) {
 
 const PAPER = 'relative flex w-max flex-col bg-card text-foreground ring-1 ring-border'
 
-function Pages({ pages, gap, dividers }: Sheets) {
+function Pages({ page: { width, height, margins }, pages, gap, dividers }: Sheets) {
   const { t } = useTranslation('music')
   return pages.map(({ number, filled, blocks, frames }) => (
     <article
@@ -219,7 +230,12 @@ function Pages({ pages, gap, dividers }: Sheets) {
       aria-label={t('sheet.page', { n: number, of: pages.length })}
       {...SLOT_HOOK.on('sheet-page')}
       className={PAPER}
-      style={{ width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }}
+      style={{
+        width,
+        minHeight: height,
+        '--page-height': `${height}px`,
+        padding: `${margins.top}px ${margins.right}px ${margins.bottom}px ${margins.left}px`,
+      }}
     >
       {blocks.map((block, index) => (
         <Fragment key={block.key}>
@@ -244,7 +260,7 @@ function Pages({ pages, gap, dividers }: Sheets) {
         </Fragment>
       ))}
       {frames?.map((frame) => (
-        <PageFrameText key={frame.id} frame={frame} number={number} />
+        <PageFrameText key={frame.id} frame={frame} number={number} margins={margins} />
       ))}
     </article>
   ))

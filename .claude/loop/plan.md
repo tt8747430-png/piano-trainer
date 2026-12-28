@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [review-4]
-- Reached: review 2 closed; review 4: chord player split (8) done; LayoutPanel and score view (15, 9) with agents; next EditorScreen, collection, document, then review 5
+- Item: [page-setup]
+- Reached: review 4 closed; review 5 running; checking landscape and margins in the editor
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (84%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (90%)
 
 ## The owner's asks, verbatim (open)
 
@@ -169,7 +169,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [page-setup] Landscape and margins chosen in the Layout panel don't change the page in the editor (found in review 4, there before it): read only by the file export and page setup. Check in Page view and fix.
+- [page-deal] The editor and the printed page divide a score into pages differently (Arabesque, A4 landscape: 4 systems on page 2 in the editor, 3 in print), and the editor's estimate can overflow (816 px in a 794 px page). `ScoreSheet` and `SheetPages` each deal pages: one way to deal, with the title's room only on the page that has it and heights that match what is drawn.
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release

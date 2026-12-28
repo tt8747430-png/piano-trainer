@@ -4,12 +4,12 @@ import type { Performance } from '@piano/music/arrangement'
 import {
   LANDSCAPE_PHONE,
   useMediaQuery,
-  PAGE,
+  pageRoom,
   PRINT_SCALE,
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { fullLayout, staffScale, staffGapOf } from '@/entities/piece'
+import { fullLayout, staffScale, staffGapOf, pageFormat } from '@/entities/piece'
 import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
 import { labelRow, scoreHeight, SPACE_PX } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
@@ -90,8 +90,8 @@ export function SheetSystems({
             most: across,
           })
         : across
-  const margin = pages ? PAGE.margin : 0
-  const inner = reflowed ? seen : pages ? PAGE.width - 2 * margin : width
+  const page = pageFormat(layout)
+  const inner = reflowed ? seen : pages ? pageRoom(page).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed ? PHONE_PAGE_MOST : undefined
   const systems = useSystems({
@@ -152,6 +152,7 @@ export function SheetSystems({
 
   return (
     <SheetPages
+      page={page}
       form="pages"
       systems={systems}
       height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}

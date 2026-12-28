@@ -134,7 +134,7 @@ export function PlayerPrint({
             performance={performance}
             headings={headings}
             tempo={player.tempo}
-            sheet={{ view, piano, staffNames, laidOut }}
+            sheet={{ view, piano, staffNames, layout: format, laidOut }}
             onDone={onDone}
           />
         </ScoreLayoutShown>

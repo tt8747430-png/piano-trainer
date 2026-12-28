@@ -107,6 +107,7 @@ export {
   ANSWER_WAYS,
   PAGE_SIZE_GROUPS,
   pageMm,
+  pageFormat,
   isPlayerId,
   savedLayout,
   savedNotation,

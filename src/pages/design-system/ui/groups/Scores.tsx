@@ -1,3 +1,4 @@
+import { pageFormat } from '@/entities/piece'
 import { useRef } from 'react'
 import { midi } from '@piano/music'
 import {
@@ -87,6 +88,8 @@ const markOf = (kind: ScoreMark['kind']) =>
     markOf,
   )
 
+const PAGE = pageFormat(undefined)
+
 export function Scores() {
   const { t } = useTranslation('design')
   const songRun = useSongRun()
@@ -113,6 +116,7 @@ export function Scores() {
           <div className="relative h-96">
             <ScorePaper
               form="pages"
+              page={PAGE}
               gap={24}
               pages={[
                 {
