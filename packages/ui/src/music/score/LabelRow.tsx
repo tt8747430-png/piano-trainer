@@ -1,4 +1,4 @@
-import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
+import { Fragment, type PointerEvent, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import {
   beatUnit,
@@ -10,11 +10,9 @@ import {
 } from '@piano/music'
 import { MusicSign } from '../MusicSign'
 import type { BarLabel } from './bar-labels'
-import { ChordPrintStyle } from './chord-print'
-import { AnswersHidden, HiddenMarksShown } from './hidden-marks'
 import { useChordLift, useLabelSize } from './chord-lift'
 import { clearAbove } from './clear-above'
-import { BarNumbersShown, ChordsBetween, MovesShown, TempoLookShown } from './score-shown'
+import { useScoreLook } from './score-look'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
 import {
@@ -41,7 +39,7 @@ export type PrintLabel = (part: PrintedPart, content: ReactNode) => ReactNode
 const plain: PrintLabel = (_part, content) => <span aria-hidden>{content}</span>
 
 function RowSymbol({ symbol, look }: { symbol: string; look: ChordLook | undefined }) {
-  const { root, letters, raised, bass } = printedParts(symbol, use(ChordPrintStyle))
+  const { root, letters, raised, bass } = printedParts(symbol, useScoreLook().chordPrint)
   const bracketed = look === 'bracketed'
   return (
     <>
@@ -153,13 +151,12 @@ export function LabelRow({
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
-  const hiddenShown = use(HiddenMarksShown)
-  const answersHidden = use(AnswersHidden)
+  const { moves, tempo: look, barNumbers, chordPlace, hiddenMarks, answers } = useScoreLook()
+  const { frame } = barNumbers
+  const hiddenShown = hiddenMarks === 'shown'
+  const answersHidden = answers === 'hidden'
   const shown = rowChords(layout, chords, size * useTextScale('chords'), hiddenShown)
-  const moves = use(MovesShown)
-  const look = use(TempoLookShown)
-  const { frame } = use(BarNumbersShown)
-  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
+  const middle = chordPlace === 'between' ? staffGapMiddle(layout) : null
   const space = spaceOf(layout)
   const half = space / 2
   const staffTop = layout.staffTop

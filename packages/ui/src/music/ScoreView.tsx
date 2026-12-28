@@ -1,15 +1,22 @@
-import { lazy, Suspense, useRef, type ComponentProps } from 'react'
+import { lazy, Suspense, useRef, type ComponentProps, type ReactNode } from 'react'
 import { useNear } from '../lib/use-near'
 import { loadEngravedScore } from './score/load'
 import { drawnStaves } from './score/drawn-staves'
 import { scoreHeight } from './score/size'
 import { ScoreSkeleton } from './score/ScoreSkeleton'
+import { useEngraving } from './score/engraving-count'
+import { SheetStatus } from './score/SheetStatus'
 
 const EngravedScore = lazy(() =>
   loadEngravedScore().then((module) => ({ default: module.EngravedScore })),
 )
 
 const A_SCREEN_AHEAD = '100%'
+
+function Opening({ children }: { children: ReactNode }) {
+  useEngraving(true)
+  return children
+}
 
 export function ScoreView({
   scale = 1,
@@ -34,10 +41,15 @@ export function ScoreView({
       bars={props.bars}
     />
   )
-  if (!near) return space
   return (
-    <Suspense fallback={space}>
-      <EngravedScore {...props} scale={scale} fingers={fingers} />
-    </Suspense>
+    <SheetStatus>
+      {near ? (
+        <Suspense fallback={<Opening>{space}</Opening>}>
+          <EngravedScore {...props} scale={scale} fingers={fingers} />
+        </Suspense>
+      ) : (
+        space
+      )}
+    </SheetStatus>
   )
 }

@@ -19,19 +19,8 @@ export {
   type LabelledBar,
 } from './bar-labels'
 export { labelRow, labelScale } from './label-row'
-export { ChordPrintStyle } from './chord-print'
-export {
-  HEAD_STEP,
-  MovesShown,
-  ChordsBetween,
-  TempoLookShown,
-  BarNumbersShown,
-  TranslatedVerses,
-  NO_MOVES,
-} from './score-shown'
-export { NoteRangesShown } from './note-ranges'
-export { AnswersHidden, HiddenMarksShown } from './hidden-marks'
-export { MusicFontShown, NotationStyleShown } from './notation-style'
+export { ScoreLookShown } from './ScoreLookShown'
+export { useScoreLook, type ScoreLook } from './score-look'
 export { useChordLift } from './chord-lift'
 export { LabelRow, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord } from './row-chords'
@@ -39,7 +28,7 @@ export type { ScorePlayhead } from './Playhead'
 export { marginOf, turnedTo } from './playhead-place'
 export type { PageSetup } from './verovio/toolkit'
 export { pageGraphics } from './verovio/draw'
-export { scoreHeight, SPACE_PX, VERSE } from './size'
+export { HEAD_STEP, scoreHeight, SPACE_PX, VERSE } from './size'
 export {
   barsBand,
   beatsBand,

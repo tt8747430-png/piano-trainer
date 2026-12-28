@@ -32,6 +32,11 @@ export function Music() {
             <KeyDiagram chord={C_CHORD} />
           </div>
         </Show>
+        <Show title={t('shows.sounding')}>
+          <div className="w-72">
+            <KeyDiagram chord={C_CHORD} sounding />
+          </div>
+        </Show>
       </Specimen>
       <Specimen name="ChordSymbol">
         <Show>

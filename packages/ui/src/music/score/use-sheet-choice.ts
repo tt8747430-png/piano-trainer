@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { closestOf } from '../../lib/elements'
+import { impact } from '../../lib/haptics'
 import { swallowClick, zoomOf } from '../../lib/pointer-drag'
 import { CHOOSE_AT_HOOK } from '../../lib/dom-hooks'
 
@@ -104,7 +105,7 @@ export function useSheetChoice(choice: SheetChoice) {
         press.current = null
         choosing.current = id
         document.addEventListener('touchmove', hold, { passive: false })
-        navigator.vibrate?.(10)
+        impact()
         reached.current = bar
         latest.current.at(bar, pointIn(element, origin, x, y), false, true)
       }, HOLD_MS)

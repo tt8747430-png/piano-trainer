@@ -8,7 +8,11 @@ export function SongChords({ chords }: { chords: readonly DiagramChord[] }) {
   const chord = shown ? chords.find(({ symbol }) => symbol === shown.symbol) : undefined
   return (
     <>
-      <SongChordList chords={chords} onChord={(symbol) => setShown({ symbol, open: true })} />
+      <SongChordList
+        look="cards"
+        chords={chords}
+        onChord={(symbol) => setShown({ symbol, open: true })}
+      />
       {shown && chord ? (
         <ChordDetailsSheet
           chord={chord}

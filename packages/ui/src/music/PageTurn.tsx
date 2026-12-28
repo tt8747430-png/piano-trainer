@@ -56,7 +56,7 @@ export function PageTurn({
         inert
         aria-hidden
         data-slot="page-turn"
-        className="pointer-events-none fixed z-10 overflow-clip"
+        className="pointer-events-none fixed z-under-dock overflow-clip"
       >
         <div ref={slip} className="group/slip absolute inset-x-0 overflow-clip">
           <div ref={paper} className="absolute inset-0 bg-card text-foreground">

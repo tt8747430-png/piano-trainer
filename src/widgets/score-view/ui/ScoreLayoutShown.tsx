@@ -1,5 +1,6 @@
-import { PageStyles } from '@piano/ui/music'
-import { useMemo, type ReactNode } from 'react'
+import type { TextStyles } from '@piano/music/notation'
+import { ScoreLookShown, type ScoreLook } from '@piano/ui/score'
+import type { ReactNode } from 'react'
 import {
   fullLayout,
   notationStyleOf,
@@ -7,19 +8,6 @@ import {
   type LayoutKind,
   type NotationRules,
 } from '@/entities/piece'
-import type { TextStyles } from '@piano/music/notation'
-import {
-  AnswersHidden,
-  ChordPrintStyle,
-  ChordsBetween,
-  MusicFontShown,
-  MovesShown,
-  NO_MOVES,
-  NotationStyleShown,
-  BarNumbersShown,
-  TempoLookShown,
-  TranslatedVerses,
-} from '@piano/ui/score'
 import { StaffNamesShown } from './use-system-names'
 
 export function ScoreLayoutShown({
@@ -36,31 +24,21 @@ export function ScoreLayoutShown({
   children: ReactNode
 }) {
   const full = fullLayout(layout, kind)
-  const numbers = useMemo(
-    () => ({ numbering: full.barNumbers, frame: full.barNumberFrame }),
-    [full.barNumbers, full.barNumberFrame],
-  )
+  const look: Partial<ScoreLook> = {
+    font: full.font,
+    notation: notationStyleOf(notation, layout),
+    text: [styles, full.styles],
+    chordPrint: full.chordPrint,
+    chordPlace: full.chordPlace,
+    tempo: full.tempoLook,
+    barNumbers: { numbering: full.barNumbers, frame: full.barNumberFrame },
+    translatedVerses: full.translations,
+    moves: layout?.moves ?? {},
+    answers: full.answers,
+  }
   return (
-    <PageStyles value={[styles, full.styles]}>
-      <MusicFontShown value={full.font}>
-        <NotationStyleShown value={notationStyleOf(notation, layout)}>
-          <ChordPrintStyle value={full.chordPrint}>
-            <MovesShown value={layout?.moves ?? NO_MOVES}>
-              <ChordsBetween value={full.chordPlace === 'between'}>
-                <TempoLookShown value={full.tempoLook}>
-                  <AnswersHidden value={full.answers === 'hidden'}>
-                    <TranslatedVerses value={full.translations}>
-                      <BarNumbersShown value={numbers}>
-                        <StaffNamesShown value={layout?.staffNames}>{children}</StaffNamesShown>
-                      </BarNumbersShown>
-                    </TranslatedVerses>
-                  </AnswersHidden>
-                </TempoLookShown>
-              </ChordsBetween>
-            </MovesShown>
-          </ChordPrintStyle>
-        </NotationStyleShown>
-      </MusicFontShown>
-    </PageStyles>
+    <ScoreLookShown look={look}>
+      <StaffNamesShown value={layout?.staffNames}>{children}</StaffNamesShown>
+    </ScoreLookShown>
   )
 }

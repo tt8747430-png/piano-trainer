@@ -138,7 +138,12 @@ export function ChordsOverLyrics({
           {pinned ? (
             <div className={cn('px-gutter', stripShown && 'mt-3')}>
               <div className="page-column">
-                <SongChordList chords={summary} sounding={sounding} onChord={onSymbol} />
+                <SongChordList
+                  look="strip"
+                  chords={summary}
+                  sounding={sounding}
+                  onChord={onSymbol}
+                />
               </div>
             </div>
           ) : null}

@@ -1,9 +1,9 @@
 import { followDrag, swallowClick, zoomOf } from '@piano/ui/lib'
-import { use, type PointerEvent } from 'react'
+import { type PointerEvent } from 'react'
 import { NO_OFFSET, type Offset } from '@piano/music'
 import { moveOf, type MoveTarget } from '@piano/music/notation'
 import { leftToScroll } from '../model/tap-through'
-import { MovesShown, spaceOf, type ScoreLayout } from '@piano/ui/score'
+import { spaceOf, useScoreLook, type ScoreLayout } from '@piano/ui/score'
 
 export type OnItemMove = (target: MoveTarget, offset: Offset, joins: boolean) => boolean
 
@@ -11,7 +11,7 @@ export function useMoveGrab(
   layout: ScoreLayout,
   onItemMove: OnItemMove | undefined,
 ): ((target: MoveTarget, event: PointerEvent<HTMLElement>, chosen?: boolean) => void) | undefined {
-  const moves = use(MovesShown)
+  const { moves } = useScoreLook()
   if (!onItemMove) return undefined
   return (target, event, chosen = false) => {
     if (event.button !== 0 || event.shiftKey) return

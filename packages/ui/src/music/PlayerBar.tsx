@@ -14,7 +14,7 @@ function LaptopBar({ label, children }: { label: string; children: ReactNode }) 
     <header
       data-player-bar
       aria-label={label}
-      className="@container/bar relative z-20 flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
+      className="@container/bar relative z-bar flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
     >
       <Button {...wayOut} />
       {children}
@@ -37,7 +37,7 @@ function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
     <header
       data-player-bar
       aria-label={label}
-      className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
+      className="relative z-bar -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
     >
       <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0">
         <Button {...wayBack} />

@@ -1,4 +1,3 @@
-import { PlayerModeTabs, type ScoreMode } from '@piano/ui/music'
 import { ArrowUpDown, Cable, History, Menu, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +5,7 @@ import { useMidiSummary } from '@/features/playback'
 import { Button, Dialog, Group, Row, Sheet, type MenuItem } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
 import { fileIcon } from './file-icons'
+import { ModeChoice, type ScoreModes } from './ModeChoice'
 import type { PlayerBarTranspose } from './PlaybackSettings'
 
 export interface SongMenuPlace {
@@ -50,12 +50,7 @@ export function SongMenu({
   acts: readonly MenuItem[]
   history: SongMenuHistory | null | undefined
   transpose: PlayerBarTranspose | undefined
-  modes: {
-    readonly mode: ScoreMode
-    readonly waiting: string | undefined
-    readonly onPractice: () => void
-    readonly onEdit: (() => void) | undefined
-  }
+  modes: ScoreModes
   onSheet: (sheet: 'transpose' | 'midi') => void
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
@@ -97,8 +92,7 @@ export function SongMenu({
         ) : null}
         {modes.onEdit || modes.mode === 'edit' ? (
           <div className="px-1 pb-1">
-            <PlayerModeTabs
-              wide
+            <ModeChoice
               mode={modes.mode}
               waiting={modes.waiting}
               onPractice={() => leave(modes.onPractice)}

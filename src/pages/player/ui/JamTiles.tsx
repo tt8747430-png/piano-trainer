@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import type { JamBar, JamMark } from '@/features/jam'
 import { cn } from '@piano/ui/lib'
+import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from '@piano/ui/music'
 import { jamSymbol } from '../model/jam-names'
 
-const MARK_INK: Readonly<Record<JamMark, string>> = {
-  onTime: 'font-semibold text-tint-green-text',
-  early: 'font-semibold text-tint-yellow-text',
-  late: 'font-semibold text-tint-yellow-text',
-  wrong: 'font-semibold text-destructive',
-  again: 'font-semibold text-destructive',
-  missed: 'font-semibold text-muted-foreground',
+const VERDICT_OF: Readonly<Record<JamMark, VerdictMark>> = {
+  onTime: 'right',
+  early: 'early',
+  late: 'late',
+  wrong: 'wrong',
+  again: 'wrong',
+  missed: 'missed',
 }
 
 const COLUMNS = { 4: 'grid-cols-4', 8: 'grid-cols-8' } as const
@@ -55,8 +56,12 @@ export function JamTiles({
             >
               {name}
             </span>
-            <span aria-hidden className={cn('text-sm large-text:text-[4.2vw]', MARK_INK[bar.mark])}>
-              {bar.mark === 'onTime' ? '✓' : t(`jam.marks.${bar.mark}`)}
+            <span
+              aria-hidden
+              className="text-sm font-semibold large-text:text-[4.2vw]"
+              style={{ color: VERDICT_INK[VERDICT_OF[bar.mark]] }}
+            >
+              {bar.mark === 'onTime' ? VERDICT_SHAPE.right : t(`jam.marks.${bar.mark}`)}
             </span>
           </li>
         )

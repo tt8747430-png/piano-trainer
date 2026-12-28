@@ -1,4 +1,3 @@
-import { Tabs } from '@base-ui/react/tabs'
 import {
   ArrowUpDown,
   Hand,
@@ -33,9 +32,9 @@ import {
 import { ScoreViewSettings } from '@/widgets/player-setup'
 import type { SheetViewChoice, SongHistory } from '@/widgets/score-view'
 import { beatIsDotted, opensOnPickup, printedBarNumber } from '@piano/music'
-import { Rail, RailPanel, TabPanel, ViewIcon } from '@piano/ui'
+import { Rail, RailPanel, ViewIcon } from '@piano/ui'
 import { cn, LAPTOP, useMediaQuery, useShortcuts } from '@piano/ui/lib'
-import { CountInBeat, RunSummary } from '@piano/ui/music'
+import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
 import type { PrintedSong } from '../model/printed-song'
 import { rhythmResult } from '../model/rhythm-result'
@@ -180,6 +179,7 @@ export function PlayerLayout({
     [rhythmDone, title, player.tempo, performance],
   )
   const played = usePlayedRun(practice.state.passes, rhythmPlayed)
+  const songRun = useSongRun()
   const again = (then: () => void) => {
     played.dismiss()
     then()
@@ -189,17 +189,17 @@ export function PlayerLayout({
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
         <RunSummary
-          run={played.shown.run}
-          best={played.shown.best}
-          attempt={played.shown.attempt}
-          onMistakes={(bars) => again(() => player.setLoop(bars))}
-          onRetry={(tempo) => again(() => player.setTempo(tempo))}
-          done={played.dismiss}
+          {...songRun({
+            ...played.shown,
+            onMistakes: (bars) => again(() => player.setLoop(bars)),
+            onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            done: played.dismiss,
+          })}
         />
       </div>
     )
   return (
-    <Tabs.Root value="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+    <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       <SongPlayerBar
         form={laptop ? 'laptop' : 'phone'}
         title={title}
@@ -233,7 +233,7 @@ export function PlayerLayout({
           more: menu.phone,
         }}
       />
-      <TabPanel value="practice" className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1">
         {laptop ? (
           <Rail
             id="player-panels"
@@ -291,7 +291,7 @@ export function PlayerLayout({
             ) : null}
           </PlayerScreen>
         </div>
-      </TabPanel>
-    </Tabs.Root>
+      </div>
+    </div>
   )
 }
