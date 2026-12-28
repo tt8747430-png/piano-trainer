@@ -149,6 +149,7 @@
     "Button": "The main action of a screen in blue, the ones beside it outlined or quieter. With words, or with its icon alone.",
     "PlayButton": "Plays, and turns into Stop or Pause while it sounds. Yellow with its word or as the main one, quiet as a small icon.",
     "Choice": "All options in view. It picks segments, chips or rows by their number and length, or takes the look you give it.",
+    "ColourChoice": "One colour out of a few, shown as the colours themselves. The chosen one has a tick.",
     "Picker": "One option in view, the rest in a menu. Inside a sheet, just the list, with search when it is long.",
     "Switch": "Turns a setting on or off at once.",
     "Checkbox": "Ticks one item, or agrees to something.",
@@ -394,7 +395,8 @@
     "remove": "Remove",
     "password": "Password",
     "anyLevel": "Any level",
-    "movement": "Poco moto"
+    "movement": "Poco moto",
+    "colour": "Colour"
   },
   "foundations": "Foundations",
   "light": "Light theme",

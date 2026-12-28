@@ -1,10 +1,5 @@
-import {
-  COVER_PAINTS,
-  COVER_PICTURES,
-  type CoverLook,
-  type CoverPaint,
-  type CoverPicture,
-} from './cover-look'
+import { COVER_PAINTS, COVER_PICTURES, type CoverLook, type CoverPicture } from './cover-look'
+import { ColourChoice } from '../ColourChoice'
 import { PAINT } from '../paint'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
@@ -64,29 +59,17 @@ export function CoverFields({
             {t('playlist.paint')}
           </span>
         )}
-        <RadioGroup
-          aria-label={t('playlist.paint')}
+        <ColourChoice
+          label={t('playlist.paint')}
           value={look.paint}
-          onValueChange={(next: CoverPaint) => onChange({ ...look, paint: next })}
-          className={cn('flex flex-wrap', covers ? 'gap-3' : 'gap-2')}
-        >
-          {COVER_PAINTS.map((each) => (
-            <Radio.Root
-              key={each}
-              value={each}
-              aria-label={t(`playlist.paints.${each}`)}
-              title={t(`playlist.paints.${each}`)}
-              className={cn(
-                CHOICE,
-                covers
-                  ? cn('size-13 rounded-card text-foreground [&_svg]:size-5', PAINT[each].fill)
-                  : PAINT[each].mark,
-              )}
-            >
-              {covers ? <Library aria-hidden /> : null}
-            </Radio.Root>
-          ))}
-        </RadioGroup>
+          colours={COVER_PAINTS.map((each) => ({
+            value: each,
+            label: t(`playlist.paints.${each}`),
+            swatch: covers ? PAINT[each].fill : cn(PAINT[each].mark, 'text-ink'),
+          }))}
+          {...(covers ? { size: 'large', icon: Library } : {})}
+          onChange={(next) => onChange({ ...look, paint: next })}
+        />
       </div>
     </div>
   )

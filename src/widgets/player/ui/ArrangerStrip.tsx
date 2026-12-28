@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
 import { Toolbar, Button, PlayButton } from '@piano/ui'
-import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
@@ -38,25 +37,16 @@ function Lamp({
   onClick(): void
 }) {
   return (
-    <ToolbarItem>
-      <button
-        type="button"
-        disabled={disabled}
-        aria-pressed={on}
-        aria-label={spoken}
-        title={spoken}
-        onClick={onClick}
-        className={cn(
-          'h-11 min-w-11 rounded-inner px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out disabled:opacity-50',
-          on
-            ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
-            : 'bg-card text-foreground line-out enabled:hover:bg-muted',
-          className,
-        )}
-      >
-        {label}
-      </button>
-    </ToolbarItem>
+    <Button
+      tone="outline"
+      pressed={on}
+      label={spoken}
+      disabled={disabled}
+      onClick={onClick}
+      className={cn('min-w-11 px-1.5', className)}
+    >
+      {label}
+    </Button>
   )
 }
 

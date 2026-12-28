@@ -34,17 +34,16 @@ function Cell({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      aria-label={label}
-      title={label}
+    <Button
+      tone="ghost"
+      pressed={pressed}
+      label={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-10 min-w-10 rounded-control px-1.5 font-score text-sm leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="min-w-0 px-1 font-score text-sm leading-none font-bold"
     >
       {children}
-    </button>
+    </Button>
   )
 }
 
@@ -86,7 +85,7 @@ export function ChordBuilder({
     <Tabs.Root
       value={tab}
       onValueChange={(next: Tab) => setTab(next)}
-      className="flex w-76 flex-col gap-1"
+      className="flex w-80 flex-col gap-1"
     >
       <Tabs.List
         aria-label={t('chord.builder')}
@@ -143,16 +142,16 @@ export function ChordBuilder({
               className="-my-1.5 flex gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 scrollbar-none"
             >
               {CHORD_FAMILIES.map((each) => (
-                <button
+                <Button
                   key={each}
-                  type="button"
-                  aria-pressed={family === each}
+                  tone="ghost"
+                  pressed={family === each}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => setFamily(each)}
-                  className="h-10 shrink-0 rounded-control px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset aria-pressed:font-medium focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="shrink-0 px-2.5 text-xs"
                 >
                   {t(`music:family.${each}`)}
-                </button>
+                </Button>
               ))}
             </div>
             <div

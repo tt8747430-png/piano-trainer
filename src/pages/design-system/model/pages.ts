@@ -10,7 +10,7 @@ export const FOUNDATIONS = {
 
 export const GROUPS = {
   buttons: ['Button', 'PlayButton', 'MarkButton'],
-  choices: ['Choice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
+  choices: ['Choice', 'ColourChoice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
   fields: [
     'TextField',
     'SearchField',

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Choice, Picker, Stepper } from '@piano/ui'
+import { Choice, ColourChoice, PAINT, PAINTS, type Paint, Picker, Stepper } from '@piano/ui'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Slider } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -8,10 +8,12 @@ import { Live, Specimen } from '../Specimen'
 const HANDS = ['both', 'right', 'left'] as const
 type Hands = (typeof HANDS)[number]
 const FIRST: Hands = 'both'
+const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
 
 export function Choices() {
   const { t } = useTranslation('design')
+  const { t: common } = useTranslation('common')
   const hands = HANDS.map((value) => ({ value, label: t(`hands.${value}`) }))
   return (
     <>
@@ -61,6 +63,22 @@ export function Choices() {
             )}
           </Live>
         ))}
+      </Specimen>
+      <Specimen name="ColourChoice">
+        <Live start={COLOUR} wide>
+          {(value, set) => (
+            <ColourChoice
+              label={t('words.colour')}
+              value={value}
+              onChange={set}
+              colours={PAINTS.map((paint) => ({
+                value: paint,
+                label: common(`style.paints.${paint}`),
+                swatch: PAINT[paint].fill,
+              }))}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Picker">
         <Live start={FIRST}>

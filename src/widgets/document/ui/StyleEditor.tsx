@@ -13,7 +13,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { Choice, StickyBar } from '@piano/ui'
+import { Choice, ColourChoice, StickyBar } from '@piano/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),
@@ -254,30 +254,20 @@ function ColourRow({
   onChange: (value: BlockStyle['surface']) => void
 }) {
   const { t } = useTranslation('common')
-  const id = useId()
   const custom = value.startsWith('#')
   return (
-    <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
-      <h3 id={id} className="text-base font-semibold">
-        {label}
-      </h3>
-      <div className="flex flex-wrap items-center gap-2">
-        {STYLE_PAINTS.map((paint) => (
-          <button
-            key={paint}
-            type="button"
-            aria-pressed={value === paint}
-            aria-label={t(`style.paints.${paint}`)}
-            title={t(`style.paints.${paint}`)}
-            onClick={() => onChange(paint)}
-            className={cn(
-              'grid size-11 place-items-center rounded-control border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
-              swatches[paint],
-            )}
-          >
-            {value === paint ? <Check aria-hidden className="size-4" /> : null}
-          </button>
-        ))}
+    <div className="flex flex-col gap-2">
+      <h3 className="text-base font-semibold">{label}</h3>
+      <ColourChoice
+        label={label}
+        value={STYLE_PAINTS.find((paint) => paint === value) ?? null}
+        colours={STYLE_PAINTS.map((paint) => ({
+          value: paint,
+          label: t(`style.paints.${paint}`),
+          swatch: swatches[paint],
+        }))}
+        onChange={onChange}
+      >
         <label
           className="relative grid size-11 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
           title={t('style.custom')}
@@ -304,7 +294,7 @@ function ColourRow({
             className="absolute inset-0 cursor-pointer opacity-0"
           />
         </label>
-      </div>
+      </ColourChoice>
     </div>
   )
 }
