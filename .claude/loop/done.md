@@ -804,3 +804,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-one-chosen] Every chosen, current or pressed thing uses the one shared chosen look (the glossary's letter is black, others may differ) (done 2026-12-28)
 - [x] [ds-states] Loading, empty, error and offline states on the new design system: every page's skeleton and empty state seen, day and night, phone and laptop (done 2026-12-28)
 - [x] [ds-icon] The app icon (launch screen, sign-in, home screen, browser tab) is the old brown and gold drawing: redrawn in the new flat colours, every size and place (done 2026-12-28)
+- [x] [ds-windows] Windows, confirmations, the filter panel, the songs table's sticky head and the recordings page: each opened and looked at, day and night, phone and laptop (done 2026-12-28)

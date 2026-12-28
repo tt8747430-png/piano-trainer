@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-windows] Windows, confirmations, filters, sticky table head, recordings
-- Reached: icon done; finding every window
-- Checklist: Check windows and filters
-- Steps: Open every window and confirmation (0%); See filters, table head and recordings (0%); Fix what looks off (0%); Commit and push (0%)
+- Item: [ds-site-again] The design-system site walked again
+- Reached: windows done; photographing the site
+- Checklist: Walk the design-system site
+- Steps: Photograph every page (0%); List what looks off (0%); Fix it (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-windows] Windows, confirmations, the filter panel, the songs table's sticky head and the recordings page: each opened and looked at, day and night, phone and laptop
+- [ ] [ds-site-again] The design-system site walked again from the start after today's changes: every page, day and night, phone and laptop, its words and its examples
 
 ## Parked
 
