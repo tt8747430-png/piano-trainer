@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   keyHint,
   keysSaid,
+  QUICK_SEARCH,
   tipWithKeys,
   useRunnableShortcuts,
   useShortcuts,
@@ -29,7 +30,6 @@ interface AppSearch {
 export type RailSearch = (OwnSearch | AppSearch) & { readonly onShortcuts: () => void }
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
-const QUICK_SEARCH: Combo = { code: 'Slash' }
 
 export function RailTools({ onShortcuts, ...search }: RailSearch) {
   const { t } = useTranslation('common')

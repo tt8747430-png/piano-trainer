@@ -32,7 +32,7 @@ it('still shows what is chosen of several while it is off', async () => {
   await render(
     <Choice
       multiple
-      disabled
+      reason="This song has one staff"
       label="Hands"
       value={['right']}
       options={[{ value: 'right', label: 'Right hand' }]}

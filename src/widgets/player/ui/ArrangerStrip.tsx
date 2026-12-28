@@ -127,8 +127,9 @@ export function ArrangerStrip({
       )}
     />
   )
+  const why = panel.playable ? undefined : t('chordPlayer.addFirst')
   const startStop = (
-    <PlayButton playing={panel.running} onPlay={panel.toggle} disabled={!panel.playable}>
+    <PlayButton playing={panel.running} onPlay={panel.toggle} reason={why}>
       {t('music:play')}
     </PlayButton>
   )
@@ -187,7 +188,7 @@ export function ArrangerStrip({
             label={t('music:play')}
             playing={panel.running}
             onPlay={panel.toggle}
-            disabled={!panel.playable}
+            reason={why}
           />
         )}
         <div

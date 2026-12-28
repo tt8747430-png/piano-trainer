@@ -32,15 +32,16 @@ export function WeekCard() {
         </span>
       }
     >
-      <div className="relative flex flex-col gap-3 card p-4 transition-colors duration-quick has-[>a:hover]:duration-0 has-[>a:hover]:bg-muted lg:justify-center">
+      <div className="reacts-with-main relative isolate flex flex-col gap-3 card p-4 lg:justify-center">
         <PracticeCalendar span="week" title={t('profile.week.title')} />
         {note ? (
           <p className="text-sm text-pretty text-muted-foreground tabular-nums">{note}</p>
         ) : null}
         <Link
           to="/profile/streak"
+          data-slot="row-main"
           aria-label={t('profile.week.title')}
-          className="absolute inset-0 z-2 rounded-[inherit] focus-visible:-outline-offset-3"
+          className="absolute inset-0 z-raised rounded-[inherit] focus-visible:-outline-offset-3"
         />
       </div>
     </ProfileSection>

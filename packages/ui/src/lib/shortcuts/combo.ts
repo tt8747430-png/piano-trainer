@@ -7,11 +7,15 @@ export interface KeyPress {
   readonly altKey: boolean
 }
 
-export type Combo = ({ readonly code: string } | { readonly key: string }) & {
+export type Combo = (
+  { readonly code: string; readonly key?: string } | { readonly key: string }
+) & {
   readonly mod?: boolean
   readonly alt?: boolean
   readonly shift?: boolean
 }
+
+export const QUICK_SEARCH: Combo = { code: 'Slash', key: '/' }
 
 const isCharacter = (key: string) => key.length === 1 && key !== ' '
 
@@ -22,8 +26,9 @@ export function matches(press: KeyPress, combo: Combo, mac: boolean): boolean {
   const mod = modHeld(press, mac)
   const other = mac ? press.ctrlKey : press.metaKey
   if (other || mod !== (combo.mod ?? false) || press.altKey !== (combo.alt ?? false)) return false
-  if ('code' in combo) return press.code === combo.code && press.shiftKey === (combo.shift ?? false)
-  if (press.key !== combo.key) return false
+  if ('code' in combo && press.code === combo.code && press.shiftKey === (combo.shift ?? false))
+    return true
+  if (combo.key === undefined || press.key !== combo.key) return false
   return isCharacter(combo.key) || press.shiftKey === (combo.shift ?? false)
 }
 

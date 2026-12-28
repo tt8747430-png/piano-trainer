@@ -42,13 +42,21 @@ interface TempoBeat extends TempoEnds {
   readonly unit: TempoUnit
 }
 
-interface TempoPickerProps<Value extends TempoValue> extends TempoEnds {
+interface AnyTempo<Value extends TempoValue> extends TempoEnds {
   value: Value
   onChange: (value: Value) => void
-  onHear?: (mark: number) => void
-  beats?: readonly TempoBeat[]
   size?: 'small' | 'large'
 }
+
+type TempoPickerProps<Value extends TempoValue> = AnyTempo<Value> &
+  (
+    | { onHear?: never; beats?: never }
+    | {
+        value: { readonly unit: TempoUnit }
+        onHear?: (mark: number) => void
+        beats?: readonly TempoBeat[]
+      }
+  )
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 

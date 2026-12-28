@@ -7,8 +7,6 @@ import { inPageToolbar, inPlayerBar, type ButtonSize } from './button-look'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 
-const QUIET_LOOK = 'bg-tint-yellow text-play-sign'
-
 const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-4 py-2 whitespace-normal'
 
 const PAIR: Partial<Record<ButtonPlace, string>> = {
@@ -38,7 +36,6 @@ type PlayButtonProps = Named & {
         onPlay?: undefined
         resumes?: undefined
         menu?: undefined
-        disabled?: undefined
         reason?: undefined
       }
     | {
@@ -47,7 +44,6 @@ type PlayButtonProps = Named & {
         onPlay: () => void
         resumes?: boolean
         menu?: PlayMenu | undefined
-        disabled?: boolean
         reason?: string | undefined
       }
   )
@@ -65,11 +61,11 @@ export function PlayButton({
   onPlay,
   resumes = false,
   menu,
-  disabled = false,
   reason,
 }: PlayButtonProps) {
   const { t } = useTranslation('common')
   const place = use(ButtonPlaceContext)
+  const off = reason ? { reason } : {}
   if (tile !== undefined) {
     const Sign = playing ? Square : Play
     return (
@@ -79,8 +75,7 @@ export function PlayButton({
         tone="outline"
         pressed={playing}
         pressedTone="yellow"
-        disabled={disabled}
-        {...(reason ? { reason } : {})}
+        {...off}
         onClick={onPlay}
         className={cn(TILE, className)}
       >
@@ -102,19 +97,18 @@ export function PlayButton({
   const look = {
     title,
     size,
-    tone: yellow ? ('yellow' as const) : ('quiet' as const),
+    tone: yellow ? ('yellow' as const) : ('quiet-yellow' as const),
     icon: playing ? (resumes ? Pause : Square) : icon,
     ...(words ? { children: said } : { label: said }),
   }
-  const face = cn(!yellow && QUIET_LOOK, className)
-  if (render) return <Button {...look} render={render} className={face} />
-  const press = { disabled, onClick: onPlay, ...(reason ? { reason } : {}) }
-  if (!menu) return <Button {...look} {...press} className={face} />
+  if (render) return <Button {...look} render={render} className={className} />
+  if (!menu) return <Button {...look} {...off} onClick={onPlay} className={className} />
   return (
     <div role="group" aria-label={name} className={cn('flex min-w-0', PAIR[place], className)}>
       <Button
         {...look}
-        {...press}
+        {...off}
+        onClick={onPlay}
         className={cn('rounded-r-none', inPageToolbar(place) && 'w-auto flex-auto')}
       />
       <ActionMenu
@@ -123,11 +117,11 @@ export function PlayButton({
         actions={menu.actions}
         button={
           <Button
-            tone="yellow"
+            {...off}
+            tone={look.tone}
             size={size}
             label={menu.label}
             icon={ChevronDown}
-            disabled={disabled}
             className={cn(
               'flex-none shrink-0 rounded-l-none border-s border-s-ink/20',
               place === 'foot' && 'w-11 large-text:[&_svg]:inline',

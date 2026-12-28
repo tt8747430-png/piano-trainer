@@ -11,7 +11,7 @@ import { Choice } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 
 export function RecordingChoices({ tempo, countdown }: { tempo: ReactNode; countdown: boolean }) {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'editor'])
   const settings = useSettingsStoreApi()
   const { click, countIn } = useSettings(selectRecorder)
   return (
@@ -30,7 +30,7 @@ export function RecordingChoices({ tempo, countdown }: { tempo: ReactNode; count
         <div className="min-w-48">
           <Choice
             label={t('recorderSettings.countIn')}
-            disabled={!countdown}
+            reason={countdown ? undefined : t('editor:reason.whileRecording')}
             value={String(countIn)}
             options={RECORDER_COUNT_INS.map((bars) => ({
               value: String(bars),

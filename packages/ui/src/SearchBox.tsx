@@ -2,7 +2,7 @@ import { Search, X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FilterChips } from './FilterChips'
-import { useShortcuts } from './lib/shortcuts'
+import { QUICK_SEARCH, useShortcuts } from './lib/shortcuts'
 import {
   InputGroup,
   InputGroupAddon,
@@ -47,7 +47,7 @@ export function SearchBox({
     setText(next)
     onChange(next)
   }
-  useShortcuts(screen ?? '', [{ label, combo: { key: '/' }, run: () => input.current?.focus() }], {
+  useShortcuts(screen ?? '', [{ label, combo: QUICK_SEARCH, run: () => input.current?.focus() }], {
     enabled: screen !== undefined,
   })
   return (

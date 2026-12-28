@@ -35,10 +35,12 @@ export function ProgressBar({
     >
       <Meter.Track
         render={<span />}
+        data-slot="progress-track"
         className="block h-2 w-full overflow-hidden rounded-full bg-track"
       >
         <Meter.Indicator
           render={<span />}
+          data-slot="progress-fill"
           className={cn('block h-full rounded-full', TONES[tone])}
         />
       </Meter.Track>

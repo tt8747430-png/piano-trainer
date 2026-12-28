@@ -2,6 +2,7 @@ import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
 import { useHeldWhile } from './lib/use-held-while'
 import { cn } from './lib/cn'
+import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { elementIn } from './lib/elements'
 import { useMediaQuery } from './lib/use-media-query'
 import { Listbox } from './Listbox'
@@ -27,7 +28,7 @@ interface PickerFrame {
 interface GivenTrigger {
   readonly trigger: ReactElement
   readonly look?: undefined
-  readonly disabled?: undefined
+  readonly reason?: undefined
   readonly className?: undefined
   readonly face?: undefined
 }
@@ -35,7 +36,7 @@ interface GivenTrigger {
 interface OwnTrigger {
   readonly trigger?: undefined
   readonly look?: PickerLook
-  readonly disabled?: boolean
+  readonly reason?: string | undefined
   readonly className?: string
 }
 
@@ -107,7 +108,7 @@ function Shell({
   label,
   look = 'field',
   trigger: ownTrigger,
-  disabled = false,
+  reason,
   align = 'start',
   className,
   face: value,
@@ -117,7 +118,7 @@ function Shell({
 }: PickerFrame & {
   look?: PickerLook | undefined
   trigger?: ReactElement | undefined
-  disabled?: boolean | undefined
+  reason?: string | undefined
   className?: string | undefined
   face: ReactNode
   spoken: string
@@ -126,6 +127,9 @@ function Shell({
 }) {
   const [open, setOpen] = useState(false)
   const id = useId()
+  const off = reason !== undefined
+  if (off && open) setOpen(false)
+  const change = (next: boolean) => setOpen(next && !off)
   const sheet = useHeldWhile(open, useMediaQuery(SHEET_WIDTH))
   const focus = () => {
     const start = elementIn(document, PICKER_START_HOOK.is(id), HTMLElement)
@@ -173,15 +177,21 @@ function Shell({
         />
       )}
       <span className="sr-only">{name}</span>
+      {off ? (
+        <span id={`${id}-why`} hidden>
+          {reason}
+        </span>
+      ) : null}
     </>
   )
   const trigger = ownTrigger ?? (
     <button
       type="button"
       aria-haspopup="dialog"
-      disabled={disabled}
+      {...(off ? { 'aria-disabled': true, 'aria-describedby': `${id}-why`, title: reason } : {})}
+      {...WHY_OFF_HOOK.when(off)}
       className={cn(
-        'relative inline-flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none disabled:cursor-not-allowed disabled:opacity-50',
+        'relative inline-flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
         TRIGGER[look],
         className,
       )}
@@ -191,13 +201,13 @@ function Shell({
   )
   if (sheet) {
     return (
-      <Sheet open={open} onOpenChange={setOpen} title={label} button={trigger} initialFocus={focus}>
+      <Sheet open={open} onOpenChange={change} title={label} button={trigger} initialFocus={focus}>
         {open ? children(panel) : null}
       </Sheet>
     )
   }
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={change}>
       <PopoverTrigger render={trigger} />
       <PopoverContent
         aria-label={label}

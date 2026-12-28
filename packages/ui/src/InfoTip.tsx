@@ -5,7 +5,7 @@ import { cn } from './lib/cn'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 
 const TRIGGER =
-  'relative inline-grid size-5 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground'
+  'relative inline-grid size-5 shrink-0 place-items-center rounded-control text-muted-foreground reacts select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground'
 
 const SIZES = { text: 'size-4', title: 'size-5' } as const
 

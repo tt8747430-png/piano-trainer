@@ -23,6 +23,7 @@ import { useCompactRows, useRowSurface } from './row-surface'
 interface LabelledControlProps {
   label: string
   info?: ReactNode
+  note?: string | undefined
   setting?: string | undefined
   className?: string
   children: ReactNode
@@ -42,7 +43,6 @@ function LabelledControl({
 }: LabelledControlProps & {
   labelHidden?: boolean
   id?: string
-  note?: string | undefined
   error?: string | undefined
   inset?: boolean
 }) {
@@ -78,7 +78,7 @@ function LabelledControl({
       )}
       {children}
       {note ? (
-        <p id={id && `${id}-note`} className="text-sm text-muted-foreground">
+        <p id={id && `${id}-note`} className="text-sm whitespace-pre-line text-muted-foreground">
           {note}
         </p>
       ) : null}
@@ -263,7 +263,7 @@ function TextBox({
           event.currentTarget.blur()
         }}
         className={cn(
-          '-mx-2 -my-1 w-[calc(100%+--spacing(4))] resize-none rounded-control bg-transparent px-2 py-1 caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground not-focus:hover:bg-muted/60',
+          '-mx-2 -my-1 w-[calc(100%+--spacing(4))] resize-none rounded-control bg-transparent px-2 py-1 caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground not-focus:reacts',
           BARE[bare],
           className,
         )}

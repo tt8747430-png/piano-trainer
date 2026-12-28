@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatLocale } from './lib/format-locale'
+import { useReportError } from './lib/report-error'
 import { Dialog } from './Dialog'
 import { Button } from './Button'
 import { Group } from './Group'
+import { Row } from './Row'
 import { StatusMessage } from './StatusMessage'
 
 interface KeptVersion {
@@ -11,7 +13,7 @@ interface KeptVersion {
   readonly publishedAt: string
 }
 
-export type VersionsFound =
+type VersionsFound =
   | { readonly ok: true; readonly value: readonly KeptVersion[] }
   | { readonly ok: false; readonly reason: string }
 
@@ -41,22 +43,33 @@ export function PublishedVersionsDialog({
     timeStyle: 'short',
   })
   const [listed, setListed] = useState<Listed>({ state: 'loading' })
+  const [tries, setTries] = useState(0)
+  const [asked, setAsked] = useState<string | null>(null)
+  const id = useId()
+  const report = useReportError()
   useEffect(() => {
     if (!open) return
     let current = true
-    void versions().then((result) => {
-      if (!current) return
-      setListed(
-        result.ok
+    const read = async (): Promise<Listed> => {
+      try {
+        const result = await versions()
+        return result.ok
           ? { state: 'ready', versions: result.value }
-          : { state: 'failed', offline: result.reason === 'offline' },
-      )
+          : { state: 'failed', offline: result.reason === 'offline' }
+      } catch (thrown) {
+        report(thrown, window.location.pathname)
+        return { state: 'failed', offline: false }
+      }
+    }
+    void read().then((found) => {
+      if (current) setListed(found)
     })
     return () => {
       current = false
       setListed({ state: 'loading' })
+      setAsked(null)
     }
-  }, [open, versions])
+  }, [open, versions, tries, report])
   return (
     <Dialog
       open={open}
@@ -68,30 +81,47 @@ export function PublishedVersionsDialog({
       {listed.state === 'loading' ? (
         <Group loading={t('publishedVersions.loading')} loadingRows={2} />
       ) : listed.state === 'failed' ? (
-        <StatusMessage look="line" title={t(listed.offline ? 'actOffline' : 'actFailed')} />
+        <StatusMessage
+          kind={listed.offline ? 'offline' : 'failed'}
+          onRetry={() => setTries(tries + 1)}
+        />
       ) : listed.versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('publishedVersions.none')}</p>
       ) : (
-        <ul className="flex flex-col rows-line">
+        <Group list label={t('publishedVersions.title', { title })}>
           {listed.versions.map((kept, index) => (
-            <li key={kept.version} className="flex min-h-14 items-center gap-3 py-2">
-              <span className="min-w-0 flex-1 text-sm">
-                {t('publishedVersions.publishedOn', {
-                  date: moment.format(new Date(kept.publishedAt)),
-                })}
-              </span>
-              {index === 0 ? (
-                <span className="text-sm text-muted-foreground">
-                  {t('publishedVersions.latest')}
-                </span>
-              ) : (
-                <Button tone="outline" disabled={busy} onClick={() => onRestore(kept.version)}>
-                  {t('publishedVersions.restore')}
-                </Button>
-              )}
+            <li key={kept.version}>
+              <Row
+                as="static"
+                title={
+                  <span id={`${id}-${kept.version}`}>
+                    {t('publishedVersions.publishedOn', {
+                      date: moment.format(new Date(kept.publishedAt)),
+                    })}
+                  </span>
+                }
+                {...(index === 0
+                  ? { value: t('publishedVersions.latest') }
+                  : {
+                      control: (
+                        <Button
+                          tone="outline"
+                          aria-describedby={`${id}-${kept.version}`}
+                          waiting={busy && asked === kept.version}
+                          disabled={busy}
+                          onClick={() => {
+                            setAsked(kept.version)
+                            onRestore(kept.version)
+                          }}
+                        >
+                          {t('publishedVersions.restore')}
+                        </Button>
+                      ),
+                    })}
+              />
             </li>
           ))}
-        </ul>
+        </Group>
       )}
     </Dialog>
   )

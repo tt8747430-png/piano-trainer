@@ -20,6 +20,7 @@ import {
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { filled } from './filled'
 import { cn } from './lib/cn'
+import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { Button as PlainButton, buttonVariants } from './primitives/button'
 import { Spinner } from './primitives/spinner'
 import { ToolbarItem } from './primitives/toolbar'
@@ -167,7 +168,7 @@ function PressFace({
       aria-label={label}
       aria-pressed={pressed}
       aria-busy={waiting || undefined}
-      {...(reason ? { 'aria-describedby': reasonId } : {})}
+      {...(reason ? { 'aria-describedby': reasonId, ...WHY_OFF_HOOK.on() } : {})}
       title={why ?? title ?? look.tip}
       disabled={off || waiting}
       focusableWhenDisabled={Boolean(reason) || waiting}

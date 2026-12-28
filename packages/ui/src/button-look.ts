@@ -7,6 +7,7 @@ export type ButtonTone =
   | 'yellow'
   | 'outline'
   | 'quiet'
+  | 'quiet-yellow'
   | 'ghost'
   | 'link'
   | 'destructive'
@@ -25,6 +26,7 @@ const VARIANTS = {
   yellow: 'ghost',
   outline: 'outline',
   quiet: 'quiet',
+  'quiet-yellow': 'quiet',
   ghost: 'ghost',
   link: 'link',
   destructive: 'destructive',
@@ -49,6 +51,8 @@ const LIP_ROOM = 'pb-0.75'
 const CHOSEN = 'chosen-look'
 
 const YELLOW = 'pressable bg-play text-ink [--lip:var(--play-lip)]'
+
+const QUIET_YELLOW = 'bg-tint-yellow text-play-sign'
 
 const PRESSED: Partial<Record<PressedTone, string>> = {
   green: 'border-transparent [--lip:transparent] bg-tint-green text-success',
@@ -103,7 +107,7 @@ export function buttonFace({
   if (off)
     return {
       variant: 'ghost',
-      className: cn(offLook(place, lip || shown === 'quiet'), room),
+      className: cn(offLook(place, lip || shown === 'quiet' || shown === 'quiet-yellow'), room),
     } as const
   if (shown === 'yellow' || (pressed && pressedTone === 'yellow'))
     return { variant: 'ghost', className: YELLOW } as const
@@ -112,6 +116,7 @@ export function buttonFace({
     className: cn(
       shown === 'outline' && BARE_IN_PHONE_SCREEN_BAR,
       shown === 'ghost' && GHOST[place],
+      shown === 'quiet-yellow' && QUIET_YELLOW,
       shown === 'link' && words && LINK,
       shown === 'destructive-ghost' && LOSS,
       pressed && PRESSED[pressedTone],
@@ -144,7 +149,7 @@ export function buttonShape({
       return cn(
         "font-medium [&_svg:not([class*='size-'])]:size-4.5",
         COARSE_REACH,
-        words ? 'h-9 gap-1.5 px-2.5 text-sm' : 'size-9',
+        words ? 'h-10 gap-1.5 px-2.5 text-sm' : 'size-10',
       )
     case 'foot':
       return main

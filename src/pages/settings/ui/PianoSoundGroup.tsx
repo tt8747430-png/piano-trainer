@@ -45,9 +45,11 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={known ? Math.floor((kept / Math.max(1, known.total)) * 100) : undefined}
+          data-slot="progress-track"
           className="h-2 overflow-hidden rounded-full bg-track"
         >
           <span
+            data-slot="progress-fill"
             className="block h-full origin-left rounded-full bg-chosen-edge transition-transform duration-move ease-out"
             style={{
               transform: `scaleX(${known ? Math.min(1, kept / Math.max(1, known.total)) : 0})`,
