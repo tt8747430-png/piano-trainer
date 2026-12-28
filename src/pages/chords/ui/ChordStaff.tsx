@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { printedSymbol, type ChordFingers, type PlacedChord } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
-import { Button } from '@piano/ui'
+import { Button, OWN_TIP_HOOK } from '@piano/ui'
 import { cn, elementIn, elementsIn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 
 const LAPTOP_UNIT = 1.75
@@ -207,6 +207,16 @@ export function ChordStaff({
               ) : null}
             </div>
           ) : null}
+          {marks.map((mark) => (
+            <span
+              key={mark.key}
+              aria-hidden
+              className="pointer-events-none absolute -translate-y-1/2 bg-card px-0.5 font-sans leading-none font-semibold text-foreground"
+              style={{ left: mark.left, top: mark.top, fontSize: mark.size }}
+            >
+              {mark.text}
+            </span>
+          ))}
           {bars.map((bar, i) => {
             const chord = chords[i]
             if (!chord) return null
@@ -222,13 +232,13 @@ export function ChordStaff({
                   aria-label={t('practice:chords.next.change', { chord: name })}
                   title={t('practice:chords.next.change', { chord: name })}
                   onClick={() => onName(i)}
-                  className="absolute top-0 flex h-11 items-center justify-center rounded-control font-score text-lg font-semibold whitespace-nowrap text-foreground focus-visible:-outline-offset-3"
+                  className="group/name absolute top-0 flex h-11 items-center justify-center rounded-control font-score text-lg font-semibold whitespace-nowrap text-foreground focus-visible:-outline-offset-3"
                   style={{ insetInline: NAME_INSET * unit }}
                 >
                   <span
                     data-chord-name
                     className={cn(
-                      'shrink-0 rounded-control px-2 py-1 leading-6',
+                      'shrink-0 reacts-surface rounded-control px-2 py-1 leading-6 group-hover/name:reacts-hover group-active/name:reacts-press',
                       several && i === at && 'chosen-look',
                     )}
                   >
@@ -238,25 +248,16 @@ export function ChordStaff({
                 {several ? (
                   <button
                     type="button"
+                    {...OWN_TIP_HOOK.on()}
                     aria-pressed={i === at}
                     aria-label={t(i === at ? 'sheet.play' : 'sheet.pick', { chord: name })}
                     onClick={() => onPick(i)}
-                    className="absolute inset-x-0 top-11 bottom-0 rounded-inner focus-visible:-outline-offset-4"
+                    className="absolute inset-x-0 top-11 bottom-0 reacts rounded-inner focus-visible:-outline-offset-4"
                   />
                 ) : null}
               </div>
             )
           })}
-          {marks.map((mark) => (
-            <span
-              key={mark.key}
-              aria-hidden
-              className="pointer-events-none absolute -translate-y-1/2 bg-card px-0.5 font-sans leading-none font-semibold text-foreground"
-              style={{ left: mark.left, top: mark.top, fontSize: mark.size }}
-            >
-              {mark.text}
-            </span>
-          ))}
         </div>
       </div>
     </section>
