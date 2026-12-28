@@ -146,15 +146,19 @@ export function Playground({
         <div
           ref={stage}
           data-stage=""
-          data-wide={wide ? '' : undefined}
-          className="flex max-h-[60dvh] min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 overflow-auto bg-background px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
+          className="max-h-[60dvh] overflow-auto bg-background first:rounded-t-card"
         >
-          <CatchBoundary
-            getResetKey={() => JSON.stringify([changes, icon, round])}
-            errorComponent={() => <p role="alert">{t('play.clash')}</p>}
+          <div
+            data-wide={wide ? '' : undefined}
+            className="flex min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
           >
-            <PlayRound key={round}>{shown}</PlayRound>
-          </CatchBoundary>
+            <CatchBoundary
+              getResetKey={() => JSON.stringify([changes, icon, round])}
+              errorComponent={() => <p role="alert">{t('play.clash')}</p>}
+            >
+              <PlayRound key={round}>{shown}</PlayRound>
+            </CatchBoundary>
+          </div>
         </div>
       </div>
       {fields.length > 0 || takesIcon ? (

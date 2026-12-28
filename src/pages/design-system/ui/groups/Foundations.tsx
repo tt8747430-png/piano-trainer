@@ -236,7 +236,7 @@ export function Shape() {
             <li key={name} className="flex flex-col gap-6 font-mono text-sm">
               <span
                 aria-hidden
-                className="h-24 rounded-card bg-card"
+                className="h-24 rounded-card bg-popover"
                 style={{ boxShadow: `var(--${name})` }}
               />
               <span className="flex flex-col gap-1">

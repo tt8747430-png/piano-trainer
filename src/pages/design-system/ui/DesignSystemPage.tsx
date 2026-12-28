@@ -1,7 +1,7 @@
 import { StandIns } from './StandIns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackButton, Button, CodeBlock, Sheet, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
@@ -140,6 +140,8 @@ function Trail({ page }: { page: DesignPageId }) {
   )
 }
 
+const WORD_START = /(?<=[a-z])(?=[A-Z])/
+
 function Article({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')
   const titleOf = usePageTitle()
@@ -154,13 +156,20 @@ function Article({ page }: { page: DesignPageId }) {
           {...heading}
           className="font-sans text-4xl font-semibold tracking-title wrap-anywhere outline-none"
         >
-          {titleOf(page)}
+          {titleOf(page)
+            .split(WORD_START)
+            .map((word, at) => (
+              <Fragment key={word}>
+                {at > 0 ? <wbr /> : null}
+                {word}
+              </Fragment>
+            ))}
         </h1>
         <p className="max-w-prose text-lg text-pretty text-muted-foreground">
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
         </p>
         {importLine ? (
-          <div className="mt-3 rounded-control border border-border bg-card">
+          <div className="mt-3 overflow-hidden rounded-control border border-border bg-card">
             <CodeBlock code={importLine} />
           </div>
         ) : null}
