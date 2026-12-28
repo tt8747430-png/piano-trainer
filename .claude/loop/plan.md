@@ -169,16 +169,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [n-toolbar] Toolbar's page: the button is stretched over half the example and the divider stands at its top; every example of a bar drawn as the app draws it
-- [ ] [n-slider] Slider and MixerSlider: one slider ("Good to have a slider and then a mixer slider, separate thing": read as a complaint about the pair)
-- [ ] [n-signs] MusicSign, Icons and the music icons: one way to draw a sign, one page
-- [ ] [n-rail] Rail's small interactions, researched and built: double-click on the edge, drag past the least width to close, keys, snapping, sizes kept, hints
-- [ ] [n-pagesection] PageSection: needed or not, judged with its reason (question, not a removal)
 - [ ] [n-bars] SongPlayerBar is PlayerBar filled for a song: not listed as a second component: its two examples move onto PlayerBar's page and its own page goes, after agent E is merged (same files)
-- [ ] [n-dotted] The dotted note in the palette and its small arrow, and every such split button elsewhere (my reading of "dotted notes traces"; asked in chat)
-- [ ] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note
-- [ ] [n-blocks] PracticeCalendar, SettingsList, SettingsScreen, WaitModePrompt: each judged: a component, a part of a page, or merged
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
+- [ ] [e-left] After E: Russian note names overlap on the 3D scale at 402 px; the Versions row is squeezed at the panel's least width
+- [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1] Code review: `packages/ui`, the general parts (buttons, fields, menus, dialogs, panels); then fix what is real. All five start once agents D, E and F are merged
 - [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
 - [ ] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests
@@ -189,7 +183,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
 - [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
-- [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
