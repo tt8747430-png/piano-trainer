@@ -61,7 +61,7 @@ function Slot({
         />
       </label>
     ) : symbol ? (
-      <span className="inline-flex h-[1.3125rem] items-center rounded-[0.3125rem] bg-muted px-[0.4375rem] text-sm leading-none font-semibold whitespace-nowrap">
+      <span className="inline-flex h-[1.3125rem] items-center rounded-inner bg-muted px-[0.4375rem] text-sm leading-none font-semibold whitespace-nowrap">
         {printedSymbol(symbol)}
       </span>
     ) : null

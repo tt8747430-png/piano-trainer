@@ -133,7 +133,7 @@ export function TranslationRow({
                 ) : (
                   <ins
                     key={index}
-                    className="rounded-[0.25rem] bg-tint-green px-0.5 font-semibold text-success no-underline"
+                    className="rounded-inner bg-tint-green px-0.5 font-semibold text-success no-underline"
                   >
                     <ShownText text={part.text} shown={segment.shown} />
                   </ins>

@@ -30,7 +30,7 @@ export const BLOCK_PRESETS = {
   soft: { ...DEFAULT_STYLE, radius: 4, border: 0, shadow: 1, surface: 'sky', padding: 'roomy' },
   bold: { ...DEFAULT_STYLE, radius: 1, border: 2, shadow: 2, surface: 'yellow', text: 'plain' },
   paper: { ...DEFAULT_STYLE, radius: 0, border: 1, shadow: 1, surface: 'sand', text: 'plain' },
-  night: { ...DEFAULT_STYLE, radius: 3, border: 0, shadow: 2, surface: '#1d2130', text: '#f2efe6' },
+  night: { ...DEFAULT_STYLE, radius: 3, border: 0, shadow: 2, surface: '#10101e', text: '#ffffff' },
 } as const satisfies Record<string, BlockStyle>
 
 export function presetOf(style: BlockStyle): BlockPreset | null {

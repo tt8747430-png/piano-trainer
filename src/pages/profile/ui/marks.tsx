@@ -38,7 +38,7 @@ export function BadgeMark({
         'grid shrink-0 place-items-center rounded-control',
         SIZE[size],
         tier
-          ? cn('text-white', MEDAL[tier])
+          ? cn('text-paper', MEDAL[tier])
           : 'bg-muted text-muted-foreground shadow-none ring-2 ring-border ring-inset',
         locked && 'opacity-45',
       )}

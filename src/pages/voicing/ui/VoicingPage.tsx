@@ -142,7 +142,7 @@ function Drill({
           <li
             key={index}
             className={cn(
-              'flex h-9 items-center justify-center rounded-[10px] text-sm whitespace-nowrap',
+              'flex h-9 items-center justify-center rounded-control text-sm whitespace-nowrap',
               TILE[drill.states[index] ?? 'todo'],
             )}
           >
