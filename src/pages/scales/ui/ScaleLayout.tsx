@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
-import { Group, Row, Sheet, SheetContent } from '@piano/ui'
+import { Group, Row, Sheet } from '@piano/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 export function ScaleLayout({
@@ -44,29 +44,29 @@ export function ScaleLayout({
           if (!open) setOnStaff(false)
           sheet.onOpenChange(open)
         }}
+        title={t(onStaff ? 'scaleStaff.group' : 'scales.settings')}
+        back={onStaff ? { onClick: () => setOnStaff(false) } : undefined}
       >
         {onStaff ? (
-          <SheetContent title={t('scaleStaff.group')} back={{ onClick: () => setOnStaff(false) }}>
-            <Group>
-              <Row
-                as="switch"
-                setting="scaleStaff.tonic"
-                title={t('scaleStaff.tonic')}
-                checked={staff.tonic}
-                onCheckedChange={(tonic) => setScaleStaff(store, { tonic })}
-              />
-              <Row
-                as="switch"
-                setting="scaleStaff.tetrachords"
-                title={t('scaleStaff.tetrachords')}
-                info={t('scaleStaff.tetrachordsDetail')}
-                checked={staff.tetrachords}
-                onCheckedChange={(tetrachords) => setScaleStaff(store, { tetrachords })}
-              />
-            </Group>
-          </SheetContent>
+          <Group>
+            <Row
+              as="switch"
+              setting="scaleStaff.tonic"
+              title={t('scaleStaff.tonic')}
+              checked={staff.tonic}
+              onCheckedChange={(tonic) => setScaleStaff(store, { tonic })}
+            />
+            <Row
+              as="switch"
+              setting="scaleStaff.tetrachords"
+              title={t('scaleStaff.tetrachords')}
+              info={t('scaleStaff.tetrachordsDetail')}
+              checked={staff.tetrachords}
+              onCheckedChange={(tetrachords) => setScaleStaff(store, { tetrachords })}
+            />
+          </Group>
         ) : (
-          <SheetContent title={t('scales.settings')}>
+          <>
             {fields}
             <Group>
               <Row
@@ -81,7 +81,7 @@ export function ScaleLayout({
                 aria-haspopup={undefined}
               />
             </Group>
-          </SheetContent>
+          </>
         )}
       </Sheet>
     </div>

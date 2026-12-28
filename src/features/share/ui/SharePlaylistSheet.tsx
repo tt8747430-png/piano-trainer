@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { Checkbox, Picker, Group, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
+import { Checkbox, Picker, Group, Sheet, StatusMessage, Button } from '@piano/ui'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
@@ -18,20 +18,17 @@ export function SharePlaylistSheet({
   onOpenChange: (open: boolean) => void
   playlist: PlaylistShare
 }) {
-  return (
-    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
-      {open ? <ShareForm playlist={playlist} onDone={() => onOpenChange(false)} /> : null}
-    </Sheet>
-  )
-}
-
-function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () => void }) {
   const { t } = useTranslation('songs')
   const port = useGroups()
   const { data } = useGroupsData()
   const [changed, setChanged] = useState<Choice>({})
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  const change = (next: boolean) => {
+    setChanged({})
+    setProblem(null)
+    onOpenChange(next)
+  }
   const shared: Choice =
     data.kind === 'ready'
       ? Object.fromEntries(
@@ -57,10 +54,13 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
     const failed = results.find((result) => !result.ok)
     if (failed && !failed.ok)
       setProblem(t(failed.reason === 'offline' ? 'groups.offline' : 'groups.failed'))
-    else onDone()
+    else change(false)
   }
   return (
-    <SheetContent
+    <Sheet
+      laptop="popover"
+      open={open}
+      onOpenChange={change}
       title={t('groups.share')}
       footer={
         data.kind === 'ready' && data.groups.length > 0 ? (
@@ -123,6 +123,6 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
         </Group>
       )}
       {problem ? <StatusMessage look="line" title={problem} /> : null}
-    </SheetContent>
+    </Sheet>
   )
 }

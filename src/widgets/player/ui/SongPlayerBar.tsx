@@ -10,17 +10,7 @@ import {
   type PianoShown,
 } from '@/features/playback'
 import { LAPTOP, useKeyName, useMediaQuery } from '@piano/ui/lib'
-import {
-  Button,
-  Dialog,
-  Group,
-  KeysIcon,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  type MenuItem,
-  ViewIcon,
-} from '@piano/ui'
+import { Button, Dialog, Group, KeysIcon, Sheet, type MenuItem, ViewIcon } from '@piano/ui'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
@@ -90,94 +80,98 @@ export function SongPlayerBar({
   }
   const group = surface === 'band' ? 'band' : 'card'
   const options = (
-    <Sheet width="w-80" align="start" {...pop('options')}>
-      <SheetTrigger
-        render={
-          <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
-        }
+    <Sheet
+      width="w-80"
+      align="start"
+      {...pop('options')}
+      title={t('common:playbackOptions')}
+      button={<Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />}
+    >
+      <PlaybackSettings
+        playback={playback}
+        practice={practice}
+        surface={group}
+        metronome={phone}
+        onAudio={phone && audio ? shutThen(() => setPage('audio')) : undefined}
       />
-      <SheetContent title={t('common:playbackOptions')}>
-        <PlaybackSettings
-          playback={playback}
-          practice={practice}
-          surface={group}
-          metronome={phone}
-          onAudio={phone && audio ? shutThen(() => setPage('audio')) : undefined}
-        />
-      </SheetContent>
     </Sheet>
   )
   const transposing = transpose ? (
-    <Sheet width="w-75" align="start" {...pop('transpose')}>
-      {phone ? null : (
-        <SheetTrigger
-          render={
-            <Button
-              label={t('common:pickedValue', {
-                value: keyName(transpose.landing),
-                label: t('playerBar.transpose'),
-              })}
-              title={t('playerBar.transpose')}
-              aria-haspopup="dialog"
-            >
-              {keyName(transpose.landing)}
-              <ChevronDown aria-hidden className="size-4" />
-            </Button>
-          }
-        />
-      )}
-      <SheetContent title={t('playerBar.transpose')}>
-        <Group surface={group} label={t('playerBar.transpose')}>
-          <TransposeRows transpose={transpose} />
-        </Group>
-      </SheetContent>
+    <Sheet
+      width="w-75"
+      align="start"
+      {...pop('transpose')}
+      title={t('playerBar.transpose')}
+      button={
+        phone ? undefined : (
+          <Button
+            label={t('common:pickedValue', {
+              value: keyName(transpose.landing),
+              label: t('playerBar.transpose'),
+            })}
+            title={t('playerBar.transpose')}
+            aria-haspopup="dialog"
+          >
+            {keyName(transpose.landing)}
+            <ChevronDown aria-hidden className="size-4" />
+          </Button>
+        )
+      }
+    >
+      <Group surface={group} label={t('playerBar.transpose')}>
+        <TransposeRows transpose={transpose} />
+      </Group>
     </Sheet>
   ) : null
   const midi = (
-    <Sheet width="w-80" align="start" {...pop('midi')}>
-      {phone ? null : (
-        <SheetTrigger
-          render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
-        />
-      )}
-      <SheetContent title={t('common:midi.label')}>
-        <MidiSettings
-          withoutKeyboard={
-            microphone ? <MicrophoneRow microphone={microphone} surface={surface} /> : null
-          }
-          surface={surface}
-          sound
-          withKeyboard={
-            record ? (
-              <RecordRow
-                record={{
-                  on: record.on,
-                  onToggle: shutThen(() => record.onToggle()),
-                  onRecall: shutThen(() => record.onRecall()),
-                }}
-              />
-            ) : null
-          }
-        />
-      </SheetContent>
+    <Sheet
+      width="w-80"
+      align="start"
+      {...pop('midi')}
+      title={t('common:midi.label')}
+      button={
+        phone ? undefined : (
+          <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
+        )
+      }
+    >
+      <MidiSettings
+        withoutKeyboard={
+          microphone ? <MicrophoneRow microphone={microphone} surface={surface} /> : null
+        }
+        surface={surface}
+        sound
+        withKeyboard={
+          record ? (
+            <RecordRow
+              record={{
+                on: record.on,
+                onToggle: shutThen(() => record.onToggle()),
+                onRecall: shutThen(() => record.onRecall()),
+              }}
+            />
+          ) : null
+        }
+      />
     </Sheet>
   )
   const keys = (
-    <Sheet width="w-80" align="end" {...pop('keys')}>
-      <SheetTrigger
-        render={
-          <Button
-            icon={KeysIcon}
-            label={t('common:pianoKeys')}
-            className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
-            pressed={keysShown !== 'off'}
-            aria-haspopup="dialog"
-          />
-        }
-      />
-      <SheetContent title={t('common:pianoKeys')}>
-        <PianoSettings surface={surface} shown={keysShown} onShown={onKeysShown} />
-      </SheetContent>
+    <Sheet
+      width="w-80"
+      align="end"
+      {...pop('keys')}
+      title={t('common:pianoKeys')}
+      button={
+        <Button
+          icon={KeysIcon}
+          label={t('common:pianoKeys')}
+          className={phone ? 'min-[27.5rem]:ms-auto' : undefined}
+          pressed={keysShown !== 'off'}
+          aria-haspopup="dialog"
+        />
+      }
+    >
+      <PianoSettings surface={surface} shown={keysShown} onShown={onKeysShown} />
     </Sheet>
   )
   const transport = { ...playback, playLabel: t(playWord(playback)) }
@@ -219,18 +213,18 @@ export function SongPlayerBar({
         >
           {view}
         </Dialog>
-        <Sheet open={page === 'audio'} onOpenChange={(next) => setPage(next ? 'audio' : null)}>
-          <SheetContent
-            title={t('rail.audio')}
-            back={{
-              onClick: () => {
-                setPage(null)
-                onPopped('options')
-              },
-            }}
-          >
-            {audio}
-          </SheetContent>
+        <Sheet
+          open={page === 'audio'}
+          onOpenChange={(next) => setPage(next ? 'audio' : null)}
+          title={t('rail.audio')}
+          back={{
+            onClick: () => {
+              setPage(null)
+              onPopped('options')
+            },
+          }}
+        >
+          {audio}
         </Sheet>
         {history?.layer}
       </>

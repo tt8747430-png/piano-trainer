@@ -9,7 +9,7 @@ import {
   type MetronomeSound,
   type Subdivision,
 } from '@/shared/lib/schedule'
-import { Choice, Group, Row, Sheet, SheetContent, Stepper } from '@piano/ui'
+import { Choice, Group, Row, Sheet, Stepper } from '@piano/ui'
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 
@@ -24,8 +24,9 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
       laptop="popover"
       open={opened === which}
       onOpenChange={(open) => setOpened(open ? which : null)}
+      title={title}
     >
-      <SheetContent title={title}>{body}</SheetContent>
+      {body}
     </Sheet>
   )
   const subdivisions = SUBDIVISIONS.map((subdivision) => ({

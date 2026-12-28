@@ -13,7 +13,6 @@ import {
   Row,
   say,
   Sheet,
-  SheetContent,
   Field,
   Button,
 } from '@piano/ui'
@@ -230,43 +229,46 @@ function PhotoSheet({
     onChoose: ([picture]) => void choose(picture),
   })
   return (
-    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('editProfile.changePhoto')}>
-        <div className="flex flex-col gap-5 pb-2">
-          {file.input}
+    <Sheet
+      laptop="popover"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('editProfile.changePhoto')}
+    >
+      <div className="flex flex-col gap-5 pb-2">
+        {file.input}
+        <Group>
+          <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />
+        </Group>
+        <Group title={t('editProfile.pictures')}>
+          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+            {Object.keys(BUILT_IN_AVATARS)
+              .filter(isBuiltInAvatar)
+              .map((id) => (
+                <li key={id} className="grid place-items-center">
+                  <button
+                    type="button"
+                    aria-label={t(`editProfile.avatars.${id}`)}
+                    className="rounded-control focus-visible:outline-offset-2"
+                    onClick={() => void save({ avatar: id }).then((result) => done(result.ok))}
+                  >
+                    <Avatar name={null} picture={id} size="large" />
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </Group>
+        {hasPhoto ? (
           <Group>
-            <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />
+            <Row
+              title={t('editProfile.removePhoto')}
+              icon={Trash2}
+              paint="sand"
+              onClick={() => void removeAvatar().then((result) => done(result.ok))}
+            />
           </Group>
-          <Group title={t('editProfile.pictures')}>
-            <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6">
-              {Object.keys(BUILT_IN_AVATARS)
-                .filter(isBuiltInAvatar)
-                .map((id) => (
-                  <li key={id} className="grid place-items-center">
-                    <button
-                      type="button"
-                      aria-label={t(`editProfile.avatars.${id}`)}
-                      className="rounded-control focus-visible:outline-offset-2"
-                      onClick={() => void save({ avatar: id }).then((result) => done(result.ok))}
-                    >
-                      <Avatar name={null} picture={id} size="large" />
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          </Group>
-          {hasPhoto ? (
-            <Group>
-              <Row
-                title={t('editProfile.removePhoto')}
-                icon={Trash2}
-                paint="sand"
-                onClick={() => void removeAvatar().then((result) => done(result.ok))}
-              />
-            </Group>
-          ) : null}
-        </div>
-      </SheetContent>
+        ) : null}
+      </div>
     </Sheet>
   )
 }

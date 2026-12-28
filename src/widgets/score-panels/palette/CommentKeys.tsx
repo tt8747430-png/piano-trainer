@@ -184,9 +184,6 @@ function CommentLayer() {
   const choose = useCommentForm((state) => state.choose)
   const editing = form?.kind === 'edit' ? comments.find((each) => each.id === form.id) : undefined
   const [text, setText] = useState(editing?.text ?? '')
-  const [opener] = useState(() => document.activeElement)
-  const returnTo = () =>
-    opener instanceof HTMLElement && opener !== document.body ? opener : false
   const shut = () => open(null)
   const title = form ? t(`comments.${form.kind}`) : ''
   const save = () => {
@@ -204,7 +201,6 @@ function CommentLayer() {
       title={title}
       phone="page"
       submit={{ label: t('comments.save'), onSubmit: save }}
-      finalFocus={returnTo}
     >
       <Field
         label={t('comments.text')}
@@ -212,7 +208,6 @@ function CommentLayer() {
         value={text}
         maxLength={COMMENT_TEXT_MAX}
         rows={5}
-        autoFocus
         onChange={setText}
       />
     </Dialog>

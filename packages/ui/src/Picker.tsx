@@ -11,7 +11,7 @@ import { optionName, type Option, type OptionValue } from './option'
 import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { SearchBox } from './SearchBox'
-import { Sheet, SheetContent, SheetTrigger } from './Sheet'
+import { Sheet } from './Sheet'
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 
@@ -199,21 +199,20 @@ function Shell({
         TRIGGER[look],
         className,
       )}
-    />
+    >
+      {face}
+    </button>
   )
   if (sheet) {
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={trigger}>{ownTrigger ? undefined : face}</SheetTrigger>
-        <SheetContent title={label} initialFocus={focus}>
-          {open ? children(panel) : null}
-        </SheetContent>
+      <Sheet open={open} onOpenChange={setOpen} title={label} button={trigger} initialFocus={focus}>
+        {open ? children(panel) : null}
       </Sheet>
     )
   }
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger render={trigger}>{ownTrigger ? undefined : face}</PopoverTrigger>
+      <PopoverTrigger render={trigger} />
       <PopoverContent
         aria-label={label}
         align={align}

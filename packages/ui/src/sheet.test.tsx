@@ -4,23 +4,23 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { Sheet, SheetContent } from './Sheet'
+import { Sheet } from './Sheet'
 
 await allLocalesReady()
 
 function TwoPages() {
   const [inner, setInner] = useState(false)
   return (
-    <Sheet open onOpenChange={() => {}}>
-      <SheetContent
-        title={inner ? 'Audio' : 'Options'}
-        back={inner ? { onClick: () => setInner(false) } : undefined}
-      >
-        <p>{inner ? 'Top of Audio' : 'Top of Options'}</p>
-        <div style={{ height: 1500 }} />
-        {inner ? null : <button onClick={() => setInner(true)}>Open Audio</button>}
-        <div style={{ height: 200 }} />
-      </SheetContent>
+    <Sheet
+      open
+      onOpenChange={() => {}}
+      title={inner ? 'Audio' : 'Options'}
+      back={inner ? { onClick: () => setInner(false) } : undefined}
+    >
+      <p>{inner ? 'Top of Audio' : 'Top of Options'}</p>
+      <div style={{ height: 1500 }} />
+      {inner ? null : <button onClick={() => setInner(true)}>Open Audio</button>}
+      <div style={{ height: 200 }} />
     </Sheet>
   )
 }
@@ -43,10 +43,9 @@ function PageWithPanels() {
       laptop="side"
       open={shown === name}
       onOpenChange={(open) => setShown(open ? name : null)}
+      title={name}
     >
-      <SheetContent title={name}>
-        <p>{`Inside ${name}`}</p>
-      </SheetContent>
+      <p>{`Inside ${name}`}</p>
     </Sheet>
   )
   return (
@@ -66,11 +65,11 @@ function TwoOwnPanels() {
   return (
     <>
       <button onClick={() => setPiano(true)}>Open piano</button>
-      <Sheet laptop="side" open={setup} onOpenChange={setSetup}>
-        <SheetContent title="Setup">Inside setup</SheetContent>
+      <Sheet laptop="side" open={setup} onOpenChange={setSetup} title="Setup">
+        Inside setup
       </Sheet>
-      <Sheet laptop="side" open={piano} onOpenChange={setPiano}>
-        <SheetContent title="Piano">Inside piano</SheetContent>
+      <Sheet laptop="side" open={piano} onOpenChange={setPiano} title="Piano">
+        Inside piano
       </Sheet>
     </>
   )
@@ -124,16 +123,12 @@ it('rises from the bottom on a phone', () =>
 function SheetOverSheet() {
   const [inner, setInner] = useState(false)
   return (
-    <Sheet open onOpenChange={() => {}}>
-      <SheetContent title="Transpose">
-        <button onClick={() => setInner(true)}>Choose key</button>
-        <Sheet open={inner} onOpenChange={setInner}>
-          <SheetContent title="Key">
-            <div style={{ height: 400 }} />
-            <button onClick={() => setInner(false)}>Choose E flat</button>
-          </SheetContent>
-        </Sheet>
-      </SheetContent>
+    <Sheet open onOpenChange={() => {}} title="Transpose">
+      <button onClick={() => setInner(true)}>Choose key</button>
+      <Sheet open={inner} onOpenChange={setInner} title="Key">
+        <div style={{ height: 400 }} />
+        <button onClick={() => setInner(false)}>Choose E flat</button>
+      </Sheet>
     </Sheet>
   )
 }
@@ -156,11 +151,9 @@ function OpenedFromAMenu() {
     <main>
       <button>Before</button>
       <button onClick={() => setOpen(true)}>Open it</button>
-      <Sheet laptop="popover" open={open} onOpenChange={setOpen}>
-        <SheetContent title="Places">
-          <button>First</button>
-          <button>Last</button>
-        </SheetContent>
+      <Sheet laptop="popover" open={open} onOpenChange={setOpen} title="Places">
+        <button>First</button>
+        <button>Last</button>
       </Sheet>
     </main>
   )
@@ -182,10 +175,8 @@ it('keeps Tab inside, and gives the focus back when it closes', async () => {
 
 it('takes the focus itself when it has no field, so its Close is not ringed', async () => {
   await render(
-    <Sheet open>
-      <SheetContent title="Setup" dismiss="close">
-        <button>Key</button>
-      </SheetContent>
+    <Sheet open title="Setup" dismiss="close">
+      <button>Key</button>
     </Sheet>,
   )
   await expect.element(page.getByRole('dialog', { name: 'Setup' })).toHaveFocus()

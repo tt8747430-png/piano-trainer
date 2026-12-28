@@ -14,19 +14,9 @@ import {
   type LibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { elementsIn, queryMatcher } from '@piano/ui/lib'
+import { elementsIn, queryMatcher, useHeldWhile } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import {
-  IconTile,
-  Chevron,
-  ReservedHeight,
-  say,
-  SearchBox,
-  Sheet,
-  SheetContent,
-  Button,
-  Row,
-} from '@piano/ui'
+import { IconTile, Chevron, ReservedHeight, say, SearchBox, Sheet, Button, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { useNewPlaylist } from '../model/use-new-playlist'
 import { useLibraryActs } from './use-library-acts'
@@ -57,29 +47,29 @@ export function MoveSheet({
   const { t } = useTranslation('songs')
   const newPlaylist = useNewPlaylist()
   const acts = useLibraryActs()
+  const shown = useHeldWhile(moving === null, moving)
   return (
-    <>
-      <Sheet laptop="popover" open={moving !== null} onOpenChange={onOpenChange}>
-        {moving ? (
-          <SheetContent
-            title={t(moving.playlists.length > 0 ? 'move.title' : 'library.addToPlaylist')}
-            description={what}
-          >
-            <MovePicker
-              moving={moving}
-              onPick={(to) => {
-                onOpenChange(false)
-                acts.move(moving, to)
-              }}
-              onNewPlaylist={() => {
-                onOpenChange(false)
-                newPlaylist(null, (id) => acts.move(moving, id))
-              }}
-            />
-          </SheetContent>
-        ) : null}
-      </Sheet>
-    </>
+    <Sheet
+      laptop="popover"
+      open={moving !== null}
+      onOpenChange={onOpenChange}
+      title={t(shown && shown.playlists.length > 0 ? 'move.title' : 'library.addToPlaylist')}
+      description={what}
+    >
+      {shown ? (
+        <MovePicker
+          moving={shown}
+          onPick={(to) => {
+            onOpenChange(false)
+            acts.move(shown, to)
+          }}
+          onNewPlaylist={() => {
+            onOpenChange(false)
+            newPlaylist(null, (id) => acts.move(shown, id))
+          }}
+        />
+      ) : null}
+    </Sheet>
   )
 }
 

@@ -36,15 +36,7 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import {
-  AREA_HOOK,
-  PanelMemoryContext,
-  Sheet,
-  SheetContent,
-  Toolbar,
-  ToolSeparator,
-  Button,
-} from '@piano/ui'
+import { AREA_HOOK, PanelMemoryContext, Sheet, Toolbar, ToolSeparator, Button } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -444,10 +436,9 @@ function EditorScreen({
           onOpenChange={(open) => {
             if (!open) setSearch({ properties: undefined })
           }}
+          title={t('editor:properties.label')}
         >
-          <SheetContent title={t('editor:properties.label')}>
-            <PropertiesPanel />
-          </SheetContent>
+          <PropertiesPanel />
         </Sheet>
       )}
       {draft?.versions}

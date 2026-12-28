@@ -10,7 +10,7 @@ import {
   writtenSymbol,
   type ChordQuality,
 } from '@piano/music'
-import { Button, Choice, Group, Picker, Row, Sheet, SheetContent } from '@piano/ui'
+import { Button, Choice, Group, Picker, Row, Sheet } from '@piano/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
 import { NEXT_WAYS, nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
@@ -54,102 +54,102 @@ export function NextChordSheet({
     onOpenChange(next)
   }
   return (
-    <Sheet laptop="popover" width="w-100" open={open} onOpenChange={close}>
-      <SheetContent
-        title={all ? t('chords.next.all') : heading}
-        {...(all ? { back: { label: heading, onClick: () => setAll(false) } } : {})}
-      >
-        {all ? (
-          <Picker<ChordQuality>
-            look="open"
-            label={t('chords.next.all')}
-            value={null}
-            groups={types}
-            onChange={(quality) => {
-              setAll(false)
-              onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
-            }}
+    <Sheet
+      laptop="popover"
+      width="w-100"
+      open={open}
+      onOpenChange={close}
+      title={all ? t('chords.next.all') : heading}
+      {...(all ? { back: { label: heading, onClick: () => setAll(false) } } : {})}
+    >
+      {all ? (
+        <Picker<ChordQuality>
+          look="open"
+          label={t('chords.next.all')}
+          value={null}
+          groups={types}
+          onChange={(quality) => {
+            setAll(false)
+            onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
+          }}
+        />
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Choice
+            label={t('chords.next.title')}
+            value={way}
+            options={NEXT_WAYS.map((each) => ({
+              value: each,
+              label: t(`chords.next.ways.${each}`),
+            }))}
+            onChange={setWay}
           />
-        ) : (
-          <div className="flex flex-col gap-3">
-            <Choice
-              label={t('chords.next.title')}
-              value={way}
-              options={NEXT_WAYS.map((each) => ({
-                value: each,
-                label: t(`chords.next.ways.${each}`),
-              }))}
-              onChange={setWay}
-            />
-            <p className="ms-1 text-sm font-semibold text-muted-foreground">
-              {way === 'diatonic'
-                ? t('chords.next.inKey', { key })
-                : way === 'borrowed'
-                  ? t('chords.next.borrowedFrom', { key: parallel })
-                  : t('chords.next.from', { chord: chosen })}
-            </p>
-            {offered.length === 0 ? (
-              <div className="flex min-h-58 landscape-phone:min-h-30 flex-col items-center justify-center gap-3 text-center">
-                <p className="text-sm text-muted-foreground">
-                  {way === 'diatonic'
-                    ? t('chords.next.allInKey', { key })
-                    : way === 'borrowed'
-                      ? t('chords.next.allBorrowed', { key: parallel })
-                      : t('chords.next.allMoves')}
-                </p>
-                <Button
-                  tone="quiet"
-                  onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
-                >
-                  {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}
-                </Button>
-              </div>
-            ) : (
-              <div
-                role="group"
-                aria-label={t('chords.next.title')}
-                className="grid min-h-58 auto-rows-[4.5rem] grid-cols-2 content-start gap-2 landscape-phone:min-h-0 landscape-phone:auto-rows-[3.5rem] landscape-phone:grid-cols-4"
+          <p className="ms-1 text-sm font-semibold text-muted-foreground">
+            {way === 'diatonic'
+              ? t('chords.next.inKey', { key })
+              : way === 'borrowed'
+                ? t('chords.next.borrowedFrom', { key: parallel })
+                : t('chords.next.from', { chord: chosen })}
+          </p>
+          {offered.length === 0 ? (
+            <div className="flex min-h-58 landscape-phone:min-h-30 flex-col items-center justify-center gap-3 text-center">
+              <p className="text-sm text-muted-foreground">
+                {way === 'diatonic'
+                  ? t('chords.next.allInKey', { key })
+                  : way === 'borrowed'
+                    ? t('chords.next.allBorrowed', { key: parallel })
+                    : t('chords.next.allMoves')}
+              </p>
+              <Button
+                tone="quiet"
+                onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
               >
-                {offered.map((each) => {
-                  const symbol = symbolOf(each.step)
-                  return (
-                    <Button
-                      key={symbol}
-                      tone="outline"
-                      label={t(changing ? 'chords.next.changeTo' : 'chords.next.addThis', {
-                        chord: symbol,
-                        what: what(each),
-                      })}
-                      onClick={() => onPick(each.step)}
-                      className="h-full flex-col gap-0"
+                {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}
+              </Button>
+            </div>
+          ) : (
+            <div
+              role="group"
+              aria-label={t('chords.next.title')}
+              className="grid min-h-58 auto-rows-[4.5rem] grid-cols-2 content-start gap-2 landscape-phone:min-h-0 landscape-phone:auto-rows-[3.5rem] landscape-phone:grid-cols-4"
+            >
+              {offered.map((each) => {
+                const symbol = symbolOf(each.step)
+                return (
+                  <Button
+                    key={symbol}
+                    tone="outline"
+                    label={t(changing ? 'chords.next.changeTo' : 'chords.next.addThis', {
+                      chord: symbol,
+                      what: what(each),
+                    })}
+                    onClick={() => onPick(each.step)}
+                    className="h-full flex-col gap-0"
+                  >
+                    <span
+                      className={`font-semibold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
                     >
-                      <span
-                        className={`font-semibold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
-                      >
-                        {symbol}
-                      </span>
-                      <span className="text-sm font-normal text-muted-foreground">
-                        {what(each)}
-                      </span>
-                    </Button>
-                  )
-                })}
-              </div>
-            )}
-            <Group>
-              <Row title={t('chords.next.all')} opens onClick={() => setAll(true)} />
-              {changing && steps.length > 1 ? (
-                <Row
-                  tone="destructive"
-                  icon={Trash2}
-                  title={t('chords.next.remove', { chord: symbolOf(changing) })}
-                  onClick={onRemove}
-                />
-              ) : null}
-            </Group>
-          </div>
-        )}
-      </SheetContent>
+                      {symbol}
+                    </span>
+                    <span className="text-sm font-normal text-muted-foreground">{what(each)}</span>
+                  </Button>
+                )
+              })}
+            </div>
+          )}
+          <Group>
+            <Row title={t('chords.next.all')} opens onClick={() => setAll(true)} />
+            {changing && steps.length > 1 ? (
+              <Row
+                tone="destructive"
+                icon={Trash2}
+                title={t('chords.next.remove', { chord: symbolOf(changing) })}
+                onClick={onRemove}
+              />
+            ) : null}
+          </Group>
+        </div>
+      )}
     </Sheet>
   )
 }

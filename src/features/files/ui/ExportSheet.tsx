@@ -12,7 +12,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, type LayoutRef, type Piece } from '@/entities/piece'
-import { type Paint, Row, Sheet, SheetContent } from '@piano/ui'
+import { type Paint, Row, Sheet } from '@piano/ui'
 import { useSongExport, type ExportLayout } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
 import {
@@ -168,13 +168,16 @@ export function ExportSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('songs')
+  const shown = useHeldWhile(subject === null, subject)
   return (
-    <Sheet laptop="popover" open={subject !== null} onOpenChange={onOpenChange}>
-      {subject !== null ? (
-        <SheetContent title={t('export.title')} description={subject}>
-          <ExportRows files={files} onDone={() => onOpenChange(false)} />
-        </SheetContent>
-      ) : null}
+    <Sheet
+      laptop="popover"
+      open={subject !== null}
+      onOpenChange={onOpenChange}
+      title={t('export.title')}
+      description={shown}
+    >
+      <ExportRows files={files} onDone={() => onOpenChange(false)} />
     </Sheet>
   )
 }

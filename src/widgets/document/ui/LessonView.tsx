@@ -20,7 +20,7 @@ import { Glossed, glossedTexts } from './glossary-words-context'
 import { StyledBlock } from './LessonBlock'
 import { RichText } from './RichText'
 import { QuestionBlock } from './QuestionBlock'
-import { Button, Row, Sheet, SheetContent, SheetTrigger, Toolbar } from '@piano/ui'
+import { Button, Row, Sheet, Toolbar } from '@piano/ui'
 
 const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
   localText(lesson.sections[at]?.heading ?? lesson.title, locale) || localText(lesson.title, locale)
@@ -106,23 +106,27 @@ function LessonBar({
   const of = lesson.sections.length
   return (
     <Toolbar at="page" label={t('lessonBar')}>
-      <Sheet laptop="popover" side="bottom" width="w-130" open={open} onOpenChange={setOpen}>
-        <SheetTrigger
-          render={
-            <Button
-              label={`${t('sectionOf', { at: at + 1, of })}. ${sectionName(lesson, at, locale)}`}
-              icon={<>{`${at + 1}/${of}`}</>}
-              aria-haspopup="dialog"
-            >
-              {sectionName(lesson, at, locale)}
-            </Button>
-          }
-        />
-        <SheetContent title={t('contents')} footer={<UpRow up={up} onGo={() => setOpen(false)} />}>
-          <nav aria-label={t('contents')}>
-            <SectionLinks lesson={lesson} reading={sectionId(at)} onGo={() => setOpen(false)} />
-          </nav>
-        </SheetContent>
+      <Sheet
+        laptop="popover"
+        side="bottom"
+        width="w-130"
+        open={open}
+        onOpenChange={setOpen}
+        title={t('contents')}
+        footer={<UpRow up={up} onGo={() => setOpen(false)} />}
+        button={
+          <Button
+            label={`${t('sectionOf', { at: at + 1, of })}. ${sectionName(lesson, at, locale)}`}
+            icon={<>{`${at + 1}/${of}`}</>}
+            aria-haspopup="dialog"
+          >
+            {sectionName(lesson, at, locale)}
+          </Button>
+        }
+      >
+        <nav aria-label={t('contents')}>
+          <SectionLinks lesson={lesson} reading={sectionId(at)} onGo={() => setOpen(false)} />
+        </nav>
       </Sheet>
       <Button
         tone="primary"

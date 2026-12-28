@@ -1,16 +1,7 @@
+import { Settings } from 'lucide-react'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Group,
-  RailPanel,
-  Row,
-  Sheet,
-  SheetContent,
-  Button,
-  useInRail,
-  useWayBack,
-} from '@piano/ui'
-import { SetupTrigger } from './SetupTrigger'
+import { Group, RailPanel, Row, Sheet, Button, useInRail, useWayBack } from '@piano/ui'
 import { SettingsPanelContext, useSettingsExtras } from './setup-extras'
 
 interface InnerPage {
@@ -69,35 +60,35 @@ export function PlayerSettingsSheet({
         setOpen(next)
         if (!next) onPage('main')
       }}
+      title={title}
+      back={back}
+      button={<Button tone="ghost" icon={Settings} label={t('settingsPage.open')} />}
     >
-      <SetupTrigger />
-      <SheetContent title={title} back={back}>
-        {page === 'main' ? (
-          <div className="flex flex-col gap-5">
-            {head}
-            {children}
-            {pages.length > 0 ? (
-              <Group>
-                {pages.map(({ id, label, icon, value }) => (
-                  <Row
-                    key={id}
-                    title={label}
-                    value={value}
-                    icon={icon}
-                    paint="grass"
-                    opens
-                    onClick={() => onPage(id)}
-                  />
-                ))}
-              </Group>
-            ) : null}
-          </div>
-        ) : extra ? (
-          extra.content
-        ) : (
-          inner?.content
-        )}
-      </SheetContent>
+      {page === 'main' ? (
+        <div className="flex flex-col gap-5">
+          {head}
+          {children}
+          {pages.length > 0 ? (
+            <Group>
+              {pages.map(({ id, label, icon, value }) => (
+                <Row
+                  key={id}
+                  title={label}
+                  value={value}
+                  icon={icon}
+                  paint="grass"
+                  opens
+                  onClick={() => onPage(id)}
+                />
+              ))}
+            </Group>
+          ) : null}
+        </div>
+      ) : extra ? (
+        extra.content
+      ) : (
+        inner?.content
+      )}
     </Sheet>
   )
 }

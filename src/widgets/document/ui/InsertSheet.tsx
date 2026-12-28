@@ -11,7 +11,6 @@ import {
   Row,
   SearchBox,
   Sheet,
-  SheetContent,
   type MenuAction,
   StatusMessage,
 } from '@piano/ui'
@@ -53,44 +52,39 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
           setOpen(next)
           if (!next) setQuery('')
         }}
+        title={t('edit.doc.insert')}
+        {...(laptop ? { initialFocus: () => search.current?.querySelector('input') ?? true } : {})}
       >
-        <SheetContent
-          title={t('edit.doc.insert')}
-          {...(laptop
-            ? { initialFocus: () => search.current?.querySelector('input') ?? true }
-            : {})}
-        >
-          <div className="flex flex-col gap-4">
-            <div ref={search}>
-              <SearchBox label={t('edit.doc.insertSearch')} value={query} onChange={setQuery} />
-            </div>
-            <ReservedHeight held={query.trim() !== ''} className="flex flex-col gap-4">
-              {groups.length === 0 ? (
-                <StatusMessage
-                  kind="no-match"
-                  title={t('edit.doc.noInsert', { query: query.trim() })}
-                />
-              ) : (
-                groups.map((group) => (
-                  <Group key={group.name} tag="h3" title={group.name}>
-                    {group.actions.map((action) => (
-                      <Row
-                        key={action.key}
-                        icon={action.icon ?? Plus}
-                        title={action.label}
-                        onClick={() => {
-                          setOpen(false)
-                          setQuery('')
-                          action.onSelect()
-                        }}
-                      />
-                    ))}
-                  </Group>
-                ))
-              )}
-            </ReservedHeight>
+        <div className="flex flex-col gap-4">
+          <div ref={search}>
+            <SearchBox label={t('edit.doc.insertSearch')} value={query} onChange={setQuery} />
           </div>
-        </SheetContent>
+          <ReservedHeight held={query.trim() !== ''} className="flex flex-col gap-4">
+            {groups.length === 0 ? (
+              <StatusMessage
+                kind="no-match"
+                title={t('edit.doc.noInsert', { query: query.trim() })}
+              />
+            ) : (
+              groups.map((group) => (
+                <Group key={group.name} tag="h3" title={group.name}>
+                  {group.actions.map((action) => (
+                    <Row
+                      key={action.key}
+                      icon={action.icon ?? Plus}
+                      title={action.label}
+                      onClick={() => {
+                        setOpen(false)
+                        setQuery('')
+                        action.onSelect()
+                      }}
+                    />
+                  ))}
+                </Group>
+              ))
+            )}
+          </ReservedHeight>
+        </div>
       </Sheet>
     </>
   )

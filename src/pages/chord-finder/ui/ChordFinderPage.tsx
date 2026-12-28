@@ -1,13 +1,4 @@
-import {
-  Button,
-  Group,
-  PlayButton,
-  Row,
-  ScreenHeader,
-  Sheet,
-  SheetContent,
-  Toolbar,
-} from '@piano/ui'
+import { Button, Group, PlayButton, Row, ScreenHeader, Sheet, Toolbar } from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { MusicPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -189,16 +180,22 @@ export function ChordFinderPage() {
         ) : null}
       </div>
       {reading ? (
-        <Sheet laptop="popover" open={keysOpen} onOpenChange={setKeysOpen}>
-          <SheetContent title={t('practice:chordFinder.inKeys')}>
-            <ChordKeys found={reading} />
-          </SheetContent>
+        <Sheet
+          laptop="popover"
+          open={keysOpen}
+          onOpenChange={setKeysOpen}
+          title={t('practice:chordFinder.inKeys')}
+        >
+          <ChordKeys found={reading} />
         </Sheet>
       ) : null}
-      <Sheet laptop="popover" open={scalesOpen} onOpenChange={setScalesOpen}>
-        <SheetContent title={t('practice:chordFinder.inScales')}>
-          <FinderScales scales={scales} />
-        </SheetContent>
+      <Sheet
+        laptop="popover"
+        open={scalesOpen}
+        onOpenChange={setScalesOpen}
+        title={t('practice:chordFinder.inScales')}
+      >
+        <FinderScales scales={scales} />
       </Sheet>
       {keys.length > 0 ? (
         <Toolbar at="page" label={t('practice:pages.chordFinder')}>

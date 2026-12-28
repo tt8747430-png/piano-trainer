@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText } from '@/shared/i18n'
 import { useCoursesRepository, useEditableCourses } from '@/entities/course'
-import { Group, Row, Sheet, SheetContent } from '@piano/ui'
+import { Group, Row, Sheet } from '@piano/ui'
 
 export function InCoursesRow({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation('learn')
@@ -26,23 +26,21 @@ export function InCoursesRow({ lessonId }: { lessonId: string }) {
         opens
         onClick={() => setOpen(true)}
       />
-      <Sheet laptop="popover" open={open} onOpenChange={setOpen}>
-        <SheetContent title={t('personal.inCourses')}>
-          <Group list label={t('personal.inCourses')}>
-            {courses.map((course) => (
-              <li key={course.id}>
-                <Row
-                  as="check"
-                  title={localText(course.title, locale)}
-                  checked={holds(course.lessons, lessonId)}
-                  onCheckedChange={(inIt) =>
-                    repository.editing(course.id)?.holdLesson(course.id, lessonId, inIt)
-                  }
-                />
-              </li>
-            ))}
-          </Group>
-        </SheetContent>
+      <Sheet laptop="popover" open={open} onOpenChange={setOpen} title={t('personal.inCourses')}>
+        <Group list label={t('personal.inCourses')}>
+          {courses.map((course) => (
+            <li key={course.id}>
+              <Row
+                as="check"
+                title={localText(course.title, locale)}
+                checked={holds(course.lessons, lessonId)}
+                onCheckedChange={(inIt) =>
+                  repository.editing(course.id)?.holdLesson(course.id, lessonId, inIt)
+                }
+              />
+            </li>
+          ))}
+        </Group>
       </Sheet>
     </>
   )

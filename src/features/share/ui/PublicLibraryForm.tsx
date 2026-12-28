@@ -23,7 +23,6 @@ import {
   Row,
   say,
   Sheet,
-  SheetContent,
   Checkbox,
   Button,
   Field,
@@ -314,22 +313,25 @@ function PublishForm({
           onClick={() => setLicences(true)}
         />
       </Group>
-      <Sheet laptop="popover" open={licences} onOpenChange={setLicences}>
-        <SheetContent title={t('public.licence')}>
-          <Choice
-            look="rows"
-            label={t('public.licence')}
-            value={face.licence}
-            options={PUBLIC_LICENCES.map((value) => ({
-              value,
-              label: t(`public.licences.${value}`),
-            }))}
-            onChange={(licence) => {
-              set({ licence })
-              setLicences(false)
-            }}
-          />
-        </SheetContent>
+      <Sheet
+        laptop="popover"
+        open={licences}
+        onOpenChange={setLicences}
+        title={t('public.licence')}
+      >
+        <Choice
+          look="rows"
+          label={t('public.licence')}
+          value={face.licence}
+          options={PUBLIC_LICENCES.map((value) => ({
+            value,
+            label: t(`public.licences.${value}`),
+          }))}
+          onChange={(licence) => {
+            set({ licence })
+            setLicences(false)
+          }}
+        />
       </Sheet>
     </div>
   )

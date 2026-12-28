@@ -28,7 +28,6 @@ import {
   Picker,
   Row,
   Sheet,
-  SheetContent,
   Stepper,
   Toolbar,
   Button,
@@ -265,23 +264,27 @@ export function RunView({
               }))}
             />
           </Toolbar>
-          <Sheet laptop="popover" side="bottom" open={tempoOpen} onOpenChange={setTempoOpen}>
-            <SheetContent title={t('practice:scales.tempo')}>
-              <div className="flex justify-center">
-                <Stepper
-                  label={t('practice:scales.tempo')}
-                  wide
-                  value={scale.tempo}
-                  min={TEMPO_STEPS.min}
-                  max={TEMPO_STEPS.max}
-                  step={4}
-                  format={(tempo) => t('music:bpm', { tempo })}
-                  decrease={t('practice:exercisePage.slower')}
-                  increase={t('practice:exercisePage.faster')}
-                  onChange={(tempo) => onChange({ tempo })}
-                />
-              </div>
-            </SheetContent>
+          <Sheet
+            laptop="popover"
+            side="bottom"
+            open={tempoOpen}
+            onOpenChange={setTempoOpen}
+            title={t('practice:scales.tempo')}
+          >
+            <div className="flex justify-center">
+              <Stepper
+                label={t('practice:scales.tempo')}
+                wide
+                value={scale.tempo}
+                min={TEMPO_STEPS.min}
+                max={TEMPO_STEPS.max}
+                step={4}
+                format={(tempo) => t('music:bpm', { tempo })}
+                decrease={t('practice:exercisePage.slower')}
+                increase={t('practice:exercisePage.faster')}
+                onChange={(tempo) => onChange({ tempo })}
+              />
+            </div>
           </Sheet>
         </>
       }
