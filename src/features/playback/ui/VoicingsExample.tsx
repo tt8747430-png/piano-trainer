@@ -14,9 +14,8 @@ import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
 import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
-import { staffLines } from '../model/staff-lines'
-import { TappableLines } from './TappableLines'
-import { ROW_TEMPO } from '../model/example-sounds'
+import { WrittenMusic } from './WrittenMusic'
+import { ROW_TEMPO, STAFF_TEMPO } from '../model/example-sounds'
 
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
 
@@ -79,10 +78,7 @@ export function VoicingsExample({
   const { t } = useTranslation('music')
   const playback = usePlayback<number | 'row'>()
   const keys = useMemo(() => voicings.map(({ hands }) => voicingKeys(hands)), [voicings])
-  const lines = useMemo(
-    () => staffLines(voicings, (shown) => voicingsMusic(shown, musicKey)),
-    [voicings, musicKey],
-  )
+  const music = useMemo(() => voicingsMusic(voicings, musicKey), [voicings, musicKey])
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
     const voicing = voicings[place]
     if (!voicing) return NO_KEYS
@@ -138,15 +134,14 @@ export function VoicingsExample({
         ))}
       </ul>
       <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1 lg:flex-initial">
-          <TappableLines
-            lines={lines}
-            voices={satb ? VOICES : undefined}
-            shownAt={shownAt}
-            onShow={onShow}
-          />
-        </div>
         <PlayButton label={t('play')} playing={playback.playing === 'row'} onPlay={playRow} />
+        <WrittenMusic
+          music={music}
+          tempo={STAFF_TEMPO}
+          voices={satb ? VOICES : undefined}
+          keysAt={(bar) => shownAt(bar)}
+          onShow={onShow}
+        />
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
-import { useRepertoire, type Entry, type PieceId, incipitOf } from '@/entities/piece'
+import { useRepertoire, type Piece, type PieceId, incipitOf, isPiece } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
 import { cn, useSortableItem, isOneOf } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
@@ -12,12 +12,12 @@ import type { LibraryPage } from '../model/use-library-page'
 
 const isCoverPaint = isOneOf(COVER_PAINTS)
 
-function useFirstSongs(ids: readonly PieceId[]): Entry[] {
+function useFirstSongs(ids: readonly PieceId[]): Piece[] {
   const repertoire = useRepertoire()
   return ids
     .flatMap((id) => {
       const entry = repertoire.entry(id)
-      return entry && entry.kind !== 'listing' ? [entry] : []
+      return entry && isPiece(entry) ? [entry] : []
     })
     .slice(0, 4)
 }
@@ -122,7 +122,7 @@ export function Playlists({
       {shared.map((playlist) => {
         const songs = readSharedEntries(playlist.songs).flatMap((entry) => {
           const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-          return found && found.kind !== 'listing' ? [found] : []
+          return found && isPiece(found) ? [found] : []
         })
         return (
           <li key={playlist.id} className="min-w-0">

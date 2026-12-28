@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
+  asChartPiece,
   entryTitles,
   hasEditableOriginal,
   isDegreePiece,
@@ -18,7 +19,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
 import { FavouriteButton, Button } from '@piano/ui'
-import { PieceFirstPage } from '@/widgets/score-view'
+import { SongPreview } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
 import { PieceByline } from './PieceByline'
@@ -72,7 +73,13 @@ export function PieceView({ piece }: { piece: Piece }) {
           aria-label={t('piece:song')}
           className="flex min-w-0 flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8"
         >
-          <PieceFirstPage piece={piece} />
+          <SongPreview
+            shows="opening"
+            song={{
+              title: entryTitles(piece, locale).primary,
+              music: isDegreePiece(piece) ? asChartPiece(piece) : piece,
+            }}
+          />
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">

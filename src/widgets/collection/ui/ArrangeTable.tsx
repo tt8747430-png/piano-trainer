@@ -76,7 +76,7 @@ export function ArrangedRow({
     >
       <th scope="row" className={cn(CELL, 'font-normal')}>
         <div className="flex min-h-11 min-w-0 items-center gap-3">
-          <ItemPicture picture={item.picture} size="table" />
+          <ItemPicture picture={item.picture} size="row" />
           <span className="line-clamp-2 min-w-0 text-sm/[1.3] font-semibold wrap-break-word text-foreground">
             {unbroken(item.name)}
           </span>

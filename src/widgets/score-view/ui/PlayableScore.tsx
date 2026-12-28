@@ -5,7 +5,7 @@ import {
   ScorePaper,
   type VerdictMark,
 } from '@piano/ui/music'
-import { use, useMemo, useRef, useState, type ReactNode } from 'react'
+import { use, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
@@ -67,6 +67,7 @@ export function PlayableScore({
   cursor = true,
   loop,
   washed,
+  systems,
   playing = false,
   fingers,
   names,
@@ -101,6 +102,7 @@ export function PlayableScore({
   cursor?: boolean
   loop: BarRange | null
   washed?: readonly number[] | undefined
+  systems?: number | undefined
   playing?: boolean
   fingers: boolean
   names: boolean
@@ -132,32 +134,24 @@ export function PlayableScore({
     const from = extend ? (anchor.current ?? loop?.first ?? group?.bar ?? at) : at
     onLoopChange({ first: Math.min(from, at), last: Math.max(from, at) })
   })
-  const [picked, setPicked] = useState<{ readonly picked: Picked; readonly group: number } | null>(
-    null,
-  )
   const onPick = useLatestCallback((next: Picked) => {
     const at = groupOfTick(performance, next.tick)
     if (at === null) return
     anchor.current = null
     if (loop && !keepsLoop(loop, performance.beatGroups[at]?.bar)) onLoopChange(null)
     onJump(at)
-    setPicked({ picked: next, group: at })
     onStaff?.(next.staff)
   })
   const jump = useLatestCallback(onJump)
   const loopChange = useLatestCallback(onLoopChange)
-  const here = picked?.group === current ? picked.picked : null
   const selected = useMemo(() => {
     const first = loop ? performance.bars[loop.first] : undefined
-    if (loop && first)
-      return {
-        from: first.startTick,
-        to: performance.bars[loop.last + 1]?.startTick ?? performance.totalTicks,
-      }
-    return here
-      ? { staff: here.staff, from: here.tick, to: here.tick + 1, midi: here.midi }
-      : undefined
-  }, [loop, performance, here])
+    if (!loop || !first) return undefined
+    return {
+      from: first.startTick,
+      to: performance.bars[loop.last + 1]?.startTick ?? performance.totalTicks,
+    }
+  }, [loop, performance])
   const playheadShown = cursor && (playing || current > 0)
   const heads = useMemo(
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),
@@ -189,6 +183,7 @@ export function PlayableScore({
           playing={playing}
           loop={loop}
           washed={washed}
+          systems={systems}
           fingers={fingers}
           names={names}
           positions={positions}

@@ -40,19 +40,16 @@ interface ShelfRow extends ShelfItem {
   readonly name: string
 }
 
-function SongPicture({ id, table }: { id: Entry['id']; table: boolean }) {
+function SongPicture({ id }: { id: Entry['id'] }) {
   const song = useRepertoire().entry(id)
-  return song ? <PieceCover entry={song} size={table ? 'table' : 'row'} /> : null
+  return song ? <PieceCover entry={song} size="row" /> : null
 }
 
-function ShelfPicture({ entry, table = false }: { entry: ShelvedEntry; table?: boolean }) {
+function ShelfPicture({ entry }: { entry: ShelvedEntry }) {
   return entry.kind === 'playlist' ? (
-    <ItemPicture
-      picture={{ kind: 'pages', paint: entry.playlist.look.paint }}
-      size={table ? 'table' : 'row'}
-    />
+    <ItemPicture picture={{ kind: 'pages', paint: entry.playlist.look.paint }} size="row" />
   ) : (
-    <SongPicture id={entry.id} table={table} />
+    <SongPicture id={entry.id} />
   )
 }
 
@@ -112,7 +109,7 @@ function ShelfTable({
           label: t('table.title'),
           cell: ({ entry, name }) => (
             <>
-              <ShelfPicture entry={entry} table />
+              <ShelfPicture entry={entry} />
               <span className="truncate text-sm font-semibold">{name}</span>
             </>
           ),

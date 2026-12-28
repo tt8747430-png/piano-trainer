@@ -62,7 +62,7 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
           className="h-auto min-h-11 max-w-full gap-3 px-2"
           label={t('learn:personal.coverIs', { cover: value })}
         >
-          <ItemPicture picture={{ kind: 'pages', paint: course.look.paint }} size="small" />
+          <ItemPicture picture={{ kind: 'pages', paint: course.look.paint }} size="row" />
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </Button>

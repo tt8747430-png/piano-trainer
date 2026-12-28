@@ -1,7 +1,7 @@
 import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordsMusic, ROW_TEMPO, staffLines, TappableLines } from '@/features/playback'
+import { chordsMusic, ROW_TEMPO, STAFF_TEMPO, WrittenMusic } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
@@ -25,18 +25,17 @@ export function ChordExamples({
     () => symbols.map((symbol) => (melody ? placeUnder(symbol, melody) : placeExample(symbol))),
     [symbols, melody],
   )
-  const lines = useMemo(() => {
+  const music = useMemo(() => {
     if (symbols.length > ON_A_STAFF) return null
-    return staffLines(
+    return chordsMusic(
       symbols.map((symbol, place) => ({
         chord: parseChordSymbol(symbol),
         symbol,
         keys: examples[place]?.keys ?? [],
       })),
-      (shown) => chordsMusic(shown),
     )
   }, [symbols, examples])
-  if (lines) {
+  if (music) {
     const keys = examples.map((example) => example.keys)
     return (
       <div className="flex items-center gap-3">
@@ -48,9 +47,12 @@ export function ChordExamples({
             playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
           }}
         />
-        <div className="min-w-0 flex-1 lg:flex-initial">
-          <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
-        </div>
+        <WrittenMusic
+          music={music}
+          tempo={STAFF_TEMPO}
+          keysAt={(bar) => examples[bar]}
+          onShow={onShow}
+        />
       </div>
     )
   }

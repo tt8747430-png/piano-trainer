@@ -25,22 +25,18 @@ export function Songs() {
   return (
     <>
       <Specimen name="PieceCover">
-        <Show>
-          <PieceCover entry={ENTRY} size="page" label={t('words.ode')} className="w-32" />
-        </Show>
         <Show title={t('shows.sizes')}>
-          <PieceCover entry={ENTRY} size="table" />
           <PieceCover entry={ENTRY} size="row" />
           <PieceCover entry={ENTRY} size="card" />
-          <PieceCover entry={ENTRY} size="head" />
-        </Show>
-        <Show title={t('shows.shelf')}>
-          <PieceCover entry={ENTRY} size="shelf" className="w-33" />
+          <PieceCover entry={ENTRY} size="wide" className="w-64" />
         </Show>
       </Specimen>
       <Specimen name="SongPreview">
         <Show wide>
           <SongPreview song={{ title: t('words.ode'), music: MUSIC }} />
+        </Show>
+        <Show title={t('shows.songOpening')} wide>
+          <SongPreview shows="opening" song={{ title: t('words.ode'), music: MUSIC }} />
         </Show>
       </Specimen>
       <Specimen name="SongChartView">

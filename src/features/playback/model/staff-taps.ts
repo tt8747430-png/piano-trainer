@@ -1,5 +1,5 @@
 import { TICKS_PER_BEAT, type Tick, type NoteSpeller } from '@piano/music'
-import type { StaffId, TimedMusic } from '@piano/music/notation'
+import type { TimedMusic } from '@piano/music/notation'
 
 interface NoteColumn {
   readonly tick: Tick
@@ -50,6 +50,3 @@ export function onsetsOf(
   const perTick = 60 / (tempo * TICKS_PER_BEAT)
   return { ticks, seconds: ticks.map((tick) => tick * perTick) }
 }
-
-export const staffAt = (music: TimedMusic, tick: Tick): StaffId =>
-  music.notes.some((n) => n.startTick === tick && n.hand === 'rh') ? 'treble' : 'bass'

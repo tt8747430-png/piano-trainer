@@ -77,16 +77,19 @@ export { chordShown, firstChordShown, scaleShown, voicingShown } from './model/m
 export { useShownKeys } from './model/use-shown-keys'
 export { intervalExample, writesInterval } from './model/interval-example'
 export { IntervalCard } from './ui/IntervalCard'
-export { NotesExample } from './ui/NotesExample'
 export { progressionRow, symbolsRow, type RowChord } from './model/chord-row'
 export { scaleExample } from './model/scale-example'
 export {
   intervalHeard,
   leadLine,
+  LINE_TEMPO,
   lineSounds,
   ROW_TEMPO,
   rowSounds,
+  RUN_TEMPO,
   scaleSounds,
+  STAFF_TEMPO,
+  writtenLine,
 } from './model/example-sounds'
 export {
   PlayableProgression,
@@ -99,10 +102,8 @@ export { ScaleExample } from './ui/ScaleExample'
 export { VoicingsExample } from './ui/VoicingsExample'
 export { ScaleChordGrid } from './ui/ScaleChordGrid'
 export { voicedUnder } from './model/under-melody'
-export { TappableStaff } from './ui/TappableStaff'
 export { chordsMusic } from './model/chords-music'
-export { staffLines } from './model/staff-lines'
-export { TappableLines } from './ui/TappableLines'
+export { WrittenMusic } from './ui/WrittenMusic'
 export { useFoldKeys, type KeysScreen } from './model/use-fold-keys'
 export { useLaptopKeysPx } from './ui/use-laptop-keys-px'
 export { TypingSwitch } from './ui/TypingSwitch'

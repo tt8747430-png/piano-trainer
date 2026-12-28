@@ -19,7 +19,9 @@ import {
   Piano,
   useShownKeys,
   PROGRESSION,
+  ROW_TEMPO,
   usePatternSample,
+  WrittenMusic,
   PianoButton,
 } from '@/features/playback'
 import { EntryRow } from '@/widgets/collection'
@@ -36,7 +38,7 @@ import {
   FavouriteButton,
   Button,
 } from '@piano/ui'
-import { PatternBar, PatternStaff } from '@/widgets/score-view'
+import { PatternBar } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'
 import { ProgressionPractice } from '@/widgets/progression'
@@ -178,7 +180,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           </div>
           {more.said}
           <section className="flex flex-col gap-3">
-            <PatternStaff sample={sample} />
+            <WrittenMusic size="subject" music={sample.music} tempo={ROW_TEMPO} />
             <p className="mx-1 max-w-[65ch] text-sm leading-[1.4] text-pretty text-muted-foreground">
               {localText(pattern.idea, locale)}
             </p>

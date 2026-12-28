@@ -14,7 +14,7 @@ export function CourseBanner({ course }: { course: Pick<Course, 'id' | 'look'> }
         PAINT[course.look.paint].full,
       )}
     >
-      <OpeningNotes opening={opening} spaces={26} withClef />
+      <OpeningNotes score={opening} shows="bars" />
     </div>
   )
 }

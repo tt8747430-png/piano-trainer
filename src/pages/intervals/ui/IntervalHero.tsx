@@ -1,46 +1,28 @@
-import { useElementSize, useLocale } from '@piano/ui/lib'
-import { LazyScoreView } from '@piano/ui/music'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { INTERVALS, spanInterval } from '@piano/music'
-import type { notate } from '@piano/music/notation'
+import type { TimedMusic } from '@piano/music/notation'
+import { WrittenMusic } from '@/features/playback'
 import { Group, PlayButton } from '@piano/ui'
 import { INVERSIONS, type RowInterval } from '../model/interval-rows'
 import { intervalSongs } from '../model/interval-songs'
 import { useIntervalName } from './use-interval-name'
 
-const STAFF_WIDTH = 343
-const CLEF_ROOM = 14
-const BELOW_TOP_LINE = 78
-const TOP_LINE_KEY = 77
-const ROOM_A_KEY = 35 / 12
-
-const roomAbove = (highest: number) => CLEF_ROOM + Math.max(0, highest - TOP_LINE_KEY) * ROOM_A_KEY
-
-function TopLine({ at, onAt }: { at: number; onAt: (at: number) => void }) {
-  useLayoutEffect(() => onAt(at), [at, onAt])
-  return null
-}
+const NOTE_TEMPO = 120
 
 export function IntervalHero({
   name,
-  score,
-  highest,
+  music,
   playing,
   onPlay,
 }: {
   name: RowInterval
-  score: ReturnType<typeof notate>
-  highest: number
+  music: TimedMusic
   playing: boolean
   onPlay: () => void
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
-  const staff = useRef<HTMLElement>(null)
-  const { width } = useElementSize(staff)
-  const [topLine, setTopLine] = useState<number>()
-  const above = roomAbove(highest)
   const said = useIntervalName()
   const { title } = said(name)
   const songs = intervalSongs(name)
@@ -79,22 +61,13 @@ export function IntervalHero({
       }
     >
       <figure className="flex flex-col gap-3">
-        <section
-          ref={staff}
-          aria-label={t('intervals.written')}
-          className="mx-auto flex min-h-0 w-full max-w-140 min-w-40 items-start justify-center"
-          style={{
-            aspectRatio: STAFF_WIDTH / (above + BELOW_TOP_LINE),
-            paddingTop:
-              topLine === undefined ? 0 : Math.max(0, (width / STAFF_WIDTH) * above - topLine),
-          }}
-        >
-          {width > 0 ? (
-            <LazyScoreView score={score} fill={width} scale={width / STAFF_WIDTH}>
-              {(layout) => <TopLine at={layout.staffTop} onAt={setTopLine} />}
-            </LazyScoreView>
-          ) : null}
-        </section>
+        <WrittenMusic
+          size="subject"
+          label={t('intervals.written')}
+          music={music}
+          tempo={NOTE_TEMPO}
+          shows="notes"
+        />
         <div className="flex items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
             {heard ? (

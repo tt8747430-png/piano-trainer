@@ -22,6 +22,7 @@ import { scaleExample } from './scale-example'
 
 export const ROW_TEMPO = 84
 export const LINE_TEMPO = 72
+export const STAFF_TEMPO = 120
 export const RUN_TEMPO = 96
 
 export interface WrittenLine {

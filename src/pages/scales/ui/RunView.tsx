@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleName } from '@/shared/i18n'
 import { selectScaleStaff, useSettings } from '@/entities/settings'
-import { Piano, ScaleChordGrid } from '@/features/playback'
+import { Piano, RUN_TEMPO, ScaleChordGrid, WrittenMusic } from '@/features/playback'
 import {
   characteristicDegree,
   COMPARED_SCALES,
@@ -16,7 +16,9 @@ import {
   keysAround,
   spellScale,
   HANDS,
+  type Hands,
 } from '@piano/music'
+import type { StaffId } from '@piano/music/notation'
 import { PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
@@ -39,11 +41,16 @@ import { RUN_OCTAVES, type ScaleView } from '../model/scale-view'
 import { KeyFifths } from './KeyFifths'
 import { ScaleExercises } from './ScaleExercises'
 import { ScaleLayout } from './ScaleLayout'
-import { ScaleSheet } from './ScaleSheet'
 
 const TEMPO_STEPS = { min: 40, max: 240 } as const
 
 const MOST_STARTS = 8
+
+const MUTED: Readonly<Record<Hands, StaffId | undefined>> = {
+  both: undefined,
+  rh: 'bass',
+  lh: 'treble',
+}
 
 export function RunView({
   scale,
@@ -126,7 +133,14 @@ export function RunView({
       heading={choice}
       music={
         <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
-          <ScaleSheet music={written} hands={hands} fingers />
+          <WrittenMusic
+            size="subject"
+            label={t('music:sheet.label')}
+            music={written}
+            tempo={RUN_TEMPO}
+            shows="fingers"
+            muted={MUTED[hands]}
+          />
           {standard ? null : (
             <p className="text-center text-sm text-muted-foreground">
               {t('practice:scales.noFingering')}

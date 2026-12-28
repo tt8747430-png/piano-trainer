@@ -57,6 +57,7 @@ export type { PlayerBarForm } from './player-bar-form'
 export {
   COVER_PAINTS,
   COVER_PICTURES,
+  coverPaint,
   isCoverPicture,
   type CoverLook,
   type CoverPicture,
@@ -72,8 +73,9 @@ export { PickerLayoutContext } from './pickers/picker-layout'
 export { type AnswerVerdict, STAFF_HEIGHT, StaffLines, AnswerNotehead } from './AnswerNotehead'
 export { ProgressionField } from './ProgressionField'
 export { RunSummary } from './RunSummary'
-export { OpeningNotes, type Opening } from './OpeningNotes'
-export { openingNotesOf } from './opening-notes-of'
+export { OpeningNotes } from './OpeningNotes'
+export { prepareOpening } from './opening-pictures'
+export { loadOpenings } from './score/load'
 export { ItemPicture, type ItemPictureOf, type ItemPictureSize } from './ItemPicture'
 export { COVER_PICTURE_ICONS } from './cover-pictures'
 export { CoverFields } from './CoverFields'

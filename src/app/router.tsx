@@ -115,8 +115,10 @@ const searchScreens = () =>
     'music',
     'account',
   ])
-const songsScreens = () =>
-  withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
+const songsScreens = () => {
+  void import('@piano/ui/music').then(({ loadOpenings }) => loadOpenings()).catch(() => undefined)
+  return withWords(import('./routes/songs-screens'), ['songs', 'piece', 'music', 'editor'])
+}
 const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
 const playerScreens = () =>
   withWords(import('./routes/player-screens'), ['player', 'music', 'piece', 'songs', 'editor'])
@@ -1184,7 +1186,9 @@ export function createAppRouter({
         const route = router.routesByPath[path]
         void router.loadRouteChunk(route)
       }
-      void songsScreens().then(({ readyMarks }) => readyMarks())
+      void songsScreens()
+        .then(({ readyCovers }) => readyCovers())
+        .catch(() => undefined)
       void preloadWords(READER_WORDS).catch(() => undefined)
     }, WARM_AFTER_MS)
   })

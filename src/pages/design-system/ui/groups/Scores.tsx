@@ -14,7 +14,6 @@ import {
   type CoverLook,
   ItemPicture,
   OpeningNotes,
-  type Opening,
   PatternRoll,
   type RollNote,
   RunResults,
@@ -40,33 +39,8 @@ const TILE = written(
   `{ kind: 'functions', chords: parseNumerals('${LINE}') ?? [], minor: false }`,
   parseNumerals,
 )
-const OPENING = [-2, 0, 2, 4, 1]
-const OPENINGS = [OPENING, [0, 1, 0, 1, 0], [4, 2, 0, -2, -4], [-3, 0, 2, 0, 3]]
 const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
 const LOOK: CoverLook = { picture: 'piano', paint: 'sky' }
-const TUNE: Opening = {
-  clef: 'treble',
-  onsets: [-6, -4, -2, 1, -2, -4].map((step, at) => ({
-    heads: [{ step, accidental: 0 }],
-    quarters: at < 4 ? 0.5 : 1,
-    bar: 0,
-    beam: Math.floor(at / 4),
-  })),
-}
-const SEVENTHS: Opening = {
-  clef: 'treble',
-  onsets: [-1, 0].map((third, bar) => ({
-    heads: [
-      { step: -6, accidental: 0 },
-      { step: -4, accidental: third === 0 ? 0 : -1 },
-      { step: -2, accidental: 0 },
-      { step: 0, accidental: third === 0 ? 0 : -1 },
-    ],
-    quarters: 4,
-    bar,
-    beam: 0,
-  })),
-}
 const RUN_CHORDS: RunShown['chords'] = [
   [
     { step: 0, accidental: 0 },
@@ -301,11 +275,8 @@ export function Scores() {
       </Specimen>
       <Specimen name="ItemPicture">
         <Show title={t('shows.picture')}>
-          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="small" />
-          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="table" />
           <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
           <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="card" />
-          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="head" />
         </Show>
         <Show title={t('shows.text')}>
           <ItemPicture picture={{ kind: 'word', text: '4/4', paint: 'sand' }} size="row" />
@@ -316,11 +287,8 @@ export function Scores() {
         <Show title={t('shows.pages')}>
           <ItemPicture picture={{ kind: 'pages', paint: 'grass' }} size="row" />
         </Show>
-        <Show title={t('shows.openingNotes')}>
-          <ItemPicture picture={{ kind: 'notes', steps: OPENING }} size="card" />
-        </Show>
         <Show title={t('shows.openingOnColour')}>
-          <ItemPicture picture={{ kind: 'opening', opening: TUNE, paint: 'yellow' }} size="card" />
+          <ItemPicture picture={{ kind: 'opening', opening: SCORE, paint: 'yellow' }} size="card" />
         </Show>
         <Show title={t('shows.wide')} wide>
           <div className="w-72">
@@ -335,7 +303,12 @@ export function Scores() {
         </Show>
         <Show title={t('shows.fourSongs')}>
           <ItemPicture
-            picture={{ kind: 'playlist', paint: 'sky', openings: OPENINGS, owner: t('words.song') }}
+            picture={{
+              kind: 'playlist',
+              paint: 'sky',
+              openings: [SCORE, SCORE, SCORE, SCORE],
+              owner: t('words.song'),
+            }}
             size="fill"
             className="w-24"
           />
@@ -350,22 +323,17 @@ export function Scores() {
       <Specimen name="OpeningNotes">
         <Show title={t('shows.openingTile')}>
           <span className="size-12 overflow-hidden rounded-control bg-tint-sky-solid text-ink">
-            <OpeningNotes opening={TUNE} spaces={9} />
+            <OpeningNotes score={SCORE} shows="notes" />
           </span>
         </Show>
         <Show title={t('shows.openingBanner')}>
           <span className="h-33 w-full overflow-hidden rounded-card bg-tint-orange-solid py-4 text-ink">
-            <OpeningNotes opening={TUNE} spaces={26} withClef />
-          </span>
-        </Show>
-        <Show title={t('shows.openingChords')}>
-          <span className="h-33 w-60 overflow-hidden rounded-card bg-tint-violet-solid py-4 text-ink">
-            <OpeningNotes opening={SEVENTHS} spaces={20} withClef />
+            <OpeningNotes score={SCORE} shows="bars" />
           </span>
         </Show>
         <Show title={t('shows.openingEmpty')}>
           <span className="size-12 overflow-hidden rounded-control bg-tint-green-solid text-ink">
-            <OpeningNotes opening={{ clef: 'treble', onsets: [] }} spaces={9} />
+            <OpeningNotes score={null} shows="notes" />
           </span>
         </Show>
       </Specimen>

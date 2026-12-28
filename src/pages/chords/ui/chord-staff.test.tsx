@@ -102,3 +102,37 @@ it.each([304, 319, 346])(
     await expect.poll(beyond).toBe(0)
   },
 )
+
+it.each([402, 1280])('keeps every chord name inside its own bar at %i wide', async (width) => {
+  await i18n.changeLanguage('en')
+  await page.viewport(width, 874)
+  const { placed, fingers } = viewChord({
+    root: noteParam(note('C', 1)),
+    ...qualityParams('maj7'),
+    voicing: 'close',
+    inversion: 0,
+    hands: 'both',
+  })
+  const symbols = ['C#m7b5/G#', 'C#maj7#11/G#', 'F#m7b5/C#', 'C']
+  await render(
+    <div style={{ width: width - 56 }}>
+      <ChordStaff
+        chords={symbols.map((symbol) => ({ placed, fingers, symbol }))}
+        at={1}
+        onPick={nothing}
+        onName={nothing}
+        onAdd={nothing}
+      />
+    </div>,
+  )
+  const names = page.getByRole('region').getByRole('button', { name: /^Change/ })
+  await expect.poll(() => names.elements().length, { timeout: 8000 }).toBe(symbols.length)
+  const beyond = () =>
+    Math.max(
+      ...names.elements().map((name) => {
+        const words = name.firstElementChild?.getBoundingClientRect().width ?? Infinity
+        return words - name.getBoundingClientRect().width
+      }),
+    )
+  await expect.poll(beyond).toBeLessThanOrEqual(0)
+})

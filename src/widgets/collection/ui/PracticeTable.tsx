@@ -23,7 +23,7 @@ export interface PracticeSorting {
 function ItemName({ item }: { item: LibraryItem }) {
   return (
     <>
-      <ItemPicture picture={item.picture} size="table" />
+      <ItemPicture picture={item.picture} size="row" />
       <span className="line-clamp-2 min-w-0 text-sm/[1.3] font-semibold wrap-break-word">
         {unbroken(item.name)}
       </span>
