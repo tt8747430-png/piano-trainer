@@ -168,7 +168,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [n-toolbar] Toolbar's page: the button is stretched over half the example and the divider stands at its top; every example of a bar drawn as the app draws it
-- [ ] [n-picker] MusicPicker when a note is picked: another drawing than the wheel with alternating black and white slices; the whole picker's look improved; the key's major and minor wheel is liked better, keep its idea
 - [ ] [n-stripes] Everywhere else black and white alternate as slices or stripes that are not piano keys: found and redrawn
 - [ ] [n-title] ScoreTitle: title and subtitle are two fields; is it only a Field with a text style? The same for ScoreCredits (agent D has both)
 - [ ] [n-rolls] PatternRoll and TakeRoll: one roll (agent D)
