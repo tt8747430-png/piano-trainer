@@ -9,16 +9,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: stopped
 - Area: `design-docs`
 - Item: [design-docs] a design system site at /docs/design-system
-- Reached: Rule saved in CLAUDE.md; mapping the move of src/shared/ui into packages/ui, with the music code as @piano/music
+- Reached: every part of packages/ui has its page; next: pages for the app's own blocks (navigation, player, score, editor), showing the real ones
 - Checklist: Put every component in the package
-- Steps: Map what the music parts depend on (0%); Move the music code into its own package (0%); Move the music parts into the kit (0%); Move the design site's own pieces (0%); Give each a page with switches (0%); Check, try in Chrome and push (0%)
+- Steps: Map what the music parts depend on (100%); Move the music code into its own package (100%); Move the music parts into the kit (100%); Move the design site's own pieces (100%); Give each a page with switches (92%); Check, try in Chrome and push (0%)
 
 ## The owner's asks, verbatim (open)
 
 - [ ] (owner, 2026-12-28; local session) "what about the widgets and all other components?" (Read as: [design-docs] after the shared music parts: reusable parts inside widgets, features and pages move into `packages/ui`; blocks that need accounts, saved songs or sound stay in their layer and still get a page on the site with the real component; one-screen parts stay with their screen. Counted 2026-12-28 after the move of `src/shared/ui`: 51 parts outside the package need nothing of the app and are used in two or more places: they move next. Asked again the same day: "arent all the tsx file to move to packages?" Answered: no, screens and app-tied blocks stay.)
 - [ ] (owner, 2026-12-28; local session) "does it also contain the compontents used for the design page. all teh components should be in the compononents package, save this" (Read as: a standing rule. Every reusable component moves into `packages/ui`: the music parts of `src/shared/ui` and the design site's own pieces, each with its page on the site.)
 - [ ] (owner, 2026-12-28; local session) "does this contain all the components of the app?" (Read as: [design-docs] it should. Answered: the kit is complete, but only 5 of the 126 shared music parts in `src/shared/ui` are shown. Next: add the reusable ones; parts of one screen stay out.)
-- [ ] (owner, 2026-12-28; local session) "and the code sections  doesnt seem to show the correct code" (Read as: [design-docs] the code under each example must be what one would really write.)
+- [ ] (owner, 2026-12-28; local session) "and the code sections doesnt seem to show the correct code" (Read as: [design-docs] the code under each example must be what one would really write.)
 - [ ] (owner, 2026-12-28; local session) "i dont like the playground, improve it and fix everything" (Read as: [design-docs] the live component with switches on each component page gets a better layout, and every flaw seen on the way is fixed.)
 - [ ] (owner, 2026-12-28; local session, with a screenshot) "why do we have this bug so often" (Read as: explain and end the recurring error the screenshot shows.)
 - [ ] (owner, 2026-12-28; local session, with a screenshot) "something is wrong on this webstie when i click" (Read as: [design-docs] clicking something on the design system site goes wrong; the screenshot shows what.)

@@ -1,0 +1,30 @@
+import { beatsToTicks, midi, note, type Letter } from '@piano/music'
+import { notate, type TimedMusic } from '@piano/music/notation'
+import { written } from '../../model/code-of'
+
+const MELODY: readonly (readonly [number, Letter])[] = [
+  [64, 'E'],
+  [64, 'E'],
+  [65, 'F'],
+  [67, 'G'],
+  [67, 'G'],
+  [65, 'F'],
+  [64, 'E'],
+  [62, 'D'],
+]
+
+const MUSIC: TimedMusic = {
+  key: { tonic: note('C'), minor: false },
+  meter: '4/4',
+  chords: [],
+  bars: [0, 4].map((beat) => ({ startTick: beatsToTicks(beat), beats: 4 })),
+  notes: MELODY.map(([key, letter], beat) => ({
+    midi: midi(key),
+    spelled: note(letter),
+    hand: 'rh',
+    startTick: beatsToTicks(beat),
+    durationTicks: beatsToTicks(1),
+  })),
+}
+
+export const SCORE = written(notate(MUSIC), 'notate(music)', notate)

@@ -1,6 +1,7 @@
 import { CircleAlert, CircleHelp, WifiOff } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { useEmbeddedPage } from './lib/embedded-page'
 import { useRouteShell } from './route-shell'
 import { ScreenHeader } from './ScreenHeader'
 import { usePageHeading } from './use-page-heading'
@@ -28,6 +29,7 @@ export function RouteState({
 }) {
   const heading = usePageHeading<HTMLHeadingElement>(title)
   const shell = useRouteShell()
+  const embedded = useEmbeddedPage()
   useEffect(() => {
     if (!shell) return
     shell.showing(true)
@@ -43,7 +45,7 @@ export function RouteState({
           'flex flex-1 flex-col items-center justify-center p-6 text-center landscape-phone:py-2',
           shell
             ? '-mb-6 min-h-[calc(100dvh-env(safe-area-inset-top)-9.5rem)] lg:-mb-12 lg:min-h-[calc(100dvh-3.5rem)]'
-            : 'min-h-[calc(100dvh-10rem)]',
+            : !embedded && 'min-h-[calc(100dvh-10rem)]',
         )}
       >
         <span

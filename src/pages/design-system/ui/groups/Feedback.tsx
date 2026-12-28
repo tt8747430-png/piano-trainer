@@ -20,6 +20,11 @@ import {
   ThingHead,
   Toaster,
   TileMark,
+  AppIcon,
+  InitialMark,
+  KindTile,
+  LearnedBadge,
+  LineIcon,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
@@ -155,6 +160,33 @@ export function Feedback() {
       <Specimen name="OpensMark">
         <Show>
           <OpensMark />
+        </Show>
+      </Specimen>
+      <Specimen name="LearnedBadge">
+        <Show>
+          <LearnedBadge label={t('words.learned')} />
+        </Show>
+      </Specimen>
+      <Specimen name="KindTile">
+        <Show>
+          <KindTile icon={Music} />
+        </Show>
+      </Specimen>
+      <Specimen name="InitialMark">
+        <Show>
+          <InitialMark name={t('words.composer')} size="row" />
+        </Show>
+      </Specimen>
+      <Specimen name="AppIcon">
+        <Show>
+          <AppIcon />
+        </Show>
+      </Specimen>
+      <Specimen name="LineIcon">
+        <Show>
+          <LineIcon>
+            <path d="M4 7h16M4 12h16M4 17h10" />
+          </LineIcon>
         </Show>
       </Specimen>
     </>

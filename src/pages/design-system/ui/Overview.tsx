@@ -30,7 +30,16 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   filters: ['FilterChips'],
   lists: ['FoldSection'],
   music: ['KeyDiagram'],
+  chords: ['ProgressionTiles'],
+  pickers: ['UnitNote', 'ClefSign'],
+  scores: ['LazyScoreView'],
+  transport: ['TempoSteps'],
+  signs: ['PaletteGlyph', 'KeySignGlyph'],
   bars: ['FloatingBar'],
+  floating: ['FloatingPlayPiece'],
+  pages: ['BackButton', 'PageName'],
+  settings: ['GearButton'],
+  docs: ['OptionPicker'],
 }
 
 const STRIPES = [

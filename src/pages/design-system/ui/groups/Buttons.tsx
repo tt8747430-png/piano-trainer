@@ -1,4 +1,4 @@
-import { Play, Plus, Search, Settings } from 'lucide-react'
+import { Play, Plus, Search, Settings, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   ButtonLink,
@@ -11,9 +11,14 @@ import {
   RoundLink,
   Row,
   WideLink,
+  NameHeart,
+  FieldButton,
+  SortButton,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Live, Show, Specimen } from '../Specimen'
+
+const UP: 'ascending' | 'descending' = 'ascending'
 
 export function Buttons() {
   const { t } = useTranslation('design')
@@ -117,6 +122,33 @@ export function Buttons() {
             <Row title={t('words.song')} onClick={() => undefined} />
           </Group>
         </Show>
+      </Specimen>
+      <Specimen name="NameHeart">
+        <Live start={false}>
+          {(loved, set) => (
+            <NameHeart label={t('words.favourite')} pressed={loved} onToggle={() => set(!loved)} />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="FieldButton">
+        <Live start={false}>
+          {(pressed, set) => (
+            <FieldButton label={t('words.edit')} pressed={pressed} onClick={() => set(!pressed)}>
+              <Pencil aria-hidden />
+            </FieldButton>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="SortButton">
+        <Live start={UP}>
+          {(way, set) => (
+            <SortButton
+              label={t('words.title')}
+              way={way}
+              onSort={() => set(way === 'ascending' ? 'descending' : 'ascending')}
+            />
+          )}
+        </Live>
       </Specimen>
     </>
   )

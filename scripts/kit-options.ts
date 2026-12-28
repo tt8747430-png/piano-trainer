@@ -16,13 +16,11 @@ export interface KitPart {
 
 export const KIT_OPTIONS_MODULE = 'virtual:kit-options'
 
-const MUSIC = [
-  'ChordButton.tsx',
-  'ChordText.tsx',
-  'KeyDiagram.tsx',
-  'MiniKeys.tsx',
-  'piano-keyboard/PianoKeyboard.tsx',
-]
+const ENTRIES = {
+  'music/smufl/index.ts': '@piano/ui/smufl',
+  'music/score/index.ts': '@piano/ui/score',
+  'music/index.ts': '@piano/ui/music',
+} as const
 const LONG = 90
 const PLAIN = new Set(['disabled', 'checked', 'pressed', 'placeholder'])
 const FORMAT =
@@ -30,11 +28,10 @@ const FORMAT =
 
 export function kitOptions(root: string): Record<string, KitPart> {
   const kit = `${root}packages/ui/src/`
-  const music = `${kit}music/`
   const entries = [
     `${kit}index.ts`,
     ...readdirSync(`${kit}primitives`).map((file) => `${kit}primitives/${file}`),
-    ...MUSIC.map((file) => music + file),
+    ...Object.keys(ENTRIES).map((file) => kit + file),
   ]
   const config: { config?: { compilerOptions?: object } } = ts.readConfigFile(
     `${root}tsconfig.app.json`,
@@ -120,8 +117,10 @@ export function kitOptions(root: string): Record<string, KitPart> {
     })
   }
 
+  const froms = new Map(Object.entries(ENTRIES).map(([file, from]) => [kit + file, from]))
   const fromOf = (file: string) => {
-    if (file.startsWith(music)) return '@piano/ui/music'
+    const entry = froms.get(file)
+    if (entry) return entry
     const primitive = /primitives\/(.+)\.tsx?$/.exec(file)?.[1]
     return primitive ? `@piano/ui/primitives/${primitive}` : '@piano/ui'
   }

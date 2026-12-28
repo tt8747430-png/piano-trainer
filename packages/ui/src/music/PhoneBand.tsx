@@ -2,6 +2,7 @@ import { ArrowLeft, Menu, Repeat, Volume2 } from 'lucide-react'
 import { type ComponentProps, type ReactNode, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
+import { useEmbeddedPage } from '../lib/embedded-page'
 import { useUp } from '../lib/up'
 import { GoToStartGlyph, PlayGlyph } from './Band'
 import { Toolbar, ToolbarItem } from '../Toolbar'
@@ -13,13 +14,15 @@ const ROUND =
 export function PhoneBand({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation('common')
   const up = useUp()
+  const embedded = useEmbeddedPage()
   useLayoutEffect(() => {
+    if (embedded) return
     const root = document.documentElement
     root.setAttribute(STATUS_BAR_HOOK.attribute, 'card')
     return () => {
       root.removeAttribute(STATUS_BAR_HOOK.attribute)
     }
-  }, [])
+  }, [embedded])
   return (
     <header
       data-band

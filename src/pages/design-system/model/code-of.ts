@@ -1,6 +1,7 @@
 import * as kit from '@piano/ui'
 import * as button from '@piano/ui/primitives/button'
 import * as checkbox from '@piano/ui/primitives/checkbox'
+import * as dialog from '@piano/ui/primitives/dialog'
 import * as input from '@piano/ui/primitives/input'
 import * as inputGroup from '@piano/ui/primitives/input-group'
 import * as kbd from '@piano/ui/primitives/kbd'
@@ -10,8 +11,11 @@ import * as textarea from '@piano/ui/primitives/textarea'
 import * as toggle from '@piano/ui/primitives/toggle'
 import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { isRecord } from '@/shared/lib'
-import { midi } from '@piano/music'
 import * as music from '@piano/ui/music'
+import * as score from '@piano/ui/score'
+import * as smufl from '@piano/ui/smufl'
+import { midi, note, parseNumerals, pitchClass } from '@piano/music'
+import { notate } from '@piano/music/notation'
 
 const WIDTH = 80
 const NOTHING = '() => {}'
@@ -25,9 +29,14 @@ interface Source {
 
 const SOURCES = new Map<unknown, Source>(
   Object.entries({
+    '@piano/music': { midi, note, parseNumerals, pitchClass },
+    '@piano/music/notation': { notate },
+    '@piano/ui/score': score,
+    '@piano/ui/smufl': smufl,
     '@piano/ui/music': music,
     '@piano/ui/primitives/button': button,
     '@piano/ui/primitives/checkbox': checkbox,
+    '@piano/ui/primitives/dialog': dialog,
     '@piano/ui/primitives/input': input,
     '@piano/ui/primitives/input-group': inputGroup,
     '@piano/ui/primitives/kbd': kbd,
@@ -40,8 +49,6 @@ const SOURCES = new Map<unknown, Source>(
     Object.entries(module).map(([name, value]): [unknown, Source] => [value, { name, from }]),
   ),
 )
-
-SOURCES.set(midi, { name: 'midi', from: '@piano/music' })
 
 function sourceOf(type: unknown): Source | undefined {
   const known = SOURCES.get(type)
@@ -58,7 +65,7 @@ export function nameOf(type: unknown): string {
 }
 
 const SETS: Readonly<Record<string, readonly string[]>> = {
-  onChange: ['value'],
+  onChange: ['value', 'on'],
   onCheckedChange: ['checked'],
   onCommit: ['value'],
   onName: ['name'],
@@ -72,8 +79,16 @@ const SETS: Readonly<Record<string, readonly string[]>> = {
 
 const FLIPS: Readonly<Record<string, readonly string[]>> = {
   onClick: ['playing', 'pressed'],
+  onPlay: ['playing'],
   onPress: ['pressed'],
-  onToggle: ['pressed'],
+  onToggle: ['pressed', 'open'],
+}
+
+const MUSIC_ENTRY = '@piano/ui/music'
+const STATE_TYPES: Readonly<Record<string, string>> = {
+  TempoField: 'TempoValue',
+  TimeSignatureTiles: 'TimeSignatureValue',
+  TimeSignatureWheels: 'TimeSignatureValue',
 }
 
 type Props = Readonly<Record<string, unknown>>
@@ -90,14 +105,22 @@ const isNode = (value: unknown): value is ReactNode =>
 const insideOf = (props: Props): readonly ReactNode[] =>
   isNode(props.children) ? Children.toArray(props.children) : []
 
+interface Spelled {
+  readonly letter: string
+  readonly accidental: number
+}
+
+const isSpelled = (value: object): value is Spelled =>
+  'letter' in value && 'accidental' in value && Object.keys(value).length === 2
+
 interface Words {
   readonly text: string
-  readonly uses?: unknown
+  readonly uses: readonly unknown[]
 }
 
 const words = new WeakMap<object, Words>()
 
-export function written<F extends object>(run: F, text: string, uses?: unknown): F {
+export function written<F extends object>(run: F, text: string, ...uses: readonly unknown[]): F {
   words.set(run, { text, uses })
   return run
 }
@@ -116,18 +139,22 @@ function printer() {
     return nameOf(type)
   }
 
-  function keep(prop: string, value: unknown) {
+  function keep(component: string, prop: string, value: unknown) {
     const count = (taken.get(prop) ?? 0) + 1
     taken.set(prop, count)
     const name = count === 1 ? prop : `${prop}${count}`
     const set = `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
     imports.set('react', new Set(['useState']))
-    const start = `const [${name}, ${set}] = useState(`
-    states.push(`${start}${valueOf(value, WIDTH, start.length + 1)})`)
+    const type = prop === 'value' ? STATE_TYPES[component] : undefined
+    if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
+    const start = `const [${name}, ${set}] = useState${type ? `<${type}>` : ''}(`
+    states.push(
+      `${start}${component === 'PitchPicker' ? `${used(pitchClass)}(${String(value)})` : valueOf(value, WIDTH, start.length + 1)})`,
+    )
     return { name, set }
   }
 
-  function wire(props: Props): Written {
+  function wire(component: string, props: Props): Written {
     const found = Object.keys(props).flatMap((handler): [string, string][] => {
       if (typeof props[handler] !== 'function') return []
       const isGiven = (prop: string) => props[prop] !== undefined
@@ -135,16 +162,16 @@ function printer() {
       const flips = FLIPS[handler]?.find(isGiven)
       const prop = sets ?? flips
       if (!prop) return []
-      const { name, set } = keep(prop, props[prop])
+      const { name, set } = keep(component, prop, props[prop])
       return [
         [prop, name],
         [handler, sets ? set : `() => ${set}(!${name})`],
       ]
     })
-    return Object.fromEntries([...found, ...wireChosen(props)])
+    return Object.fromEntries([...found, ...wireChosen(component, props)])
   }
 
-  function wireChosen({ chosen, groups }: Props): [string, string][] {
+  function wireChosen(component: string, { chosen, groups }: Props): [string, string][] {
     if (typeof chosen !== 'function' || !Array.isArray(groups)) return []
     const values = groups.flatMap((group: unknown) =>
       isRecord(group) && Array.isArray(group.options)
@@ -152,6 +179,7 @@ function printer() {
         : [],
     )
     const { name, set } = keep(
+      component,
       'chosen',
       values.find((value) => chosen(value) === true),
     )
@@ -161,17 +189,24 @@ function printer() {
     ]
   }
 
-  function writtenOf(props: Props): Written {
-    const written = wired.get(props) ?? wire(props)
+  function writtenOf(component: string, props: Props): Written {
+    const written = wired.get(props) ?? wire(component, props)
     wired.set(props, written)
     return written
   }
 
+  function wordsOf({ text, uses }: Words): string {
+    for (const each of uses) used(each)
+    return text
+  }
+
+  const spelledOf = ({ letter, accidental }: Spelled) =>
+    `${used(note)}('${letter}'${accidental === 0 ? '' : `, ${accidental}`})`
+
   function functionOf(name: string, value: object, room: number): string {
     if (value === close) return 'close'
     const known = words.get(value)
-    if (known?.uses) used(known.uses)
-    if (known) return known.text
+    if (known) return wordsOf(known)
     if (sourceOf(value)) return used(value)
     if (name !== 'foot' || typeof value !== 'function') return NOTHING
     const drawn: unknown = value(close)
@@ -182,9 +217,12 @@ function printer() {
 
   function valueOf(value: unknown, room: number, before = 0, name = ''): string {
     if (typeof value === 'string') return quoted(value)
-    if (typeof value === 'number' && name === PITCH) return `${used(midi)}(${value})`
+    if (typeof value === 'number' && (name === PITCH || name === 'midi'))
+      return `${used(midi)}(${value})`
     if (isValidElement(value)) return elementOf(value, room)
     if (typeof value === 'function') return functionOf(name, value, room)
+    const known = typeof value === 'object' && value !== null ? words.get(value) : undefined
+    if (known) return wordsOf(known)
     const inner = PITCHED.includes(name) ? PITCH : ''
     if (Array.isArray(value)) {
       if (inner) return `[${value.join(', ')}].map(${used(midi)})`
@@ -195,6 +233,7 @@ function printer() {
     }
     if (!isRecord(value)) return String(value)
     if ('$$typeof' in value) return used(value)
+    if (isSpelled(value)) return spelledOf(value)
     const entries = Object.entries(value)
     const pair = ([key, each]: [string, unknown], width: number) =>
       `${key}: ${valueOf(each, width, key.length + 3, inner || key)}`
@@ -222,7 +261,7 @@ function printer() {
   function elementOf(element: ReactElement, room: number): string {
     const props = propsOf(element)
     const name = used(element.type)
-    const own = writtenOf(props)
+    const own = writtenOf(name, props)
     const opener: Written =
       opens && element.type === button.Button ? { onClick: '() => setOpen(true)' } : {}
     const given = Object.entries(props).filter(
@@ -234,10 +273,13 @@ function printer() {
       )
     const inline = [name, ...parts(Infinity)].join(' ')
     const inside = insideOf(props)
+    const drawn =
+      typeof props.children === 'function' ? functionOf('children', props.children, room - 2) : ''
     const ending = inside.length > 0 ? 2 : 5
     const wraps = inline.length + ending > room || inline.includes('\n')
     const open =
       wraps && given.length > 0 ? `${name}\n${indented(parts(room - 2).join('\n'))}\n` : inline
+    if (drawn) return `<${open}>\n${indented(`{${drawn}}`)}\n</${name}>`
     if (inside.length === 0) return wraps ? `<${open}/>` : `<${open} />`
     const body = inside.map((child) => childOf(child, room - 2)).join('\n')
     const line = `<${open}>${body}</${name}>`

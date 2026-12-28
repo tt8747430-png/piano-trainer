@@ -13,7 +13,7 @@ export interface ScreenBar {
   report(size: ScreenBarSize): void
 }
 
-const NO_BAR: ScreenBar = { report: () => {} }
+export const NO_BAR: ScreenBar = { report: () => {} }
 export const ScreenBarContext = createContext<ScreenBar>(NO_BAR)
 
 export const useScreenBar = (): ScreenBar => use(ScreenBarContext)

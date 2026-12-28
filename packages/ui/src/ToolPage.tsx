@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { useEmbeddedPage } from './lib/embedded-page'
 import { FloatingActions } from './FloatingActions'
 import { BackButton } from './BackButton'
 import { FloatingPieces, FloatingPlayPiece } from './FloatingPieces'
@@ -52,8 +53,9 @@ export function ToolPage({
   start?: boolean
   children: ReactNode
 }) {
+  const embedded = useEmbeddedPage()
   return (
-    <div className="flex min-h-screen-free flex-col">
+    <div className={cn('flex flex-col', !embedded && 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
         back={<BackButton />}

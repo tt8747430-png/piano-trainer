@@ -1,7 +1,14 @@
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { X } from 'lucide-react'
-import { createContext, use, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useState,
+  type ComponentProps,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
@@ -96,12 +103,10 @@ function onControl(event: Event): boolean {
   return event.target instanceof Element && event.target.closest(CONTROL) !== null
 }
 
-export function SheetTrigger(props: Parameters<typeof DrawerTrigger>[0]) {
-  return use(PoppedContext) ? (
-    <PopoverTrigger render={props.render}>{props.children}</PopoverTrigger>
-  ) : (
-    <DrawerTrigger {...props} />
-  )
+type TriggerProps = Omit<ComponentProps<'button'>, 'ref'> & { render?: ReactElement }
+
+export function SheetTrigger(props: TriggerProps) {
+  return use(PoppedContext) ? <PopoverTrigger {...props} /> : <DrawerTrigger {...props} />
 }
 
 const holdTallest = holdTallestUnder('var(--drawer-content-max-height, 100dvh)')

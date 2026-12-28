@@ -1,4 +1,4 @@
-import { ExampleFrame } from '@piano/ui'
+import { EmbeddedScreen, ExampleFrame } from '@piano/ui'
 import {
   Children,
   cloneElement,
@@ -119,15 +119,15 @@ export function Specimen({ name, children }: { name: ComponentName; children: Re
   const shown = use(ShownContext)
   const playing = useMemo(() => ({ name, bare: false, playing: name }), [name])
   if (shown?.name !== name) return null
-  if (shown.bare) return children
+  if (shown.bare) return <EmbeddedScreen>{children}</EmbeddedScreen>
   const [first, ...others] = elementsOf(children)
   const several =
     first?.type === Show && childrenOf(first).filter((each) => isValidElement(each)).length > 1
   return (
-    <>
+    <EmbeddedScreen>
       <ShownContext value={playing}>{first}</ShownContext>
       {several && first ? cloneElement(first, { key: 'whole' }) : null}
       {others}
-    </>
+    </EmbeddedScreen>
   )
 }

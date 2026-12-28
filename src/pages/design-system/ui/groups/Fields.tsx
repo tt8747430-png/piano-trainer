@@ -7,6 +7,8 @@ import {
   SearchField,
   SettingField,
   TypedField,
+  AddField,
+  DocText,
 } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -73,6 +75,25 @@ export function Fields() {
           <SettingField label={t('words.title')} description={t('words.titleNote')}>
             <Input aria-label={t('words.title')} />
           </SettingField>
+        </Show>
+      </Specimen>
+      <Specimen name="DocText">
+        <Live start={{ en: t('words.song'), ru: t('words.song') }} wide>
+          {(value, set) => (
+            <DocText
+              label={t('words.title')}
+              value={value}
+              locale="en"
+              placeholder={t('words.title')}
+              size="title"
+              onChange={set}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="AddField">
+        <Show wide>
+          <AddField label={t('words.newPlaylist')} onAdd={() => undefined} />
         </Show>
       </Specimen>
     </>

@@ -3,6 +3,15 @@ import { groupOf, type ComponentName, type GroupId } from '../model/pages'
 import { Bars } from './groups/Bars'
 import { Buttons } from './groups/Buttons'
 import { Choices } from './groups/Choices'
+import { Docs } from './groups/Docs'
+import { Floating } from './groups/Floating'
+import { Pages } from './groups/Pages'
+import { Settings } from './groups/Settings'
+import { Chords } from './groups/Chords'
+import { Pickers } from './groups/Pickers'
+import { Scores } from './groups/Scores'
+import { Transport } from './groups/Transport'
+import { Signs } from './groups/Signs'
 import { Dialogs } from './groups/Dialogs'
 import { Feedback } from './groups/Feedback'
 import { Fields } from './groups/Fields'
@@ -26,7 +35,16 @@ const SPECIMENS: Readonly<Record<GroupId, () => JSX.Element>> = {
   filters: Filters,
   lists: Lists,
   music: Music,
+  chords: Chords,
+  pickers: Pickers,
+  scores: Scores,
+  transport: Transport,
+  signs: Signs,
   bars: Bars,
+  floating: Floating,
+  pages: Pages,
+  settings: Settings,
+  docs: Docs,
 }
 
 export function ShownComponent({ name, bare = false }: { name: ComponentName; bare?: boolean }) {

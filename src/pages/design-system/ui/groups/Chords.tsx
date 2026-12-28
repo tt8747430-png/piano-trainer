@@ -1,0 +1,187 @@
+import { beatsToTicks, midi, note, parseNumerals, printedSymbol, type Letter } from '@piano/music'
+import {
+  HandsPicture,
+  LeadSymbol,
+  Piano2DPicture,
+  Piano3DPicture,
+  PianoHands,
+  PlayLabel,
+  PositionField,
+  ProgressionField,
+  ProgressionTiles,
+  RaisedSymbol,
+  RoleLegend,
+  RoleTile,
+  RoleTiles,
+} from '@piano/ui/music'
+import { Button } from '@piano/ui/primitives/button'
+import type { ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
+import { written } from '../../model/code-of'
+import { Live, Show, Specimen } from '../Specimen'
+
+const nothing = () => undefined
+const LINE = 'I vi IV V'
+const NUMERALS = written(
+  [...(parseNumerals(LINE) ?? [])],
+  `parseNumerals('${LINE}') ?? []`,
+  parseNumerals,
+)
+const HELD = written(new Set([60, 64, 67].map(midi)), 'new Set([60, 64, 67].map(midi))', midi)
+const NONE = written(new Set<ReturnType<typeof midi>>(), 'new Set()')
+const NO_MARKS = written(new Map(), 'new Map()')
+const CHORD: readonly (readonly [number, Letter, 1 | 3 | 5])[] = [
+  [60, 'C', 1],
+  [64, 'E', 3],
+  [67, 'G', 5],
+]
+const PLAYED = CHORD.map(([key, letter, finger]) => ({
+  midi: midi(key),
+  spelled: note(letter),
+  hand: 'rh' as const,
+  finger,
+  startTick: 0,
+  durationTicks: beatsToTicks(4),
+  velocity: 0.8,
+}))
+const FULL = { low: midi(48), high: midi(84) }
+const SEAT: ComponentProps<typeof PianoHands>['angle'] = 'seat'
+const HOME = { inversion: 0, nearest: true }
+const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
+
+export function Chords() {
+  const { t } = useTranslation('design')
+  return (
+    <>
+      <Specimen name="PianoHands">
+        <Live start={SEAT} wide>
+          {(angle, set) => (
+            <PianoHands
+              angle={angle}
+              height={280}
+              notes={PLAYED}
+              perSecond={1}
+              now={written(() => 0, '() => 0')}
+              handsShown
+              playing={false}
+              held={HELD}
+              marks={NO_MARKS}
+              wrong={NONE}
+              faded={null}
+              range={FULL}
+              onShowKeys={nothing}
+              onAngle={set}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="Piano2DPicture">
+        <Show>
+          <Piano2DPicture />
+        </Show>
+      </Specimen>
+      <Specimen name="Piano3DPicture">
+        <Show>
+          <Piano3DPicture />
+        </Show>
+      </Specimen>
+      <Specimen name="HandsPicture">
+        <Show>
+          <HandsPicture hands="both" />
+          <HandsPicture hands="lh" />
+          <HandsPicture hands="rh" />
+        </Show>
+      </Specimen>
+      <Specimen name="RaisedSymbol">
+        <Show>
+          <p className="font-display text-3xl">
+            <RaisedSymbol symbol={t('words.chord')} />
+          </p>
+        </Show>
+      </Specimen>
+      <Specimen name="LeadSymbol">
+        <Show>
+          <p className="font-display text-3xl">
+            <LeadSymbol text={t('words.chord')} />
+          </p>
+        </Show>
+      </Specimen>
+      <Specimen name="RoleTiles">
+        <Live start={false} wide>
+          {(sounding, set) => (
+            <RoleTiles label={t('words.chords')}>
+              <RoleTile
+                numeral="I"
+                chord="C"
+                role={{ role: 'home' }}
+                sounding={sounding}
+                label={printedSymbol('C')}
+                move=""
+                onClick={() => set(!sounding)}
+              />
+              <RoleTile
+                numeral="IV"
+                chord="F"
+                role={{ role: 'away' }}
+                sounding={false}
+                label={printedSymbol('F')}
+                move=""
+                onClick={nothing}
+              />
+              <RoleTile
+                numeral="V"
+                chord="G"
+                role={{ role: 'tension' }}
+                sounding={false}
+                label={printedSymbol('G')}
+                move=""
+                onClick={nothing}
+              />
+            </RoleTiles>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="RoleLegend">
+        <Show>
+          <RoleLegend />
+        </Show>
+      </Specimen>
+      <Specimen name="ProgressionTiles">
+        <Show>
+          <ProgressionTiles numerals={NUMERALS} minor={false} />
+        </Show>
+      </Specimen>
+      <Specimen name="ProgressionField">
+        <Live start={TYPED} wide>
+          {(now, set) => (
+            <ProgressionField
+              {...now}
+              inMode={false}
+              onChange={(progression, musicKey) => set({ progression, musicKey })}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PositionField">
+        <Live start={HOME} wide>
+          {(position, set) => (
+            <PositionField
+              notes={4}
+              position={position}
+              onChange={(change) => set({ ...position, ...change })}
+            />
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PlayLabel">
+        <Live start={false}>
+          {(playing, set) => (
+            <Button onClick={() => set(!playing)}>
+              <PlayLabel playing={playing}>{t('words.listen')}</PlayLabel>
+            </Button>
+          )}
+        </Live>
+      </Specimen>
+    </>
+  )
+}

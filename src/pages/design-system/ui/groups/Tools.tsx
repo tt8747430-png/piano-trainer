@@ -1,6 +1,6 @@
 import { Link2, Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DragHandle, ResizeGrip, Toolbar, ToolKey } from '@piano/ui'
+import { DragHandle, ResizeGrip, Toolbar, ToolButton, ToolKey } from '@piano/ui'
 import { Toggle } from '@piano/ui/primitives/toggle'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -66,6 +66,15 @@ export function Tools() {
         <Show>
           <DragHandle label={t('words.move')} />
         </Show>
+      </Specimen>
+      <Specimen name="ToolButton">
+        <Live start={false}>
+          {(pressed, set) => (
+            <ToolButton label={t('words.loop')} pressed={pressed} onClick={() => set(!pressed)}>
+              <Repeat aria-hidden />
+            </ToolButton>
+          )}
+        </Live>
       </Specimen>
     </>
   )
