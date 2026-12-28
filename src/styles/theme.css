@@ -583,6 +583,13 @@
     scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
   }
 }
+@utility scroll-edges-x {
+  background:
+    linear-gradient(to right, var(--card) 50%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--card) 50%, transparent) right / 2rem 100% no-repeat local,
+    linear-gradient(to right, var(--muted-strong), transparent) left / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--muted-strong), transparent) right / 1rem 100% no-repeat scroll;
+}
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

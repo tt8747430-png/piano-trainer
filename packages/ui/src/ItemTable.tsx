@@ -101,8 +101,10 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
 }) {
   const { t } = useTranslation('common')
   const span = columns.length + (rowActions ? 1 : 0)
-  const shown = (column: ItemColumn<Item, By>) =>
-    column.wideOnly ? 'hidden xl:table-cell' : undefined
+  const shown = (column: ItemColumn<Item, By>) => {
+    if (column.wideOnly) return 'hidden xl:table-cell'
+    return column === columns[0] ? undefined : 'hidden sm:table-cell'
+  }
   return (
     <table aria-label={label} className="w-full table-fixed border-collapse">
       <thead>
