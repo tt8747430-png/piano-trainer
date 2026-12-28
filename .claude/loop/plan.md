@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-icon] The app icon in the new flat colours
-- Reached: states done; reading how the icon files are made
-- Checklist: Redraw the app icon
-- Steps: Find every place the icon shows (0%); Draw the new icon (0%); Make every size (0%); See it on the launch screen and tab (0%); Commit and push (0%)
+- Item: [ds-windows] Windows, confirmations, filters, sticky table head, recordings
+- Reached: icon done; finding every window
+- Checklist: Check windows and filters
+- Steps: Open every window and confirmation (0%); See filters, table head and recordings (0%); Fix what looks off (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-icon] The app icon (launch screen, sign-in, home screen, browser tab) is the old brown and gold drawing: redrawn in the new flat colours, every size and place
+- [ ] [ds-windows] Windows, confirmations, the filter panel, the songs table's sticky head and the recordings page: each opened and looked at, day and night, phone and laptop
 
 ## Parked
 
