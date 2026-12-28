@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [review-4]
-- Reached: review 4: typed length and beat marks fixed and pushed; reading router, Properties, collection, document; three agents running
+- Reached: review 4: 7, Properties, router done; LayoutPanel and the score view (15, 9) with agents; ChordPlayer's chart (8) in hand
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (70%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (78%)
 
 ## The owner's asks, verbatim (open)
 
@@ -171,8 +171,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
-- [ ] [review-2-b] findings 3, 5, 13-15, 17, 18 for [B], 20, with their tests: the rest of the music parts and the score
-- [ ] [review-2-words] finding 16, after both; and [A] takes over [B]'s shared drag hook
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
 - [ ] [review-3-left] After the merges: key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the note bar over a chart, reminders after a key change, the chord dialog's pickers opened. (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone

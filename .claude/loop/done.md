@@ -935,3 +935,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [e-left] After E: Russian note names overlap on the 3D scale at 402 px; the Versions row is squeezed at the panel's least width (2026-12-28: names in two rows, with tests; default on the second line; seen headless in Russian)
 - [x] (2026-12-28) [review-1-a] Fix review 1's group A (`.claude/loop/review-ui.md`: movement, focus, numbers, hints, windows): 1-5, 8-13, 24, 25, 30-34, 36 (Toaster), 38, with their tests
 - [x] (2026-12-28) [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
+- [x] 2026-12-28 [review-2-b] findings 3, 5, 13-15, 17, 18 for [B], 20, with their tests: the rest of the music parts and the score
+- [x] 2026-12-28 [review-2-words] finding 16, after both; and [A] takes over [B]'s shared drag hook

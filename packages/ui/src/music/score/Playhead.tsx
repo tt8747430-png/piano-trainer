@@ -137,7 +137,7 @@ export function Playhead({
       aria-hidden
       data-slot="playhead"
       className={cn(
-        'pointer-events-none absolute left-0 w-0.5 rounded-full bg-key-played',
+        'pointer-events-none absolute left-0 w-0.75 rounded-full bg-play-lip',
         !moving && 'transition-[translate] duration-quick ease-out motion-reduce:transition-none',
         hidden && 'invisible',
       )}

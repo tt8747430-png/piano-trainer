@@ -121,7 +121,7 @@ export function ChordDiagramStrip({
               )}
             >
               {chord ? (
-                <KeyDiagram chord={chord} />
+                <KeyDiagram chord={chord} sounding={now} />
               ) : (
                 <KeyDiagram keys={[]} range={DIAGRAM_KEYS} label={t('noChordShort')} />
               )}
