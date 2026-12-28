@@ -6,9 +6,9 @@ import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/e
 import {
   ALL_NOTES_OFF_KEYS,
   useAllNotesOff,
-  MidiSettingsRows,
-  PianoKeysSettings,
-  type PianoKeysShown,
+  MidiSettings,
+  PianoSettings,
+  type PianoShown,
   MicrophoneRow,
   type MicrophoneInput,
 } from '@/features/playback'
@@ -363,8 +363,8 @@ export function SongPlayerBar({
   onPractice(): void
   onEdit?: (() => void) | undefined
   waiting?: string | undefined
-  keysShown: PianoKeysShown
-  onKeysShown: (shown: PianoKeysShown) => void
+  keysShown: PianoShown
+  onKeysShown: (shown: PianoShown) => void
   end?: ReactNode
   record?: PlayerBarRecord | undefined
   microphone?: MicrophoneInput | undefined
@@ -450,7 +450,7 @@ export function SongPlayerBar({
             render={<Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />}
           />
           <SheetContent title={t('common:midi.label')}>
-            <MidiSettingsRows
+            <MidiSettings
               withoutKeyboard={
                 microphone ? <MicrophoneRow microphone={microphone} surface="band" /> : null
               }
@@ -494,7 +494,7 @@ export function SongPlayerBar({
           }
         />
         <SheetContent title={t('common:pianoKeys')}>
-          <PianoKeysSettings surface="band" shown={keysShown} onShown={onKeysShown} />
+          <PianoSettings surface="band" shown={keysShown} onShown={onKeysShown} />
         </SheetContent>
       </Sheet>
     </PlayerBar>

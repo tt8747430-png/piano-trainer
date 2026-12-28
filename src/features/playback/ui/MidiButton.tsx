@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { Sheet, Button } from '@piano/ui'
 import { isMidiConnected, useMidiConnection } from '../use-midi-connection'
-import { ConnectMidiPiano } from './ConnectMidiPiano'
+import { MidiSettings } from './MidiSettings'
 
 export function MidiButton() {
   const { t } = useTranslation('common')
@@ -35,7 +35,7 @@ export function MidiButton() {
         />
       }
     >
-      <ConnectMidiPiano />
+      <MidiSettings />
     </Sheet>
   )
 }

@@ -67,7 +67,7 @@ describe('a new recording', () => {
     const start = await opened(createWebMidi())
     await expect.element(start).toBeDisabled()
     await expect
-      .element(page.getByRole('button', { name: 'Connect a MIDI keyboard' }))
+      .element(page.getByRole('switch', { name: 'Listen to a MIDI keyboard' }))
       .toBeVisible()
   })
 

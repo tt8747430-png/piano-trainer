@@ -14,7 +14,7 @@ import {
   shapeMarks,
   useVoicingWords,
 } from '@/features/manage-voicings'
-import { LiveKeyboard, useMidiKeyDown } from '@/features/playback'
+import { Piano, useMidiKeyDown } from '@/features/playback'
 import { createVisitState, toggled } from '@/shared/lib'
 import {
   canKeep,
@@ -108,7 +108,7 @@ export function VoicingSheet({
       onSubmit={create}
     >
       <div className="-mx-4 lg:-mx-5">
-        <LiveKeyboard
+        <Piano
           range={RANGE}
           height={120}
           marks={shapeMarks(shape)}

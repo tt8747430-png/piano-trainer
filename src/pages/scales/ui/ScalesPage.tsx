@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { KeyboardSettings } from '@/features/playback'
+import { PianoButton } from '@/features/playback'
 import { BackButton, ScreenHeader, Button } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -27,7 +27,7 @@ export function ScalesPage() {
               onClick={() => setSettingsOpen(!settingsOpen)}
               aria-haspopup="dialog"
             />
-            <KeyboardSettings />
+            <PianoButton />
           </>
         }
       />

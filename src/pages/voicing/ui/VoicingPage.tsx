@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
-import { ScreenKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
@@ -91,12 +91,13 @@ function Drill({
       start
       column={880}
       keys={
-        <ScreenKeyboard
+        <Piano
           place="page"
           className="mt-2"
           least={DRILL_KEYS}
           screen="playing"
-          shown={{ keys, marks: shape ? shapeMarks(shape) : new Map() }}
+          keys={keys}
+          marks={shape ? shapeMarks(shape) : new Map()}
           wrong={wrong === null ? undefined : new Set([wrong])}
           onKeyPress={drill.play}
         />

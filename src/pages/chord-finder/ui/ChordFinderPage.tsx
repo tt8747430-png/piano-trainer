@@ -5,12 +5,7 @@ import { Link, useSearch } from '@tanstack/react-router'
 import { Eraser, Mic, Music2, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  ScreenKeyboard,
-  useFoldKeys,
-  useMicrophoneChords,
-  KeyboardSettings,
-} from '@/features/playback'
+import { Piano, useFoldKeys, useMicrophoneChords, PianoButton } from '@/features/playback'
 import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
@@ -81,7 +76,7 @@ export function ChordFinderPage() {
       title={t('practice:pages.chordFinder')}
       start
       column={880}
-      actions={<KeyboardSettings screen="playing" />}
+      actions={<PianoButton screen="playing" />}
       settings={
         <Sheet
           laptop="side"
@@ -92,18 +87,18 @@ export function ChordFinderPage() {
         </Sheet>
       }
       keys={
-        <ScreenKeyboard
+        <Piano
           place="page"
           className="mt-2"
           least={FINDER_KEYS}
           screen="playing"
-          shown={{
-            keys,
-            marks: new Map([
+          keys={keys}
+          marks={
+            new Map([
               ...(finder.scale ? scaleOverlay(finder.musicKey) : []),
               ...(reading ? readingMarks(reading, keys) : []),
-            ]),
-          }}
+            ])
+          }
           selected={finder.tapped}
           onKeyPress={finder.tap}
         />

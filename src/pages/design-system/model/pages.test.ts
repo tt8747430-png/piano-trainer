@@ -6,6 +6,8 @@ import { expect, it } from 'vitest'
 import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
+  PianoKeyboard: 'the 2D keys of Piano',
+  PianoHands: 'the 3D hands of Piano',
   ActionBarHost: 'mounted once by the app, holds the page’s ActionBar',
   AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
   ScreenFooter: 'keeps a keyboard or actions at the foot of a page',

@@ -30,7 +30,7 @@ import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/se
 import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
-import { LiveHands, LiveKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
@@ -307,37 +307,32 @@ export function PlayerLayout({
     </PlayerArea>
   ) : !player.keys ? null : (
     <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
-      {scoreView.hands ? (
-        <LiveHands
-          height={keysPx}
-          notes={performance.notes}
-          perSecond={(player.shownTempo * TICKS_PER_BEAT) / 60}
-          now={() => practice.clock?.() ?? cursorTick}
-          playing={practice.clock !== null}
-          onKeyPress={player.tapKey}
-          spacePedal={false}
-          marks={player.marks}
-          wrong={player.wrong}
-          faded={player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh'}
-          range={{ low: player.range.from, high: player.range.to }}
-          angle={scoreView.angle}
-          onAngle={(angle) => setScoreView(settingsStore, { angle })}
-          handsShown={scoreView.handsOnKeys}
-          onShowKeys={() => setScoreView(settingsStore, { hands: false })}
-        />
-      ) : (
-        <LiveKeyboard
-          height={keysPx}
-          range={player.range}
-          inView={chordKeys ? chordKeys.inView : player.inView}
-          fitInView
-          marks={chordKeys?.marks ?? player.marks}
-          wrong={player.wrong}
-          outlined={chordKeys || !playing ? undefined : player.pedalKeys}
-          onKeyPress={player.tapKey}
-          spacePedal={false}
-        />
-      )}
+      <Piano
+        height={keysPx}
+        range={player.range}
+        inView={chordKeys ? chordKeys.inView : player.inView}
+        fitInView
+        marks={(scoreView.hands ? null : chordKeys?.marks) ?? player.marks}
+        wrong={player.wrong}
+        outlined={chordKeys || !playing ? undefined : player.pedalKeys}
+        onKeyPress={player.tapKey}
+        spacePedal={false}
+        hands={
+          scoreView.hands
+            ? {
+                notes: performance.notes,
+                perSecond: (player.shownTempo * TICKS_PER_BEAT) / 60,
+                now: () => practice.clock?.() ?? cursorTick,
+                playing: practice.clock !== null,
+                faded: player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh',
+                angle: scoreView.angle,
+                onAngle: (angle) => setScoreView(settingsStore, { angle }),
+                handsShown: scoreView.handsOnKeys,
+                onShowKeys: () => setScoreView(settingsStore, { hands: false }),
+              }
+            : undefined
+        }
+      />
     </PlayerArea>
   )
   const [popped, setPopped] = useState<Popped | null>(null)

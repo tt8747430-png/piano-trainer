@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AuthProblem } from '@/shared/lib/account'
-import { LiveKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@piano/music'
 import { FieldError, AppLogo, BackButton, usePageHeading } from '@piano/ui'
@@ -59,7 +59,7 @@ function AccountStage() {
       </div>
       <div className="flex flex-col gap-3">
         <p className="px-14 text-sm text-inverse-muted">{t('stage.play')}</p>
-        <LiveKeyboard
+        <Piano
           range={PLAYED}
           onKeyPress={() => undefined}
           namesKeys={false}

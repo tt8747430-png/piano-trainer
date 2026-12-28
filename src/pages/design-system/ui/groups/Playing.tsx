@@ -1,23 +1,20 @@
 import { PERFORMANCE } from '../../model/example-song'
-import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordSymbol, midi, note, parseNumerals } from '@piano/music'
+import { chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
 import { notate } from '@piano/music/notation'
-import type { ShownKeys } from '@piano/ui/music'
+import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import {
   PlayableProgression,
   chordsMusic,
-  ExampleKeyboard,
-  KeyboardSettings,
-  LiveHands,
-  LiveKeyboard,
-  ConnectMidiPiano,
-  MidiSettingsRows,
+  MidiSettings,
+  Piano,
+  PianoSettings,
+  type PianoShown,
+  type HandsOnPiano,
   progressionRow,
   ProgressionPlayRow,
   ProgressionFunctions,
   ProgressionStaff,
-  ScreenKeyboard,
   TappableStaff,
 } from '@/features/playback'
 import { written } from '../../model/code-of'
@@ -29,8 +26,26 @@ const KEYS = [60, 64, 67].map(midi)
 const CHORD: ShownKeys = written({ keys: KEYS, marks: new Map() }, 'cMajor')
 const HELD = written(new Set(KEYS), 'held')
 const NOTES = written(PERFORMANCE.notes, 'performance.notes')
-const ANGLE: NonNullable<ComponentProps<typeof LiveHands>['angle']> = 'seat'
-const RANGE = { from: midi(48), to: midi(72) }
+const ANGLE: NonNullable<HandsOnPiano['angle']> = 'seat'
+const HANDS: PianoShown = 'hands'
+const RANGE = { from: midi(60), to: midi(83) }
+const CHORD_TONES = new Map<Midi, KeyMark>([
+  [midi(60), { tone: 'root', label: note('C') }],
+  [midi(64), { tone: '3rd', label: note('E') }],
+  [midi(67), { tone: '5th', label: note('G') }],
+  [midi(71), { tone: '7th', label: note('B') }],
+])
+const TWO_HANDS = new Map<Midi, KeyMark>([
+  [midi(60), { tone: 'lh', label: '5' }],
+  [midi(64), { tone: 'lh', label: '3' }],
+  [midi(67), { tone: 'lh', label: '1' }],
+  [midi(72), { tone: 'rh', label: '1' }],
+  [midi(76), { tone: 'rh', label: '3' }],
+  [midi(79), { tone: 'rh', label: '5' }],
+])
+const RIGHT_KEYS = new Set([midi(60), midi(64)])
+const WRONG_KEYS = new Set([midi(66)])
+
 const ROW = written(
   progressionRow(parseNumerals('I vi IV V') ?? [], C_MAJOR, 'triads'),
   "progressionRow(parseNumerals('I vi IV V') ?? [], key, 'triads')",
@@ -54,68 +69,47 @@ const LINE = chordsMusic(
 )
 const MUSIC = written(LINE, 'music')
 const SCORE = written(notate(LINE), 'notate(music)', notate)
-const at = written(() => 0, '() => audio.currentTime')
-const LABELS: NonNullable<ComponentProps<typeof KeyboardSettings>['labels']>['value'] = 'none'
 
 export function Playing() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="LiveKeyboard">
+      <Specimen name="Piano">
         <Show wide>
-          <LiveKeyboard range={RANGE} marks={CHORD.marks} height={150} />
+          <Piano range={RANGE} marks={CHORD_TONES} height={150} />
         </Show>
-      </Specimen>
-      <Specimen name="ScreenKeyboard">
-        <Show wide>
-          <ScreenKeyboard shown={CHORD} place="page" sized={150} />
+        <Show title={t('shows.inAnExample')} wide>
+          <Piano place="example" {...CHORD} />
         </Show>
-      </Specimen>
-      <Specimen name="ExampleKeyboard">
-        <Show wide>
-          <ExampleKeyboard shown={CHORD} />
+        <Show title={t('shows.twoHands')} wide>
+          <Piano range={RANGE} height={150} marks={TWO_HANDS} />
         </Show>
-      </Specimen>
-      <Specimen name="LiveHands">
-        <Live start={ANGLE} wide>
+        <Show title={t('shows.playedKeys')} wide>
+          <Piano range={RANGE} height={150} lit={RIGHT_KEYS} wrong={WRONG_KEYS} />
+        </Show>
+        <Live title={t('words.hands')} start={ANGLE} wide>
           {(angle, set) => (
-            <LiveHands
+            <Piano
+              range={RANGE}
               height={280}
-              notes={NOTES}
-              perSecond={1}
-              now={at}
-              playing={false}
-              held={HELD}
-              marks={CHORD.marks}
-              wrong={undefined}
-              faded={null}
-              range={{ low: RANGE.from, high: RANGE.to }}
-              handsShown
-              angle={angle}
-              onAngle={set}
-              onShowKeys={nothing}
+              hands={{
+                notes: NOTES,
+                held: HELD,
+                handsShown: true,
+                angle,
+                onAngle: set,
+                onShowKeys: nothing,
+              }}
             />
           )}
         </Live>
       </Specimen>
-      <Specimen name="KeyboardSettings">
-        <Live start={true}>
-          {(shown: boolean, set) => (
-            <KeyboardSettings
-              hands={{ shown, onShown: set }}
-              labels={{ value: LABELS, onChange: nothing }}
-            />
-          )}
-        </Live>
+      <Specimen name="PianoSettings">
+        <Live start={HANDS}>{(shown, set) => <PianoSettings shown={shown} onShown={set} />}</Live>
       </Specimen>
-      <Specimen name="MidiSettingsRows">
+      <Specimen name="MidiSettings">
         <Show wide>
-          <MidiSettingsRows />
-        </Show>
-      </Specimen>
-      <Specimen name="ConnectMidiPiano">
-        <Show>
-          <ConnectMidiPiano />
+          <MidiSettings />
         </Show>
       </Specimen>
       <Specimen name="TappableStaff">

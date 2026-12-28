@@ -13,7 +13,7 @@ await allLocalesReady()
 
 afterEach(() => i18n.changeLanguage('en'))
 
-it('keeps the Russian connect button inside its panel', async () => {
+it('keeps its Russian settings inside the panel', async () => {
   await i18n.changeLanguage('ru')
   const midi: MidiPort = { ...createWebMidi(), current: () => null }
   await render(
@@ -26,8 +26,7 @@ it('keeps the Russian connect button inside its panel', async () => {
     </ServicesProvider>,
   )
   await page.getByRole('button', { name: 'MIDI-клавиатура' }).click()
-  const connect = page.getByRole('button', { name: 'Подключить MIDI-клавиатуру' })
-  await expect.element(connect).toBeVisible()
+  await expect.element(page.getByRole('switch')).toBeVisible()
   const panel = page.getByRole('dialog').element()
   expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
 })

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-keyboards] One keyboard, one keyboard settings
-- Reached: dialogs done and pushed; reading the four keyboards
+- Item: [fc-music] One written music with options
+- Reached: keyboards done; next the look-alike staffs
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (0%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -53,6 +53,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > I don't like this app navigation and this, how it's called, full mode or focus mode button. This search is also very bad, and I don't like it. This search button opens this popover. Refactor this button also, and make it another merge for all the components so that we have a lot fewer components to manage.
 
 - (2026-12-28) "Here, I'll give you some screenshots and the feedback for them." (16 pictures, `~/Desktop/Screenshot 2026-12-28 at 13.08.25` to `13.14.57`, and `~/Desktop/Screen Recording 2026-12-28 at 13.19.08.mov`), with this pasted text:
+
   > In this screenshot, let's record the video. Do you see my mouse here in this screenshot? This hover over the note is bad. We should have proper hovering and a proper note system. This looks very bad.
   >
   > Here is empty space, and the button is not correctly placed. I don't know. I don't like that it's placed at the top, and when I hover over the note, it's also not very good. Fix this one.
@@ -77,6 +78,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   >
   > Also, the display sounds here also doesn't. It's also very badly described, and I don't like why these things and this explanation also. Connect by Bluetooth: the order and the layout are also very bad. I don't like this. This one also looks very bad. I don't quite like this. This one also looks very bad with this wrap text, and then this pen changes bindings and all touch things. Okay.
 
+- 2026-12-28, 15:25 (sent while the loop ran, naming two screenshots, 02.57.32 and 02.57.25), verbatim:
+  > Hi,Hi, so I don't quite like this component called Pika and all other components that have such behavior. Picker component is called picker. So I don't like this. So when I click on it, we get a popover that is bigger and wider than the component itself and has very strange spacing, and I don't quite like it. So I don't quite like also the stepper component and its buttons, like this bars minus and bars plus component. I don't quite like it, and why its tooltip says this. I don't like the styles of this component. Research how other components are done and improve it also.And also improve the states. I don't quite like it. Don't we have too many, or duplicates, or something like that? We improve this, fix, research more how it's done correctly and properly. Screenshot 2026-12-28 at 02.57.32.png Screenshot 2026-12-28 at 02.57.25.png And also here some more explanations on how to write things. For more information, load the Material Design system and guidelines and look directly at the images and at the text also. and improve also the shapes and also the shadows and layers. Make proper layers, proper shadows, proper control, proper corners and other things we need to improve them also. and then there is something wrong with this text fill component, and when it's focused it's also very wrong. It has some double borders, and one of them is like square corner, and then why do we have a separate inline text and then another localized text, label control, share rights checkbox and other components?
+
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
 - [ ] (2026-12-26) Sixteen songs keep their English names in Russian because no Russian original is confirmed: `came`, `face`, `fellow`, `glory`, `heaven`, `house`, `lift`, `mercy`, `nojs`, `soon`, `together`, `wander`, `wonder` (Called to Play, level 1), `wonderful`, `swing-low`, `michael-row`. Which Russian names do you sing them under? Recommendation: keep the English until you name them.
@@ -95,8 +99,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [ds-textfield] TextField focused shows two borders, one with square corners: a failing test first, then one ring; InlineText, LocalizedTextArea, LabelledControl, ShareRightsCheckbox and AddNameForm fold into TextField, Checkbox and Row
+- [ ] [ds-picker] Picker's list is as wide as its button, with even spacing; the same for every part that opens a list
+- [ ] [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")
+- [ ] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures)
+- [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
 - [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
-- [ ] [fc-keyboards] One keyboard with options, in place of LiveKeyboard, ScreenKeyboard, ExampleKeyboard and LiveHands; one keyboard settings, in place of KeyboardSettings, MidiSettingsRows and ConnectMidiPiano
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars
 - [ ] [fc-player-bar] One player bar for laptop and phone, in place of SongPlayerBar and PhoneSongPlayerBar

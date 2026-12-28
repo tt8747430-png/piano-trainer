@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ExampleKeyboard } from './ExampleKeyboard'
+import { Piano } from './Piano'
 import { useScaleName } from '@/shared/i18n'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@piano/music'
 import { runSounds } from '@/shared/lib/schedule'
@@ -28,7 +28,7 @@ export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind 
           {scaleName(tonic, kind)}
         </figcaption>
       </div>
-      <ExampleKeyboard shown={example.shown} />
+      <Piano place="example" {...example.shown} />
     </figure>
   )
 }

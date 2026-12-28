@@ -842,3 +842,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [grid-end] The Player's Grid view: the last bar has no closing barline (done 2026-12-28)
 - [x] [sweep-1228c] A fresh look, third part: Intervals, Scales, Hanon, Check, Groups, Achievements (done 2026-12-28)
 - [x] [fc-dialogs] One dialog that asks for a name or words and one that asks to confirm, in place of DeletePlaylistDialog, NewPlaylistSheet, NewGroupSheet, NewProgressionSheet, RenameSheet, FolderSheet, NameSheet, JoinLinkSheet, TagsSheet, VerseDialog, SaveProgressionSheet, ReportDialog (56 dialogs, sheets and popovers today) (done 2026-12-28)
+- [x] [fc-keyboards] One keyboard with options, in place of LiveKeyboard, ScreenKeyboard, ExampleKeyboard and LiveHands; one keyboard settings, in place of KeyboardSettings, MidiSettingsRows and ConnectMidiPiano (done 2026-12-28)

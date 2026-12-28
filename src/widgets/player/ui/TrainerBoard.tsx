@@ -2,7 +2,7 @@ import type { KeyMark } from '@piano/ui/music'
 import { Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LiveKeyboard, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
+import { Piano, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
   answerLit,
@@ -30,6 +30,8 @@ import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
 import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
+
+const NO_SOUND: ReadonlySet<Midi> = new Set()
 
 const FOOT =
   'h-12.5 min-w-0 rounded-control px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
@@ -338,7 +340,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
 
       <div className="mt-auto flex flex-col gap-3 short-window:gap-2 lg:flex-col-reverse landscape-phone:contents">
         <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
-          <LiveKeyboard
+          <Piano
             range={round}
             inView={rangeOf(result ? targetKeys(question) : [...(lit ?? marks?.keys() ?? [])])}
             height={laptopKeysPx}
@@ -352,7 +354,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             wrong={checked?.wrong}
             onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
             namesKeys={!choosesKeys(question) && !pressesKeys(question)}
-            showsSound={!heard || result !== null}
+            sound={heard && result === null ? NO_SOUND : undefined}
             spacePedal={!card}
           />
         </div>

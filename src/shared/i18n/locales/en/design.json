@@ -178,7 +178,6 @@
     "DragHandle": "Drag to move an item.",
     "ReorderableList": "Rows that can be dragged into order.",
     "AddItemButton": "Adds an item at the end of a list.",
-    "PianoKeyboard": "The keyboard to play on and to read notes from.",
     "WeekKeys": "A week of practice as seven piano keys, each filling up to the day’s goal. Never for more than seven days.",
     "KeyDiagram": "Which keys a chord uses, marked with dots, or filled in where it is small.",
     "Rail": "The panels beside a score, one open at a time, with search and shortcuts at the foot.",
@@ -198,7 +197,6 @@
     "SearchTrigger": "Looks like a search field and opens the search.",
     "ChordFunctionTiles": "Chords coloured by function: tonic, predominant or dominant. They play when pressed, or stand still in a list.",
     "ProgressionField": "Type a progression in numerals or chord names.",
-    "PianoHands": "Hands playing a piano in 3D.",
     "KeyPicker": "Chooses a key by its sharps and flats, from a button or open on the page.",
     "KeysChecklist": "Ticks the keys to practise in.",
     "NotePicker": "Chooses a note, from a button or with every root in view: both names of a black key, or only the usual one.",
@@ -238,13 +236,9 @@
     "RunResults": "RunSummary for a song: its score, the weakest bars and what to practise next.",
     "RunLegend": "What the marks on a finished run mean, one word each.",
     "TakeRoll": "A recording drawn as notes over its bars, with the point where the hands divide.",
-    "LiveKeyboard": "A keyboard that sounds when pressed and lights the keys being played.",
-    "ScreenKeyboard": "The keyboard at the foot of a screen, showing the notes in hand.",
-    "ExampleKeyboard": "A few keys showing one chord or scale; press them to hear it.",
-    "LiveHands": "Two hands on a 3D keyboard, playing the notes as they sound.",
-    "KeyboardSettings": "Shows or hides the keyboard and the hands, and names the keys.",
-    "MidiSettingsRows": "Settings for a connected MIDI keyboard.",
-    "ConnectMidiPiano": "Connects a MIDI keyboard and says whether it is connected.",
+    "Piano": "The piano: it sounds when pressed and lights the keys being played, in 2D or with 3D hands.",
+    "PianoSettings": "Shows the piano in 2D, in 3D or not at all, and names its keys.",
+    "MidiSettings": "Connects a MIDI keyboard and sets how it is heard.",
     "TappableStaff": "Written music that sounds from the bar you press.",
     "PlayableProgression": "A progression as notes, as chord functions or as one row to play.",
     "PieceCover": "A song’s cover: the picture chosen for it, or its opening notes.",
@@ -583,7 +577,8 @@
     "atSide": "At the side on a laptop",
     "doublePress": "Opens on a double press",
     "together": "Side by side",
-    "ownPlace": "On its own, under a list"
+    "ownPlace": "On its own, under a list",
+    "inAnExample": "In an example"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",
@@ -945,7 +940,6 @@
     "Avatar": "A person.",
     "IconTile": "A kind of thing, in a row of settings or a menu.",
     "ItemPicture": "One song, playlist, course or exercise.",
-    "PianoKeyboard": "Playing, or following notes as they sound.",
     "KeyDiagram": "Showing which keys to press, small.",
     "ChordDiagram": "A chord that is named, with its bass.",
     "ScoreView": "The score is what the page is for.",
@@ -953,6 +947,9 @@
     "ActionBar": "The one to four main actions of a page.",
     "Toolbar": "Many tools for one thing, always in view.",
     "Rail": "Panels that open beside a score.",
-    "Ribbon": "A document with more tools than one row holds."
+    "Ribbon": "A document with more tools than one row holds.",
+    "Piano": "Anywhere keys are shown at playing size. place puts it on the page, at the foot of the screen or in an example; hands draws it in 3D.",
+    "PianoSettings": "Beside every piano a learner can change.",
+    "MidiSettings": "Anywhere a MIDI keyboard can be connected."
   }
 }

@@ -16,11 +16,11 @@ import {
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import {
-  ScreenKeyboard,
+  Piano,
   useShownKeys,
   PROGRESSION,
   usePatternSample,
-  KeyboardSettings,
+  PianoButton,
 } from '@/features/playback'
 import { EntryRow } from '@/widgets/collection'
 import { toggleHidden, useMarkPracticeUsed, usePatternFavourites } from '@/features/manage-items'
@@ -152,7 +152,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <ScreenHeader
         title={t('patterns.title')}
         back={<BackButton />}
-        settings={<KeyboardSettings />}
+        settings={<PianoButton />}
         more={<ActionMenu actions={more.actions} />}
       />
       {editable ? (
@@ -162,7 +162,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           onOpenChange={publishWindow.onOpenChange}
         />
       ) : null}
-      <ScreenKeyboard shown={shown} place="page" least={PATTERN_KEYS} />
+      <Piano {...shown} place="page" least={PATTERN_KEYS} />
       <div className="flex flex-col gap-4 lg:mx-auto lg:mt-2 lg:w-full lg:max-w-220 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">

@@ -8,7 +8,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
-import { KeyboardSettings } from '@/features/playback'
+import { PianoButton } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
 import { Group, Row, BackButton, ScreenHeader } from '@piano/ui'
@@ -30,7 +30,7 @@ export function ChordsPage() {
         title={t('pages.chords')}
         back={<BackButton />}
         tools={
-          <KeyboardSettings
+          <PianoButton
             hands={{
               shown: hands,
               onShown: (shown) => setScoreView(settings, { hands: shown }),

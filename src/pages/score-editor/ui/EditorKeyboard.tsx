@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { keysRange, LiveKeyboard, useFoldKeys } from '@/features/playback'
+import { keysRange, Piano, useFoldKeys } from '@/features/playback'
 import {
   notesAt,
   type EditorState,
@@ -66,7 +66,7 @@ export function EditorKeyboard({
             : 'mr-[calc(-1*var(--gutter))]',
       )}
     >
-      <LiveKeyboard
+      <Piano
         range={range}
         inView={inView}
         fitInView

@@ -1,14 +1,6 @@
-import {
-  ChordSymbol,
-  KeyDiagram,
-  PianoKeyboard,
-  ChordDiagram,
-  WeekKeys,
-  type DrawnChord,
-  type KeyMark,
-} from '@piano/ui/music'
+import { ChordSymbol, KeyDiagram, ChordDiagram, WeekKeys, type DrawnChord } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { midi, note, type Midi } from '@piano/music'
+import { midi, note } from '@piano/music'
 import { Show, Specimen } from '../Specimen'
 
 const CHORD = [60, 64, 67, 71].map(midi)
@@ -31,66 +23,10 @@ const C_CHORD: DrawnChord = {
   notes: [note('C'), note('E'), note('G')],
 }
 
-const CHORD_TONES = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'root', label: note('C') }],
-  [midi(64), { tone: '3rd', label: note('E') }],
-  [midi(67), { tone: '5th', label: note('G') }],
-  [midi(71), { tone: '7th', label: note('B') }],
-])
-const TWO_HANDS = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'lh', label: '5' }],
-  [midi(64), { tone: 'lh', label: '3' }],
-  [midi(67), { tone: 'lh', label: '1' }],
-  [midi(72), { tone: 'rh', label: '1' }],
-  [midi(76), { tone: 'rh', label: '3' }],
-  [midi(79), { tone: 'rh', label: '5' }],
-])
-const D_MAJOR = new Map<Midi, KeyMark>(
-  [62, 64, 66, 67, 69, 71, 73, 74].map((key) => [
-    midi(key),
-    { tone: key % 12 === 2 ? 'tonic' : 'scale' },
-  ]),
-)
-const RIGHT_KEYS = new Set([midi(60), midi(64)])
-const WRONG_KEYS = new Set([midi(66)])
-
 export function Music() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="PianoKeyboard">
-        <Show wide>
-          <PianoKeyboard range={RANGE} height={160} onKeyPress={() => undefined} />
-        </Show>
-        <Show title={t('shows.chordTones')} wide>
-          <PianoKeyboard
-            range={RANGE}
-            height={160}
-            marks={CHORD_TONES}
-            onKeyPress={() => undefined}
-          />
-        </Show>
-        <Show title={t('shows.twoHands')} wide>
-          <PianoKeyboard
-            range={RANGE}
-            height={160}
-            marks={TWO_HANDS}
-            onKeyPress={() => undefined}
-          />
-        </Show>
-        <Show title={t('shows.scale')} wide>
-          <PianoKeyboard range={RANGE} height={160} marks={D_MAJOR} onKeyPress={() => undefined} />
-        </Show>
-        <Show title={t('shows.playedKeys')} wide>
-          <PianoKeyboard
-            range={RANGE}
-            height={160}
-            lit={RIGHT_KEYS}
-            wrong={WRONG_KEYS}
-            onKeyPress={() => undefined}
-          />
-        </Show>
-      </Specimen>
       <Specimen name="KeyDiagram">
         <Show>
           <div className="w-72">

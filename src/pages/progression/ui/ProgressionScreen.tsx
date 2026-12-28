@@ -1,4 +1,4 @@
-import { KeyboardSettings } from '@/features/playback'
+import { PianoButton } from '@/features/playback'
 import { sayUndo, BackButton, ScreenHeader, ActionMenu, Button, Sheet, MarkButton } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -99,7 +99,7 @@ export function ProgressionScreen({
             >
               <ProgressionDisplaySettings />
             </Sheet>
-            <KeyboardSettings />
+            <PianoButton />
           </>
         }
         more={

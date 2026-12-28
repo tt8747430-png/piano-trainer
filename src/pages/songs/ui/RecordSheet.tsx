@@ -12,7 +12,7 @@ import {
 } from '@/entities/settings'
 import {
   isMidiConnected,
-  ConnectMidiPiano,
+  MidiSettings,
   useMidiConnection,
   useMidiDevices,
 } from '@/features/playback'
@@ -91,15 +91,18 @@ export function RecordSheet({
       }}
     >
       <div className="flex flex-col gap-4">
-        <Group>
-          <Row
-            as="select"
-            title={common('midi.label')}
-            value={input}
-            onClick={() => void navigate({ to: '/settings/connect-piano' })}
-          />
-        </Group>
-        {connected ? null : <ConnectMidiPiano />}
+        {connected ? (
+          <Group>
+            <Row
+              as="select"
+              title={common('midi.label')}
+              value={input}
+              onClick={() => void navigate({ to: '/settings/connect-piano' })}
+            />
+          </Group>
+        ) : (
+          <MidiSettings />
+        )}
         <Group>
           <Row
             as="static"

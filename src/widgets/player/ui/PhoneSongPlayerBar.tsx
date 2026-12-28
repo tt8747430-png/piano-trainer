@@ -5,10 +5,10 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useAllNotesOff,
-  MidiSettingsRows,
+  MidiSettings,
   useMidiSummary,
-  PianoKeysSettings,
-  type PianoKeysShown,
+  PianoSettings,
+  type PianoShown,
   MicrophoneRow,
   type MicrophoneInput,
 } from '@/features/playback'
@@ -101,8 +101,8 @@ export function PhoneSongPlayerBar({
   onPractice(): void
   onEdit?: (() => void) | undefined
   waiting?: string | undefined
-  keysShown: PianoKeysShown
-  onKeysShown: (shown: PianoKeysShown) => void
+  keysShown: PianoShown
+  onKeysShown: (shown: PianoShown) => void
   view: ReactNode
   places?: readonly PhonePlace[]
   songRows?: readonly PhonePlace[]
@@ -224,7 +224,7 @@ export function PhoneSongPlayerBar({
           </>
         )
       case 'keys':
-        return <PianoKeysSettings shown={keysShown} onShown={onKeysShown} />
+        return <PianoSettings shown={keysShown} onShown={onKeysShown} />
       case 'transpose':
         return transpose ? (
           <Group label={titles.transpose}>
@@ -233,7 +233,7 @@ export function PhoneSongPlayerBar({
         ) : null
       case 'midi':
         return (
-          <MidiSettingsRows
+          <MidiSettings
             withoutKeyboard={
               microphone ? <MicrophoneRow microphone={microphone} surface="sheet" /> : null
             }

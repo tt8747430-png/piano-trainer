@@ -2,7 +2,7 @@ import { AnswerNotehead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from '@p
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SavedAnswer } from '@/entities/progress'
-import { LiveKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import {
   answerKeys,
   answeredOf,
@@ -16,13 +16,15 @@ import {
   type AnsweredQuestion,
 } from '@/features/trainer'
 import { cn, elementIn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
-import { keyboardRange, midi, rangeOf, type KeyRange } from '@piano/music'
+import { keyboardRange, midi, rangeOf, type KeyRange, type Midi } from '@piano/music'
 import { Group, Toolbar } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { AnsweredChoices } from './AnsweredChoices'
 import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
 import { useRoundWords } from './use-round-words'
+
+const NO_SOUND: ReadonlySet<Midi> = new Set()
 
 const CELL = 30
 const CLEF = 36
@@ -128,7 +130,7 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
   const shown = [...target, ...(pressed ?? [])]
   return (
     <div className="-mx-gutter overflow-hidden sm:mx-0 sm:rounded-card">
-      <LiveKeyboard
+      <Piano
         range={keyboardRange(shown, DRAWN_LEAST)}
         inView={rangeOf(shown)}
         height={DRAWN_KEYS_PX}
@@ -136,7 +138,7 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
         lit={checked ? undefined : answerLit(question)}
         wrong={checked?.wrong}
         namesKeys={!choosesKeys(question)}
-        showsSound={false}
+        sound={NO_SOUND}
         typable={false}
         spacePedal={false}
       />

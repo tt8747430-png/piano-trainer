@@ -18,7 +18,7 @@ function problemOf(connection: MidiConnection): 'unsupported' | 'denied' | 'fail
   return state === 'denied' || state === 'failed' ? state : null
 }
 
-export function MidiSettingsRows({
+export function MidiSettings({
   surface = 'sheet',
   titled = false,
   sound = false,

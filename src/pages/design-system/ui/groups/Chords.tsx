@@ -1,6 +1,5 @@
-import { beatsToTicks, midi, note, type Letter, spellChord, voiceChord } from '@piano/music'
+import { midi, note, spellChord, voiceChord } from '@piano/music'
 import {
-  PianoHands,
   ProgressionField,
   ChordFunctionTiles,
   type FunctionChord,
@@ -8,32 +7,11 @@ import {
   type DrawnChord,
   OptionPicture,
 } from '@piano/ui/music'
-import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
-const nothing = () => undefined
 const LINE = 'I vi IV V'
-const HELD = written(new Set([60, 64, 67].map(midi)), 'new Set([60, 64, 67].map(midi))', midi)
-const NONE = written(new Set<ReturnType<typeof midi>>(), 'new Set()')
-const NO_MARKS = written(new Map(), 'new Map()')
-const CHORD: readonly (readonly [number, Letter, 1 | 3 | 5])[] = [
-  [60, 'C', 1],
-  [64, 'E', 3],
-  [67, 'G', 5],
-]
-const PLAYED = CHORD.map(([key, letter, finger]) => ({
-  midi: midi(key),
-  spelled: note(letter),
-  hand: 'rh' as const,
-  finger,
-  startTick: 0,
-  durationTicks: beatsToTicks(4),
-  velocity: 0.8,
-}))
-const FULL = { low: midi(48), high: midi(84) }
-const SEAT: ComponentProps<typeof PianoHands>['angle'] = 'seat'
 const TONES = spellChord(note('C'), 'maj7')
 const voicedAs = (voicing: 'close' | 'drop2') =>
   written(
@@ -86,28 +64,6 @@ export function Chords() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="PianoHands">
-        <Live start={SEAT} wide>
-          {(angle, set) => (
-            <PianoHands
-              angle={angle}
-              height={280}
-              notes={PLAYED}
-              perSecond={1}
-              now={written(() => 0, '() => 0')}
-              handsShown
-              playing={false}
-              held={HELD}
-              marks={NO_MARKS}
-              wrong={NONE}
-              faded={null}
-              range={FULL}
-              onShowKeys={nothing}
-              onAngle={set}
-            />
-          )}
-        </Live>
-      </Specimen>
       <Specimen name="OptionPicture">
         <Show title={t('words.hands')}>
           <OptionPicture of="both" />

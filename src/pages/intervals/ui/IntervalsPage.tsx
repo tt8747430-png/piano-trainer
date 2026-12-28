@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { KeyboardSettings } from '@/features/playback'
+import { PianoButton } from '@/features/playback'
 import { BackButton, ScreenHeader, Button, Sheet } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -25,7 +25,7 @@ export function IntervalsPage() {
             >
               <IntervalSettings />
             </Sheet>
-            <KeyboardSettings />
+            <PianoButton />
           </>
         }
       />

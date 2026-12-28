@@ -4,7 +4,7 @@ import { useId, useReducer, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
-import { useMicrophoneNotes, useMidiKeyDown, ExampleKeyboard } from '@/features/playback'
+import { useMicrophoneNotes, useMidiKeyDown, Piano } from '@/features/playback'
 import type { Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@piano/ui'
@@ -90,8 +90,9 @@ export function QuestionBlock({
           />
         </div>
       </div>
-      <ExampleKeyboard
-        shown={keys}
+      <Piano
+        place="example"
+        {...keys}
         within={questionRoom(answer)}
         selected={keys.selected}
         wrong={keys.wrong}

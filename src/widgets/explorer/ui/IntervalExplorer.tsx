@@ -4,7 +4,7 @@ import { ListVideo } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectIntervals, useSettings } from '@/entities/settings'
-import { ScreenKeyboard, intervalExample, writesInterval } from '@/features/playback'
+import { Piano, intervalExample, writesInterval } from '@/features/playback'
 import { keysAround, noteFromParam, noteParam } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
@@ -66,7 +66,7 @@ export function IntervalExplorer({
   const fromName = spell(root)
   return (
     <div className="flex flex-col gap-4 lg:gap-7">
-      <ScreenKeyboard shown={example.shown} place="page" least={least} fitInView />
+      <Piano {...example.shown} place="page" least={least} fitInView />
       <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
         <IntervalHero
           name={chosen}

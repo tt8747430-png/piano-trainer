@@ -3,7 +3,7 @@ import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScreenKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -226,14 +226,15 @@ export function RunLayout({
           />
         </ScreenFooter>
       ) : (
-        <ScreenKeyboard
-          shown={{ keys: keysNow, marks }}
+        <Piano
+          place="dock"
+          keys={keysNow}
+          marks={marks}
           onKeyPress={player.tapKey}
           spacePedal={false}
           wrong={player.wrong}
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-          sized={keysPx}
-          screen="playing"
+          height={keysPx}
           className="lg:shadow-[0_-1px_0_var(--color-border)]"
         />
       )}

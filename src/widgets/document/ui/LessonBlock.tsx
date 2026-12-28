@@ -12,7 +12,7 @@ import {
 } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
 import {
-  ExampleKeyboard,
+  Piano,
   intervalExample,
   IntervalCard,
   NotesExample,
@@ -59,7 +59,7 @@ function OwnKeys({
   return (
     <div className="flex flex-col gap-3">
       {children(setShown)}
-      <ExampleKeyboard shown={shown} within={within} />
+      <Piano place="example" {...shown} within={within} />
     </div>
   )
 }

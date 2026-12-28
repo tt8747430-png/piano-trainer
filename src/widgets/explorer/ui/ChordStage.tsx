@@ -7,14 +7,12 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setChords, setScoreView } from '@/features/preferences'
-import { LiveHands, ScreenKeyboard, useFoldKeys } from '@/features/playback'
-import { PAST_PHONE, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
+import { Piano } from '@/features/playback'
+import { useNoteSpelling } from '@piano/ui/lib'
 import { isBlackKey, type Midi } from '@piano/music'
 import { chordKeyLabels } from '../model/chord-labels'
 import { framedChord } from '../model/chord-range'
 import { chordPerformance, viewChord, type ChordView } from '../model/chord-view'
-
-const STAGE_HEIGHT = { phone: 220, laptop: 286 } as const
 
 export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKeys }) {
   const { hands } = useSettings(selectScoreView)
@@ -39,37 +37,25 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
         })),
     }
   }, [chord, labels, spell])
-  const { folded } = useFoldKeys()
-  const laptop = useMediaQuery(PAST_PHONE)
   const framed = framedChord(chord, range, rangeFrom)
-  if (folded) return null
+  const frame = { from: framed.low, to: framed.high }
   if (!hands)
-    return (
-      <ScreenKeyboard
-        shown={{ ...shown, keys: [...shown.keys, framed.low, framed.high] }}
-        place="page"
-      />
-    )
+    return <Piano place="page" keys={[...shown.keys, frame.from, frame.to]} marks={shown.marks} />
   return (
-    <div className="vt-keys -mx-gutter landscape-phone:mr-beside-action-bar">
-      <LiveHands
-        height={laptop ? STAGE_HEIGHT.laptop : STAGE_HEIGHT.phone}
-        notes={notes}
-        perSecond={1}
-        now={() => 0}
-        playing={false}
-        held={held}
-        pressedPaint="tone"
-        tags={tags}
-        marks={shown.marks}
-        wrong={undefined}
-        faded={null}
-        range={framed}
-        angle={angle}
-        onAngle={(next) => setChords(settings, { angle: next })}
-        handsShown={handsOnKeys}
-        onShowKeys={() => setScoreView(settings, { hands: false })}
-      />
-    </div>
+    <Piano
+      place="page"
+      range={frame}
+      marks={shown.marks}
+      hands={{
+        notes,
+        held,
+        pressedPaint: 'tone',
+        tags,
+        angle,
+        onAngle: (next) => setChords(settings, { angle: next }),
+        handsShown: handsOnKeys,
+        onShowKeys: () => setScoreView(settings, { hands: false }),
+      }}
+    />
   )
 }

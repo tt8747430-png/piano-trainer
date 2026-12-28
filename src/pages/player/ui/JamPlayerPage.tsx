@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { chordOfKeys, isRight, jamPool, useJam, type JamBar, type JamChord } from '@/features/jam'
-import { ScreenKeyboard, useHeldKeys } from '@/features/playback'
+import { Piano, useHeldKeys } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -123,11 +123,12 @@ export function JamPlayerPage() {
         </div>
         <span aria-hidden className="flex-[1.4]" />
       </div>
-      <ScreenKeyboard
-        shown={{ keys: [...held], marks }}
+      <Piano
+        place="dock"
+        keys={[...held]}
+        marks={marks}
         range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-        sized={keysPx}
-        screen="playing"
+        height={keysPx}
         onKeyPress={(key) => jam.press(key, null)}
         spacePedal={false}
         className="lg:shadow-[0_-1px_0_var(--color-border)]"

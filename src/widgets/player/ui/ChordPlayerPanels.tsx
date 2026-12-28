@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiSettingsRows } from '@/features/playback'
+import { MidiSettings } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { formatPercent, useLocale } from '@piano/ui/lib'
@@ -189,7 +189,7 @@ export function MidiBody({
 }) {
   return (
     <>
-      <MidiSettingsRows surface={surface} />
+      <MidiSettings surface={surface} />
       {follow ? <FollowRow /> : null}
     </>
   )

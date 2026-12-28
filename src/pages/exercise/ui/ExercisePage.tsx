@@ -17,12 +17,7 @@ import {
   type ExerciseChoice,
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
-import {
-  ScreenKeyboard,
-  TappableStaff,
-  arrangeExercise,
-  KeyboardSettings,
-} from '@/features/playback'
+import { Piano, TappableStaff, arrangeExercise, PianoButton } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
@@ -123,10 +118,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <ScreenHeader
         title={t('practice:exercisePage.title')}
         back={<BackButton />}
-        settings={<KeyboardSettings />}
+        settings={<PianoButton />}
       />
-      <ScreenKeyboard
-        shown={shown}
+      <Piano
+        {...shown}
         place="page"
         least={keysAround(Math.min(...shown.keys, 60), [5, 19], [12, 36])}
       />

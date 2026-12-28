@@ -17,6 +17,7 @@ const REASONS: Readonly<Record<string, string>> = {
   PlayerArea: 'names an area of the screen, draws nothing',
   NotFoundPage: 'a whole page',
   ResetStepsRow: 'a Row that clears the learner’s steps',
+  PianoButton: 'a Button that opens PianoSettings',
   NewInLibrary: 'an ActionMenu with the library’s own New',
   PublishRow: 'a Row with the publishing state of a draft',
   PhoneSearchButton: 'a Button that opens the search',

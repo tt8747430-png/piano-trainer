@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiSettingsRows, TypingSwitch, useMidiLearn, setMidi } from '@/features/playback'
+import { MidiSettings, TypingSwitch, useMidiLearn, setMidi } from '@/features/playback'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { hasFinePointer } from '@/shared/lib'
 import { Group, Choice, Row, Stepper } from '@piano/ui'
@@ -32,13 +32,13 @@ export function MidiSettingsPage() {
   )
   return (
     <SettingsScreen title={t('settings:pages.keyboards')}>
-      <MidiSettingsRows titled sound>
+      <MidiSettings titled sound>
         <Row
           as="link"
           title={t('midiSettings.bluetooth.connect')}
           render={<Link to="/settings/connect-piano/bluetooth" />}
         />
-      </MidiSettingsRows>
+      </MidiSettings>
       <Group title={t('midiSettings.input.label')}>
         <Choice
           field="under"

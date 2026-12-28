@@ -47,7 +47,7 @@ import {
   useProgressionMaking,
 } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { LiveKeyboard } from '@/features/playback'
+import { Piano } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
@@ -1050,7 +1050,7 @@ export function ChordPlayer({
                   standsOnKeys && 'relative z-60',
                 )}
               >
-                <LiveKeyboard
+                <Piano
                   range={widerThanPhone ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
                   marks={shownKeys.marks}
                   inView={rangeOf(shownKeys.keys)}

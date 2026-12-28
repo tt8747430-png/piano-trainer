@@ -2,7 +2,7 @@ import { DIAGRAM_KEYS } from '@piano/music'
 import { Check } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { type DiagramChord, LiveKeyboard } from '@/features/playback'
+import { type DiagramChord, Piano } from '@/features/playback'
 import { useServices } from '@/shared/lib/services'
 import { InfoTip } from '@piano/ui'
 import { holdsChord } from '../model/holds-chord'
@@ -70,7 +70,7 @@ export function ChordLearning({
         </p>
       </div>
       <div data-base-ui-swipe-ignore="" className="w-full">
-        <LiveKeyboard range={DIAGRAM_KEYS} />
+        <Piano range={DIAGRAM_KEYS} />
       </div>
     </>
   )
