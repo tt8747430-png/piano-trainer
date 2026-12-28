@@ -1,3 +1,5 @@
+import { cn } from './lib/cn'
+
 export const PAINTS = ['plain', 'sand', 'sky', 'grass', 'yellow', 'lilac'] as const
 export type Paint = (typeof PAINTS)[number]
 
@@ -49,3 +51,5 @@ export const PAINT: Readonly<
     onFull: 'text-ink',
   },
 }
+
+export const painted = (paint: Paint) => cn(PAINT[paint].full, PAINT[paint].onFull, 'picture-edge')

@@ -5,7 +5,7 @@ import type { StaffStep } from '@piano/music'
 import { cn, LAPTOP, useElementSize, useMediaQuery } from '../lib'
 import { Button } from '../Button'
 import { mistakeBars, type RunStep } from './mistake-bars'
-import { RunSummary, type RunFigure } from './RunSummary'
+import { RunFrame, type RunFigure } from './RunFrame'
 import { RunStaff } from './RunStaff'
 import { signedMs, timingLean } from './timing-lean'
 
@@ -54,7 +54,7 @@ function Mark({ step }: { step: RunStep }) {
   )
 }
 
-export function RunResults({
+export function SongRun({
   run,
   jam = false,
   best,
@@ -158,7 +158,7 @@ export function RunResults({
         },
       ]
   return (
-    <RunSummary
+    <RunFrame
       title={run.title}
       accuracy={run.accuracy}
       figures={figures}
@@ -193,7 +193,7 @@ export function RunResults({
           </div>
         </Group>
       ) : null}
-    </RunSummary>
+    </RunFrame>
   )
 }
 

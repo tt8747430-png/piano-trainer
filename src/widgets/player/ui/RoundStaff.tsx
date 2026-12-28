@@ -1,4 +1,4 @@
-import { LazyScoreView } from '@piano/ui/music'
+import { ScoreView } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffQuestion } from './staff-question'
@@ -118,7 +118,7 @@ export function RoundStaff({
       className="relative card self-stretch px-4 py-2 sm:self-center landscape-phone:py-1 short-window:py-1"
     >
       <div aria-hidden={hidden} className={cn('flex justify-center', hidden && 'invisible')}>
-        <LazyScoreView
+        <ScoreView
           score={score}
           staff={clef}
           scale={

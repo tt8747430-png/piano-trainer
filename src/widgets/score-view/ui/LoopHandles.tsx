@@ -1,10 +1,10 @@
 import { LoopHandle } from './LoopHandle'
 import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@piano/music'
-import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@piano/ui/score'
+import { barsBand, loopEnds, type ScoreLayout } from '@piano/ui/score'
 import { barUnderPoint } from '../model/bar-under'
 
-export function LoopBand({
+export function LoopHandles({
   layout,
   loop,
   onChange,
@@ -32,7 +32,6 @@ export function LoopBand({
   const ends = loopEnds(layout, from - firstBar, to - firstBar)
   return (
     <>
-      <ScoreMark slot="loop" kind="loop" box={box} />
       {from === loop.first ? (
         <LoopHandle
           end="start"

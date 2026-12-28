@@ -1,4 +1,5 @@
-import { type RollNote, PatternRoll } from '@piano/ui/music'
+import { meterParts } from '@piano/music'
+import { NoteRoll, type Roll } from '@piano/ui/music'
 import { type PatternSample } from '@/features/playback'
 import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
@@ -7,12 +8,22 @@ import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { Choice, ScreenHeader, Field, Button } from '@piano/ui'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
-const rollNotes = (sample: PatternSample): readonly RollNote[] =>
-  sample.sounds.flatMap((sound) =>
+function rollOf({ sounds, music }: PatternSample): Roll {
+  const notes = sounds.flatMap((sound) =>
     sound.kind === 'note' && (sound.part === 'rh' || sound.part === 'lh')
-      ? [{ at: sound.at, duration: sound.duration, midi: sound.midi, part: sound.part }]
+      ? [{ at: sound.at, held: sound.duration, midi: sound.midi, hand: sound.part }]
       : [],
   )
+  const length = Math.max(...notes.map((note) => note.at + note.held), 1)
+  return {
+    notes,
+    length,
+    bars: music.bars.map((_, index) => ({
+      at: (index / music.bars.length) * length,
+      number: index + 1,
+    })),
+  }
+}
 
 export function PatternEditor({
   title,
@@ -66,12 +77,11 @@ export function PatternEditor({
                 {t('practice:patterns.editor.howItPlays')}
               </span>
             ) : null}
-            <PatternRoll
-              notes={rollNotes(sample)}
-              meter={sample.music.meter}
-              bars={sample.music.bars.length}
+            <NoteRoll
+              roll={rollOf(sample)}
+              beats={meterParts(sample.music.meter).count}
+              className="h-40"
               label={t('practice:patterns.editor.roll', { rh: rhName, lh: lhName })}
-              units={wide ? 280 : 340}
             />
           </div>
         </div>

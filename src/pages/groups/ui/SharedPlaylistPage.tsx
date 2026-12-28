@@ -108,9 +108,9 @@ export function SharedPlaylistPage() {
   const head = (
     <div className="flex items-center gap-4">
       <ItemPicture
-        size="fill"
+        size="card"
         picture={{
-          kind: 'playlist',
+          kind: 'pages',
           paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
           openings: entries.flatMap((entry) => {
             const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined

@@ -7,20 +7,23 @@ export const MARK = { reach: 0.5, pad: 0.3, lead: 0.5, inset: 0.4 } as const
 const GRAB = 0.35
 
 export const MARK_CLASS = {
-  band: 'rounded-control bg-chosen-edge/15',
-  line: 'w-0.5 rounded-full bg-chosen-edge',
-  playhead: 'w-0.5 rounded-full bg-key-played',
+  chosen: 'rounded-control bg-chosen-edge/15',
+  caret: 'w-0.5 rounded-full bg-chosen-edge',
   loop: 'rounded-inner bg-loop/20',
+  changed: 'rounded-inner bg-loop/20',
   weak: 'rounded-inner bg-destructive/15',
 } as const
-
-export type MarkKind = keyof typeof MARK_CLASS
 
 export interface MarkBox {
   readonly left: number
   readonly width?: number
   readonly top: number
   readonly height: number
+}
+
+export interface ScoreMark {
+  readonly kind: keyof typeof MARK_CLASS
+  readonly box: MarkBox
 }
 
 export interface BandBox extends MarkBox {

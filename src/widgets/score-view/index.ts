@@ -21,6 +21,7 @@ export { SongChords } from './ui/SongChords'
 
 export { PatternBar } from './ui/PatternBar'
 export { PatternTile } from './ui/PatternTile'
+export { SongOpening } from './ui/SongOpening'
 export { SongPreview } from './ui/SongPreview'
 export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'

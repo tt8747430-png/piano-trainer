@@ -1,21 +1,14 @@
-import {
-  LINES_HEAD,
-  ScoreCredits,
-  ScoreTitle,
-  type CreditEdit,
-  type TitlePlace,
-} from '@piano/ui/music'
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, swallowClick, zoomOf } from '@piano/ui/lib'
+import { swallowClick, zoomOf } from '@piano/ui/lib'
 import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
-import { InlineText } from '@piano/ui/music'
 import { HEAD_STEP } from '@piano/ui/score'
-import { CREDITS_REF, moveOf, TEXT, TITLE_REF } from '@piano/music/notation'
+import { moveOf, TEXT } from '@piano/music/notation'
 import { NO_OFFSET } from '@piano/music'
 import { useEditorState, useScoreEditorContext, movedLayout } from '@/features/edit-score'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
+import { ScoreHead, type HeadField, type HeadPlace } from './ScoreHead'
 
 const DRAG_FROM = 8
 
@@ -57,17 +50,17 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
   }
 }
 
-export function TitleField({ place }: { place: TitlePlace }) {
+export function EditorHead({ place }: { place: HeadPlace }) {
   const { t } = useTranslation('editor')
   const { meta, actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const credits = sheetHeader(draft, useSaidHeader(draft.header))
-  const example = meta.kind === 'example'
-  const headGrab = useHeadGrab()
-  const rename = (title: string) => {
-    if (title) actions.dispatch({ type: 'credits', title, header: {} })
-  }
-  const edit: CreditEdit = (field, text) => {
+  const onGrab = useHeadGrab()
+  const onCommit = (field: HeadField, text: string) => {
+    if (field === 'title') {
+      if (text) actions.dispatch({ type: 'credits', title: text, header: {} })
+      return
+    }
     if (field === 'movement')
       return actions.dispatch({
         type: 'movement',
@@ -79,37 +72,25 @@ export function TitleField({ place }: { place: TitlePlace }) {
       header: field === 'both' ? { lyricist: text, composer: text } : { [field]: text },
     })
   }
-  const shown = example ? undefined : edit
-  const name = example ? (
-    meta.title
-  ) : (
-    <InlineText
-      value={meta.title}
-      label={t('scoreSettings.names.title')}
-      max={TITLE_MAX}
-      onCommit={rename}
-      className="inline-block max-w-full text-balance wrap-break-word"
-    />
-  )
-  const grab = example ? undefined : headGrab
   return (
-    <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
-      <div data-slot="title-target" onPointerDown={grab?.(TITLE_REF)}>
-        <ScoreTitle title={meta.title} place={place} credits={credits} edit={shown}>
-          {name}
-        </ScoreTitle>
-      </div>
-      <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_REF)} className="empty:hidden">
-        <ScoreCredits
-          credits={credits}
-          place={place}
-          edit={shown}
-          empty={{
-            lyricist: t('scoreSettings.names.lyricist'),
-            composer: t('scoreSettings.names.composer'),
-          }}
-        />
-      </div>
-    </div>
+    <ScoreHead
+      title={meta.title}
+      place={place}
+      credits={credits}
+      edit={
+        meta.kind === 'example'
+          ? undefined
+          : {
+              onCommit,
+              onGrab,
+              titleLabel: t('scoreSettings.names.title'),
+              titleMax: TITLE_MAX,
+              empty: {
+                lyricist: t('scoreSettings.names.lyricist'),
+                composer: t('scoreSettings.names.composer'),
+              },
+            }
+      }
+    />
   )
 }

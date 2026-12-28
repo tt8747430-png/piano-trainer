@@ -12,6 +12,8 @@ const REASONS: Readonly<Record<string, string>> = {
   SearchPaletteProvider: 'context',
   LearnedButton: 'FavouriteButton with the learner’s progress',
   PublicCover: 'ItemPicture with the chords of a public song',
+  PieceCover: 'ItemPicture with a song’s own cover or first notes',
+  SongPrint: 'only on paper: what the printer gets of a song',
   PractiseMistakes: 'a Button with a run of the Player',
   PlayerArea: 'names an area of the screen, draws nothing',
   NotFoundPage: 'a whole page',

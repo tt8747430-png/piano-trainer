@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { Ban, Folder, Music, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +11,7 @@ import {
   type BarSurface,
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
-import { Group, IconTile, Picker, Row, Choice } from '@piano/ui'
+import { Group, Picker, Row, Choice } from '@piano/ui'
 import { BAR_ICONS, BAR_PAINTS, barWord, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
@@ -85,15 +86,21 @@ function SwipePreview({ kind }: { kind: Kind }) {
       {actions.map((action) => {
         return (
           <span key={action} className="grid w-16 shrink-0 place-items-center">
-            <IconTile icon={BAR_ICONS[action]} paint={BAR_PAINTS[action]} size="large" />
+            <ItemPicture
+              picture={{ kind: 'icon', icon: BAR_ICONS[action], paint: BAR_PAINTS[action] }}
+              size="row"
+            />
           </span>
         )
       })}
       <div className="flex w-full shrink-0 items-center gap-3 card px-4">
-        <IconTile
-          icon={kind === 'songs' ? Music : Folder}
-          paint={kind === 'songs' ? 'sky' : 'yellow'}
-          size="large"
+        <ItemPicture
+          picture={{
+            kind: 'icon',
+            icon: kind === 'songs' ? Music : Folder,
+            paint: kind === 'songs' ? 'sky' : 'yellow',
+          }}
+          size="row"
         />
         <span className="flex min-w-0 flex-col">
           <span className="truncate font-semibold large-text:text-[4.2vw]">

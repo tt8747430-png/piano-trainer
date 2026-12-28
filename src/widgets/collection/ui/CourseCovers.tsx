@@ -6,10 +6,9 @@ import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
 import { Group, PAINT, Badge, Shelf, ShelfItem } from '@piano/ui'
-import { OpeningNotes } from '@piano/ui/music'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
-import { useCourseOpening } from '../model/course-openings'
+import { CoursePicture } from './CoursePicture'
 import { useCourseLine } from './use-course-line'
 
 const FILLS_ONE_ROW = [
@@ -43,7 +42,6 @@ function CourseCover({
   const paint = PAINT[course.look.paint]
   const line = useCourseLine(course)
   const { t } = useTranslation('learn')
-  const opening = useCourseOpening(course.id)
   return (
     <Link
       to="/courses/$courseId"
@@ -62,9 +60,11 @@ function CourseCover({
           {current ? <Badge tone="sky">{t('upNext')}</Badge> : null}
           <span className="truncate text-xs font-semibold">{state}</span>
         </span>
-        <span className="h-14 shrink-0">
-          <OpeningNotes score={opening} shows="bars" />
-        </span>
+        <CoursePicture
+          course={course}
+          size="wide"
+          className="aspect-auto h-14 rounded-none ring-0"
+        />
         <span className="mt-auto text-lg/[1.15] font-semibold text-balance wrap-break-word">
           {localText(course.title, locale)}
         </span>

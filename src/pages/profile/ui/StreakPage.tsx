@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { Flame } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +12,7 @@ import {
   useProgress,
 } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { Group, IconTile, Row, ScreenHeader } from '@piano/ui'
+import { Group, Row, ScreenHeader } from '@piano/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
 export function StreakPage() {
@@ -41,7 +42,10 @@ export function StreakPage() {
       <ScreenHeader column="always" title={t('profile.streakPage.title')} back />
       <div className="page-column flex flex-col gap-4">
         <section className="flex items-center gap-4 py-1 large-text:flex-col large-text:items-start">
-          <IconTile icon={Flame} paint={run > 0 ? 'sand' : 'plain'} size="head" />
+          <ItemPicture
+            picture={{ kind: 'icon', icon: Flame, paint: run > 0 ? 'sand' : 'plain' }}
+            size="card"
+          />
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-3xl/tight font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}

@@ -1,4 +1,4 @@
-import { RunSummary, RunResults } from '@piano/ui/music'
+import { RunSummary } from '@piano/ui/music'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -103,7 +103,7 @@ function PlayedResult({ run }: { run: PlayedRun }) {
   const again = (change: Parameters<typeof replayHref>[1]) =>
     void navigate({ href: replayHref(run.href, change) })
   return (
-    <RunResults
+    <RunSummary
       run={run}
       jam={run.key.startsWith(JAM_KEY)}
       best={record ? record.best : null}

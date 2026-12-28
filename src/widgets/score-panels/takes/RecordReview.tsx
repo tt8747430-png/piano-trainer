@@ -1,4 +1,4 @@
-import { TakeRoll } from '@piano/ui/music'
+import { NoteRoll, ScoreView, takeRoll } from '@piano/ui/music'
 import { useServices } from '@/shared/lib/services'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -18,7 +18,6 @@ import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
 import { Picker, Group, Row, sayUndo, Choice, Field, Button } from '@piano/ui'
-import { ScoreView } from '@piano/ui/score'
 import { gridKey, reviewGrids, reviewMusic } from './review'
 import { useTakePlay } from './use-take-play'
 import { TakeName } from './TakeName'
@@ -90,23 +89,20 @@ export function RecordReview({ take }: { take: Take }) {
       <TakeName take={take} />
       <section aria-label={t('review.result')} className="flex flex-col gap-2">
         <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-control border border-border bg-card p-2 scrollbar-none">
-          <ScoreView
-            score={score}
-            scale={SCALE}
-            fingers={false}
-            staves={piano ? ['treble', 'bass'] : undefined}
+          <ScoreView score={score} scale={SCALE} staves={piano ? ['treble', 'bass'] : undefined} />
+        </div>
+        <div className="card px-3 py-2">
+          <NoteRoll
+            roll={takeRoll(take, { quantised: handed, played, split })}
+            pickup={pickup}
+            playback={{
+              playing: play.playing,
+              now: () => audio.now(),
+              onPlayFrom: (bar) => play.playFrom(take, bar),
+            }}
+            split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
           />
         </div>
-        <TakeRoll
-          take={take}
-          pickup={pickup}
-          playing={play.playing}
-          now={() => audio.now()}
-          onPlayFrom={(bar) => play.playFrom(take, bar)}
-          quantised={handed}
-          played={played}
-          split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
-        />
       </section>
       <Field label={t('review.quantize')}>
         <Choice

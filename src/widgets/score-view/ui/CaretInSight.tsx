@@ -1,17 +1,6 @@
 import { useCanvasReveal } from '@piano/ui/music'
-import { use, useEffect, useRef } from 'react'
-import { type Layer } from '@/entities/piece'
-import type { Tick } from '@piano/music'
-import {
-  caretLine,
-  marginOf,
-  ScoreMark,
-  turnedTo,
-  type ScoreLayout,
-  type Span,
-} from '@piano/ui/score'
-import { CaretShown } from '../model/caret-shown'
-import { staffOfLayer } from '../model/system-music'
+import { useEffect, useRef } from 'react'
+import { marginOf, turnedTo, type MarkBox } from '@piano/ui/score'
 import { uprightScrollerOf } from '../model/upright-scroller'
 import { closestOf, SLOT_HOOK } from '@piano/ui/lib'
 
@@ -31,25 +20,9 @@ function revealUpright(band: HTMLElement, opening: boolean) {
     scroller.scrollTop += Math.min(box.bottom - foot + CLEAR, box.top - view.top)
 }
 
-export function EditorCaret({
-  layout,
-  layer,
-  tick,
-  chords,
-  shown,
-}: {
-  layout: ScoreLayout
-  layer: Layer
-  tick: Tick
-  chords: Span
-  shown: boolean
-}) {
-  const staff = staffOfLayer(layout.staves, layer)
-  const onStaff = layer !== 'chords' && staff
-  const box = caretLine(layout, tick, onStaff ? [staff.staff] : [], onStaff ? staff : chords)
+export function CaretInSight({ box }: { box: MarkBox }) {
   const reveal = useCanvasReveal()
   const place = useRef<HTMLSpanElement>(null)
-  const drawn = use(CaretShown) && shown
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const mark = place.current
@@ -76,15 +49,12 @@ export function EditorCaret({
     return () => cancelAnimationFrame(frame)
   }, [box.top, box.height])
   return (
-    <>
-      <span
-        ref={place}
-        aria-hidden
-        {...SLOT_HOOK.on('caret-place')}
-        className="pointer-events-none invisible absolute w-px"
-        style={{ left: box.left, top: box.top, height: box.height }}
-      />
-      {drawn ? <ScoreMark slot="caret" kind="line" box={box} /> : null}
-    </>
+    <span
+      ref={place}
+      aria-hidden
+      {...SLOT_HOOK.on('caret-place')}
+      className="pointer-events-none invisible absolute w-px"
+      style={{ left: box.left, top: box.top, height: box.height }}
+    />
   )
 }

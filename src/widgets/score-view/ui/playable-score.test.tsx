@@ -49,13 +49,7 @@ const Panorama = ({
         headings={[]}
         current={current}
         playing
-        loop={null}
-        fingers={false}
-        names={false}
-        positions={false}
-        muted={undefined}
         onJump={onJump}
-        onLoopChange={() => {}}
         annotations={annotations}
         onStaff={onStaff}
         view={view}

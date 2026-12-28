@@ -1,11 +1,17 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, type CSSProperties, type ReactNode, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '../lib/cn'
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import { HiddenTitle } from './HiddenTitle'
+import { PageCanvas } from './PageCanvas'
+import { PageTurn } from './PageTurn'
 import { SystemDividers, type Dividers } from './SystemDividers'
 import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '../lib/sheet-views'
 import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
 
 const DESK_PX = 8
 const MARGIN_PX = 16
+export const SYSTEM_GAP = 16
 export const PHONE_PAGE_INSET = 2 * (DESK_PX + MARGIN_PX)
 export const PHONE_PAGE_MOST = 3
 
@@ -57,73 +63,158 @@ interface PageBlock {
   readonly system?: boolean
 }
 
-interface PrintedPage {
-  form?: 'page' | 'panorama'
-  number: number
-  label?: string | undefined
-  filled: boolean
-  gap: number
-  blocks: readonly PageBlock[]
-  frames?: readonly FrameText[] | undefined
-  dividers?: Dividers | undefined
+export interface PrintedPage {
+  readonly number: number
+  readonly filled: boolean
+  readonly blocks: readonly PageBlock[]
+  readonly frames?: readonly FrameText[] | undefined
 }
 
-interface PhonePage {
-  form: 'phone'
-  label: string
-  foot?: string | undefined
-  children: ReactNode
+interface Sheets {
+  readonly pages: readonly PrintedPage[]
+  readonly gap: number
+  readonly dividers?: Dividers | undefined
 }
 
-export function ScorePaper(paper: PrintedPage | PhonePage) {
-  return paper.form === 'phone' ? <OnPhone {...paper} /> : <Printed {...paper} />
+interface OnDesk {
+  readonly covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  readonly leastZoom?: number | undefined
 }
 
-function OnPhone({ label, foot, children }: PhonePage) {
+interface Scrolled {
+  readonly view: RefObject<HTMLElement | null>
+  readonly children: ReactNode
+}
+
+type Paper =
+  | ({ readonly form: 'printed' } & Sheets)
+  | ({ readonly form: 'pages'; readonly after?: ReactNode } & Sheets & OnDesk)
+  | ({ readonly form: 'panorama'; readonly title?: string; readonly children: ReactNode } & OnDesk)
+  | ({
+      readonly form: 'phone'
+      readonly foot?: string | undefined
+      readonly className?: string
+    } & Scrolled)
+  | ({ readonly form: 'lines'; readonly loading?: boolean } & Scrolled)
+
+type Of<Form extends Paper['form']> = Extract<Paper, { readonly form: Form }>
+
+export function ScorePaper(paper: Paper) {
+  switch (paper.form) {
+    case 'printed':
+      return <Pages {...paper} />
+    case 'pages':
+      return <PagesOnDesk {...paper} />
+    case 'panorama':
+      return <Panorama {...paper} />
+    case 'phone':
+      return <PhonePage {...paper} />
+    case 'lines':
+      return <Lines {...paper} />
+  }
+}
+
+function PagesOnDesk({ covered, leastZoom, after, ...sheets }: Of<'pages'>) {
+  const { t } = useTranslation('music')
   return (
-    <div
-      data-slot="phone-desk"
-      className="min-h-full bg-muted pt-1 pb-4"
-      style={{ paddingInline: DESK_PX }}
-    >
-      <article
-        aria-label={label}
-        {...SLOT_HOOK.on('sheet-page')}
-        className="bg-card pt-6 pb-8 text-foreground"
-        style={{ paddingInline: MARGIN_PX }}
-      >
-        {children}
-        {foot ? (
-          <p className="mt-6 text-center font-score text-xs text-muted-foreground">{foot}</p>
-        ) : null}
-      </article>
-    </div>
+    <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>
+      <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
+        <Pages {...sheets} />
+        {after}
+      </section>
+    </PageCanvas>
   )
 }
 
-function Printed({
-  form = 'page',
-  number,
-  label,
-  filled,
-  gap,
-  blocks,
-  frames = [],
-  dividers,
-}: PrintedPage) {
+function Panorama({ title, covered, leastZoom, children }: Of<'panorama'>) {
+  const { t } = useTranslation('music')
   return (
-    <article
-      aria-label={label}
-      {...SLOT_HOOK.on('sheet-page')}
-      className="relative flex w-max flex-col bg-card text-foreground ring-1 ring-border"
-      style={
-        form === 'panorama'
-          ? {
+    <>
+      {title ? <HiddenTitle title={title} /> : null}
+      <PageCanvas covered={covered} leastZoom={leastZoom}>
+        <section aria-label={t('sheet.label')}>
+          <article
+            aria-label={t('sheet.page', { n: 1, of: 1 })}
+            {...SLOT_HOOK.on('sheet-page')}
+            className={PAPER}
+            style={{
               minWidth: PAGE.width,
               padding: `${PANORAMA_MARGIN.top}px ${PANORAMA_MARGIN.side}px ${PANORAMA_MARGIN.bottom}px`,
-            }
-          : { width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }
-      }
+            }}
+          >
+            {children}
+          </article>
+        </section>
+      </PageCanvas>
+    </>
+  )
+}
+
+function PhonePage({ view, foot, className, children }: Of<'phone'>) {
+  const { t } = useTranslation('music')
+  return (
+    <section
+      ref={view}
+      aria-label={t('sheet.label')}
+      className={cn(
+        'h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3',
+        className,
+      )}
+    >
+      <PageTurn view={view}>
+        <div
+          data-slot="phone-desk"
+          className="min-h-full bg-muted pt-1 pb-4"
+          style={{ paddingInline: DESK_PX }}
+        >
+          <article
+            aria-label={t('sheet.page', { n: 1, of: 1 })}
+            {...SLOT_HOOK.on('sheet-page')}
+            className="bg-card pt-6 pb-8 text-foreground"
+            style={{ paddingInline: MARGIN_PX }}
+          >
+            <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
+              {children}
+            </div>
+            {foot ? (
+              <p className="mt-6 text-center font-score text-xs text-muted-foreground">{foot}</p>
+            ) : null}
+          </article>
+        </div>
+      </PageTurn>
+    </section>
+  )
+}
+
+function Lines({ view, loading = false, children }: Of<'lines'>) {
+  const { t } = useTranslation('music')
+  return (
+    <section
+      ref={view}
+      aria-label={t('sheet.label')}
+      data-slot="score-lines"
+      className="-mr-4 -ml-3 flex h-full scroll-pb-(--float-room) flex-col overflow-x-hidden overflow-y-auto overscroll-contain pr-4 pl-3"
+      style={{ gap: SYSTEM_GAP, minHeight: loading ? '100dvh' : undefined }}
+    >
+      <PageTurn view={view}>
+        {children}
+        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -SYSTEM_GAP }} />
+      </PageTurn>
+    </section>
+  )
+}
+
+const PAPER = 'relative flex w-max flex-col bg-card text-foreground ring-1 ring-border'
+
+function Pages({ pages, gap, dividers }: Sheets) {
+  const { t } = useTranslation('music')
+  return pages.map(({ number, filled, blocks, frames }) => (
+    <article
+      key={number}
+      aria-label={t('sheet.page', { n: number, of: pages.length })}
+      {...SLOT_HOOK.on('sheet-page')}
+      className={PAPER}
+      style={{ width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }}
     >
       {blocks.map((block, index) => (
         <Fragment key={block.key}>
@@ -147,9 +238,9 @@ function Printed({
           {block.content}
         </Fragment>
       ))}
-      {frames.map((frame) => (
+      {frames?.map((frame) => (
         <PageFrameText key={frame.id} frame={frame} number={number} />
       ))}
     </article>
-  )
+  ))
 }

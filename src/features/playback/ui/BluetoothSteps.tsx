@@ -1,4 +1,4 @@
-import { IconTile } from '@piano/ui'
+import { ItemPicture } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 
 const STEPS = ['power', 'pair', 'back'] as const
@@ -11,7 +11,10 @@ export function BluetoothSteps() {
     <ol className="flex flex-col gap-6 p-4">
       {STEPS.map((step, index) => (
         <li key={step} className="flex items-start gap-3">
-          <IconTile numeral={index + 1} paint="sky" />
+          <ItemPicture
+            picture={{ kind: 'word', text: String(index + 1), paint: 'sky' }}
+            size="small"
+          />
           <div className="flex min-w-0 flex-1 flex-col gap-1 pt-0.75">
             <span className="text-base leading-snug font-semibold text-pretty">
               {t(`midiSettings.bluetooth.steps.${step}.head`)}

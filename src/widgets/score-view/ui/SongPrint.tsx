@@ -1,5 +1,4 @@
 import { useKeyName } from '@piano/ui/lib'
-import { ScoreCredits, ScoreTitle } from '@piano/ui/music'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -12,6 +11,7 @@ import type { NotationLayout } from '@piano/music/notation'
 import { ChordChart } from './ChordChart'
 import { PrintedDiagrams } from './PrintedDiagrams'
 import { PrintedLyrics } from './PrintedLyrics'
+import { ScoreHead } from './ScoreHead'
 import { PrintedScore } from './PrintedScore'
 import type { SheetViewChoice } from './PlayableScore'
 
@@ -22,9 +22,6 @@ export interface PrintedSheet {
   readonly piano: boolean
   readonly staffNames: readonly (string | undefined)[]
   readonly laidOut: NotationLayout | undefined
-  readonly fingers: boolean
-  readonly names: boolean
-  readonly positions: boolean
 }
 
 export function SongPrint({
@@ -90,12 +87,11 @@ export function SongPrint({
         />
       ) : (
         <section className="flex flex-col gap-6">
-          <div className="flex flex-col gap-1">
-            <ScoreTitle title={title} credits={credits} place="page" />
+          <div className="flex flex-col gap-2">
+            <ScoreHead title={title} credits={credits} place="page" />
             <p className="text-center text-muted-foreground tabular-nums">
               {[keyName(performance.key), performance.meter, t('bpm', { tempo })].join(' · ')}
             </p>
-            <ScoreCredits credits={credits} place="lines" />
           </div>
           {view === 'lyrics' ? (
             <PrintedLyrics performance={performance} headings={headings} />

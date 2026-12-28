@@ -1,4 +1,4 @@
-import { PageCanvas } from '@piano/ui/music'
+import { ScorePaper } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -7,7 +7,8 @@ import { SLOT_HOOK } from '@piano/ui/lib'
 import { allLocalesReady } from '@/shared/i18n'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
-import { EditorCaret } from './EditorCaret'
+import { caretBox } from '../model/editor-marks'
+import { CaretInSight } from './CaretInSight'
 
 await allLocalesReady()
 
@@ -32,28 +33,22 @@ const layoutOf = (bars: number): ScoreLayout => ({
 
 const LEAD = 90
 
-const Score = ({ bars, bar, shown = true }: { bars: number; bar: number; shown?: boolean }) => {
+const Score = ({ bars, bar }: { bars: number; bar: number }) => {
   const layout = layoutOf(bars)
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <PageCanvas>
+      <ScorePaper form="panorama">
         <div
           {...SLOT_HOOK.on('sheet-system')}
           style={{ position: 'relative', width: layout.width, height: layout.height }}
         >
-          <EditorCaret
-            layout={layout}
-            layer="rh"
-            tick={bar * BAR}
-            chords={{ top: 0, bottom: 20 }}
-            shown={shown}
-          />
+          <CaretInSight box={caretBox(layout, { layer: 'rh', tick: bar * BAR, row: 20 })} />
           <div
             {...SLOT_HOOK.on('magic-margin')}
             style={{ position: 'absolute', left: 0, width: LEAD, height: 200 }}
           />
         </div>
-      </PageCanvas>
+      </ScorePaper>
     </div>
   )
 }
@@ -72,15 +67,6 @@ it('keeps the caret in sight as it moves along the music, and back', async () =>
   await expect.poll(inSight).toBe(true)
   for (const bar of [1, 2, 3, 6, 11, 5, 0]) {
     await screen.rerender(<Score bars={12} bar={bar} />)
-    await expect.poll(inSight, { message: `bar ${bar + 1}` }).toBe(true)
-  }
-})
-
-it('follows a chosen note, whose caret is not drawn', async () => {
-  await page.viewport(390, 844)
-  const screen = await render(<Score bars={12} bar={0} shown={false} />)
-  for (const bar of [6, 0]) {
-    await screen.rerender(<Score bars={12} bar={bar} shown={false} />)
     await expect.poll(inSight, { message: `bar ${bar + 1}` }).toBe(true)
   }
 })

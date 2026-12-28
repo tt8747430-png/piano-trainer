@@ -1,11 +1,14 @@
-import type { VerdictMark } from '@piano/ui/music'
+import { ScoreView, type VerdictMark } from '@piano/ui/music'
 import { memo } from 'react'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
 import type { ScoreAnnotation, StaffId, StaffLabels } from '@piano/music/notation'
-import { ScoreView, type Picked } from '@piano/ui/score'
+import type { Picked } from '@piano/ui/score'
 import type { ScoreSystem } from '../model/score-systems'
+import { FIRST_BAR_HOOK } from '../model/dom-hooks'
+import { sheetMarks } from '../model/sheet-marks'
+import { sheetPlayhead } from '../model/sheet-playhead'
 import { SheetOverlay } from './SheetOverlay'
 import { SLOT_HOOK } from '@piano/ui/lib'
 
@@ -30,6 +33,7 @@ interface SheetSystemProps {
   readonly chordSymbols: boolean
   readonly tempos: readonly (number | undefined)[]
   readonly current: number
+  readonly draw: 'near' | 'now'
   readonly clock: (() => Tick | null) | null | undefined
   readonly playing: boolean
   readonly loop: BarRange | null
@@ -45,7 +49,7 @@ interface SheetSystemProps {
 }
 
 function SheetSystemView({
-  system: system,
+  system,
   labels,
   height,
   scale,
@@ -57,15 +61,24 @@ function SheetSystemView({
   fill,
   gap,
   selected,
+  draw,
+  clock,
+  playing,
+  washed,
+  playheadShown,
   ...overlay
 }: SheetSystemProps) {
+  const { performance, current, loop, weak } = overlay
+  const line = { first: system.first, last: system.first + system.score.measures.length - 1 }
   return (
     <div
       {...SLOT_HOOK.on('sheet-system')}
+      {...FIRST_BAR_HOOK.on(system.first)}
       className="relative shrink-0 scroll-my-4 drawn-in-sight landscape-phone:scroll-my-0"
       style={{ paddingTop: labels, minHeight: labels + height }}
     >
       <ScoreView
+        draw={draw}
         score={system.score}
         scale={scale}
         fingers={fingers}
@@ -79,6 +92,14 @@ function SheetSystemView({
         gap={gap}
         labelRow={labels}
         selected={selected}
+        marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
+        playhead={sheetPlayhead(performance, line, {
+          current,
+          clock,
+          loop,
+          playing,
+          shown: playheadShown,
+        })}
       >
         {(layout) => <SheetOverlay layout={layout} firstBar={system.first} {...overlay} />}
       </ScoreView>

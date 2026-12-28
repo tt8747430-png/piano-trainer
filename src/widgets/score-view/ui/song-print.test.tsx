@@ -39,9 +39,6 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
             piano: true,
             staffNames: [],
             laidOut: undefined,
-            fingers: false,
-            names: false,
-            positions: false,
           }}
           onDone={() => {}}
         />

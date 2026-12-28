@@ -1,12 +1,5 @@
-import {
-  StickyClefMargin,
-  PageCanvas,
-  HiddenTitle,
-  ScorePaper,
-  type VerdictMark,
-} from '@piano/ui/music'
+import { StickyClefMargin, ScorePaper, ScoreView, type VerdictMark } from '@piano/ui/music'
 import { use, useMemo, useRef, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import {
@@ -31,12 +24,13 @@ import {
   BarNumbersShown,
   labelRow,
   labelScale,
-  ScoreView,
   type Picked,
 } from '@piano/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
+import { sheetMarks } from '../model/sheet-marks'
+import { sheetPlayhead } from '../model/sheet-playhead'
 import { SheetSystems } from './SheetSystems'
 import { PedalMarks } from './PedalMarks'
 import { NoteVerdicts } from './NoteVerdicts'
@@ -48,6 +42,9 @@ export interface SheetViewChoice {
   readonly chordSymbols: boolean
   readonly lyrics: boolean
   readonly hidden: readonly StaffId[]
+  readonly fingers?: boolean
+  readonly names?: boolean
+  readonly positions?: boolean
 }
 
 const ACROSS: SheetViewChoice = {
@@ -57,6 +54,7 @@ const ACROSS: SheetViewChoice = {
   hidden: [],
 }
 
+const NO_CHANGE = () => undefined
 const NO_NAMES: readonly (string | undefined)[] = []
 
 export function PlayableScore({
@@ -65,17 +63,14 @@ export function PlayableScore({
   current,
   clock,
   cursor = true,
-  loop,
+  loop = null,
   washed,
   weak,
   systems,
   playing = false,
-  fingers,
-  names,
-  positions,
   muted,
   onJump,
-  onLoopChange,
+  onLoopChange = NO_CHANGE,
   verdicts,
   annotations,
   onStaff,
@@ -101,22 +96,18 @@ export function PlayableScore({
   current: number
   clock?: (() => Tick | null) | null | undefined
   cursor?: boolean
-  loop: BarRange | null
+  loop?: BarRange | null
   washed?: readonly number[] | undefined
   weak?: readonly BarRange[] | undefined
   systems?: number | undefined
   playing?: boolean
-  fingers: boolean
-  names: boolean
-  positions: boolean
-  muted: StaffId | undefined
+  muted?: StaffId | undefined
   onJump: (beatGroup: number) => void
-  onLoopChange: (loop: BarRange | null) => void
+  onLoopChange?: (loop: BarRange | null) => void
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   annotations?: readonly ScoreAnnotation[] | undefined
   onStaff?: ((staff: StaffId) => void) | undefined
 }) {
-  const { t } = useTranslation('music')
   const { score, tempos, staves, labels, systemNames } = useSheetScore(
     performance,
     { lyrics: view.lyrics, piano, hidden: view.hidden },
@@ -187,9 +178,9 @@ export function PlayableScore({
           washed={washed}
           weak={weak}
           systems={systems}
-          fingers={fingers}
-          names={names}
-          positions={positions}
+          fingers={view.fingers === true}
+          names={view.names === true}
+          positions={view.positions === true}
           chordSymbols={chordSymbols}
           tempos={tempos}
           muted={muted}
@@ -207,73 +198,59 @@ export function PlayableScore({
     )
   return (
     <BlanksOf score={score}>
-      <section aria-label={t('sheet.label')} className="h-full">
-        {title ? <HiddenTitle title={title} /> : null}
-        {pedalMarks}
-        <PageCanvas>
-          <ScorePaper
-            number={1}
-            label={t('sheet.page', { n: 1, of: 1 })}
-            filled={false}
-            form="panorama"
-            gap={0}
-            blocks={[
-              {
-                key: 'across',
-                content: (
-                  <div
-                    ref={line}
-                    {...SLOT_HOOK.on('sheet-system')}
-                    className="relative"
-                    style={{ paddingTop: rowAt(scale) }}
-                  >
-                    <StickyClefMargin system={line} />
-                    <ScoreView
-                      score={score}
-                      scale={scale}
-                      fingers={fingers}
-                      names={names}
-                      muted={muted}
-                      staves={staves}
-                      labels={systemNames.first}
-                      selected={selected}
-                      gap={gap}
-                      labelRow={rowAt(scale)}
-                      labelSize={labelScale(scale)}
-                    >
-                      {(layout) => (
-                        <NumbersAcross>
-                          <SheetOverlay
-                            layout={layout}
-                            labelSize={scale}
-                            performance={performance}
-                            headings={headings}
-                            positions={positions}
-                            chordSymbols={chordSymbols}
-                            tempos={tempos}
-                            current={current}
-                            clock={clock}
-                            loop={loop}
-                            washed={washed}
-                            weak={weak}
-                            playheadShown={playheadShown}
-                            onJump={onJump}
-                            onPick={onPick}
-                            onLoopChange={onLoopChange}
-                            onChoose={onChoose}
-                            verdicts={heads}
-                            annotations={annotations}
-                          />
-                        </NumbersAcross>
-                      )}
-                    </ScoreView>
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </PageCanvas>
-      </section>
+      {pedalMarks}
+      <ScorePaper form="panorama" title={title}>
+        <div
+          ref={line}
+          {...SLOT_HOOK.on('sheet-system')}
+          className="relative"
+          style={{ paddingTop: rowAt(scale) }}
+        >
+          <StickyClefMargin system={line} />
+          <ScoreView
+            score={score}
+            scale={scale}
+            fingers={view.fingers === true}
+            names={view.names === true}
+            muted={muted}
+            staves={staves}
+            labels={systemNames.first}
+            selected={selected}
+            gap={gap}
+            labelRow={rowAt(scale)}
+            labelSize={labelScale(scale)}
+            marks={(engraved) => sheetMarks(engraved, 0, { loop, washed, weak })}
+            playhead={sheetPlayhead(
+              performance,
+              { first: 0, last: performance.bars.length - 1 },
+              { current, clock, loop, shown: playheadShown },
+            )}
+          >
+            {(engraved) => (
+              <NumbersAcross>
+                <SheetOverlay
+                  layout={engraved}
+                  labelSize={scale}
+                  performance={performance}
+                  headings={headings}
+                  positions={view.positions === true}
+                  chordSymbols={chordSymbols}
+                  tempos={tempos}
+                  current={current}
+                  loop={loop}
+                  weak={weak}
+                  onJump={onJump}
+                  onPick={onPick}
+                  onLoopChange={onLoopChange}
+                  onChoose={onChoose}
+                  verdicts={heads}
+                  annotations={annotations}
+                />
+              </NumbersAcross>
+            )}
+          </ScoreView>
+        </div>
+      </ScorePaper>
     </BlanksOf>
   )
 }
