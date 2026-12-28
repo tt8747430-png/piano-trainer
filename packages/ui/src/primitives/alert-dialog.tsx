@@ -21,6 +21,7 @@ function AlertDialogPortal({ children, ...props }: AlertDialogPrimitive.Portal.P
 function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
   return (
     <AlertDialogPrimitive.Backdrop
+      forceRender
       data-slot="alert-dialog-overlay"
       className={cn(
         'fixed inset-0 isolate z-layer bg-scrim duration-quick data-closed:duration-press ease-(--ease-out) motion-reduce:animate-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',

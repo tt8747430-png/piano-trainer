@@ -1,7 +1,7 @@
 import { useKeyName } from '@piano/ui/lib'
 import { KeyPicker, MusicSign } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
 import { editableSongs, TITLE_MAX, useSongsRepository } from '@/entities/piece'
@@ -38,18 +38,6 @@ const METERS = [
   '9/8',
   '12/8',
 ] as const satisfies readonly Meter[]
-
-function Part({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="mx-4 flex items-baseline justify-between gap-3">
-        <span className="section-label">{label}</span>
-        {value ? <span className="text-sm text-foreground">{value}</span> : null}
-      </div>
-      {children}
-    </div>
-  )
-}
 
 export function NewSongSheet({
   open,
@@ -136,7 +124,7 @@ export function NewSongSheet({
             placeholder={t('making.namePlaceholder')}
             onChange={setTitle}
           />
-          <Part label={t('making.staves')}>
+          <Group surface="bare" title={t('making.staves')}>
             <Choice
               look="tiles"
               label={t('making.staves')}
@@ -151,7 +139,7 @@ export function NewSongSheet({
                 </span>
               )}
             />
-          </Part>
+          </Group>
           <Group>
             <Row
               as="static"
@@ -192,13 +180,18 @@ export function NewSongSheet({
           </Group>
         </div>
         <div className="flex min-w-0 flex-col gap-5">
-          <Part
-            label={t('making.key')}
-            value={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
+          <Group
+            surface="bare"
+            title={t('making.key')}
+            action={
+              <span className="text-sm text-foreground">
+                {signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
+              </span>
+            }
           >
             <KeyPicker look="open" value={key} onChange={setKey} />
-          </Part>
-          <Part label={t('making.timeSignature')}>
+          </Group>
+          <Group surface="bare" title={t('making.timeSignature')}>
             <Choice
               look="tiles"
               label={t('making.timeSignature')}
@@ -214,7 +207,7 @@ export function NewSongSheet({
                 </span>
               )}
             />
-          </Part>
+          </Group>
         </div>
       </div>
     </AdaptiveDialog>

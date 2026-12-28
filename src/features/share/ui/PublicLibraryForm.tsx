@@ -76,15 +76,6 @@ function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' |
   )
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="section-label mx-4">{label}</span>
-      {children}
-    </div>
-  )
-}
-
 export function PublicLibraryForm({
   item,
   publishing,
@@ -253,16 +244,16 @@ function PublishForm({
         />
       ) : null}
       {song ? (
-        <Field label={t('public.type')}>
+        <Group surface="bare" title={t('public.type')}>
           <Choice
             label={t('public.type')}
             value={face.type}
             options={PUBLIC_TYPES.map((value) => ({ value, label: t(`public.types.${value}`) }))}
             onChange={(type) => set({ type })}
           />
-        </Field>
+        </Group>
       ) : null}
-      <Field label={t('public.tags')}>
+      <Group surface="bare" title={t('public.tags')}>
         <div className="flex flex-wrap items-center gap-2">
           {face.tags.map((each) => (
             <Button
@@ -307,7 +298,7 @@ function PublishForm({
             ))}
           </div>
         ) : null}
-      </Field>
+      </Group>
       <div className="flex flex-col gap-2">
         <TextField
           label={t('public.description')}
@@ -324,15 +315,13 @@ function PublishForm({
             : null}
         </p>
       </div>
-      <Field label={t('public.licence')}>
-        <Group>
-          <Row
-            as="select"
-            title={t(`public.licences.${face.licence}`)}
-            onClick={() => setLicences(true)}
-          />
-        </Group>
-      </Field>
+      <Group title={t('public.licence')}>
+        <Row
+          as="select"
+          title={t(`public.licences.${face.licence}`)}
+          onClick={() => setLicences(true)}
+        />
+      </Group>
       <Sheet laptop="popover" open={licences} onOpenChange={setLicences}>
         <SheetContent title={t('public.licence')}>
           <Choice
