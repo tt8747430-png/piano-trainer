@@ -115,7 +115,10 @@ function Contents({
       {bar && children !== undefined ? (
         <span
           className={cn(
-            'max-w-full truncate',
+            'max-w-full',
+            place === 'header'
+              ? 'truncate'
+              : 'line-clamp-2 leading-tight text-balance whitespace-normal',
             place === 'header' && !main && Icon && '@max-4xl/head:sr-only',
           )}
         >

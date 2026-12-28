@@ -126,12 +126,12 @@ export function buttonShape({
       return words ? "px-4 [&_svg:not([class*='size-'])]:size-5" : ''
     case 'foot':
       return main
-        ? 'h-14 min-w-0 flex-[2_1_auto] gap-2 narrow-phone:gap-1 px-3 narrow-phone:px-2 text-lg small-phone:text-base large-text:text-[5vw]'
-        : cn(STACKED, 'w-auto min-w-16 small-phone:min-w-14 flex-1')
+        ? 'h-14 min-w-0 flex-[2_1_auto] gap-2 narrow-phone:gap-1 px-3 narrow-phone:px-1 text-lg small-phone:text-base narrow-phone:text-sm large-text:text-[4.25vw] large-text:[&_svg]:hidden'
+        : cn(STACKED, 'w-auto min-w-16 small-phone:min-w-14 flex-[1_0_auto]')
     case 'side':
       return main
         ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal'
-        : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1')
+        : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1 px-0.5')
     case 'player-laptop':
       return cn(
         "relative [&_svg:not([class*='size-'])]:size-5",

@@ -10,7 +10,7 @@ import { Toolbar } from './Toolbar'
 const BAR = {
   header: 'flex items-center gap-2',
   foot: 'mx-auto flex w-full max-w-2xl items-stretch gap-1',
-  side: 'flex w-22 min-h-0 flex-col gap-1',
+  side: 'flex w-24 min-h-0 flex-col gap-1',
 } as const
 
 const MENU_SIDE = { header: 'bottom', foot: 'top', side: 'left' } as const
