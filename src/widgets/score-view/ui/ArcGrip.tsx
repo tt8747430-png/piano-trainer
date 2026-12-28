@@ -1,5 +1,5 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
-import { useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { useLatestCallback } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import type { Head, ScoreLayout } from '@piano/ui/score'
 import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapUnder } from '../model/tap-through'
-import { useScoreDrag } from '../model/use-score-drag'
+import { useScoreDrag, type Dragged } from '../model/use-score-drag'
 
 const REACH = 10
 const LIFT = 6
@@ -47,18 +47,12 @@ export function ArcGrip({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const zoom = zoomOf(event.currentTarget)
-    const { clientX: x, clientY: y } = event
-    const at = (moved: globalThis.PointerEvent) => ({
-      x: end.x + (moved.clientX - x) / zoom,
-      y: end.y + (moved.clientY - y) / zoom,
-    })
-    drag(
-      event,
-      (moved) => setPen(at(moved)),
-      (ended) => {
-        if (isTap({ clientX: x, clientY: y }, ended)) return tapUnder(ended)
-        const drop = at(ended)
+    const at = ({ dx, dy }: Dragged) => ({ x: end.x + dx, y: end.y + dy })
+    drag(event, {
+      move: (by) => setPen(at(by)),
+      drop: (by) => {
+        if (isTap(event, by.event)) return tapUnder(by.event)
+        const drop = at(by)
         const onto = heads
           .filter((head) => head.tick !== caret)
           .map((head) => ({ head, far: distance(head, drop) }))
@@ -77,8 +71,8 @@ export function ArcGrip({
         const [from, to] = onto.tick > caret ? [caret, onto.tick] : [onto.tick, caret]
         arcNow(staffLayer(staff), system.start + from, system.start + to, tie)
       },
-      () => setPen(null),
-    )
+      finish: () => setPen(null),
+    })
   }
   const bend = pen ? (pen.x - start.x) / 4 : 0
   return (

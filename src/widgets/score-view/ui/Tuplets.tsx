@@ -2,7 +2,6 @@ import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/entities/piece'
 import { TUPLET_WORDS } from '@/features/edit-score'
-import { zoomOf } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { ScoreLayout } from '@piano/ui/score'
@@ -43,17 +42,13 @@ export function Tuplets({
     const highest = Math.min(...heads.map((head) => head.top))
     const lowest = Math.max(...heads.map((head) => head.bottom))
     const above = group.bottom <= highest
-    const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-    const y = event.clientY
-    drag(
-      event,
-      () => undefined,
-      (ended) => {
-        const end = (group.top + group.bottom) / 2 + (ended.clientY - y) / zoom
+    drag(event, {
+      drop: ({ dy }) => {
+        const end = (group.top + group.bottom) / 2 + dy
         if (above ? end > lowest : end < highest)
           onSide(staffLayer(group.staff), system.start + group.from, above ? 'below' : 'above')
       },
-    )
+    })
   }
   return (layout.tuplets ?? []).map((group) => {
     const chosen =

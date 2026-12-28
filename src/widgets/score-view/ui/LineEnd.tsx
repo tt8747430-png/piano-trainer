@@ -1,6 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, zoomOf } from '@piano/ui/lib'
+import { cn } from '@piano/ui/lib'
 import { spaceOf, type ScoreLayout } from '@piano/ui/score'
 import type { SheetGestures } from '../model/sheet-gestures'
 import { stackedStaves } from '../model/stacked-staves'
@@ -48,13 +48,7 @@ export function LineEnd({
     if (event.button !== 0) return
     event.stopPropagation()
     if (leftToScroll(event, chosen)) return
-    const x = event.clientX
-    const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-    drag(
-      event,
-      () => undefined,
-      (ended) => drop((ended.clientX - x) / zoom),
-    )
+    drag(event, { drop: ({ dx }) => drop(dx) })
   }
   return (
     <span

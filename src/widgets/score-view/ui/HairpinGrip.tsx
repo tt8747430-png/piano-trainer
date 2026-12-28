@@ -1,5 +1,5 @@
 import { ScoreEditHandle } from './ScoreEditHandle'
-import { useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { useLatestCallback } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +7,7 @@ import { staffLayer } from '@/entities/piece'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@piano/ui/score'
 import type { MarkGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
-import { useScoreDrag } from '../model/use-score-drag'
+import { useScoreDrag, type Dragged } from '../model/use-score-drag'
 
 type Wedge = 'cresc' | 'dim'
 
@@ -38,15 +38,11 @@ export function HairpinGrip({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const zoom = zoomOf(event.currentTarget)
-    const x = event.clientX
-    const at = (moved: globalThis.PointerEvent) => start + (moved.clientX - x) / zoom
-    const wedgeOf = (moved: globalThis.PointerEvent): Wedge => (moved.shiftKey ? 'dim' : 'cresc')
-    drag(
-      event,
-      (moved) => setPen({ wedge: wedgeOf(moved), x: Math.max(start, at(moved)) }),
-      (ended) => {
-        const drop = at(ended)
+    const wedgeOf = ({ event }: Dragged): Wedge => (event.shiftKey ? 'dim' : 'cresc')
+    drag(event, {
+      move: (by) => setPen({ wedge: wedgeOf(by), x: Math.max(start, start + by.dx) }),
+      drop: (by) => {
+        const drop = start + by.dx
         const onto = onsets
           .filter((onset) => Math.abs(onset.x - drop) <= 2 * space)
           .toSorted((a, b) => Math.abs(a.x - drop) - Math.abs(b.x - drop))[0]
@@ -55,11 +51,11 @@ export function HairpinGrip({
           staffLayer(dynamic.staff),
           system.start + dynamic.tick,
           system.start + onto.tick,
-          wedgeOf(ended),
+          wedgeOf(by),
         )
       },
-      () => setPen(null),
-    )
+      finish: () => setPen(null),
+    })
   }
   const shape = (wedge: Wedge, from: number, to: number) => {
     const [open, shut] = wedge === 'cresc' ? [to, from] : [from, to]

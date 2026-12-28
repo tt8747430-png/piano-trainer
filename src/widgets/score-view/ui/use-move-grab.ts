@@ -1,10 +1,13 @@
-import { followDrag, swallowClick, zoomOf } from '@piano/ui/lib'
+import { swallowClick } from '@piano/ui/lib'
 import { type PointerEvent } from 'react'
 import { NO_OFFSET } from '@piano/music'
 import { moveOf, type MoveTarget } from '@piano/music/notation'
 import type { SheetGestures } from '../model/sheet-gestures'
 import { leftToScroll } from '../model/tap-through'
+import { useScoreDrag } from '../model/use-score-drag'
 import { spaceOf, useScoreLook, type ScoreLayout } from '@piano/ui/score'
+
+const SLIP = 8
 
 export type OnItemMove = SheetGestures['onItemMove']
 
@@ -12,26 +15,18 @@ export function useMoveGrab(
   layout: ScoreLayout,
   onItemMove: OnItemMove,
 ): (target: MoveTarget, event: PointerEvent<HTMLElement>, chosen?: boolean) => void {
+  const drag = useScoreDrag()
   const { moves } = useScoreLook()
   return (target, event, chosen = false) => {
     if (event.button !== 0 || event.shiftKey) return
     event.stopPropagation()
     if (leftToScroll(event, chosen)) return
-    const element = event.currentTarget
-    const zoom = zoomOf(element)
     const half = spaceOf(layout) / 2
     const start = moveOf(moves, target.ref, target.part) ?? NO_OFFSET
-    const x = event.clientX
-    const y = event.clientY
-    let held = false
     let joins = false
-    followDrag(
-      event,
-      (moved) => {
-        const dx = (moved.clientX - x) / zoom
-        const dy = (moved.clientY - y) / zoom
-        if (!held && Math.hypot(dx, dy) < 8) return
-        held = true
+    drag(event, {
+      slip: SLIP,
+      move: ({ dx, dy }) => {
         joins =
           onItemMove(
             target,
@@ -39,9 +34,9 @@ export function useMoveGrab(
             joins,
           ) || joins
       },
-      () => {
-        if (held) swallowClick()
+      drop: ({ moved }) => {
+        if (moved) swallowClick()
       },
-    )
+    })
   }
 }

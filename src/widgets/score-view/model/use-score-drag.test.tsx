@@ -5,7 +5,7 @@ import { useScoreDrag } from './use-score-drag'
 
 function Thing({ onMove }: { onMove: () => void }) {
   const drag = useScoreDrag()
-  return <button onPointerDown={(event) => drag(event, onMove, () => undefined)}>Thing</button>
+  return <button onPointerDown={(event) => drag(event, { move: onMove })}>Thing</button>
 }
 
 const move = (clientX: number, clientY: number) =>

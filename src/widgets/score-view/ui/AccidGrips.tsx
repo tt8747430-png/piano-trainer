@@ -1,4 +1,4 @@
-import { useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { useLatestCallback } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -48,31 +48,22 @@ export function AccidGrips({
     if (event.button !== 0 || key === undefined) return
     event.stopPropagation()
     event.preventDefault()
-    const zoom = zoomOf(event.currentTarget)
-    const x = event.clientX
-    const y = event.clientY
     const glyph = accidOf(head)
-    const by = (moved: globalThis.PointerEvent) => ({
-      dx: (moved.clientX - x) / zoom,
-      dy: (moved.clientY - y) / zoom,
-    })
-    drag(
-      event,
-      (moved) => {
+    drag(event, {
+      move: ({ dx, dy }) => {
         glyph?.setAttribute('opacity', '0.3')
-        setHeld({ id: head.id, ...by(moved) })
+        setHeld({ id: head.id, dx, dy })
       },
-      (ended) => {
-        if (isTap({ clientX: x, clientY: y }, ended)) return tapUnder(ended)
-        const { dx, dy } = by(ended)
+      drop: ({ dx, dy, event: ended }) => {
+        if (isTap(event, ended)) return tapUnder(ended)
         if (Math.hypot(dx, dy) < OFF) return
         offNow(staffLayer(staff), system.start + caret, key)
       },
-      () => {
+      finish: () => {
         glyph?.removeAttribute('opacity')
         setHeld(null)
       },
-    )
+    })
   }
   return (
     <>

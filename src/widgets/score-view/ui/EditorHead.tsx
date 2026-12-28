@@ -1,6 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { swallowClick, zoomOf } from '@piano/ui/lib'
+import { swallowClick } from '@piano/ui/lib'
 import { flowOf, sheetHeader, TITLE_MAX, useSaidHeader } from '@/entities/piece'
 import { HEAD_STEP } from '@piano/ui/score'
 import { moveOf, TEXT } from '@piano/music/notation'
@@ -20,19 +20,15 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
     if (event.button !== 0) return
     event.stopPropagation()
     if (leftToScroll(event, false)) return
-    const zoom = zoomOf(event.currentTarget)
     const start = moveOf(layout?.moves, ref, TEXT) ?? NO_OFFSET
-    const x = event.clientX
-    const y = event.clientY
     let held = false
     let at = start
-    drag(
-      event,
-      (moved) => {
-        if (!held && Math.hypot(moved.clientX - x, moved.clientY - y) < DRAG_FROM) return
+    drag(event, {
+      slip: DRAG_FROM,
+      move: ({ dx, dy }) => {
         const next = {
-          x: Math.round(start.x + (moved.clientX - x) / zoom / HEAD_STEP),
-          y: Math.round(start.y - (moved.clientY - y) / zoom / HEAD_STEP),
+          x: Math.round(start.x + dx / HEAD_STEP),
+          y: Math.round(start.y - dy / HEAD_STEP),
         }
         if (next.x === at.x && next.y === at.y && held) return
         actions.dispatch({
@@ -43,10 +39,10 @@ function useHeadGrab(): (ref: string) => (event: PointerEvent<HTMLElement>) => v
         held = true
         at = next
       },
-      () => {
+      drop: () => {
         if (held) swallowClick()
       },
-    )
+    })
   }
 }
 

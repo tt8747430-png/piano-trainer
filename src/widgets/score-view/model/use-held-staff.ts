@@ -1,3 +1,4 @@
+import { zoomOf } from '@piano/ui/lib'
 import { useCanvasShift } from '@piano/ui/music'
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import type { StaffId } from '@piano/music/notation'
@@ -25,7 +26,8 @@ export function useHeldStaff(layout: ScoreLayout) {
     const scroller = uprightScrollerOf(now.overlay)
     if (scroller) scroller.scrollTop += moved
   })
-  const hold = (handle: HTMLElement, staff: StaffId, zoom: number) => {
+  const hold = (handle: HTMLElement, staff: StaffId) => {
+    const zoom = zoomOf(handle)
     const overlay = handle.offsetParent
     held.current = overlay ? { overlay, staff, zoom, top: topOf(overlay, staff, zoom) } : null
   }

@@ -1,4 +1,4 @@
-import { swallowClick, useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { swallowClick, useLatestCallback } from '@piano/ui/lib'
 import type { PointerEvent } from 'react'
 import { nearestPlace } from '../model/nearest'
 import { leftToScroll } from '../model/tap-through'
@@ -31,21 +31,15 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
     if (event.button !== 0) return
     event.stopPropagation()
     if (leftToScroll(event, chosen(item), () => onTap?.(item))) return
-    const zoom = zoomOf(event.currentTarget)
-    const x = event.clientX
-    const y = event.clientY
     let at = item.from
-    let moved = false
+    let started = false
     let lifts = false
     let joins = false
-    drag(
-      event,
-      (event) => {
-        const dx = (event.clientX - x) / zoom
-        const dy = (event.clientY - y) / zoom
-        if (!moved && Math.hypot(dx, dy) < SLIP) return
-        if (!moved) lifts = onLift !== undefined && Math.abs(dy) > Math.abs(dx)
-        moved = true
+    drag(event, {
+      slip: SLIP,
+      move: ({ dx, dy }) => {
+        if (!started) lifts = onLift !== undefined && Math.abs(dy) > Math.abs(dx)
+        started = true
         if (lifts) {
           joins = liftNow(item, dy, joins) || joins
           return
@@ -55,10 +49,10 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
         joins = moveNow(item, to, joins) || joins
         at = to
       },
-      () => {
+      drop: ({ moved }) => {
         if (moved) swallowClick()
         else onTap?.(item)
       },
-    )
+    })
   }
 }

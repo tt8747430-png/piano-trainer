@@ -2,14 +2,14 @@ import { ScoreEditHandle } from './ScoreEditHandle'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/entities/piece'
-import { cn, useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { cn, useLatestCallback } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@piano/ui/score'
 import type { StemGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
-import { useScoreDrag } from '../model/use-score-drag'
+import { useScoreDrag, type Dragged } from '../model/use-score-drag'
 
 const TIP = 20
 const CATCH = 16
@@ -102,22 +102,15 @@ export function StemTips({
     event.stopPropagation()
     if (leftToScroll(event, isChosen(from), tapUnder)) return
     event.preventDefault()
-    const zoom = zoomOf(event.currentTarget)
-    const x = event.clientX
-    const y = event.clientY
-    const at = (moved: globalThis.PointerEvent) => ({
-      x: from.tip.x + (moved.clientX - x) / zoom,
-      y: from.tip.y + (moved.clientY - y) / zoom,
-    })
+    const at = ({ dx, dy }: Dragged) => ({ x: from.tip.x + dx, y: from.tip.y + dy })
     setHint(null)
     const layer = staffLayer(from.staff)
     const base = baseOf(from)
-    drag(
-      event,
-      (moved) => setPen({ from, ...at(moved) }),
-      (ended) => {
-        if (isTap({ clientX: x, clientY: y }, ended)) return tapUnder(ended)
-        const end = at(ended)
+    drag(event, {
+      move: (by) => setPen({ from, ...at(by) }),
+      drop: (by) => {
+        if (isTap(event, by.event)) return tapUnder(by.event)
+        const end = at(by)
         const beamed = tips
           .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)
           .toSorted((a, b) => a.tick - b.tick)
@@ -184,8 +177,8 @@ export function StemTips({
         }
         beamNow(staffLayer(from.staff), system.start + first.tick, system.start + last.tick)
       },
-      () => setPen(null),
-    )
+      finish: () => setPen(null),
+    })
   }
   const beams = new Map<string, Tipped[]>()
   for (const column of tips) {
@@ -205,18 +198,14 @@ export function StemTips({
       event.stopPropagation()
       if (leftToScroll(event, columns.some(isChosen))) return
       event.preventDefault()
-      const zoom = zoomOf(event.currentTarget)
-      const y = event.clientY
       const heads = headsOf(columns)
       const lowest = Math.max(...heads.map((head) => head.bottom))
       const highest = Math.min(...heads.map((head) => head.top))
       const middle = (first.tip.y + last.tip.y) / 2
-      const at = (moved: globalThis.PointerEvent) => middle + (moved.clientY - y) / zoom
-      drag(
-        event,
-        (moved) => setLifted({ beam: key, y: at(moved) }),
-        (ended) => {
-          const end = at(ended)
+      drag(event, {
+        move: ({ dy }) => setLifted({ beam: key, y: middle + dy }),
+        drop: ({ dy }) => {
+          const end = middle + dy
           if (first.tip.up ? end <= lowest : end >= highest) return
           stemNow(
             staffLayer(first.staff),
@@ -225,8 +214,8 @@ export function StemTips({
             system.start + last.tick,
           )
         },
-        () => setLifted(null),
-      )
+        finish: () => setLifted(null),
+      })
     }
   return (
     <>

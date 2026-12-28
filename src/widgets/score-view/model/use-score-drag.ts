@@ -1,33 +1,49 @@
-import { followDrag } from '@piano/ui/lib'
-import { use } from 'react'
+import { followDrag, zoomOf } from '@piano/ui/lib'
+import { use, type PointerEvent as Press } from 'react'
 import { LongPressOver } from './long-press-over'
 
 const STARTED = 4
 
-interface Press {
-  readonly pointerId: number
-  readonly clientX: number
-  readonly clientY: number
+export interface Dragged {
+  readonly dx: number
+  readonly dy: number
+  readonly zoom: number
+  readonly moved: boolean
+  readonly event: PointerEvent
 }
 
-type Follow = Parameters<typeof followDrag> extends [unknown, ...infer Rest] ? Rest : never
+interface Drag {
+  readonly slip?: number
+  readonly move?: (by: Dragged) => void
+  readonly drop?: (by: Dragged) => void
+  readonly finish?: () => void
+}
 
-export function useScoreDrag(): (down: Press, ...follow: Follow) => void {
+export function useScoreDrag(): (press: Press<HTMLElement>, drag: Drag) => void {
   const endLongPress = use(LongPressOver)
-  return (down, onMove, onDrop, onFinish) => {
-    const { clientX, clientY } = down
+  return (press, { slip = 0, move, drop, finish }) => {
+    const { clientX, clientY } = press
+    const zoom = zoomOf(press.currentTarget)
     let started = false
+    let moved = false
+    const dragged = (event: PointerEvent): Dragged => {
+      const dx = (event.clientX - clientX) / zoom
+      const dy = (event.clientY - clientY) / zoom
+      moved ||= Math.hypot(dx, dy) >= slip
+      return { dx, dy, zoom, moved, event }
+    }
     followDrag(
-      down,
+      press,
       (event) => {
         if (!started && Math.hypot(event.clientX - clientX, event.clientY - clientY) >= STARTED) {
           started = true
           endLongPress()
         }
-        onMove(event)
+        const by = dragged(event)
+        if (by.moved) move?.(by)
       },
-      onDrop,
-      onFinish,
+      (event) => drop?.(dragged(event)),
+      finish,
     )
   }
 }

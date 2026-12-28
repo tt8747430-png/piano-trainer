@@ -1,6 +1,6 @@
 import { ChosenFrame, GuideLine } from './DragGuides'
 import { DragReadout } from './DragReadout'
-import { swallowClick, useLatestCallback, zoomOf } from '@piano/ui/lib'
+import { swallowClick, useLatestCallback } from '@piano/ui/lib'
 import { useState, type PointerEvent } from 'react'
 import { NO_OFFSET, type Offset, type Tick } from '@piano/music'
 import { moveReach } from '@piano/music/notation'
@@ -123,27 +123,19 @@ export function ChordBoxes({
     if (event.button !== 0) return
     event.stopPropagation()
     if (leftToScroll(event, item.from === chosen, () => onChoose(item.from))) return
-    const zoom = zoomOf(event.currentTarget)
-    const startX = event.clientX
-    const startY = event.clientY
     const was = movedBy(item.from)
     const lead = item.x - xOf(item.from)
     const before = items[at - 1]
     const after = items[at + 1]
-    const snap = SNAP / zoom
     const free = freeNow(item.from)
     const nearNow = (x: number, own: Tick) =>
       nearestPlace(own === item.from ? free : places, x, xOf)
-    let moved = false
     let joins = false
     let drop: { to: Tick; offset: Offset } | null = null
-    drag(
-      event,
-      (move) => {
-        const dx = (move.clientX - startX) / zoom
-        const dy = (move.clientY - startY) / zoom
-        if (!moved && Math.hypot(dx, dy) < SLIP) return
-        moved = true
+    drag(event, {
+      slip: SLIP,
+      move: ({ dx, dy, zoom }) => {
+        const snap = SNAP / zoom
         let left = item.x + was.x * half + dx
         let lift = -was.y * half + dy
         const row = Math.abs(lift) < snap
@@ -179,14 +171,14 @@ export function ChordBoxes({
         joins = moveNow(item.from, { x: moveReach((left - item.x) / half), y }, joins) || joins
         setGuides({ row, at, gaps, left, lift, item, place: placeName(to) })
       },
-      () => {
+      drop: ({ moved }) => {
         if (moved) {
           swallowClick()
           if (drop && drop.to !== item.from) placeNow(item.from, drop.to, drop.offset, joins)
         } else onChoose(item.from)
       },
-      () => setGuides(null),
-    )
+      finish: () => setGuides(null),
+    })
   }
   const chosenItem = guides ? null : items.find((item) => item.from === chosen)
   const chosenMove = chosenItem ? movedBy(chosenItem.from) : NO_OFFSET
