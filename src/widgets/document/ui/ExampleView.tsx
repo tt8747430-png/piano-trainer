@@ -3,6 +3,7 @@ import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
 import { Copy, FilePen, Paintbrush, Plus, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import {
   Component,
+  Suspense,
   use,
   useEffect,
   useId,
@@ -430,13 +431,15 @@ function Tool({
   )
 }
 
-export function ExampleView({
-  node,
-  updateAttributes,
-  selected,
-  editor,
-  getPos,
-}: ReactNodeViewProps) {
+export function ExampleView(props: ReactNodeViewProps) {
+  return (
+    <Suspense fallback={<NodeViewWrapper />}>
+      <ExampleBlock {...props} />
+    </Suspense>
+  )
+}
+
+function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: ReactNodeViewProps) {
   const { t } = useTranslation('learn')
   const locale = use(DocLocale)
   const openScore = use(OpenScore)
