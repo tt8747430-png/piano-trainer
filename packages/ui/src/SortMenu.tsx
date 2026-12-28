@@ -90,7 +90,7 @@ export function SortMenu<Sort extends string, Way extends string = never>({
   if (count === undefined) return menu
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-3">
-      <span className="text-subhead font-semibold text-muted-foreground tabular-nums">{count}</span>
+      <span className="text-sm font-semibold text-muted-foreground tabular-nums">{count}</span>
       {menu}
     </div>
   )

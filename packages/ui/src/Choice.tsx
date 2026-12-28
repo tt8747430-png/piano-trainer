@@ -54,18 +54,18 @@ const COLUMNS = {
 
 const SEGMENT = {
   row: 'min-h-11 min-w-11 rounded-inner px-3 narrow-phone:px-1 py-1 text-sm font-medium ',
-  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-2 text-footnote font-semibold',
+  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-2 text-sm font-semibold',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {
   segmented:
-    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:not-data-checked:bg-muted-hover data-checked:bg-chosen data-checked:text-chosen-foreground data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)]',
+    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:not-data-checked:bg-muted-strong data-checked:bg-chosen data-checked:text-chosen-foreground data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)]',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-subhead font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-chosen aria-checked:text-chosen-foreground aria-checked:ring-2 aria-checked:ring-chosen-edge aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
-  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-pressed',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-muted-strong',
 }
 
 const GROUP: Record<ChoiceLook, string> = {
@@ -174,7 +174,7 @@ function Face<V extends OptionValue>({
             className={cn(
               'grid size-5.5 flex-none place-items-center rounded-full',
               chosen
-                ? 'bg-chosen-solid text-chosen-solid-foreground'
+                ? 'bg-primary text-primary-foreground'
                 : 'shadow-[inset_0_0_0_2px_var(--color-border)]',
             )}
           >
@@ -314,13 +314,13 @@ function Card<V extends OptionValue>({
       className={cn(
         'overflow-hidden rounded-card',
         chosen
-          ? 'bg-chosen ring-2 ring-chosen-edge [--color-hairline:color-mix(in_oklab,var(--color-chosen-edge)_30%,transparent)]'
-          : 'bg-card ring-1 ring-hairline',
+          ? 'bg-chosen ring-2 ring-chosen-edge [--color-border:color-mix(in_oklab,var(--color-chosen-edge)_30%,transparent)]'
+          : 'bg-card ring-1 ring-border',
       )}
     >
       {children}
       {(chosen || option.open) && option.more ? (
-        <div className="flex flex-col rows-hairline border-t border-hairline">{option.more}</div>
+        <div className="flex flex-col rows-hairline border-t border-border">{option.more}</div>
       ) : null}
     </div>
   )

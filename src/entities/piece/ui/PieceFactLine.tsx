@@ -46,7 +46,7 @@ export function PieceFactLine({
           key={fact.name}
           className="relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-border pl-4 narrow-phone:flex-auto narrow-phone:pl-3 landscape-phone:flex-auto landscape-phone:pl-3 first:border-l-0 first:pl-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:pl-0 has-[a:hover]:[&_dd]:underline"
         >
-          <dt className="text-footnote text-muted-foreground">{fact.name}</dt>
+          <dt className="text-sm text-muted-foreground">{fact.name}</dt>
           <dd className="text-lg font-semibold tabular-nums">
             {at === 0 && keyLink ? keyLink(fact.value) : fact.value}
           </dd>

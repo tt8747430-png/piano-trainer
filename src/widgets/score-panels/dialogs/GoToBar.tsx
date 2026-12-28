@@ -42,7 +42,7 @@ export function GoToBar() {
               onFocus={(event) => event.currentTarget.select()}
               className="h-12 w-24 rounded-control px-4 text-lg tabular-nums"
             />
-            <span className="text-subhead text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               {t('goToBar.of', { count: last })}
             </span>
           </form>

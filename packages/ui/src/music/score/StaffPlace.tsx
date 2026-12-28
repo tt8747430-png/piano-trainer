@@ -17,7 +17,7 @@ export function StaffPlace({
     <div
       ref={place}
       style={{ height: height * scale }}
-      className="relative text-hairline"
+      className="relative text-border"
       aria-hidden
     >
       <svg className="absolute inset-0 size-full" preserveAspectRatio="none">

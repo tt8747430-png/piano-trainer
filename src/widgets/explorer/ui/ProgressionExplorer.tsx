@@ -76,9 +76,7 @@ export function ProgressionExplorer({
                 {favourite}
               </div>
               {about ? (
-                <p className="ms-0.5 text-subhead/[normal] text-pretty text-muted-foreground">
-                  {about}
-                </p>
+                <p className="ms-0.5 text-sm/[normal] text-pretty text-muted-foreground">{about}</p>
               ) : null}
             </div>
             {view.mode ? (

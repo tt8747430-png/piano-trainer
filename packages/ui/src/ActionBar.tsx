@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ActionBarContext, ActionBarPlaceContext, type ActionBarPlace } from './action-bar-context'
 import { ActionMenu, type MenuItem } from './ActionMenu'
+import { ButtonPlaceContext } from './button-place'
 import { ButtonLink } from './ButtonLink'
 import { useDisabledReason } from './disabled-reason'
 import { filled } from './filled'
@@ -40,17 +41,19 @@ export function ActionBar({
   const place = inHeader ? 'header' : onSide && !embedded ? 'side' : 'foot'
   const bar = (
     <ActionBarPlaceContext value={place}>
-      <MenuSide value={MENU_SIDE[place]}>
-        <Toolbar
-          label={label}
-          vertical={place === 'side'}
-          data-slot="action-bar"
-          {...(purpose === 'selection' ? { 'data-takes-tab-bar': '' } : {})}
-          className={BAR[place]}
-        >
-          {children}
-        </Toolbar>
-      </MenuSide>
+      <ButtonPlaceContext value={place}>
+        <MenuSide value={MENU_SIDE[place]}>
+          <Toolbar
+            label={label}
+            vertical={place === 'side'}
+            data-slot="action-bar"
+            {...(purpose === 'selection' ? { 'data-takes-tab-bar': '' } : {})}
+            className={BAR[place]}
+          >
+            {children}
+          </Toolbar>
+        </MenuSide>
+      </ButtonPlaceContext>
     </ActionBarPlaceContext>
   )
   if (embedded) return bar
@@ -112,7 +115,7 @@ export function ActionBarButton(button: ActionBarButtonProps) {
       <span
         className={cn(
           'max-w-full truncate',
-          place === 'header' && !main && 'text-subhead @max-4xl/head:sr-only',
+          place === 'header' && !main && 'text-sm @max-4xl/head:sr-only',
         )}
       >
         {caption}

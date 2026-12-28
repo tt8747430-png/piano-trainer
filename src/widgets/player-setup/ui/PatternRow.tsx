@@ -35,7 +35,7 @@ export function PatternRow({
   return (
     <div
       className={cn(
-        'flex min-h-15 items-center border-t border-hairline pr-0.5 transition-colors duration-quick hover:duration-0 ease-out',
+        'flex min-h-15 items-center border-t border-border pr-0.5 transition-colors duration-quick hover:duration-0 ease-out',
         chosen ? 'bg-chosen' : 'bg-card has-[>button:first-child:enabled:hover]:bg-muted',
       )}
     >
@@ -49,7 +49,7 @@ export function PatternRow({
       >
         <PatternThumb pattern={pattern} />
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className={cn('truncate text-subhead', chosen ? 'font-bold' : 'font-medium')}>
+          <span className={cn('truncate text-sm', chosen ? 'font-bold' : 'font-medium')}>
             {item.name}
           </span>
           <span className="line-clamp-2 text-xs leading-4 text-muted-foreground">

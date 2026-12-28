@@ -5,7 +5,7 @@ import { IconButton } from './IconButton'
 import { ROW_CONTROL } from './row-control'
 
 const PLACES = {
-  row: cn(ROW_CONTROL, 'text-heart-rest'),
+  row: cn(ROW_CONTROL, 'text-input'),
   title: cn(ROW_CONTROL, '[&_svg]:size-5.5'),
 } as const
 

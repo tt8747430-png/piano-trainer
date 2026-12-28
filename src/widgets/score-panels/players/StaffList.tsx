@@ -68,9 +68,7 @@ function RowName({
         <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">
           {name}
         </span>
-        {detail ? (
-          <span className="truncate text-footnote text-muted-foreground">{detail}</span>
-        ) : null}
+        {detail ? <span className="truncate text-sm text-muted-foreground">{detail}</span> : null}
       </span>
     )
   const keep = () => {
@@ -116,7 +114,7 @@ function RowCard({
       <div
         className={cn(
           'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0',
-          laptop ? 'ps-3 pe-1 text-subhead' : 'ps-4 pe-1.5 text-base',
+          laptop ? 'ps-3 pe-1 text-sm' : 'ps-4 pe-1.5 text-base',
         )}
       >
         <Glyph aria-hidden className="size-5.5 shrink-0 text-foreground" />
@@ -236,7 +234,7 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
   const more = t('instruments.groupMore', { group: group.name })
   return (
     <li className="flex min-h-11 items-center gap-2 ps-6">
-      <span className="min-w-0 flex-1 truncate text-footnote font-semibold text-muted-foreground">
+      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">
         {group.name}
       </span>
       <ActionMenu
@@ -343,7 +341,7 @@ export function StaffList({
           onClick={onNew}
           className={cn(
             'flex h-11 cursor-pointer items-center gap-2 self-start rounded-control px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
-            laptop ? 'text-subhead' : 'text-base',
+            laptop ? 'text-sm' : 'text-base',
             alone ? null : 'ms-6',
           )}
         >

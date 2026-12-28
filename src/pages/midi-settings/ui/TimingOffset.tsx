@@ -61,11 +61,11 @@ function Calibrator({
         tabIndex={-1}
         className="card flex flex-col items-center gap-3 px-4 py-6 text-center outline-none"
       >
-        <span className="text-footnote text-muted-foreground">{name(device)}</span>
+        <span className="text-sm text-muted-foreground">{name(device)}</span>
         {result ? (
           <>
             <span className="text-4xl/10 font-bold tabular-nums">{ms(result.offset)}</span>
-            <span className="text-subhead text-pretty text-muted-foreground tabular-nums">
+            <span className="text-sm text-pretty text-muted-foreground tabular-nums">
               {t('midiSettings.timing.range', {
                 low: signed(result.low),
                 high: signed(result.high),
@@ -85,20 +85,20 @@ function Calibrator({
             <span className="text-lg font-semibold text-balance">
               {taps === 0 ? t('midiSettings.timing.start') : t('midiSettings.timing.keep')}
             </span>
-            <span className="text-subhead text-muted-foreground tabular-nums">
+            <span className="text-sm text-muted-foreground tabular-nums">
               {t('midiSettings.timing.count', { count: taps, total: CALIBRATION_TAPS })}
             </span>
           </>
         )}
       </div>
       {result?.wide ? (
-        <p className="flex items-start gap-3 px-1 text-subhead/[1.45] text-pretty">
+        <p className="flex items-start gap-3 px-1 text-sm/[1.45] text-pretty">
           <TriangleAlert aria-hidden className="size-5 shrink-0 text-loop" />
           {t('midiSettings.timing.wide')}
         </p>
       ) : null}
       {laptop ? (
-        <div className="mt-1 flex gap-2 *:h-11 *:rounded-control *:px-4.5 *:text-subhead *:font-semibold">
+        <div className="mt-1 flex gap-2 *:h-11 *:rounded-control *:px-4.5 *:text-sm *:font-semibold">
           <Button variant="ghost" onClick={calibrating.retry}>
             {retry}
           </Button>

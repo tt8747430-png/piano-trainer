@@ -102,12 +102,12 @@ export function StyleEditor({
       {inSheet ? (
         <section
           aria-label={t('style.preview')}
-          className="sticky top-0 z-10 -mx-4 h-44 overflow-hidden border-b border-hairline bg-muted px-4 py-4"
+          className="sticky top-0 z-10 -mx-4 h-44 overflow-hidden border-b border-border bg-muted px-4 py-4"
         >
           {preview}
         </section>
       ) : (
-        <StickyBar className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-hairline bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
+        <StickyBar className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-border bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
           <section aria-label={t('style.preview')} className="h-full">
             {preview}
           </section>

@@ -16,7 +16,7 @@ export function SortButton({
       type="button"
       onClick={onSort}
       className={cn(
-        'flex min-h-10 max-w-full items-center gap-1 rounded-control text-left text-footnote font-semibold text-muted-foreground hover:text-foreground pointer-coarse:min-h-11',
+        'flex min-h-10 max-w-full items-center gap-1 rounded-control text-left text-sm font-semibold text-muted-foreground hover:text-foreground pointer-coarse:min-h-11',
         way && 'text-foreground',
       )}
     >

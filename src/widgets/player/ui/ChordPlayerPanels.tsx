@@ -38,9 +38,7 @@ function PanelSection({
 }) {
   return (
     <section aria-label={title} data-setting={setting} className="flex flex-col gap-2">
-      <h3 className="font-sans text-base/[normal] font-semibold lg:text-subhead/[normal]">
-        {title}
-      </h3>
+      <h3 className="font-sans text-base/[normal] font-semibold lg:text-sm/[normal]">{title}</h3>
       {children}
     </section>
   )
@@ -67,7 +65,7 @@ function Level({
       locale={locale}
       className="flex flex-col gap-2"
     >
-      <div className="flex justify-between gap-3 text-base/[normal] lg:text-subhead/[normal]">
+      <div className="flex justify-between gap-3 text-base/[normal] lg:text-sm/[normal]">
         <SliderLabel>{label}</SliderLabel>
         <span className="text-muted-foreground tabular-nums">{formatPercent(locale, value)}</span>
       </div>
@@ -271,14 +269,14 @@ export function StyleRows({
     >
       {book.families.map(({ family, name, styles }) => (
         <section key={family} aria-label={localText(name, locale)} className="flex flex-col gap-2">
-          <h3 className="font-sans text-base/[normal] font-semibold lg:text-subhead/[normal]">
+          <h3 className="font-sans text-base/[normal] font-semibold lg:text-sm/[normal]">
             {localText(name, locale)}
           </h3>
           <div className="flex flex-col gap-4">
             {byShelf(styles).map((run) => (
               <div key={run.shelf ?? ''} className="flex flex-col gap-2">
                 {run.shelf ? (
-                  <h4 className="text-footnote font-semibold text-muted-foreground">
+                  <h4 className="text-sm font-semibold text-muted-foreground">
                     {shelfName({ shelf: run.shelf })}
                   </h4>
                 ) : null}
@@ -291,7 +289,7 @@ export function StyleRows({
                         key={style.id}
                         value={style.id}
                         className={cn(
-                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-subhead',
+                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-sm',
                           at > 0 && 'border-t border-border',
                         )}
                       >
@@ -308,9 +306,7 @@ export function StyleRows({
                           {localText(style.name, locale)}
                         </span>
                         {said ? (
-                          <span className="shrink-0 text-footnote text-muted-foreground">
-                            {said}
-                          </span>
+                          <span className="shrink-0 text-sm text-muted-foreground">{said}</span>
                         ) : null}
                       </Radio.Root>
                     )
@@ -340,7 +336,7 @@ export function PlaybackBody({
         as="static"
         title={t('chordPlayer.playback.plays')}
         control={
-          <span className="contents [&_output]:text-base lg:[&_output]:text-subhead">
+          <span className="contents [&_output]:text-base lg:[&_output]:text-sm">
             <Stepper
               label={t('chordPlayer.playback.plays')}
               value={settings.plays}

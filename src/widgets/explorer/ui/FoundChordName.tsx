@@ -21,9 +21,7 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
         {name}
       </h2>
       {line ? (
-        <p className="ms-0.5 text-subhead leading-natural text-pretty text-muted-foreground">
-          {line}
-        </p>
+        <p className="ms-0.5 text-sm leading-natural text-pretty text-muted-foreground">{line}</p>
       ) : null}
     </div>
   )
@@ -112,7 +110,7 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
           key={tile.degree}
           className="flex h-18 flex-col items-center justify-center rounded-control bg-card text-center ring-1 large-text:h-auto large-text:min-h-18 large-text:py-1 ring-border"
         >
-          <span className="text-long-title/natural font-bold large-text:text-[7vw]/natural">
+          <span className="text-2xl/natural font-bold large-text:text-[7vw]/natural">
             {tile.note}
           </span>
           <span className="text-xs text-muted-foreground large-text:text-[3.8vw]/tight">

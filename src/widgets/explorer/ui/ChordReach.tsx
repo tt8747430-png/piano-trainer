@@ -20,7 +20,7 @@ export function ChordReach({ placed }: { placed: PlacedChord }) {
   )
   const to = reach.move.length === 0 ? 'none' : reach.hand === 'rh' ? 'lh' : 'rh'
   return (
-    <p data-chord-reach className="px-1 text-subhead text-pretty text-muted-foreground">
+    <p data-chord-reach className="px-1 text-sm text-pretty text-muted-foreground">
       {t(`chords.reach.${reach.why}.${to}`, { notes })}
     </p>
   )

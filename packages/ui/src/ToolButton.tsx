@@ -47,7 +47,7 @@ export function ToolButton({
   const paused = use(ToolsPaused)
   const off = Boolean(disabled) || paused !== null
   const why = reason ?? paused ?? undefined
-  const about = description ? `${id}-about` : undefined
+  const about = off && why ? why : description
   return (
     <Tooltip>
       <TooltipTrigger
@@ -55,7 +55,7 @@ export function ToolButton({
           <Button
             variant="tool"
             aria-pressed={pressed}
-            aria-describedby={about}
+            aria-describedby={about ? `${id}-about` : undefined}
             aria-disabled={off || undefined}
             onMouseDown={(event) => {
               if (keepsSelection) event.preventDefault()
@@ -82,9 +82,9 @@ export function ToolButton({
             </span>
           ) : null}
         </span>
-        {description ? (
-          <span id={about} hidden>
-            {description}
+        {about ? (
+          <span id={`${id}-about`} hidden>
+            {about}
           </span>
         ) : null}
       </TooltipTrigger>

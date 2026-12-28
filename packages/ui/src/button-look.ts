@@ -1,0 +1,150 @@
+import type { ButtonPlace } from './button-place'
+import { cn } from './lib/cn'
+import { COARSE_REACH } from './music/coarse-reach'
+
+export type ButtonTone = 'primary' | 'outline' | 'quiet' | 'ghost' | 'link' | 'destructive'
+export type ButtonSize = 'default' | 'large'
+
+const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
+
+export const inActionBar = (place: ButtonPlace) => BAR_PLACES.has(place)
+export const inPlayerBar = (place: ButtonPlace) =>
+  place === 'player-laptop' || place === 'player-phone'
+
+const VARIANTS = {
+  primary: 'default',
+  outline: 'outline',
+  quiet: 'quiet',
+  ghost: 'ghost',
+  link: 'link',
+  destructive: 'destructive',
+} as const
+
+const RESTING: Record<ButtonPlace, ButtonTone> = {
+  page: 'outline',
+  row: 'ghost',
+  header: 'outline',
+  foot: 'ghost',
+  side: 'ghost',
+  'player-laptop': 'ghost',
+  'player-phone': 'ghost',
+}
+
+const LIP_ROOM = 'pb-0.75'
+
+const CHOSEN =
+  'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset hover:bg-chosen active:bg-chosen aria-expanded:bg-chosen'
+
+const BARE_IN_PHONE_SCREEN_BAR =
+  'large-text:in-screen-bar:text-[4.5vw] max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:[--lip:transparent]'
+
+const GHOST: Partial<Record<ButtonPlace, string>> = {
+  row: 'text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3',
+  'player-laptop':
+    'text-inverse-foreground hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 aria-expanded:bg-inverse-foreground/20',
+}
+
+const LOSS_IN_A_BAR =
+  'text-destructive-text hover:bg-destructive-soft active:bg-destructive-soft aria-expanded:bg-destructive-soft'
+
+const OFF = 'cursor-not-allowed disabled:opacity-100'
+
+function offLook(place: ButtonPlace, solid: boolean): string {
+  if (place === 'player-laptop')
+    return cn(
+      OFF,
+      'text-inverse-foreground/50',
+      solid
+        ? 'bg-inverse-foreground/10 hover:bg-inverse-foreground/10 active:bg-inverse-foreground/10'
+        : 'hover:bg-transparent active:bg-transparent',
+    )
+  return solid
+    ? cn(OFF, 'bg-muted text-muted-foreground hover:bg-muted active:bg-muted')
+    : cn(
+        OFF,
+        'text-muted-foreground/50 hover:bg-transparent hover:text-muted-foreground/50 active:bg-transparent',
+      )
+}
+
+export function buttonFace({
+  place,
+  tone,
+  fill,
+  words,
+  pressed,
+  off,
+}: {
+  place: ButtonPlace
+  tone: ButtonTone | undefined
+  fill: string | undefined
+  words: boolean
+  pressed: boolean
+  off: boolean
+}) {
+  const own = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
+  const lossInABar = own === 'destructive' && inActionBar(place)
+  const shown = lossInABar ? RESTING[place] : own
+  const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
+  const room = lip && LIP_ROOM
+  if (pressed)
+    return { variant: 'ghost', className: cn(CHOSEN, room, off && cn(OFF, 'opacity-50!')) } as const
+  if (off)
+    return {
+      variant: 'ghost',
+      className: cn(offLook(place, lip || shown === 'quiet'), room),
+    } as const
+  if (fill !== undefined) return { variant: 'ghost', className: fill } as const
+  return {
+    variant: VARIANTS[shown],
+    className: cn(
+      shown === 'outline' && BARE_IN_PHONE_SCREEN_BAR,
+      shown === 'ghost' && GHOST[place],
+      lossInABar && LOSS_IN_A_BAR,
+    ),
+  } as const
+}
+
+const STACKED =
+  "h-14 min-w-0 flex-col gap-1 px-1 text-xs font-medium large-text:text-[3.5vw] [&_svg:not([class*='size-'])]:size-5.5"
+
+const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
+
+const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
+
+export function buttonShape({
+  place,
+  main,
+  words,
+  wide,
+}: {
+  place: ButtonPlace
+  main: boolean
+  words: boolean
+  wide: boolean
+}): string {
+  switch (place) {
+    case 'header':
+      return words ? "px-4 [&_svg:not([class*='size-'])]:size-5" : ''
+    case 'foot':
+      return main
+        ? 'h-14 min-w-0 flex-2 gap-2 px-3 text-lg large-text:text-[5vw]'
+        : cn(STACKED, 'w-auto flex-1')
+    case 'side':
+      return main
+        ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal'
+        : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1')
+    case 'player-laptop':
+      return cn(
+        "relative [&_svg:not([class*='size-'])]:size-5",
+        COARSE_REACH,
+        words ? cn('h-10', PLAYER_WORDS) : 'size-10',
+      )
+    case 'player-phone':
+      return cn(
+        "[&_svg:not([class*='size-'])]:size-6",
+        words ? cn('h-11', PLAYER_WORDS) : 'h-11 w-11 min-w-6 shrink',
+      )
+    default:
+      return cn(!words && "[&_svg:not([class*='size-'])]:size-5.5", wide && WIDE)
+  }
+}

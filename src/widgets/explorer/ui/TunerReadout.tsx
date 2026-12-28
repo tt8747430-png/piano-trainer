@@ -128,7 +128,7 @@ export function TunerReadout({
         </p>
         <p
           className={cn(
-            'text-subhead/[normal] text-muted-foreground tabular-nums',
+            'text-sm/[normal] text-muted-foreground tabular-nums',
             !pitch && 'invisible',
           )}
         >
@@ -182,7 +182,7 @@ export function TunerReadout({
       </svg>
       <p
         className={cn(
-          'text-subhead/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
+          'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
           pitch && 'invisible',
         )}
       >

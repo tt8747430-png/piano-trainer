@@ -13,7 +13,7 @@ import {
 const SURFACES = {
   page: 'h-11 bg-muted dark:bg-muted',
   sheet: 'h-10 bg-card dark:bg-card',
-  sidebar: 'h-10 rounded-inner bg-muted dark:bg-muted [&_input]:text-subhead [&_svg]:size-4.5',
+  sidebar: 'h-10 rounded-inner bg-muted dark:bg-muted [&_input]:text-sm [&_svg]:size-4.5',
 } as const
 
 export function SearchField({

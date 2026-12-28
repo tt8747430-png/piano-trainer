@@ -34,7 +34,7 @@ export function ProgressionBetween({
           ))}
         </ul>
       ) : (
-        <p className="text-subhead text-muted-foreground">{t('progressions.between.none')}</p>
+        <p className="text-sm text-muted-foreground">{t('progressions.between.none')}</p>
       )}
     </section>
   )

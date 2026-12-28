@@ -61,9 +61,7 @@ function CourseCover({
           {localText(course.title, locale)}
         </span>
       </span>
-      <span className="line-clamp-2 text-footnote/[1.35] text-pretty text-muted-foreground">
-        {line}
-      </span>
+      <span className="line-clamp-2 text-sm/[1.35] text-pretty text-muted-foreground">{line}</span>
     </Link>
   )
 }

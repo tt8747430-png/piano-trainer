@@ -327,9 +327,7 @@ export function PhoneSongPlayerBar({
           }
         >
           {saveState ? (
-            <p className="-mt-1 px-3 text-center text-footnote text-muted-foreground">
-              {saveState}
-            </p>
+            <p className="-mt-1 px-3 text-center text-sm text-muted-foreground">{saveState}</p>
           ) : null}
           {onEdit || mode === 'edit' ? (
             <PhoneModes
@@ -423,7 +421,7 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
             disabled={reason !== undefined}
             onClick={onClick}
             className={cn(
-              'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-inner text-subhead text-foreground large-text:min-w-0 large-text:gap-1 large-text:text-[4.5vw] aria-disabled:cursor-default aria-disabled:opacity-50',
+              'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-inner text-sm text-foreground large-text:min-w-0 large-text:gap-1 large-text:text-[4.5vw] aria-disabled:cursor-default aria-disabled:opacity-50',
               chosen ? 'bg-card font-semibold elevation-thumb' : 'font-medium',
             )}
           >

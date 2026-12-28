@@ -68,7 +68,7 @@ export function ActivityTab() {
                     {[entry.who, entry.target].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className="text-footnote whitespace-nowrap text-muted-foreground tabular-nums">
+                <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                   {when(entry.at, locale, now)}
                 </span>
               </div>

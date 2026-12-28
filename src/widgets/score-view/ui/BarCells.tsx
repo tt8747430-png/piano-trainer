@@ -44,7 +44,7 @@ export function BarCells({
             'relative row-start-1',
             face === 'grid'
               ? 'h-11 rounded-inner first:border-l-3 first:border-foreground sm:h-[66px]'
-              : 'h-12 border-l border-hairline first:border-l-0 sm:h-14 landscape-phone:h-11',
+              : 'h-12 border-l border-border first:border-l-0 sm:h-14 landscape-phone:h-11',
             held !== null && heldBy(cells, beat) === held
               ? 'bg-foreground'
               : playing

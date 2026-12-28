@@ -73,9 +73,7 @@ function SwitchRow({ command }: { command: EntrySwitch }) {
     >
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-base/tight">{label}</span>
-        <span className="text-footnote text-muted-foreground">
-          {t(`entry.about.${ABOUT[command]}`)}
-        </span>
+        <span className="text-sm text-muted-foreground">{t(`entry.about.${ABOUT[command]}`)}</span>
       </span>
       <Switch
         checked={state.checked === true}

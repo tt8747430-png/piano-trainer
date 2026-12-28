@@ -128,7 +128,7 @@ export function RunView({
         <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
           <ScaleSheet music={written} hands={hands} fingers />
           {standard ? null : (
-            <p className="text-center text-subhead text-muted-foreground">
+            <p className="text-center text-sm text-muted-foreground">
               {t('practice:scales.noFingering')}
             </p>
           )}

@@ -52,7 +52,7 @@ export function PlayerSettingsSheet({
         {back ? (
           <div className="flex items-center gap-2">
             {back}
-            <h3 className="font-sans text-subhead font-semibold">{title}</h3>
+            <h3 className="font-sans text-sm font-semibold">{title}</h3>
           </div>
         ) : null}
         {body}

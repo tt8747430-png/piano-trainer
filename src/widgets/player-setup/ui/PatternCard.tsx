@@ -36,7 +36,7 @@ function HandFigure({
           aria-label={t('ownFigureOf', { hand: label })}
           title={t('ownFigureOf', { hand: label })}
           onClick={onReset}
-          className="grid w-12 shrink-0 place-items-center border-l border-hairline text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
+          className="grid w-12 shrink-0 place-items-center border-l border-border text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
         >
           <RotateCcw aria-hidden className="size-5" />
         </button>
@@ -148,7 +148,7 @@ export function PatternCard() {
               </span>
               <OpensPageChevron />
             </button>
-            <div className="grid rows-hairline border-t border-hairline">
+            <div className="grid rows-hairline border-t border-border">
               <HandFigure
                 page="lh"
                 label={t('lh')}

@@ -582,10 +582,12 @@
   "typeSample": "Nocturne in E♭ major",
   "faces": {
     "sans": "Geist",
+    "score": "Iowan Old Style",
     "mono": "Geist Mono"
   },
   "faceUse": {
     "sans": "Titles, text and chord symbols.",
+    "score": "Words printed in a score: its title, lyrics and tempo.",
     "mono": "Code and names of values."
   },
   "layersNote": "The highest layer is at the top.",

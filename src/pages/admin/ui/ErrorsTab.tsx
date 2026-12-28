@@ -34,7 +34,7 @@ export function ErrorsTab() {
                   <span className="text-sm font-semibold text-destructive">
                     {t('errors.count', { count, places })}
                   </span>
-                  <span className="truncate text-footnote text-muted-foreground">
+                  <span className="truncate text-sm text-muted-foreground">
                     {t('errors.where', {
                       date: daySaid(latest.at, locale, now),
                       path: latest.path,

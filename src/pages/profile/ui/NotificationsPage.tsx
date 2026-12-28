@@ -206,7 +206,7 @@ function Group({
                       >
                         {titleOf(notice)}
                       </span>
-                      <span className="text-footnote text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {groupOf(notice, new Date(now)) === 'earlier'
                           ? daySaid(at.getTime(), locale, now)
                           : clockSaid(at, locale)}

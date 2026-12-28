@@ -372,7 +372,7 @@ const FACE = {
   music: 'font-music text-[1.375rem]',
   term: 'font-score text-lg font-bold italic',
   serif: 'font-score text-lg font-bold',
-  sans: 'font-sans text-subhead font-semibold',
+  sans: 'font-sans text-sm font-semibold',
   glyph: 'grid size-11 place-items-center',
 } as const
 
@@ -465,7 +465,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 hover:bg-muted active:bg-pressed disabled:opacity-40 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
+        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 hover:bg-muted active:bg-muted-strong disabled:opacity-40 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -483,7 +483,7 @@ function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPre
       title={label}
       aria-expanded={open}
       onClick={onPress}
-      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-control bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-control bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
     >
       <ChevronUp
         aria-hidden
@@ -527,7 +527,7 @@ export function PaletteSheet({
         className={
           docked
             ? 'flex min-h-0 flex-1 flex-col px-(--edge) [--edge:--spacing(4)]'
-            : 'flex max-h-[50dvh] large-text:max-h-[60dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-window border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] [:has(>[data-area=keys])_&]:pb-3'
+            : 'flex max-h-[50dvh] large-text:max-h-[60dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-window border-t border-border bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] [:has(>[data-area=keys])_&]:pb-3'
         }
       >
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
@@ -694,7 +694,7 @@ export function NotationsZone({
       {open ? (
         <TabPanel value={category} className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s">
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
-            <h2 className="min-w-0 flex-1 truncate font-sans text-subhead font-semibold text-foreground">
+            <h2 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground">
               {title}
             </h2>
             <NamesKey />

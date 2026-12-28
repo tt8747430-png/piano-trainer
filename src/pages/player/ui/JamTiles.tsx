@@ -55,10 +55,7 @@ export function JamTiles({
             >
               {name}
             </span>
-            <span
-              aria-hidden
-              className={cn('text-footnote large-text:text-[4.2vw]', MARK_INK[bar.mark])}
-            >
+            <span aria-hidden className={cn('text-sm large-text:text-[4.2vw]', MARK_INK[bar.mark])}>
               {bar.mark === 'onTime' ? '✓' : t(`jam.marks.${bar.mark}`)}
             </span>
           </li>

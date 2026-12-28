@@ -35,13 +35,15 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
   as the only sign.
 - Roles only (`bg-primary`, `bg-play`, `bg-chosen`…), never a palette step (`p-blue-500`), in a component. A fill goes
   with its own `-foreground`. One `default` button in view.
+- Few roles: before adding one, use the role that already has the job. `ink` and `paper` never change with the theme; a
+  quiet coloured fill is a `tint-*`. A shadcn part added later gets our roles in place of `accent` and `*-foreground` greys.
 - No beige, no cream, no gradient, no glow. A new pair of colours goes into the contrast test
   (`packages/tokens/tokens.test.ts`).
 
 ### Press, hover and states
 
 - A solid button goes down like a key: `pressable` with a `lip-*`. This wins over upstream scale-on-press.
-- Quiet parts (rows, icon buttons, menu items) change their fill: `hover:bg-muted`, `active:bg-pressed`; hover is for a
+- Quiet parts (rows, icon buttons, menu items) change their fill: `hover:bg-muted`, `active:bg-muted-strong`; hover is for a
   pointer only and fills the whole row.
 - Chosen is one look everywhere: `chosen` fill, `chosen-foreground` text, 2 px `chosen-edge`, and a tick or weight.
 - Disabled is neutral, with the reason beside it. Loading keeps the width. An error has a red edge, an icon and words.

@@ -133,7 +133,7 @@ export function PatternPage({
           aria-pressed={value === 'chart'}
           {...CHOSEN_HOOK.when(value === 'chart')}
           onClick={() => choose('chart')}
-          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:font-bold"
+          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-sm font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:font-bold"
         >
           {t('player:fromChart')}
         </button>
@@ -149,14 +149,14 @@ export function PatternPage({
                   ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
                 })
               }
-              className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
+              className="min-h-11 rounded-control text-sm font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
             >
               {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
             </button>
           </div>
         ) : null}
         {folds.length === 0 ? (
-          <p className="px-4 py-7 text-center text-subhead text-muted-foreground">
+          <p className="px-4 py-7 text-center text-sm text-muted-foreground">
             {t('player:patternSheet.noMatch')}
           </p>
         ) : (

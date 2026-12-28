@@ -224,7 +224,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
                 <Caps>{t('recent')}</Caps>
                 <button
                   type="button"
-                  className="h-11 rounded-control px-1 text-subhead font-semibold text-link"
+                  className="h-11 rounded-control px-1 text-sm font-semibold text-link"
                   onClick={() => forgetSearches(views)}
                 >
                   {t('clearRecent')}
@@ -265,7 +265,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
         {wide ? (
           <div
             aria-label={t('keys.label')}
-            className="not-any-pointer-fine:hidden -mx-4 flex shrink-0 gap-4 px-5 pt-3 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
+            className="not-any-pointer-fine:hidden -mx-4 flex shrink-0 gap-4 px-5 pt-3 text-sm text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
           >
             <span className="flex items-center gap-1">
               <Kbd>↑</Kbd>
@@ -318,7 +318,7 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="h-11 rounded-control bg-muted px-4 text-subhead transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+      className="h-11 rounded-control bg-muted px-4 text-sm transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
     >
       {children}
     </button>
@@ -348,7 +348,7 @@ function PaletteSection({
               value={option}
               onClick={() => onChoose(option)}
               className={cn(
-                'flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2 shadow-[inset_0_-1px_0_var(--color-hairline)] last:shadow-none',
+                'flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2 shadow-[inset_0_-1px_0_var(--color-border)] last:shadow-none',
                 lit && 'data-highlighted:bg-muted',
               )}
             >
@@ -358,7 +358,7 @@ function PaletteSection({
                   {option.title}
                 </span>
                 {option.detail ? (
-                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground large-text:line-clamp-4 large-text:hyphens-long-words">
+                  <span className="line-clamp-1 text-sm/[normal] text-muted-foreground large-text:line-clamp-4 large-text:hyphens-long-words">
                     {option.detail}
                   </span>
                 ) : null}

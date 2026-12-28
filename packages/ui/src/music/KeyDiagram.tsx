@@ -51,7 +51,7 @@ export function KeyDiagram({
   const height = filled ? FILLED_HEIGHT : HEIGHT
   const blackHeight = height * BLACK
   const held = new Set(range ? keys : inTwoOctaves(keys))
-  const fill = sounding ? 'fill-play' : 'fill-(--key-chord)'
+  const fill = sounding ? 'fill-play' : 'fill-key-scale'
   const markOf = (key: Midi): Mark | null => (!held.has(key) ? null : key === ring ? 'ring' : 'dot')
   const placed = laid.map((key) => {
     const middle = FRAME + ((key.left + key.width / 2) / 100) * inner
@@ -101,7 +101,7 @@ export function KeyDiagram({
             y2={height}
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
-            className="stroke-key-black"
+            className="stroke-ink"
           />
         ))}
         {placed
@@ -115,7 +115,7 @@ export function KeyDiagram({
               y={0}
               width={WHITE * BLACK}
               height={blackHeight}
-              className={filled && key.mark ? fill : 'fill-key-black'}
+              className={filled && key.mark ? fill : 'fill-ink'}
             />
           ))}
         {placed.map(({ midi: key, black, middle, mark }) => {
@@ -135,10 +135,10 @@ export function KeyDiagram({
               strokeWidth={mark === 'ring' ? RING : undefined}
               className={
                 mark === 'ring'
-                  ? cn('fill-none', black ? 'stroke-on-key-black' : 'stroke-on-key-white')
+                  ? cn('fill-none', black ? 'stroke-paper' : 'stroke-ink')
                   : black
-                    ? 'fill-on-key-black'
-                    : 'fill-on-key-white'
+                    ? 'fill-paper'
+                    : 'fill-ink'
               }
             />
           )
@@ -153,7 +153,7 @@ export function KeyDiagram({
         fill="none"
         strokeWidth={FRAME}
         vectorEffect="non-scaling-stroke"
-        className="stroke-key-black"
+        className="stroke-ink"
       />
     </svg>
   )

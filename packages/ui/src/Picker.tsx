@@ -70,7 +70,7 @@ const TRIGGER: Record<PickerLook, string> = {
     'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
   quiet:
-    'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-subhead hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
+    'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
   title:
     'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] leading-[1.1] font-bold whitespace-normal hover:bg-muted md:text-[3.5rem] [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-bold',
 }

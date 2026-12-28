@@ -74,7 +74,7 @@ export function ScreenHeader({
       {...SLOT_HOOK.on('screen-bar')}
       className={cn(
         'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--action-bar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
-        scrolled && 'max-lg:border-hairline',
+        scrolled && 'max-lg:border-border',
         !back ? '' : column === 'always' ? 'lg:pt-0' : 'lg:pl-11 lg:pt-0',
       )}
     >
@@ -102,12 +102,12 @@ export function ScreenHeader({
               'min-w-0 origin-left font-sans outline-none transition-[scale] duration-quick ease-out',
               scrolled && large && !back && 'max-lg:scale-65',
               large
-                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-place leading-[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
-                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-place lg:leading-[1.15] lg:font-semibold lg:tracking-title',
+                ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl leading-[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
+                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-3xl lg:leading-[1.15] lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
               large && back && 'large-text:text-[4.7vw]',
               titleStyle !== 'on-page' &&
-                'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-subhead group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
+                'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-sm group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
               titleStyle === 'on-page' && 'sr-only',
               titleStyle === 'on-page-phone' && 'max-lg:sr-only',
             )}
@@ -115,7 +115,7 @@ export function ScreenHeader({
             {title}
           </h1>
           {count ? (
-            <span className="ms-3 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-subhead">
+            <span className="ms-3 shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums max-lg:text-sm">
               {count}
             </span>
           ) : null}

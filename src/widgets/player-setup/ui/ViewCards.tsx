@@ -31,7 +31,7 @@ const THUMBS: Record<MusicView, ReactNode> = {
             height="30"
             rx="3"
             strokeWidth="1.2"
-            className="fill-key-white stroke-key-black"
+            className="fill-key-white stroke-ink"
           />
           {[0, 1, 3, 4, 5].map((i) => (
             <rect
@@ -40,7 +40,7 @@ const THUMBS: Record<MusicView, ReactNode> = {
               y="8"
               width="4"
               height="17"
-              className="fill-key-black"
+              className="fill-ink"
             />
           ))}
         </g>
@@ -140,7 +140,7 @@ export function ViewCards({
             title={reason}
             className={cn(
               'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left',
-              laptop ? 'text-subhead/5' : 'text-base/5',
+              laptop ? 'text-sm/5' : 'text-base/5',
               on
                 ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
                 : 'font-medium line-in',

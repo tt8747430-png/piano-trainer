@@ -101,7 +101,7 @@ export function CircleOfFifthsPage() {
         >
           {name(key)}
         </h2>
-        <p className="text-footnote leading-natural text-muted-foreground large-text:max-w-[30cqw] large-text:text-[4cqw] large-text:text-balance landscape-phone:max-w-[30cqw] landscape-phone:text-xs landscape-phone:text-balance lg:text-subhead">
+        <p className="text-sm leading-natural text-muted-foreground large-text:max-w-[30cqw] large-text:text-[4cqw] large-text:text-balance landscape-phone:max-w-[30cqw] landscape-phone:text-xs landscape-phone:text-balance lg:text-sm">
           {signature}
         </p>
       </KeyWheel>

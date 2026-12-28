@@ -280,7 +280,7 @@ export function SheetField({
           </span>
         )}
         {inPlace && extra ? (
-          <div className="flex flex-col rounded-menu bg-background p-1 layer-shadow">
+          <div className="flex flex-col rounded-card bg-background p-1 layer-shadow">
             {beside}
             {children}
           </div>

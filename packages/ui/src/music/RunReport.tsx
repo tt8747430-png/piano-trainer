@@ -10,7 +10,7 @@ const GOOD_RUN = 80
 
 const VERDICTS = {
   perfect: { Icon: Star, paint: 'bg-tint-yellow text-tint-yellow-text', fill: 'fill-current' },
-  good: { Icon: Check, paint: 'bg-success-soft text-success', fill: undefined },
+  good: { Icon: Check, paint: 'bg-tint-green text-success', fill: undefined },
   practice: { Icon: RotateCcw, paint: 'bg-muted text-muted-foreground', fill: undefined },
 } as const
 
@@ -48,7 +48,7 @@ function Heading({ title, accuracy, line }: { title: string; accuracy: number; l
       <h1
         ref={heading}
         tabIndex={-1}
-        className="mt-2 font-sans text-name leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
+        className="mt-2 font-sans text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
       >
         {title}
       </h1>
@@ -98,7 +98,7 @@ export function RunReport({
     said || foot ? (
       <div className="flex flex-col items-center">
         {said ? (
-          <p className="text-center text-subhead text-muted-foreground tabular-nums">{said}</p>
+          <p className="text-center text-sm text-muted-foreground tabular-nums">{said}</p>
         ) : null}
         {foot}
       </div>

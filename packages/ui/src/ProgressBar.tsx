@@ -27,7 +27,7 @@ export function ProgressBar({
   return (
     <span
       className={cn(
-        'flex text-footnote text-muted-foreground',
+        'flex text-sm text-muted-foreground',
         countPlace === 'above' ? 'flex-col-reverse gap-2' : 'items-center gap-3',
         className,
       )}

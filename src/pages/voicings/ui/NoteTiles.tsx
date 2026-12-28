@@ -8,7 +8,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
   const notes = shapeNotes(shape)
   if (notes.length === 0)
     return (
-      <p className="flex h-14 items-center justify-center rounded-control text-subhead text-muted-foreground ring-[1.5px] ring-border ring-inset">
+      <p className="flex h-14 items-center justify-center rounded-control text-sm text-muted-foreground ring-[1.5px] ring-border ring-inset">
         {t('voicings.capture.empty')}
       </p>
     )

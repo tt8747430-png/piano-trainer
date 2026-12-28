@@ -123,7 +123,7 @@ function Drill({
         <h2 className="text-[2.75rem] leading-[1.05] font-bold tracking-title">
           {drill.done || !shape ? t('voicings.drill.done') : words.chord(shape)}
         </h2>
-        <p className="ms-0.5 text-subhead leading-natural text-muted-foreground">
+        <p className="ms-0.5 text-sm leading-natural text-muted-foreground">
           {drill.done
             ? t('voicings.drill.doneLine', { count: drill.firstTry, time: clock(drill.seconds) })
             : t('voicings.drill.keyOf', { name: voicing.name, at: drill.at + 1 })}
@@ -147,7 +147,7 @@ function Drill({
           <li
             key={index}
             className={cn(
-              'flex h-9 items-center justify-center rounded-[10px] text-footnote whitespace-nowrap',
+              'flex h-9 items-center justify-center rounded-[10px] text-sm whitespace-nowrap',
               TILE[drill.states[index] ?? 'todo'],
             )}
           >

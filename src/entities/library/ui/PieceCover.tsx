@@ -59,10 +59,7 @@ function PrintedPage({ entry, className }: { entry: Entry; className?: string | 
     <svg
       aria-hidden
       viewBox={`0 0 ${SHELF.width} ${SHELF.height}`}
-      className={cn(
-        'block w-full rounded-control bg-(--print-paper) text-(--print-ink) ring-1 ring-border',
-        className,
-      )}
+      className={cn('block w-full rounded-control bg-paper text-ink ring-1 ring-border', className)}
     >
       <text
         x={SHELF.width / 2}
@@ -74,13 +71,7 @@ function PrintedPage({ entry, className }: { entry: Entry; className?: string | 
         {title}
       </text>
       {author ? (
-        <text
-          x={SHELF.width / 2}
-          y={32}
-          textAnchor="middle"
-          fontSize={7}
-          className="fill-(--print-soft)"
-        >
+        <text x={SHELF.width / 2} y={32} textAnchor="middle" fontSize={7} className="fill-ink/75">
           {sentenceStart(said(author), locale)}
         </text>
       ) : null}

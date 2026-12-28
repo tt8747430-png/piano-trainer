@@ -73,7 +73,7 @@ export function ChordTrail({
           <li
             key={i}
             aria-label={name.heard}
-            className="flex h-9 items-center rounded-control bg-muted px-3 text-subhead font-semibold"
+            className="flex h-9 items-center rounded-control bg-muted px-3 text-sm font-semibold"
           >
             {name.symbol}
           </li>

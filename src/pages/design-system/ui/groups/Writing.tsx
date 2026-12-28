@@ -17,7 +17,7 @@ export function Writing() {
         {RULES[part].map((rule) => (
           <li
             key={rule}
-            className="grid gap-x-8 gap-y-3 border-b border-hairline py-6 first:pt-0 md:grid-cols-3"
+            className="grid gap-x-8 gap-y-3 border-b border-border py-6 first:pt-0 md:grid-cols-3"
           >
             <p className="font-semibold text-pretty">{t(`writing.${rule}.rule`)}</p>
             <p className="flex gap-2">

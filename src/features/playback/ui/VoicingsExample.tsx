@@ -89,7 +89,7 @@ export function VoicingsExample({
       </ul>
       <PlayableExample
         play={
-          <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
+          <PlayButton label={t('play')} playing={playback.playing === 'row'} onPlay={playRow} />
         }
       >
         <TappableLines

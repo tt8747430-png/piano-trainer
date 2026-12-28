@@ -15,7 +15,7 @@ export function UpdateBanner({
   return (
     <div
       role="status"
-      className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-card bg-foreground py-1.5 ps-4 pe-1.5 text-subhead text-background shadow-(--elevation-menu)"
+      className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-card bg-foreground py-1.5 ps-4 pe-1.5 text-sm text-background shadow-(--elevation-menu)"
     >
       <p className="flex flex-1 items-center gap-2 font-semibold">
         {installing ? <Spinner className="size-5" /> : null}
@@ -25,12 +25,12 @@ export function UpdateBanner({
         <>
           <Button
             variant="ghost"
-            className="px-3 text-subhead font-normal text-background hover:bg-background/10 hover:text-background"
+            className="px-3 text-sm font-normal text-background hover:bg-background/10 hover:text-background"
             onClick={onLater}
           >
             {t('update.later')}
           </Button>
-          <Button className="px-4 text-subhead" onClick={onUpdate}>
+          <Button className="px-4 text-sm" onClick={onUpdate}>
             {t('update.update')}
           </Button>
         </>

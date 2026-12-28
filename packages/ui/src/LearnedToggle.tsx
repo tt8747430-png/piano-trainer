@@ -8,7 +8,7 @@ const CHECK =
 
 const LOOKS = {
   plain: 'gap-2 text-muted-foreground',
-  bar: 'h-11 gap-2 rounded-control border border-border bg-card px-4 text-subhead font-semibold text-foreground large-text:text-[4.5vw] hover:bg-muted max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent aria-pressed:border-transparent aria-pressed:bg-success-soft! aria-pressed:text-success-text!',
+  bar: 'h-11 gap-2 rounded-control border border-border bg-card px-4 text-sm font-semibold text-foreground large-text:text-[4.5vw] hover:bg-muted max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent aria-pressed:border-transparent aria-pressed:bg-tint-green! aria-pressed:text-success-text!',
 } as const
 
 export function LearnedToggle({

@@ -454,7 +454,7 @@ function CustomFields({
   }
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
-      <label className="flex flex-col gap-1.5 text-footnote font-semibold text-muted-foreground">
+      <label className="flex flex-col gap-1.5 text-sm font-semibold text-muted-foreground">
         {t('layout.custom.name')}
         <Input
           value={text ?? name}
@@ -469,7 +469,7 @@ function CustomFields({
         />
       </label>
       <div className="flex flex-col">
-        <p className="py-1 text-footnote font-semibold text-muted-foreground">
+        <p className="py-1 text-sm font-semibold text-muted-foreground">
           {t('layout.custom.players')}
         </p>
         {players.map((player) => (

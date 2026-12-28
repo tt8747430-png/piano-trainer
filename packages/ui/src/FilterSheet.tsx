@@ -32,7 +32,7 @@ export function FilterSheet({
           <span
             aria-hidden
             data-slot="filter-count"
-            className="pointer-events-none absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-inner bg-chosen-solid px-1 text-xs font-semibold text-chosen-solid-foreground tabular-nums"
+            className="pointer-events-none absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-inner bg-primary px-1 text-xs font-semibold text-primary-foreground tabular-nums"
           >
             {activeCount}
           </span>

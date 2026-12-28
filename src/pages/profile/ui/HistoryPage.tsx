@@ -75,7 +75,7 @@ function MonthChart() {
                 title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
                   'relative min-w-0 flex-1 rounded-t-[2px]',
-                  day === today ? 'bg-practice' : 'bg-practice-soft',
+                  day === today ? 'bg-tint-orange-solid' : 'bg-tint-orange-solid/50',
                 )}
                 style={{ height: `${(played / MINUTE / top) * 100}%` }}
               />
@@ -119,7 +119,7 @@ export function HistoryPage() {
             </Group>
           ))
         )}
-        <p className="text-center text-footnote text-pretty text-muted-foreground">
+        <p className="text-center text-sm text-pretty text-muted-foreground">
           {t(account ? 'profile.history.keptEverywhere' : 'profile.history.kept')}
         </p>
       </div>

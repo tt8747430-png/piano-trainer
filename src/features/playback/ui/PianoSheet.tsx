@@ -9,7 +9,7 @@ import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import { Picker, Group, Choice, Row, Sheet, SheetContent, SheetTrigger } from '@piano/ui'
 
-const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
+const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-border'
 
 type PianoShown = 'hands' | 'keys'
 

@@ -25,8 +25,8 @@ const EMPTY_PLACE = String.fromCharCode(0xa0)
 function Label({ text, value }: { text: string; value?: string }) {
   return (
     <span className="mx-1 flex items-baseline justify-between gap-3">
-      <span className="text-footnote font-semibold text-muted-foreground">{text}</span>
-      {value ? <span className="text-footnote text-foreground">{value}</span> : null}
+      <span className="text-sm font-semibold text-muted-foreground">{text}</span>
+      {value ? <span className="text-sm text-foreground">{value}</span> : null}
     </span>
   )
 }
@@ -61,7 +61,7 @@ function Slot({
         />
       </label>
     ) : symbol ? (
-      <span className="inline-flex h-[1.3125rem] items-center rounded-[0.3125rem] bg-muted px-[0.4375rem] text-footnote leading-none font-bold whitespace-nowrap">
+      <span className="inline-flex h-[1.3125rem] items-center rounded-[0.3125rem] bg-muted px-[0.4375rem] text-sm leading-none font-bold whitespace-nowrap">
         {printedSymbol(symbol)}
       </span>
     ) : null
@@ -106,7 +106,7 @@ function Line({
         />
       ))}
       {line.times > 1 ? (
-        <span className="self-center text-subhead font-semibold text-muted-foreground tabular-nums">
+        <span className="self-center text-sm font-semibold text-muted-foreground tabular-nums">
           ×{line.times}
         </span>
       ) : null}
@@ -167,14 +167,14 @@ export function PasteSheet({
     <section aria-label={t('import.paste.preview')} className="flex min-w-0 flex-col gap-2">
       <Label text={t('import.paste.preview')} {...(facts ? { value: facts } : {})} />
       {checks > 0 ? (
-        <p role="status" className="mx-1 flex items-center gap-2 text-subhead font-semibold">
+        <p role="status" className="mx-1 flex items-center gap-2 text-sm font-semibold">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-chosen-edge" />
           {t('import.paste.check', { count: checks })}
         </p>
       ) : null}
       <div className="rounded-card bg-card px-4 pt-1 pb-4 text-base text-foreground ring-1 ring-border">
         {chart.sections.length === 0 ? (
-          <p className="pt-3 text-subhead text-muted-foreground">{t('import.paste.empty')}</p>
+          <p className="pt-3 text-sm text-muted-foreground">{t('import.paste.empty')}</p>
         ) : (
           chart.sections.map((section, s) => (
             <Fragment key={s}>

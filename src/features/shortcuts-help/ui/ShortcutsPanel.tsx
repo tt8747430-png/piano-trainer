@@ -22,7 +22,7 @@ function ShortcutsList() {
           {group.rows.map((row) => (
             <div
               key={row.label}
-              className="flex min-h-11 items-center justify-between gap-4 border-b border-hairline py-2 last:border-b-0"
+              className="flex min-h-11 items-center justify-between gap-4 border-b border-border py-2 last:border-b-0"
             >
               <span>{row.label}</span>
               <KbdGroup className="shrink-0">
@@ -88,7 +88,7 @@ function ShortcutsCard({
         >
           {groups.map((group) => (
             <section key={group.name} className="break-inside-avoid pt-4">
-              <h3 className="mb-1 font-sans text-footnote/[normal] font-semibold text-muted-foreground">
+              <h3 className="mb-1 font-sans text-sm/[normal] font-semibold text-muted-foreground">
                 {group.name}
               </h3>
               {group.rows.map((row) => (
@@ -96,7 +96,7 @@ function ShortcutsCard({
                   key={row.label}
                   className="flex min-h-10 items-center justify-between gap-4 shadow-[inset_0_-1px_0_var(--color-muted)]"
                 >
-                  <span className="text-subhead">{row.label}</span>
+                  <span className="text-sm">{row.label}</span>
                   <kbd className="shrink-0 font-sans text-sm text-muted-foreground">
                     {row.keys.join(' ')}
                   </kbd>

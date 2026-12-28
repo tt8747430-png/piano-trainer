@@ -43,7 +43,7 @@ export function Tools() {
       <Specimen name="ResizeGrip">
         <Live start={240}>
           {(width, set) => (
-            <div className="flex h-24 border border-hairline" style={{ width }}>
+            <div className="flex h-24 border border-border" style={{ width }}>
               <div className="flex-1" />
               <ResizeGrip
                 orientation="vertical"

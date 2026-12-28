@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
 
 const LOOKS = {
-  field: 'text-subhead font-medium text-foreground',
+  field: 'text-sm font-medium text-foreground',
   row: 'text-base text-foreground',
 } as const
 

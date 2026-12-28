@@ -45,7 +45,7 @@ export function LessonRow({
         <span
           aria-hidden
           className={cn(
-            'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-subhead font-bold [&_svg]:size-5',
+            'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-sm font-bold [&_svg]:size-5',
             square ? 'rounded-inner' : 'rounded-full',
             done
               ? cn(PAINT.grass.fill, PAINT.grass.ink)

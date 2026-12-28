@@ -35,7 +35,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
   return (
     <>
       <Button
-        className="shrink-0 bg-foreground px-4 text-subhead text-background hover:brightness-110"
+        className="shrink-0 bg-foreground px-4 text-sm text-background hover:brightness-110"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setOpen(true)}
       >

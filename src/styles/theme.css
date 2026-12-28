@@ -18,26 +18,13 @@
 @theme inline {
   --spacing-rail: calc(var(--spacing) * 23);
   --color-background: var(--background);
-  --color-hand-rh-ink: var(--hand-rh-ink);
-  --color-hand-lh-ink: var(--hand-lh-ink);
-  --color-hand-staff-ink: var(--hand-staff-ink);
   --color-voice-1: var(--voice-1);
   --color-voice-2: var(--voice-2);
   --color-voice-3: var(--voice-3);
   --color-voice-4: var(--voice-4);
-  --color-key-chord: var(--key-chord);
-  --color-control-off: var(--control-off);
-  --color-pressed: var(--pressed);
   --color-play: var(--play);
   --color-play-hover: var(--play-hover);
   --color-play-foreground: var(--play-foreground);
-  --color-success-soft: var(--success-soft);
-  --color-warning-soft: var(--warning-soft);
-  --color-info: var(--info);
-  --color-playhead: var(--playhead);
-  --color-correct: var(--correct);
-  --color-wrong: var(--wrong);
-  --color-off-beat: var(--off-beat);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-inverse: var(--inverse);
@@ -45,30 +32,23 @@
   --color-inverse-muted: var(--inverse-muted);
   --color-loop: var(--loop);
   --color-chosen: var(--chosen);
-  --color-section: var(--section);
-  --color-card-foreground: var(--card-foreground);
-  --color-chosen-solid: var(--chosen-solid);
-  --color-thumb: var(--thumb);
   --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
   --color-secondary-hover: var(--secondary-hover);
-  --color-muted-hover: var(--muted-hover);
   --color-track: var(--track);
   --color-destructive-hover: var(--destructive-hover);
   --color-muted-foreground: var(--muted-foreground);
   --color-chosen-foreground: var(--chosen-foreground);
-  --color-chosen-solid-foreground: var(--chosen-solid-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-muted-strong: var(--muted-strong);
   --color-muted: var(--muted);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-heart: var(--heart);
-  --color-heart-rest: var(--heart-rest);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-destructive-text: var(--destructive-text);
@@ -79,7 +59,6 @@
   --color-link: var(--link);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
-  --color-hairline: var(--hairline);
   --color-tint-orange: var(--tint-orange);
   --color-tint-yellow: var(--tint-yellow);
   --color-tint-green: var(--tint-green);
@@ -109,32 +88,17 @@
   --color-hand-staff-wash: var(--hand-staff-wash);
 
   --color-key-white: var(--key-white);
-  --color-key-black: var(--key-black);
   --color-chosen-edge: var(--chosen-edge);
-  --color-info-soft: var(--info-soft);
-  --color-mistakes-0: var(--mistakes-0);
-  --color-mistakes-1: var(--mistakes-1);
-  --color-mistakes-2: var(--mistakes-2);
-  --color-mistakes-3: var(--mistakes-3);
-  --color-key-related: var(--key-related);
   --color-key-relative: var(--key-relative);
-  --color-inverse-link: var(--inverse-link);
-  --color-practice: var(--practice);
-  --color-practice-soft: var(--practice-soft);
   --color-medal-bronze: var(--medal-bronze);
   --color-medal-silver: var(--medal-silver);
   --color-medal-gold: var(--medal-gold);
   --color-medal-platinum: var(--medal-platinum);
   --color-scrim: var(--scrim);
   --color-key-bed: var(--key-bed);
-  --color-on-key-white: var(--on-key-white);
-  --color-on-key-black: var(--on-key-black);
   --color-key-played: var(--key-played);
-  --color-on-role: var(--on-role);
   --color-key-tonic: var(--key-tonic);
   --color-key-scale: var(--key-scale);
-  --color-key-focus: var(--key-focus);
-  --color-key-focus-halo: var(--key-focus-halo);
 
   --color-role-root: var(--role-root);
   --color-role-3rd: var(--role-3rd);
@@ -485,7 +449,7 @@
     inset-inline: 0;
     bottom: 0;
     height: 1px;
-    background: var(--color-hairline);
+    background: var(--color-border);
     pointer-events: none;
   }
 }
@@ -544,7 +508,7 @@
   }
   &:active:not(:disabled, [data-disabled], [aria-disabled='true']) {
     transition-duration: 0s;
-    background-color: var(--color-pressed);
+    background-color: var(--color-muted-strong);
   }
   &:is(
     [aria-pressed='true'],
@@ -741,7 +705,7 @@
     linear-gradient(var(--background) 0 0) bottom / 100% 1.5rem no-repeat local,
     radial-gradient(
         farthest-side at 50% 100%,
-        color-mix(in oklab, var(--shade) 30%, transparent),
+        color-mix(in oklab, var(--ink) 30%, transparent),
         transparent
       )
       bottom / 100% 1.25rem no-repeat scroll,

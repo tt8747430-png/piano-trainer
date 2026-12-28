@@ -84,7 +84,7 @@ function CreditsInOneLine({
     >
       <Subtitles credits={credits} edit={edit} />
       {all.length > 0 ? (
-        <p className="text-center font-sans text-footnote/[normal] text-balance wrap-break-word text-muted-foreground sm:text-subhead/[normal]">
+        <p className="text-center font-sans text-sm/[normal] text-balance wrap-break-word text-muted-foreground sm:text-sm/[normal]">
           {all.map((part, index) => (
             <Fragment key={part.field}>
               <span className="inline-block max-w-full">

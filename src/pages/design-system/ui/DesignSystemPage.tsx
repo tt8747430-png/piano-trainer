@@ -59,9 +59,9 @@ function OnThisPage({ page }: { page: DesignPageId }) {
   return (
     <nav
       aria-label={t('onThisPage')}
-      className="hidden overflow-y-auto border-s border-hairline py-8 xl:block"
+      className="hidden overflow-y-auto border-s border-border py-8 xl:block"
     >
-      <h2 className="px-4 pb-2 font-sans text-footnote font-semibold">{t('onThisPage')}</h2>
+      <h2 className="px-4 pb-2 font-sans text-sm font-semibold">{t('onThisPage')}</h2>
       {sections.map((name) => (
         <a
           key={name}
@@ -85,7 +85,7 @@ function Neighbours({ page }: { page: DesignPageId }) {
   return (
     <nav
       aria-label={t('neighbours')}
-      className="grid grid-cols-2 divide-x divide-hairline border-y border-hairline"
+      className="grid grid-cols-2 divide-x divide-border border-y border-border"
     >
       {before ? (
         <PageLink page={before} className={NEXT_LINK}>
@@ -119,7 +119,7 @@ function Article({ page }: { page: DesignPageId }) {
   const heading = usePageHeading<HTMLHeadingElement>(titleOf(page))
   const Foundation = isFoundation(page) ? FOUNDATION_PAGES[page] : null
   return (
-    <article className="mx-auto flex max-w-5xl flex-col border-hairline pb-20 2xl:border-x">
+    <article className="mx-auto flex max-w-5xl flex-col border-border pb-20 2xl:border-x">
       <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-14">
         <h1
           {...heading}
@@ -145,7 +145,7 @@ export function DesignSystemPage() {
   const [open, setOpen] = useState(false)
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card">
-      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-2">
+      <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2">
         <BackButton />
         <Link to="/docs/design-system" className="min-w-0 flex-1 truncate font-semibold">
           {t('title')}
@@ -170,7 +170,7 @@ export function DesignSystemPage() {
         data-overview={page ? undefined : ''}
         className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)] xl:not-data-overview:grid-cols-[15rem_minmax(0,1fr)_14rem]"
       >
-        <div className="hidden overflow-y-auto border-e border-hairline lg:block">
+        <div className="hidden overflow-y-auto border-e border-border lg:block">
           <SiteNav page={page} />
         </div>
         <div key={page} className="min-w-0 overflow-y-auto">

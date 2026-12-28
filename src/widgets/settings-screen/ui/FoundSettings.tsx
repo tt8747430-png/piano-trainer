@@ -6,7 +6,7 @@ import { useFoundSettings } from '@/features/find-settings'
 export function NoSettingsFound() {
   const { t } = useTranslation('settings')
   return (
-    <p role="status" className="px-3 text-subhead text-muted-foreground">
+    <p role="status" className="px-3 text-sm text-muted-foreground">
       {t('dialog.none')}
     </p>
   )

@@ -91,8 +91,8 @@ export function SyncDialog({
         <PlayButton
           label={t('audio.recordings.play')}
           playing={playing}
-          onClick={playing ? playback.pause : play}
-          className="size-13"
+          onPlay={playing ? playback.pause : play}
+          size="large"
         />
         <Button
           type="button"
@@ -110,7 +110,7 @@ export function SyncDialog({
         >
           {t('audio.recordings.tap', { bar: barName(Math.min(next, bars.length)) })}
         </Button>
-        <span className="w-12 text-end text-subhead text-muted-foreground tabular-nums">
+        <span className="w-12 text-end text-sm text-muted-foreground tabular-nums">
           {clockTime(time * 1000)}
         </span>
       </div>

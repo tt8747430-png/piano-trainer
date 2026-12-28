@@ -68,7 +68,7 @@ export function GlossaryPage() {
         onChange={(q) => show({ q })}
       />
       {letters.length === 0 ? (
-        <p role="status" className="py-12 text-center text-subhead text-muted-foreground">
+        <p role="status" className="py-12 text-center text-sm text-muted-foreground">
           {t('glossary.none')}
         </p>
       ) : (
@@ -90,7 +90,7 @@ export function GlossaryPage() {
               >
                 <h2
                   id={`${letterId(letter)}-heading`}
-                  className="mt-8 border-b border-(--hairline) pb-1 text-5xl leading-none font-semibold text-muted-foreground"
+                  className="mt-8 border-b border-border pb-1 text-5xl leading-none font-semibold text-muted-foreground"
                 >
                   {letter}
                 </h2>
@@ -100,7 +100,7 @@ export function GlossaryPage() {
                       key={term.id}
                       id={term.id}
                       className={cn(
-                        'grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-(--hairline) py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6',
+                        'grid scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-1 border-b border-border py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6',
                         term.id === opened && '-mx-3 bg-muted/60 px-3',
                       )}
                     >

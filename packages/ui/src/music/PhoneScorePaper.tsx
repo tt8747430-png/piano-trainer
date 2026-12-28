@@ -24,7 +24,7 @@ export function PhoneScorePaper({
       <article
         aria-label={label}
         {...SLOT_HOOK.on('sheet-page')}
-        className="bg-card pt-6 pb-8 text-card-foreground shadow-(--none)"
+        className="bg-card pt-6 pb-8 text-foreground shadow-(--none)"
         style={{ paddingInline: MARGIN_PX }}
       >
         {children}

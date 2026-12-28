@@ -61,7 +61,7 @@ export function VersionsWindow({
       title={t('original.versionsTitle', { title })}
       dismiss="close"
     >
-      <p className="text-subhead text-pretty text-muted-foreground">{t('original.versionsBody')}</p>
+      <p className="text-sm text-pretty text-muted-foreground">{t('original.versionsBody')}</p>
       {listed.state === 'loading' ? (
         <Group loading={t('original.versionsLoading')} loadingRows={2} />
       ) : listed.state === 'failed' ? (

@@ -93,7 +93,7 @@ export function NextChordSheet({
             </p>
             {offered.length === 0 ? (
               <div className="flex min-h-58 landscape-phone:min-h-30 flex-col items-center justify-center gap-3 text-center">
-                <p className="text-subhead text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   {way === 'diatonic'
                     ? t('chords.next.allInKey', { key })
                     : way === 'borrowed'
@@ -103,7 +103,7 @@ export function NextChordSheet({
                 <button
                   type="button"
                   onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
-                  className="h-11 rounded-control bg-muted px-4.5 text-subhead font-semibold text-foreground"
+                  className="h-11 rounded-control bg-muted px-4.5 text-sm font-semibold text-foreground"
                 >
                   {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}
                 </button>

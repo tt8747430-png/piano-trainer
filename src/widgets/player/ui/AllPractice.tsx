@@ -7,7 +7,7 @@ export function AllPractice() {
   return (
     <Link
       to="/profile/history"
-      className="flex min-h-11 items-center gap-1 rounded-control text-center text-subhead font-semibold text-link"
+      className="flex min-h-11 items-center gap-1 rounded-control text-center text-sm font-semibold text-link"
     >
       {t('profile.history.result.allPractice')}
       <ChevronRight aria-hidden className="size-4" />

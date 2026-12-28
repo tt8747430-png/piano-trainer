@@ -58,7 +58,7 @@ function AccountStage() {
         <p className="max-w-110 text-5xl/[1.12] tracking-title text-balance">{t('why')}</p>
       </div>
       <div className="flex flex-col gap-3">
-        <p className="px-14 text-subhead text-inverse-muted">{t('stage.play')}</p>
+        <p className="px-14 text-sm text-inverse-muted">{t('stage.play')}</p>
         <LiveKeyboard
           range={PLAYED}
           onKeyPress={() => undefined}
@@ -73,7 +73,7 @@ function AccountStage() {
 }
 
 export const ACCOUNT_LINK =
-  'inline-flex min-h-11 items-center px-1 text-subhead font-semibold text-link hover:underline'
+  'inline-flex min-h-11 items-center px-1 text-sm font-semibold text-link hover:underline'
 
 export function ProblemLine({ problem }: { problem: AuthProblem | null }) {
   const { t } = useTranslation('account')

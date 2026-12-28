@@ -144,7 +144,7 @@ export function Playground({
     <figure className="@container flex flex-col rounded-control border border-border bg-card">
       <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
         {states.length > 0 ? (
-          <div className="flex items-center border-b border-hairline p-2">
+          <div className="flex items-center border-b border-border p-2">
             <OptionPicker
               joined
               label={t('play.state')}
@@ -190,14 +190,14 @@ export function Playground({
             {rare.length > 0 || more ? (
               <Button
                 variant="link"
-                className="px-0 text-subhead"
+                className="px-0 text-sm"
                 aria-expanded={more}
                 onClick={() => setMore(!more)}
               >
                 {more ? t('play.fewer') : t('play.more', { count: rare.length })}
               </Button>
             ) : null}
-            <Button variant="ghost" className="-me-3 ms-auto px-3 text-subhead" onClick={reset}>
+            <Button variant="ghost" className="-me-3 ms-auto px-3 text-sm" onClick={reset}>
               {t('play.reset')}
             </Button>
           </div>

@@ -68,37 +68,34 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             'gap-3.5 rounded-control after:absolute after:inset-0',
             <>
               <PublicCover entry={entry} size="table" />
-              <span className="line-clamp-2 text-subhead/[1.3] font-semibold wrap-break-word">
+              <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
                 {unbroken(entry.title)}
               </span>
             </>,
           )}
         </span>
-        <span role="cell" className="truncate text-subhead text-muted-foreground">
+        <span role="cell" className="truncate text-sm text-muted-foreground">
           {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') || '—'}
         </span>
         <span role="cell">
           {type ? (
             <span
               className={cn(
-                'inline-flex h-7 items-center rounded-inner px-2.5 text-footnote font-semibold',
+                'inline-flex h-7 items-center rounded-inner px-2.5 text-sm font-semibold',
                 TYPE_BADGE[type],
               )}
             >
               {t(`public.types.${type}`)}
             </span>
           ) : (
-            <span className="text-subhead text-muted-foreground">—</span>
+            <span className="text-sm text-muted-foreground">—</span>
           )}
         </span>
-        <span
-          role="cell"
-          className="flex min-w-0 items-center gap-2 text-subhead text-muted-foreground"
-        >
+        <span role="cell" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
           <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
         </span>
-        <span role="cell" className="flex items-center gap-1.5 text-subhead text-muted-foreground">
+        <span role="cell" className="flex items-center gap-1.5 text-sm text-muted-foreground">
           {saves}
         </span>
         <span role="cell" className="relative flex justify-end">
@@ -119,7 +116,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             <span className="truncate text-sm text-muted-foreground large-text:whitespace-normal">
               {what}
             </span>
-            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-footnote text-muted-foreground large-text:flex-wrap">
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground large-text:flex-wrap">
               <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="feed" />
               <span className="min-w-0 truncate large-text:flex-1 large-text:whitespace-normal">
                 {author}

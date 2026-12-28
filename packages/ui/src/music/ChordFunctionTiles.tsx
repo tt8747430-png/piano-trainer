@@ -45,11 +45,11 @@ export function ChordFunctionTile({
         )}
       >
         {numeral ? (
-          <span className="max-w-full truncate text-name/[normal] lg:text-4xl/[normal]">
+          <span className="max-w-full truncate text-2xl/[normal] lg:text-4xl/[normal]">
             {printedSymbol(numeral)}
           </span>
         ) : null}
-        <span className="max-w-full truncate text-subhead/[normal] font-bold">
+        <span className="max-w-full truncate text-sm/[normal] font-bold">
           {printedSymbol(chord)}
         </span>
       </button>
@@ -63,7 +63,7 @@ export function ChordFunctionTile({
 export function ChordFunctionLegend() {
   const { t } = useTranslation('music')
   return (
-    <div className="flex flex-wrap items-center gap-y-1 text-footnote leading-natural text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-y-1 text-sm leading-natural text-muted-foreground">
       <span className="flex flex-wrap items-center gap-x-4">
         {(['home', 'away', 'tension'] as const).map((role) => (
           <span key={role} className="flex items-center gap-2">

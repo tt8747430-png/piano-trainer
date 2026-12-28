@@ -30,7 +30,7 @@ export function ExploreSort({
   return (
     <div className="flex shrink-0 items-center justify-end gap-4 px-1 large-text:flex-wrap large-text:justify-between large-text:gap-y-0">
       {counted ? (
-        <span className="text-subhead font-semibold text-muted-foreground tabular-nums whitespace-nowrap">
+        <span className="text-sm font-semibold text-muted-foreground tabular-nums whitespace-nowrap">
           {t(patterns ? 'explore.patternCount' : 'explore.songCount', {
             count: feed.entries.length,
           })}
@@ -69,7 +69,7 @@ export function ExploreResults({
         <span
           key={column}
           role="columnheader"
-          className="text-footnote font-semibold text-muted-foreground"
+          className="text-sm font-semibold text-muted-foreground"
         >
           {t(`table.${column}`)}
         </span>

@@ -31,7 +31,7 @@ export function MicrophoneRow({
           role="status"
           className={cn(
             'pb-3 text-pretty text-muted-foreground',
-            surface === 'sheet' ? 'px-4 text-base/[1.4]' : 'px-3 text-subhead/[1.4]',
+            surface === 'sheet' ? 'px-4 text-base/[1.4]' : 'px-3 text-sm/[1.4]',
           )}
         >
           {line}

@@ -54,7 +54,7 @@ function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
       children: (
         <>
           <ItemPicture picture={item.picture} size="table" />
-          <span className="line-clamp-2 min-w-0 text-subhead/[1.3] font-semibold wrap-break-word text-foreground">
+          <span className="line-clamp-2 min-w-0 text-sm/[1.3] font-semibold wrap-break-word text-foreground">
             {unbroken(item.name)}
           </span>
         </>
@@ -160,7 +160,7 @@ export function ItemRow({
       ref={arrange?.node}
       style={arrange?.style}
       className={cn(
-        'relative h-14 shadow-[inset_0_-1px_0_var(--color-hairline)] transition-colors',
+        'relative h-14 shadow-[inset_0_-1px_0_var(--color-border)] transition-colors',
         arrange ? 'bg-background' : 'hover:bg-muted/60',
         arrange?.lifted && 'opacity-0',
       )}
@@ -286,7 +286,7 @@ export function TableFrame({
           {levels || columns.third ? <col style={{ width: width.third }} /> : null}
           <col className="w-23" />
         </colgroup>
-        <thead className="text-footnote text-muted-foreground">
+        <thead className="text-sm text-muted-foreground">
           <tr>
             <HeadCell label={columns.name} by="name" sorting={sorting} className="ps-[4.25rem]" />
             <th scope="col" className={HEAD_CELL}>

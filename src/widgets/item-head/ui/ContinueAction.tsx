@@ -49,7 +49,7 @@ export function ContinueAction() {
   const face = (
     <>
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
-        <span className="text-footnote/4 font-semibold text-muted-foreground">
+        <span className="text-sm/4 font-semibold text-muted-foreground">
           {t(verb)} · {localText(track.title, locale)}
         </span>
         <h2
@@ -59,12 +59,12 @@ export function ContinueAction() {
           {title}
         </h2>
         <span className="flex flex-col gap-2.5 lg:hidden">
-          <span className="text-footnote/4 text-muted-foreground tabular-nums">{count}</span>
+          <span className="text-sm/4 text-muted-foreground tabular-nums">{count}</span>
           {bar}
         </span>
       </span>
       <span className="hidden min-w-40 flex-1 flex-col gap-2 pr-4 pl-8 lg:flex">
-        <span className="self-end text-footnote/4 text-muted-foreground tabular-nums">{count}</span>
+        <span className="self-end text-sm/4 text-muted-foreground tabular-nums">{count}</span>
         {bar}
       </span>
       {firstVisit ? (

@@ -29,7 +29,7 @@ export function PatternFoldCard({
         <>
           <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{fold.title}</span>
-          <span className="shrink-0 text-footnote font-normal text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-sm font-normal text-muted-foreground tabular-nums">
             {fold.count}
           </span>
         </>
@@ -42,7 +42,7 @@ export function PatternFoldCard({
       {fold.parts.map((part) => (
         <div key={part.title ?? ''} className="flex flex-col">
           {part.title ? (
-            <h3 className="border-t border-hairline bg-card px-3.5 pt-3 pb-1 font-sans text-xs font-semibold text-muted-foreground ">
+            <h3 className="border-t border-border bg-card px-3.5 pt-3 pb-1 font-sans text-xs font-semibold text-muted-foreground ">
               {part.title}
             </h3>
           ) : null}

@@ -25,7 +25,7 @@ export interface TableSorting {
   readonly menu: ReactNode
 }
 
-const HEADING = 'text-footnote font-semibold text-muted-foreground'
+const HEADING = 'text-sm font-semibold text-muted-foreground'
 
 function Heading({
   label,
@@ -67,9 +67,9 @@ function Heading({
 function SongName({ title, credit }: { title: string; credit: string }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="line-clamp-2 text-subhead/[1.3] font-semibold break-words">{title}</span>
+      <span className="line-clamp-2 text-sm/[1.3] font-semibold break-words">{title}</span>
       {credit ? (
-        <span className="truncate text-footnote text-muted-foreground xl:hidden">{credit}</span>
+        <span className="truncate text-sm text-muted-foreground xl:hidden">{credit}</span>
       ) : null}
     </span>
   )
@@ -121,19 +121,16 @@ function SongTableRow({
           </PieceLink>
         )}
       </span>
-      <span
-        role="cell"
-        className={`${COMPOSER} min-w-0 text-subhead text-muted-foreground xl:flex`}
-      >
+      <span role="cell" className={`${COMPOSER} min-w-0 text-sm text-muted-foreground xl:flex`}>
         {composer ? <span className="truncate">{composer}</span> : null}
         {keyIs ? (
           <span className="shrink-0 whitespace-pre">{composer ? ` · ${keyIs}` : keyIs}</span>
         ) : null}
       </span>
-      <span role="cell" className="truncate text-subhead text-muted-foreground tabular-nums">
+      <span role="cell" className="truncate text-sm text-muted-foreground tabular-nums">
         {status}
       </span>
-      <span role="cell" className="truncate text-subhead text-muted-foreground">
+      <span role="cell" className="truncate text-sm text-muted-foreground">
         {when ?? <span aria-label={t('songs:row.notPlayed')}>—</span>}
       </span>
       <span role="cell" className="relative flex justify-end">

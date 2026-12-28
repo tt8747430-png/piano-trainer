@@ -26,13 +26,13 @@
   color: var(--muted-foreground);
 }
 [data-slot='score'] g.staff[data-staff='treble'] .note-sounding {
-  color: var(--hand-rh-ink);
+  color: var(--tint-orange-text);
 }
 [data-slot='score'] g.staff[data-staff='bass'] .note-sounding {
-  color: var(--hand-lh-ink);
+  color: var(--tint-violet-text);
 }
 [data-slot='score'] g.staff:not([data-staff='treble'], [data-staff='bass']) .note-sounding {
-  color: var(--hand-staff-ink);
+  color: var(--tint-green-text);
 }
 [data-slot='score'][data-muted='treble'] g.staff[data-staff='treble'] .note-sounding,
 [data-slot='score'][data-muted='bass'] g.staff[data-staff='bass'] .note-sounding {

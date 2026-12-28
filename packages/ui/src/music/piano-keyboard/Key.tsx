@@ -7,11 +7,11 @@ import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'
 import { MIDI_HOOK } from '../../dom-hooks'
 
-const LABEL_INK = 'text-on-role'
+const LABEL_INK = 'text-ink'
 
 const REST: Readonly<Record<KeyFill, string>> = {
-  white: 'bg-key-white text-on-key-white',
-  black: 'bg-key-black text-on-key-black',
+  white: 'bg-key-white text-ink',
+  black: 'bg-ink text-paper',
   lit: cn('bg-(--key-played)', LABEL_INK),
   selected: cn('bg-(--key-played)', LABEL_INK),
   wrong: 'bg-destructive text-destructive-foreground',
@@ -25,14 +25,14 @@ const REST: Readonly<Record<KeyFill, string>> = {
   rh: cn('bg-hand-rh-wash', LABEL_INK),
   lh: cn('bg-hand-lh-wash outline-1 -outline-offset-1 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff-wash', LABEL_INK),
-  tonic: 'bg-key-tonic text-on-role',
-  scale: 'bg-key-scale text-on-role',
+  tonic: 'bg-key-tonic text-ink',
+  scale: 'bg-key-scale text-ink',
 }
 
 const DOWN: Readonly<Record<KeyFill, string>> = {
   ...REST,
-  white: 'bg-key-played text-on-role',
-  black: 'bg-key-played text-on-role',
+  white: 'bg-key-played text-ink',
+  black: 'bg-key-played text-ink',
   rh: cn('bg-hand-rh', LABEL_INK),
   lh: cn('bg-hand-lh/50 outline-2 -outline-offset-2 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff', LABEL_INK),
@@ -105,7 +105,7 @@ function KeyButton({
       onFocus={() => onFocusKey(geometry.midi)}
       className={cn(
         'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition-transform duration-press ease-out outline-none hover:brightness-95',
-        black ? 'z-10 rounded-b-key' : 'rounded-b-key border-r border-key-bed',
+        black ? 'z-10 rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
         (look.down ? DOWN : REST)[look.fill],
         look.down ? 'translate-y-0.5' : null,
         look.outlined ? 'ring-3 ring-ring ring-inset' : null,
@@ -122,18 +122,14 @@ function KeyButton({
         className={cn(
           'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-press ease-out',
           black ? 'h-2.5' : 'h-2',
-          look.fill === 'white'
-            ? 'bg-(--key-lip-white)'
-            : look.fill === 'black'
-              ? 'bg-(--key-lip-black)'
-              : 'bg-(--key-lip-marked)',
+          look.fill === 'white' ? 'bg-ink/16' : look.fill === 'black' ? 'bg-paper/24' : 'bg-ink/64',
           look.down ? 'scale-y-25' : null,
         )}
       />
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-1 bottom-2 hidden rounded-key border-2 border-key-focus-halo ring-2 ring-key-focus group-focus-visible:block',
+          'absolute inset-x-1 bottom-2 hidden rounded-inner border-2 border-paper ring-2 ring-ink group-focus-visible:block',
           black ? 'top-1' : null,
         )}
         style={black ? undefined : { top: `calc(${BLACK_HEIGHT}% + 0.25rem)` }}
@@ -144,7 +140,10 @@ function KeyButton({
         </span>
       ) : null}
       {look.letter ? (
-        <DecorativeText text={look.letter} className="relative key-cap rounded-key font-semibold" />
+        <DecorativeText
+          text={look.letter}
+          className="relative key-cap rounded-inner font-semibold"
+        />
       ) : null}
       {look.label ? (
         <span

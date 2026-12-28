@@ -281,7 +281,7 @@ export function SheetContent({
           </div>
         </div>
         {children}
-        {footer ? <div className="border-t border-hairline pt-3">{footer}</div> : null}
+        {footer ? <div className="border-t border-border pt-3">{footer}</div> : null}
         <PopoverPrimitive.Close tabIndex={-1} className="sr-only">
           {t('close')}
         </PopoverPrimitive.Close>
@@ -382,7 +382,7 @@ export function SheetContent({
         {children}
       </div>
       {footer ? (
-        <DrawerFooter className="border-t border-hairline px-4 pt-4 pb-sheet-foot">
+        <DrawerFooter className="border-t border-border px-4 pt-4 pb-sheet-foot">
           {footer}
         </DrawerFooter>
       ) : null}

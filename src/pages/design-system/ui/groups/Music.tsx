@@ -53,16 +53,32 @@ export function Music() {
           <PianoKeyboard range={RANGE} height={160} onKeyPress={() => undefined} />
         </Show>
         <Show title={t('shows.chordTones')} wide>
-          <PianoKeyboard range={RANGE} height={160} marks={CHORD_TONES} />
+          <PianoKeyboard
+            range={RANGE}
+            height={160}
+            marks={CHORD_TONES}
+            onKeyPress={() => undefined}
+          />
         </Show>
         <Show title={t('shows.twoHands')} wide>
-          <PianoKeyboard range={RANGE} height={160} marks={TWO_HANDS} />
+          <PianoKeyboard
+            range={RANGE}
+            height={160}
+            marks={TWO_HANDS}
+            onKeyPress={() => undefined}
+          />
         </Show>
         <Show title={t('shows.scale')} wide>
-          <PianoKeyboard range={RANGE} height={160} marks={D_MAJOR} />
+          <PianoKeyboard range={RANGE} height={160} marks={D_MAJOR} onKeyPress={() => undefined} />
         </Show>
         <Show title={t('shows.playedKeys')} wide>
-          <PianoKeyboard range={RANGE} height={160} lit={RIGHT_KEYS} wrong={WRONG_KEYS} />
+          <PianoKeyboard
+            range={RANGE}
+            height={160}
+            lit={RIGHT_KEYS}
+            wrong={WRONG_KEYS}
+            onKeyPress={() => undefined}
+          />
         </Show>
       </Specimen>
       <Specimen name="KeyDiagram">

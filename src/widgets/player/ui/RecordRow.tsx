@@ -11,7 +11,7 @@ export interface PlayerBarRecord {
 }
 
 const ROW =
-  'flex min-h-11 w-full items-center text-left text-subhead transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
+  'flex min-h-11 w-full items-center text-left text-sm transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
 
 export function RecordRow({ record }: { record: PlayerBarRecord }) {
   const { t } = useTranslation('player')
@@ -43,7 +43,7 @@ export function RecordRow({ record }: { record: PlayerBarRecord }) {
       >
         <History aria-hidden className="size-4 shrink-0" />
         <span className="flex-1">{t('playerBar.recall')}</span>
-        <span className="hidden text-footnote text-muted-foreground pointer-fine:inline">
+        <span className="hidden text-sm text-muted-foreground pointer-fine:inline">
           {comboKeys(RECALL_COMBO, mac).join(mac ? '' : ' ')}
         </span>
       </button>

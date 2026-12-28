@@ -161,7 +161,7 @@ export function AdaptiveDialog({
           className={cn(
             'flex shrink-0 items-center gap-2 py-3 pr-3',
             back ? 'pl-3' : 'pl-6',
-            (size === 'tall' || nav) && 'border-b border-hairline',
+            (size === 'tall' || nav) && 'border-b border-border',
           )}
         >
           {wayBack}
@@ -178,7 +178,7 @@ export function AdaptiveDialog({
           {nav ? (
             <nav
               aria-label={nav.label}
-              className="scrollbar-none flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border-r border-hairline px-3 pt-4 pb-4"
+              className="scrollbar-none flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain border-r border-border px-3 pt-4 pb-4"
             >
               {nav.content}
             </nav>
@@ -193,7 +193,7 @@ export function AdaptiveDialog({
           </div>
         </div>
         {submit || dismiss === 'done' ? (
-          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-hairline px-6 py-4">
+          <footer className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border px-6 py-4">
             {form.problem ? <div className="min-w-0 flex-1">{form.problem}</div> : null}
             {dismiss === 'close' ? null : (
               <DialogClose

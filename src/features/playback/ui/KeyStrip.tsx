@@ -76,7 +76,7 @@ export function KeyStrip({
     >
       <rect width={WIDTH} height={HEIGHT} className="fill-card stroke-border" />
       <rect x={from} width={to - from} height={HEIGHT} className="fill-primary/40" />
-      <path d={blacks.join('')} className="fill-key-black" />
+      <path d={blacks.join('')} className="fill-ink" />
       <rect
         x={from}
         y={0.75}

@@ -176,7 +176,7 @@ export function RunLayout({
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (
-              <span className="flex h-8 items-center rounded-control bg-muted px-3 text-footnote font-semibold whitespace-nowrap narrow-phone:sr-only">
+              <span className="flex h-8 items-center rounded-control bg-muted px-3 text-sm font-semibold whitespace-nowrap narrow-phone:sr-only">
                 {t(`player:modes.${view.mode}.name`)}
               </span>
             )}
@@ -216,7 +216,7 @@ export function RunLayout({
         </div>
       )}
       {rhythm ? (
-        <ScreenFooter bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
+        <ScreenFooter bleed className="lg:shadow-[0_-1px_0_var(--color-border)]">
           <TapPad
             height={tapPadPx}
             verdict={practice.rhythm?.last?.verdict ?? null}
@@ -233,7 +233,7 @@ export function RunLayout({
           range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
           sized={keysPx}
           screen="playing"
-          className="lg:shadow-[0_-1px_0_var(--color-hairline)]"
+          className="lg:shadow-[0_-1px_0_var(--color-border)]"
         />
       )}
       <RunTransport

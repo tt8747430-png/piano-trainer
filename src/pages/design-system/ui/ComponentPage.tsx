@@ -12,17 +12,17 @@ function Options({ options }: { options: readonly Option[] }) {
   return (
     <table className="w-full text-start max-md:block">
       <thead className="max-md:sr-only">
-        <tr className="border-b border-border text-footnote text-muted-foreground *:py-2 *:pe-6 *:text-start *:font-medium">
+        <tr className="border-b border-border text-sm text-muted-foreground *:py-2 *:pe-6 *:text-start *:font-medium">
           <th scope="col">{t('options.name')}</th>
           <th scope="col">{t('options.type')}</th>
           <th scope="col">{t('options.preset')}</th>
         </tr>
       </thead>
-      <tbody className="font-mono text-footnote max-md:block">
+      <tbody className="font-mono text-sm max-md:block">
         {options.map(({ name, type, required, preset }) => (
           <tr
             key={name}
-            className="border-b border-hairline *:py-3 *:pe-6 *:text-start *:align-baseline max-md:flex max-md:flex-col max-md:gap-1 max-md:py-3 max-md:*:p-0"
+            className="border-b border-border *:py-3 *:pe-6 *:text-start *:align-baseline max-md:flex max-md:flex-col max-md:gap-1 max-md:py-3 max-md:*:p-0"
           >
             <th scope="row" className="font-semibold whitespace-nowrap">
               {name}
@@ -68,7 +68,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
             {GROUPS[group]
               .filter((other) => other !== name)
               .map((other) => (
-                <li key={other} className="flex border-b border-hairline">
+                <li key={other} className="flex border-b border-border">
                   <PageLink page={other} className="flex flex-1 flex-col py-3 hover:bg-muted">
                     <span className="font-semibold">{other}</span>
                     <span className="text-sm text-muted-foreground">{t(`about.${other}`)}</span>

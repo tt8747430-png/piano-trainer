@@ -33,7 +33,7 @@ export function PlayerModeTabs(props: Parameters<typeof useModeTabs>[0]) {
           disabled={reason !== undefined}
           onClick={onClick}
           className={cn(
-            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-control px-4 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-control px-4 text-sm font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
             COARSE_REACH,
             chosen
               ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'

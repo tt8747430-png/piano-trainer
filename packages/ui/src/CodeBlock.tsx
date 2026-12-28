@@ -17,7 +17,7 @@ export function CodeBlock({ code }: { code: string }) {
   return (
     <div className="flex items-start">
       <div className="flex shrink-0 items-center gap-1 px-1 pt-1">
-        <span role="status" className="text-footnote text-muted-foreground">
+        <span role="status" className="text-sm text-muted-foreground">
           {state === 'rest' ? '' : t(`codeBlock.${state}`)}
         </span>
         <IconButton
@@ -30,7 +30,7 @@ export function CodeBlock({ code }: { code: string }) {
       <pre
         tabIndex={0}
         aria-label={t('codeBlock.label')}
-        className="order-first max-h-96 min-w-0 flex-1 overflow-auto p-4 font-mono text-footnote leading-5"
+        className="order-first max-h-96 min-w-0 flex-1 overflow-auto p-4 font-mono text-sm leading-5"
       >
         <code>
           {codeParts(code).map(({ kind, text }, at) => (

@@ -96,7 +96,7 @@ export function KeyGrid({
         inRecent
           ? 'contents'
           : cn(
-              'grid empty:hidden overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
+              'grid empty:hidden overflow-hidden has-focus-visible:overflow-visible rounded-control border border-border bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-border),0_1px_0_var(--color-border)]! [&>[data-span=wide]]:col-span-2',
               names
                 ? 'grid-cols-2'
                 : free !== null
@@ -122,9 +122,9 @@ export function WrittenKeys({
   return (
     <div
       className={cn(
-        'grid gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible *:bg-card!',
+        'grid gap-px overflow-hidden rounded-control border border-border bg-border has-focus-visible:overflow-visible *:bg-card!',
         written === 'name' &&
-          'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-footnote/tight',
+          'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-sm/tight',
       )}
     >
       <WrittenTools value={written}>{children}</WrittenTools>
@@ -393,7 +393,7 @@ export function PaletteFold({
       title={title}
       open={!shut}
       onOpen={(open) => setSectionFolded(settings, fold, !open)}
-      className={cn('border-t border-hairline', edge)}
+      className={cn('border-t border-border', edge)}
       headClassName={inset}
       bodyClassName={cn('gap-3 pt-1 pb-4', inset)}
     >

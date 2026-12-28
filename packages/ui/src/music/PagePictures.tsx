@@ -28,7 +28,7 @@ export const KeysPicture: TilePicture = ({ className }) => (
       />
     ))}
     {[0, 1, 3, 4, 5].map((i) => (
-      <rect key={i} x={9.5 + i * 5} y={12} width={3} height={12} className="fill-key-black" />
+      <rect key={i} x={9.5 + i * 5} y={12} width={3} height={12} className="fill-ink" />
     ))}
   </Frame>
 )

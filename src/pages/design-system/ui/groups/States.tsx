@@ -30,7 +30,7 @@ export function States() {
           {STATES.map((state) => (
             <tr
               key={state}
-              className="border-b border-hairline *:py-4 *:pe-6 *:text-start max-md:flex max-md:flex-col max-md:py-3 max-md:*:py-1"
+              className="border-b border-border *:py-4 *:pe-6 *:text-start max-md:flex max-md:flex-col max-md:py-3 max-md:*:py-1"
             >
               <th scope="row" className="font-normal md:w-64">
                 <span className="block font-semibold">{t(`states.names.${state}`)}</span>

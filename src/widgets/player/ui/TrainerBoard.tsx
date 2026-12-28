@@ -55,7 +55,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
   return (
     <Button
       variant="link"
-      className="min-h-11 px-2 text-subhead font-semibold"
+      className="min-h-11 px-2 text-sm font-semibold"
       aria-expanded={shown}
       onClick={() => setShown((was) => !was)}
     >

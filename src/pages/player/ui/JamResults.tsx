@@ -48,7 +48,7 @@ function StatRows<K>({
                 style={{ width: `${(100 * row.right) / row.count}%` }}
               />
             </span>
-            <span className="min-w-13 shrink-0 text-right text-subhead text-muted-foreground tabular-nums">
+            <span className="min-w-13 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
               {t('jam.result.ofAll', { right: row.right, count: row.count })}
             </span>
           </li>
@@ -141,7 +141,7 @@ export function JamResults({
               <span className="min-w-10 shrink-0 text-xl/[1.05] font-bold">
                 {degreeNumeral(row.key, setup.key)}
               </span>
-              <span className="min-w-0 flex-1 truncate text-subhead text-muted-foreground large-text:min-w-fit">
+              <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground large-text:min-w-fit">
                 {printedNote(row.chord.root)}
               </span>
             </>
@@ -151,7 +151,7 @@ export function JamResults({
       <section aria-label={t('jam.result.jam')} className="flex flex-col gap-2">
         <h2 className="font-sans text-sm leading-natural font-semibold">{t('jam.result.jam')}</h2>
         <JamTiles bars={bars} columns={laptop ? 8 : 4} label={t('jam.result.jam')} grows={false} />
-        <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote leading-natural text-muted-foreground">
+        <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
           {legend.map(([dot, ink, word]) => (
             <span key={word}>
               <b className={ink}>{dot}</b> {t(`jam.result.${word}`)}

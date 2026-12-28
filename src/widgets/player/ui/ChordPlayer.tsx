@@ -972,7 +972,7 @@ export function ChordPlayer({
                 />
                 <span
                   className={cn(
-                    'flex shrink-0 items-center gap-2 text-footnote font-semibold',
+                    'flex shrink-0 items-center gap-2 text-sm font-semibold',
                     hand.draft ? 'text-link' : 'text-muted-foreground',
                   )}
                 >
@@ -1138,9 +1138,7 @@ export function ChordPlayer({
                   <span className="line-clamp-2 font-sans text-lg/5 font-semibold">
                     <NameRun name={name} chevron="ml-1 align-[-2px] text-inverse-muted" />
                   </span>{' '}
-                  <span className="text-footnote/4 whitespace-nowrap text-inverse-muted">
-                    {state}
-                  </span>
+                  <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{state}</span>
                 </span>
               </button>
             }

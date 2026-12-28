@@ -36,9 +36,7 @@ export function AdminNav({
             <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">{t(`sections.${section}`)}</span>
             {counts[section] ? (
-              <span className="text-footnote text-muted-foreground tabular-nums">
-                {counts[section]}
-              </span>
+              <span className="text-sm text-muted-foreground tabular-nums">{counts[section]}</span>
             ) : null}
           </Link>
         )

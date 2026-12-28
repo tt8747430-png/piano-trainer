@@ -26,8 +26,8 @@ const FORMS = {
     wide: 'h-11',
     drawing: 'size-6',
     reach: '',
-    plain: 'hover:bg-muted active:bg-pressed',
-    solid: 'bg-muted hover:bg-pressed active:bg-pressed',
+    plain: 'hover:bg-muted active:bg-muted-strong',
+    solid: 'bg-muted hover:bg-muted-strong active:bg-muted-strong',
     outlined: 'ring-1 ring-border ring-inset',
   },
 } as const

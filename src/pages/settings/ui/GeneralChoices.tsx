@@ -45,7 +45,7 @@ export function AppearanceChoice({
           key={option.value}
           value={option.value}
           aria-label={option.label}
-          className="group/screen flex min-w-0 cursor-default flex-col items-center gap-2 text-center font-semibold select-none text-subhead"
+          className="group/screen flex min-w-0 cursor-default flex-col items-center gap-2 text-center font-semibold select-none text-sm"
         >
           <span
             aria-hidden

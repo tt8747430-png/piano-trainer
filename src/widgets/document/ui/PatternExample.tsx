@@ -38,7 +38,7 @@ export function PatternExample({
         <PlayButton
           label={t('music:play')}
           playing={playback.playing === 'opening'}
-          onClick={() =>
+          onPlay={() =>
             playback.toggle('opening', () => {
               const opening = patternOpening(piece, pattern)
               onShow(opening.shown)

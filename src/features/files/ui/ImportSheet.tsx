@@ -127,7 +127,7 @@ export function ImportSheet({
               {t('import.whole')}
             </p>
           ) : (
-            <div className="flex flex-col gap-2 rounded-card bg-tint-yellow px-4 py-3 text-subhead/[1.45]">
+            <div className="flex flex-col gap-2 rounded-card bg-tint-yellow px-4 py-3 text-sm/[1.45]">
               <p className="font-bold">{t('import.leftOut')}</p>
               <ul className="flex flex-col gap-1">
                 {left.map((kind) => (
@@ -203,13 +203,13 @@ function PrintedChoice({
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-lg font-bold text-balance break-words">{name}</span>
-          <span className="text-subhead text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             {named.map((part) => part.name).join(' · ')}
           </span>
         </span>
       </div>
       <div className="flex flex-col gap-2">
-        <p className="mx-1 text-footnote font-semibold text-muted-foreground">
+        <p className="mx-1 text-sm font-semibold text-muted-foreground">
           {t('import.printed.title')}
         </p>
         <Group>

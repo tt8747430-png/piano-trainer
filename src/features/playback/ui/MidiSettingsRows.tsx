@@ -78,7 +78,7 @@ export function MidiSettingsRows({
         <p
           className={cn(
             'pt-2.5 pb-3 text-pretty text-muted-foreground',
-            page ? 'px-4 text-base/[1.4]' : 'px-3 text-subhead/[1.4]',
+            page ? 'px-4 text-base/[1.4]' : 'px-3 text-sm/[1.4]',
           )}
         >
           {unsupported ? t('midi.unsupported') : t('midi.connectHow')}

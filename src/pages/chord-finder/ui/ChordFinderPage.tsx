@@ -205,7 +205,7 @@ export function ChordFinderPage() {
           />
         </div>
         {listening.kind === 'off' ? null : (
-          <p role="status" className="text-subhead text-pretty text-muted-foreground">
+          <p role="status" className="text-sm text-pretty text-muted-foreground">
             {listening.kind === 'refused'
               ? t(`common:microphone.${listening.problem}`)
               : t('practice:chordFinder.listeningHow')}
@@ -219,7 +219,7 @@ export function ChordFinderPage() {
               <button
                 type="button"
                 onClick={() => change({ keys: chord })}
-                className="min-h-11 max-w-full rounded-control bg-muted px-4 py-1.5 text-start text-subhead font-semibold hyphens-long-words wrap-break-word large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
+                className="min-h-11 max-w-full rounded-control bg-muted px-4 py-1.5 text-start text-sm font-semibold hyphens-long-words wrap-break-word large-text:rounded-card transition-colors hover:bg-muted-foreground/15"
               >
                 {t(`practice:chordFinder.try.${name}`)}
               </button>

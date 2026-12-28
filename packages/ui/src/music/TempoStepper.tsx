@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Button } from '../Button'
 import { cn } from '../lib/cn'
 
 const STEPS = [-10, -1, 1, 10] as const
@@ -18,21 +19,20 @@ export function TempoStepper({
   const step = (by: number) => {
     const name = by < 0 ? t('metronome.slower', { step: -by }) : t('metronome.faster', { step: by })
     return (
-      <button
+      <Button
         key={by}
-        type="button"
-        aria-label={name}
-        title={name}
+        tone="quiet"
+        label={name}
         onClick={() => onStep(by)}
-        className="h-11 w-13 min-w-9 large-text:w-auto large-text:flex-1 shrink rounded-control bg-muted text-subhead font-semibold tabular-nums transition-colors hover:bg-muted-foreground/15"
+        className="w-13 min-w-9 shrink px-0 tabular-nums large-text:w-auto large-text:flex-1"
       >
         {by < 0 ? `−${-by}` : `+${by}`}
-      </button>
+      </Button>
     )
   }
   return (
     <div className="flex w-full flex-col items-center gap-1">
-      <p aria-hidden className="text-subhead/[normal] text-muted-foreground">
+      <p aria-hidden className="text-sm/[normal] text-muted-foreground">
         {mark ? `${mark} · ${t('metronome.bpm')}` : t('metronome.bpm')}
       </p>
       <div className="flex w-full items-center justify-between gap-2 narrow-phone:gap-1 large-text:flex-wrap min-[25rem]:gap-2">

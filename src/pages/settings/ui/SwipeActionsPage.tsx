@@ -116,7 +116,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
           <span className="truncate font-semibold large-text:text-[4.2vw]">
             {t(kind === 'songs' ? 'bars.previewSong' : 'bars.previewPlaylist')}
           </span>
-          <span className="truncate text-footnote text-muted-foreground large-text:text-[3.4vw]">
+          <span className="truncate text-sm text-muted-foreground large-text:text-[3.4vw]">
             {t(kind === 'songs' ? 'bars.previewComposer' : 'bars.previewHolds')}
           </span>
         </span>

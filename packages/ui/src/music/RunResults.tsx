@@ -185,7 +185,7 @@ export function RunResults({
             ))}
           </div>
           {perfect ? null : (
-            <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote leading-natural text-muted-foreground">
+            <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
               <span>
                 <b className="text-tint-green-text">✓</b> {t(`${r}.clean`)}
               </span>

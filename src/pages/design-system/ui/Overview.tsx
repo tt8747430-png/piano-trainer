@@ -172,10 +172,10 @@ export function Overview() {
           </li>
         ))}
       </ul>
-      <h2 className="border-t border-hairline px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
+      <h2 className="border-t border-border px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
         {t('foundations')}
       </h2>
-      <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-px border-y border-border bg-border md:grid-cols-2 xl:grid-cols-4">
         {FOUNDATION_IDS.map((page) => (
           <PageLink
             key={page}
@@ -193,10 +193,10 @@ export function Overview() {
       <h2 className="px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
         {t('components')}
       </h2>
-      <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-px border-y border-border bg-border md:grid-cols-2 xl:grid-cols-3">
         {GROUP_IDS.map((group) => (
           <section key={group} className="flex min-w-0 flex-col bg-card">
-            <div className="flex h-52 flex-wrap content-center items-center justify-center gap-4 overflow-hidden border-b border-hairline bg-background px-4 lg:px-12">
+            <div className="flex h-52 flex-wrap content-center items-center justify-center gap-4 overflow-hidden border-b border-border bg-background px-4 lg:px-12">
               {FACES[group].map((name) => (
                 <ShownComponent key={name} name={name} bare />
               ))}

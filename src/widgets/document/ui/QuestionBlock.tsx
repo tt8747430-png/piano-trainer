@@ -112,7 +112,7 @@ export function QuestionBlock({
           <Button
             ref={again}
             variant="ghost"
-            className="px-3 text-subhead font-semibold text-link hover:bg-transparent hover:text-link"
+            className="px-3 text-sm font-semibold text-link hover:bg-transparent hover:text-link"
             onClick={() => {
               flushSync(() => dispatch({ type: 'retry' }))
               show.current?.focus()
@@ -125,7 +125,7 @@ export function QuestionBlock({
           <Button
             ref={show}
             variant="outline"
-            className="border-transparent bg-muted px-4 text-subhead hover:bg-(--hairline)"
+            className="border-transparent bg-muted px-4 text-sm hover:bg-border"
             onClick={() => {
               flushSync(() => dispatch({ type: 'reveal' }))
               onDone?.()

@@ -44,7 +44,7 @@ export function FoldSection({
       <Heading className="font-sans">
         <Collapsible.Trigger
           className={cn(
-            'group/fold flex min-h-11 w-full items-center gap-2 text-start text-subhead leading-tight font-semibold text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 large-text:py-2',
+            'group/fold flex min-h-11 w-full items-center gap-2 text-start text-sm leading-tight font-semibold text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 large-text:py-2',
             headClassName,
           )}
         >

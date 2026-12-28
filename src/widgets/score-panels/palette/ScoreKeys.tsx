@@ -187,7 +187,7 @@ function RehearsalKey() {
     <CommandKey command="score/rehearsal-mark">
       <span
         aria-hidden
-        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-footnote font-bold"
+        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-sm font-bold"
       >
         A
       </span>
@@ -555,7 +555,7 @@ function TextBoxKey() {
     <CommandKey command="score/text-box">
       <span
         aria-hidden
-        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-score text-footnote italic"
+        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-score text-sm italic"
       >
         Aa
       </span>
@@ -603,7 +603,7 @@ function SystemTextKey() {
     <CommandKey command="score/text-system">
       <span
         aria-hidden
-        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-score text-footnote italic"
+        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-score text-sm italic"
       >
         Aa
       </span>

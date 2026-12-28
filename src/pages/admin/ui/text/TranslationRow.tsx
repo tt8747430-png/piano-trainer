@@ -103,7 +103,7 @@ export function TranslationRow({
 
   const english = (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <span className="flex items-center gap-2 text-footnote text-muted-foreground">
+      <span className="flex items-center gap-2 text-sm text-muted-foreground">
         <span>{contextName(segment.context)}</span>
         <span aria-hidden>·</span>
         <span className={cn('font-semibold', STATE_INK[state])}>{stateName}</span>
@@ -119,10 +119,10 @@ export function TranslationRow({
       <div className="flex flex-col gap-3">
         {entry.state === 'fuzzy' && entry.prev_src !== undefined ? (
           <div className="flex flex-col gap-1 rounded-control bg-background p-3 ring-1 ring-border ring-inset">
-            <span className="text-footnote font-semibold text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               {t('texts.changed')}
             </span>
-            <p className="text-subhead/normal wrap-break-word">
+            <p className="text-sm/normal wrap-break-word">
               {wordDiff(entry.prev_src, segment.src).map((part, index) =>
                 part.change === 'same' ? (
                   <ShownText key={index} text={part.text} shown={segment.shown} />
@@ -147,9 +147,7 @@ export function TranslationRow({
         ) : null}
         {suggestions.length > 0 ? (
           <div className="flex flex-col gap-1">
-            <span className="text-footnote font-semibold text-muted-foreground">
-              {t('texts.memory')}
-            </span>
+            <span className="text-sm font-semibold text-muted-foreground">{t('texts.memory')}</span>
             {suggestions.map((suggestion) => (
               <button
                 key={suggestion.tgt}
@@ -158,14 +156,14 @@ export function TranslationRow({
                 onClick={() => put(suggestion.tgt)}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="text-subhead wrap-break-word">
+                  <span className="text-sm wrap-break-word">
                     <ShownText text={suggestion.tgt} shown={segment.shown} />
                   </span>
-                  <span className="text-footnote text-muted-foreground wrap-break-word">
+                  <span className="text-sm text-muted-foreground wrap-break-word">
                     <ShownText text={suggestion.src} shown={segment.shown} />
                   </span>
                 </span>
-                <span className="shrink-0 text-footnote font-semibold text-muted-foreground tabular-nums">
+                <span className="shrink-0 text-sm font-semibold text-muted-foreground tabular-nums">
                   {formatPercent(locale, suggestion.score * 100)}
                 </span>
               </button>
@@ -174,9 +172,7 @@ export function TranslationRow({
         ) : null}
         {marks.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-footnote font-semibold text-muted-foreground">
-              {t('texts.insert')}
-            </span>
+            <span className="text-sm font-semibold text-muted-foreground">{t('texts.insert')}</span>
             {marks.map((mark) => (
               <Button
                 key={mark.n}
@@ -224,7 +220,7 @@ export function TranslationRow({
         )}
       />
       {fits ? null : (
-        <span id={errorId} role="alert" className="text-subhead text-destructive">
+        <span id={errorId} role="alert" className="text-sm text-destructive">
           {t('texts.marksRefused', {
             marks: marks.map(({ n }) => n).join(t('texts.and')),
           })}

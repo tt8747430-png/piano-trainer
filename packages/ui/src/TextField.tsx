@@ -154,7 +154,7 @@ export function TextField({
         </InputGroup>
       )}
       {note ? (
-        <p id={`${id}-note`} className="text-footnote text-muted-foreground">
+        <p id={`${id}-note`} className="text-sm text-muted-foreground">
           {note}
         </p>
       ) : null}

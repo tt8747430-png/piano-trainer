@@ -95,9 +95,7 @@ export function SettingsNav({
                 <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{t(page.title)}</span>
                 {page.to === '/settings/general' && status === 'ready' ? (
-                  <span className="text-footnote text-muted-foreground">
-                    {t('about.update.ready')}
-                  </span>
+                  <span className="text-sm text-muted-foreground">{t('about.update.ready')}</span>
                 ) : null}
               </Link>
             )

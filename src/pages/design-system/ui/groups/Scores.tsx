@@ -239,7 +239,7 @@ export function Scores() {
                 <PlayButton
                   label={t('words.listen')}
                   playing={playing}
-                  onClick={() => set(!playing)}
+                  onPlay={() => set(!playing)}
                 />
               </ScoreCornerTools>
             </div>
@@ -309,7 +309,7 @@ export function Scores() {
                 <PlayButton
                   label={t('words.listen')}
                   playing={playing}
-                  onClick={() => set(!playing)}
+                  onPlay={() => set(!playing)}
                 />
               }
             >

@@ -20,7 +20,7 @@ export function AboutPage() {
           <p className="text-xl font-bold wrap-break-word hyphens-long-words">
             {t('common:appName')}
           </p>
-          <p className="text-subhead text-muted-foreground tabular-nums">
+          <p className="text-sm text-muted-foreground tabular-nums">
             {t('aboutPage.version', { version: APP_VERSION, build: APP_BUILD })}
           </p>
         </div>

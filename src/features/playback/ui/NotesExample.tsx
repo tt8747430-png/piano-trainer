@@ -66,7 +66,7 @@ export function NotesExample({
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'line'}
-          onClick={() => playback.toggle('line', () => runSounds(line, LINE_TEMPO))}
+          onPlay={() => playback.toggle('line', () => runSounds(line, LINE_TEMPO))}
         />
       </div>
       {rows.map((row) => (

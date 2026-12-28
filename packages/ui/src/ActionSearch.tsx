@@ -113,7 +113,7 @@ export function ActionSearch({
               <Autocomplete.Group key={group.value} items={group.items} className="flex flex-col">
                 <Autocomplete.GroupLabel
                   className={cn(
-                    'px-3 pb-2 text-footnote font-semibold text-muted-foreground',
+                    'px-3 pb-2 text-sm font-semibold text-muted-foreground',
                     g === 0 ? 'pt-2' : 'pt-4',
                   )}
                 >
@@ -131,15 +131,15 @@ export function ActionSearch({
                         <action.icon aria-hidden className="size-5" />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col py-2">
-                        <span className="text-subhead">{action.label}</span>
+                        <span className="text-sm">{action.label}</span>
                         {action.detail ? (
-                          <span className="truncate text-footnote text-muted-foreground">
+                          <span className="truncate text-sm text-muted-foreground">
                             {action.detail}
                           </span>
                         ) : null}
                       </span>
                       {action.keys ? (
-                        <kbd className="not-any-pointer-fine:hidden font-sans text-footnote text-muted-foreground">
+                        <kbd className="not-any-pointer-fine:hidden font-sans text-sm text-muted-foreground">
                           {action.keys}
                         </kbd>
                       ) : null}
@@ -149,11 +149,11 @@ export function ActionSearch({
               </Autocomplete.Group>
             )}
           </Autocomplete.List>
-          <Autocomplete.Empty className="px-4 py-3 text-subhead text-muted-foreground empty:hidden">
+          <Autocomplete.Empty className="px-4 py-3 text-sm text-muted-foreground empty:hidden">
             {said.none(query.trim())}
           </Autocomplete.Empty>
         </Autocomplete.Root>
-        <div className="flex h-11 shrink-0 items-center gap-4 px-4 text-footnote text-muted-foreground line-t">
+        <div className="flex h-11 shrink-0 items-center gap-4 px-4 text-sm text-muted-foreground line-t">
           <span>{t('actionSearch.choose')}</span>
           <span>{said.go}</span>
           <span>{t('actionSearch.close')}</span>

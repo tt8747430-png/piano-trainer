@@ -307,8 +307,6 @@ export function ProgressionPlayButton({
       </ActionBar>
     )
   if (label)
-    return (
-      <PlayButton look="labelled" label={label} playing={playing === 'row'} onClick={playRow} />
-    )
-  return <PlayButton label={t('play')} playing={playing === 'row'} onClick={playRow} />
+    return <PlayButton labelled label={label} playing={playing === 'row'} onPlay={playRow} />
+  return <PlayButton label={t('play')} playing={playing === 'row'} onPlay={playRow} />
 }

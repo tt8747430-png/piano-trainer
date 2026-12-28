@@ -86,7 +86,7 @@ export function IntervalCard({
               label={t(`intervalCard.${way}`)}
               icon={WAY_ICON[way]}
               playing={playback.playing === way}
-              onClick={() => {
+              onPlay={() => {
                 onShow(example.shown)
                 playback.toggle(way, () => intervalSounds(example.low, example.high, way))
               }}

@@ -61,7 +61,7 @@ export function TakeRow({
       <PlayButton
         label={t('recorder.play')}
         playing={playing}
-        onClick={onPlay}
+        onPlay={onPlay}
         className={cn(
           'border-0 [&_svg]:size-4.5',
           current ? 'bg-card hover:bg-card/70' : 'bg-muted hover:bg-muted/70',

@@ -14,6 +14,29 @@ const written =
 
 const spaced = (css: string) => css.replace(/\s+/g, ' ').replace(/ ?([{};]) ?/g, '$1')
 
+const SOURCES = Object.values(
+  import.meta.glob<string>(
+    [
+      '/src/**/*.{ts,tsx,css}',
+      '/packages/{ui,music}/**/*.{ts,tsx,css}',
+      '!/src/pages/design-system/**',
+      '!/**/*.test.*',
+    ],
+    { query: '?raw', import: 'default', eager: true },
+  ),
+)
+  .join('\n')
+  .replace(/^\s*--color-[\w-]+: var\(--[\w-]+\);$/gm, '')
+
+describe('the roles', () => {
+  it('are each used', () => {
+    const inTokens = [tokens.day, tokens.night].flatMap((theme) => Object.values(theme)).join(' ')
+    const isUsed = (name: string) =>
+      new RegExp(`-${name}(?![\\w-])`).test(SOURCES) || inTokens.includes(`var(--${name})`)
+    expect(Object.keys(tokens.day).filter((name) => !isUsed(name))).toEqual([])
+  })
+})
+
 describe('tokens.css', () => {
   it('is what tokens.json makes (npm run tokens writes it)', () => {
     expect(spaced(written)).toBe(spaced(tokensCss(tokens)))
@@ -27,22 +50,22 @@ describe('tokens.css', () => {
 })
 
 const TEXT_ON = {
-  foreground: ['background', 'section', 'card', 'popover', 'muted', 'pressed'],
-  'muted-foreground': ['background', 'section', 'card', 'popover', 'muted', 'muted-hover'],
+  foreground: ['background', 'card', 'popover', 'muted', 'muted-strong', 'chosen'],
+  'muted-foreground': ['background', 'card', 'popover', 'muted', 'muted-strong'],
   link: ['background', 'card', 'muted'],
   'primary-foreground': ['primary', 'primary-hover'],
   'play-foreground': ['play', 'play-hover'],
   'chosen-foreground': ['chosen'],
-  'chosen-solid-foreground': ['chosen-solid'],
   'success-foreground': ['success'],
   'destructive-foreground': ['destructive'],
-  success: ['card', 'success-soft'],
-  warning: ['card', 'warning-soft'],
-  info: ['card', 'info-soft'],
+  success: ['card', 'tint-green'],
+  warning: ['card', 'tint-yellow'],
   'destructive-text': ['card', 'destructive-soft'],
   'inverse-foreground': ['inverse'],
   'inverse-muted': ['inverse'],
-  'inverse-link': ['inverse'],
+  play: ['inverse'],
+  ink: ['key-white', 'key-played', 'key-scale', 'key-tonic', 'role-root'],
+  paper: ['ink'],
   'tint-orange-text': ['tint-orange'],
   'tint-yellow-text': ['tint-yellow'],
   'tint-green-text': ['tint-green'],
@@ -53,19 +76,10 @@ const TEXT_ON = {
 const SIGNS = [
   'input',
   'ring',
-  'control-off',
   'chosen-edge',
-  'chosen-solid',
   'primary',
   'success',
   'warning',
-  'correct',
-  'wrong',
-  'off-beat',
-  'playhead',
-  'hand-rh-ink',
-  'hand-lh-ink',
-  'hand-staff-ink',
   'voice-1',
   'voice-2',
   'voice-3',

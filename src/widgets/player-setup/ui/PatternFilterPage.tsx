@@ -61,7 +61,7 @@ export function PatternFilterPage({
         <Button
           variant="outline"
           onClick={() => onView({ stage: 'any', sort: 'group' })}
-          className="rounded-control border-transparent px-4 text-subhead"
+          className="rounded-control border-transparent px-4 text-sm"
         >
           {t('player:patternSheet.reset')}
         </Button>

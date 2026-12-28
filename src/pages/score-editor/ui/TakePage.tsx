@@ -69,8 +69,8 @@ function TakeView({ take }: { take: Take }) {
           <PlayButton
             label={t('take.play')}
             playing={playing}
-            onClick={() => (playing ? play.stop() : play.playFrom(take, 0))}
-            className="size-13"
+            onPlay={() => (playing ? play.stop() : play.playFrom(take, 0))}
+            size="large"
           />
           <div className="flex min-w-0 flex-col">
             <p className="font-semibold tabular-nums">

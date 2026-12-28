@@ -34,14 +34,14 @@ export function SongPreview({ song }: { song: SharedSong }) {
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <span className="text-subhead text-muted-foreground tabular-nums">
+        <span className="text-sm text-muted-foreground tabular-nums">
           {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
         </span>
         <PlayButton
-          look="labelled"
+          labelled
           label={t('public.play')}
           playing={playing}
-          onClick={() => playback.toggle('song', () => sounds)}
+          onPlay={() => playback.toggle('song', () => sounds)}
         />
       </div>
       <WrittenMusic

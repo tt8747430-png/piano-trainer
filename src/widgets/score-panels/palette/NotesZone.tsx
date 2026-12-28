@@ -36,7 +36,7 @@ function NamedKeys({
       <h3 aria-hidden className="px-1.5 pb-1 section-label">
         {title}
       </h3>
-      {about ? <p className="px-1.5 pb-1.5 text-footnote text-muted-foreground">{about}</p> : null}
+      {about ? <p className="px-1.5 pb-1.5 text-sm text-muted-foreground">{about}</p> : null}
       <WrittenKeys written={written}>{children}</WrittenKeys>
     </section>
   )
@@ -58,7 +58,7 @@ function Keys({
       </h3>
       <div
         className={cn(
-          'grid grid-cols-4 overflow-hidden rounded-control border border-hairline has-focus-visible:overflow-visible [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)] [&_button]:hover:not-aria-pressed:bg-muted',
+          'grid grid-cols-4 overflow-hidden rounded-control border border-border has-focus-visible:overflow-visible [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-border),0_1px_0_var(--color-border)] [&_button]:hover:not-aria-pressed:bg-muted',
           tall
             ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-[1.5rem]'
             : '[&_button]:h-11',
@@ -130,7 +130,7 @@ export function NotesZone() {
             onKeyDown={onPanelKey}
             className={cn(
               PRESSED_BLUE,
-              'flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
+              'flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none',
             )}
           >
             <EntryMode />

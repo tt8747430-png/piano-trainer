@@ -46,9 +46,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                   <span className="text-base font-bold">
                     <ChordSymbol symbol={symbol} />
                   </span>
-                  <span className="-mt-0.5 text-footnote text-muted-foreground">
-                    {placed.numeral}
-                  </span>
+                  <span className="-mt-0.5 text-sm text-muted-foreground">{placed.numeral}</span>
                 </span>
                 <span className="sr-only">{`${symbol} ${placed.numeral}`}</span>
               </button>

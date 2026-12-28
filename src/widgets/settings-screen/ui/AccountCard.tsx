@@ -73,7 +73,7 @@ function AccountCardFace({
           <span
             className={cn(
               'truncate large-text:wrap-break-word large-text:whitespace-normal',
-              plain ? 'text-subhead font-semibold' : 'text-lg font-bold',
+              plain ? 'text-sm font-semibold' : 'text-lg font-bold',
               !account && !plain && 'text-link',
             )}
           >
@@ -82,7 +82,7 @@ function AccountCardFace({
           <span
             className={cn(
               'line-clamp-2 narrow-phone:line-clamp-4 text-pretty wrap-break-word hyphens-long-words text-muted-foreground',
-              plain ? 'text-footnote' : 'text-sm',
+              plain ? 'text-sm' : 'text-sm',
             )}
           >
             {account ? account.email : t('account.why')}
@@ -91,7 +91,7 @@ function AccountCardFace({
             <span
               data-slot="sync-line"
               className={cn(
-                'flex items-center gap-1 text-footnote',
+                'flex items-center gap-1 text-sm',
                 line.kind === 'failed'
                   ? 'text-destructive'
                   : synced

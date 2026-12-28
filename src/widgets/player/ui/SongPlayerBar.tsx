@@ -341,7 +341,7 @@ export function TransposeRows({ transpose }: { transpose: PlayerBarTranspose }) 
           onClick={() => onBy(0)}
           className={cn(
             'w-full cursor-pointer text-left text-link',
-            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-subhead',
+            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-sm',
           )}
         >
           {t('playerBar.backTo', { key: keyName(home) })}
@@ -409,9 +409,7 @@ export function SongPlayerBar({
             <span className="flex min-w-0 flex-col">
               <span className="line-clamp-2 font-sans text-lg/5 font-semibold">{title}</span>
               {version ? (
-                <span className="text-footnote/4 whitespace-nowrap text-inverse-muted">
-                  {version}
-                </span>
+                <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{version}</span>
               ) : null}
             </span>
             <ChevronDown

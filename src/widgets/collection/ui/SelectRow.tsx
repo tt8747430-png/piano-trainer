@@ -57,7 +57,7 @@ export function SelectRow({
         data-drop={lit ? '' : undefined}
         className={cn(
           SHELL,
-          'hover:bg-muted data-drop:bg-chosen-solid/15 data-drop:ring-2 data-drop:ring-chosen-solid data-drop:ring-inset',
+          'hover:bg-muted data-drop:bg-primary/15 data-drop:ring-2 data-drop:ring-primary data-drop:ring-inset',
         )}
       >
         <button
@@ -109,7 +109,7 @@ export function RowInHand({
       {count > 1 ? (
         <span
           data-slot="carried-count"
-          className="absolute -top-2 -right-2 grid h-6 min-w-6 place-items-center rounded-control bg-chosen-solid px-1.5 text-xs font-semibold text-chosen-solid-foreground tabular-nums"
+          className="absolute -top-2 -right-2 grid h-6 min-w-6 place-items-center rounded-control bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums"
         >
           {count}
         </span>

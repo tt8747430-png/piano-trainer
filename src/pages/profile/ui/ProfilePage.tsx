@@ -141,7 +141,7 @@ function Hero() {
               {name}
             </p>
             {year ? (
-              <p className="text-subhead text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {profile?.handle
                   ? t('profile.handleJoined', { handle: profile.handle, year })
                   : t('profile.joined', { year })}
@@ -182,7 +182,7 @@ function Tiles() {
             label={t('profile.tiles.streak')}
             value={run}
             icon={Flame}
-            tone={run > 0 ? 'fill-current text-practice' : 'text-muted-foreground'}
+            tone={run > 0 ? 'fill-current text-tint-orange-solid' : 'text-muted-foreground'}
           />
         </Link>
       </li>
@@ -233,7 +233,7 @@ function TileFace({
         </span>
         <Icon aria-hidden className={cn('size-4.5 shrink-0 small-phone:hidden', tone)} />
       </span>
-      <span className="text-footnote/[1.2] text-pretty text-muted-foreground">{label}</span>
+      <span className="text-sm/[1.2] text-pretty text-muted-foreground">{label}</span>
     </>
   )
 }

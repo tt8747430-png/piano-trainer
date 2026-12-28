@@ -86,22 +86,21 @@ export function Buttons() {
       <Specimen name="PlayButton">
         <Live start={false}>
           {(playing, set) => (
-            <PlayButton label={t('words.listen')} playing={playing} onClick={() => set(!playing)} />
+            <PlayButton label={t('words.listen')} playing={playing} onPlay={() => set(!playing)} />
           )}
         </Live>
         <Show title={t('shows.labelledPlay')}>
-          <PlayButton look="labelled" label={t('words.listen')} playing={false} onClick={nothing} />
-          <PlayButton look="labelled" label={t('words.listen')} playing onClick={nothing} />
+          <PlayButton labelled label={t('words.listen')} playing={false} onPlay={nothing} />
+          <PlayButton labelled label={t('words.listen')} playing onPlay={nothing} />
         </Show>
         <Show title={t('shows.mainPlay')}>
-          <PlayButton tone="primary" label={t('words.listen')} playing={false} onClick={nothing} />
+          <PlayButton size="large" label={t('words.listen')} playing={false} onPlay={nothing} />
           <PlayButton
-            look="labelled"
-            tone="primary"
-            size="lg"
+            labelled
+            size="large"
             label={t('words.listen')}
             playing={false}
-            onClick={nothing}
+            onPlay={nothing}
           />
         </Show>
       </Specimen>

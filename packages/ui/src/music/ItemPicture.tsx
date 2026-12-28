@@ -30,7 +30,7 @@ export type ItemPictureOf =
 
 const SIZE = {
   small: 'size-7.5 rounded-inner text-xs large-text:hidden',
-  table: 'size-10 rounded-inner text-footnote large-text:hidden',
+  table: 'size-10 rounded-inner text-sm large-text:hidden',
   row: 'size-11 rounded-control text-sm large-text:hidden',
   card: 'size-14 rounded-control text-xl large-text:hidden',
   head: 'size-16 rounded-control text-xl',

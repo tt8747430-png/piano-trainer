@@ -45,7 +45,7 @@ function Part({ label, value, children }: { label: string; value?: string; child
     <div className="flex flex-col gap-2">
       <div className="mx-4 flex items-baseline justify-between gap-3">
         <span className="section-label">{label}</span>
-        {value ? <span className="text-footnote text-foreground">{value}</span> : null}
+        {value ? <span className="text-sm text-foreground">{value}</span> : null}
       </div>
       {children}
     </div>
@@ -149,8 +149,8 @@ export function NewSongSheet({
               tileClassName="flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
               tile={({ value: id }) => (
                 <>
-                  <span className="text-subhead font-semibold">{t(`making.stavesOf.${id}`)}</span>
-                  <span className="text-footnote text-muted-foreground group-aria-checked:text-background/75">
+                  <span className="text-sm font-semibold">{t(`making.stavesOf.${id}`)}</span>
+                  <span className="text-sm text-muted-foreground group-aria-checked:text-background/75">
                     {t(`making.stavesLine.${id}`)}
                   </span>
                 </>

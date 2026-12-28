@@ -74,7 +74,7 @@ export function AccountsTab() {
                           {account.email}
                         </span>
                       ) : null}
-                      <span className="text-footnote text-muted-foreground">
+                      <span className="text-sm text-muted-foreground">
                         {t('accounts.joined', { date: dateSaid(account.joinedAt, locale) })} ·{' '}
                         {account.lastSignInAt
                           ? t('accounts.lastSeen', {

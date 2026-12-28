@@ -26,7 +26,7 @@ export function PatternThumb({ pattern }: { pattern: BookPattern }) {
       preserveAspectRatio="none"
       className="h-7.5 w-14 shrink-0 rounded-inner bg-card"
     >
-      <path d={`M0 ${MIDDLE}H${WIDTH}`} className="stroke-hairline" />
+      <path d={`M0 ${MIDDLE}H${WIDTH}`} className="stroke-border" />
       {(['rh', 'lh'] as const).map((hand) => (
         <g key={hand} className={hand === 'rh' ? 'fill-hand-rh' : 'fill-hand-lh'}>
           {hands[hand].map((note, index) => (

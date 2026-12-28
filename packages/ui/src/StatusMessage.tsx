@@ -75,7 +75,7 @@ export function StatusMessage({
         {title ?? words}
       </p>
       {line ? (
-        <p className="max-w-85 text-subhead/[1.45] text-pretty text-muted-foreground">{line}</p>
+        <p className="max-w-85 text-sm/[1.45] text-pretty text-muted-foreground">{line}</p>
       ) : null}
       {retry || action ? (
         <div className="mt-3 flex max-w-full flex-wrap justify-center gap-3 landscape-phone:justify-start">

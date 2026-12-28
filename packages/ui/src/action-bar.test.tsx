@@ -4,8 +4,10 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { ActionBar, ActionBarButton, ActionBarPlay } from './ActionBar'
+import { ActionBar } from './ActionBar'
 import { ActionBarHost } from './ActionBarHost'
+import { Button } from './Button'
+import { PlayButton } from './PlayButton'
 import { ScreenHeader } from './ScreenHeader'
 
 await allLocalesReady()
@@ -19,8 +21,8 @@ const show = (purpose: 'page' | 'selection') =>
     <ActionBarHost>
       <ScreenHeader title="Metronome" />
       <ActionBar label="Playback" purpose={purpose}>
-        <ActionBarButton label="Loop" icon={Repeat} />
-        <ActionBarPlay label="Start" playing={false} onPlay={nothing} />
+        <Button icon={Repeat}>Loop</Button>
+        <PlayButton label="Start" playing={false} onPlay={nothing} />
       </ActionBar>
     </ActionBarHost>,
   )

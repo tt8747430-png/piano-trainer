@@ -50,8 +50,8 @@ export function BadgePage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <BadgeMark tier={badge.tier} size="hero" />
-          <p className="font-sans text-name/tight font-bold text-balance">{name}</p>
-          <p className="text-subhead text-muted-foreground">
+          <p className="font-sans text-2xl/tight font-bold text-balance">{name}</p>
+          <p className="text-sm text-muted-foreground">
             {badge.tier
               ? `${t(`profile.badges.tiers.${badge.tier}`)} · ${t('profile.badges.tierOf', { tier: badge.earned })}`
               : `${t('profile.badges.notStarted')} · ${standing(badge)}`}
@@ -68,7 +68,7 @@ export function BadgePage() {
             <h2 id={badgeTiersId} className="font-sans text-xl font-bold">
               {t('profile.badges.tiersTitle')}
             </h2>
-            <p className="text-subhead text-muted-foreground tabular-nums">
+            <p className="text-sm text-muted-foreground tabular-nums">
               {t('profile.badges.you', { have: badge.have })}
             </p>
           </div>

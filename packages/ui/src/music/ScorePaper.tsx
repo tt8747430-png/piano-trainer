@@ -71,7 +71,7 @@ export function ScorePaper({
     <article
       aria-label={label}
       {...SLOT_HOOK.on('sheet-page')}
-      className="relative flex w-max flex-col bg-card text-card-foreground shadow-lg shadow-foreground/10 ring-1 ring-hairline"
+      className="relative flex w-max flex-col bg-card text-foreground shadow-lg shadow-foreground/10 ring-1 ring-border"
       style={
         across
           ? {

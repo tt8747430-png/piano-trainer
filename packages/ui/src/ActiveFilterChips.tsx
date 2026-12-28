@@ -21,7 +21,7 @@ export function ActiveFilterChips({ chips }: { chips: readonly ActiveFilter[] })
             type="button"
             aria-label={t('library.filters.remove', { name: chip.name })}
             onClick={chip.off}
-            className="flex h-11 items-center gap-2 rounded-control border border-input bg-muted py-1 pr-2 pl-4 text-sm font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+            className="flex h-11 items-center gap-2 rounded-control border border-input bg-muted py-1 pr-2 pl-4 text-sm font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
           >
             {chip.name}
             <X aria-hidden className="size-4 text-muted-foreground" />

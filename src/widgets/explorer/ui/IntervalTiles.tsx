@@ -42,7 +42,7 @@ export function IntervalTiles({
                     onClick={() => onPick(name)}
                     className={cn(
                       'relative flex min-h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-natural ring-1 ring-border transition-colors hover:bg-muted',
-                      on && 'bg-chosen-solid text-chosen-solid-foreground hover:bg-chosen-solid',
+                      on && 'bg-primary text-primary-foreground hover:bg-primary',
                     )}
                   >
                     <span aria-hidden className="font-bold">

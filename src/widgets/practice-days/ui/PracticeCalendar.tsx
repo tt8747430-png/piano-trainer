@@ -87,10 +87,10 @@ export function PracticeCalendar({ title }: { title: string }) {
                   {cell ? (
                     <span
                       className={cn(
-                        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-subhead tabular-nums',
-                        cell.practised && 'bg-practice-soft',
-                        cell.rested && 'ring-2 ring-practice-soft ring-inset',
-                        cell.today && 'ring-2 ring-practice',
+                        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
+                        cell.practised && 'bg-tint-orange-solid/50',
+                        cell.rested && 'ring-2 ring-tint-orange-solid/50 ring-inset',
+                        cell.today && 'ring-2 ring-tint-orange-solid',
                         cell.day > today && 'text-muted-foreground',
                       )}
                     >

@@ -78,7 +78,7 @@ const EASE = {
 
 const REST: Readonly<Record<KeyFill, string>> = {
   white: 'var(--key-white)',
-  black: 'var(--key-black)',
+  black: 'var(--ink)',
   lit: 'var(--primary)',
   selected: 'var(--primary)',
   wrong: 'var(--destructive)',
@@ -120,10 +120,10 @@ const readPaints = (host: HTMLElement): Paints =>
     hand: { rh: paint('var(--hand-rh)'), lh: paint('var(--hand-lh)') },
     piano: {
       white: paint('var(--key-white)'),
-      black: paint('var(--key-black)'),
+      black: paint('var(--ink)'),
       bed: paint('var(--key-bed)'),
       felt: paint('var(--key-felt)'),
-      case: paint('var(--key-black)'),
+      case: paint('var(--ink)'),
     },
   }))
 

@@ -43,9 +43,9 @@ export function KeyWheel({
   const fill = (count: number, at: CircleRing) => {
     if (count === chosen) {
       if (at === ring) return 'fill-primary'
-      return at === 'major' ? 'fill-key-related' : 'fill-key-relative'
+      return at === 'major' ? 'fill-chosen' : 'fill-key-relative'
     }
-    if (placesApart(count, chosen) === 1) return 'fill-key-related'
+    if (placesApart(count, chosen) === 1) return 'fill-chosen'
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
   const ink = (count: number, at: CircleRing) => {

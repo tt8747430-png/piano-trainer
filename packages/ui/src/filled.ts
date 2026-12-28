@@ -1,4 +1,5 @@
-import { Play, Square, type LucideIcon } from 'lucide-react'
+import { Pause, Play, Square, type LucideIcon } from 'lucide-react'
 
-export const filled = (Icon: LucideIcon) =>
-  Icon === Play || Icon === Square ? 'fill-current' : undefined
+const SOLID: ReadonlySet<LucideIcon> = new Set([Play, Pause, Square])
+
+export const filled = (Icon: LucideIcon) => (SOLID.has(Icon) ? 'fill-current' : undefined)

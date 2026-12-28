@@ -43,7 +43,7 @@ function EditMark({
         aria-hidden
         className={cn(
           'grid size-5.5 place-items-center rounded-full text-white',
-          kind === 'remove' ? 'bg-destructive' : 'bg-chosen-solid',
+          kind === 'remove' ? 'bg-destructive' : 'bg-primary',
         )}
       >
         <Icon className="size-3.5" strokeWidth={3} />
@@ -105,7 +105,7 @@ function OnRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-hairline',
+        'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-border',
         isDragging && 'z-10 ',
       )}
     >
@@ -189,7 +189,7 @@ export function BarEditor({
             {available.map((action) => (
               <li
                 key={action}
-                className="flex min-h-13 items-center gap-2 py-1 ps-2 pe-4 not-last:border-b not-last:border-hairline"
+                className="flex min-h-13 items-center gap-2 py-1 ps-2 pe-4 not-last:border-b not-last:border-border"
               >
                 <EditMark
                   kind="add"

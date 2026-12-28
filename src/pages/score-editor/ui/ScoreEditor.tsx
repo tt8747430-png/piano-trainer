@@ -353,7 +353,7 @@ function EditorScreen({
               />
             ) : panel && !chords ? (
               <aside
-                className={cn('flex min-h-0 flex-col border-r border-hairline bg-card', PANEL_EDGE)}
+                className={cn('flex min-h-0 flex-col border-r border-border bg-card', PANEL_EDGE)}
               >
                 <PaletteSheet docked folded={folded} onFold={fold} />
               </aside>

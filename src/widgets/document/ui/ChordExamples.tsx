@@ -45,7 +45,7 @@ export function ChordExamples({
           <PlayButton
             label={t('play')}
             playing={playback.playing === 'row'}
-            onClick={() => {
+            onPlay={() => {
               onShow(unmarked(keys.flat()))
               playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
             }}

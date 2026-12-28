@@ -6,7 +6,7 @@ export function PageTitle({ children, className }: { children: ReactNode; classN
     <p
       aria-hidden
       className={cn(
-        'text-place/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:text-[2.25rem]/[1.15]',
+        'text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:text-[2.25rem]/[1.15]',
         className,
       )}
     >

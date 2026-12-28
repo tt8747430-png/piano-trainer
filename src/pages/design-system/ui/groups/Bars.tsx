@@ -39,7 +39,7 @@ export function Bars() {
       <Specimen name="Rail">
         <Live start={OPEN} wide>
           {(panel, set) => (
-            <div className="flex h-72 border border-hairline">
+            <div className="flex h-72 border border-border">
               <Rail
                 label={t('words.practice')}
                 value={panel}

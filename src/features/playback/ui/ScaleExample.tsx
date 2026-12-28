@@ -25,7 +25,7 @@ export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind 
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'run'}
-          onClick={() => playback.toggle('run', () => runSounds(example.music, RUN_TEMPO))}
+          onPlay={() => playback.toggle('run', () => runSounds(example.music, RUN_TEMPO))}
         />
       </div>
       <ExampleKeyboard shown={example.shown} />

@@ -15,12 +15,12 @@ export function TileGrid({
   children: ReactNode
 }) {
   return (
-    <div className="overflow-hidden rounded-control border border-hairline bg-card has-focus-visible:overflow-visible">
+    <div className="overflow-hidden rounded-control border border-border bg-card has-focus-visible:overflow-visible">
       <div
         role={label === undefined ? undefined : 'group'}
         aria-label={label}
         className={cn(
-          '-me-px -mb-px grid [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]',
+          '-me-px -mb-px grid [&>button]:shadow-[inset_-1px_-1px_0_var(--color-border)]',
           className,
         )}
       >
@@ -59,7 +59,7 @@ export function PickerGrid({
     <div
       role="group"
       aria-label={label}
-      className="overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible"
+      className="overflow-hidden rounded-control border border-border bg-border has-focus-visible:overflow-visible"
     >
       {rows.map((row) => (
         <div
@@ -67,7 +67,7 @@ export function PickerGrid({
           role="group"
           aria-label={row.label}
           className={cn(
-            'grid gap-px border-hairline not-first:border-t',
+            'grid gap-px border-border not-first:border-t',
             columns === 4 ? 'grid-cols-4' : COLUMNS,
           )}
         >

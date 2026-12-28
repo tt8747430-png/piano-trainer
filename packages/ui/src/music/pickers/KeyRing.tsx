@@ -56,7 +56,7 @@ export function KeyRing({
                 count === chosen
                   ? 'fill-primary'
                   : near(count)
-                    ? 'fill-key-related hover:fill-key-relative'
+                    ? 'fill-chosen hover:fill-key-relative'
                     : 'fill-card hover:fill-muted',
               )}
               onPointerEnter={(event) => {

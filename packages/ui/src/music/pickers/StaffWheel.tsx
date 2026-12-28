@@ -112,7 +112,7 @@ export function StaffWheel({
       <span aria-hidden className="text-sm font-semibold text-muted-foreground">
         {label}
       </span>
-      <div className="relative h-43 w-28 overflow-hidden rounded-control border border-hairline bg-background mask-y-from-85%">
+      <div className="relative h-43 w-28 overflow-hidden rounded-control border border-border bg-background mask-y-from-85%">
         {LINES.map((y) => (
           <i
             key={y}

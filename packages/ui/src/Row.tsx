@@ -231,7 +231,7 @@ export type RowProps =
 const ROOM = {
   row: 'min-h-12 gap-3 py-2 ps-4 pe-3 text-base',
   place: 'min-h-16 gap-3 py-2 ps-4 pe-3 text-base',
-  compact: 'min-h-11 gap-3 ps-3 pe-2 text-subhead',
+  compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
 const PRESS =
@@ -393,7 +393,7 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
         {...face}
         end={
           keys ? (
-            <kbd className="not-any-pointer-fine:hidden font-sans text-footnote text-muted-foreground">
+            <kbd className="not-any-pointer-fine:hidden font-sans text-sm text-muted-foreground">
               {keys}
             </kbd>
           ) : opens ? (

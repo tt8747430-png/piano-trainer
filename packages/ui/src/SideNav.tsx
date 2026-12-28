@@ -10,7 +10,7 @@ import {
 } from 'react'
 
 const LINK =
-  'flex min-h-11 scroll-my-16 items-center px-4 text-subhead text-muted-foreground hover:bg-muted hover:text-foreground active:bg-pressed aria-[current=page]:bg-chosen aria-[current=page]:font-semibold aria-[current=page]:text-chosen-foreground aria-[current=page]:shadow-[inset_3px_0_0_var(--chosen-edge)] focus-visible:-outline-offset-3 lg:min-h-9'
+  'flex min-h-11 scroll-my-16 items-center px-4 text-sm text-muted-foreground hover:bg-muted hover:text-foreground active:bg-muted-strong aria-[current=page]:bg-chosen aria-[current=page]:font-semibold aria-[current=page]:text-chosen-foreground aria-[current=page]:shadow-[inset_3px_0_0_var(--chosen-edge)] focus-visible:-outline-offset-3 lg:min-h-9'
 
 export interface SideNavPart<Id extends string> {
   readonly title?: string
@@ -87,13 +87,10 @@ function FoldingPart({
           aria-expanded={open}
           aria-controls={id}
           onClick={() => setOpen(!open)}
-          className="group/part flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 text-start text-subhead font-semibold hover:bg-muted active:bg-pressed focus-visible:-outline-offset-3 lg:min-h-9"
+          className="group/part flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 text-start text-sm font-semibold hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3 lg:min-h-9"
         >
           <span className="min-w-0 flex-1">{title}</span>
-          <span
-            aria-hidden
-            className="text-footnote font-normal text-muted-foreground tabular-nums"
-          >
+          <span aria-hidden className="text-sm font-normal text-muted-foreground tabular-nums">
             {count}
           </span>
           <ChevronRight

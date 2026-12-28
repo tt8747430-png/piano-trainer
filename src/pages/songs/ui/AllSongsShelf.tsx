@@ -40,18 +40,18 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                 className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
               >
                 <PieceCover entry={entry} size="shelf" />
-                <span className="line-clamp-2 text-subhead leading-tight font-semibold">
+                <span className="line-clamp-2 text-sm leading-tight font-semibold">
                   {unbroken(entryTitles(entry, locale).primary)}
                 </span>
                 {partway ? (
                   <span aria-hidden className="block h-0.75 rounded-control bg-muted">
                     <span
-                      className="block h-full rounded-control bg-practice"
+                      className="block h-full rounded-control bg-tint-orange-solid"
                       style={{ width: `${Math.round((play.at / play.bars) * 100)}%` }}
                     />
                   </span>
                 ) : null}
-                <span className="-mt-0.5 text-footnote text-muted-foreground">
+                <span className="-mt-0.5 text-sm text-muted-foreground">
                   {done
                     ? t('all.learned')
                     : partway

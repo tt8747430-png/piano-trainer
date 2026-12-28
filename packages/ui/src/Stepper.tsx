@@ -7,14 +7,14 @@ import { cn } from './lib/cn'
 const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
 
 const BUTTON =
-  'grid size-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-pressed focus-visible:-outline-offset-3 disabled:text-muted-foreground/50 disabled:hover:bg-transparent [&_svg]:size-5'
+  'grid size-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3 disabled:text-muted-foreground/50 disabled:hover:bg-transparent [&_svg]:size-5'
 
 const LOOKS = {
   joined: {
     group:
       'flex w-fit shrink-0 items-center rounded-control bg-card ring-1 ring-input has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring large-text:max-w-full',
     button: cn(BUTTON, 'large-text:w-8'),
-    value: 'text-subhead font-semibold',
+    value: 'text-sm font-semibold',
     field: 'h-11 w-16 bg-transparent px-0 outline-none',
   },
   apart: {

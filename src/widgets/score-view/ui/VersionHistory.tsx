@@ -53,7 +53,7 @@ export function VersionHistory({
     <button
       type="button"
       onClick={() => onRestore(chosen)}
-      className="h-10 shrink-0 cursor-pointer rounded-control bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
+      className="h-10 shrink-0 cursor-pointer rounded-control bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
     >
       {t('history.restore')}
     </button>
@@ -76,7 +76,7 @@ export function VersionHistory({
             type="button"
             onClick={() => onOpenChange(false)}
             title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-foreground pr-4 pl-3 text-subhead font-semibold text-inverse"
+            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-foreground pr-4 pl-3 text-sm font-semibold text-inverse"
           >
             <X aria-hidden className="size-4.5" strokeWidth={2} />
             {laptop ? t('history.close') : t('history.title')}
@@ -123,9 +123,9 @@ export function VersionHistory({
                     )}
                   >
                     <span className="flex items-baseline gap-2">
-                      <span className="flex-1 text-subhead font-semibold">{said(moment.at)}</span>
+                      <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
                       {place === 0 ? (
-                        <span className="text-footnote text-muted-foreground">
+                        <span className="text-sm text-muted-foreground">
                           {t('history.current')}
                         </span>
                       ) : null}
@@ -134,7 +134,7 @@ export function VersionHistory({
                       {changes(moment).map((change) => (
                         <span
                           key={change}
-                          className="flex h-6 items-center rounded-control bg-muted px-2 text-footnote tabular-nums"
+                          className="flex h-6 items-center rounded-control bg-muted px-2 text-sm tabular-nums"
                         >
                           {change}
                         </span>

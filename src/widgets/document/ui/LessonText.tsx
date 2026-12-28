@@ -16,7 +16,7 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
       <PopoverTrigger
         nativeButton={false}
         render={
-          <span className="cursor-help rounded-inner underline decoration-link/60 decoration-dotted decoration-2 underline-offset-4 transition-colors duration-quick hover:bg-info-soft data-popup-open:bg-info-soft" />
+          <span className="cursor-help rounded-inner underline decoration-link/60 decoration-dotted decoration-2 underline-offset-4 transition-colors duration-quick hover:bg-tint-sky data-popup-open:bg-tint-sky" />
         }
       >
         {words}
@@ -30,7 +30,7 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
         <Link
           to="/glossary"
           hash={entry.id}
-          className="-mx-2 -mb-2 flex min-h-11 items-center gap-1 self-start rounded-control px-2 text-subhead font-semibold text-link"
+          className="-mx-2 -mb-2 flex min-h-11 items-center gap-1 self-start rounded-control px-2 text-sm font-semibold text-link"
         >
           {t('glossary.title')}
           <ArrowUpRight aria-hidden className="size-4" />

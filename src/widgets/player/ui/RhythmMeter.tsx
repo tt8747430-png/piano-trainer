@@ -66,7 +66,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
         <path
           d={arc(-SWING_DEG, SWING_DEG)}
           fill="none"
-          stroke="var(--hairline)"
+          stroke="var(--border)"
           strokeWidth={10}
           strokeLinecap="round"
         />
@@ -153,12 +153,12 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
         {last && offsetMs !== null ? (
           <>
             <span style={{ color: WORD[last.verdict] }}>{t(`rhythm.verdict.${last.verdict}`)}</span>
-            <span className="text-subhead text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               {signedMs(offsetMs)} {t('rhythm.ms')}
             </span>
           </>
         ) : (
-          <span className="pb-1 text-center text-subhead font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 landscape-phone:text-footnote short-window:text-footnote landscape-phone:leading-tight short-window:leading-tight">
+          <span className="pb-1 text-center text-sm font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 landscape-phone:text-sm short-window:text-sm landscape-phone:leading-tight short-window:leading-tight">
             {t('rhythm.ready')}
           </span>
         )}

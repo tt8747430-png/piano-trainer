@@ -221,7 +221,7 @@ export function AudioPanel({
               onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
             />
             <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
-              <div aria-hidden className="text-subhead">
+              <div aria-hidden className="text-sm">
                 {t('audio.live.points')}
               </div>
               <Choice
@@ -241,7 +241,7 @@ export function AudioPanel({
               onCheckedChange={(multiples) => live.setOptions({ ...live.options, multiples })}
             />
             <div className="px-3 pt-2 pb-1">
-              <div aria-hidden className="text-subhead">
+              <div aria-hidden className="text-sm">
                 {t('audio.live.sensitivity')}
               </div>
               <Slider
@@ -253,10 +253,10 @@ export function AudioPanel({
                 className="flex min-h-10 items-center gap-3"
               >
                 <SliderLabel className="sr-only">{t('audio.live.sensitivity')}</SliderLabel>
-                <span aria-hidden className="order-first text-footnote text-muted-foreground">
+                <span aria-hidden className="order-first text-sm text-muted-foreground">
                   {t('audio.live.smooth')}
                 </span>
-                <span aria-hidden className="order-1 text-footnote text-muted-foreground">
+                <span aria-hidden className="order-1 text-sm text-muted-foreground">
                   {t('audio.live.follow')}
                 </span>
               </Slider>

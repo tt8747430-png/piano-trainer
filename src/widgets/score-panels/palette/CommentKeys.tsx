@@ -143,12 +143,12 @@ export function CommentKeys() {
                 }}
                 className="flex w-full flex-col items-start gap-0.5 rounded-control px-3 py-2 text-left hover:bg-muted aria-pressed:bg-muted"
               >
-                <span className="text-footnote text-muted-foreground">
+                <span className="text-sm text-muted-foreground">
                   {where(comment)}
                   {comment.replies.length > 0 &&
                     ` · ${t('comments.replies', { count: comment.replies.length })}`}
                 </span>
-                <span className="line-clamp-2 text-subhead">{comment.text}</span>
+                <span className="line-clamp-2 text-sm">{comment.text}</span>
               </button>
             </li>
           ))}

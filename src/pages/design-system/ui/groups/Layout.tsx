@@ -31,14 +31,14 @@ export function Layout() {
           {SPACES.map(({ px, step }) => (
             <li
               key={px}
-              className="grid grid-cols-[6rem_3rem_minmax(0,1fr)] items-center gap-4 border-b border-hairline py-3"
+              className="grid grid-cols-[6rem_3rem_minmax(0,1fr)] items-center gap-4 border-b border-border py-3"
             >
-              <span className="flex justify-between font-mono text-footnote tabular-nums">
+              <span className="flex justify-between font-mono text-sm tabular-nums">
                 <span className="font-semibold">{px}</span>
                 <span className="text-muted-foreground">{`gap-${step}`}</span>
               </span>
               <span aria-hidden className="h-6 bg-primary" style={{ width: px }} />
-              <span className="text-subhead">{t(`layout.use.${px}`)}</span>
+              <span className="text-sm">{t(`layout.use.${px}`)}</span>
             </li>
           ))}
         </ul>
@@ -72,12 +72,12 @@ export function Layout() {
             <li key={target} className="flex max-w-72 items-center gap-4">
               <span
                 aria-hidden
-                className="grid shrink-0 place-items-center rounded-control border-2 border-chosen-edge bg-chosen font-mono text-footnote text-chosen-foreground"
+                className="grid shrink-0 place-items-center rounded-control border-2 border-chosen-edge bg-chosen font-mono text-sm text-chosen-foreground"
                 style={{ width: px, height: px }}
               >
                 {px}
               </span>
-              <span className="text-subhead">{t(`layout.targets.${target}`)}</span>
+              <span className="text-sm">{t(`layout.targets.${target}`)}</span>
             </li>
           ))}
         </ul>

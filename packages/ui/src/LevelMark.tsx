@@ -16,7 +16,7 @@ export function LevelMark({ rank, label }: { rank: 1 | 2 | 3 | 4; label: string 
           className={cn(
             'w-1 rounded-full',
             height,
-            pip <= rank ? 'bg-muted-foreground' : 'bg-hairline',
+            pip <= rank ? 'bg-muted-foreground' : 'bg-border',
           )}
         />
       ))}

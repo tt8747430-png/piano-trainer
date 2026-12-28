@@ -96,15 +96,15 @@ export function SongPlace({
               className={cn(
                 'h-3.5 min-w-0 flex-1 rounded-inner',
                 goesOn && bar === Math.max(play.at, first)
-                  ? 'bg-card shadow-[inset_0_0_0_2px_var(--color-practice)]'
+                  ? 'bg-card shadow-[inset_0_0_0_2px_var(--color-tint-orange-solid)]'
                   : played.has(bar)
-                    ? 'bg-practice'
+                    ? 'bg-tint-orange-solid'
                     : 'bg-muted',
               )}
             />
           ))}
         </div>
-        <p className="flex justify-between gap-2 text-footnote text-muted-foreground tabular-nums">
+        <p className="flex justify-between gap-2 text-sm text-muted-foreground tabular-nums">
           <span>{t('place.first')}</span>
           <span className="truncate">
             {[

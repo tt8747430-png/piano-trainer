@@ -8,7 +8,12 @@ import { Button } from '@piano/ui/primitives/button'
 
 const GROUP = 4
 
-const SLIP_PAINT = ['bg-mistakes-0', 'bg-mistakes-1', 'bg-mistakes-2', 'bg-mistakes-3'] as const
+const SLIP_PAINT = [
+  'bg-muted-strong',
+  'bg-destructive/30',
+  'bg-destructive/60',
+  'bg-destructive',
+] as const
 
 interface PassDone {
   readonly score: number
@@ -81,7 +86,7 @@ export function PlayedThrough({
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-place leading-tight font-bold tracking-figures tabular-nums">
+              <span className="text-3xl leading-tight font-bold tracking-figures tabular-nums">
                 {t('done.percent', { score: pass.score })}
               </span>
               <span className="text-sm text-foreground/80">{t('done.scoreLabel')}</span>
@@ -90,7 +95,7 @@ export function PlayedThrough({
               ) : null}
             </div>
             <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-place leading-tight font-bold tracking-figures tabular-nums">
+              <span className="text-3xl leading-tight font-bold tracking-figures tabular-nums">
                 {tempo}
               </span>
               <span className="text-sm text-foreground/80">
@@ -129,7 +134,7 @@ export function PlayedThrough({
                     'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
                     ringed
                       ? 'bg-chosen ring-2 ring-chosen-edge'
-                      : 'bg-card ring-1 ring-hairline hover:bg-muted',
+                      : 'bg-card ring-1 ring-border hover:bg-muted',
                   )}
                 >
                   <span className="text-sm font-semibold tabular-nums">{label}</span>

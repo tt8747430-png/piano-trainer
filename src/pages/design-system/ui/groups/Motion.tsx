@@ -32,7 +32,7 @@ export function Motion() {
               className="grid gap-x-8 gap-y-3 border-b border-border py-4 md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
             >
               <span className="flex flex-col gap-1">
-                <span className="flex gap-3 font-mono text-footnote">
+                <span className="flex gap-3 font-mono text-sm">
                   <span className="font-semibold">{name}</span>
                   <span className="text-muted-foreground">{tokens.theme[name]}</span>
                 </span>
@@ -70,8 +70,8 @@ export function Motion() {
             />
           </svg>
           <div className="flex max-w-prose flex-col gap-2">
-            <p className="font-mono text-footnote font-semibold">{CURVE_NAME}</p>
-            <p className="font-mono text-footnote text-muted-foreground">{CURVE}</p>
+            <p className="font-mono text-sm font-semibold">{CURVE_NAME}</p>
+            <p className="font-mono text-sm text-muted-foreground">{CURVE}</p>
             <p>{t('motion.curveNote')}</p>
           </div>
         </div>

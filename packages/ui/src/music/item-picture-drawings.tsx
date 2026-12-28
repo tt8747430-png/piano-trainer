@@ -39,10 +39,7 @@ export function PagesDrawing() {
 export function NotesDrawing({ steps }: { steps: readonly number[] }) {
   const gap = steps.length > 1 ? 24 / (steps.length - 1) : 0
   return (
-    <svg
-      viewBox="0 0 44 44"
-      className="size-full rounded-[inherit] bg-(--print-paper) text-(--print-ink) picture-edge"
-    >
+    <svg viewBox="0 0 44 44" className="size-full rounded-[inherit] bg-paper text-ink picture-edge">
       {STAFF_LINES.map((y) => (
         <path key={y} d={`M5 ${y}H39`} stroke="currentColor" strokeWidth={0.7} opacity={0.55} />
       ))}

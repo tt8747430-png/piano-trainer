@@ -1,14 +1,15 @@
 import { Repeat } from 'lucide-react'
 import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Button } from '../Button'
 import { cn } from '../lib/cn'
 import { keyHint, type Combo } from '../lib/shortcuts/combo'
 import { useShortcutsPlatform } from '../lib/shortcuts/use-shortcuts'
+import { PlayButton } from '../PlayButton'
 import { Toolbar } from '../Toolbar'
 import { MetronomeIcon } from './icons/MetronomeIcon'
 import { PlayerBarFormContext } from './player-bar-form'
-import { PlayerBarControl } from './PlayerBarButton'
-import { GoToStartGlyph, PlayGlyph } from './transport-glyphs'
+import { GoToStartGlyph } from './transport-glyphs'
 
 export interface TransportKeys {
   readonly start?: Combo
@@ -30,13 +31,8 @@ export interface TransportPlayback {
 }
 
 const FORMS = {
-  laptop: { row: 'shrink-0 gap-2', tone: 'solid', small: 'size-4.5', play: 'size-5' },
-  phone: {
-    row: 'h-11.5 min-w-0 rounded-control px-px line-in',
-    tone: 'plain',
-    small: 'size-5.5',
-    play: 'size-6',
-  },
+  laptop: { row: 'shrink-0 gap-2', small: 'size-4.5' },
+  phone: { row: 'h-11.5 min-w-0 rounded-control px-px line-in', small: 'size-5.5' },
 } as const
 
 export function PlayerTransport({
@@ -68,46 +64,37 @@ export function PlayerTransport({
     combo ? keyHint(label, combo, mac) : label
   return (
     <Toolbar label={t('transport')} className={cn('flex items-center', form.row)}>
-      <PlayerBarControl
+      <Button
         label={t('goToStart')}
-        tip={tip(t('goToStart'), keys.start)}
-        tone={form.tone}
+        title={tip(t('goToStart'), keys.start)}
+        icon={<GoToStartGlyph className={form.small} />}
         disabled={!canPlay}
         onClick={onStart}
-      >
-        <GoToStartGlyph className={form.small} />
-      </PlayerBarControl>
-      <PlayerBarControl
+      />
+      <PlayButton
         label={playLabel}
-        tip={tip(playLabel, keys.play)}
-        tone="play"
+        title={tip(playing ? t(resumes ? 'pause' : 'stop') : playLabel, keys.play)}
+        playing={playing}
+        resumes={resumes}
         disabled={!canPlay}
-        onClick={onPlay}
-      >
-        <PlayGlyph playing={playing} resumes={resumes} className={form.play} />
-      </PlayerBarControl>
+        onPlay={onPlay}
+      />
       {metronome ? (
-        <PlayerBarControl
+        <Button
           label={metronome.label}
-          tone={form.tone}
-          on={metronome.on}
-          aria-pressed={metronome.on}
+          icon={<MetronomeIcon className={form.small} />}
+          pressed={metronome.on}
           onClick={metronome.onToggle}
-        >
-          <MetronomeIcon aria-hidden className={form.small} />
-        </PlayerBarControl>
+        />
       ) : null}
-      <PlayerBarControl
+      <Button
         label={loopLabel}
-        tip={tip(loopLabel, keys.loop)}
-        tone={form.tone}
-        on={loop}
-        aria-pressed={loop}
+        title={tip(loopLabel, keys.loop)}
+        icon={Repeat}
+        pressed={loop}
         disabled={!canPlay}
         onClick={onLoop}
-      >
-        <Repeat aria-hidden className={form.small} strokeWidth={2} />
-      </PlayerBarControl>
+      />
       {options}
       {children}
     </Toolbar>

@@ -62,7 +62,7 @@ const THEME = EditorView.theme({
   '&': { height: '100%', color: 'var(--color-foreground)', backgroundColor: 'transparent' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': {
-    fontFamily: "var(--font-mono)",
+    fontFamily: 'var(--font-mono)',
     fontSize: '0.875rem',
     lineHeight: '1.375rem',
   },
@@ -89,12 +89,12 @@ const THEME = EditorView.theme({
     border: 'none',
     borderRadius: '0.75rem',
     backgroundColor: 'var(--color-popover)',
-    color: 'var(--color-popover-foreground)',
+    color: 'var(--color-foreground)',
     boxShadow: '0 0 0 1px var(--color-border), 0 6px 14px -4px rgb(0 0 0 / 0.14)',
     overflow: 'hidden',
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
-    fontFamily: "var(--font-mono)",
+    fontFamily: 'var(--font-mono)',
     maxHeight: '15rem',
     padding: '0.25rem',
   },

@@ -286,7 +286,7 @@ function StepperKey({
       label={label}
       pressed={pressed}
       face={
-        <span className="font-score text-subhead leading-none font-semibold tabular-nums">
+        <span className="font-score text-sm leading-none font-semibold tabular-nums">
           {format(value)}
         </span>
       }

@@ -14,10 +14,10 @@ function LevelRing({ n, share }: { n: number; share: number }) {
       aria-hidden
       className="grid size-11 shrink-0 place-items-center rounded-control large-text:hidden"
       style={{
-        background: `conic-gradient(var(--color-success) ${Math.round(share * 100)}%, var(--color-hairline) 0)`,
+        background: `conic-gradient(var(--color-success) ${Math.round(share * 100)}%, var(--color-border) 0)`,
       }}
     >
-      <span className="grid size-9 place-items-center rounded-control bg-card text-subhead font-bold tabular-nums">
+      <span className="grid size-9 place-items-center rounded-control bg-card text-sm font-bold tabular-nums">
         {n}
       </span>
     </span>

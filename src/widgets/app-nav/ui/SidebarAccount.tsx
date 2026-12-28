@@ -14,7 +14,7 @@ import {
 } from '@piano/ui/primitives/dropdown-menu'
 import { Tipped } from './Tipped'
 
-const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 px-4 text-subhead'
+const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 px-4 text-sm'
 const ICON = 'size-4 text-foreground'
 
 const ACCOUNT_PLACES: readonly AppPlace[] = ['/profile', '/account', '/admin', '/legal']
@@ -58,9 +58,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
       <Avatar name={name} picture={picture} size="icon" />
       {collapsed ? null : (
         <>
-          <span className="min-w-0 flex-1 truncate text-left text-subhead font-semibold">
-            {name}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-left text-sm font-semibold">{name}</span>
           <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </>
       )}
@@ -71,9 +69,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
       <DropdownMenu>
         {collapsed ? <Tipped label={name}>{trigger}</Tipped> : trigger}
         <DropdownMenuContent side="top" align="start" className="w-54">
-          <div className="truncate px-4 py-2.5 text-footnote text-muted-foreground">
-            {account.email}
-          </div>
+          <div className="truncate px-4 py-2.5 text-sm text-muted-foreground">{account.email}</div>
           <DropdownMenuItem className={ITEM} render={<Link to="/profile" state={OPEN_PLAINLY} />}>
             <UserRound aria-hidden className={ICON} />
             {t('nav.profile')}

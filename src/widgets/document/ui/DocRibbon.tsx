@@ -139,7 +139,7 @@ export function DocRibbon({
             value={each}
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'relative h-9 rounded-inner px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-quick hover:text-foreground aria-selected:text-foreground pointer-coarse:h-11',
+              'relative h-9 rounded-inner px-4 text-sm font-semibold text-muted-foreground transition-colors duration-quick hover:text-foreground aria-selected:text-foreground pointer-coarse:h-11',
               'after:absolute after:inset-x-4 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 aria-selected:after:opacity-100',
             )}
           >

@@ -41,7 +41,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-10 min-w-10 rounded-control px-1.5 font-score text-subhead leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-10 min-w-10 rounded-control px-1.5 font-score text-sm leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
@@ -90,7 +90,7 @@ export function ChordBuilder({
     >
       <Tabs.List
         aria-label={t('chord.builder')}
-        className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
+        className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--border)]"
       >
         {TABS.map((each) => (
           <Tabs.Tab
@@ -196,7 +196,7 @@ export function ChordBuilder({
           </div>
         )}
       </TabPanel>
-      <div className="mt-1 flex justify-end border-t border-hairline px-0.5 pt-1">
+      <div className="mt-1 flex justify-end border-t border-border px-0.5 pt-1">
         <button
           type="button"
           onPointerDown={(event) => event.preventDefault()}

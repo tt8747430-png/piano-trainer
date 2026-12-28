@@ -19,7 +19,7 @@ export function SearchTrigger({
       >
         <Search aria-hidden className="size-4" />
         <span className="flex-1 text-start">{label}</span>
-        {keys ? <kbd className="font-sans text-footnote">{keys}</kbd> : null}
+        {keys ? <kbd className="font-sans text-sm">{keys}</kbd> : null}
       </button>
       <div className="lg:hidden">
         <IconButton label={label} icon={Search} variant="ghost" onClick={onClick} />

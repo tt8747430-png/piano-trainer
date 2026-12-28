@@ -8,6 +8,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { ButtonPlaceContext } from '../button-place'
 import { closestOf, elementsIn } from '../lib/elements'
 import { dataHook } from '../lib/data-hook'
 
@@ -17,7 +18,11 @@ const ITEM_HOOK = dataHook('toolbar-item')
 const ON_HOOK = dataHook('toolbar-on')
 
 function OutsideToolbar({ children }: { children: ReactNode }) {
-  return <InToolbar value={false}>{children}</InToolbar>
+  return (
+    <InToolbar value={false}>
+      <ButtonPlaceContext value="page">{children}</ButtonPlaceContext>
+    </InToolbar>
+  )
 }
 
 interface ItemProps {
@@ -39,7 +44,7 @@ function ToolbarItem({ link = false, children }: { link?: boolean; children: Rea
     ...ON_HOOK.when(isOn(props['aria-pressed']) || isOn(props['aria-current'])),
   }
   return (
-    <OutsideToolbar>
+    <InToolbar value={false}>
       {link ? (
         <ToolbarPrimitive.Link render={children} {...marks} />
       ) : (
@@ -51,7 +56,7 @@ function ToolbarItem({ link = false, children }: { link?: boolean; children: Rea
           {...marks}
         />
       )}
-    </OutsideToolbar>
+    </InToolbar>
   )
 }
 

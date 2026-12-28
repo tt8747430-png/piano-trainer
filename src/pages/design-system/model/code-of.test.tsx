@@ -69,6 +69,7 @@ it('writes the marked and sounding keys of a keyboard', () => {
         ])
       }
       lit={new Set([midi(60), midi(64)])}
+      onKeyPress={nothing}
     />
   )
   expect(codeOf(element).split('\n\n').at(-1)).toBe(
@@ -80,6 +81,7 @@ it('writes the marked and sounding keys of a keyboard', () => {
       "    [midi(64), { tone: '3rd', label: 'E' }],",
       '  ])}',
       '  lit={new Set([60, 64].map(midi))}',
+      '  onKeyPress={() => {}}',
       '/>',
     ].join('\n'),
   )

@@ -8,7 +8,7 @@ export function HandSwatch({ hand }: { hand: Hand }) {
     <span
       aria-hidden
       className={cn(
-        'inline-block size-2.5 shrink-0 rounded-key',
+        'inline-block size-2.5 shrink-0 rounded-inner',
         hand === 'rh' ? 'bg-hand-rh' : 'border-2 border-hand-lh bg-hand-lh-wash',
       )}
     />

@@ -104,7 +104,7 @@ export function SlashMenu({
       role="listbox"
       id={id}
       aria-label={t('edit.doc.slash')}
-      className="absolute z-40 flex max-h-80 w-72 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-control border border-hairline bg-popover p-1.5 text-popover-foreground elevation-menu"
+      className="absolute z-40 flex max-h-80 w-72 flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-control border border-border bg-popover p-1.5 text-foreground elevation-menu"
       style={{ top: caret.bottom - box.top + 6, left: Math.max(0, caret.left - box.left) }}
     >
       {actions.length === 0 ? (

@@ -39,7 +39,7 @@ export function WeekCard() {
       fold="week"
       title={t('profile.week.title')}
       aside={
-        <span className="text-subhead text-muted-foreground tabular-nums">
+        <span className="text-sm text-muted-foreground tabular-nums">
           {t('profile.week.summary', { time: time(total), days: played })}
         </span>
       }
@@ -92,10 +92,10 @@ export function WeekCard() {
                       'w-full rounded-t-[2px]',
                       day.minutes > 0
                         ? day.day === today
-                          ? 'bg-practice'
-                          : 'bg-practice-soft'
+                          ? 'bg-tint-orange-solid'
+                          : 'bg-tint-orange-solid/50'
                         : day.practised
-                          ? 'h-1 bg-practice-soft'
+                          ? 'h-1 bg-tint-orange-solid/50'
                           : 'h-0.5 bg-muted',
                     )}
                     style={
