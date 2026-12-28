@@ -241,6 +241,13 @@ export function EngravedScore({
       : { height: scoreHeight(score, drawn, gap) * scale, width: fill }
   return (
     <div className="relative isolate" style={size}>
+      {engraving.status === 'ready' ? (
+        <>
+          {marks ? <ScoreMarks marks={marks(engraving.layout)} /> : null}
+          {playhead ? <Playhead layout={engraving.layout} {...playhead} /> : null}
+          {children?.(engraving.layout)}
+        </>
+      ) : null}
       <div
         ref={host}
         {...SLOT_HOOK.on('score')}
@@ -248,7 +255,7 @@ export function EngravedScore({
         data-translated={look.translatedVerses.join(' ') || undefined}
         aria-hidden
         style={text}
-        className="pointer-events-none relative z-10 cursor-default"
+        className="pointer-events-none relative cursor-default"
       />
       {engraving.status === 'ready' ? <CrispLines host={host} drawn={engraving} /> : null}
       {engraving.status === 'loading' ? (
@@ -266,13 +273,6 @@ export function EngravedScore({
         <p className="absolute inset-0 flex items-center text-muted-foreground">
           {t('sheet.error')}
         </p>
-      ) : null}
-      {engraving.status === 'ready' ? (
-        <>
-          {marks ? <ScoreMarks marks={marks(engraving.layout)} /> : null}
-          {playhead ? <Playhead layout={engraving.layout} {...playhead} /> : null}
-          {children?.(engraving.layout)}
-        </>
       ) : null}
     </div>
   )

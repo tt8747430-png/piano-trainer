@@ -814,6 +814,10 @@
       "title": "Hands",
       "use": "Right, left, and both on one staff. The wash fills a key."
     },
+    "pitches": {
+      "title": "Note colours",
+      "use": "One colour for each of the twelve notes, from C to B, when the score shows notes in colour."
+    },
     "voices": {
       "title": "Voices",
       "use": "The four voices of a staff in the editor."

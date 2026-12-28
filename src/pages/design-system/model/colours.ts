@@ -79,6 +79,7 @@ const JOBS = {
   chordTones: /^role-/,
   hands: /^hand-/,
   voices: /^voice-/,
+  pitches: /^pitch-/,
   keys: /^key-/,
 } as const
 
