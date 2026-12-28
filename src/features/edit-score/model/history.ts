@@ -1,6 +1,6 @@
 import { placed } from './caret-moves'
 import type { Midi, Tick } from '@piano/music'
-import { type Draft, type Layer, barAt } from '@/entities/piece'
+import { type Draft, type Layer } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt } from './notes'
 import type { CommandId } from './commands'
@@ -101,21 +101,6 @@ export interface UndoStep extends DraftChanges {
   readonly command: CommandId | null
 }
 
-function markedBars(before: Draft, after: Draft): number[] {
-  const layers = (draft: Draft) => [
-    draft.hands.rh,
-    draft.hands.lh,
-    ...draft.staves.map((s) => s.notes),
-  ]
-  const was = layers(before)
-  const ticks = new Set<Tick>()
-  layers(after).forEach((notes, place) => {
-    const old = new Set((was[place] ?? []).map((n) => JSON.stringify(n)))
-    for (const n of notes) if (!old.has(JSON.stringify(n))) ticks.add(n.startTick)
-  })
-  return [...new Set([...ticks].map((tick) => barAt(after, tick).index))].sort((a, b) => a - b)
-}
-
 export function undoSteps(
   state: Pick<EditorState, 'past' | 'draft' | 'command'>,
   most: number,
@@ -126,10 +111,11 @@ export function undoSteps(
     .map((snapshot, index, shown) => {
       const at = past.length - shown.length + index
       const next = past[at + 1] ?? state
-      const after = next.draft
-      const changes = draftChanges(snapshot.draft, after)
-      const bars = changes.bars.length > 0 ? changes.bars : markedBars(snapshot.draft, after)
-      return { ...changes, bars, steps: past.length - at, command: next.command }
+      return {
+        ...draftChanges(snapshot.draft, next.draft),
+        steps: past.length - at,
+        command: next.command,
+      }
     })
     .reverse()
 }

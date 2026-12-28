@@ -541,7 +541,7 @@
     "added_other": "+{{count}} notes",
     "removed_one": "−{{count}} note",
     "removed_other": "−{{count}} notes",
-    "changed": "Chords changed",
+    "changed": "Edited",
     "created": "Created",
     "restored": "Restored {{when}}",
     "said": "Restored the version of {{when}}"

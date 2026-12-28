@@ -563,7 +563,7 @@
     "removed_few": "−{{count}} ноты",
     "removed_many": "−{{count}} нот",
     "removed_other": "−{{count}} ноты",
-    "changed": "Изменены аккорды",
+    "changed": "Изменено",
     "created": "Создана",
     "restored": "Восстановлена версия от {{when}}",
     "said": "Восстановлена версия от {{when}}"

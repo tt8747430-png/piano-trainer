@@ -1,4 +1,5 @@
 import {
+  HAND_IDS,
   MOMENT_SPAN_MS,
   withMoment,
   type HistoryStore,
@@ -7,6 +8,7 @@ import {
   type Draft,
   type DraftNote,
 } from '@/entities/piece'
+import { isRecord, sameValue } from '@/shared/lib'
 import type { Tick } from '@piano/music'
 
 export interface DraftChanges {
@@ -49,33 +51,53 @@ function noteWords(draft: Draft): Map<string, Tick> {
   return words
 }
 
-const chordWords = (draft: Draft): string[] =>
-  draft.sections.flatMap((section) =>
-    section.systems.flatMap((system) => system.map((bar) => JSON.stringify(bar.chords))),
-  )
+const inKeyOrder = (_: string, value: unknown): unknown =>
+  isRecord(value)
+    ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+    : value
+
+const wordOf = (value: object): string => JSON.stringify(value, inKeyOrder)
+
+function placedWords(draft: Draft): Map<string, Tick> {
+  const words = new Map<string, Tick>()
+  const add = (place: string, each: object, tick: Tick) =>
+    words.set(`${place} ${wordOf(each)}`, tick)
+  draft.staves.forEach((staff, at) => {
+    for (const note of staff.notes) add(`s${at}`, note, note.startTick)
+  })
+  for (const hand of HAND_IDS) {
+    for (const note of draft.hands[hand]) add(hand, note, note.startTick)
+    for (const note of draft.ossia?.[hand] ?? []) add(`ossia ${hand}`, note, note.startTick)
+  }
+  for (const span of draft.spans) add('span', span, span.from)
+  for (const rest of draft.rests) add('rest', rest, rest.startTick)
+  for (const event of draft.pedal) add('pedal', event, event.tick)
+  return words
+}
+
+const barWords = (draft: Draft): string[] =>
+  draft.sections.flatMap((section) => section.systems.flat().map(wordOf))
+
+const missingFrom = <Value>(
+  words: ReadonlyMap<string, Value>,
+  other: ReadonlyMap<string, Value>,
+): Value[] => [...words].flatMap(([word, value]) => (other.has(word) ? [] : [value]))
 
 export function draftChanges(before: Draft, after: Draft): DraftChanges {
-  const was = noteWords(before)
-  const now = noteWords(after)
+  const [was, now] = [noteWords(before), noteWords(after)]
+  const [placedWas, placedNow] = [placedWords(before), placedWords(after)]
   const starts = barStarts(after)
-  const bars = new Set<number>()
-  let added = 0
-  let removed = 0
-  for (const [word, tick] of now)
-    if (!was.has(word)) {
-      added += 1
-      bars.add(barOf(starts, tick))
-    }
-  for (const [word, tick] of was)
-    if (!now.has(word)) {
-      removed += 1
-      bars.add(barOf(starts, tick))
-    }
-  const chordsWere = chordWords(before)
-  chordWords(after).forEach((chords, bar) => {
-    if (chords !== chordsWere[bar]) bars.add(bar)
+  const ticks = [...missingFrom(placedNow, placedWas), ...missingFrom(placedWas, placedNow)]
+  const bars = new Set(ticks.map((tick) => barOf(starts, tick)))
+  const barsWere = barWords(before)
+  barWords(after).forEach((bar, at) => {
+    if (bar !== barsWere[at]) bars.add(at)
   })
-  return { added, removed, bars: [...bars].sort((a, b) => a - b) }
+  return {
+    added: missingFrom(now, was).length,
+    removed: missingFrom(was, now).length,
+    bars: [...bars].sort((a, b) => a - b),
+  }
 }
 
 export function recordMoment(
@@ -89,18 +111,20 @@ export function recordMoment(
     const made = state.moments[key] ?? [
       { at, music: opened, added: 0, removed: 0, bars: [], created: true as const },
     ]
-    const [newest, before] = made
+    const [newest, older] = made
     const joins =
       newest !== undefined &&
       !newest.created &&
       newest.restored === undefined &&
       at - newest.at < MOMENT_SPAN_MS
-    const base = (joins ? before : newest)?.music ?? opened
-    const changes = draftChanges(readDraft(base), readDraft(music))
-    const none = changes.added === 0 && changes.removed === 0 && changes.bars.length === 0
-    if (none && !joins) return { moments: { ...state.moments, [key]: made } }
+    const base = (joins ? older : newest)?.music ?? opened
+    const [before, after] = [readDraft(base), readDraft(music)]
+    if (!joins && sameValue(before, after)) return { moments: { ...state.moments, [key]: made } }
     return {
-      moments: { ...state.moments, [key]: withMoment(made, { at, music, ...changes }) },
+      moments: {
+        ...state.moments,
+        [key]: withMoment(made, { at, music, ...draftChanges(before, after) }),
+      },
     }
   })
 }
