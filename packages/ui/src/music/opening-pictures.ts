@@ -14,7 +14,10 @@ export const EMPTY_STAFF = notate({
   piano: false,
 })
 
-const device = keptPictures('caches' in globalThis ? caches : undefined, import.meta.url)
+const device = keptPictures(
+  import.meta.env.PROD && 'caches' in globalThis ? caches : undefined,
+  import.meta.url,
+)
 
 const facts = new WeakMap<Score, Map<string, string>>()
 const addresses = new Map<string, string>()
