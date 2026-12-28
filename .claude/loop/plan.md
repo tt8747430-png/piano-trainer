@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-class-overrides] Looks forced through className
-- Reached: unused exports and options done; listing className looks
+- Item: [ds-signed-in] Look at the real site signed in
+- Reached: button looks committed; owner signed in, checking the real site
 - Checklist: Shared components keep their own look
-- Steps: List the looks screens force (0%); Make options or drop them (0%); Try them in real Chrome (0%); Commit and push (0%)
+- Steps: List the looks screens force (100%); Make options or drop them (100%); Try them in real Chrome (100%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-class-overrides] Sizes, colours and corners that screens put on shared components through `className`: the common ones become options, the rest take the plain look
+- [ ] [ds-signed-in] The design system site and the parts never seen on screen, looked at signed in as the admin
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
