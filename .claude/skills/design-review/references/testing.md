@@ -60,8 +60,7 @@ as the installed app: the status bar and the home indicator are emulated as safe
   dialog), which keep no backdrop; a toast, passing, is not `COVERED`'s layer either;
 - a target under 44px on a touch screen (`SMALL`), measured to its reach (an ⓘ drawn 20px reaches 44px by its `::before`);
 - a layer a step opened (a menu, the + dial, a sheet) is the step's own, never `COVERED`'s: every floating layer on the
-  screen before the first act is marked with its size and parts, and only those still unchanged are checked (the +
-  dial opens inside the tab bar's fixed layer, which keeps its size but gains the menu);
+  screen before the first act is marked with its size and parts, and only those still unchanged are checked;
 - a page wider than its screen, or a page error;
 - a focus ring cut by a scroller, a clip or the window (`CUT ring of …`, with what cut it and by how many pixels): after
   its acts and its shots, each step presses Tab `TABS` times (40 by default; `TABS=0` skips it) and measures the ring of
@@ -121,7 +120,7 @@ pedalled score. So a pass includes:
 - **Every sheet, menu and dialog opened,** over a scrolled page: a backdrop that stops short leaves a band bare.
 - **Real content:** the longest title, an imported score with pedal marks and many staves (Fantaisie-Impromptu,
   `piano-data/example-data/scores/pieces/chopin-fantaisie-impromptu`), a folder of many songs, signed in (the save mark beside Done).
-- **The score engraved,** then the floating pills and transport checked against its title and staves.
+- **The score engraved,** then the transport checked against its title and staves.
 - **After playing:** play a few bars and stop; nothing stays lit or held.
 
 ## What to drive by hand
@@ -140,8 +139,8 @@ Use Playwright's `page` (real Chrome) for what a still image hides:
 
 - Nothing clipped, cut, overflowing or badly wrapped at any size; titles take two lines before an ellipsis.
 - Nothing hangs under the bar; nothing square pokes out of a rounded card.
-- One honey control; one place current; one way to each action.
-- Floating things reserve no space and keep their gap above the home indicator.
+- One blue main action; one place current; one way to each action.
+- The docked bar keeps above the home indicator.
 - Targets 44px; contrast 4.5:1 (3:1 for large text and control lines), both themes.
 - Every word a musician's term.
 - Controls hold their place. No flash of the other layout.

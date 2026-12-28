@@ -466,9 +466,11 @@ async function analyse(page, scr, phone) {
     const run = g.matches('[role=menu], [role=radiogroup]') ? Math.max(0, ...[...g.querySelectorAll(`[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=radio], ${SPLIT}`)].filter((e) => e.closest('[role=menu], [role=radiogroup]') === g && (e.matches(SPLIT) || vis(e))).reduce((runs, e) => (e.matches(SPLIT) ? [...runs, 0] : [...runs.slice(0, -1), (runs.at(-1) ?? 0) + 1]), [0])) : n
     if (run > 7 && !g.matches('nav')) notes.push(`Hick: “${(g.getAttribute('aria-label') || g.tagName).slice(0, 24)}” offers ${n} choices at once: group them, or fold the rare ones`)
   }
-  const honey = (c) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.6 && r > 200 && g > 160 && g < 225 && b < 160 && r - b > 70 }
-  const accents = [...document.querySelectorAll('button, a[href]')].filter((el) => vis(el) && (!MODAL || MODAL.contains(el)) && honey(getComputedStyle(el).backgroundColor) && R(el).width * R(el).height > 1200 && R(el).top >= scr.y && R(el).bottom <= scr.y + scr.h)
-  if (accents.length > 1) problems.push(`Von Restorff: ${accents.length} honey acts on one screen (${accents.slice(0, 3).map((e) => '“' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 16) + '”').join(', ')}): one is the focus, the rest go quiet`)
+  const probe = document.body.appendChild(Object.assign(document.createElement('div'), { style: 'background: var(--primary)' }))
+  const primary = getComputedStyle(probe).backgroundColor
+  probe.remove()
+  const primaries = [...document.querySelectorAll('button, a[href]')].filter((el) => vis(el) && (!MODAL || MODAL.contains(el)) && opaque(primary) && getComputedStyle(el).backgroundColor === primary && R(el).width * R(el).height > 1200 && R(el).top >= scr.y && R(el).bottom <= scr.y + scr.h)
+  if (primaries.length > 1) problems.push(`Von Restorff: ${primaries.length} primary acts on one screen (${primaries.slice(0, 3).map((e) => '“' + (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 16) + '”').join(', ')}): one is the focus, the rest go quiet`)
   const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]) }
   const under = (el) => { for (let e = el; e; e = e.parentElement) { const st = getComputedStyle(e), c = st.backgroundColor; const al = +((c.match(/[\d.]+/g) || [])[3] ?? 1); if (opaque(c) && (al >= 0.99 || (st.backdropFilter && st.backdropFilter !== 'none' && al >= 0.7))) return c } return 'rgb(255, 255, 255)' }
   const faint = []

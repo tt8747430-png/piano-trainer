@@ -18,7 +18,7 @@ seconds. The difference is seven things.
 - One thing the eye goes to first: the biggest, highest-contrast element. Everything else is quieter.
 - Usually fixed by removing, not adding: a second equal button becomes a link, a stat bar goes.
 - On a settings sheet, the one control the learner came for is at the top.
-- Here: one honey control per screen (`piano-ui`). On Chords it is the chord's name over the hands, and Play.
+- Here: one blue main action per screen (`piano-ui`). On Chords it is the chord's name over the hands, and Play.
 
 ### 2. Is every gap on the scale, and does spacing show what belongs together?
 
@@ -30,17 +30,17 @@ seconds. The difference is seven things.
 ### 3. Does hierarchy come from weight and colour, not just size?
 
 - A title is only a little larger than the body, but darker and heavier; secondary text is Soft Ink.
-- Two families (a book serif for names, a sans for reading and acting). Headings slightly tighter.
+- One family, Geist (Geist Mono for code); titles in 600, slightly tighter.
 - Five sizes on one card is the problem. The type's anatomy as numbered checks (12px floor, ink-to-ink gaps, three
   tracking values, four weights, tabular or proportional figures): [laws](laws.md), Type anatomy. An app screen
   rarely needs text larger than 24px outside its one name; a dashboard never.
 
 ### 4. Is the accent used only where it matters?
 
-- Most of the screen is the warm neutrals; the one accent is on the main button, focus and a link.
+- Most of the screen is white or ink neutrals; blue is on the main button, focus and a link, yellow on Play.
 - The paints mean one thing each, by where they appear (chord tones, the hands, the chrome as washes).
-- Semantic colour only where it means something: grass for learned and connected, crimson for wrong and
-  destructive, ochre for a gap. Colour for purpose, never decoration.
+- Semantic colour only where it means something: green for learned and connected, red for wrong and destructive,
+  `warning` for a gap. Colour for purpose, never decoration.
 
 ### 5. Is every piece of content real?
 
@@ -52,7 +52,7 @@ seconds. The difference is seven things.
 ### 6. Do radius, borders, shadows and icons match everywhere?
 
 - One radius per kind of surface; a nested element a little smaller, concentric with its container.
-- Borders 1px and subtle; shadows only on what floats. By Night a card is lighter than the page, its line lower in
+- Borders 1px and subtle; shadows only on menus and windows. By Night a card is lighter than the page, its line lower in
   contrast, a chip's paint dimmed. If a shadow is the first thing you notice, it is too strong.
 - One icon set, one size and stroke, on the text's line; the sizes are `piano-ui`'s.
 
@@ -95,7 +95,7 @@ the answer turns up.
 
 - A checkbox off is a thin border; on, it earns a fill and a check.
 - Values at their default are grey; the one changed from its default is ink (Piano settings › Sound, MIDI keyboard).
-- To make one thing stand out, quiet its surroundings. Here: one honey control.
+- To make one thing stand out, quiet its surroundings. Here: one blue main action.
 
 ### 6. Are there cards inside cards?
 

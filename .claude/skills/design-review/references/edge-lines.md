@@ -61,7 +61,7 @@ Steps are a JSON list: `{"click": selector}`, `{"hover": selector}`, `{"wait": m
 - Fitts: a target under 44 on a phone or 40 on a laptop (its `::before` reach counted); targets 2-7 apart (NOTE): 8
   apart or one joined row, never in between;
 - Hick: more than seven choices at once in one bar, menu, tab row or radio group;
-- Von Restorff: more than one honey act on a screen;
+- Von Restorff: more than one button filled with `--primary` on a screen;
 - contrast: text under 4.5:1 (3:1 when large);
 - similarity: pills, round buttons or rounded controls at near-miss heights (1-6px apart).
 
@@ -92,7 +92,8 @@ Then **look at the shot** (Read the png). The script finds near-misses and off-s
 ## 4. Ask of the shot, in this order
 
 1. **Where does the eye go first?** What the page is for. If a box, band or button wins, quiet it.
-2. **How many focal points?** One honey act per screen; two acts of different weight in one box is two focal points.
+2. **How many focal points?** One blue main action per screen; two acts of different weight in one box is two focal
+   points.
 3. **Is every card earning its box?** A card is a thing you open, among siblings. Remove the box and see whether
    whitespace and a heading already group it.
 4. **Does each box hold its own?** Insets balanced, rows closer to each other than to its edge, one rhythm, heading
@@ -102,7 +103,7 @@ Then **look at the shot** (Read the png). The script finds near-misses and off-s
 7. **Is space balanced?** No column beside an empty band; no full-width coloured strip (a false floor).
 8. **Is every bar full?** The page's name, Back, and the page's own acts.
 9. **Is anything there that a ruling removed?** The area's spec.
-10. **Is every control honest and readable?** Colour never the only sign; two type families; text 4.5:1.
+10. **Is every control honest and readable?** Colour never the only sign; one type family, Geist; text 4.5:1.
 
 Fix every PROBLEM and every "no" in the generator (or the app, for a port), rebuild, and run the lines again until the
 shot is clean. Name the law in the spec's ruling: "a lone card (common region overused, NN/g)", not "looked off".

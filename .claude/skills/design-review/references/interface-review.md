@@ -14,8 +14,8 @@ output format.
 | 1. Accessibility | `impeccable` (audit), `modern-web-guidance` (search "accessible …"), WCAG 2.2 AA | 44 touch / 40 dense laptop row; the installed app's zoom lock (`#standalone-boot`) stands |
 | 2. Layout | [laws](laws.md), [edge-lines](edge-lines.md), [spacing-audit](spacing-audit.md) | the real devices (`SKILL.md`) |
 | 3. Writing | `ux-writing` | a musician's term always wins; no explanation line under an option |
-| 4. Typography | [laws](laws.md), Type anatomy; `piano-ui` | two families, 12px floor |
-| 5. UI polish | `make-interfaces-feel-better`, `emil-design-eng`, `no-ai-design-slop`, read through `piano-ui` | `piano-ui` wins: press, curve, cards by paper and a 1px line |
+| 4. Typography | [laws](laws.md), Type anatomy; `piano-ui` | Geist alone, 12px floor |
+| 5. UI polish | `make-interfaces-feel-better`, `emil-design-eng`, `no-ai-design-slop`, read through `piano-ui` | `piano-ui` wins: press, curve, flat cards with a 1px line |
 
 Foundational failures must not be hidden by polish, hence the order. When two domains cover one issue, file it under
 the one owning the rule and mention the other in **Why**.

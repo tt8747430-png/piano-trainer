@@ -33,7 +33,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
       relevance, and every link between pages (where Back goes, what opens what). No look yet.
    2. **Wireframe:** the structure at the real device sizes, no colour and no words: `design-review`'s `lines.mjs`
       with `WIRE=1` draws a board as grey boxes. Judge one focal point, groups by proximity, edges, the frame shared
-      with sibling pages, what floats. A screen that does not read as boxes will not read in colour.
+      with sibling pages, what is docked. A screen that does not read as boxes will not read in colour.
    3. **Mockup:** the look on that structure: the tokens, real songs and labels, both themes; `design-review` runs on
       it.
    4. **Prototype:** every tap works on the canvas (sheets, menus, states, Undo), then the two passes; only then is
@@ -55,7 +55,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
 **Placement**
 
 - **Every element answers two questions: why is it here, and why is it placed here**. A part with no answer to the first goes; a place with no answer to the second moves beside
-  what it acts on or names (the version capsule beside the song's name, as Flat's bar), never centred, spread or set
+  what it acts on or names (the version control beside the song's name, as Flat's bar), never centred, spread or set
   apart only to fill a bar or balance a row.
 - **Before moving or placing anything, ask why, and check it against the examples**: answer before building: why this place; which screenshot or reference app shows it
   there (the owner's own images first, then `piano-data`, then Mobbin), quoted by file; which guideline agrees. A
@@ -68,11 +68,11 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
 **Actions**
 
 - One way to each action. Adding a direct way removes the old one.
-- A screen's own actions go in its bar. **What creates or adds floats**: the + on a library, and a detail
-  page's one act (Add to my library, Open in my library) as the honey floating action at the bottom right. One
-  floating action per screen (Material 3: "Don't display multiple FABs on a single screen"); any other act sits on what
-  it acts on (Play at the head of the music it plays). Never two acts of different weight in one box in the content.
-  One gear per screen, Edit beside the title.
+- A screen's own actions go in its bar: docked to the bottom edge on a phone, in the page's header on a laptop.
+  **What creates or adds** (the + on a library, a detail page's one act: Add to my library, Open in my library) is
+  there too, as the one blue main action (`primary`; Play is yellow, `play`). One main action per screen; any other act
+  sits on what it acts on (Play at the head of the music it plays). Never two acts of different weight in one box in the
+  content. One gear per screen, Edit beside the title.
 - Creating anything is a New sheet: a name, a few properties, one Create at the foot.
 - In a list of people or things, Add is the list's last row, and a folded list's "Show all n ›" is a quiet link under
   the card, below Add; a row's own acts sit behind its ···; the loss of the whole thing is its own
@@ -81,13 +81,13 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
 - Reorder by dragging a handle, by mouse and held finger, never Move up or Move down.
 - Menu items are short ("Remove"); the menu's label names the thing.
 - **A ··· opens a menu at its button,** on a phone as on a laptop: below the
-  button, or above when the screen ends first. No title, no Done, no Cancel; the loss last, in crimson, after a
+  button, or above when the screen ends first. No title, no Done, no Cancel; the loss last, in red, after a
   hairline; a tap outside closes it. Never a bottom sheet, never a centred dialog, never a menu of one item. What a
   laptop shows centred is only a form (New song, New playlist), a question about a loss that cannot be undone
   (`ConfirmDialog`), or Settings, which on a laptop is a dialog over the page as claude.ai's; a
   phone sheet never becomes a centred dialog on a laptop by itself.
 - **Every list of the learner's things has Select**: the library, a playlist, Archive, Trash, Your lessons. Select in the bar (Cancel while on,
-  the bar's title "n selected"), a checkbox leading each row, the floating glass selection bar at the foot with the
+  the bar's title "n selected"), a checkbox leading each row, the selection bar docked at the foot with the
   acts on what is picked, or on all when nothing is (Apple Photos' Recently Deleted: Recover All, Delete All). A bulk
   act is Select's, never a button of its own in the bar; a row carries no act button beside its ···.
 - Undo instead of asking ([craft-details.md](craft-details.md), Loss and Framing).
@@ -99,21 +99,18 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
 
 **Layout**
 
-- Every bar and floating button is glass; a bar has no band or line. Glass never goes on content.
+- Every bar is flat: no glass. A phone's action bar is docked to the bottom edge with a line above it.
 - Phone and desktop have the same features, text and layout logic.
 - Nothing hangs under a bar: a status or language goes in the bar or its menu.
-- Floating things float, reserve no space, and auto-hide reliably. **The scroll's end clears them:** at the last scroll
-  position nothing readable or tappable lies under a floating action (Material 3, FAB placement; iOS content
-  insets); a place with the tab bar and a + ends its column 176 above the screen's foot.
 - **No control reserves space it does not use**: a page's column starts on the 16 gutter
-  on a phone (the bar's 12 inset plus the glass's own 4), and the first content stands 8–16 under the bar. A handle,
+  on a phone, and the first content stands 8–16 under the bar. A handle,
   ···, number or check that shows only in one mode is drawn over its block when wanted (the selected block's grip and
-  ··· float at its top right, glass, as Notion and Craft on iOS), never as a margin kept empty in every mode.
+  ··· are drawn at its top right, as Notion and Craft on iOS), never as a margin kept empty in every mode.
   Entering Edit moves nothing. `lines.mjs` fails a column that starts further in with nothing in the band at its left,
   and a bare band under the bar.
-- **The page has one focus, and what floats is centred on it**: the main content (the scale, the interval, the chord, the
+- **The page has one focus**: the main content (the scale, the interval, the chord, the
   progression) is one centred column that leads the page; what follows from it reads after it in the same column,
-  never as a rival column beside it. A floating bar of the page's controls is centred on that column. A sidebar of
+  never as a rival column beside it. A sidebar of
   the app's places is not content.
 - Nothing traps a click. Controls never jump between modes or on entering Select.
 - Rows and grids stay even on wide screens. A card's hover never hides a button inside it.
@@ -154,13 +151,13 @@ One canvas holds every place (v15): The ideal Piano Trainer, built by `piano-dat
 elsewhere is merged in, never left in a canvas of its own. On each area's page, two rows: the flow's phone boards in
 order, then the laptop boards. The canvas draws Day only (owner, 2026-11-16: "remove all the night versions").
 
-- **The whole screen, never the control alone:** bar, toolbar, content, floating actions, tab bar.
+- **The whole screen, never the control alone:** bar, toolbar, content, the docked action bar, tab bar.
 - **Phone and laptop** for every option (frames in `piano-data/design/devices/`): the phone is the owner's iPhone 17
   Pro, 402×874, the screen at 24,23 in its 450×920 frame (`iphone-17-pro.png`); the laptop the owner's MacBook Air,
   the 1710-wide page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The 393×852 phone is a check, not a
   board; Safari's floating bottom bar is drawn only where a question depends on the browser's bars.
-- **Real parts:** the tokens from `packages/tokens/tokens.json` (as `tokens.css`'s CSS variables), Iowan Old Style and Instrument Sans, the
-  app's real 44px sizes, corners, icons and honey. It must read as our app.
+- **Real parts:** the tokens from `packages/tokens/tokens.json` (as `tokens.css`'s CSS variables), Geist (titles in
+  600), the app's real 44px sizes, corners, icons and colours. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only. No lorem ipsum, no "Hymn 1", no internal names.
 - **Day only** on the canvas; Night is checked in the app, never drawn. Options the owner settles by eye are drawn

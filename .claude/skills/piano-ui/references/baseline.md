@@ -69,7 +69,8 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 - SHOULD use `truncate` or `line-clamp` for dense UI
 - NEVER modify `letter-spacing` (`tracking-*`) unless explicitly requested
 
-> **In this repo:** large titles tighten `tracking-title` (-0.01em) and a tempo's figures `tracking-figures` (-0.03em); small caps open `tracking-caps` (0.04em). Only these tokens, never an arbitrary tracking.
+> **In this repo:** titles tighten `tracking-title` (-0.03em, half that in Russian) and a tempo's figures
+> `tracking-figures` (-0.04em); small caps open `tracking-caps` (0.02em). Only these tokens, never an arbitrary tracking.
 
 ## Layout
 
@@ -91,8 +92,9 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 - NEVER use purple or multicolor gradients
 - NEVER use glow effects as primary affordances
 - SHOULD use Tailwind CSS default shadow scale unless explicitly requested
-  - **In this repo:** the `elevation-*` tokens (`tokens.css`), only on what floats; cards take a 1px line, not a shadow.
+  - **In this repo:** only menus (`elevation-menu`) and windows (`window-shadow`) have a shadow; cards take a 1px line.
 - MUST give empty states one clear next action
 - SHOULD limit accent color usage to one per view
-  - **In this repo:** one honey control per screen, the chosen shown in neutrals.
+  - **In this repo:** one blue main action per screen (`primary`; Play is yellow, `play`); the chosen wears the `chosen`
+    fill, a 2px edge and a tick or weight.
 - SHOULD use existing theme or Tailwind CSS color tokens before introducing new ones

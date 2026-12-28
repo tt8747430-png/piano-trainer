@@ -98,7 +98,10 @@ Reference these guidelines when:
 - disabled states must not rely on color alone
 - do not remove focus outlines without a visible replacement
 
-> **In this repo:** focus is one outline, 3px of `--ring` (deep sky) 2px off with a 5px `scroll-margin`, from `src/styles/theme.css`, never restated in a component; flush controls take it inside (`focus-visible:-outline-offset-3`) and nothing may cut it ([craft-details.md](craft-details.md), Tab walks every style). A shown label is the spoken name: [craft-details.md](craft-details.md), Names.
+> **In this repo:** focus is one outline, 3px of `--ring` (blue) 2px off with a 5px `scroll-margin`, from
+> `src/styles/theme.css`, never restated in a component; flush controls take it inside (`focus-visible:-outline-offset-3`)
+> and nothing may cut it ([craft-details.md](craft-details.md), Tab walks every style). A shown label is the spoken name:
+> [craft-details.md](craft-details.md), Names.
 
 ### 8. media and motion (low-medium)
 

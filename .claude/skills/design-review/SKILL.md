@@ -77,8 +77,8 @@ Each line names the reference that holds its depth.
 
 1. **One thing first:** what the screen is for is its largest, highest-contrast thing; quiet a rival rather than
    louden the subject. → seven-questions 1
-2. **One honey act, one primary action;** one floating action at most, bottom right; any other act sits on what it
-   acts on. → edge-lines, Ask of the shot 2
+2. **One blue main action** (`primary`; Play is yellow, `play`), docked to the bottom edge on a phone, in the header on
+   a laptop; any other act sits on what it acts on. → edge-lines, Ask of the shot 2
 3. **Every element answers why it is here and why here,** from the reference images, `piano-data/example-data`, then
    Mobbin; nothing nobody asked for; one home per thing, a link elsewhere. → `piano-way`
 4. **Ordered by relevance:** what the learner came for first; the rare and dangerous last and apart; the same kind of
@@ -100,13 +100,13 @@ Each line names the reference that holds its depth.
 
 ### Type, colour and surfaces
 
-11. **Hierarchy by weight and colour,** not size alone; two families (serif names, sans reading); ≥ 12px; the value
-    outranks its label. → seven-questions 3; laws, Type anatomy
+11. **Hierarchy by weight and colour,** not size alone; Geist alone (Geist Mono for code), titles in 600; ≥ 12px; the
+    value outranks its label. → seven-questions 3; laws, Type anatomy
 12. **The accent only where it matters;** semantic colour only for meaning; colour never the only sign; text 4.5:1.
     → seven-questions 4
 13. **Real content:** real songs, chords and the app's `en` strings; music spelled as a musician writes it, never
     transformed. → seven-questions 5
-14. **Corners concentric, borders 1px, shadows and glass only on what floats;** one icon set (Lucide), one glyph per
+14. **Corners concentric, borders 1px, flat, shadows only on menus and windows;** one icon set (Lucide), one glyph per
     meaning app-wide; sizes per `piano-ui`. → seven-questions 6; ux-principles, One icon
 15. **Scan first:** a picture where one exists (the staff, the keys, a chip); data drives the form; emphasis by
     difference (grey at the default, ink once changed). → seven-questions, Scan 2, 3, 5, 7

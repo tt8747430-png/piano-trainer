@@ -109,14 +109,14 @@ can't see the other areas". Contrast says two things differ in kind.
 
 - Here: one focal point per screen; a large white block beside an empty band is unbalanced weight.
 
-**Von Restorff** ([Laws of UX](https://lawsofux.com/von-restorff-effect/)): the one that differs is remembered. Two
-honey things cancel each other.
+**Von Restorff** ([Laws of UX](https://lawsofux.com/von-restorff-effect/)): the one that differs is remembered. Two blue
+buttons cancel each other.
 
 **Apple HIG, Layout** ([developer.apple.com](https://developer.apple.com/design/human-interface-guidelines/layout),
 updated 2026-09-09). "Order content by relative importance … the most important items near the top and leading side."
 "Align elements to make them easier to scan … People assume that aligned items are related … indented items as
 subordinate." "Group related items … negative space, container shapes, or separator lines." "Use progressive
-disclosure." "Differentiate controls from content": Liquid Glass for controls, never a solid band under them. Keep
+disclosure." Keep
 functionality the same as the size changes; a larger space may show more of it.
 
 **Serial position, Hick, Miller, Choice overload, Cognitive load** ([Laws of UX](https://lawsofux.com/)): first and last
@@ -138,8 +138,8 @@ and forgiven more.
   thumb or pointer already is.
 - **Hick's law** (lawsofux.com/hicks-law): the time to choose grows with the number of choices; a bar, menu or tab row
   offers a few, the rare ones folded behind a More.
-- **Von Restorff effect** (lawsofux.com/von-restorff-effect): the one item that differs is remembered; one honey act
-  per screen, or none stands out.
+- **Von Restorff effect** (lawsofux.com/von-restorff-effect): the one item that differs is remembered; one blue main
+  action per screen, or none stands out.
 - **Jakob's law** (lawsofux.com/jakobs-law) and **consistency** (NN/g heuristic 4): people expect a place to work as
   the others do; sibling pages keep one frame (bar, title, search, pane, the column content starts on) so moving
   between them changes the content, not the page.
@@ -236,9 +236,10 @@ landing page is: the welcome, an empty library, a song's page, a lesson's end, E
   not know (voicing, inversion) has an ⓘ the first time it appears on a screen, never a paragraph.
 - CTA: "an accent color … contrasting hue"; "without requiring users to scroll"; "active verbs"; "a larger CTA button";
   "a minimum touch target of 44x44 CSS pixels". The screenshot: "Start hiring" as a grey button (wrong) against the
-  same in the accent (right). 8. The one act is the screen's only honey (accent) fill, 44 high at least (48–56 for the page's main act), its label a
-  verb and its object, and it is on the first screen without scrolling at 402×874 and at 1710×904. 9. On a long page (over two screens) the act is reachable from the foot as well: it floats (one FAB) or repeats once
-  at the end, never more than twice.
+  same in the accent (right). 8. The one act is the screen's only blue (`primary`) fill, 44 high at least (48–56 for the
+  page's main act), its label a verb and its object, and it is on the first screen without scrolling at 402×874 and at
+  1710×904. 9. On a long page (over two screens) the act is reachable from the foot as well: it sits in the docked bar
+  (phone) or the header (laptop), or repeats once at the end, never more than twice.
 - "If there's content below the cut that isn't immediately apparent … use a visual indicator"; "the CTA, main image, and
   headline are clearly visible without scrolling." 10. The first screen never ends on a clean break that looks like the end: the next block's top or a shelf's next
   cover shows at the fold (a cut card, a peeking cover), so the learner sees there is more. The screenshot: a
@@ -260,8 +261,8 @@ landing page is: the welcome, an empty library, a song's page, a lesson's end, E
 - "Design responsively"; "load times under 2.5 seconds". 13. The headline and the act hold at 393, 402, 744, 1024 and 1710 (testing.md); a screen shows its frame at once and
   fills slow parts with skeletons, never a blank.
 - "Sticky chat elements should be desktop features only … mobile users always complain that sticky chats overlay search
-  results, filters, or worse, the Checkout button." 14. Nothing floats over a phone screen's content except the bars and its one floating act; help is a row in Settings
-  and a ⓘ, never a floating bubble.
+  results, filters, or worse, the Checkout button." 14. Nothing floats over a phone screen's content; help is a row in
+  Settings and a ⓘ, never a floating bubble.
 
 ## Which component for which job (Uxcel, "Common UI Components Part I")
 
@@ -313,7 +314,7 @@ another component's job is a finding.
   else and doesn't change the system's state. Plus, links often appear in the text and thus, can be longer." 14. What changes something (Play, Save, Add, Delete, a toggle, opening a sheet or menu) is a button; what goes to
   another page (See all, a lesson's "After: 6 · Half steps…", Find a song in Explore) is a link: link-coloured text
   or a row with a chevron ›. The one exception is the screen's main act when it is the next step
-  itself (Continue, Next lesson, Start): it is the filled honey button though it opens a page. A secondary way to
+  itself (Continue, Next lesson, Start): it is the filled blue button though it opens a page. A secondary way to
   another page is never a filled or tinted button, and a link never acts.
 - **Navigation.** "A product's navigation should be consistent across all pages." 15. The places' bar (phone tab bar, laptop sidebar) is identical on every board that shows it: same items, order,
   icons, words and current mark.
@@ -327,9 +328,10 @@ another component's job is a finding.
   staff sits in a rigid box of fixed proportion, a list or text in a flexible one that grows, never a fixed-height
   box that cuts its words.
 - **Menus.** "Command labels paired with icons, and occasionally, some helper text." 19. A menu's items are a short command each, an icon at the left when any item has one (then all do), no helper
-  text unless the item's effect is a loss; the loss last, in crimson, after a hairline.
+  text unless the item's effect is a loss; the loss last, in red, after a hairline.
 - **Toggle / segmented buttons.** "Group 2 functions (sometimes 3) into a single container … All buttons are usually
-  equal in width, and only one button can be selected … highlighted with colors or overlays." 20. A segmented control holds 2 to 4 options of equal width, one always chosen and shown by a raised fill; more than
+  equal in width, and only one button can be selected … highlighted with colors or overlays." 20. A segmented control
+  holds 2 to 4 options of equal width, one always chosen and shown by the chosen fill, a 2px edge and weight; more than
   four, or options of very different length, become a menu or a radio list.
 - **Inputs.** "Labels, placeholder text, and design cues like icons can guide users." 21. A field's label is outside it and always visible; the placeholder shows only an example or format ("e.g. 92");
   a search field carries the magnifier.
@@ -398,50 +400,45 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
 
 ## Type anatomy (Uxcel, "Characters in Typography")
 
-The source's terms, then what each asks of our two faces (Iowan Old Style for what is named, Instrument Sans for what is read and
-pressed; `piano-ui`, Typography). Each rule is a yes-or-no check on a board's shot.
+The source's terms, then what each asks of our type (Geist; `piano-ui`, Type). Each rule is a yes-or-no check on a
+board's shot.
 
 - **X-height:** "the larger the x-height … the more legible the typeface is, even at small font sizes."
-  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, in Instrument Sans, never Iowan Old Style, and never
-     a sentence: a 12px line is at most a few words (a bar number, a degree, "6 of 13").
-  2. Iowan Old Style sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
-     sentence; a sentence is Instrument Sans Body.
+  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, and never a sentence: a 12px line is at
+     most a few words (a bar number, a degree, "6 of 13").
 - **Cap height and the baseline:** "the invisible horizontal line that all letters sit on … plays an important role
-  in measuring the vertical distance between text and an element." 3. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
+  in measuring the vertical distance between text and an element." 2. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
   its cap height and its baseline (the lines tool's `inkBox` does this). A gap that is on the scale box to box but
-  off it ink to ink is fixed by the ink. 4. Text beside an icon or a control sits on a shared line: an icon centred on the x-height of a one-line label
+  off it ink to ink is fixed by the ink. 3. Text beside an icon or a control sits on a shared line: an icon centred on the x-height of a one-line label
   (Lucide at 20 beside 16px text); a number beside a word shares its baseline (`align-items: baseline` in a value
   row, never `center` when the two are different sizes).
 - **Ascender and descender:** "if descenders are too long they can intersect with the ascenders of letters on the
-  next line … fix this by … adjusting line spacing." 5. A title that wraps to two lines keeps its token's line height (Title 1 1.2, Large title 1.15, Display 1.1); a
+  next line … fix this by … adjusting line spacing." 4. A title that wraps to two lines keeps its token's line height (Title 1 1.2, Large title 1.15, Display 1.1); a
   board never sets a two-line title tighter than 1.1. Check every wrapped title in the shot: no g, p, y touching
-  the b, d, h, k, l below it. 6. Nothing cuts a descender: a clamped or truncated line keeps its full line box (no `height` equal to the font
+  the b, d, h, k, l below it. 5. Nothing cuts a descender: a clamped or truncated line keeps its full line box (no `height` equal to the font
   size, no `overflow: hidden` on a line-height under 1.2).
-- **Serif:** serifs "create a feeling of sophistication, trust, and world-class quality." 7. The serif is the name of the thing (a song, a chord, a lesson, a screen's title: the Serif Names Rule); it never
-  sets a button, a tab, a chip, a field or a key label. One serif and one sans on every board: no third family
-  (Noto Music only for a music sign that stands alone). The sidebar's wordmark, Piano Trainer in Instrument Serif,
-  is the logo, a picture, and no third family.
 - **Kerning:** "certain letter combinations (… W, Y, V, or T) have large gaps"; "kerning that looks fine at small
-  sizes … becomes unbalanced … when enlarged for headlines." 8. Kerning is the font's: `font-kerning: normal` everywhere (the default); no board turns it off. 9. At 34px and above (a screen's title, the Chord at 72), look at the shot for an open pair: a T or V beside a
+  sizes … becomes unbalanced … when enlarged for headlines." 6. Kerning is the font's: `font-kerning: normal` everywhere (the default); no board turns it off. 7. At 34px and above (a screen's title, the Chord at 72), look at the shot for an open pair: a T or V beside a
   lowercase letter, and the accidental after a root (C♯, E♭). A gap wider than the stems is a fault in Text
   Accidentals' spacing, fixed in that font's metrics, never by a space or a margin in the board.
 - **Tracking:** "commonly applied to headlines … to diminish weird gaps"; "white text on a black background is …
-  more legible when it has increased tracking." 10. Three values only: titles 34px and above at -0.01em (the Chord's figures -0.03em); small capitals (a CAPS
-  heading, an EXERCISE-style eyebrow) at +0.04em; everything else 0. A fourth value on a board is a drift and is
-  changed to one of the three. 11. Nothing set in capitals is longer than four words; capitals are never set over a chord symbol (`design-review` ([seven-questions](seven-questions.md))
-  5). 12. By Night, light text on the dark page stays at these values; legibility by Night comes from the ink's contrast
-  (4.5:1) and weight, not from wider tracking.
+  more legible when it has increased tracking." 8. Three values only: titles at -0.03em, half that in Russian (the
+  Chord's figures -0.04em); small capitals (a CAPS heading, an EXERCISE-style eyebrow) at +0.02em; everything else 0. A
+  fourth value on a board is a drift and is changed to one of the three. 9. Nothing set in capitals is longer than four
+  words; capitals are never set over a chord symbol (`design-review` ([seven-questions](seven-questions.md)) 5). 10. By
+  Night, light text on the dark page stays at these values; legibility by Night comes from the ink's contrast (4.5:1)
+  and weight, not from wider tracking.
 - **Weight:** "a common typeface may have 3 to 6 weights"; "when using very light … or very heavy weights … use
-  larger font sizes." 13. Four weights, each with its jobs, as the boards draw them: 400 for reading; 500 for a label and an inactive
-  tab; 600 for a control, a value and a small capital; 700 for a name, a title and an active tab. Nothing at
-  300 or below, nothing at 550 or 800 and above; no synthesised bold. (`piano-ui` names titles 600; the boards
-  set them 700, and the board is the spec: `piano-ui` moves to 700 at the port.) 14. Emphasis inside a sentence is 600, never italic, colour or underline (an underline is a link's alone).
+  larger font sizes." 11. Three weights, each with its jobs: 400 for reading; 500 for a label and an inactive tab; 600
+  for a title, a button, a name, a value, a small capital and an active tab. Nothing at 300 or below, nothing at 700 and
+  above; no synthesised bold. 12. Emphasis inside a sentence is 600, never italic, colour or underline (an underline is
+  a link's alone).
 - **Tabular and proportional figures:** tabular "where values change constantly and may look offset"; proportional
-  "for numbers inside of headlines, subheads, or any other copy where it should blend into text." 15. Tabular (`font-variant-numeric: tabular-nums`): every number that changes in place (tempo, a timer, a bar, a
+  "for numbers inside of headlines, subheads, or any other copy where it should blend into text." 13. Tabular (`font-variant-numeric: tabular-nums`): every number that changes in place (tempo, a timer, a bar, a
   count that ticks, a progress "61%") and every number in a column read down (the levels' "6 of 13", a list's
-  counts, a table). 16. Proportional (the default): a number inside a sentence or a title ("Lesson 7 of 13" under a title, "Bar 84 of
-  138" in a sentence that does not tick, "2 more days to the Gold badge"). 17. Numbers in a column are right-aligned on their last digit, so places line up.
-- **Ligatures:** "standard … exist in order to increase legibility"; "discretionary … serve a decorative function." 18. Standard ligatures stay on (the default) in names and prose; discretionary ligatures (`dlig`) are never turned
+  counts, a table). 14. Proportional (the default): a number inside a sentence or a title ("Lesson 7 of 13" under a title, "Bar 84 of
+  138" in a sentence that does not tick, "2 more days to the Gold badge"). 15. Numbers in a column are right-aligned on their last digit, so places line up.
+- **Ligatures:** "standard … exist in order to increase legibility"; "discretionary … serve a decorative function." 16. Standard ligatures stay on (the default) in names and prose; discretionary ligatures (`dlig`) are never turned
   on. Ligatures go off (`font-variant-ligatures: none`) only where letters are read one by one: a code a learner
   types, a key's name, a field the learner is editing.
 
@@ -458,8 +455,8 @@ provide visible alternative controls".
 2. **Short sessions start where they ended.** A place opens on what the learner last did (Continue on Learn, the last
    song on top of Songs, the last tool first in Practice); a page left mid-task (an edit, a take, a lesson's section)
    comes back where it was, never at its top.
-3. **One hand, thumb's reach.** The one act of a phone screen (the honey control, Play, the +) sits in the lower
-   third; the bar at the top holds Back, the title and the gear, nothing pressed often.
+3. **One hand, thumb's reach.** The one act of a phone screen (the blue main action, Play) sits in the lower third, in
+   the bar docked to the bottom edge; the bar at the top holds Back, the title and the gear, nothing pressed often.
 4. **Targets and the space between them.** Every target 44 high; two targets side by side stand at least 8 apart
    edge to edge, or share one 44 row split by a hairline (a segmented control); a laptop row may go to 40 high
    (`craft-details`, Hit area), never closer than 4.
@@ -521,11 +518,11 @@ Our layers, and where each lives:
 | ------------ | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Foundations  | `piano-ui` (look, type, the named rules)                                                                                | the same `piano-ui`                        |
 | Tokens       | `kit/tokens.py`'s constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `LINK`, `ACCENT`), read from `tokens.json` | `packages/tokens/tokens.json` (`piano-ui`) |
-| Core systems | the 4/8 spacing scale, the type scale, the four radii, elevation (glass on what floats)                                 | the same, in `theme.css`                   |
+| Core systems | the 4/8 spacing scale, the type scale, the five radii, elevation (menus and windows only)                               | the same, in `theme.css`                   |
 | Components   | `kit/parts.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`)                                          | `src/shared/ui`                            |
 
 1. **A value comes from the layer below, never typed in:** a colour on a board is a kit constant; a gap is on the
-   scale; a radius is one of the four; a size is a type-scale step. A literal hex, a gap of 10 or a radius of 15 in a
+   scale; a radius is one of the five; a size is a type-scale step. A literal hex, a gap of 10 or a radius of 15 in a
    generator is a drift: replace it with the constant, or add the token to `piano-ui` first if it is truly new.
 2. **A component is built once, in the kit:** a part drawn on two boards is a kit helper; a board never rewrites a
    helper inline or patches its output with `.replace()` to change its look (a post-process is a drifted copy,
@@ -602,22 +599,12 @@ focus" and "avoid extending UI elements across the screen".
   belong together, edge to edge inside, with hairlines.
 - **No card in a card.** Never a full-width band (false floor).
 
-## Floating actions
+## Where actions sit
 
-**Material 3, FAB guidelines** ([m3.material.io](https://m3.material.io/components/floating-action-button/guidelines)).
-"Use a FAB for the most important action on a screen"; "Don't display multiple FABs on a single screen"; "FABs are not
-needed on every screen". For "primary, positive actions: create, favorite, share, start a process"; never minor or
-destructive ones (archive, trash). An extended FAB when a label is needed; a FAB menu when several kinds of creation
-belong to it. On a phone the lower right corner, "easy to reach and less likely to cover important content". "A FAB
-shouldn't contain … actions found elsewhere on a screen." "Individual components, such as cards, shouldn't have their
-own FAB." It stays in place on scroll.
-
-**What follows here**
-
-- One floating action per screen, honey: the library's + (a dial of New song, Record, Import, New playlist), a public
-  song's Add to my library (extended, labelled).
-- Play is not a second floating button beside it: it sits on the music it plays (closeness), a quiet control at the
-  head of the chart; a tap on a bar plays that bar.
+- A screen's actions are docked to the bottom edge on a phone and sit in the page's header on a laptop.
+- One blue main action per screen: the library's New, a public song's Add to my library.
+- Play is not a second main action beside it: it sits on the music it plays (closeness), at the head of the chart; a
+  tap on a bar plays that bar.
 - Never two acts of different weight in one box in the content: two focal points.
 
 ## Common marks, by the law they break
@@ -630,7 +617,7 @@ own FAB." It stays in place on scroll.
 | the header empty                                                  | hierarchy: the bar holds the page's name                                   |
 | the gap between the card and the sidebar too big                  | proximity and balance: the card floats free of everything                  |
 | white card on this background, other space empty                  | common region overused; balance                                            |
-| Add to library and Play in one box on a phone                     | Von Restorff, one FAB: two focal points                                    |
+| Add to library and Play in one box on a phone                     | Von Restorff: two focal points                                             |
 | a pedal and a strip under the keyboard                            | removed features, and a coloured strip under content reads as outside it   |
 
 ## Software ergonomics (mebis "Grundlagen – Knowledge Base", section 2)
@@ -650,7 +637,7 @@ own FAB." It stays in place on scroll.
   changes type, an icon or a line.
 - **Type:** at most two families (one for headings, one for text); fixed sizes for each level, headings about twice
   the text; weight and italic used on purpose; left-aligned ragged text, never justified; about 50–70 characters a line.
-  (The course prefers a sans for screens; `piano-ui`'s Iowan Old Style for names and Instrument Sans for text stands: two families.)
+  (The course prefers a sans for screens; `piano-ui`'s Geist for names and text stands: one family.)
 - **Accessibility (WCAG):** perceivable, operable, understandable, robust; large enough targets; clear structure, the
   same labels for the same things, predictable links, plain language; text that scales.
 - **Dark patterns:** "you expect something to happen from experience, and something quite different happens":

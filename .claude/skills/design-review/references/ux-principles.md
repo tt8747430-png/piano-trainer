@@ -10,22 +10,22 @@ this song, learn this lesson, write this bar) is the screen's first and largest 
 
 ## Principles
 
-| Principle              | Here                                                                          |
-| ---------------------- | ----------------------------------------------------------------------------- |
-| Hierarchy              | one primary action; size, weight and space say what matters                   |
-| Progressive disclosure | the next step, not every option; detail behind ⓘ, sheets and folds            |
-| Consistency            | one component per job; familiar platform patterns beat inventions             |
-| Contrast               | honey marks the one action; danger is red and alone; 4.5:1 in both themes     |
-| Proximity              | what belongs together sits closer; destructive acts sit apart                 |
-| Alignment              | one gutter, one grid, shared edges, tabular numbers                           |
-| Context                | the same features upright, on its side and on a laptop; offline is no error   |
-| User control           | Undo or confirm every loss; a way back from every screen; drafts kept         |
-| Feedback               | every tap answers within 100ms; a toast says what happened; empty states      |
-| Accessibility          | WCAG 2.2 AA: 44px targets, focus order, names matching labels, reduced motion |
-| Speed                  | under 400ms from tap to response; no layout shift                             |
+| Principle              | Here                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| Hierarchy              | one primary action; size, weight and space say what matters                                |
+| Progressive disclosure | the next step, not every option; detail behind ⓘ, sheets and folds                         |
+| Consistency            | one component per job; familiar platform patterns beat inventions                          |
+| Contrast               | blue marks the one main action, yellow Play; danger is red and alone; 4.5:1 in both themes |
+| Proximity              | what belongs together sits closer; destructive acts sit apart                              |
+| Alignment              | one gutter, one grid, shared edges, tabular numbers                                        |
+| Context                | the same features upright, on its side and on a laptop; offline is no error                |
+| User control           | Undo or confirm every loss; a way back from every screen; drafts kept                      |
+| Feedback               | every tap answers within 100ms; a toast says what happened; empty states                   |
+| Accessibility          | WCAG 2.2 AA: 44px targets, focus order, names matching labels, reduced motion              |
+| Speed                  | under 400ms from tap to response; no layout shift                                          |
 
 Laws that shape layouts: Fitts (primary acts large, in the thumb's reach), Hick and Miller (few choices, the rest
-folded), serial position (the key act first or last), Von Restorff (one accent per screen), goal-gradient and
+folded), serial position (the key act first or last), Von Restorff (one main action per screen), goal-gradient and
 Zeigarnik (show progress, Continue), peak-end (a lesson's end says what was done and what is next), Jakob (work like
 the apps learners know), Postel (accept `6/8`, `6:8`, chords typed many ways; output one form), Tesler (defaults carry
 what cannot be removed), active user (teach in place with empty states and ⓘ).

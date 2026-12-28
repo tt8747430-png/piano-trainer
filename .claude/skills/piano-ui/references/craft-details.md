@@ -14,7 +14,7 @@ generic craft behind each row lives upstream (`make-interfaces-feel-better`, `em
 | Text                 | Headings `text-balance`, body `text-pretty`, running text at most about 65ch; truncate or clamp in dense rows.                                                                                                                                                                                                                                                                                                                                   |
 | Plurals              | Counts go through ICU plural rules in en and ru, never "1 songs" or a hand-made suffix.                                                                                                                                                                                                                                                                                                                                                          |
 | Dates                | Relative for a week ("3 days ago"), then the absolute date.                                                                                                                                                                                                                                                                                                                                                                                      |
-| Corners              | Nested surfaces look concentric (v19: "a pill in a pill is a pill"), on the `--radius-*` scale: the inner corner is the step nearest the outer radius less the inset; never a new value.                                                                                                                                                                                                                                                         |
+| Corners              | Nested surfaces look concentric on the corner scale 4, 6, 8, 10, 12: the inner corner is the step nearest the outer radius less the inset; never a new value.                                                                                                                                                                                                                                                                                    |
 | Alignment            | Optical over geometric: a play triangle and a lone icon in a circle are nudged until they look centred.                                                                                                                                                                                                                                                                                                                                          |
 | Icons                | One set (Lucide), stroke matched to the text beside it, `currentColor`; outline by default, filled only for the active state (the heart).                                                                                                                                                                                                                                                                                                        |
 | Hit area             | 44px on touch, 40px at least in a dense laptop row, widened by a pseudo-element when the mark is smaller; two never overlap.                                                                                                                                                                                                                                                                                                                     |
@@ -31,10 +31,10 @@ generic craft behind each row lives upstream (`make-interfaces-feel-better`, `em
 | Inputs               | Chosen by frequency: a wheel or slider for a one-time value in a known range, a stepper or field for frequent or precise entry.                                                                                                                                                                                                                                                                                                                  |
 | Defaults             | Every choice starts on the usual answer; the button says what it will do ("Show 12 patterns").                                                                                                                                                                                                                                                                                                                                                   |
 | Same part, same look | Two search fields differ only in placeholder; small controls share one radius; Back and Skip match.                                                                                                                                                                                                                                                                                                                                              |
-| Feedback             | A press shows at once: the button dims, a spinner for a longer wait; what was saved marks where it went (a dot on its tab).                                                                                                                                                                                                                                                                                                                      |
+| Feedback             | A press shows at once: a solid button goes down 2px, a quiet part changes its fill; a spinner for a longer wait; what was saved marks where it went (a dot on its tab).                                                                                                                                                                                                                                                                          |
 | Charts               | A value axis, flat bar ends, one bar per thing counted; read before admired.                                                                                                                                                                                                                                                                                                                                                                     |
 | Choices              | Every choice offers Skip, an "other" with search, and a way back.                                                                                                                                                                                                                                                                                                                                                                                |
-| Colour               | Grey first; the accent only for data and what is switched on.                                                                                                                                                                                                                                                                                                                                                                                    |
+| Colour               | Neutrals first; colour only for data, what is chosen or switched on, and the acts (blue, Play yellow).                                                                                                                                                                                                                                                                                                                                           |
 | Context              | A number carries its comparison (since last week, with an arrow); good or bad by emphasis, not red and green.                                                                                                                                                                                                                                                                                                                                    |
 | Tables               | Numbers aligned right; rows show hover; what can be pressed shows hover.                                                                                                                                                                                                                                                                                                                                                                         |
 | Controls             | No duplicates, no Apply: changes take effect live; a switch for on/off, checkboxes for several, a slider labelled at both ends.                                                                                                                                                                                                                                                                                                                  |
@@ -47,7 +47,7 @@ The values are [SKILL.md](../SKILL.md)'s Overrides (curve, durations, what may m
 skill argues otherwise:
 
 - Things done tens of times a day change instead of animating: the cost repeats on every press.
-- Only `transform` and `opacity`, properties named: smooth on a phone, nothing animates by accident.
+- Only `transform`, `opacity` and colour, properties named: smooth on a phone, nothing animates by accident.
 - Never `ease-in`: it is sluggish at the start, where the eye is.
 - Nothing from `scale(0)`: nothing in the world appears from nothing.
 - Transitions over keyframes for state that changes mid-way: they can be interrupted.
@@ -71,7 +71,7 @@ local-first", Local-First Conf). "Built" marks a rule already in the code.
 | Speed             | No loading state for what is on the device: a local screen paints from the stores at once; a spinner only for what must come from the network. A route's code is fetched on intent (`defaultPreload: 'intent'`).                                                              |
 | Saving            | A store's change shows at once and is saved off the tap's frame: `createSavedStore` saves 150 ms later, coalesced, at once on `pagehide` or when the page hides; a read sees the waiting save. Built.                                                                         |
 | Opinion           | A rare field lives one step away (in a menu, a More), so the screen says what the usual way is; one person owns a thing.                                                                                                                                                      |
-| Colour jobs       | Before choosing colours, write each one's job (background, read, notice, where next); one accent for "where next". From a fixed palette, vary by giving one colour the biggest surface, never by adding colours.                                                              |
+| Colour jobs       | Before choosing colours, write each one's job (background, read, notice, where next); one colour, blue, for "where next". From a fixed palette, vary by giving one colour the biggest surface, never by adding colours.                                                       |
 | Contrast          | Check text at the size it is seen: shrink the screen to 50% and 25%; fix midtones that blur together by lightness, not hue.                                                                                                                                                   |
 | Layout            | The answer to a question asked of several rows sits in one column, row by row (the exhibition guide's closing times); what changes a decision sits beside the step it changes, never after it.                                                                                |
 | Breaking the grid | Only where two things must visibly meet (the shoe through the ruler); everywhere else the grid holds.                                                                                                                                                                         |
@@ -82,30 +82,29 @@ local-first", Local-First Conf). "Built" marks a rule already in the code.
 
 From articles by Chawla, Nurkhon, Malewicz, Babich). Each is a rule to follow, not a trend to note.
 
-1. **Bars stay, quietly.** Every bar and the phone's tab bar are the `glass` surface and stay on screen while the page
-   scrolls under them: never hidden by scrolling. The phone's page bar is full width and gains a hairline once content passes under it. A bar may shrink while scrolling down
-   only if its board draws the smaller state, and then grows back on the first scroll up.
-2. **Glass only over moving content.** Glass goes on what floats over a page (bars, the tab bar, floating actions, the
-   floating keyboard's frame); never on a card, a row, a sheet's body or a button inside content.
-3. **No trend textures.** No metal, mirror-ball, jelly, neumorphic extrusion, shader, particle field, 3D carousel,
-   endless gallery, parallax or mascot on any screen. Paper and ink only; a texture is allowed only where it is the
+1. **Bars stay, quietly.** Every bar and the phone's tab bar are flat surfaces and stay on screen while the page
+   scrolls under them: never hidden by scrolling. The phone's page bar is full width and gains a hairline once content
+   passes under it; its action bar is docked to the bottom edge, full width, with a line above it. A bar may shrink
+   while scrolling down only if its board draws the smaller state, and then grows back on the first scroll up.
+2. **No trend textures.** No metal, mirror-ball, jelly, neumorphic extrusion, shader, particle field, 3D carousel,
+   endless gallery, parallax or mascot on any screen. Flat colour only; a texture is allowed only where it is the
    music itself (the staff, the keys).
-4. **Motion confirms an act, or it is not drawn.** Allowed: a menu or popover growing from its trigger, a sheet rising,
+3. **Motion confirms an act, or it is not drawn.** Allowed: a menu or popover growing from its trigger, a sheet rising,
    a toast arriving, a check after Save, the keys lighting as they sound. Not allowed: motion on load, motion that
    loops on its own off the music, motion on scroll.
-5. **Every width holds.** A screen is drawn at 402 and 1710, and must also hold at 744 (iPad mini, upright), 852×393 (a
+4. **Every width holds.** A screen is drawn at 402 and 1710, and must also hold at 744 (iPad mini, upright), 852×393 (a
    phone on its side) and 1024: nothing cut, overlapping or stranded in an empty band. A passport foldable opened is
    a short, wide tablet and falls in this range. `design-review` checks these widths.
-6. **A component is handed over with all its states.** A kit part made or changed in `packages/ui` (and its board
+5. **A component is handed over with all its states.** A kit part made or changed in `packages/ui` (and its board
    helper) carries, in the same commit: default, hover (pointer only), pressed, `focus-visible` (the app's one
-   outline, 3px of `ring` 2px out, from `theme.css`; never restated), disabled (50% opacity, no pointer), and loading
-   where the act waits (a spinner in place of its icon, the label kept).
-7. **A token is a decision.** A new or changed token in `src/styles/` is named by its role (`surface`, `text-muted`,
+   outline, 3px of `ring` 2px out, from `theme.css`; never restated), disabled (neutral, with the reason beside it, no
+   pointer), and loading where the act waits (a spinner in place of its icon, the label kept).
+6. **A token is a decision.** A new or changed token in `src/styles/` is named by its role (`surface`, `text-muted`,
    `radius-card`), never by its look (`blue`, `gray-1`); the paints (`paint-*`, `wash-*`) are the one exception, being
    the music's data colours. In the same commit a one-line note says what it is for and when not to use it. A token
    nothing uses is deleted; two that serve one role become one.
-8. **Tab walks every style**. The ring reaches 5px past its control (3px wide, 2px off), so every style made or changed, on
-   the canvas and in the app, leaves it room or moves it in:
+7. **Tab walks every style**. The ring reaches 5px past its control (3px wide, 2px off), so every style made or changed,
+   on the canvas and in the app, leaves it room or moves it in:
    - a control flush with an edge (a rail tile at the window, a full-width row in a card, a sheet's scroller) takes the
      ring inside, `focus-visible:-outline-offset-3`, as `Group.tsx`, `Listbox.tsx` and `AddRow.tsx` do;
    - a scroller of controls (a shelf, a key row, a chip strip) pads 6px on its cross axis and takes it back in margin
@@ -119,7 +118,7 @@ From articles by Chawla, Nurkhon, Malewicz, Babich). Each is a rule to follow, n
    `design-review`'s `shots.mjs` presses Tab after every step (`TABS`, 40 by default) and reports each ring cut, by
    what and by how much (`CUT ring of …`); a port or a style change is not done while one is reported.
 
-9. **Tune by numbers, then fix them.** A value tuned by eye on the canvas (a duration, a blur, an inset) is written into
+8. **Tune by numbers, then fix them.** A value tuned by eye on the canvas (a duration, an inset) is written into
    the board's code as a number and into `src/styles/` when it is a token; never "about" or "feels right".
 
 ## Not adopted

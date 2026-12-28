@@ -39,7 +39,7 @@ Read the generator only to trace where a measured value comes from, never to cou
 | Components     | a kit helper rebuilt by hand; the wrong helper (a popover on a phone where every other choice is a sheet); one thing drawn two ways in one area |
 | Drifted copies | a copy of a helper that no longer matches the kit, or a post-process (`.replace()`, `re.sub`) that rewrites one board's look                    |
 | Radii          | one component family or level with different radii; nesting not concentric                                                                      |
-| Shadows        | custom where the kit's `SHADOW` exists; wrong elevation; any shadow on a card (cards are paper and a 1px line, `piano-ui`)                      |
+| Shadows        | custom where the kit's `SHADOW` exists; wrong elevation; any shadow on a card (cards are flat with a 1px line, `piano-ui`)                      |
 
 Flag a hardcoded value only when a constant, token or the board's own habit already holds it. Never invent an expected
 value: when nothing fixes it, say so. A custom part is not wrong by itself; say why the existing helper fits.
