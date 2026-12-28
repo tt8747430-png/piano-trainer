@@ -24,7 +24,7 @@
     "collapse": "Collapse the sidebar",
     "open": "Open the sidebar",
     "focus": "Focus",
-    "focusTip": "Hide the sidebar and panels",
+    "focusTip": "Hide every panel. Esc brings them back",
     "exitFocus": "Exit focus",
     "signIn": "Sign in"
   },
@@ -121,7 +121,7 @@
     "keys": "Keyboard height",
     "sidebar": "Sidebar width"
   },
-  "viewMode": "View mode",
+  "panelPlace": "Where the panel stands",
   "dockLeft": "Dock left",
   "dockRight": "Dock right",
   "dockBottom": "Dock at the bottom",
@@ -211,15 +211,13 @@
   "actionSearch": {
     "title": "Search for an action",
     "placeholder": "Search for an action or a tool",
-    "suggested": "Suggested",
-    "found": "Actions",
     "shortcuts": "Shortcuts",
-    "none": "No action called “{{query}}”"
+    "none": "No action called “{{query}}”",
+    "actions": "Actions"
   },
   "searchWindow": {
-    "move": "Move",
-    "choose": "Choose",
-    "close": "Close"
+    "recent": "Recent searches",
+    "forget": "Clear"
   },
   "shortcuts": {
     "title": "Shortcuts",

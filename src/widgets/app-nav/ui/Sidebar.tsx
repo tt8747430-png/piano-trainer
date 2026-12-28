@@ -12,9 +12,8 @@ import { useTranslation } from 'react-i18next'
 import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
-import { Button, PanelEdge } from '@piano/ui'
-import { Kbd } from '@piano/ui/primitives/kbd'
+import { comboKeys, keyHint, useShortcutsPlatform } from '@piano/ui/lib'
+import { AppLogo, Button, PanelEdge } from '@piano/ui'
 import {
   EXPLORE_ICON,
   LEARN,
@@ -30,8 +29,8 @@ import { SidebarAccount } from './SidebarAccount'
 import { useExploring } from './use-exploring'
 
 const PLACE =
-  'choice flex rounded-inner font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:text-chosen-foreground'
-const RAIL_PLACE = 'min-h-13 w-17 flex-col items-center justify-center gap-1 text-xs'
+  'choice flex rounded-control font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:chosen-look'
+const RAIL_PLACE = 'min-h-13 w-16 flex-col items-center justify-center gap-1 text-xs'
 
 const placeLook = (folded: boolean) =>
   cn(PLACE, folded ? RAIL_PLACE : 'h-11 w-full items-center gap-3 px-3 text-start')
@@ -45,8 +44,6 @@ function PlaceFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   )
 }
 
-const PANEL_BUTTON = 'text-muted-foreground aria-expanded:not-[:hover]:bg-transparent'
-
 export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () => void }) {
   const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
@@ -56,12 +53,6 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
   const exploring = useExploring()
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)
-  const keys = (combo: Combo) =>
-    folded ? null : (
-      <Kbd aria-hidden className="not-any-pointer-fine:hidden ms-auto">
-        {comboKeys(combo, mac).join(' ')}
-      </Kbd>
-    )
 
   const isCurrent = ({ to, also }: Place) => {
     if (also.some((place) => isAtOrUnder(pathname, place))) return true
@@ -86,7 +77,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
       aria-label={t('nav.label')}
       data-slot="app-nav"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 border-r border-border bg-card [--color-chosen:var(--color-chosen)] print:hidden',
+        'fixed inset-y-0 left-0 z-30 border-r border-border bg-card print:hidden',
         folded ? 'w-18' : 'w-[var(--panel-sidebar,17rem)]',
       )}
     >
@@ -96,28 +87,21 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
           folded ? 'items-center' : 'px-4',
         )}
       >
-        <div
-          className={cn(
-            'flex min-h-11 shrink-0 items-center pt-5 pb-3',
-            folded && 'flex-col-reverse',
-          )}
-        >
+        <div className="flex min-h-11 w-full shrink-0 items-center gap-2 pt-5 pb-4">
           {folded ? null : (
-            <p aria-hidden className="min-w-0 flex-1 pl-3 text-lg leading-tight font-normal">
-              {t('appName')}
-            </p>
+            <>
+              <AppLogo at="bar" />
+              <p aria-hidden className="min-w-0 flex-1 text-base leading-tight font-semibold">
+                {t('appName')}
+              </p>
+            </>
           )}
           <Button
             tone="ghost"
-            className={PANEL_BUTTON}
-            icon={Maximize}
-            label={t('nav.focus')}
-            title={t('nav.focusTip')}
-            onClick={() => setFocusMode(true)}
-          />
-          <Button
-            tone="ghost"
-            className={PANEL_BUTTON}
+            className={cn(
+              'text-muted-foreground aria-expanded:not-[:hover]:bg-transparent',
+              folded && 'mx-auto',
+            )}
             icon={folded ? PanelLeftOpen : PanelLeftClose}
             label={toggleLabel}
             title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
@@ -125,18 +109,32 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
             onClick={onToggle}
           />
         </div>
-        <ul className="flex shrink-0 flex-col gap-0.5">
-          <li>
-            <button
-              type="button"
-              title={keyHint(t('nav.search'), SEARCH_KEY, mac)}
-              onClick={() => palette.open()}
-              className={look}
+        {folded ? (
+          <button
+            type="button"
+            title={keyHint(t('nav.search'), SEARCH_KEY, mac)}
+            onClick={() => palette.open()}
+            className={cn(look, 'shrink-0')}
+          >
+            <PlaceFace icon={Search} label={t('nav.search')} />
+          </button>
+        ) : (
+          <Button
+            tone="outline"
+            icon={Search}
+            className="w-full shrink-0"
+            onClick={() => palette.open()}
+          >
+            {t('nav.search')}
+            <span
+              aria-hidden
+              className="font-normal text-muted-foreground not-any-pointer-fine:hidden"
             >
-              <PlaceFace icon={Search} label={t('nav.search')} />
-              {keys(SEARCH_KEY)}
-            </button>
-          </li>
+              {comboKeys(SEARCH_KEY, mac).join('')}
+            </span>
+          </Button>
+        )}
+        <ul className={cn('flex shrink-0 flex-col gap-1', folded ? 'mt-1' : 'mt-4')}>
           {placeLink(LEARN)}
           {placeLink(SONGS)}
           <li>
@@ -154,7 +152,15 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
           {placeLink(PRACTICE)}
         </ul>
         <div className="min-h-6 flex-1" />
-        <div className={cn('flex shrink-0 flex-col gap-2 pb-4', folded && 'items-center')}>
+        <div className={cn('flex shrink-0 flex-col gap-1 pb-4', folded && 'items-center')}>
+          <button
+            type="button"
+            title={t('nav.focusTip')}
+            onClick={() => setFocusMode(true)}
+            className={look}
+          >
+            <PlaceFace icon={Maximize} label={t('nav.focus')} />
+          </button>
           {account || !ready ? null : (
             <Link
               to="/profile"

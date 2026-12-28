@@ -125,7 +125,6 @@ import {
   type MenuAction,
   type MenuItem,
   Rail,
-  RailButton,
   RailPanel,
   Row,
   say,
@@ -886,7 +885,13 @@ export function ChordPlayer({
           <Rail
             id="chord-player-panels"
             label={t('common:panels')}
+            places={RAIL.map((each) => ({
+              value: each.panel,
+              label: t(`chordPlayer.rail.${each.panel}`),
+              icon: each.icon,
+            }))}
             value={panel === 'none' ? null : panel}
+            onValue={(next) => onPanel(next ?? 'none')}
             panel={
               panel === 'none' ? null : (
                 <RailPanel
@@ -909,17 +914,7 @@ export function ChordPlayer({
               )
             }
             search={{ onSearch: () => palette.open(), onShortcuts: openShortcuts }}
-          >
-            {RAIL.map((each) => (
-              <RailButton
-                key={each.panel}
-                label={t(`chordPlayer.rail.${each.panel}`)}
-                icon={each.icon}
-                value={each.panel}
-                onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
-              />
-            ))}
-          </Rail>
+          />
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div

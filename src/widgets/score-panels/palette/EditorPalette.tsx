@@ -857,15 +857,15 @@ export function NotationsZone({
             </Tabs.List>
           )}
         </fieldset>
-        <button
-          type="button"
-          title={t('common:hideNamed', { panel: t('panels.notations') })}
-          onClick={() => setHidden(true)}
-          className={cn(ZONE_KEY, 'line-t')}
-        >
-          <PanelRightClose aria-hidden className="size-5.5" />
-          <span className={ZONE_NAME}>{t('common:hidePanel')}</span>
-        </button>
+        <div className="flex shrink-0 justify-center py-1 line-t">
+          <Button
+            tone="ghost"
+            icon={PanelRightClose}
+            label={t('common:hidePanel')}
+            title={t('common:hideNamed', { panel: t('panels.notations') })}
+            onClick={() => setHidden(true)}
+          />
+        </div>
       </div>
     </Tabs.Root>
   )

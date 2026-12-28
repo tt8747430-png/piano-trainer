@@ -1,9 +1,16 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Component as ComponentIcon, Palette } from 'lucide-react'
+import { Component as ComponentIcon, Palette, Search } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActionSearch, SearchTrigger, type SearchedAction } from '@piano/ui'
-import { comboKeys, keysSaid, useShortcuts, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
+import { Button, SearchWindow, type SearchedItem } from '@piano/ui'
+import {
+  keyHint,
+  LAPTOP,
+  useMediaQuery,
+  useShortcuts,
+  useShortcutsPlatform,
+  type Combo,
+} from '@piano/ui/lib'
 import {
   ALSO_CALLED,
   COMPONENTS,
@@ -19,11 +26,12 @@ const FOUND: readonly DesignPageId[] = [...FOUNDATION_IDS, ...COMPONENTS]
 export function SiteSearch() {
   const { t } = useTranslation('design')
   const [open, setOpen] = useState(false)
+  const laptop = useMediaQuery(LAPTOP)
   const mac = useShortcutsPlatform()
   const navigate = useNavigate()
   const titleOf = usePageTitle()
   useShortcuts(t('title'), [{ label: t('search.title'), combo: SEARCH, run: () => setOpen(true) }])
-  const actions = FOUND.map((page): SearchedAction => ({
+  const items = FOUND.map((page): SearchedItem => ({
     id: page,
     label: titleOf(page),
     detail: isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`),
@@ -33,22 +41,32 @@ export function SiteSearch() {
   }))
   return (
     <>
-      <SearchTrigger
-        label={t('search.title')}
-        keys={keysSaid(comboKeys(SEARCH, mac), mac)}
-        onClick={() => setOpen(true)}
-      />
-      <ActionSearch
+      {laptop ? (
+        <Button
+          tone="outline"
+          icon={Search}
+          title={keyHint(t('search.title'), SEARCH, mac)}
+          onClick={() => setOpen(true)}
+        >
+          {t('words.search')}
+        </Button>
+      ) : (
+        <Button
+          tone="ghost"
+          icon={Search}
+          label={t('search.title')}
+          onClick={() => setOpen(true)}
+        />
+      )}
+      <SearchWindow
         open={open}
         onOpenChange={setOpen}
-        actions={actions}
-        words={{
-          title: t('search.title'),
-          placeholder: t('search.placeholder'),
-          all: t('search.all'),
-          found: t('search.found'),
-          none: (query) => t('search.none', { query }),
-        }}
+        title={t('search.title')}
+        placeholder={t('search.placeholder')}
+        groups={[{ title: t('search.all'), items }]}
+        empty={(query) => (
+          <p className="px-3 py-4 text-sm text-muted-foreground">{t('search.none', { query })}</p>
+        )}
       />
     </>
   )

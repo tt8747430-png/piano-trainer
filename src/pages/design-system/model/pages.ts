@@ -13,7 +13,7 @@ export const GROUPS = {
   choices: ['Choice', 'ColourChoice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
   fields: ['Field', 'SearchBox'],
   rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
-  menus: ['ActionMenu', 'ActionSearch', 'SearchWindow'],
+  menus: ['ActionMenu', 'SearchWindow'],
   dialogs: ['Dialog', 'Sheet', 'PublishedVersionsDialog'],
   feedback: [
     'Notice',
@@ -109,7 +109,7 @@ export const GROUPS = {
     'SaveProgressionSheet',
     'TrainerBoard',
   ],
-  docs: ['CodeBlock', 'ExampleFrame', 'ControlRow', 'SideNav', 'SearchTrigger'],
+  docs: ['CodeBlock', 'ExampleFrame', 'ControlRow', 'SideNav'],
 } as const
 
 export type FoundationId = keyof typeof FOUNDATIONS
@@ -152,7 +152,7 @@ const CHOICES = [
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
   ['Slider', 'Stepper'],
   ['Field', 'SearchBox'],
-  ['SearchBox', 'FilteredSearch', 'SearchWindow', 'ActionSearch'],
+  ['SearchBox', 'FilteredSearch', 'SearchWindow'],
   ['ActionMenu', 'Picker', 'Sheet'],
   ['Group', 'ItemTable', 'ReorderableList', 'Shelf'],
   ['Sheet', 'Dialog'],
