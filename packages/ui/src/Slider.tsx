@@ -1,11 +1,27 @@
 import { useState, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { NumberInput } from './NumberInput'
 import { Slider as SliderPrimitive, SliderLabel } from './primitives/slider'
 
+interface Under {
+  layout?: 'under'
+  labelHidden?: undefined
+  start?: undefined
+  end?: undefined
+}
+
+interface Beside {
+  layout: 'beside'
+  unit?: undefined
+  said?: (value: number) => string
+  end?: ReactNode
+}
+
 type Layout =
-  | { layout?: 'under'; labelHidden?: undefined; start?: undefined; end?: undefined }
-  | { layout: 'beside'; labelHidden?: boolean; start?: undefined; end?: ReactNode }
-  | { layout: 'beside'; labelHidden?: undefined; start: ReactNode; end?: ReactNode }
+  | (Under & { unit?: undefined; said?: (value: number) => string })
+  | (Under & { unit: string; said?: undefined })
+  | (Beside & { labelHidden?: boolean; start?: undefined })
+  | (Beside & { labelHidden?: undefined; start: ReactNode })
 
 type Changes =
   | { onChange: (value: number) => void; onCommit?: (value: number) => void }
@@ -18,7 +34,6 @@ type SliderProps = Layout &
     min?: number
     max?: number
     step?: number
-    said?: (value: number) => string
     setting?: string
     className?: string
   }
@@ -30,6 +45,7 @@ export function Slider({
   max = 100,
   step = 1,
   said,
+  unit,
   layout = 'under',
   labelHidden = false,
   start,
@@ -83,6 +99,22 @@ export function Slider({
             </span>
           )}
         </>
+      ) : unit ? (
+        <div className="flex items-center gap-2">
+          <SliderLabel className="min-w-0 flex-1">{label}</SliderLabel>
+          <NumberInput
+            label={label}
+            unit={unit}
+            value={shown}
+            min={min}
+            max={max}
+            step={step}
+            onChange={(next) => {
+              onChange?.(next)
+              onCommit?.(next)
+            }}
+          />
+        </div>
       ) : (
         <div className="flex justify-between gap-3">
           <SliderLabel>{label}</SliderLabel>

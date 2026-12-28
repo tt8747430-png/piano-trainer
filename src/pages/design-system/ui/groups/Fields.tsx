@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { SearchBox, Field, filterOf } from '@piano/ui'
+import { SearchBox, Field, NumberInput, filterOf } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { written } from '../../model/code-of'
 import { Live, Specimen } from '../Specimen'
@@ -72,6 +72,21 @@ export function Fields() {
             <Field label={t('words.countIn')} info={t('words.countInHelp')}>
               <Switch aria-label={t('words.countIn')} checked={on} onCheckedChange={set} />
             </Field>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="NumberInput">
+        <Live start={15}>
+          {(value, set) => (
+            <NumberInput
+              label={t('words.margin')}
+              unit={t('words.mm')}
+              value={value}
+              min={0}
+              max={50}
+              step={0.5}
+              onChange={set}
+            />
           )}
         </Live>
       </Specimen>

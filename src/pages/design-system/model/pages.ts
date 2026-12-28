@@ -11,7 +11,7 @@ export const FOUNDATIONS = {
 export const GROUPS = {
   buttons: ['Button', 'PlayButton', 'FavouriteButton'],
   choices: ['Choice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
-  fields: ['Field', 'SearchBox'],
+  fields: ['Field', 'NumberInput', 'SearchBox'],
   rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
   menus: ['ActionMenu', 'SearchWindow'],
   dialogs: ['Dialog', 'Sheet', 'PublishedVersionsDialog'],
@@ -125,7 +125,7 @@ export function neighbours(page: DesignPageId): {
 const CHOICES = [
   ['Button', 'PlayButton', 'FavouriteButton', 'AddItemDialog'],
   ['Choice', 'Picker', 'Listbox', 'Switch', 'Checkbox'],
-  ['Slider', 'Stepper'],
+  ['Slider', 'Stepper', 'NumberInput'],
   ['Field', 'SearchBox'],
   ['SearchBox', 'FilterRow', 'SearchWindow'],
   ['ActionMenu', 'Picker', 'Sheet'],
@@ -168,6 +168,7 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   ProgressBar: 'meter loading',
   Row: 'list item cell',
   SearchWindow: 'command palette spotlight',
+  NumberInput: 'numeric input unit size measure',
   Listbox: 'select search list options choose one',
   Shelf: 'carousel scroller row of covers',
   Sheet: 'drawer popover side panel bottom sheet',
