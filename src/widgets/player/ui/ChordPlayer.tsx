@@ -585,7 +585,7 @@ export function ChordPlayer({
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
   const transport: TransportPlayback = {
     playing,
-    canPlay: hasChords,
+    reason: hasChords ? undefined : t('chordPlayer.addFirst'),
     playLabel,
     loop: band.looped !== null,
     loopLabel,

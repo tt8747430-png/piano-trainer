@@ -18,7 +18,7 @@ export interface TransportKeys {
 export interface TransportPlayback {
   readonly playing: boolean
   readonly resumes?: boolean
-  readonly canPlay?: boolean
+  readonly reason?: string | undefined
   readonly playLabel: string
   readonly startLabel?: string | undefined
   readonly loop: boolean
@@ -38,7 +38,7 @@ export function PlayerTransport({
   playback: {
     playing,
     resumes = false,
-    canPlay = true,
+    reason,
     playLabel,
     startLabel,
     loop,
@@ -69,7 +69,7 @@ export function PlayerTransport({
         label={back}
         title={tip(back, keys.start)}
         icon={<ToStartIcon className={form.small} />}
-        disabled={!canPlay}
+        reason={reason}
         onClick={onStart}
       />
       <PlayButton
@@ -77,7 +77,7 @@ export function PlayerTransport({
         title={tip(playing ? t(resumes ? 'pause' : 'stop') : playLabel, keys.play)}
         playing={playing}
         resumes={resumes}
-        disabled={!canPlay}
+        reason={reason}
         onPlay={onPlay}
       />
       {metronome ? (
@@ -93,7 +93,7 @@ export function PlayerTransport({
         title={tip(loopLabel, keys.loop)}
         icon={Repeat}
         pressed={loop}
-        disabled={!canPlay}
+        reason={reason}
         onClick={onLoop}
       />
       {options}

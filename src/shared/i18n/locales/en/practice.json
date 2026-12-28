@@ -928,6 +928,7 @@
     "bars_other": "{{count}} bars",
     "chordsOf": "Chords of {{name}}",
     "addAChord": "Add a chord",
+    "addFirst": "Add a chord first",
     "addChord": "Add a chord to {{name}}",
     "tile": "Chord",
     "box_one": "{{chord}}, {{count}} beat",

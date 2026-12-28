@@ -39,6 +39,7 @@ type PlayButtonProps = Named & {
         resumes?: undefined
         menu?: undefined
         disabled?: undefined
+        reason?: undefined
       }
     | {
         render?: undefined
@@ -47,6 +48,7 @@ type PlayButtonProps = Named & {
         resumes?: boolean
         menu?: PlayMenu | undefined
         disabled?: boolean
+        reason?: string | undefined
       }
   )
 
@@ -64,6 +66,7 @@ export function PlayButton({
   resumes = false,
   menu,
   disabled = false,
+  reason,
 }: PlayButtonProps) {
   const { t } = useTranslation('common')
   const place = use(ButtonPlaceContext)
@@ -77,6 +80,7 @@ export function PlayButton({
         pressed={playing}
         pressedTone="yellow"
         disabled={disabled}
+        {...(reason ? { reason } : {})}
         onClick={onPlay}
         className={cn(TILE, className)}
       >
@@ -104,7 +108,7 @@ export function PlayButton({
   }
   const face = cn(!yellow && QUIET_LOOK, className)
   if (render) return <Button {...look} render={render} className={face} />
-  const press = { disabled, onClick: onPlay }
+  const press = { disabled, onClick: onPlay, ...(reason ? { reason } : {}) }
   if (!menu) return <Button {...look} {...press} className={face} />
   return (
     <div role="group" aria-label={name} className={cn('flex min-w-0', PAIR[place], className)}>
