@@ -49,7 +49,8 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
   `chosen-look` class (never written out); in a list, the fill and a tick.
 - Disabled is neutral, with the reason beside it: `reason` alone turns a control off, never `disabled` with it.
   A control is never given `outline-none` with a ring of its own: the one ring comes from `theme.css`. Loading keeps the width. An error has a red edge, an icon and words.
-- Focus is one outline from `theme.css`; never restated in a component.
+- Focus is one outline from `theme.css`; never restated in a component. It shows only when moving by keyboard, through
+  `--focus-ring`; the `ring` colour is never used for what is chosen (`chosen-edge` is).
 
 ### Motion
 
