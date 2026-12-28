@@ -125,12 +125,15 @@ const FLIPS: Readonly<Record<string, readonly string[]>> = {
 }
 
 const MUSIC_ENTRY = '@piano/ui/music'
-const STATE_TYPES: Readonly<Record<string, string>> = {
-  TempoPicker: 'TempoValue',
-  MusicPicker: 'WrittenTime',
-}
-
 type Props = Readonly<Record<string, unknown>>
+
+const typeOfValue = (component: string, { picks }: Props) =>
+  component === 'TempoPicker'
+    ? 'TempoValue'
+    : component === 'MusicPicker' && picks === 'time'
+      ? 'WrittenTime'
+      : undefined
+
 type Written = Readonly<Record<string, string>>
 
 const propsOf = (element: ReactElement): Props => (isRecord(element.props) ? element.props : {})
@@ -179,16 +182,16 @@ function printer() {
     return nameOf(type)
   }
 
-  function keep(component: string, prop: string, value: unknown) {
+  function keep(component: string, prop: string, props: Props) {
     const count = (taken.get(prop) ?? 0) + 1
     taken.set(prop, count)
     const name = count === 1 ? prop : `${prop}${count}`
     const set = `set${name.charAt(0).toUpperCase()}${name.slice(1)}`
     imports.set('react', new Set(['useState']))
-    const type = prop === 'value' ? STATE_TYPES[component] : undefined
+    const type = prop === 'value' ? typeOfValue(component, props) : undefined
     if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
     const start = `const [${name}, ${set}] = useState${type ? `<${type}>` : ''}(`
-    const first = opens && prop === 'open' ? false : value
+    const first = opens && prop === 'open' ? false : props[prop]
     states.push(`${start}${valueOf(first, WIDTH, start.length + 1)})`)
     return { name, set }
   }
@@ -201,7 +204,7 @@ function printer() {
       const flips = FLIPS[handler]?.find(isGiven)
       const prop = sets ?? flips
       if (!prop) return []
-      const { name, set } = keep(component, prop, props[prop])
+      const { name, set } = keep(component, prop, props)
       return [
         [prop, name],
         [handler, sets ? set : `() => ${set}(!${name})`],
@@ -213,7 +216,7 @@ function printer() {
   function openedBy(props: Props): Written {
     const target = Object.keys(props).find((prop) => isRecord(props[prop]))
     if (!opens || !target || !('onOpenChange' in props) || 'open' in props) return {}
-    const { name, set } = keep('', 'open', false)
+    const { name, set } = keep('', 'open', { open: false })
     return {
       [target]: `${name} ? ${valueOf(props[target], WIDTH, target.length + 3)} : null`,
       onOpenChange: set,

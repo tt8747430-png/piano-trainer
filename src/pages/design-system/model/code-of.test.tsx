@@ -1,4 +1,4 @@
-import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
+import { KeyDiagram, MusicPicker, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   Stepper,
 } from '@piano/ui'
 import { MoveSheet } from '@/features/manage-items'
-import { midi } from '@piano/music'
+import { midi, note } from '@piano/music'
 import { codeOf, written } from './code-of'
 
 const nothing = () => undefined
@@ -186,4 +186,12 @@ it('writes note numbers the way the app does', () => {
   const code = codeOf(<KeyDiagram keys={[60, 64].map(midi)} />)
   expect(code).toContain("import { midi } from '@piano/music'")
   expect(code).toContain('<KeyDiagram keys={[60, 64].map(midi)} />')
+})
+
+it('names the type of a kept value only where the value does not say it', () => {
+  const code = codeOf(
+    <MusicPicker picks="note" label="Root" value={note('C')} onChange={nothing} />,
+  )
+  expect(code).toContain("useState(note('C'))")
+  expect(code).not.toContain('type WrittenTime')
 })

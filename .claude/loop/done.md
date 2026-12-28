@@ -877,3 +877,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fc-explorers] IntervalExplorer, ChordExplorer, ScaleLayout and ProgressionExplorer are pages: their parts move into the pages and leave the component list (2026-12-28)
 - [x] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components (reload fixed 2026-12-28; the list is checked again as [fc-site-count])
 - (2026-12-28) "Report your progress." (answered in chat: about 45% of the whole plan, with a table per step)
+- [x] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers (2026-12-28)
+- [x] [fc-tempo-wait] The tempo popover and the Wait mode prompt laid out anew (2026-12-28)
+- [x] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures) (2026-12-28)
