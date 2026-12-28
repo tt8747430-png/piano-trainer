@@ -1,4 +1,4 @@
-import { Badge, Button, ProgressBar } from '@piano/ui'
+import { Badge, Button, Group, ProgressBar } from '@piano/ui'
 import { RunLegend, RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,29 +22,26 @@ function StatRows<K>({
   const { t } = useTranslation('player')
   const weakest = weakestOf(rows)
   return (
-    <section aria-label={title} className="flex min-w-0 flex-col gap-2">
-      <h2 className="font-sans text-sm leading-natural font-semibold">{title}</h2>
-      <ul className="card flex flex-col overflow-hidden rows-hairline">
-        {rows.map((row) => (
-          <li
-            key={String(row.key)}
-            className="flex min-h-12 items-center gap-3 px-4 py-2 large-text:flex-wrap large-text:gap-y-1"
-          >
-            {name(row)}
-            {row.key === weakest ? <Badge tone="yellow">{t('jam.result.weakest')}</Badge> : null}
-            <ProgressBar
-              done={row.right}
-              total={row.count}
-              tone={row.right === row.count ? 'learned' : 'soft'}
-              className="w-16 flex-none large-text:hidden"
-            />
-            <span className="min-w-13 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
-              {t('jam.result.ofAll', { right: row.right, count: row.count })}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <Group list title={title} className="min-w-0">
+      {rows.map((row) => (
+        <li
+          key={String(row.key)}
+          className="flex min-h-12 items-center gap-3 px-4 py-2 large-text:flex-wrap large-text:gap-y-1"
+        >
+          {name(row)}
+          {row.key === weakest ? <Badge tone="yellow">{t('jam.result.weakest')}</Badge> : null}
+          <ProgressBar
+            done={row.right}
+            total={row.count}
+            tone={row.right === row.count ? 'learned' : 'soft'}
+            className="w-16 flex-none large-text:hidden"
+          />
+          <span className="min-w-13 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
+            {t('jam.result.ofAll', { right: row.right, count: row.count })}
+          </span>
+        </li>
+      ))}
+    </Group>
   )
 }
 

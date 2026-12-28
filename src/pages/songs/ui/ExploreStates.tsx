@@ -65,7 +65,7 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
       ) : (
         <ul
           aria-hidden
-          className="card flex flex-col overflow-hidden motion-safe:animate-pulse rows-hairline"
+          className="card flex flex-col overflow-hidden motion-safe:animate-pulse rows-line"
         >
           {Array.from({ length: rows }, (_, i) => (
             <li key={i} className="flex h-23.5 items-center gap-4 py-3 ps-3 pe-1">

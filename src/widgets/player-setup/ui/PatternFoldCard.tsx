@@ -35,7 +35,7 @@ export function PatternFoldCard({
       fold={{ open, toggle: onToggle }}
     >
       {fold.parts.map((part) => (
-        <div key={part.title ?? ''} className="flex flex-col rows-hairline">
+        <div key={part.title ?? ''} className="flex flex-col rows-line">
           {part.title ? <h4 className="px-4 pt-3 pb-1 section-label">{part.title}</h4> : null}
           {part.rows.map(row)}
         </div>

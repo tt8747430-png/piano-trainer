@@ -1,8 +1,8 @@
 import type { ShownKeys } from '@piano/ui/music'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PASSING_CATEGORIES, passingChords, type Chord, type Key } from '@piano/music'
 import { changesOf } from '../model/between'
+import { Group } from '@piano/ui'
 import { SuggestionCard } from './SuggestionCard'
 
 export function ProgressionBetween({
@@ -15,27 +15,27 @@ export function ProgressionBetween({
   onShow: (shown: ShownKeys) => void
 }) {
   const { t } = useTranslation('practice')
-  const id = useId()
   const [at] = changesOf(chords)
   const from = at === undefined ? undefined : chords[at]
   const to = at === undefined ? undefined : chords[at + 1]
   const ways = from && to ? passingChords(from, to, musicKey) : []
+  const found = ways.length > 0
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-2">
-      <h3 id={`${id}-title`} className="font-sans text-sm font-semibold text-foreground">
-        {t('progressions.between.title')}
-      </h3>
-      {from && to && ways.length > 0 ? (
-        <ul className="card overflow-hidden">
-          {PASSING_CATEGORIES.flatMap((category) =>
-            ways.filter((way) => way.category === category),
-          ).map((way) => (
-            <SuggestionCard key={way.kind} way={way} from={from} to={to} onShow={onShow} />
-          ))}
-        </ul>
+    <Group
+      list={found}
+      surface={found ? 'card' : 'bare'}
+      tag="h3"
+      title={t('progressions.between.title')}
+    >
+      {from && to && found ? (
+        PASSING_CATEGORIES.flatMap((category) =>
+          ways.filter((way) => way.category === category),
+        ).map((way) => (
+          <SuggestionCard key={way.kind} way={way} from={from} to={to} onShow={onShow} />
+        ))
       ) : (
         <p className="text-sm text-muted-foreground">{t('progressions.between.none')}</p>
       )}
-    </section>
+    </Group>
   )
 }

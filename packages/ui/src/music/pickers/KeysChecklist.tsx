@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keySignature, signatureKey, type Key } from '@piano/music'
 import { Button } from '../../Button'
+import { Group } from '../../Group'
 import { Row } from '../../Row'
 import { Sheet } from '../../Sheet'
 
@@ -64,7 +65,7 @@ export function KeysChecklist({
             {t('picker.clearAll')}
           </Button>
         </div>
-        <ul className="card rows-hairline overflow-hidden">
+        <Group list label={label}>
           {SIGNATURES.map((count) => (
             <li key={count}>
               <Row
@@ -78,7 +79,7 @@ export function KeysChecklist({
               />
             </li>
           ))}
-        </ul>
+        </Group>
       </Sheet>
     </div>
   )

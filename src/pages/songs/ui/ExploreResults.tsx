@@ -2,7 +2,7 @@ import { ArrowUpDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicSort } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { ActionMenu, Button, StatusMessage } from '@piano/ui'
+import { ActionMenu, Button, Group, StatusMessage } from '@piano/ui'
 import { EXPLORE_COLUMNS, ExploreFeedCard } from '@/widgets/collection'
 import { EXPLORE_SHELVES, type SongsHome } from '../model/explore-view'
 import { ExplorePeople } from './ExplorePeople'
@@ -116,14 +116,11 @@ export function ExploreResults({
           ))}
         </div>
       ) : (
-        <ul
-          aria-label={t('common:nav.explore')}
-          className="card flex flex-col overflow-hidden rows-hairline"
-        >
+        <Group list label={t('common:nav.explore')}>
           {entries.map((entry) => (
             <ExploreFeedCard key={entry.id} entry={entry} />
           ))}
-        </ul>
+        </Group>
       )}
     </section>
   )

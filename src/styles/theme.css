@@ -430,21 +430,6 @@
     pointer-events: none;
   }
 }
-@utility rows-hairline {
-  :where(& > :not(:last-child)) {
-    position: relative;
-  }
-  :where(& > :not(:last-child))::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    inset-inline: 0;
-    bottom: 0;
-    height: 1px;
-    background: var(--color-border);
-    pointer-events: none;
-  }
-}
 :root {
   --block-radius-0: 0px;
   --block-radius-1: 0.25rem;

@@ -33,7 +33,7 @@ export function AboutPage() {
         <Row as="select" title={t('help.terms')} render={<Link to="/legal/terms" />} />
       </Group>
       <Group title={t('aboutPage.credits')}>
-        <ul className="flex flex-col rows-hairline">
+        <ul className="flex flex-col rows-line">
           {credits.map((credit) => (
             <li key={credit.name} className="flex flex-col gap-0.5 px-4 py-3">
               <span className="font-semibold">{credit.name}</span>

@@ -57,7 +57,7 @@ export function CoursesAbout({
     <InfoTip name={t('courses')}>
       <div className="flex flex-col gap-3">
         {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
-        <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-hairline">
+        <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-line">
           {shelved.map(({ shelf, courses }) => (
             <li key={shelf.key} className="flex min-h-9 items-center justify-between gap-3">
               <span>{localText(shelf.name, locale)}</span>

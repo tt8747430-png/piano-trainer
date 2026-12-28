@@ -245,7 +245,7 @@ function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean)
         : 'flex flex-col'),
     look === 'rows' &&
       !flush &&
-      'card overflow-hidden has-focus-visible:overflow-visible rows-hairline',
+      'card overflow-hidden has-focus-visible:overflow-visible rows-line',
     look === 'rows' && flush && 'rows-line',
     props.className,
   )
@@ -318,7 +318,7 @@ function Card<V extends OptionValue>({
     >
       {children}
       {(chosen || option.open) && option.more ? (
-        <div className="flex flex-col rows-hairline border-t border-border">{option.more}</div>
+        <div className="flex flex-col rows-line border-t border-border">{option.more}</div>
       ) : null}
     </div>
   )

@@ -6,7 +6,7 @@ const DETAILS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-1/3'] as const
 
 export function LoadingRows({ label, rows = 3 }: { label: string; rows?: number }) {
   return (
-    <div role="status" aria-label={label} className="flex flex-col rows-hairline">
+    <div role="status" aria-label={label} className="flex flex-col rows-line">
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} aria-hidden className="flex h-16 items-center gap-3 px-4">
           <Skeleton className="size-10 shrink-0 rounded-inner" />

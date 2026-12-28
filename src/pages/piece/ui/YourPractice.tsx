@@ -35,7 +35,7 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
   const percent = (value: number) => formatPercent(locale, value)
   return (
     <Group level="section" title={t('practice.title')}>
-      <dl className="flex flex-col rows-hairline">
+      <dl className="flex flex-col rows-line">
         {day ? (
           <div className={ROW}>
             <dt className="font-medium">{t('practice.last')}</dt>

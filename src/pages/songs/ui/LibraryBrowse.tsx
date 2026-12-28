@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName } from '@/entities/library'
 import { createVisitState, flipped } from '@/shared/lib'
-import { PlaylistRow, LibraryRows, SongRow } from '@/widgets/collection'
+import { PlaylistRow, SongRow } from '@/widgets/collection'
 import { useFirstRows } from '../model/use-first-rows'
 import { playlistKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { playlistActions, songActions } from './row-actions'
@@ -37,7 +37,7 @@ export function LibraryBrowse({
     toggle: () => setFolded(flipped(folded, key)),
   })
   const playlistRows = (
-    <LibraryRows>
+    <Group list>
       {view.playlists.map(({ playlist, ...holds }) => (
         <PlaylistRow
           key={playlist.id}
@@ -48,7 +48,7 @@ export function LibraryBrowse({
         />
       ))}
       {morePlaylists}
-    </LibraryRows>
+    </Group>
   )
   return (
     <>
@@ -88,7 +88,7 @@ export function LibraryBrowse({
                   : undefined
               }
             >
-              <LibraryRows>
+              <Group list>
                 {firstRows(folds ? group.entries.slice(0, FOLDED) : group.entries).map((entry) => (
                   <SongRow
                     key={entry.id}
@@ -97,7 +97,7 @@ export function LibraryBrowse({
                     onSelect={() => page.select.start(songKey(entry.id))}
                   />
                 ))}
-              </LibraryRows>
+              </Group>
             </Group>
           )
         })}

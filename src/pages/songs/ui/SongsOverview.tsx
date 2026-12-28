@@ -5,7 +5,7 @@ import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useHeldWhile, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import { Row, SearchField, ScreenHeader } from '@piano/ui'
+import { Group, Row, SearchField, ScreenHeader } from '@piano/ui'
 import type { SongsHome } from '../model/explore-view'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, usePending } from '../model/use-library-page'
@@ -88,7 +88,7 @@ function SongsPhone({
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
           <PlaylistShelf look="rows" />
-          <div className="card overflow-hidden">
+          <Group>
             <Row
               as="link"
               render={<Link to="/songs/archive" />}
@@ -101,7 +101,7 @@ function SongsPhone({
               title={t('trash.title')}
               value={String(layout.trash.length)}
             />
-          </div>
+          </Group>
           <ExploreShelf />
         </div>
       )}

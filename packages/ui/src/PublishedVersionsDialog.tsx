@@ -71,7 +71,7 @@ export function PublishedVersionsDialog({
       ) : listed.versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('original.versionsNone')}</p>
       ) : (
-        <ul className="flex flex-col rows-hairline">
+        <ul className="flex flex-col rows-line">
           {listed.versions.map((kept, index) => (
             <li key={kept.version} className="flex min-h-14 items-center gap-3 py-2">
               <span className="min-w-0 flex-1 text-sm">
