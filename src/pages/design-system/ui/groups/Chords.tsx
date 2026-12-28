@@ -1,28 +1,15 @@
-import { midi, note, spellChord, voiceChord } from '@piano/music'
+import { midi, note } from '@piano/music'
 import {
   ProgressionField,
   ChordFunctionTiles,
   type FunctionChord,
   SongChordList,
   type DrawnChord,
-  OptionPicture,
 } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
 const LINE = 'I vi IV V'
-const TONES = spellChord(note('C'), 'maj7')
-const voicedAs = (voicing: 'close' | 'drop2') =>
-  written(
-    voiceChord(TONES, voicing, 0),
-    `voiceChord(spellChord(note('C'), 'maj7'), '${voicing}', 0)`,
-    voiceChord,
-    spellChord,
-    note,
-  )
-const CLOSE = voicedAs('close')
-const SPREAD = voicedAs('drop2')
 const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
 
 const SILENT: number | null = null
@@ -64,26 +51,6 @@ export function Chords() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="OptionPicture">
-        <Show title={t('words.hands')}>
-          <OptionPicture of="both" />
-          <OptionPicture of="lh" />
-          <OptionPicture of="rh" />
-        </Show>
-        <Show title={t('words.keyboard')}>
-          <OptionPicture of="keys" />
-          <OptionPicture of="hands" />
-        </Show>
-        <Show title={t('shows.inversions')}>
-          <OptionPicture of={{ inversion: 0, notes: 3 }} />
-          <OptionPicture of={{ inversion: 1, notes: 3 }} />
-          <OptionPicture of={{ inversion: 2, notes: 3 }} />
-        </Show>
-        <Show title={t('shows.voicings')}>
-          <OptionPicture of={{ voicing: CLOSE }} />
-          <OptionPicture of={{ voicing: SPREAD }} />
-        </Show>
-      </Specimen>
       <Specimen name="SongChordList">
         <Live start={SOUNDING} wide>
           {(sounding, set) => (

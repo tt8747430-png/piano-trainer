@@ -6,8 +6,6 @@ import {
   RailPanelWindow,
   type PanelMode,
   type PanelWindow,
-  RailPanelWidth,
-  ResizeHandle,
   type SearchedAction,
   Group,
 } from '@piano/ui'
@@ -42,7 +40,7 @@ import {
 } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
 import { useShortcuts } from '@piano/ui/lib'
-import { cn, elementIn, SLOT_HOOK } from '@piano/ui/lib'
+import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
   SoundSettings,
@@ -67,10 +65,6 @@ import {
 } from '@/features/edit-score'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 
-const PANEL_LEAST = 280
-const PANEL_MOST = 520
-export const PANEL_WIDTH = 352
-
 const PLACES: readonly {
   readonly panel: Exclude<EditorPanel, 'none'>
   readonly icon: LucideIcon
@@ -93,22 +87,17 @@ const RAIL_EDITS = [
 
 const FLOAT_AT = { right: 32, top: 152 }
 const FLOAT_HEIGHT = 640
-const FLOAT_LEAST = 240
 
 export function EditorRail({
   piece,
   panel,
   onPanel,
   onNotations,
-  width,
-  onWidth,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
   onNotations: () => void
-  width: number
-  onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const openShortcuts = useOpenShortcuts()
@@ -153,19 +142,13 @@ export function EditorRail({
   const fold = () => onPanel('none')
   const [mode, setMode] = useState<PanelMode>('left')
   const [at, setAt] = useState(FLOAT_AT)
-  const [height, setHeight] = useState(FLOAT_HEIGHT)
   const win: PanelWindow = {
     mode,
     at,
-    height,
+    height: FLOAT_HEIGHT,
     onMode: setMode,
     onMove: setAt,
-    onSize: (size) => {
-      onWidth(Math.round(Math.max(PANEL_LEAST, Math.min(PANEL_MOST, size.width))))
-      setHeight(Math.round(Math.max(FLOAT_LEAST, size.height)))
-    },
   }
-  const sided = mode === 'left' || mode === 'right'
   return (
     <>
       <Rail
@@ -174,33 +157,31 @@ export function EditorRail({
         search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
         panel={
           <RailPanelWindow value={win}>
-            <RailPanelWidth value={width}>
-              {panel === 'versions' && piece ? (
-                <RailPanel title={t('rail.versions')} onFold={fold}>
-                  <EditorVersions piece={piece} />
-                </RailPanel>
-              ) : panel === 'view' ? (
-                <RailPanel title={t('rail.view')} onFold={fold}>
-                  <EditorView />
-                </RailPanel>
-              ) : panel === 'notation' ? (
-                <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
-              ) : panel === 'instruments' ? (
-                <PlayersPanel onFold={fold} />
-              ) : panel === 'properties' ? (
-                <RailPanel title={t('rail.properties')} onFold={fold}>
-                  <PropertiesPanel />
-                </RailPanel>
-              ) : panel === 'layout' ? (
-                <RailPanel title={t('rail.layout')} onFold={fold}>
-                  <LayoutPanel />
-                </RailPanel>
-              ) : panel === 'audio' ? (
-                <RailPanel title={t('rail.audio')} onFold={fold}>
-                  <EditorAudio />
-                </RailPanel>
-              ) : null}
-            </RailPanelWidth>
+            {panel === 'versions' && piece ? (
+              <RailPanel title={t('rail.versions')} onFold={fold}>
+                <EditorVersions piece={piece} />
+              </RailPanel>
+            ) : panel === 'view' ? (
+              <RailPanel title={t('rail.view')} onFold={fold}>
+                <EditorView />
+              </RailPanel>
+            ) : panel === 'notation' ? (
+              <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
+            ) : panel === 'instruments' ? (
+              <PlayersPanel onFold={fold} />
+            ) : panel === 'properties' ? (
+              <RailPanel title={t('rail.properties')} onFold={fold}>
+                <PropertiesPanel />
+              </RailPanel>
+            ) : panel === 'layout' ? (
+              <RailPanel title={t('rail.layout')} onFold={fold}>
+                <LayoutPanel />
+              </RailPanel>
+            ) : panel === 'audio' ? (
+              <RailPanel title={t('rail.audio')} onFold={fold}>
+                <EditorAudio />
+              </RailPanel>
+            ) : null}
           </RailPanelWindow>
         }
       >
@@ -215,19 +196,6 @@ export function EditorRail({
           />
         ))}
       </Rail>
-      {!sided || panel === 'none' || (panel === 'versions' && !piece) ? null : (
-        <div className={cn('flex', mode === 'right' && 'order-2')}>
-          <ResizeHandle
-            orientation="vertical"
-            label={t('editor:resize.panel')}
-            value={width}
-            min={PANEL_LEAST}
-            max={PANEL_MOST}
-            flip={mode === 'right'}
-            onChange={onWidth}
-          />
-        </div>
-      )}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { OptionPicture, usePlayKey } from '@piano/ui/music'
+import { optionPicture, usePlayKey } from '@piano/ui/music'
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -280,7 +280,7 @@ export function ChordExplorer({
                 label={t('practice:chords.voicing.labelled', {
                   voicing: voicingName(chord.voicing),
                 })}
-                icon={<OptionPicture of={{ voicing: placed }} />}
+                icon={optionPicture({ voicing: placed })}
               >
                 {t('practice:chords.voicing.label')}
               </Button>
@@ -298,7 +298,7 @@ export function ChordExplorer({
             button={
               <Button
                 label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
-                icon={<OptionPicture of={handsShown} />}
+                icon={optionPicture(handsShown)}
                 disabled={!handsChoice}
               >
                 {t('practice:hands')}

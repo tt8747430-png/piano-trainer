@@ -1,5 +1,5 @@
 import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
-import { DragHandle, Group, Row, type RowFaceProps } from '@piano/ui'
+import { Group, Row, type RowFaceProps, Button } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -61,7 +61,12 @@ function OrderedPlaylist(own: OwnPlaylist) {
         as="static"
         {...face}
         control={
-          <DragHandle label={t('drag.move', { name: face.title })} {...attributes} {...listeners} />
+          <Button
+            drags
+            label={t('drag.move', { name: face.title })}
+            {...attributes}
+            {...listeners}
+          />
         }
       />
     </li>

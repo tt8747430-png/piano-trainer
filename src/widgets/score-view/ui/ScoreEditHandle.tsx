@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '../lib/cn'
+import { cn } from '@piano/ui/lib'
 
 export type HandleKind = 'end' | 'bend' | 'edge' | 'stem' | 'arc' | 'hairpin'
 

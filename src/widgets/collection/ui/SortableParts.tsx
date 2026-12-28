@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
 import { cn, useSortableItem } from '@piano/ui/lib'
-import { DragHandle, Group } from '@piano/ui'
+import { Group, Button } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { PLACE_HOOK } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
@@ -54,7 +54,13 @@ export function SortablePlace({
           action={
             <>
               {menu}
-              <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
+              <Button
+                drags
+                label={label}
+                ref={setActivatorNodeRef}
+                {...attributes}
+                {...listeners}
+              />
               <span aria-hidden className="w-11" />
             </>
           }
@@ -78,7 +84,7 @@ export function SortablePlace({
         action={
           <span className="-my-2.5 me-1 flex items-center">
             {menu}
-            <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
+            <Button drags label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
           </span>
         }
       >
@@ -94,7 +100,8 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
     useSortableItem({ id })
   const table = useContext(TableOf)
   const handle = (
-    <DragHandle
+    <Button
+      drags
       label={t('library.edit.moveRow', { name: item.name })}
       ref={setActivatorNodeRef}
       {...attributes}

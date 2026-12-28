@@ -1,13 +1,12 @@
 import { letterIndex, type Hands, type PlacedChord, type PlacedTone } from '@piano/music'
 import { HandsPicture } from './HandsPicture'
-import { PianoPicture } from './PianoPicture'
 
 const HEAD = { rx: 3.5, ry: 2.5 }
 const BOX = { width: 16, height: 26 }
 const STEP = HEAD.ry
 const SECOND_SHIFT = HEAD.rx * 1.7
 
-function InversionPicture({ notes, inversion }: { notes: number; inversion: number }) {
+function inversionPicture({ notes, inversion }: { notes: number; inversion: number }) {
   const size = Math.min(Math.max(notes, 3), 4)
   const stack = Array.from({ length: size }, (_, tone) => ({
     root: tone === 0,
@@ -51,7 +50,7 @@ function headsOf(notes: readonly number[]): { at: number; aside: boolean }[] {
   return heads
 }
 
-function VoicingPicture({ placed }: { placed: PlacedChord }) {
+function voicingPicture(placed: PlacedChord) {
   const notes = [...placed.lh, ...placed.rh].toSorted((a, b) => a.midi - b.midi).map(staffStep)
   const low = notes[0] ?? 0
   const high = notes.at(-1) ?? 0
@@ -84,15 +83,10 @@ function VoicingPicture({ placed }: { placed: PlacedChord }) {
 }
 
 export type OptionPictureOf =
-  | Hands
-  | 'keys'
-  | 'hands'
-  | { readonly inversion: number; readonly notes: number }
-  | { readonly voicing: PlacedChord }
+  Hands | { readonly inversion: number; readonly notes: number } | { readonly voicing: PlacedChord }
 
-export function OptionPicture({ of }: { of: OptionPictureOf }) {
-  if (of === 'keys' || of === 'hands') return <PianoPicture view={of} />
+export function optionPicture(of: OptionPictureOf) {
   if (typeof of === 'string') return <HandsPicture hands={of} />
-  if ('inversion' in of) return <InversionPicture notes={of.notes} inversion={of.inversion} />
-  return <VoicingPicture placed={of.voicing} />
+  if ('inversion' in of) return inversionPicture(of)
+  return voicingPicture(of.voicing)
 }

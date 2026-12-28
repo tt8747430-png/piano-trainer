@@ -1,4 +1,4 @@
-import { LoopHandle } from '@piano/ui/music'
+import { LoopHandle } from './LoopHandle'
 import type { SheetHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'

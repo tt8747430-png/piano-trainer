@@ -18,7 +18,6 @@ import type { Paint } from './paint'
 import { useDragSensors } from './lib/use-drag-sensors'
 import { useSortableItem } from './lib/use-sortable-item'
 import { ActionMenu } from './ActionMenu'
-import { DragHandle } from './DragHandle'
 import { placeIn, useDragWords } from './use-drag-words'
 import { sayUndo } from './say'
 import { Button } from './Button'
@@ -77,7 +76,7 @@ function Handle({
   >
 }) {
   const { attributes, listeners, setActivatorNodeRef } = handle
-  return <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
+  return <Button drags label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
 }
 
 function RowMenu({ title, onRemove }: { title: string; onRemove: () => void }) {

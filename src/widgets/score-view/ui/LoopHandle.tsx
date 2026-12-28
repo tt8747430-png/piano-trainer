@@ -1,8 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '../lib/cn'
-import { GRIP_HOOK } from '../lib/dom-hooks'
-import { swallowClick } from '../lib/pointer-drag'
+import { cn, GRIP_HOOK, swallowClick } from '@piano/ui/lib'
 import { printedBarNumber, type BarMarks } from '@piano/music'
 
 const STEPS: Readonly<Record<string, number>> = {

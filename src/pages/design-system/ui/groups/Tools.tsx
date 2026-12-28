@@ -1,15 +1,6 @@
 import { Link2, Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  DragHandle,
-  ResizeHandle,
-  Ribbon,
-  RibbonGroup,
-  RibbonTool,
-  Toolbar,
-  ToolButton,
-  ToolSeparator,
-} from '@piano/ui'
+import { Ribbon, RibbonGroup, RibbonTool, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 export function Tools() {
@@ -115,28 +106,6 @@ export function Tools() {
           >
             <Link2 aria-hidden />
           </ToolButton>
-        </Show>
-      </Specimen>
-      <Specimen name="ResizeHandle">
-        <Live start={240}>
-          {(width, set) => (
-            <div className="flex h-24 border border-border" style={{ width }}>
-              <div className="flex-1" />
-              <ResizeHandle
-                orientation="vertical"
-                label={t('words.width')}
-                value={width}
-                min={160}
-                max={420}
-                onChange={set}
-              />
-            </div>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="DragHandle">
-        <Show>
-          <DragHandle label={t('words.move')} />
         </Show>
       </Specimen>
     </>

@@ -14,7 +14,7 @@ import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import { BAR_ICONS, BAR_PAINTS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { Button, DragHandle, Group, IconTile, placeIn, Row, useDragWords } from '@piano/ui'
+import { Button, Group, IconTile, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,
@@ -115,7 +115,7 @@ function OnRow({
         onClick={onRemove}
       />
       <ActionFace action={action} label={label} />
-      <DragHandle label={t('bars.move', { action: label })} {...attributes} {...listeners} />
+      <Button drags label={t('bars.move', { action: label })} {...attributes} {...listeners} />
     </li>
   )
 }

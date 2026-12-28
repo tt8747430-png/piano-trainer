@@ -1,4 +1,4 @@
-import { ScoreEditHandle } from '@piano/ui/music'
+import { ScoreEditHandle } from './ScoreEditHandle'
 import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'

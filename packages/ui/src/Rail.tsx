@@ -14,13 +14,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
-import {
-  PANEL_MODES,
-  RailPanelWidth,
-  RailPanelWindow,
-  type PanelMode,
-  type PanelWindow,
-} from './rail-panel'
+import { PANEL_MODES, RailPanelWindow, type PanelMode, type PanelWindow } from './rail-panel'
 
 export function Rail({
   label,
@@ -119,7 +113,6 @@ export function RailPanel({
 }) {
   const { t } = useTranslation('common')
   const open = use(RailOpen)
-  const width = use(RailPanelWidth)
   const win = use(RailPanelWindow)
   const mode = win?.mode ?? 'left'
   const floating = mode === 'float'
@@ -146,30 +139,11 @@ export function RailPanel({
       () => undefined,
     )
   }
-  const resize =
-    (sides: { readonly left: boolean; readonly bottom: boolean }) =>
-    (event: PointerEvent<HTMLElement>) => {
-      if (!win || event.button !== 0) return
-      event.preventDefault()
-      const panel = event.currentTarget.parentElement?.getBoundingClientRect()
-      if (!panel) return
-      const x = event.clientX
-      const y = event.clientY
-      followPointer(
-        (moved) =>
-          win.onSize({
-            width: sides.left ? panel.width - (moved.clientX - x) : panel.width,
-            height: sides.bottom ? panel.height + (moved.clientY - y) : panel.height,
-          }),
-        () => undefined,
-      )
-    }
   return (
     <TabPanel
       value={open}
       render={<section />}
       style={{
-        ...(width === null || !(side || floating) ? {} : { width }),
         ...(floating && win
           ? {
               right: win.at.right,
@@ -201,25 +175,6 @@ export function RailPanel({
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>
-      {floating ? (
-        <>
-          <span
-            aria-hidden
-            onPointerDown={resize({ left: true, bottom: false })}
-            className="absolute inset-y-0 left-0 w-2 cursor-ew-resize touch-none"
-          />
-          <span
-            aria-hidden
-            onPointerDown={resize({ left: false, bottom: true })}
-            className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize touch-none"
-          />
-          <span
-            aria-hidden
-            onPointerDown={resize({ left: true, bottom: true })}
-            className="absolute bottom-0 left-0 size-4 cursor-nesw-resize touch-none"
-          />
-        </>
-      ) : null}
     </TabPanel>
   )
 }

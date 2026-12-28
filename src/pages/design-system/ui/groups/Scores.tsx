@@ -3,9 +3,7 @@ import { midi, parseNumerals } from '@piano/music'
 import { Music } from 'lucide-react'
 import {} from '@piano/ui'
 import {
-  ScoreEditHandle,
   LazyScoreView,
-  LoopHandle,
   PageCanvas,
   PhoneScorePaper,
   RunLegend,
@@ -118,14 +116,6 @@ const TAKE: ComponentProps<typeof TakeRoll>['take'] = {
 }
 const CLOCK = written(() => 0, '() => audio.currentTime')
 
-const BAR = 88
-const LOOPED = [{}, {}, {}, {}]
-const barUnder = written((x: number, _y: number, grip: HTMLElement) => {
-  const from = grip.parentElement?.getBoundingClientRect().left ?? 0
-  return Math.min(LOOPED.length - 1, Math.max(0, Math.floor((x - from) / BAR)))
-}, 'barUnder')
-const gripAt = (left: number) => ({ left, top: 0, height: 72 })
-
 export function Scores() {
   const { t } = useTranslation('design')
   const credits = { composer: t('words.composer'), subtitle: t('words.bagatelle') }
@@ -166,48 +156,6 @@ export function Scores() {
             </div>
           </Show>
         ))}
-      </Specimen>
-      <Specimen name="LoopHandle">
-        <Live start={{ from: 1, to: 2 }} wide>
-          {(loop, set) => (
-            <div
-              className="relative mx-auto grid h-18 grid-cols-4 divide-x divide-border border-x border-border"
-              style={{ width: BAR * LOOPED.length }}
-            >
-              <LoopHandle
-                end="start"
-                bar={loop.from}
-                bars={LOOPED}
-                pickup={false}
-                min={0}
-                max={loop.to}
-                barAt={barUnder}
-                style={gripAt(loop.from * BAR)}
-                onMove={(from) => set({ ...loop, from })}
-              />
-              <LoopHandle
-                end="end"
-                bar={loop.to}
-                bars={LOOPED}
-                pickup={false}
-                min={loop.from}
-                max={LOOPED.length - 1}
-                barAt={barUnder}
-                style={gripAt((loop.to + 1) * BAR)}
-                onMove={(to) => set({ ...loop, to })}
-              />
-              <ScoreMark
-                kind="loop"
-                box={{
-                  left: loop.from * BAR,
-                  width: (loop.to - loop.from + 1) * BAR,
-                  top: 0,
-                  height: 72,
-                }}
-              />
-            </div>
-          )}
-        </Live>
       </Specimen>
       <Specimen name="ScorePaper">
         <Show wide>
@@ -269,14 +217,6 @@ export function Scores() {
         </Show>
         <Show wide title={t('shows.end')}>
           <ScoreCredits place="end" text="Fine" />
-        </Show>
-      </Specimen>
-      <Specimen name="ScoreEditHandle">
-        <Show>
-          <ScoreEditHandle kind="end" />
-          <ScoreEditHandle kind="bend" />
-          <ScoreEditHandle kind="stem" />
-          <ScoreEditHandle kind="hairpin" />
         </Show>
       </Specimen>
       <Specimen name="RunSummary">

@@ -1,5 +1,5 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { OptionPicture, usePlayKey } from '@piano/ui/music'
+import { optionPicture, usePlayKey } from '@piano/ui/music'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleName } from '@/shared/i18n'
@@ -238,7 +238,7 @@ export function RunView({
               button={
                 <Button
                   label={t('practice:handsAre', { hands: t(`common:hands.${hands}`) })}
-                  icon={<OptionPicture of={hands} />}
+                  icon={optionPicture(hands)}
                 >
                   {t('practice:hands')}
                 </Button>

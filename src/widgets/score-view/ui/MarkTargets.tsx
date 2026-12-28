@@ -1,6 +1,6 @@
+import { ScoreEditHandle } from './ScoreEditHandle'
 import { ChosenFrame, GuideLine } from './DragGuides'
 import { DragReadout } from './DragReadout'
-import { ScoreEditHandle } from '@piano/ui/music'
 import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {

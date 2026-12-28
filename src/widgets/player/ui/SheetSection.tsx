@@ -5,7 +5,7 @@ import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, elementsIn, useMediaQuery, useSortableItem, useLocale } from '@piano/ui/lib'
-import { ActionMenu, DragHandle, standAt, Button } from '@piano/ui'
+import { ActionMenu, standAt, Button } from '@piano/ui'
 import {
   sectionKindName,
   sectionBars,
@@ -181,7 +181,8 @@ export const SheetSection = memo(function SheetSection({
             />
           ) : null}
         </div>
-        <DragHandle
+        <Button
+          drags
           label={t('chordPlayer.drag', { name })}
           ref={setActivatorNodeRef}
           {...attributes}

@@ -9,7 +9,6 @@ import {
   SheetToolsContext,
 } from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
-import { useFoldKeys } from '@/features/playback'
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,15 +34,7 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import {
-  AREA_HOOK,
-  ResizeHandle,
-  Sheet,
-  SheetContent,
-  Toolbar,
-  ToolSeparator,
-  ToolButton,
-} from '@piano/ui'
+import { AREA_HOOK, Sheet, SheetContent, Toolbar, ToolSeparator, ToolButton } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -92,15 +83,13 @@ import {
 } from '@/widgets/score-view'
 import { EditorPlayerBar } from './EditorPlayerBar'
 import { EditorLayouts } from './EditorLayouts'
-import { EditorRail, PANEL_WIDTH } from './EditorRail'
+import { EditorRail } from './EditorRail'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { UnsavedNotice } from './UnsavedNotice'
 
-const KEYS_LEAST = 96
-const KEYS_MOST = 260
 const KEYS_HEIGHT = 150
 
 const GAP = 8
@@ -160,14 +149,11 @@ function EditorScreen({
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
-  const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
   const [notationsOpen, setNotationsOpen] = useState(roomy || (twoPanels && !shownPanel))
   const openNotations = (open: boolean) => {
     setNotationsOpen(open)
     if (open && !roomy) setSearch({ panel: undefined })
   }
-  const { folded: keysFolded } = useFoldKeys()
-  const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
   const [statusBar, setStatusBar] = useState<HTMLDivElement | null>(null)
   useRootSize(statusBar, STATUS_ROOM)
@@ -348,8 +334,6 @@ function EditorScreen({
                   setSearch({ panel: next === 'none' ? undefined : next })
                 }}
                 onNotations={() => openNotations(true)}
-                width={panelWidth}
-                onWidth={setPanelWidth}
               />
             ) : panel && !chords ? (
               <aside
@@ -407,17 +391,7 @@ function EditorScreen({
               </div>
               {rail ? (
                 <>
-                  {keysFolded ? null : (
-                    <ResizeHandle
-                      orientation="horizontal"
-                      label={t('editor:resize.keys')}
-                      value={keysHeight}
-                      min={KEYS_LEAST}
-                      max={KEYS_MOST}
-                      onChange={setKeysHeight}
-                    />
-                  )}
-                  <EditorKeyboard edge="inside" height={keysHeight} />
+                  <EditorKeyboard edge="inside" height={KEYS_HEIGHT} />
                 </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />

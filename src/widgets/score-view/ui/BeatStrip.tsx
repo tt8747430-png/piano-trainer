@@ -1,4 +1,5 @@
-import { ChordSymbol, LoopHandle } from '@piano/ui/music'
+import { LoopHandle } from './LoopHandle'
+import { ChordSymbol } from '@piano/ui/music'
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
 import {

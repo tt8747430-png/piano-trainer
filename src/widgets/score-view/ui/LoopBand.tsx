@@ -1,4 +1,4 @@
-import { LoopHandle } from '@piano/ui/music'
+import { LoopHandle } from './LoopHandle'
 import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@piano/music'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@piano/ui/score'

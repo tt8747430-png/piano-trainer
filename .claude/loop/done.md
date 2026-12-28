@@ -853,3 +853,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [fc-infotip] InfoTip gone as a component: `info` is an option of Row, Field, Group and the page heading (the owner: how many places use a part is no reason to keep it)
 - [x] 2026-12-28 [fc-chord-pictures] ChordDiagram folded into KeyDiagram as an option (the ringed bass); ChordSymbol stays: it prints a chord's name as sheet music does
 - [x] 2026-12-28 [fc-week] WeekKeys gone: PracticeCalendar gets a one-week view
+- [x] 2026-12-28 [fc-handles] ResizeHandle gone (the editor's panels get a fixed size, with fc-rail); DragHandle folded into the sortable list and rows; LoopHandle and ScoreEditHandle folded into the score

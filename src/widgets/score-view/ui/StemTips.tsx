@@ -1,4 +1,4 @@
-import { ScoreEditHandle } from '@piano/ui/music'
+import { ScoreEditHandle } from './ScoreEditHandle'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'

@@ -9,7 +9,6 @@ import { cn, LAPTOP, useMediaQuery, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import {
   ActionMenu,
-  DragHandle,
   KeysIcon,
   placeIn,
   useDragWords,
@@ -180,7 +179,8 @@ function SortableRow({
       )}
     >
       {alone ? null : (
-        <DragHandle
+        <Button
+          drags
           label={t('instruments.move', { staff: row.name })}
           className="h-12 w-5 rounded-control hover:bg-transparent"
           {...attributes}
