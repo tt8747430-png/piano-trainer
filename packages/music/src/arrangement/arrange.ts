@@ -15,6 +15,7 @@ import {
   chordSymbol,
   groupTicks,
   isCompound,
+  keyMovedTo,
   midi,
   pedalLine,
   PIANO,
@@ -26,6 +27,7 @@ import {
   TICKS_PER_BEAT,
   transposeNote,
   transposition,
+  writtenKey,
   type Chord,
   type Hand,
   type Inversion,
@@ -671,14 +673,14 @@ function singChordWords(notes: PerformanceNote[], chords: readonly PlacedChord[]
 }
 
 export function arrange(chart: Chart, options: ArrangeOptions): Performance {
-  const key: Key = { tonic: options.tonic, minor: chart.key.minor }
+  const key = keyMovedTo(chart.key, options.tonic)
   const layout = layOut(chart, options.unfold, options.again)
   const writtenKeys = layout.forced.map(({ key: own }): Key | null =>
     sameKey(own, chart.key) ? null : own,
   )
   const barKeys = writtenKeys.map((own): Key | null =>
     own
-      ? { tonic: transposeNote(own.tonic, chart.key.tonic, options.tonic), minor: own.minor }
+      ? writtenKey(keyMovedTo(own, transposeNote(own.tonic, chart.key.tonic, options.tonic)))
       : null,
   )
   const staves = (options.staves ?? []).map(({ notes }) => {

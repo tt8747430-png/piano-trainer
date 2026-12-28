@@ -108,6 +108,7 @@ export {
   OPEN_KEY,
   OPEN_KEY_TEXT,
   keyFromParam,
+  keyMovedTo,
   keySymbol,
   CHURCH_MODES,
   isChurchMode,

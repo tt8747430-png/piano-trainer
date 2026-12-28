@@ -29,14 +29,13 @@ import {
 } from '@/shared/lib/musicxml'
 import {
   barMarksOf,
-  keySignature,
+  sameKey,
   NOTE_VOICES,
   TICKS_PER_BEAT,
   voiceField,
   type Chord,
   type ChordLook,
   type Clef,
-  type Key,
   type Meter,
   type NoteVoice,
   type Tick,
@@ -53,8 +52,6 @@ const NEW_SONG_TEMPO = 90
 const BARS_PER_SYSTEM = 4
 
 const LABEL_MAX = 12
-
-const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.minor === b.minor
 
 interface Form {
   readonly sections: readonly { readonly start: number; readonly systems: readonly number[] }[]

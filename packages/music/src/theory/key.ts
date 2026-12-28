@@ -61,8 +61,8 @@ export const modeKey = (tonic: SpelledNote, mode: ChurchMode): Key => ({
 const fifthsBelowMajor = (key: Pick<Key, 'minor' | 'mode'>): number =>
   key.mode ? fifthsOf(MODE_ABOVE_PARENT.get(key.mode) ?? 0) : key.minor ? 3 : 0
 
-const sameMode = (key: Key, tonic: SpelledNote): Key =>
-  key.mode ? modeKey(tonic, key.mode) : { tonic, minor: key.minor }
+export const keyMovedTo = (key: Key, tonic: SpelledNote): Key =>
+  key.open ? key : { ...key, tonic }
 
 export const C_MAJOR: Key = { tonic: note('C'), minor: false }
 export const OPEN_KEY: Key = { tonic: note('C'), minor: false, open: true }
@@ -120,7 +120,7 @@ export const isWrittenKey = (key: Key): boolean => Math.abs(keySignature(key)) <
 export const writtenKey = (key: Key): Key =>
   isWrittenKey(key)
     ? key
-    : sameMode(key, tonicSpelling(pitchClassOf(key.tonic), key.minor, key.mode))
+    : keyMovedTo(key, tonicSpelling(pitchClassOf(key.tonic), key.minor, key.mode))
 
 export function tonicSpelling(pc: PitchClass, minor: boolean, mode?: ChurchMode): SpelledNote {
   const sharp = rootSpelling(pc, true)
@@ -134,12 +134,12 @@ export function transposedKey(key: Key, semitones: number, chosen?: SpelledNote)
   if (key.open) return key
   const landing = pitchClass(pitchClassOf(key.tonic) + semitones)
   if (chosen && pitchClassOf(chosen) === landing) {
-    const named = sameMode(key, chosen)
+    const named = keyMovedTo(key, chosen)
     if (isWrittenKey(named)) return named
   }
   return pitchClass(semitones) === 0
     ? key
-    : sameMode(key, tonicSpelling(landing, key.minor, key.mode))
+    : keyMovedTo(key, tonicSpelling(landing, key.minor, key.mode))
 }
 
 export const TRANSPOSITION_RANGE = { min: -5, max: 6 } as const

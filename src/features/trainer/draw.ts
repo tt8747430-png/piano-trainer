@@ -18,6 +18,7 @@ import {
   placeChord,
   placeScale,
   qualityRootSpelling,
+  sameKey,
   plainestRootSpelling,
   sameNote,
   scaleRootSpelling,
@@ -459,7 +460,6 @@ function draw(asks: Asks, index: number, random: () => number): Question {
 
 function sameQuestion(a: Question, b: Question | null | undefined): boolean {
   if (!b) return false
-  const sameKey = (x: Key, y: Key) => sameNote(x.tonic, y.tonic) && x.minor === y.minor
   switch (a.mode) {
     case 'read-note':
       return b.mode === a.mode && a.key === b.key

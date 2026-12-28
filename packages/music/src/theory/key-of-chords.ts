@@ -1,6 +1,6 @@
 import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord'
 import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
-import { isWrittenKey, keySignature, modeAbove, modeKey, type Key } from './key'
+import { isWrittenKey, keyMovedTo, keySignature, modeAbove, modeKey, type Key } from './key'
 import { pitchClassOf } from './note'
 import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
@@ -119,7 +119,7 @@ export function readInKey(chords: readonly Chord[], key: Key): ChordReading[] {
 
 function spelledAsTyped(key: Key, chords: readonly Chord[]): Key {
   const tonic = chords.find((chord) => pitchClassOf(chord.root) === pitchClassOf(key.tonic))?.root
-  const typed = tonic && { tonic, minor: key.minor }
+  const typed = tonic && keyMovedTo(key, tonic)
   return typed && isWrittenKey(typed) ? typed : key
 }
 
@@ -220,9 +220,10 @@ function chordFits(chords: readonly Chord[], key: Key): number[] {
 
 export function keyRegions(chords: readonly Chord[]): KeyRegion[] {
   if (chords.length === 0) return []
+  const [whole] = keysOfChords(chords)
+  if (whole?.key.mode) return [{ key: whole.key, from: 0, to: chords.length }]
   const keys = KEYS.map((circleKey) => spelledAsTyped(circleKey, chords))
   const fits = keys.map((key) => chordFits(chords, key))
-  const [whole] = keysOfChords(chords)
   let scores = keys.map(
     (key, at) =>
       (fits[at]?.[0] ?? 0) - (whole && sameKey(key, whole.key) ? 0 : KEY_CHANGE_COST / 2),
