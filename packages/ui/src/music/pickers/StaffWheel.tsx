@@ -1,4 +1,11 @@
-import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import { cn } from '../../lib/cn'
 
 const STEP = 28
@@ -12,17 +19,32 @@ interface WheelFigure {
   readonly text?: (value: number) => string
 }
 
+interface Drag {
+  readonly pointer: number
+  readonly y: number
+  readonly from: number
+  moved: boolean
+}
+
 const LINES = [54, 70, 86, 102, 118] as const
 
 function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom' }) {
   const { label, values, value, onChange, text = String } = figure
   const at = Math.max(0, values.indexOf(value))
-  const turn = (by: number) => {
-    const next = values[Math.min(values.length - 1, Math.max(0, at + by))]
-    if (next !== undefined && next !== value) onChange(next)
+  const latest = useRef(at)
+  useLayoutEffect(() => {
+    latest.current = at
+  })
+  const turnTo = (index: number) => {
+    const to = Math.min(values.length - 1, Math.max(0, index))
+    const next = values[to]
+    if (next === undefined || (to === latest.current && values.includes(value))) return
+    latest.current = to
+    onChange(next)
   }
+  const turn = (by: number) => turnTo(latest.current + by)
   const neighbour = values[place === 'top' ? at - 1 : at + 1]
-  const drag = useRef<{ y: number; moved: number } | null>(null)
+  const drag = useRef<Drag | null>(null)
   const onKeyDown = (event: KeyboardEvent) => {
     const by = { ArrowUp: 1, ArrowDown: -1, PageUp: 3, PageDown: -3 }[event.key]
     if (by !== undefined) turn(by)
@@ -32,21 +54,33 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
     event.preventDefault()
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    drag.current = { y: event.clientY, moved: 0 }
+    if (event.button !== 0 || drag.current) return
+    drag.current = {
+      pointer: event.pointerId,
+      y: event.clientY,
+      from: latest.current,
+      moved: false,
+    }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
+  const dragOf = (event: PointerEvent) =>
+    drag.current?.pointer === event.pointerId ? drag.current : null
   const onPointerMove = (event: PointerEvent) => {
-    const start = drag.current
-    if (!start) return
-    const steps = Math.trunc((event.clientY - start.y) / STEP)
-    if (steps === 0) return
-    turn(-steps)
-    drag.current = { y: start.y + steps * STEP, moved: start.moved + Math.abs(steps) }
+    const own = dragOf(event)
+    if (!own) return
+    const steps = Math.trunc((event.clientY - own.y) / STEP)
+    if (steps === 0 && !own.moved) return
+    own.moved = true
+    turnTo(own.from - steps)
+  }
+  const onPointerCancel = (event: PointerEvent) => {
+    if (dragOf(event)) drag.current = null
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
-    const start = drag.current
+    const own = dragOf(event)
+    if (!own) return
     drag.current = null
-    if (!start || start.moved > 0) return
+    if (own.moved) return
     const box = event.currentTarget.getBoundingClientRect()
     const y = event.clientY - box.top
     if (place === 'top' && y < box.height / 3) turn(-1)
@@ -84,9 +118,9 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={() => (drag.current = null)}
+      onPointerCancel={onPointerCancel}
       className={cn(
-        'absolute inset-x-0 cursor-ns-resize touch-none select-none focus-visible:z-10 focus-visible:-outline-offset-3',
+        'absolute inset-x-0 cursor-ns-resize touch-none select-none focus-visible:-outline-offset-3',
         place === 'top' ? 'top-0 h-[86px]' : 'top-[86px] h-[86px]',
       )}
     >
