@@ -13,7 +13,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '../../primitives/input-group'
-import { Slider, SliderLabel } from '../../primitives/slider'
+import { Slider } from '../../Slider'
 import { Stepper } from '../../Stepper'
 import { useTypedNumber } from '../../use-typed-number'
 import { MusicSign } from '../MusicSign'
@@ -225,19 +225,16 @@ function Range({
 }) {
   const { t } = useTranslation('practice')
   return (
-    <div className="flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums">
-      <span aria-hidden>{low}</span>
-      <Slider
-        value={mark}
-        min={low}
-        max={high}
-        onValueChange={onChange}
-        className="min-w-24 flex-1"
-      >
-        <SliderLabel className="sr-only">{t('metronome.slider')}</SliderLabel>
-      </Slider>
-      <span aria-hidden>{high}</span>
-    </div>
+    <Slider
+      layout="beside"
+      label={t('metronome.slider')}
+      start={low}
+      end={high}
+      value={mark}
+      min={low}
+      max={high}
+      onChange={onChange}
+    />
   )
 }
 

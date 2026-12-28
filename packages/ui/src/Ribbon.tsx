@@ -86,11 +86,7 @@ function RibbonTools({
       )}
     >
       <ButtonPlaceContext value="ribbon">
-        <Toolbar
-          label={label}
-          onMouseDown={keepSelection}
-          className="flex h-12 w-max items-center gap-1"
-        >
+        <Toolbar label={label} onMouseDown={keepSelection} className="h-12 w-max gap-1">
           {groups.map((group, at) => (
             <div
               key={group.label}

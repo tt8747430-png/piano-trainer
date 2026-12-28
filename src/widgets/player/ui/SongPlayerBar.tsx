@@ -1,10 +1,4 @@
-import {
-  PlayerBar,
-  PlayerModeTabs,
-  ViewIcon,
-  type PlayerBarForm,
-  type ScoreMode,
-} from '@piano/ui/music'
+import { PlayerBar, PlayerModeTabs, type PlayerBarForm, type ScoreMode } from '@piano/ui/music'
 import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,6 +19,7 @@ import {
   SheetContent,
   SheetTrigger,
   type MenuItem,
+  ViewIcon,
 } from '@piano/ui'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'

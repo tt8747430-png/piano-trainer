@@ -1,5 +1,4 @@
-import { Group, Row, Button } from '@piano/ui'
-import { SoloIcon } from '@piano/ui/music'
+import { Group, Row, Button, SoloIcon } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { Eye, EyeOff, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'

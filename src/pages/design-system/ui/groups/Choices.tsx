@@ -8,9 +8,9 @@ import {
   PAINTS,
   type Paint,
   Picker,
+  Slider,
   Stepper,
 } from '@piano/ui'
-import { Slider } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
@@ -19,6 +19,7 @@ type Hands = (typeof HANDS)[number]
 const FIRST: Hands = 'both'
 const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
+const percent = (value: number) => `${value}%`
 
 export function Choices() {
   const { t } = useTranslation('design')
@@ -159,15 +160,40 @@ export function Choices() {
         </Live>
       </Specimen>
       <Specimen name="Slider">
-        <Live start={70}>
+        <Live start={70} wide>
           {(value, set) => (
             <Slider
-              aria-label={t('words.volume')}
-              className="w-72"
+              label={t('words.volume')}
               value={value}
-              min={0}
-              max={100}
-              onValueChange={(next) => set(Number(next))}
+              step={5}
+              said={percent}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={80} wide title={t('shows.oneRow')}>
+          {(value, set) => (
+            <Slider
+              layout="beside"
+              label={t('words.volume')}
+              value={value}
+              step={5}
+              said={percent}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={90} wide title={t('shows.withEnds')}>
+          {(value, set) => (
+            <Slider
+              layout="beside"
+              label={t('words.tempo')}
+              value={value}
+              min={40}
+              max={200}
+              start={40}
+              end={200}
+              onChange={set}
             />
           )}
         </Live>

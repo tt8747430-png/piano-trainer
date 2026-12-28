@@ -63,7 +63,7 @@ export function EditorToolbar({
   return (
     <Toolbar
       label={t('palette.groups.notation')}
-      className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 line-b scrollbar-none"
+      className="h-14 min-w-0 shrink-0 gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
       {notes ? <Palette place="toolbar" /> : null}
       <span className="flex-1" />

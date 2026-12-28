@@ -84,9 +84,10 @@ it('switches the options of a live component, its code and a held state', async 
   await page.getByRole('button', { name: 'Reset' }).click()
   await expect.element(button).toBeEnabled()
   expect(code()).toContain('<Button>Save</Button>')
-  const rest = getComputedStyle(button.element()).backgroundColor
+  const tint = () => getComputedStyle(button.element()).backgroundImage
+  const rest = tint()
   await page.getByRole('radio', { name: 'Hover' }).click()
-  await expect.poll(() => getComputedStyle(button.element()).backgroundColor).not.toBe(rest)
+  await expect.poll(tint).not.toBe(rest)
 })
 
 it('keeps a switch and the component it drives in step', async () => {

@@ -13,8 +13,7 @@ import {
 } from 'lucide-react'
 import type { BadgeId, MilestoneId, Tier } from '@/entities/progress'
 import { cn } from '@piano/ui/lib'
-import { PAINT, type Paint } from '@piano/ui'
-import { ScaleIcon } from '@piano/ui/music'
+import { PAINT, type Paint, ScaleIcon } from '@piano/ui'
 
 interface Sign {
   readonly icon: LucideIcon

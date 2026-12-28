@@ -1,4 +1,4 @@
-import { Button } from '@piano/ui'
+import { Button, Slider } from '@piano/ui'
 import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,7 +10,6 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@piano/music'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { KeyGrid, PaletteKey, PopoverKey } from './palette-keys'
 
 function PassKey({ pass }: { pass: PlayPass }) {
@@ -43,20 +42,15 @@ function VelocityField() {
   return (
     <div className="flex flex-col gap-1 pt-3">
       <Slider
+        layout="beside"
+        label={t('velocity.label')}
+        start={t('velocity.label')}
+        end={velocity ?? t('velocity.usual')}
         min={NOTE_VELOCITY.min}
         max={NOTE_VELOCITY.max}
-        step={1}
         value={velocity ?? STAFF_VELOCITY}
-        onValueChange={(value) =>
-          actions.dispatch({ type: 'velocity', velocity: value, joins: true })
-        }
-        className="flex min-h-10 items-center gap-3"
-      >
-        <SliderLabel className="order-first shrink-0 text-sm">{t('velocity.label')}</SliderLabel>
-        <span aria-hidden className="order-1 w-24 shrink-0 text-end text-sm tabular-nums">
-          {velocity ?? t('velocity.usual')}
-        </span>
-      </Slider>
+        onChange={(value) => actions.dispatch({ type: 'velocity', velocity: value, joins: true })}
+      />
       {velocity === null ? null : (
         <Button
           tone="ghost"

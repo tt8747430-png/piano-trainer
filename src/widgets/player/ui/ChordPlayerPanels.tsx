@@ -16,11 +16,9 @@ import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, Field, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
+import { Group, Choice, Field, Listbox, Row, sayUndo, Slider, Stepper } from '@piano/ui'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 
-const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
 
 function Level({
@@ -35,20 +33,13 @@ function Level({
   const locale = useLocale()
   return (
     <Slider
-      min={0}
-      max={100}
-      step={STEP}
+      label={label}
       value={value}
-      onValueChange={onChange}
-      format={PERCENT}
-      locale={locale}
-      className="flex flex-col gap-2"
-    >
-      <div className="flex justify-between gap-3 text-base/[normal] lg:text-sm/[normal]">
-        <SliderLabel>{label}</SliderLabel>
-        <span className="text-muted-foreground tabular-nums">{formatPercent(locale, value)}</span>
-      </div>
-    </Slider>
+      step={STEP}
+      said={(percent) => formatPercent(locale, percent)}
+      onChange={onChange}
+      className="lg:text-sm"
+    />
   )
 }
 

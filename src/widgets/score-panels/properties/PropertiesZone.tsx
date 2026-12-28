@@ -19,11 +19,11 @@ const PLACES = {
 export function PropertiesZone({
   place,
   onPlace,
-  onClose,
+  onOpen,
 }: {
   place: PropertiesPlace
   onPlace: (place: PropertiesPlace) => void
-  onClose: () => void
+  onOpen: (open: boolean) => void
 }) {
   const { t } = useTranslation(['editor', 'common'])
   const { look, edge } = PLACES[place]
@@ -37,7 +37,12 @@ export function PropertiesZone({
           acts={
             <>
               <PanelPlaceMenu places={PROPERTIES_PLACES} value={place} onPlace={onPlace} />
-              <Button tone="ghost" icon={X} label={t('common:hidePanel')} onClick={onClose} />
+              <Button
+                tone="ghost"
+                icon={X}
+                label={t('common:hidePanel')}
+                onClick={() => onOpen(false)}
+              />
             </>
           }
         />
@@ -45,7 +50,7 @@ export function PropertiesZone({
       <PanelEdge
         {...edge}
         label={t(place === 'bottom' ? 'common:resize.height' : 'common:resize.width')}
-        onFold={onClose}
+        onFold={(folded) => onOpen(!folded)}
       />
     </section>
   )

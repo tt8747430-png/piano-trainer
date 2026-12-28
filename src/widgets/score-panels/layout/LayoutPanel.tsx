@@ -131,9 +131,9 @@ import {
   Button,
   Field,
   useSheetDraft,
+  Slider,
 } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
 
 const printedChords = (print: ChordPrint): string[] => [
@@ -222,45 +222,6 @@ const useNumber = () => {
 }
 
 const PAGE_SIZE_GROUP_IDS = ['iso', 'us', 'music'] as const
-
-function LayoutSlider({
-  label,
-  value,
-  min,
-  max,
-  step,
-  shown,
-  onChange,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  shown: (value: number) => string
-  onChange: (value: number) => void
-}) {
-  const [held, setHeld] = useState<number | null>(null)
-  return (
-    <Slider
-      min={min}
-      max={max}
-      step={step}
-      value={held ?? value}
-      onValueChange={(next) => setHeld(next)}
-      onValueCommitted={(next) => {
-        setHeld(null)
-        if (next !== value) onChange(next)
-      }}
-      className="flex flex-col gap-2 py-1"
-    >
-      <div className="flex justify-between gap-3">
-        <SliderLabel>{label}</SliderLabel>
-        <span className="text-muted-foreground tabular-nums">{shown(held ?? value)}</span>
-      </div>
-    </Slider>
-  )
-}
 
 function useTypedNumber(value: number, commit: (read: number) => void) {
   const locale = useLocale()
@@ -372,18 +333,18 @@ function NumberSlider({
         />
       </div>
       <Slider
+        layout="beside"
+        label={label}
         min={range.min}
         max={range.max}
         step={range.step}
         value={held ?? value}
-        onValueChange={(next) => setHeld(next)}
-        onValueCommitted={(next) => {
+        onChange={setHeld}
+        onCommit={(next) => {
           setHeld(null)
           if (next !== value) onChange(next)
         }}
-      >
-        <SliderLabel className="sr-only">{label}</SliderLabel>
-      </Slider>
+      />
     </div>
   )
 }
@@ -1095,12 +1056,12 @@ export function LayoutPanel() {
           'bars',
           spacingEnd(layout.noteSpacing) ?? t('layout.normal'),
           <>
-            <LayoutSlider
+            <Slider
               label={t('layout.noteSpacing')}
               {...NOTE_SPACING}
               value={layout.noteSpacing}
-              shown={spacing}
-              onChange={(noteSpacing) => set({ noteSpacing })}
+              said={spacing}
+              onCommit={(noteSpacing) => set({ noteSpacing })}
             />
             {sliders(['durationSpacing'])}
             <span>{t('layout.lastSystem')}</span>

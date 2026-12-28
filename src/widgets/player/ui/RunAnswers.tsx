@@ -63,7 +63,7 @@ function AnswerStrip({
     <Toolbar
       ref={strip}
       label={label}
-      className="-mx-gutter flex overflow-x-auto overscroll-x-contain px-gutter text-foreground [scrollbar-width:none]"
+      className="-mx-gutter items-stretch overflow-x-auto overscroll-x-contain px-gutter text-foreground [scrollbar-width:none]"
     >
       <svg
         viewBox={`0 0 ${CLEF} ${STAFF_HEIGHT}`}

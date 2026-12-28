@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Paint } from './paint'
-import { KeysIcon } from './icons/KeysIcon'
+import { KeysIcon } from './icons'
 
 export const BUILT_IN_AVATARS = {
   note: { icon: Music, paint: 'yellow' },

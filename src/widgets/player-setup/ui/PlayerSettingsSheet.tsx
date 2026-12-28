@@ -1,6 +1,15 @@
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, RailPanel, Row, Sheet, SheetContent, Button, useWayBack } from '@piano/ui'
+import {
+  Group,
+  RailPanel,
+  Row,
+  Sheet,
+  SheetContent,
+  Button,
+  useInRail,
+  useWayBack,
+} from '@piano/ui'
 import { SetupTrigger } from './SetupTrigger'
 import { SettingsPanelContext, useSettingsExtras } from './setup-extras'
 
@@ -30,18 +39,14 @@ export function PlayerSettingsSheet({
       ? t('settingsPage.open')
       : (extra?.label ?? inner?.title ?? t('settingsPage.open'))
   const panel = use(SettingsPanelContext)
+  const inRail = useInRail()
   const up = extra ? () => onPage('main') : inner?.onBack
   const back = page === 'main' || !up ? undefined : { onClick: up }
   const wayBack = useWayBack(back)
-  if (panel) {
+  if (panel !== null) {
     const body = page === 'main' ? children : (inner?.content ?? null)
-    return panel.onFold ? (
-      <RailPanel
-        title={page === 'main' ? panel.title : title}
-        back={back}
-        acts={page === 'main' ? panel.acts : undefined}
-        onFold={panel.onFold}
-      >
+    return inRail ? (
+      <RailPanel title={page === 'main' ? panel : title} back={back}>
         {body}
       </RailPanel>
     ) : (

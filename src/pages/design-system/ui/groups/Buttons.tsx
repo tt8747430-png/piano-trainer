@@ -12,11 +12,11 @@ export function Buttons() {
       <Specimen name="Button">
         <Show>
           <Button>{t('words.save')}</Button>
-          <Button tone="yellow">{t('words.practise')}</Button>
           <Button tone="outline">{t('words.edit')}</Button>
         </Show>
         <Show title={t('shows.tones')}>
           <Button>{t('words.save')}</Button>
+          <Button tone="yellow">{t('words.practise')}</Button>
           <Button tone="outline">{t('words.edit')}</Button>
           <Button tone="quiet">{t('words.skip')}</Button>
           <Button tone="ghost">{t('words.cancel')}</Button>

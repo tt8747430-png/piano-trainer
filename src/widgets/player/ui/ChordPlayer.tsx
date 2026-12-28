@@ -883,10 +883,7 @@ export function ChordPlayer({
             onValue={(next) => onPanel(next ?? 'none')}
             panel={
               panel === 'none' ? null : (
-                <RailPanel
-                  title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}
-                  onFold={() => onPanel('none')}
-                >
+                <RailPanel title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}>
                   {panel === 'chords' ? (
                     <KeyChords chords={tiles} onAdd={addKeyChord} />
                   ) : panel === 'styles' ? (

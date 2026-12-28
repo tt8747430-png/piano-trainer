@@ -76,7 +76,7 @@ export function EditorKeyboard({
           least={96}
           most={260}
           onSize={setHeight}
-          onFold={() => fold(true)}
+          onFold={fold}
         />
       ) : null}
       <Piano

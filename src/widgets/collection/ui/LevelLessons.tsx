@@ -1,5 +1,4 @@
 import { LAPTOP, useLocale, useMediaQuery } from '@piano/ui/lib'
-import { ScaleIcon } from '@piano/ui/music'
 import { KeyboardMusic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, type Chapter, type Journey, type JourneyStep } from '@/entities/lesson'
@@ -28,6 +27,7 @@ import {
   LessonRow,
   LevelMark,
   ProgressBar,
+  ScaleIcon,
 } from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'

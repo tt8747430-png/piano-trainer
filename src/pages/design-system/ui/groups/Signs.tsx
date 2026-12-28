@@ -1,13 +1,15 @@
 import { note } from '@piano/music'
-import { AppLogo, FilterIcon, KeysIcon, Chevron } from '@piano/ui'
 import {
+  AppLogo,
+  KeysIcon,
+  Chevron,
   BreathMarkIcon,
-  MusicSign,
   ScaleIcon,
   SelectionBarIcon,
   SoloIcon,
   ViewIcon,
-} from '@piano/ui/music'
+} from '@piano/ui'
+import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { Show, Specimen } from '../Specimen'
 
@@ -49,8 +51,6 @@ export function Signs() {
           <MusicSign sign={{ clef: 'treble' }} label={t('words.treble')} />
           <MusicSign sign={{ clef: 'bass' }} label={t('words.bass')} />
         </Show>
-      </Specimen>
-      <Specimen name="Icons">
         <Show title={t('shows.musicIcons')}>
           <KeysIcon aria-hidden className="size-6" />
           <ScaleIcon aria-hidden className="size-6" />
@@ -59,7 +59,6 @@ export function Signs() {
           <ViewIcon aria-hidden className="size-6" />
         </Show>
         <Show title={t('shows.toolIcons')}>
-          <FilterIcon aria-hidden className="size-6" />
           <SelectionBarIcon aria-hidden className="size-6" />
           <Chevron opens="page" />
         </Show>

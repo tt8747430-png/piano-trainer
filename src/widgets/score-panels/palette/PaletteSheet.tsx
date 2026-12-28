@@ -100,7 +100,7 @@ function CategoryStrip({
     <Toolbar
       label={t('palette.categories')}
       render={<motion.div ref={strip} layoutScroll />}
-      className="flex min-w-0 flex-1 overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
+      className="min-w-0 flex-1 items-stretch overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
     >
       {categories.map((category) => {
         const name = t(`palette.category.${category}`)
@@ -149,7 +149,7 @@ function NoteInputRow({
   const used = useSettings(selectPaletteRecent).length > 0
   return (
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
-      <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
+      <div className="min-w-0 flex-1 items-stretch overflow-x-auto scrollbar-none">
         <NoteInputKeys form="bar" />
       </div>
       <ToolSeparator className="h-7" />

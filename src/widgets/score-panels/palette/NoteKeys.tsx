@@ -1,3 +1,4 @@
+import { Chevron } from '@piano/ui'
 import { MusicSign } from '@piano/ui/music'
 import { type ReactNode, use, useMemo, useState } from 'react'
 import {
@@ -5,7 +6,6 @@ import {
   ArrowLeftRight,
   ArrowUp,
   ArrowUpDown,
-  ChevronDown,
   RotateCw,
   Replace,
   Shuffle,
@@ -62,7 +62,7 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
-import { ToolbarHere } from './palette-form'
+import { ToolbarHere, WrittenTools } from './palette-form'
 import { CommandKey, KeyGrid, PaletteKey, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import type { SmuflName } from '@piano/ui/smufl'
@@ -107,25 +107,25 @@ export function ValueKeys({
   )
 }
 
-function Natural() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <rect x="8" y="2" width="1.5" height="15" />
-      <rect x="14.5" y="7" width="1.5" height="15" />
-      <path d="M8 9.5 16 7.5v2.6L8 12.1zM8 15.5l8-2v2.6l-8 2z" />
-    </svg>
-  )
-}
+const ACCIDENTAL_EM = 34
 
 const ACCIDENTAL_KEYS = {
-  2: { command: 'score/accidental-doubleSharp', picture: <DoubleSharp /> },
-  1: { command: 'score/accidental-sharp', picture: <Sharp /> },
-  0: { command: 'score/accidental-natural', picture: <Natural /> },
-  [-1]: { command: 'score/accidental-flat', picture: <Flat /> },
-  [-2]: { command: 'score/accidental-doubleFlat', picture: <DoubleFlat /> },
-  [-3]: { command: 'score/accidental-tripleFlat', picture: <TripleFlat /> },
-  3: { command: 'score/accidental-tripleSharp', picture: <TripleSharp /> },
-} as const satisfies Readonly<Record<Accidental, { command: CommandId; picture: ReactNode }>>
+  2: { command: 'score/accidental-doubleSharp', sign: ['accidentalDoubleSharp'] },
+  1: { command: 'score/accidental-sharp', sign: ['accidentalSharp'] },
+  0: { command: 'score/accidental-natural', sign: ['accidentalNatural'] },
+  [-1]: { command: 'score/accidental-flat', sign: ['accidentalFlat'] },
+  [-2]: { command: 'score/accidental-doubleFlat', sign: ['accidentalDoubleFlat'] },
+  [-3]: {
+    command: 'score/accidental-tripleFlat',
+    sign: ['accidentalDoubleFlat', 'accidentalFlat'],
+  },
+  3: {
+    command: 'score/accidental-tripleSharp',
+    sign: ['accidentalSharp', 'accidentalDoubleSharp'],
+  },
+} as const satisfies Readonly<
+  Record<Accidental, { command: CommandId; sign: readonly SmuflName[] }>
+>
 
 const WRITTEN_ACCIDENTALS = [0, -1, 1] as const satisfies readonly Accidental[]
 const DOUBLE_ACCIDENTALS = [-2, 2, -3, 3] as const satisfies readonly Accidental[]
@@ -136,10 +136,10 @@ export function AccidentalKeys({
   accidentals?: readonly Accidental[]
 }) {
   return accidentals.map((accidental) => {
-    const { command, picture } = ACCIDENTAL_KEYS[accidental]
+    const { command, sign } = ACCIDENTAL_KEYS[accidental]
     return (
       <CommandKey key={command} command={command}>
-        <span aria-hidden>{picture}</span>
+        <MusicSign sign={sign} em={ACCIDENTAL_EM} />
       </CommandKey>
     )
   })
@@ -153,9 +153,13 @@ const QUARTER_PATHS: Readonly<Record<QuarterAccidental, string>> = {
 }
 
 const NATURAL_SIGNS = [
-  { sign: 1, label: 'naturalSharp', path: 'M16 5v12M20 5v12M14 10.5l8-2M14 15.5l8-2' },
-  { sign: -1, label: 'naturalFlat', path: 'M16 4v15c3-1 5.5-2.5 5.5-4.6S19 11 16 12.6' },
-] as const satisfies readonly { sign: NaturalSign; label: string; path: string }[]
+  { sign: 1, label: 'naturalSharp', drawn: ['accidentalNatural', 'accidentalSharp'] },
+  { sign: -1, label: 'naturalFlat', drawn: ['accidentalNatural', 'accidentalFlat'] },
+] as const satisfies readonly {
+  sign: NaturalSign
+  label: string
+  drawn: readonly SmuflName[]
+}[]
 
 function NaturalSignKeys() {
   const { t } = useTranslation('editor')
@@ -167,7 +171,7 @@ function NaturalSignKeys() {
       return NATURAL_SIGNS.map(({ sign }) => carriesNaturalSign(notes, sign))
     }),
   )
-  return NATURAL_SIGNS.map(({ sign, label, path }, i) => (
+  return NATURAL_SIGNS.map(({ sign, label, drawn }, i) => (
     <PaletteKey
       key={label}
       label={t(`accidentals.${label}`)}
@@ -175,10 +179,7 @@ function NaturalSignKeys() {
       reason={spelt ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'naturalSign', sign })}
     >
-      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
-        <path d="M5 4v13l5-1.5M10 7v13L5 21.5" stroke="currentColor" strokeWidth="1.6" />
-        <path d={path} stroke="currentColor" strokeWidth="1.6" />
-      </svg>
+      <MusicSign sign={drawn} em={ACCIDENTAL_EM} />
     </PaletteKey>
   ))
 }
@@ -207,8 +208,6 @@ function QuarterToneKeys() {
     </PaletteKey>
   ))
 }
-
-const ACCIDENTAL_EM = 34
 
 const MICROTONE_GLYPHS: Readonly<Record<Microtone, SmuflName>> = {
   'koma-sharp': 'accidentalKomaSharp',
@@ -256,6 +255,14 @@ const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean
     transform={`rotate(-20 ${cx} ${cy})`}
   />
 )
+
+function SmallSign({ sign }: { sign: SmuflName }) {
+  return (
+    <span className="size-5 shrink-0">
+      <MusicSign sign={sign} em={22} cell={20} />
+    </span>
+  )
+}
 
 const NOTE_HEAD = <Head cx={7} cy={17} />
 const NOTE_STEM = <rect x="10.4" y="4" width="1.4" height="13" />
@@ -311,6 +318,7 @@ function CornerKey<K extends string>({
     },
     onTap: () => run(hasFinePointer() ? 'pointer' : 'touch'),
   })
+  const inRow = use(WrittenTools) !== undefined
   const choices = t('toolbox.choices', { name: label })
   return (
     <PaletteKey
@@ -333,9 +341,20 @@ function CornerKey<K extends string>({
                 aria-label={choices}
                 title={choices}
                 disabled={disabled}
-                className="absolute inset-y-0 end-0 grid h-auto! w-6! place-items-center shadow-none! text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:text-foreground"
+                className={cn(
+                  'absolute end-0 grid w-6! text-muted-foreground shadow-none! reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:text-foreground',
+                  inRow
+                    ? 'inset-y-0 h-auto! place-items-center'
+                    : 'bottom-0 size-6! place-items-end p-1',
+                )}
               >
-                <ChevronDown aria-hidden className="size-3.5" strokeWidth={2.5} />
+                {inRow ? (
+                  <Chevron opens="down" />
+                ) : (
+                  <svg aria-hidden viewBox="0 0 8 8" className="size-2" fill="currentColor">
+                    <path d="M8 0v8H0z" />
+                  </svg>
+                )}
               </button>
             }
           />
@@ -562,9 +581,9 @@ export function RespellKey() {
   return (
     <CommandKey command="score/respell">
       <span aria-hidden className="flex items-center">
-        <Flat className="size-3.5" />
+        <SmallSign sign="accidentalFlat" />
         <ArrowLeftRight className="size-3" strokeWidth={2.5} />
-        <Sharp className="size-3.5" />
+        <SmallSign sign="accidentalSharp" />
       </span>
     </CommandKey>
   )
@@ -574,7 +593,7 @@ function CourtesyKey() {
   return (
     <CommandKey command="score/courtesy">
       <span aria-hidden className="flex items-center font-score text-lg leading-none">
-        (<Sharp className="size-4" />)
+        (<SmallSign sign="accidentalSharp" />)
       </span>
     </CommandKey>
   )
@@ -657,7 +676,12 @@ export function DotKey() {
     >
       <span aria-hidden data-slot="note-value" className={GLYPH}>
         {VALUE_GLYPHS[value]}
-        {'.'.repeat(dotting)}
+        {Array.from({ length: dotting }, (_, dot) => (
+          <span
+            key={dot}
+            className="ms-[0.08em] inline-block size-[0.16em] rounded-full bg-current first:ms-0"
+          />
+        ))}
       </span>
     </CornerKey>
   )
@@ -742,79 +766,13 @@ function StackedNotes() {
   )
 }
 
-function Sharp({ className = 'size-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <rect x="8.5" y="3" width="1.4" height="18" />
-      <rect x="14.1" y="2" width="1.4" height="18" />
-      <path d="M5 9.6 19 6.6v2.8L5 12.4zM5 15.6l14-3v2.8L5 18.4z" />
-    </svg>
-  )
-}
-
-function DoubleSharp() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <path d="M6 6h3.6l2.4 2.4L14.4 6H18v3.6L15.6 12l2.4 2.4V18h-3.6L12 15.6 9.6 18H6v-3.6L8.4 12 6 9.6z" />
-    </svg>
-  )
-}
-
-function DoubleFlat() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <rect x="3" y="2" width="1.5" height="20" />
-      <path d="M4.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
-      <rect x="12" y="2" width="1.5" height="20" />
-      <path d="M13.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
-    </svg>
-  )
-}
-
-function TripleSharp() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <rect x="3.6" y="5" width="1" height="13" />
-      <rect x="7.6" y="4.3" width="1" height="13" />
-      <path d="M1.5 9.4 10.5 7.4v2L1.5 11.4zM1.5 13.6l9-2v2l-9 2z" />
-      <path d="M13 7.5h3l2 2 2-2h3v3l-2 2 2 2v3h-3l-2-2-2 2h-3v-3l2-2-2-2z" />
-    </svg>
-  )
-}
-
-function TripleFlat() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      {[1.5, 8.5, 15.5].map((x) => (
-        <g key={x} transform={`translate(${x} 0)`}>
-          <rect y="3" width="1.2" height="18" />
-          <path d="M1.2 20.6c2.8-2.2 5.6-4.6 5.1-7.3-.4-2-2.5-2.1-5.1.5v1.6c1.9-1.8 3.3-2 3.5-.8.3 1.5-1.4 3.4-3.5 5.1z" />
-        </g>
-      ))}
-    </svg>
-  )
-}
-
-function Flat({ className = 'size-6' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor">
-      <rect x="7" y="2" width="1.6" height="20" />
-      <path d="M8.6 21.5c4.5-2.6 9-5.4 8.3-8.6-.6-2.4-4-2.5-8.3.6v1.9c3-2.2 5.3-2.4 5.6-.9.4 1.8-2.3 4-5.6 6z" />
-    </svg>
-  )
-}
-
 function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
   const Arrow = up ? ArrowUp : ArrowDown
   return (
     <span aria-hidden className="flex items-center gap-px leading-none">
       <Arrow className={by === 'octave' ? 'size-3.5' : 'size-4'} strokeWidth={2.5} />
       {by === 'half' ? (
-        up ? (
-          <Sharp />
-        ) : (
-          <Flat />
-        )
+        <SmallSign sign={up ? 'accidentalSharp' : 'accidentalFlat'} />
       ) : by === 'step' ? (
         <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
           <ellipse

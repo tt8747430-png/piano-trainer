@@ -1,5 +1,4 @@
 import { openingOf } from '@/features/edit-score'
-import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { KeyboardMusic, Trash2 } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
@@ -24,6 +23,7 @@ import {
   type RowOrder,
   Field,
   StatusMessage,
+  ScaleIcon,
 } from '@piano/ui'
 import { rowKey, stepsByRow, withOrder } from '../model/journey-order'
 import { LessonsFrame } from './LessonsFrame'

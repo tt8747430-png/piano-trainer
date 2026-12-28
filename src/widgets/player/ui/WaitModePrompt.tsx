@@ -116,27 +116,27 @@ function Shown({ feedback, sentence }: { feedback: WaitFeedback; sentence: strin
 
 export function WaitModePrompt({
   feedback,
-  align = 'center',
+  className,
 }: {
   feedback: WaitFeedback | null
-  align?: 'center' | 'start'
+  className?: string
 }) {
   const { t } = useTranslation('player')
   const spell = useNoteSpelling()
   const sentence = feedback ? sentenceOf(feedback, t, spell) : ''
   return (
-    <div className={cn('flex items-center', align === 'center' && 'justify-center')}>
+    <div
+      className={cn(
+        'flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base font-semibold',
+        feedback && 'min-h-11 low-phone:min-h-9',
+        className,
+      )}
+    >
       <p aria-live="polite" className="sr-only">
         {sentence}
       </p>
       {feedback ? (
-        <div
-          aria-hidden
-          className={cn(
-            'flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold low-phone:min-h-9',
-            align === 'center' && 'justify-center',
-          )}
-        >
+        <div aria-hidden className="contents">
           <Shown feedback={feedback} sentence={sentence} />
         </div>
       ) : null}

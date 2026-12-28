@@ -25,10 +25,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
   const laptop = useMediaQuery(LAPTOP)
   const navigate = useNavigate()
   const palette = useSearchPalette()
-  const toggle = () => {
-    if (focus) setFocusMode(false)
-    else setSidebar(store, folded ? 'open' : 'collapsed')
-  }
+  const fold = (next: boolean) => setSidebar(store, next ? 'collapsed' : 'open')
   useShortcuts(
     t('shortcuts.app'),
     [
@@ -48,7 +45,11 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
         run: () => void navigate({ to: '/settings', state: OPEN_PLAINLY }),
       },
       { label: t('nav.search'), combo: SEARCH_KEY, run: () => palette.open() },
-      { label: t('shortcuts.sidebar'), combo: SIDEBAR_KEY, run: toggle },
+      {
+        label: t('shortcuts.sidebar'),
+        combo: SIDEBAR_KEY,
+        run: () => (focus ? setFocusMode(false) : fold(!folded)),
+      },
       ...(focus
         ? [{ label: t('nav.exitFocus'), combo: { key: 'Escape' }, run: () => setFocusMode(false) }]
         : []),
@@ -56,5 +57,5 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
     { scope: 'app' },
   )
   if (!laptop) return <TabBar keep={keep} />
-  return focus ? null : <Sidebar folded={folded} onToggle={toggle} />
+  return focus ? null : <Sidebar folded={folded} onFold={fold} />
 }

@@ -82,15 +82,6 @@ export function BarIcon({ edit }: { edit: Exclude<BarKeyEdit, 'insert' | 'system
   return BAR_ICONS[edit]
 }
 
-export function CodaSign() {
-  return (
-    <Icon>
-      <ellipse cx="12" cy="12" rx="5.5" ry="6.5" strokeWidth="2" />
-      <path d="M12 2 V22 M3 12 H21" strokeWidth="1.5" />
-    </Icon>
-  )
-}
-
 const LINE_ICONS = {
   slur: (
     <Icon>

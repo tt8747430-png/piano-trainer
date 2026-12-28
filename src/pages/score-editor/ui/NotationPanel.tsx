@@ -26,7 +26,7 @@ import {
   type FigureChange,
 } from '@/widgets/player-setup'
 
-export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
+export function NotationPanel({ title }: { title: string }) {
   const { t } = useTranslation(['editor', 'player'])
   const { actions } = useScoreEditorContext()
   const patterns = usePatternsRepository()
@@ -79,7 +79,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
     )
   }
   return (
-    <SettingsPanelContext value={{ title, onFold }}>
+    <SettingsPanelContext value={title}>
       <AccompanimentSettings figures={choice} fit={fit} onFigures={write}>
         {chorded ? (
           <div className="flex flex-col gap-2 pb-1">

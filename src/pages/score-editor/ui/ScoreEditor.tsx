@@ -176,7 +176,7 @@ function EditorScreen({
     <PropertiesZone
       place={place}
       onPlace={(next) => views.setState({ propertiesPlace: next })}
-      onClose={() => setSearch({ properties: undefined })}
+      onOpen={(open) => setSearch({ properties: open || undefined })}
     />
   ) : null
   const [exporting, setExporting] = useState(false)
@@ -285,7 +285,7 @@ function EditorScreen({
               ) : chords ? (
                 <Toolbar
                   label={t('editor:editActions')}
-                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
+                  className="h-14 shrink-0 justify-end gap-2 bg-muted px-6 line-b"
                 >
                   <EditActions />
                 </Toolbar>
@@ -304,7 +304,7 @@ function EditorScreen({
               <div ref={setStatusBar}>
                 <Toolbar
                   label={t('editor:statusBar')}
-                  className="-mx-gutter flex h-12 items-center gap-1 bg-card px-3 line-t"
+                  className="-mx-gutter h-12 gap-1 bg-card px-3 line-t"
                 >
                   <GridMenu />
                   <ToolSeparator />

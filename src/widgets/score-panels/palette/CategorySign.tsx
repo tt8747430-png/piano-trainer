@@ -30,13 +30,20 @@ const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
   { sign: ReactNode; face: keyof typeof SIGN_FACE }
 > = {
-  notes: { sign: '♩', face: 'music' },
-  pitch: { sign: '♭♯', face: 'music' },
+  notes: { sign: <MusicSign sign="metNoteQuarterUp" />, face: 'glyph' },
+  pitch: { sign: <MusicSign sign={['accidentalFlat', 'accidentalSharp']} />, face: 'glyph' },
   articulations: { sign: '>', face: 'serif' },
   ornaments: { sign: <MusicSign sign="ornamentTrill" />, face: 'glyph' },
   dynamics: { sign: <MusicSign sign="dynamicForte" />, face: 'glyph' },
   bars: { sign: '\u{1D101}', face: 'music' },
-  tempo: { sign: '♩=', face: 'music' },
+  tempo: {
+    sign: (
+      <span className="font-score text-lg">
+        <MusicSign sign={{ note: '4' }} />=
+      </span>
+    ),
+    face: 'glyph',
+  },
   clef: { sign: <MusicSign sign="gClef" em={15} />, face: 'glyph' },
   key: { sign: <KeyOnStaff />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },

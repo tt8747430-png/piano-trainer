@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import { createContext, use, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
+import { use, useState, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
 import { HiddenPanel } from './HiddenPanel'
 import { usePanelHidden } from './panel-memory'
@@ -21,7 +21,7 @@ import { Button } from './Button'
 import { RailTools, type RailSearch } from './RailTools'
 import { ActionMenu } from './ActionMenu'
 import { TabPanel } from './TabPanel'
-import { PANEL_MODES, RailPanelWindow, type PanelMode } from './rail-panel'
+import { InRail, PANEL_MODES, type PanelMode, type PanelWindow } from './rail-panel'
 
 interface RailPlace<Value extends string> {
   readonly value: Value
@@ -30,6 +30,8 @@ interface RailPlace<Value extends string> {
   readonly tip?: string | undefined
 }
 
+const WIDE = { panel: 'rail', start: 352, least: 280, most: 560 } as const
+
 export function Rail<Value extends string>({
   id,
   label,
@@ -37,6 +39,7 @@ export function Rail<Value extends string>({
   value,
   onValue,
   search,
+  win = null,
   panel,
 }: {
   id: string
@@ -45,10 +48,14 @@ export function Rail<Value extends string>({
   value: Value | null
   onValue: (value: Value | null) => void
   search?: RailSearch
+  win?: PanelWindow | null
   panel?: ReactNode
 }) {
   const { t } = useTranslation('common')
   const [hidden, setHidden] = usePanelHidden(id)
+  const [last, setLast] = useState(value)
+  if (value !== null && value !== last) setLast(value)
+  const fold = (folded: boolean) => onValue(folded ? null : (last ?? places[0]?.value ?? null))
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
       {hidden ? (
@@ -62,7 +69,7 @@ export function Rail<Value extends string>({
       <nav
         aria-label={label}
         hidden={hidden}
-        className="flex w-rail shrink-0 flex-col bg-card line-e"
+        className="relative flex w-rail shrink-0 flex-col bg-card line-e"
       >
         <Tabs.List
           aria-label={label}
@@ -93,13 +100,14 @@ export function Rail<Value extends string>({
             onClick={() => setHidden(true)}
           />
         </div>
+        {value === null && (win?.mode ?? 'left') === 'left' ? (
+          <PanelEdge {...WIDE} side="right" label={t('resize.width')} folded onFold={fold} />
+        ) : null}
       </nav>
-      <RailOpen value={value}>{panel}</RailOpen>
+      <InRail value={{ value, win, fold }}>{panel}</InRail>
     </Tabs.Root>
   )
 }
-
-const RailOpen = createContext<string | null>(null)
 
 const MODES = {
   left: { name: 'dockLeft', icon: PanelLeft },
@@ -154,7 +162,6 @@ export function PanelPlaceMenu<Place extends PanelMode>({
 }
 
 const FLOAT_EDGE = 8
-const WIDE = { panel: 'rail', start: 352, least: 280, most: 560 } as const
 const EDGES = {
   left: [{ ...WIDE, side: 'right' }],
   right: [{ ...WIDE, side: 'left' }],
@@ -170,19 +177,17 @@ export function RailPanel({
   title,
   back,
   acts,
-  onFold,
   children,
 }: {
   title: ReactNode
   back?: WayBack | undefined
   acts?: ReactNode
-  onFold(): void
   children: ReactNode
 }) {
   const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
-  const open = use(RailOpen)
-  const win = use(RailPanelWindow)
+  const rail = use(InRail)
+  const win = rail?.win ?? null
   const mode = win?.mode ?? 'left'
   const floating = mode === 'float'
   const side = mode === 'left' || mode === 'right'
@@ -210,7 +215,7 @@ export function RailPanel({
   }
   return (
     <TabPanel
-      value={open}
+      value={rail?.value ?? null}
       render={<section />}
       style={{
         ...(floating && win
@@ -240,7 +245,7 @@ export function RailPanel({
         <h2 className="part-title flex-1 truncate">{title}</h2>
         {acts}
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
-        <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
+        <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-4 pb-6', PANEL_BODY[mode])}>{children}</div>
       {EDGES[mode].map((edge) => (
@@ -248,7 +253,7 @@ export function RailPanel({
           key={`${edge.panel}-${edge.side}`}
           {...edge}
           label={t(edge.panel === 'rail' ? 'resize.width' : 'resize.height')}
-          onFold={onFold}
+          onFold={rail?.fold}
         />
       ))}
     </TabPanel>

@@ -1,4 +1,3 @@
-import { SoloIcon } from '@piano/ui/music'
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -16,6 +15,7 @@ import {
   type MenuItem,
   Button,
   Field,
+  SoloIcon,
 } from '@piano/ui'
 
 type StaffGlyph = 'voice' | 'piano' | 'staff'

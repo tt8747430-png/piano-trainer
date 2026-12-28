@@ -30,7 +30,7 @@ import {
 import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
 import { MusicPicker } from './music/pickers/MusicPicker'
 import { Switch } from '@piano/ui/primitives/switch'
-import { MixerSlider } from './music/MixerSlider'
+import { Slider } from './Slider'
 
 await localeReady
 
@@ -113,7 +113,13 @@ function ManyKeys({ picker = false }: { picker?: boolean }) {
 function Volume() {
   const [value, setValue] = useState(80)
   return (
-    <MixerSlider kind="volume" label="Volume" setting="Piano" value={value} onChange={setValue} />
+    <Slider
+      label="Volume"
+      step={5}
+      said={(percent) => `${percent}%`}
+      value={value}
+      onChange={setValue}
+    />
   )
 }
 
@@ -137,7 +143,7 @@ function Places() {
       value={place}
       onValue={(next) => setPlace(next ?? place)}
       panel={
-        <RailPanel title={places.find(([key]) => key === place)?.[1]} onFold={() => {}}>
+        <RailPanel title={places.find(([key]) => key === place)?.[1]}>
           <p>The panel</p>
         </RailPanel>
       }

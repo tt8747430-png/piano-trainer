@@ -44,7 +44,7 @@ export function Tools() {
       <Specimen name="Toolbar">
         <Live start={true}>
           {(looped, set) => (
-            <Toolbar label={t('words.practice')} className="flex items-center gap-1">
+            <Toolbar label={t('words.practice')} className="gap-1">
               <Button
                 tone="ghost"
                 icon={Repeat}

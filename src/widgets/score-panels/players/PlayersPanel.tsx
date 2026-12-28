@@ -41,7 +41,16 @@ import {
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import { Group, type MenuAction, type MenuItem, RailPanel, Row, sayUndo, Dialog } from '@piano/ui'
+import {
+  Group,
+  type MenuAction,
+  type MenuItem,
+  RailPanel,
+  Row,
+  sayUndo,
+  Dialog,
+  useInRail,
+} from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
 import { MovementsList } from './MovementsList'
@@ -55,9 +64,10 @@ const glyphOf = (player: Player): StaffRow['glyph'] =>
       ? 'piano'
       : 'staff'
 
-export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) {
+export function PlayersPanel() {
   const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
+  const inRail = useInRail()
   const { actions, store } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const merges = useMemo(() => closedScore(draft) !== draft, [draft])
@@ -424,19 +434,16 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       <MovementsList />
     </>
   )
-  if (onFold)
+  if (inRail)
     return picking ? (
       <RailPanel
         title={t('instruments.new')}
         back={{ label: t('instruments.backTo'), onClick: () => setPicking(false) }}
-        onFold={onFold}
       >
         {pick}
       </RailPanel>
     ) : (
-      <RailPanel title={t('player:rail.instruments')} onFold={onFold}>
-        {list}
-      </RailPanel>
+      <RailPanel title={t('player:rail.instruments')}>{list}</RailPanel>
     )
   return (
     <>

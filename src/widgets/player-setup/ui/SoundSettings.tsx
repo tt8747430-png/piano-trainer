@@ -1,4 +1,3 @@
-import { MixerSlider, SoloIcon } from '@piano/ui/music'
 import { Volume2, VolumeX } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -17,8 +16,8 @@ import {
   voiceTrack,
 } from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
-import { Chevron, Group, Picker, Row, Choice, Stepper, Button } from '@piano/ui'
-import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
+import { Chevron, Group, Picker, Row, Choice, Slider, Stepper, Button, SoloIcon } from '@piano/ui'
+import { formatPercent, useLocale } from '@piano/ui/lib'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@piano/music/notation'
@@ -47,6 +46,8 @@ function MuteToggle({
 
 const SENSITIVITY_MAX = 100
 const SENSITIVITY_STEP = 10
+const VOLUME_STEP = 5
+const PAN = { min: -100, max: 100, step: 10 }
 
 export function SoundSettings({
   tracks,
@@ -92,9 +93,7 @@ export function SoundSettings({
         <Group surface="panel">
           <div className="px-3 py-1">
             <span className="flex min-h-9 items-end text-base">{t('audio.master')}</span>
-            <MixerSlider
-              kind="volume"
-              look="row"
+            <Volume
               label={t('audio.master')}
               setting="sound.master"
               value={sound.master}
@@ -242,21 +241,15 @@ export function SoundSettings({
                 {t('audio.live.sensitivity')}
               </div>
               <Slider
-                min={0}
+                layout="beside"
+                label={t('audio.live.sensitivity')}
+                start={t('audio.live.smooth')}
+                end={t('audio.live.follow')}
                 max={SENSITIVITY_MAX}
                 step={SENSITIVITY_STEP}
                 value={live.options.sensitivity}
-                onValueChange={(sensitivity) => live.setOptions({ ...live.options, sensitivity })}
-                className="flex min-h-10 items-center gap-3"
-              >
-                <SliderLabel className="sr-only">{t('audio.live.sensitivity')}</SliderLabel>
-                <span aria-hidden className="order-first text-sm text-muted-foreground">
-                  {t('audio.live.smooth')}
-                </span>
-                <span aria-hidden className="order-1 text-sm text-muted-foreground">
-                  {t('audio.live.follow')}
-                </span>
-              </Slider>
+                onChange={(sensitivity) => live.setOptions({ ...live.options, sensitivity })}
+              />
             </div>
           </Group>
         </PanelSection>
@@ -327,9 +320,7 @@ function Channel({
           />
         ) : null}
       </div>
-      <MixerSlider
-        kind="volume"
-        look="row"
+      <Volume
         label={t('audio.level', { part: track.label })}
         setting={track.id === 'recording' ? 'sound.recording' : 'sound.staves'}
         value={level}
@@ -350,15 +341,38 @@ function Channel({
   )
 }
 
+function Volume(props: {
+  label: string
+  setting: string
+  value: number
+  onChange: (percent: number) => void
+}) {
+  const locale = useLocale()
+  return (
+    <Slider
+      layout="beside"
+      step={VOLUME_STEP}
+      said={(percent) => formatPercent(locale, percent)}
+      {...props}
+    />
+  )
+}
+
 function StaffPan({ staff, part }: { staff: StaffId; part: string }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'common'])
   const settings = useSettingsStoreApi()
   const pan = useSettings((state) => selectSound(state).pans[staff] ?? 0)
   return (
-    <MixerSlider
-      kind="pan"
-      look="row"
+    <Slider
+      {...PAN}
+      layout="beside"
+      start={t('common:pan.label')}
       label={t('audio.pan', { part })}
+      said={(amount) =>
+        amount === 0
+          ? t('common:pan.centre')
+          : t(amount < 0 ? 'common:pan.left' : 'common:pan.right', { amount: Math.abs(amount) })
+      }
       setting="sound.pans"
       value={pan}
       onChange={(next) => setStaffPan(settings, staff, next)}

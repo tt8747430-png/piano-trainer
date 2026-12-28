@@ -175,7 +175,7 @@ export function ArrangerStrip({
       <Toolbar
         label={t('chordPlayer.arranger.strip', { device })}
         className={cn(
-          'relative flex w-full min-w-0 items-center gap-2 pr-2 pl-3',
+          'relative w-full min-w-0 gap-2 pr-2 pl-3',
           place === 'header' ? 'h-12' : 'h-16',
           SURFACE[place],
         )}
@@ -248,7 +248,7 @@ export function ArrangerStrip({
   return (
     <Toolbar
       label={t('chordPlayer.arranger.strip', { device })}
-      className={cn('relative flex w-full min-w-0 flex-col gap-2 p-3', SURFACE[place])}
+      className={cn('relative w-full min-w-0 flex-col items-stretch gap-2 p-3', SURFACE[place])}
     >
       <div className="flex min-h-10 items-center gap-2">
         {dot}

@@ -49,7 +49,6 @@ import { SMUFL, type SmuflName } from '@piano/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
 import { FieldKey } from './FieldKey'
-import { CodaSign } from './palette-icons'
 import { PassKeys } from './PassKeys'
 import {
   CommandKey,
@@ -90,7 +89,7 @@ export function RepeatKeys() {
       <PaletteKey key={choice} label={t(`barline.${choice}`)} onClick={mark(choice)}>
         {choice === 'coda' ? (
           <span aria-hidden className="size-7">
-            <CodaSign />
+            <MusicSign sign="coda" />
           </span>
         ) : (
           <Printed text={JUMP_SIGNS.segno} music />
