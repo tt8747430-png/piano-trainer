@@ -22,6 +22,7 @@ export function ProgressionDisplaySettings() {
         field
         setting="progressions.names"
         label={t('progressions.names.label')}
+        info={t('progressions.names.info')}
         value={progressions.names}
         options={PROGRESSION_NAMES.map((names) => ({
           value: names,

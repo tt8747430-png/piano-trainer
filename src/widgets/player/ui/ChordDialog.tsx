@@ -200,7 +200,7 @@ export function ChordDialog({
                     })}
                     onChange={(role) => {
                       const tone = tones.find((each) => each.role === role)
-                      const { bass: _bass, ...plain } = chord
+                      const { bass: _bass, bassQuality: _lower, ...plain } = chord
                       take(
                         role === 'root' || !tone
                           ? plain

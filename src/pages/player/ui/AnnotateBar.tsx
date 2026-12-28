@@ -3,12 +3,12 @@ import { Check, Circle, Eraser } from 'lucide-react'
 import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
+import { FINGERS } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { Choice, Field, Toolbar, ToolSeparator, Button, BreathMarkIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
-const FINGERS = [1, 2, 3, 4, 5] as const
 type Choice = readonly [string | number, Annotation]
 
 const FACE: Readonly<Record<AnnotationKind, ReactElement>> = {

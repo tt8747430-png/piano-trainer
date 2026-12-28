@@ -4,13 +4,13 @@ import { pitchClass, type Midi, type PitchClass } from './pitch'
 import type { Key } from './key'
 import type { Tick } from './time'
 
-export interface SoundingNote {
+interface SoundingNote {
   readonly midi: Midi
   readonly start: Tick
   readonly duration: Tick
 }
 
-export interface HarmonyWindow {
+interface HarmonyWindow {
   readonly from: Tick
   readonly to: Tick
 }

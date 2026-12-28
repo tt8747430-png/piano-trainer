@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   CHORD_QUALITIES,
-  HAND_SPAN,
   midi,
   note,
   noteParam,
@@ -61,6 +60,8 @@ function fingeringFault(keys: readonly Midi[], fingers: readonly Finger[], hand:
   return null
 }
 
+const WIDEST_SPAN = 15
+
 describe('every chord the chord explorer shows', () => {
   it('numbers the fingers from the thumb outward in each hand, each finger once', () => {
     const faults: string[] = []
@@ -89,7 +90,8 @@ describe('every chord the chord explorer shows', () => {
       const reachable = (['rh', 'lh'] as const).every((hand) => {
         const own = keys[hand]
         return (
-          own.length <= 5 && (own.length === 0 || Math.max(...own) - Math.min(...own) <= HAND_SPAN)
+          own.length <= 5 &&
+          (own.length === 0 || Math.max(...own) - Math.min(...own) <= WIDEST_SPAN)
         )
       })
       const reach = handsReach(keys)
@@ -100,7 +102,7 @@ describe('every chord the chord explorer shows', () => {
         const kept = keys[reach.hand].filter((key) => !moved.has(key))
         const other = [...keys[reach.hand === 'rh' ? 'lh' : 'rh'], ...reach.move]
         for (const part of [kept, other])
-          if (Math.max(...part) - Math.min(...part) > HAND_SPAN || part.length > 5)
+          if (Math.max(...part) - Math.min(...part) > WIDEST_SPAN || part.length > 5)
             faults.push(`${said(view)}: the split still does not fit`)
       }
     }

@@ -1,5 +1,5 @@
 import { HAND_SPAN, handFingers } from './chord-fingering'
-import type { Finger, Hand } from './fingering'
+import { FINGERS, type Finger, type Hand } from './fingering'
 import { isBlackKey } from './keyboard'
 import type { Midi } from './pitch'
 import { TICKS_PER_BEAT } from './time'
@@ -16,8 +16,6 @@ const REACH: Readonly<Record<string, readonly [number, number, number, number, n
   '3-5': [1, 1, 3, 4, 5, 7],
   '4-5': [1, 1, 1, 2, 3, 5],
 }
-
-const FINGERS: readonly Finger[] = [1, 2, 3, 4, 5]
 
 const OUT_OF_REACH = 40
 const HOP = 6
@@ -75,7 +73,7 @@ const place = (key: Midi, finger: Finger) => {
   return weak + (isBlackKey(key) ? (finger === 1 ? 6 : finger === 5 ? 3 : 0) : 0)
 }
 
-export interface PartNote {
+interface PartNote {
   readonly key: Midi
   readonly start: number
   readonly end: number

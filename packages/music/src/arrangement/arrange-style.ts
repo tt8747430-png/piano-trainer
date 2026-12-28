@@ -1,8 +1,6 @@
 import {
-  barTicks,
   beatsToTicks,
   isCompound,
-  meterParts,
   midi,
   pitchClass,
   pitchClassOf,
@@ -33,7 +31,7 @@ export const DRUM_VOICES = [
 ] as const
 export type DrumVoice = (typeof DRUM_VOICES)[number]
 
-export type StepVelocities = readonly number[]
+type StepVelocities = readonly number[]
 export type DrumGrid = Partial<Readonly<Record<DrumVoice, StepVelocities>>>
 
 type BassDegree = 'root' | 'fifth' | 'octave' | 'third' | 'approach'
@@ -43,7 +41,7 @@ interface BassStep {
   readonly velocity: number
   readonly length: number
 }
-export interface BassLine {
+interface BassLine {
   readonly steps: number
   readonly notes: readonly BassStep[]
 }
@@ -102,14 +100,13 @@ export function bassLine(written: string): BassLine {
   return { steps: chars.length, notes }
 }
 
-function barSteps(meter: Meter): number {
-  const { count, unit } = meterParts(meter)
-  return unit === 2 ? count * 8 : unit === 4 ? count * 4 : count * 2
-}
+const stepsPerBeat = (meter: Meter): number => (isCompound(meter) ? 6 : 4)
+
+const barSteps = (bar: PlayedBar, meter: Meter): number =>
+  Math.round(bar.beats * stepsPerBeat(meter))
 
 function stepTick(meter: Meter, k: number, swing: boolean): Tick | null {
-  const step = barTicks(meter) / barSteps(meter)
-  if (!swing || isCompound(meter)) return Math.round(k * step)
+  if (!swing || isCompound(meter)) return beatsToTicks(k / stepsPerBeat(meter))
   const into = k % 4
   if (into === 3) return null
   return Math.floor(k / 4) * TICKS_PER_BEAT + Math.round((into * TICKS_PER_BEAT) / 3)
@@ -152,7 +149,6 @@ interface Sounding {
   readonly chord: Chord
   readonly from: Tick
   readonly to: Tick
-  readonly struck: boolean
 }
 
 function chordsOf(bar: PlayedBar): Sounding[] {
@@ -160,7 +156,6 @@ function chordsOf(bar: PlayedBar): Sounding[] {
     chord: each.chord,
     from: beatsToTicks(each.from),
     to: beatsToTicks(each.from + each.beats),
-    struck: true,
   }))
 }
 
@@ -171,8 +166,8 @@ function bassOf(
   swing: boolean,
   after: Chord | undefined,
 ): BassNote[] {
-  const steps = barSteps(meter)
-  const end = barTicks(meter)
+  const steps = barSteps(bar, meter)
+  const end = beatsToTicks(bar.beats)
   const chords = chordsOf(bar)
   const at = (tick: Tick) => chords.findLast((each) => each.from <= tick)
   const written = Array.from({ length: Math.ceil(steps / line.steps) }, (_, round) =>
@@ -186,7 +181,7 @@ function bassOf(
     return tick === null ? [] : [{ ...note, tick, until: Math.max(until, tick + 1) }]
   })
   const changes = chords
-    .filter((each) => each.struck && !placed.some((note) => note.tick === each.from))
+    .filter((each) => !placed.some((note) => note.tick === each.from))
     .map((each) => ({
       step: -1,
       degree: 'root' as const,
@@ -219,7 +214,7 @@ function drumsOf(
   swing: boolean,
   crash: boolean,
 ): DrumHit[] {
-  const steps = barSteps(meter)
+  const steps = barSteps(bar, meter)
   const hits: DrumHit[] = []
   if (crash) hits.push({ voice: 'crash', tick: bar.startTick, velocity: 0.9 })
   for (const key of Object.keys(grid)) {

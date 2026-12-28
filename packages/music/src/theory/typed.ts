@@ -1,6 +1,14 @@
-import { OPEN_KEY, parseKey, signatureKey, type Key } from './key'
+import {
+  CHURCH_MODES,
+  isChurchMode,
+  isWrittenKey,
+  modeKey,
+  OPEN_KEY,
+  signatureKey,
+  type Key,
+} from './key'
 import { DYNAMICS, expressionsIn, expressionWords, type Dynamic, type Expression } from './marks'
-import { parseNoteName } from './note'
+import { parseNoteName, type SpelledNote } from './note'
 import {
   additiveMeter,
   meterOf,
@@ -33,7 +41,7 @@ function typedUnit(unit: string, dot: string | undefined): TempoUnit | null {
   return isTempoUnit(code) ? code : null
 }
 
-export interface TypedTempo {
+interface TypedTempo {
   readonly mark: number | null
   readonly unit: TempoUnit | null
   readonly text: string | null
@@ -147,7 +155,7 @@ export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
   return { from, hairpin, to }
 }
 
-export interface TypedTime {
+interface TypedTime {
   readonly meter: Meter
   readonly grouping?: readonly number[]
   readonly symbol: boolean
@@ -204,17 +212,25 @@ export function parseTypedKey(typed: string): Key | null {
     const sharps = counted[2] === '#' || counted[2] === '♯'
     return signatureKey(sharps ? count : -count, countedMinor(counted[3] ?? ''))
   }
+  const modal = MODAL_KEY.exec(text)
+  const mode = modal?.[2]?.toLowerCase()
   const minorWord = /\s*(m|[Mm]in|[Mm]inor)$/.exec(text)
   const majorWord = minorWord ? null : /\s*(M|[Mm]aj|[Mm]ajor)$/.exec(text)
   const modeWord = minorWord ?? majorWord
-  const name = modeWord ? text.slice(0, modeWord.index) : text
-  const spelled =
-    name.charAt(0).toUpperCase() +
-    name
-      .slice(1)
-      .replace(/^ ?(flat|sharp)$/i, (word) => (word.trim().toLowerCase() === 'flat' ? '♭' : '♯'))
-  const tonic = parseNoteName(spelled)
-  if (!tonic) return parseKey(text)
+  const name = modal?.[1] ?? (modeWord ? text.slice(0, modeWord.index) : text)
+  const tonic = typedTonic(name)
+  if (!tonic) return null
   const minor = minorWord !== null || (majorWord === null && /^[a-g]/.test(name))
-  return { tonic, minor }
+  const key = isChurchMode(mode) ? modeKey(tonic, mode) : { tonic, minor }
+  return isWrittenKey(key) ? key : null
 }
+
+const MODAL_KEY = new RegExp(`^(.+?) (${CHURCH_MODES.join('|')})$`, 'i')
+
+const typedTonic = (name: string): SpelledNote | null =>
+  parseNoteName(
+    name.charAt(0).toUpperCase() +
+      name
+        .slice(1)
+        .replace(/^ ?(flat|sharp)$/i, (word) => (word.trim().toLowerCase() === 'flat' ? '♭' : '♯')),
+  )

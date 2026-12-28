@@ -39,8 +39,8 @@ const DIRECTIVE = new RegExp(
 )
 const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
 const TIMES = /^[xX×](\d+)$/
-const CHORD_LIKE =
-  /^\(?[A-G][#b♯♭]?(maj|min|sus|add|dim|aug|halfDim|m|M|ø|°|\+|b5|#5|-5|b9|#9|-9|b11|#11|-11|b13|-13|[0-9])*(\/[A-G][#b♯♭]?)?\)?$/
+const SUNG_WORD = /^[A-G][ho]$/
+const ROOT_WITH_FIGURE = /^\(?[A-G].*\d/
 const BARLINE = /^[|/]+$/
 
 interface Token {
@@ -59,9 +59,11 @@ const readSymbol = (text: string): Chord | null =>
       .replaceAll('♯', '#'),
   )
 
+const isMeantAsChord = ({ text }: Token): boolean =>
+  !SUNG_WORD.test(text) && (readSymbol(text) !== null || ROOT_WITH_FIGURE.test(text))
+
 const isChordLine = (tokens: readonly Token[]): boolean =>
-  tokens.length > 0 &&
-  tokens.filter((token) => CHORD_LIKE.test(token.text)).length * 2 > tokens.length
+  tokens.filter(isMeantAsChord).length * 2 > tokens.length
 
 const cut = (lyric: string, from: number, to: number) => {
   const words = lyric.slice(from, to)

@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [clef-line-end]
-- Reached: explorers folded into their pages; review 1 group A with an agent
+- Item: [repeats-more]
+- Reached: merge list done; next Wait, Rhythm and recordings through a repeat
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (68%); Make one score and one written music (95%); Make one picker, one palette, one menu (92%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (18%)
+- Steps: Remove useless parts and leftovers (80%); Make one score and one written music (95%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (18%)
 
 ## The owner's asks, verbatim (open)
 

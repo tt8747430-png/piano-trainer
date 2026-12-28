@@ -1,6 +1,6 @@
 import {
   bySpanStart,
-  spanVoice,
+  voiceOf,
   type HairpinForm,
   type OtherVoice,
   type SpanKind,
@@ -77,7 +77,7 @@ export function slurOver(
       span.kind === 'slur' &&
       span.grace === undefined &&
       span.from === from &&
-      spanVoice(span) === (voice ?? 1),
+      voiceOf(span) === (voice ?? 1),
   )
   return kept?.kind === 'slur'
     ? { ...kept, to }

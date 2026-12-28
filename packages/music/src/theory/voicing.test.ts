@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { spellChord } from './chord'
 import { nameChords } from './chord-finder'
-import { noteName } from './note'
+import { noteName, writtenName } from './note'
 import { chordsNamed } from './testing'
-import { voiceChord, voicingBar, voicingTakesInversion } from './voicing'
+import { voiceChord, voicingBar, voicingTakesInversion, type Voicing } from './voicing'
 import { voicingKind } from './voicing-kind'
-import { midi } from './pitch'
 
 const tonesOf = (symbol: string) => {
   const [chord] = chordsNamed(symbol)
@@ -15,28 +14,106 @@ const tonesOf = (symbol: string) => {
 
 const keys = (placed: readonly { readonly midi: number }[]) => placed.map((each) => each.midi)
 
-describe('drop voicings of a four-note chord', () => {
-  it('drops the second voice from the top an octave for drop 2', () => {
-    const chord = voiceChord(tonesOf('Cmaj7'), 'drop2', 0)
-    expect(keys(chord.lh)).toEqual([55])
-    expect(keys(chord.rh)).toEqual([60, 64, 71])
+const written = (symbol: string, voicing: Voicing, inversion = 0) => {
+  const { lh, rh } = voiceChord(tonesOf(symbol), voicing, inversion)
+  const names = (hand: typeof lh) =>
+    hand.map((each) => writtenName(each.midi, each.tone.note)).join(' ')
+  return `${names(lh)} | ${names(rh)}`.trim()
+}
+
+describe('a four-note chord in each of its positions', () => {
+  it.each<[Voicing, string, string[]]>([
+    [
+      'close',
+      'puts its notes within an octave in the right hand',
+      ['| C4 E♭4 G4 B♭4', '| E♭4 G4 B♭4 C5', '| G4 B♭4 C5 E♭5', '| B♭4 C5 E♭5 G5'],
+    ],
+    [
+      'drop2',
+      'drops the second voice from the top an octave',
+      ['G3 | C4 E♭4 B♭4', 'B♭3 | E♭4 G4 C5', 'C4 | G4 B♭4 E♭5', 'E♭4 | B♭4 C5 G5'],
+    ],
+    [
+      'drop3',
+      'drops the third voice from the top an octave',
+      ['E♭3 | C4 G4 B♭4', 'G3 | E♭4 B♭4 C5', 'B♭3 | G4 C5 E♭5', 'C4 | B♭4 E♭5 G5'],
+    ],
+    [
+      'drop24',
+      'drops the second and fourth voices, both into the left hand',
+      ['C3 G3 | E♭4 B♭4', 'E♭3 B♭3 | G4 C5', 'G3 C4 | B♭4 E♭5', 'B♭3 E♭4 | C5 G5'],
+    ],
+    [
+      'locked',
+      'doubles the top note an octave lower in the left hand',
+      ['B♭3 | C4 E♭4 G4 B♭4', 'C4 | E♭4 G4 B♭4 C5', 'E♭4 | G4 B♭4 C5 E♭5', 'G4 | B♭4 C5 E♭5 G5'],
+    ],
+  ])('%s %s', (voicing, _, positions) => {
+    expect(voicingTakesInversion(voicing)).toBe(true)
+    expect(positions.map((_position, at) => written('Cm7', voicing, at))).toEqual(positions)
   })
 
-  it('drops the third voice from the top for drop 3', () => {
-    const chord = voiceChord(tonesOf('Cmaj7'), 'drop3', 0)
-    expect(keys(chord.lh)).toEqual([52])
-    expect(keys(chord.rh)).toEqual([60, 67, 71])
+  it.each([
+    ['Gb7', '| G♭4 B♭4 D♭5 F♭5'],
+    ['C#m7', '| C#4 E4 G#4 B4'],
+    ['Ab7#5', '| A♭4 C5 E5 G♭5'],
+    ['Cdim7', '| C4 E♭4 G♭4 B𝄫4'],
+  ])('keeps each note on its own letter: %s', (symbol, notes) => {
+    expect(written(symbol, 'close')).toBe(notes)
   })
 
-  it('drops the second and the fourth voices for drop 2 and 4, both in the left hand', () => {
-    const chord = voiceChord(tonesOf('Cmaj7'), 'drop24', 0)
-    expect(keys(chord.lh)).toEqual([48, 55])
-    expect(keys(chord.rh)).toEqual([64, 71])
-    expect(voicingTakesInversion('drop24')).toBe(true)
+  it.each<Voicing>(['close', 'drop2', 'drop3', 'drop24'])(
+    'is known from its keys: %s',
+    (voicing) => {
+      for (const inversion of [0, 1, 2, 3]) {
+        const { lh, rh } = voiceChord(tonesOf('Cmaj7'), voicing, inversion)
+        expect(voicingKind([...lh, ...rh].map((each) => each.midi))).toBe(voicing)
+      }
+    },
+  )
+
+  it.each<[Voicing, string, string]>([
+    ['drop3', 'C', 'fourNotes'],
+    ['drop24', 'C9', 'fourNotes'],
+    ['locked', 'C', 'fourNotes'],
+  ])('%s does not voice %s', (voicing, symbol, bar) => {
+    expect(voicingBar(tonesOf(symbol), voicing)).toBe(bar)
+  })
+})
+
+describe('left-hand voicings of a jazz pianist', () => {
+  it.each([
+    ['C7', 'C3 E3 B♭3 |'],
+    ['Cm7', 'C3 E♭3 B♭3 |'],
+    ['Cmaj9', 'C3 E3 B3 |'],
+    ['Bm7b5', 'B3 D4 A4 |'],
+  ])('a shell is the root, 3rd and 7th: %s', (symbol, notes) => {
+    expect(written(symbol, 'shell')).toBe(notes)
   })
 
-  it('names the keys of a drop 2 and 4 chord by their voicing', () => {
-    expect(voicingKind([48, 55, 64, 71].map((key) => midi(key)))).toBe('drop24')
+  it.each([
+    ['Dm7', 'F3 A3 C4 E4 |', 'C4 E4 F4 A4 |'],
+    ['G7', 'F3 A3 B3 E4 |', 'B3 E4 F4 A4 |'],
+    ['Cmaj7', 'E3 G3 B3 D4 |', 'B3 D4 E4 G4 |'],
+  ])('rootless A and B of ii V I start on the 3rd or 7th and lead by step: %s', (symbol, a, b) => {
+    expect(written(symbol, 'rootlessA')).toBe(a)
+    expect(written(symbol, 'rootlessB')).toBe(b)
+  })
+
+  it.each<[Voicing, string, string]>([
+    ['shell', 'C', 'noSeventh'],
+    ['shell', 'C7sus4', 'noThird'],
+    ['rootlessA', 'C6', 'noSeventh'],
+    ['rootlessB', 'Csus4', 'noThird'],
+  ])('%s does not voice %s', (voicing, symbol, bar) => {
+    expect(voicingBar(tonesOf(symbol), voicing)).toBe(bar)
+  })
+})
+
+describe('the So What voicing, as Bill Evans plays it', () => {
+  it('is three fourths and a major 3rd on top, for a minor chord', () => {
+    expect(written('Dm7', 'soWhat')).toBe('E3 A3 | D4 G4 B4')
+    expect(voicingBar(tonesOf('D7'), 'soWhat')).toBe('notDorian')
   })
 })
 

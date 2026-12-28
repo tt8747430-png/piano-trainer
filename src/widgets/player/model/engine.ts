@@ -14,7 +14,7 @@ import {
   imitatedOrder,
   imitatedPlay,
   MAINS,
-  playOrder,
+  sheetOrder,
   sheetToChart,
   type ArrangerPress,
   type Band,
@@ -243,7 +243,7 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
     return last
   const { sheet, style } = plan
   const order = take ? imitatedOrder(sheet, imitatedPlay(sheet, take.start, take.presses)) : null
-  const bars = order?.bars ?? playOrder(sheet)
+  const bars = order?.bars ?? sheetOrder(sheet)
   const plays = bars.map((bar, at) => bandBar(sheet, style, bar, order?.marks[at]))
   const band = arrangeStyle(sheetToChart(sheet, bars), bars, plays, {
     swing: style.swing,

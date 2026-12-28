@@ -2,7 +2,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   LETTERS,
-  spanVoice,
+  voiceOf,
   topLineStep,
   voiceStem,
   type CurveSide,
@@ -128,7 +128,7 @@ export function planSpans(
       if (own.length === 0) continue
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
-        const sung = own.filter((span) => spanVoice(span) === (voice.voice ?? 1))
+        const sung = own.filter((span) => voiceOf(span) === (voice.voice ?? 1))
         for (const event of voice.events) {
           for (const span of sung) {
             if (!starts.has(span) && opens(event, span.from))
@@ -173,7 +173,7 @@ export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind
   markId(
     planned.span.staff,
     planned.span.from,
-    planned.start?.layer ?? spanVoice(planned.span),
+    planned.start?.layer ?? voiceOf(planned.span),
     spanKindId(kind, planned.span.to),
   )
 

@@ -24,7 +24,7 @@ export type Clef = (typeof CLEFS)[number]
 
 export type ClefShape = 'G' | 'C' | 'F'
 
-export interface ClefForm {
+interface ClefForm {
   readonly shape: ClefShape
   readonly line: 1 | 2 | 3 | 4 | 5
   readonly octaves: -2 | -1 | 0 | 1 | 2

@@ -117,6 +117,38 @@ describe('readPastedChart', () => {
   })
 })
 
+describe('a line of chords is told from a line of words', () => {
+  it.each([
+    'C6/9 Am7',
+    'C7alt F',
+    'CΔ7 F',
+    'C7(b9) F7(#11)',
+    'C7(♭9) F7(♯11)',
+    '(Am) (E)',
+    'D/C7',
+    'Bm7b5 E7#9',
+    'Csus F°7',
+  ])('%s is chords, each one read', (line) => {
+    const chart = readPastedChart(line)
+    expect(chart.sections[0]?.lines[0]?.slots.every((slot) => slot.at !== null)).toBe(true)
+    expect(slotsToCheck(chart)).toEqual([])
+  })
+
+  it.each([
+    ['G7x9 C', ['G7x9']],
+    ['Am7b11', ['Am7b11']],
+  ])('%s is chords, with %j to check', (line, unread) => {
+    expect(slotsToCheck(readPastedChart(line)).map((slot) => slot.written)).toEqual(unread)
+  })
+
+  it.each(['Go Go Go', 'Ah', 'Do Eh', 'A man', 'Come home', 'Am I alone', 'Dad Bad'])(
+    '%s is words',
+    (line) => {
+      expect(slots(readPastedChart(line), 0, 0)).toEqual([['', line]])
+    },
+  )
+})
+
 describe('withSlotWritten', () => {
   it('writes a checked chord in place and keeps the columns after it', () => {
     const [slot] = slotsToCheck(readPastedChart(GRACE))

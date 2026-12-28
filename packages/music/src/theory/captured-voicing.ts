@@ -16,12 +16,12 @@ export type DrillWay = (typeof DRILL_WAYS)[number]
 
 type ShapeKind = VoicingKind | 'rootless'
 
-export interface ShapeName {
+interface ShapeName {
   readonly suffix: string
   readonly kind: ShapeKind | undefined
 }
 
-export interface ShapeNote {
+interface ShapeNote {
   readonly key: Midi
   readonly note: SpelledNote
   readonly role: ChordRole
@@ -81,7 +81,7 @@ export function shapeNotes(shape: Shape): ShapeNote[] {
   })
 }
 
-export const transposeShape = (shape: Shape, semitones: number): Shape => ({
+const transposeShape = (shape: Shape, semitones: number): Shape => ({
   keys: shape.keys.map((key) => midi(key + semitones)),
   root: pitchClass(shape.root + semitones),
 })

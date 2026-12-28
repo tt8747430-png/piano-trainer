@@ -19,11 +19,11 @@ export interface BuilderChoice {
   readonly inversion: number
 }
 
-const MOST_INVERSIONS = 4
+const MOST_BASSES = 4
 
 export const bassesOf = (choice: Omit<BuilderChoice, 'inversion'>): readonly SpelledNote[] =>
   spellChord(note(choice.letter, choice.accidental), choice.quality)
-    .slice(1, MOST_INVERSIONS + 1)
+    .slice(1, MOST_BASSES + 1)
     .map((tone) => tone.note)
 
 export function builderChord(choice: BuilderChoice): Chord {

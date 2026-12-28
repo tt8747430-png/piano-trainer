@@ -21,7 +21,7 @@ const NEEDS = [
 ] as const
 type Need = (typeof NEEDS)[number]
 
-export type VoicingBar =
+type VoicingBar =
   'fourNotes' | 'upToFourNotes' | 'noThird' | 'noSeventh' | 'notSixth' | 'notDorian' | 'notQuartal'
 
 interface Stack {

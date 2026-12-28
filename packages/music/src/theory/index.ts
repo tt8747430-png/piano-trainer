@@ -108,6 +108,7 @@ export {
   OPEN_KEY,
   OPEN_KEY_TEXT,
   keyFromParam,
+  keyMovedTo,
   keySymbol,
   CHURCH_MODES,
   isChurchMode,
@@ -210,7 +211,6 @@ export {
   type ChordPrint,
 } from './chord-symbol'
 export {
-  chordDifficulty,
   nameChords,
   NAMING_LEVELS,
   readingsFor,
@@ -231,7 +231,6 @@ export {
   shapeName,
   shapeNotes,
   shapeRoot,
-  transposeShape,
   type DrillWay,
   type Shape,
 } from './captured-voicing'
@@ -246,7 +245,6 @@ export {
   rootMove,
   type DiatonicChord,
   type KeyRole,
-  type MinorKeyRule,
   type RoleOf,
 } from './harmony'
 export { handPosition, type HandPosition } from './hand-position'
@@ -256,8 +254,6 @@ export {
   numeralChord,
   numeralGrows,
   numeralOf,
-  nashvilleOf,
-  readNashville,
   numeralsLine,
   numeralsParam,
   numeralText,
@@ -293,8 +289,6 @@ export {
   chordInversions,
   fitChordInversion,
   fitInversion,
-  INVERSIONS,
-  isInversion,
   lastInversion,
   placeChord,
   placeScale,
@@ -302,9 +296,9 @@ export {
   placeScaleChords,
   type PlacedChord,
   type PlacedScaleChord,
-  type Inversion,
   type PlacedTone,
 } from './place'
+export { INVERSIONS, isInversion, type Inversion } from './inversion'
 export {
   arpeggioFingering,
   FINGERINGS,
@@ -324,7 +318,6 @@ export {
   handFingers,
   type KeyFinger,
   handsReach,
-  HAND_SPAN,
   placedFingering,
   type ChordFingers,
 } from './chord-fingering'
@@ -353,7 +346,7 @@ export { scalesHolding, type ScaleHolding } from './scales-holding'
 export { keysOfChords, readInKey } from './key-of-chords'
 export { inferMinor, minorByTitle } from './infer-mode'
 export { keyOfNotes, keysOverTime } from './key-of-notes'
-export { keyRegions, type KeyRegion } from './key-of-chords'
+export { keyRegions } from './key-of-chords'
 export { findNumerals, numeralReadings } from './numeral-find'
 export { KEY_WALKS, walkKeys, type KeyWalk } from './key-walk'
 export { LEAD_INS, withLeadIns, type LeadIn } from './lead-in'
@@ -469,7 +462,6 @@ export {
   type FinalSpeed,
   NOTE_VELOCITY,
   isNoteVelocity,
-  CROSSINGS,
   type Crossing,
 } from './marks'
 export {
@@ -481,7 +473,6 @@ export {
   hairpinWords,
   bySpanStart,
   spanReaches,
-  spanVoice,
   samePart,
   type RestMarks,
   type PartPlace,
@@ -550,7 +541,7 @@ export {
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'
 export { readInMode } from './modal'
-export { nashvilleNumber } from './nashville'
+export { nashvilleNumber, printedNashville, readNashville } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
@@ -569,7 +560,7 @@ export {
   typedTimeSaid,
   type TypedDynamicLine,
 } from './typed'
-export { harmonyIn, type HarmonyWindow, type SoundingNote } from './harmony-window'
+export { harmonyIn } from './harmony-window'
 export { keyShown } from './key-shown'
 export { upAndBack } from './up-and-back'
 export {

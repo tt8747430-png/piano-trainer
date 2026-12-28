@@ -38,6 +38,10 @@ describe('the keys a chart moves through', () => {
   it('reads a key that only returns as one key: C F G C', () => {
     expect(regions('C F G C')).toEqual(['C 0-4'])
   })
+
+  it('stays in the mode a whole chart holds to: Dm Em F G Dm is D Dorian throughout', () => {
+    expect(regions('Dm Em F G Dm')).toEqual(['D dorian 0-5'])
+  })
 })
 
 describe('a modal chart', () => {

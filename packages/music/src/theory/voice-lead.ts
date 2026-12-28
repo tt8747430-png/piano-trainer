@@ -1,4 +1,5 @@
 import { spellChord, type Chord } from './chord'
+import { MOST_INVERSIONS } from './inversion'
 import { closeFrom } from './place'
 import { pitchClassOf } from './note'
 import { midi, type Midi } from './pitch'
@@ -6,8 +7,6 @@ import { midi, type Midi } from './pitch'
 const BASS_FROM = 48
 
 const ROOTLESS_FROM = 5
-
-const MOST_INVERSIONS = 3
 
 const HAND = { lowest: 55, highestStart: 72, top: 79, home: 64 } as const
 

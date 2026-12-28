@@ -57,7 +57,7 @@ export function chordRole(numeral: Numeral, minor: boolean): RoleOf {
 }
 type RootStep = 'fifth' | 'third' | 'second'
 
-export interface RootMove {
+interface RootMove {
   readonly by: RootStep
   readonly down: boolean
 }

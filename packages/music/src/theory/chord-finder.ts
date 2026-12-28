@@ -20,9 +20,9 @@ import {
   type SpelledNote,
 } from './note'
 import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
+import { MOST_INVERSIONS } from './inversion'
 import { keyTones, spellInKey } from './scale'
-import { TWO_HANDS_FROM_TONES } from './tone'
-import type { ChordRole, Tone } from './tone'
+import { TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
 
 const LEFT_OUT = ['3rd', '5th', '9th', '11th'] as const satisfies readonly ChordRole[]
 export type LeftOut = (typeof LEFT_OUT)[number]
@@ -138,8 +138,6 @@ function plainInversion({ parts, leftOut }: Shape, bass: Tone): boolean {
 
 const bassSpelling = (bass: SpelledNote, key: Key | undefined): SpelledNote =>
   plainRoot(bass) === bass ? bass : key ? spellInKey(pitchClassOf(bass), key) : plainRoot(bass)
-
-const MOST_INVERSIONS = 3
 
 interface Reading extends FoundChord {
   readonly voicedAs: number
@@ -422,7 +420,7 @@ const SIZE_DIFFICULTY: Readonly<Record<ChordParts['size'], number>> = {
   13: 4,
 }
 
-export const chordDifficulty = (found: FoundChord): number =>
+const chordDifficulty = (found: FoundChord): number =>
   SIZE_DIFFICULTY[found.parts.size] +
   found.parts.added.length +
   2 * found.parts.alterations.length +

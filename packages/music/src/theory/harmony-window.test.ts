@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { harmonyIn, type SoundingNote } from './harmony-window'
+import { harmonyIn } from './harmony-window'
 import { midi } from './pitch'
 import { TICKS_PER_BEAT } from './time'
 
 const SIXTEENTH = TICKS_PER_BEAT / 4
-const played = (keys: number[], each = SIXTEENTH): SoundingNote[] =>
+const played = (keys: number[], each = SIXTEENTH) =>
   keys.map((key, i) => ({ midi: midi(key), start: i * each, duration: each }))
 const window = { from: 0, to: TICKS_PER_BEAT }
 
@@ -14,7 +14,7 @@ describe('the harmony of a stretch of music', () => {
   })
 
   it('drops a short passing tone when the rest is a plain chord: C E G and a D is C', () => {
-    const notes: SoundingNote[] = [
+    const notes = [
       ...[48, 52, 55].map((key) => ({ midi: midi(key), start: 0, duration: TICKS_PER_BEAT })),
       { midi: midi(62), start: 0, duration: SIXTEENTH },
     ]

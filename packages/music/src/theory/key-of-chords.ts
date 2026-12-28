@@ -1,28 +1,23 @@
 import { chordBass, qualityIntervals, type Chord, type ChordKind } from './chord'
-import { CIRCLE_OF_FIFTHS, sameKey } from './circle'
-import { isWrittenKey, keySignature, modeAbove, modeKey, type Key } from './key'
+import { CIRCLE_KEYS, sameKey } from './circle'
+import { isWrittenKey, keyMovedTo, keySignature, modeAbove, modeKey, type Key } from './key'
 import { pitchClassOf } from './note'
-import { hasMinorThird, numeralBass, numeralOf, type Numeral } from './numerals'
+import { appliedTo, numeralBass, numeralOf, type Numeral } from './numerals'
 import { chordInKey } from './passing-chords'
 import { pitchClass } from './pitch'
 import { inMajor, spellInKey } from './scale'
 
-export interface KeyReading {
+interface KeyReading {
   readonly key: Key
   readonly held: number
   readonly score: number
 }
 
-export interface ChordReading {
+interface ChordReading {
   readonly chord: Chord
   readonly numeral: Numeral | null
   readonly inKey: boolean
 }
-
-const KEYS: readonly Key[] = [
-  ...CIRCLE_OF_FIFTHS.map((place) => place.major),
-  ...CIRCLE_OF_FIFTHS.map((place) => place.minor),
-]
 
 const hasInterval = (quality: ChordKind, steps: number, semitones: number): boolean =>
   qualityIntervals(quality).some((each) => each.steps === steps && each.semitones === semitones)
@@ -57,7 +52,7 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
   const leading = !dominant && isLeadingChord(chord.quality)
   if (!dominant && !leading) return null
   const rises = pitchClass(pitchClassOf(next.root) - pitchClassOf(chord.root))
-  const target = numeralOf(next, key)
+  const target = appliedTo(next, key)
   if (!target) return null
   const bass = numeralBass(chord)
   const toTonic = target.degree === 0 && target.shift === 0
@@ -71,7 +66,7 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
       ...(toTonic
         ? {}
         : {
-            of: { degree: target.degree, shift: target.shift, minor: hasMinorThird(next.quality) },
+            of: target,
           }),
     }
   if (rises !== (dominant ? 5 : 1) || toTonic) return null
@@ -80,12 +75,13 @@ function appliedNumeral(chord: Chord, next: Chord | undefined, key: Key): Numera
     shift: 0,
     quality: chord.quality,
     ...(bass ? { bass } : {}),
-    of: { degree: target.degree, shift: target.shift, minor: hasMinorThird(next.quality) },
+    of: target,
   }
 }
 
 function augmentedSixth(chord: Chord, next: Chord | undefined, key: Key): Numeral | null {
-  if (!next || pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) !== 8) return null
+  if (!next || chord.bass) return null
+  if (pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic)) !== 8) return null
   if (pitchClass(pitchClassOf(next.root) - pitchClassOf(key.tonic)) !== 7) return null
   const { quality } = chord
   if (!hasInterval(quality, 2, 4) || !hasInterval(quality, 6, 10)) return null
@@ -119,7 +115,7 @@ export function readInKey(chords: readonly Chord[], key: Key): ChordReading[] {
 
 function spelledAsTyped(key: Key, chords: readonly Chord[]): Key {
   const tonic = chords.find((chord) => pitchClassOf(chord.root) === pitchClassOf(key.tonic))?.root
-  const typed = tonic && { tonic, minor: key.minor }
+  const typed = tonic && keyMovedTo(key, tonic)
   return typed && isWrittenKey(typed) ? typed : key
 }
 
@@ -166,7 +162,7 @@ export function keysOfChords(chords: readonly Chord[]): KeyReading[] {
 }
 
 function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
-  return KEYS.flatMap((circleKey) => {
+  return CIRCLE_KEYS.flatMap((circleKey) => {
     const key = spelledAsTyped(circleKey, chords)
     const read = readInKey(chords, key)
     const held = read.filter((reading) => reading.inKey).length
@@ -188,7 +184,7 @@ function majorMinorReadings(chords: readonly Chord[]): KeyReading[] {
   )
 }
 
-export interface KeyRegion {
+interface KeyRegion {
   readonly key: Key
   readonly from: number
   readonly to: number
@@ -220,9 +216,10 @@ function chordFits(chords: readonly Chord[], key: Key): number[] {
 
 export function keyRegions(chords: readonly Chord[]): KeyRegion[] {
   if (chords.length === 0) return []
-  const keys = KEYS.map((circleKey) => spelledAsTyped(circleKey, chords))
-  const fits = keys.map((key) => chordFits(chords, key))
   const [whole] = keysOfChords(chords)
+  if (whole?.key.mode) return [{ key: whole.key, from: 0, to: chords.length }]
+  const keys = CIRCLE_KEYS.map((circleKey) => spelledAsTyped(circleKey, chords))
+  const fits = keys.map((key) => chordFits(chords, key))
   let scores = keys.map(
     (key, at) =>
       (fits[at]?.[0] ?? 0) - (whole && sameKey(key, whole.key) ? 0 : KEY_CHANGE_COST / 2),

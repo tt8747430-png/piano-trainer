@@ -10,6 +10,7 @@ import {
 import { transposeChord, transposeNotes } from '@piano/music/arrangement'
 import {
   beatUnit,
+  keyMovedTo,
   midi,
   tempoOfMark,
   TICKS_PER_BEAT,
@@ -34,7 +35,7 @@ export function setKey(draft: Draft, key: Key): Draft {
   if (keyText(from) === keyText(key)) return draft
   if (key.open || from.open) return { ...draft, key }
   const barKey = (own: Key): Key =>
-    own.open ? own : writtenKey({ ...own, tonic: transposeNote(own.tonic, from.tonic, key.tonic) })
+    writtenKey(keyMovedTo(own, transposeNote(own.tonic, from.tonic, key.tonic)))
   return withEveryStaff(
     {
       ...draft,

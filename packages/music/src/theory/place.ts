@@ -1,5 +1,6 @@
 import { writtenSymbol } from './chord'
 import { keyDegrees } from './harmony'
+import { INVERSIONS, MOST_INVERSIONS } from './inversion'
 import { MIDDLE_C } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
@@ -16,14 +17,6 @@ export interface PlacedChord {
   readonly rh: readonly PlacedTone[]
   readonly lh: readonly PlacedTone[]
 }
-
-export const INVERSIONS = [0, 1, 2, 3] as const
-export type Inversion = (typeof INVERSIONS)[number]
-
-export const isInversion = (value: unknown): value is Inversion =>
-  INVERSIONS.some((inversion) => inversion === value)
-
-const MOST_INVERSIONS = INVERSIONS.length - 1
 
 const INVERTED_FROM = 3
 

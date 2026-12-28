@@ -1,7 +1,7 @@
 import type { InBothLanguages, Language } from './language'
 import rows from './data/scales.json'
 import { INTERVALS, isIntervalName, spellAbove, type IntervalName, type Interval } from './interval'
-import { isWrittenKey, keyPrefersSharps, keySignature, type Key } from './key'
+import { isWrittenKey, keyPrefersSharps, keySignature, signatureKey, type Key } from './key'
 import { note, pitchClassOf, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
 import { pitchClass, type PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
@@ -236,7 +236,5 @@ export function spellInKey(pc: PitchClass, key: Key): SpelledNote {
 }
 
 export function relativeKey(key: Key): Key {
-  const related = relatedScale(key.tonic, keyScale(key))
-  if (!related) throw new RangeError('Every major and minor key has a relative')
-  return { tonic: related.root, minor: !key.minor }
+  return signatureKey(keySignature(key), !key.minor)
 }

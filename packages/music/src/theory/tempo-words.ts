@@ -3,7 +3,7 @@ import rows from './data/tempo-words.json'
 
 export type TempoWord = string
 
-export interface TempoTerm {
+interface TempoTerm {
   readonly id: TempoWord
   readonly text: string
   readonly bpm: number

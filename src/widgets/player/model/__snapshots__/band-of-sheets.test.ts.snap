@@ -5,14 +5,14 @@ exports[`a learner’s saved chord sheets played by the band > plays each as it 
   {
     "heard": [
       {
-        "band": "1968:841aa17",
-        "block": "1968:2d831997",
+        "band": "2212:25425ee",
+        "block": "2212:d7fa846e",
         "piano": "234:1de88fc3",
         "style": "pop-1",
       },
       {
-        "band": "2060:28b1798e",
-        "block": "2060:9e2e3bce",
+        "band": "2364:3984f11b",
+        "block": "2364:5405c7db",
         "piano": "234:1de88fc3",
         "style": "slow-blues",
       },
@@ -83,14 +83,14 @@ exports[`a learner’s saved chord sheets played by the band > plays each as it 
   {
     "heard": [
       {
-        "band": "1375:c0ef5d51",
-        "block": "1375:9b6c2f41",
+        "band": "1625:e0a8b3f4",
+        "block": "1625:38e397e4",
         "piano": "168:f85afd33",
         "style": "pop-1",
       },
       {
-        "band": "2512:f05a24af",
-        "block": "2512:312bad2f",
+        "band": "3092:82b30841",
+        "block": "3092:e09babc1",
         "piano": "312:68757373",
         "style": "slow-blues",
       },
@@ -122,14 +122,14 @@ exports[`a learner’s saved chord sheets played by the band > plays each as it 
   {
     "heard": [
       {
-        "band": "504:f585c745",
-        "block": "552:a8060e1f",
+        "band": "562:fbe757e0",
+        "block": "610:97f50b9e",
         "piano": "99:d9fdc049",
         "style": "pop-1",
       },
       {
-        "band": "873:bb95b631",
-        "block": "969:3696e15",
+        "band": "1005:2894027a",
+        "block": "1101:8e2f57a6",
         "piano": "180:a63fcad7",
         "style": "slow-blues",
       },
@@ -164,14 +164,14 @@ exports[`a learner’s saved chord sheets played by the band > plays each as it 
 exports[`every built-in and written chord sheet played by the band > plays Bb 6/8; verse: Bb | Gm:3 F:3; bridge x2 v4 i2 mDC: Eb | F7 as it did before 1`] = `
 [
   {
-    "band": "1412:43bfd70b",
-    "block": "1476:2111affa",
+    "band": "1529:dc869f9a",
+    "block": "1593:1ade5ad1",
     "piano": "186:436f739e",
     "style": "pop-1",
   },
   {
-    "band": "1807:8da5f554",
-    "block": "1871:5fd7abdb",
+    "band": "2064:80900ced",
+    "block": "2128:d87fd1f8",
     "piano": "258:22eadef3",
     "style": "slow-blues",
   },
@@ -198,14 +198,14 @@ exports[`every built-in and written chord sheet played by the band > plays C 4/4
 exports[`every built-in and written chord sheet played by the band > plays D 2/4; preChorus: D:1 A:1 | Bm:3; ending x4 m--C: G | A:4 as it did before 1`] = `
 [
   {
-    "band": "1506:9c38bf52",
-    "block": "1506:f1f7930a",
+    "band": "1645:1cbc5cb0",
+    "block": "1645:463640d8",
     "piano": "135:c27de3cd",
     "style": "pop-1",
   },
   {
-    "band": "2600:c894185d",
-    "block": "2600:3576b765",
+    "band": "2938:75f2f2a5",
+    "block": "2938:47647b6d",
     "piano": "234:3af00347",
     "style": "slow-blues",
   },
@@ -232,14 +232,14 @@ exports[`every built-in and written chord sheet played by the band > plays Dm 4/
 exports[`every built-in and written chord sheet played by the band > plays Eb 4/4; interlude: Ebmaj7 Cm7 Fm7 Bb7; solo x2 v2: Abmaj7:8; verse as it did before 1`] = `
 [
   {
-    "band": "2006:d1440e90",
-    "block": "2390:99f262ed",
+    "band": "2266:823248d0",
+    "block": "2650:c004d521",
     "piano": "324:7214ed11",
     "style": "pop-1",
   },
   {
-    "band": "2800:5c3050dc",
-    "block": "3312:b1f399fe",
+    "band": "3120:c9fa89ba",
+    "block": "3632:e03fba8c",
     "piano": "468:2aaed69d",
     "style": "slow-blues",
   },
@@ -249,14 +249,14 @@ exports[`every built-in and written chord sheet played by the band > plays Eb 4/
 exports[`every built-in and written chord sheet played by the band > plays F#m 12/8; verse: F#m | E/G# | D:6 E:6; outro e3: Bm7 | C#7sus4 as it did before 1`] = `
 [
   {
-    "band": "1512:3469aedb",
-    "block": "1576:5af0885b",
+    "band": "1742:e0514e1e",
+    "block": "1806:2144479e",
     "piano": "300:47578145",
     "style": "pop-1",
   },
   {
-    "band": "2866:362349ba",
-    "block": "2994:6cdaf3e",
+    "band": "3383:6a301a55",
+    "block": "3511:8d44b471",
     "piano": "552:99bc2965",
     "style": "slow-blues",
   },
@@ -266,14 +266,14 @@ exports[`every built-in and written chord sheet played by the band > plays F#m 1
 exports[`every built-in and written chord sheet played by the band > plays G 3/4; intro i1: G | D; verse x3 v2 mAB- fill: G D Em C; chorus v3 break e2: C:2 D:1 | G:6 as it did before 1`] = `
 [
   {
-    "band": "4402:beb9cfc5",
-    "block": "4402:173c1005",
+    "band": "4491:e898276",
+    "block": "4491:7e1dcb6",
     "piano": "486:79e599c4",
     "style": "pop-1",
   },
   {
-    "band": "4846:aae0b618",
-    "block": "4846:1e25ff60",
+    "band": "4978:a8f723",
+    "block": "4978:305f516b",
     "piano": "540:9576ffd9",
     "style": "slow-blues",
   },

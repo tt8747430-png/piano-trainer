@@ -1,8 +1,15 @@
-import { middleOf, midi, pitchClass, type Midi, type PitchClass, type Tone } from '@piano/music'
+import {
+  MIDDLE_C,
+  middleOf,
+  midi,
+  pitchClass,
+  type Midi,
+  type PitchClass,
+  type Tone,
+} from '@piano/music'
 
 const LOWEST_BASE = 52
 const HIGHEST_BASE = 64
-const MIDDLE_C = 60
 const HOME = 64
 const HOME_WEIGHT = 0.25
 const TOP_WEIGHT = 0.5
@@ -23,11 +30,16 @@ function distance(voicing: readonly number[], before: readonly number[] | null):
   return moved + TOP_WEIGHT * top + HOME_WEIGHT * Math.abs(middleOf(voicing) - HOME)
 }
 
-export function voiceLead(previous: readonly Midi[] | null, pcs: readonly PitchClass[]): Midi[] {
+function nearestVoicing(
+  previous: readonly Midi[] | null,
+  pcs: readonly PitchClass[],
+  lowest?: PitchClass,
+): Midi[] {
   const before = previous?.length ? [...previous].sort(ascending) : null
   let nearest: number[] = []
   let shortest = Infinity
   for (let base = LOWEST_BASE; base <= HIGHEST_BASE; base++) {
+    if (lowest !== undefined && pitchClass(base) !== lowest) continue
     const voicing = voicingFrom(base, pcs)
     const moved = distance(voicing, before)
     if (moved < shortest) {
@@ -37,6 +49,16 @@ export function voiceLead(previous: readonly Midi[] | null, pcs: readonly PitchC
   }
   return nearest.map(midi)
 }
+
+export const voiceLead = (previous: readonly Midi[] | null, pcs: readonly PitchClass[]): Midi[] =>
+  nearestVoicing(previous, pcs)
+
+export const voiceInversion = (
+  previous: readonly Midi[] | null,
+  pcs: readonly PitchClass[],
+  inversion: number,
+): Midi[] =>
+  nearestVoicing(previous, pcs, pcs[Math.min(inversion, pcs.length - 1)] ?? pitchClass(0))
 
 export function rightHandPitchClasses(tones: readonly Tone[]): PitchClass[] {
   const upper = tones.length >= 4 ? rootless(tones) : tones
@@ -56,25 +78,4 @@ export function inversionPitchClasses(tones: readonly Tone[]): PitchClass[] {
   const first = fitted.find((tone) => TENSIONS.has(tone.role))
   const ordered = first ? [first, ...fitted.filter((tone) => tone !== first)] : fitted
   return ordered.map((tone) => tone.pitchClass)
-}
-
-export function voiceInversion(
-  previous: readonly Midi[] | null,
-  pcs: readonly PitchClass[],
-  inversion: number,
-): Midi[] {
-  const lowest = pcs[Math.min(inversion, pcs.length - 1)] ?? 0
-  const before = previous?.length ? [...previous].sort(ascending) : null
-  let nearest: number[] = []
-  let shortest = Infinity
-  for (let base = LOWEST_BASE; base <= HIGHEST_BASE; base++) {
-    if (pitchClass(base) !== lowest) continue
-    const voicing = voicingFrom(base, pcs)
-    const moved = distance(voicing, before)
-    if (moved < shortest) {
-      shortest = moved
-      nearest = voicing
-    }
-  }
-  return nearest.map(midi)
 }

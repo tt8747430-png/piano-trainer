@@ -5,12 +5,12 @@ import { numeralOf, type Numeral } from '../numerals'
 import { keyScale, type ScaleKind } from '../scale'
 import { scaleChords, SIZE_NOTES, type ChordSize } from '../scale-chord'
 
-export type MinorKeyRule = 'dominant-raised' | 'natural-and-raised'
+type MinorKeyRule = 'dominant-raised' | 'natural-and-raised'
 
 const DOMINANT = 4
 const LEADING = 6
 
-export interface KeyDegree {
+interface KeyDegree {
   readonly degree: number
   readonly scale: ScaleKind
 }

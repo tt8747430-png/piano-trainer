@@ -294,7 +294,7 @@
       "numerals": "Numerals",
       "nashville": "Nashville",
       "chords": "Chords",
-      "info": "Roman numerals, or Nashville numbers: each chord’s root counted from the tonic, a plain number for a major chord and m for a minor one (1 5 6m 4), a ♭ where the root lies below the major scale. Or the chords alone."
+      "info": "Roman numerals, or Nashville numbers: each chord’s root counted along the major scale, in a minor key along its relative major, so the minor tonic is 6m. A plain number is a major chord, m a minor one (1 5 6m 4), ♭ a root below the scale. Or the chords alone."
     },
     "voicing": {
       "label": "Voicing",

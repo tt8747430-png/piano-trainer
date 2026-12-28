@@ -61,8 +61,6 @@ export const spanReaches = (span: Span<unknown>, from: number, to: number): bool
 export const bySpanStart = <At extends number>(a: Span<At>, b: Span<At>): number =>
   a.from - b.from || b.to - a.to
 
-export const spanVoice = (span: { readonly voice?: OtherVoice }): number => span.voice ?? 1
-
 export interface RestMarks {
   readonly startTick: Tick
   readonly durationTicks: Tick
