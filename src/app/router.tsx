@@ -709,6 +709,7 @@ const chordPlayerRoute = createRoute({
 const metronomeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/metronome',
+  staticData: { pending: 'tempo' },
   component: lazyRouteComponent(toolScreens, 'MetronomePage'),
 })
 const circleOfFifthsRoute = createRoute({
@@ -784,6 +785,7 @@ const courseRoute = createRoute({
   path: '/courses/$courseId',
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: ({ params, context }) => findCourse(context, params.courseId),
+  staticData: { pending: 'course' },
   component: lazyRouteComponent(learnScreens, 'CoursePage'),
 })
 const courseLessonRoute = createRoute({

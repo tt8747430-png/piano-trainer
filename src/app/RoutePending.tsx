@@ -4,7 +4,18 @@ import { cn } from '@piano/ui/lib'
 import { Group, Skeleton } from '@piano/ui'
 
 export type PendingShape =
-  'rows' | 'song' | 'text' | 'lesson' | 'score' | 'player' | 'chart' | 'run' | 'keys' | 'stage'
+  | 'rows'
+  | 'song'
+  | 'course'
+  | 'tempo'
+  | 'text'
+  | 'lesson'
+  | 'score'
+  | 'player'
+  | 'chart'
+  | 'run'
+  | 'keys'
+  | 'stage'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
@@ -43,6 +54,10 @@ export function RoutePending() {
             <TextShape column={shape === 'lesson'} />
           ) : shape === 'song' ? (
             <SongShape />
+          ) : shape === 'course' ? (
+            <CourseShape />
+          ) : shape === 'tempo' ? (
+            <TempoShape />
           ) : shape === 'run' ? (
             <RunShape />
           ) : shape === 'keys' || shape === 'stage' ? (
@@ -133,6 +148,46 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
       <Skeleton className="h-16 w-full rounded-inner" />
       <Skeleton className="h-16 w-full rounded-inner" />
       {tall ? <Skeleton className="h-16 w-full rounded-inner" /> : null}
+    </div>
+  )
+}
+
+function CourseShape() {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-10">
+        <Skeleton className="h-33 w-full rounded-card lg:h-64" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-9 w-3/5 rounded-control" />
+          {TEXT.slice(0, 3).map((width) => (
+            <Skeleton key={width} className={`h-4 rounded-full ${width}`} />
+          ))}
+          <Skeleton className="mt-auto h-12 w-full rounded-control" />
+        </div>
+      </div>
+      <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
+        {TEXT.map((_, row) => (
+          <div key={row} className="flex items-center gap-4">
+            <Skeleton className="size-11 shrink-0 rounded-full" />
+            <Skeleton className="h-4 w-1/2 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function TempoShape() {
+  return (
+    <div className="mx-auto flex w-full max-w-190 flex-col gap-5">
+      <Skeleton className="mx-auto mt-6 h-21 w-32 rounded-card lg:h-38 lg:w-53" />
+      <Skeleton className="my-2.5 h-2 w-full rounded-full" />
+      <div className="flex h-27.5 gap-2 lg:h-28">
+        {[1, 2, 3, 4].map((beat) => (
+          <Skeleton key={beat} className="flex-1 rounded-card" />
+        ))}
+      </div>
+      <Skeleton className="h-90 w-full rounded-card" />
     </div>
   )
 }
