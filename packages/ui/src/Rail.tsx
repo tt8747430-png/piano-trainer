@@ -1,38 +1,49 @@
 import { useWayBack, type WayBack } from './use-way-back'
-import { EllipsisVertical, PanelLeftClose, X } from 'lucide-react'
+import {
+  Maximize2,
+  PanelBottom,
+  PanelLeft,
+  PanelLeftClose,
+  PanelRight,
+  PictureInPicture2,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
 import { HiddenPanel } from './HiddenPanel'
 import { usePanelHidden } from './panel-memory'
-import { RailButton } from './RailButton'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { followPointer } from './lib/follow-pointer'
 import { Button } from './Button'
-import { RailActions, type RailSearch } from './RailActions'
+import { RailTools, type RailSearch } from './RailTools'
+import { ActionMenu } from './ActionMenu'
 import { TabPanel } from './TabPanel'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from './primitives/dropdown-menu'
 import { PANEL_MODES, RailPanelWindow, type PanelMode } from './rail-panel'
 
-export function Rail({
+interface RailPlace<Value extends string> {
+  readonly value: Value
+  readonly label: string
+  readonly icon: LucideIcon
+  readonly tip?: string | undefined
+}
+
+export function Rail<Value extends string>({
   id,
   label,
+  places,
   value,
-  children,
+  onValue,
   search,
   panel,
 }: {
   id: string
   label: string
-  value: string | null
-  children: ReactNode
+  places: readonly RailPlace<Value>[]
+  value: Value | null
+  onValue: (value: Value | null) => void
   search?: RailSearch
   panel?: ReactNode
 }) {
@@ -51,22 +62,37 @@ export function Rail({
       <nav
         aria-label={label}
         hidden={hidden}
-        className="flex w-rail shrink-0 flex-col gap-1 py-2 line-e"
+        className="flex w-rail shrink-0 flex-col bg-card line-e"
       >
         <Tabs.List
           aria-label={label}
-          className="flex min-h-0 flex-col gap-1 overflow-y-auto scrollbar-none"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto py-2 scrollbar-none"
         >
-          {children}
+          {places.map((place) => (
+            <Tabs.Tab
+              key={place.value}
+              value={place.value}
+              title={place.tip}
+              onClick={() => onValue(place.value === value ? null : place.value)}
+              className="group/place flex min-h-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 text-xs/[1.2] font-medium text-foreground focus-visible:-outline-offset-3 data-active:font-semibold data-active:text-chosen-foreground"
+            >
+              <span className="grid h-8 w-14 place-items-center rounded-control transition-colors duration-quick ease-out group-hover/place:bg-muted group-hover/place:duration-0 group-active/place:bg-muted-strong group-data-active/place:chosen-look group-data-active/place:group-hover/place:bg-chosen">
+                <place.icon aria-hidden className="size-5.5" />
+              </span>
+              {place.label}
+            </Tabs.Tab>
+          ))}
         </Tabs.List>
-        <span className="flex-1" />
-        {search ? <RailActions {...search} /> : null}
-        <RailButton
-          label={t('hidePanel')}
-          icon={PanelLeftClose}
-          tip={t('hideNamed', { panel: label })}
-          onClick={() => setHidden(true)}
-        />
+        <div className="flex shrink-0 flex-col items-center py-1 line-t">
+          {search ? <RailTools {...search} /> : null}
+          <Button
+            tone="ghost"
+            icon={PanelLeftClose}
+            label={t('hidePanel')}
+            title={t('hideNamed', { panel: label })}
+            onClick={() => setHidden(true)}
+          />
+        </div>
       </nav>
       <RailOpen value={value}>{panel}</RailOpen>
     </Tabs.Root>
@@ -75,15 +101,13 @@ export function Rail({
 
 const RailOpen = createContext<string | null>(null)
 
-const MODE_LABEL = {
-  left: 'dockLeft',
-  right: 'dockRight',
-  bottom: 'dockBottom',
-  float: 'floatPanel',
-  max: 'maximisePanel',
-} as const
-
-const labelOf = (mode: PanelMode) => MODE_LABEL[mode]
+const MODES = {
+  left: { name: 'dockLeft', icon: PanelLeft },
+  right: { name: 'dockRight', icon: PanelRight },
+  bottom: { name: 'dockBottom', icon: PanelBottom },
+  float: { name: 'floatPanel', icon: PictureInPicture2 },
+  max: { name: 'maximisePanel', icon: Maximize2 },
+} as const satisfies Record<PanelMode, { name: string; icon: LucideIcon }>
 
 const PANEL_PLACE = {
   left: 'relative line-e',
@@ -115,20 +139,18 @@ export function PanelPlaceMenu<Place extends PanelMode>({
 }) {
   const { t } = useTranslation('common')
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button tone="ghost" icon={EllipsisVertical} label={t('viewMode')} />}
-      />
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuRadioGroup value={value} onValueChange={(next: Place) => onPlace(next)}>
-          {places.map((each) => (
-            <DropdownMenuRadioItem key={each} value={each} closeOnClick className="min-h-11">
-              {t(labelOf(each))}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ActionMenu
+      tone="ghost"
+      icon={MODES[value].icon}
+      label={t('panelPlace')}
+      actions={places.map((each) => ({
+        key: each,
+        label: t(MODES[each].name),
+        icon: MODES[each].icon,
+        checked: each === value,
+        onSelect: () => onPlace(each),
+      }))}
+    />
   )
 }
 
@@ -210,7 +232,7 @@ export function RailPanel({
       <header
         onPointerDown={drag}
         className={cn(
-          'flex h-14 shrink-0 items-center gap-1 pr-2',
+          'flex h-14 shrink-0 items-center gap-1 pr-2 line-b',
           back ? 'pl-2' : 'pl-4',
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
@@ -221,7 +243,7 @@ export function RailPanel({
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
       </header>
-      <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>
+      <div className={cn('min-h-0 flex-1 px-4 pt-4 pb-6', PANEL_BODY[mode])}>{children}</div>
       {EDGES[mode].map((edge) => (
         <PanelEdge
           key={`${edge.panel}-${edge.side}`}

@@ -22,7 +22,7 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
-import { NoteInputKeys } from '@/widgets/score-panels'
+import { Palette } from '@/widgets/score-panels'
 import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
 
@@ -75,7 +75,7 @@ export function EditorToolbar({
       label={t('palette.groups.notation')}
       className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
-      {notes ? <NoteInputKeys form="toolbar" /> : null}
+      {notes ? <Palette place="toolbar" /> : null}
       <span className="flex-1" />
       <EditActions />
       {zoom ? (

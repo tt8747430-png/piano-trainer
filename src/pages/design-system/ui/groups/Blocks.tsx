@@ -14,13 +14,7 @@ import {
 import { AppNav } from '@/widgets/app-nav'
 import { SongPlayerBar, TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
-import {
-  NotationsZone,
-  NotesZone,
-  PaletteSheet,
-  PropertiesPanel,
-  NoteInputKeys,
-} from '@/widgets/score-panels'
+import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
 import { SettingsList, SettingsScreen } from '@/widgets/settings-screen'
 import { written } from '../../model/code-of'
@@ -159,32 +153,33 @@ export function Blocks() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PaletteSheet">
-        <Live start={false} wide>
-          {(folded, set) => (
+      <Specimen name="Palette">
+        <Show wide>
+          <ScoreEditorContext value={EDITOR}>
+            <Palette place="toolbar" />
+          </ScoreEditorContext>
+        </Show>
+        <Show wide title={t('shows.paletteLeft')}>
+          <ScoreEditorContext value={EDITOR}>
+            <div className="flex h-140">
+              <Palette place="left" />
+            </div>
+          </ScoreEditorContext>
+        </Show>
+        <Live start wide title={t('shows.paletteRight')}>
+          {(open: boolean, set) => (
             <ScoreEditorContext value={EDITOR}>
-              <div className="flex h-120 flex-col">
-                <PaletteSheet docked folded={folded} onFold={set} />
+              <div className="flex h-140 justify-end-safe">
+                <Palette place="right" open={open} onOpen={set} />
               </div>
             </ScoreEditorContext>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="NotesZone">
-        <Show wide>
-          <ScoreEditorContext value={EDITOR}>
-            <div className="flex h-140">
-              <NotesZone />
-            </div>
-          </ScoreEditorContext>
-        </Show>
-      </Specimen>
-      <Specimen name="NotationsZone">
-        <Live start wide>
+        <Live start wide title={t('shows.paletteSide')}>
           {(open: boolean, set) => (
             <ScoreEditorContext value={EDITOR}>
-              <div className="flex h-140 justify-end-safe">
-                <NotationsZone open={open} onOpen={set} />
+              <div className="flex h-120 flex-col">
+                <Palette place="side" open={open} onOpen={set} />
               </div>
             </ScoreEditorContext>
           )}
@@ -196,13 +191,6 @@ export function Blocks() {
             <div className="mx-auto h-140 max-w-sm overflow-y-auto">
               <PropertiesPanel />
             </div>
-          </ScoreEditorContext>
-        </Show>
-      </Specimen>
-      <Specimen name="NoteInputKeys">
-        <Show wide>
-          <ScoreEditorContext value={EDITOR}>
-            <NoteInputKeys form="toolbar" />
           </ScoreEditorContext>
         </Show>
       </Specimen>

@@ -1,12 +1,11 @@
-import { Plus, Copy, Music, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Copy, Music, Pencil, Search, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, ActionSearch, Button, SearchWindow } from '@piano/ui'
+import { ActionMenu, Button, SearchWindow } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const SORTS = ['title', 'composer'] as const
 type Sort = (typeof SORTS)[number]
 const FIRST: Sort = 'title'
-const CLOSED = { open: false, query: '' }
 
 export function Menus() {
   const { t } = useTranslation('design')
@@ -17,8 +16,8 @@ export function Menus() {
     { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing, destructive: true },
   ]
   const songs = [
-    { id: 'song', label: t('words.song'), detail: t('words.composer'), icon: Music },
-    { id: 'playlist', label: t('words.playlist'), icon: Music },
+    { id: 'song', label: t('words.song'), detail: t('words.composer'), icon: Music, run: nothing },
+    { id: 'playlist', label: t('words.playlist'), icon: Music, run: nothing },
   ]
   return (
     <>
@@ -57,51 +56,31 @@ export function Menus() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ActionSearch">
+      <Specimen name="SearchWindow">
         <Live start={false}>
           {(open, set) => (
             <>
-              <Button tone="outline" onClick={() => set(true)}>
-                {t('words.search')}
-              </Button>
-              <ActionSearch
-                open={open}
-                onOpenChange={set}
-                actions={actions.map(({ key, label, icon }) => ({
-                  id: key,
-                  label,
-                  icon,
-                  run: nothing,
-                }))}
-              />
-            </>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="SearchWindow">
-        <Live start={CLOSED}>
-          {(now, set) => (
-            <>
-              <Button tone="outline" onClick={() => set({ ...now, open: true })}>
+              <Button tone="outline" icon={Search} onClick={() => set(true)}>
                 {t('words.search')}
               </Button>
               <SearchWindow
-                open={now.open}
-                onOpenChange={(open) => set({ query: '', open })}
+                open={open}
+                onOpenChange={set}
                 title={t('words.search')}
                 placeholder={t('words.songs')}
-                query={now.query}
-                onQuery={(query) => set({ ...now, query })}
                 groups={[
+                  { title: t('words.songs'), items: songs },
                   {
-                    title: t('words.songs'),
-                    items: songs.filter(({ label }) =>
-                      label.toLocaleLowerCase().includes(now.query.toLocaleLowerCase()),
-                    ),
+                    title: t('words.actions'),
+                    items: actions.map(({ key, label, icon }) => ({
+                      id: key,
+                      label,
+                      icon,
+                      run: nothing,
+                    })),
                   },
                 ]}
-                onChoose={() => set(CLOSED)}
-                empty={<p>{t('words.empty')}</p>}
+                empty={() => <p>{t('words.empty')}</p>}
               />
             </>
           )}

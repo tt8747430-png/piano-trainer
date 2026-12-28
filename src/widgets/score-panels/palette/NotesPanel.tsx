@@ -97,7 +97,7 @@ function keyBelow(
     )[0]?.key
 }
 
-export function NotesZone() {
+export function NotesPanel() {
   const { t } = useTranslation(['editor', 'common'])
   const { takes } = useScoreEditorContext()
   const chosen = useNotesChosen()

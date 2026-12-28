@@ -652,7 +652,6 @@
       "swing": "Swing",
       "syncopated": "Syncopated"
     },
-    "showNone": "Nothing to show",
     "noFavourites": "No favourites yet",
     "noneFiltered": "Nothing here matches these filters.",
     "empty": "Nothing here yet.",
@@ -674,27 +673,21 @@
         "noMatch": "No exercises match “{{query}}”.",
         "favouritesHint": "Tap ⋯ on an exercise, then Add to Favourites.",
         "all": "All exercises",
-        "personalEmpty": "Nothing of your own here yet.",
-        "show_one": "Show {{count}} exercise",
-        "show_other": "Show {{count}} exercises"
+        "personalEmpty": "Nothing of your own here yet."
       },
       "accompaniment": {
         "search": "Search accompaniment",
         "noMatch": "No patterns match “{{query}}”.",
         "favouritesHint": "Tap ⋯ on a pattern, then Add to Favourites.",
         "all": "All accompaniment",
-        "personalEmpty": "Patterns you make are kept here.",
-        "show_one": "Show {{count}} pattern",
-        "show_other": "Show {{count}} patterns"
+        "personalEmpty": "Patterns you make are kept here."
       },
       "progressions": {
         "search": "Search progressions",
         "noMatch": "No progressions match “{{query}}”.",
         "favouritesHint": "Tap ⋯ on a progression, then Add to Favourites.",
         "all": "All progressions",
-        "personalEmpty": "Progressions you keep are here.",
-        "show_one": "Show {{count}} progression",
-        "show_other": "Show {{count}} progressions"
+        "personalEmpty": "Progressions you keep are here."
       }
     }
   },

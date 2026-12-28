@@ -119,7 +119,9 @@ describe('the search palette', () => {
     const { field } = await shownInItsOwnRouter(onClose)
     await expect.element(field).toHaveAccessibleName('Search everything')
     await expect.element(field).toHaveAttribute('aria-expanded', 'true')
-    await expect.element(page.getByRole('listbox', { name: 'Search' })).toBeInTheDocument()
+    await expect
+      .element(page.getByRole('listbox', { name: 'Search everything' }))
+      .toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(onClose).toHaveBeenCalledOnce()
   })

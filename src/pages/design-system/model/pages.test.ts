@@ -18,7 +18,6 @@ const PARTS: Readonly<Record<string, string>> = {
   ReservedHeight: 'keeps a height, draws nothing',
   HoverTips: 'mounted once by the app, shows every hover name',
   ToolsPaused: 'context',
-  RailButton: 'shown inside Rail',
   RailPanel: 'shown inside Rail',
   RailPanelWindow: 'context',
   PanelPlaceMenu: 'the menu of places in the head of Rail’s panel',
@@ -97,7 +96,7 @@ it.each([
   ['colours', undefined, 'type'],
   ['shape', 'type', 'layout'],
   ['writing', 'states', 'Button'],
-  ['SearchTrigger', 'SideNav', undefined],
+  ['SideNav', 'ControlRow', undefined],
 ] as const)('leads from %s to its neighbours', (page, before, after) => {
   expect(neighbours(page)).toEqual({ before, after })
 })

@@ -1,10 +1,18 @@
-import { useHeldWhile } from './lib/use-held-while'
 import { Autocomplete } from '@base-ui/react/autocomplete'
-import { Search, X } from 'lucide-react'
-import { useRef, type ComponentType, type ReactNode, type RefObject } from 'react'
+import { CornerDownLeft, Search, X } from 'lucide-react'
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from './Badge'
 import { Button } from './Button'
+import { matchesQuery } from './lib/fold-text'
+import { useHeldWhile } from './lib/use-held-while'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primitives/dialog'
 import { Kbd } from './primitives/kbd'
@@ -19,6 +27,8 @@ export interface SearchedItem {
   readonly picture?: ReactNode
   readonly note?: string | undefined
   readonly keys?: string | undefined
+  readonly alsoCalled?: string | undefined
+  readonly run: () => void
 }
 
 export interface SearchedGroup {
@@ -26,48 +36,55 @@ export interface SearchedGroup {
   readonly items: readonly SearchedItem[]
 }
 
+interface RecentSearches {
+  readonly searches: readonly string[]
+  readonly onForget: () => void
+}
+
+function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGroup {
+  const named = items.filter(({ label }) => matchesQuery([label], query))
+  const told = items.filter(
+    (item) =>
+      !named.includes(item) &&
+      matchesQuery([item.label, item.detail ?? '', item.alsoCalled ?? ''], query),
+  )
+  return { title, items: [...named, ...told] }
+}
+
 export function SearchWindow({
   open,
   onOpenChange,
   title,
-  label = title,
   placeholder,
-  query,
-  onQuery,
   groups,
-  onChoose,
-  before,
+  start = '',
+  recent,
   empty,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  label?: string
   placeholder: string
-  query: string
-  onQuery: (query: string) => void
-  groups: readonly SearchedGroup[]
-  onChoose: (id: string) => void
-  before?: ReactNode
-  empty: ReactNode
+  groups: readonly SearchedGroup[] | ((query: string) => readonly SearchedGroup[])
+  start?: string
+  recent?: RecentSearches
+  empty: (query: string) => ReactNode
 }) {
   const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   const field = useRef<HTMLInputElement>(null)
+  const [query, setQuery] = useState(start)
   useClearsToast(open)
+  const show = (next: boolean) => {
+    if (!next) setQuery('')
+    onOpenChange(next)
+  }
   const content = (
     <SearchContent
-      {...{
-        title,
-        label,
-        placeholder,
-        query,
-        onQuery,
-        groups,
-        onChoose,
-        before,
-        empty,
-        field,
-        laptop,
+      {...{ title, placeholder, query, groups, recent, empty, field }}
+      onQuery={setQuery}
+      onChoose={(item) => {
+        show(false)
+        item.run()
       }}
     />
   )
@@ -75,7 +92,7 @@ export function SearchWindow({
     return (
       <Sheet
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={show}
         title={title}
         size="tall"
         dismiss="close"
@@ -85,11 +102,11 @@ export function SearchWindow({
       </Sheet>
     )
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={show}>
       <DialogContent
         showCloseButton={false}
         initialFocus={field}
-        className="top-24 flex h-[min(32rem,calc(100dvh-8rem))] -translate-y-0 flex-col gap-0 overflow-hidden p-0 text-base sm:max-w-160"
+        className="top-24 flex max-h-[min(36rem,calc(100dvh-8rem))] -translate-y-0 flex-col gap-0 overflow-hidden p-0 text-base sm:max-w-160"
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{placeholder}</DialogDescription>
@@ -101,31 +118,35 @@ export function SearchWindow({
 
 function SearchContent({
   title,
-  label,
   placeholder,
   query,
   onQuery,
   groups,
   onChoose,
-  before,
+  recent,
   empty,
   field,
-  laptop,
 }: {
   title: string
-  label: string
   placeholder: string
   query: string
   onQuery: (query: string) => void
-  groups: readonly SearchedGroup[]
-  onChoose: (id: string) => void
-  before: ReactNode
-  empty: ReactNode
+  groups: readonly SearchedGroup[] | ((query: string) => readonly SearchedGroup[])
+  onChoose: (item: SearchedItem) => void
+  recent: RecentSearches | undefined
+  empty: (query: string) => ReactNode
   field: RefObject<HTMLInputElement | null>
-  laptop: boolean
 }) {
   const { t } = useTranslation('common')
-  const shown = groups.filter((group) => group.items.length > 0)
+  const wanted = query.trim()
+  const shown = useMemo(
+    () =>
+      (typeof groups === 'function'
+        ? groups(wanted)
+        : groups.map((group) => namedFirst(group, wanted))
+      ).filter((group) => group.items.length > 0),
+    [groups, wanted],
+  )
   return (
     <Autocomplete.Root
       inline
@@ -139,17 +160,17 @@ function SearchContent({
       keepHighlight
     >
       <div className="flex min-h-0 flex-1 flex-col max-lg:gap-3">
-        <label className="flex h-12 shrink-0 items-center gap-3 rounded-control border border-input bg-card ps-4 pe-1 text-muted-foreground focus-within:border-primary lg:h-15 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-border lg:focus-within:border-border">
-          <Search aria-hidden className="size-5 shrink-0" />
+        <label className="flex h-12 shrink-0 cursor-text items-center gap-3 rounded-control border border-input bg-card ps-4 pe-1 text-muted-foreground focus-within:border-primary lg:h-16 lg:rounded-none lg:border-0 lg:ps-5 lg:pe-3">
+          <Search aria-hidden className="size-5 shrink-0 lg:text-primary" />
           <Autocomplete.Input
             ref={field}
             type="search"
-            aria-label={label}
+            aria-label={title}
             placeholder={placeholder}
             enterKeyHint="search"
             autoCapitalize="off"
             spellCheck={false}
-            className="h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-ellipsis text-foreground outline-none placeholder:text-muted-foreground lg:text-lg [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query === '' ? null : (
             <Button
@@ -163,13 +184,38 @@ function SearchContent({
             />
           )}
         </label>
-        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-none max-lg:-mx-4 max-lg:px-1 max-lg:pb-6 lg:p-2">
-          {before ? (
-            <div className="contents" onClick={() => field.current?.focus()}>
-              {before}
-            </div>
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scrollbar-none max-lg:-mx-4 max-lg:px-1 max-lg:pb-6 lg:border-t lg:border-border lg:p-2">
+          {recent && wanted === '' && recent.searches.length > 0 ? (
+            <section className="flex flex-col gap-1 px-3">
+              <div className="flex items-center justify-between">
+                <p className="section-label">{t('searchWindow.recent')}</p>
+                <Button
+                  tone="link"
+                  onClick={() => {
+                    recent.onForget()
+                    field.current?.focus()
+                  }}
+                >
+                  {t('searchWindow.forget')}
+                </Button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recent.searches.map((each) => (
+                  <Button
+                    key={each}
+                    tone="quiet"
+                    onClick={() => {
+                      onQuery(each)
+                      field.current?.focus()
+                    }}
+                  >
+                    {each}
+                  </Button>
+                ))}
+              </div>
+            </section>
           ) : null}
-          <Autocomplete.List aria-label={title} className="flex flex-col gap-4 empty:hidden">
+          <Autocomplete.List aria-label={title} className="flex flex-col gap-3 empty:hidden">
             {(group: SearchedGroup) => (
               <Autocomplete.Group key={group.title} items={group.items} className="flex flex-col">
                 <Autocomplete.GroupLabel render={<p />} className="px-3 pt-2 pb-1 section-label">
@@ -180,8 +226,8 @@ function SearchContent({
                     <Autocomplete.Item
                       key={item.id}
                       value={item}
-                      onClick={() => onChoose(item.id)}
-                      className="flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 active:bg-muted-strong lg:data-highlighted:bg-muted"
+                      onClick={() => onChoose(item)}
+                      className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 active:bg-muted-strong lg:min-h-11 lg:py-1 lg:data-highlighted:bg-chosen lg:data-highlighted:text-chosen-foreground"
                     >
                       <Found item={item} />
                     </Autocomplete.Item>
@@ -190,15 +236,10 @@ function SearchContent({
               </Autocomplete.Group>
             )}
           </Autocomplete.List>
-          <Autocomplete.Empty className="empty:hidden">{empty}</Autocomplete.Empty>
+          <Autocomplete.Empty className="empty:hidden">
+            {shown.length === 0 && wanted !== '' ? empty(wanted) : null}
+          </Autocomplete.Empty>
         </div>
-        {laptop ? (
-          <div className="flex h-12 shrink-0 items-center gap-4 border-t border-border px-4 text-sm text-muted-foreground not-any-pointer-fine:hidden">
-            <Hint keys={['↑', '↓']}>{t('searchWindow.move')}</Hint>
-            <Hint keys={['↵']}>{t('searchWindow.choose')}</Hint>
-            <Hint keys={['Esc']}>{t('searchWindow.close')}</Hint>
-          </div>
-        ) : null}
       </div>
     </Autocomplete.Root>
   )
@@ -211,16 +252,19 @@ function Found({ item }: { item: SearchedItem }) {
       {item.picture ? (
         <span className="contents large-text:hidden">{item.picture}</span>
       ) : Icon ? (
-        <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground large-text:hidden" />
+        <Icon
+          aria-hidden
+          className="size-5 shrink-0 text-muted-foreground group-data-highlighted/found:lg:text-current large-text:hidden"
+        />
       ) : null}
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="line-clamp-2 text-base/snug font-medium text-pretty large-text:line-clamp-5 large-text:hyphens-long-words">
+      <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
+        <span className="line-clamp-2 text-base/snug font-medium text-pretty lg:flex-1 large-text:line-clamp-5 large-text:hyphens-long-words">
           {item.label}
         </span>
         {item.detail ? (
           <>
             {' '}
-            <span className="line-clamp-1 text-sm text-muted-foreground large-text:line-clamp-4 large-text:hyphens-long-words">
+            <span className="line-clamp-1 text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:block lg:max-w-1/2 lg:truncate lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words">
               {item.detail}
             </span>
           </>
@@ -228,19 +272,10 @@ function Found({ item }: { item: SearchedItem }) {
       </span>
       {item.note ? <Badge>{item.note}</Badge> : null}
       {item.keys ? <Kbd className="not-any-pointer-fine:hidden">{item.keys}</Kbd> : null}
+      <CornerDownLeft
+        aria-hidden
+        className="invisible size-4 shrink-0 group-data-highlighted/found:visible max-lg:hidden not-any-pointer-fine:hidden"
+      />
     </>
-  )
-}
-
-function Hint({ keys, children }: { keys: readonly string[]; children: ReactNode }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className="flex gap-1">
-        {keys.map((key) => (
-          <Kbd key={key}>{key}</Kbd>
-        ))}
-      </span>
-      {children}
-    </span>
   )
 }
