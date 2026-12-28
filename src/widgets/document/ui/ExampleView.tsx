@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
 import { ImagePlus } from 'lucide-react'
 import { Component, Suspense, use, type ReactNode } from 'react'
@@ -6,7 +7,7 @@ import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { useFixedT } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
-import { Button, IconTile, KeysIcon, Chevron } from '@piano/ui'
+import { Button, KeysIcon, Chevron } from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { blockReads } from '../model/block-examples'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
@@ -114,7 +115,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
           ) : (
             <div className="card px-2">
               <div className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-1">
-                <IconTile {...linkTile(block.target)} />
+                <ItemPicture picture={{ kind: 'icon', ...linkTile(block.target) }} size="small" />
                 <WordsLine
                   label={t('edit.doc.linkTitle')}
                   value={block.title}

@@ -21,7 +21,7 @@ import { BackToPlayhead } from './BackToPlayhead'
 import { lyricLines, shownLines, soundingChip, soundingLine, type Span } from '../model/lyric-lines'
 import { foldRepeats } from '../model/repeated-lines'
 import { BeatStrip } from './BeatStrip'
-import { ViewTitle } from './ViewTitle'
+import { ScoreHead } from './ScoreHead'
 import { LyricRow } from './LyricRow'
 import { LYRIC_LINE_HOOK } from '../model/dom-hooks'
 
@@ -119,7 +119,7 @@ export function ChordsOverLyrics({
       aria-label={t('views.lyrics')}
       className="-mx-gutter flex h-full scroll-pb-(--float-room) flex-col gap-4 overflow-y-auto overscroll-contain px-gutter text-base *:shrink-0 sm:text-lg landscape-phone:mx-0 landscape-phone:px-0"
     >
-      <ViewTitle title={title} credits={credits} />
+      <ScoreHead place="lines" title={title} credits={credits} />
       {stripShown || pinned ? (
         <div
           ref={strip}

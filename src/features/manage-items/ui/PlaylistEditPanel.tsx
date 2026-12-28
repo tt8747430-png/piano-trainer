@@ -1,6 +1,6 @@
-import { CoverFields } from '@piano/ui/music'
+import { useCoverColours } from '@piano/ui/music'
 import type { CoverLook } from '@piano/ui/music'
-import { Field } from '@piano/ui'
+import { Choice, Field } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { PLAYLIST_NAME_MAX } from '@/entities/library'
 
@@ -21,6 +21,7 @@ export function PlaylistEditPanel({
   onDone: () => void
 }) {
   const { t } = useTranslation('songs')
+  const coverColours = useCoverColours()
   return (
     <form
       aria-label={t('playlist.edit')}
@@ -38,7 +39,12 @@ export function PlaylistEditPanel({
         maxLength={PLAYLIST_NAME_MAX}
         onChange={(name) => onChange({ ...value, name })}
       />
-      <CoverFields colourOnly look={value.look} onChange={(look) => onChange({ ...value, look })} />
+      <Choice
+        field
+        {...coverColours}
+        value={value.look.paint}
+        onChange={(paint) => onChange({ ...value, look: { ...value.look, paint } })}
+      />
     </form>
   )
 }

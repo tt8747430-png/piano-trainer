@@ -1,46 +1,22 @@
-import { type ComponentProps } from 'react'
-import { midi, parseNumerals } from '@piano/music'
-import { Music } from 'lucide-react'
-import {} from '@piano/ui'
+import { useRef } from 'react'
+import { midi } from '@piano/music'
 import {
-  LazyScoreView,
-  PageCanvas,
+  NoteRoll,
+  type Roll,
   RunSummary,
-  ScoreSkeleton,
-  ScoreCredits,
-  ScorePaper,
-  ScoreTitle,
-  CoverFields,
-  type CoverLook,
-  ItemPicture,
-  OpeningNotes,
-  PatternRoll,
-  type RollNote,
-  RunResults,
   type RunShown,
-  TakeRoll,
+  ScorePaper,
+  ScoreSkeleton,
+  ScoreText,
+  ScoreView,
 } from '@piano/ui/music'
-import { Playhead, ScoreMark, ScoreView, type ScoreLayout } from '@piano/ui/score'
+import type { ScoreLayout, ScoreMark } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 import { SCORE } from './example-score'
 
-const playhead = written(
-  (layout: ScoreLayout) => <Playhead layout={layout} tick={0} />,
-  '(layout) => <Playhead layout={layout} tick={0} />',
-  Playhead,
-)
-
 const nothing = () => undefined
-const LINE = 'I vi IV V'
-const TILE = written(
-  { kind: 'functions' as const, chords: [...(parseNumerals(LINE) ?? [])], minor: false },
-  `{ kind: 'functions', chords: parseNumerals('${LINE}') ?? [], minor: false }`,
-  parseNumerals,
-)
-const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
-const LOOK: CoverLook = { picture: 'piano', paint: 'sky' }
 const RUN_CHORDS: RunShown['chords'] = [
   [
     { step: 0, accidental: 0 },
@@ -53,20 +29,32 @@ const RUN_CHORDS: RunShown['chords'] = [
     { step: 5, accidental: 0 },
   ],
 ]
-const ROLL: readonly RollNote[] = [
-  ...[64, 67, 72, 67].map((key, beat) => ({
-    at: beat,
-    duration: 1,
-    midi: midi(key),
-    part: 'rh' as const,
-  })),
-  ...[48, 55].map((key, half) => ({
-    at: half * 2,
-    duration: 2,
-    midi: midi(key),
-    part: 'lh' as const,
-  })),
-]
+const HANDS: Roll = {
+  notes: [
+    ...[64, 67, 72, 67].map((key, beat) => ({
+      midi: midi(key),
+      at: beat * 500,
+      held: 450,
+      hand: 'rh' as const,
+    })),
+    ...[48, 55].map((key, half) => ({
+      midi: midi(key),
+      at: half * 1000,
+      held: 950,
+      hand: 'lh' as const,
+    })),
+  ],
+  bars: [{ at: 0, number: 1 }],
+  length: 2000,
+}
+const RECORDED: Roll = {
+  notes: [0, 2000].flatMap((bar) => HANDS.notes.map((note) => ({ ...note, at: note.at + bar }))),
+  bars: [
+    { at: 0, number: 1 },
+    { at: 2000, number: 2 },
+  ],
+  length: 4000,
+}
 
 const RUN: Omit<RunShown, 'title'> = {
   tempo: 72,
@@ -75,120 +63,97 @@ const RUN: Omit<RunShown, 'title'> = {
   chords: [...RUN_CHORDS, ...RUN_CHORDS],
 }
 const SPLIT = midi(60)
-const TAKE: ComponentProps<typeof TakeRoll>['take'] = {
-  notes: [64, 67, 72, 67, 48, 55].map((key, at) => ({
-    midi: midi(key),
-    at: (at % 4) * 1000,
-    held: 900,
-  })),
-  bars: [0, 2000, 4000],
-  length: 4000,
-  fromBar: 1,
-  tempo: 60,
+const PLAYBACK = {
+  playing: null,
+  now: written(() => 0, '() => audio.currentTime'),
+  onPlayFrom: nothing,
 }
-const CLOCK = written(() => 0, '() => audio.currentTime')
+const MARKS = ['loop', 'chosen', 'changed', 'weak', 'caret'] as const
+const markOf = (kind: ScoreMark['kind']) =>
+  written(
+    ({ measures, staffTop, staffBottom }: ScoreLayout): readonly ScoreMark[] => [
+      {
+        kind,
+        box: {
+          left: measures[0]?.x ?? 0,
+          top: staffTop,
+          height: staffBottom - staffTop,
+          ...(kind === 'caret' ? {} : { width: measures[0]?.width ?? 0 }),
+        },
+      },
+    ],
+    `(layout) => [{ kind: '${kind}', box: boxOf(layout) }]`,
+    markOf,
+  )
 
 export function Scores() {
   const { t } = useTranslation('design')
-  const credits = { composer: t('words.composer') }
-  const subtitle = { subtitle: t('words.bagatelle') }
-  const music = <LazyScoreView score={SCORE} staff="treble" />
+  const phone = useRef<HTMLElement>(null)
+  const music = <ScoreView score={SCORE} staff="treble" />
   return (
     <>
       <Specimen name="ScoreView">
-        <Show wide>
-          <ScoreView score={SCORE} scale={1} fingers={false} staff="treble" />
+        <Show wide>{music}</Show>
+        <Show wide title={t('kinds.playhead')}>
+          <ScoreView score={SCORE} staff="treble" playhead={{ tick: 0, lights: true }} />
         </Show>
+        {MARKS.map((kind) => (
+          <Show key={kind} wide title={t(`kinds.${kind}`)}>
+            <ScoreView score={SCORE} staff="treble" marks={markOf(kind)} />
+          </Show>
+        ))}
         <Show wide title={t('shows.loading')}>
           <ScoreSkeleton systems={1} staves={2} />
         </Show>
       </Specimen>
-      <Specimen name="LazyScoreView">
-        <Show wide>{music}</Show>
-      </Specimen>
-      <Specimen name="Playhead">
-        <Show wide>
-          <LazyScoreView score={SCORE} staff="treble">
-            {playhead}
-          </LazyScoreView>
-        </Show>
-      </Specimen>
-      <Specimen name="ScoreMark">
-        {(['loop', 'band', 'line', 'playhead'] as const).map((kind) => (
-          <Show key={kind} wide title={t(`kinds.${kind}`)}>
-            <div className="relative h-24">
-              <ScoreMark
-                kind={kind}
-                box={{
-                  left: 24,
-                  top: 12,
-                  height: 72,
-                  ...(kind === 'loop' || kind === 'band' ? { width: 160 } : {}),
-                }}
-              />
-            </div>
-          </Show>
-        ))}
-      </Specimen>
       <Specimen name="ScorePaper">
-        <Show wide>
-          <ScorePaper
-            number={1}
-            filled={false}
-            gap={24}
-            blocks={[
-              { key: 'title', content: <ScoreTitle title={t('words.song')} place="page" /> },
-              { key: 'music', content: music },
-            ]}
-          />
+        <Show wide title={t('shows.page')}>
+          <div className="relative h-96">
+            <ScorePaper
+              form="pages"
+              gap={24}
+              pages={[
+                {
+                  number: 1,
+                  filled: false,
+                  blocks: [
+                    { key: 'title', content: <ScoreText look="title" text={t('words.song')} /> },
+                    { key: 'music', content: music },
+                  ],
+                },
+              ]}
+            />
+          </div>
+        </Show>
+        <Show wide title={t('shows.panorama')}>
+          <div className="relative h-60">
+            <ScorePaper form="panorama">{music}</ScorePaper>
+          </div>
         </Show>
         <Show wide title={t('shows.phone')}>
-          <ScorePaper form="phone" label={t('words.song')} foot="1">
+          <ScorePaper form="phone" view={phone} foot="1">
             {music}
           </ScorePaper>
         </Show>
       </Specimen>
-      <Specimen name="PageCanvas">
-        <Show wide>
-          <div className="relative h-96">
-            <PageCanvas>
-              <ScorePaper
-                number={1}
-                filled={false}
-                gap={24}
-                blocks={[{ key: 'music', content: music }]}
-              />
-            </PageCanvas>
-          </div>
+      <Specimen name="ScoreText">
+        <Show wide title={t('shows.title')}>
+          <ScoreText look="title" text={t('words.song')} />
         </Show>
-      </Specimen>
-      <Specimen name="ScoreTitle">
-        <Show wide title={t('shows.page')}>
-          <ScoreTitle title={t('words.song')} credits={subtitle} place="page" />
+        <Show wide title={t('shows.subtitle')}>
+          <ScoreText look="subtitle" text={t('words.bagatelle')} />
         </Show>
-        <Show wide title={t('shows.phone')}>
-          <ScoreTitle title={t('words.song')} credits={subtitle} place="phone" />
-        </Show>
-        <Show wide title={t('shows.lines')}>
-          <ScoreTitle title={t('words.song')} credits={subtitle} place="lines" />
-        </Show>
-        <Show wide title={t('shows.movement')}>
-          <ScoreTitle title={t('words.movement')} place="movement" />
-        </Show>
-      </Specimen>
-      <Specimen name="ScoreCredits">
-        <Show wide title={t('shows.page')}>
-          <ScoreCredits credits={credits} place="page" />
-        </Show>
-        <Show wide title={t('shows.phone')}>
-          <ScoreCredits credits={credits} place="phone" />
-        </Show>
-        <Show wide title={t('shows.lines')}>
-          <ScoreCredits credits={credits} place="lines" />
+        <Show wide title={t('shows.credit')}>
+          <ScoreText look="credit" text={t('words.composer')} />
         </Show>
         <Show wide title={t('shows.end')}>
-          <ScoreCredits place="end" text="Fine" />
+          <ScoreText look="closing" text="Fine" />
         </Show>
+        <Live start={t('words.song')} wide title={t('shows.typedInPlace')}>
+          {(text: string, set) => (
+            <ScoreText look="title" text={text} label={t('shows.title')} onCommit={set} />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="RunSummary">
         <Show title={t('shows.newBest')} wide>
@@ -229,10 +194,8 @@ export function Scores() {
             record={{ best: 88, attempt: 5 }}
           />
         </Show>
-      </Specimen>
-      <Specimen name="RunResults">
-        <Show wide>
-          <RunResults
+        <Show wide title={t('shows.songRun')}>
+          <RunSummary
             run={{ ...RUN, title: t('words.song') }}
             best={88}
             attempt={3}
@@ -241,98 +204,21 @@ export function Scores() {
           />
         </Show>
       </Specimen>
-      <Specimen name="PatternRoll">
+      <Specimen name="NoteRoll">
         <Show wide>
-          <PatternRoll notes={ROLL} meter="4/4" bars={1} label={t('words.hands')} />
+          <NoteRoll roll={HANDS} beats={4} label={t('words.hands')} className="h-40" />
         </Show>
-      </Specimen>
-      <Specimen name="TakeRoll">
-        <Live start={SPLIT} wide>
+        <Live start={SPLIT} wide title={t('shows.recording')}>
           {(split, set) => (
-            <TakeRoll
-              take={TAKE}
-              pickup={false}
-              playing={null}
-              now={CLOCK}
-              onPlayFrom={nothing}
-              bars
+            <NoteRoll
+              roll={RECORDED}
+              playback={PLAYBACK}
+              numbered
               split={{ key: split, onChange: set }}
               className="h-40"
             />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="CoverFields">
-        <Live start={LOOK} wide>
-          {(look, set) => <CoverFields look={look} onChange={set} />}
-        </Live>
-        <Live start={LOOK} wide title={t('shows.colourOnly')}>
-          {(look, set) => <CoverFields colourOnly look={look} onChange={set} />}
-        </Live>
-      </Specimen>
-      <Specimen name="ItemPicture">
-        <Show title={t('shows.picture')}>
-          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
-          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="card" />
-        </Show>
-        <Show title={t('shows.text')}>
-          <ItemPicture picture={{ kind: 'word', text: '4/4', paint: 'sand' }} size="row" />
-        </Show>
-        <Show title={t('shows.functions')}>
-          <ItemPicture picture={TILE} size="row" />
-        </Show>
-        <Show title={t('shows.pages')}>
-          <ItemPicture picture={{ kind: 'pages', paint: 'grass' }} size="row" />
-        </Show>
-        <Show title={t('shows.openingOnColour')}>
-          <ItemPicture picture={{ kind: 'opening', opening: SCORE, paint: 'yellow' }} size="card" />
-        </Show>
-        <Show title={t('shows.wide')} wide>
-          <div className="w-72">
-            <ItemPicture
-              picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'lilac' }}
-              size="wide"
-            />
-          </div>
-        </Show>
-        <Show title={t('shows.chords')}>
-          <ItemPicture picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'sand' }} size="card" />
-        </Show>
-        <Show title={t('shows.fourSongs')}>
-          <ItemPicture
-            picture={{
-              kind: 'playlist',
-              paint: 'sky',
-              openings: [SCORE, SCORE, SCORE, SCORE],
-              owner: t('words.song'),
-            }}
-            size="fill"
-            className="w-24"
-          />
-        </Show>
-        <Show title={t('shows.empty')}>
-          <ItemPicture picture={{ kind: 'playlist', paint: 'grass', openings: [] }} size="card" />
-        </Show>
-        <Show title={t('shows.favourites')}>
-          <ItemPicture picture={{ kind: 'favourites' }} size="card" />
-        </Show>
-      </Specimen>
-      <Specimen name="OpeningNotes">
-        <Show title={t('shows.openingTile')}>
-          <span className="size-12 overflow-hidden rounded-control bg-tint-sky-solid text-ink">
-            <OpeningNotes score={SCORE} shows="notes" />
-          </span>
-        </Show>
-        <Show title={t('shows.openingBanner')}>
-          <span className="h-33 w-full overflow-hidden rounded-card bg-tint-orange-solid py-4 text-ink">
-            <OpeningNotes score={SCORE} shows="bars" />
-          </span>
-        </Show>
-        <Show title={t('shows.openingEmpty')}>
-          <span className="size-12 overflow-hidden rounded-control bg-tint-green-solid text-ink">
-            <OpeningNotes score={null} shows="notes" />
-          </span>
-        </Show>
       </Specimen>
     </>
   )

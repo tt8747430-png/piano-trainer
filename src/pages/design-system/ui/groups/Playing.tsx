@@ -3,17 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { chordSymbol, midi, note, parseNumerals, type Midi } from '@piano/music'
 import type { KeyMark, ShownKeys } from '@piano/ui/music'
 import {
-  PlayableProgression,
   chordsMusic,
+  progressionRow,
   MidiSettings,
   Piano,
   PianoSettings,
   type PianoShown,
   type HandsOnPiano,
-  progressionRow,
-  ProgressionPlayRow,
-  ProgressionFunctions,
-  ProgressionStaff,
   WrittenMusic,
 } from '@/features/playback'
 import { written } from '../../model/code-of'
@@ -51,7 +47,6 @@ const ROW = written(
   progressionRow,
   parseNumerals,
 )
-const ROW_SAID = ROW.map(({ chord }) => chordSymbol(chord)).join(' ')
 const LINE = chordsMusic(
   ROW.map(({ chord }, place) => ({
     chord,
@@ -113,19 +108,6 @@ export function Playing() {
       <Specimen name="WrittenMusic">
         <Show wide>
           <WrittenMusic music={MUSIC} tempo={80} title={t('words.ode')} />
-        </Show>
-      </Specimen>
-      <Specimen name="PlayableProgression">
-        <Show wide>
-          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <ProgressionStaff />
-          </PlayableProgression>
-          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <ProgressionFunctions />
-          </PlayableProgression>
-          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <ProgressionPlayRow title={t('words.progression')} detail={ROW_SAID} />
-          </PlayableProgression>
         </Show>
       </Specimen>
     </>

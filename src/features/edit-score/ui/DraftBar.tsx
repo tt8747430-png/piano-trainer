@@ -1,7 +1,7 @@
 import { Check, CloudCheck, CloudOff, History, LoaderCircle, Trash2 } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
+import { useProblemWords } from '../model/use-problem-words'
 import { cn } from '@piano/ui/lib'
 import { ActionMenu, Group, type MenuAction, Row, say, Button, useFocusKept } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
@@ -130,25 +130,14 @@ export function DraftActions({
 function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => void) {
   const { t } = useTranslation('editor')
   const [busy, setBusy] = useState(false)
-  const failed = (reason: string, code?: string) =>
-    say(
-      reason === 'unreadable'
-        ? unreadable
-        : reason === 'offline'
-          ? t('original.actionOffline')
-          : code === SOURCE_UNPUBLISHED
-            ? t('original.sourceUnpublished')
-            : code === SOURCE_UNWRITABLE
-              ? t('original.sourceUnwritable')
-              : t('original.actionFailed'),
-    )
+  const wordsOf = useProblemWords(unreadable)
   const publish = async () => {
     setBusy(true)
     const kept = await draft.versions()
     const before = kept.ok ? kept.value[0] : undefined
     const result = await draft.publish()
     setBusy(false)
-    if (!result.ok) return failed(result.reason, 'code' in result ? result.code : undefined)
+    if (!result.ok) return say(wordsOf(result))
     say(
       t('original.published'),
       before
@@ -156,7 +145,7 @@ function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => vo
             label: t('undo'),
             onClick: () =>
               void draft.restore(before.version).then((restored) => {
-                if (!restored.ok) return failed(restored.reason)
+                if (!restored.ok) return say(wordsOf(restored))
                 say(t('original.unpublishedChange'))
                 onReset()
               }),

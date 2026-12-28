@@ -34,21 +34,30 @@ function afterSigns(staff: Element): number {
   return Math.max(lines.from, union(signs.map((sign) => glyphBox(sign, space)))?.right ?? 0)
 }
 
-export function layoutOf(
-  svg: SVGSVGElement,
-  measures: readonly { readonly startTick: Tick; readonly ticks: Tick }[],
-  staves: readonly StaffId[],
-): ScoreLayout {
-  const outer = numbers(svg.getAttribute('viewBox'))
+export function placedIn(svg: SVGSVGElement) {
+  const [, , width = 0, height = 0] = numbers(svg.getAttribute('viewBox'))
   const inner = numbers(svg.querySelector('svg.definition-scale')?.getAttribute('viewBox') ?? null)
-  const width = outer[2] ?? 0
-  const height = outer[3] ?? 0
   const k = width / (inner[2] || 1)
   const [mx = 0, my = 0] = numbers(
     svg.querySelector('g.page-margin')?.getAttribute('transform') ?? null,
   )
   const x = (units: number) => (mx + units) * k
   const y = (units: number) => (my + units) * k
+  const inPx = ({ left, right, top, bottom }: Extent): Extent => ({
+    left: x(left),
+    right: x(right),
+    top: y(top),
+    bottom: y(bottom),
+  })
+  return { width, height, x, y, inPx }
+}
+
+export function layoutOf(
+  svg: SVGSVGElement,
+  measures: readonly { readonly startTick: Tick; readonly ticks: Tick }[],
+  staves: readonly StaffId[],
+): ScoreLayout {
+  const { width, height, x, y, inPx } = placedIn(svg)
 
   const onsets = new Map<Tick, number>()
   for (const head of svg.querySelectorAll('g.note[id^="n-"], g.rest[id^="r-"], g.rest[id^="h-"]')) {
@@ -102,12 +111,6 @@ export function layoutOf(
   })
   const firstLines = linesOf(staffGroups(svg.querySelector('#m-0'))[0])
   const space = (firstLines.bottom - firstLines.top) / 4 || 180
-  const inPx = (box: Extent): Extent => ({
-    left: x(box.left),
-    right: x(box.right),
-    top: y(box.top),
-    bottom: y(box.bottom),
-  })
   const { heads, columns, rests, graces } = headsOf(svg, space, inPx)
   const signs = signsOf(svg, space, inPx, staves, (index) => laid[index]?.notes ?? Infinity)
   const labels = labelsOf(svg, inPx, placed)

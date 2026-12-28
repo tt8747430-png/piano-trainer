@@ -124,10 +124,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
-              <FavouriteButton
-                onToggle={() => favourites.toggle(exercise.id)}
-                on={favourites.list.includes(exercise.id)}
-              />
+              <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
             {source ? (
               <p className="ms-0.5 text-sm/[normal] text-muted-foreground">{source}</p>

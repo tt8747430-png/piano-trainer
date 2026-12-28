@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
+import { keepFocus, LAPTOP, matchesQuery, useMediaQuery, type Locale } from '@piano/ui/lib'
 import {
   Button,
   Group,
@@ -38,7 +38,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
         tone="outline"
         icon={Plus}
         className="shrink-0"
-        onMouseDown={(event) => event.preventDefault()}
+        onMouseDown={keepFocus}
         onClick={() => setOpen(true)}
       >
         {t('edit.doc.insert')}

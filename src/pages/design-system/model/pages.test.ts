@@ -6,10 +6,7 @@ import { expect, it } from 'vitest'
 import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
-  InlineText: 'a line of the score typed in place, in ScoreTitle and ScoreCredits',
   PianoKeyboard: 'the 2D keys of Piano',
-  PageTurn:
-    'shows the next line at the top before the page turns, inside PageCanvas and the score’s scrolling views',
   PianoHands: 'the 3D hands of Piano',
   PageToolbarHost: 'mounted once by the app, holds the page’s Toolbar',
   AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
@@ -73,7 +70,7 @@ const PARTS: Readonly<Record<string, string>> = {
   ScoreSkeleton: 'shown on ScoreView',
   AnswerNotehead: 'shown inside RunSummary of a sight-reading run',
   StaffLines: 'shown behind AnswerNotehead',
-  RunStaff: 'shown inside RunResults',
+  RunStaff: 'shown inside RunSummary of a song',
 }
 
 it('shows every component of the kit', () => {

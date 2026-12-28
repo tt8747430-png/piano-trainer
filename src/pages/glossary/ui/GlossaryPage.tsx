@@ -1,18 +1,11 @@
+import { ItemPicture } from '@piano/ui/music'
 import { useLocation, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { cn, useLocale, unbroken } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
-import {
-  Button,
-  IconTile,
-  PAINT,
-  ScreenHeader,
-  SearchBox,
-  StatusMessage,
-  type Paint,
-} from '@piano/ui'
+import { Button, PAINT, ScreenHeader, SearchBox, StatusMessage, type Paint } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
 
 const LETTER_PAINTS = [
@@ -146,7 +139,10 @@ export function GlossaryPage() {
                       </dd>
                       {term.sign ? (
                         <dd aria-hidden className="col-start-2 row-start-1 sm:col-start-3">
-                          <IconTile sign={term.sign} size="large" paint={paintOf(at)} />
+                          <ItemPicture
+                            picture={{ kind: 'sign', sign: term.sign, paint: paintOf(at) }}
+                            size="row"
+                          />
                         </dd>
                       ) : null}
                     </div>

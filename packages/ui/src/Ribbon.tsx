@@ -1,6 +1,7 @@
+import { keepFocus } from './lib/keep-focus'
 import { ChevronDown } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Button } from './Button'
 import { ButtonPlaceContext } from './button-place'
@@ -18,12 +19,6 @@ interface RibbonTab<Key extends string> {
   readonly key: Key
   readonly label: string
   readonly groups: readonly RibbonGroup[]
-}
-
-function keepSelection(event: MouseEvent<HTMLElement>) {
-  const { target, currentTarget } = event
-  if (!(target instanceof Element) || !currentTarget.contains(target)) return
-  if (target.closest('[draggable=true]') === null) event.preventDefault()
 }
 
 function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) {
@@ -87,7 +82,7 @@ function RibbonTools({
       )}
     >
       <ButtonPlaceContext value="ribbon">
-        <Toolbar label={label} onMouseDown={keepSelection} className="h-12 w-max gap-1">
+        <Toolbar label={label} onMouseDown={keepFocus} className="h-12 w-max gap-1">
           {groups.map((group, at) => (
             <div
               key={group.label}
@@ -141,7 +136,7 @@ export function Ribbon<Key extends string>({
             <Tabs.Tab
               key={tab.key}
               value={tab.key}
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
               className="relative h-11 rounded-inner px-3 text-sm font-semibold text-muted-foreground transition-colors duration-quick ease-out after:absolute after:inset-x-3 after:bottom-0 after:h-0.75 after:rounded-t-full hover:text-foreground hover:duration-0 focus-visible:-outline-offset-4 aria-selected:text-link aria-selected:after:bg-primary"
             >
               {tab.label}

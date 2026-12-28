@@ -1,3 +1,4 @@
+import { keepFocus } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection } from '@tiptap/pm/state'
@@ -162,7 +163,7 @@ export function BlockTools({
         label={t('edit.doc.settings')}
         disabled={node === null}
         className="shrink-0"
-        onMouseDown={(event) => event.preventDefault()}
+        onMouseDown={keepFocus}
         onClick={onSettings}
       />
       {node ? (
@@ -175,7 +176,7 @@ export function BlockTools({
               label={t('edit.doc.blockMenu', { name })}
               title={t('edit.doc.block')}
               className="shrink-0"
-              onMouseDown={(event) => event.preventDefault()}
+              onMouseDown={keepFocus}
               onPointerDown={() => selectBlock(editor, index)}
             />
           }

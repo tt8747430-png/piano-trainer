@@ -14,7 +14,7 @@ import {
   rootsInCapitals,
   type Chord,
 } from '@piano/music'
-import { cn, useNoteSpelling } from '@piano/ui/lib'
+import { keepFocus, cn, useNoteSpelling } from '@piano/ui/lib'
 import { builderOf } from '../model/chord-builder'
 import { useFieldText } from '../model/use-field-text'
 import { ChordBuilder } from './ChordBuilder'
@@ -166,7 +166,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                   type="button"
                   role="option"
                   aria-selected={index === active}
-                  onPointerDown={(event) => event.preventDefault()}
+                  onPointerDown={keepFocus}
                   onClick={() => choose(chord)}
                   className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left reacts aria-selected:bg-muted focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
@@ -195,7 +195,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           icon={WandSparkles}
           pressed={builder}
           title={inRow ? t('chord.build') : undefined}
-          onPointerDown={(event) => event.preventDefault()}
+          onPointerDown={keepFocus}
           onClick={() => {
             setActive(null)
             setBuilder(!builder)

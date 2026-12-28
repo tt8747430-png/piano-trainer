@@ -1,4 +1,6 @@
-import { Bookmark, Check, Music, Star } from 'lucide-react'
+import { parseNumerals } from '@piano/music'
+import { ItemPicture } from '@piano/ui/music'
+import { Bookmark, Check, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
@@ -11,7 +13,6 @@ import {
   Skeleton,
   Spinner,
   Toaster,
-  IconTile,
   StatusDot,
   Button,
   Badge,
@@ -19,10 +20,18 @@ import {
 import { Kbd } from '@piano/ui/primitives/kbd'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
+import { SCORE } from './example-score'
 
 const PAINTS = ['sand', 'sky', 'grass', 'yellow', 'lilac', 'plain'] as const
 
 const KEYS = ['⌘', 'K'] as const
+const LINE = 'I vi IV V'
+const FUNCTIONS = written(
+  { kind: 'functions' as const, chords: [...(parseNumerals(LINE) ?? [])], minor: false },
+  `{ kind: 'functions', chords: parseNumerals('${LINE}') ?? [], minor: false }`,
+  parseNumerals,
+)
+const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
 
 export function Feedback() {
   const { t } = useTranslation('design')
@@ -152,36 +161,61 @@ export function Feedback() {
           </span>
         </Show>
       </Specimen>
-      <Specimen name="IconTile">
-        <Show>
+      <Specimen name="ItemPicture">
+        <Show title={t('shows.sizes')}>
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="small" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="card" />
+        </Show>
+        <Show title={t('shows.wide')} wide>
+          <ItemPicture
+            picture={{ kind: 'opening', opening: SCORE, paint: 'yellow' }}
+            size="wide"
+            className="w-72"
+          />
+        </Show>
+        <Show title={t('shows.badgeColours')}>
           {PAINTS.map((paint) => (
-            <IconTile key={paint} icon={Music} paint={paint} />
+            <ItemPicture key={paint} picture={{ kind: 'icon', icon: Music, paint }} size="row" />
           ))}
         </Show>
-        <Show title={t('shows.medium')}>
-          {PAINTS.map((paint) => (
-            <IconTile key={paint} icon={Music} paint={paint} size="medium" />
-          ))}
-        </Show>
-        <Show title={t('shows.large')}>
-          {PAINTS.map((paint) => (
-            <IconTile key={paint} icon={Music} paint={paint} size="large" />
-          ))}
-        </Show>
-        <Show title={t('shows.head')}>
-          {PAINTS.map((paint) => (
-            <IconTile key={paint} icon={Music} paint={paint} size="head" />
-          ))}
-        </Show>
-        <Show title={t('shows.withNumber')}>
-          <IconTile icon={Star} paint="yellow" size="medium" />
-          <IconTile numeral={3} paint="sky" />
-          <IconTile numeral={3} paint="sky" size="large" />
+        <Show title={t('shows.text')}>
+          <ItemPicture picture={{ kind: 'word', text: '4/4', paint: 'sand' }} size="row" />
         </Show>
         <Show title={t('shows.signs')}>
-          <IconTile sign="♯" paint="yellow" />
-          <IconTile sign="𝄞" paint="sky" size="medium" />
-          <IconTile sign="𝄐" paint="lilac" size="large" />
+          <ItemPicture picture={{ kind: 'sign', sign: '♯', paint: 'yellow' }} size="row" />
+          <ItemPicture picture={{ kind: 'sign', sign: '𝄞', paint: 'sky' }} size="row" />
+          <ItemPicture picture={{ kind: 'sign', sign: '𝄐', paint: 'lilac' }} size="row" />
+        </Show>
+        <Show title={t('shows.openingOnColour')}>
+          <ItemPicture picture={{ kind: 'opening', opening: SCORE, paint: 'yellow' }} size="card" />
+          <ItemPicture picture={{ kind: 'opening', opening: null, paint: 'grass' }} size="card" />
+        </Show>
+        <Show title={t('shows.chords')}>
+          <ItemPicture picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'sand' }} size="card" />
+          <ItemPicture
+            picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'lilac' }}
+            size="wide"
+            className="w-72"
+          />
+        </Show>
+        <Show title={t('shows.functions')}>
+          <ItemPicture picture={FUNCTIONS} size="card" />
+        </Show>
+        <Show title={t('shows.pages')}>
+          <ItemPicture picture={{ kind: 'pages', paint: 'grass' }} size="card" />
+          <ItemPicture
+            picture={{
+              kind: 'pages',
+              paint: 'sky',
+              openings: [SCORE, SCORE, SCORE, SCORE],
+              owner: t('words.song'),
+            }}
+            size="card"
+          />
+        </Show>
+        <Show title={t('shows.favourites')}>
+          <ItemPicture picture={{ kind: 'favourites' }} size="card" />
         </Show>
       </Specimen>
       <Specimen name="Kbd">

@@ -1,4 +1,4 @@
-import { CoverFields } from '@piano/ui/music'
+import { useCoverColours } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -16,8 +16,8 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, sayUndo, Dialog } from '@piano/ui'
-import { CourseMark, useDeleteItems } from '@/widgets/collection'
+import { Choice, Group, Row, say, sayUndo, Dialog } from '@piano/ui'
+import { CoursePicture, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
 export function CourseSettingsWindow({
@@ -26,6 +26,7 @@ export function CourseSettingsWindow({
   onOpenChange,
 }: { courseId: string } & SettingsWindowOpen) {
   const { t } = useTranslation(['learn', 'common'])
+  const coverColours = useCoverColours()
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
@@ -67,7 +68,7 @@ export function CourseSettingsWindow({
         <Row
           as="static"
           size="head"
-          lead={<CourseMark course={course} />}
+          lead={<CoursePicture course={course} size="card" />}
           title={title}
           detail={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
             count: course.lessons.length,
@@ -105,10 +106,10 @@ export function CourseSettingsWindow({
               />
             </Group>
             <Group surface="bare" title={t('personal.cover')}>
-              <CoverFields
-                colourOnly
-                look={course.look}
-                onChange={(look) => editing.setLook(course.id, look)}
+              <Choice
+                {...coverColours}
+                value={course.look.paint}
+                onChange={(paint) => editing.setLook(course.id, { ...course.look, paint })}
               />
             </Group>
           </>

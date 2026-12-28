@@ -1,14 +1,15 @@
 import { ProgressionField } from '@piano/ui/music'
-import { MusicPicker } from '@piano/ui/music'
+import { MusicPicker, type ShownKeys, usePlayKey } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
+import { Repeat } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectProgressions, useSettings } from '@/entities/settings'
 import {
   Piano,
-  PlayableProgression,
   progressionRow,
-  ProgressionPlayButton,
+  type RowChord,
+  useProgression,
   ProgressionFunctions,
   ProgressionStaff,
   useShownKeys,
@@ -25,8 +26,10 @@ import {
   printedSymbol,
   LEAD_INS,
   CHORD_SIZES,
+  type Key,
+  type RowPosition,
 } from '@piano/music'
-import { Group, Row } from '@piano/ui'
+import { Button, Group, PlayButton, Row, Toolbar, type MenuItem } from '@piano/ui'
 import {
   changedView,
   playedNumerals,
@@ -38,6 +41,37 @@ import {
 import { ProgressionBetween } from './ProgressionBetween'
 import { ProgressionReading } from './ProgressionReading'
 import { ProgressionSongs } from './ProgressionSongs'
+
+function ProgressionMusic({
+  chords,
+  musicKey,
+  position,
+  onShow,
+  menu,
+}: {
+  chords: readonly RowChord[]
+  musicKey: Key
+  position: RowPosition
+  onShow: (shown: ShownKeys) => void
+  menu: { label: string; actions: readonly MenuItem[] }
+}) {
+  const { t } = useTranslation(['music', 'player', 'practice'])
+  const progression = useProgression({ chords, position, onShow, chooses: true })
+  const { playing, looping, onPlay, onLoop } = progression
+  usePlayKey(onPlay, true)
+  return (
+    <div className="flex flex-col gap-3">
+      <ProgressionFunctions progression={progression} />
+      <ProgressionStaff progression={progression} musicKey={musicKey} size="subject" />
+      <Toolbar at="page" label={t('practice:transport')}>
+        <Button icon={Repeat} pressed={looping} onClick={onLoop}>
+          {t('player:loop')}
+        </Button>
+        <PlayButton label={t('play')} playing={playing === 'row'} onPlay={onPlay} menu={menu} />
+      </Toolbar>
+    </div>
+  )
+}
 
 export function ProgressionExplorer({
   view,
@@ -102,41 +136,34 @@ export function ProgressionExplorer({
               <ProgressionReading view={view} onChange={change} />
             </div>
           ) : null}
-          <PlayableProgression
+          <ProgressionMusic
             key={context}
             chords={row}
             musicKey={view.mode ? modeKey(key.tonic, view.mode) : key}
             position={rowPosition(settings)}
             onShow={setShown}
-            chooses
-          >
-            <ProgressionFunctions />
-            <ProgressionStaff size="subject" />
-            <ProgressionPlayButton
-              variant="bar"
-              menu={{
-                label: t('practice:progressions.plays'),
-                actions: [
-                  ...(played.some(numeralGrows)
-                    ? CHORD_SIZES.map((size) => ({
-                        key: size,
-                        heading: t('practice:progressions.chords'),
-                        label: t(`music:chordSize.${size}`),
-                        checked: view.size === size,
-                        onSelect: () => change({ size }),
-                      }))
-                    : []),
-                  ...(['none', ...LEAD_INS] as const).map((each) => ({
-                    key: `lead-${each}`,
-                    heading: t('practice:progressions.lead.label'),
-                    label: t(`practice:progressions.lead.${each}`),
-                    checked: lead === each,
-                    onSelect: () => change({ lead: each === 'none' ? undefined : each }),
-                  })),
-                ],
-              }}
-            />
-          </PlayableProgression>
+            menu={{
+              label: t('practice:progressions.plays'),
+              actions: [
+                ...(played.some(numeralGrows)
+                  ? CHORD_SIZES.map((size) => ({
+                      key: size,
+                      heading: t('practice:progressions.chords'),
+                      label: t(`music:chordSize.${size}`),
+                      checked: view.size === size,
+                      onSelect: () => change({ size }),
+                    }))
+                  : []),
+                ...(['none', ...LEAD_INS] as const).map((each) => ({
+                  key: `lead-${each}`,
+                  heading: t('practice:progressions.lead.label'),
+                  label: t(`practice:progressions.lead.${each}`),
+                  checked: lead === each,
+                  onSelect: () => change({ lead: each === 'none' ? undefined : each }),
+                })),
+              ],
+            }}
+          />
         </div>
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
           <ProgressionPractice musicKey={key} inPlayer={playerSearch(view, settings)} />

@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Music } from 'lucide-react'
@@ -5,7 +6,6 @@ import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece
 import { useOriginalDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublicLibraryForm, type PublishItem, type usePublish } from '@/features/share'
-import { IconTile } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
 import { useSongByline } from '../model/use-song-byline'
 import { pathTo } from '@/shared/lib'
@@ -50,7 +50,7 @@ export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: st
       removable={!isCollectionPiece(piece.id)}
       preview={
         <div className="card flex min-h-16 items-center gap-3 p-2">
-          <IconTile icon={Music} paint="sand" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sand' }} size="small" />
           <span className="text-lg font-semibold text-balance">{title}</span>
         </div>
       }

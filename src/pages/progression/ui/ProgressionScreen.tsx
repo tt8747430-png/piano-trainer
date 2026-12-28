@@ -127,14 +127,7 @@ export function ProgressionScreen({
         onChange={onChange}
         typed={shown.kind === 'line' || editing !== undefined}
         name={title}
-        favourite={
-          listed ? (
-            <FavouriteButton
-              onToggle={() => favourites.toggle(listed.id)}
-              on={favourites.list.includes(listed.id)}
-            />
-          ) : undefined
-        }
+        favourite={listed ? <FavouriteButton {...favourites.of(listed.id)} /> : undefined}
         about={about}
       />
       {open === 'keep' ? (

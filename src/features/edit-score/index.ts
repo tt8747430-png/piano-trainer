@@ -163,6 +163,7 @@ export { useProgressionDraft } from './model/use-progression-draft'
 export { DraftActions, DraftHistoryRows, DraftStatus, PublishDraftButton } from './ui/DraftBar'
 export { useDraftActs, type DraftAct } from './ui/use-draft-acts'
 export { useContentRemoval } from './model/use-content-removal'
+export { useProblemWords } from './model/use-problem-words'
 export {
   addMusicVersion,
   addSongVersion,

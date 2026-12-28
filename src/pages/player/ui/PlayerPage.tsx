@@ -1,6 +1,6 @@
 import { Group, StatusMessage, Button } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
-import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
+import { Link, useParams, useRouter, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
@@ -31,6 +31,7 @@ import {
   flowCasts,
   type FlowId,
   type LayoutRef,
+  withTab,
   flowOf,
   focusPiece,
   asChartPiece,
@@ -45,7 +46,7 @@ import {
   useScoreTracks,
   voicesByStaff,
 } from '@/features/playback'
-import { PieceInversions } from '@/features/preferences'
+import { PieceInversions, useLayoutTabs } from '@/features/preferences'
 import { PIANO_STAVES, singleStaff, type StaffId } from '@piano/music/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
 import { transposedMusic } from '@/features/edit-score'
@@ -249,6 +250,8 @@ function PiecePlayer({
       layout: layout === 'score' ? undefined : layout,
       ...(search.beside === layout ? { beside: undefined } : {}),
     })
+  const { views } = useRouter().options.context
+  const tabs = useLayoutTabs(views, piece.id)
   const [changedShown, setChangedShown] = useState(false)
   const versionsPanel = (
     <SongVersions
@@ -296,7 +299,13 @@ function PiecePlayer({
                 music: piece,
                 voices: voicesOfPlay,
                 main: search.layout ?? 'score',
-                onMain: showLayout,
+                tabs: {
+                  saved: tabs.saved,
+                  onChange: (open, shown) => {
+                    tabs.save(open)
+                    showLayout(shown)
+                  },
+                },
                 beside: search.beside === (search.layout ?? 'score') ? undefined : search.beside,
                 onBeside: (beside) => setSearch({ beside }),
               }
@@ -361,7 +370,10 @@ function PiecePlayer({
                     music={piece}
                     voices={voicesOfPlay}
                     layout={search.layout ?? 'score'}
-                    onLayout={showLayout}
+                    onLayout={(next) => {
+                      tabs.save(withTab(tabs.saved, search.layout ?? 'score', next))
+                      showLayout(next)
+                    }}
                     beside={search.beside}
                     onBeside={(beside) => setSearch({ beside })}
                   />

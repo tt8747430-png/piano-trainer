@@ -13,7 +13,7 @@ import { loopedBars, playedOf } from '../model/beat-span'
 import { inSight } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'
 import { BackToPlayhead } from './BackToPlayhead'
-import { ViewTitle } from './ViewTitle'
+import { ScoreHead } from './ScoreHead'
 
 export function GridView({
   title,
@@ -63,12 +63,11 @@ export function GridView({
     <section
       ref={scroller}
       aria-label={t('views.grid')}
-      className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col gap-3.5 overflow-y-auto px-3 overscroll-contain *:shrink-0"
+      className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col gap-6 overflow-y-auto px-3 overscroll-contain *:shrink-0"
     >
-      <ViewTitle title={title} credits={credits} />
+      <ScoreHead place="lines" title={title} credits={credits} />
       <div className="relative mx-auto w-full lg:px-24">
         <ChordChart
-          tap="go"
           rowBars={perRow}
           performance={performance}
           headings={headings}
@@ -79,7 +78,7 @@ export function GridView({
         />
         {loop ? <GridLoopGrips performance={performance} loop={loop} onLoop={onLoop} /> : null}
       </div>
-      <div aria-hidden className="-mt-3.5 h-(--float-room) shrink-0" />
+      <div aria-hidden className="-mt-6 h-(--float-room) shrink-0" />
       <BackToPlayhead follow={follow} />
     </section>
   )

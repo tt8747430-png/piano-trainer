@@ -1,6 +1,6 @@
 import { Tabs } from '@base-ui/react/tabs'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, RunResults } from '@piano/ui/music'
+import { CountInBeat, RunSummary } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -198,8 +198,15 @@ export function PlayerLayout({
   )
   const { layout: sheetLayout } = useSheetLayout()
   const sheetView = useMemo(
-    () => ({ ...scoreView, layout: sheetLayout, hidden }),
-    [scoreView, sheetLayout, hidden],
+    () => ({
+      ...scoreView,
+      layout: sheetLayout,
+      hidden,
+      fingers: player.fingers,
+      names: player.names,
+      positions: player.positions,
+    }),
+    [scoreView, sheetLayout, hidden, player.fingers, player.names, player.positions],
   )
   const names = useStaffNames(staves)
   const needs = useMemo(() => viewNeeds(performance), [performance])
@@ -512,7 +519,7 @@ export function PlayerLayout({
   if (played.shown)
     return (
       <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
-        <RunResults
+        <RunSummary
           run={played.shown.run}
           best={played.shown.best}
           attempt={played.shown.attempt}
@@ -607,9 +614,6 @@ export function PlayerLayout({
                           loop={player.loop}
                           washed={washed}
                           weak={practice.state.playing ? undefined : weak}
-                          fingers={player.fingers}
-                          names={player.names}
-                          positions={player.positions}
                           muted={player.muted}
                           onJump={practice.jumpToBeatGroup}
                           playing={practice.state.playing}
@@ -682,7 +686,7 @@ export function PlayerLayout({
             <CountInBeat count={practice.counting} />
             {printing ? (
               <ScoreLayouts
-                layouts={layouts && { ...layouts, beside: undefined, onMain: undefined }}
+                layouts={layouts && { ...layouts, beside: undefined, tabs: undefined }}
                 format={layout}
                 sheet={(format, laidOut) => (
                   <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
@@ -698,9 +702,6 @@ export function PlayerLayout({
                         piano,
                         staffNames: names,
                         laidOut,
-                        fingers: player.fingers,
-                        names: player.names,
-                        positions: player.positions,
                       }}
                       onDone={() => setPrinting(false)}
                     />

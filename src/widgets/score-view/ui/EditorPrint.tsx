@@ -28,13 +28,11 @@ export function EditorPrint({ layout, onDone }: { layout: LayoutRef; onDone: () 
             chordSymbols: view.chordSymbols,
             lyrics: view.lyrics,
             hidden: view.hidden,
+            fingers: view.fingers,
           },
           piano: !draft.leadSheet,
           staffNames,
           laidOut,
-          fingers: view.fingers,
-          names: false,
-          positions: false,
         }}
         onDone={onDone}
       />

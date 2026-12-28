@@ -147,10 +147,6 @@ export function Blocks() {
                 headings={[]}
                 current={now.current}
                 loop={now.loop}
-                fingers={false}
-                names={false}
-                positions={false}
-                muted={undefined}
                 onJump={(current) => set({ ...now, current })}
                 onLoopChange={(loop) => set({ ...now, loop })}
               />

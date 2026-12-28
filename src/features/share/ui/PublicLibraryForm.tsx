@@ -9,16 +9,14 @@ import {
   TAG_MAX,
   TAGS_MAX,
   type PublicEntry,
-  type PublicKind,
 } from '@/shared/api/public-library'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { coverPaint } from '@piano/ui/music'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { coverPaint, ItemPicture, type ItemPictureOf } from '@piano/ui/music'
 import { copyText, pathTo } from '@/shared/lib'
 import {
   Choice,
   confirm,
   Group,
-  PAINT,
   ProgressBar,
   Row,
   say,
@@ -48,23 +46,11 @@ const SUGGESTED_GENRES = ['classical', 'folk', 'pop', 'hymn', 'study', 'jazz', '
 
 const KIND_ICON = { song: Music, pattern: AudioWaveform } as const
 
-function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' | 'card' }) {
-  const Icon = KIND_ICON[kind]
-  const paint = PAINT[coverPaint(id)]
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'flex shrink-0 items-center justify-center',
-        size === 'head' ? 'size-16 rounded-control' : 'size-18 rounded-card',
-        paint.full,
-        paint.onFull,
-      )}
-    >
-      <Icon className="size-7" />
-    </span>
-  )
-}
+const pictureOf = ({ id, kind }: PublishPreview): ItemPictureOf => ({
+  kind: 'icon',
+  icon: KIND_ICON[kind],
+  paint: coverPaint(id),
+})
 
 export function PublicLibraryForm({
   item,
@@ -82,7 +68,7 @@ export function PublicLibraryForm({
         <Row
           as="static"
           size="head"
-          lead={item.mark ?? <Tile id={item.id} kind={item.kind} size="head" />}
+          lead={item.mark ?? <ItemPicture picture={pictureOf(item)} size="card" />}
           title={publishing.face.title || item.title}
           detail={
             item.line ?? [publishing.face.composer, t('public.yours')].filter(Boolean).join(' · ')
@@ -339,7 +325,7 @@ function PublishForm({
     <div className="flex flex-col gap-4">
       <Group title={t('public.preview')}>
         <div className="flex items-center gap-4 p-3">
-          <Tile id={item.id} kind={item.kind} size="card" />
+          <ItemPicture picture={pictureOf(item)} size="card" />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-semibold text-balance break-words">
               {face.title.trim() || item.title}

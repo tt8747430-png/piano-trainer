@@ -103,14 +103,14 @@ export function SharedPlaylistPage() {
       paint: 'sky',
       onSelect: () => setAdding({ id: entry.id, title: entryTitles(entry, locale).primary }),
     },
-    favouriteAction(favourites.list.includes(entry.id), () => favourites.toggle(entry.id)),
+    favouriteAction(favourites.of(entry.id)),
   ]
   const head = (
     <div className="flex items-center gap-4">
       <ItemPicture
-        size="fill"
+        size="card"
         picture={{
-          kind: 'playlist',
+          kind: 'pages',
           paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
           openings: entries.flatMap((entry) => {
             const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined

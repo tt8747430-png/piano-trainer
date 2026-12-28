@@ -94,6 +94,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const place = exercise.options.oneKey
     ? null
     : { unit: 'key' as const, at: keyPlace(choice.root, firstKey, search.order), of: 12 }
+  const sheet = {
+    ...RUN_SHEET,
+    fingers: player.fingers,
+    names: player.names,
+    positions: player.positions,
+  }
   return (
     <RunLayout
       title={t('exercise.title', {
@@ -111,7 +117,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       tempoInfo={t('tempoInfo')}
       music={
         <PlayableScore
-          view={RUN_SHEET}
+          view={sheet}
           title=""
           performance={performance}
           headings={NO_HEADINGS}
@@ -119,9 +125,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           clock={player.practice.clock}
           loop={player.loop}
           playing={playing}
-          fingers={player.fingers}
-          names={player.names}
-          positions={player.positions}
           muted={player.muted}
           onJump={player.practice.jumpToBeatGroup}
           onLoopChange={player.setLoop}

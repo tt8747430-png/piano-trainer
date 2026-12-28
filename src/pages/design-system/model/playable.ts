@@ -5,7 +5,6 @@ export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   PlayButton: ['title'],
   Rail: ['value'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
-  IconTile: ['numeral'],
   Toolbar: ['at'],
 }
 

@@ -1,4 +1,4 @@
-import { CoverFields } from '@piano/ui/music'
+import { useCoverColours } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import { Choice, Group, Dialog, Field } from '@piano/ui'
@@ -30,6 +30,7 @@ export function NewLearnItemSheet({
   onClose: () => void
 }) {
   const { t } = useTranslation(['learn', 'common'])
+  const coverColours = useCoverColours()
   const navigate = useNavigate()
   const lessonMaking = useLessonMaking()
   const courseMaking = useCourseMaking()
@@ -154,7 +155,11 @@ export function NewLearnItemSheet({
       ) : null}
       {kind === 'course' ? (
         <Group surface="bare" tag="h3" title={t('personal.cover')}>
-          <CoverFields look={look} onChange={setLook} colourOnly />
+          <Choice
+            {...coverColours}
+            value={look.paint}
+            onChange={(paint) => setLook({ ...look, paint })}
+          />
         </Group>
       ) : null}
     </Dialog>

@@ -16,7 +16,7 @@ import {
 } from '@/entities/library'
 import { elementsIn, queryMatcher, useHeldWhile } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { IconTile, Chevron, ReservedHeight, say, SearchBox, Sheet, Button, Row } from '@piano/ui'
+import { Chevron, ReservedHeight, say, SearchBox, Sheet, Button, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { useNewPlaylist } from '../model/use-new-playlist'
 import { useLibraryActs } from './use-library-acts'
@@ -220,7 +220,12 @@ function MovePicker({
               <li>
                 <PlaceRow
                   depth={0}
-                  tile={<IconTile icon={Library} paint="sky" size="large" />}
+                  tile={
+                    <ItemPicture
+                      picture={{ kind: 'icon', icon: Library, paint: 'sky' }}
+                      size="row"
+                    />
+                  }
                   name={t('library.home')}
                   here={here === null}
                   barred={null}

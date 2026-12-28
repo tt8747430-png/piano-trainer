@@ -18,13 +18,28 @@ export const evenly = (at: number, count: number) => ({
   to: (at + 0.5) / count,
 })
 
-export const NOTES_ROUND: Readonly<Record<NoteSpellings, readonly SpelledNote[]>> = {
-  both: PITCH_CLASSES.flatMap((pc) => {
+interface NotePlace {
+  readonly spelled: SpelledNote
+  readonly from: number
+  readonly to: number
+}
+
+export const NOTES_ROUND: Readonly<Record<NoteSpellings, readonly NotePlace[]>> = {
+  both: PITCH_CLASSES.flatMap((pc): NotePlace[] => {
     const sharp = plainSpelling(pc, true)
     const flat = plainSpelling(pc, false)
-    return sameNote(sharp, flat) ? [sharp] : [sharp, flat]
+    const { from, to } = evenly(pc, PITCH_CLASSES.length)
+    if (sameNote(sharp, flat)) return [{ spelled: sharp, from, to }]
+    const middle = (from + to) / 2
+    return [
+      { spelled: sharp, from, to: middle },
+      { spelled: flat, from: middle, to },
+    ]
   }),
-  usual: PITCH_CLASSES.map((pc) => rootSpelling(pc, false)),
+  usual: PITCH_CLASSES.map((pc) => ({
+    spelled: rootSpelling(pc, false),
+    ...evenly(pc, PITCH_CLASSES.length),
+  })),
 }
 
 export const sameChoice = (spellings: NoteSpellings, a: SpelledNote, b: SpelledNote) =>

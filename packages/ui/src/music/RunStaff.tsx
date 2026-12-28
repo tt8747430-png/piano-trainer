@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import type { StaffStep } from '@piano/music'
-import { LazyScoreView } from './LazyScoreView'
+import { ScoreView } from './ScoreView'
 import { runScore } from './run-score'
 
 export function RunStaff({
@@ -17,7 +17,7 @@ export function RunStaff({
   const score = useMemo(() => runScore(chords), [chords])
   return (
     <div className={marks ? 'mx-auto pb-8' : 'mx-auto'} style={{ width }}>
-      <LazyScoreView score={score} scale={scale} fill={width} uncrowded>
+      <ScoreView score={score} scale={scale} fill={width} uncrowded>
         {marks
           ? ({ measures, onsets, heads, height }) => (
               <ul className="absolute inset-x-0 h-8" style={{ top: height }}>
@@ -38,7 +38,7 @@ export function RunStaff({
               </ul>
             )
           : undefined}
-      </LazyScoreView>
+      </ScoreView>
     </div>
   )
 }

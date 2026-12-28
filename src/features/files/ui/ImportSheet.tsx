@@ -1,9 +1,9 @@
 import { PIANO, midi } from '@piano/music'
-import { usePitchName } from '@piano/ui/music'
+import { ItemPicture, usePitchName } from '@piano/ui/music'
 import { Clipboard, FileUp, Music, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, IconTile, Row, Stepper, Dialog } from '@piano/ui'
+import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
@@ -120,7 +120,7 @@ export function ImportSheet({
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <IconTile icon={Music} paint="yellow" size="large" />
+            <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'yellow' }} size="row" />
             <span className="min-w-0 text-lg font-semibold text-balance break-words">
               {state.title}
             </span>
@@ -178,7 +178,7 @@ function ImportTile({
       onClick={onClick}
       className="flex flex-col items-center gap-2 rounded-card border border-border bg-card px-4 py-7 text-foreground reacts"
     >
-      <IconTile icon={icon} paint={paint} size="large" />
+      <ItemPicture picture={{ kind: 'icon', icon, paint }} size="row" />
       <span className="text-base font-semibold">{title}</span>
       <span className="text-sm text-muted-foreground">{kinds}</span>
       {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
@@ -201,7 +201,7 @@ function PrintedChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <IconTile icon={Music} paint="sky" size="large" />
+        <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-lg font-semibold text-balance break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
@@ -247,7 +247,7 @@ function MidiChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <IconTile icon={Music} paint="sky" size="large" />
+        <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
         <span className="min-w-0 text-lg font-semibold text-balance break-words">{name}</span>
       </div>
       <Group>

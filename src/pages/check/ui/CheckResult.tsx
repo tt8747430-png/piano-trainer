@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { useEffect, useRef } from 'react'
@@ -7,7 +8,7 @@ import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/enti
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@piano/music'
 import { qualityParams } from '@/shared/lib'
-import { Group, IconTile, Row, Button } from '@piano/ui'
+import { Group, Row, Button } from '@piano/ui'
 
 export function CheckResult({
   plan,
@@ -50,7 +51,7 @@ export function CheckResult({
       </div>
       {learned && newlyLearned ? (
         <div className="flex items-center gap-3 card p-4">
-          <IconTile icon={Check} paint="grass" size="large" />
+          <ItemPicture picture={{ kind: 'icon', icon: Check, paint: 'grass' }} size="row" />
           <p className="font-semibold">{t('marked', { title })}</p>
         </div>
       ) : null}

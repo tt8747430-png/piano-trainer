@@ -58,7 +58,7 @@ export function useAccompanimentLibrary(): {
     shelf: string,
     stage: LibraryItem['stage'],
   ): LibraryItem => {
-    const favourite = favourites.list.includes(pattern.id)
+    const favourite = favourites.of(pattern.id)
     const editing = repository.editing(pattern.id)
     const { texture, feel } = patternFacts(pattern.pattern)
     return {
@@ -77,8 +77,8 @@ export function useAccompanimentLibrary(): {
       link: (
         <Link to="/practice/accompaniment/patterns/$patternId" params={{ patternId: pattern.id }} />
       ),
-      favourite,
-      actions: [favouriteAction(favourite, () => favourites.toggle(pattern.id))],
+      favourite: favourite.on,
+      actions: [favouriteAction(favourite)],
       ...(editing
         ? { remove: () => editing.remove(pattern.id) }
         : {

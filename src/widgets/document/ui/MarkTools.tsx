@@ -1,8 +1,9 @@
+import { keepFocus } from '@piano/ui/lib'
 import { Button } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
-import type { MouseEvent } from 'react'
+import type {} from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectedBlock } from '../model/doc-blocks'
 import { DOC } from '../model/lesson-doc'
@@ -15,8 +16,6 @@ const MARKED_BLOCKS: ReadonlySet<string> = new Set([
   DOC.note,
   DOC.takeaway,
 ])
-
-const keepSelection = (event: MouseEvent) => event.preventDefault()
 
 function useMarks(editor: Editor) {
   const marks = useEditorState({
@@ -49,7 +48,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         pressed={bold}
         disabled={!canMark}
         onClick={() => toggleBold()}
-        onMouseDown={keepSelection}
+        onMouseDown={keepFocus}
       />
       <Button
         tone="ghost"
@@ -58,7 +57,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         pressed={italic}
         disabled={!canMark}
         onClick={() => toggleItalic()}
-        onMouseDown={keepSelection}
+        onMouseDown={keepFocus}
       />
       <LinkTool editor={editor} disabled={!canMark} />
     </>
@@ -80,7 +79,7 @@ export function HistoryTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.undo')}
         disabled={!canUndo}
         onClick={() => chain().undo().run()}
-        onMouseDown={keepSelection}
+        onMouseDown={keepFocus}
       />
       <Button
         tone="ghost"
@@ -88,7 +87,7 @@ export function HistoryTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.redo')}
         disabled={!canRedo}
         onClick={() => chain().redo().run()}
-        onMouseDown={keepSelection}
+        onMouseDown={keepFocus}
       />
     </>
   )

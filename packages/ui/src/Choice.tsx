@@ -145,9 +145,7 @@ function Face<V extends OptionValue>({
   if (look === 'swatches')
     return (
       <>
-        {option.icon ?? (
-          <Check aria-hidden className="invisible group-data-checked/swatch:visible" />
-        )}
+        <Check aria-hidden className="invisible group-data-checked/swatch:visible" />
         {why}
       </>
     )

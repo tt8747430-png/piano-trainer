@@ -54,6 +54,25 @@ export function drawStemlets(svg: SVGSVGElement) {
   }
 }
 
+export function endBeamAt(beam: Element, end: number) {
+  for (const polygon of beam.querySelectorAll('polygon')) {
+    const edges = edgesOf(polygon)
+    const [a, b, c, d] = edges
+    if (!a || !b || !c || !d) continue
+    if (Math.min(...edges.map(({ x }) => x)) >= end) {
+      polygon.remove()
+      continue
+    }
+    const to = Math.min(b.x, end)
+    polygon.setAttribute(
+      'points',
+      [a, { x: to, y: along(a, b, to) }, { x: to, y: along(d, c, to) }, d]
+        .map(({ x, y }) => `${x},${y}`)
+        .join(' '),
+    )
+  }
+}
+
 const LIFT = /^lift-(-?\d+)_(-?\d+)-/
 
 export function liftBeams(svg: SVGSVGElement) {
