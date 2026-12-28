@@ -55,6 +55,7 @@ const PARTS: Readonly<Record<string, string>> = {
   PickerCell: 'shown inside PickerGrid',
   ScoreCornerTools: 'holds the buttons in the corner of a score',
   ScoreSkeleton: 'shown on ScoreView',
+  SheetStatus: 'read out while a sheet is engraved, not drawn',
   AnswerNotehead: 'shown inside RunSummary of a sight-reading run',
   StaffLines: 'shown behind AnswerNotehead',
   RunStaff: 'shown inside RunSummary of a song',

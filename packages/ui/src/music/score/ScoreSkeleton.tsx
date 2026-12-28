@@ -40,9 +40,6 @@ export function ScoreSkeleton({
           {t('sheet.barOf', { at: bars.at, of: bars.of })}
         </span>
       ) : null}
-      <p className="sr-only" role="status">
-        {t('sheet.loading')}
-      </p>
     </div>
   )
 }

@@ -1,14 +1,12 @@
-import { Group } from '../Group'
-import { useMemo, useRef, type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
-import { LAPTOP, useElementSize, useMediaQuery } from '../lib'
 import { Button } from '../Button'
-import { mistakeBars, type RunStep } from './mistake-bars'
-import { RunStaff } from './RunStaff'
+import { mistakeBars, STEP_VERDICT, type RunStep } from './mistake-bars'
+import { RhythmLean } from './RhythmLean'
+import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
-import { signedMs, timingLean } from './timing-lean'
-import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from './verdict-shape'
+import { signedMs } from './timing-lean'
 
 interface RunRhythm {
   readonly notes: number
@@ -29,74 +27,6 @@ export interface RunShown {
 
 const FASTER = 8
 const NO_CHORDS: RunShown['chords'] = []
-const CLEF_WIDTH = 34
-const STAFF_SCALE = 0.8
-const CHORD_WIDTH = { phone: 76, laptop: 116 } as const
-const MOST_IN_LINE = { phone: 4, laptop: 6 } as const
-
-const MARK_OF = {
-  clean: 'right',
-  slip: 'wrong',
-  pause: 'unsure',
-} as const satisfies Record<RunStep, VerdictMark>
-
-function Mark({ step }: { step: RunStep }) {
-  const { t } = useTranslation('account')
-  const mark = MARK_OF[step]
-  const word = t(`profile.history.result.${step}`)
-  return (
-    <span className="font-semibold" style={{ color: VERDICT_INK[mark] }}>
-      {step === 'clean' ? (
-        <>
-          <span aria-hidden>{VERDICT_SHAPE[mark]}</span>
-          <span className="sr-only">{word}</span>
-        </>
-      ) : (
-        word
-      )}
-    </span>
-  )
-}
-
-function RunStaves({ chords, steps }: { chords: RunShown['chords']; steps: RunShown['steps'] }) {
-  const { t } = useTranslation('account')
-  const size = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'
-  const staves = useRef<HTMLDivElement>(null)
-  const { width } = useElementSize(staves)
-  const perLine =
-    width > 0
-      ? Math.min(
-          MOST_IN_LINE[size],
-          Math.max(1, Math.floor((width - CLEF_WIDTH) / CHORD_WIDTH[size])),
-        )
-      : MOST_IN_LINE[size]
-  const lines = useMemo(
-    () =>
-      Array.from({ length: Math.ceil(chords.length / perLine) }, (_, at) => ({
-        start: at * perLine,
-        line: chords.slice(at * perLine, (at + 1) * perLine),
-      })),
-    [chords, perLine],
-  )
-  return (
-    <Group surface="bare" title={t('profile.history.result.run')}>
-      <div ref={staves} className="flex min-w-0 flex-col gap-1">
-        {lines.map(({ start, line }) => (
-          <RunStaff
-            key={start}
-            chords={line}
-            width={CLEF_WIDTH + CHORD_WIDTH[size] * line.length}
-            scale={STAFF_SCALE}
-            marks={steps.slice(start, start + perLine).map((step, index) => (
-              <Mark key={index} step={step} />
-            ))}
-          />
-        ))}
-      </div>
-    </Group>
-  )
-}
-
 interface SongRun {
   readonly run: RunShown
   readonly jam?: boolean
@@ -207,9 +137,9 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
         perfect || chords.length === 0
           ? undefined
           : [
-              { mark: MARK_OF.clean, word: t(`${r}.clean`) },
-              { mark: MARK_OF.slip, word: t(`${r}.slip`) },
-              ...(jam ? [] : [{ mark: MARK_OF.pause, word: t(`${r}.pause`) }]),
+              { mark: STEP_VERDICT.clean, word: t(`${r}.clean`) },
+              { mark: STEP_VERDICT.slip, word: t(`${r}.slip`) },
+              ...(jam ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
             ],
       children: (
         <>
@@ -219,15 +149,4 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       ),
     }
   }
-}
-
-function RhythmLean({ offsetMs }: { offsetMs: number | null }) {
-  const { t } = useTranslation('player')
-  const lean = timingLean(offsetMs)
-  if (offsetMs === null || lean === null || lean === 'steady') return null
-  return (
-    <p className="text-center text-lg leading-natural font-semibold text-tint-yellow-text">
-      {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
-    </p>
-  )
 }

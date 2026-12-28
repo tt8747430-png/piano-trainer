@@ -13,6 +13,7 @@ import { ScoreMarks } from './ScoreMarks'
 import type { ScoreMark } from './selection'
 import { scoreHeight } from './size'
 import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
+import { useEngraving } from './engraving-count'
 import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
@@ -85,6 +86,7 @@ export function EngravedScore({
   const report = useReportError()
   const host = useRef<HTMLDivElement>(null)
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
+  useEngraving(engraving.status === 'loading')
   const beforeCount = timeBefore?.count
   const beforeUnit = timeBefore?.unit
   const nextSystem = useSameWhileEqual<NextSystem | undefined>(

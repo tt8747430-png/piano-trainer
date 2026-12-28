@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { HiddenTitle } from './HiddenTitle'
+import { SheetStatus } from './score/SheetStatus'
 import { PageCanvas } from './PageCanvas'
 import { PageTurn } from './PageTurn'
 import { SystemDividers, type Dividers } from './SystemDividers'
@@ -100,6 +101,10 @@ type Paper =
 type Of<Form extends Paper['form']> = Extract<Paper, { readonly form: Form }>
 
 export function ScorePaper(paper: Paper) {
+  return <SheetStatus>{paperOf(paper)}</SheetStatus>
+}
+
+function paperOf(paper: Paper) {
   switch (paper.form) {
     case 'printed':
       return <Pages {...paper} />

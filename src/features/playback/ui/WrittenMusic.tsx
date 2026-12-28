@@ -1,5 +1,5 @@
 import { OWN_TIP_HOOK, PlayButton } from '@piano/ui'
-import { ScoreView, type ShownKeys } from '@piano/ui/music'
+import { ScoreView, SheetStatus, type ShownKeys } from '@piano/ui/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import {
   useEffectEvent,
@@ -377,22 +377,24 @@ export function WrittenMusic({
           size === 'subject' && lines.length === 1 ? 'items-center' : 'items-start',
         )}
       >
-        {lines.map((line) => (
-          <div key={line.from} style={{ paddingTop: rooms[line.from] ?? (named ? band : 0) }}>
-            <ScoreView
-              score={line.score}
-              timeBefore={line.timeBefore}
-              next={line.next}
-              staff={staff}
-              muted={muted}
-              scale={scale}
-              fill={line.fills ? width : undefined}
-              fingers={shows === 'fingers'}
-            >
-              {(layout) => drawOver(line, layout)}
-            </ScoreView>
-          </div>
-        ))}
+        <SheetStatus>
+          {lines.map((line) => (
+            <div key={line.from} style={{ paddingTop: rooms[line.from] ?? (named ? band : 0) }}>
+              <ScoreView
+                score={line.score}
+                timeBefore={line.timeBefore}
+                next={line.next}
+                staff={staff}
+                muted={muted}
+                scale={scale}
+                fill={line.fills ? width : undefined}
+                fingers={shows === 'fingers'}
+              >
+                {(layout) => drawOver(line, layout)}
+              </ScoreView>
+            </div>
+          ))}
+        </SheetStatus>
       </div>
     </Tag>
   )

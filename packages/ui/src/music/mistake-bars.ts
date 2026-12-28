@@ -1,4 +1,12 @@
+import type { VerdictMark } from './verdict-shape'
+
 export type RunStep = 'clean' | 'slip' | 'pause'
+
+export const STEP_VERDICT = {
+  clean: 'right',
+  slip: 'wrong',
+  pause: 'unsure',
+} as const satisfies Record<RunStep, VerdictMark>
 
 export function mistakeBars(steps: readonly RunStep[]): { first: number; last: number } | null {
   const slips = steps.flatMap((step, bar) => (step === 'slip' ? [bar] : []))
