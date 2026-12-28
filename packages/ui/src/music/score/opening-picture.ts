@@ -178,7 +178,11 @@ function musicBox(
   }
 }
 
-async function drawn(score: Score, shown: OpeningShown, aspect: number): Promise<string> {
+export async function openingPicture(
+  score: Score,
+  shown: OpeningShown,
+  aspect: number,
+): Promise<string> {
   const host = document.createElement('div')
   const opening = openingStaff(score)
   const layout = await drawScore(
@@ -229,19 +233,3 @@ async function drawn(score: Score, shown: OpeningShown, aspect: number): Promise
   picture.append(staff, music)
   return new XMLSerializer().serializeToString(picture)
 }
-
-const addresses = new Map<string, string>()
-
-function addressOf(picture: string): string {
-  const known = addresses.get(picture)
-  if (known) return known
-  const made = URL.createObjectURL(new Blob([picture], { type: 'image/svg+xml' }))
-  addresses.set(picture, made)
-  return made
-}
-
-export const openingPicture = async (
-  score: Score,
-  shown: OpeningShown,
-  aspect: number,
-): Promise<string> => addressOf(await drawn(score, shown, aspect))

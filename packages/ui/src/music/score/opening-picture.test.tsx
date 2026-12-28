@@ -43,7 +43,7 @@ afterEach(() => document.body.replaceChildren())
 
 async function drawn(score: Score, shown: OpeningShown, aspect = 1) {
   const host = document.createElement('div')
-  host.innerHTML = await (await fetch(await openingPicture(score, shown, aspect))).text()
+  host.innerHTML = await openingPicture(score, shown, aspect)
   document.body.append(host)
   const svg = elementIn(host, 'svg', SVGSVGElement)
   if (!svg) throw new Error('no picture')

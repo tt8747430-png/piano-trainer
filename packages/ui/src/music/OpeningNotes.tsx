@@ -13,13 +13,13 @@ function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; 
   const kept = keptOpening(score, shown, aspect)
   const near = useNear(place, kept !== undefined)
   const report = useReportError()
-  const [, setReady] = useState<string>()
+  const [, setReady] = useState(false)
   useEffect(() => {
     if (!near || kept !== undefined) return
     let left = false
     prepareOpening(score, shown, aspect).then(
-      (made) => {
-        if (!left) setReady(made)
+      () => {
+        if (!left) setReady(true)
       },
       (error: unknown) => report(error, window.location.pathname),
     )
