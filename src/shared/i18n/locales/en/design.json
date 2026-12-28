@@ -850,8 +850,8 @@
   },
   "uses": {
     "text-5xl": "One big value, such as a tempo.",
-    "text-4xl": "A chord name on its own.",
-    "text-3xl": "The title of a page.",
+    "text-4xl": "The title of a page on a laptop; a chord name on its own.",
+    "text-3xl": "The title of a page on a phone.",
     "text-2xl": "The title of a section.",
     "text-xl": "The title of a group or a window.",
     "text-lg": "A lead line, a title in a bar.",
