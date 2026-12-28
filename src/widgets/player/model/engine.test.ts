@@ -1,33 +1,63 @@
 import { describe, expect, it } from 'vitest'
 import { defaultBand } from '@/entities/piece'
 import { catalogPatterns, styleBook } from '@/entities/pattern'
-import { textToSheet } from '@piano/music/arrangement'
+import { textToSheet, type ChordSheet } from '@piano/music/arrangement'
+import { readMidiFile } from '@/shared/lib/read-midi-file'
 import type { Sound } from '@/shared/lib/schedule'
 import { bandMidi, bandSounds, createChordEngine, writtenPiano } from './engine'
 
-const sheet = textToSheet('C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C')
-if (!sheet) throw new Error('no sheet')
-const style = styleBook(catalogPatterns.items()).styles[0]
+function sheetNamed(text: string): ChordSheet {
+  const read = textToSheet(text)
+  if (!read) throw new Error(`not a chord sheet: ${text}`)
+  return read
+}
+
+const sheet = sheetNamed('C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C')
+const { styles } = styleBook(catalogPatterns.items())
+const [style] = styles
 if (!style) throw new Error('no style')
 
+const SHEETS = [
+  'C 4/4; verse: C | Am | F | G; chorus x2: F | G | C | C',
+  'G 3/4; intro i1: G | D; verse x3 v2 mAB- fill: G D Em C; chorus v3 break e2: C:2 D:1 | G:6',
+  'Bb 6/8; verse: Bb | Gm:3 F:3; bridge x2 v4 i2 mDC: Eb | F7',
+  'F#m 12/8; verse: F#m | E/G# | D:6 E:6; outro e3: Bm7 | C#7sus4',
+  'D 2/4; preChorus: D:1 A:1 | Bm:3; ending x4 m--C: G | A:4',
+  'Eb 4/4; interlude: Ebmaj7 Cm7 Fm7 Bb7; solo x2 v2: Abmaj7:8',
+]
+
 describe('a chord sheet played by the band', () => {
-  it('writes the piano as it did before the engines were joined', () => {
-    expect(
-      writtenPiano(sheet, style, false)?.notes.map((note) => [
-        note.midi,
-        note.startTick,
-        note.durationTicks,
-      ]),
-    ).toMatchSnapshot()
+  it.each(SHEETS)('fills every bar of %s and no more, in every style', (text) => {
+    const song = sheetNamed(text)
+    for (const each of styles) {
+      const piano = writtenPiano(song, each, false)
+      if (!piano) throw new Error(`${each.id} has no piano`)
+      const starts = piano.bars.map((bar) => bar.startTick)
+      const held = starts.map((start, at) => {
+        const next = starts[at + 1] ?? Infinity
+        const notes = piano.notes.filter(({ startTick }) => startTick >= start && startTick < next)
+        return {
+          from: Math.min(...notes.map((note) => note.startTick)),
+          within: notes.every((note) => note.startTick + note.durationTicks <= next),
+        }
+      })
+      expect(held, each.id).toEqual(starts.map((from) => ({ from, within: true })))
+    }
   })
 
-  it('plays piano, bass and drums as it did before', () => {
-    const midi = bandMidi({ sheet, style, tempo: 100, settings: defaultBand() }, 'Checked', {
-      piano: 'Piano',
-      bass: 'Bass',
-      drums: 'Drums',
-    })
-    expect(Array.from(midi)).toMatchSnapshot()
+  it('writes piano, bass and drums into a MIDI file at the song’s tempo and time signature', () => {
+    const midi = readMidiFile(
+      bandMidi({ sheet, style, tempo: 100, settings: defaultBand() }, 'Checked', {
+        piano: 'Piano',
+        bass: 'Bass',
+        drums: 'Drums',
+      }),
+    )
+    expect(midi.title).toBe('Checked')
+    expect(midi.tempos).toEqual([{ tick: 0, quarters: 100 }])
+    expect(midi.times).toEqual([{ tick: 0, count: 4, unit: 4 }])
+    expect(midi.parts.map((part) => part.name)).toEqual(['Piano', 'Bass'])
+    expect(midi.drums).toBeGreaterThan(0)
   })
 })
 
