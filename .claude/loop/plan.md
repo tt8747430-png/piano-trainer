@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [creative-ui] Screens that still look like a default UI
-- Reached: Loading pages done; looking at the main screens fresh
-- Checklist: Give plain screens their own idea
-- Steps: Look at every main screen, phone and laptop (5%); Pick the plainest and draw their idea (0%); Build them (0%); Try them in Chrome, commit and push (0%)
+- Reached: Courses and Learn done and pushed (opening notes on full colour); Explore's wave icons and the empty Profile next
+- Checklist: Give Explore and Profile their own idea
+- Steps: See Explore and Profile, phone and laptop (0%); Draw Explore's songs from their own music (0%); Fill the empty Profile with a real start (0%); Try them in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
