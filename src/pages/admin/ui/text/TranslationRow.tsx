@@ -44,7 +44,7 @@ function useContextName() {
 }
 
 const SUGGESTION =
-  'flex min-h-13 w-full items-center gap-3 rounded-control bg-background px-3 py-1.5 text-left ring-1 ring-border ring-inset transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3'
+  'flex min-h-13 w-full items-center gap-3 rounded-control bg-background px-3 py-1.5 text-left ring-1 ring-border ring-inset reacts focus-visible:-outline-offset-3'
 
 export function TranslationRow({
   segment,

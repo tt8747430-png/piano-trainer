@@ -200,7 +200,7 @@ export const ChordTile = memo(function ChordTile({
           '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
-          'hover:brightness-95',
+          'reacts',
           lit || selected ? 'shadow-[0_0_0_2px_var(--color-chosen-edge)]' : 'line-out',
         )}
       >
@@ -242,7 +242,7 @@ export const ChordTile = memo(function ChordTile({
           tone="ghost"
           label={wrong}
           onClick={() => acts.open({ section, index: wrongAt })}
-          className="absolute -top-5 -right-5 z-10 hover:bg-transparent active:bg-transparent"
+          className="absolute -top-5 -right-5 z-10 reacts-not"
           icon={
             <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden>
               <circle cx="12" cy="12" r="11" className="fill-destructive" />

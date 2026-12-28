@@ -57,7 +57,7 @@ export function SelectRow({
         data-drop={lit ? '' : undefined}
         className={cn(
           SHELL,
-          'hover:bg-muted data-drop:bg-primary/15 data-drop:ring-2 data-drop:ring-primary data-drop:ring-inset',
+          'reacts data-drop:bg-primary/15 data-drop:ring-2 data-drop:ring-primary data-drop:ring-inset',
         )}
       >
         <button
@@ -66,10 +66,7 @@ export function SelectRow({
           aria-checked={checked}
           aria-label={t('select.toggle', { name })}
           onClick={onToggle}
-          className={cn(
-            TICK,
-            'hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3',
-          )}
+          className={cn(TICK, 'reacts focus-visible:-outline-offset-3')}
         >
           <Checkbox picture checked={checked} />
         </button>

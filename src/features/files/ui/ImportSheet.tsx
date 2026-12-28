@@ -172,7 +172,7 @@ function ImportTile({
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-card border border-border bg-card px-4 py-7 text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 active:bg-muted-strong"
+      className="flex flex-col items-center gap-2 rounded-card border border-border bg-card px-4 py-7 text-foreground reacts"
     >
       <IconTile icon={icon} paint={paint} size="large" />
       <span className="text-base font-semibold">{title}</span>

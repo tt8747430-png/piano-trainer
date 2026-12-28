@@ -333,7 +333,7 @@ function CornerKey<K extends string>({
                 aria-label={choices}
                 title={choices}
                 disabled={disabled}
-                className="absolute inset-y-0 end-0 grid h-auto! w-6! place-items-center shadow-none! text-muted-foreground transition-colors duration-quick ease-out hover:bg-foreground/8 hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:bg-foreground/8 aria-expanded:text-foreground"
+                className="absolute inset-y-0 end-0 grid h-auto! w-6! place-items-center shadow-none! text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:text-foreground"
               >
                 <ChevronDown aria-hidden className="size-3.5" strokeWidth={2.5} />
               </button>

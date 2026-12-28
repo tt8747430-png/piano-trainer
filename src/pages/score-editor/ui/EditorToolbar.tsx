@@ -145,7 +145,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           title={t('music:sheet.canvas.zoomMenu')}
-          className="relative h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
+          className="relative h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums reacts"
         >
           <span className="sr-only">{t('music:sheet.canvas.zoomMenu')} </span>
           {t('music:sheet.canvas.zoom', { percent: zoom.percent })}

@@ -123,12 +123,7 @@ function Filter({ filter }: { filter: SearchFilter }) {
           <button
             type="button"
             aria-label={t('labelled', { label: title, value: chosen })}
-            className={cn(
-              CHIP,
-              on
-                ? 'ps-4 pe-1'
-                : 'choice bg-card px-4 text-foreground line-in aria-expanded:bg-muted',
-            )}
+            className={cn(CHIP, on ? 'ps-4 pe-1' : 'reacts bg-card px-4 text-foreground line-in')}
           >
             {sorts ? <Sign aria-hidden className="size-4 text-muted-foreground" /> : null}
             <span className="truncate">{shown}</span>

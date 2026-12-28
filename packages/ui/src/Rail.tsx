@@ -76,7 +76,7 @@ export function Rail<Value extends string>({
               onClick={() => onValue(place.value === value ? null : place.value)}
               className="group/place flex min-h-16 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 text-xs/[1.2] font-medium text-foreground focus-visible:-outline-offset-3 data-active:font-semibold data-active:text-chosen-foreground"
             >
-              <span className="grid h-8 w-14 place-items-center rounded-control transition-colors duration-quick ease-out group-hover/place:bg-muted group-hover/place:duration-0 group-active/place:bg-muted-strong group-data-active/place:chosen-look group-data-active/place:group-hover/place:bg-chosen">
+              <span className="grid h-8 w-14 place-items-center rounded-control reacts-surface group-hover/place:reacts-hover group-active/place:reacts-press group-data-active/place:chosen-look">
                 <place.icon aria-hidden className="size-5.5" />
               </span>
               {place.label}

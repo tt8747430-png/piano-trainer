@@ -59,7 +59,6 @@ const CYRILLIC = 'Яя'
 const GAPS = [4, 8, 12, 16, 24] as const
 const STATE_FILLS = [
   'bg-primary',
-  'bg-primary-hover',
   'bg-chosen border-2 border-chosen-edge',
   'bg-primary opacity-50',
 ] as const
@@ -188,7 +187,7 @@ export function Overview() {
           <PageLink
             key={page}
             page={page}
-            className="flex flex-col gap-6 bg-card p-4 first:md:col-span-2 hover:bg-muted focus-visible:-outline-offset-3 lg:px-12 lg:py-8"
+            className="flex flex-col gap-6 bg-card p-4 first:md:col-span-2 reacts focus-visible:-outline-offset-3 lg:px-12 lg:py-8"
           >
             <FoundationFace page={page} />
             <span className="flex flex-col">
@@ -221,7 +220,7 @@ export function Overview() {
                   <li key={name}>
                     <PageLink
                       page={name}
-                      className="flex min-h-11 items-center rounded-inner px-2 text-sm text-link hover:bg-muted lg:min-h-8"
+                      className="flex min-h-11 items-center rounded-inner px-2 text-sm text-link reacts lg:min-h-8"
                     >
                       {name}
                     </PageLink>

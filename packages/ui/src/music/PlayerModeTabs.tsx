@@ -22,7 +22,7 @@ const LOOKS = {
   bar: {
     list: 'flex h-10 shrink-0 items-center gap-1 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset',
     tab: cn('relative h-10 shrink-0 rounded-control px-4 font-semibold', COARSE_REACH),
-    rest: 'text-inverse-foreground not-aria-disabled:hover:bg-inverse-foreground/10',
+    rest: 'text-inverse-foreground reacts',
   },
   wide: {
     list: 'flex gap-0.5 rounded-control bg-muted p-0.5',

@@ -120,7 +120,7 @@ export function SlashMenu({
               role="option"
               aria-selected={at === chosen}
               className={cn(
-                'flex min-h-11 items-center gap-3 rounded-control px-3 text-left text-sm transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted',
+                'flex min-h-11 items-center gap-3 rounded-control px-3 text-left text-sm reacts',
                 at === chosen && 'bg-muted',
               )}
               onMouseDown={(event) => event.preventDefault()}

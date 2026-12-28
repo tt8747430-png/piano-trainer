@@ -78,7 +78,7 @@ export function AddItemButton({
       ) : (
         <button
           type="button"
-          className="flex min-h-11 w-full items-center gap-2 rounded-control text-left font-semibold text-link transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
+          className="flex min-h-11 w-full items-center gap-2 rounded-control text-left font-semibold text-link reacts focus-visible:-outline-offset-3"
           onClick={() => setOpen(true)}
         >
           <span aria-hidden className="grid size-11 shrink-0 place-items-center">
@@ -112,7 +112,7 @@ export function AddItemButton({
                 <li key={item.key}>
                   <button
                     type="button"
-                    className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 py-1 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-card"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 py-1 text-left reacts"
                     onClick={() => {
                       onPick?.(item.key)
                       close(false)

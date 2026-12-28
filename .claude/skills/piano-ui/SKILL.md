@@ -43,8 +43,10 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
 ### Press, hover and states
 
 - A solid button goes down like a key: `pressable` with a `lip-*`. This wins over upstream scale-on-press.
-- Quiet parts (rows, icon buttons, menu items) change their fill: `hover:bg-muted`, `active:bg-muted-strong`; hover is for a
-  pointer only and fills the whole row.
+- Everything that can be pressed carries `reacts`: one tint of its own ink over whatever fill it has, 8% on hover (a
+  pointer only), on the highlighted row of a menu and while its menu is open, 14% when pressed. Never write
+  `hover:bg-*` or `active:bg-*`. A part lit by its parent takes `reacts-surface` with `group-hover:reacts-hover`;
+  `reacts-not` takes the tint off.
 - Chosen is one look everywhere: `chosen` fill, `chosen-foreground` text, 2 px `chosen-edge`, all three in the
   `chosen-look` class (never written out); in a list, the fill and a tick.
 - Disabled is neutral, with the reason beside it: `reason` alone turns a control off, never `disabled` with it.

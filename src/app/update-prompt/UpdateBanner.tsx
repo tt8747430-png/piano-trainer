@@ -24,7 +24,7 @@ export function UpdateBanner({
         <>
           <Button
             tone="ghost"
-            className="px-3 text-sm font-normal text-background hover:bg-background/10 hover:text-background"
+            className="px-3 text-sm font-normal text-background reacts hover:text-background"
             onClick={onLater}
           >
             {t('update.later')}

@@ -450,10 +450,7 @@ export function MarkTargets({
         band={mark.arc ? curveBand(mark.arc, box, reach) : undefined}
         drags={chosen || overlapsAny(area, held)}
         aria-pressed={chosen}
-        className={cn(
-          !curved(mark.kind) && 'z-50',
-          (text || curved(mark.kind)) && 'hover:bg-transparent',
-        )}
+        className={cn(!curved(mark.kind) && 'z-50', (text || curved(mark.kind)) && 'reacts-not')}
         data-slot="mark-target"
         onPointerDown={(event) => down(under(event))(event)}
         onClick={(event) => event.stopPropagation()}

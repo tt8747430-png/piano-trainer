@@ -72,7 +72,7 @@ export function LessonRow({
     props: {
       'aria-current': current ? 'step' : undefined,
       className:
-        'group relative flex min-h-17 items-center gap-3 rounded-control px-3 py-2 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3',
+        'group relative flex min-h-17 items-center gap-3 rounded-control px-3 py-2 reacts focus-visible:-outline-offset-3',
       children: face,
     },
   })

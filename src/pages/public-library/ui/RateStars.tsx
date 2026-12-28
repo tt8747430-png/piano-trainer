@@ -82,7 +82,7 @@ export function RateStars({
               key={stars}
               value={stars}
               aria-label={t('explore.stars', { count: stars })}
-              className="grid size-11 cursor-default place-items-center rounded-control text-muted-foreground hover:bg-muted focus-visible:-outline-offset-3"
+              className="grid size-11 cursor-default place-items-center rounded-control text-muted-foreground reacts focus-visible:-outline-offset-3"
             >
               <Star
                 aria-hidden

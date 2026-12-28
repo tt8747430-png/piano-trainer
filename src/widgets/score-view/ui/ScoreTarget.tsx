@@ -25,7 +25,7 @@ export function ScoreTarget({
       title={name}
       {...button}
       className={cn(
-        'absolute z-30 cursor-pointer rounded-control transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5',
+        'absolute z-30 cursor-pointer rounded-control reacts',
         drags && 'touch-none',
         ring && 'group outline-none focus-visible:outline-none',
         className,

@@ -292,7 +292,7 @@ function PlaceRow({
             </span>
           ) : null
         }
-        className="aria-disabled:cursor-default aria-disabled:hover:bg-transparent"
+        className="aria-disabled:cursor-default"
         onClick={here ? undefined : barred ? () => say(barred) : onPick}
       />
       {toggle ? (

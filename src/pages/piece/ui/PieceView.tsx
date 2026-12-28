@@ -84,7 +84,7 @@ export function PieceView({ piece }: { piece: Piece }) {
                 </p>
                 <Button
                   tone="ghost"
-                  className="shrink-0 docked text-foreground hover:bg-card"
+                  className="shrink-0 docked text-foreground"
                   render={
                     <Link
                       to="/edit/$pieceId"

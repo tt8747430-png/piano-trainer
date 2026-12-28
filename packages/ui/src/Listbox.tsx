@@ -73,7 +73,7 @@ export function Listbox({
                 choose(option)
               }}
               className={cn(
-                'flex min-h-10 pointer-coarse:min-h-11 w-full cursor-default items-center gap-3 rounded-control px-3 text-left text-base py-1.5 transition-colors duration-quick hover:duration-0 ease-out select-none hover:bg-muted aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-disabled:opacity-50 aria-disabled:hover:bg-transparent focus-visible:-outline-offset-3',
+                'flex min-h-10 pointer-coarse:min-h-11 w-full cursor-default items-center gap-3 rounded-control px-3 text-left text-base py-1.5 select-none reacts aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-disabled:opacity-50 focus-visible:-outline-offset-3',
               )}
             >
               <span className="flex min-w-0 flex-1 items-center gap-3">{option.content}</span>

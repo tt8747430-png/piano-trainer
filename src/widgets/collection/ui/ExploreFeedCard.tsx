@@ -61,7 +61,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
     return (
       <div
         role="row"
-        className={`${EXPLORE_COLUMNS} relative min-h-15 border-b border-border hover:bg-muted/60`}
+        className={`${EXPLORE_COLUMNS} relative min-h-15 border-b border-border reacts`}
       >
         <span role="cell" className="min-w-0">
           {link(
@@ -99,7 +99,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   return (
     <li className="flex min-w-0 items-center gap-1 pr-1">
       {link(
-        'min-h-20 flex-1 gap-4 py-3 pl-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
+        'min-h-20 flex-1 gap-4 py-3 pl-3 reacts',
         <>
           <PublicCover entry={entry} size="card" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">

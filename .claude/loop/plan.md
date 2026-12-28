@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-site]
-- Reached: palette, sidebar, search, Rail, lists merged and pushed; agents A (pickers, tempo, Wait) and C (written music, covers) still working
+- Item: [ds-states]
+- Reached: one reaction layer (reacts) on every control; checking pictures, types and lint, then commit
 - Checklist: Finish the whole component plan
-- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (20%); Make one picker, one palette, one menu (35%); Rework sidebar, search, tempo, Wait mode (55%); Clean up explorers and the design site (35%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (60%); Make one score and one written music (20%); Make one picker, one palette, one menu (35%); Rework sidebar, search, tempo, Wait mode (55%); Clean up explorers and the design site (70%); Renew states, shapes, shadows, layers (25%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -196,7 +196,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
     Found by the review of the general parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
-- [ ] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components
+- [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 

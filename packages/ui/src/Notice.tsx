@@ -30,7 +30,7 @@ export function Notice({
         tone="ghost"
         icon={X}
         label={t('notice.close')}
-        className="text-current hover:bg-current/10 hover:text-current"
+        className="text-current reacts hover:text-current"
         onClick={onClose}
       />
     </div>

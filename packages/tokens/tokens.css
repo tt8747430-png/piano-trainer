@@ -188,13 +188,10 @@
   --key-played: var(--p-sky-500);
   --key-scale: var(--p-blue-300);
   --key-tonic: var(--p-yellow-500);
-  --primary-hover: var(--p-blue-600);
   --primary-lip: var(--p-blue-700);
   --track: var(--p-ink-300);
-  --destructive-hover: var(--p-red-700);
   --destructive-lip: var(--p-red-800);
   --play: var(--p-yellow-500);
-  --play-hover: var(--p-yellow-300);
   --play-lip: var(--p-yellow-600);
   --play-foreground: var(--p-ink-950);
   --play-sign: var(--p-ink-950);
@@ -245,7 +242,6 @@
     --tint-violet: var(--p-violet-900);
     --tint-violet-text: var(--p-violet-300);
     --track: var(--p-ink-700);
-    --destructive-hover: var(--p-red-300);
     --destructive-lip: var(--p-red-600);
     --elevation-menu: 0 8px 24px -8px rgb(0 0 0 / 0.6);
     --elevation-window: 0 24px 48px -16px rgb(0 0 0 / 0.7);
@@ -279,7 +275,6 @@
       --key-bed: var(--p-ink-500);
       --mark-wash: 70%;
       --primary: var(--p-blue-300);
-      --primary-hover: var(--p-blue-200);
       --primary-lip: var(--p-blue-500);
       --primary-foreground: var(--p-ink-950);
       --link: var(--p-blue-200);

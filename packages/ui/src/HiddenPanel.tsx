@@ -25,7 +25,7 @@ export function HiddenPanel({
       title={tip}
       onClick={onShow}
       className={cn(
-        'flex w-8 shrink-0 cursor-pointer flex-col items-center gap-2 bg-card py-3 text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 print:hidden',
+        'flex w-8 shrink-0 cursor-pointer flex-col items-center gap-2 bg-card py-3 text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 print:hidden',
         line,
       )}
     >

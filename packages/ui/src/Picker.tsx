@@ -84,12 +84,12 @@ type PickerProps<V extends OptionValue> = PanelPicker | OnePicker<V> | ManyPicke
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
-    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
-  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base hover:bg-muted data-popup-open:bg-muted',
+    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base reacts',
+  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base reacts',
   quiet:
-    'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm hover:bg-muted data-popup-open:bg-muted pointer-coarse:h-11',
+    'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm reacts pointer-coarse:h-11',
   title:
-    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] font-semibold whitespace-normal hover:bg-muted [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-semibold',
+    'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] font-semibold whitespace-normal reacts [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-semibold',
 }
 
 const WHOLE_WHEN_NARROW =
