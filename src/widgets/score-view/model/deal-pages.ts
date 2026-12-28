@@ -1,0 +1,86 @@
+import type { SheetHeader } from '@/entities/piece'
+import { laidPages, type LayoutPages, type Score, type StyleLayers } from '@piano/music/notation'
+import { pageRoom, paginate, type PageFormat } from '@piano/ui/lib'
+import { endTextHeight, pageHeadRoom, type PrintedPage } from '@piano/ui/music'
+import { headerFacts, pageFrames, titledPage } from './page-frames'
+
+const JUSTIFY_FROM = 0.6
+
+type PageItem<System> =
+  | { readonly kind: 'title' }
+  | { readonly kind: 'system'; readonly system: System }
+  | { readonly kind: 'end'; readonly text: string }
+
+export interface PageBlock<System> {
+  readonly titled: boolean
+  readonly system: System | undefined
+  readonly end: string | undefined
+}
+
+export interface DealtPage<System> extends Omit<PrintedPage, 'blocks'> {
+  readonly blocks: readonly PageBlock<System>[]
+}
+
+function blocksOf<System>(items: readonly PageItem<System>[], titled: boolean) {
+  const music = items.filter((item) => item.kind !== 'title')
+  return music.map((item, index): PageBlock<System> => ({
+    titled: titled && index === 0,
+    system: item.kind === 'system' ? item.system : undefined,
+    end: item.kind === 'end' ? item.text : undefined,
+  }))
+}
+
+export function dealPages<System extends { readonly score: Score }>({
+  systems,
+  heightOf,
+  title,
+  header,
+  page,
+  gap,
+  pages,
+  styles,
+}: {
+  systems: readonly System[]
+  heightOf: (system: System) => number
+  title: string
+  header: SheetHeader | undefined
+  page: PageFormat
+  gap: number
+  pages: LayoutPages | undefined
+  styles: StyleLayers
+}): DealtPage<System>[] {
+  const room = pageRoom(page)
+  const items: PageItem<System>[] = [
+    { kind: 'title' },
+    ...systems.map((system) => ({ kind: 'system', system }) as const),
+    ...(header?.endText ? [{ kind: 'end', text: header.endText } as const] : []),
+  ]
+  const spaceOf = (item: PageItem<System>) =>
+    gap +
+    (item.kind === 'system'
+      ? heightOf(item.system)
+      : item.kind === 'end'
+        ? endTextHeight(item.text, room.width)
+        : pageHeadRoom(header))
+  const dealt = paginate(
+    items,
+    spaceOf,
+    room.height + gap,
+    (item) => item.kind === 'title',
+    (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
+  )
+  const laid = laidPages(dealt, pages)
+  const opening = laid.findIndex(({ items }) => items.length > 0)
+  const facts = headerFacts(title, header)
+  return laid.map((each, at) => {
+    const titled = titledPage(each, at === opening)
+    const shown = each.items.filter((item) => item.kind !== 'title' || titled)
+    const used = shown.reduce((sum, item) => sum + spaceOf(item), 0)
+    return {
+      number: each.number,
+      filled: at < laid.length - 1 && used >= JUSTIFY_FROM * room.height,
+      frames: pageFrames(each, titled, facts, styles),
+      blocks: blocksOf(shown, titled),
+    }
+  })
+}

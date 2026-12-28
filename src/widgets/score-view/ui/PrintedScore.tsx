@@ -10,11 +10,11 @@ import {
 import type { Performance } from '@piano/music/arrangement'
 import { systemLead, measureWidths, type NotationLayout } from '@piano/music/notation'
 import { ScoreView } from '@piano/ui/music'
-import { labelRow, scoreHeight } from '@piano/ui/score'
-import { systemGap } from '../model/system-gap'
+import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
+import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
@@ -58,7 +58,7 @@ export function PrintedScore({
   const line = pageRoom(page).width
   const scale = PRINT_SCALE * staffScale(format)
   const gap = staffGapOf(format, chordSymbols)
-  const row = labelRow(chordSymbols && performance.chords.length > 0)
+  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(() => {
     const widths = measureWidths(score, scale, chordSymbols, labels)
     return scoreSystems(score, performance, {
@@ -81,15 +81,17 @@ export function PrintedScore({
     <div data-slot="printed-score" className="flex flex-col">
       <style>{`@page score { size: ${page.width}px ${page.height}px }`}</style>
       <SheetPages
-        page={page}
-        pages={format?.pages}
-        between={systemGap(format)}
-        styles={[format?.styles]}
         systems={systems}
+        keyOf={(each) => String(each.first)}
         height={(each) => row + scoreHeight(each.score, staves, gap) * scale}
+        scale={scale}
+        braced={staves.length > 1}
         title={title}
-        credits={credits}
-        system={(each) => (
+        header={credits}
+        layout={format}
+        head={<ScoreHead title={title} credits={credits} place="page" />}
+      >
+        {(each) => (
           <div className="relative" style={{ paddingTop: row }}>
             <ScoreView
               draw="now"
@@ -108,6 +110,7 @@ export function PrintedScore({
               {(layout) => (
                 <>
                   <SheetLabels
+                    size={labelScale(scale, true)}
                     layout={layout}
                     performance={performance}
                     headings={headings}
@@ -122,7 +125,7 @@ export function PrintedScore({
             </ScoreView>
           </div>
         )}
-      />
+      </SheetPages>
     </div>
   )
 }

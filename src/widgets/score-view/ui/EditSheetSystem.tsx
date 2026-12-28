@@ -128,7 +128,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
       {...SLOT_HOOK.on('sheet-system')}
       {...FIRST_BAR_HOOK.on(firstBar)}
       className="relative"
-      style={{ paddingTop: row + RING_ROOM }}
+      style={{ paddingTop: row + RING_ROOM, marginTop: -RING_ROOM }}
     >
       {across ? <StickyClefMargin system={ref} /> : null}
       <ScoreView

@@ -1,23 +1,8 @@
-import {
-  pageRoom,
-  paginate,
-  PANORAMA_STAFF_SPACE,
-  PRINT_SCALE,
-  useElementSize,
-} from '@piano/ui/lib'
+import { pageRoom, PANORAMA_STAFF_SPACE, PRINT_SCALE, useElementSize } from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
+import { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper, ScoreText } from '@piano/ui/music'
+import { useMemo, useRef, useState } from 'react'
 import {
-  endTextHeight,
-  pageHeadRoom,
-  PHONE_PAGE_INSET,
-  PHONE_PAGE_MOST,
-  ScorePaper,
-  ScoreText,
-  type PrintedPage,
-} from '@piano/ui/music'
-import { Fragment, useMemo, useRef, useState } from 'react'
-import {
-  fullLayout,
   staffScale,
   usePrintedNames,
   useStaffNames,
@@ -28,7 +13,7 @@ import {
   barsOf,
   pageFormat,
 } from '@/entities/piece'
-import { laidPages, systemLead, measureWidths, notate, type StaffId } from '@piano/music/notation'
+import { systemLead, measureWidths, notate, type StaffId } from '@piano/music/notation'
 import {
   labelRow,
   scoreHeight,
@@ -51,43 +36,17 @@ import { useChosen } from '../model/use-chosen'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { lineOfBar } from '../model/next-line'
 import { EditorHead } from './EditorHead'
-import { systemGap } from '../model/system-gap'
 import { EditSheetSystem } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
 import { useSystemNames } from './use-system-names'
-import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
+import { SheetPages } from './SheetPages'
 import { widthScale } from '../model/fit-scale'
 
 const NO_STAVES: readonly StaffId[] = []
 const TOUCH_SPACE = 12
 const MOST_TOUCH_ZOOM = 3
 
-type PageItem =
-  | { readonly kind: 'title' }
-  | { readonly kind: 'end'; readonly text: string }
-  | { readonly kind: 'system'; readonly sheet: SystemSheet }
-
 const systemKey = ({ system }: SystemSheet) => `${system.section} ${system.system} ${system.start}`
-
-const itemKey = (item: PageItem) => (item.kind === 'system' ? systemKey(item.sheet) : item.kind)
-
-const JUSTIFY_FROM = 0.6
-
-const justifiedPage = (fill: number): boolean => fill >= JUSTIFY_FROM
-
-function blocksOf(page: readonly PageItem[]): PageItem[][] {
-  const blocks: PageItem[][] = []
-  let open: PageItem[] = []
-  for (const item of page) {
-    open.push(item)
-    if (item.kind === 'system') {
-      blocks.push(open)
-      open = []
-    }
-  }
-  if (open.length > 0) blocks.push(open)
-  return blocks
-}
 
 export function ScoreSheet({
   covered,
@@ -133,8 +92,6 @@ export function ScoreSheet({
   const headings = useHeadings(draft)
   const gap = staffGapOf(draft.layouts.score, chordSymbols)
   const paper = deskWidth - PHONE_PAGE_INSET
-  const page = pageFormat(draft.layouts.score)
-  const room = pageRoom(page)
   const fitted = reflowed
     ? widthScale(paper) * staffScale(draft.layouts.score)
     : PRINT_SCALE * staffScale(draft.layouts.score)
@@ -150,7 +107,8 @@ export function ScoreSheet({
     [whole, drawn, sized, chordSymbols, labels],
   )
   const lead = whole ? systemLead(whole) : 0
-  const roomAcross = (reflowed ? paper : room.width) / sized - lead
+  const roomAcross =
+    (reflowed ? paper : pageRoom(pageFormat(draft.layouts.score)).width) / sized - lead
   const sheets = useMemo(
     () =>
       sheetsOf(
@@ -171,7 +129,6 @@ export function ScoreSheet({
     (field?.kind === 'chord' ||
       layer === 'chords' ||
       sheets.some((sheet) => sheet.music.chords.length > 0))
-  const between = systemGap(draft.layouts.score)
   const caretBar = caret === null ? null : barAt(draft, caret).index
   const barsInAll = barsOf(draft).length
   const playBar = playhead ? barAt(draft, playhead.tick).index : null
@@ -230,77 +187,28 @@ export function ScoreSheet({
     )
 
   if (view === 'page') {
-    const lineHeight = (sheet: SystemSheet) =>
-      labelRow(chordRow, sized, true) + (scoreHeight(sheet.score, drawn, gap) + between) * sized
-    const items: PageItem[] = [
-      { kind: 'title' },
-      ...sheets.map((sheet) => ({ kind: 'system', sheet }) as const),
-      ...(endText ? [{ kind: 'end', text: endText } as const] : []),
-    ]
-    const heightOf = (item: PageItem) =>
-      item.kind === 'system'
-        ? lineHeight(item.sheet)
-        : item.kind === 'end'
-          ? endTextHeight(item.text, room.width) + between
-          : pageHeadRoom(sheetHeader(draft, header)) + between
-    const dealt = paginate(
-      items,
-      heightOf,
-      room.height,
-      (item) => item.kind !== 'system',
-      (item) => item.kind === 'system' && item.sheet.score.measures[0]?.frameBreak === true,
-    )
-    const laid = laidPages(dealt, draft.layouts.score?.pages)
-    const opening = laid.findIndex((page) => page.items.length > 0)
-    const facts = headerFacts(draft.title ?? '', sheetHeader(draft, header))
-    const printed = laid.map((dealtPage, at): PrintedPage => {
-      const titled = titledPage(dealtPage, at === opening)
-      const shown = dealtPage.items.filter((item) => item.kind !== 'title' || titled)
-      return {
-        number: dealtPage.number,
-        filled:
-          at < laid.length - 1 &&
-          justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room.height),
-        frames: pageFrames(dealtPage, titled, facts, [draft.styles, draft.layouts.score?.styles]),
-        blocks: blocksOf(shown).map((block) => ({
-          key: block.map(itemKey).join(' '),
-          system: block.some((item) => item.kind === 'system'),
-          content: (
-            <div className="flex flex-col" style={{ gap: between * sized }}>
-              {block.map((item) =>
-                item.kind === 'title' ? (
-                  <div
-                    key="title"
-                    className="pointer-events-none relative z-raised [&_span]:pointer-events-auto"
-                  >
-                    <EditorHead place="page" />
-                  </div>
-                ) : item.kind === 'end' ? (
-                  <Fragment key="end">{closing}</Fragment>
-                ) : (
-                  drawSystem(item.sheet)
-                ),
-              )}
-            </div>
-          ),
-        })),
-      }
-    })
     return (
       <LayerNames value={layerName}>
-        <ScorePaper
-          form="pages"
-          page={page}
-          pages={printed}
-          gap={between * sized}
-          dividers={{
-            sides: fullLayout(draft.layouts.score).systemDividers,
-            space: sized * SPACE_PX,
-            braced: drawn.length > 1,
-          }}
-          covered={covered}
-          leastZoom={leastZoom}
-        />
+        <SheetPages
+          systems={sheets}
+          keyOf={systemKey}
+          height={(sheet) =>
+            labelRow(chordRow, sized, true) + scoreHeight(sheet.score, drawn, gap) * sized
+          }
+          scale={sized}
+          braced={drawn.length > 1}
+          title={draft.title ?? ''}
+          header={sheetHeader(draft, header)}
+          layout={draft.layouts.score}
+          head={
+            <div className="pointer-events-none relative z-raised [&_span]:pointer-events-auto">
+              <EditorHead place="page" />
+            </div>
+          }
+          desk={{ covered, leastZoom }}
+        >
+          {drawSystem}
+        </SheetPages>
       </LayerNames>
     )
   }
@@ -308,9 +216,7 @@ export function ScoreSheet({
   return (
     <LayerNames value={layerName}>
       <ScorePaper form="panorama" title={meta.title} covered={covered} leastZoom={leastZoom}>
-        <div className="flex flex-col" style={{ gap: between * sized }}>
-          {sheets.map((sheet) => drawSystem(sheet))}
-        </div>
+        {sheets.map((sheet) => drawSystem(sheet))}
       </ScorePaper>
     </LayerNames>
   )

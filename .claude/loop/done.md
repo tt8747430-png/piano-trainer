@@ -938,3 +938,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [review-2-b] findings 3, 5, 13-15, 17, 18 for [B], 20, with their tests: the rest of the music parts and the score
 - [x] 2026-12-28 [review-2-words] finding 16, after both; and [A] takes over [B]'s shared drag hook
 - 2026-12-28 [page-setup] The page's size, orientation and margins are drawn in the editor, the player and in print (`pageFormat`); print also keeps the staff size.
+- 2026-12-28 [page-deal] One way to divide a score into pages (`dealPages`) for the editor, the player, the movements and print; checked equal on three songs.

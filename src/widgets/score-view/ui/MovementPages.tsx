@@ -13,12 +13,12 @@ import {
   type PracticeChoice,
 } from '@/entities/piece'
 import { measureWidths, systemLead } from '@piano/music/notation'
-import { labelRow, scoreHeight } from '@piano/ui/score'
+import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
-import { systemGap } from '../model/system-gap'
 import { useLaidOut } from './use-laid-out'
 import { SheetLabels } from './SheetLabels'
 import type { SheetViewChoice } from './PlayableScore'
+import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
@@ -50,10 +50,9 @@ export function MovementPages({
     laidOut,
   )
   const chordSymbols = view.chordSymbols && score.plain !== true
-  const page = pageFormat(format)
-  const line = pageRoom(page).width
+  const line = pageRoom(pageFormat(format)).width
   const scale = PRINT_SCALE * staffScale(format)
-  const row = labelRow(chordSymbols && performance.chords.length > 0)
+  const row = labelRow(chordSymbols && performance.chords.length > 0, scale, true)
   const systems = useMemo(
     () =>
       scoreSystems(score, performance, {
@@ -64,15 +63,17 @@ export function MovementPages({
   )
   return (
     <SheetPages
-      page={page}
       systems={systems}
+      keyOf={(each) => String(each.first)}
       height={(each) => row + scoreHeight(each.score, staves) * scale}
-      title={{ movement: name }}
-      credits={credits}
-      pages={format?.pages}
-      between={systemGap(format)}
-      styles={[format?.styles]}
-      system={(each) => (
+      scale={scale}
+      braced={staves.length > 1}
+      title={name}
+      header={credits}
+      layout={format}
+      head={<ScoreHead title={name} movement credits={credits} place="page" />}
+    >
+      {(each) => (
         <div className="relative" style={{ paddingTop: row }}>
           <ScoreView
             score={each.score}
@@ -85,6 +86,7 @@ export function MovementPages({
           >
             {(layout) => (
               <SheetLabels
+                size={labelScale(scale, true)}
                 layout={layout}
                 performance={performance}
                 headings={headings}
@@ -97,6 +99,6 @@ export function MovementPages({
           </ScoreView>
         </div>
       )}
-    />
+    </SheetPages>
   )
 }

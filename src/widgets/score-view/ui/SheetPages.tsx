@@ -1,102 +1,75 @@
-import { pageRoom, paginate, type PageFormat } from '@piano/ui/lib'
-import {
-  endTextHeight,
-  pageHeadRoom,
-  ScorePaper,
-  ScoreText,
-  SYSTEM_GAP,
-  type Dividers,
-  type PrintedPage,
-} from '@piano/ui/music'
-import type { ReactNode } from 'react'
-import type { SheetHeader } from '@/entities/piece'
-import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
-import type { ScoreSystem } from '../model/score-systems'
-import { ScoreHead } from './ScoreHead'
-import { headerFacts, pageFrames, titledPage } from '../model/page-frames'
+import type { Score } from '@piano/music/notation'
+import { ScorePaper, ScoreText } from '@piano/ui/music'
+import type { ComponentProps, ReactNode } from 'react'
+import { fullLayout, pageFormat, type LayoutFormat, type SheetHeader } from '@/entities/piece'
+import { SPACE_PX, useScoreLook } from '@piano/ui/score'
+import { dealPages } from '../model/deal-pages'
+import { systemGap } from '../model/system-gap'
 
-type PageItem =
-  | { readonly kind: 'system'; readonly system: ScoreSystem }
-  | { readonly kind: 'end'; readonly text: string }
+type OnDesk = Omit<
+  Extract<ComponentProps<typeof ScorePaper>, { readonly form: 'pages' }>,
+  'form' | 'page' | 'pages' | 'gap' | 'dividers'
+>
 
-export function SheetPages({
-  form = 'printed',
-  after,
-  page,
+export function SheetPages<System extends { readonly score: Score }>({
   systems,
+  keyOf,
   height,
+  scale,
+  braced,
   title,
-  credits,
-  pages,
-  styles = [],
-  between = SYSTEM_GAP,
-  dividers,
-  system: drawSystem,
+  header,
+  layout,
+  head,
+  desk,
+  children: drawSystem,
 }: {
-  form?: 'printed' | 'pages'
-  after?: ReactNode
-  page: PageFormat
-  systems: readonly ScoreSystem[]
-  height: (system: ScoreSystem) => number
-  title: string | { readonly movement: string }
-  credits?: SheetHeader | undefined
-  pages?: LayoutPages | undefined
-  styles?: StyleLayers | undefined
-  between?: number
-  dividers?: Dividers | undefined
-  system: (system: ScoreSystem) => ReactNode
+  systems: readonly System[]
+  keyOf: (system: System) => string
+  height: (system: System) => number
+  scale: number
+  braced: boolean
+  title: string
+  header: SheetHeader | undefined
+  layout: LayoutFormat | undefined
+  head: ReactNode
+  desk?: OnDesk | undefined
+  children: (system: System) => ReactNode
 }) {
-  const endText = credits?.endText
-  const items: readonly PageItem[] = [
-    ...systems.map((each) => ({ kind: 'system', system: each }) as const),
-    ...(endText ? [{ kind: 'end', text: endText } as const] : []),
-  ]
-  const room = pageRoom(page)
-  const dealt = paginate(
-    items,
-    (item) =>
-      (item.kind === 'system' ? height(item.system) : endTextHeight(item.text, room.width)) +
-      between,
-    room.height - pageHeadRoom(credits) - between,
-    undefined,
-    (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
-  )
-  const shown = (item: PageItem) =>
-    item.kind === 'system' ? drawSystem(item.system) : <ScoreText look="closing" text={item.text} />
-  const laid = laidPages(dealt, pages)
-  const opening = laid.findIndex((page) => page.items.length > 0)
-  const movement = typeof title !== 'string'
-  const name = movement ? title.movement : title
-  const facts = headerFacts(name, credits)
-  const printed = laid.map((dealtPage, at): PrintedPage => {
-    const titled = titledPage(dealtPage, at === opening)
-    return {
-      number: dealtPage.number,
-      filled: at < laid.length - 1,
-      frames: pageFrames(dealtPage, titled, facts, styles),
-      blocks: dealtPage.items.map((item, index) => ({
-        key: item.kind === 'system' ? String(item.system.first) : 'end',
-        system: item.kind === 'system',
-        content:
-          titled && index === 0 ? (
-            <div className="flex flex-col" style={{ gap: between }}>
-              <ScoreHead title={name} movement={movement} credits={credits} place="page" />
-              {shown(item)}
-            </div>
-          ) : (
-            shown(item)
-          ),
-      })),
-    }
-  })
-  return (
-    <ScorePaper
-      form={form}
-      page={page}
-      pages={printed}
-      gap={between}
-      dividers={dividers}
-      after={after}
-    />
+  const page = pageFormat(layout)
+  const gap = systemGap(layout) * scale
+  const pages = dealPages({
+    systems,
+    heightOf: height,
+    title,
+    header,
+    page,
+    gap,
+    pages: layout?.pages,
+    styles: useScoreLook().text,
+  }).map((dealt) => ({
+    ...dealt,
+    blocks: dealt.blocks.map(({ titled, system, end }) => ({
+      key: system ? keyOf(system) : 'end',
+      system: system !== undefined,
+      content: (
+        <div className="flex flex-col" style={{ gap }}>
+          {titled ? head : null}
+          {system ? drawSystem(system) : null}
+          {end === undefined ? null : <ScoreText look="closing" text={end} />}
+        </div>
+      ),
+    })),
+  }))
+  const sheets = {
+    page,
+    pages,
+    gap,
+    dividers: { sides: fullLayout(layout).systemDividers, space: scale * SPACE_PX, braced },
+  }
+  return desk ? (
+    <ScorePaper form="pages" {...sheets} {...desk} />
+  ) : (
+    <ScorePaper form="printed" {...sheets} />
   )
 }

@@ -13,6 +13,7 @@ export const SheetSystem = memo(function SheetLine({
   at,
   draw,
   labels,
+  labelSize,
   height,
   scale,
   fill,
@@ -22,6 +23,7 @@ export const SheetSystem = memo(function SheetLine({
   at: PlayheadAt | undefined
   draw: 'near' | 'now'
   labels: number
+  labelSize: number
   height: number
   scale: number
   fill: number | undefined
@@ -59,7 +61,7 @@ export const SheetSystem = memo(function SheetLine({
           <SheetOverlay
             layout={layout}
             firstBar={system.first}
-            labelSize={1}
+            labelSize={labelSize}
             playingBar={at && performance.beatGroups[at.current]?.bar}
           />
         )}

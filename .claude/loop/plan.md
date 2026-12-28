@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [page-deal]
-- Reached: page setup fixed and pushed; review 5 running; next one way to deal pages
+- Reached: review 5 read, its 21 fixes with an agent; page-deal in work (model/deal-pages.ts, SheetPages)
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (90%)
+- Steps: Remove useless parts and leftovers (84%); Make one score and one written music (97%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (85%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (92%)
 
 ## The owner's asks, verbatim (open)
 
@@ -170,7 +170,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [review-5] The 21 findings of `.claude/loop/review-5.md` (with an agent).
-- [page-deal] The editor and the printed page divide a score into pages differently (Arabesque, A4 landscape: 4 systems on page 2 in the editor, 3 in print), and the editor's estimate can overflow (816 px in a 794 px page). `ScoreSheet` and `SheetPages` each deal pages: one way to deal, with the title's room only on the page that has it and heights that match what is drawn.
 - [ ] [e-look] Not looked at after E: course and level editors, admin groups, LessonRow, EntryMode's popover, language picker, chord dialog
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release

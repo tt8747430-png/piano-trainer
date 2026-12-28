@@ -9,15 +9,14 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { fullLayout, staffScale, staffGapOf, pageFormat } from '@/entities/piece'
+import { staffScale, staffGapOf, pageFormat } from '@/entities/piece'
 import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
-import { labelRow, scoreHeight, SPACE_PX } from '@piano/ui/score'
+import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { SheetSystem } from './SheetSystem'
 import { ScoreHead } from './ScoreHead'
-import { systemGap } from '../model/system-gap'
 import { SheetPages } from './SheetPages'
 
 function useSystems({
@@ -74,7 +73,7 @@ export function SheetSystems({
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const pages = view === 'page'
   const reflowed = view === 'reflow'
-  const labels = labelRow(chordSymbols && performance.chords.length > 0)
+  const labels = labelRow(chordSymbols && performance.chords.length > 0, 1, pages)
   const gap = staffGapOf(layout, chordSymbols)
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
@@ -90,8 +89,7 @@ export function SheetSystems({
             most: across,
           })
         : across
-  const page = pageFormat(layout)
-  const inner = reflowed ? seen : pages ? pageRoom(page).width : width
+  const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
   const most = reflowed ? PHONE_PAGE_MOST : undefined
   const systems = useSystems({
@@ -120,6 +118,7 @@ export function SheetSystems({
         at={here ? at : undefined}
         draw={soon ? 'now' : 'near'}
         labels={labels}
+        labelSize={labelScale(1, pages)}
         height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
         fill={inner > 0 ? inner : undefined}
@@ -152,22 +151,18 @@ export function SheetSystems({
 
   return (
     <SheetPages
-      page={page}
-      form="pages"
       systems={systems}
+      keyOf={(each) => String(each.first)}
       height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
+      scale={scale}
+      braced={staves.length > 1}
       title={title}
-      credits={credits}
-      pages={layout?.pages}
-      between={systemGap(layout)}
-      dividers={{
-        sides: fullLayout(layout).systemDividers,
-        space: scale * SPACE_PX,
-        braced: staves.length > 1,
-      }}
-      styles={[layout?.styles]}
-      system={(each) => drawSystem(each, systems.indexOf(each))}
-      after={after}
-    />
+      header={credits}
+      layout={layout}
+      head={<ScoreHead title={title} credits={credits} place="page" />}
+      desk={{ after }}
+    >
+      {(each) => drawSystem(each, systems.indexOf(each))}
+    </SheetPages>
   )
 }
