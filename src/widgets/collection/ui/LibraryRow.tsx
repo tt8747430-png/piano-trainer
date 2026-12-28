@@ -49,11 +49,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
         controls={
           <>
             {favourite ? (
-              <FavouriteButton
-                on={item.favourite}
-                label={favourite.label}
-                onToggle={() => favourite.onSelect()}
-              />
+              <FavouriteButton on={item.favourite} onToggle={() => favourite.onSelect()} />
             ) : null}
             <ActionMenu
               label={t('library.moreOf', { name: item.name })}

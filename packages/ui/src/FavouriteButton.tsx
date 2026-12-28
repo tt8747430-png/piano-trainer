@@ -3,27 +3,17 @@ import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
 import { ButtonPlaceContext } from './button-place'
-import { cn } from './lib/cn'
 
-export function FavouriteButton({
-  on,
-  onToggle,
-  label,
-}: {
-  on: boolean
-  onToggle: () => void
-  label?: string
-}) {
+export function FavouriteButton({ on, onToggle }: { on: boolean; onToggle: () => void }) {
   const { t } = useTranslation('common')
   const inRow = use(ButtonPlaceContext) === 'row'
+  const resting = inRow ? 'text-input hover:text-heart' : ''
   return (
     <Button
-      label={label ?? t(on ? 'library.unfavourite' : 'library.favourite')}
+      label={t(on ? 'library.unfavourite' : 'library.favourite')}
       icon={Heart}
-      pressed={on}
-      pressedTone="red"
       onClick={onToggle}
-      className={cn(inRow && !on && 'text-input hover:text-heart')}
+      className={on ? 'text-heart hover:text-heart [&_svg]:fill-current' : resting}
     />
   )
 }

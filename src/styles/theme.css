@@ -475,11 +475,15 @@
 }
 @utility reacts-with-main {
   @apply reacts-surface;
-  &:has(> [data-slot='row-main']:hover) {
-    @apply reacts-hover;
+  @variant hover {
+    &:has(> [data-slot='row-main']:hover:not(:disabled, [data-disabled], [aria-disabled='true'])) {
+      @apply reacts-hover;
+      transition-duration: 0s;
+    }
   }
-  &:has(> [data-slot='row-main']:active) {
+  &:has(> [data-slot='row-main']:active:not(:disabled, [data-disabled], [aria-disabled='true'])) {
     @apply reacts-press;
+    transition-duration: 0s;
   }
 }
 @utility reacts-not {
@@ -884,7 +888,7 @@
     grid-area: sheet;
     align-self: end;
     justify-self: center;
-    z-index: 30;
+    z-index: var(--z-index-dock);
     margin-bottom: 0.5rem;
   }
   & > [data-area='transport'] {
@@ -909,7 +913,7 @@
     --float-room: 4rem;
     & > [data-area='status'] {
       grid-area: sheet;
-      z-index: 26;
+      z-index: var(--z-index-bar);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -936,7 +940,7 @@
 }
 @utility score-bar {
   position: relative;
-  z-index: 25;
+  z-index: var(--z-index-bar);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: 'lead actions';
@@ -964,13 +968,6 @@
     column-gap: --spacing(1);
     & > [data-area='actions'] {
       gap: 0;
-    }
-    & > [data-area] > [data-slot='button'][class~='size-11'] {
-      min-width: 2.5rem;
-      width: 2.5rem;
-    }
-    & > [data-area='lead'] > [data-slot='button']:not([class~='size-11']) {
-      padding-inline: --spacing(2.5);
     }
   }
   @variant md {

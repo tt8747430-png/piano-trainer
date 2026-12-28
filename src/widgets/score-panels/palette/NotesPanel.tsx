@@ -61,8 +61,8 @@ function Keys({
         className={cn(
           'grid-cols-4',
           tall
-            ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl'
-            : '[&_button]:h-11',
+            ? 'auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl'
+            : 'auto-rows-[--spacing(11)]',
         )}
       >
         {children}

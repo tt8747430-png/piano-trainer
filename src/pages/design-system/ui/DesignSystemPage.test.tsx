@@ -98,8 +98,7 @@ it('keeps a switch and the component it drives in step', async () => {
   })
   await expect.element(pressed).toBeChecked()
   await pressed.click()
-  await expect.element(stage.getByRole('button')).toHaveAttribute('aria-pressed', 'false')
-  await stage.getByRole('button').click()
+  await stage.getByRole('button', { name: 'Add to Favourites' }).click()
   await expect.element(pressed).toBeChecked()
 })
 

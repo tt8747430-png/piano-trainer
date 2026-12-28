@@ -38,11 +38,7 @@ function ItemControls({ item }: { item: LibraryItem }) {
     <>
       {item.trailing}
       {favourite ? (
-        <FavouriteButton
-          on={item.favourite}
-          label={favourite.label}
-          onToggle={() => favourite.onSelect()}
-        />
+        <FavouriteButton on={item.favourite} onToggle={() => favourite.onSelect()} />
       ) : null}
       <ActionMenu label={t('library.moreOf', { name: item.name })} actions={item.actions} />
     </>
