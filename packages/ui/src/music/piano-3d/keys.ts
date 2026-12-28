@@ -1,4 +1,5 @@
-import { isBlackKey, midi, pitchClass, type Midi } from '@piano/music'
+import { pitchClass, type Midi } from '@piano/music'
+import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import type { FingerName } from './fingers'
 
 export const KEY = {
@@ -39,9 +40,11 @@ interface Spot {
   readonly z: number
 }
 
-const EVERY_KEY: readonly Midi[] = Array.from({ length: 88 }, (_, i) => midi(21 + i))
-const BLACK_KEYS = EVERY_KEY.filter((key) => isBlackKey(key))
-const WHITE_KEYS = EVERY_KEY.filter((key) => !isBlackKey(key))
+const keysOf = (black: boolean): readonly Midi[] =>
+  PIANO_LAYOUT.keys.filter((key) => key.black === black).map((key) => key.midi)
+export const EVERY_KEY: readonly Midi[] = PIANO_LAYOUT.keys.map((key) => key.midi)
+export const BLACK_KEYS = keysOf(true)
+export const WHITE_KEYS = keysOf(false)
 
 function crossing(eye: Spot, look: Spot, height: number): { x: number; z: number } | null {
   const far = (height - eye.y) / look.y

@@ -90,14 +90,14 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
     question.mode === 'interval-card'
   ) {
     return new Map<Midi, KeyMark>([
-      [question.low, { tone: 'tonic', label: question.lowNote }],
-      [question.high, { tone: 'scale', label: question.highNote }],
+      [question.low, { tone: 'tonic', note: question.lowNote }],
+      [question.high, { tone: 'scale', note: question.highNote }],
     ])
   }
   const keys = placed(question)
   if (keys.length === 0) return playedMarks(question)
   return new Map(
-    keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), label: key.tone.note }]),
+    keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), note: key.tone.note }]),
   )
 }
 
@@ -226,8 +226,8 @@ function oneKey(
   given: KeyMarks,
 ): CheckedKeys {
   const mark: KeyMark = selected.includes(wanted)
-    ? { tone: 'scale', label: '✓', note: wantedNote }
-    : { tone: 'scale', label: wantedNote, state: 'missing' }
+    ? { tone: 'scale', text: '✓', note: wantedNote }
+    : { tone: 'scale', note: wantedNote, state: 'missing' }
   return {
     marks: new Map([...given, [wanted, mark]]),
     wrong: new Set(selected.filter((key) => key !== wanted)),
@@ -242,7 +242,7 @@ export function answerKeys(question: Question, selected: readonly Midi[]): Check
       selected,
       question.high,
       question.highNote,
-      new Map([[question.low, { tone: 'tonic', label: question.lowNote }]]),
+      new Map([[question.low, { tone: 'tonic', note: question.lowNote }]]),
     )
   const keys = placed(question)
   if (question.mode === 'key-degrees') return degreeKeys(keys, selected)

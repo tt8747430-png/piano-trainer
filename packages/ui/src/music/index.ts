@@ -15,7 +15,7 @@ export { optionPicture } from './option-picture'
 export { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from './verdict-shape'
 export { usePlayKey } from './use-play-key'
 export {
-  NO_KEYS,
+  NONE_SHOWN,
   PianoKeyboard,
   nameMark,
   scaleFace,

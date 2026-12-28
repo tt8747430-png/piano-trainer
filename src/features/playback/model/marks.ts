@@ -1,6 +1,6 @@
 import {
   nameMark,
-  NO_KEYS,
+  NONE_SHOWN,
   scaleFace,
   toneMark,
   type KeyMark,
@@ -27,7 +27,7 @@ import type { RowChord } from './chord-row'
 
 export function notesShown({ notes }: TimedMusic): ShownKeys {
   const marks = new Map<Midi, KeyMark>()
-  for (const { midi, spelled } of notes) marks.set(midi, { tone: 'scale', label: spelled })
+  for (const { midi, spelled } of notes) marks.set(midi, { tone: 'scale', note: spelled })
   return { keys: [...marks.keys()].sort((a, b) => a - b), marks }
 }
 
@@ -62,7 +62,7 @@ export const scaleShown = (
         key.midi,
         {
           tone: scaleFace(key.tone.role),
-          label: key.tone.note,
+          note: key.tone.note,
           ...(fingering && number ? { finger: { hand: fingering.hand, number } } : {}),
         },
       ]
@@ -76,7 +76,7 @@ export function voicedShown(chord: Chord, keys: readonly Midi[]): ShownKeys {
   for (const key of keys) {
     const tone = tones.find((each) => each.pitchClass === pitchClass(key))
     if (tone) marks.set(key, nameMark(tone))
-    else if (chord.bass) marks.set(key, { tone: 'scale', label: chord.bass })
+    else if (chord.bass) marks.set(key, { tone: 'scale', note: chord.bass })
   }
   return { keys, marks: withFingers(marks) }
 }
@@ -92,7 +92,7 @@ export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
 
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {
   const first = chords[0]
-  if (!first) return NO_KEYS
+  if (!first) return NONE_SHOWN
   return voicedShown(
     first.chord,
     voiceLead(

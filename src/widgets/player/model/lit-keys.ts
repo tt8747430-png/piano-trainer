@@ -1,4 +1,4 @@
-import { NO_KEYS, type KeyMark, type ShownKeys } from '@piano/ui/music'
+import { NONE_SHOWN, type KeyMark, type ShownKeys } from '@piano/ui/music'
 import { withFingers } from '@/features/playback'
 import {
   midi,
@@ -23,7 +23,7 @@ const inOctave = (note: SpelledNote, from: number): Midi =>
   midi(from + ((((pitchClassOf(note) - from) % 12) + 12) % 12))
 
 export function litKeys(chord: Chord | undefined): ShownKeys {
-  if (!chord) return NO_KEYS
+  if (!chord) return NONE_SHOWN
   const name = printedChord(chord)
   const known = SHOWN.get(name)
   if (known) return known
@@ -37,8 +37,8 @@ const SHOWN = new Map<string, ShownKeys>()
 function keysOf(chord: Chord): ShownKeys {
   const bass = chord.bass ?? chord.root
   const low = inOctave(bass, LEFT_FROM)
-  const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', label: bass }]])
+  const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', note: bass }]])
   for (const { note } of spellChord(chord.root, chord.quality))
-    marks.set(inOctave(note, low + 1), { tone: 'rh', label: note })
+    marks.set(inOctave(note, low + 1), { tone: 'rh', note: note })
   return { keys: [...marks.keys()].sort((x, y) => x - y), marks: withFingers(marks) }
 }

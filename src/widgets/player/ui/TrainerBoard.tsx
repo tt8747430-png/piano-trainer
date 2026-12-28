@@ -145,7 +145,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     : checked
       ? checked.marks
       : question.mode === 'build-interval'
-        ? new Map([[question.low, { tone: 'tonic', label: question.lowNote }]])
+        ? new Map([[question.low, { tone: 'tonic', note: question.lowNote }]])
         : !result && !hides(question, 'keys') && (card || isChoice(question))
           ? playedMarks(question)
           : undefined

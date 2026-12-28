@@ -19,29 +19,29 @@ const NOTES = written(PERFORMANCE.notes, 'performance.notes')
 const TICK = written(() => 0, 'cursor.tick')
 const RANGE = { from: midi(60), to: midi(83) }
 const CHORD_TONES = new Map<Midi, KeyMark>([
-  [midi(48), { tone: 'root', label: note('C'), finger: { hand: 'lh', number: 5 } }],
-  [midi(55), { tone: '5th', label: note('G'), finger: { hand: 'lh', number: 1 } }],
-  [midi(64), { tone: '3rd', label: note('E'), finger: { hand: 'rh', number: 1 } }],
-  [midi(67), { tone: '5th', label: note('G'), finger: { hand: 'rh', number: 2 } }],
-  [midi(71), { tone: '7th', label: note('B'), finger: { hand: 'rh', number: 4 } }],
+  [midi(48), { tone: 'root', note: note('C'), finger: { hand: 'lh', number: 5 } }],
+  [midi(55), { tone: '5th', note: note('G'), finger: { hand: 'lh', number: 1 } }],
+  [midi(64), { tone: '3rd', note: note('E'), finger: { hand: 'rh', number: 1 } }],
+  [midi(67), { tone: '5th', note: note('G'), finger: { hand: 'rh', number: 2 } }],
+  [midi(71), { tone: '7th', note: note('B'), finger: { hand: 'rh', number: 4 } }],
 ])
 const FIRST_BEAT = new Map<Midi, KeyMark>([
-  [midi(48), { tone: 'lh', label: note('C'), finger: { hand: 'lh', number: 5 } }],
-  [midi(76), { tone: 'rh', label: note('E'), finger: { hand: 'rh', number: 3 } }],
+  [midi(48), { tone: 'lh', note: note('C'), finger: { hand: 'lh', number: 5 } }],
+  [midi(76), { tone: 'rh', note: note('E'), finger: { hand: 'rh', number: 3 } }],
 ])
 const CHORD_RANGE = { from: midi(48), to: midi(83) }
 const TWO_HANDS = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'lh', label: note('C') }],
-  [midi(64), { tone: 'lh', label: note('E') }],
-  [midi(67), { tone: 'lh', label: note('G') }],
-  [midi(72), { tone: 'rh', label: note('C') }],
-  [midi(76), { tone: 'rh', label: note('E') }],
-  [midi(79), { tone: 'staff', label: note('G') }],
+  [midi(60), { tone: 'lh', note: note('C') }],
+  [midi(64), { tone: 'lh', note: note('E') }],
+  [midi(67), { tone: 'lh', note: note('G') }],
+  [midi(72), { tone: 'rh', note: note('C') }],
+  [midi(76), { tone: 'rh', note: note('E') }],
+  [midi(79), { tone: 'staff', note: note('G') }],
 ])
 const ANSWER = new Map<Midi, KeyMark>([
-  [midi(60), { tone: 'tonic', label: note('C') }],
-  [midi(64), { tone: 'scale', label: note('E') }],
-  [midi(67), { tone: 'scale', label: note('G'), state: 'missing' }],
+  [midi(60), { tone: 'tonic', note: note('C') }],
+  [midi(64), { tone: 'scale', note: note('E') }],
+  [midi(67), { tone: 'scale', note: note('G'), state: 'missing' }],
 ])
 const WRONG_KEYS = new Set([midi(66)])
 const CHOSEN = new Set([midi(60), midi(64)])

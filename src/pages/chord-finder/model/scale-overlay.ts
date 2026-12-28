@@ -18,7 +18,7 @@ export function scaleOverlay(key: Key): Map<Midi, KeyMark> {
     if (found)
       marks.set(midi(each), {
         tone: found.at === 0 ? 'tonic' : 'scale',
-        label: found.tone.note,
+        note: found.tone.note,
       })
   }
   return marks

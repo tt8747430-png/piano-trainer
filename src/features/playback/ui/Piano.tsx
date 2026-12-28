@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { useSettingsStoreApi } from '@/entities/settings'
 import { useSoundingKeys } from '@/shared/lib/services'
 import {
   isBlackKey,
@@ -14,8 +14,9 @@ import {
 } from '@piano/music'
 import { ScreenFooter } from '@piano/ui'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { draws3D, PianoKeyboard, type KeyMarks, type PlayedMusic } from '@piano/ui/music'
+import { PianoKeyboard, type KeyMarks, type PlayedMusic } from '@piano/ui/music'
 import { setKeyboard } from '../set-keyboard'
+import { useDrawnPiano } from '../model/use-drawn-piano'
 import { useFoldKeys } from '../model/use-fold-keys'
 import { useLiveKeys, type LiveKeysOptions } from '../model/use-live-keys'
 
@@ -81,31 +82,35 @@ function Keys({
   height,
   heard: hears = 'sounding',
   asChosen = false,
-  narrow,
+  narrow = false,
 }: KeysProps) {
   const store = useSettingsStoreApi()
-  const chosen = useSettings(selectKeyboard)
+  const chosen = useDrawnPiano()
   const heard = useSoundingKeys(hears)
-  const view = asChosen && draws3D() ? chosen.view : '2d'
+  const view = asChosen ? chosen.view : '2d'
   const asked = useMemo(() => rangeOf(keys ?? askedKeys(marks)), [keys, marks])
   const live = useLiveKeys({
     sounding: sounding ?? (music && view === '3d' ? NOTHING : heard),
     onKeyPress,
     typing,
-    inView: asked,
+    shows: asked,
   })
   const { namedKeys } = chosen
   return (
     <PianoKeyboard
-      view={view}
-      onView={(next) => setKeyboard(store, { view: next })}
+      view={
+        view === '3d'
+          ? {
+              kind: '3d',
+              angle: chosen.angle,
+              music,
+              onFlat: () => setKeyboard(store, { view: '2d' }),
+            }
+          : { kind: '2d', shows: live.shows, narrow }
+      }
       hands={asChosen && chosen.hands}
-      angle={chosen.angle}
       namedKeys={namesKeys || namedKeys === 'none' ? namedKeys : 'c'}
-      music={music}
-      range={range}
-      inView={live.inView}
-      narrow={narrow}
+      fits={range}
       marks={marks}
       selected={selected}
       wrong={wrong}
@@ -149,10 +154,9 @@ function useKeptInView({ keys, marks, selected }: PlacedPiano) {
 
 function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
   const { folded } = useFoldKeys(piano.onKeyPress ? 'playing' : 'reading')
-  const { view } = useSettings(selectKeyboard)
+  const { view } = useDrawnPiano()
   const { all, asked } = useKeptInView(piano)
   const shown = useShownRange(range, all)
-  const drawn = draws3D() ? view : '2d'
   if (folded) return null
   return (
     <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-page-toolbar', className)}>
@@ -162,11 +166,11 @@ function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
         heard="struck"
         keys={asked}
         range={
-          drawn === '2d' && isFixed(range)
+          view === '2d' && isFixed(range)
             ? keyboardRange([range.from, range.to], MIDDLE_OCTAVES)
             : shown.range
         }
-        height={height ?? HEIGHT[drawn][shown.size]}
+        height={height ?? HEIGHT[view][shown.size]}
       />
     </div>
   )

@@ -1,4 +1,4 @@
-import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
+import { NONE_SHOWN, type ShownKeys } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo, Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -81,7 +81,7 @@ export function VoicingsExample({
   const music = useMemo(() => voicingsMusic(voicings, musicKey), [voicings, musicKey])
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
     const voicing = voicings[place]
-    if (!voicing) return NO_KEYS
+    if (!voicing) return NONE_SHOWN
     return satb
       ? satbShown(parseChordSymbol(voicing.symbol), keys[place] ?? [], before)
       : voicingShown(voicing, musicKey)

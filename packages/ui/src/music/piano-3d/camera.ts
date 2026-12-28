@@ -1,5 +1,5 @@
 import type { CameraAngle } from '../../lib/keyboard-choices'
-import { PIANO, type KeyRange } from '@piano/music'
+import { PIANO, type KeyRange, type Midi } from '@piano/music'
 import { KEY, keyX } from './keys'
 
 export const PITCH: Readonly<Record<CameraAngle, number>> = {
@@ -15,6 +15,7 @@ export const VIEW = {
   leastKey: 14,
   hand: 3 * KEY.width,
   margin: KEY.width,
+  beside: 2 * KEY.width,
 } as const
 
 interface ViewSize {
@@ -26,6 +27,7 @@ export interface Framing {
   readonly x: number
   readonly y: number
   readonly z: number
+  readonly across: number
   readonly follow: { readonly from: number; readonly to: number } | null
 }
 
@@ -81,11 +83,17 @@ export function frame(size: ViewSize, range: KeyRange, apart: number, angle: Cam
       from: span.to - VIEW.margin - shown / 2,
       to: span.from + VIEW.margin + shown / 2,
     }
-    return { x: onTheKeys(middle, top, needed), y, z: zAt(y), follow: null }
+    return { x: onTheKeys(middle, top, needed), y, z: zAt(y), across: shown, follow: null }
   }
   const from = span.from + shown / 2
   const to = span.to - shown / 2
-  return { x: Math.min(to, Math.max(from, middle)), y, z: zAt(y), follow: { from, to } }
+  return {
+    x: Math.min(to, Math.max(from, middle)),
+    y,
+    z: zAt(y),
+    across: shown,
+    follow: { from, to },
+  }
 }
 
 const NAMES_ROOM = 34
@@ -126,3 +134,8 @@ export function keysHeight(
 
 export const followed = (framing: Framing, x: number): number =>
   framing.follow ? Math.min(framing.follow.to, Math.max(framing.follow.from, x)) : framing.x
+
+export function inSight(framing: Framing, x: number, key: Midi): number {
+  const reach = Math.max(0, framing.across / 2 - VIEW.beside)
+  return Math.min(keyX(key) + reach, Math.max(keyX(key) - reach, x))
+}

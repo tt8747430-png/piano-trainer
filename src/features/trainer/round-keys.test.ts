@@ -38,7 +38,7 @@ const G_MAJOR: Question = {
 
 it('names the notes a chord still lacked, apart from the ones that were played', () => {
   const { marks, wrong } = answerKeys(G_MAJOR, [midi(67), midi(72)])
-  expect(marks.get(midi(67))).toEqual({ tone: 'root', label: '1', note: note('G') })
+  expect(marks.get(midi(67))).toEqual({ tone: 'root', text: '1', note: note('G') })
   expect(
     [...marks.values()].filter((mark) => mark.state === 'missing').map((mark) => mark.note),
   ).toEqual([note('B'), note('D')])
@@ -58,8 +58,8 @@ it('keeps the starting note of an interval and names the note above it that was 
     },
     [midi(61)],
   )
-  expect(marks.get(midi(68))).toEqual({ tone: 'tonic', label: note('A', -1) })
-  expect(marks.get(midi(72))).toEqual({ tone: 'scale', label: note('C'), state: 'missing' })
+  expect(marks.get(midi(68))).toEqual({ tone: 'tonic', note: note('A', -1) })
+  expect(marks.get(midi(72))).toEqual({ tone: 'scale', note: note('C'), state: 'missing' })
   expect([...wrong]).toEqual([midi(61)])
 })
 

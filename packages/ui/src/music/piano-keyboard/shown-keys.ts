@@ -6,6 +6,6 @@ export interface ShownKeys {
   readonly marks: KeyMarks
 }
 
-export const NO_KEYS: ShownKeys = { keys: [], marks: new Map() }
+export const NONE_SHOWN: ShownKeys = { keys: [], marks: new Map() }
 
 export const unmarked = (keys: readonly Midi[]): ShownKeys => ({ keys, marks: new Map() })

@@ -21,15 +21,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { DARK_SCHEME, REDUCED_MOTION } from '../../lib/use-media-query'
 import type { CameraAngle } from '../../lib/keyboard-choices'
-import { keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
+import { isRinged, keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
 import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import { KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
-import { followed, frame, PITCH, VIEW, type Framing } from './camera'
+import { followed, frame, inSight, PITCH, VIEW, type Framing } from './camera'
 import { KEY, keyUnder, keyX } from './keys'
 import {
-  choreograph,
   handPose,
-  handsApart,
   pressHeld,
   standingPose,
   standsApart,
@@ -51,10 +49,12 @@ import { THEME_ATTRIBUTE } from '@piano/tokens'
 
 export interface StageInput {
   readonly states: KeyStates
-  readonly range: KeyRange
+  readonly fits: KeyRange
+  readonly focused: Midi | null
   readonly angle: CameraAngle
   readonly hands: boolean
   readonly music: PlayedMusic | undefined
+  readonly choreography: Choreography | null
   readonly names: ReadonlyMap<Midi, string>
 }
 
@@ -202,6 +202,7 @@ export function createStage(
   input: StageInput,
   events: {
     readonly onFailed: () => void
+    readonly onHandsFailed: (error: unknown) => void
     readonly onDrawn?: (place: KeyPlace) => void
   },
 ): Stage {
@@ -242,11 +243,10 @@ export function createStage(
 
   let now = input
   let size = { width: 1, height: 1 }
-  let part: Choreography | null = now.music ? choreograph(now.music.notes) : null
   let stands = standsIn(now.states)
-  const apartNow = () => (!now.hands ? 0 : part ? handsApart(part) : standsApart(stands))
+  const apartNow = () => (!now.hands ? 0 : (now.choreography?.apart ?? standsApart(stands)))
   let apart = apartNow()
-  let framing: Framing = frame(size, now.range, apart, now.angle)
+  let framing: Framing = frame(size, now.fits, apart, now.angle)
   let cameraX = framing.x
   let tilt = PITCH[input.angle]
   let cameraY = framing.y
@@ -259,7 +259,7 @@ export function createStage(
   let last = 0
   let disposed = false
   let level = handsLevel()
-  let handsAsked = false
+  let handFiles: 'wanted' | 'asked' | 'failed' = 'wanted'
   const watch = slowFrames()
 
   const aim = () => {
@@ -278,10 +278,11 @@ export function createStage(
   const eased = (dt: number, tau: number) => (still.matches ? 1 : 1 - Math.exp(-dt / tau))
 
   const poseOf = (side: Hand, down: ReadonlySet<Midi>): HandPose | null => {
-    const played = part?.[side]
+    const { choreography } = now
+    const played = choreography?.[side]
     if (played && now.music)
       return pressHeld(handPose(played, now.music.tick(), now.music.perSecond), down)
-    const stand = part ? undefined : stands[side]
+    const stand = choreography ? undefined : stands[side]
     return stand ? standingPose(side, stand, down) : null
   }
 
@@ -367,8 +368,7 @@ export function createStage(
       if (press !== target) moving = true
       const fill = keyFill(key, states)
       const plain = fill === 'white' || fill === 'black'
-      const state = states.marks?.get(key)?.state
-      const ringed = state === 'missing' || state === 'pedal'
+      const ringed = isRinged({ state: states.marks?.get(key)?.state })
       const own = paints.rest.get(fill) ?? paints.piano.white
       const rest = ringed ? own.clone().lerp(paints.ring, RING_TINT) : own
       const pressed = by && plain ? paints.hand[by.side] : (paints.down.get(fill) ?? rest)
@@ -392,7 +392,8 @@ export function createStage(
       centres.push(...[...(states.marks?.keys() ?? []), ...down].map((key) => keyX(key)))
     const middle =
       centres.length === 0 ? framing.x : centres.reduce((sum, x) => sum + x, 0) / centres.length
-    const toX = followed(framing, middle)
+    const wanted = followed(framing, middle)
+    const toX = now.focused === null ? wanted : inSight(framing, wanted, now.focused)
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))
     const toTilt = PITCH[now.angle]
     const kTilt = eased(dt, EASE.tilt)
@@ -462,9 +463,23 @@ export function createStage(
 
   let skin: Promise<SkinMaps> | null = null
   const loadHands = async (at: HandsLevel) => {
-    skin ??= loadSkin()
+    skin ??= loadSkin().catch((error: unknown) => {
+      skin = null
+      throw error
+    })
     const maps = await skin
-    return Promise.all([loadHand('rh', at, maps), loadHand('lh', at, maps)])
+    const loading = SIDES.map((side) => loadHand(side, at, maps))
+    try {
+      return await Promise.all(loading)
+    } catch (error) {
+      for (const hand of await Promise.allSettled(loading))
+        if (hand.status === 'fulfilled') release(hand.value)
+      throw error
+    }
+  }
+  const handsFailed = (error: unknown) => {
+    handFiles = 'failed'
+    if (!disposed) events.onHandsFailed(error)
   }
   const show = (drawn: readonly DrawnHand[]) => {
     for (const hand of drawn) {
@@ -487,14 +502,13 @@ export function createStage(
   }
   function lighten() {
     level = 'light'
-    loadHands('light').then(show, () => undefined)
+    loadHands('light').then(show, handsFailed)
   }
   const needHands = () => {
-    if (handsAsked || !now.hands || !(part ?? stands.rh ?? stands.lh)) return
-    handsAsked = true
-    loadHands(level).then(show, () => {
-      if (!disposed) events.onFailed()
-    })
+    if (handFiles !== 'wanted' || !now.hands || !(now.choreography ?? stands.rh ?? stands.lh))
+      return
+    handFiles = 'asked'
+    loadHands(level).then(show, handsFailed)
   }
   needHands()
 
@@ -502,10 +516,7 @@ export function createStage(
     update: (next) => {
       const before = now
       now = next
-      const notesChanged = next.music?.notes !== before.music?.notes
-      if (notesChanged) {
-        part = next.music ? choreograph(next.music.notes) : null
-      }
+      const notesChanged = next.choreography !== before.choreography
       if (next.states !== before.states) stands = standsIn(next.states, stands)
       const wasApart = apart
       if (notesChanged || next.states !== before.states || next.hands !== before.hands)
@@ -513,11 +524,12 @@ export function createStage(
       if (next.names !== before.names) printNames()
       if (
         apart !== wasApart ||
-        next.range.from !== before.range.from ||
-        next.range.to !== before.range.to ||
+        next.fits.from !== before.fits.from ||
+        next.fits.to !== before.fits.to ||
         next.angle !== before.angle
       )
-        framing = frame(size, next.range, apart, next.angle)
+        framing = frame(size, next.fits, apart, next.angle)
+      if (next.hands && !before.hands && handFiles === 'failed') handFiles = 'wanted'
       needHands()
       wake()
     },
@@ -531,7 +543,7 @@ export function createStage(
       renderer.setSize(size.width, size.height, false)
       camera.aspect = size.width / size.height
       camera.updateProjectionMatrix()
-      framing = frame(size, now.range, apart, now.angle)
+      framing = frame(size, now.fits, apart, now.angle)
       cameraY = framing.y
       cameraZ = framing.z
       wake()

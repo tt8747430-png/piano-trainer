@@ -11,6 +11,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { type KeyRange, midi } from '@piano/music'
 import '@/styles/index.css'
+import type { KeyMarks } from './key-look'
 import { PianoKeyboard } from './PianoKeyboard'
 
 await allLocalesReady()
@@ -18,9 +19,16 @@ await allLocalesReady()
 const TWO_OCTAVES: KeyRange = { from: midi(48), to: midi(72) }
 const TRIAD: KeyRange = { from: midi(65), to: midi(72) }
 
-const keyboard = (width: number, inView?: KeyRange) => (
+const keyboard = (width: number, shows?: KeyRange, marks?: KeyMarks) => (
   <div style={{ width }}>
-    <PianoKeyboard range={TWO_OCTAVES} inView={inView} onKeyPress={() => undefined} />
+    <PianoKeyboard
+      view={{ kind: '2d', shows, narrow: false }}
+      fits={TWO_OCTAVES}
+      hands={false}
+      namedKeys="c"
+      marks={marks}
+      onKeyPress={() => undefined}
+    />
   </div>
 )
 
@@ -55,13 +63,13 @@ describe('the keys on the next page', () => {
     const low: KeyRange = { from: midi(48), to: midi(55) }
     const root = createRootRoute()
     const pages = [
-      { path: '/low', inView: low },
-      { path: '/high', inView: TRIAD },
-    ].map(({ path, inView }) =>
+      { path: '/low', shows: low },
+      { path: '/high', shows: TRIAD },
+    ].map(({ path, shows: asked }) =>
       createRoute({
         getParentRoute: () => root,
         path,
-        component: () => <div key={path}>{keyboard(300, inView)}</div>,
+        component: () => <div key={path}>{keyboard(300, asked)}</div>,
       }),
     )
     const router = createRouter({
@@ -81,12 +89,8 @@ describe('the keys on the next page', () => {
 describe('the names on the keys', () => {
   it.each(['16px', '32px'])('fit their key with text at %s', async (size) => {
     document.documentElement.style.fontSize = size
-    const sol = new Map([[midi(67), { tone: 'scale', label: 'Соль' }]] as const)
-    await render(
-      <div style={{ width: 390 }}>
-        <PianoKeyboard range={TWO_OCTAVES} marks={sol} onKeyPress={() => undefined} />
-      </div>,
-    )
+    const sol = new Map([[midi(67), { tone: 'scale', text: 'Соль' }]] as const)
+    await render(keyboard(390, undefined, sol))
     const name = document.querySelector('[data-glyph=Соль]')
     const key = name?.closest('button')
     if (!name || !key) throw new Error('No name is drawn on the key')

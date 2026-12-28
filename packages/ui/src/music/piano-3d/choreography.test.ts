@@ -104,11 +104,44 @@ describe('the hands at a held chord', () => {
       velocity: 80,
     }))
     const part = choreograph(notes).lh
-    expect(part?.notes.map((note) => [note.key, note.finger])).toEqual([
-      [48, expect.any(Number)],
-      [55, 1],
+    const played = part?.fingers.flatMap(({ finger, notes }) =>
+      notes.map((each) => ({ key: each.key, finger })),
+    )
+    expect(played).toHaveLength(2)
+    expect(played).toContainEqual({ key: 55, finger: 1 })
+    expect(played?.find((each) => each.key === 48)?.finger).toBeGreaterThan(2)
+  })
+})
+
+describe('a hand that moves through a piece', () => {
+  it('stands for the keys it still holds, and is free when the longest of them ends', () => {
+    const line = (
+      [
+        [60, 0, 960],
+        [64, 240, 240],
+        [65, 480, 240],
+        [72, 1200, 0],
+        [72, 1440, 240],
+      ] as const
+    ).map(([key, startTick, durationTicks]): PerformanceNote => ({
+      midi: midi(key),
+      spelled: note('C'),
+      hand: 'rh',
+      startTick,
+      durationTicks,
+      velocity: 80,
+      finger: key === 60 ? 1 : 3,
+    }))
+    const { rh, lh, apart } = choreograph(line)
+    expect(lh).toBeNull()
+    expect(apart).toBe(0)
+    expect(rh?.places.map(({ tick, freeFrom }) => [tick, freeFrom])).toEqual([
+      [0, 960],
+      [240, 960],
+      [480, 960],
+      [1200, 1200],
+      [1440, 1680],
     ])
-    expect(part?.notes[0]?.finger).toBeGreaterThan(2)
   })
 })
 

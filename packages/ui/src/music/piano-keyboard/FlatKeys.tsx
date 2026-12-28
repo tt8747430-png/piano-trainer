@@ -1,11 +1,10 @@
 import {
-  useCallback,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type FocusEvent,
+  type MouseEvent,
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,10 +13,12 @@ import { MIDI_HOOK, OWN_TIP_HOOK } from '../../lib/dom-hooks'
 import { elementsIn } from '../../lib/elements'
 import { PIANO_LAYOUT, spanOf } from '../../lib/keyboard-layout'
 import { Key } from './Key'
-import type { KeysProps } from './keys-props'
-import { useKeyPointers } from './use-key-pointers'
+import { keyOf } from './key-of'
+import type { FlatView, KeysProps } from './keys-props'
 import { useKeyboardScroll } from './use-keyboard-scroll'
 import { useKeySteps, usePianoKeys } from './use-piano-keys'
+import { isMainPress, usePointedKeys } from './use-pointed-keys'
+import { useSwipeScroll } from './use-swipe-scroll'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
@@ -33,65 +34,76 @@ const narrowWidth = (whitesInRange: number, whitesAsked: number) =>
   `clamp(max(${NARROWEST_SHOWN_PX}px, min(${MIN_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
 
 export function FlatKeys({
-  range,
-  inView,
-  narrow = false,
+  fits,
+  shows,
+  narrow,
   namedKeys,
-  fingers,
+  hands,
   letters,
   height,
   onKeyPress,
   onKeyRelease,
   ...states
-}: KeysProps & { narrow?: boolean | undefined }) {
+}: KeysProps & FlatView) {
   const { t } = useTranslation('common')
   const place = useId()
   const scroller = useRef<HTMLDivElement>(null)
-  const { tabStop, setTabStop, onKeyDown } = useKeySteps(scroller, range.from)
-  const { from, to } = range
+  const steps = useKeySteps(scroller, fits)
+  const { from, to } = fits
   const span = useMemo(() => spanOf(PIANO_LAYOUT.keys, { from, to }), [from, to])
-
-  const latestPress = useRef(onKeyPress)
-  const latestRelease = useRef(onKeyRelease)
-  useLayoutEffect(() => {
-    latestPress.current = onKeyPress
-    latestRelease.current = onKeyRelease
-  })
-  const press = useCallback((key: Midi) => latestPress.current(key), [])
-  const letGo = useCallback((key: Midi) => latestRelease.current?.(key), [])
-  const pointers = useKeyPointers({ scroller, onPress: press, onRelease: letGo })
-  const { pointerDown } = pointers
-  const onPointerPress = useCallback(
-    (at: Midi, event: PointerEvent<HTMLElement>) => {
-      setTabStop(at)
-      pointerDown(at, event)
-    },
-    [pointerDown, setTabStop],
-  )
+  const pointed = usePointedKeys({ onPress: onKeyPress, onRelease: onKeyRelease })
+  const swipe = useSwipeScroll(scroller)
+  const awaitingClick = useRef(new Map<number, Midi>())
 
   const down = useMemo(
     () =>
-      pointers.pressed.size === 0
+      pointed.pressed.size === 0
         ? states.down
-        : new Set([...(states.down ?? []), ...pointers.pressed]),
-    [states.down, pointers.pressed],
+        : new Set([...(states.down ?? []), ...pointed.pressed]),
+    [states.down, pointed.pressed],
   )
-  const asked = useWidestAsked(narrow ? inView : undefined, range)
+  const asked = useWidestAsked(narrow ? shows : undefined, fits)
   const white = asked > 0 ? narrowWidth(span.whites, asked) : whiteWidth(span.whites)
-  useKeyboardScroll(scroller, PIANO_LAYOUT.keys, span, inView, white)
-  const keys = usePianoKeys({ ...states, down }, { namedKeys, letters, fingers })
-  const { click } = pointers
+  useKeyboardScroll(scroller, span, shows, white)
+  const keys = usePianoKeys({ ...states, down }, { namedKeys, letters, hands })
+
+  const onPointerDown = (event: PointerEvent) => {
+    const key = keyOf(event.target)
+    if (key === null || !isMainPress(event)) return
+    if (event.isPrimary) awaitingClick.current.clear()
+    awaitingClick.current.set(event.pointerId, key)
+    swipe.start(event)
+    steps.stopAt(key)
+    pointed.point(event.pointerId, key)
+  }
+  const onPointerMove = (event: PointerEvent) => {
+    const isLifted = event.pointerType === 'mouse' && event.buttons === 0
+    if (swipe.move(event) || isLifted) pointed.letGo(event.pointerId)
+  }
+  const onPointerEnd = (event: PointerEvent) => {
+    if (event.type === 'pointercancel') awaitingClick.current.delete(event.pointerId)
+    swipe.end(event)
+    pointed.letGo(event.pointerId)
+  }
+  const onClick = (event: MouseEvent) => {
+    const key = keyOf(event.target)
+    if (key === null) return
+    const [pointer] = [...awaitingClick.current].find(([, pressed]) => pressed === key) ?? []
+    if (event.detail === 0 || pointer === undefined) pointed.tap(key)
+    else awaitingClick.current.delete(pointer)
+  }
 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    steps.onFocus(event)
     if (event.currentTarget.contains(event.relatedTarget)) return
     const view = scroller.current?.getBoundingClientRect()
     if (!view || !(event.target instanceof HTMLElement)) return
-    const shown = (each: Element) => {
+    const isShown = (each: Element) => {
       const box = each.getBoundingClientRect()
       return box.left >= view.left && box.right <= view.right
     }
-    if (shown(event.target)) return
-    const first = elementsIn(event.currentTarget, MIDI_HOOK.any, HTMLElement).find(shown)
+    if (isShown(event.target)) return
+    const first = elementsIn(event.currentTarget, MIDI_HOOK.any, HTMLElement).find(isShown)
     first?.focus()
   }
 
@@ -106,10 +118,17 @@ export function FlatKeys({
         role="group"
         {...OWN_TIP_HOOK.on('')}
         aria-label={t('keyboard')}
-        onKeyDown={onKeyDown}
+        onKeyDown={steps.onKeyDown}
         onFocus={onFocus}
-        {...pointers.group}
-        className="relative shrink-0 touch-none bg-key-bed select-none"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerLeave={(event) => pointed.letGo(event.pointerId)}
+        onPointerUp={onPointerEnd}
+        onPointerCancel={onPointerEnd}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onClick}
+        onContextMenu={() => awaitingClick.current.clear()}
+        className="relative isolate shrink-0 touch-none bg-key-bed select-none"
         style={{
           width: `calc(${PIANO_LAYOUT.whites} * ${white})`,
           height:
@@ -119,28 +138,21 @@ export function FlatKeys({
         }}
       >
         {keys.map((key) => (
-          <Key
-            key={key.geometry.midi}
-            {...key}
-            tabStop={key.geometry.midi === tabStop}
-            onPointerPress={onPointerPress}
-            onClickPress={click}
-            onFocusKey={setTabStop}
-          />
+          <Key key={key.geometry.midi} {...key} tabStop={key.geometry.midi === steps.tabStop} />
         ))}
         <span
           aria-hidden
           data-slot="key-felt"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 key-felt"
+          className="pointer-events-none absolute inset-x-0 top-0 z-raised key-felt"
         />
       </div>
     </div>
   )
 }
 
-function useWidestAsked(inView: KeyRange | undefined, range: KeyRange): number {
-  const whites = inView ? spanOf(PIANO_LAYOUT.keys, inView).whites : 0
-  const of = `${range.from}-${range.to}`
+function useWidestAsked(shows: KeyRange | undefined, fits: KeyRange): number {
+  const whites = shows ? spanOf(PIANO_LAYOUT.keys, shows).whites : 0
+  const of = `${fits.from}-${fits.to}`
   const [widest, setWidest] = useState({ of, whites })
   if (widest.of !== of || whites > widest.whites) {
     const next = { of, whites: widest.of === of ? Math.max(whites, widest.whites) : whites }

@@ -1,4 +1,5 @@
-import { KeyDiagram, MusicPicker, PianoKeyboard } from '@piano/ui/music'
+import { Piano } from '@/features/playback'
+import { KeyDiagram, MusicPicker } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -82,12 +83,12 @@ it('imports what it uses, once', () => {
 
 it('writes the marked and sounding keys of a keyboard', () => {
   const element = (
-    <PianoKeyboard
+    <Piano
       range={{ from: midi(60), to: midi(72) }}
       marks={
         new Map([
           [midi(60), { tone: 'root' }],
-          [midi(64), { tone: '3rd', label: 'E' }],
+          [midi(64), { tone: '3rd', text: 'E' }],
         ])
       }
       selected={new Set([midi(60), midi(64)])}
@@ -96,11 +97,11 @@ it('writes the marked and sounding keys of a keyboard', () => {
   )
   expect(codeOf(element).split('\n\n').at(-1)).toBe(
     [
-      '<PianoKeyboard',
+      '<Piano',
       '  range={{ from: midi(60), to: midi(72) }}',
       '  marks={new Map([',
       "    [midi(60), { tone: 'root' }],",
-      "    [midi(64), { tone: '3rd', label: 'E' }],",
+      "    [midi(64), { tone: '3rd', text: 'E' }],",
       '  ])}',
       '  selected={new Set([60, 64].map(midi))}',
       '  onKeyPress={() => {}}',

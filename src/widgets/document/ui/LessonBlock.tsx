@@ -1,4 +1,4 @@
-import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
+import { NONE_SHOWN, type ShownKeys } from '@piano/ui/music'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -39,7 +39,7 @@ import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
 
 function OwnKeys({
-  first = NO_KEYS,
+  first = NONE_SHOWN,
   within,
   children,
 }: {

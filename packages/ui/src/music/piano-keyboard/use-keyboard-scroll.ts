@@ -6,7 +6,7 @@ import {
   scrollToShow,
   type ScrollMetrics,
 } from './keyboard-view'
-import { spanOf, type KeyGeometry, type KeySpan } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT, spanOf, type KeySpan } from '../../lib/keyboard-layout'
 import { useScrollMotion } from '../../lib/use-scroll-motion'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import type { KeyRange } from '@piano/music'
@@ -14,10 +14,9 @@ import { metricsOf, scrollStore } from './scroll-store'
 
 export function useKeyboardScroll(
   scroller: RefObject<HTMLElement | null>,
-  keys: readonly KeyGeometry[],
   span: KeySpan,
-  inView: KeyRange | undefined,
-  white = '',
+  shows: KeyRange | undefined,
+  white: string,
 ) {
   const motion = useScrollMotion()
   const opened = useRef(false)
@@ -29,7 +28,7 @@ export function useKeyboardScroll(
     settled.current = now
     if (!before || before.scrollWidth === 0 || before.clientWidth === now.clientWidth) return
     const kept = { ...now, scrollLeft: keepCentre(before, now) }
-    const left = inView ? scrollToReveal(kept, spanOf(keys, inView)) : null
+    const left = shows ? scrollToReveal(kept, spanOf(PIANO_LAYOUT.keys, shows)) : null
     element.scrollTo({ left: left ?? kept.scrollLeft, behavior: 'instant' })
   })
   useEffect(() => {
@@ -45,14 +44,14 @@ export function useKeyboardScroll(
     opened.current = true
     if (now.scrollWidth <= now.clientWidth) return
     const fits = ((span.right - span.left) / 100) * now.scrollWidth <= now.clientWidth + 1
-    if (inView && !fits) {
-      const left = onWhiteEdge(now, keys, scrollToShow(now, spanOf(keys, inView)))
+    if (shows && !fits) {
+      const left = onWhiteEdge(now, scrollToShow(now, spanOf(PIANO_LAYOUT.keys, shows)))
       element.scrollTo({ left, behavior })
       return
     }
     const centre = scrollToCentre(now, (span.left + span.right) / 200)
-    const shown = inView
-      ? scrollToReveal({ ...now, scrollLeft: centre }, spanOf(keys, inView))
+    const shown = shows
+      ? scrollToReveal({ ...now, scrollLeft: centre }, spanOf(PIANO_LAYOUT.keys, shows))
       : null
     element.scrollTo({ left: shown ?? centre, behavior })
   })
@@ -75,16 +74,16 @@ export function useKeyboardScroll(
       element.scrollTo({ left: keepCentre(before, metricsOf(element)), behavior: 'instant' })
   }, [scroller, metrics, spanLeft, spanRight])
 
-  const viewFrom = inView?.from
-  const viewTo = inView?.to
+  const showsFrom = shows?.from
+  const showsTo = shows?.to
   const measuredWhite = useRef(white)
   useEffect(() => {
     const element = scroller.current
-    if (!element || viewFrom === undefined || viewTo === undefined) return
+    if (!element || showsFrom === undefined || showsTo === undefined) return
     const resized = measuredWhite.current !== white
     measuredWhite.current = white
     const now = resized ? metricsOf(element) : metrics.read()
-    const left = scrollToReveal(now, spanOf(keys, { from: viewFrom, to: viewTo }))
+    const left = scrollToReveal(now, spanOf(PIANO_LAYOUT.keys, { from: showsFrom, to: showsTo }))
     if (left !== null) element.scrollTo({ left, behavior: motion })
-  }, [scroller, metrics, keys, viewFrom, viewTo, motion, white])
+  }, [scroller, metrics, showsFrom, showsTo, motion, white])
 }

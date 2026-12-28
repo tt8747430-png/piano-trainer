@@ -17,13 +17,13 @@ interface FingeredNote extends FingeredKey {
 
 interface HandPlace {
   readonly tick: Tick
+  readonly freeFrom: Tick
   readonly x: number
   readonly depth: number
 }
 
 interface HandPart {
   readonly side: Hand
-  readonly notes: readonly FingeredNote[]
   readonly places: readonly HandPlace[]
   readonly fingers: readonly { readonly finger: Finger; readonly notes: readonly FingeredNote[] }[]
 }
@@ -31,6 +31,7 @@ interface HandPart {
 export interface Choreography {
   readonly rh: HandPart | null
   readonly lh: HandPart | null
+  readonly apart: number
 }
 
 const REACH: Readonly<Record<Finger, readonly [number, number]>> = {
@@ -65,30 +66,38 @@ const depthFor = (held: readonly FingeredKey[]) =>
     ...held.filter(({ key }) => isBlackKey(key)).map(({ finger }) => handIn(fingerName(finger))),
   )
 
-const soundingAt = (notes: readonly FingeredNote[], tick: Tick) =>
-  notes.filter((note) => note.start <= tick && note.end > tick)
+function placesOf(side: Hand, notes: readonly FingeredNote[]): readonly HandPlace[] {
+  const places: HandPlace[] = []
+  let held: readonly FingeredNote[] = []
+  let freeFrom = 0
+  for (const [i, note] of notes.entries()) {
+    const tick = note.start
+    held = [...held, note].filter(({ end }) => end > tick)
+    freeFrom = Math.max(freeFrom, note.end)
+    if (notes[i + 1]?.start === tick) continue
+    places.push({ tick, freeFrom, x: handPlace(side, held), depth: depthFor(held) })
+  }
+  return places
+}
 
-function partOf(side: Hand, notes: readonly PerformanceNote[]): HandPart | null {
+function partOf(
+  side: Hand,
+  notes: readonly PerformanceNote[],
+  fingers: ReturnType<typeof noteFingers>,
+): HandPart | null {
   const played = notes
     .filter((note) => note.hand === side && !note.silent)
     .toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)
   if (played.length === 0) return null
-  const fingers = noteFingers(notes)
   const fingered: FingeredNote[] = played.map((note) => ({
     key: note.midi,
     finger: fingers.get(note) ?? 3,
     start: note.startTick,
     end: note.startTick + note.durationTicks,
   }))
-  const ticks = [...new Set(fingered.map((note) => note.start))]
-  const places = ticks.map((tick): HandPlace => {
-    const held = soundingAt(fingered, tick)
-    return { tick, x: handPlace(side, held), depth: depthFor(held) }
-  })
   return {
     side,
-    notes: fingered,
-    places,
+    places: placesOf(side, fingered),
     fingers: FINGERS.map((finger) => ({
       finger,
       notes: fingered.filter((note) => note.finger === finger),
@@ -97,11 +106,13 @@ function partOf(side: Hand, notes: readonly PerformanceNote[]): HandPart | null 
 }
 
 export function choreograph(notes: readonly PerformanceNote[]): Choreography {
-  return { rh: partOf('rh', notes), lh: partOf('lh', notes) }
+  const fingers = noteFingers(notes)
+  const rh = partOf('rh', notes, fingers)
+  const lh = partOf('lh', notes, fingers)
+  return { rh, lh, apart: rh && lh ? widestApart(rh, lh) : 0 }
 }
 
-export function handsApart({ rh, lh }: Choreography): number {
-  if (!rh || !lh) return 0
+function widestApart(rh: HandPart, lh: HandPart): number {
   const standing = (part: HandPart, tick: number) =>
     part.places[
       Math.max(
@@ -166,7 +177,7 @@ function placeAt(part: HandPart, tick: number, perSecond: number) {
   const window = Math.min(MOTION.glide * perSecond, (next.tick - here.tick) * 0.5)
   const u = smooth((tick - (next.tick - window)) / window)
   if (u <= 0) return { x: here.x, depth: here.depth, lift: 0 }
-  const free = soundingAt(part.notes, tick).length === 0
+  const free = tick >= here.freeFrom
   const travel = Math.abs(next.x - here.x)
   return {
     x: here.x + (next.x - here.x) * u,

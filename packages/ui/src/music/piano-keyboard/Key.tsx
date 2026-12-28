@@ -1,7 +1,6 @@
-import { memo, useId, type PointerEvent } from 'react'
+import { memo, useId } from 'react'
 import { cn } from '../../lib/cn'
-import { BLACK_HEIGHT, type KeyGeometry } from '../../lib/keyboard-layout'
-import type { Midi } from '@piano/music'
+import type { KeyGeometry } from '../../lib/keyboard-layout'
 import { DecorativeText } from '../../DecorativeText'
 import { isRinged, sameLook, type KeyLook } from './key-look'
 import { inkOn, KEY_PAINT } from './key-paint'
@@ -16,9 +15,6 @@ interface KeyProps {
   readonly look: KeyLook
   readonly chosen: boolean | undefined
   readonly tabStop: boolean
-  readonly onPointerPress: (key: Midi, event: PointerEvent<HTMLElement>) => void
-  readonly onClickPress: (key: Midi, clickCount: number) => void
-  readonly onFocusKey: (key: Midi) => void
 }
 
 const LETTER_EM = 0.7
@@ -34,17 +30,7 @@ function fitToKey(text: string, stacked: boolean): { text: string; size: string 
   }
 }
 
-function KeyButton({
-  geometry,
-  name,
-  description,
-  look,
-  chosen,
-  tabStop,
-  onPointerPress,
-  onClickPress,
-  onFocusKey,
-}: KeyProps) {
+function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyProps) {
   const { black } = geometry
   const descriptionId = useId()
   const fitted =
@@ -60,16 +46,12 @@ function KeyButton({
       aria-describedby={description ? descriptionId : undefined}
       aria-pressed={chosen}
       tabIndex={tabStop ? 0 : -1}
-      onPointerDown={(event) => onPointerPress(geometry.midi, event)}
-      onMouseDown={(event) => event.preventDefault()}
-      onClick={(event) => onClickPress(geometry.midi, event.detail)}
-      onFocus={() => onFocusKey(geometry.midi)}
       className={cn(
-        'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition-transform duration-press ease-out outline-none hover:brightness-95',
-        black ? 'z-10 rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
+        'absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 reacts transition-[translate,--reaction] duration-press ease-out focus-visible:-outline-offset-5 [:root:not([data-pointer])_&]:[--focus-ring:currentColor]',
+        black ? 'z-raised rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
         look.down ? 'translate-y-0.5' : null,
         isRinged(look) ? 'ring-3 ring-chosen-edge ring-inset' : null,
-        look.fill === 'lh' ? 'outline-1 -outline-offset-1 outline-hand-lh' : null,
+        look.fill === 'lh' ? 'ring-1 ring-hand-lh ring-inset' : null,
       )}
       style={{
         left: `${geometry.left}%`,
@@ -87,14 +69,6 @@ function KeyButton({
           look.fill === 'white' ? 'bg-ink/16' : look.fill === 'black' ? 'bg-paper/24' : 'bg-ink/64',
           look.down ? 'scale-y-25' : null,
         )}
-      />
-      <span
-        aria-hidden
-        className={cn(
-          'absolute inset-x-1 bottom-2 hidden rounded-inner border-2 border-paper ring-2 ring-ink group-focus-visible:block',
-          black ? 'top-1' : null,
-        )}
-        style={black ? undefined : { top: `calc(${BLACK_HEIGHT}% + 0.25rem)` }}
       />
       {description ? (
         <span id={descriptionId} className="sr-only">
@@ -159,8 +133,5 @@ export const Key = memo(
     a.description === b.description &&
     a.chosen === b.chosen &&
     a.tabStop === b.tabStop &&
-    a.onPointerPress === b.onPointerPress &&
-    a.onClickPress === b.onClickPress &&
-    a.onFocusKey === b.onFocusKey &&
     sameLook(a.look, b.look),
 )
