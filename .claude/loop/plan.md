@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [shots-focus] Focus boxes from the 28 December screenshots
-- Reached: all seven screenshot items built, committed and pushed (dc2f005ae, 72e48e039); left: see the signed-in editor and level page in Chrome, write the rulings into the specs, move the items to done.md
+- Item: [ds-skeleton-looks] Loading shapes as named shapes
+- Reached: reading every use of Skeleton
 - Checklist: Fix the 28 December screenshots
-- Steps: Log the feedback and watch the video (100%); Fix focus boxes everywhere (90%); Redo note hover and example layout (0%); Rebuild the lesson editor ribbon (85%); Move block styling out of the pop-up (0%); Redo level page and its editor (0%); Fix menus and the Keyboards settings (0%); Check in Chrome, commit and push (60%)
+- Steps: Log the feedback and watch the video (100%); Fix focus boxes everywhere (100%); Redo note hover and example layout (100%); Rebuild the lesson editor ribbon (100%); Move block styling out of the pop-up (100%); Redo level page and its editor (100%); Fix menus and the Keyboards settings (100%); Check in Chrome, commit and push (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -57,7 +57,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [first-sync-overwrites] Bug, loses data: at the first sign-in in a browser, an entry both sides have (a song's progress, an edited song) keeps the browser's copy and drops the account's (`src/shared/lib/sync/merge.ts`, `byKey` ignores `newer`; the runner means the account to win). Starts with a failing test. Outside the design system, so it waits unless the owner says otherwise
-- [ ] [ds-signed-in] The design system site and the parts never seen on screen, looked at signed in as the admin
+- [ ] [ds-skeleton-looks] Loading shapes styled by hand in some 40 ways: a few named shapes of `Skeleton`, then the same check for `Toolbar` and `PlayButton`
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 

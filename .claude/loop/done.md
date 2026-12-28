@@ -829,3 +829,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [shots-menus] Menus open where the arrow points; the Voicing list doesn't cover the page's top. (done 2026-12-28: d3002045b, cfdda1cf4, dc2f005ae)
 - [x] [shots-keyboards] Settings, Keyboards: order, words, info button inside the row's hover, pedal rows that look like buttons, Bluetooth. (done 2026-12-28: d3002045b, cfdda1cf4, dc2f005ae)
 - (2026-12-28) "cleanup the mac and its reseources and ram adn processes" (done 2026-12-28)
+- [x] [ds-signed-in] The design system site and the parts never seen on screen, looked at signed in as the admin (done 2026-12-28)

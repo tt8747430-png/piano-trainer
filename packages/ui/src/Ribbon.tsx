@@ -62,7 +62,7 @@ export function Ribbon<Key extends string>({
           label={open?.label ?? label}
           className={cn(
             'scroll-edges-x flex min-h-33 items-stretch overflow-x-auto overscroll-x-contain py-2',
-            pinned ? 'px-[calc(var(--gutter)-0.75rem)]' : 'px-1',
+            pinned ? 'px-[calc(var(--gutter)-0.75rem)]' : 'rounded-b-card px-1',
           )}
         >
           {open?.content}
