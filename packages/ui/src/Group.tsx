@@ -14,9 +14,9 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'bare' | 'panel' | 'band' | 'columns'
+type GroupSurface = 'card' | 'bare' | 'panel' | 'band' | 'columns'
 
-export type GroupAction =
+type GroupAction =
   | { readonly label: string; readonly onClick: () => void; readonly render?: undefined }
   | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 

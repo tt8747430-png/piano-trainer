@@ -9,7 +9,7 @@ const STATES = {
   failed: 'bg-destructive',
 } as const
 
-export type DotState = keyof typeof STATES | 'busy'
+type DotState = keyof typeof STATES | 'busy'
 
 export function StatusDot({ state, children }: { state: DotState; children?: ReactNode }) {
   const dot = (

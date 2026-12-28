@@ -56,7 +56,7 @@ function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace)
   }
 }
 
-export interface PianoHandsProps extends StageInput {
+interface PianoHandsProps extends StageInput {
   readonly tags?: readonly KeyTag[]
   readonly height: number | undefined
   readonly onShowKeys: () => void
@@ -161,6 +161,7 @@ export function PianoHands({
         {status === 'loading' ? t('handsAtKeys.loading') : t('handsAtKeys.description')}
       </span>
       <canvas
+        key={attempt}
         ref={canvas}
         aria-hidden
         className={cn('block size-full', onKeyPress && 'cursor-pointer touch-pan-y')}

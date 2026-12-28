@@ -10,7 +10,7 @@ import {
 } from '@piano/music'
 import type { Opening, OpeningOnset } from './OpeningNotes'
 
-export interface OpeningMusic {
+interface OpeningMusic {
   readonly meter: Meter
   readonly bars: readonly { readonly startTick: Tick }[]
   readonly notes: readonly {

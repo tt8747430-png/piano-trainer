@@ -6,7 +6,7 @@ import { Toolbar } from './Toolbar'
 import { PlayButton } from './PlayButton'
 import { ScreenHeader } from './ScreenHeader'
 
-export interface ToolPlay {
+interface ToolPlay {
   readonly label: string
   readonly playing: boolean
   readonly icon?: LucideIcon

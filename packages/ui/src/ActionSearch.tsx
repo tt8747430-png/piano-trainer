@@ -8,7 +8,7 @@ export interface SearchedAction extends SearchedItem {
   readonly alsoCalled?: string
 }
 
-export interface SearchWords {
+interface SearchWords {
   readonly title: string
   readonly placeholder: string
   readonly all: string

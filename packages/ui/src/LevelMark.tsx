@@ -1,7 +1,7 @@
 import { cn } from './lib/cn'
 import { PAINT, type Paint } from './paint'
 
-export type LevelRank = 1 | 2 | 3 | 4
+type LevelRank = 1 | 2 | 3 | 4
 
 const PIPS = [
   { pip: 1, height: 'h-1.5' },

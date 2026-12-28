@@ -1,6 +1,7 @@
+import type { Hand } from '@piano/music'
 import type { PerformanceNote } from '@piano/music/arrangement'
 import { FINGERS, fingerPart, isBlackKey, type Finger, type Midi, type Tick } from '@piano/music'
-import { fingerName, restingPlace, type Side } from './fingers'
+import { fingerName, restingPlace } from './fingers'
 import { handIn, KEY, keyX } from './keys'
 import type { FingerAim } from './poses'
 
@@ -17,8 +18,8 @@ interface HandPlace {
   readonly depth: number
 }
 
-export interface HandPart {
-  readonly side: Side
+interface HandPart {
+  readonly side: Hand
   readonly notes: readonly FingeredNote[]
   readonly places: readonly HandPlace[]
   readonly fingers: readonly { readonly finger: Finger; readonly notes: readonly FingeredNote[] }[]
@@ -37,7 +38,7 @@ const REACH: Readonly<Record<Finger, readonly [number, number]>> = {
   5: [-1.75, 2],
 }
 
-function handPlace(side: Side, held: readonly { key: Midi; finger: Finger }[]): number {
+function handPlace(side: Hand, held: readonly { key: Midi; finger: Finger }[]): number {
   const sign = side === 'rh' ? 1 : -1
   let low = -Infinity
   let high = Infinity
@@ -64,7 +65,7 @@ const depthFor = (held: readonly { key: Midi; finger: Finger }[]) =>
 const soundingAt = (notes: readonly FingeredNote[], tick: Tick) =>
   notes.filter((note) => note.start <= tick && note.end > tick)
 
-function partOf(side: Side, notes: readonly PerformanceNote[]): HandPart | null {
+function partOf(side: Hand, notes: readonly PerformanceNote[]): HandPart | null {
   const played = notes
     .filter((note) => note.hand === side && !note.silent)
     .toSorted((a, b) => a.startTick - b.startTick || a.midi - b.midi)

@@ -59,7 +59,7 @@ const PARTS: Readonly<Record<string, string>> = {
   NoteRangesShown: 'context',
   OctaveShift: 'context',
   PageStyles: 'context',
-  PickerFree: 'context',
+  GroupsHeaded: 'context',
   PickerLayoutContext: 'context',
   SheetToolsContext: 'context',
   TempoLookShown: 'context',

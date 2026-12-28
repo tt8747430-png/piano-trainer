@@ -12,7 +12,7 @@ interface ListboxOption {
   onChoose(): void
 }
 
-export interface ListboxGroup {
+interface ListboxGroup {
   readonly label?: string
   readonly options: readonly ListboxOption[]
 }

@@ -6,7 +6,7 @@ function wasCanceled(event: Event | undefined): boolean {
   return event?.type === 'pointercancel' || event?.type === 'touchcancel'
 }
 
-export type DragFrame = 'tap' | 'canceled' | 'released' | 'moving'
+type DragFrame = 'tap' | 'canceled' | 'released' | 'moving'
 
 export function dragFrame({
   tap,
@@ -51,7 +51,7 @@ export function armedSide(offset: number, g: SwipeGeometry): 'leading' | 'traili
   return null
 }
 
-export type SwipeRelease =
+type SwipeRelease =
   | { kind: 'commit-leading' }
   | { kind: 'commit-trailing' }
   | { kind: 'open-leading'; settleTo: number }

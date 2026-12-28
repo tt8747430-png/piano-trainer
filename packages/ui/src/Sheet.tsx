@@ -151,7 +151,7 @@ interface WholeSheet extends SheetFrame, SheetFace {
 
 type SheetInParts = SheetFrame & { [Key in keyof Omit<WholeSheet, keyof SheetFrame>]?: undefined }
 
-export type SheetProps = WholeSheet | SheetInParts
+type SheetProps = WholeSheet | SheetInParts
 
 export function Sheet(props: SheetProps) {
   if (props.title === undefined) return <SheetFrame {...props} />

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 const COPIED_MS = 2000
 
-export type CopyState = 'rest' | 'copied' | 'failed'
+type CopyState = 'rest' | 'copied' | 'failed'
 
 export function useCopy(text: string): { readonly state: CopyState; readonly copy: () => void } {
   const [state, setState] = useState<CopyState>('rest')

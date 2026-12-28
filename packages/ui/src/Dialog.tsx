@@ -27,7 +27,7 @@ const SIZES = {
   tall: 'h-(--window-height) w-180',
 } as const
 
-export interface DialogSubmit {
+interface DialogSubmit {
   readonly label: string
   readonly onSubmit: () => void
   readonly icon?: ButtonIcon | undefined

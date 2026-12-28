@@ -16,7 +16,7 @@ interface CreditParts {
   readonly arranger: CreditPart | null
 }
 
-export interface CreditSides {
+interface CreditSides {
   readonly words: readonly string[]
   readonly music: readonly string[]
   readonly arranger: string

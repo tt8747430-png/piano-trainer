@@ -5,7 +5,7 @@ const LEAST_CROWDED = 0.7
 
 export const chordLabelWidth = (symbol: string, size: number): number => symbol.length * CHAR * size
 
-export interface ChordLabel {
+interface ChordLabel {
   readonly x: number
   readonly size: number
 }

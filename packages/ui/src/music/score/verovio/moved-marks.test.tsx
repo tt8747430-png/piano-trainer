@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { midi, TICKS_PER_BEAT, type NoteMarks } from '@piano/music'
+import { printedNote, midi, TICKS_PER_BEAT, type NoteMarks } from '@piano/music'
 import { notate, type TimedNote } from '@piano/music/notation'
 import '@/styles/index.css'
 import { drawScore } from './draw'
@@ -32,7 +32,7 @@ async function placeOf(kind: string, marks: NoteMarks) {
   const layout = await drawScore(
     score,
     host,
-    { staves: ['treble'], scale: 1, fill: 600, fingers: false, names: false },
+    { staves: ['treble'], scale: 1, fill: 600, fingers: false, names: false, spell: printedNote },
     new AbortController().signal,
   )
   host.remove()

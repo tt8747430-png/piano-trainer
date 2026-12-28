@@ -1,3 +1,4 @@
+import type { Hand } from '@piano/music'
 import {
   Color,
   DirectionalLight,
@@ -33,7 +34,7 @@ import {
   type Choreography,
   type HandPose,
 } from './choreography'
-import { FINGERS, type Side } from './fingers'
+import { FINGER_NAMES } from './fingers'
 import { fingerAngles } from './poses'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
 import { placeHand, poseFinger, setUpHand, type HandRig } from './rig'
@@ -49,7 +50,7 @@ export interface StageInput {
   readonly held: ReadonlySet<Midi>
   readonly marks: ReadonlyMap<Midi, KeyMark>
   readonly wrong: ReadonlySet<Midi> | undefined
-  readonly faded: Side | null
+  readonly faded: Hand | null
   readonly range: { readonly low: Midi; readonly high: Midi } | null
   readonly pressedPaint?: 'hand' | 'tone'
   readonly angle?: CameraAngle
@@ -109,7 +110,7 @@ const FILLS = Object.keys(REST).filter((fill): fill is KeyFill => fill in REST)
 interface Paints {
   readonly rest: ReadonlyMap<KeyFill, Color>
   readonly down: ReadonlyMap<KeyFill, Color>
-  readonly hand: Readonly<Record<Side, Color>>
+  readonly hand: Readonly<Record<Hand, Color>>
   readonly piano: PianoPaint
 }
 
@@ -138,7 +139,7 @@ interface DrawnHand {
 const approach = (from: number, to: number, k: number) =>
   Math.abs(to - from) < 1e-5 ? to : from + (to - from) * k
 
-const HAND_FILES: Readonly<Record<HandsLevel, Readonly<Record<Side, string>>>> = {
+const HAND_FILES: Readonly<Record<HandsLevel, Readonly<Record<Hand, string>>>> = {
   full: {
     rh: new URL('./assets/right.glb', import.meta.url).href,
     lh: new URL('./assets/left.glb', import.meta.url).href,
@@ -170,7 +171,7 @@ async function loadSkin(): Promise<SkinMaps> {
   return { paint, gloss }
 }
 
-async function loadHand(side: Side, level: HandsLevel, maps: SkinMaps): Promise<DrawnHand> {
+async function loadHand(side: Hand, level: HandsLevel, maps: SkinMaps): Promise<DrawnHand> {
   const gltf = await new GLTFLoader()
     .setMeshoptDecoder(MeshoptDecoder)
     .loadAsync(HAND_FILES[level][side])
@@ -251,7 +252,7 @@ export function createStage(
   let cameraY = framing.y
   let cameraZ = framing.z
   let paints = readPaints(canvas.parentElement ?? document.body)
-  const hands: Partial<Record<Side, DrawnHand>> = {}
+  const hands: Partial<Record<Hand, DrawnHand>> = {}
   const painted = new Map<Midi, Color>()
   const keyPress = new Map<Midi, number>()
   let frameId = 0
@@ -280,7 +281,7 @@ export function createStage(
     const tick = now.now()
     const k = now.playing ? 1 - Math.exp(-dt / EASE.playing) : eased(dt, EASE.stepping)
     const kPlace = now.playing ? k : eased(dt, EASE.place)
-    const pressedBy = new Map<Midi, { side: Side; press: number }>()
+    const pressedBy = new Map<Midi, { side: Hand; press: number }>()
     const centres: number[] = []
     for (const side of ['rh', 'lh'] as const) {
       const hand = hands[side]
@@ -332,7 +333,7 @@ export function createStage(
       const { root } = hand.rig
       root.position.copy(hand.place.p).add(new Vector3(pose.x, pose.lift, pose.depth))
       root.quaternion.copy(hand.place.q)
-      FINGERS.forEach((name, i) => {
+      FINGER_NAMES.forEach((name, i) => {
         const aim = pose.fingers[i]
         if (aim) poseFinger(hand.rig, name, fingerAngles(side, name, aim))
       })

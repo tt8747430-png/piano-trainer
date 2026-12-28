@@ -32,7 +32,7 @@ export interface ReorderableRow {
   readonly icon?: LucideIcon | undefined
 }
 
-export interface ReorderableGroup {
+interface ReorderableGroup {
   readonly key: string
   readonly label: string
   readonly rows: readonly ReorderableRow[]

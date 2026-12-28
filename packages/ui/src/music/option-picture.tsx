@@ -82,7 +82,7 @@ function voicingPicture(placed: PlacedChord) {
   )
 }
 
-export type OptionPictureOf =
+type OptionPictureOf =
   Hands | { readonly inversion: number; readonly notes: number } | { readonly voicing: PlacedChord }
 
 export function optionPicture(of: OptionPictureOf) {

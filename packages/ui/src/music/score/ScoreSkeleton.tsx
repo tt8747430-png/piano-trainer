@@ -24,7 +24,7 @@ export function ScoreSkeleton({
   bars?: SkeletonBars | undefined
 }) {
   const { t } = useTranslation('music')
-  const each = height ?? staffHeight(undefined, staves)
+  const each = height ?? staffHeight(staves)
   return (
     <div
       ref={place}

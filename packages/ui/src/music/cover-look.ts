@@ -25,7 +25,7 @@ export const COVER_PAINTS = [
   'yellow',
   'lilac',
 ] as const satisfies readonly Paint[]
-export type CoverPaint = (typeof COVER_PAINTS)[number]
+type CoverPaint = (typeof COVER_PAINTS)[number]
 
 export interface CoverLook {
   readonly picture: CoverPicture

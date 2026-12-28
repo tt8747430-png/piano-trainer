@@ -17,7 +17,7 @@ export interface ItemColumn<Item, By extends string = string> {
   readonly cell: (item: Item) => ReactNode
 }
 
-export interface ItemTableGroup<Item> {
+interface ItemTableGroup<Item> {
   readonly id: string
   readonly name?: string
   readonly count?: number

@@ -10,7 +10,7 @@ const DYNAMIC_TO_HAIRPIN_SPACES = 0.4
 const SHORTEST_HAIRPIN_SPACES = 1.5
 const DYNAMIC_WIDTH_SPACES = 3
 
-export interface DynamicMark {
+interface DynamicMark {
   readonly left: number
   readonly right: number
   readonly baseline: number

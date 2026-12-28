@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 export type ScoreMode = 'practice' | 'edit'
 
-export interface ModeTab {
+interface ModeTab {
   readonly which: ScoreMode
   readonly icon: LucideIcon
   readonly label: string

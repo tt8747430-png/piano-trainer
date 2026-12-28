@@ -1,6 +1,6 @@
 import { dataHook } from './data-hook'
 
-export type HookedSlot =
+type HookedSlot =
   | 'sheet-system'
   | 'sheet-page'
   | 'system-divider'

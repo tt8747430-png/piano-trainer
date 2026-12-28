@@ -1,7 +1,7 @@
 import { use, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { ToolsPaused } from '../../tools-paused'
-import { PickerFree } from './picker-free'
+import { GroupsHeaded } from './groups-headed'
 
 export function TileGrid({
   label,
@@ -35,7 +35,7 @@ export function PickerGrid({
   label: string
   rows: readonly { readonly label: string; readonly cells: readonly ReactNode[] }[]
 }) {
-  const headed = use(PickerFree)
+  const headed = use(GroupsHeaded)
   if (headed)
     return (
       <div role="group" aria-label={label} className="flex flex-col gap-4">

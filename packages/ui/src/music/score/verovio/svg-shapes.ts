@@ -1,11 +1,11 @@
+import { writtenNotes } from './written-notes'
+import { HALF_HEAD, noteheadOf } from './svg-notehead'
 import { SVG } from './svg-namespace'
 import { keySignature, letterIndex, signatureKey, type Key } from '@piano/music'
-import { layerNumber, noteId, type Score } from '@piano/music/notation'
+import type { Score } from '@piano/music/notation'
 import { elementsIn } from '../../../lib/elements'
 
-const HALF_WIDTH = 106
 const HALF_HEIGHT = 92
-const OPEN_HEADS = /#E0A[023]-/
 const HOLLOW = 0.62
 const SOL = 4
 
@@ -39,7 +39,7 @@ const DEGREE_SHAPES: Readonly<Record<number, readonly Point[] | 'dome' | 'cone'>
 }
 
 function outline(degree: number, x: number, y: number, scale: number): string {
-  const w = HALF_WIDTH * scale
+  const w = HALF_HEAD * scale
   const h = HALF_HEIGHT * scale
   const shape = DEGREE_SHAPES[degree]
   if (shape === 'dome') return `M${x - w} ${y + h}A${w} ${2 * h} 0 0 1 ${x + w} ${y + h}Z`
@@ -53,36 +53,28 @@ const doLetter = (key: Key): number =>
   letterIndex(signatureKey(keySignature(key), false).tonic.letter)
 
 function degrees(score: Score): Map<string, number> {
-  const found = new Map<string, number>()
   let key = score.key
-  for (const measure of score.measures) {
-    key = measure.key ?? key
-    const tonic = doLetter(key)
-    for (const staff of score.staves)
-      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
-        for (const event of voice.events)
-          if (event.kind === 'notes')
-            event.notes.forEach((written, i) =>
-              found.set(
-                noteId(staff, event.tick, layerNumber(voice, v), i),
-                (letterIndex(written.spelled.letter) - tonic + 7) % 7,
-              ),
-            )
-  }
-  return found
+  const tonics = new Map(
+    score.measures.map((measure) => {
+      key = measure.key ?? key
+      return [measure, doLetter(key)] as const
+    }),
+  )
+  return new Map(
+    writtenNotes(score).map(({ id, written, measure }) => [
+      id,
+      (letterIndex(written.spelled.letter) - (tonics.get(measure) ?? 0) + 7) % 7,
+    ]),
+  )
 }
 
 export function shapeHeads(svg: SVGSVGElement, score: Score) {
-  const found = degrees(score)
+  const shapes = degrees(score)
   for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
-    const degree = found.get(note.id)
-    const head = note.querySelector('g.notehead use')
-    if (degree === undefined || degree === SOL || !head) continue
-    const [x = 0, y = 0] = (head.getAttribute('transform')?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(
-      Number,
-    )
-    const open = OPEN_HEADS.test(head.getAttribute('xlink:href') ?? head.getAttribute('href') ?? '')
-    const centre = x + HALF_WIDTH
+    const degree = shapes.get(note.id)
+    const found = noteheadOf(note)
+    if (degree === undefined || degree === SOL || !found) continue
+    const { head, x: centre, y, open } = found
     const path = svg.ownerDocument.createElementNS(SVG, 'path')
     path.setAttribute('class', 'note-shape')
     path.setAttribute('fill-rule', 'evenodd')

@@ -24,7 +24,7 @@ interface PickerPanel {
   start: PickerStart
 }
 
-export interface PickerGroup<V extends OptionValue> {
+interface PickerGroup<V extends OptionValue> {
   readonly label?: string
   readonly options: readonly Option<V>[]
 }

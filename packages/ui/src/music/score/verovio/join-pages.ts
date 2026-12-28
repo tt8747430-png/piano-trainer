@@ -9,7 +9,7 @@ const marginOf = (page: Document): Element => {
   return margin
 }
 
-export interface PageRoom {
+interface PageRoom {
   readonly used: number
   readonly free: number
 }

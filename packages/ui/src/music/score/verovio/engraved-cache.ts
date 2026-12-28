@@ -1,4 +1,4 @@
-export type EngravedCache = (key: string, draw: () => Promise<string[]>) => Promise<string[]>
+type EngravedCache = (key: string, draw: () => Promise<string[]>) => Promise<string[]>
 
 export function engravedCache(most: number): EngravedCache {
   const kept = new Map<string, readonly string[]>()

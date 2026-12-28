@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-export type ReleaseReason = 'claimed' | 'outside'
+type ReleaseReason = 'claimed' | 'outside'
 
 const SWIPE_SURFACE_ATTR = 'data-swipe-surface'
 
@@ -61,7 +61,7 @@ interface SurfaceProps {
   [SWIPE_SURFACE_ATTR]: ''
 }
 
-export interface GestureHold {
+interface GestureHold {
   surface: SurfaceProps
   hold: () => void
   drop: () => void

@@ -1,13 +1,11 @@
-import type { Finger } from '@piano/music'
+import type { Finger, Hand } from '@piano/music'
 
-export type Side = 'rh' | 'lh'
+export const FINGER_NAMES = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const
+export type FingerName = (typeof FINGER_NAMES)[number]
 
-export const FINGERS = ['thumb', 'index', 'middle', 'ring', 'pinky'] as const
-export type FingerName = (typeof FINGERS)[number]
-
-export const fingerName = (finger: Finger): FingerName => FINGERS[finger - 1] ?? 'middle'
+export const fingerName = (finger: Finger): FingerName => FINGER_NAMES[finger - 1] ?? 'middle'
 
 export type Angles = readonly [number, number, number]
 
-export const restingPlace = (side: Side, finger: Finger): number =>
+export const restingPlace = (side: Hand, finger: Finger): number =>
   (side === 'rh' ? 1 : -1) * (finger - 3)

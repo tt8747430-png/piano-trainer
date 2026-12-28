@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-panels] Proper resizable panels
-- Reached: Back button merged and committed; research read; next: build the panel divider
+- Item: [fc-review] Code review of the UI package
+- Reached: Confirmed bugs of both reviews fixed; next: leftovers and doubles in music, then ActionMenu's on and Button's place
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (80%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -177,13 +177,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
 - [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
   Found by the review of the music parts (each checked in the code before it is fixed):
-  - Bugs: fixed and tested on 2026-12-28 (left: the 3D canvas after a lost WebGL context)
-  - Doubles: OPEN_HEADS, linesOf, Side and FINGERS; beams and ties into their own file
-  - Leftovers: staffHeight's first parameter, SIGN, use-scroll-view's name, PickerFree, unused exports
+  - Bugs: fixed and tested on 2026-12-28
   Found by the review of the general parts (each checked in the code before it is fixed):
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
-  - Leftovers: unused exports and types
 - [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew

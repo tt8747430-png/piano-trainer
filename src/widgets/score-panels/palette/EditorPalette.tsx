@@ -3,7 +3,7 @@ import { MusicSign } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { History, Keyboard, Palette, MessageSquare } from 'lucide-react'
-import { PickerFree } from '@piano/ui/music'
+import { GroupsHeaded } from '@piano/ui/music'
 import {
   type SheetField,
   chosenNotes,
@@ -286,13 +286,13 @@ function Laid({ children }: { children: ReactNode }) {
 
 function Sections() {
   return (
-    <PickerFree value>
+    <GroupsHeaded value>
       {PALETTE_CATEGORIES.map((category) => (
         <FreeTiles key={category} value={FREE_COLUMNS_OF[category] ?? 4}>
           <Category category={category} />
         </FreeTiles>
       ))}
-    </PickerFree>
+    </GroupsHeaded>
   )
 }
 
@@ -713,7 +713,7 @@ export function NotationsZone({
             disabled={takes.stage !== 'idle'}
             className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
-            <PickerFree value>
+            <GroupsHeaded value>
               <FreeTiles value={FREE_COLUMNS_OF[category] ?? 4}>
                 <ToolbarHere value>
                   <InZone value>
@@ -736,7 +736,7 @@ export function NotationsZone({
                   </InZone>
                 </ToolbarHere>
               </FreeTiles>
-            </PickerFree>
+            </GroupsHeaded>
           </fieldset>
           <PanelEdge
             panel="notations"

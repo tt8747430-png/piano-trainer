@@ -10,7 +10,7 @@ import { spanOf, type KeyGeometry, type KeySpan } from '../../lib/keyboard-layou
 import { useScrollMotion } from '../../lib/use-scroll-motion'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import type { KeyRange } from '@piano/music'
-import { metricsOf, scrollStore } from './use-scroll-view'
+import { metricsOf, scrollStore } from './scroll-store'
 
 export function useKeyboardScroll(
   scroller: RefObject<HTMLElement | null>,

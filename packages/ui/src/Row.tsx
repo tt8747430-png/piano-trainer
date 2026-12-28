@@ -26,7 +26,7 @@ type RowTile =
   | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
 
 type RowTone = 'default' | 'link' | 'destructive'
-export type RowSize = 'row' | 'place' | 'head'
+type RowSize = 'row' | 'place' | 'head'
 
 interface RowText {
   title: ReactNode
@@ -263,7 +263,7 @@ type RowSelectProps = RowSelectKind & { title: string; info?: ReactNode } & Pick
     'value' | 'mark' | 'size'
   >
 
-export type RowProps =
+type RowProps =
   | (RowText & RowTile & (RowButtonKind | RowLinkKind | RowCheckKind))
   | (RowText &
       RowTile &

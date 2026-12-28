@@ -113,7 +113,7 @@ const found = (svg: Element, id: string): Element[] => {
   return element ? [element] : []
 }
 
-export interface Unprinting {
+interface Unprinting {
   readonly shown: boolean
   readonly answers: boolean
 }

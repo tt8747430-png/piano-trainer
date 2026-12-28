@@ -64,7 +64,7 @@ export function useListedShortcuts(): readonly ListedShortcuts[] {
   }))
 }
 
-export interface RunnableShortcut {
+interface RunnableShortcut {
   readonly label: string
   readonly keys: readonly string[]
   run(): void

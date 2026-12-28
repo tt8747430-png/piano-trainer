@@ -7,7 +7,7 @@ import { Button } from './primitives/button'
 import { TabPanel } from './TabPanel'
 import { Toolbar } from './Toolbar'
 
-export interface RibbonTab<Key extends string> {
+interface RibbonTab<Key extends string> {
   readonly key: Key
   readonly label: string
   readonly content: ReactNode

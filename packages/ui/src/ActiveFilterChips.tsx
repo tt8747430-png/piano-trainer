@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { handOnFocus, screenTitle } from './hand-on-focus'
 import { elementsIn } from './lib/elements'
 
-export interface ActiveFilter {
+interface ActiveFilter {
   readonly id: string
   readonly name: string
   readonly off: () => void

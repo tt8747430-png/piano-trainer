@@ -16,7 +16,7 @@ export const PAGE_PICTURE_IDS = [
   'lens',
   'circle',
 ] as const
-export type PagePictureId = (typeof PAGE_PICTURE_IDS)[number]
+type PagePictureId = (typeof PAGE_PICTURE_IDS)[number]
 
 export const PAGE_PICTURES = {
   keys: P.KeysPicture,

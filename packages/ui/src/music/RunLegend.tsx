@@ -5,7 +5,7 @@ const MARKS = {
   missed: { sign: '●', ink: 'text-muted-foreground' },
 } as const
 
-export interface RunLegendEntry {
+interface RunLegendEntry {
   readonly mark: keyof typeof MARKS
   readonly word: string
 }

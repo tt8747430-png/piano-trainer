@@ -88,7 +88,7 @@ export function fitPage(
   }
 }
 
-export interface PagesArea {
+interface PagesArea {
   readonly left: number
   readonly width: number
   readonly height: number

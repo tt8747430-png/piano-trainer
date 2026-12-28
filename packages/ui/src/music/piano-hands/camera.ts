@@ -20,7 +20,7 @@ export const VIEW = {
 const KEYBOARD = { low: midi(21), high: midi(108) } as const
 const MIDDLE = { low: midi(48), high: midi(72) } as const
 
-export interface ViewSize {
+interface ViewSize {
   readonly width: number
   readonly height: number
 }

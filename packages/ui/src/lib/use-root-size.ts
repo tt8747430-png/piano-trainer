@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect } from 'react'
 
-export interface RootSizeNames {
+interface RootSizeNames {
   readonly block?: string
   readonly inline?: string
   readonly write?: (px: number) => string

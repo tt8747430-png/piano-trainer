@@ -29,7 +29,7 @@ export function createSheetDrafts(): SheetDrafts {
   }
 }
 
-export interface SheetDraft {
+interface SheetDraft {
   readonly close: () => void
   readonly field: (node: Field) => void
 }

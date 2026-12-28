@@ -1,4 +1,5 @@
-import type { Angles, FingerName, Side } from './fingers'
+import type { Hand } from '@piano/music'
+import type { Angles, FingerName } from './fingers'
 import table from './hand-poses.json'
 import { POSE_TABLE } from './pose-table'
 
@@ -20,7 +21,7 @@ function along(row: Row, at: number, j: number): number {
 
 const between = (a: number, b: number, share: number) => a + (b - a) * share
 
-export function fingerAngles(side: Side, finger: FingerName, aim: FingerAim): Angles {
+export function fingerAngles(side: Hand, finger: FingerName, aim: FingerAim): Angles {
   const poses = table.hands[side][finger]
   const at = Math.min(
     POSE_TABLE.count - 1,

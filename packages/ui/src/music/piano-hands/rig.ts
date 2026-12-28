@@ -1,3 +1,4 @@
+import type { Hand } from '@piano/music'
 import {
   Bone,
   BufferAttribute,
@@ -10,7 +11,7 @@ import {
   type BufferGeometry,
   type Object3D,
 } from 'three'
-import type { Angles, FingerName, Side } from './fingers'
+import type { Angles, FingerName } from './fingers'
 import { PLAY_Z } from './keys'
 
 const chainOf = (finger: FingerName): readonly string[] =>
@@ -23,7 +24,7 @@ const chainOf = (finger: FingerName): readonly string[] =>
 const basis = (x: Vector3, y: Vector3, z: Vector3) =>
   new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 
-const MOUNT: Readonly<Record<Side, Quaternion>> = {
+const MOUNT: Readonly<Record<Hand, Quaternion>> = {
   rh: basis(new Vector3(0, 1, 0), new Vector3(0, 0, 1), new Vector3(1, 0, 0)),
   lh: basis(new Vector3(0, -1, 0), new Vector3(0, 0, 1), new Vector3(-1, 0, 0)),
 }
@@ -47,7 +48,7 @@ interface FingerRig {
 }
 
 export interface HandRig {
-  readonly side: Side
+  readonly side: Hand
   readonly root: Group
   readonly model: Object3D
   readonly mesh: SkinnedMesh
@@ -81,7 +82,7 @@ function restOf(rest: ReadonlyMap<string, Rest>, joint: string): Rest {
   return found
 }
 
-export function setUpHand(side: Side, model: Object3D): HandRig {
+export function setUpHand(side: Hand, model: Object3D): HandRig {
   const root = new Group()
   root.add(model)
   model.quaternion.copy(MOUNT[side])

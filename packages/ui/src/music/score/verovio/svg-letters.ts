@@ -3,7 +3,7 @@ import { numbers } from './svg-glyphs'
 const MEASURED_PX = 100
 const BEFORE_ANCHOR: Readonly<Record<string, number>> = { start: 0, middle: 0.5, end: 1 }
 
-export interface Letters {
+interface Letters {
   readonly left: number
   readonly right: number
   readonly top: number

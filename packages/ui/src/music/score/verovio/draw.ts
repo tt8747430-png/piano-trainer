@@ -1,4 +1,6 @@
-import { SVG } from './svg-namespace'
+import { drawStemlets, featherBeams, liftBeams, liftTies } from './svg-beams'
+import { markPitchClasses, nameHeads } from './svg-note-names'
+import { writtenNotes } from './written-notes'
 import { frameBarNumbers, liftBarNumbers } from './svg-bar-numbers'
 import { alignPedalMarks } from './svg-pedal-line'
 import { alignChordSymbols } from './svg-chord-align'
@@ -7,8 +9,6 @@ import { dropHairpinStubs } from './svg-hairpin-ends'
 import { nameSystemsByInstrument } from './svg-labels'
 import type { Midi, NoteSpeller, TimeSignature } from '@piano/music'
 import {
-  layerNumber,
-  noteId,
   pageTextOf,
   scoreToMei,
   textFamily,
@@ -41,7 +41,8 @@ import { engrave } from './engine'
 import { pageFontFaces, setPageText } from './page-fonts'
 import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
-import { glyphBox, numbers, staffSpace } from './svg-glyphs'
+import { numbers } from './svg-glyphs'
+import { SVG } from './svg-namespace'
 import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawUnitDots } from './svg-unit-dots'
 import { raiseTemposOverChords, raiseTemposToLine, unitsPerPx } from './svg-tempo-row'
@@ -56,13 +57,12 @@ import { giveMarkLooks } from './svg-mark-looks'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
-import { elementsIn } from '../../../lib/elements'
 
-export interface DrawOptions {
+interface DrawOptions {
   readonly scale: number
   readonly fingers: boolean
   readonly names: boolean
-  readonly spell?: NoteSpeller | undefined
+  readonly spell: NoteSpeller
   readonly staves: readonly StaffId[]
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextSystem | undefined
@@ -78,8 +78,6 @@ export interface DrawOptions {
 
 const SHRINK = 0.97
 const SHRINK_TRIES = 5
-
-const SIGN = { [-3]: '♭𝄫', [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪', 3: '♯𝄪' } as const
 
 export async function drawScore(
   score: Score,
@@ -449,15 +447,8 @@ export async function pageGraphics(
 
 function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
   const keys = new Map<string, Midi[]>()
-  for (const measure of score.measures)
-    for (const staff of score.staves)
-      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
-        for (const event of voice.events)
-          if (event.kind === 'notes')
-            event.notes.forEach((written, i) => {
-              const id = noteId(staff, event.tick, layerNumber(voice, v), i)
-              keys.set(id, [...(keys.get(id) ?? []), written.midi])
-            })
+  for (const { id, written } of writtenNotes(score))
+    keys.set(id, [...(keys.get(id) ?? []), written.midi])
   const seen = new Map<string, number>()
   const heads = layout.heads?.map((head) => {
     const k = seen.get(head.id) ?? 0
@@ -466,224 +457,4 @@ function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
     return midi === undefined ? head : { ...head, midi }
   })
   return heads ? { ...layout, heads } : layout
-}
-
-const SPACE = 180
-const HALF_HEAD = 106
-const NAMED_RADIUS = 96
-const OPEN_HEADS = /#E0A[023]-/
-
-function markPitchClasses(svg: SVGSVGElement, score: Score) {
-  const classes = new Map<string, number>()
-  for (const measure of score.measures)
-    for (const staff of score.staves)
-      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
-        for (const event of voice.events)
-          if (event.kind === 'notes')
-            event.notes.forEach((written, i) =>
-              classes.set(noteId(staff, event.tick, layerNumber(voice, v), i), written.midi % 12),
-            )
-  for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
-    const pitchClass = classes.get(note.id)
-    if (pitchClass !== undefined) note.setAttribute('data-pc', String(pitchClass))
-  }
-}
-
-function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefined) {
-  const names = new Map<string, string>()
-  for (const measure of score.measures)
-    for (const staff of score.staves)
-      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
-        for (const event of voice.events)
-          if (event.kind === 'notes')
-            event.notes.forEach((written, i) =>
-              names.set(
-                noteId(staff, event.tick, layerNumber(voice, v), i),
-                spell
-                  ? spell(written.spelled)
-                  : written.spelled.letter + SIGN[written.spelled.accidental],
-              ),
-            )
-  const made = (tag: string, attributes: Record<string, string | number>) => {
-    const element = svg.ownerDocument.createElementNS(SVG, tag)
-    for (const [name, value] of Object.entries(attributes))
-      element.setAttribute(name, String(value))
-    return element
-  }
-  for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
-    const name = names.get(note.id)
-    const head = note.querySelector('g.notehead use')
-    if (!name || !head) continue
-    const [x = 0, y = 0] = (head.getAttribute('transform')?.match(/-?\d+(?:\.\d+)?/g) ?? []).map(
-      Number,
-    )
-    const open = OPEN_HEADS.test(head.getAttribute('xlink:href') ?? head.getAttribute('href') ?? '')
-    head.setAttribute('visibility', 'hidden')
-    const at = { x: x + HALF_HEAD, y }
-    const named = made('g', { class: open ? 'note-name open' : 'note-name' })
-    named.append(
-      made('circle', { cx: at.x, cy: at.y, r: NAMED_RADIUS }),
-      made('text', {
-        x: at.x,
-        y: at.y + SPACE * 0.04,
-        'font-size': SPACE * (name.length > 2 ? 0.42 : name.length > 1 ? 0.62 : 0.8),
-      }),
-    )
-    const text = named.lastElementChild
-    if (text) text.textContent = name
-    head.after(named)
-  }
-}
-
-interface Edge {
-  readonly x: number
-  readonly y: number
-}
-
-function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
-  return (polygon.getAttribute('points') ?? '')
-    .trim()
-    .split(/\s+/)
-    .map((pair) => {
-      const [x = 0, y = 0] = pair.split(',').map(Number)
-      return { x, y }
-    })
-}
-
-const FEATHER_LEVELS = 3
-
-const along = (from: Edge, to: Edge, x: number) =>
-  to.x === from.x ? from.y : from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x)
-
-function drawStemlets(svg: SVGSVGElement) {
-  for (const beam of svg.querySelectorAll('g.beam')) {
-    const rests = [...beam.querySelectorAll(':scope > g.rest')]
-    const primary = [...beam.children].find(
-      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
-    )
-    if (rests.length === 0 || !primary) continue
-    const [a, b, c, d] = edgesOf(primary)
-    if (!a || !b || !c || !d) continue
-    const space = Math.abs(a.y - d.y) * 2
-    const stem = beam.querySelector('g.stem path')
-    const head = glyphBox(beam.querySelector('g.notehead use'), space)
-    if (!stem || !head) continue
-    const down = head.top > Math.max(a.y, d.y)
-    for (const rest of rests) {
-      const box = glyphBox(rest.querySelector('use'), space)
-      if (!box) continue
-      const x = (box.left + box.right) / 2
-      const edges = [along(a, b, x), along(d, c, x)]
-      const from = down ? Math.max(...edges) : Math.min(...edges)
-      const reach = down ? box.top - space / 2 : box.bottom + space / 2
-      const to = down ? Math.max(reach, from + space / 2) : Math.min(reach, from - space / 2)
-      const group = svg.ownerDocument.createElementNS(SVG, 'g')
-      group.setAttribute('class', 'stem stemlet')
-      const path = svg.ownerDocument.createElementNS(SVG, 'path')
-      for (const { name, value } of stem.attributes) path.setAttribute(name, value)
-      path.setAttribute('d', `M${x} ${from} L${x} ${to}`)
-      group.append(path)
-      rest.append(group)
-    }
-  }
-}
-
-const LIFT = /^lift-(-?\d+)_(-?\d+)-/
-
-function liftBeams(svg: SVGSVGElement) {
-  for (const beam of svg.querySelectorAll('g.beam[id^="lift-"]')) {
-    const lift = LIFT.exec(beam.id)
-    const polygons = [...beam.children].filter(
-      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
-    )
-    const [a, b, , d] = polygons[0] ? edgesOf(polygons[0]) : []
-    if (!lift || !a || !b || !d) continue
-    const half = Math.abs(a.y - d.y)
-    const xs = polygons.flatMap((polygon) => edgesOf(polygon).map((edge) => edge.x))
-    const left = Math.min(...xs)
-    const width = Math.max(...xs) - left || 1
-    const head = Number(lift[1])
-    const tail = Number(lift[2])
-    const shift = (x: number) => -(head + ((tail - head) * (x - left)) / width) * half
-    for (const path of beam.querySelectorAll('g.stem path')) {
-      const [x = 0, from = 0, , to = 0] =
-        (path.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
-      const beamY = along(a, b, x)
-      const moved = Math.abs(from - beamY) < Math.abs(to - beamY)
-      path.setAttribute(
-        'd',
-        moved ? `M${x} ${from + shift(x)} L${x} ${to}` : `M${x} ${from} L${x} ${to + shift(x)}`,
-      )
-    }
-    for (const polygon of polygons)
-      polygon.setAttribute(
-        'points',
-        edgesOf(polygon)
-          .map(({ x, y }) => `${x},${y + shift(x)}`)
-          .join(' '),
-      )
-  }
-}
-
-const TIE_LIFT = /\blift-(-?\d+)_(-?\d+)\b/
-
-function liftTies(svg: SVGSVGElement) {
-  const half = staffSpace(svg) / 2
-  if (!(half > 0)) return
-  for (const tie of svg.querySelectorAll('g.tie[class*="lift-"]')) {
-    const lift = TIE_LIFT.exec(tie.getAttribute('class') ?? '')
-    const path = tie.querySelector('path')
-    const numbers = (path?.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
-    if (!lift || !path || numbers.length < 14) continue
-    const [left = 0, , , , , , right = 0] = numbers
-    const head = Number(lift[1])
-    const tail = Number(lift[2])
-    const shift = (x: number) => -(head + ((tail - head) * (x - left)) / (right - left || 1)) * half
-    const points: number[] = []
-    for (let at = 0; at + 1 < numbers.length; at += 2) {
-      const x = numbers[at] ?? 0
-      points.push(x, (numbers[at + 1] ?? 0) + shift(x))
-    }
-    const pair = (at: number) => `${points[at]},${points[at + 1]}`
-    path.setAttribute(
-      'd',
-      `M${pair(0)} C${pair(2)} ${pair(4)} ${pair(6)} C${pair(8)} ${pair(10)} ${pair(12)}`,
-    )
-  }
-}
-
-function featherBeams(svg: SVGSVGElement) {
-  for (const beam of svg.querySelectorAll('g.beam[id^="feather-"]')) {
-    const accel = beam.id.startsWith('feather-acc')
-    const polygons = [...beam.children].filter(
-      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
-    )
-    const [primary, ...secondary] = polygons
-    if (!primary) continue
-    const [a, b, c, d] = edgesOf(primary)
-    if (!a || !b || !c || !d) continue
-    const thickness = a.y - d.y
-    const [, head] = numbers(
-      beam.querySelector('g.notehead use')?.getAttribute('transform') ?? null,
-    )
-    const towardHeads = Math.sign(head === undefined ? -1 : head - a.y) || -1
-    const gap = Math.abs(thickness) * 1.5 * towardHeads
-    const levels = Math.max(
-      FEATHER_LEVELS - 1,
-      new Set(secondary.map((polygon) => Math.round(((edgesOf(polygon)[0]?.y ?? 0) - a.y) / gap)))
-        .size,
-    )
-    for (const polygon of secondary) polygon.remove()
-    for (let level = 1; level <= levels; level++) {
-      const left = accel ? 0 : level * gap
-      const right = accel ? level * gap : 0
-      const fan = primary.cloneNode()
-      if (!(fan instanceof Element)) continue
-      fan.setAttribute(
-        'points',
-        `${a.x},${a.y + left} ${b.x},${b.y + right} ${c.x},${c.y + right} ${d.x},${d.y + left}`,
-      )
-      beam.insertBefore(fan, primary.nextSibling)
-    }
-  }
 }

@@ -462,7 +462,7 @@ export const SMUFL = {
   },
 } as const satisfies Readonly<Record<string, SmuflOutline>>
 
-export interface SmuflOutline {
+interface SmuflOutline {
   readonly advance: number
   readonly box: readonly [number, number, number, number]
   readonly d: string

@@ -2,7 +2,7 @@ import type { Announcements, DndContextProps, UniqueIdentifier } from '@dnd-kit/
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export interface DragSpot {
+interface DragSpot {
   readonly name: string
   readonly place?: number | undefined
   readonly count?: number | undefined

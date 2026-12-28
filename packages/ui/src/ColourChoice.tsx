@@ -9,7 +9,7 @@ const SIZES = {
   large: 'size-13 rounded-card',
 } as const
 
-export interface ColourOption<Value extends string> {
+interface ColourOption<Value extends string> {
   readonly value: Value
   readonly label: string
   readonly swatch: string
