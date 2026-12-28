@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next'
 import type { PointerEvent } from 'react'
 import { beatUnit, tempoRange, unitNote } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
-import { LabelRow, type BarLabel, type PrintLabel, type ScoreLayout } from '@piano/ui/score'
-import type { EditPrinted } from '../model/printed'
+import { LabelRow, type PrintLabel, type ScoreLayout } from '@piano/ui/score'
+import type { SheetGestures } from '../model/sheet-gestures'
+import type { SystemBars } from '../model/system-music'
+import { PrintedEdit } from './PrintedEdit'
 import { useDragAlong } from './use-drag-along'
-import { useMoveGrab, type OnItemMove } from './use-move-grab'
+import { useMoveGrab } from './use-move-grab'
 import { useTouchTarget } from './use-touch-target'
 
 const PART =
@@ -14,63 +16,62 @@ const PART =
 export function SystemLabels({
   layout,
   music,
-  labels,
-  bars,
-  from,
+  system: { labels, start, ...system },
   onSectionMove,
   onItemMove,
   headings,
   chordSymbols,
   row,
   size,
-  edit,
 }: {
   layout: ScoreLayout
   music: TimedMusic
-  labels: readonly BarLabel[]
-  bars: readonly number[]
-  from: number
-  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
-  onItemMove?: OnItemMove | undefined
+  system: SystemBars
+  onSectionMove: SheetGestures['onSectionMove']
+  onItemMove: SheetGestures['onItemMove']
   headings: readonly string[]
   chordSymbols: boolean
   row: number
   size: number
-  edit: EditPrinted
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const reach = { '--reach': `${useTouchTarget()}px` }
+  const bars = system.bars.map((placed) => placed.index)
   const barX = (bar: number) => layout.measures[bars.indexOf(bar)]?.x ?? 0
   const drag = useDragAlong<{ from: number; x: number; section: number }>({
     places: bars,
     xOf: barX,
-    onMove: (item, to, joins) => onSectionMove?.(item.section, to, joins) ?? false,
+    onMove: (item, to, joins) => onSectionMove(item.section, to, joins),
     chosen: () => false,
   })
   const grab = useMoveGrab(layout, onItemMove)
   const printed: PrintLabel = (part, content) => {
     if (part.kind === 'section') {
       const at = bars[labels.findIndex((label) => label.section === part.section)]
-      return edit(
-        { kind: 'section', section: part.section },
-        <button
-          type="button"
-          data-slot="section-name"
-          {...(onSectionMove && part.section > 0 && at !== undefined
-            ? {
-                onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-                  if (event.shiftKey) {
-                    event.stopPropagation()
-                    drag({ from: at, x: barX(at), section: part.section })(event)
+      return (
+        <PrintedEdit
+          printed={{ kind: 'section', section: part.section }}
+          trigger={
+            <button
+              type="button"
+              data-slot="section-name"
+              {...(part.section > 0 && at !== undefined
+                ? {
+                    onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+                      if (event.shiftKey) {
+                        event.stopPropagation()
+                        drag({ from: at, x: barX(at), section: part.section })(event)
+                      }
+                    },
                   }
-                },
-              }
-            : {})}
-          className={PART}
-          style={reach}
-        >
-          {content}
-        </button>,
+                : {})}
+              className={PART}
+              style={reach}
+            >
+              {content}
+            </button>
+          }
+        />
       )
     }
     const unit = music.tempoUnit ?? beatUnit(music.meter)
@@ -80,19 +81,23 @@ export function SystemLabels({
         ? t('music:bpm', { tempo: mark })
         : `${unitNote(unit)} = ${mark}`
     const name = t('editor:printed.tempoMark', { bpm: said })
-    return edit(
-      { kind: 'tempo' },
-      <button
-        type="button"
-        tabIndex={-1}
-        data-slot="tempo"
-        aria-label={name}
-        title={name}
-        className={PART}
-        style={reach}
-      >
-        {content}
-      </button>,
+    return (
+      <PrintedEdit
+        printed={{ kind: 'tempo' }}
+        trigger={
+          <button
+            type="button"
+            tabIndex={-1}
+            data-slot="tempo"
+            aria-label={name}
+            title={name}
+            className={PART}
+            style={reach}
+          >
+            {content}
+          </button>
+        }
+      />
     )
   }
   return (
@@ -109,7 +114,7 @@ export function SystemLabels({
       size={size}
       printed={printed}
       bars={bars}
-      from={from}
+      from={start}
       onGrab={grab}
     />
   )

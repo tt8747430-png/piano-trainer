@@ -3,13 +3,13 @@ import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type NoteLayer } from '@/entities/piece'
-import type { Tick } from '@piano/music'
+import { staffLayer } from '@/entities/piece'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@piano/ui/score'
+import type { MarkGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { useScoreDrag } from '../model/use-score-drag'
 
-export type Wedge = 'cresc' | 'dim'
+type Wedge = 'cresc' | 'dim'
 
 export function HairpinGrip({
   layout,
@@ -20,7 +20,7 @@ export function HairpinGrip({
   layout: ScoreLayout
   system: SystemBars
   dynamic: Marked
-  onWedge: (layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void
+  onWedge: MarkGestures['onWedge']
 }) {
   const drag = useScoreDrag()
   const touch = useTouchTarget()

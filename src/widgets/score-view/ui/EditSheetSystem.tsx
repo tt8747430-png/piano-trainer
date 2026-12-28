@@ -1,23 +1,54 @@
 import { ScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
-import type { SheetGestures } from '../model/gestures'
-import { FIRST_BAR_HOOK } from '../model/dom-hooks'
-import type { SheetPlayhead } from '../model/use-heard-playhead'
-import { memo, use, useEffect, useRef } from 'react'
-import { layerStaff, type Layer } from '@/entities/piece'
-import { markIdsAt, pedalId, beatGrid, type StaffId, type StaffLabels } from '@piano/music/notation'
-import type { Midi, Tick } from '@piano/music'
-import { SLOT_HOOK, useElementSize } from '@piano/ui/lib'
+import { memo, use, useEffect, useRef, type ComponentProps } from 'react'
+import { layerStaff } from '@/entities/piece'
+import { SLOT_HOOK, useElementSize, type PhoneSheetView } from '@piano/ui/lib'
+import { beatGrid, markIdsAt, pedalId, type StaffId, type StaffLabels } from '@piano/music/notation'
+import { labelRow, labelScale, type ScorePlayhead } from '@piano/ui/score'
 import { CaretShown } from '../model/caret-shown'
+import type { Chosen } from '../model/chosen'
+import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import { editorMarks } from '../model/editor-marks'
+import { systemEnd, type SystemBars } from '../model/system-music'
 import type { SystemSheet } from '../model/system-sheets'
-import { labelRow, labelScale } from '@piano/ui/score'
-import type { SheetField } from '@/features/edit-score'
-import type { EditPrinted } from '../model/printed'
 import { NotesFirst } from './NotesFirst'
 import { SystemOverlay } from './SystemOverlay'
-import type { SheetMarks } from './MarkTargets'
 
 const RING_ROOM = 6
+
+function chosenOnLine(
+  { layer, caret, chordNote, grace, selection, marks }: Chosen,
+  system: SystemBars,
+): ComponentProps<typeof ScoreView>['selected'] {
+  const { start } = system
+  const end = systemEnd(system)
+  const marksHere = marks
+    .filter((mark) => mark.tick >= start && mark.tick < end)
+    .flatMap((mark) =>
+      mark.kind === 'pedal'
+        ? [pedalId(mark.tick - start)]
+        : markIdsAt(
+            layerStaff(mark.layer),
+            mark.tick - start,
+            mark.kind,
+            mark.to === undefined ? undefined : mark.to - start,
+          ),
+    )
+  if (marksHere.length > 0) return { from: 0, to: 0, marks: marksHere }
+  if (layer === 'chords') return undefined
+  const staff = layerStaff(layer)
+  if (selection)
+    return {
+      staff,
+      more: (selection.staves ?? []).flatMap((each) =>
+        each === 'chords' || each === layer ? [] : [layerStaff(each)],
+      ),
+      from: selection.from - start,
+      to: selection.to - start,
+    }
+  if (caret === null) return undefined
+  const at = caret - start
+  return { staff, from: at, to: at + 1, midi: chordNote ?? undefined, grace }
+}
 
 function topInSight(element: Element): boolean {
   const { top } = element.getBoundingClientRect()
@@ -26,98 +57,57 @@ function topInSight(element: Element): boolean {
 
 export const EditSheetSystem = memo(function EditSheetLine({
   sheet,
-  layer,
-  caret,
+  view,
+  chosen,
   playhead,
-  nextLine,
   draw,
-  chordNote,
-  grace,
-  selection,
+  scale,
+  gap,
+  chordRow,
   chordSymbols,
   fingers,
   names,
   headings,
-  edit,
   labels,
   staves,
-  barsInAll = 0,
-  scale = 1,
-  print = false,
-  across = false,
-  gap,
-  chordRow,
-  field = null,
-  marks,
-  ...gestures
-}: SheetGestures & {
-  marks?: SheetMarks | undefined
-  field?: SheetField | null
+  barsInAll,
+}: {
+  sheet: SystemSheet
+  view: PhoneSheetView
+  chosen: Chosen
+  playhead: ScorePlayhead | undefined
+  draw: 'near' | 'now'
+  scale: number
   gap: number
   chordRow: boolean
-  scale?: number
-  print?: boolean
-  across?: boolean
-  sheet: SystemSheet
-  layer: Layer
-  caret: Tick | null
-  playhead: SheetPlayhead | null
-  nextLine: (() => HTMLElement | null) | undefined
-  draw: 'near' | 'now'
-  chordNote: Midi | null
-  grace: boolean
-  selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
   chordSymbols: boolean
   fingers: boolean
   names: boolean
   headings: readonly string[]
-  edit: EditPrinted
-  labels?: StaffLabels | undefined
+  labels: StaffLabels | undefined
   staves: readonly StaffId[]
-  barsInAll?: number
+  barsInAll: number
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(ref)
+  const { system, music, score } = sheet
+  const { start } = system
+  const { layer, selection, field } = chosen
+  const caret = chosen.caret === null ? null : chosen.caret - start
   const holdsCaret = caret !== null
+  const print = view !== 'reflow'
+  const across = view === 'panorama'
   const row = labelRow(chordRow, scale, print)
-  const staff = layer === 'chords' ? null : layerStaff(layer)
-  const end =
-    sheet.system.start + sheet.system.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
-  const marksHere = (marks?.chosen ?? [])
-    .filter((mark) => mark.tick >= sheet.system.start && mark.tick < end)
-    .flatMap((mark) =>
-      mark.kind === 'pedal'
-        ? [pedalId(mark.tick - sheet.system.start)]
-        : markIdsAt(
-            layerStaff(mark.layer),
-            mark.tick - sheet.system.start,
-            mark.kind,
-            mark.to === undefined ? undefined : mark.to - sheet.system.start,
-          ),
-    )
-  const markHere = marksHere.length > 0 ? { from: 0, to: 0, marks: marksHere } : undefined
-  const selected =
-    markHere ??
-    (staff === null
-      ? undefined
-      : selection
-        ? {
-            staff,
-            more: (selection.staves ?? []).flatMap((each) =>
-              each === 'chords' || each === layer ? [] : [layerStaff(each)],
-            ),
-            from: selection.from - sheet.system.start,
-            to: selection.to - sheet.system.start,
-          }
-        : caret === null
-          ? undefined
-          : { staff, from: caret, to: caret + 1, midi: chordNote ?? undefined, grace })
+  const labelSize = labelScale(scale, print)
+  const firstBar = system.bars[0]?.index ?? 0
   const onChord =
-    layer === 'chords' &&
-    chordSymbols &&
-    sheet.music.chords.some((chord) => chord.startTick === caret)
+    layer === 'chords' && chordSymbols && music.chords.some((chord) => chord.startTick === caret)
   const caretDrawn =
-    use(CaretShown) && !selection && !onChord && field?.kind !== 'chord' && !marks?.chosen.length
+    use(CaretShown) &&
+    !selection &&
+    !onChord &&
+    field?.kind !== 'chord' &&
+    chosen.marks.length === 0
   const held = useRef<boolean | null>(null)
   const reveal = useCanvasReveal()
   useEffect(() => {
@@ -136,7 +126,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
     <div
       ref={ref}
       {...SLOT_HOOK.on('sheet-system')}
-      {...FIRST_BAR_HOOK.on(sheet.system.bars[0]?.index ?? 0)}
+      {...FIRST_BAR_HOOK.on(firstBar)}
       className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >
@@ -145,63 +135,42 @@ export const EditSheetSystem = memo(function EditSheetLine({
         scale={scale}
         fingers={fingers}
         names={names}
-        score={sheet.score}
+        score={score}
         timeBefore={sheet.timeBefore}
         next={sheet.next}
         labels={labels}
         staves={staves}
-        selected={selected}
+        selected={chosenOnLine(chosen, system)}
         gap={gap}
         labelRow={row}
-        labelSize={labelScale(scale, print)}
+        labelSize={labelSize}
         fill={!across && width > 0 ? width : undefined}
-        bars={
-          barsInAll > 0 ? { at: (sheet.system.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
-        }
+        bars={barsInAll > 0 ? { at: firstBar + 1, of: barsInAll } : undefined}
         draw={draw}
         marks={(layout) =>
           editorMarks(layout, {
-            start: sheet.system.start,
+            start,
             layer,
             row,
-            beats: beatGrid(sheet.score.measures, sheet.score.meter),
+            beats: beatGrid(score.measures, score.meter),
             selection,
             caret: caretDrawn ? caret : null,
           })
         }
-        playhead={
-          playhead
-            ? {
-                tick: playhead.tick - sheet.system.start,
-                clock: () => {
-                  const at = playhead.clock()
-                  return at === null ? null : at - sheet.system.start
-                },
-                playing: playhead.after !== null,
-                nextLine,
-              }
-            : undefined
-        }
+        playhead={playhead}
       >
         {(layout) => (
           <NotesFirst layout={layout}>
             <SystemOverlay
-              {...gestures}
               layout={layout}
-              music={sheet.music}
-              system={sheet.system}
-              layer={layer}
-              caret={caret}
-              chordNote={chordNote}
-              selection={selection}
+              music={music}
+              system={system}
+              chosen={chosen}
               chordSymbols={chordSymbols}
-              row={row}
-              labels={labelScale(scale, print)}
               headings={headings}
-              edit={edit}
+              room={row}
+              labelSize={labelSize}
               gap={gap}
-              field={field}
-              marks={marks}
             />
           </NotesFirst>
         )}

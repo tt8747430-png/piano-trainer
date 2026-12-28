@@ -18,7 +18,6 @@ import { useSetSearch } from '@/shared/lib'
 import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
 import { type EditSearch, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
-const NO_HEADINGS: readonly string[] = []
 const PART_VIEW = { chordSymbols: true, lyrics: true, hidden: [] } as const
 
 const EDITED_OPEN = { condense: false } as const
@@ -105,16 +104,15 @@ export function EditorLayouts({
         <div className="h-full min-h-0 overflow-y-auto overscroll-contain">
           <PlayableScore
             view={view}
-            performance={performance}
-            laidOut={laidOut}
-            layout={format}
-            title={meta.title}
-            credits={credits}
-            piano={!draft.leadSheet}
-            staffNames={names}
-            headings={NO_HEADINGS}
-            current={0}
-            cursor={false}
+            sheet={{
+              title: meta.title,
+              credits,
+              layout: format,
+              laidOut,
+              piano: !draft.leadSheet,
+              staffNames: names,
+              performance,
+            }}
             onJump={editBar}
           />
         </div>

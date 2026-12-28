@@ -1,10 +1,17 @@
 import { expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
+import { barsOf, readDraft } from '@/entities/piece'
+import { createEditorStore, ScoreEditorContext, stillEditor } from '@/features/edit-score'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
+import { ServicesProvider } from '@/shared/lib/services'
 import { elementIn } from '@piano/ui/lib'
 import { C_MAJOR } from '@piano/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
+import type { SystemBars } from '../model/system-music'
 import { ScoreTarget } from './ScoreTarget'
 import { SystemLabels } from './SystemLabels'
 
@@ -20,35 +27,57 @@ const LAYOUT: ScoreLayout = {
   onsets: [{ tick: 0, x: 40 }],
 }
 
+const STORE = createEditorStore(
+  readDraft({ key: 'C', meter: '4/4', tempo: 120, pattern: 'r1', lines: ['{verse} C'] }),
+  () => undefined,
+)
+const EDITOR = stillEditor(STORE, { field: null, openField: () => undefined })
+const SYSTEM: SystemBars = {
+  section: 0,
+  system: 0,
+  start: 0,
+  bars: barsOf(STORE.getState().draft),
+  labels: [{ section: 0, tempo: 120 }],
+  numbers: [1],
+  pickup: false,
+}
+
+const SERVICES = { audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }
+
 const ROW = 40
 
 const show = () =>
   render(
-    <div style={{ position: 'absolute', top: 200, left: 0, width: 400, height: 200 }}>
-      <SystemLabels
-        layout={LAYOUT}
-        music={{
-          key: C_MAJOR,
-          meter: '4/4',
-          bars: [],
-          notes: [],
-          chords: [],
-        }}
-        labels={[{ section: 0, tempo: 120 }]}
-        bars={[0]}
-        from={0}
-        headings={['Verse']}
-        chordSymbols
-        row={ROW}
-        size={1}
-        edit={(_, button) => button}
-      />
-      <ScoreTarget
-        name="G"
-        data-slot="chord-target"
-        box={{ left: 0, top: -ROW, width: 400, height: 50 }}
-      />
-    </div>,
+    <ServicesProvider services={SERVICES}>
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <ScoreEditorContext value={EDITOR}>
+          <div style={{ position: 'absolute', top: 200, left: 0, width: 400, height: 200 }}>
+            <SystemLabels
+              layout={LAYOUT}
+              music={{
+                key: C_MAJOR,
+                meter: '4/4',
+                bars: [],
+                notes: [],
+                chords: [],
+              }}
+              system={SYSTEM}
+              headings={['Verse']}
+              chordSymbols
+              row={ROW}
+              size={1}
+              onSectionMove={() => false}
+              onItemMove={() => false}
+            />
+            <ScoreTarget
+              name="G"
+              data-slot="chord-target"
+              box={{ left: 0, top: -ROW, width: 400, height: 50 }}
+            />
+          </div>
+        </ScoreEditorContext>
+      </SettingsStoreProvider>
+    </ServicesProvider>,
   )
 
 const boxOf = (root: HTMLElement, slot: string) =>

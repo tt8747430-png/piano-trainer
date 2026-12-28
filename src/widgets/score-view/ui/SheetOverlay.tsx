@@ -1,56 +1,42 @@
-import type { VerdictMark } from '@piano/ui/music'
-import type { BarRange } from '@/features/playback'
-import type { Performance } from '@piano/music/arrangement'
 import { opensOnPickup } from '@piano/music'
-import type { ScoreAnnotation } from '@piano/music/notation'
-import type { Picked, ScoreLayout } from '@piano/ui/score'
+import type { ScoreLayout } from '@piano/ui/score'
 import { BarTargets } from './BarTargets'
 import { CircledNotes } from './CircledNotes'
 import { LoopWeakBars } from './LoopWeakBars'
 import { LoopHandles } from './LoopHandles'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
+import { usePlayedSheet } from '../model/played-sheet'
 import { weakShown } from '../model/sheet-marks'
 import { BAR_ENDS_HOOK, FIRST_BAR_HOOK, LOOP_SYSTEM_HOOK } from '../model/dom-hooks'
 
 export function SheetOverlay({
   layout,
-  performance,
-  headings,
-  positions,
-  current,
-  loop,
-  weak,
-  onJump,
-  onPick,
-  onLoopChange,
-  onChoose,
-  chordSymbols = true,
-  tempos = [],
-  firstBar = 0,
-  labelSize = 1,
-  verdicts,
-  annotations,
+  firstBar,
+  labelSize,
+  playingBar,
 }: {
-  weak?: readonly BarRange[] | undefined
-  verdicts?: ReadonlyMap<string, VerdictMark> | undefined
-  annotations?: readonly ScoreAnnotation[] | undefined
-  labelSize?: number
-  chordSymbols?: boolean
-  tempos?: readonly (number | undefined)[]
-  firstBar?: number
   layout: ScoreLayout
-  performance: Performance
-  headings: readonly string[]
-  positions: boolean
-  current: number
-  loop: BarRange | null
-  onJump: (beatGroup: number) => void
-  onPick: (picked: Picked) => void
-  onLoopChange: (loop: BarRange) => void
-  onChoose: (bar: number, extend: boolean) => void
+  firstBar: number
+  labelSize: number
+  playingBar: number | undefined
 }) {
-  const group = performance.beatGroups[current]
+  const {
+    performance,
+    headings,
+    positions,
+    chordSymbols,
+    tempos,
+    loop,
+    weak,
+    verdicts,
+    annotations,
+    onJump,
+    onPick,
+    onLoopChange,
+    onChoose,
+  } = usePlayedSheet()
+  const pickup = opensOnPickup(performance.bars, performance.meter)
   return (
     <>
       <SheetLabels
@@ -79,7 +65,7 @@ export function SheetOverlay({
           zone={zone}
           firstBar={firstBar}
           bars={performance.bars}
-          pickup={opensOnPickup(performance.bars, performance.meter)}
+          pickup={pickup}
           onLoop={onLoopChange}
         />
       ))}
@@ -91,14 +77,14 @@ export function SheetOverlay({
           firstBar={firstBar}
           lastPieceBar={performance.bars.length - 1}
           bars={performance.bars}
-          pickup={opensOnPickup(performance.bars, performance.meter)}
+          pickup={pickup}
         />
       ) : null}
       <BarTargets
         layout={layout}
         performance={performance}
         positions={positions}
-        current={group?.bar}
+        current={playingBar}
         onJump={onJump}
         onPick={onPick}
         onChoose={onChoose}

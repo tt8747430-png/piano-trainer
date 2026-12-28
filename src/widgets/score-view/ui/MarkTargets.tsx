@@ -9,20 +9,22 @@ import {
   stretches,
   type MarkEnd,
   type MarkRef,
-  type SheetField,
   useMarkName,
 } from '@/features/edit-score'
-import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
+import { staffLayer } from '@/entities/piece'
 import { cn, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { printedBarNumber, type Offset, type Tick } from '@piano/music'
+import type { Offset, Tick } from '@piano/music'
 import { isStaffId, moveStepped, type StaffId } from '@piano/music/notation'
 import { arcPoint, spaceOf, type Extent, type Marked, type ScoreLayout } from '@piano/ui/score'
 import { fieldOfMark } from '../model/field-of-mark'
 import { curveBand } from '../model/curve-band'
 import { attachmentBox } from '../model/field-place'
+import type { MarkGestures } from '../model/sheet-gestures'
+import { barNumberAt } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
-import { HairpinGrip, type Wedge } from './HairpinGrip'
+import { usePlaceName } from '../model/use-place-name'
+import { HairpinGrip } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
 import { nearestMark, overlapsAny } from '../model/nearest-mark'
 import { around, reaching } from '../model/target-box'
@@ -30,22 +32,6 @@ import { useHeldStaff } from '../model/use-held-staff'
 import { useTouchTarget } from './use-touch-target'
 import { leftToScroll } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
-
-export interface SheetMarks {
-  readonly chosen: readonly MarkRef[]
-  readonly onChoose: (mark: MarkRef, more: boolean) => void
-  readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
-  readonly onStretch: (from: MarkRef, end: MarkEnd, to: Tick, joins: boolean) => boolean
-  readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
-  readonly onPlace: (along: number, by: number, joins: boolean) => boolean
-  readonly onFlip: () => void
-  readonly archOf: () => Offset
-  readonly onArch: (to: Offset, joins: boolean) => boolean
-  readonly slurEndOf: (end: MarkEnd) => Offset
-  readonly onSlurEnd: (end: MarkEnd, to: Offset, joins: boolean) => boolean
-  readonly onCopy: (tick: Tick, layer: NoteLayer) => void
-  readonly onRemove: () => void
-}
 
 const REACH = 6
 const TOUCH_REACH = 14
@@ -137,19 +123,15 @@ const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ?
 export function MarkTargets({
   layout,
   system,
-  marks,
+  chosen: chosenMarks,
   held,
-  onField,
-  onWedge,
-  placeName,
+  gestures,
 }: {
   layout: ScoreLayout
   system: SystemBars
-  marks: SheetMarks
+  chosen: readonly MarkRef[]
   held: readonly Extent[]
-  onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
-  onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
-  placeName: (tick: Tick) => string
+  gestures: MarkGestures
 }) {
   const { t } = useTranslation('editor')
   const drag = useScoreDrag()
@@ -158,12 +140,7 @@ export function MarkTargets({
   const { hold, release } = useHeldStaff(layout)
   const [touch] = useState(() => !hasFinePointer())
   const nameOf = useMarkName()
-  const barOf = (tick: Tick) => {
-    const at = system.start + tick
-    const placed = system.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
-    const index = placed?.index ?? system.bars[0]?.index ?? 0
-    return system.numbers[index] ?? printedBarNumber([], index, system.pickup)
-  }
+  const placeName = usePlaceName(system)
   const refOf = (mark: Marked, tick: Tick): MarkRef => ({
     layer: staffLayer(mark.staff),
     tick: system.start + tick,
@@ -172,7 +149,7 @@ export function MarkTargets({
     ...(mark.curve ? { curve: mark.curve } : {}),
   })
   const isChosen = (mark: Marked) =>
-    marks.chosen.some((each) => sameMark(each, refOf(mark, mark.tick)))
+    chosenMarks.some((each) => sameMark(each, refOf(mark, mark.tick)))
   const nearest = (mark: Marked, x: number, staff: StaffId = mark.staff): Tick | undefined =>
     (layout.columns ?? [])
       .filter((column) => column.staff === staff)
@@ -190,28 +167,28 @@ export function MarkTargets({
   }
   const staffNearNow = useLatestCallback(staffNear)
   const nearestNow = useLatestCallback(nearest)
-  const moveNow = useLatestCallback(marks.onMove)
-  const stretchNow = useLatestCallback(marks.onStretch)
-  const placeNow = useLatestCallback(marks.onPlace)
-  const flipNow = useLatestCallback(marks.onFlip)
-  const archNow = useLatestCallback(marks.onArch)
-  const slurEndNow = useLatestCallback(marks.onSlurEnd)
-  const copyNow = useLatestCallback(marks.onCopy)
-  const removeNow = useLatestCallback(marks.onRemove)
+  const moveNow = useLatestCallback(gestures.onMove)
+  const stretchNow = useLatestCallback(gestures.onStretch)
+  const placeNow = useLatestCallback(gestures.onPlace)
+  const flipNow = useLatestCallback(gestures.onFlip)
+  const archNow = useLatestCallback(gestures.onArch)
+  const slurEndNow = useLatestCallback(gestures.onSlurEnd)
+  const copyNow = useLatestCallback(gestures.onCopy)
+  const removeNow = useLatestCallback(gestures.onRemove)
   const down = (mark: Marked) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
     const tap = () =>
       mark.kind.startsWith('finger')
-        ? onField?.({ kind: 'fingering' }, system.start + mark.tick, staffLayer(mark.staff))
-        : marks.onChoose(refOf(mark, mark.tick), false)
+        ? gestures.onOpen({ kind: 'fingering' }, system.start + mark.tick, staffLayer(mark.staff))
+        : gestures.onChoose(refOf(mark, mark.tick), false)
     if (leftToScroll(event, isChosen(mark), tap)) return
     if (mark.kind.startsWith('finger')) {
       tap()
       return
     }
     const more = event.metaKey || event.ctrlKey
-    marks.onChoose(refOf(mark, mark.tick), more)
+    gestures.onChoose(refOf(mark, mark.tick), more)
     if (more) return
     const from = refOf(mark, mark.tick)
     const x = event.clientX
@@ -233,7 +210,7 @@ export function MarkTargets({
       )
       return
     }
-    const start = event.shiftKey ? null : marks.placeOf(from)
+    const start = event.shiftKey ? null : gestures.placeOf(from)
     if (start && TEXT_MARKS.has(mark.kind)) {
       const half = spaceOf(layout) / 2
       const snap = SNAP / zoom
@@ -346,7 +323,7 @@ export function MarkTargets({
     const zoom = zoomOf(event.currentTarget)
     const half = spaceOf(layout) / 2
     if (curved(mark.kind) && !attaches(mark, event)) {
-      const start = marks.slurEndOf(end)
+      const start = gestures.slurEndOf(end)
       let at = start
       let joins = false
       hold(event.currentTarget, mark.staff, zoom)
@@ -367,7 +344,7 @@ export function MarkTargets({
       return
     }
     if (!stretches(mark.kind)) return
-    const written = edgeOf(mark, end) - (marks.placeOf(from)?.along ?? 0) * half
+    const written = edgeOf(mark, end) - (gestures.placeOf(from)?.along ?? 0) * half
     let at = nearest(mark, written)
     let joins = false
     drag(
@@ -390,7 +367,7 @@ export function MarkTargets({
   }
   const middleOf = (mark: Marked) =>
     mark.arc
-      ? arcPoint(mark.arc, 0.5 + marks.archOf().x / 100)
+      ? arcPoint(mark.arc, 0.5 + gestures.archOf().x / 100)
       : { x: centre(mark), y: mark.curve === 'below' ? mark.bottom : mark.top }
   const bend = (mark: Marked) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
@@ -400,7 +377,7 @@ export function MarkTargets({
     const zoom = zoomOf(event.currentTarget)
     const half = spaceOf(layout) / 2
     const chord = mark.ends ? (mark.ends.start + mark.ends.end) / 2 : (mark.top + mark.bottom) / 2
-    const start = marks.archOf()
+    const start = gestures.archOf()
     const depth = start.y || Math.abs(middleOf(mark).y - chord) / half
     const sign = mark.curve === 'below' ? 1 : -1
     const width = Math.max(1, mark.right - mark.left)
@@ -424,12 +401,15 @@ export function MarkTargets({
   }
   const openField = (mark: Marked) => () => {
     const field = fieldOfMark(mark)
-    if (field) onField?.(field, system.start + mark.tick, staffLayer(mark.staff))
+    if (field) gestures.onOpen(field, system.start + mark.tick, staffLayer(mark.staff))
   }
   const shown = (layout.marks ?? []).map((mark) => {
     const chosen = isChosen(mark)
     const text = TEXT_MARKS.has(mark.kind)
-    const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
+    const name = t('printed.markAt', {
+      mark: nameOf(mark.kind),
+      bar: barNumberAt(system, system.start + mark.tick),
+    })
     const reach = touch && mark.arc ? TOUCH_REACH : REACH
     const box = around(mark, reach)
     const area = touch && !curved(mark.kind) ? reaching(box, least) : box
@@ -461,7 +441,7 @@ export function MarkTargets({
       />
     )
     const grips =
-      chosen && marks.chosen.length === 1 && (stretches(mark.kind) || curved(mark.kind))
+      chosen && chosenMarks.length === 1 && (stretches(mark.kind) || curved(mark.kind))
         ? (['start', 'end'] as const).map((end) => {
             const label = t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', {
               mark: nameOf(mark.kind),
@@ -496,7 +476,7 @@ export function MarkTargets({
         : null
     const archLabel = t('printed.markArch', { mark: nameOf(mark.kind) })
     const arch =
-      chosen && marks.chosen.length === 1 && mark.kind === 'slur' ? (
+      chosen && chosenMarks.length === 1 && mark.kind === 'slur' ? (
         <span
           role="presentation"
           title={archLabel}
@@ -535,8 +515,8 @@ export function MarkTargets({
         {arch}
         {grips}
         {attached ? <AttachmentLine mark={mark} to={attached} /> : null}
-        {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
-          <HairpinGrip layout={layout} system={system} dynamic={mark} onWedge={onWedge} />
+        {chosen && chosenMarks.length === 1 && mark.kind === 'dynamic' ? (
+          <HairpinGrip layout={layout} system={system} dynamic={mark} onWedge={gestures.onWedge} />
         ) : null}
       </Fragment>
     )

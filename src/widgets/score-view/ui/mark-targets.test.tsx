@@ -4,7 +4,9 @@ import { allLocalesReady } from '@/shared/i18n'
 import { TICKS_PER_BEAT } from '@piano/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
-import { MarkTargets, type SheetMarks } from './MarkTargets'
+import type { MarkGestures } from '../model/sheet-gestures'
+import type { SystemBars } from '../model/system-music'
+import { MarkTargets } from './MarkTargets'
 
 await allLocalesReady()
 
@@ -22,9 +24,19 @@ const LAYOUT: ScoreLayout = {
   marks: [{ id: 'h', staff: 'treble', tick: 0, to: TO, kind: 'hairpin', ...HAIRPIN }],
 }
 
-const marks: SheetMarks = {
-  chosen: [{ layer: 'rh', tick: 0, to: TO, kind: 'hairpin' }],
+const SYSTEM: SystemBars = {
+  section: 0,
+  system: 0,
+  bars: [],
+  start: 0,
+  labels: [],
+  pickup: false,
+  numbers: [],
+}
+
+const GESTURES: MarkGestures = {
   onChoose: vi.fn(),
+  onOpen: vi.fn(),
   onMove: () => false,
   onStretch: () => false,
   placeOf: () => null,
@@ -36,6 +48,7 @@ const marks: SheetMarks = {
   onSlurEnd: () => false,
   onCopy: vi.fn(),
   onRemove: vi.fn(),
+  onWedge: vi.fn(),
 }
 
 const slotAt = (x: number) => {
@@ -51,17 +64,9 @@ it('gives a short hairpin’s ends to the handles and its middle to the hairpin'
       <MarkTargets
         held={[]}
         layout={LAYOUT}
-        system={{
-          section: 0,
-          system: 0,
-          bars: [],
-          start: 0,
-          labels: [],
-          pickup: false,
-          numbers: [],
-        }}
-        marks={marks}
-        placeName={() => ''}
+        system={SYSTEM}
+        chosen={[{ layer: 'rh', tick: 0, to: TO, kind: 'hairpin' }]}
+        gestures={GESTURES}
       />
     </div>,
   )
@@ -84,17 +89,9 @@ it('gives a press to the nearer of two signs that stand close together', async (
             { id: 'line', kind: 'tenuto', ...at, top: 43, bottom: 45 },
           ],
         }}
-        system={{
-          section: 0,
-          system: 0,
-          bars: [],
-          start: 0,
-          labels: [],
-          pickup: false,
-          numbers: [],
-        }}
-        marks={{ ...marks, chosen: [], onChoose }}
-        placeName={() => ''}
+        system={SYSTEM}
+        chosen={[]}
+        gestures={{ ...GESTURES, onChoose }}
       />
     </div>,
   )

@@ -1,4 +1,3 @@
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import type { StaffId } from '@piano/music/notation'
 import type { Extent, ScoreLayout, Sign, StaffLabel } from '@piano/ui/score'
 
@@ -20,11 +19,6 @@ export type Printed =
     }
 
 export type PrintedSign = Extract<Printed, { kind: 'key' | 'time' | 'clef' | 'repeats' | 'text' }>
-
-export type EditPrinted = (
-  printed: Printed,
-  trigger: ReactElement<ComponentProps<'button'>>,
-) => ReactNode
 
 interface PrintedTarget {
   readonly printed: Printed

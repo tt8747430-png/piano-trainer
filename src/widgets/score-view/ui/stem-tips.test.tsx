@@ -5,6 +5,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import { elementsIn } from '@piano/ui/lib'
 import type { ScoreLayout } from '@piano/ui/score'
 import '@/styles/index.css'
+import type { StemGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { StemTips } from './StemTips'
 
@@ -38,7 +39,13 @@ const LAYOUT: ScoreLayout = {
     tip: { x: 60 + tick * 80, y: 50, up: true, beams: false, beamed: false },
   })),
 }
-const nothing = () => undefined
+const STILL: StemGestures = {
+  onBeam: () => undefined,
+  onEighths: () => undefined,
+  onStem: () => undefined,
+  onStemLength: () => undefined,
+  onBeamEnd: () => undefined,
+}
 
 it('draws a stem handle for the chosen note and the one under the mouse, not for every note', async () => {
   const { container } = await render(
@@ -46,9 +53,8 @@ it('draws a stem handle for the chosen note and the one under the mouse, not for
       <StemTips
         layout={LAYOUT}
         system={SYSTEM}
-        onBeam={nothing}
-        onStem={nothing}
         chosen={{ tick: 1, staff: 'treble' }}
+        gestures={STILL}
       />
     </div>,
   )
@@ -77,9 +83,8 @@ it.each([
       <StemTips
         layout={LAYOUT}
         system={SYSTEM}
-        onBeam={nothing}
-        onStem={onStem}
         chosen={{ tick: 1, staff: 'treble' }}
+        gestures={{ ...STILL, onStem }}
       />
     </div>,
   )

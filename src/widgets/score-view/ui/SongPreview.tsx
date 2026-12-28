@@ -75,11 +75,9 @@ function ReadSong({ song }: { song: SharedSong }) {
       </div>
       <div className="overflow-hidden card px-4 pt-6 pb-8 text-foreground print:ring-0">
         <PlayableScore
-          {...sheet}
+          sheet={sheet}
           view={LINES_VIEW}
-          current={playing ? (run.cues[reached ?? 0]?.beatGroup ?? 0) : 0}
-          cursor={playing}
-          playing={playing}
+          at={playing ? { current: run.cues[reached ?? 0]?.beatGroup ?? 0, playing } : undefined}
           onJump={(group) => playFrom(performance.beatGroups[group]?.tick ?? 0)}
         />
       </div>

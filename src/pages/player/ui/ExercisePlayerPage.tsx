@@ -41,7 +41,6 @@ const RUN_SHEET: SheetViewChoice = {
   lyrics: false,
   hidden: [],
 }
-const NO_HEADINGS: readonly string[] = []
 
 export function ExercisePlayerPage() {
   const { exerciseId } = useParams({ from: '/shell/play/exercise/$exerciseId' })
@@ -118,13 +117,13 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       music={
         <PlayableScore
           view={sheet}
-          title=""
-          performance={performance}
-          headings={NO_HEADINGS}
-          current={player.practice.state.beatGroup}
-          clock={player.practice.clock}
+          sheet={{ title: '', performance }}
+          at={{
+            current: player.practice.state.beatGroup,
+            clock: player.practice.clock,
+            playing,
+          }}
           loop={player.loop}
-          playing={playing}
           muted={player.muted}
           onJump={player.practice.jumpToBeatGroup}
           onLoopChange={player.setLoop}

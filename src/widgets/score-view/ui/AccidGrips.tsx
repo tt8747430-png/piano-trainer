@@ -2,10 +2,11 @@ import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type NoteLayer } from '@/entities/piece'
-import type { Midi, Tick } from '@piano/music'
+import { staffLayer } from '@/entities/piece'
+import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import type { Head, ScoreLayout } from '@piano/ui/score'
+import type { SheetGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
@@ -31,7 +32,7 @@ export function AccidGrips({
   system: SystemBars
   caret: Tick
   staff: StaffId
-  onAccidOff: (layer: NoteLayer, at: Tick, key: Midi) => void
+  onAccidOff: SheetGestures['onAccidOff']
 }) {
   const drag = useScoreDrag()
   const touch = useTouchTarget()

@@ -10,7 +10,21 @@ const LINES: SheetViewChoice = {
   hidden: [],
 }
 
-const sheetMusic = (shown: ChordSheetMusic) => <PlayableScore view={LINES} title="" {...shown} />
+const sheetMusic = ({
+  performance,
+  headings,
+  current,
+  cursor,
+  playing,
+  onJump,
+}: ChordSheetMusic) => (
+  <PlayableScore
+    sheet={{ title: '', performance, headings }}
+    view={LINES}
+    at={cursor ? { current, playing } : undefined}
+    onJump={onJump}
+  />
+)
 
 const songPrint = (printed: ChordSheetPrint) => <SongPrint view="grid" {...printed} />
 

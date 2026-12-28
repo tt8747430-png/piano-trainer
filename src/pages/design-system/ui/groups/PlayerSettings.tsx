@@ -49,6 +49,7 @@ const FIT: Setup['fit'] = { tune: true, key: true, simpleTime: true, methodCodes
 const ENTRY = written(SONG, 'song')
 
 const BARS = [0, 4, 8, 12, 16]
+const AT_START = { current: 0, playing: false }
 
 export function PlayerSettings() {
   const { t } = useTranslation('design')
@@ -161,16 +162,11 @@ export function PlayerSettings() {
                 sheet={written(
                   (layout: Parameters<SheetOf>[0], laidOut: Parameters<SheetOf>[1]) => (
                     <PlayableScore
-                      title={t('words.song')}
-                      performance={PLAYED}
-                      headings={[]}
-                      current={0}
-                      onJump={nothing}
-                      {...(layout ? { layout } : {})}
-                      laidOut={laidOut}
+                      sheet={{ title: t('words.song'), performance: PLAYED, layout, laidOut }}
+                      at={AT_START}
                     />
                   ),
-                  '(layout, laidOut) => <PlayableScore {...score} layout={layout} laidOut={laidOut} />',
+                  '(layout, laidOut) => <PlayableScore sheet={{ ...music, layout, laidOut }} at={at} />',
                   PlayableScore,
                 )}
               />
