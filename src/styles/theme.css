@@ -888,7 +888,7 @@
     grid-area: sheet;
     align-self: end;
     justify-self: center;
-    z-index: var(--z-index-dock);
+    z-index: var(--z-index-bar);
     margin-bottom: 0.5rem;
   }
   & > [data-area='transport'] {

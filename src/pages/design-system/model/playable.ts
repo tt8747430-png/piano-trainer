@@ -1,7 +1,6 @@
 export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   Avatar: ['picture'],
   Group: ['label', 'value', 'loadingRows', 'action'],
-  Picker: ['spoken', 'none'],
   PlayButton: ['title'],
   Rail: ['value'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
