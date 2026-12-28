@@ -13,7 +13,7 @@ import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
-import { Button } from '@piano/ui'
+import { Button, PanelEdge } from '@piano/ui'
 import { Kbd } from '@piano/ui/primitives/kbd'
 import {
   EXPLORE_ICON,
@@ -86,91 +86,109 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
       aria-label={t('nav.label')}
       data-slot="app-nav"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 flex flex-col overflow-y-auto overscroll-contain border-r border-border bg-card [--color-chosen:var(--color-chosen)] print:hidden',
-        folded ? 'w-18 items-center' : 'w-68 px-4',
+        'fixed inset-y-0 left-0 z-30 border-r border-border bg-card [--color-chosen:var(--color-chosen)] print:hidden',
+        folded ? 'w-18' : 'w-[var(--panel-sidebar,17rem)]',
       )}
     >
       <div
         className={cn(
-          'flex min-h-11 shrink-0 items-center pt-5 pb-3',
-          folded && 'flex-col-reverse',
+          'flex h-full flex-col overflow-y-auto overscroll-contain',
+          folded ? 'items-center' : 'px-4',
         )}
       >
-        {folded ? null : (
-          <p aria-hidden className="min-w-0 flex-1 pl-3 text-lg leading-tight font-normal">
-            {t('appName')}
-          </p>
-        )}
-        <Button
-          tone="ghost"
-          className={PANEL_BUTTON}
-          icon={Maximize}
-          label={t('nav.focus')}
-          title={t('nav.focusTip')}
-          onClick={() => setFocusMode(true)}
-        />
-        <Button
-          tone="ghost"
-          className={PANEL_BUTTON}
-          icon={folded ? PanelLeftOpen : PanelLeftClose}
-          label={toggleLabel}
-          title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
-          aria-expanded={!folded}
-          onClick={onToggle}
-        />
-      </div>
-      <ul className="flex shrink-0 flex-col gap-0.5">
-        <li>
-          <button
-            type="button"
-            title={keyHint(t('nav.search'), SEARCH_KEY, mac)}
-            onClick={() => palette.open()}
-            className={look}
-          >
-            <PlaceFace icon={Search} label={t('nav.search')} />
-            {keys(SEARCH_KEY)}
-          </button>
-        </li>
-        {placeLink(LEARN)}
-        {placeLink(SONGS)}
-        <li>
-          <Link
-            to="/songs"
-            search={{ view: 'explore' }}
-            activeOptions={{ exact: true, includeSearch: true }}
-            aria-current={exploring ? 'page' : undefined}
-            state={OPEN_PLAINLY}
-            className={look}
-          >
-            <PlaceFace icon={EXPLORE_ICON} label={t('nav.explore')} />
-          </Link>
-        </li>
-        {placeLink(PRACTICE)}
-      </ul>
-      <div className="min-h-6 flex-1" />
-      <div className={cn('flex shrink-0 flex-col gap-2 pb-4', folded && 'items-center')}>
-        {account || !ready ? null : (
-          <Link
-            to="/profile"
-            title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}
-            aria-current={isAtOrUnder(pathname, '/profile') ? 'page' : undefined}
-            state={OPEN_PLAINLY}
-            className={look}
-          >
-            <PlaceFace icon={UserRound} label={t('nav.profile')} />
-          </Link>
-        )}
-        <Link
-          to="/settings"
-          title={keyHint(t('nav.settings'), SETTINGS_KEY, mac)}
-          aria-current={isAtOrUnder(pathname, '/settings') ? 'page' : undefined}
-          state={OPEN_PLAINLY}
-          className={look}
+        <div
+          className={cn(
+            'flex min-h-11 shrink-0 items-center pt-5 pb-3',
+            folded && 'flex-col-reverse',
+          )}
         >
-          <PlaceFace icon={Settings} label={t('nav.settings')} />
-        </Link>
-        <SidebarAccount collapsed={folded} />
+          {folded ? null : (
+            <p aria-hidden className="min-w-0 flex-1 pl-3 text-lg leading-tight font-normal">
+              {t('appName')}
+            </p>
+          )}
+          <Button
+            tone="ghost"
+            className={PANEL_BUTTON}
+            icon={Maximize}
+            label={t('nav.focus')}
+            title={t('nav.focusTip')}
+            onClick={() => setFocusMode(true)}
+          />
+          <Button
+            tone="ghost"
+            className={PANEL_BUTTON}
+            icon={folded ? PanelLeftOpen : PanelLeftClose}
+            label={toggleLabel}
+            title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
+            aria-expanded={!folded}
+            onClick={onToggle}
+          />
+        </div>
+        <ul className="flex shrink-0 flex-col gap-0.5">
+          <li>
+            <button
+              type="button"
+              title={keyHint(t('nav.search'), SEARCH_KEY, mac)}
+              onClick={() => palette.open()}
+              className={look}
+            >
+              <PlaceFace icon={Search} label={t('nav.search')} />
+              {keys(SEARCH_KEY)}
+            </button>
+          </li>
+          {placeLink(LEARN)}
+          {placeLink(SONGS)}
+          <li>
+            <Link
+              to="/songs"
+              search={{ view: 'explore' }}
+              activeOptions={{ exact: true, includeSearch: true }}
+              aria-current={exploring ? 'page' : undefined}
+              state={OPEN_PLAINLY}
+              className={look}
+            >
+              <PlaceFace icon={EXPLORE_ICON} label={t('nav.explore')} />
+            </Link>
+          </li>
+          {placeLink(PRACTICE)}
+        </ul>
+        <div className="min-h-6 flex-1" />
+        <div className={cn('flex shrink-0 flex-col gap-2 pb-4', folded && 'items-center')}>
+          {account || !ready ? null : (
+            <Link
+              to="/profile"
+              title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}
+              aria-current={isAtOrUnder(pathname, '/profile') ? 'page' : undefined}
+              state={OPEN_PLAINLY}
+              className={look}
+            >
+              <PlaceFace icon={UserRound} label={t('nav.profile')} />
+            </Link>
+          )}
+          <Link
+            to="/settings"
+            title={keyHint(t('nav.settings'), SETTINGS_KEY, mac)}
+            aria-current={isAtOrUnder(pathname, '/settings') ? 'page' : undefined}
+            state={OPEN_PLAINLY}
+            className={look}
+          >
+            <PlaceFace icon={Settings} label={t('nav.settings')} />
+          </Link>
+          <SidebarAccount collapsed={folded} />
+        </div>
       </div>
+      {folded ? null : (
+        <PanelEdge
+          panel="sidebar"
+          side="right"
+          label={t('resize.sidebar')}
+          start={272}
+          least={224}
+          most={400}
+          onFold={onToggle}
+        />
+      )}
     </nav>
   )
 }

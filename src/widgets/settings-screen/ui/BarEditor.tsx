@@ -96,7 +96,7 @@ function OnRow({
   onRemove: () => void
 }) {
   const { t } = useTranslation('settings')
-  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({
     id: action,
   })
   return (
@@ -115,7 +115,7 @@ function OnRow({
         onClick={onRemove}
       />
       <ActionFace action={action} label={label} />
-      <Button drags label={t('bars.move', { action: label })} {...attributes} {...listeners} />
+      <Button label={t('bars.move', { action: label })} {...grip} />
     </li>
   )
 }

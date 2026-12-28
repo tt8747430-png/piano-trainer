@@ -1,6 +1,6 @@
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, RailPanel, Row, Sheet, SheetContent, Button } from '@piano/ui'
+import { Group, RailPanel, Row, Sheet, SheetContent, Button, useWayBack } from '@piano/ui'
 import { SetupTrigger } from './SetupTrigger'
 import { SettingsPanelContext, useSettingsExtras } from './setup-extras'
 
@@ -32,6 +32,7 @@ export function PlayerSettingsSheet({
   const panel = use(SettingsPanelContext)
   const up = extra ? () => onPage('main') : inner?.onBack
   const back = page === 'main' || !up ? undefined : { onClick: up }
+  const wayBack = useWayBack(back)
   if (panel) {
     const body = page === 'main' ? children : (inner?.content ?? null)
     return panel.onFold ? (
@@ -47,7 +48,7 @@ export function PlayerSettingsSheet({
       <div className="flex flex-col gap-4">
         {back ? (
           <div className="flex items-center gap-2">
-            <Button leaves="back" {...back} />
+            <Button {...wayBack} />
             <h3 className="text-sm font-semibold">{title}</h3>
           </div>
         ) : null}

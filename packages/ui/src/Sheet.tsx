@@ -1,4 +1,4 @@
-import { leaveBy, type WayBack } from './way-back'
+import { useWayBack, type WayBack } from './use-way-back'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { X } from 'lucide-react'
@@ -305,6 +305,7 @@ export function SheetContent({
   finalFocus,
   dismiss = 'done',
 }: SheetFace & { children: ReactNode }) {
+  const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
   const firstField = use(FirstFocus)
@@ -343,7 +344,7 @@ export function SheetContent({
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          {back ? <Button {...leaveBy(back)} /> : null}
+          {back ? <Button {...wayBack} /> : null}
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="part-title break-words">{heading ?? title}</h2>
             {description ? (
@@ -389,7 +390,7 @@ export function SheetContent({
       >
         {back ? (
           <div className={cn('col-start-1 row-start-1 justify-self-start', beside && 'me-2')}>
-            <Button {...leaveBy(back)} />
+            <Button {...wayBack} />
           </div>
         ) : null}
         <div

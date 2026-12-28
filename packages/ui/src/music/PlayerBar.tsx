@@ -1,3 +1,4 @@
+import { useWayBack } from '../use-way-back'
 import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
 import { Button } from '../Button'
 import { ButtonPlaceContext } from '../button-place'
@@ -8,13 +9,14 @@ import { PlayerTitle } from './PlayerTitle'
 import { PlayerTransport } from './PlayerTransport'
 
 function LaptopBar({ label, children }: { label: string; children: ReactNode }) {
+  const wayOut = useWayBack({ close: true })
   return (
     <header
       data-player-bar
       aria-label={label}
       className="@container/bar relative z-20 flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
     >
-      <Button leaves="close" />
+      <Button {...wayOut} />
       {children}
     </header>
   )
@@ -22,6 +24,7 @@ function LaptopBar({ label, children }: { label: string; children: ReactNode }) 
 
 function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
   const embedded = useEmbeddedPage()
+  const wayBack = useWayBack()
   useLayoutEffect(() => {
     if (embedded) return
     const root = document.documentElement
@@ -37,7 +40,7 @@ function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
       className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-inverse px-2 pt-[env(safe-area-inset-top)] text-inverse-foreground small-phone:px-0"
     >
       <div className="flex h-16 items-center justify-between gap-1 min-[27.5rem]:justify-start min-[27.5rem]:gap-6 small-phone:gap-0">
-        <Button leaves="back" />
+        <Button {...wayBack} />
         {children}
       </div>
     </header>

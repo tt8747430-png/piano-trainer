@@ -118,6 +118,12 @@
   },
   "panels": "Panels",
   "foldPanel": "Collapse the panel",
+  "resize": {
+    "width": "Panel width",
+    "height": "Panel height",
+    "keys": "Keyboard height",
+    "sidebar": "Sidebar width"
+  },
   "viewMode": "View mode",
   "dockLeft": "Dock left",
   "dockRight": "Dock right",

@@ -86,7 +86,6 @@ const RAIL_EDITS = [
 ] as const satisfies readonly { command: CommandId; icon: LucideIcon }[]
 
 const FLOAT_AT = { right: 32, top: 152 }
-const FLOAT_HEIGHT = 640
 
 export function EditorRail({
   piece,
@@ -145,7 +144,6 @@ export function EditorRail({
   const win: PanelWindow = {
     mode,
     at,
-    height: FLOAT_HEIGHT,
     onMode: setMode,
     onMove: setAt,
   }

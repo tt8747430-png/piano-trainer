@@ -32,7 +32,15 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { Button, Chevron, TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
+import {
+  Button,
+  Chevron,
+  TabPanel,
+  ToolsPaused,
+  Toolbar,
+  ToolSeparator,
+  PanelEdge,
+} from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -678,7 +686,7 @@ export function NotationsZone({
   open: boolean
   onOpen: (open: boolean) => void
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { takes, actions } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
@@ -691,7 +699,10 @@ export function NotationsZone({
   return (
     <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
-        <TabPanel value={category} className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s">
+        <TabPanel
+          value={category}
+          className="relative flex min-h-0 w-[var(--panel-notations,20rem)] shrink-0 flex-col bg-card line-s"
+        >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
             <h2 className="min-w-0 flex-1 truncate font-sans text-sm font-semibold text-foreground">
               {title}
@@ -727,6 +738,15 @@ export function NotationsZone({
               </FreeTiles>
             </PickerFree>
           </fieldset>
+          <PanelEdge
+            panel="notations"
+            side="left"
+            label={t('common:resize.width')}
+            start={320}
+            least={264}
+            most={480}
+            onFold={() => onOpen(false)}
+          />
         </TabPanel>
       ) : null}
       <div className="flex min-h-0 w-rail shrink-0 flex-col line-s">

@@ -1,3 +1,4 @@
+import { useWayBack } from './use-way-back'
 import { useRef, type ComponentProps, type ReactNode } from 'react'
 import { Button } from './Button'
 import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
@@ -19,6 +20,7 @@ export function PhonePage({
   children: ReactNode
 }) {
   const popup = useRef<HTMLDivElement>(null)
+  const wayBack = useWayBack({ onClick: onBack })
   const fieldOrPage = () => {
     const field = initialFocus?.() ?? true
     return field === true ? (popup.current ?? true) : field
@@ -35,7 +37,7 @@ export function PhonePage({
       >
         <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center px-4 py-2">
           <div className="justify-self-start">
-            <Button leaves="back" onClick={onBack} />
+            <Button {...wayBack} />
           </div>
           <DialogTitle className="truncate text-lg/tight">{title}</DialogTitle>
           <span />

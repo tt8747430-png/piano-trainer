@@ -16,6 +16,7 @@ import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
 import { Parents } from './providers/Parents'
+import { PanelSizes } from './providers/PanelSizes'
 import { StorageFullNotice } from './storage-full/StorageFullNotice'
 import { UpdatePrompt } from './update-prompt/UpdatePrompt'
 
@@ -59,9 +60,11 @@ export function RootLayout() {
   return (
     <AppUpdateProvider update={update}>
       <ShortcutsHelp>
-        <Parents>
-          <Outlet />
-        </Parents>
+        <PanelSizes>
+          <Parents>
+            <Outlet />
+          </Parents>
+        </PanelSizes>
         <Notices>
           <LearnerViewNotice />
           <StorageFullNotice />

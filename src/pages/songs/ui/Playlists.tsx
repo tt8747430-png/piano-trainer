@@ -48,7 +48,7 @@ function useOwnFace({ playlist, holds }: OwnPlaylist) {
 function OrderedPlaylist(own: OwnPlaylist) {
   const { t } = useTranslation('songs')
   const face = useOwnFace(own)
-  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({
     id: own.playlist.id,
   })
   return (
@@ -60,14 +60,7 @@ function OrderedPlaylist(own: OwnPlaylist) {
       <Row
         as="static"
         {...face}
-        control={
-          <Button
-            drags
-            label={t('drag.move', { name: face.title })}
-            {...attributes}
-            {...listeners}
-          />
-        }
+        control={<Button label={t('drag.move', { name: face.title })} {...grip} />}
       />
     </li>
   )

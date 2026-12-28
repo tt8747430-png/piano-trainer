@@ -1,4 +1,4 @@
-import { leaveBy, type WayBack } from './way-back'
+import { useWayBack, type WayBack } from './use-way-back'
 import { Minimize, Pencil } from 'lucide-react'
 import { use, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,6 +49,7 @@ export function ScreenHeader({
   titleStyle = 'bar',
   column,
 }: ScreenHeaderProps) {
+  const wayBack = useWayBack(back)
   const large = titleStyle === 'large'
   const { report } = useScreenBar()
   const { placeHeader } = use(PageToolbarContext)
@@ -94,7 +95,7 @@ export function ScreenHeader({
         <ExitFocus />
         {back ? (
           <div className="-ms-1 flex shrink-0 print:hidden">
-            <Button {...leaveBy(back)} />
+            <Button {...wayBack} />
           </div>
         ) : null}
         <div

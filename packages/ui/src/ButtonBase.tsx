@@ -26,22 +26,8 @@ import { ToolbarItem } from './primitives/toolbar'
 export type ButtonIcon = LucideIcon | ReactElement
 
 type Named =
-  | {
-      children: ReactNode
-      label?: string
-      icon?: ButtonIcon
-      drags?: undefined
-      leaves?: undefined
-    }
-  | { children?: undefined; label: string; icon: ButtonIcon; drags?: undefined; leaves?: undefined }
-  | { children?: undefined; label: string; icon?: undefined; drags: true; leaves?: undefined }
-  | {
-      children?: undefined
-      label?: string | undefined
-      icon?: undefined
-      drags?: undefined
-      leaves: 'back' | 'close'
-    }
+  | { children: ReactNode; label?: string; icon?: ButtonIcon }
+  | { children?: undefined; label: string; icon: ButtonIcon }
 
 interface Look {
   tone?: ButtonTone

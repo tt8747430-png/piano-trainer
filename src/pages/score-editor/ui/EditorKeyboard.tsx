@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { keysRange, Piano, useFoldKeys } from '@/features/playback'
 import {
@@ -12,7 +13,7 @@ import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@piano/music'
-import { AREA_HOOK } from '@piano/ui'
+import { AREA_HOOK, PanelEdge } from '@piano/ui'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }
 
@@ -33,11 +34,9 @@ function scoreSpan({ draft }: EditorState): KeyRange {
 export function EditorKeyboard({
   stepAside = false,
   edge,
-  height,
 }: {
   stepAside?: boolean
   edge?: 'right' | 'inside'
-  height?: number | undefined
 }) {
   const { actions } = useScoreEditorContext()
   const here = useEditorState(useShallow(caretKeys))
@@ -45,7 +44,9 @@ export function EditorKeyboard({
   const hands = useEditorState(useShallow(handsHere))
   const inView = useMemo(() => rangeOf([...here, ...hands]) ?? MIDDLE, [here, hands])
   const selected = useMemo(() => new Set(here), [here])
-  const { folded } = useFoldKeys()
+  const { folded, fold } = useFoldKeys()
+  const { t } = useTranslation('common')
+  const [height, setHeight] = useState<number>()
   const { letters } = useEditorKeys()
   const { typing } = useSettings(selectKeyboard)
   const shown = !folded && !stepAside
@@ -58,7 +59,7 @@ export function EditorKeyboard({
     <div
       {...AREA_HOOK.on('keys')}
       className={cn(
-        'vt-keys min-w-0 shrink-0',
+        'relative vt-keys min-w-0 shrink-0',
         edge === undefined
           ? '-mx-gutter'
           : edge === 'inside'
@@ -66,6 +67,18 @@ export function EditorKeyboard({
             : 'mr-[calc(-1*var(--gutter))]',
       )}
     >
+      {edge === 'inside' ? (
+        <PanelEdge
+          panel="editor-keys"
+          side="top"
+          label={t('resize.keys')}
+          start={150}
+          least={96}
+          most={260}
+          onSize={setHeight}
+          onFold={() => fold(true)}
+        />
+      ) : null}
       <Piano
         range={range}
         inView={inView}

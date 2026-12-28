@@ -632,7 +632,7 @@
   padding-bottom: max(--spacing(2), env(safe-area-inset-bottom));
 }
 @utility pl-sidebar {
-  padding-left: calc(--spacing(68) + var(--gutter));
+  padding-left: calc(var(--panel-sidebar, 17rem) + var(--gutter));
 }
 @utility pl-sidebar-collapsed {
   padding-left: calc(--spacing(18) + var(--gutter));
@@ -779,7 +779,7 @@
   margin-inline: auto;
   width: min(26rem, calc(100vw - 2 * var(--gutter)));
   @variant lg {
-    left: --spacing(68);
+    left: var(--panel-sidebar, 17rem);
     right: var(--side-panel, 0px);
     width: --spacing(115);
   }
@@ -803,7 +803,7 @@
   }
   :root:has([data-toast-over='panel'])
     :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
-    left: calc(var(--spacing-rail) + --spacing(88));
+    left: calc(var(--spacing-rail) + var(--panel-rail, 22rem));
   }
 }
 @utility vt-keys {
@@ -870,7 +870,7 @@
   }
 }
 @utility left-sidebar {
-  left: --spacing(68);
+  left: var(--panel-sidebar, 17rem);
 }
 @utility right-side-panel {
   right: var(--side-panel, 0px);

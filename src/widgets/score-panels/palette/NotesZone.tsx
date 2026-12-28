@@ -1,7 +1,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
-import { Toolbar } from '@piano/ui'
+import { Toolbar, PanelEdge } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
 import { LineKeys } from './LineKeys'
@@ -97,7 +97,7 @@ function keyBelow(
 }
 
 export function NotesZone() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { takes } = useScoreEditorContext()
   const chosen = useNotesChosen()
   const panel = useRef<HTMLDivElement>(null)
@@ -119,14 +119,14 @@ export function NotesZone() {
   return (
     <PaletteFormContext value="toolbar">
       <PaletteTipSide value="right">
-        <fieldset disabled={takes.stage !== 'idle'} className="flex min-h-0 shrink-0">
+        <fieldset disabled={takes.stage !== 'idle'} className="relative flex min-h-0 shrink-0">
           <Toolbar
             ref={panel}
             {...SLOT_HOOK.on('notes-zone')}
             vertical
             label={t('palette.notesPanel')}
             onKeyDown={onPanelKey}
-            className="flex w-72 min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
+            className="flex w-[var(--panel-notes,18rem)] min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 shadow-[inset_-1px_0_0_var(--color-border)] scrollbar-none"
           >
             <EntryMode />
             <Keys title={t('entry.lengths')} tall>
@@ -152,6 +152,14 @@ export function NotesZone() {
               <ArticulationKeys />
             </NamedKeys>
           </Toolbar>
+          <PanelEdge
+            panel="notes"
+            side="right"
+            label={t('common:resize.width')}
+            start={288}
+            least={240}
+            most={440}
+          />
         </fieldset>
       </PaletteTipSide>
     </PaletteFormContext>

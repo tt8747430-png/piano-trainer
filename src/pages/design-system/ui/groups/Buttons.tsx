@@ -66,13 +66,6 @@ export function Buttons() {
           <Button render={<a href="#Button" />}>{t('words.songs')}</Button>
           <Button label={t('words.settings')} icon={Settings} render={<a href="#Button" />} />
         </Show>
-        <Show title={t('shows.leaves')}>
-          <Button leaves="back" onClick={nothing} />
-          <Button leaves="close" onClick={nothing} />
-        </Show>
-        <Show title={t('shows.drags')}>
-          <Button drags label={t('words.move')} />
-        </Show>
       </Specimen>
       <Specimen name="PlayButton">
         <Live start={false}>

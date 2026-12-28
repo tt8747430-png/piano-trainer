@@ -4,7 +4,7 @@ import type { AuthProblem } from '@/shared/lib/account'
 import { Piano } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@piano/music'
-import { AppLogo, usePageHeading, StatusMessage, Button } from '@piano/ui'
+import { AppLogo, usePageHeading, StatusMessage, Button, useWayBack } from '@piano/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260
@@ -19,13 +19,14 @@ export function AccountScreen({
   children: ReactNode
 }) {
   const laptop = useMediaQuery(LAPTOP)
+  const wayOut = useWayBack({ close: true })
   const heading = usePageHeading<HTMLHeadingElement>(title)
   return (
     <div className="grid h-full lg:grid-cols-2">
       {laptop ? <AccountStage /> : null}
       <div className="relative overflow-y-auto overscroll-contain px-gutter">
         <div className="sticky top-6 z-10 flex h-0 lg:top-3 lg:justify-end">
-          <Button leaves="close" />
+          <Button {...wayOut} />
         </div>
         <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-5 pt-20 pb-12 lg:py-16">
           <header className="flex flex-col gap-2">

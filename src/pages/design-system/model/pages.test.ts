@@ -20,6 +20,8 @@ const PARTS: Readonly<Record<string, string>> = {
   RailButton: 'shown inside Rail',
   RailPanel: 'shown inside Rail',
   RailPanelWindow: 'context',
+  PanelSizesContext: 'context',
+  PanelEdge: 'the edge Rail’s panel, the sidebar and the keyboard are resized by',
   LessonPath: 'shown around LessonRow',
   LessonPathStep: 'shown around LessonRow',
   SheetTrigger: 'shown inside Sheet',

@@ -9,12 +9,20 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-bars] One bar with options
-- Reached: One SongPlayerBar committed; next: PlayBar, PlayerTransport, ActionBar, Toolbar, PlayerBar
+- Item: [fc-panels] Proper resizable panels
+- Reached: Back button merged and committed; research read; next: build the panel divider
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (40%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-28) "and also run code reviews on these components and the whole UI package, and make proper code review, proper refactoring, and proper no backward compatibility or legacy components or legacy code or some other things, leftovers and so on." → [fc-review]
+
+- (2026-12-28) "And with the back and close option from button, check also other components that do such things and bad patterns and bad practices. Not only buttons, but other components." → [fc-practices]
+
+- (2026-12-28) "Where in my message did you read that I said to remove the resizing? Quote my message. Quote. And don't assume something from my messages. Ask, or I don't know, research for how a component should be done. And say, when I say contradicting instructions and such things." → rule for every item: quote the ask before removing anything; resizing comes back in [fc-panels]
+
+- (2026-12-28) "Also, this button, you said back and close are no options of a button, but why do we need such options? Isn't a button like just a button with an action, and when the action is called it can do whatever we want and we don't need these options? Or I don't understand something. Use proper implementations and proper code. Also use skills for looking how you should make an actions for buttons or something like this. Don't make some useless things like this." → [fc-button]
 
 - (2026-12-28) "But where did you find out that the panels in the editor and our other places should be with a fixed size? Use proper panels, use proper components with proper features and like resizable and other things. Research more how these components should be done." → [fc-panels]
 
@@ -156,7 +164,18 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
-- [ ] [fc-panels] Proper resizable panels, after research (W3C window splitter, shadcn Resizable, VS Code, Dorico): one component for every side panel, the sidebar and the editor's keyboard; drag, arrow keys, double-click to reset, folds when dragged small, remembers its size. Takes the place of "panels have one size"
+- [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
+  Found by the audit (each line checked in the code before it is changed):
+  - Meaning inside a general part: MarkButton `mark` (learned, favourite); Badge and ProgressBar tones `learned`, `next`; ActionMenu `button="create"`; Avatar sizes named after screens; Row `plays`
+  - The place a button stands in overrides the caller's `tone` (ButtonPlaceContext): an explicit tone wins
+  - Options that work only together: PlayableScore `fingers`/`names`/`positions`; EditActions `inBar`/`layout` with `phone`; ToolPage `start` with `column`; Piano `within`/`screen`/`least`; Field `bare` ignores `info`/`note`/`error`; Picker's open looks ignore `trigger`
+  - Handed by hand though the context knows: ActionMenu `on="row"`, PianoSettings and MidiSettings `surface`
+  - Nobody uses: StickyBar; ProgressBar `count`/`countPlace`; ActionSearch `words`; Avatar `tree`; only on the design site: ControlRow, ExampleFrame, SearchTrigger, SideNav, EmbeddedScreen
+  - App features in the kit: PublishedVersionsDialog, AddItemButton
+  - Repeated: publish error wording, favourite lookup, keeping the text selection on mouse-down
+  - Classes that fight Button (a compact and a stacked size are missing): IntervalTiles, NextChordSheet, ChordBuilder, ChordDialog, SheetSection, ArrangerStrip, TrainerBoard
+  - Not taken from the audit: splitting SongPlayerBar, Group, Picker, Piano into more components: the owner wants fewer parts, so those get better options instead
+- [ ] [fc-review] Code review of all of packages/ui: bugs, React mistakes, dead code, old names, compatibility code, unused exports; each finding checked, then fixed
 - [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew

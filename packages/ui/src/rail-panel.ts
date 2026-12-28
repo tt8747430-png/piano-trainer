@@ -7,7 +7,6 @@ export type PanelMode = (typeof PANEL_MODES)[number]
 export interface PanelWindow {
   readonly mode: PanelMode
   readonly at: { readonly right: number; readonly top: number }
-  readonly height: number
   onMode(mode: PanelMode): void
   onMove(at: { readonly right: number; readonly top: number }): void
 }

@@ -165,7 +165,7 @@ function SortableRow({
   children: ReactNode
 }) {
   const { t } = useTranslation('editor')
-  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({
     id: row.key,
   })
   return (
@@ -180,11 +180,9 @@ function SortableRow({
     >
       {alone ? null : (
         <Button
-          drags
           label={t('instruments.move', { staff: row.name })}
-          className="h-12 w-5 rounded-control hover:bg-transparent"
-          {...attributes}
-          {...listeners}
+          {...grip}
+          className={cn(grip.className, 'h-12 w-5 rounded-control hover:bg-transparent')}
         />
       )}
       {children}

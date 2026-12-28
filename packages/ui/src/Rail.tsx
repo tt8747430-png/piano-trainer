@@ -1,7 +1,8 @@
-import { leaveBy, type WayBack } from './way-back'
+import { useWayBack, type WayBack } from './use-way-back'
 import { EllipsisVertical, X } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import { createContext, use, type PointerEvent, type ReactNode } from 'react'
+import { createContext, use, type ComponentProps, type PointerEvent, type ReactNode } from 'react'
+import { PanelEdge } from './PanelEdge'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { followPointer } from './lib/follow-pointer'
@@ -58,11 +59,13 @@ const MODE_LABEL = {
 } as const
 
 const PANEL_PLACE = {
-  left: 'line-e',
-  right: 'order-3 line-s',
-  bottom: 'absolute inset-x-0 bottom-0 left-rail z-30 h-90 border-t border-border bg-card',
+  left: 'relative line-e',
+  right: 'relative order-3 line-s',
+  bottom:
+    'absolute inset-x-0 bottom-0 left-rail z-30 h-[var(--panel-rail-foot,22.5rem)] border-t border-border bg-card',
   max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
-  float: 'fixed z-30 overflow-hidden rounded-card border border-border bg-card elevation-menu',
+  float:
+    'fixed z-30 h-[var(--panel-rail-float,40rem)] rounded-card border border-border bg-card elevation-menu',
 } as const
 
 const PANEL_BODY = {
@@ -98,6 +101,17 @@ function PanelModes({ win }: { win: PanelWindow }) {
 }
 
 const FLOAT_EDGE = 8
+const WIDE = { panel: 'rail', start: 352, least: 280, most: 560 } as const
+const EDGES = {
+  left: [{ ...WIDE, side: 'right' }],
+  right: [{ ...WIDE, side: 'left' }],
+  bottom: [{ panel: 'rail-foot', side: 'top', start: 360, least: 200, most: 640 }],
+  float: [
+    { ...WIDE, side: 'left' },
+    { panel: 'rail-float', side: 'bottom', start: 640, least: 240, most: 960 },
+  ],
+  max: [],
+} as const satisfies Record<PanelMode, readonly Partial<ComponentProps<typeof PanelEdge>>[]>
 
 export function RailPanel({
   title,
@@ -112,6 +126,7 @@ export function RailPanel({
   onFold(): void
   children: ReactNode
 }) {
+  const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
   const open = use(RailOpen)
   const win = use(RailPanelWindow)
@@ -149,7 +164,6 @@ export function RailPanel({
           ? {
               right: win.at.right,
               top: win.at.top,
-              height: win.height,
               maxHeight: `calc(100dvh - ${win.at.top + FLOAT_EDGE * 3}px)`,
             }
           : {}),
@@ -157,7 +171,7 @@ export function RailPanel({
       data-mode={mode}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
-        side || floating ? 'w-88' : null,
+        side || floating ? 'w-[var(--panel-rail,22rem)]' : null,
         PANEL_PLACE[mode],
       )}
     >
@@ -169,13 +183,21 @@ export function RailPanel({
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
-        {back ? <Button {...leaveBy(back)} /> : null}
+        {back ? <Button {...wayBack} /> : null}
         <h2 className="part-title flex-1 truncate">{title}</h2>
         {acts}
         {win ? <PanelModes win={win} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>
+      {EDGES[mode].map((edge) => (
+        <PanelEdge
+          key={`${edge.panel}-${edge.side}`}
+          {...edge}
+          label={t(edge.panel === 'rail' ? 'resize.width' : 'resize.height')}
+          onFold={onFold}
+        />
+      ))}
     </TabPanel>
   )
 }

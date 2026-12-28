@@ -90,8 +90,6 @@ import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { UnsavedNotice } from './UnsavedNotice'
 
-const KEYS_HEIGHT = 150
-
 const GAP = 8
 const DOCKED_GAP = 6
 
@@ -391,7 +389,7 @@ function EditorScreen({
               </div>
               {rail ? (
                 <>
-                  <EditorKeyboard edge="inside" height={KEYS_HEIGHT} />
+                  <EditorKeyboard edge="inside" />
                 </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />

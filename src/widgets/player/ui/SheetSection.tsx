@@ -84,8 +84,7 @@ export const SheetSection = memo(function SheetSection({
   const chords = useMemo(() => sectionChords(section), [section])
   const list = useRef<HTMLOListElement>(null)
   const { columns, template } = layout
-  const { attributes, listeners, setActivatorNodeRef, setNodeRef, style, isDragging } =
-    useSortableItem({ id: sectionDragId(index) })
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({ id: sectionDragId(index) })
   const { setNodeRef: endDrop, isOver: overEnd } = useDroppable({ id: endDragId(index) })
   const ids = useMemo(
     () => Array.from({ length: chords.length }, (_, at) => chordDragId(index, at)),
@@ -181,13 +180,7 @@ export const SheetSection = memo(function SheetSection({
             />
           ) : null}
         </div>
-        <Button
-          drags
-          label={t('chordPlayer.drag', { name })}
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-        />
+        <Button label={t('chordPlayer.drag', { name })} {...grip} />
       </div>
       {tag !== null ? (
         <Button

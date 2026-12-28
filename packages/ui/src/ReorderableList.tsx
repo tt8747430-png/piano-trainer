@@ -65,20 +65,6 @@ function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail
   })
 }
 
-function Handle({
-  label,
-  handle,
-}: {
-  label: string
-  handle: Pick<
-    ReturnType<typeof useSortableItem>,
-    'attributes' | 'listeners' | 'setActivatorNodeRef'
-  >
-}) {
-  const { attributes, listeners, setActivatorNodeRef } = handle
-  return <Button drags label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
-}
-
 function RowMenu({ title, onRemove }: { title: string; onRemove: () => void }) {
   const { t } = useTranslation('learn')
   const label = t('edit.doc.rowMenu', { title })
@@ -110,8 +96,7 @@ function SortableRow({
   onRemove: (() => void) | undefined
 }) {
   const { t } = useTranslation('learn')
-  const sortable = useSortableItem({ id: row.key })
-  const { setNodeRef, style, isDragging } = sortable
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({ id: row.key })
   return (
     <li
       ref={setNodeRef}
@@ -120,7 +105,7 @@ function SortableRow({
       className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-10 data-dragging:bg-card data-dragging:elevation-menu"
     >
       <span className="relative z-1 flex">
-        <Handle label={t('edit.doc.drag', { title: row.title })} handle={sortable} />
+        <Button label={t('edit.doc.drag', { title: row.title })} {...grip} />
       </span>
       {row.icon ? (
         <IconTile size="medium" icon={row.icon} paint={row.paint ?? 'plain'} />
@@ -185,9 +170,9 @@ function SortableGroup({
       {sorts || group.head || group.title ? (
         <div className="flex items-center gap-2">
           {sorts ? (
-            <Handle
+            <Button
               label={t('edit.doc.drag', { title: group.region ?? group.label })}
-              handle={sortable}
+              {...sortable.grip}
             />
           ) : null}
           <div className={cn('min-w-0 flex-1', !sorts && 'ps-3')}>

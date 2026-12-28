@@ -563,9 +563,7 @@
     "oneLine": "One line in a form",
     "namedChord": "A chord with its name",
     "oneWeek": "One week",
-    "drags": "Drag to move an item",
-    "pageBar": "As the page’s bar",
-    "leaves": "The way out: back or close"
+    "pageBar": "As the page’s bar"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",

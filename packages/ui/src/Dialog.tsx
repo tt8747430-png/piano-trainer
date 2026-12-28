@@ -1,4 +1,4 @@
-import { leaveBy } from './way-back'
+import { useWayBack } from './use-way-back'
 import { X } from 'lucide-react'
 import {
   useId,
@@ -106,6 +106,7 @@ export function Dialog({
   finalFocus,
   children,
 }: DialogProps) {
+  const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
   const laptop = useHeldWhile(open, useMediaQuery(LAPTOP))
   const popup = useRef<HTMLDivElement>(null)
@@ -176,7 +177,7 @@ export function Dialog({
             (size === 'tall' || nav) && 'border-b border-border',
           )}
         >
-          {back ? <Button {...leaveBy(back)} /> : null}
+          {back ? <Button {...wayBack} /> : null}
           <DialogTitle className="min-w-0 flex-1 text-balance">{title}</DialogTitle>
           {footCloses ? null : (
             <DialogClose render={<Button tone="ghost" icon={X} label={t('close')} />} />

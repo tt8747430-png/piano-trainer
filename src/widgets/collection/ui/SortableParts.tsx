@@ -31,8 +31,7 @@ export function SortablePlace({
   menu: ReactNode
   children: ReactNode
 }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
-    useSortableItem({ id })
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({ id })
   const fold = useFold(foldId)
   const shut = !fold.open
   const table = useContext(TableOf)
@@ -54,13 +53,7 @@ export function SortablePlace({
           action={
             <>
               {menu}
-              <Button
-                drags
-                label={label}
-                ref={setActivatorNodeRef}
-                {...attributes}
-                {...listeners}
-              />
+              <Button label={label} {...grip} />
               <span aria-hidden className="w-11" />
             </>
           }
@@ -84,7 +77,7 @@ export function SortablePlace({
         action={
           <span className="-my-2.5 me-1 flex items-center">
             {menu}
-            <Button drags label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
+            <Button label={label} {...grip} />
           </span>
         }
       >
@@ -96,18 +89,9 @@ export function SortablePlace({
 
 export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   const { t } = useTranslation('practice')
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
-    useSortableItem({ id })
+  const { grip, setNodeRef, style, isDragging } = useSortableItem({ id })
   const table = useContext(TableOf)
-  const handle = (
-    <Button
-      drags
-      label={t('library.edit.moveRow', { name: item.name })}
-      ref={setActivatorNodeRef}
-      {...attributes}
-      {...listeners}
-    />
-  )
+  const handle = <Button label={t('library.edit.moveRow', { name: item.name })} {...grip} />
   const arrange = {
     node: setNodeRef,
     style: style,
