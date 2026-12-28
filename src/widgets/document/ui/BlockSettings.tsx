@@ -1,0 +1,106 @@
+import type { Editor } from '@tiptap/core'
+import { useEditorState } from '@tiptap/react'
+import { FilePen } from 'lucide-react'
+import { use } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Button, Group, Sheet } from '@piano/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import type { LessonBlock } from '@/entities/lesson'
+import { DEFAULT_STYLE, sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
+import { carriedBlockOf } from '../model/carried'
+import { blockStart, fixedBlocks, selectedBlock } from '../model/doc-blocks'
+import { BlockFields } from './BlockFields'
+import { nodeName } from './block-names'
+import { StyledBlock } from './LessonBlock'
+import { OpenScore } from './open-score'
+import { StyleEditor } from './StyleEditor'
+
+function setAttribute(editor: Editor, index: number, name: 'block' | 'style', value: unknown) {
+  const { state, view } = editor
+  view.dispatch(state.tr.setNodeAttribute(blockStart(state.doc, index), name, value))
+}
+
+function notesBefore(editor: Editor, index: number): number {
+  const { doc } = editor.state
+  let count = 0
+  for (let at = 0; at < index; at++)
+    if (carriedBlockOf(doc.child(at).attrs['block'])?.kind === 'notes') count += 1
+  return count
+}
+
+export function BlockSettings({
+  editor,
+  open,
+  onOpenChange,
+}: {
+  editor: Editor
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const { t } = useTranslation(['learn', 'common'])
+  const laptop = useMediaQuery(LAPTOP)
+  const openScore = use(OpenScore)
+  const { node, index } = useEditorState({
+    editor,
+    selector: ({ editor: each }) => {
+      const at = selectedBlock(each.state)
+      const chosen = at < fixedBlocks(each.state.doc) ? null : each.state.doc.maybeChild(at)
+      return { node: chosen, index: at }
+    },
+  })
+  const saved: unknown = node?.attrs['style']
+  const style = saved ? sanitiseStyle(saved) : DEFAULT_STYLE
+  const setStyle = (next: BlockStyle | null) => setAttribute(editor, index, 'style', next)
+  const block = node?.isAtom ? carriedBlockOf(node.attrs['block']) : null
+  const name = node ? nodeName(node, t) : t('learn:edit.doc.block')
+  return (
+    <Sheet laptop="side" open={open} onOpenChange={onOpenChange} title={name}>
+      {node ? (
+        <div key={`${index}-${name}`} className="flex flex-col gap-8">
+          {block ? (
+            <div className="flex flex-col gap-4">
+              <BlockFields
+                block={block}
+                onChange={(next: LessonBlock) => setAttribute(editor, index, 'block', next)}
+              />
+              {block.kind === 'notes' && openScore ? (
+                <Button
+                  tone="outline"
+                  icon={FilePen}
+                  className="self-start"
+                  onClick={() => openScore(notesBefore(editor, index))}
+                >
+                  {t('learn:edit.doc.editMusic')}
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
+          <Group
+            surface="bare"
+            title={t('learn:edit.doc.style')}
+            {...(saved
+              ? {
+                  action: (
+                    <Button tone="link" onClick={() => setStyle(null)}>
+                      {t('common:style.reset')}
+                    </Button>
+                  ),
+                }
+              : {})}
+          >
+            <div className="flex flex-col gap-5">
+              {laptop ? null : (
+                <StyledBlock style={style}>
+                  <p className="line-clamp-2 text-lg">{node.textContent.trim() || name}</p>
+                </StyledBlock>
+              )}
+              <StyleEditor value={style} onChange={setStyle} />
+            </div>
+          </Group>
+        </div>
+      ) : (
+        <p className="text-muted-foreground">{t('learn:edit.doc.noBlock')}</p>
+      )}
+    </Sheet>
+  )
+}

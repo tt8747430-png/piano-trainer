@@ -9,17 +9,12 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import {
-  MidiAccessNotice,
-  MidiSettingsRows,
-  TypingSwitch,
-  useMidiLearn,
-  setMidi,
-} from '@/features/playback'
+import { MidiSettingsRows, TypingSwitch, useMidiLearn, setMidi } from '@/features/playback'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { hasFinePointer } from '@/shared/lib'
 import { Group, Choice, Row, Stepper } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { PedalRow } from './PedalRow'
 import { TimingOffset } from './TimingOffset'
 
 export function MidiSettingsPage() {
@@ -37,8 +32,7 @@ export function MidiSettingsPage() {
   )
   return (
     <SettingsScreen title={t('settings:pages.keyboards')}>
-      <MidiAccessNotice />
-      <MidiSettingsRows sound>
+      <MidiSettingsRows titled sound>
         <Row
           as="link"
           title={t('midiSettings.bluetooth.connect')}
@@ -84,45 +78,34 @@ export function MidiSettingsPage() {
           as="switch"
           setting="midi.suspend"
           title={t('midiSettings.input.suspend')}
-          description={t('midiSettings.input.suspendDetail')}
+          note={t('midiSettings.input.suspendDetail')}
           checked={suspend}
           onCheckedChange={(next) => setMidi(store, { suspend: next })}
         />
       </Group>
-      <Group title={t('midiSettings.commands.label')} info={t('midiSettings.commands.info')}>
-        {MIDI_COMMANDS.map((command) => {
-          const controller = commands[command]
-          return (
-            <Row
-              key={command}
-              title={t(`midiSettings.commands.${command}`)}
-              value={
-                learning === command
-                  ? t('midiSettings.commands.listening')
-                  : controller === null
-                    ? t('midiSettings.commands.none')
-                    : t('midiSettings.commands.controller', { controller })
-              }
-              onClick={() => {
-                if (learning === command) setLearning(null)
-                else if (controller !== null)
-                  setMidi(store, { commands: { ...commands, [command]: null } })
-                else setLearning(command)
-              }}
-            />
-          )
-        })}
+      <Group title={t('midiSettings.commands.label')}>
+        {MIDI_COMMANDS.map((command) => (
+          <PedalRow
+            key={command}
+            command={command}
+            controller={commands[command]}
+            listening={learning === command}
+            onListen={() => setLearning(command)}
+            onCancel={() => setLearning(null)}
+            onClear={() => setMidi(store, { commands: { ...commands, [command]: null } })}
+          />
+        ))}
         <Row
           as="switch"
           setting="midi.filterControllers"
           title={t('midiSettings.input.controllers')}
-          description={t('midiSettings.input.controllersDetail')}
+          note={t('midiSettings.input.controllersDetail')}
           checked={filterControllers}
           onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
         />
       </Group>
       {hasFinePointer() ? (
-        <Group title={t('settings:pages.computerKeys')} info={t('keyboardSettings.typingInfo')}>
+        <Group title={t('settings:pages.computerKeys')}>
           <TypingSwitch />
           <ShortcutsButton />
         </Group>

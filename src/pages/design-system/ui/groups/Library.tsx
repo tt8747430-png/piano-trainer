@@ -33,6 +33,7 @@ const DRAFT: Draft = written(
   },
   'draft',
 )
+const PUBLISHED: Draft = written({ ...DRAFT, drafted: false }, 'published')
 type Sorting = NonNullable<ComponentProps<typeof SongTable>['sorting']>
 const SORTED: Pick<Sorting, 'sort' | 'direction'> = { sort: 'title', direction: 'ascending' }
 const MOVING = { songs: [], playlists: [] }
@@ -235,6 +236,13 @@ export function Library() {
       <Specimen name="PublishDraftButton">
         <Show>
           <PublishDraftButton draft={DRAFT} unreadable={t('words.titleError')} onReset={nothing} />
+        </Show>
+        <Show title={t('shows.published')}>
+          <PublishDraftButton
+            draft={PUBLISHED}
+            unreadable={t('words.titleError')}
+            onReset={nothing}
+          />
         </Show>
       </Specimen>
       <Specimen name="DraftHistoryRows">

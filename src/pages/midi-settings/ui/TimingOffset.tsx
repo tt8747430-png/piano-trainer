@@ -5,7 +5,7 @@ import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/setting
 import { setLatency, useMidiDevices } from '@/features/playback'
 import { CALIBRATION_TAPS, COMPUTER_KEYBOARD } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { AdaptiveDialog, Button, InfoTip, Row, say } from '@piano/ui'
+import { AdaptiveDialog, Button, Row, say } from '@piano/ui'
 import { useCalibration } from '../model/use-calibration'
 
 const DOTS = Array.from({ length: CALIBRATION_TAPS }, (_, index) => index)
@@ -54,7 +54,7 @@ export function TimingOffset() {
         as="select"
         setting="midi.latency"
         title={title}
-        controls={<InfoTip name={title}>{t('midiSettings.timing.detail')}</InfoTip>}
+        info={t('midiSettings.timing.detail')}
         value={offset === undefined ? t('midiSettings.timing.notSet') : ms(offset)}
         onClick={() => {
           calibrating.retry()

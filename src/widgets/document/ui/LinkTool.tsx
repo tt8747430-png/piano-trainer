@@ -4,10 +4,18 @@ import { Link2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSafeHref } from '@/shared/lib/inline-markup'
-import { Button, TextField } from '@piano/ui'
+import { Button, RibbonTool, TextField } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
-export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+export function LinkTool({
+  editor,
+  disabled,
+  look = 'bar',
+}: {
+  editor: Editor
+  disabled: boolean
+  look?: 'bar' | 'ribbon'
+}) {
   const { t } = useTranslation('learn')
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
@@ -31,17 +39,20 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
     editor.chain().focus().extendMarkRange('link').setLink({ href: to }).run()
     setOpen(false)
   }
+  const tool = {
+    label: t('edit.doc.link'),
+    pressed: href !== '',
+    disabled: disabled || (empty && href === ''),
+  }
   return (
     <Popover open={open} onOpenChange={change}>
       <PopoverTrigger
         render={
-          <Button
-            tone="ghost"
-            icon={Link2}
-            label={t('edit.doc.link')}
-            pressed={href !== ''}
-            disabled={disabled || (empty && href === '')}
-          />
+          look === 'ribbon' ? (
+            <RibbonTool icon={Link2} {...tool} />
+          ) : (
+            <Button tone="ghost" icon={Link2} {...tool} />
+          )
         }
       />
       <PopoverContent aria-label={t('edit.doc.link')} className="w-80 max-w-[calc(100vw-2rem)] p-3">

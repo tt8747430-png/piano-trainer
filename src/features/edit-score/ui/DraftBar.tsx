@@ -1,9 +1,9 @@
-import { CloudCheck, CloudOff, History, LoaderCircle, Trash2 } from 'lucide-react'
+import { Check, CloudCheck, CloudOff, History, LoaderCircle, Trash2 } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, Group, type MenuAction, Row, say, Button } from '@piano/ui'
+import { ActionMenu, Group, type MenuAction, Row, say, Button, useFocusKept } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftAsk } from '../model/use-draft-ask'
 import { DraftDialogs, type DraftActing } from './DraftDialogs'
@@ -14,7 +14,7 @@ function statusKey(draft: DraftState) {
   if (draft.saved === 'saving') return 'original.saving' as const
   if (draft.saved === 'offline') return 'original.notSavedOffline' as const
   if (draft.saved === 'failed') return 'original.notSaved' as const
-  if (!draft.drafted) return null
+  if (!draft.drafted) return 'original.asPublished' as const
   return draft.saved === 'saved' ? ('original.saved' as const) : ('original.drafted' as const)
 }
 
@@ -35,12 +35,17 @@ export function DraftStatus({
   if (look === 'text')
     return (
       <span role="status" className={cn(unsaved && 'text-destructive-text', className)}>
-        {t(key ?? 'original.asPublished')}
+        {t(key)}
       </span>
     )
-  if (!key) return null
   const said = t(key)
-  const Icon = unsaved ? CloudOff : draft.saved === 'saving' ? LoaderCircle : CloudCheck
+  const Icon = unsaved
+    ? CloudOff
+    : draft.saved === 'saving'
+      ? LoaderCircle
+      : draft.drafted
+        ? CloudCheck
+        : Check
   return (
     <p
       role="status"
@@ -114,16 +119,11 @@ export function DraftActions({
         <Button className="shrink-0" render={toPublish.link}>
           {t('original.publish')}
         </Button>
-      ) : (
-        <Button
-          className="shrink-0"
-          disabled={!draft.drafted}
-          waiting={busy}
-          onClick={() => setAsked('publish')}
-        >
+      ) : draft.drafted ? (
+        <Button className="shrink-0" waiting={busy} onClick={() => setAsked('publish')}>
           {t('original.publish')}
         </Button>
-      )}
+      ) : null}
       <DraftDialogs
         ask={ask}
         draft={draft}
@@ -179,23 +179,25 @@ export function PublishDraftButton({
   draft,
   unreadable,
   onReset,
+  compact = false,
 }: {
   draft: DraftActing
   unreadable: string
   onReset: () => void
+  compact?: boolean
 }) {
   const { t } = useTranslation('editor')
   const { busy, publish } = usePublishNow(draft, unreadable, onReset)
+  useFocusKept(draft.drafted)
   return (
-    <Button
-      tone="outline"
-      className="shrink-0"
-      disabled={!draft.drafted}
-      waiting={busy}
-      onClick={() => void publish()}
-    >
-      {t(draft.drafted ? 'original.publish' : 'original.publishedWord')}
-    </Button>
+    <>
+      <DraftStatus draft={draft} compact={compact || draft.drafted} className="me-2" />
+      {draft.drafted ? (
+        <Button className="shrink-0" waiting={busy} onClick={() => void publish()}>
+          {t('original.publish')}
+        </Button>
+      ) : null}
+    </>
   )
 }
 

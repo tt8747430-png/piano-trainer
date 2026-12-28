@@ -304,7 +304,8 @@
     "OptionPicture": "A small picture beside an option: hands, a piano, an inversion or a voicing.",
     "TimeSignaturePicker": "Chooses a time signature: the usual ones in view, any other under Customise.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note.",
-    "Icons": "The app’s own icons, for what the common set doesn’t have."
+    "Icons": "The app’s own icons, for what the common set doesn’t have.",
+    "Ribbon": "Many tools in tabs, each with its name, in groups. Pinned under the page’s bar, it goes the full width."
   },
   "hands": {
     "both": "Both hands",
@@ -580,7 +581,8 @@
     "loading": "While it loads",
     "plays": "Plays when pressed",
     "withControls": "With its own actions",
-    "head": "At the head of a page",
+    "withInfo": "With an info sign",
+    "withNote": "With a line that explains it",
     "selecting": "Ticking several",
     "openAtOnce": "Open on the page",
     "end": "After the last bar",
@@ -588,7 +590,8 @@
     "appliesFromRow": "From a row, applied at the end",
     "atSide": "At the side on a laptop",
     "doublePress": "Opens on a double press",
-    "together": "Side by side"
+    "together": "Side by side",
+    "ownPlace": "On its own, under a list"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",
   "rolesNote": "Each role has one job. A screen uses a role, never a palette colour.",
@@ -957,6 +960,7 @@
     "LazyScoreView": "Many short scores in one long page.",
     "ActionBar": "The one to four main actions of a page.",
     "Toolbar": "Many tools for one thing, always in view.",
-    "Rail": "Panels that open beside a score."
+    "Rail": "Panels that open beside a score.",
+    "Ribbon": "A document with more tools than one row holds."
   }
 }

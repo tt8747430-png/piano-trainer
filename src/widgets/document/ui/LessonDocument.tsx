@@ -1,6 +1,7 @@
 import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { NodeSelection } from '@tiptap/pm/state'
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { About, Lesson } from '@/entities/lesson'
 import { i18n, useFixedT } from '@/shared/i18n'
@@ -21,8 +22,8 @@ import { DocToolbar } from './DocToolbar'
 import { DocLocale } from './doc-locale'
 import { ExampleView } from './ExampleView'
 import { SlashMenu, type SlashKeys } from './SlashMenu'
-import { StyleBlock } from './style-block'
-import { BlockStyleSheet } from './BlockStyleSheet'
+import { BlockSettings } from './BlockSettings'
+import { OpenSettings } from './open-settings'
 import './document.css'
 
 type Words = ReturnType<typeof i18n.getFixedT<'learn'>>
@@ -94,6 +95,13 @@ export function AboutTextEditor({
   )
 }
 
+const TYPED_IN = 'input, textarea, button, a'
+
+const UNDER_THE_RIBBON = {
+  scrollThreshold: { top: 250, bottom: 40, left: 0, right: 0 },
+  scrollMargin: { top: 260, bottom: 80, left: 0, right: 0 },
+}
+
 function BlocksDocument({
   content,
   locale,
@@ -110,7 +118,8 @@ function BlocksDocument({
   const words = useFixedT(locale, 'learn')
   const slashKeys = useRef<SlashKeys | null>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const [styling, setStyling] = useState<number | null>(null)
+  const [settings, setSettings] = useState(false)
+  const laptop = useMediaQuery(LAPTOP)
   const editor = useEditor({
     extensions: docExtensions({
       about,
@@ -135,32 +144,46 @@ function BlocksDocument({
     immediatelyRender: true,
     shouldRerenderOnTransaction: false,
     editorProps: {
+      ...(laptop ? UNDER_THE_RIBBON : {}),
       attributes: { class: 'lesson-doc', 'aria-label': label, lang: locale },
+      handleClickOn: (view, _, node, pos, event) => {
+        if (!node.isAtom || !node.isBlock) return false
+        if (!(event.target instanceof Element) || event.target.closest(TYPED_IN)) return false
+        view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, pos)))
+        return true
+      },
       handleKeyDown: (_, event) => slashKeys.current?.(event) ?? false,
     },
     onUpdate: ({ editor: each }) => onDoc(fromEditorJson(each.getJSON())),
   })
-  const laptop = useMediaQuery(LAPTOP)
+  const openSettings = useCallback(() => setSettings(true), [])
   return (
     <DocLocale value={locale}>
-      <StyleBlock value={setStyling}>
+      <OpenSettings value={openSettings}>
         {laptop ? (
-          <DocRibbon editor={editor} locale={locale} frame={frame} />
+          <DocRibbon
+            editor={editor}
+            locale={locale}
+            frame={frame}
+            pinned={!about}
+            settings={settings}
+            onSettings={() => setSettings(!settings)}
+          />
         ) : (
           <ToolbarDock editorDom={frame}>
-            <DocToolbar editor={editor} locale={locale} frame={frame} />
+            <DocToolbar editor={editor} locale={locale} frame={frame} onSettings={openSettings} />
           </ToolbarDock>
         )}
         <div
           ref={frame}
-          className="relative pb-28"
+          className={cn('relative isolate pb-28 lg:pt-8', !about && 'mx-auto w-full max-w-[65ch]')}
           style={{ '--takeaway-label': JSON.stringify(words('edit.doc.takeaway')) }}
         >
           <EditorContent editor={editor} />
           <SlashMenu editor={editor} locale={locale} frame={frame} keysRef={slashKeys} />
         </div>
-        <BlockStyleSheet editor={editor} index={styling} onClose={() => setStyling(null)} />
-      </StyleBlock>
+        <BlockSettings editor={editor} open={settings} onOpenChange={setSettings} />
+      </OpenSettings>
     </DocLocale>
   )
 }

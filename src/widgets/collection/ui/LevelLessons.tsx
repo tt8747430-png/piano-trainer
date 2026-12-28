@@ -1,7 +1,6 @@
-import { useLocale } from '@piano/ui/lib'
+import { LAPTOP, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { ScaleIcon } from '@piano/ui/music'
 import { KeyboardMusic } from 'lucide-react'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, type Chapter, type Journey, type JourneyStep } from '@/entities/lesson'
 import {
@@ -12,11 +11,27 @@ import {
   useProgress,
   isLearned,
 } from '@/entities/progress'
-import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
+import {
+  lessonStepId,
+  skillsOfStep,
+  stageRank,
+  StepLink,
+  stepIdOf,
+  type StepId,
+} from '@/entities/step'
 import { localText } from '@/shared/i18n'
-import { LessonPath, LessonRow, LessonPathStep, Button, ProgressBar } from '@piano/ui'
+import {
+  Button,
+  Group,
+  LessonPath,
+  LessonPathStep,
+  LessonRow,
+  LevelMark,
+  ProgressBar,
+} from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
+import { LevelFrame } from './LevelFrame'
 import { useStepTitle } from '@/entities/course'
 
 const ICON = {
@@ -105,25 +120,28 @@ function ChapterGroup({
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const id = useId()
   const learned = useProgress(selectLearned)
   const ids = chapter.steps.map(stepIdOf)
   const done = ids.filter((each) => isLearned(learned, each)).length
   const title = localText(chapter.title, locale)
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-0.5">
-      <h3 className="mb-1 flex min-h-7 items-center justify-between gap-3 font-sans text-sm font-semibold text-muted-foreground lg:justify-start">
-        <span id={id} className="sr-only">
-          {t('journey.chapter', { n, title })}
-        </span>
-        <span aria-hidden className="min-w-0">
-          {n} · {title}
-        </span>
-        <span className="shrink-0 text-sm font-normal tabular-nums">
+    <Group
+      className="mb-6 break-inside-avoid"
+      title={
+        <>
+          <span className="sr-only">{t('journey.chapter', { n, title })}</span>
+          <span aria-hidden>
+            {n} · {title}
+          </span>
+        </>
+      }
+      action={
+        <span className="text-sm text-muted-foreground tabular-nums">
           {t('journey.of', { learned: done, total: ids.length })}
         </span>
-      </h3>
-      <LessonPath across={3}>
+      }
+    >
+      <LessonPath across={1}>
         {chapter.steps.map((step) => {
           const stepId = stepIdOf(step)
           return (
@@ -138,7 +156,7 @@ function ChapterGroup({
           )
         })}
       </LessonPath>
-    </section>
+    </Group>
   )
 }
 
@@ -147,6 +165,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   const locale = useLocale()
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()
+  const laptop = useMediaQuery(LAPTOP)
   const next = continueStep(learned)?.id
   const progress = journeyProgress(journey, learned)
   const steps = journey.chapters.flatMap((chapter) => chapter.steps)
@@ -172,28 +191,39 @@ export function LevelLessons({ journey }: { journey: Journey }) {
       last: at === order.length - 1,
     }
   }
-  const counts = { learned: progress.done, total: progress.total }
   return (
-    <div className="flex flex-col gap-8 lg:gap-12">
-      <div className="flex w-full flex-col gap-2 lg:max-w-160">
-        <p className="mb-1 max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
-          {localText(journey.goal, locale)}
-        </p>
-        <ProgressBar
-          done={progress.done}
-          total={progress.total}
-          count={`${t(`common:stage.${journey.stage}`)} · ${t('learn:progress', counts)}`}
-          said={t('learn:progress', counts)}
-          countPlace="above"
-          className="text-sm/[normal]"
-        />
-        {go ? (
-          <Button wide className="mt-1" render={<StepLink step={go} />}>
-            {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
-          </Button>
-        ) : null}
-      </div>
-      <div className="flex flex-col gap-8 lg:gap-12">
+    <LevelFrame
+      about={
+        <>
+          <p aria-hidden className="subject-title">
+            {localText(journey.title, locale)}
+          </p>
+          <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
+            {localText(journey.goal, locale)}
+          </p>
+          <div className="mt-4 flex items-center gap-3">
+            <LevelMark rank={stageRank(journey.stage)} size="tile" />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="font-semibold">{t(`common:stage.${journey.stage}`)}</span>
+              <span className="text-sm text-muted-foreground tabular-nums">
+                {t('learn:progress', { learned: progress.done, total: progress.total })}
+              </span>
+            </div>
+          </div>
+          <span className="mt-1 flex">
+            <ProgressBar done={progress.done} total={progress.total} />
+          </span>
+          {go ? (
+            <div className="mt-4 flex">
+              <Button wide={!laptop} wraps={laptop} render={<StepLink step={go} />}>
+                {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
+              </Button>
+            </div>
+          ) : null}
+        </>
+      }
+    >
+      <div className="-mb-6 gap-6 lg:columns-[22rem]">
         {journey.chapters.map((chapter, i) => (
           <ChapterGroup
             key={chapter.id}
@@ -205,6 +235,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           />
         ))}
       </div>
-    </div>
+    </LevelFrame>
   )
 }

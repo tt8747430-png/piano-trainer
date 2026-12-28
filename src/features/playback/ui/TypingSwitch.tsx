@@ -12,6 +12,7 @@ export function TypingSwitch() {
       as="switch"
       setting="keyboard.typing"
       title={t('keyboardSettings.typing')}
+      note={t('keyboardSettings.typingNote')}
       checked={typing}
       onCheckedChange={(on) => setKeyboard(store, { typing: on })}
     />

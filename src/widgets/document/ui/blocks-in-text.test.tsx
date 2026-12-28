@@ -1,6 +1,6 @@
 import { ChordFunctionTiles } from '@piano/ui/music'
-import { expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
@@ -23,15 +23,20 @@ const LESSON: Lesson = {
   ],
 }
 
-it('keeps the tools of a block off the block', async () => {
-  await render(<LessonDocument initial={LESSON} locale="en" onChange={() => {}} />)
+it('changes the block chosen in the text from its settings, without moving the text', async () => {
+  const changed = vi.fn<(lesson: Lesson) => void>()
+  await render(<LessonDocument initial={LESSON} locale="en" onChange={changed} />)
   const field = page.getByRole('textbox', { name: 'Question' })
   await field.click()
-  const tools = page.getByRole('toolbar', { name: 'Question' })
-  await expect.element(tools).toBeVisible()
-  expect(tools.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
-    field.element().getBoundingClientRect().top,
-  )
+  const top = field.element().getBoundingClientRect().top
+  await page.getByRole('button', { name: 'Settings and style' }).click()
+  const settings = page.getByRole('dialog', { name: 'Question' })
+  await settings.getByRole('textbox', { name: 'Answer' }).fill('Am')
+  expect(field.element().getBoundingClientRect().top).toBe(top)
+  expect(changed.mock.lastCall?.[0].sections[0]?.blocks[1]).toMatchObject({
+    kind: 'question',
+    answer: { chord: 'Am' },
+  })
 })
 
 it('leaves the chords of a progression in their row', async () => {
@@ -51,4 +56,14 @@ it('leaves the chords of a progression in their row', async () => {
   )
   const [first, second] = page.getByRole('listitem').elements()
   expect(second?.getBoundingClientRect().top).toBe(first?.getBoundingClientRect().top)
+})
+
+it('chooses the block that is clicked, beside its words too', async () => {
+  await render(<LessonDocument initial={LESSON} locale="en" onChange={() => undefined} />)
+  const question = page.getByRole('textbox', { name: 'Question' })
+  const block = question.element().closest('[data-example]')
+  if (!block) throw new Error('The question has no block')
+  await userEvent.click(block, { position: { x: 2, y: block.getBoundingClientRect().height - 2 } })
+  await expect.element(page.getByRole('button', { name: 'Settings and style' })).toBeEnabled()
+  expect(block.hasAttribute('data-chosen')).toBe(true)
 })

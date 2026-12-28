@@ -76,9 +76,8 @@ export function VoicingsFields({
               labelHidden
               label={t('edit.doc.voicingHands', { n: i + 1 })}
               value={voicing.hands}
-              spellCheck={false}
-              autoCapitalize="off"
-              className="min-w-0 flex-1 font-mono"
+              holds="code"
+              className="min-w-0 flex-1"
               onChange={(hands) => set(i, { hands })}
             />
             <Button

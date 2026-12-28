@@ -1,5 +1,4 @@
 import type { Paint } from '@piano/ui'
-import type { Stage } from '../model/types'
 
 export type StepKind = 'lesson' | 'chords' | 'scale' | 'study' | 'song'
 
@@ -9,11 +8,4 @@ export const STEP_PAINT: Readonly<Record<StepKind, Paint>> = {
   scale: 'sky',
   study: 'grass',
   song: 'yellow',
-}
-
-export const STAGE_PAINT: Readonly<Record<Stage, Paint>> = {
-  beginner: 'grass',
-  intermediate: 'sky',
-  advanced: 'yellow',
-  professional: 'lilac',
 }

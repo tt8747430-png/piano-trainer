@@ -42,19 +42,17 @@ export function LessonRow({
         <span
           aria-hidden
           className={cn(
-            'relative z-1 grid size-11 shrink-0 place-items-center rounded-control text-ink picture-edge [&_svg]:size-5',
+            'grid size-11 shrink-0 place-items-center rounded-control text-ink picture-edge [&_svg]:size-5',
             done ? PAINT.grass.full : PAINT.lilac.full,
-            current && 'ring-[2.5px] ring-primary ring-offset-2 ring-offset-background',
+            current && 'outline-[2.5px] outline-offset-2 outline-primary',
           )}
         >
           {done ? <Check strokeWidth={2.6} /> : mark}
         </span>
       ) : (
-        <span className="relative z-1 flex shrink-0">
-          <NoteProgress share={done ? 1 : Math.min(share, MOST_BEFORE_LEARNED)} current={current} />
-        </span>
+        <NoteProgress share={done ? 1 : Math.min(share, MOST_BEFORE_LEARNED)} current={current} />
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-base/snug font-semibold text-pretty hyphens-long-words wrap-break-word">
           <span className="sr-only">{spoken}</span>
           <span aria-hidden>{unbroken(title)}</span>
@@ -66,7 +64,7 @@ export function LessonRow({
           </span>
         ) : null}
       </span>
-      <span className="lg:hidden">
+      <span className="lg:group-data-[across=4]/path:hidden">
         <OpensPageChevron />
       </span>
     </>
@@ -76,20 +74,21 @@ export function LessonRow({
     props: {
       'aria-current': current ? 'step' : undefined,
       className:
-        'group relative flex min-h-17 items-center gap-4 py-2 pr-2 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3',
+        'group relative flex min-h-17 items-center gap-3 rounded-control px-3 py-2 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted active:bg-muted-strong focus-visible:-outline-offset-3',
       children: face,
     },
   })
 }
 
-export function LessonPath({ across, children }: { across: 3 | 4; children: ReactNode }) {
+export function LessonPath({ across, children }: { across: 1 | 4; children: ReactNode }) {
   return (
     <ol
+      data-across={across}
       className={cn(
-        'flex flex-col lg:grid',
-        across === 3
-          ? 'lg:grid-cols-[repeat(auto-fill,minmax(max(19rem,calc((100%-4rem)/3)),1fr))] lg:gap-x-8'
-          : 'lg:grid-cols-[repeat(auto-fill,minmax(max(19rem,calc((100%-4.5rem)/4)),1fr))] lg:gap-x-6',
+        'group/path flex flex-col',
+        across === 1
+          ? 'p-1'
+          : '-mx-3 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(19rem,25%),1fr))]',
       )}
     >
       {children}
@@ -113,7 +112,7 @@ export function LessonPathStep({
   return (
     <li
       className={cn(
-        'relative min-w-0 before:absolute before:top-0 before:start-5.25 before:h-1/2 before:w-0.5 after:absolute after:start-5.25 after:top-1/2 after:h-1/2 after:w-0.5 lg:before:hidden lg:after:hidden',
+        'relative min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-1 before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-1 after:h-[calc(50%-1.375rem)] after:w-0.5 lg:group-data-[across=4]/path:before:hidden lg:group-data-[across=4]/path:after:hidden',
         first ? 'before:hidden' : reached ? 'before:bg-tint-green-solid' : 'before:bg-border',
         last ? 'after:hidden' : passed ? 'after:bg-tint-green-solid' : 'after:bg-border',
       )}

@@ -209,7 +209,6 @@ export function ChordExplorer({
             <ChevronDown aria-hidden />
           </Button>
         }
-        align="end"
         actions={voicings}
       />
       {handsChoice ? (
@@ -221,7 +220,6 @@ export function ChordExplorer({
               <ChevronDown aria-hidden />
             </Button>
           }
-          align="end"
           actions={handWays}
         />
       ) : null}

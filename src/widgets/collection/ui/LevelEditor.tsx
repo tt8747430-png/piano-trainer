@@ -2,7 +2,7 @@ import { openingOf } from '@/features/edit-score'
 import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Ellipsis, KeyboardMusic, Trash2 } from 'lucide-react'
-import { Fragment, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   lessonById,
@@ -11,15 +11,13 @@ import {
   type Journey,
   type JourneyStep,
 } from '@/entities/lesson'
-import { STAGE_PAINT } from '@/entities/step'
 import { PublishDraftButton, useAddLesson, useJourneyDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { cn, useLocale, type Locale } from '@piano/ui/lib'
+import { useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
 import {
   ActionMenu,
   Button,
-  PAINT,
   say,
   sayUndo,
   AddItemButton,
@@ -29,6 +27,7 @@ import {
   StatusMessage,
 } from '@piano/ui'
 import { rowKey, withOrder } from '../model/journey-order'
+import { LevelFrame } from './LevelFrame'
 import { useStepTitle } from '@/entities/course'
 
 function ChapterHead({
@@ -52,9 +51,9 @@ function ChapterHead({
   const name = localText(chapter.title, shown) || chapter.id
   const menu = t('edit.doc.chapterMenu', { title: name })
   return (
-    <div className="mt-4 flex items-end gap-1 px-1">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="px-3 text-sm font-semibold text-muted-foreground">
+    <div className="flex items-center gap-3">
+      <div className="flex min-w-0 flex-1 flex-col pt-2">
+        <span className="text-sm font-medium text-muted-foreground">
           {t('edit.journey.chapterN', { n: at + 1 })}
         </span>
         <LocalizedTextArea
@@ -64,7 +63,6 @@ function ChapterHead({
           locale={locale}
           placeholder={words('edit.doc.chapterName')}
           onChange={onRename}
-          className="rounded-control px-3 text-xl transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus:bg-muted/60"
         />
       </div>
       <ActionMenu
@@ -110,7 +108,6 @@ function LevelDocument({
   }
   const chapters = (next: readonly Chapter[]) => change({ ...journey, chapters: next })
   const reorder = (order: RowOrder) => change(withOrder(journey, order))
-  const paint = PAINT[STAGE_PAINT[journey.stage]]
   const rowOf = (chapter: Chapter, step: JourneyStep) => {
     const key = rowKey(chapter, step)
     if (step.kind !== 'lesson')
@@ -119,14 +116,13 @@ function LevelDocument({
         title: stepTitle(step).primary,
         detail: t('edit.journey.check'),
         icon: step.kind === 'chords' ? KeyboardMusic : ScaleIcon,
-        paint: cn(paint.full, paint.onFull),
+        paint: 'lilac' as const,
       }
     const lesson = lessonById(step.lessonId)
     return {
       key,
       title: lesson ? localText(lesson.title, locale) : step.lessonId,
-      detail: lesson ? t('edit.journey.lesson') : t('edit.order.unpublished'),
-      paint: cn(paint.full, paint.onFull),
+      detail: lesson ? undefined : t('edit.order.unpublished'),
       link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: step.lessonId }} />,
     }
   }
@@ -139,22 +135,27 @@ function LevelDocument({
     })
   }
   return (
-    <div className="flex flex-col gap-2">
-      <LocalizedTextArea
-        size="title"
-        label={t('edit.kinds.title')}
-        value={journey.title}
-        locale={locale}
-        placeholder={words('edit.doc.journeyTitle')}
-        onChange={(title) => change({ ...journey, title })}
-      />
-      <LocalizedTextArea
-        label={t('edit.journey.goal')}
-        value={journey.goal}
-        locale={locale}
-        placeholder={words('edit.doc.journeyGoal')}
-        onChange={(goal) => change({ ...journey, goal })}
-      />
+    <LevelFrame
+      about={
+        <>
+          <LocalizedTextArea
+            size="title"
+            label={t('edit.kinds.title')}
+            value={journey.title}
+            locale={locale}
+            placeholder={words('edit.doc.journeyTitle')}
+            onChange={(title) => change({ ...journey, title })}
+          />
+          <LocalizedTextArea
+            label={t('edit.journey.goal')}
+            value={journey.goal}
+            locale={locale}
+            placeholder={words('edit.doc.journeyGoal')}
+            onChange={(goal) => change({ ...journey, goal })}
+          />
+        </>
+      }
+    >
       <ReorderableList
         groups={journey.chapters.map((chapter, c) => {
           const name = localText(chapter.title, shown) || chapter.id
@@ -191,8 +192,9 @@ function LevelDocument({
         })}
         onChange={reorder}
       />
-      <div className="mt-6 border-t border-border pt-4">
+      <div className="mt-6 flex">
         <AddItemButton
+          look="button"
           label={t('edit.order.addChapter')}
           title={t('edit.order.newChapter')}
           createLabel={t('edit.order.createChapter')}
@@ -210,7 +212,7 @@ function LevelDocument({
           }}
         />
       </div>
-    </div>
+    </LevelFrame>
   )
 }
 
@@ -258,20 +260,17 @@ export function LevelEditor({
           />
         ) : null,
       )}
-      <div className="page-column mt-4 flex min-w-0 flex-col gap-6">
-        {load.state !== 'ready' ? (
-          <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
-        ) : (
-          <Fragment key={`${draft.opened}-${locale}`}>
-            <LevelDocument
-              locale={locale}
-              initial={written?.opened === draft.opened ? written.journey : load.value}
-              onChange={save}
-              onAddLesson={add}
-            />
-          </Fragment>
-        )}
-      </div>
+      {load.state !== 'ready' ? (
+        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
+      ) : (
+        <LevelDocument
+          key={`${draft.opened}-${locale}`}
+          locale={locale}
+          initial={written?.opened === draft.opened ? written.journey : load.value}
+          onChange={save}
+          onAddLesson={add}
+        />
+      )}
     </>
   )
 }

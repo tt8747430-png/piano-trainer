@@ -13,6 +13,8 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { IconTile } from './IconTile'
+import type { Paint } from './paint'
 import { useDragSensors } from './lib/use-drag-sensors'
 import { useSortableItem } from './lib/use-sortable-item'
 import { ActionMenu } from './ActionMenu'
@@ -27,7 +29,7 @@ export interface ReorderableRow {
   readonly title: string
   readonly detail?: string | undefined
   readonly link?: ReactElement | undefined
-  readonly paint?: string | undefined
+  readonly paint?: Paint | undefined
   readonly icon?: LucideIcon | undefined
 }
 
@@ -35,6 +37,7 @@ export interface ReorderableGroup {
   readonly key: string
   readonly label: string
   readonly rows: readonly ReorderableRow[]
+  readonly title?: string
   readonly head?: ReactNode
   readonly foot?: ReactNode
   readonly empty?: string
@@ -45,7 +48,7 @@ export interface ReorderableGroup {
 function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail' | 'link'>) {
   const face = (
     <>
-      <span className="line-clamp-2 font-semibold text-pretty">{title}</span>
+      <span className="line-clamp-2 font-medium text-pretty">{title}</span>
       {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
     </>
   )
@@ -53,7 +56,11 @@ function RowName({ title, detail, link }: Pick<ReorderableRow, 'title' | 'detail
     defaultTagName: 'span',
     render: link,
     props: {
-      className: `flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2${link ? ' hover:underline' : ''}`,
+      className: cn(
+        'flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2',
+        link &&
+          'rounded-control after:absolute after:inset-0 after:rounded-control focus-visible:-outline-offset-3',
+      ),
       children: face,
     },
   })
@@ -106,27 +113,27 @@ function SortableRow({
   const { t } = useTranslation('learn')
   const sortable = useSortableItem({ id: row.key })
   const { setNodeRef, style, isDragging } = sortable
-  const Icon = row.icon
   return (
     <li
       ref={setNodeRef}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="group/row relative flex min-h-16 items-center gap-2 bg-card py-1 pr-1 first:rounded-t-card last:rounded-b-card data-dragging:z-10 data-dragging:rounded-control data-dragging:elevation-menu"
+      className="group/row relative flex min-h-13 items-center gap-2 rounded-control transition-colors duration-quick ease-out hover:duration-0 has-[a:hover]:bg-muted/60 data-dragging:z-10 data-dragging:bg-card data-dragging:elevation-menu"
     >
-      <Handle label={t('edit.doc.drag', { title: row.title })} handle={sortable} />
-      <span
-        aria-hidden
-        className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-full font-semibold tabular-nums',
-          row.paint ?? 'bg-muted text-muted-foreground',
-          Icon && 'rounded-control',
-        )}
-      >
-        {Icon ? <Icon className="size-5" strokeWidth={1.75} /> : number}
+      <span className="relative z-1 flex">
+        <Handle label={t('edit.doc.drag', { title: row.title })} handle={sortable} />
       </span>
+      {row.icon ? (
+        <IconTile size="medium" icon={row.icon} paint={row.paint ?? 'plain'} />
+      ) : (
+        <IconTile size="medium" numeral={number} paint={row.paint ?? 'plain'} />
+      )}
       <RowName title={row.title} detail={row.detail} link={row.link} />
-      {onRemove ? <RowMenu title={row.title} onRemove={onRemove} /> : null}
+      {onRemove ? (
+        <span className="relative z-1 flex">
+          <RowMenu title={row.title} onRemove={onRemove} />
+        </span>
+      ) : null}
     </li>
   )
 }
@@ -147,7 +154,7 @@ function GroupList({
         ref={setNodeRef}
         aria-label={group.label}
         data-over={isOver ? '' : undefined}
-        className="flex min-h-16 flex-col rows-line card transition-colors duration-quick hover:duration-0 ease-out data-over:ring-2 data-over:ring-primary/60"
+        className="flex min-h-11 flex-col rounded-control data-over:ring-2 data-over:ring-primary/60"
       >
         {children}
       </ol>
@@ -162,7 +169,7 @@ function SortableGroup({
 }: {
   group: ReorderableGroup
   sortable: boolean
-  children: (handle: ReactNode) => ReactNode
+  children: ReactNode
 }) {
   const { t } = useTranslation('learn')
   const sortable = useSortableItem({ id: groupId(group.key), disabled: !sorts })
@@ -174,16 +181,27 @@ function SortableGroup({
       aria-label={group.region}
       style={style}
       data-dragging={isDragging ? '' : undefined}
-      className="flex flex-col gap-2 rounded-control data-dragging:z-10 data-dragging:bg-background data-dragging:elevation-menu"
+      className="card flex flex-col p-1 data-dragging:z-10 data-dragging:outline data-dragging:outline-border data-dragging:elevation-menu"
     >
-      {children(
-        sorts ? (
-          <Handle
-            label={t('edit.doc.drag', { title: group.region ?? group.label })}
-            handle={sortable}
-          />
-        ) : null,
-      )}
+      {sorts || group.head || group.title ? (
+        <div className="flex items-center gap-2">
+          {sorts ? (
+            <Handle
+              label={t('edit.doc.drag', { title: group.region ?? group.label })}
+              handle={sortable}
+            />
+          ) : null}
+          <div className={cn('min-w-0 flex-1', !sorts && 'ps-3')}>
+            {group.title ? (
+              <h2 className="flex min-h-11 items-center font-sans text-lg font-semibold">
+                {group.title}
+              </h2>
+            ) : null}
+            {group.head}
+          </div>
+        </div>
+      ) : null}
+      <div className={cn('flex flex-col', sorts && 'ps-3 sm:ps-13')}>{children}</div>
     </Part>
   )
 }
@@ -266,8 +284,11 @@ export function ReorderableList({
     onChange(withRowRemoved(given, row.key))
     sayUndo(t('edit.order.removed', { title: row.title }), () => onChange(given))
   }
-  const firsts = order.map((_, g) =>
-    order.slice(0, g).reduce((sum, each) => sum + each.rows.length, 0),
+  const numbers = new Map(
+    order
+      .flatMap((group) => group.rows)
+      .filter((key) => rows.get(key)?.icon === undefined)
+      .map((key, at) => [key, at + 1]),
   )
   return (
     <DndContext
@@ -284,44 +305,36 @@ export function ReorderableList({
         items={order.map((group) => groupId(group.key))}
         strategy={verticalListSortingStrategy}
       >
-        {order.map(({ key, rows: keys }, g) => {
-          const group = byKey.get(key)
-          if (!group) return null
-          return (
-            <SortableGroup key={key} group={group} sortable={sortsGroups}>
-              {(handle) => (
-                <>
-                  {handle || group.head ? (
-                    <div className="flex items-end gap-1">
-                      {handle}
-                      <div className="min-w-0 flex-1">{group.head}</div>
-                    </div>
+        <div className="flex flex-col gap-6">
+          {order.map(({ key, rows: keys }) => {
+            const group = byKey.get(key)
+            if (!group) return null
+            return (
+              <SortableGroup key={key} group={group} sortable={sortsGroups}>
+                <GroupList group={group} rows={keys}>
+                  {keys.length === 0 && group.empty ? (
+                    <li className="flex min-h-11 items-center px-3 text-sm text-muted-foreground">
+                      {group.empty}
+                    </li>
                   ) : null}
-                  <GroupList group={group} rows={keys}>
-                    {keys.length === 0 && group.empty ? (
-                      <li className="flex min-h-16 items-center px-4 text-sm text-muted-foreground">
-                        {group.empty}
-                      </li>
-                    ) : null}
-                    {keys.map((rowKey, at) => {
-                      const row = rows.get(rowKey)
-                      if (!row) return null
-                      return (
-                        <SortableRow
-                          key={rowKey}
-                          row={row}
-                          number={(firsts[g] ?? 0) + at + 1}
-                          onRemove={fixed ? undefined : () => remove(row)}
-                        />
-                      )
-                    })}
-                  </GroupList>
-                  {group.foot}
-                </>
-              )}
-            </SortableGroup>
-          )
-        })}
+                  {keys.map((rowKey) => {
+                    const row = rows.get(rowKey)
+                    if (!row) return null
+                    return (
+                      <SortableRow
+                        key={rowKey}
+                        row={row}
+                        number={numbers.get(rowKey) ?? 0}
+                        onRemove={fixed ? undefined : () => remove(row)}
+                      />
+                    )
+                  })}
+                </GroupList>
+                {group.foot}
+              </SortableGroup>
+            )
+          })}
+        </div>
       </SortableContext>
     </DndContext>
   )

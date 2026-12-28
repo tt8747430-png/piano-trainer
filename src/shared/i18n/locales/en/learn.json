@@ -160,19 +160,17 @@
       "table": {
         "cell": "Row {{row}}, column {{column}}",
         "head": "Heading",
-        "row": "Row",
-        "column": "Column",
-        "lastRow": "Last row",
-        "lastColumn": "Last column"
+        "rows": "Rows",
+        "columns": "Columns"
       },
       "ribbon": {
         "home": "Home",
         "insert": "Insert",
-        "history": "History",
         "text": "Text",
         "paragraph": "Paragraph",
         "up": "Move up",
-        "down": "Move down"
+        "down": "Move down",
+        "drag": "Drag"
       },
       "bold": "Bold",
       "italic": "Italic",
@@ -200,9 +198,7 @@
         "note": "Note",
         "takeaway": "In short"
       },
-      "editExample": "Edit",
       "style": "Style",
-      "styleOf": "Style: {{name}}",
       "duplicate": "Duplicate",
       "remove": "Delete",
       "removed": "Deleted: {{name}}",
@@ -238,7 +234,6 @@
       "journeyTitle": "Level name",
       "journeyGoal": "What a learner can do at its end",
       "chapterName": "Chapter name",
-      "fields": "{{name}} settings",
       "version": "Version {{n}}",
       "versionCaptioned": "Version {{n}}: caption",
       "versionNamed": "Version {{n}}: name",
@@ -263,7 +258,7 @@
       "imageSrcWrong": "The address must start with https://",
       "imageSrcExample": "https://",
       "imageAlt": "What the picture shows",
-      "imageEmpty": "No picture yet: give its address under Edit.",
+      "imageEmpty": "Add the picture’s address",
       "groups": {
         "text": "Text",
         "music": "Music",
@@ -291,7 +286,9 @@
       },
       "lesson": "Lesson",
       "chord": "Chord symbol",
-      "numerals": "Roman numerals"
+      "numerals": "Roman numerals",
+      "settings": "Settings and style",
+      "noBlock": "Choose a block in the text to change its settings and style."
     },
     "blocks": {
       "table": "Table",
@@ -339,7 +336,6 @@
       "removeChapter": "Remove chapter",
       "chapterAdded": "Chapter added: {{title}}",
       "chapterN": "Chapter {{n}}",
-      "lesson": "Lesson",
       "goal": "Goal",
       "unreadable": "The title, the goal and every chapter’s name need both languages. Correct them, then publish.",
       "chapterName": "Chapter name",

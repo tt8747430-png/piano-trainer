@@ -1,4 +1,4 @@
-import { ToolButton } from '@piano/ui'
+import { RibbonTool, ToolButton } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
@@ -15,9 +15,8 @@ const MARKED_BLOCKS: ReadonlySet<string> = new Set([
   DOC.takeaway,
 ])
 
-export function MarkTools({ editor }: { editor: Editor }) {
-  const { t } = useTranslation('learn')
-  const { bold, italic, canMark } = useEditorState({
+function useMarks(editor: Editor) {
+  const marks = useEditorState({
     editor,
     selector: ({ editor: each }) => ({
       bold: each.isActive('bold'),
@@ -28,6 +27,40 @@ export function MarkTools({ editor }: { editor: Editor }) {
     }),
   })
   const chain = () => editor.chain().focus()
+  return {
+    ...marks,
+    toggleBold: () => chain().toggleBold().run(),
+    toggleItalic: () => chain().toggleItalic().run(),
+  }
+}
+
+export function RibbonMarks({ editor }: { editor: Editor }) {
+  const { t } = useTranslation('learn')
+  const { bold, italic, canMark, toggleBold, toggleItalic } = useMarks(editor)
+  return (
+    <>
+      <RibbonTool
+        icon={Bold}
+        label={t('edit.doc.bold')}
+        pressed={bold}
+        disabled={!canMark}
+        onClick={toggleBold}
+      />
+      <RibbonTool
+        icon={Italic}
+        label={t('edit.doc.italic')}
+        pressed={italic}
+        disabled={!canMark}
+        onClick={toggleItalic}
+      />
+      <LinkTool editor={editor} disabled={!canMark} look="ribbon" />
+    </>
+  )
+}
+
+export function MarkTools({ editor }: { editor: Editor }) {
+  const { t } = useTranslation('learn')
+  const { bold, italic, canMark, toggleBold, toggleItalic } = useMarks(editor)
   return (
     <>
       <ToolButton
@@ -35,7 +68,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.bold')}
         pressed={bold}
         disabled={!canMark}
-        onClick={() => chain().toggleBold().run()}
+        onClick={() => toggleBold()}
       >
         <Bold aria-hidden />
       </ToolButton>
@@ -44,7 +77,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         label={t('edit.doc.italic')}
         pressed={italic}
         disabled={!canMark}
-        onClick={() => chain().toggleItalic().run()}
+        onClick={() => toggleItalic()}
       >
         <Italic aria-hidden />
       </ToolButton>

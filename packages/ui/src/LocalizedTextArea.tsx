@@ -8,7 +8,6 @@ export function LocalizedTextArea({
   placeholder,
   onChange,
   size = 'text',
-  className,
 }: {
   label: string
   value: LocalText
@@ -16,7 +15,6 @@ export function LocalizedTextArea({
   placeholder: string
   onChange: (text: LocalText) => void
   size?: 'title' | 'heading' | 'text'
-  className?: string
 }) {
   return (
     <textarea
@@ -30,11 +28,10 @@ export function LocalizedTextArea({
       aria-invalid={value[locale].trim() === '' || undefined}
       onChange={(event) => onChange({ ...value, [locale]: event.target.value.replace(/\n/g, ' ') })}
       className={cn(
-        'w-full resize-none rounded-inner bg-transparent caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground',
-        size === 'title' && 'text-3xl font-semibold text-balance sm:text-4xl',
-        size === 'heading' && 'text-2xl text-balance',
-        size === 'text' && 'text-lg leading-relaxed text-muted-foreground',
-        className,
+        '-mx-2 -my-1 w-[calc(100%+--spacing(4))] resize-none rounded-control bg-transparent px-2 py-1 caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground not-focus:hover:bg-muted/60',
+        size === 'title' && 'subject-title',
+        size === 'heading' && 'text-lg font-semibold',
+        size === 'text' && 'text-base/normal text-muted-foreground',
       )}
     />
   )

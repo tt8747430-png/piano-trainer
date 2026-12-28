@@ -39,6 +39,16 @@ const HOLDS = {
       wrap: 'off',
     },
   },
+  code: {
+    box: 'h-12',
+    input: 'font-mono text-base md:text-base',
+    attributes: {
+      autoComplete: 'off',
+      autoCapitalize: 'off',
+      autoCorrect: 'off',
+      spellCheck: false,
+    },
+  },
   symbols: {
     box: 'h-12',
     input: 'text-xl font-semibold md:text-xl',
@@ -105,6 +115,7 @@ export function TextField({
     | 'autoComplete'
     | 'enterKeyHint'
     | 'inputMode'
+    | 'lang'
     | 'readOnly'
     | 'autoCapitalize'
     | 'autoCorrect'

@@ -1,100 +1,102 @@
-import { Button, ToolButton } from '@piano/ui'
-import { Tabs } from '@base-ui/react/tabs'
+import { Ribbon, RibbonGroup, RibbonTool, type MenuAction } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
-import { ArrowDown, ArrowUp } from 'lucide-react'
-import { useState, type ReactNode, type RefObject } from 'react'
+import { ArrowDown, ArrowUp, Copy, SlidersHorizontal, Square, Trash2 } from 'lucide-react'
+import { useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { cn, type Locale } from '@piano/ui/lib'
-import type { MenuAction } from '@piano/ui'
+import type { Locale } from '@piano/ui/lib'
 import { fixedBlocks, selectedBlock } from '../model/doc-blocks'
-import { BlockTools } from './BlockTools'
+import { BlockGrip } from './BlockTools'
+import { nodeName } from './block-names'
 import { actOnBlock } from './commands'
-import { HistoryTools, MarkTools } from './MarkTools'
-import { insertActions, turnActions } from './menus'
+import { HistoryTools, RibbonMarks } from './MarkTools'
+import { insertActions, removeBlockWithUndo, turnActions } from './menus'
 
-type RibbonTab = 'home' | 'insert'
-const RIBBON_TABS = ['home', 'insert'] as const satisfies readonly RibbonTab[]
+type DocTab = 'home' | 'insert'
 
-function RibbonGroup({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex shrink-0 flex-col justify-between gap-1 px-3 not-first:line-s"
-    >
-      <div className="flex flex-1 items-center">{children}</div>
-      <span aria-hidden className="text-center text-xs text-muted-foreground">
-        {label}
-      </span>
-    </div>
-  )
-}
+const RibbonActions = ({ actions }: { actions: readonly MenuAction[] }) =>
+  actions.map(({ key, icon, label, checked, onSelect }) => (
+    <RibbonTool
+      key={key}
+      icon={icon ?? Square}
+      label={label}
+      pressed={checked}
+      onClick={onSelect}
+    />
+  ))
 
-function RibbonTiles({ actions }: { actions: readonly MenuAction[] }) {
-  return (
-    <div className="grid grid-flow-col grid-rows-3 gap-x-1">
-      {actions.map(({ key, icon: Icon, label, checked, onSelect }) => (
-        <Button
-          key={key}
-          tone="ghost"
-          {...(Icon ? { icon: Icon } : {})}
-          {...(checked === undefined ? {} : { pressed: checked })}
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={onSelect}
-          className="h-8 justify-start px-2 text-sm font-normal pointer-coarse:h-11"
-        >
-          {label}
-        </Button>
-      ))}
-    </div>
-  )
-}
-
-function HomeTools({ editor, frame }: { editor: Editor; frame: RefObject<HTMLDivElement | null> }) {
+function HomeTools({
+  editor,
+  frame,
+  settings,
+  onSettings,
+}: {
+  editor: Editor
+  frame: RefObject<HTMLDivElement | null>
+  settings: boolean
+  onSettings: () => void
+}) {
   const { t } = useTranslation('learn')
-  const { index, blocks, fixed } = useEditorState({
+  const { index, blocks, fixed, name } = useEditorState({
     editor,
-    selector: ({ editor: each }) => ({
-      index: selectedBlock(each.state),
-      blocks: each.state.doc.childCount,
-      fixed: fixedBlocks(each.state.doc),
-      kind: each.state.doc.maybeChild(selectedBlock(each.state))?.type.name,
-    }),
+    selector: ({ editor: each }) => {
+      const at = selectedBlock(each.state)
+      const node = each.state.doc.maybeChild(at)
+      return {
+        index: at,
+        blocks: each.state.doc.childCount,
+        fixed: fixedBlocks(each.state.doc),
+        name: node ? nodeName(node, t) : t('edit.doc.block'),
+      }
+    },
   })
+  const off = index < fixed
   const turns = turnActions(editor, index, t)
   return (
     <>
-      <RibbonGroup label={t('edit.doc.ribbon.history')}>
-        <HistoryTools editor={editor} />
-      </RibbonGroup>
       <RibbonGroup label={t('edit.doc.ribbon.text')}>
-        <MarkTools editor={editor} />
+        <RibbonMarks editor={editor} />
       </RibbonGroup>
       {turns.length > 0 ? (
         <RibbonGroup label={t('edit.doc.ribbon.paragraph')}>
-          <RibbonTiles actions={turns} />
+          <RibbonActions actions={turns} />
         </RibbonGroup>
       ) : null}
-      <RibbonGroup label={t('edit.doc.block')}>
-        <ToolButton
-          keepsSelection
+      <RibbonGroup label={name}>
+        <RibbonTool
+          tall
+          icon={SlidersHorizontal}
+          label={t('edit.doc.settings')}
+          pressed={settings}
+          disabled={off && !settings}
+          onClick={onSettings}
+        />
+        <RibbonTool
+          icon={ArrowUp}
           label={t('edit.doc.ribbon.up')}
           disabled={index <= fixed}
           onClick={() => actOnBlock(editor, index, 'up')}
-        >
-          <ArrowUp aria-hidden />
-        </ToolButton>
-        <ToolButton
-          keepsSelection
+        />
+        <RibbonTool
+          icon={ArrowDown}
           label={t('edit.doc.ribbon.down')}
-          disabled={index < fixed || index >= blocks - 1}
+          disabled={off || index >= blocks - 1}
           onClick={() => actOnBlock(editor, index, 'down')}
-        >
-          <ArrowDown aria-hidden />
-        </ToolButton>
-        <BlockTools editor={editor} frame={frame} />
+        />
+        <BlockGrip editor={editor} frame={frame} look="ribbon" />
+        <RibbonTool
+          icon={Copy}
+          label={t('edit.doc.duplicate')}
+          disabled={off}
+          onClick={() => actOnBlock(editor, index, 'duplicate')}
+        />
+        <RibbonTool
+          icon={Trash2}
+          label={t('edit.doc.remove')}
+          disabled={off}
+          onClick={() => removeBlockWithUndo(editor, index, t)}
+        />
       </RibbonGroup>
     </>
   )
@@ -109,7 +111,7 @@ function InsertTools({ editor, locale }: { editor: Editor; locale: Locale }) {
   const groups = [...new Set(actions.map(({ group }) => group ?? ''))]
   return groups.map((group) => (
     <RibbonGroup key={group} label={group}>
-      <RibbonTiles actions={actions.filter((action) => action.group === group)} />
+      <RibbonActions actions={actions.filter((action) => action.group === group)} />
     </RibbonGroup>
   ))
 }
@@ -118,45 +120,40 @@ export function DocRibbon({
   editor,
   locale,
   frame,
+  pinned,
+  settings,
+  onSettings,
 }: {
   editor: Editor
   locale: Locale
   frame: RefObject<HTMLDivElement | null>
+  pinned: boolean
+  settings: boolean
+  onSettings: () => void
 }) {
   const { t } = useTranslation('learn')
-  const [tab, setTab] = useState<RibbonTab>('home')
+  const [tab, setTab] = useState<DocTab>('home')
   return (
-    <Tabs.Root
+    <Ribbon
+      label={t('edit.doc.toolbar')}
+      pinned={pinned}
       value={tab}
-      onValueChange={(next) => setTab(next === 'insert' ? 'insert' : 'home')}
-      aria-label={t('edit.doc.toolbar')}
-      className="sticky top-16 z-20 mb-6 ml-[50%] flex w-[min(56rem,calc(100vw-20rem))] -translate-x-1/2 flex-col rounded-card border border-border bg-popover "
-    >
-      <Tabs.List className="flex gap-1 px-3 pt-2">
-        {RIBBON_TABS.map((each) => (
-          <Tabs.Tab
-            key={each}
-            value={each}
-            onMouseDown={(event) => event.preventDefault()}
-            className={cn(
-              'relative h-9 rounded-inner px-4 text-sm font-semibold text-muted-foreground transition-colors duration-quick hover:text-foreground aria-selected:text-foreground pointer-coarse:h-11',
-              'after:absolute after:inset-x-4 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 aria-selected:after:opacity-100',
-            )}
-          >
-            {t(`edit.doc.ribbon.${each}`)}
-          </Tabs.Tab>
-        ))}
-      </Tabs.List>
-      <Tabs.Panel
-        value={tab}
-        className="flex min-h-32 justify-start overflow-x-auto overscroll-x-contain py-2"
-      >
-        {tab === 'home' ? (
-          <HomeTools editor={editor} frame={frame} />
-        ) : (
-          <InsertTools editor={editor} locale={locale} />
-        )}
-      </Tabs.Panel>
-    </Tabs.Root>
+      onChange={setTab}
+      tabs={[
+        {
+          key: 'home',
+          label: t('edit.doc.ribbon.home'),
+          content: (
+            <HomeTools editor={editor} frame={frame} settings={settings} onSettings={onSettings} />
+          ),
+        },
+        {
+          key: 'insert',
+          label: t('edit.doc.ribbon.insert'),
+          content: <InsertTools editor={editor} locale={locale} />,
+        },
+      ]}
+      tools={<HistoryTools editor={editor} />}
+    />
   )
 }

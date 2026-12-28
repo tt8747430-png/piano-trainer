@@ -7,8 +7,8 @@ import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
 import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale, type Locale } from '@piano/ui/lib'
-import { Button, PAINT, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
+import { useLocale, type Locale } from '@piano/ui/lib'
+import { Button, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
 
 export interface AboutEditing {
   readonly initial: About
@@ -80,22 +80,15 @@ function ShelvesDocument({
           region: localText(shelf.name, locale),
           label: localText(shelf.name, locale),
           empty: t('edit.courses.empty'),
-          head: (
-            <h2 className="mt-4 px-3 font-sans text-xl font-semibold">
-              {localText(shelf.name, locale)}
-            </h2>
-          ),
-          rows: courses.map((course) => {
-            const paint = PAINT[course.look.paint]
-            return {
-              key: course.id,
-              title: localText(course.title, locale),
-              detail: t('course.lessonCount', { count: course.lessons.length }),
-              icon: Library,
-              paint: cn(paint.full, paint.onFull),
-              link: <Link to="/courses/$courseId/edit" params={{ courseId: course.id }} />,
-            }
-          }),
+          title: localText(shelf.name, locale),
+          rows: courses.map((course) => ({
+            key: course.id,
+            title: localText(course.title, locale),
+            detail: t('course.lessonCount', { count: course.lessons.length }),
+            icon: Library,
+            paint: course.look.paint,
+            link: <Link to="/courses/$courseId/edit" params={{ courseId: course.id }} />,
+          })),
           foot: (
             <Button
               tone="ghost"
@@ -135,13 +128,14 @@ export function ShelfEditor({
       {bar(
         load.state === 'ready' ? (
           <PublishDraftButton
+            compact
             draft={draft}
             unreadable={t('learn:edit.courses.editorsOnly')}
             onReset={draft.reopen}
           />
         ) : null,
       )}
-      <div className="page-column mt-4 flex min-w-0 flex-col gap-2">
+      <div className="page-column mt-4 flex min-w-0 flex-col gap-6">
         {load.state !== 'ready' ? (
           <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
         ) : (

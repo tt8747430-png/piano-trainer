@@ -49,7 +49,7 @@ function PersonalLessonEditor({
     },
   }
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-8">
+    <div className="flex w-full flex-col pb-8 max-lg:gap-4">
       <ScreenHeader
         title={localText(lesson.title, locale)}
         back={back}
@@ -102,6 +102,7 @@ function DraftLessonEditor({
       editorsOnly={t('edit.editorsOnly')}
       unreadable={t('edit.unreadable')}
       oneTap
+      layout="page"
     >
       {(initial) => {
         const last = written.current?.opened === draft.opened ? written.current.lesson : initial

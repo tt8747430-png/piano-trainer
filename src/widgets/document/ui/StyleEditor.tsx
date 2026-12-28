@@ -1,11 +1,10 @@
 import { Check } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import {
   BLOCK_PRESETS,
   presetOf,
-  STYLE_LAYOUTS,
   STYLE_PADDINGS,
   STYLE_PAINTS,
   styleVars,
@@ -13,7 +12,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { Choice, ColourChoice, StickyBar } from '@piano/ui'
+import { Choice, ColourChoice } from '@piano/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),
@@ -77,124 +76,75 @@ function StyledCard({
 export function StyleEditor({
   value,
   onChange,
-  preview,
-  layouts = true,
-  inSheet = false,
-  children,
 }: {
   value: BlockStyle
   onChange: (style: BlockStyle) => void
-  preview: ReactNode
-  layouts?: boolean
-  inSheet?: boolean
-  children?: ReactNode
 }) {
   const { t } = useTranslation('common')
   const set = <K extends keyof BlockStyle>(key: K, next: BlockStyle[K]) =>
     onChange({ ...value, [key]: next })
   return (
-    <div
-      className={cn(
-        'flex flex-col gap-6',
-        !inSheet && 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-start lg:gap-12',
-      )}
-    >
-      {inSheet ? (
-        <section
-          aria-label={t('style.preview')}
-          className="sticky top-0 z-10 -mx-4 h-44 overflow-hidden border-b border-border bg-muted px-4 py-4"
-        >
-          {preview}
-        </section>
-      ) : (
-        <StickyBar className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-border bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
-          <section aria-label={t('style.preview')} className="h-full">
-            {preview}
-          </section>
-        </StickyBar>
-      )}
-      <div className="flex min-w-0 flex-col gap-7">
-        <PresetStrip value={value} onChange={onChange} />
-        {layouts ? (
-          <StyleChoice title={t('style.layout')}>
-            <Choice
-              look="tiles"
-              label={t('style.layout')}
-              value={value.layout}
-              columns={3}
-              options={STYLE_LAYOUTS.map((layout) => ({
-                value: layout,
-                label: t(`style.layouts.${layout}.label`),
-                icon: <RowsPicture layout={layout} />,
-              }))}
-              onChange={(layout) => set('layout', layout)}
-            />
-          </StyleChoice>
-        ) : null}
-        <StyleChoice title={t('style.padding')}>
-          <Choice
-            label={t('style.padding')}
-            value={value.padding}
-            options={STYLE_PADDINGS.map((padding) => ({
-              value: padding,
-              label: t(`style.paddings.${padding}.label`),
-            }))}
-            onChange={(padding) => set('padding', padding)}
-          />
-        </StyleChoice>
-        <StyleGroup title={t('style.card')}>
-          <StyleChoice title={t('style.radius')}>
-            <Choice
-              label={t('style.radius')}
-              value={value.radius}
-              options={RADII.map((radius) => ({
-                value: radius,
-                label: '',
-                title: t(`style.radii.${RADIUS_NAMES[radius]}`),
-                icon: <Corner radius={radius} />,
-              }))}
-              onChange={(radius) => set('radius', radius)}
-            />
-          </StyleChoice>
-          <StyleChoice title={t('style.border')}>
-            <Choice
-              label={t('style.border')}
-              value={value.border}
-              options={STEPS.map((border) => ({
-                value: border,
-                label: t(`style.borders.${BORDER_NAMES[border]}`),
-              }))}
-              onChange={(border) => set('border', border)}
-            />
-          </StyleChoice>
-          <StyleChoice title={t('style.shadow')}>
-            <Choice
-              label={t('style.shadow')}
-              value={value.shadow}
-              options={STEPS.map((shadow) => ({
-                value: shadow,
-                label: t(`style.shadows.${SHADOW_NAMES[shadow]}`),
-              }))}
-              onChange={(shadow) => set('shadow', shadow)}
-            />
-          </StyleChoice>
-        </StyleGroup>
-        <StyleGroup title={t('style.colours')}>
-          <ColourRow
-            label={t('style.surface')}
-            value={value.surface}
-            swatches={FILL_SWATCH}
-            onChange={(surface) => set('surface', surface)}
-          />
-          <ColourRow
-            label={t('style.text')}
-            value={value.text}
-            swatches={INK_SWATCH}
-            onChange={(text) => set('text', text)}
-          />
-        </StyleGroup>
-        {children}
-      </div>
+    <div className="flex min-w-0 flex-col gap-5">
+      <PresetStrip value={value} onChange={onChange} />
+      <StyleChoice title={t('style.padding')}>
+        <Choice
+          label={t('style.padding')}
+          value={value.padding}
+          options={STYLE_PADDINGS.map((padding) => ({
+            value: padding,
+            label: t(`style.paddings.${padding}.label`),
+          }))}
+          onChange={(padding) => set('padding', padding)}
+        />
+      </StyleChoice>
+      <StyleChoice title={t('style.radius')}>
+        <Choice
+          look="segments"
+          label={t('style.radius')}
+          value={value.radius}
+          options={RADII.map((radius) => ({
+            value: radius,
+            label: '',
+            title: t(`style.radii.${RADIUS_NAMES[radius]}`),
+            icon: <Corner radius={radius} />,
+          }))}
+          onChange={(radius) => set('radius', radius)}
+        />
+      </StyleChoice>
+      <StyleChoice title={t('style.border')}>
+        <Choice
+          label={t('style.border')}
+          value={value.border}
+          options={STEPS.map((border) => ({
+            value: border,
+            label: t(`style.borders.${BORDER_NAMES[border]}`),
+          }))}
+          onChange={(border) => set('border', border)}
+        />
+      </StyleChoice>
+      <StyleChoice title={t('style.shadow')}>
+        <Choice
+          label={t('style.shadow')}
+          value={value.shadow}
+          options={STEPS.map((shadow) => ({
+            value: shadow,
+            label: t(`style.shadows.${SHADOW_NAMES[shadow]}`),
+          }))}
+          onChange={(shadow) => set('shadow', shadow)}
+        />
+      </StyleChoice>
+      <ColourRow
+        label={t('style.surface')}
+        value={value.surface}
+        swatches={FILL_SWATCH}
+        onChange={(surface) => set('surface', surface)}
+      />
+      <ColourRow
+        label={t('style.text')}
+        value={value.text}
+        swatches={INK_SWATCH}
+        onChange={(text) => set('text', text)}
+      />
     </div>
   )
 }
@@ -257,7 +207,7 @@ function ColourRow({
   const custom = value.startsWith('#')
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold">{label}</h3>
+      <h3 className="text-sm font-semibold">{label}</h3>
       <ColourChoice
         label={label}
         value={STYLE_PAINTS.find((paint) => paint === value) ?? null}
@@ -299,40 +249,10 @@ function ColourRow({
   )
 }
 
-function RowsPicture({ layout }: { layout: (typeof STYLE_LAYOUTS)[number] }) {
-  const cells = layout === 'list' ? 3 : layout === 'card' ? 2 : 4
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        'grid h-6 w-10 gap-0.5',
-        layout === 'list' ? 'grid-rows-3' : 'grid-cols-2',
-        layout === 'grid' && 'grid-rows-2',
-      )}
-    >
-      {Array.from({ length: cells }, (_, cell) => (
-        <span key={cell} className="rounded-control bg-current opacity-60" />
-      ))}
-    </span>
-  )
-}
-
-function StyleGroup({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className="text-xl font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
-
 function StyleChoice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-base font-semibold">{title}</h3>
+      <h3 className="text-sm font-semibold">{title}</h3>
       {children}
     </div>
   )

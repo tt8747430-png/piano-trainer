@@ -17,7 +17,6 @@ import {
   ListMusic,
   ListOrdered,
   MoveVertical,
-  Paintbrush,
   Music,
   Music2,
   Pilcrow,
@@ -133,27 +132,19 @@ export function turnActions(editor: Editor, index: number, t: TFunction<'learn'>
   }))
 }
 
-export function blockActions(
-  editor: Editor,
-  index: number,
-  t: TFunction<'learn'>,
-  onStyle?: ((index: number) => void) | null,
-): MenuAction[] {
+export function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<'learn'>): void {
+  const node = editor.state.doc.maybeChild(index)
+  const name = node ? nodeName(node, t) : ''
+  if (!actOnBlock(editor, index, 'remove')) return
+  sayUndo(t('edit.doc.removed', { name }), () => editor.commands.undo())
+}
+
+export function blockActions(editor: Editor, index: number, t: TFunction<'learn'>): MenuAction[] {
   const { doc } = editor.state
   const node = doc.maybeChild(index)
   const fixed = index < fixedBlocks(doc) || !node
   return [
     ...turnActions(editor, index, t),
-    ...(onStyle && !fixed
-      ? [
-          {
-            key: 'style',
-            label: t('edit.doc.style'),
-            icon: Paintbrush,
-            onSelect: () => onStyle(index),
-          },
-        ]
-      : []),
     {
       key: 'duplicate',
       label: t('edit.doc.duplicate'),
@@ -167,11 +158,7 @@ export function blockActions(
       icon: Trash2,
       destructive: true,
       hidden: fixed,
-      onSelect: () => {
-        const name = node ? nodeName(node, t) : ''
-        if (!actOnBlock(editor, index, 'remove')) return
-        sayUndo(t('edit.doc.removed', { name }), () => editor.commands.undo())
-      },
+      onSelect: () => removeBlockWithUndo(editor, index, t),
     },
   ]
 }

@@ -1,6 +1,15 @@
 import { Link2, Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DragHandle, ResizeHandle, Toolbar, ToolButton, ToolSeparator } from '@piano/ui'
+import {
+  DragHandle,
+  ResizeHandle,
+  Ribbon,
+  RibbonGroup,
+  RibbonTool,
+  Toolbar,
+  ToolButton,
+  ToolSeparator,
+} from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 export function Tools() {
@@ -19,6 +28,39 @@ export function Tools() {
                 <Link2 aria-hidden className="size-5" />
               </ToolButton>
             </Toolbar>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="Ribbon">
+        <Live start="practice" wide>
+          {(tab, set) => (
+            <Ribbon
+              label={t('words.practice')}
+              value={tab}
+              onChange={set}
+              tabs={[
+                {
+                  key: 'practice',
+                  label: t('words.practice'),
+                  content: (
+                    <RibbonGroup label={t('words.loop')}>
+                      <RibbonTool tall icon={Repeat} label={t('words.loop')} pressed />
+                      <RibbonTool icon={Link2} label={t('words.tie')} />
+                      <RibbonTool icon={Link2} label={t('words.tie')} disabled />
+                    </RibbonGroup>
+                  ),
+                },
+                {
+                  key: 'loop',
+                  label: t('words.loop'),
+                  content: (
+                    <RibbonGroup label={t('words.loop')}>
+                      <RibbonTool icon={Repeat} label={t('words.loop')} />
+                    </RibbonGroup>
+                  ),
+                },
+              ]}
+            />
           )}
         </Live>
       </Specimen>

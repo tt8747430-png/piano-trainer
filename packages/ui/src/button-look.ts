@@ -113,7 +113,7 @@ const STACKED =
 const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
 const WRAPS =
-  'h-auto min-h-11 max-w-full py-2 whitespace-normal min-w-0 shrink text-start hyphens-long-words wrap-break-word'
+  'h-auto min-h-11 max-w-full py-2 whitespace-normal min-w-0 shrink text-start text-balance hyphens-long-words wrap-break-word'
 
 const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
 

@@ -11,10 +11,12 @@ export function DocToolbar({
   editor,
   locale,
   frame,
+  onSettings,
 }: {
   editor: Editor
   locale: Locale
   frame: RefObject<HTMLDivElement | null>
+  onSettings: () => void
 }) {
   const { t } = useTranslation('learn')
   return (
@@ -22,7 +24,7 @@ export function DocToolbar({
       <InsertSheet editor={editor} locale={locale} />
       <div className="flex min-w-0 items-center gap-0.5 overflow-x-auto overscroll-x-contain ps-1">
         <MarkTools editor={editor} />
-        <BlockTools editor={editor} frame={frame} />
+        <BlockTools editor={editor} frame={frame} onSettings={onSettings} />
         <HistoryTools editor={editor} />
       </div>
     </Toolbar>

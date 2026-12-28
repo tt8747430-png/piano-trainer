@@ -208,9 +208,10 @@ function Shell({
       <PopoverContent
         aria-label={label}
         align={align}
+        list
         initialFocus={focus}
         className={cn(
-          'has-[>div>[role=listbox]]:p-1 has-[>[role=listbox]]:p-1 max-h-[min(28rem,var(--available-height))] overflow-x-hidden overflow-y-auto overscroll-contain',
+          'has-[>div>[role=listbox]]:p-1 has-[>[role=listbox]]:p-1 max-h-[min(28rem,var(--available-height))]',
           wide
             ? 'w-[min(24rem,calc(100vw-2rem))]'
             : look === 'quiet'

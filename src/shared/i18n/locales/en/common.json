@@ -201,7 +201,7 @@
   },
   "keyboardSettings": {
     "typing": "Play with the computer keyboard",
-    "typingInfo": "$t(common:keyboardSettings.typingNote) $t(common:keyboardSettings.typingHint)"
+    "typingNote": "The letter keys play the on-screen piano. Z and X shift the octave, Space holds the sustain pedal."
   },
   "actionSearch": {
     "title": "Search for an action",
@@ -254,10 +254,10 @@
     "failed": "The MIDI keyboard didn’t connect.",
     "unsupported": "This browser can’t connect a MIDI keyboard.",
     "off": "MIDI input is off.",
-    "connectHow": "Plug in a keyboard by USB or pair it by Bluetooth, then press a key.",
-    "soundFromApp": "Play its sound here",
+    "connectHow": "Plug it in by USB or pair it by Bluetooth, then press a key.",
+    "soundFromApp": "Hear your keyboard through the app",
     "listen": "Listen to a MIDI keyboard",
-    "soundDetail": "Turn off if your piano makes its own sound."
+    "soundDetail": "The app plays the notes you press. Turn it off if your keyboard makes its own sound."
   },
   "microphone": {
     "label": "Microphone",
@@ -293,14 +293,14 @@
     },
     "input": {
       "label": "Your playing",
-      "suspend": "Pause when you leave the app",
-      "controllers": "Pedals only as buttons",
+      "suspend": "Stop listening when you leave the app",
+      "controllers": "Pedals don’t hold notes",
       "softest": "Ignore light touches",
       "off": "Off",
       "softer": "Softer",
       "louder": "Louder",
-      "suspendDetail": "Keys pressed while another tab or app is in front don’t count.",
-      "controllersDetail": "Pedals stop holding notes and only do the actions above.",
+      "suspendDetail": "Keys you press while another tab or app is in front don’t count.",
+      "controllersDetail": "They only do the actions set above.",
       "softestDetail": "Notes softer than this don’t count. The loudest is 127."
     },
     "chordWindow": {
@@ -316,44 +316,57 @@
       "next": "Next bar",
       "previous": "Previous bar",
       "undo": "Undo",
-      "none": "Not set",
-      "listening": "Press a pedal or pad",
-      "controller": "Controller {{controller}}",
-      "info": "Choose an action, then press the pedal or pad that should do it."
+      "listening": "Press a pedal or pad…",
+      "set": "Set",
+      "setFor": "Set a pedal or pad: {{action}}",
+      "cancelFor": "Cancel: {{action}}",
+      "change": "{{action}}: {{controller}}. Change",
+      "clear": "Clear {{controller}}: {{action}}",
+      "controllers": {
+        "64": "Sustain pedal",
+        "66": "Middle pedal",
+        "67": "Soft pedal",
+        "other": "Controller {{number}}"
+      }
     },
-    "unsupportedNote": "Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.",
-    "deniedNote": "Allow MIDI for this site in the browser’s site settings (the icon before the address), then choose a keyboard again.",
-    "failedNote": "Close other apps that use the keyboard, then try again.",
     "devices": {
       "any": "Any MIDI keyboard",
       "away": "Not connected",
-      "connected": "Connected"
+      "connected": "Connected",
+      "none": "No keyboard connected"
     },
     "bluetooth": {
       "connect": "Connect by Bluetooth",
-      "power": {
-        "head": "Power.",
-        "text": "Turn the keyboard on and put it in pairing mode (see its manual)."
+      "steps": {
+        "power": {
+          "head": "Turn the keyboard on",
+          "text": "Put it in pairing mode: its manual says how."
+        },
+        "pair": {
+          "head": "Pair it with this device"
+        },
+        "back": {
+          "head": "Come back here and press a key",
+          "text": "The keyboard’s name appears in Settings, under MIDI keyboard."
+        }
       },
-      "mac": {
-        "head": "Mac.",
-        "text": "Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect."
-      },
-      "windows": {
-        "head": "Windows.",
-        "text": "Settings › Bluetooth and devices › Add device."
-      },
-      "android": {
-        "head": "Android.",
-        "text": "Chrome finds it by itself: press a key once paired."
-      },
-      "ios": {
-        "head": "iPhone and iPad.",
-        "text": "Safari can’t use Bluetooth MIDI: use a USB adapter."
-      },
-      "back": {
-        "head": "Back here.",
-        "text": "Press a key: its name appears under MIDI keyboard."
+      "systems": {
+        "mac": {
+          "name": "Mac",
+          "text": "Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect."
+        },
+        "windows": {
+          "name": "Windows",
+          "text": "Settings › Bluetooth and devices › Add device."
+        },
+        "android": {
+          "name": "Android",
+          "text": "Chrome finds it by itself: press a key once paired."
+        },
+        "ios": {
+          "name": "iPhone and iPad",
+          "text": "Safari can’t use Bluetooth MIDI: use a USB adapter."
+        }
       }
     },
     "summary": {
@@ -366,6 +379,20 @@
       "away": "{{device}} not connected",
       "devices_one": "{{count}} device",
       "devices_other": "{{count}} devices"
+    },
+    "problem": {
+      "unsupported": {
+        "title": "This browser can’t use a MIDI keyboard",
+        "note": "Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none."
+      },
+      "denied": {
+        "title": "MIDI is blocked for this site",
+        "note": "Allow it in the browser’s site settings (the icon before the address), then turn listening on again."
+      },
+      "failed": {
+        "title": "The keyboard didn’t connect",
+        "note": "Close other apps that use it, then turn listening on again."
+      }
     }
   },
   "style": {

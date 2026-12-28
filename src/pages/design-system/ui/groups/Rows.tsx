@@ -190,6 +190,29 @@ export function Rows() {
             <Row as="select" title={t('words.level')} value={t('words.easy')} />
           </Group>
         </Show>
+        <Show wide title={t('shows.withInfo')}>
+          <Group>
+            <Row
+              as="select"
+              title={t('words.countIn')}
+              info={t('words.countInHelp')}
+              value={t('words.easy')}
+            />
+          </Group>
+        </Show>
+        <Live start={true} wide title={t('shows.withNote')}>
+          {(on, set) => (
+            <Group>
+              <Row
+                as="switch"
+                title={t('words.countIn')}
+                note={t('words.countInHelp')}
+                checked={on}
+                onCheckedChange={set}
+              />
+            </Group>
+          )}
+        </Live>
         <Show wide title={t('kinds.control')}>
           <Group>
             <Row
@@ -331,7 +354,7 @@ export function Rows() {
       </Specimen>
       <Specimen name="LessonRow">
         <Show wide>
-          <LessonPath across={3}>
+          <LessonPath across={4}>
             <LessonPathStep reached passed first last={false}>
               <LessonRow
                 render={<a href="#LessonRow" />}

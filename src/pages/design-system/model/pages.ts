@@ -38,7 +38,7 @@ export const GROUPS = {
     'IconTile',
     'Kbd',
   ],
-  tools: ['Toolbar', 'ToolButton', 'ResizeHandle', 'DragHandle'],
+  tools: ['Toolbar', 'Ribbon', 'ToolButton', 'ResizeHandle', 'DragHandle'],
   filters: ['FilteredSearch'],
   lists: ['ReorderableList', 'AddItemButton'],
   music: ['PianoKeyboard', 'KeyDiagram', 'WeekKeys', 'ChordDiagram', 'ChordSymbol'],
@@ -201,7 +201,7 @@ const CHOICES = [
   ['Avatar', 'IconTile', 'ItemPicture'],
   ['PianoKeyboard', 'KeyDiagram', 'ChordDiagram'],
   ['ScoreView', 'LazyScoreView'],
-  ['ActionBar', 'Toolbar', 'Rail'],
+  ['ActionBar', 'Toolbar', 'Ribbon', 'Rail'],
 ] as const satisfies readonly (readonly ComponentName[])[]
 
 type Chosen = (typeof CHOICES)[number][number]
@@ -249,4 +249,5 @@ export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
   TextField: 'input textarea form',
   Toaster: 'toast snackbar notification undo',
   ToolButton: 'toggle icon button',
+  Ribbon: 'toolbar tabs word commands',
 }

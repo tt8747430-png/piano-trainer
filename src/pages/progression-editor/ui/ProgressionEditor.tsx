@@ -149,7 +149,7 @@ export function ProgressionEditor({
       <DraftScreen
         draft={draft}
         heading={t('progressions.edit.bar')}
-        form
+        layout="form"
         title={title}
         back={back}
         backTo={{ link: toProgressions, label: t('progressions.edit.back') }}

@@ -11,7 +11,7 @@ export function NoteProgress({ share, current = false }: { share: number; curren
     <span
       aria-hidden
       data-slot="note-progress"
-      className="grid size-11 shrink-0 place-items-center rounded-full bg-background"
+      className="grid size-11 shrink-0 place-items-center"
     >
       <span
         className={cn(

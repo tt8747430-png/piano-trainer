@@ -200,10 +200,10 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
         <PlayableProgression chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
           <div className="flex items-center gap-3">
+            <ProgressionPlayButton variant="outline" />
             <div className="min-w-0 flex-1 lg:flex-initial">
               <ProgressionStaff />
             </div>
-            <ProgressionPlayButton variant="outline" />
           </div>
         </PlayableProgression>
       ) : (

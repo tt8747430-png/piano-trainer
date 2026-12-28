@@ -169,10 +169,10 @@ function EditWord({ action }: { action: EditAction }) {
     return (
       <Button
         tone="outline"
+        icon={Pencil}
         className="shrink-0 px-4 narrow-phone:size-11 narrow-phone:px-0"
         onClick={action.onEdit}
       >
-        <Pencil aria-hidden className="hidden size-5 narrow-phone:block" />
         <span className="narrow-phone:sr-only">{action.label ?? t('editMode.edit')}</span>
       </Button>
     )

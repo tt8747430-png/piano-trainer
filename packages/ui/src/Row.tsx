@@ -30,8 +30,8 @@ export type RowSize = 'row' | 'place' | 'head'
 
 interface RowText {
   title: ReactNode
-  info?: ReactNode
   detail?: string | undefined
+  note?: string | undefined
   count?: string | undefined
   trailing?: ReactNode
   value?: string | undefined
@@ -43,12 +43,42 @@ interface RowText {
   size?: RowSize
 }
 
-export type RowFaceProps = RowText & RowTile
+export type RowFaceProps = RowText & RowTile & { info?: ReactNode }
+
+function TitleWithSign({ title, info }: { title: string; info: ReactNode }) {
+  const { head, last } = lastWord(title)
+  return (
+    <>
+      {head ? `${head} ` : null}
+      <span className="whitespace-nowrap">
+        {last}
+        <InfoTip name={title} className="z-10 ms-2 align-middle">
+          {info}
+        </InfoTip>
+      </span>
+    </>
+  )
+}
+
+function RowNote({ id, children }: { id?: string; children: string }) {
+  return (
+    <>
+      {' '}
+      <span
+        id={id}
+        className="block text-sm text-pretty wrap-break-word whitespace-normal text-muted-foreground"
+      >
+        {children}
+      </span>
+    </>
+  )
+}
 
 export function RowFace({
   title,
   info,
   detail,
+  note,
   count,
   icon: Icon,
   numeral,
@@ -67,18 +97,20 @@ export function RowFace({
   const head = size === 'head'
   const place = size === 'place'
   const compact = useCompact()
+  const signed = Boolean(info) && typeof title === 'string'
   const name = (
     <span
       data-slot="row-title"
       className={cn(
-        'line-clamp-2 large-text:line-clamp-4 text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
+        signed ? 'block' : 'line-clamp-2 large-text:line-clamp-4',
+        'text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
         head ? 'text-xl' : 'text-base',
         place ? 'leading-tight' : 'leading-snug',
         detail || place || head ? 'font-semibold' : 'font-normal',
         tone === 'link' && 'text-link',
       )}
     >
-      {title}
+      {info && typeof title === 'string' ? <TitleWithSign title={title} info={info} /> : title}
     </span>
   )
   return (
@@ -116,14 +148,7 @@ export function RowFace({
             : 'min-w-0 flex-1',
         )}
       >
-        {info ? (
-          <span className="flex items-center gap-1">
-            {name}
-            <InfoTip name={typeof title === 'string' ? title : ''}>{info}</InfoTip>
-          </span>
-        ) : (
-          name
-        )}
+        {name}
         {count ? (
           <>
             {' '}
@@ -151,6 +176,7 @@ export function RowFace({
             </span>
           </>
         ) : null}
+        {note ? <RowNote>{note}</RowNote> : null}
         {children ? <> {children}</> : null}
       </span>
       {trailing ? <ButtonPlaceContext value="row"> {trailing}</ButtonPlaceContext> : null}
@@ -228,11 +254,21 @@ interface RowStaticKind extends RowFrame {
   control?: ReactNode
 }
 
-type RowSwitchProps = RowSwitchKind & { title: string } & Pick<RowText, 'info' | 'lead' | 'size'>
-type RowSelectProps = RowSelectKind & Pick<RowText, 'title' | 'value' | 'mark' | 'size'>
+type RowSwitchProps = RowSwitchKind & { title: string; info?: ReactNode } & Pick<
+    RowText,
+    'note' | 'lead' | 'size'
+  >
+type RowSelectProps = RowSelectKind & { title: string; info?: ReactNode } & Pick<
+    RowText,
+    'value' | 'mark' | 'size'
+  >
 
 export type RowProps =
-  | (RowFaceProps & (RowButtonKind | RowLinkKind | RowCheckKind | RowStaticKind))
+  | (RowText & RowTile & (RowButtonKind | RowLinkKind | RowCheckKind))
+  | (RowText &
+      RowTile &
+      RowStaticKind &
+      ({ info?: undefined } | { title: string; info?: ReactNode }))
   | RowSwitchProps
   | RowSelectProps
 
@@ -262,6 +298,7 @@ function useRoom(size: RowSize) {
       surface === 'page' ? 'rounded-card' : 'rounded-none',
     ),
     flush: surface !== 'page',
+    tall: surface === 'page' ? 'h-full' : surface === 'columns' ? 'lg:h-full' : '',
   }
 }
 
@@ -269,13 +306,15 @@ function Frame({
   swipe,
   controls,
   flush,
+  tall,
   children,
-}: Pick<RowFrame, 'swipe' | 'controls'> & { flush: boolean; children: ReactNode }) {
+}: Pick<RowFrame, 'swipe' | 'controls'> & { flush: boolean; tall: string; children: ReactNode }) {
   const body = controls ? (
     <div
       data-slot="row-frame"
       className={cn(
-        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        'flex min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        tall,
         flush ? 'rounded-none' : 'rounded-card',
       )}
     >
@@ -286,7 +325,7 @@ function Frame({
     children
   )
   return swipe && (swipe.leading?.length || swipe.trailing?.length) ? (
-    <SwipeRow leading={swipe.leading ?? []} trailing={swipe.trailing ?? []} className="h-full">
+    <SwipeRow leading={swipe.leading ?? []} trailing={swipe.trailing ?? []} className={tall}>
       {body}
     </SwipeRow>
   ) : (
@@ -296,10 +335,10 @@ function Frame({
 
 export function Row(props: RowProps) {
   const size = props.size ?? 'row'
-  const { room, flush } = useRoom(size)
+  const { room, flush, tall } = useRoom(size)
   const main = props.controls ? cn(room, 'flex-1 pe-0', 'self-stretch') : room
   return (
-    <Frame swipe={props.swipe} controls={props.controls} flush={flush}>
+    <Frame swipe={props.swipe} controls={props.controls} flush={flush} tall={tall}>
       {props.as === 'link' ? (
         <LinkRow {...props} room={main} />
       ) : props.as === 'check' ? (
@@ -326,6 +365,7 @@ function faceOf({
   title,
   info,
   detail,
+  note,
   count,
   icon,
   numeral,
@@ -352,6 +392,7 @@ function faceOf({
     title,
     info,
     detail,
+    note,
     count,
     trailing,
     value,
@@ -370,7 +411,7 @@ function RowChevron() {
   return <OpensPageChevron {...(columns ? { className: 'lg:hidden' } : {})} />
 }
 
-function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
+function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) {
   const {
     onClick,
     disabled = false,
@@ -384,8 +425,8 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
     as: _as,
     swipe: _swipe,
     title: _title,
-    info: _info,
     detail: _detail,
+    note: _note,
     count: _count,
     trailing: _trailing,
     value: _value,
@@ -434,7 +475,7 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
   )
 }
 
-function LinkRow(props: RowFaceProps & RowLinkKind & { room: string }) {
+function LinkRow(props: RowText & RowTile & RowLinkKind & { room: string }) {
   const { render, opens = true, current = false, press, setting, room, controls } = props
   return useRender({
     defaultTagName: 'a',
@@ -448,15 +489,15 @@ function LinkRow(props: RowFaceProps & RowLinkKind & { room: string }) {
   })
 }
 
-function CheckRow(props: RowFaceProps & RowCheckKind & { room: string }) {
-  const { checked, onCheckedChange, setting, room } = props
+function CheckRow(props: RowText & RowTile & RowCheckKind & { room: string }) {
+  const { checked, onCheckedChange, setting, room, controls } = props
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
       data-setting={setting}
-      data-slot="row"
+      data-slot={controls ? 'row-main' : 'row'}
       onClick={() => onCheckedChange(!checked)}
       className={cn(room, PRESS)}
     >
@@ -472,57 +513,75 @@ function SelectRow(props: RowSelectProps & { room: string }) {
     setting,
     room,
     title,
+    info,
     value,
     mark,
+    controls,
     as: _as,
     size: _size,
     swipe: _swipe,
-    controls: _controls,
     ...native
   } = props
-  return useRender({
+  const frame = {
+    ...dataOf(setting, controls ? 'row-main' : 'row'),
+    className: cn(room, PRESS),
+  }
+  const face = (
+    <>
+      <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-long-words large-text:[hyphenate-limit-chars:12_4_4]">
+        {info ? <TitleWithSign title={title} info={info} /> : title}
+      </span>
+      {mark ? (
+        <span
+          data-slot="row-value"
+          className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground small-phone:max-w-[70%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:justify-start"
+        >
+          {mark}
+          <span className="truncate">{value}</span>
+        </span>
+      ) : (
+        <span
+          data-slot="row-value"
+          className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums small-phone:max-w-[60%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:text-start"
+        >
+          {value}
+        </span>
+      )}
+      <RowChevron />
+    </>
+  )
+  const button = useRender({
     defaultTagName: 'button',
     render: render ?? <button type="button" aria-haspopup="dialog" />,
     props: mergeProps<'button'>(native, {
       ...(onClick ? { onClick } : {}),
-      ...dataOf(setting, 'row'),
-      className: cn(room, PRESS),
-      children: (
-        <>
-          <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-long-words large-text:[hyphenate-limit-chars:12_4_4]">
-            {title}
-          </span>
-          {mark ? (
-            <span
-              data-slot="row-value"
-              className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground small-phone:max-w-[70%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:justify-start"
-            >
-              {mark}
-              <span className="truncate">{value}</span>
-            </span>
-          ) : (
-            <span
-              data-slot="row-value"
-              className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums small-phone:max-w-[60%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:text-start"
-            >
-              {value}
-            </span>
-          )}
-          <RowChevron />
-        </>
-      ),
+      ...(info
+        ? {
+            'aria-label': [title, value].filter(Boolean).join(' '),
+            className: 'absolute inset-0 rounded-[inherit] focus-visible:-outline-offset-3',
+          }
+        : { ...frame, children: face }),
     }),
   })
+  if (!info) return button
+  return (
+    <div {...frame} className={cn(frame.className, 'relative isolate')}>
+      {button}
+      {face}
+    </div>
+  )
 }
 
 function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
   const { control, setting, room } = props
+  const compact = useCompact()
   return (
     <div
       data-setting={setting}
       data-slot="row"
       className={cn(
         room,
+        compact && control ? 'py-1' : '',
         'small-phone:has-[>:is(div,[aria-haspopup=dialog])]:flex-wrap small-phone:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-auto large-text:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-full large-text:[&>div:not([role=group])]:w-full',
       )}
     >
@@ -539,6 +598,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
     title,
     info,
     description,
+    note,
     checked,
     disabled = false,
     reason,
@@ -555,7 +615,12 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
   const tip = settingTip(description, info)
   const whyId = `${id}-reason`
   const descriptionId = `${id}-description`
-  const describedBy = [description ? descriptionId : null, reason ? whyId : null]
+  const noteId = `${id}-note`
+  const describedBy = [
+    note ? noteId : null,
+    description ? descriptionId : null,
+    reason ? whyId : null,
+  ]
     .filter((each) => each !== null)
     .join(' ')
   return (
@@ -584,6 +649,7 @@ function SwitchRow(props: RowSwitchProps & { room: string }) {
             </InfoTip>
           ) : null}
         </span>
+        {note ? <RowNote id={noteId}>{note}</RowNote> : null}
         {description ? (
           <span id={descriptionId} className="sr-only">
             {description}

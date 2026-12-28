@@ -40,9 +40,6 @@ export function ChordExamples({
     const keys = examples.map((example) => example.keys)
     return (
       <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1 lg:flex-initial">
-          <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
-        </div>
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'row'}
@@ -51,6 +48,9 @@ export function ChordExamples({
             playback.toggle('row', () => walkSounds(keys, { arpeggio: false, tempo: ROW_TEMPO }))
           }}
         />
+        <div className="min-w-0 flex-1 lg:flex-initial">
+          <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
+        </div>
       </div>
     )
   }

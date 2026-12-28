@@ -1,0 +1,44 @@
+import '@/styles/index.css'
+import { expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { Music } from 'lucide-react'
+import { allLocalesReady } from '@/shared/i18n'
+import { ReorderableList } from './ReorderableList'
+
+await allLocalesReady()
+
+it('holds each group’s handle, name and rows in one card, and numbers only the rows without an icon', async () => {
+  await render(
+    <ReorderableList
+      groups={[
+        {
+          key: 'keys',
+          region: 'Keys',
+          label: 'Lessons: Keys',
+          title: 'Keys',
+          rows: [
+            { key: 'a', title: 'Middle C' },
+            { key: 'b', title: 'Major', icon: Music },
+          ],
+        },
+        {
+          key: 'chords',
+          region: 'Chords',
+          label: 'Lessons: Chords',
+          title: 'Chords',
+          rows: [{ key: 'c', title: 'Triads' }],
+        },
+      ]}
+      onChange={() => undefined}
+    />,
+  )
+  const keys = page.getByRole('region', { name: 'Keys' })
+  await expect.element(keys.getByRole('heading', { name: 'Keys' })).toBeVisible()
+  await expect.element(keys.getByRole('button', { name: 'Move: Keys' })).toBeVisible()
+  await expect.element(keys.getByRole('listitem').first()).toHaveTextContent('1Middle C')
+  await expect.element(keys.getByRole('listitem').last()).toHaveTextContent('Major')
+  await expect
+    .element(page.getByRole('region', { name: 'Chords' }).getByRole('listitem'))
+    .toHaveTextContent('2Triads')
+})

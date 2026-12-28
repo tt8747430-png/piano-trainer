@@ -18,15 +18,15 @@ export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind 
   const example = useMemo(() => scaleExample(tonic, kind), [tonic, kind])
   return (
     <figure aria-labelledby={captionId} className="mt-2 flex flex-col gap-1">
-      <div className="flex min-h-11 items-center justify-between gap-2">
-        <figcaption id={captionId} className="font-sans text-lg font-semibold">
-          {scaleName(tonic, kind)}
-        </figcaption>
+      <div className="flex min-h-11 items-center gap-3">
         <PlayButton
           label={t('play')}
           playing={playback.playing === 'run'}
           onPlay={() => playback.toggle('run', () => runSounds(example.music, RUN_TEMPO))}
         />
+        <figcaption id={captionId} className="font-sans text-lg font-semibold">
+          {scaleName(tonic, kind)}
+        </figcaption>
       </div>
       <ExampleKeyboard shown={example.shown} />
     </figure>

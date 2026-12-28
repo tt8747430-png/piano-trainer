@@ -1,8 +1,9 @@
-import { afterEach, expect, it } from 'vitest'
-import { page } from 'vitest/browser'
+import { afterEach, expect, it, vi } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { Group } from './Group'
 import { Row } from './Row'
 import { Surface } from './row-surface'
 
@@ -45,4 +46,42 @@ it.each(['button', 'switch'] as const)('is off when it says why, as a %s', async
   const row = page.getByRole(as, { name: /^Tie/ })
   await expect.element(row).toBeDisabled()
   await expect.element(page.getByText('Choose a note')).toBeVisible()
+})
+
+it('is one row with its info sign: the row opens anywhere but on the sign', async () => {
+  const open = vi.fn()
+  await render(
+    <Surface value="card">
+      <Row
+        as="select"
+        title="Keyboard delay"
+        info="Measure it here."
+        value="Not set"
+        onClick={open}
+      />
+    </Surface>,
+  )
+  const row = page.getByRole('button', { name: 'Keyboard delay Not set' })
+  const sign = page.getByRole('button', { name: 'About Keyboard delay' })
+  const { right } = row.element().getBoundingClientRect()
+  expect(right).toBe(row.element().parentElement?.getBoundingClientRect().right)
+  await sign.click()
+  await expect.element(page.getByText('Measure it here.')).toBeVisible()
+  expect(open).not.toHaveBeenCalled()
+  await userEvent.keyboard('{Escape}')
+  await page.getByText('Not set').click({ force: true })
+  expect(open).toHaveBeenCalledOnce()
+})
+
+it('keeps its height in a page of a fixed height, beside a row with actions', async () => {
+  await render(
+    <div style={{ display: 'flex', flexDirection: 'column', height: 400 }}>
+      <Group label="Playing">
+        <Row title="Song" controls={<button type="button">More</button>} />
+        <Row as="static" title="Touch" control={<div style={{ width: 90, height: 44 }} />} />
+      </Group>
+    </div>,
+  )
+  const row = page.getByText('Touch').element().closest('[data-slot=row]')
+  expect(row?.getBoundingClientRect().height).toBe(60)
 })

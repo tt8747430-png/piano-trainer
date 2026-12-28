@@ -2,9 +2,8 @@ import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection } from '@tiptap/pm/state'
 import { useEditorState } from '@tiptap/react'
-import { Ellipsis, GripVertical } from 'lucide-react'
+import { Ellipsis, GripVertical, SlidersHorizontal } from 'lucide-react'
 import {
-  use,
   useRef,
   useState,
   type DragEvent,
@@ -13,11 +12,10 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, Button } from '@piano/ui'
+import { ActionMenu, Button, RibbonTool } from '@piano/ui'
 import { blockStart, fixedBlocks, moveBlockTo, selectedBlock } from '../model/doc-blocks'
 import { nodeName } from './block-names'
 import { blockActions } from './menus'
-import { StyleBlock } from './style-block'
 
 function blockAtY(editor: Editor, y: number): number | null {
   const { doc } = editor.state
@@ -60,28 +58,30 @@ function dropTop(editor: Editor, frame: HTMLElement, index: number): number {
 
 const DRAG_SLOP_PX = 8
 
-export function BlockTools({
+function useChosenBlock(editor: Editor) {
+  return useEditorState({
+    editor,
+    selector: ({ editor: each }) => {
+      const { doc } = each.state
+      const index = selectedBlock(each.state)
+      return { index, node: index < fixedBlocks(doc) ? null : doc.maybeChild(index) }
+    },
+  })
+}
+
+export function BlockGrip({
   editor,
   frame,
+  look = 'bar',
 }: {
   editor: Editor
   frame: RefObject<HTMLDivElement | null>
+  look?: 'bar' | 'ribbon'
 }) {
   const { t } = useTranslation('learn')
-  const styleBlock = use(StyleBlock)
   const touch = useRef<{ y: number; moving: boolean } | null>(null)
   const [dropAt, setDropAt] = useState<{ index: number; top: number } | null>(null)
-  const caret = useEditorState({
-    editor,
-    selector: ({ editor: each }) => ({
-      index: selectedBlock(each.state),
-      blocks: each.state.doc.childCount,
-    }),
-  })
-  const { index } = caret
-  const node =
-    index < fixedBlocks(editor.state.doc) ? null : (editor.state.doc.maybeChild(index) ?? null)
-  const name = node ? nodeName(node, t) : ''
+  const { node, index } = useChosenBlock(editor)
   const fingerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse') return
     touch.current = { y: event.clientY, moving: false }
@@ -104,6 +104,20 @@ export function BlockTools({
     if (tr) editor.view.dispatch(closeHistory(tr))
     setDropAt(null)
   }
+  const grip = {
+    draggable: node !== null,
+    disabled: node === null,
+    className: 'shrink-0 cursor-grab touch-none active:cursor-grabbing',
+    onPointerDown: fingerDown,
+    onPointerMove: fingerMove,
+    onPointerUp: fingerUp,
+    onPointerCancel: () => {
+      touch.current = null
+      setDropAt(null)
+    },
+    onDragStart: (event: DragEvent) => startDrag(editor, index, event),
+    onDragEnd: () => endDrag(editor),
+  }
   return (
     <>
       {dropAt && frame.current
@@ -116,22 +130,38 @@ export function BlockTools({
             frame.current,
           )
         : null}
+      {look === 'ribbon' ? (
+        <RibbonTool icon={GripVertical} label={t('edit.doc.ribbon.drag')} {...grip} />
+      ) : (
+        <Button tone="ghost" icon={GripVertical} label={t('edit.doc.move')} {...grip} />
+      )}
+    </>
+  )
+}
+
+export function BlockTools({
+  editor,
+  frame,
+  onSettings,
+}: {
+  editor: Editor
+  frame: RefObject<HTMLDivElement | null>
+  onSettings: () => void
+}) {
+  const { t } = useTranslation('learn')
+  const { node, index } = useChosenBlock(editor)
+  const name = node ? nodeName(node, t) : ''
+  return (
+    <>
+      <BlockGrip editor={editor} frame={frame} />
       <Button
         tone="ghost"
-        draggable={node !== null}
+        icon={SlidersHorizontal}
+        label={t('edit.doc.settings')}
         disabled={node === null}
-        icon={GripVertical}
-        label={t('edit.doc.move')}
-        className="shrink-0 cursor-grab touch-none active:cursor-grabbing"
-        onPointerDown={fingerDown}
-        onPointerMove={fingerMove}
-        onPointerUp={fingerUp}
-        onPointerCancel={() => {
-          touch.current = null
-          setDropAt(null)
-        }}
-        onDragStart={(event) => startDrag(editor, index, event)}
-        onDragEnd={() => endDrag(editor)}
+        className="shrink-0"
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={onSettings}
       />
       {node ? (
         <ActionMenu
@@ -147,7 +177,7 @@ export function BlockTools({
               onPointerDown={() => selectBlock(editor, index)}
             />
           }
-          actions={blockActions(editor, index, t, styleBlock)}
+          actions={blockActions(editor, index, t)}
         />
       ) : (
         <Button

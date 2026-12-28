@@ -15,7 +15,7 @@ import { languageActions } from './LanguageChoice'
 export function DraftScreen<T>({
   draft,
   heading,
-  form = false,
+  layout = 'column',
   title,
   back,
   backTo,
@@ -31,7 +31,7 @@ export function DraftScreen<T>({
 }: {
   draft: ContentDraft<T>
   heading: string
-  form?: boolean
+  layout?: 'column' | 'form' | 'page'
   title: string
   back: ReactNode
   backTo: { link: ReactElement; label: string }
@@ -49,6 +49,7 @@ export function DraftScreen<T>({
   const { account } = useAccount()
   const { load } = draft
   const editor = editsContent(account)
+  const form = layout === 'form'
   const open = editor && load.state === 'ready'
   const toBack = (
     <Button size="large" render={backTo.link}>
@@ -65,7 +66,13 @@ export function DraftScreen<T>({
     />
   )
   return (
-    <div className={cn('flex w-full flex-col gap-4 pb-8', !form && 'mx-auto max-w-3xl')}>
+    <div
+      className={cn(
+        'flex w-full flex-col pb-8',
+        layout === 'page' ? 'max-lg:gap-4' : 'gap-4',
+        layout === 'column' && 'mx-auto max-w-3xl',
+      )}
+    >
       <ScreenHeader
         title={heading}
         back={back}

@@ -125,7 +125,6 @@ export { useMidiSummary } from './use-midi-summary'
 export { BluetoothSteps } from './ui/BluetoothSteps'
 export { MidiButton } from './ui/MidiButton'
 export { ConnectMidiPiano } from './ui/ConnectMidiPiano'
-export { MidiAccessNotice } from './ui/MidiAccessNotice'
 
 export { MidiSettingsRows } from './ui/MidiSettingsRows'
 export { MicrophoneRow } from './ui/MicrophoneRow'
