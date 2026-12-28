@@ -40,6 +40,11 @@ it.each([
     {},
     { kind: 'choice', name: 'tone', value: undefined, values: ['destructive'], optional: true },
   ],
+  [
+    option('tone', 'Tone', { values: ['destructive'] }),
+    { tone: 'destructive' },
+    { kind: 'choice', name: 'tone', value: 'destructive', values: ['destructive'], optional: true },
+  ],
 ])('gives $name the control its type asks for', (given, props, control) => {
   expect(controlsOf([given], props)).toEqual([control])
 })
