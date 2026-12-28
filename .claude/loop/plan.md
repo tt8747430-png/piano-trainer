@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-unseen] Merged parts not yet seen
-- Reached: icon tiles done; opening results screens
-- Checklist: See the merged parts on screen
-- Steps: Open the check, Jam and song results (0%); Open version history and drag guides (0%); Fix what looks wrong (0%); Commit and push (0%)
+- Item: [ds-lists] Lists of choices drawn by hand
+- Reached: merged parts seen and fixed; comparing lists
+- Checklist: One look for lists of choices
+- Steps: Compare the hand-made lists (0%); Move them onto one component (0%); Try them in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,9 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-unseen] The merged parts not yet seen on screen: check tally, Jam and song results, version history, drag guides, "your version" tag, lesson window and group head tiles
+- [ ] [ds-lists] Lists of choices drawn by hand (version history moments, comment list, slash menu, scale and chord finder lists): one list look in the design system, or the reason they differ
+- [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
+- [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
 ## Parked
 

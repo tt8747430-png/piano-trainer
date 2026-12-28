@@ -811,3 +811,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-twins] Looks drawn twice in the components, as the two tooltips were: each repeated look found, and merged where it is one thing (done 2026-12-28: 5ea542532)
 - [x] [ds-hand-made] Buttons, rows and fields drawn by hand in the app where the design system has a component for them: found, and moved onto it (done 2026-12-28: eed2707bc)
 - [x] [ds-tiles] Icon and number boxes drawn by hand (mostly grey) where IconTile belongs: moved onto it, in colour where colour says something (done 2026-12-28: f3649e701)
+- [x] [ds-unseen] The merged parts not yet seen on screen: check tally, Jam and song results, version history, drag guides, "your version" tag, lesson window and group head tiles (done 2026-12-28: d20e28c1d; the lesson window and a group's head are not seen, they need a sign-in or a lesson of one's own)
