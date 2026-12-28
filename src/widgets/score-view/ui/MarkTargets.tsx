@@ -1,3 +1,4 @@
+import { ChosenFrame, GuideLine } from './DragGuides'
 import { DragReadout } from './DragReadout'
 import { ScoreEditHandle } from '@piano/ui/music'
 import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
@@ -520,10 +521,7 @@ export function MarkTargets({
       <Fragment key={mark.id}>
         {target}
         {text && chosen && !guides ? (
-          <span
-            aria-hidden
-            data-slot="text-chosen"
-            className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
+          <ChosenFrame
             style={{
               ...framed({
                 left: mark.left,
@@ -549,20 +547,12 @@ export function MarkTargets({
       {guides ? (
         <>
           {guides.ys.map((at) => (
-            <span
-              key={`y${at}`}
-              aria-hidden
-              data-slot="text-guide"
-              className="pointer-events-none absolute inset-x-0 z-20 border-t border-dashed border-ring"
-              style={{ top: at }}
-            />
+            <GuideLine key={`y${at}`} along="row" style={{ top: at }} />
           ))}
           {guides.xs.map((at) => (
-            <span
+            <GuideLine
               key={`x${at}`}
-              aria-hidden
-              data-slot="text-guide"
-              className="pointer-events-none absolute z-20 border-l border-dashed border-ring"
+              along="column"
               style={{
                 left: at,
                 top: guides.frame.top - 4 * SNAP,
@@ -570,12 +560,7 @@ export function MarkTargets({
               }}
             />
           ))}
-          <span
-            aria-hidden
-            data-slot="text-chosen"
-            className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
-            style={{ ...framed(guides.frame) }}
-          />
+          <ChosenFrame style={{ ...framed(guides.frame) }} />
           <DragReadout
             left={guides.frame.left - PAD}
             top={guides.frame.top - PAD - 6}

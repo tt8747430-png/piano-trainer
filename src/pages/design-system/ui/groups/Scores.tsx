@@ -8,6 +8,7 @@ import {
   LoopHandle,
   PageCanvas,
   PhoneScorePaper,
+  RunLegend,
   RunSummary,
   ScoreSkeleton,
   ScoreCredits,
@@ -310,6 +311,17 @@ export function Scores() {
               { figure: '96', label: t('words.tempo') },
             ]}
             record={{ best: 88, attempt: 5 }}
+          />
+        </Show>
+      </Specimen>
+      <Specimen name="RunLegend">
+        <Show>
+          <RunLegend
+            entries={[
+              { mark: 'right', word: t('words.clean') },
+              { mark: 'wrong', word: t('words.slip') },
+              { mark: 'unsure', word: t('words.pause') },
+            ]}
           />
         </Show>
       </Specimen>

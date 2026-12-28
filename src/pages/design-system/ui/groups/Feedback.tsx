@@ -206,6 +206,15 @@ export function Feedback() {
           <Badge tone="learned" />
           <Badge tone="next" />
         </Show>
+        <Show title={t('shows.badgeColours')}>
+          <Badge tone="green">{t('words.easy')}</Badge>
+          <Badge tone="yellow">{t('words.easy')}</Badge>
+          <Badge tone="sky">{t('words.easy')}</Badge>
+          <Badge tone="violet">{t('words.easy')}</Badge>
+        </Show>
+        <Show title={t('shows.badgeMedium')}>
+          <Badge size="medium">{t('words.easy')}</Badge>
+        </Show>
         <Show title={t('shows.countWithIcon')}>
           <Badge icon={Bookmark} label={t('words.saves')}>
             {24}

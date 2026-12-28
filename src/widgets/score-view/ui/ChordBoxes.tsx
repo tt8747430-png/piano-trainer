@@ -1,3 +1,4 @@
+import { ChosenFrame, GuideLine } from './DragGuides'
 import { DragReadout } from './DragReadout'
 import { swallowClick, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useState, type PointerEvent } from 'react'
@@ -179,10 +180,7 @@ export function ChordBoxes({
         />
       ))}
       {chosenItem ? (
-        <span
-          aria-hidden
-          data-slot="chord-chosen"
-          className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
+        <ChosenFrame
           style={frameOf(
             chosenItem,
             chosenItem.x + (chosenMove?.x ?? 0) * half,
@@ -193,18 +191,14 @@ export function ChordBoxes({
       {guides ? (
         <>
           {guides.row ? (
-            <span
-              aria-hidden
-              data-slot="text-guide"
-              className="pointer-events-none absolute inset-x-0 z-20 border-t border-dashed border-ring"
+            <GuideLine
+              along="row"
               style={{ top: topOf(guides.item.size) + guides.item.size + rowLift }}
             />
           ) : null}
           {guides.at === null ? null : (
-            <span
-              aria-hidden
-              data-slot="text-guide"
-              className="pointer-events-none absolute z-20 border-l border-dashed border-ring"
+            <GuideLine
+              along="column"
               style={{
                 left: guides.at,
                 top: topOf(guides.item.size) - 8 + rowLift,
@@ -225,10 +219,7 @@ export function ChordBoxes({
               }}
             />
           ))}
-          <span
-            aria-hidden
-            data-slot="chord-chosen"
-            className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
+          <ChosenFrame
             style={frameOf(
               guides.item,
               guides.left,

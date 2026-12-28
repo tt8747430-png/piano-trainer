@@ -20,6 +20,7 @@ import {
   LabelledControl,
   Button,
   BackButton,
+  Badge,
 } from '@piano/ui'
 import {
   usePlayerShortcuts,
@@ -176,8 +177,8 @@ export function RunLayout({
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (
-              <span className="flex h-8 items-center rounded-control bg-muted px-3 text-sm font-semibold whitespace-nowrap narrow-phone:sr-only">
-                {t(`player:modes.${view.mode}.name`)}
+              <span className="flex narrow-phone:sr-only">
+                <Badge size="medium">{t(`player:modes.${view.mode}.name`)}</Badge>
               </span>
             )}
             <div className="flex items-center rounded-control docked max-lg:border-transparent max-lg:bg-transparent">

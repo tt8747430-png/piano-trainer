@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, PAINT, Badge } from '@piano/ui'
+import { Group, PAINT, Badge, Shelf, ShelfItem } from '@piano/ui'
 import { OpeningNotes } from '@piano/ui/music'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
@@ -92,17 +92,17 @@ export function CourseCovers() {
       action={{ label: t('seeAll'), render: <Link to="/courses" /> }}
     >
       <div className="@container min-w-0">
-        <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0">
+        <Shelf laptop="fit">
           {shown.map((course, index) => (
-            <li key={course.id} className={FILLS_ONE_ROW[index]}>
+            <ShelfItem key={course.id} className={FILLS_ONE_ROW[index] ?? ''}>
               <CourseCover
                 course={course}
                 current={course.id === current}
                 state={stateOf(course, learned)}
               />
-            </li>
+            </ShelfItem>
           ))}
-        </ul>
+        </Shelf>
       </div>
     </Group>
   )

@@ -41,9 +41,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  fillsScreen = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  fillsScreen?: boolean
 }) {
   const { t } = useTranslation('common')
   return (
@@ -53,6 +55,8 @@ function DialogContent({
         {...SLOT_HOOK.on('dialog-content')}
         className={cn(
           'fixed top-1/2 left-1/2 z-layer grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-window bg-popover p-4 text-sm text-foreground window-shadow duration-quick data-closed:duration-press ease-(--ease-out) motion-reduce:animate-none outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.97]',
+          fillsScreen &&
+            'inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-[env(safe-area-inset-top)] text-base shadow-none sm:max-w-none',
           className,
         )}
         {...props}

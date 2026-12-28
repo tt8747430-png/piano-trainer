@@ -1,3 +1,4 @@
+import { Badge } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { pieceStage } from '@/entities/course'
@@ -42,8 +43,8 @@ export function PieceFacts({ entry }: { entry: Entry }) {
         {hasVersion ? (
           <>
             <dt className="sr-only">{t('music')}</dt>
-            <dd className="ms-1 rounded-control bg-tint-yellow px-2.5 py-0.5 text-sm font-medium text-tint-yellow-text">
-              {t('yourVersion')}
+            <dd className="ms-1 flex">
+              <Badge tone="yellow">{t('yourVersion')}</Badge>
             </dd>
           </>
         ) : null}

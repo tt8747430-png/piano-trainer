@@ -25,7 +25,7 @@ export function PhonePage({
         showCloseButton={false}
         {...(initialFocus === undefined ? {} : { initialFocus })}
         {...(finalFocus === undefined ? {} : { finalFocus })}
-        className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 pt-[env(safe-area-inset-top)] text-base shadow-none sm:max-w-none"
+        fillsScreen
       >
         <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center px-4 py-2">
           <div className="justify-self-start">

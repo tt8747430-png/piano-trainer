@@ -118,11 +118,8 @@ export function Facts({
       {tags.length > 0 ? (
         <ul className="flex flex-wrap gap-1.5">
           {tags.map((tag) => (
-            <li
-              key={tag}
-              className="flex h-8 items-center rounded-control bg-muted px-3 text-sm font-semibold"
-            >
-              {tag}
+            <li key={tag}>
+              <Badge size="medium">{tag}</Badge>
             </li>
           ))}
         </ul>

@@ -1,3 +1,4 @@
+import { RunLegend } from './RunLegend'
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
@@ -185,19 +186,13 @@ export function RunResults({
             ))}
           </div>
           {perfect ? null : (
-            <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
-              <span>
-                <b className="text-tint-green-text">✓</b> {t(`${r}.clean`)}
-              </span>
-              <span>
-                <b className="text-destructive">●</b> {t(`${r}.slip`)}
-              </span>
-              {jam ? null : (
-                <span>
-                  <b className="text-tint-yellow-text">●</b> {t(`${r}.pause`)}
-                </span>
-              )}
-            </p>
+            <RunLegend
+              entries={[
+                { mark: 'right', word: t(`${r}.clean`) },
+                { mark: 'wrong', word: t(`${r}.slip`) },
+                ...(jam ? [] : [{ mark: 'unsure', word: t(`${r}.pause`) } as const]),
+              ]}
+            />
           )}
         </section>
       ) : null}

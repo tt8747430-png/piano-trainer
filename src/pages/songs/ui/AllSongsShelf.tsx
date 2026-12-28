@@ -5,7 +5,7 @@ import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/en
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { printedBarNumber, barsCounted } from '@piano/music'
-import { Group } from '@piano/ui'
+import { Group, Shelf, ShelfItem } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
 
 const SHOWN = 8
@@ -28,13 +28,13 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
       title={t('all.title')}
       action={{ label: t('all.seeAll'), render: <Link to="/songs/all" /> }}
     >
-      <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">
+      <Shelf>
         {songs.slice(0, SHOWN).map((entry) => {
           const play = plays[entry.id]
           const done = isLearned(learned, pieceStepId(entry.id))
           const partway = !done && play !== undefined && play.at > 0
           return (
-            <li key={entry.id} className="w-33 flex-none snap-start">
+            <ShelfItem key={entry.id} className="w-33">
               <PieceLink
                 entry={entry}
                 className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
@@ -62,10 +62,10 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                       : t('row.notStarted')}
                 </span>
               </PieceLink>
-            </li>
+            </ShelfItem>
           )
         })}
-      </ul>
+      </Shelf>
     </Group>
   )
 }

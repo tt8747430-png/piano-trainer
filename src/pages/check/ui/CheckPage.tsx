@@ -6,7 +6,7 @@ import { selectAnswers, selectIsLearned, useProgressStoreApi } from '@/entities/
 import { useAnswerRecord } from '@/features/progress'
 import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useShortcuts, useUp } from '@piano/ui/lib'
-import { ProgressBar, ScreenHeader, BackButton } from '@piano/ui'
+import { Badge, ProgressBar, ScreenHeader, BackButton } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import { TrainerBoard } from '@/widgets/player'
 import { CheckResult } from './CheckResult'
@@ -52,13 +52,11 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
         </div>
       )}
       {trainer.summary ? null : (
-        <p className="mx-auto flex w-full max-w-190 gap-2 text-sm/[normal] font-semibold tabular-nums">
-          <span className="rounded-control bg-tint-green px-3 py-1 text-tint-green-text">
+        <p className="mx-auto flex w-full max-w-190 gap-2">
+          <Badge size="medium" tone="green">
             {t('quiz:tally.right', { count: right })}
-          </span>
-          <span className="rounded-control bg-muted px-3 py-1 text-muted-foreground">
-            {t('quiz:tally.wrong', { count: answered - right })}
-          </span>
+          </Badge>
+          <Badge size="medium">{t('quiz:tally.wrong', { count: answered - right })}</Badge>
         </p>
       )}
       {trainer.summary ? (

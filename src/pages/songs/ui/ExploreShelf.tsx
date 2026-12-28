@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { titled, useSetSearch } from '@/shared/lib'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, Shelf, ShelfItem } from '@piano/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -43,13 +43,13 @@ export function ExploreShelf() {
       }}
     >
       {shown.length > 0 ? (
-        <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0">
+        <Shelf laptop="six">
           {shown.map((entry) => (
-            <li key={entry.id} className="w-33 flex-none snap-start lg:w-auto lg:min-w-0">
+            <ShelfItem key={entry.id} className="w-33 lg:w-auto lg:min-w-0">
               <ShelfCard entry={entry} />
-            </li>
+            </ShelfItem>
           ))}
-        </ul>
+        </Shelf>
       ) : (
         <Group className="lg:w-[calc((100%-1.5rem)/3)]">
           <Row

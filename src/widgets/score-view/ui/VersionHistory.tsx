@@ -64,7 +64,8 @@ export function VersionHistory({
       <DialogContent
         showCloseButton={false}
         aria-describedby={undefined}
-        className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 pt-[env(safe-area-inset-top)] text-base text-foreground shadow-none sm:max-w-none"
+        fillsScreen
+        className="bg-background"
       >
         <header className="flex h-16 shrink-0 items-center gap-3 bg-card pr-4 pl-3 line-b">
           <Button

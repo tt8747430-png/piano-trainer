@@ -7,6 +7,15 @@ const TONES = {
   plain: 'bg-muted text-muted-foreground',
   learned: 'bg-tint-green text-tint-green-text',
   next: 'bg-tint-sky text-tint-sky-text',
+  green: 'bg-tint-green text-tint-green-text',
+  yellow: 'bg-tint-yellow text-tint-yellow-text',
+  sky: 'bg-tint-sky text-tint-sky-text',
+  violet: 'bg-tint-violet text-tint-violet-text',
+} as const
+
+const SIZES = {
+  small: 'h-6 gap-1 rounded-inner px-2 text-xs',
+  medium: 'h-8 gap-1.5 rounded-control px-3 text-sm',
 } as const
 
 const WORDS = { learned: 'learned.done', next: 'upNext' } as const
@@ -15,21 +24,24 @@ export function Badge({
   children,
   icon,
   tone = 'plain',
+  size = 'small',
   label,
 }: {
   children?: ReactNode
   icon?: LucideIcon
   tone?: keyof typeof TONES
+  size?: keyof typeof SIZES
   label?: string
 }) {
   const { t } = useTranslation('common')
   const Icon = icon ?? (tone === 'learned' ? Check : undefined)
-  const shown = children ?? (tone === 'plain' ? undefined : t(WORDS[tone]))
+  const shown = children ?? (tone === 'learned' || tone === 'next' ? t(WORDS[tone]) : undefined)
   return (
     <span
       data-slot="badge"
       className={cn(
-        'inline-flex h-6 shrink-0 items-center gap-1 rounded-inner px-2 text-xs font-semibold whitespace-nowrap tabular-nums',
+        'inline-flex shrink-0 items-center font-semibold whitespace-nowrap tabular-nums',
+        SIZES[size],
         TONES[tone],
       )}
     >

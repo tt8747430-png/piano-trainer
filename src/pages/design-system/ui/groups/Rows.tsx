@@ -11,9 +11,12 @@ import {
   Button,
   ActionMenu,
   Badge,
+  Shelf,
+  ShelfItem,
   ItemTable,
   PlayButton,
 } from '@piano/ui'
+import { ItemPicture } from '@piano/ui/music'
 import { Live, Show, Specimen } from '../Specimen'
 
 interface Song {
@@ -28,6 +31,22 @@ const SONGS: readonly Song[] = [
 const TABLE: { readonly direction: 'ascending' | 'descending' } = { direction: 'ascending' }
 const TICKED: readonly Song['id'][] = ['song']
 const nothing = () => undefined
+const COVERS = [
+  'sand',
+  'sky',
+  'grass',
+  'yellow',
+  'lilac',
+  'sky',
+  'sand',
+  'grass',
+  'yellow',
+] as const
+const cover = (paint: (typeof COVERS)[number], at: number) => (
+  <ShelfItem key={at} className="w-33 lg:w-auto lg:min-w-33">
+    <ItemPicture picture={{ kind: 'icon', icon: Music, paint }} size="wide" />
+  </ShelfItem>
+)
 
 export function Rows() {
   const { t } = useTranslation(['design', 'common'])
@@ -327,6 +346,14 @@ export function Rows() {
               />
             </LessonPathStep>
           </LessonPath>
+        </Show>
+      </Specimen>
+      <Specimen name="Shelf">
+        <Show wide>
+          <Shelf>{COVERS.map(cover)}</Shelf>
+        </Show>
+        <Show wide title={t('shows.sixColumns')}>
+          <Shelf laptop="six">{COVERS.slice(0, 6).map(cover)}</Shelf>
         </Show>
       </Specimen>
       <Specimen name="StatusMessage">

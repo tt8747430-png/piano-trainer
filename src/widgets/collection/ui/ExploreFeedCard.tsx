@@ -11,10 +11,7 @@ import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
 
-const TYPE_BADGE = {
-  original: 'bg-tint-sky text-tint-sky-text',
-  arrangement: 'bg-tint-violet text-tint-violet-text',
-} as const
+const TYPE_TONE = { original: 'sky', arrangement: 'violet' } as const
 
 export const EXPLORE_COLUMNS =
   'grid grid-cols-[minmax(12.5rem,2.2fr)_minmax(0,1.2fr)_7rem_minmax(9rem,1.2fr)_3.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
@@ -82,14 +79,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         </span>
         <span role="cell">
           {type ? (
-            <span
-              className={cn(
-                'inline-flex h-7 items-center rounded-inner px-2.5 text-sm font-semibold',
-                TYPE_BADGE[type],
-              )}
-            >
-              {t(`public.types.${type}`)}
-            </span>
+            <Badge tone={TYPE_TONE[type]}>{t(`public.types.${type}`)}</Badge>
           ) : (
             <span className="text-sm text-muted-foreground">—</span>
           )}

@@ -1,5 +1,5 @@
-import { Button, ProgressBar } from '@piano/ui'
-import { RunSummary } from '@piano/ui/music'
+import { Badge, Button, ProgressBar } from '@piano/ui'
+import { RunLegend, RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
@@ -31,11 +31,7 @@ function StatRows<K>({
             className="flex min-h-12 items-center gap-3 px-4 py-2 large-text:flex-wrap large-text:gap-y-1"
           >
             {name(row)}
-            {row.key === weakest ? (
-              <span className="flex h-6 shrink-0 items-center rounded-control bg-tint-yellow px-2 text-xs font-semibold text-tint-yellow-text">
-                {t('jam.result.weakest')}
-              </span>
-            ) : null}
+            {row.key === weakest ? <Badge tone="yellow">{t('jam.result.weakest')}</Badge> : null}
             <ProgressBar
               done={row.right}
               total={row.count}
@@ -85,11 +81,11 @@ export function JamResults({
     </div>
   )
   const legend = [
-    ['✓', 'text-tint-green-text', 'onTime'],
-    ['●', 'text-tint-yellow-text', 'earlyOrLate'],
-    ['●', 'text-destructive', 'wrongNotes'],
-    ...(setup.own ? ([['●', 'text-destructive', 'again']] as const) : []),
-    ['●', 'text-muted-foreground', 'missed'],
+    ['right', 'onTime'],
+    ['unsure', 'earlyOrLate'],
+    ['wrong', 'wrongNotes'],
+    ...(setup.own ? ([['wrong', 'again']] as const) : []),
+    ['missed', 'missed'],
   ] as const
   return (
     <RunSummary
@@ -145,13 +141,9 @@ export function JamResults({
       <section aria-label={t('jam.result.jam')} className="flex flex-col gap-2">
         <h2 className="font-sans text-sm leading-natural font-semibold">{t('jam.result.jam')}</h2>
         <JamTiles bars={bars} columns={laptop ? 8 : 4} label={t('jam.result.jam')} grows={false} />
-        <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
-          {legend.map(([dot, ink, word]) => (
-            <span key={word}>
-              <b className={ink}>{dot}</b> {t(`jam.result.${word}`)}
-            </span>
-          ))}
-        </p>
+        <RunLegend
+          entries={legend.map(([mark, word]) => ({ mark, word: t(`jam.result.${word}`) }))}
+        />
       </section>
     </RunSummary>
   )
