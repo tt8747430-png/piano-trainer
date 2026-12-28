@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-site-phone-night] The design site at phone size by night, then in real Chrome
-- Reached: ds-site-rest closed (f7ff7619b); phone night sweep running
-- Checklist: Check the design site by night and in Chrome
-- Steps: Photograph every page on a phone at night (0%); Fix what the pictures show (0%); Try the site in real Chrome (0%); Fix what the clicks show (0%); Commit and push (0%)
+- Item: [ds-twins] Looks drawn twice in the components
+- Reached: phone-night closed; listing repeated looks
+- Checklist: Find parts drawn twice
+- Steps: List looks repeated across the components (0%); Merge the ones that are one thing (0%); Try the merged parts in real Chrome (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-site-phone-night] The design site at phone size by night, every page, then its menu, search, controls and pop-ups tried in the owner's Chrome
+- [ ] [ds-twins] Looks drawn twice in the components, as the two tooltips were: each repeated look found, and merged where it is one thing
 
 ## Parked
 
