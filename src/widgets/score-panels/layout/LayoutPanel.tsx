@@ -24,6 +24,7 @@ import {
   ORIENTATIONS,
   PAGE_SIZE_GROUPS,
   STAFF_MM,
+  SYSTEM_DIVIDERS,
   STAFF_ROOM,
   STAFF_SCALE,
   STAFF_SPACE,
@@ -954,6 +955,15 @@ export function LayoutPanel() {
               range={SYSTEM_SPACE}
               value={layout.systemSpace}
               onChange={(systemSpace) => set({ systemSpace })}
+            />
+            <TitledSegmented
+              label={t('layout.systemDividers')}
+              value={layout.systemDividers}
+              options={SYSTEM_DIVIDERS.map((each) => ({
+                value: each,
+                label: t(`layout.systemDividerChoices.${each}`),
+              }))}
+              onChange={(systemDividers) => set({ systemDividers })}
             />
             {shown.players.length > 0 ? (
               <>

@@ -50,7 +50,7 @@ export interface SongFileNames {
 }
 
 function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
-  const { margins, staffSize } = fullLayout(layout, kind)
+  const { margins, staffSize, systemDividers } = fullLayout(layout, kind)
   const cm = (value: number) => value * 10
   return {
     ...pageMm(layout),
@@ -61,6 +61,7 @@ function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
       right: cm(margins.right),
     },
     staffMm: staffSize,
+    dividers: systemDividers,
   }
 }
 

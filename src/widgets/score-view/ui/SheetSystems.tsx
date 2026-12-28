@@ -22,7 +22,13 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { staffScale, type LayoutFormat, type SheetHeader, staffGapOf } from '@/entities/piece'
+import {
+  fullLayout,
+  staffScale,
+  type LayoutFormat,
+  type SheetHeader,
+  staffGapOf,
+} from '@/entities/piece'
 import {
   systemLead,
   measureWidths,
@@ -31,7 +37,7 @@ import {
   type StaffId,
   type StaffLabels,
 } from '@piano/music/notation'
-import { labelRow, scoreHeight, type Picked } from '@piano/ui/score'
+import { labelRow, scoreHeight, SPACE_PX, type Picked } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'
@@ -261,6 +267,11 @@ export function SheetSystems({
           credits={credits}
           pages={layout?.pages}
           between={systemGap(layout)}
+          dividers={{
+            sides: fullLayout(layout).systemDividers,
+            space: scale * SPACE_PX,
+            braced: staves.length > 1,
+          }}
           styles={[layout?.styles]}
           system={drawSystem}
         />

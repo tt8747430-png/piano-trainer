@@ -674,6 +674,12 @@
     "mm": "{{value}} mm",
     "staffSpace": "Space between staves",
     "systemSpace": "Space between systems",
+    "systemDividers": "System dividers",
+    "systemDividerChoices": {
+      "none": "None",
+      "left": "Left",
+      "both": "Both sides"
+    },
     "staffNames": {
       "first": "First system",
       "later": "Later systems",

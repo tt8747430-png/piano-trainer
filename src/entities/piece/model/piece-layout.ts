@@ -112,6 +112,8 @@ type PageMargins = Readonly<Record<MarginSide, number>>
 
 export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 type HideEmpty = (typeof HIDE_EMPTY)[number]
+export const SYSTEM_DIVIDERS = ['none', 'left', 'both'] as const
+type SystemDividers = (typeof SYSTEM_DIVIDERS)[number]
 export const BAR_NUMBERINGS = ['every', 'five', 'ten', 'system', 'none'] as const
 type BarNumbering = (typeof BAR_NUMBERINGS)[number]
 export const BAR_NUMBER_FRAMES = ['none', 'box', 'circle'] as const
@@ -276,6 +278,7 @@ export interface LayoutFormat {
   readonly staffSize?: number
   readonly staffSpace?: number
   readonly systemSpace?: number
+  readonly systemDividers?: SystemDividers
   readonly noteSpacing?: number
   readonly barNumbers?: BarNumbering
   readonly barNumberFrame?: BarNumberFrame
@@ -346,6 +349,7 @@ const STANDARD_LAYOUT: FullLayout = {
   staffSize: STAFF_MM.standard,
   staffSpace: STAFF_SPACE.standard,
   systemSpace: SYSTEM_SPACE.standard,
+  systemDividers: 'none',
   noteSpacing: NOTE_SPACING.standard,
   barNumbers: 'system',
   barNumberFrame: 'none',
@@ -489,6 +493,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   keep('staffSize', inRange(saved.staffSize, STAFF_MM))
   keep('staffSpace', inRange(saved.staffSpace, STAFF_SPACE))
   keep('systemSpace', inRange(saved.systemSpace, SYSTEM_SPACE))
+  keep('systemDividers', oneOf(SYSTEM_DIVIDERS, saved.systemDividers))
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
   keep('barNumbers', oneOf(BAR_NUMBERINGS, saved.barNumbers))
   keep('barNumberFrame', oneOf(BAR_NUMBER_FRAMES, saved.barNumberFrame))
@@ -677,6 +682,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   staffSpace: v.optional(within(STAFF_SPACE)),
   systemSpace: v.optional(within(SYSTEM_SPACE)),
   noteSpacing: v.optional(within(NOTE_SPACING)),
+  systemDividers: v.optional(v.picklist(SYSTEM_DIVIDERS)),
   barNumbers: v.optional(v.picklist(BAR_NUMBERINGS)),
   barNumberFrame: v.optional(v.picklist(BAR_NUMBER_FRAMES)),
   lastSystem: v.optional(v.picklist(LAST_SYSTEMS)),

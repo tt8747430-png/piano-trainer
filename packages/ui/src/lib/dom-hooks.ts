@@ -3,6 +3,7 @@ import { dataHook } from './data-hook'
 export type HookedSlot =
   | 'sheet-system'
   | 'sheet-page'
+  | 'system-divider'
   | 'page-canvas'
   | 'sheet-pill'
   | 'score'

@@ -154,10 +154,25 @@ export interface MusicXmlOptions {
       readonly right: number
     }
     readonly staffMm: number
+    readonly dividers: 'none' | 'left' | 'both'
   }
 }
 
 const STAFF_TENTHS = 40
+
+const dividersXml = (sides: NonNullable<MusicXmlOptions['page']>['dividers']): string =>
+  sides === 'none'
+    ? ''
+    : tag(
+        'system-layout',
+        {},
+        tag(
+          'system-dividers',
+          {},
+          tag('left-divider', { 'print-object': 'yes' }) +
+            tag('right-divider', { 'print-object': sides === 'both' ? 'yes' : 'no' }),
+        ),
+      )
 
 function defaultsOf(page: MusicXmlOptions['page'], concert: boolean): string {
   if (!page) return concert ? tag('defaults', {}, '<concert-score/>') : ''
@@ -183,7 +198,8 @@ function defaultsOf(page: MusicXmlOptions['page'], concert: boolean): string {
             { type: 'both' },
             margin('left') + margin('right') + margin('top') + margin('bottom'),
           ),
-      ),
+      ) +
+      dividersXml(page.dividers),
   )
 }
 

@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { SLOT_HOOK } from '../lib/dom-hooks'
+import { SystemDividers, type Dividers } from './SystemDividers'
 import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '../lib/sheet-views'
 import { fontFamily, PAGE_TOKEN, pageNumbered, type FrameText } from '@piano/music/notation'
 
@@ -48,6 +49,7 @@ function PageFrameText({ frame, number }: { frame: FrameText; number: number }) 
 interface PageBlock {
   readonly key: string
   readonly content: ReactNode
+  readonly system?: boolean
 }
 
 export function ScorePaper({
@@ -57,6 +59,7 @@ export function ScorePaper({
   gap,
   blocks,
   frames = [],
+  dividers,
   across = false,
 }: {
   number: number
@@ -65,6 +68,7 @@ export function ScorePaper({
   gap: number
   blocks: readonly PageBlock[]
   frames?: readonly FrameText[] | undefined
+  dividers?: Dividers | undefined
   across?: boolean
 }) {
   return (
@@ -87,13 +91,18 @@ export function ScorePaper({
             <div
               aria-hidden
               data-slot="page-gap"
+              className="relative"
               style={{
                 flexGrow: filled ? 1 : 0,
                 flexShrink: 0,
                 flexBasis: gap,
                 maxHeight: gap + PAGE_STRETCH,
               }}
-            />
+            >
+              {dividers && block.system && blocks[index - 1]?.system ? (
+                <SystemDividers {...dividers} />
+              ) : null}
+            </div>
           ) : null}
           {block.content}
         </Fragment>

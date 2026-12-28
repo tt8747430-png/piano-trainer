@@ -36,6 +36,7 @@ export function pageSetup(
     staffMm: full.staffSize,
     staffSpace: staffGapOf(layout, true),
     systemSpace: full.systemSpace,
+    systemDividers: full.systemDividers,
     noteSpacing: (full.noteSpacing - NOTE_SPACING.min) / (NOTE_SPACING.max - NOTE_SPACING.min),
     barNumbers: full.barNumbers,
     barNumberFrame: full.barNumberFrame,

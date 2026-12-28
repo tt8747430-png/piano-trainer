@@ -1,6 +1,6 @@
 import { PAGE, paginate } from '@piano/ui/lib'
 import { endTextHeight, ScoreCredits, pageHeadRoom, ScorePaper, ScoreTitle } from '@piano/ui/music'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import type { SheetHeader } from '@/entities/piece'
 import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
 import type { ScoreSystem } from '../model/score-systems'
@@ -19,6 +19,7 @@ export function SheetPages({
   pages,
   styles = [],
   between = SYSTEM_GAP,
+  dividers,
   system: drawSystem,
 }: {
   systems: readonly ScoreSystem[]
@@ -28,6 +29,7 @@ export function SheetPages({
   pages?: LayoutPages | undefined
   styles?: StyleLayers | undefined
   between?: number
+  dividers?: ComponentProps<typeof ScorePaper>['dividers']
   system: (system: ScoreSystem) => ReactNode
 }) {
   const endText = credits?.endText
@@ -63,8 +65,10 @@ export function SheetPages({
         filled={at < laid.length - 1}
         frames={pageFrames(page, titled, facts, styles)}
         gap={between}
+        dividers={dividers}
         blocks={page.items.map((item, index) => ({
           key: item.kind === 'system' ? String(item.system.first) : 'end',
+          system: item.kind === 'system',
           content:
             titled && index === 0 ? (
               <div className="flex flex-col" style={{ gap: between }}>

@@ -22,6 +22,7 @@ import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  fullLayout,
   staffScale,
   usePrintedNames,
   useStaffNames,
@@ -309,8 +310,14 @@ export function ScoreSheet({
                     draft.layouts.score?.styles,
                   ])}
                   gap={between * scale}
+                  dividers={{
+                    sides: fullLayout(draft.layouts.score).systemDividers,
+                    space: scale * SPACE_PX,
+                    braced: drawn.length > 1,
+                  }}
                   blocks={blocksOf(shown).map((block) => ({
                     key: block.map(itemKey).join(' '),
+                    system: block.some((item) => item.kind === 'system'),
                     content: (
                       <div className="flex flex-col" style={{ gap: between * scale }}>
                         {block.map((item) =>

@@ -1,3 +1,4 @@
+import type { DividerSides } from '../../SystemDividers'
 import type { BarNumberLook, BarNumbering } from '../bar-labels'
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@piano/music'
@@ -8,7 +9,7 @@ import {
   type NotationStyle,
   type StyleLayers,
 } from '@piano/music/notation'
-import { GAP_SPACES } from '../size'
+import { BRACE_SPACES, GAP_SPACES } from '../size'
 
 const BAR_NUMBER_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
 
@@ -24,6 +25,7 @@ export interface PageSetup {
   readonly staffMm: number
   readonly staffSpace: number
   readonly systemSpace: number
+  readonly systemDividers: DividerSides
   readonly noteSpacing: number
   readonly barNumbers: BarNumbering
   readonly barNumberFrame: BarNumberLook['frame']
@@ -34,6 +36,8 @@ export interface PageSetup {
   readonly styles: StyleLayers
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
 }
+
+const DIVIDERS = { none: 'none', left: 'left', both: 'left-right' } as const
 
 const PER_MM = 10
 const LYRIC_SIZE = 4.5
@@ -150,6 +154,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     unit,
     spacingStaff: Math.round(page.staffSpace * 2),
     spacingSystem: Math.round(page.systemSpace * 2),
+    systemDivider: DIVIDERS[page.systemDividers],
     spacingLinear: CROTCHET_FOUR_SPACES * (0.5 + page.noteSpacing),
     breaks: 'auto',
     condense: page.hideEmpty === 'never' ? 'encoded' : 'auto',
@@ -183,9 +188,10 @@ export interface EngraveOptions {
   readonly style?: NotationStyle | undefined
 }
 
-const SCALE_PER_ONE = 1000 / 18
+const UNITS_PER_SPACE = 18
+const SCALE_PER_ONE = 1000 / UNITS_PER_SPACE
 const LAST_BARLINE = 1
-const BRACE_ROOM = 60
+const BRACE_ROOM = BRACE_SPACES * UNITS_PER_SPACE
 const UNBOUNDED = 60_000
 
 function verovioOptions({

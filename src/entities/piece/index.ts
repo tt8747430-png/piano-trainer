@@ -101,6 +101,7 @@ export {
   type TempoLook,
   staffGapOf,
   type LastSystem,
+  SYSTEM_DIVIDERS,
   BAR_NUMBERINGS,
   BAR_NUMBER_FRAMES,
   MUSIC_FONTS,
