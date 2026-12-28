@@ -437,7 +437,7 @@ export interface PlayedBar {
   readonly fill: boolean
 }
 
-export function playOrder(sheet: ChordSheet): PlayedBar[] {
+export function playedBars(sheet: ChordSheet): PlayedBar[] {
   const played: PlayedBar[] = []
   let tick = 0
   sheet.sections.forEach((section, index) => {
@@ -467,11 +467,11 @@ export function playOrder(sheet: ChordSheet): PlayedBar[] {
 }
 
 export const writtenOrder = (sheet: ChordSheet): PlayedBar[] =>
-  playOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
+  playedBars({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
 
 export function sheetToChart(
   sheet: ChordSheet,
-  bars: readonly PlayedBar[] = playOrder(sheet),
+  bars: readonly PlayedBar[] = playedBars(sheet),
 ): Chart {
   const rounds = new Map<string, ChartBar[]>()
   for (const bar of bars) {

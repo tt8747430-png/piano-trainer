@@ -484,7 +484,6 @@ export {
   hairpinWords,
   bySpanStart,
   spanReaches,
-  spanVoice,
   samePart,
   type RestMarks,
   type PartPlace,

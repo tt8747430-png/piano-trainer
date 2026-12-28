@@ -25,7 +25,7 @@ export {
   MOST_SECTIONS,
   moveChordAcross,
   moveSection,
-  playOrder,
+  playedBars,
   relayMeter,
   removeChord,
   removeSection,

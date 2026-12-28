@@ -2,7 +2,7 @@ import {
   hairpinQualifier,
   hairpinWords,
   LETTERS,
-  spanVoice,
+  voiceOf,
   topLineStep,
   voiceStem,
   type CurveSide,
@@ -59,7 +59,7 @@ const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
   return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
 }
 
-export function measureAt(measures: readonly Measure[], tick: Tick): number {
+function measureAt(measures: readonly Measure[], tick: Tick): number {
   const found = measures.findLastIndex((measure) => measure.startTick <= tick)
   return Math.max(0, found)
 }
@@ -128,7 +128,7 @@ export function planSpans(
       if (own.length === 0) continue
       ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
         const layer = layerNumber(voice, v)
-        const sung = own.filter((span) => spanVoice(span) === (voice.voice ?? 1))
+        const sung = own.filter((span) => voiceOf(span) === (voice.voice ?? 1))
         for (const event of voice.events) {
           for (const span of sung) {
             if (!starts.has(span) && opens(event, span.from))
@@ -169,11 +169,11 @@ export function stampIn(score: Score, index: number, tick: Tick): number {
   return 1 + (tick - measure.startTick) / unit
 }
 
-export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
+const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
   markId(
     planned.span.staff,
     planned.span.from,
-    planned.start?.layer ?? spanVoice(planned.span),
+    planned.start?.layer ?? voiceOf(planned.span),
     spanKindId(kind, planned.span.to),
   )
 

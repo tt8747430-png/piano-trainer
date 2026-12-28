@@ -1,6 +1,6 @@
 import {
   BRACKET_LINES,
-  spanVoice,
+  voiceOf,
   type BracketLine,
   type HairpinForm,
   type NoteMarks,
@@ -204,7 +204,7 @@ function spanOver(
     !span.ossia &&
     span.kind === kind &&
     span.from === first &&
-    spanVoice(span) === (voice ?? 1)
+    voiceOf(span) === (voice ?? 1)
   if (!on)
     return withSpans(
       draft,

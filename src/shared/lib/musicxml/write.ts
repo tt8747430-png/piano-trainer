@@ -52,7 +52,8 @@ import {
   tempoTermOf,
   hairpinQualifier,
   hairpinWords,
-  spanVoice,
+  voiceOf,
+  sameTime,
   type Barline,
   spanReaches,
 } from '@piano/music'
@@ -532,7 +533,7 @@ function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEd
     const layered = (own: boolean): Layered[] =>
       score.measures.flatMap((measure) =>
         (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
-          ((voice.voice ?? 1) === spanVoice(span)) === own
+          ((voice.voice ?? 1) === voiceOf(span)) === own
             ? voice.events.map((event) => ({
                 number: s * 4 + layerNumber(voice, v),
                 event,
@@ -855,9 +856,7 @@ class PartWriter {
     const timeBefore = this.times[index - 1]
     const timeChanged =
       !timeBefore ||
-      timeBefore.count !== time.count ||
-      timeBefore.unit !== time.unit ||
-      timeBefore.parts?.join('+') !== time.parts?.join('+') ||
+      !sameTime(timeBefore, time) ||
       timeBefore.grouping?.join('+') !== time.grouping?.join('+')
     const meter = meterOf(time.count, time.unit)
     const symbol = measure.meterChange
