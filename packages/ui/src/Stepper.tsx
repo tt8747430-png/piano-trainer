@@ -2,6 +2,7 @@ import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { OWN_TIP_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { useTypedNumber } from './use-typed-number'
 
@@ -65,7 +66,13 @@ function StepButton({
   ...press
 }: { by: -1 | 1 } & Omit<ComponentProps<'button'>, 'type' | 'className' | 'children'>) {
   return (
-    <button {...press} type="button" aria-disabled={disabled || undefined} className={BUTTON}>
+    <button
+      {...press}
+      {...OWN_TIP_HOOK.on('')}
+      type="button"
+      aria-disabled={disabled || undefined}
+      className={BUTTON}
+    >
       {by < 0 ? <Minus aria-hidden /> : <Plus aria-hidden />}
     </button>
   )

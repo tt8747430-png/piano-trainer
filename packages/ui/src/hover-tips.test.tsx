@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { HoverTips } from './HoverTips'
+import { Stepper } from './Stepper'
 
 const open = () =>
   render(
@@ -134,4 +135,17 @@ it('goes when its button goes', async () => {
   await rests(250)
   await screen.rerender(<HoverTips />)
   await expect.element(page.getByRole('tooltip')).not.toBeInTheDocument()
+})
+
+it('leaves a stepper’s keys without a hint', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <Stepper label="Bars" values={[1, 2, 4]} value={2} onChange={() => {}} />
+    </>,
+  )
+  const more = page.getByRole('button').last().element()
+  more.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+  await rests(600)
+  expect(page.getByRole('tooltip').query()).toBeNull()
 })
