@@ -1,4 +1,5 @@
-import { CountInBeat, ModePanel, ModeScreen, ViewIcon } from '@piano/ui/music'
+import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { CountInBeat, ModePanel, ModeScreen, ViewIcon, HistoryPill } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -33,8 +34,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
-import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem } from '@piano/ui'
-import { RailActions } from '@/features/shortcuts-help'
+import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem, RailActions } from '@piano/ui'
 import {
   PhoneScoreBand,
   ScoreBand,
@@ -61,7 +61,6 @@ import {
   ChordView,
   shownView,
   viewNeeds,
-  HistoryPill,
   LaidSheets,
   ScoreLayoutShown,
   SheetMusic,
@@ -185,6 +184,7 @@ export function PlayerLayout({
   myPart?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common', 'piece'])
+  const openShortcuts = useOpenShortcuts()
   const { practice } = player
   const scoreView = useSettings(selectScoreView)
   const { hidden } = player
@@ -560,7 +560,14 @@ export function PlayerLayout({
             onEdit={onEdit}
             keysShown={keysShown}
             onKeysShown={onKeysShown}
-            end={history ? <HistoryPill history={history} /> : null}
+            end={
+              history ? (
+                <>
+                  <HistoryPill when={history.when} onOpen={history.open} />
+                  {history.layer}
+                </>
+              ) : null
+            }
             popped={popped}
             onPopped={setPopped}
             record={record}
@@ -601,7 +608,7 @@ export function PlayerLayout({
           <Rail
             label={t('common:panels')}
             value={panel === 'none' ? null : panel}
-            foot={<RailActions actions={acts} />}
+            foot={<RailActions onShortcuts={openShortcuts} actions={acts} />}
             panel={panelBody}
           >
             {RAIL.map((each) => (

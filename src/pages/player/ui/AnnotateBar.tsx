@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, Toolbar } from '@piano/ui'
+import { Choice, Toolbar, ToolSeparator } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Input } from '@piano/ui/primitives/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
@@ -142,7 +142,7 @@ export function AnnotateBar({
             {FACE[kind]}
           </Button>
         ))}
-        <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+        <ToolSeparator />
         <Button
           variant="tool"
           size="icon"

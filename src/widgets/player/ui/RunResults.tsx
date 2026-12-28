@@ -1,4 +1,4 @@
-import { RunHero } from '@piano/ui/music'
+import { RunHero, RunRecord } from '@piano/ui/music'
 import { StatTile } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
@@ -10,7 +10,6 @@ import { Docked } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { mistakeBars } from '../model/mistakes'
 import { signedMs, timingLean } from '../model/timing-lean'
-import { RunRecord } from './RunRecord'
 import { RunStaff } from './RunStaff'
 
 const FASTER = 8

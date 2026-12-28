@@ -2,8 +2,8 @@ import { SongPreviewSkeleton } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
-import { Avatar, Skeleton } from '@piano/ui'
-import { SavesCount, useAuthorName } from '@/widgets/collection'
+import { Avatar, Skeleton, SavesCount } from '@piano/ui'
+import { useAuthorName } from '@/widgets/collection'
 
 export function Byline({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')
@@ -18,7 +18,7 @@ export function Byline({ entry }: { entry: PublicEntry }) {
         </span>
       </span>
       <span className="ml-auto flex shrink-0 items-center gap-3 text-sm font-semibold text-muted-foreground">
-        <SavesCount count={entry.saves} />
+        <SavesCount count={entry.saves} label={t('explore.saves', { count: entry.saves })} />
       </span>
     </div>
   )

@@ -1,18 +1,23 @@
+import { openingOf } from '@/features/edit-score'
 import { History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  VersionsDialog,
-  type ContentDraft,
-  type Unreadable,
-  DraftGate,
-} from '@/features/edit-score'
+import { VersionsDialog, type ContentDraft, type Unreadable } from '@/features/edit-score'
 import { CopyLinkField, RightsCheck, StandingLine } from '@/features/share'
 import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { ButtonLink, ConfirmDialog, Group, InfoTip, OpensMark, say, NotOpen } from '@piano/ui'
+import {
+  ButtonLink,
+  ConfirmDialog,
+  Group,
+  InfoTip,
+  OpensMark,
+  say,
+  NotOpen,
+  OpeningState,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
 
@@ -77,7 +82,7 @@ export function DraftPublishScreen<T>({
       {!editsContent(account) ? (
         <NotOpen line={t('original.editorsOnly')} />
       ) : load.state !== 'ready' ? (
-        <DraftGate load={load} reopen={draft.reopen} />
+        <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
       ) : published === null ? (
         <NotOpen kind="opening" line={t('original.opening')} />
       ) : (

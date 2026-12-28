@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `design-docs`
 - Item: [design-docs] every shared component on the site, every page and the site itself checked
-- Reached: four read-only agents sort the 104 shared components and review the site; results come back to the main session
+- Reached: 8 of 22 moves committed; next: library tile, look fields, pattern roll, incipit staff, playlist and opening covers, mistakes, run staff. Site findings: scratchpad findings.json
 - Checklist: Check the whole design system
-- Steps: List every shared component without a page (70%); Move what needs no app data into the package (0%); Give the rest a page (0%); Check every component page (0%); Check the site itself (25%); Test, commit and push (0%)
+- Steps: List every shared component without a page (100%); Move what needs no app data into the package (35%); Give the rest a page (0%); Check every component page (0%); Check the site itself (25%); Test, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -45,6 +45,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] **[design-docs]** Shared components, sorted 2026-12-28. Move to `packages/ui`: SavesCount, LibraryTile, LessonRow, TakeRoll, HistoryPill, PatternRoll, Sep, DraftGate, VersionsDialog, RailActions, LookFields, FavouriteButton, RightsCheck, RunResults, RunRecord, RunStaff. Split (drawing moves,
+  thin wrapper stays): PlaylistCover, LearnedButton, PublicCover, ChordSummary, PractiseMistakes, IncipitStaff. A page under Blocks of the app: PieceCover, SongTable, ReportDialog, PracticeLibrary, PianoButton, NoteInputKeys, GridMenu, ChordView, ChordSheet, SongPrint, SongPreview, TempoChangePopover, PublishWord, DraftPublishing, ResetStepsRow, DeletePlaylistAsk, MoveSheet, PlaylistSheet, LiveHands, ScreenKeyboard, LiveKeyboard, StaffLines, PianoSheet, ExampleKeys, MidiKeyboardRows, TappableStaff, MidiControl, ChordRow, PublishScreen, SharePlaylistSheet, LaidSheets, ProgressionPractice, KeepProgressionSheet, PlaceActions, AboutDocument, AboutView, DraftScreen, PublishRow, StepPanel, DraftPublishScreen, SettingsScreen, PlayerSetup, ViewPanel, SettingsSheet, LayoutRows, SongVersions, AudioPanel, AudioRecordings, TrainerBoard, PhoneScoreBand, PieceMark. Then a test that fails for a shared
+  component with neither a page nor a reason.
 - [ ] **[design-docs]** A proper design system site at `/docs/design-system`, in the manner of Geist and shadcn, in place of the admin panel's page; the kit and tokens as packages inside this repo (phase 1 of the proposal, or better).
 - [ ] [score-quality] BUG: the score looks low quality in the editor or the Player (owner, 2026-12-27). Not reproduced yet; the owner did not say which screen, device or zoom. Compare both at rest, while and after pinching or zooming, in Page, Lines and Panorama, on phone and laptop, by Day and Night; suspect first: the score kept as a scaled picture after a zoom (`PageCanvas` pans and zooms by transform).
 - [ ] **[design-system]** A new design system (owner, 2026-12-27: "we need now to make a new design siystem"). Comes before the rest of [dorico-around]. Audit today's tokens, kit and screens; gather the owner's earlier words on looks; research reference apps and Mobbin; draw the system on the canvas (colour, type, space, shape, motion, every component and state, phone and laptop); then port it.

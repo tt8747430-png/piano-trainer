@@ -1,3 +1,4 @@
+import { HistoryPill } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import {
   CircleStar,
@@ -49,7 +50,7 @@ import {
 } from '@/widgets/player'
 import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
-import { HistoryPill, useSongHistory } from '@/widgets/score-view'
+import { useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from '../model/editor-draft'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
@@ -325,7 +326,14 @@ export function EditorBand({
       waiting={waiting}
       keysShown={keysShown}
       onKeysShown={onKeysShown}
-      end={history ? <HistoryPill history={history} /> : null}
+      end={
+        history ? (
+          <>
+            <HistoryPill when={history.when} onOpen={history.open} />
+            {history.layer}
+          </>
+        ) : null
+      }
       record={bandRecord}
       popped={popped}
       onPopped={setPopped}

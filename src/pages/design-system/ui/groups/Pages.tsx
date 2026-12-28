@@ -11,12 +11,15 @@ import {
   RouteState,
   ScreenHeader,
   ToolPage,
+  OpeningState,
+  type Opening,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
+const OFFLINE: Opening = 'offline'
 const nothing = () => undefined
 
 export function Pages() {
@@ -103,6 +106,11 @@ export function Pages() {
             <Button>{t('words.retry')}</Button>
           </NotOpen>
         </Show>
+      </Specimen>
+      <Specimen name="OpeningState">
+        <Live start={OFFLINE} wide>
+          {(state, set) => <OpeningState state={state} onRetry={() => set('loading')} />}
+        </Live>
       </Specimen>
       <Specimen name="PhonePage">
         <Live start={false}>

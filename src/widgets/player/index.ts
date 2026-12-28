@@ -27,7 +27,6 @@ export { PhoneScoreBand, type PhonePlace } from './ui/PhoneScoreBand'
 export type { BandRecord } from './ui/RecordRow'
 export { RECALL_COMBO } from './ui/recall-combo'
 
-export { RunRecord } from './ui/RunRecord'
 export { AllPractice, RunResults } from './ui/RunResults'
 export { RunStaff } from './ui/RunStaff'
 export { PractiseMistakes } from './ui/PractiseMistakes'

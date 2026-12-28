@@ -9,9 +9,9 @@ import {
   useShortcuts,
   useShortcutsPlatform,
   type Combo,
-} from '@piano/ui/lib'
-import { ActionSearch, RailButton, type SearchedAction } from '@piano/ui'
-import { useOpenShortcuts } from './open-shortcuts'
+} from './lib'
+import { ActionSearch, type SearchedAction } from './ActionSearch'
+import { RailButton } from './Rail'
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
 const QUICK_SEARCH: Combo = { code: 'Slash' }
@@ -19,12 +19,13 @@ const QUICK_SEARCH: Combo = { code: 'Slash' }
 export function RailActions({
   actions,
   slash = true,
+  onShortcuts,
 }: {
   actions: readonly SearchedAction[]
   slash?: boolean
+  onShortcuts: () => void
 }) {
   const { t } = useTranslation('player')
-  const openShortcuts = useOpenShortcuts()
   const [searching, setSearching] = useState(false)
   const mac = useShortcutsPlatform()
   const search = () => setSearching(true)
@@ -55,7 +56,7 @@ export function RailActions({
         label={t('rail.shortcuts')}
         icon={Keyboard}
         tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
-        onClick={openShortcuts}
+        onClick={onShortcuts}
       />
       <ActionSearch open={searching} onOpenChange={setSearching} actions={actions} more={more} />
     </>

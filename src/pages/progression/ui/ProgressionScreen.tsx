@@ -1,4 +1,4 @@
-import { SettingsGear } from '@piano/ui'
+import { SettingsGear, FavouriteButton } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Trash2 } from 'lucide-react'
@@ -10,7 +10,7 @@ import {
   type Progression,
   type ProgressionEditing,
 } from '@/entities/progression-library'
-import { FavouriteButton, usePracticeFavourites } from '@/features/manage-items'
+import { usePracticeFavourites } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -127,7 +127,14 @@ export function ProgressionScreen({
         onChange={onChange}
         typed={shown.kind === 'line' || editing !== undefined}
         name={title}
-        favourite={listed ? <FavouriteButton favourites={favourites} id={listed.id} /> : undefined}
+        favourite={
+          listed ? (
+            <FavouriteButton
+              pressed={favourites.list.includes(listed.id)}
+              onToggle={() => favourites.toggle(listed.id)}
+            />
+          ) : undefined
+        }
         about={about}
       />
       {open === 'keep' ? (

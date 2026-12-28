@@ -1,3 +1,4 @@
+import { openingOf } from '@/features/edit-score'
 import { ScaleIcon } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Ellipsis, KeyboardMusic, Trash2 } from 'lucide-react'
@@ -11,7 +12,7 @@ import {
   type JourneyStep,
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
-import { PublishWord, useAddLesson, useJourneyDraft, DraftGate } from '@/features/edit-score'
+import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
@@ -24,6 +25,7 @@ import {
   RowGroups,
   type RowOrder,
   DocText,
+  OpeningState,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { rowKey, withOrder } from '../model/journey-order'
@@ -261,7 +263,7 @@ export function LevelEditor({
       )}
       <div className="page-column mt-4 flex min-w-0 flex-col gap-6">
         {load.state !== 'ready' ? (
-          <DraftGate load={load} reopen={draft.reopen} />
+          <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
         ) : (
           <Fragment key={`${draft.opened}-${locale}`}>
             <LevelDocument

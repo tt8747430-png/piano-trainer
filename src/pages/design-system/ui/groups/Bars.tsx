@@ -10,9 +10,11 @@ import {
   RoundButton,
   SelectAct,
   SelectDock,
+  RailActions,
 } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
+const nothing = () => undefined
 const OPEN: string | null = 'settings'
 
 export function Bars() {
@@ -50,6 +52,15 @@ export function Bars() {
             </div>
           )}
         </Live>
+      </Specimen>
+      <Specimen name="RailActions">
+        <Show>
+          <RailActions
+            actions={[{ id: 'download', label: t('words.download'), icon: Download, run: nothing }]}
+            slash={false}
+            onShortcuts={nothing}
+          />
+        </Show>
       </Specimen>
       <Specimen name="SelectDock">
         <Show wide>

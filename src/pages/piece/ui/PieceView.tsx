@@ -11,13 +11,13 @@ import {
   type Piece,
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
-import { FavouriteButton, useSongFavourites } from '@/features/manage-items'
+import { useSongFavourites } from '@/features/manage-items'
 import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow, unbroken } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { ButtonLink } from '@piano/ui'
+import { ButtonLink, FavouriteButton } from '@piano/ui'
 import { PieceFirstPage } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
@@ -56,7 +56,11 @@ export function PieceView({ piece }: { piece: Piece }) {
           <>
             <LearnedButton step={step} bar worded />
             {piece.kind === 'study' ? null : (
-              <FavouriteButton favourites={favourites} id={piece.id} round />
+              <FavouriteButton
+                pressed={favourites.list.includes(piece.id)}
+                onToggle={() => favourites.toggle(piece.id)}
+                round
+              />
             )}
           </>
         }

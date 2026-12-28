@@ -13,6 +13,8 @@ import {
   WideLink,
   NameHeart,
   SortButton,
+  FavouriteButton,
+  LearnedToggle,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Live, Show, Specimen } from '../Specimen'
@@ -127,6 +129,16 @@ export function Buttons() {
           {(loved, set) => (
             <NameHeart label={t('words.favourite')} pressed={loved} onToggle={() => set(!loved)} />
           )}
+        </Live>
+      </Specimen>
+      <Specimen name="FavouriteButton">
+        <Live start={true}>
+          {(loved, set) => <FavouriteButton pressed={loved} onToggle={() => set(!loved)} />}
+        </Live>
+      </Specimen>
+      <Specimen name="LearnedToggle">
+        <Live start={false}>
+          {(learned, set) => <LearnedToggle learned={learned} onToggle={() => set(!learned)} />}
         </Live>
       </Specimen>
       <Specimen name="SortButton">

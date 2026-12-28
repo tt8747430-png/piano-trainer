@@ -1,13 +1,14 @@
+import { openingOf } from '@/features/edit-score'
 import { Link } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
-import { PublishWord, useCourseOrderDraft, NewCourseSheet, DraftGate } from '@/features/edit-score'
+import { PublishWord, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
-import { PAINT, RowGroups, type RowOrder } from '@piano/ui'
+import { PAINT, RowGroups, type RowOrder, OpeningState } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 export interface AboutEditing {
@@ -143,7 +144,7 @@ export function ShelfEditor({
       )}
       <div className="page-column mt-4 flex min-w-0 flex-col gap-2">
         {load.state !== 'ready' ? (
-          <DraftGate load={load} reopen={draft.reopen} />
+          <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
         ) : (
           <Fragment key={draft.opened}>
             <ShelvesDocument

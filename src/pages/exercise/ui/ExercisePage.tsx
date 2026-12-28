@@ -1,10 +1,6 @@
 import { useElementSize, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { useHandsOptions, KeyPicker } from '@piano/ui/music'
-import {
-  FavouriteButton,
-  useMarkPracticeUsed,
-  usePracticeFavourites,
-} from '@/features/manage-items'
+import { useMarkPracticeUsed, usePracticeFavourites } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'
@@ -40,6 +36,7 @@ import {
   FloatingPieces,
   FloatingPlayLink,
   ScreenHeader,
+  FavouriteButton,
 } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
@@ -136,7 +133,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
-              <FavouriteButton favourites={favourites} id={exercise.id} />
+              <FavouriteButton
+                pressed={favourites.list.includes(exercise.id)}
+                onToggle={() => favourites.toggle(exercise.id)}
+              />
             </div>
             {source ? (
               <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">{source}</p>

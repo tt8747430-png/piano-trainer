@@ -12,7 +12,7 @@ import {
   useShortcuts,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
-import { KeysIcon, ToolKey, Toolbar } from '@piano/ui'
+import { KeysIcon, ToolKey, Toolbar, ToolSeparator } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { NoteInputKeys } from '@/widgets/score-panels'
-import { ACTION_BUTTON, EditActions, Sep } from '@/features/edit-score'
+import { ACTION_BUTTON, EditActions } from '@/features/edit-score'
 
 export function EditorToolbar({
   zoom,
@@ -83,7 +83,7 @@ export function EditorToolbar({
       <EditActions />
       {zoom ? (
         <>
-          <Sep />
+          <ToolSeparator />
           <ZoomKeys zoom={zoom} />
         </>
       ) : null}
@@ -98,7 +98,7 @@ export function EditorToolbar({
           {full.on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
         </ToolKey>
       ) : null}
-      <Sep />
+      <ToolSeparator />
       <ToolKey
         label={t('common:pianoKeys')}
         tip={t('common:pianoKeys')}
@@ -109,7 +109,7 @@ export function EditorToolbar({
       >
         <KeysIcon aria-hidden />
       </ToolKey>
-      <Sep />
+      <ToolSeparator />
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
       {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
     </Toolbar>

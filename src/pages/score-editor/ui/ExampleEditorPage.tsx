@@ -1,13 +1,14 @@
+import { openingOf } from '@/features/edit-score'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { useParams, useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
-import { useLessonDraft, DraftGate, exampleTarget } from '@/features/edit-score'
+import { useLessonDraft, exampleTarget } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, NotOpen } from '@piano/ui'
+import { say, NotOpen, OpeningState } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   exampleBlock,
@@ -56,7 +57,7 @@ function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; a
   if (load.state !== 'ready')
     return (
       <EditorGate>
-        <DraftGate load={load} reopen={draft.reopen} />
+        <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
       </EditorGate>
     )
   const block = notesBlocks(load.value)[at]

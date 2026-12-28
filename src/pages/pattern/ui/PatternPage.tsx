@@ -17,12 +17,7 @@ import {
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { ScreenKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
 import { PianoButton, EntryRow } from '@/widgets/collection'
-import {
-  FavouriteButton,
-  toggleHidden,
-  useMarkPracticeUsed,
-  usePatternFavourites,
-} from '@/features/manage-items'
+import { toggleHidden, useMarkPracticeUsed, usePatternFavourites } from '@/features/manage-items'
 import { Button } from '@piano/ui/primitives/button'
 import { localText } from '@/shared/i18n'
 import {
@@ -37,6 +32,7 @@ import {
   BackButton,
   NotFound,
   ScreenHeader,
+  FavouriteButton,
 } from '@piano/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
@@ -169,7 +165,10 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-0.5">
               <h2 className="subject-title">{name}</h2>
-              <FavouriteButton favourites={favourites} id={pattern.id} />
+              <FavouriteButton
+                pressed={favourites.list.includes(pattern.id)}
+                onToggle={() => favourites.toggle(pattern.id)}
+              />
             </div>
             <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">
               {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}

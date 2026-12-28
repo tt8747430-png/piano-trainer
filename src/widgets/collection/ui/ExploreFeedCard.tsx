@@ -6,11 +6,10 @@ import type { PublicEntry } from '@/shared/api/public-library'
 import { cn, useKeyName } from '@piano/ui/lib'
 import { unbroken } from '@/shared/lib'
 import { parseKey } from '@piano/music'
-import { Avatar } from '@piano/ui'
+import { Avatar, SavesCount } from '@piano/ui'
 import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
-import { SavesCount } from './SavesCount'
 
 const TYPE_BADGE = {
   original: 'bg-paint-sky text-on-paint-sky',
@@ -33,7 +32,9 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   ]
     .filter(Boolean)
     .join(' · ')
-  const saves = <SavesCount count={entry.saves} />
+  const saves = (
+    <SavesCount count={entry.saves} label={t('explore.saves', { count: entry.saves })} />
+  )
   const more = (
     <>
       <button

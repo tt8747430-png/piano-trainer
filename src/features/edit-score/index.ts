@@ -150,7 +150,7 @@ export { saveMusic, type MusicTarget } from './save-music'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
-export { type ContentDraft, type Unreadable } from './model/use-content-draft'
+export { openingOf, type ContentDraft, type Unreadable } from './model/use-content-draft'
 export { useAddLesson } from './model/use-add-lesson'
 export { useCourseDraft } from './model/use-course-draft'
 export { useCourseOrderDraft } from './model/use-course-order-draft'
@@ -188,7 +188,6 @@ export {
   TRILL_CODES,
 } from './model/mark-codes'
 export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
-export { DraftGate } from './ui/DraftGate'
 export { NewCourseSheet } from './ui/NewCourseSheet'
 export { VOICE_PAIRS, type VoicePair } from './model/voices'
 export { chosenVelocity } from './model/velocity'
@@ -270,7 +269,7 @@ export {
   useCommentShortcuts,
   useMovementKey,
 } from './model/use-comments'
-export { ACTION_BUTTON, PHONE_ACTION, UndoKeys, EditActions, Sep } from './ui/EditActions'
+export { ACTION_BUTTON, PHONE_ACTION, UndoKeys, EditActions } from './ui/EditActions'
 export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
 export {
   isPaletteCategory,

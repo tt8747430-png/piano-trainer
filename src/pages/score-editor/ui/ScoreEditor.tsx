@@ -35,7 +35,7 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import { AREA_HOOK, ResizeGrip, Sheet, SheetContent, Toolbar } from '@piano/ui'
+import { AREA_HOOK, ResizeGrip, Sheet, SheetContent, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolKey } from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
@@ -50,7 +50,6 @@ import {
   EditActions,
   ACTION_BUTTON,
   PHONE_ACTION,
-  Sep,
   DOCKED_FIELD_HOOK,
 } from '@/features/edit-score'
 import {
@@ -294,7 +293,7 @@ function EditorScreen({
                   className="-mx-gutter flex h-12 items-center gap-1 bg-card px-3 line-t"
                 >
                   <GridMenu />
-                  <Sep />
+                  <ToolSeparator />
                   <div className="min-w-0 px-1">{idle ? <CaretLine shown /> : null}</div>
                   <ToolKey
                     label={t('editor:properties.label')}
@@ -315,10 +314,10 @@ function EditorScreen({
                   {idle ? (
                     <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                   ) : null}
-                  <Sep />
+                  <ToolSeparator />
                   <PointerTools hand={hand} onHand={setHand} />
                   <SheetLayoutTools written />
-                  <Sep />
+                  <ToolSeparator />
                   {zoom ? <ZoomKeys zoom={zoom} /> : null}
                 </Toolbar>
               </div>

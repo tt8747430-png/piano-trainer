@@ -1,15 +1,10 @@
+import { openingOf } from '@/features/edit-score'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, type Locale } from '@piano/ui/lib'
-import {
-  DraftActions,
-  DraftStatus,
-  PublishWord,
-  type ContentDraft,
-  DraftGate,
-} from '@/features/edit-score'
+import { DraftActions, DraftStatus, PublishWord, type ContentDraft } from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, NotOpen, ScreenHeader, type EditAction } from '@piano/ui'
+import { ButtonLink, NotOpen, ScreenHeader, type EditAction, OpeningState } from '@piano/ui'
 import { languageActions } from './LanguageChoice'
 
 export function DraftScreen<T>({
@@ -55,9 +50,9 @@ export function DraftScreen<T>({
       <ButtonLink render={backTo.link}>{backTo.label}</ButtonLink>
     </NotOpen>
   ) : load.state === 'ready' ? null : (
-    <DraftGate
-      load={load}
-      reopen={draft.reopen}
+    <OpeningState
+      state={openingOf(load)}
+      onRetry={draft.reopen}
       back={<ButtonLink render={backTo.link}>{backTo.label}</ButtonLink>}
     />
   )

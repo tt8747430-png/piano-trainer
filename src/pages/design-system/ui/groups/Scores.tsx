@@ -20,6 +20,7 @@ import {
   SongPreviewSkeleton,
   StaffAndPlay,
   StaffLines,
+  RunRecord,
 } from '@piano/ui/music'
 import { Playhead, ScoreMark, ScoreView, type ScoreLayout } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
@@ -207,6 +208,14 @@ export function Scores() {
       <Specimen name="RunHero">
         <Show wide>
           <RunHero accuracy={94} title={t('words.song')} />
+        </Show>
+      </Specimen>
+      <Specimen name="RunRecord">
+        <Show title={t('shows.newBest')} wide>
+          <RunRecord accuracy={94} best={88} attempt={3} />
+        </Show>
+        <Show title={t('shows.belowBest')} wide>
+          <RunRecord accuracy={80} best={88} attempt={4} />
         </Show>
       </Specimen>
       <Specimen name="CoverTile">

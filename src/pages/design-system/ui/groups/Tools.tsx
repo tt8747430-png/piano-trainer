@@ -1,6 +1,6 @@
 import { Link2, Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { DragHandle, ResizeGrip, Toolbar, ToolButton, ToolKey } from '@piano/ui'
+import { DragHandle, ResizeGrip, Toolbar, ToolButton, ToolKey, ToolSeparator } from '@piano/ui'
 import { Toggle } from '@piano/ui/primitives/toggle'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -21,6 +21,15 @@ export function Tools() {
             </Toolbar>
           )}
         </Live>
+      </Specimen>
+      <Specimen name="ToolSeparator">
+        <Show>
+          <div className="flex items-center">
+            <Repeat aria-hidden className="size-5" />
+            <ToolSeparator />
+            <Link2 aria-hidden className="size-5" />
+          </div>
+        </Show>
       </Specimen>
       <Specimen name="ToolKey">
         <Live start={false}>

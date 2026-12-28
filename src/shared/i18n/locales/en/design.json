@@ -322,7 +322,15 @@
     "SettingsList": "The pages of Settings, with a search.",
     "WaitLine": "Says which notes the Player is waiting for.",
     "TapPad": "Tap the rhythm here.",
-    "TimeLeft": "The time left in a timed exercise."
+    "TimeLeft": "The time left in a timed exercise.",
+    "FavouriteButton": "The heart that keeps a song or exercise in Favourites, beside its name or as a round button.",
+    "LearnedToggle": "Marks a step as learned, in a page or on its bar.",
+    "SavesCount": "How many people have saved a shared song or playlist.",
+    "ToolSeparator": "A thin line between groups of tools.",
+    "OpeningState": "What a page shows while its draft opens, or when it can’t be opened.",
+    "RailActions": "Search and shortcuts, at the foot of the side rail.",
+    "RunRecord": "How a run compares with the personal best.",
+    "HistoryPill": "When the song was last saved; opens its earlier versions."
   },
   "hands": {
     "both": "Both hands",
@@ -401,7 +409,8 @@
     "treble": "Treble clef",
     "bass": "Bass clef",
     "bagatelle": "Bagatelle in A minor",
-    "pan": "Pan"
+    "pan": "Pan",
+    "saves": "24 saves"
   },
   "foundations": "Foundations",
   "light": "Light theme",
@@ -447,7 +456,9 @@
     "variants": "Variants",
     "sizes": "Sizes",
     "icon": "With an icon",
-    "disabled": "Disabled"
+    "disabled": "Disabled",
+    "newBest": "New best",
+    "belowBest": "Below the best"
   },
   "paletteNote": "Select a colour to copy it.",
   "rolesNote": "What each colour is for, by day and by night. Use a role in a screen, never a palette colour.",

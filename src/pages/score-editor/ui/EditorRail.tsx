@@ -1,4 +1,5 @@
-import { PanelGroup } from '@piano/ui'
+import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { PanelGroup, RailActions } from '@piano/ui'
 import { ViewIcon } from '@piano/ui/music'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
@@ -21,7 +22,6 @@ import { recordedMovement } from '@/entities/recording'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
-import { RailActions } from '@/features/shortcuts-help'
 import {
   useSectionKeys,
   useEditorStaves,
@@ -111,6 +111,7 @@ export function EditorRail({
   onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
+  const openShortcuts = useOpenShortcuts()
   const { actions, takes } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
@@ -170,7 +171,7 @@ export function EditorRail({
       <Rail
         label={t('common:panels')}
         value={panel === 'none' ? null : panel}
-        foot={<RailActions actions={acts} slash={false} />}
+        foot={<RailActions onShortcuts={openShortcuts} actions={acts} slash={false} />}
         panel={
           <RailPanelWindow value={win}>
             <RailPanelWidth value={width}>

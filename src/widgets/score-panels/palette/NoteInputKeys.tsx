@@ -1,6 +1,6 @@
+import { ToolSeparator } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { Sep } from '@/features/edit-score'
 import { GridMenu } from './GridMenu'
 import {
   AccidentalKeys,
@@ -32,11 +32,11 @@ export function NoteInputKeys({ form }: { form: 'toolbar' | 'bar' }) {
           <DotKey />
           <TieKey />
           <TupletKey num={3} />
-          <Sep />
+          <ToolSeparator />
           <VoiceKey />
           <AccidentalKeys />
           <RespellKey />
-          <Sep />
+          <ToolSeparator />
           <GridMenu />
         </div>
       </PaletteTipSide>

@@ -25,6 +25,7 @@ import {
   KindTile,
   LearnedBadge,
   LineIcon,
+  SavesCount,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
@@ -165,6 +166,11 @@ export function Feedback() {
       <Specimen name="LearnedBadge">
         <Show>
           <LearnedBadge label={t('words.learned')} />
+        </Show>
+      </Specimen>
+      <Specimen name="SavesCount">
+        <Show>
+          <SavesCount count={24} label={t('words.saves')} />
         </Show>
       </Specimen>
       <Specimen name="KindTile">

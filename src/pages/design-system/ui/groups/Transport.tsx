@@ -13,6 +13,7 @@ import {
   PlayGlyph,
   TempoSteps,
   VolumeSlider,
+  HistoryPill,
 } from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -57,6 +58,13 @@ export function Transport() {
             </div>
           )}
         </Live>
+      </Specimen>
+      <Specimen name="HistoryPill">
+        <Show wide>
+          <div className="flex justify-end bg-band p-3">
+            <HistoryPill when="14:32" onOpen={nothing} />
+          </div>
+        </Show>
       </Specimen>
       <Specimen name="PhoneBand">
         <Show wide>

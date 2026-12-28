@@ -14,7 +14,7 @@ import { LEFT_OUT_FILTERS, MARK_FILTERS, SELECT_FILTERS } from '../model/state'
 import { type CommandId } from '../model/commands'
 import { cn } from '@piano/ui/lib'
 import { tipWithKeys, useShortcutsPlatform } from '@piano/ui/lib'
-import { ActionMenu, ToolKey, Toolbar } from '@piano/ui'
+import { ActionMenu, ToolKey, Toolbar, ToolSeparator } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useScoreEditorContext } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
@@ -23,10 +23,6 @@ export const ACTION_BUTTON =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-5.5'
 
 export const PHONE_ACTION = 'h-11 w-11 min-w-6 shrink text-muted-foreground'
-
-export function Sep() {
-  return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
-}
 
 function ActKey({
   command,
@@ -157,7 +153,7 @@ export function EditActions({
     <>
       {groups.map((group, index) => (
         <Fragment key={index}>
-          {index > 0 ? <Sep /> : null}
+          {index > 0 ? <ToolSeparator /> : null}
           {group}
         </Fragment>
       ))}

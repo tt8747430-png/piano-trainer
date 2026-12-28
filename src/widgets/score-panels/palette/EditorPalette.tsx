@@ -32,7 +32,7 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { ControlsPanel, KeysWait, Toolbar } from '@piano/ui'
+import { ControlsPanel, KeysWait, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -457,7 +457,7 @@ function NoteInputRow({
       <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
         <NoteInputKeys form="bar" />
       </div>
-      <span aria-hidden className="mx-1 h-7 w-px shrink-0 bg-border" />
+      <ToolSeparator className="h-7" />
       <button
         type="button"
         aria-label={label}
