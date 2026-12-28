@@ -17,7 +17,6 @@ import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
-import { InfoTip } from './InfoTip'
 import { justPressed, type Anchor } from './pressed-anchor'
 import { Button } from './Button'
 import {
@@ -134,8 +133,6 @@ interface SheetFace {
   title: string
   heading?: ReactNode
   description?: ReactNode
-  info?: ReactNode
-  status?: ReactNode
   back?: ReactNode
   footer?: ReactNode
   size?: 'fit' | 'tall'
@@ -298,8 +295,6 @@ export function SheetContent({
   title,
   description,
   heading,
-  info,
-  status,
   back,
   children,
   footer,
@@ -349,13 +344,9 @@ export function SheetContent({
         <div className="flex min-w-0 items-center gap-2">
           {back}
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-              <h2 className="text-lg/tight font-semibold tracking-title text-balance break-words">
-                {heading ?? title}
-              </h2>
-              {info ? <InfoTip name={title}>{info}</InfoTip> : null}
-              {status}
-            </div>
+            <h2 className="text-lg/tight font-semibold tracking-title text-balance break-words">
+              {heading ?? title}
+            </h2>
             {description ? (
               <div className="text-sm leading-snug text-pretty break-words text-muted-foreground">
                 {description}
@@ -408,23 +399,14 @@ export function SheetContent({
             beside ? 'items-start' : 'pt-3 large-text:pt-2',
           )}
         >
-          <div
+          <DrawerTitle
             className={cn(
-              'flex min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-1',
-              beside && 'justify-start',
+              'text-lg/tight text-balance wrap-anywhere hyphens-long-words large-text:text-[7vw]',
+              beside && 'text-xl/tight',
             )}
           >
-            <DrawerTitle
-              className={cn(
-                'text-lg/tight text-balance wrap-anywhere hyphens-long-words large-text:text-[7vw]',
-                beside && 'text-xl/tight',
-              )}
-            >
-              {heading ?? title}
-            </DrawerTitle>
-            {info ? <InfoTip name={title}>{info}</InfoTip> : null}
-            {status}
-          </div>
+            {heading ?? title}
+          </DrawerTitle>
           {description ? (
             <DrawerDescription className="text-sm leading-snug text-pretty break-words text-muted-foreground">
               {description}

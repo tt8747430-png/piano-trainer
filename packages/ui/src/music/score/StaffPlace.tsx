@@ -1,25 +1,17 @@
-import type { Ref } from 'react'
 import { staffTops } from './size'
 
 export function StaffPlace({
-  place,
   height,
   scale,
   count,
 }: {
-  place?: Ref<HTMLDivElement>
   height: number
   scale: number
   count: number
 }) {
   const tops = staffTops(count)
   return (
-    <div
-      ref={place}
-      style={{ height: height * scale }}
-      className="relative text-border"
-      aria-hidden
-    >
+    <div style={{ height: height * scale }} className="relative text-border" aria-hidden>
       <svg className="absolute inset-0 size-full" preserveAspectRatio="none">
         {tops.flatMap((top) =>
           [0, 10, 20, 30, 40].map((line) => (

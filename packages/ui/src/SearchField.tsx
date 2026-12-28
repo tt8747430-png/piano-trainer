@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { useShortcuts } from './lib/shortcuts'
@@ -22,7 +22,6 @@ export function SearchField({
   label,
   screen,
   hint,
-  end,
   autoFocus = false,
   onEnter,
   surface = 'page',
@@ -32,7 +31,6 @@ export function SearchField({
   label: string
   screen?: string | undefined
   hint?: string
-  end?: ReactNode
   autoFocus?: boolean
   onEnter?: () => void
   surface?: keyof typeof SURFACES
@@ -89,14 +87,6 @@ export function SearchField({
           >
             <X aria-hidden />
           </InputGroupButton>
-        </InputGroupAddon>
-      ) : null}
-      {end ? (
-        <InputGroupAddon
-          align="inline-end"
-          className="h-full self-stretch py-0 pr-0 has-[>button]:mr-0"
-        >
-          {end}
         </InputGroupAddon>
       ) : null}
     </InputGroup>

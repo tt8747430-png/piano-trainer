@@ -8,7 +8,6 @@ export { doneTick, stepTick } from './haptics'
 export { LayerFloor } from './safe-area'
 export { useDragSensors } from './use-drag-sensors'
 export { useHeldWhile } from './use-held-while'
-export { useListboxKeys } from './use-listbox-keys'
 export {
   DARK_SCHEME,
   LANDSCAPE_PHONE,
@@ -43,9 +42,8 @@ export {
   type ChordRange,
   type NamedKeys,
   type SongRange,
-  type Swipe,
 } from './keyboard-choices'
-export { keyAt, spanOf } from './keyboard-layout'
+export { spanOf } from './keyboard-layout'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { keepInSight, scrollerOf } from './keep-in-sight'
 export { useElementSize } from './use-element-size'

@@ -2,23 +2,15 @@ import { TriangleAlert, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
-import { cn } from './lib/cn'
-
-const TONES = {
-  destructive: 'border-destructive-text/25 bg-destructive-soft text-destructive-text',
-  warning: 'border-tint-orange-text/25 bg-tint-orange text-tint-orange-text',
-} as const
 
 export function Notice({
   line,
   detail,
-  tone = 'destructive',
   onClose,
   children,
 }: {
   line: string
   detail?: string
-  tone?: keyof typeof TONES
   onClose: () => void
   children?: ReactNode
 }) {
@@ -26,10 +18,7 @@ export function Notice({
   return (
     <div
       role="alert"
-      className={cn(
-        'pointer-events-auto grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 rounded-card border py-1 ps-4 pe-1',
-        TONES[tone],
-      )}
+      className="pointer-events-auto grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 rounded-card border py-1 ps-4 pe-1 border-destructive-text/25 bg-destructive-soft text-destructive-text"
     >
       <TriangleAlert aria-hidden className="mt-3 size-5" />
       <div className="flex flex-col gap-1 py-3">

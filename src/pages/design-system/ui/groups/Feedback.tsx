@@ -36,7 +36,6 @@ export function Feedback() {
               <Notice
                 line={t('words.offline')}
                 detail={t('words.offlineDetail')}
-                tone="warning"
                 onClose={() => set(false)}
               />
             ) : (

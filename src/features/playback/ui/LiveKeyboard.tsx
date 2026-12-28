@@ -21,14 +21,7 @@ export function LiveKeyboard({
   ...keyboard
 }: Omit<
   ComponentProps<typeof PianoKeyboard>,
-  | 'down'
-  | 'keySize'
-  | 'swipe'
-  | 'namedKeys'
-  | 'markNotes'
-  | 'letters'
-  | 'height'
-  | keyof LiveKeysOptions
+  'down' | 'namedKeys' | 'letters' | 'height' | keyof LiveKeysOptions
 > &
   LiveKeysOptions & {
     height?: number | undefined

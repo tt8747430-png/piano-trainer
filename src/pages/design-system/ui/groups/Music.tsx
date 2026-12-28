@@ -104,10 +104,14 @@ export function Music() {
       </Specimen>
       <Specimen name="WeekKeys">
         <Show title={t('shows.weekPlayed')}>
-          <WeekKeys days={weekOf(WEEK)} className="w-80" />
+          <div className="w-80">
+            <WeekKeys days={weekOf(WEEK)} />
+          </div>
         </Show>
         <Show title={t('shows.weekEmpty')}>
-          <WeekKeys days={weekOf(WEEK.map(() => 0))} className="w-80" />
+          <div className="w-80">
+            <WeekKeys days={weekOf(WEEK.map(() => 0))} />
+          </div>
         </Show>
       </Specimen>
       <Specimen name="ChordDiagram">

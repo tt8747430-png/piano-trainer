@@ -38,7 +38,6 @@ export interface KeyText {
   readonly shift?: number
   readonly spell?: NoteSpeller
   readonly letters?: ReadonlyMap<Midi, string> | undefined
-  readonly markNotes: boolean
 }
 
 export type KeyFill = 'white' | 'black' | 'lit' | 'selected' | 'wrong' | KeyTone
@@ -97,7 +96,7 @@ function labelOf(
       kind: 'mark',
       text: typeof mark.label === 'string' ? mark.label : spell(mark.label),
       ...(mark.caption ? { caption: mark.caption } : {}),
-      ...(mark.note && text.markNotes ? { note: spell(mark.note) } : {}),
+      ...(mark.note ? { note: spell(mark.note) } : {}),
       ...(mark.ghost ? { ghost: true as const } : {}),
     }
   }

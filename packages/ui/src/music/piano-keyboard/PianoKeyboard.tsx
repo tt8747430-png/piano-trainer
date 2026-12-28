@@ -11,7 +11,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { elementIn, elementsIn } from '../../lib/elements'
-import type { KeySize, NamedKeys, Swipe } from '../../lib/keyboard-choices'
+import type { NamedKeys } from '../../lib/keyboard-choices'
 import { PIANO_LAYOUT, spanOf } from '../../lib/keyboard-layout'
 import { useListFormat } from '../../lib/format-list'
 import { useNoteSpelling } from '../../lib/note-spelling'
@@ -29,19 +29,10 @@ const WHITES_IN_VIEW = 36
 const FIT_LENGTH = { least: 112, most: 132, perWhite: 3.6 } as const
 const NARROWEST_SHOWN_PX = 16
 const MAX_WHITE_PX = 52
-const LARGE_WHITE_PX = 56
-const KEY_LENGTH = 4.4
-const MIN_KEYS_PX = 56
 const MOST_KEYS = 'var(--keys-most)'
-const keysLength = (length: string, most: string) =>
-  `clamp(min(${MIN_KEYS_PX}px, ${most}), ${length}, ${most})`
 
-const WHITE_WIDTH: Readonly<Record<KeySize, (whitesInRange: number) => string>> = {
-  fit: (whites) =>
-    `clamp(${MIN_WHITE_PX}px, max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whites}), ${MAX_WHITE_PX}px)`,
-  large: () => `${LARGE_WHITE_PX}px`,
-  piano: () => `calc(100cqw / ${PIANO_LAYOUT.whites})`,
-}
+const whiteWidth = (whitesInRange: number) =>
+  `clamp(${MIN_WHITE_PX}px, max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
 
 const fitWidth = (whitesInRange: number, whitesAsked: number, narrowest: number) =>
   `clamp(max(${narrowest}px, min(${MIN_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
@@ -57,10 +48,7 @@ export function PianoKeyboard({
   range,
   inView,
   fitInView = false,
-  keySize = 'fit',
-  swipe = 'scroll',
   namedKeys = 'c',
-  markNotes = true,
   letters,
   height,
   keyPlays,
@@ -71,10 +59,7 @@ export function PianoKeyboard({
   range: KeyRange
   inView?: KeyRange | undefined
   fitInView?: boolean | 'shown'
-  keySize?: KeySize
-  swipe?: Swipe
   namedKeys?: NamedKeys
-  markNotes?: boolean
   letters?: ReadonlyMap<Midi, string> | undefined
   height?: number | undefined
   keyPlays?: ((key: Midi) => readonly Midi[]) | undefined
@@ -86,7 +71,6 @@ export function PianoKeyboard({
   const spell = useNoteSpelling()
   const place = useId()
   const scroller = useRef<HTMLDivElement>(null)
-  const keys = useRef<HTMLDivElement>(null)
   const names = useKeyNames()
   const list = useListFormat()
   const words = useMemo<KeyStateWords>(
@@ -119,7 +103,7 @@ export function PianoKeyboard({
   })
   const press = useCallback((key: Midi) => latestPress.current(key), [])
   const letGo = useCallback((key: Midi) => latestRelease.current?.(key), [])
-  const pointers = useKeyPointers({ swipe, keys, scroller, onPress: press, onRelease: letGo })
+  const pointers = useKeyPointers({ scroller, onPress: press, onRelease: letGo })
   const { pointerDown } = pointers
   const onPointerPress = useCallback(
     (at: Midi, event: PointerEvent<HTMLElement>) => {
@@ -136,10 +120,10 @@ export function PianoKeyboard({
   }, [states.down, pointers.pressed, keyPlays])
   const asked = useWidestAsked(fitInView ? inView : undefined, range)
   const white =
-    keySize === 'fit' && asked > 0
+    asked > 0
       ? fitWidth(span.whites, asked, fitInView === 'shown' ? NARROWEST_SHOWN_PX : MIN_WHITE_PX)
-      : WHITE_WIDTH[keySize](span.whites)
-  useKeyboardScroll(scroller, PIANO_LAYOUT.keys, span, inView, keySize, white)
+      : whiteWidth(span.whites)
+  useKeyboardScroll(scroller, PIANO_LAYOUT.keys, span, inView, white)
 
   const { marks, lit, selected, outlined, wrong } = states
   const { click } = pointers
@@ -149,7 +133,7 @@ export function PianoKeyboard({
         const look = keyLook(
           key.midi,
           { marks, lit, selected, outlined, wrong, down },
-          { namedKeys, letters, markNotes, shift, spell },
+          { namedKeys, letters, shift, spell },
         )
         return (
           <Key
@@ -163,7 +147,6 @@ export function PianoKeyboard({
             onPointerPress={onPointerPress}
             onClickPress={click}
             onFocusKey={setTabStop}
-            slim={keySize === 'piano'}
           />
         )
       }),
@@ -176,7 +159,6 @@ export function PianoKeyboard({
       down,
       namedKeys,
       letters,
-      markNotes,
       shift,
       spell,
       names,
@@ -184,7 +166,6 @@ export function PianoKeyboard({
       tabStop,
       onPointerPress,
       click,
-      keySize,
     ],
   )
 
@@ -217,7 +198,6 @@ export function PianoKeyboard({
       className="@container flex overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-3"
     >
       <div
-        ref={keys}
         role="group"
         {...OWN_TIP_HOOK.on('')}
         aria-label={t('keyboard')}
@@ -230,9 +210,7 @@ export function PianoKeyboard({
           height:
             height !== undefined
               ? `${height}px`
-              : keySize === 'fit'
-                ? `clamp(min(${FIT_LENGTH.least}px, ${MOST_KEYS}), calc(${white} * ${FIT_LENGTH.perWhite}), min(${FIT_LENGTH.most}px, ${MOST_KEYS}))`
-                : keysLength(`calc(${white} * ${KEY_LENGTH})`, MOST_KEYS),
+              : `clamp(min(${FIT_LENGTH.least}px, ${MOST_KEYS}), calc(${white} * ${FIT_LENGTH.perWhite}), min(${FIT_LENGTH.most}px, ${MOST_KEYS}))`,
         }}
       >
         {keyButtons}

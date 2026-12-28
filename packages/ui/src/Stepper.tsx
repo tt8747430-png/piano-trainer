@@ -35,7 +35,6 @@ interface StepperProps {
   typed?: boolean
   look?: keyof typeof LOOKS
   wide?: boolean
-  disabled?: boolean
   onChange: (value: number) => void
   decrease?: string
   increase?: string
@@ -60,7 +59,6 @@ function ShownNumber({
   format = String,
   look = 'joined',
   wide = false,
-  disabled = false,
   onChange,
   less,
   more,
@@ -74,7 +72,7 @@ function ShownNumber({
         type="button"
         aria-label={name}
         title={name}
-        disabled={disabled || (by < 0 ? value <= min : value >= max)}
+        disabled={by < 0 ? value <= min : value >= max}
         onClick={() => onChange(Math.min(max, Math.max(min, value + by * step)))}
         className={parts.button}
       >
@@ -109,7 +107,6 @@ function TypedNumber({
   format,
   look = 'joined',
   wide = false,
-  disabled = false,
   onChange,
   less,
   more,
@@ -135,7 +132,6 @@ function TypedNumber({
       max={max}
       step={step}
       largeStep={10}
-      disabled={disabled}
       onValueChange={(next, details) =>
         WAITS_FOR_ENTER_OR_BLUR.has(details.reason) ? setShown(next) : keep(next)
       }

@@ -12,14 +12,11 @@ export interface WeekKey {
 
 const BLACK_KEYS_AFTER = [1, 2, 4, 5, 6]
 
-export function WeekKeys({ days, className }: { days: readonly WeekKey[]; className?: string }) {
+export function WeekKeys({ days }: { days: readonly WeekKey[] }) {
   return (
     <div
       data-slot="week-keys"
-      className={cn(
-        'overflow-hidden rounded-control border border-ink bg-ink text-ink tabular-nums',
-        className,
-      )}
+      className="overflow-hidden rounded-control border border-ink bg-ink text-ink tabular-nums"
     >
       <div aria-hidden className="key-felt" />
       <div className="relative">

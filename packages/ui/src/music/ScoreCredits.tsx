@@ -66,11 +66,9 @@ function Subtitles({
 
 function CreditsInOneLine({
   credits,
-  className,
   edit,
 }: {
   credits: ScoreCreditLines
-  className?: string | undefined
   edit?: CreditEdit | undefined
 }) {
   const all = useCreditLinePartsOf()(credits)
@@ -80,7 +78,7 @@ function CreditsInOneLine({
     <div
       data-slot="score-credits"
       style={{ ...text, ...shift, paddingTop: CREDITS_GAP }}
-      className={cn('flex flex-col gap-1', className)}
+      className="flex flex-col gap-1"
     >
       <Subtitles credits={credits} edit={edit} />
       {all.length > 0 ? (
@@ -127,13 +125,11 @@ interface EmptyCredits {
 function CreditsOnBothSides({
   credits,
   phone,
-  className,
   edit,
   empty,
 }: {
   credits: ScoreCreditLines
   phone: boolean
-  className?: string | undefined
   edit?: CreditEdit | undefined
   empty?: EmptyCredits | undefined
 }) {
@@ -142,11 +138,7 @@ function CreditsOnBothSides({
   const shift = useHeadMove(CREDITS_REF)
   const printed = words.length + music.length > 0 || arranger !== null
   return (
-    <div
-      data-slot="score-credits"
-      style={{ ...text, ...shift }}
-      className={cn('relative flex flex-col', className)}
-    >
+    <div data-slot="score-credits" style={{ ...text, ...shift }} className="relative flex flex-col">
       <div style={{ paddingTop: CREDITS_GAP }} className="empty:hidden">
         <Subtitles credits={credits} edit={edit} />
       </div>
@@ -211,17 +203,14 @@ type ScoreCreditsProps =
       credits: ScoreCreditLines | undefined
       edit?: CreditEdit | undefined
       empty?: EmptyCredits
-      className?: string
     }
   | { place: 'end'; text: string }
 
 export function ScoreCredits(props: ScoreCreditsProps) {
   if (props.place === 'end') return <EndText text={props.text} />
-  const { credits, place, edit, empty, className } = props
+  const { credits, place, edit, empty } = props
   if (place === 'lines')
-    return hasCredits(credits) ? (
-      <CreditsInOneLine credits={credits} edit={edit} className={className} />
-    ) : null
+    return hasCredits(credits) ? <CreditsInOneLine credits={credits} edit={edit} /> : null
   if (!hasCredits(credits) && !(edit && empty)) return null
   return (
     <CreditsOnBothSides
@@ -229,7 +218,6 @@ export function ScoreCredits(props: ScoreCreditsProps) {
       phone={place === 'phone'}
       edit={edit}
       empty={empty}
-      className={className}
     />
   )
 }

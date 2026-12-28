@@ -19,7 +19,6 @@ export function LessonRow({
   share,
   current = false,
   title,
-  said,
   detail,
 }: {
   render: ReactElement
@@ -29,16 +28,14 @@ export function LessonRow({
   share: number
   current?: boolean
   title: string
-  said?: string | undefined
   detail?: string | undefined
 }) {
-  const { t } = useTranslation(['learn', 'common'])
-  const named = said ? t('common:labelled', { label: said, value: title }) : title
+  const { t } = useTranslation('learn')
   const spoken = done
-    ? t('learnedSaid', { what: named })
+    ? t('learnedSaid', { what: title })
     : share > 0
-      ? t('readSaid', { what: named, percent: Math.round(share * 100) })
-      : named
+      ? t('readSaid', { what: title, percent: Math.round(share * 100) })
+      : title
   const face = (
     <>
       {square ? (

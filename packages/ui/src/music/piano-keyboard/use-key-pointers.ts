@@ -1,6 +1,4 @@
-import { keyAt, PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import { usePresses } from '../../lib/use-presses'
-import type { Swipe } from '../../lib/keyboard-choices'
 import {
   useCallback,
   useEffect,
@@ -16,19 +14,15 @@ const SWIPE_START = 10
 const GLIDE = { kept: 0.94, least: 0.05 } as const
 
 export function useKeyPointers({
-  swipe,
-  keys,
   scroller,
   onPress,
   onRelease,
 }: {
-  swipe: Swipe
-  keys: RefObject<HTMLElement | null>
   scroller: RefObject<HTMLElement | null>
   onPress: (key: Midi) => void
   onRelease: (key: Midi) => void
 }) {
-  const pointers = useRef(new Map<number, Midi | null>())
+  const pointers = useRef(new Map<number, Midi>())
   const presses = usePresses<number>()
   const { press, release } = presses
   const awaitingClick = useRef(new Map<number, Midi>())
@@ -38,22 +32,11 @@ export function useKeyPointers({
   const stopGlide = () => cancelAnimationFrame(glide.current)
   useEffect(() => stopGlide, [])
 
-  const moveTo = useCallback(
-    (pointerId: number, key: Midi | null) => {
-      const left = pointers.current.get(pointerId)
-      pointers.current.set(pointerId, key)
-      if (left != null && left !== key) onRelease(left)
-      if (key === null) release(pointerId)
-      else press(pointerId, key)
-    },
-    [press, release, onRelease],
-  )
-
   const forget = (pointerId: number) => {
     const left = pointers.current.get(pointerId)
     if (!pointers.current.delete(pointerId)) return
     release(pointerId)
-    if (left != null) onRelease(left)
+    if (left !== undefined) onRelease(left)
   }
 
   const forgetAll = useEffectEvent(() => {
@@ -82,10 +65,11 @@ export function useKeyPointers({
         speed: 0,
       })
       awaitingClick.current.set(event.pointerId, key)
-      moveTo(event.pointerId, key)
+      pointers.current.set(event.pointerId, key)
+      press(event.pointerId, key)
       onPress(key)
     },
-    [onPress, moveTo],
+    [onPress, press],
   )
 
   const click = useCallback(
@@ -149,7 +133,6 @@ export function useKeyPointers({
       if (!pointers.current.has(event.pointerId)) return
       const track = tracks.current.get(event.pointerId)
       if (
-        swipe === 'scroll' &&
         event.pointerType !== 'mouse' &&
         track &&
         Math.abs(event.clientX - track.startX) >= SWIPE_START
@@ -159,28 +142,10 @@ export function useKeyPointers({
         drag(event)
         return
       }
-      if (event.pointerType === 'mouse' && event.buttons === 0) {
-        forget(event.pointerId)
-        return
-      }
-      const box = keys.current?.getBoundingClientRect()
-      if (swipe === 'scroll' || !box) return
-      const key = keyAt(
-        PIANO_LAYOUT.keys,
-        (event.clientX - box.left) / box.width,
-        (event.clientY - box.top) / box.height,
-      )
-      if (key === pointers.current.get(event.pointerId)) return
-      moveTo(event.pointerId, key)
-      if (key !== null) onPress(key)
+      if (event.pointerType === 'mouse' && event.buttons === 0) forget(event.pointerId)
     },
     onPointerLeave(event: PointerEvent<HTMLElement>) {
-      if (swiping.current.has(event.pointerId) || !pointers.current.has(event.pointerId)) return
-      if (swipe === 'scroll') {
-        forget(event.pointerId)
-        return
-      }
-      moveTo(event.pointerId, null)
+      if (!swiping.current.has(event.pointerId)) forget(event.pointerId)
     },
     onPointerUp: (event: PointerEvent<HTMLElement>) => lift(event.pointerId),
     onPointerCancel(event: PointerEvent<HTMLElement>) {

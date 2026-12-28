@@ -59,12 +59,3 @@ export function spanOf(keys: readonly KeyGeometry[], range: KeyRange): KeySpan {
 }
 
 export const PIANO_LAYOUT = keyboardLayout(PIANO)
-
-export function keyAt(keys: readonly KeyGeometry[], x: number, y: number): Midi | null {
-  if (!(x >= 0 && x < 1 && y >= 0 && y < 1)) return null
-  const left = x * 100
-  const top = y * 100
-  const under = (key: KeyGeometry) => left >= key.left && left < key.left + key.width
-  const black = keys.find((key) => key.black && top < key.height && under(key))
-  return (black ?? keys.find((key) => !key.black && under(key)))?.midi ?? null
-}

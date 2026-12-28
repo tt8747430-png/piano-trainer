@@ -1,5 +1,4 @@
 import type { Accidental } from '@piano/music'
-import { cn } from '../lib/cn'
 import type { SmuflName } from './smufl'
 import { SmuflPath, SmuflRun } from './smufl/SmuflSign'
 
@@ -206,12 +205,10 @@ export function OpeningNotes({
   opening: { clef, onsets },
   spaces,
   withClef = false,
-  className,
 }: {
   opening: Opening
   spaces: number
   withClef?: boolean
-  className?: string
 }) {
   const start = EDGE + (withClef ? CLEF_ROOM : 0)
   const { row, width } = placed(onsets, start, spaces * SPACE)
@@ -230,7 +227,7 @@ export function OpeningNotes({
       aria-hidden
       data-slot="opening-notes"
       viewBox={`0 ${top} ${width} ${height}`}
-      className={cn('size-full overflow-visible', className)}
+      className="size-full overflow-visible"
     >
       <g strokeWidth={1.2} className="stroke-current opacity-45">
         {STAFF_LINES.map((y) => (

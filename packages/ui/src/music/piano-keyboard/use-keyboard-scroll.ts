@@ -8,7 +8,6 @@ import {
 } from '../../lib/keyboard-view'
 import { spanOf, type KeyGeometry, type KeySpan } from '../../lib/keyboard-layout'
 import { useScrollMotion } from '../../lib/use-scroll-motion'
-import type { KeySize } from '../../lib/keyboard-choices'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import type { KeyRange } from '@piano/music'
 import { metricsOf, scrollStore } from './use-scroll-view'
@@ -18,7 +17,6 @@ export function useKeyboardScroll(
   keys: readonly KeyGeometry[],
   span: KeySpan,
   inView: KeyRange | undefined,
-  keySize: KeySize,
   white = '',
 ) {
   const motion = useScrollMotion()
@@ -66,7 +64,7 @@ export function useKeyboardScroll(
   useLayoutEffect(() => {
     const element = scroller.current
     if (element) centreOnRange(element)
-  }, [scroller, keySize])
+  }, [scroller])
 
   const spanLeft = span.left
   const spanRight = span.right

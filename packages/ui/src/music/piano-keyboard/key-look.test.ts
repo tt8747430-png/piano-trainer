@@ -13,11 +13,7 @@ const syllables = noteSpeller('syllables', {
 })
 
 const shown = (mark: KeyMark, spell = syllables) =>
-  keyLook(
-    midi(67),
-    { marks: new Map([[midi(67), mark]]) },
-    { namedKeys: 'c', markNotes: true, spell },
-  ).label
+  keyLook(midi(67), { marks: new Map([[midi(67), mark]]) }, { namedKeys: 'c', spell }).label
 
 it('names a lit key the way the learner names notes', () => {
   expect(shown({ tone: 'scale', label: note('G') })?.text).toBe('Sol')
@@ -48,7 +44,7 @@ it('names a missing key inside its ring without painting it as played', () => {
   const missing = keyLook(
     midi(67),
     { marks: new Map([[midi(67), { tone: '5th', label: '5', note: note('G'), missing: true }]]) },
-    { namedKeys: 'c', markNotes: true, spell: syllables },
+    { namedKeys: 'c', spell: syllables },
   )
   expect(missing).toMatchObject({
     fill: 'white',

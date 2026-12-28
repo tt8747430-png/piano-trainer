@@ -48,16 +48,7 @@ interface KeyProps {
   readonly onPointerPress: (key: Midi, event: PointerEvent<HTMLElement>) => void
   readonly onClickPress: (key: Midi, clickCount: number) => void
   readonly onFocusKey: (key: Midi) => void
-  readonly slim: boolean
 }
-
-const MIDDLE_C = 60
-const SLIM = {
-  key: '@max-[39rem]:overflow-visible',
-  label: 'z-1 @max-[39rem]:px-0 @max-[39rem]:whitespace-nowrap @max-[39rem]:wrap-normal',
-  text: '@max-[39rem]:text-[0.5rem]',
-  gone: '@max-[39rem]:hidden',
-} as const
 
 const LETTER_EM = 0.7
 
@@ -82,13 +73,12 @@ function KeyButton({
   onPointerPress,
   onClickPress,
   onFocusKey,
-  slim,
 }: KeyProps) {
   const { black } = geometry
   const descriptionId = useId()
   const fitted =
     look.label?.kind === 'mark' && look.label.text.length > 2 && !look.label.caption
-      ? fitToKey(look.label.text, black && !slim)
+      ? fitToKey(look.label.text, black)
       : null
   return (
     <button
@@ -109,7 +99,6 @@ function KeyButton({
         (look.down ? DOWN : REST)[look.fill],
         look.down ? 'translate-y-0.5' : null,
         look.outlined ? 'ring-3 ring-ring ring-inset' : null,
-        slim && !black ? SLIM.key : null,
       )}
       style={{
         left: `${geometry.left}%`,
@@ -152,8 +141,6 @@ function KeyButton({
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
             fitted ? '@container px-0 whitespace-pre-line' : 'px-0 whitespace-nowrap',
             look.label.ghost && 'opacity-40',
-            slim && SLIM.label,
-            slim && look.label.kind === 'name' && geometry.midi !== MIDDLE_C && SLIM.gone,
           )}
         >
           {look.label.caption ? (
@@ -173,16 +160,12 @@ function KeyButton({
               look.label.kind === 'name' || look.label.caption
                 ? 'text-xs large-text:text-[3.2vw]'
                 : 'text-sm large-text:text-[3.6vw]',
-              slim && SLIM.text,
             )}
           />
           {look.label.note ? (
             <DecorativeText
               text={look.label.note}
-              className={cn(
-                'text-xs font-semibold opacity-80 large-text:text-[3.2vw]',
-                slim && SLIM.gone,
-              )}
+              className="text-xs font-semibold opacity-80 large-text:text-[3.2vw]"
             />
           ) : null}
         </span>
@@ -202,6 +185,5 @@ export const Key = memo(
     a.onPointerPress === b.onPointerPress &&
     a.onClickPress === b.onClickPress &&
     a.onFocusKey === b.onFocusKey &&
-    a.slim === b.slim &&
     sameLook(a.look, b.look),
 )
