@@ -21,6 +21,7 @@ export type GroupAction =
   | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 
 const HEADING = {
+  subject: 'subject-title',
   section: 'section-title',
   list: 'section-label',
   row: 'text-base font-normal',
@@ -139,8 +140,8 @@ export function Group({
   const tip =
     info && title ? (
       <InfoTip
+        {...(level === 'subject' ? { beside: 'title' as const, className: 'ms-1.5' } : {})}
         name={typeof title === 'string' ? title : (label ?? '')}
-        className={action ? undefined : 'ms-auto'}
       >
         {info}
       </InfoTip>

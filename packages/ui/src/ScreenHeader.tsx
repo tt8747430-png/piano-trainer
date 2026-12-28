@@ -6,6 +6,7 @@ import { SLOT_HOOK } from './lib/dom-hooks'
 import { setFocusMode, useFocusMode } from './lib/use-focus-mode'
 import { useScrolled } from './lib/use-scrolled'
 import { ActionBarContext } from './action-bar-context'
+import { InfoTip } from './InfoTip'
 import { Button } from './Button'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
 import { useFocusKept } from './use-focus-kept'
@@ -22,6 +23,7 @@ export interface EditAction {
 
 export interface ScreenHeaderProps {
   title: string
+  info?: ReactNode
   back?: ReactNode
   tools?: ReactNode
   settings?: ReactNode
@@ -35,6 +37,7 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({
   title,
+  info,
   back,
   tools,
   settings,
@@ -115,6 +118,11 @@ export function ScreenHeader({
           >
             {title}
           </h1>
+          {info ? (
+            <InfoTip name={title} beside="title" className="ms-1.5 print:hidden">
+              {info}
+            </InfoTip>
+          ) : null}
           {count ? (
             <span
               className={cn(

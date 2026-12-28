@@ -1,4 +1,4 @@
-import { ChordSymbol, ChordDiagram } from '@piano/ui/music'
+import { ChordSymbol, KeyDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
 
@@ -14,7 +14,7 @@ export function PrintedDiagrams({ chords }: { chords: readonly DiagramChord[] })
             key={chord.symbol}
             className="flex flex-col items-center gap-2 break-inside-avoid"
           >
-            <ChordDiagram chord={chord} />
+            <KeyDiagram chord={chord} />
             <figcaption className="font-score text-2xl leading-none font-semibold">
               <ChordSymbol symbol={chord.symbol} />
             </figcaption>

@@ -48,7 +48,7 @@ export function CoursesPage() {
       title={t('courses')}
       titleStyle="large"
       back={<BackButton />}
-      tools={<CoursesAbout aboutView={aboutView} />}
+      info={<CoursesAbout aboutView={aboutView} />}
       edit={
         editable
           ? {

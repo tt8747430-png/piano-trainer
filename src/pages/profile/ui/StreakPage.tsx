@@ -11,7 +11,7 @@ import {
   useProgress,
 } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { Group, IconTile, InfoTip, Row, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, IconTile, Row, BackButton, ScreenHeader } from '@piano/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
 export function StreakPage() {
@@ -71,14 +71,8 @@ export function StreakPage() {
           />
           <Row
             as="static"
-            title={
-              <span className="flex items-center gap-1.5">
-                {t('profile.streakPage.rests')}
-                <InfoTip name={t('profile.streakPage.rests')}>
-                  {t('profile.streakPage.restsInfo')}
-                </InfoTip>
-              </span>
-            }
+            title={t('profile.streakPage.rests')}
+            info={t('profile.streakPage.restsInfo')}
             control={
               <span className="text-muted-foreground tabular-nums">
                 {t('profile.streakPage.restsOf', { count: rests, max: RESTS_KEPT })}

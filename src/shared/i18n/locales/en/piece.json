@@ -27,8 +27,6 @@
   "tempo": "Tempo",
   "time": "Time",
   "tuning": {
-    "label": "Tuning",
-    "value": "A {{hz}} Hz",
     "about": "The recording is tuned to A {{hz}} Hz, not the standard 440 Hz. Tune an instrument to it to play along in tune."
   },
   "progression": "Progression",

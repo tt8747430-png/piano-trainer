@@ -1,19 +1,9 @@
-import { ChordSymbol, KeyDiagram, ChordDiagram, WeekKeys, type DrawnChord } from '@piano/ui/music'
+import { ChordSymbol, KeyDiagram, type DrawnChord } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { midi, note } from '@piano/music'
 import { Show, Specimen } from '../Specimen'
 
 const CHORD = [60, 64, 67, 71].map(midi)
-const WEEK = [4, 0, 12, 7, 0, 10, 6]
-const weekOf = (minutes: readonly number[]) =>
-  minutes.map((played, at) => ({
-    id: String(at),
-    letter: String(at + 1),
-    said: String(played),
-    figure: played > 0 ? String(played) : null,
-    share: played / 10,
-    today: at === 6,
-  }))
 const RANGE = { from: midi(60), to: midi(83) }
 
 const C_CHORD: DrawnChord = {
@@ -37,22 +27,10 @@ export function Music() {
           <KeyDiagram keys={CHORD} marks="filled" />
           <KeyDiagram keys={CHORD} marks="filled" sounding />
         </Show>
-      </Specimen>
-      <Specimen name="WeekKeys">
-        <Show title={t('shows.weekPlayed')}>
-          <div className="w-80">
-            <WeekKeys days={weekOf(WEEK)} />
+        <Show title={t('shows.namedChord')}>
+          <div className="w-72">
+            <KeyDiagram chord={C_CHORD} />
           </div>
-        </Show>
-        <Show title={t('shows.weekEmpty')}>
-          <div className="w-80">
-            <WeekKeys days={weekOf(WEEK.map(() => 0))} />
-          </div>
-        </Show>
-      </Specimen>
-      <Specimen name="ChordDiagram">
-        <Show>
-          <ChordDiagram chord={C_CHORD} />
         </Show>
       </Specimen>
       <Specimen name="ChordSymbol">

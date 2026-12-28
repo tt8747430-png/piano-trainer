@@ -1,6 +1,6 @@
 import { Copy, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu, ActionSearch, Button, InfoTip, SearchWindow } from '@piano/ui'
+import { ActionMenu, ActionSearch, Button, SearchWindow } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 const SORTS = ['title', 'composer'] as const
@@ -101,11 +101,6 @@ export function Menus() {
             </>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="InfoTip">
-        <Show>
-          <InfoTip name={t('words.countIn')}>{t('words.countInHelp')}</InfoTip>
-        </Show>
       </Specimen>
     </>
   )

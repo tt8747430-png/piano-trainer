@@ -16,7 +16,7 @@ import {
   type TrainerView,
 } from '@/features/trainer'
 import { createVisitMemory, useSetSearch } from '@/shared/lib'
-import { InfoTip, BackButton, ScreenHeader } from '@piano/ui'
+import { BackButton, ScreenHeader } from '@piano/ui'
 import { PractiseMistakes } from '@/widgets/player'
 import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'
@@ -69,13 +69,9 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
     <div className="board-screen flex flex-col gap-6 landscape-phone:gap-0">
       <ScreenHeader
         title={title}
+        info={running ? undefined : how}
         back={running ? <BackButton close onClick={close} /> : <BackButton />}
-        tools={
-          <>
-            {!running ? <InfoTip name={title}>{how}</InfoTip> : null}
-            <MidiButton />
-          </>
-        }
+        tools={<MidiButton />}
       />
       {running ? (
         <TrainerRunView

@@ -1,13 +1,83 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { dateOfDay, monthOf, selectDays, useProgress } from '@/entities/progress'
+import {
+  dateOfDay,
+  lastWeek,
+  monthOf,
+  selectDays,
+  useProgress,
+  type CalendarDay,
+} from '@/entities/progress'
 import { Button } from '@piano/ui'
 import { cn, useLocale } from '@piano/ui/lib'
 import { formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
-export function PracticeCalendar({ title }: { title: string }) {
+export function PracticeCalendar({
+  title,
+  span = 'month',
+}: {
+  title: string
+  span?: 'month' | 'week'
+}) {
+  return span === 'week' ? <Week title={title} /> : <Month title={title} />
+}
+
+function Week({ title }: { title: string }) {
+  const locale = useLocale()
+  const today = useToday()
+  const week = lastWeek(useProgress(selectDays), today)
+  return (
+    <ol aria-label={title} className="grid grid-cols-7 gap-1 text-center">
+      {week.map((cell) => (
+        <li key={cell.day} className="flex min-w-0 flex-col gap-1">
+          <span aria-hidden className="text-xs font-semibold text-muted-foreground">
+            {weekdayMark(dateOfDay(cell.day), locale)}
+          </span>
+          <Day cell={cell} today={today} />
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Day({ cell, today }: { cell: CalendarDay; today: string }) {
+  const { t } = useTranslation('learn')
+  const locale = useLocale()
+  const long = new Intl.DateTimeFormat(formatLocale(locale), {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+  return (
+    <span
+      className={cn(
+        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
+        cell.practised && 'bg-tint-orange-solid/50',
+        cell.rested && 'ring-2 ring-tint-orange-solid/50 ring-inset',
+        cell.today && 'ring-2 ring-tint-orange-solid',
+        cell.day > today && 'text-muted-foreground',
+      )}
+    >
+      <span aria-hidden>{dateOfDay(cell.day).getDate()}</span>
+      <span className="sr-only">
+        {t(
+          cell.practised
+            ? 'days.practised'
+            : cell.rested
+              ? 'days.rested'
+              : cell.day > today
+                ? 'days.ahead'
+                : 'days.missed',
+          { day: long.format(dateOfDay(cell.day)) },
+        )}
+      </span>
+    </span>
+  )
+}
+
+function Month({ title }: { title: string }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const headingId = useId()
@@ -22,11 +92,6 @@ export function PracticeCalendar({ title }: { title: string }) {
     month: 'long',
     year: 'numeric',
   }).format(shown)
-  const long = new Intl.DateTimeFormat(formatLocale(locale), {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  })
   const weekdays = Array.from({ length: 7 }, (_, i) =>
     weekdayMark(new Date(2026, 0, 5 + i, 12), locale),
   )
@@ -76,31 +141,7 @@ export function PracticeCalendar({ title }: { title: string }) {
             <tr key={w}>
               {week.map((cell, d) => (
                 <td key={d} className="p-0">
-                  {cell ? (
-                    <span
-                      className={cn(
-                        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-sm tabular-nums',
-                        cell.practised && 'bg-tint-orange-solid/50',
-                        cell.rested && 'ring-2 ring-tint-orange-solid/50 ring-inset',
-                        cell.today && 'ring-2 ring-tint-orange-solid',
-                        cell.day > today && 'text-muted-foreground',
-                      )}
-                    >
-                      <span aria-hidden>{dateOfDay(cell.day).getDate()}</span>
-                      <span className="sr-only">
-                        {t(
-                          cell.practised
-                            ? 'days.practised'
-                            : cell.rested
-                              ? 'days.rested'
-                              : cell.day > today
-                                ? 'days.ahead'
-                                : 'days.missed',
-                          { day: long.format(dateOfDay(cell.day)) },
-                        )}
-                      </span>
-                    </span>
-                  ) : null}
+                  {cell ? <Day cell={cell} today={today} /> : null}
                 </td>
               ))}
             </tr>

@@ -1,7 +1,16 @@
 import { useId } from 'react'
 import { cn } from '../lib/cn'
 import { keyboardLayout } from '../lib/keyboard-layout'
-import { midi, type KeyRange, type Midi } from '@piano/music'
+import { useTranslation } from 'react-i18next'
+import {
+  DIAGRAM_KEYS,
+  midi,
+  printedSymbol,
+  type KeyRange,
+  type Midi,
+  type SpelledNote,
+} from '@piano/music'
+import { useNoteSpelling } from '../lib'
 import { MIDI_HOOK } from '../dom-hooks'
 
 const WHITE = 15
@@ -24,15 +33,14 @@ function inTwoOctaves(keys: readonly Midi[]): readonly Midi[] {
   return keys.map((key) => midi(key + shift))
 }
 
-export function KeyDiagram({
-  keys,
-  range,
-  marks = 'dots',
-  label,
-  ring,
-  sounding = false,
-  className,
-}: {
+export interface DrawnChord {
+  readonly symbol: string
+  readonly keys: readonly Midi[]
+  readonly ring: Midi | null
+  readonly notes: readonly SpelledNote[]
+}
+
+interface KeysProps {
   keys: readonly Midi[]
   range?: KeyRange
   marks?: 'dots' | 'filled'
@@ -40,7 +48,38 @@ export function KeyDiagram({
   ring?: Midi | undefined
   sounding?: boolean
   className?: string
-}) {
+}
+
+export const KeyDiagram = (
+  props: (KeysProps & { chord?: undefined }) | { chord: DrawnChord; className?: string },
+) => (props.chord ? <NamedChord {...props} /> : <MarkedKeys {...props} />)
+
+function NamedChord({ chord, className }: { chord: DrawnChord; className?: string }) {
+  const { t } = useTranslation('music')
+  const spell = useNoteSpelling()
+  return (
+    <MarkedKeys
+      keys={chord.keys}
+      range={DIAGRAM_KEYS}
+      ring={chord.ring ?? undefined}
+      label={t('chordDiagram', {
+        symbol: printedSymbol(chord.symbol),
+        notes: chord.notes.map(spell).join(' '),
+      })}
+      className={className}
+    />
+  )
+}
+
+function MarkedKeys({
+  keys,
+  range,
+  marks = 'dots',
+  label,
+  ring,
+  sounding = false,
+  className,
+}: KeysProps) {
   const clip = useId()
   const { keys: laid, whites } = keyboardLayout(range ?? TWO_OCTAVES)
   const inner = whites * WHITE
@@ -64,7 +103,13 @@ export function KeyDiagram({
     >
       <defs>
         <clipPath id={clip}>
-          <rect width={width} height={height} rx={CORNER} />
+          <rect
+            x={FRAME / 2}
+            y={FRAME / 2}
+            width={width - FRAME}
+            height={height - FRAME}
+            rx={CORNER - FRAME / 2}
+          />
         </clipPath>
       </defs>
       <g clipPath={`url(#${clip})`}>

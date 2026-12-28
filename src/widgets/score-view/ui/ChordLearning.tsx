@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type DiagramChord, Piano } from '@/features/playback'
 import { useServices } from '@/shared/lib/services'
-import { InfoTip } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { holdsChord } from '../model/holds-chord'
 import { useHandKeys } from '../model/use-hand-keys'
 
@@ -45,14 +45,19 @@ export function ChordLearning({
   const shown = Math.min(held, needed)
   return (
     <>
-      <div className="flex flex-col items-center gap-2">
-        <p className="flex min-h-7 items-center gap-2 text-lg font-semibold">
-          {learned ? <Check aria-hidden className="size-5 text-success" /> : null}
-          {line}
-          {learned ? null : (
-            <InfoTip name={line}>{t('chordSheet.learnInfo', { count: needed })}</InfoTip>
-          )}
-        </p>
+      <Group
+        surface="bare"
+        tag="h3"
+        className="items-center"
+        info={learned ? undefined : t('chordSheet.learnInfo', { count: needed })}
+        title={
+          <span className="flex min-h-7 items-center gap-2">
+            {learned ? <Check aria-hidden className="size-5 text-success" /> : null}
+            {line}
+          </span>
+        }
+        label={line}
+      >
         <p aria-live="polite" className="flex items-center gap-2 text-sm text-muted-foreground">
           <span aria-hidden className="flex gap-1.5">
             {Array.from({ length: needed }, (_, i) => (
@@ -68,7 +73,7 @@ export function ChordLearning({
           </span>
           <span className="tabular-nums">{t('chordSheet.held', { held: shown, needed })}</span>
         </p>
-      </div>
+      </Group>
       <div data-base-ui-swipe-ignore="" className="w-full">
         <Piano range={DIAGRAM_KEYS} />
       </div>

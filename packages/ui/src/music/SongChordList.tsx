@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { printedSymbol } from '@piano/music'
 import { cn, elementIn, useNoteSpelling, useScrollMotion } from '../lib'
-import { ChordDiagram, type DrawnChord } from './ChordDiagram'
+import { KeyDiagram, type DrawnChord } from './KeyDiagram'
 import { ChordSymbol } from './ChordSymbol'
-import { KeyDiagram } from './KeyDiagram'
 
 export function SongChordList({
   chords,
@@ -68,7 +67,7 @@ export function SongChordList({
               )}
             >
               {follows ? (
-                <ChordDiagram chord={each} className="h-[42px] w-auto landscape-phone:h-8" />
+                <KeyDiagram chord={each} className="h-[42px] w-auto landscape-phone:h-8" />
               ) : (
                 <KeyDiagram keys={each.keys} marks="filled" />
               )}

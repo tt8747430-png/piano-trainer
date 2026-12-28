@@ -5,7 +5,7 @@ import { coursesAbout, useShelvedCourses, type Course, type CourseShelf } from '
 import { localText } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
-import { Group, InfoTip } from '@piano/ui'
+import { Group } from '@piano/ui'
 import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 
@@ -54,20 +54,18 @@ export function CoursesAbout({
   const about = coursesAbout()
   const shelved = useShelvedCourses()
   return (
-    <InfoTip name={t('courses')}>
-      <div className="flex flex-col gap-3">
-        {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
-        <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-line">
-          {shelved.map(({ shelf, courses }) => (
-            <li key={shelf.key} className="flex min-h-9 items-center justify-between gap-3">
-              <span>{localText(shelf.name, locale)}</span>
-              <span className="text-muted-foreground">
-                {t('courseCount', { count: courses.length })}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </InfoTip>
+    <div className="flex flex-col gap-3">
+      {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
+      <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-line">
+        {shelved.map(({ shelf, courses }) => (
+          <li key={shelf.key} className="flex min-h-9 items-center justify-between gap-3">
+            <span>{localText(shelf.name, locale)}</span>
+            <span className="text-muted-foreground">
+              {t('courseCount', { count: courses.length })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

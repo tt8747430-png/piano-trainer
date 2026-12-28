@@ -64,17 +64,6 @@ export function streakOf(days: readonly string[], today: string): Streak {
 export const streak = (days: readonly string[], today: string): number =>
   streakOf(days, today).count
 
-export function lastWeek(
-  days: readonly string[],
-  today: string,
-): { readonly day: string; readonly practised: boolean }[] {
-  const practised = new Set(days)
-  return Array.from({ length: 7 }, (_, i) => {
-    const day = dayAfter(today, i - 6)
-    return { day, practised: practised.has(day) }
-  })
-}
-
 export interface CalendarDay {
   readonly day: string
   readonly practised: boolean
@@ -82,13 +71,28 @@ export interface CalendarDay {
   readonly today: boolean
 }
 
+const marker = (days: readonly string[], today: string) => {
+  const practised = new Set(days)
+  const rested = new Set(streakOf(days, today).rested)
+  return (day: string): CalendarDay => ({
+    day,
+    practised: practised.has(day),
+    rested: rested.has(day),
+    today: day === today,
+  })
+}
+
+export function lastWeek(days: readonly string[], today: string): readonly CalendarDay[] {
+  const marked = marker(days, today)
+  return Array.from({ length: 7 }, (_, i) => marked(dayAfter(today, i - 6)))
+}
+
 export function monthOf(
   days: readonly string[],
   today: string,
   shift = 0,
 ): readonly (readonly (CalendarDay | null)[])[] {
-  const practised = new Set(days)
-  const rested = new Set(streakOf(days, today).rested)
+  const marked = marker(days, today)
   const first = dateOfDay(today)
   first.setDate(1)
   first.setMonth(first.getMonth() + shift)
@@ -97,12 +101,7 @@ export function monthOf(
   const cells: (CalendarDay | null)[] = Array.from({ length: lead }, () => null)
   for (let date = 1; date <= length; date += 1) {
     const day = localDay(new Date(first.getFullYear(), first.getMonth(), date, 12))
-    cells.push({
-      day,
-      practised: practised.has(day),
-      rested: rested.has(day),
-      today: day === today,
-    })
+    cells.push(marked(day))
   }
   while (cells.length % 7 !== 0) cells.push(null)
   return Array.from({ length: cells.length / 7 }, (_, week) => cells.slice(week * 7, week * 7 + 7))

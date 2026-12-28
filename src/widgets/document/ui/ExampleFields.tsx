@@ -7,7 +7,7 @@ import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@piano/music'
-import { Button, Picker, InfoTip, Row, Field } from '@piano/ui'
+import { Button, Picker, Group, Row, Field } from '@piano/ui'
 import type { HeardBlock } from '../model/listen-sounds'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
@@ -56,58 +56,56 @@ export function VoicingsFields({
         checked={block.satb === true}
         onCheckedChange={(on) => onChange(on ? { ...block, satb: true } : unnamed)}
       />
-      <div className="flex items-center gap-1 text-sm font-medium">
-        {t('edit.doc.hands')}
-        <InfoTip name={t('edit.doc.hands')}>{t('edit.doc.handsInfo')}</InfoTip>
-      </div>
-      <ol className="flex flex-col gap-2">
-        {block.voicings.map((voicing, i) => (
-          <li key={i} className="flex items-center gap-2">
-            <Field
-              labelHidden
-              label={t('edit.doc.voicingSymbol', { n: i + 1 })}
-              value={voicing.symbol}
-              spellCheck={false}
-              autoCapitalize="off"
-              className="w-24 shrink-0"
-              onChange={(symbol) => set(i, { symbol })}
-            />
-            <Field
-              labelHidden
-              label={t('edit.doc.voicingHands', { n: i + 1 })}
-              value={voicing.hands}
-              holds="code"
-              className="min-w-0 flex-1"
-              onChange={(hands) => set(i, { hands })}
-            />
-            <Button
-              tone="ghost"
-              icon={X}
-              label={t('edit.doc.removeVoicing', { n: i + 1 })}
-              disabled={block.voicings.length === 1}
-              onClick={() =>
-                onChange({ ...block, voicings: block.voicings.filter((_, j) => j !== i) })
-              }
-            />
-          </li>
-        ))}
-      </ol>
-      <Button
-        tone="outline"
-        icon={Plus}
-        className="self-start"
-        onClick={() =>
-          onChange({
-            ...block,
-            voicings: [
-              ...block.voicings,
-              block.voicings.at(-1) ?? { symbol: 'C', hands: 'C3 | E4 G4' },
-            ],
-          })
-        }
-      >
-        {t('edit.doc.addVoicing')}
-      </Button>
+      <Group surface="bare" tag="h3" title={t('edit.doc.hands')} info={t('edit.doc.handsInfo')}>
+        <ol className="flex flex-col gap-2">
+          {block.voicings.map((voicing, i) => (
+            <li key={i} className="flex items-center gap-2">
+              <Field
+                labelHidden
+                label={t('edit.doc.voicingSymbol', { n: i + 1 })}
+                value={voicing.symbol}
+                spellCheck={false}
+                autoCapitalize="off"
+                className="w-24 shrink-0"
+                onChange={(symbol) => set(i, { symbol })}
+              />
+              <Field
+                labelHidden
+                label={t('edit.doc.voicingHands', { n: i + 1 })}
+                value={voicing.hands}
+                holds="code"
+                className="min-w-0 flex-1"
+                onChange={(hands) => set(i, { hands })}
+              />
+              <Button
+                tone="ghost"
+                icon={X}
+                label={t('edit.doc.removeVoicing', { n: i + 1 })}
+                disabled={block.voicings.length === 1}
+                onClick={() =>
+                  onChange({ ...block, voicings: block.voicings.filter((_, j) => j !== i) })
+                }
+              />
+            </li>
+          ))}
+        </ol>
+        <Button
+          tone="outline"
+          icon={Plus}
+          className="self-start"
+          onClick={() =>
+            onChange({
+              ...block,
+              voicings: [
+                ...block.voicings,
+                block.voicings.at(-1) ?? { symbol: 'C', hands: 'C3 | E4 G4' },
+              ],
+            })
+          }
+        >
+          {t('edit.doc.addVoicing')}
+        </Button>
+      </Group>
     </>
   )
 }

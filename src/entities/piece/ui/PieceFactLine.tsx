@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Key } from '@piano/music'
 import { STANDARD_TUNING, tuningOf } from '@/shared/lib/schedule'
-import { InfoTip } from '@piano/ui'
+
 import { pieceKey, type Piece } from '../model/types'
 import { playedRecording } from '../model/recordings'
 import { useTempoText } from './use-tempo-text'
@@ -29,29 +29,26 @@ export function PieceFactLine({
     { name: t('tempo'), value: tempo },
   ]
   const tuning = tuningOf(playedRecording(piece))
-  if (tuning !== STANDARD_TUNING)
-    facts.push({
-      name: t('tuning.label'),
-      value: (
-        <span className="inline-flex items-center gap-1">
-          {t('tuning.value', { hz: tuning })}
-          <InfoTip name={t('tuning.label')}>{t('tuning.about', { hz: tuning })}</InfoTip>
-        </span>
-      ),
-    })
   return (
-    <dl className="flex items-stretch large-text:flex-col">
-      {facts.map((fact, at) => (
-        <div
-          key={fact.name}
-          className="relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-border pl-4 narrow-phone:flex-auto narrow-phone:pl-3 landscape-phone:flex-auto landscape-phone:pl-3 first:border-l-0 first:pl-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:pl-0 has-[a:hover]:[&_dd]:underline"
-        >
-          <dt className="text-sm text-muted-foreground">{fact.name}</dt>
-          <dd className="text-lg font-semibold tabular-nums">
-            {at === 0 && keyLink ? keyLink(fact.value) : fact.value}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <>
+      <dl className="flex items-stretch large-text:flex-col">
+        {facts.map((fact, at) => (
+          <div
+            key={fact.name}
+            className="relative flex min-w-0 flex-1 flex-col gap-0.5 border-l border-border pl-4 narrow-phone:flex-auto narrow-phone:pl-3 landscape-phone:flex-auto landscape-phone:pl-3 first:border-l-0 first:pl-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:pl-0 has-[a:hover]:[&_dd]:underline"
+          >
+            <dt className="text-sm text-muted-foreground">{fact.name}</dt>
+            <dd className="text-lg font-semibold tabular-nums">
+              {at === 0 && keyLink ? keyLink(fact.value) : fact.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {tuning === STANDARD_TUNING ? null : (
+        <p className="text-sm text-pretty text-muted-foreground">
+          {t('tuning.about', { hz: tuning })}
+        </p>
+      )}
+    </>
   )
 }

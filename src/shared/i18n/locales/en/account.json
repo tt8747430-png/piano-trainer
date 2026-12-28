@@ -214,8 +214,8 @@
       "title": "Last 7 days",
       "summary": "{{time}} · {{days}} of 7 days",
       "day": "{{day}}: {{time}}",
-      "empty": "Play anything today and today’s key fills.",
-      "goal": "A full key is your {{time}} goal."
+      "empty": "Play anything today to mark the day.",
+      "goal": "Your goal is {{time}} a day."
     },
     "notifications": {
       "title": "Notifications",
@@ -235,7 +235,7 @@
       "remove": "Remove",
       "emptyTitle": "No notifications yet",
       "practiseNow": "Practise now",
-      "empty": "Play anything today and today’s key fills.",
+      "empty": "Play anything today to mark the day.",
       "level": "Level {{level}} reached",
       "tier": "{{tier}} {{badge}}",
       "streak_one": "New longest streak: {{count}} day",

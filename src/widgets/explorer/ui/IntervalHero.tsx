@@ -1,10 +1,10 @@
 import { useElementSize, useLocale } from '@piano/ui/lib'
 import { LazyScoreView } from '@piano/ui/music'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { INTERVALS, spanInterval } from '@piano/music'
 import type { notate } from '@piano/music/notation'
-import { InfoTip, PlayButton } from '@piano/ui'
+import { Group, PlayButton } from '@piano/ui'
 import { INVERSIONS, type RowInterval } from '../model/interval-rows'
 import { intervalSongs } from '../model/interval-songs'
 import { useIntervalName } from './use-interval-name'
@@ -36,7 +36,6 @@ export function IntervalHero({
   onPlay: () => void
 }) {
   const { t } = useTranslation('practice')
-  const intervalChosenId = useId()
   const locale = useLocale()
   const staff = useRef<HTMLElement>(null)
   const { width } = useElementSize(staff)
@@ -61,25 +60,24 @@ export function IntervalHero({
           })
         : undefined)
   return (
-    <section aria-labelledby={intervalChosenId} className="flex flex-col gap-2 lg:gap-3">
-      <div className="flex items-center gap-2">
-        <h2 id={intervalChosenId} className="subject-title">
-          {title}
-        </h2>
-        <InfoTip name={title} beside="title" className="ms-1.5">
-          <div className="flex flex-col gap-3">
-            <p className="text-pretty">{t(`intervals.meaning.${name}`)}</p>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 large-text:grid-cols-1 large-text:gap-y-0.5">
-              {facts.map(({ label, value }) => (
-                <div key={label} className="contents">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-semibold wrap-break-word">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </InfoTip>
-      </div>
+    <Group
+      surface="bare"
+      level="subject"
+      title={title}
+      info={
+        <div className="flex flex-col gap-3">
+          <p className="text-pretty">{t(`intervals.meaning.${name}`)}</p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 large-text:grid-cols-1 large-text:gap-y-0.5">
+            {facts.map(({ label, value }) => (
+              <div key={label} className="contents">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-semibold wrap-break-word">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      }
+    >
       <figure className="flex flex-col gap-3">
         <section
           ref={staff}
@@ -113,6 +111,6 @@ export function IntervalHero({
           />
         </div>
       </figure>
-    </section>
+    </Group>
   )
 }

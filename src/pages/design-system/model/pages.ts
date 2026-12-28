@@ -13,7 +13,7 @@ export const GROUPS = {
   choices: ['Choice', 'ColourChoice', 'Picker', 'Switch', 'Checkbox', 'Slider', 'Stepper'],
   fields: ['Field', 'SearchBox'],
   rows: ['Group', 'Row', 'Listbox', 'ItemTable', 'LessonRow', 'Shelf', 'StatusMessage'],
-  menus: ['ActionMenu', 'ActionSearch', 'SearchWindow', 'InfoTip'],
+  menus: ['ActionMenu', 'ActionSearch', 'SearchWindow'],
   dialogs: ['Dialog', 'Sheet', 'PublishedVersionsDialog'],
   feedback: [
     'Notice',
@@ -32,7 +32,7 @@ export const GROUPS = {
   tools: ['Toolbar', 'Ribbon', 'ToolButton', 'ResizeHandle', 'DragHandle'],
   filters: ['FilteredSearch'],
   lists: ['ReorderableList', 'AddItemButton'],
-  music: ['KeyDiagram', 'WeekKeys', 'ChordDiagram', 'ChordSymbol'],
+  music: ['KeyDiagram', 'ChordSymbol'],
   chords: ['ChordFunctionTiles', 'ProgressionField', 'SongChordList', 'OptionPicture'],
   pickers: ['KeyPicker', 'KeysChecklist', 'NotePicker', 'TimeSignaturePicker', 'TempoForm'],
   scores: [
@@ -171,7 +171,7 @@ const CHOICES = [
   ['Spinner', 'Skeleton', 'ProgressBar', 'NoteProgress'],
   ['Badge', 'StatusDot', 'LevelMark'],
   ['Avatar', 'IconTile', 'ItemPicture'],
-  ['Piano', 'KeyDiagram', 'ChordDiagram'],
+  ['Piano', 'KeyDiagram'],
   ['ScoreView', 'LazyScoreView'],
   ['ActionBar', 'Toolbar', 'Ribbon', 'Rail'],
 ] as const satisfies readonly (readonly ComponentName[])[]

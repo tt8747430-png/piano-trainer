@@ -1,4 +1,4 @@
-import { ChordSymbol, ChordDiagram } from '@piano/ui/music'
+import { ChordSymbol, KeyDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
@@ -70,7 +70,7 @@ export function LyricRow({
               const drawn = diagramOf(chord)
               return drawn ? (
                 <>
-                  <ChordDiagram chord={drawn} className="h-14 w-auto" />
+                  <KeyDiagram chord={drawn} className="h-14 w-auto" />
                   <span aria-hidden className="font-score text-base leading-tight font-semibold">
                     <ChordSymbol symbol={drawn.symbol} />
                   </span>

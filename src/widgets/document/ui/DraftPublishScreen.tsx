@@ -14,7 +14,6 @@ import {
   Button,
   confirm,
   Group,
-  InfoTip,
   Row,
   say,
   PublishedVersionsDialog,
@@ -114,13 +113,10 @@ export function DraftPublishScreen<T>({
         <StatusMessage kind="loading" />
       ) : (
         <>
-          <div className="flex items-center justify-between gap-2">
-            <StatusDot state={STANDING_DOT[standing]}>
-              {t(`publishPage.standing.${standing}`)}
-            </StatusDot>
-            <InfoTip name={t('publishPage.title')}>{t('publishPage.whyBody')}</InfoTip>
-          </div>
-          <Group surface="bare" title={t('publishPage.changes')}>
+          <StatusDot state={STANDING_DOT[standing]}>
+            {t(`publishPage.standing.${standing}`)}
+          </StatusDot>
+          <Group surface="bare" title={t('publishPage.changes')} info={t('publishPage.whyBody')}>
             <p className="px-1 text-pretty">
               {draft.drafted || !published
                 ? t('publishPage.changesDrafted')

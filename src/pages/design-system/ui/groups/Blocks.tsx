@@ -211,6 +211,9 @@ export function Blocks() {
         <Show wide>
           <PracticeCalendar title={t('words.practice')} />
         </Show>
+        <Show wide title={t('shows.oneWeek')}>
+          <PracticeCalendar span="week" title={t('words.practice')} />
+        </Show>
       </Specimen>
       <Specimen name="SettingsList">
         <Show wide>

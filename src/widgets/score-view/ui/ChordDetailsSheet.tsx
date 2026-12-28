@@ -1,4 +1,4 @@
-import { ChordDiagram } from '@piano/ui/music'
+import { KeyDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
@@ -50,7 +50,7 @@ export function ChordDetailsSheet({
         }
       >
         <div className="flex flex-col items-center gap-4 pt-2">
-          <ChordDiagram chord={chord} className="max-w-md" />
+          <KeyDiagram chord={chord} className="max-w-md" />
           {inversions ? (
             <div className="w-full max-w-md">
               <DiagramInversionField chord={chord} choose={inversions.choose} />

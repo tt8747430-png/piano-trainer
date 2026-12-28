@@ -1,4 +1,4 @@
-import { KeyDiagram, ChordSymbol, ChordDiagram } from '@piano/ui/music'
+import { KeyDiagram, ChordSymbol } from '@piano/ui/music'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
@@ -121,7 +121,7 @@ export function ChordDiagramStrip({
               )}
             >
               {chord ? (
-                <ChordDiagram chord={chord} />
+                <KeyDiagram chord={chord} />
               ) : (
                 <KeyDiagram keys={[]} range={DIAGRAM_KEYS} label={t('noChordShort')} />
               )}

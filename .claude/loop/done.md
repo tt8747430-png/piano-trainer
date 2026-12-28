@@ -850,3 +850,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] 2026-12-28 [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")
 - [x] 2026-12-28 [fc-field-error] FieldError gone: Field's own `error`, and a one-line StatusMessage for a whole form
 - [x] 2026-12-28 [fc-dialogs] One Dialog: AdaptiveDialog renamed, NameDialog and ConfirmDialog gone as components (askName and confirm stay as calls, and wait for the server); InfoTip and the other menus judged
+- [x] 2026-12-28 [fc-infotip] InfoTip gone as a component: `info` is an option of Row, Field, Group and the page heading (the owner: how many places use a part is no reason to keep it)
+- [x] 2026-12-28 [fc-chord-pictures] ChordDiagram folded into KeyDiagram as an option (the ringed bass); ChordSymbol stays: it prints a chord's name as sheet music does
+- [x] 2026-12-28 [fc-week] WeekKeys gone: PracticeCalendar gets a one-week view
