@@ -17,7 +17,6 @@ export const VIEW = {
   margin: KEY.width,
 } as const
 
-
 interface ViewSize {
   readonly width: number
   readonly height: number
@@ -62,12 +61,7 @@ const spanOf = ({ from, to }: KeyRange) => ({
   to: keyX(to) + KEY.width / 2 + VIEW.margin,
 })
 
-export function frame(
-  size: ViewSize,
-  range: KeyRange,
-  apart: number,
-  angle: CameraAngle,
-): Framing {
+export function frame(size: ViewSize, range: KeyRange, apart: number, angle: CameraAngle): Framing {
   const { zAt, depthAt, nearest, heightFor, back } = lens(PITCH[angle])
   const aspect = size.width / Math.max(1, size.height)
   const span = spanOf(range)

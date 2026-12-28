@@ -1,10 +1,6 @@
 import type { SongRange } from '@piano/ui/lib'
 import type { KeyMark, KeyMarks } from '@piano/ui/music'
-import {
-  noteFingers,
-  type Performance,
-  type PerformanceNote,
-} from '@piano/music/arrangement'
+import { noteFingers, type Performance, type PerformanceNote } from '@piano/music/arrangement'
 import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { DiagramChord } from './chord-diagram'

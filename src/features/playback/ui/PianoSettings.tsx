@@ -137,9 +137,7 @@ export function PianoSettings<R extends string>({
           onChange={(each) => setKeyboard(store, { namedKeys: each })}
         />
       )}
-      {shown && range ? (
-        <OneOf surface={surface} label={t('pianoSheet.range')} {...range} />
-      ) : null}
+      {shown && range ? <OneOf surface={surface} label={t('pianoSheet.range')} {...range} /> : null}
     </Group>
   )
 }

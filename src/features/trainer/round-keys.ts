@@ -97,10 +97,7 @@ export function answerMarks(question: Question): Map<Midi, KeyMark> {
   const keys = placed(question)
   if (keys.length === 0) return playedMarks(question)
   return new Map(
-    keys.map((key) => [
-      key.midi,
-      { tone: faceIn(question, key.tone), label: key.tone.note },
-    ]),
+    keys.map((key) => [key.midi, { tone: faceIn(question, key.tone), label: key.tone.note }]),
   )
 }
 

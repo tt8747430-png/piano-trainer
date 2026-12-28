@@ -1,11 +1,7 @@
 import { CHORD_RANGES } from '@piano/ui/lib'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import {
-  selectChords,
-  useSettings,
-  useSettingsStoreApi,
-} from '@/entities/settings'
+import { selectChords, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { PianoButton } from '@/features/playback'
 import { setChords } from '@/features/preferences'

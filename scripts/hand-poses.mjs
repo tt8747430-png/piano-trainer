@@ -380,10 +380,7 @@ for (const side of ['rh', 'lh']) {
   }
 }
 
-writeFileSync(
-  `${root}packages/ui/src/music/piano-3d/hand-poses.json`,
-  `${JSON.stringify(table)}\n`,
-)
+writeFileSync(`${root}packages/ui/src/music/piano-3d/hand-poses.json`, `${JSON.stringify(table)}\n`)
 worst.sort((a, b) => b.miss - a.miss)
 for (const w of worst.filter((w) => w.miss >= 0.002))
   console.log(`${w.where.padEnd(30)} up: ${w.up.padEnd(28)} down: ${w.down}`)

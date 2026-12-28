@@ -17,15 +17,7 @@ import {
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
 import { LAPTOP, SONG_RANGES, useKeyName, useMediaQuery } from '@piano/ui/lib'
-import {
-  Button,
-  Dialog,
-  Group,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-  type MenuItem,
-} from '@piano/ui'
+import { Button, Dialog, Group, Sheet, SheetContent, SheetTrigger, type MenuItem } from '@piano/ui'
 import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'

@@ -39,10 +39,9 @@ const G_MAJOR: Question = {
 it('names the notes a chord still lacked, apart from the ones that were played', () => {
   const { marks, wrong } = answerKeys(G_MAJOR, [midi(67), midi(72)])
   expect(marks.get(midi(67))).toEqual({ tone: 'root', label: '1', note: note('G') })
-  expect([...marks.values()].filter((mark) => mark.state === 'missing').map((mark) => mark.note)).toEqual([
-    note('B'),
-    note('D'),
-  ])
+  expect(
+    [...marks.values()].filter((mark) => mark.state === 'missing').map((mark) => mark.note),
+  ).toEqual([note('B'), note('D')])
   expect([...wrong]).toEqual([midi(72)])
 })
 

@@ -460,8 +460,6 @@
     "published": "Published",
     "changed": "Changed since",
     "unpublished": "Not published",
-    "chordTones": "Chord tones",
-    "scale": "A scale with its tonic",
     "pianoPage": "At the top of a page, drawn as the learner chose: 3D or 2D, with hands or without",
     "pianoPanel": "Under the score, where the hands play the music",
     "pianoDock": "At the foot of a run: always 2D, so the answer is quick to read",

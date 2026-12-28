@@ -33,15 +33,7 @@ const WIDTH = 80
 const NOTHING = '() => {}'
 const DRAWS = ['foot', 'children']
 const PITCH = 'pitch'
-const PITCHED = [
-  'keys',
-  'range',
-  'marks',
-  'letters',
-  'selected',
-  'wrong',
-  'down',
-]
+const PITCHED = ['keys', 'range', 'marks', 'letters', 'selected', 'wrong', 'down']
 
 interface Source {
   readonly name: string

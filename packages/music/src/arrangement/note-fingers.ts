@@ -1,10 +1,7 @@
 import { fingerPart, type Finger } from '@piano/music'
 import type { PerformanceNote } from './types'
 
-const known = new WeakMap<
-  readonly PerformanceNote[],
-  ReadonlyMap<PerformanceNote, Finger>
->()
+const known = new WeakMap<readonly PerformanceNote[], ReadonlyMap<PerformanceNote, Finger>>()
 
 export function noteFingers(
   notes: readonly PerformanceNote[],

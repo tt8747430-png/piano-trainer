@@ -1223,11 +1223,7 @@ export function ChordPlayer({
           {arrangerInHeader ? (
             <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
           ) : null}
-          <PianoBarButton
-            className="min-[27.5rem]:ms-auto"
-            shown={keysShown}
-            onShown={onKeys}
-          />
+          <PianoBarButton className="min-[27.5rem]:ms-auto" shown={keysShown} onShown={onKeys} />
           <PhoneMenu
             page={page}
             onPage={setPage}

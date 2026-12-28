@@ -82,8 +82,6 @@ export function runShown(run: ScaleRun, hands: Hands): ShownKeys {
       { hand, fingers: fingers[hand] },
     ).marks
   const shown = hands === 'both' ? (['lh', 'rh'] as const) : [hands]
-  const marks = new Map(
-    shown.flatMap((hand) => [...played(hand, run.down), ...played(hand, run)]),
-  )
+  const marks = new Map(shown.flatMap((hand) => [...played(hand, run.down), ...played(hand, run)]))
   return { keys: [...marks.keys()], marks }
 }
