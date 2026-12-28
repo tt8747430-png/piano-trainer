@@ -74,6 +74,7 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
 ### Type
 
 - Geist 400 for text, 500 for labels, 600 for titles and buttons; Geist Mono for code. Titles take `tracking-title`.
+  Never `font-bold` outside the score; a page's own title is the `subject-title` class.
   Nothing under 12 px, no blocks of capitals. `tabular-nums` on every value that changes in place.
 
 ### Targets, undo, the installed app

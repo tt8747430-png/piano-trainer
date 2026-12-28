@@ -94,10 +94,7 @@ export function LessonLayout({
             >
               {place}
             </nav>
-            <p
-              aria-hidden
-              className="text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:text-4xl/[1.15]"
-            >
+            <p aria-hidden className="subject-title">
               {unbroken(title)}
             </p>
             {summary ? (

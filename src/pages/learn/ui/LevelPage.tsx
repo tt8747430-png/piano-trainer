@@ -48,10 +48,7 @@ function Level({ journey }: { journey: Journey }) {
     <div className="flex flex-col pb-8">
       {bar(null)}
       <div className="mt-1 flex min-w-0 flex-col gap-4 lg:mt-6">
-        <p
-          aria-hidden
-          className="text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[10.5vw]/[1.15] lg:hidden"
-        >
+        <p aria-hidden className="subject-title lg:hidden">
           {title}
         </p>
         <LevelLessons journey={journey} />

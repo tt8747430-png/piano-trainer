@@ -188,6 +188,10 @@
     font-weight: 600;
     letter-spacing: var(--tracking-title);
   }
+  b,
+  strong {
+    font-weight: 600;
+  }
   body {
     -webkit-tap-highlight-color: transparent;
   }
@@ -328,11 +332,11 @@
   @apply hyphens-long-words;
   overflow-wrap: break-word;
   font-family: var(--font-sans);
-  font-size: 2.25rem;
-  @media (max-width: 22.499rem) {
-    font-size: 1.875rem;
+  font-size: var(--text-3xl);
+  @variant lg {
+    font-size: var(--text-4xl);
   }
-  line-height: 1.1;
+  line-height: 1.15;
   font-weight: 600;
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
