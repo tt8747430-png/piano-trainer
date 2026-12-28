@@ -169,6 +169,7 @@ interface ReadStaff {
   readonly part: number
   readonly clef: Clef
   readonly hidden: boolean
+  readonly ossia?: true
   readonly transposition?: number
 }
 
@@ -691,7 +692,13 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   )
 
   const lengths: Tick[] = []
-  const staves: { part: number; clef: Clef; hidden: boolean; transposition?: number }[] = []
+  const staves: {
+    part: number
+    clef: Clef
+    hidden: boolean
+    ossia?: true
+    transposition?: number
+  }[] = []
   const played: ReadPart[] = []
   const named: NamedPart[] = []
   const notes: Building[] = []
@@ -908,6 +915,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             for (const details of childrenOf(child, 'staff-details')) {
               const known = staves[staffOf(Number(details.attrs.number ?? 1))]
               if (known && details.attrs['print-object'] === 'no') known.hidden = true
+              if (known && textAt(details, 'staff-type') === 'ossia') known.ossia = true
             }
             for (const style of childrenOf(child, 'measure-style')) {
               const repeat = childOf(style, 'measure-repeat')

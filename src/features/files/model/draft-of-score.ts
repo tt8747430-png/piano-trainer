@@ -218,6 +218,7 @@ interface PlacedLayer {
   readonly layer: NoteLayer
   readonly read: readonly ReadNote[]
   readonly notes: readonly DraftNote[]
+  readonly ossia?: true
 }
 
 function spansOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): DraftSpan[] {
@@ -226,7 +227,14 @@ function spansOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
     if (!on || span.to > end) return []
     const at = on.read.findIndex((n) => n.voice === voice)
     const own = on.notes[at]?.voice
-    return [{ ...span, ...(own ? { voice: own } : {}), layer: on.layer }]
+    return [
+      {
+        ...span,
+        ...(own ? { voice: own } : {}),
+        layer: on.layer,
+        ...(on.ossia ? { ossia: true } : {}),
+      },
+    ]
   })
 }
 
@@ -280,7 +288,20 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     (part) => part.staves.length >= 2 && part.instruments === undefined,
   )
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
-  const single = score.parts.flatMap((part) => (part === pianoPart ? more : part.staves))
+  const ossiaBeside = (side: -1 | 1): number | undefined => {
+    if (!pianoPart) return undefined
+    const [staff, ...others] = score.parts[score.parts.indexOf(pianoPart) + side]?.staves ?? []
+    return staff !== undefined && others.length === 0 && score.staves[staff]?.ossia
+      ? staff
+      : undefined
+  }
+  const ossiaStaves: readonly (readonly [HandId, number | undefined])[] = [
+    ['rh', ossiaBeside(-1)],
+    ['lh', ossiaBeside(1)],
+  ]
+  const single = score.parts
+    .flatMap((part) => (part === pianoPart ? more : part.staves))
+    .filter((staff) => ossiaStaves.every(([, ossia]) => ossia !== staff))
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
 
   const sung = new Map<number, number>()
@@ -400,7 +421,15 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       notes: staves[place]?.notes ?? [],
     })),
   ]
-  const spans = spansOf(score, placed, end)
+  const ossias = ossiaStaves.flatMap(([layer, staff]) => {
+    const read = notesOn(staff)
+    const notes = staffVoices(
+      read.map((n) => draftNote(n, end)),
+      read,
+    )
+    return notes.length > 0 ? [{ staff, layer, read, notes, ossia: true as const }] : []
+  })
+  const spans = spansOf(score, [...placed, ...ossias], end)
   const rests = restsOf(score, placed, end)
   const draft: Draft = {
     notation: {},
@@ -422,6 +451,9 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.hidden)),
     lyricsOn,
     hands: { rh: rhNotes, lh: lhNotes },
+    ...(ossias.length > 0
+      ? { ossia: Object.fromEntries(ossias.map(({ layer, notes }) => [layer, notes])) }
+      : {}),
     spans,
     rests,
     pedal: score.pedal.filter(({ tick }) => tick <= end),

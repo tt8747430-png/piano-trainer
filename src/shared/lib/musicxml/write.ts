@@ -223,7 +223,32 @@ interface Part {
   readonly name: string
   readonly printed: boolean
   readonly doubling?: MusicXmlDoubling
+  readonly ossia?: true
 }
+
+const OSSIA_SIZE = 70
+
+const hasOssia = (score: Score, staff: StaffId): boolean =>
+  score.measures.some((measure) => measure.ossia?.[staff] !== undefined)
+
+function ossiaScore(score: Score, staff: StaffId): Score {
+  const { spans: _spans, ossiaSpans, ...rest } = score
+  return {
+    ...rest,
+    ...(ossiaSpans ? { spans: ossiaSpans } : {}),
+    measures: score.measures.map(({ labels: _labels, ossia, ...measure }) => {
+      return { ...measure, staves: { treble: [], bass: [], [staff]: ossia?.[staff] ?? [] } }
+    }),
+  }
+}
+
+const ossiaPart = (part: Part, staff: StaffId): Part => ({
+  id: `${part.id}-ossia-${staff}`,
+  staves: [staff],
+  name: 'Ossia',
+  printed: false,
+  ossia: true,
+})
 
 const instrumentId = (part: Pick<Part, 'id'>, at: number) => `${part.id}-I${at + 1}`
 
@@ -341,9 +366,16 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
         : '',
     )
   const groups = given ? (options.groups ?? []) : []
+  const ossiaBeside = (part: Part, side: 'above' | 'below'): Part[] =>
+    part.staves.flatMap((staff, at) =>
+      (at === 0) === (side === 'above') && hasOssia(score, staff) ? [ossiaPart(part, staff)] : [],
+    )
+  const listed = (part: Part) =>
+    tag('score-part', { id: part.id }, text('part-name', part.name, { 'print-object': 'no' }))
   const partList = parts
     .map(
       (part, at) =>
+        ossiaBeside(part, 'above').map(listed).join('') +
         groups
           .flatMap((group, n) => (group.from === at ? [groupTag(n + 1, 'start', group.name)] : []))
           .join('') +
@@ -355,7 +387,8 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
             : text('part-name', part.name, { 'print-object': 'no' }),
           scoreInstruments(part),
         ) +
-        groups.flatMap((group, n) => (group.to === at ? [groupTag(n + 1, 'stop')] : [])).join(''),
+        groups.flatMap((group, n) => (group.to === at ? [groupTag(n + 1, 'stop')] : [])).join('') +
+        ossiaBeside(part, 'below').map(listed).join(''),
     )
     .join('')
   const creators = [
@@ -382,9 +415,15 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
       ? ''
       : tag('miscellaneous', {}, text('miscellaneous-field', options.appData, { name: APP_FIELD })),
   )
-  const body = parts.map((part, index) =>
+  const ossias = (part: Part, side: 'above' | 'below') =>
+    ossiaBeside(part, side).map((ossia) =>
+      new PartWriter(ossia.staves.reduce(ossiaScore, score), ossia, false, false, options).write(),
+    )
+  const body = parts.flatMap((part, index) => [
+    ...ossias(part, 'above'),
     new PartWriter(score, part, index === 0, index === parts.length - 1, options).write(),
-  )
+    ...ossias(part, 'below'),
+  ])
   return [
     '<?xml version="1.0" encoding="UTF-8" standalone="no"?>',
     '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">',
@@ -544,6 +583,15 @@ const BAR_STYLE: Readonly<Record<Barline, string>> = {
   invisible: 'none',
 }
 
+const silentBar = (ticks: Tick): string =>
+  tag(
+    'note',
+    { 'print-object': 'no' },
+    tag('rest', { measure: 'yes' }),
+    text('duration', ticks),
+    text('voice', 1),
+  )
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
@@ -674,6 +722,7 @@ class PartWriter {
         out.push(tag('backup', {}, text('duration', length)))
       }
     })
+    if (this.part.ossia && voices.length === 0) out.push(silentBar(measure.ticks))
     if (this.top) out.push(...this.endDirections(measure))
     if (index === this.score.measures.length - 1) out.push(...this.closeAll())
     const next = this.score.measures[index + 1]
@@ -827,6 +876,10 @@ class PartWriter {
             .map((_, s) => tag('staff-details', { number: s + 1, 'print-object': 'no' }))
             .join('')
         : ''
+    const small =
+      !before && this.part.ossia
+        ? tag('staff-details', {}, text('staff-type', 'ossia'), text('staff-size', OSSIA_SIZE))
+        : ''
     const transposeXml = this.transposeXml(measure, before)
     if (!keyXml && !timeXml && !clefs && !style && !transposeXml && before) return ''
     return tag(
@@ -838,6 +891,7 @@ class PartWriter {
       !before && this.part.staves.length > 1 ? text('staves', this.part.staves.length) : '',
       clefs,
       hidden,
+      small,
       transposeXml,
       style,
     )
