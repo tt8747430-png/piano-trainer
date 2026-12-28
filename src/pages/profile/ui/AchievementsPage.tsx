@@ -34,7 +34,7 @@ export function AchievementsPage() {
       <ScreenHeader column="always" title={t('profile.achievements.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-8">
         <section aria-labelledby={recordsId} className="flex flex-col gap-3">
-          <h2 id={recordsId} className="font-sans text-xl font-bold">
+          <h2 id={recordsId} className="font-sans text-xl font-semibold">
             {t('profile.achievements.records')}
           </h2>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -43,7 +43,7 @@ export function AchievementsPage() {
                 <dt className="text-sm leading-natural text-pretty text-muted-foreground">
                   {label}
                 </dt>
-                <dd className="font-sans text-2xl leading-natural font-bold text-balance tabular-nums">
+                <dd className="font-sans text-2xl leading-natural font-semibold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>
@@ -52,7 +52,7 @@ export function AchievementsPage() {
         </section>
         <section aria-labelledby={milestonesId} className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-x-3 large-text:flex-wrap">
-            <h2 id={milestonesId} className="font-sans text-xl font-bold">
+            <h2 id={milestonesId} className="font-sans text-xl font-semibold">
               {t('profile.achievements.milestones')}
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -85,7 +85,7 @@ export function AchievementPage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark earned={day !== null} size="hero" />
-          <p className="font-sans text-2xl/tight font-bold text-balance">{name}</p>
+          <p className="font-sans text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {day
               ? t('profile.achievements.earned', { date: dayName(day) })

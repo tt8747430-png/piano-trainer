@@ -60,7 +60,7 @@ function Keys({
         className={cn(
           'grid grid-cols-4 overflow-hidden rounded-control border border-border has-focus-visible:overflow-visible [&_button]:w-full [&_button]:rounded-none [&_button]:shadow-[1px_0_0_var(--color-border),0_1px_0_var(--color-border)] [&_button]:hover:not-aria-pressed:bg-muted',
           tall
-            ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-[1.5rem]'
+            ? '[&_button]:h-12 [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl'
             : '[&_button]:h-11',
         )}
       >

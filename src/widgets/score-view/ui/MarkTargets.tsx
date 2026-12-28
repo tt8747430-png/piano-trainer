@@ -1,3 +1,4 @@
+import { DragReadout } from './DragReadout'
 import { ScoreEditHandle } from '@piano/ui/music'
 import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -575,13 +576,11 @@ export function MarkTargets({
             className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
             style={{ ...framed(guides.frame) }}
           />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
-            style={{ left: guides.frame.left - PAD, top: guides.frame.top - PAD - 6 }}
-          >
-            {guides.place}
-          </span>
+          <DragReadout
+            left={guides.frame.left - PAD}
+            top={guides.frame.top - PAD - 6}
+            place={guides.place}
+          />
         </>
       ) : null}
     </>

@@ -218,7 +218,7 @@ export function ChordStaff({
                   onClick={() => onName(i)}
                   className={`absolute top-0 flex h-11 items-center justify-center rounded-inner font-score text-lg whitespace-nowrap focus-visible:-outline-offset-3 ${
                     i === at || !several
-                      ? 'font-bold text-link'
+                      ? 'font-semibold text-link'
                       : 'font-semibold text-muted-foreground'
                   }`}
                   style={{ insetInline: NAME_INSET * unit }}
@@ -241,7 +241,7 @@ export function ChordStaff({
             <span
               key={mark.key}
               aria-hidden
-              className="pointer-events-none absolute -translate-y-1/2 bg-card px-0.5 font-sans leading-none font-bold text-foreground"
+              className="pointer-events-none absolute -translate-y-1/2 bg-card px-0.5 font-sans leading-none font-semibold text-foreground"
               style={{ left: mark.left, top: mark.top, fontSize: mark.size }}
             >
               {mark.text}

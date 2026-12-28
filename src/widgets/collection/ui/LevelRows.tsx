@@ -17,7 +17,7 @@ function LevelRing({ n, share }: { n: number; share: number }) {
         background: `conic-gradient(var(--color-success) ${Math.round(share * 100)}%, var(--color-border) 0)`,
       }}
     >
-      <span className="grid size-9 place-items-center rounded-control bg-card text-sm font-bold tabular-nums">
+      <span className="grid size-9 place-items-center rounded-control bg-card text-sm font-semibold tabular-nums">
         {n}
       </span>
     </span>

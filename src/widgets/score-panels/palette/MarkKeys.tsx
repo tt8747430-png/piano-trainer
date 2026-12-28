@@ -60,7 +60,7 @@ const PRINTED = `${SERIF_SIGN} italic`
 function OnHead({ mark }: { mark: ReactNode }) {
   return (
     <span aria-hidden className="flex flex-col items-center gap-0.5 leading-none">
-      <span className="text-sm font-bold">{mark}</span>
+      <span className="text-sm font-semibold">{mark}</span>
       <svg viewBox="0 0 14 10" className="h-2.5 w-3.5">
         <ellipse cx="7" cy="5" rx="6" ry="3.8" transform="rotate(-20 7 5)" fill="currentColor" />
       </svg>

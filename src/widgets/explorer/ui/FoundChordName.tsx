@@ -13,8 +13,8 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
     <div className="flex flex-col gap-1">
       <h2
         className={cn(
-          'text-5xl large-text:text-[14vw] leading-[1.05] font-bold tracking-title text-balance',
-          quiet && 'text-[2.25rem]',
+          'text-5xl large-text:text-[14vw] leading-[1.05] font-semibold tracking-title text-balance',
+          quiet && 'text-4xl/[1.05]',
         )}
       >
         {name}
@@ -109,7 +109,7 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
           key={tile.degree}
           className="flex h-18 flex-col items-center justify-center rounded-control bg-card text-center ring-1 large-text:h-auto large-text:min-h-18 large-text:py-1 ring-border"
         >
-          <span className="text-2xl/natural font-bold large-text:text-[7vw]/natural">
+          <span className="text-2xl/natural font-semibold large-text:text-[7vw]/natural">
             {tile.note}
           </span>
           <span className="text-xs text-muted-foreground large-text:text-[3.8vw]/tight">

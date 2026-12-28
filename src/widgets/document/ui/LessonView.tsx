@@ -57,7 +57,7 @@ function SectionLinks({
           >
             <span
               aria-hidden
-              className="flex size-6 shrink-0 items-center justify-center rounded-control bg-muted text-sm font-bold tabular-nums in-data-reading:bg-card"
+              className="flex size-6 shrink-0 items-center justify-center rounded-control bg-muted text-sm font-semibold tabular-nums in-data-reading:bg-card"
             >
               {s + 1}
             </span>

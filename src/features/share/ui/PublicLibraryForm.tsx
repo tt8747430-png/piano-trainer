@@ -359,7 +359,7 @@ function PublishForm({
         <div className="flex items-center gap-4 card p-3">
           <Tile id={item.id} kind={item.kind} size="card" />
           <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="font-bold text-balance break-words">
+            <span className="font-semibold text-balance break-words">
               {face.title.trim() || item.title}
             </span>
             <span className="text-sm text-muted-foreground">

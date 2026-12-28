@@ -50,7 +50,7 @@ export function BadgePage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <BadgeMark tier={badge.tier} size="hero" />
-          <p className="font-sans text-2xl/tight font-bold text-balance">{name}</p>
+          <p className="font-sans text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {badge.tier
               ? `${t(`profile.badges.tiers.${badge.tier}`)} · ${t('profile.badges.tierOf', { tier: badge.earned })}`
@@ -65,7 +65,7 @@ export function BadgePage() {
         </section>
         <section aria-labelledby={badgeTiersId} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2 id={badgeTiersId} className="font-sans text-xl font-bold">
+            <h2 id={badgeTiersId} className="font-sans text-xl font-semibold">
               {t('profile.badges.tiersTitle')}
             </h2>
             <p className="text-sm text-muted-foreground tabular-nums">

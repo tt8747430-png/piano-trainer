@@ -40,7 +40,7 @@ export function LyricRow({
       className={cn(
         'relative -mx-2 rounded-control px-2 py-1 transition-colors duration-quick hover:duration-0 ease-out',
         looped && 'bg-tint-yellow',
-        playing && 'font-bold',
+        playing && 'font-semibold',
       )}
     >
       <button

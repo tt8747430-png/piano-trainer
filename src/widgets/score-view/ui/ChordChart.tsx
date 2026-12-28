@@ -137,7 +137,7 @@ export function ChordChart({
             <h2
               id={`${sectionAnchor(section)}-heading`}
               className={cn(
-                'ms-[22px] mb-1 font-sans sm:ms-8 sm:mb-1.5 text-xs font-bold text-muted-foreground ',
+                'ms-[22px] mb-1 font-sans sm:ms-8 sm:mb-1.5 text-xs font-semibold text-muted-foreground ',
                 section > 0 && 'mt-6',
               )}
             >

@@ -58,7 +58,7 @@ function ShelvesDocument({
   return (
     <>
       <section aria-labelledby={coursesAboutId} className="flex flex-col gap-2">
-        <h2 id={coursesAboutId} className="px-3 font-sans text-xl font-bold">
+        <h2 id={coursesAboutId} className="px-3 font-sans text-xl font-semibold">
           {t('coursesAbout')}
         </h2>
         <AboutEditor
@@ -81,7 +81,7 @@ function ShelvesDocument({
           label: localText(shelf.name, locale),
           empty: t('edit.courses.empty'),
           head: (
-            <h2 className="mt-4 px-3 font-sans text-xl font-bold">
+            <h2 className="mt-4 px-3 font-sans text-xl font-semibold">
               {localText(shelf.name, locale)}
             </h2>
           ),

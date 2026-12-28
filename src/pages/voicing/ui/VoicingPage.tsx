@@ -25,9 +25,9 @@ import type { VoicingView } from '../model/voicing-view'
 const DRILL_KEYS = keysAround(60, [12, 12], [24, 24])
 
 const TILE: Readonly<Record<KeyState, string>> = {
-  done: 'bg-tint-green font-bold text-foreground',
-  missed: 'bg-tint-yellow font-bold text-foreground',
-  now: 'bg-foreground font-bold text-background',
+  done: 'bg-tint-green font-semibold text-foreground',
+  missed: 'bg-tint-yellow font-semibold text-foreground',
+  now: 'bg-foreground font-semibold text-background',
   todo: 'font-medium text-muted-foreground ring-1 ring-border ring-inset',
 }
 
@@ -115,7 +115,7 @@ function Drill({
       }
     >
       <div aria-live="polite" className="flex flex-col gap-1">
-        <h2 className="text-[2.75rem] leading-[1.05] font-bold tracking-title">
+        <h2 className="text-5xl font-semibold tracking-title">
           {drill.done || !shape ? t('voicings.drill.done') : words.chord(shape)}
         </h2>
         <p className="ms-0.5 text-sm leading-natural text-muted-foreground">
@@ -152,7 +152,7 @@ function Drill({
       </ol>
       {drill.done ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Button className="h-12.5 rounded-control px-5 font-bold" onClick={onAgain}>
+          <Button className="h-12.5 rounded-control px-5 font-semibold" onClick={onAgain}>
             {t('voicings.drill.again')}
           </Button>
           <Link

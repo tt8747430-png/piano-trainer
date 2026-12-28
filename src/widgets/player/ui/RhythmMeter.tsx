@@ -128,7 +128,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           x={point(-SWING_DEG, R).x}
           y={CY + 10}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden short-window:hidden"
+          className="fill-muted-foreground text-xs font-semibold landscape-phone:hidden short-window:hidden"
         >
           {t('rhythm.verdict.early')}
         </text>
@@ -136,7 +136,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           x={point(SWING_DEG, R).x}
           y={CY + 10}
           textAnchor="middle"
-          className="fill-muted-foreground text-[11px] font-semibold landscape-phone:hidden short-window:hidden"
+          className="fill-muted-foreground text-xs font-semibold landscape-phone:hidden short-window:hidden"
         >
           {t('rhythm.verdict.late')}
         </text>

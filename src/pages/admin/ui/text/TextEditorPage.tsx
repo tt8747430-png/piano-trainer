@@ -333,9 +333,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       />
       <div className="flex flex-col gap-3 lg:ps-10 lg:pb-4">
         {wide ? null : (
-          <h2 className="font-sans text-[1.375rem]/[1.2] font-bold tracking-title text-balance">
-            {title}
-          </h2>
+          <h2 className="font-sans text-xl font-semibold tracking-title text-balance">{title}</h2>
         )}
         <span className="text-sm text-muted-foreground lg:-mt-1">
           {t(`drafts.kinds.${kind}`)} ·{' '}

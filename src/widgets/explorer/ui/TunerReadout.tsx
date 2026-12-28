@@ -97,7 +97,7 @@ export function TunerReadout({
           aria-live="polite"
           aria-label={t('tuner.note')}
           className={cn(
-            'font-bold',
+            'font-semibold',
             pitch === null && 'text-border',
             'text-[6rem]/none lg:text-[10.5rem]/none',
           )}
@@ -114,7 +114,7 @@ export function TunerReadout({
         </output>
         <p
           className={cn(
-            'text-[1.125rem]/natural font-semibold',
+            'text-lg/natural font-semibold',
             pitch === null ? 'text-muted-foreground' : tuned ? 'text-success' : 'text-warning',
           )}
         >

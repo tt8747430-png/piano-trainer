@@ -40,7 +40,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
               >
                 <KeyDiagram keys={keys} marks="filled" sounding={playing} className="sm:w-full" />
                 <span aria-hidden className="flex flex-col items-center">
-                  <span className="text-base font-bold">
+                  <span className="text-base font-semibold">
                     <ChordSymbol symbol={symbol} />
                   </span>
                   <span className="-mt-0.5 text-sm text-muted-foreground in-aria-pressed:text-current">

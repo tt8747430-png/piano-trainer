@@ -27,7 +27,7 @@ export function PatternExample({
   const { name, description } = requirePattern(catalogPatterns, pattern)
   return (
     <article aria-labelledby={titleId} className="flex flex-col gap-2">
-      <h3 id={titleId} className="font-sans text-lg font-bold">
+      <h3 id={titleId} className="font-sans text-lg font-semibold">
         {localText(name, locale)}
       </h3>
       {description ? <p className="text-base">{unbroken(localText(description, locale))}</p> : null}

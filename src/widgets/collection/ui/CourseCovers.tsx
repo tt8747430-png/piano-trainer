@@ -57,7 +57,7 @@ function CourseCover({
           {current ? <Badge tone="next" /> : null}
           <span className="truncate text-xs font-semibold text-muted-foreground">{state}</span>
         </span>
-        <span className="text-[1.1875rem]/[1.15] text-balance text-foreground wrap-break-word">
+        <span className="text-lg/[1.15] text-balance text-foreground wrap-break-word">
           {localText(course.title, locale)}
         </span>
       </span>

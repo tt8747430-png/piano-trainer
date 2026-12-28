@@ -25,7 +25,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
     course.lessons.findIndex((each) => each.id === lessonId) + 1
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="font-sans text-xl leading-natural font-bold">
+      <h2 id={id} className="font-sans text-xl leading-natural font-semibold">
         {t('course.lessons')}
       </h2>
       <LessonPath across={4}>

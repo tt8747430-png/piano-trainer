@@ -81,7 +81,7 @@ export function TimingOffset() {
           <span className="text-sm text-muted-foreground">{name(device)}</span>
           {result ? (
             <>
-              <span className="text-4xl/10 font-bold tabular-nums">{ms(result.offset)}</span>
+              <span className="text-4xl/10 font-semibold tabular-nums">{ms(result.offset)}</span>
               <span className="text-sm text-pretty text-muted-foreground tabular-nums">
                 {t('midiSettings.timing.range', {
                   low: signed(result.low),

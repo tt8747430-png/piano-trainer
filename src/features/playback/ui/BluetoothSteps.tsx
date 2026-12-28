@@ -10,7 +10,7 @@ export function BluetoothSteps() {
         <li key={step} className="flex items-start gap-3">
           <span
             aria-hidden
-            className="grid size-7 shrink-0 place-items-center rounded-control bg-muted text-sm font-bold tabular-nums"
+            className="grid size-7 shrink-0 place-items-center rounded-control bg-muted text-sm font-semibold tabular-nums"
           >
             {index + 1}
           </span>

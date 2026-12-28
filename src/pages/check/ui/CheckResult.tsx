@@ -37,13 +37,13 @@ export function CheckResult({
   return (
     <section className="mx-auto -mt-1 flex w-full max-w-140 flex-col gap-4 lg:-mt-3">
       <div className="flex flex-col items-center gap-1 py-3">
-        <span className="text-sm leading-natural font-bold text-muted-foreground ">
+        <span className="text-sm leading-natural font-semibold text-muted-foreground ">
           {t('results')}
         </span>
         <p
           ref={score}
           tabIndex={-1}
-          className="text-[3.5rem] leading-natural font-bold large-text:text-[18vw] tabular-nums outline-none"
+          className="text-5xl leading-natural font-semibold large-text:text-[18vw] tabular-nums outline-none"
         >
           {t('score', { correct, total: plan.length })}
         </p>

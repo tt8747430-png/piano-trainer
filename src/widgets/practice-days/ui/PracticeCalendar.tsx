@@ -44,7 +44,7 @@ export function PracticeCalendar({ title }: { title: string }) {
         />
         <p
           aria-live="polite"
-          className="large-text:text-[5.2vw] whitespace-nowrap text-lg font-bold first-letter:uppercase"
+          className="large-text:text-[5.2vw] whitespace-nowrap text-lg font-semibold first-letter:uppercase"
         >
           {month}
         </p>

@@ -46,7 +46,7 @@ export function StreakPage() {
             <Flame aria-hidden className={cn('size-8.5', run > 0 && 'fill-current')} />
           </span>
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="font-sans text-3xl/tight font-bold tracking-title">
+            <span className="font-sans text-3xl/tight font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}
             </span>
             <span className="text-sm/snug text-pretty text-muted-foreground">{line}</span>

@@ -57,11 +57,11 @@ function Slot({
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur()
           }}
-          className="field-sizing-content h-9 min-w-12 rounded-control bg-tint-yellow px-2 font-mono text-sm font-bold text-foreground ring-[1.5px] ring-chosen-edge ring-inset outline-offset-2"
+          className="field-sizing-content h-9 min-w-12 rounded-control bg-tint-yellow px-2 font-mono text-sm font-semibold text-foreground ring-[1.5px] ring-chosen-edge ring-inset outline-offset-2"
         />
       </label>
     ) : symbol ? (
-      <span className="inline-flex h-[1.3125rem] items-center rounded-[0.3125rem] bg-muted px-[0.4375rem] text-sm leading-none font-bold whitespace-nowrap">
+      <span className="inline-flex h-[1.3125rem] items-center rounded-[0.3125rem] bg-muted px-[0.4375rem] text-sm leading-none font-semibold whitespace-nowrap">
         {printedSymbol(symbol)}
       </span>
     ) : null

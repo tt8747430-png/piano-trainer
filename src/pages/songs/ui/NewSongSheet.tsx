@@ -208,7 +208,7 @@ export function NewSongSheet({
               columns={6}
               className="gap-1"
               tile={({ value: each }) => (
-                <span className="flex h-15 flex-col items-center justify-center text-lg/none font-bold">
+                <span className="flex h-15 flex-col items-center justify-center text-lg/none font-semibold">
                   <span>{each.split('/')[0]}</span>
                   <span>{each.split('/')[1]}</span>
                 </span>

@@ -73,7 +73,7 @@ function AccountCardFace({
           <span
             className={cn(
               'truncate large-text:wrap-break-word large-text:whitespace-normal',
-              plain ? 'text-sm font-semibold' : 'text-lg font-bold',
+              plain ? 'text-sm font-semibold' : 'text-lg font-semibold',
               !account && !plain && 'text-link',
             )}
           >

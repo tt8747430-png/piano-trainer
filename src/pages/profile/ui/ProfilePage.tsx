@@ -41,7 +41,7 @@ export function ProfilePage() {
               {unread > 0 ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1.5 right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-control bg-destructive px-1 text-xs leading-none font-bold text-destructive-foreground tabular-nums"
+                  className="pointer-events-none absolute top-1.5 right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-control bg-destructive px-1 text-xs leading-none font-semibold text-destructive-foreground tabular-nums"
                 >
                   {unread > 99 ? '99+' : unread}
                 </span>
@@ -137,7 +137,7 @@ function Hero() {
           </div>
         ) : (
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-3xl leading-tight font-bold tracking-title text-balance break-words">
+            <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
               {name}
             </p>
             {year ? (
@@ -151,7 +151,7 @@ function Hero() {
         )
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-          <p className="text-2xl leading-tight font-bold text-balance">{t('profile.guest')}</p>
+          <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>
           <p className="text-sm/[1.4] text-pretty text-muted-foreground">
             {t('profile.guestKept')}
           </p>
@@ -228,7 +228,7 @@ function TileFace({
   return (
     <>
       <span className="flex items-center justify-between gap-1">
-        <span className="text-2xl max-sm:text-xl leading-tight font-bold tracking-title tabular-nums whitespace-nowrap">
+        <span className="text-2xl max-sm:text-xl leading-tight font-semibold tracking-title tabular-nums whitespace-nowrap">
           {value}
         </span>
         <Icon aria-hidden className={cn('size-4.5 shrink-0 small-phone:hidden', tone)} />

@@ -118,7 +118,7 @@ export function ImportSheet({
             <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-yellow text-foreground">
               <Music aria-hidden className="size-6" />
             </span>
-            <span className="min-w-0 text-lg font-bold text-balance break-words">
+            <span className="min-w-0 text-lg font-semibold text-balance break-words">
               {state.title}
             </span>
           </div>
@@ -128,7 +128,7 @@ export function ImportSheet({
             </p>
           ) : (
             <div className="flex flex-col gap-2 rounded-card bg-tint-yellow px-4 py-3 text-sm/[1.45]">
-              <p className="font-bold">{t('import.leftOut')}</p>
+              <p className="font-semibold">{t('import.leftOut')}</p>
               <ul className="flex flex-col gap-1">
                 {left.map((kind) => (
                   <li key={kind} className="flex items-baseline gap-4">
@@ -144,7 +144,7 @@ export function ImportSheet({
         </div>
       ) : state.kind === 'failed' ? (
         <div className="flex flex-col gap-2">
-          <p className="font-bold text-balance">{t('import.failed', { name: state.name })}</p>
+          <p className="font-semibold text-balance">{t('import.failed', { name: state.name })}</p>
           <p role="alert" className="text-pretty">
             {t(`import.problem.${state.problem}`)}
           </p>
@@ -176,7 +176,7 @@ function ImportTile({
       <span className="flex size-12 items-center justify-center rounded-control bg-muted">
         {icon}
       </span>
-      <span className="text-base font-bold">{title}</span>
+      <span className="text-base font-semibold">{title}</span>
       <span className="text-sm text-muted-foreground">{kinds}</span>
       {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
     </button>
@@ -202,7 +202,7 @@ function PrintedChoice({
           <Music aria-hidden className="size-6" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-lg font-bold text-balance break-words">{name}</span>
+          <span className="text-lg font-semibold text-balance break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
             {named.map((part) => part.name).join(' · ')}
           </span>
@@ -249,7 +249,7 @@ function MidiChoice({
         <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-sky text-foreground">
           <Music aria-hidden className="size-6" />
         </span>
-        <span className="min-w-0 text-lg font-bold text-balance break-words">{name}</span>
+        <span className="min-w-0 text-lg font-semibold text-balance break-words">{name}</span>
       </div>
       <Group>
         <Row

@@ -106,7 +106,7 @@ function AnswerStrip({
                 aria-hidden
                 className={cn(
                   'h-5 text-xs leading-5 tabular-nums',
-                  chosen ? 'font-bold' : 'text-muted-foreground',
+                  chosen ? 'font-semibold' : 'text-muted-foreground',
                 )}
               >
                 {chosen || index % BAR === 0 ? index + 1 : ''}
@@ -174,7 +174,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
         </h3>
         <p
           className={cn(
-            'text-lg font-bold',
+            'text-lg font-semibold',
             verdict === 'right'
               ? 'text-success'
               : verdict === 'wrong'

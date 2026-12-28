@@ -119,7 +119,7 @@ export function LibrarySelect({
             playlistsOnly || group.entries.length === 0 ? null : (
               <section key={group.key} className="flex flex-col gap-3">
                 {group.heading ? (
-                  <h2 className="font-sans text-xl font-bold">{group.heading}</h2>
+                  <h2 className="font-sans text-xl font-semibold">{group.heading}</h2>
                 ) : null}
                 <SortableRows
                   label={group.heading ?? t('title')}

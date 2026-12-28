@@ -4,7 +4,7 @@ import { cn } from '@piano/ui/lib'
 import { jamSymbol } from '../model/jam-names'
 
 const MARK_INK: Readonly<Record<JamMark, string>> = {
-  onTime: 'font-bold text-tint-green-text',
+  onTime: 'font-semibold text-tint-green-text',
   early: 'font-semibold text-tint-yellow-text',
   late: 'font-semibold text-tint-yellow-text',
   wrong: 'font-semibold text-destructive',
@@ -51,7 +51,7 @@ export function JamTiles({
           >
             <span
               aria-hidden
-              className="max-w-full truncate px-1 low-phone:px-0.5 text-lg low-phone:text-base font-bold large-text:text-[6.5vw]"
+              className="max-w-full truncate px-1 low-phone:px-0.5 text-lg low-phone:text-base font-semibold large-text:text-[6.5vw]"
             >
               {name}
             </span>

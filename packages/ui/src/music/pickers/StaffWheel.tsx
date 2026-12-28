@@ -90,7 +90,7 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
       <span
         aria-hidden
         style={{ top: centre - (place === 'top' ? 0 : 86) - 18 }}
-        className="absolute inset-x-0 grid h-9 place-items-center font-score text-[2.5rem] leading-none font-extrabold tabular-nums"
+        className="absolute inset-x-0 grid h-9 place-items-center font-score text-4xl leading-none font-extrabold tabular-nums"
       >
         {text(value)}
       </span>
@@ -126,7 +126,7 @@ export function StaffWheel({
           <span
             aria-hidden
             style={{ top: (LINES[2] + LINES[4]) / 2 - 18 }}
-            className="absolute inset-x-0 grid h-9 place-items-center font-score text-[2.5rem] leading-none font-extrabold text-foreground/60"
+            className="absolute inset-x-0 grid h-9 place-items-center font-score text-4xl leading-none font-extrabold text-foreground/60"
           >
             {bottom}
           </span>

@@ -138,7 +138,7 @@ function BarKeys() {
           {t('bars.insertSign')}
         </span>
       ) : edit === 'systemBreak' ? (
-        <span aria-hidden className="text-[1.0625rem] font-semibold">
+        <span aria-hidden className="text-lg font-semibold">
           ↵
         </span>
       ) : (

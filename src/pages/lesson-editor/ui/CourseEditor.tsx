@@ -141,7 +141,7 @@ function CourseDocument({
         />
       </Group>
       <section aria-labelledby={courseAboutId} className="flex flex-col gap-2">
-        <h2 id={courseAboutId} className="font-sans text-xl font-bold">
+        <h2 id={courseAboutId} className="font-sans text-xl font-semibold">
           {t('learn:course.about')}
         </h2>
         <AboutTextEditor

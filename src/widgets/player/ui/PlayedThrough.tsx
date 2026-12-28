@@ -85,7 +85,7 @@ export function PlayedThrough({
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-3xl leading-tight font-bold tracking-figures tabular-nums">
+              <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
                 {t('done.percent', { score: pass.score })}
               </span>
               <span className="text-sm text-foreground/80">{t('done.scoreLabel')}</span>
@@ -94,7 +94,7 @@ export function PlayedThrough({
               ) : null}
             </div>
             <div className="flex flex-col gap-1 card px-4 py-3">
-              <span className="text-3xl leading-tight font-bold tracking-figures tabular-nums">
+              <span className="text-3xl leading-tight font-semibold tracking-figures tabular-nums">
                 {tempo}
               </span>
               <span className="text-sm text-foreground/80">

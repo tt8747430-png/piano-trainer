@@ -17,7 +17,7 @@ export function AboutPage() {
       <div className="flex items-center gap-4">
         <AppLogo />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-xl font-bold wrap-break-word hyphens-long-words">
+          <p className="text-xl font-semibold wrap-break-word hyphens-long-words">
             {t('common:appName')}
           </p>
           <p className="text-sm text-muted-foreground tabular-nums">

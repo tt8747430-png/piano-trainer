@@ -70,7 +70,7 @@ export function ContinueAction() {
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-full bg-primary pr-5 pl-4 text-base font-bold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
+          className="flex h-12.5 shrink-0 items-center justify-center gap-2 rounded-full bg-primary pr-5 pl-4 text-base font-semibold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
           {t('startTrack')}

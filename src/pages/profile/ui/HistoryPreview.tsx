@@ -11,7 +11,7 @@ export function RunRow({ id, name, detail, accuracy }: RunLine) {
     <Row
       as="link"
       mark={
-        <span className="grid h-11 w-13 shrink-0 place-items-center rounded-control bg-muted text-sm font-bold tabular-nums">
+        <span className="grid h-11 w-13 shrink-0 place-items-center rounded-control bg-muted text-sm font-semibold tabular-nums">
           {accuracy}
         </span>
       }

@@ -147,7 +147,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       )
     case 'subheading':
       return (
-        <h3 className="mt-2 font-sans text-lg/[normal] font-bold text-balance">
+        <h3 className="mt-2 font-sans text-lg/[normal] font-semibold text-balance">
           {localText(block.text, locale)}
         </h3>
       )
@@ -188,7 +188,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
         </div>
       ) : (
         <aside className="flex max-w-[65ch] flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3">
-          <span className="text-xs font-bold text-muted-foreground ">{t('example.note')}</span>
+          <span className="text-xs font-semibold text-muted-foreground ">{t('example.note')}</span>
           <span className="text-base/[1.45]">
             <LessonText text={block.text} />
           </span>

@@ -60,7 +60,7 @@ it.each([note('C'), note('F', 1)])(
     )
     const clearance = () => {
       const staff = page.getByRole('region').element()
-      const numbers = [...staff.querySelectorAll('span.font-bold')].map(
+      const numbers = [...staff.querySelectorAll('span.font-semibold')].map(
         (number) => number.getBoundingClientRect().right,
       )
       const bar = staff.querySelector('g.measure g.staff > path')?.getBoundingClientRect().right

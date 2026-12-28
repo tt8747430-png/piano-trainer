@@ -63,7 +63,7 @@ export function TabBar({ keep }: { keep: boolean }) {
                 ? ({ 'data-status': 'active', 'aria-current': 'page' } as const)
                 : {})}
               state={OPEN_PLAINLY}
-              className="choice flex h-13 flex-col items-center justify-center gap-[3px] rounded-control text-xs font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-bold large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5"
+              className="choice flex h-13 flex-col items-center justify-center gap-[3px] rounded-control text-xs font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5"
             >
               <Icon className="grid size-[25px] shrink-0" />
               <span>{t(label)}</span>

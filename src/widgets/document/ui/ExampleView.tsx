@@ -484,7 +484,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
                 label={t('edit.doc.ask')}
                 value={block.ask}
                 placeholder={words('edit.doc.ask')}
-                className="h-auto min-h-11 rounded-control border-transparent bg-transparent px-0 font-sans text-lg font-bold shadow-none md:text-lg dark:bg-transparent"
+                className="h-auto min-h-11 rounded-control border-transparent bg-transparent px-0 font-sans text-lg font-semibold shadow-none md:text-lg dark:bg-transparent"
                 onChange={(ask) => change({ ...block, ask })}
               />
               <span

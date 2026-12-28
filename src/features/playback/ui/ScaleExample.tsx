@@ -19,7 +19,7 @@ export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind 
   return (
     <figure aria-labelledby={captionId} className="mt-2 flex flex-col gap-1">
       <div className="flex min-h-11 items-center justify-between gap-2">
-        <figcaption id={captionId} className="font-sans text-lg font-bold">
+        <figcaption id={captionId} className="font-sans text-lg font-semibold">
           {scaleName(tonic, kind)}
         </figcaption>
         <PlayButton

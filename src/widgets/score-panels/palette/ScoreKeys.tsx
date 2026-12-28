@@ -187,7 +187,7 @@ function RehearsalKey() {
     <CommandKey command="score/rehearsal-mark">
       <span
         aria-hidden
-        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-sm font-bold"
+        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-sm font-semibold"
       >
         A
       </span>
@@ -534,7 +534,7 @@ function CharacterKey({ flag }: { flag: CharacterFlag }) {
   const key = CHARACTER_KEYS[flag]
   return (
     <CommandKey command={`score/${flag}`}>
-      <span aria-hidden className={cn('font-score text-[17px]', key.face)}>
+      <span aria-hidden className={cn('font-score text-lg', key.face)}>
         {key.sign}
       </span>
     </CommandKey>
@@ -545,7 +545,7 @@ function TextFlagKey({ flag }: { flag: TextFlag }) {
   const key = TEXT_FLAG_KEYS[flag]
   return (
     <CommandKey command={flag === 'textErase' ? 'score/text-erase' : 'score/text-below'}>
-      <span aria-hidden className={cn('font-score text-[17px]', key.face)}>
+      <span aria-hidden className={cn('font-score text-lg', key.face)}>
         {key.sign}
       </span>
     </CommandKey>

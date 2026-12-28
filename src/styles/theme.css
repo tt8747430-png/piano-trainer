@@ -318,8 +318,8 @@
 }
 @utility section-label {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  line-height: 1rem;
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--color-muted-foreground);
 }
@@ -685,7 +685,7 @@
   min-width: 1rem;
   height: 1rem;
   padding-inline: 0.1875rem;
-  font-size: 0.625rem;
+  font-size: var(--text-xs);
   line-height: 1;
   text-transform: uppercase;
   background-color: color-mix(in oklab, currentColor 12%, transparent);

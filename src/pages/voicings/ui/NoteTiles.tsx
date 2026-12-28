@@ -19,7 +19,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
           key={each.key}
           className="flex h-14 flex-col items-center justify-center rounded-control bg-card ring-1 ring-border"
         >
-          <span className="text-xl/tight font-bold">{spell(each.note)}</span>
+          <span className="text-xl/tight font-semibold">{spell(each.note)}</span>
           <span className="text-xs text-muted-foreground">
             {t(`common:role.${each.role}`).toLowerCase()}
           </span>

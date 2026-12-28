@@ -1,3 +1,4 @@
+import { DragReadout } from './DragReadout'
 import { swallowClick, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useState, type PointerEvent } from 'react'
 import { NO_OFFSET, type Offset, type Tick } from '@piano/music'
@@ -234,16 +235,11 @@ export function ChordBoxes({
               topOf(guides.item.size) + rowLift + guides.lift,
             )}
           />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
-            style={{
-              left: guides.left - PAD,
-              top: topOf(guides.item.size) - PAD - 6 + rowLift + guides.lift,
-            }}
-          >
-            {guides.place}
-          </span>
+          <DragReadout
+            left={guides.left - PAD}
+            top={topOf(guides.item.size) - PAD - 6 + rowLift + guides.lift}
+            place={guides.place}
+          />
         </>
       ) : null}
     </>
