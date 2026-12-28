@@ -31,6 +31,7 @@ import { notate } from '@piano/music/notation'
 
 const WIDTH = 80
 const NOTHING = '() => {}'
+const DRAWS = ['foot', 'children']
 const PITCH = 'pitch'
 const PITCHED = [
   'keys',
@@ -238,11 +239,12 @@ function printer() {
     const known = words.get(value)
     if (known) return wordsOf(known)
     if (sourceOf(value)) return used(value)
-    if (name !== 'foot' || typeof value !== 'function') return NOTHING
+    if (!DRAWS.includes(name) || typeof value !== 'function') return NOTHING
     const drawn: unknown = value(close)
     if (!isValidElement(drawn)) return NOTHING
+    const given = name === 'foot' ? '(close)' : '()'
     const code = elementOf(drawn, room - 2)
-    return code.includes('\n') ? `(close) => (\n${indented(code)}\n)` : `(close) => ${code}`
+    return code.includes('\n') ? `${given} => (\n${indented(code)}\n)` : `${given} => ${code}`
   }
 
   function valueOf(value: unknown, room: number, before = 0, name = ''): string {
@@ -273,7 +275,7 @@ function printer() {
     if (!isRecord(value)) return String(value)
     if ('$$typeof' in value) return used(value)
     if (isSpelled(value)) return spelledOf(value)
-    const entries = Object.entries(value)
+    const entries = Object.entries(value).filter(([, each]) => each !== undefined)
     const pair = ([key, each]: [string, unknown], width: number) =>
       `${key}: ${valueOf(each, width, key.length + 3, inner || key)}`
     const flat = `{ ${entries.map((each) => pair(each, Infinity)).join(', ')} }`

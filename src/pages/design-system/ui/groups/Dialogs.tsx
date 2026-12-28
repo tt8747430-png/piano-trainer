@@ -23,6 +23,7 @@ const KEPT: VersionsFound = {
     { version: '2', publishedAt: '04.11.2026' },
   ],
 }
+const dateAsGiven = written((at: string) => at, '(at) => at')
 const keptVersions = written(() => Promise.resolve(KEPT), '() => Promise.resolve(kept)')
 
 const LEVELS = ['easy', 'medium', 'hard'] as const
@@ -226,7 +227,7 @@ export function Dialogs() {
                 title={t('words.song')}
                 busy={false}
                 versions={keptVersions}
-                dateSaid={(at) => at}
+                dateSaid={dateAsGiven}
                 onRestore={() => set(false)}
               />
             </>

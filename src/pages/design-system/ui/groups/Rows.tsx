@@ -1,3 +1,4 @@
+import { written } from '../../model/code-of'
 import { Link } from '@tanstack/react-router'
 import { Bell, Music, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -32,6 +33,7 @@ const SONGS: readonly Song[] = [
 const TABLE: { readonly direction: 'ascending' | 'descending' } = { direction: 'ascending' }
 const TICKED: readonly Song['id'][] = ['song']
 const nothing = () => undefined
+const songLink = written(() => <a href="#ItemTable" />, '() => <a href="#ItemTable" />')
 const COVERS = [
   'sand',
   'sky',
@@ -51,6 +53,11 @@ const cover = (paint: (typeof COVERS)[number], at: number) => (
 
 export function Rows() {
   const { t } = useTranslation(['design', 'common'])
+  const titleOf = written(({ id }: Song) => t(`words.${id}`), '({ id }) => t(`words.${id}`)')
+  const levelOf = written(
+    ({ level }: Song) => t(`words.${level}`),
+    '({ level }) => t(`words.${level}`)',
+  )
   return (
     <>
       <Specimen name="Group">
@@ -269,9 +276,9 @@ export function Rows() {
                   id: 'title',
                   label: t('words.title'),
                   sort: 'title',
-                  cell: ({ id }: Song) => t(`words.${id}`),
+                  cell: titleOf,
                 },
-                { id: 'level', label: t('words.level'), cell: ({ level }) => t(`words.${level}`) },
+                { id: 'level', label: t('words.level'), cell: levelOf },
               ]}
               groups={[
                 {
@@ -279,21 +286,25 @@ export function Rows() {
                   rows: now.direction === 'ascending' ? SONGS : SONGS.toReversed(),
                 },
               ]}
-              nameOf={({ id }) => t(`words.${id}`)}
-              rowLink={() => <a href="#ItemTable" />}
+              nameOf={titleOf}
+              rowLink={songLink}
               sorting={{
                 by: 'title',
                 direction: now.direction,
                 onSort: (_, direction) => set({ direction }),
               }}
-              rowActions={({ id }) => (
-                <ActionMenu
-                  label={t(`words.${id}`)}
-                  actions={[
-                    { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
-                    { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
-                  ]}
-                />
+              rowActions={written(
+                ({ id }: Song) => (
+                  <ActionMenu
+                    label={t(`words.${id}`)}
+                    actions={[
+                      { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: nothing },
+                      { key: 'delete', label: t('words.delete'), icon: Trash2, onSelect: nothing },
+                    ]}
+                  />
+                ),
+                '({ id }) => <ActionMenu label={t(`words.${id}`)} actions={actions} />',
+                ActionMenu,
               )}
             />
           )}
@@ -303,12 +314,12 @@ export function Rows() {
             <ItemTable
               label={t('words.songs')}
               columns={[
-                { id: 'title', label: t('words.title'), cell: ({ id }: Song) => t(`words.${id}`) },
-                { id: 'level', label: t('words.level'), cell: ({ level }) => t(`words.${level}`) },
+                { id: 'title', label: t('words.title'), cell: titleOf },
+                { id: 'level', label: t('words.level'), cell: levelOf },
               ]}
               groups={[{ id: 'all', rows: SONGS }]}
-              nameOf={({ id }) => t(`words.${id}`)}
-              rowLink={() => <a href="#ItemTable" />}
+              nameOf={titleOf}
+              rowLink={songLink}
               selection={{
                 has: (id) => ticked.includes(id),
                 toggle: (id) =>

@@ -83,6 +83,7 @@ export function Library() {
       destructive: true,
     },
   ]
+  const removesOf = written(() => removes, '() => actions')
   const exercises = [t('words.lessonTwo'), t('words.lessonThree')].map((name, at) => ({
     id: `exercise-${at}`,
     name,
@@ -120,7 +121,7 @@ export function Library() {
             <SongTable
               label={t('words.songs')}
               entries={ENTRIES}
-              actionsOf={() => removes}
+              actionsOf={removesOf}
               sorting={{
                 ...now,
                 onSort: (sort) => set({ ...now, sort }),

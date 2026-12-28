@@ -1,5 +1,6 @@
 import { KeyDiagram, PianoKeyboard } from '@piano/ui/music'
 import { Play } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import {
   ActionMenu,
@@ -16,6 +17,7 @@ import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
 
 const nothing = () => undefined
+const Drawn = (_: { size?: object; children: ReactNode | (() => ReactNode) }) => null
 const PLAYLIST = {
   id: 'example',
   name: 'Songs',
@@ -51,6 +53,16 @@ describe('the code shown under a component', () => {
       'a press that says something',
       <Button onClick={written(() => undefined, "() => say('Saved')", say)}>Save</Button>,
       ["<Button onClick={() => say('Saved')}>Save</Button>"],
+    ],
+    [
+      'what a function draws inside',
+      <Drawn>{() => <Button>Listen</Button>}</Drawn>,
+      ['<Component>', '  {() => <Button>Listen</Button>}', '</Component>'],
+    ],
+    [
+      'an object without the fields that are not set',
+      <Drawn size={{ width: 4, height: undefined }}>{null}</Drawn>,
+      ['<Component size={{ width: 4 }} />'],
     ],
     [
       'an icon beside the text',

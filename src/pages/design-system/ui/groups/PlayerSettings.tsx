@@ -25,6 +25,7 @@ import { Live, Show, Specimen } from '../Specimen'
 const nothing = () => undefined
 const VIEW: ComponentProps<typeof ScoreViewSettings>['view'] = 'sheet'
 const STAVES: ComponentProps<typeof SoundSettings>['staves'] = {}
+type SheetOf = ComponentProps<typeof ScoreLayouts>['sheet']
 type Laid = ComponentProps<typeof ScoreLayoutRows>
 const DUET: ChartPiece = {
   ...SONG,
@@ -148,22 +149,26 @@ export function PlayerSettings() {
                   beside: now.beside,
                   onBeside: (beside) => set({ ...now, beside }),
                 }}
-                sheet={(layout, laidOut) => (
-                  <PlayableScore
-                    title={t('words.song')}
-                    performance={PLAYED}
-                    headings={[]}
-                    current={0}
-                    loop={null}
-                    fingers={false}
-                    names={false}
-                    positions={false}
-                    muted={undefined}
-                    onJump={nothing}
-                    onLoopChange={nothing}
-                    {...(layout ? { layout } : {})}
-                    laidOut={laidOut}
-                  />
+                sheet={written(
+                  (layout: Parameters<SheetOf>[0], laidOut: Parameters<SheetOf>[1]) => (
+                    <PlayableScore
+                      title={t('words.song')}
+                      performance={PLAYED}
+                      headings={[]}
+                      current={0}
+                      loop={null}
+                      fingers={false}
+                      names={false}
+                      positions={false}
+                      muted={undefined}
+                      onJump={nothing}
+                      onLoopChange={nothing}
+                      {...(layout ? { layout } : {})}
+                      laidOut={laidOut}
+                    />
+                  ),
+                  '(layout, laidOut) => <PlayableScore {...score} layout={layout} laidOut={laidOut} />',
+                  PlayableScore,
                 )}
               />
             </div>
