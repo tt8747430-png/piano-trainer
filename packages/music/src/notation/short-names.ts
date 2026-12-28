@@ -1,38 +1,14 @@
+import shortNameRows from './data/short-names.json'
 import type { PrintedName, StaffLabels } from './mei'
 
-const SHORT_NAMES: Readonly<Record<string, string>> = {
-  Flute: 'Fl.',
-  Флейта: 'Фл.',
-  'Clarinet in B♭': 'Cl.',
-  'Кларнет in B': 'Кл.',
-  Voice: 'V.',
-  Голос: 'Гол.',
-  Soprano: 'S.',
-  Сопрано: 'С.',
-  Alto: 'A.',
-  Альт: 'А.',
-  Tenor: 'T.',
-  Тенор: 'Т.',
-  Baritone: 'Bar.',
-  Баритон: 'Бар.',
-  Bass: 'B.',
-  Бас: 'Б.',
-  Guitar: 'Gtr.',
-  Гитара: 'Гит.',
-  Organ: 'Org.',
-  Орган: 'Орг.',
-  Violin: 'Vln.',
-  Скрипка: 'Скр.',
-  Viola: 'Vla.',
-  Cello: 'Vc.',
-  Виолончель: 'Вч.',
-}
+const SHORT_NAMES: ReadonlyMap<string, string> = new Map(
+  shortNameRows.flatMap(({ en, ru }) => [en, ru].map(({ name, short }) => [name, short] as const)),
+)
 
-export const shortStaffName = (name: string): string | undefined =>
-  Object.hasOwn(SHORT_NAMES, name) ? SHORT_NAMES[name] : undefined
+export const shortStaffName = (name: string): string | undefined => SHORT_NAMES.get(name)
 
 export const STAFF_NAME_FORMS = ['full', 'short', 'none'] as const
-export type StaffNameForm = (typeof STAFF_NAME_FORMS)[number]
+type StaffNameForm = (typeof STAFF_NAME_FORMS)[number]
 
 export interface StaffNaming {
   readonly first: StaffNameForm

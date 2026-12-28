@@ -1,7 +1,6 @@
+import templateRows from './data/page-templates.json'
+import { isRecordLike, oneOf } from './saved'
 import { isParagraphId, paragraphLook, type StyleLayers, type TextLook } from './text-styles'
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const FRAME_TOKENS = [
   'flowTitle',
@@ -56,93 +55,6 @@ export const DEFAULT_TEMPLATE = 'default' as const
 const TITLE_TEMPLATE = 'title' as const
 const BLANK_TEMPLATE = 'blank' as const
 
-const PT = 0.3528
-const mm = (points: number) => Math.round(points * PT * 10) / 10
-
-const titleFrame: PageFrame = {
-  id: 'title',
-  kind: 'text',
-  box: { left: 0, right: 0, top: 0, height: mm(36) },
-  text: '{@flowTitle@}',
-  style: 'paragraph.title',
-}
-const subtitleFrame: PageFrame = {
-  id: 'subtitle',
-  kind: 'text',
-  box: { left: 0, right: 0, top: mm(30), height: mm(24) },
-  text: '{@flowSubtitle@}',
-  style: 'paragraph.flowtitle',
-}
-const lyricistFrame: PageFrame = {
-  id: 'lyricist',
-  kind: 'text',
-  box: { left: 0, top: mm(36), width: mm(255), height: mm(24) },
-  text: '{@lyricist@}',
-  style: 'paragraph.lyricist',
-}
-const composerFrame: PageFrame = {
-  id: 'composer',
-  kind: 'text',
-  box: { right: 0, top: mm(36), width: mm(255), height: mm(24) },
-  text: '{@composer@}\n{@arranger@}',
-  style: 'paragraph.composer',
-}
-const copyrightFrame: PageFrame = {
-  id: 'copyright',
-  kind: 'text',
-  box: { left: 0, right: 0, bottom: 0, height: mm(15) },
-  text: '{@copyright@}',
-  style: 'paragraph.copyright',
-}
-const musicFrame = (top: number, bottom: number): PageFrame => ({
-  id: 'music',
-  kind: 'music',
-  box: { left: 0, right: 0, top: mm(top), bottom: mm(bottom) },
-})
-
-const DEFAULT_PAGE: PageTemplate = {
-  id: DEFAULT_TEMPLATE,
-  kind: 'default',
-  frames: [
-    {
-      id: 'page',
-      kind: 'text',
-      box: { left: 0, right: 0, top: 0, height: mm(15) },
-      text: '{@page@}',
-      style: 'paragraph.pagenumber',
-    },
-    musicFrame(20, 0),
-  ],
-}
-
-const BUILT_IN_TEMPLATES: readonly PageTemplate[] = [
-  {
-    id: FIRST_TEMPLATE,
-    kind: 'first',
-    frames: [
-      titleFrame,
-      subtitleFrame,
-      lyricistFrame,
-      composerFrame,
-      copyrightFrame,
-      musicFrame(60, 20),
-    ],
-  },
-  DEFAULT_PAGE,
-  {
-    id: TITLE_TEMPLATE,
-    kind: 'custom',
-    frames: [
-      { ...titleFrame, box: { left: 0, right: 0, top: mm(240), height: mm(48) } },
-      { ...subtitleFrame, box: { left: 0, right: 0, top: mm(276), height: mm(24) } },
-      { ...lyricistFrame, box: { left: 0, top: mm(300), width: mm(255), height: mm(36) } },
-      { ...composerFrame, box: { right: 0, top: mm(300), width: mm(255), height: mm(36) } },
-      copyrightFrame,
-    ],
-  },
-  { id: BLANK_TEMPLATE, kind: 'custom', frames: [] },
-]
-
 const BUILT_IN_TEMPLATE_IDS = [
   FIRST_TEMPLATE,
   DEFAULT_TEMPLATE,
@@ -162,11 +74,8 @@ const FRAMES_MOST = 16
 const TEMPLATES_MOST = 16
 export const PAGES_MOST = 999
 
-const oneOf = <T extends string>(choices: readonly T[], value: unknown): T | undefined =>
-  choices.find((choice) => choice === value)
-
 function savedBox(saved: unknown): FrameBox | undefined {
-  if (!isRecord(saved)) return undefined
+  if (!isRecordLike(saved)) return undefined
   const box: Partial<Record<BoxSide, number>> = {}
   for (const side of BOX_SIDES) {
     const value = saved[side]
@@ -176,7 +85,7 @@ function savedBox(saved: unknown): FrameBox | undefined {
 }
 
 function savedFrame(saved: unknown): PageFrame | undefined {
-  if (!isRecord(saved) || !isTemplateId(saved.id)) return undefined
+  if (!isRecordLike(saved) || !isTemplateId(saved.id)) return undefined
   const kind = oneOf(FRAME_KINDS, saved.kind)
   const box = savedBox(saved.box)
   if (!kind || !box) return undefined
@@ -194,7 +103,8 @@ function savedFrame(saved: unknown): PageFrame | undefined {
 }
 
 function savedTemplate(saved: unknown): PageTemplate | undefined {
-  if (!isRecord(saved) || !isTemplateId(saved.id) || !Array.isArray(saved.frames)) return undefined
+  if (!isRecordLike(saved) || !isTemplateId(saved.id) || !Array.isArray(saved.frames))
+    return undefined
   const kind = oneOf(TEMPLATE_KINDS, saved.kind)
   if (!kind) return undefined
   const seen = new Set<string>()
@@ -215,7 +125,7 @@ const isPageNumber = (key: string): boolean => {
 }
 
 export function savedLayoutPages(saved: unknown): LayoutPages | undefined {
-  if (!isRecord(saved)) return undefined
+  if (!isRecordLike(saved)) return undefined
   const seen = new Set<string>()
   const templates = (Array.isArray(saved.templates) ? saved.templates : [])
     .slice(0, TEMPLATES_MOST)
@@ -223,9 +133,9 @@ export function savedLayoutPages(saved: unknown): LayoutPages | undefined {
     .filter((template) => !seen.has(template.id) && Boolean(seen.add(template.id)))
   const known = new Set<string>([...BUILT_IN_TEMPLATE_IDS, ...seen])
   const overrides: Record<string, PageOverride> = {}
-  if (isRecord(saved.overrides))
+  if (isRecordLike(saved.overrides))
     for (const [page, override] of Object.entries(saved.overrides))
-      if (isPageNumber(page) && isRecord(override) && isTemplateId(override.template))
+      if (isPageNumber(page) && isRecordLike(override) && isTemplateId(override.template))
         if (known.has(override.template)) overrides[page] = { template: override.template }
   const kept = {
     ...(templates.length > 0 ? { templates } : {}),
@@ -233,6 +143,14 @@ export function savedLayoutPages(saved: unknown): LayoutPages | undefined {
   }
   return Object.keys(kept).length > 0 ? kept : undefined
 }
+
+function builtInTemplate(id: BuiltInTemplateId): PageTemplate {
+  const template = savedTemplate(templateRows.find((row) => row.id === id))
+  if (!template) throw new RangeError(`Page template ${id} is not in the built-in ones`)
+  return template
+}
+
+const BUILT_IN_TEMPLATES: readonly PageTemplate[] = BUILT_IN_TEMPLATE_IDS.map(builtInTemplate)
 
 export const knownTemplates = (pages: LayoutPages | undefined): readonly PageTemplate[] => [
   ...BUILT_IN_TEMPLATES.map(
@@ -246,7 +164,7 @@ export function templateById(pages: LayoutPages | undefined, id: string): PageTe
   return (
     known.find((each) => each.id === id) ??
     known.find((each) => each.id === DEFAULT_TEMPLATE) ??
-    DEFAULT_PAGE
+    builtInTemplate(DEFAULT_TEMPLATE)
   )
 }
 
@@ -374,8 +292,6 @@ function alignOf(box: FrameBox, look: TextLook): TextLook['align'] {
   return look.align
 }
 
-const DEFAULT_FRAME_STYLE = 'paragraph.defaulttext'
-
 export function frameTexts(
   template: PageTemplate,
   facts: FrameFacts,
@@ -397,7 +313,7 @@ export function frameTexts(
         .map((line) => line.trim())
         .filter((line) => line !== '')
       if (lines.length === 0) return []
-      const look = paragraphLook(frame.style ?? DEFAULT_FRAME_STYLE, layers)
+      const look = paragraphLook(frame.style, layers)
       return [
         {
           id: frame.id,

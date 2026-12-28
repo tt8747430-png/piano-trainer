@@ -6,10 +6,16 @@ import {
   runLook,
   textSegments,
   type StyleLayers,
+  type TextAlign,
   type TextLook,
 } from './text-styles'
 
-const HALIGN = { left: '', centre: 'center', right: 'right', outside: 'right' } as const
+export const HALIGN: Readonly<Record<TextAlign, string>> = {
+  left: 'left',
+  centre: 'center',
+  right: 'right',
+  outside: 'right',
+}
 
 export const faceAttrs = (look: TextLook): string =>
   `${look.bold ? ' fontweight="bold"' : ''}${look.italic ? ' fontstyle="italic"' : ''}`
@@ -18,7 +24,7 @@ const sizeAttr = (look: TextLook, base: TextLook): string =>
   look.size === base.size ? '' : ` fontsize="${Math.round((look.size / base.size) * 1000) / 10}%"`
 
 const alignAttr = (look: TextLook): string =>
-  HALIGN[look.align] ? ` halign="${HALIGN[look.align]}"` : ''
+  look.align === 'left' ? '' : ` halign="${HALIGN[look.align]}"`
 
 export const rendOf = (xml: string, attrs: string): string =>
   attrs ? `<rend${attrs}>${xml}</rend>` : xml
@@ -41,7 +47,7 @@ export interface StaffText {
   readonly textRuns?: readonly TextRun[] | undefined
 }
 
-export interface StyledText {
+interface StyledText {
   readonly xml: string
   readonly kinds: readonly string[]
   readonly border: boolean

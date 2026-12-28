@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import characterRows from './data/character-styles.json'
 import {
   characterFlags,
   characterStyleWith,
-  CHARACTER_STYLE_IDS,
   pageTextOf,
   paragraphLook,
   PARAGRAPH_STYLE_IDS,
@@ -31,7 +31,7 @@ describe('the text style library', () => {
   })
 
   it('names a character style for every mix of bold, italic, underline and strikethrough', () => {
-    expect(CHARACTER_STYLE_IDS).toHaveLength(15)
+    expect(characterRows).toHaveLength(15)
     expect(characterStyleWith(new Set(['italic', 'bold']))).toBe('character.bold-italic')
     expect(characterStyleWith(new Set())).toBeUndefined()
     expect([...characterFlags('character.bold-underline', [])]).toEqual(['bold', 'underline'])
