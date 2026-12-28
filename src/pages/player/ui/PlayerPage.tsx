@@ -438,7 +438,9 @@ export function PlayerPage() {
   if (!piece) {
     return (
       <PageFailure kind="missing">
-        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
+        <Button size="large" render={<Link to="/songs" />}>
+          {t('notFound.toSongs')}
+        </Button>
       </PageFailure>
     )
   }

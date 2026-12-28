@@ -17,7 +17,9 @@ export function PlaylistArchivedPage() {
   if (!playlist)
     return (
       <PageFailure kind="missing">
-        <Button render={<Link to="/songs" />}>{t('title')}</Button>
+        <Button size="large" render={<Link to="/songs" />}>
+          {t('title')}
+        </Button>
       </PageFailure>
     )
   const songs = playlistArchive(layout, playlist.id)

@@ -88,7 +88,7 @@ export function GlossaryPage() {
           kind="no-match"
           title={t('glossary.none')}
           action={
-            <Button tone="outline" onClick={() => show({ q: '' })}>
+            <Button tone="outline" onClick={() => show({ q: '' })} size="large">
               {t('common:clearSearch')}
             </Button>
           }

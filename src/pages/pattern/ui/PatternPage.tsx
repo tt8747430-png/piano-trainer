@@ -261,7 +261,7 @@ export function PatternPage() {
     <PatternView key={pattern.id} pattern={pattern} />
   ) : (
     <PageFailure kind="missing">
-      <Button render={<Link to="/practice/accompaniment" />}>
+      <Button size="large" render={<Link to="/practice/accompaniment" />}>
         {t('notFound.toAccompaniment')}
       </Button>
     </PageFailure>

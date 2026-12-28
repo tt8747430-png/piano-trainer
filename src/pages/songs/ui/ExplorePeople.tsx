@@ -34,7 +34,7 @@ export function ExplorePeople({
   query: string
   onClear: () => void
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const wanted = query.trim()
   const everyone = peopleOf(entries)
   const people = everyone.filter(queryMatcher(everyone, (person) => [person.name], wanted))
@@ -48,7 +48,7 @@ export function ExplorePeople({
         action={
           wanted ? (
             <Button tone="outline" onClick={onClear} size="large">
-              {t('explore.clear')}
+              {t('common:clearSearch')}
             </Button>
           ) : undefined
         }

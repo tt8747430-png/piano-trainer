@@ -22,10 +22,12 @@ export function RouteError({ error, reload = openNewest }: RouteErrorProps) {
   const online = navigator.onLine
   return (
     <PageFailure kind={online ? 'failed' : 'offline'}>
-      <Button tone="outline" onClick={back}>
+      <Button size="large" tone="outline" onClick={back}>
         {t('back')}
       </Button>
-      <Button onClick={reload}>{online ? t('errors.reload') : t('errors.retry')}</Button>
+      <Button size="large" onClick={reload}>
+        {online ? t('errors.reload') : t('errors.retry')}
+      </Button>
     </PageFailure>
   )
 }

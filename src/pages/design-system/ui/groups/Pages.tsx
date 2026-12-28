@@ -75,17 +75,17 @@ export function Pages() {
       <Specimen name="PageFailure">
         <Show wide>
           <PageFailure kind="missing">
-            <Button>{t('words.songs')}</Button>
+            <Button size="large">{t('words.songs')}</Button>
           </PageFailure>
         </Show>
         <Show wide title={t('shows.failedToLoad')}>
           <PageFailure kind="failed">
-            <Button>{t('words.retry')}</Button>
+            <Button size="large">{t('words.retry')}</Button>
           </PageFailure>
         </Show>
         <Show wide title={t('shows.noConnection')}>
           <PageFailure kind="offline">
-            <Button>{t('words.retry')}</Button>
+            <Button size="large">{t('words.retry')}</Button>
           </PageFailure>
         </Show>
       </Specimen>

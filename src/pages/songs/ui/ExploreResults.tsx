@@ -99,7 +99,7 @@ export function ExploreResults({
           title={t(patterns ? 'explore.noMatchPatterns' : 'explore.noMatch', { query })}
           action={
             <Button tone="outline" onClick={onClear} size="large">
-              {t('explore.clear')}
+              {t('common:clearSearch')}
             </Button>
           }
         />

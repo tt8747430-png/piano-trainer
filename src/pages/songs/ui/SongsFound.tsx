@@ -36,7 +36,7 @@ export function SongsFound({
   query: string
   onClear: () => void
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const { playlists } = page.view
   const songs = page.view.groups.some((group) => group.entries.length > 0)
@@ -49,7 +49,7 @@ export function SongsFound({
           description={t('found.noneLine')}
           action={
             <Button tone="outline" onClick={onClear} size="large">
-              {t('found.clear')}
+              {t('common:clearSearch')}
             </Button>
           }
         />

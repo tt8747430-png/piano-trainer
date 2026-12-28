@@ -118,7 +118,10 @@ export function TakePage() {
     <TakeView key={take.id} take={take} />
   ) : (
     <PageFailure kind="missing">
-      <Button render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}>
+      <Button
+        size="large"
+        render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
+      >
         {t('notFound.toTakes')}
       </Button>
     </PageFailure>

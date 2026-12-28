@@ -7,7 +7,10 @@ export function TakeNotFound() {
   const { pieceId } = useParams({ from: '/shell/edit/$pieceId/takes/$takeId' })
   return (
     <PageFailure kind="missing">
-      <Button render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}>
+      <Button
+        render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
+        size="large"
+      >
         {t('notFound.toTakes')}
       </Button>
     </PageFailure>

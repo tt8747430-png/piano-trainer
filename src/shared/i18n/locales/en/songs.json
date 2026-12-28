@@ -6,8 +6,7 @@
     "inExplore": "In Explore",
     "searchExplore": "Search Explore for “{{query}}”",
     "none": "No songs or playlists match “{{query}}”",
-    "noneLine": "Check the spelling, or look for it in Explore.",
-    "clear": "Clear search"
+    "noneLine": "Check the spelling, or look for it in Explore."
   },
   "noChart": "Chart not available",
   "emptyQuery": "No songs match “{{query}}”.",
@@ -496,7 +495,6 @@
     "people": "People who publish",
     "by": "By {{name}}",
     "report": "Report {{title}}",
-    "clear": "Clear",
     "empty": "Nothing published yet.",
     "emptyHint": "Publish one of your songs from its Settings, with Publish in library.",
     "learner": "Piano Trainer learner",

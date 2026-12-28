@@ -16,7 +16,7 @@ function Editing({ patternId }: { patternId: string }) {
   if (!pattern) {
     return (
       <PageFailure kind="missing">
-        <Button render={<Link to="/practice/accompaniment" />}>
+        <Button size="large" render={<Link to="/practice/accompaniment" />}>
           {t('common:notFound.toAccompaniment')}
         </Button>
       </PageFailure>

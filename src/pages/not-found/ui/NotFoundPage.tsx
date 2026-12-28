@@ -20,7 +20,9 @@ export function NotFoundPage({ way }: { way: NotFoundWay }) {
   const { to, label } = WAYS[way]
   return (
     <PageFailure kind="missing">
-      <Button render={<Link to={to} />}>{t(label)}</Button>
+      <Button render={<Link to={to} />} size="large">
+        {t(label)}
+      </Button>
     </PageFailure>
   )
 }

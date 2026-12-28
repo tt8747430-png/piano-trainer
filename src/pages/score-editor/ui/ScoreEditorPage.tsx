@@ -39,7 +39,9 @@ function Editing({ id }: { id: string }) {
   if (!target || gone)
     return (
       <PageFailure kind="missing">
-        <Button render={<Link to="/songs" />}>{t('notFound.toSongs')}</Button>
+        <Button size="large" render={<Link to="/songs" />}>
+          {t('notFound.toSongs')}
+        </Button>
       </PageFailure>
     )
   return <ScoreEditor target={target} opening={opening} />
