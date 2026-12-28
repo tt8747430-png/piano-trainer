@@ -1,6 +1,6 @@
 import { Badge, Button, Listbox } from '@piano/ui'
 import { X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type ChartPiece, type Moment } from '@/entities/piece'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -47,6 +47,7 @@ export function VersionHistory({
     () => (music ? { id: 'moment', kind: 'song', title, ...music } : undefined),
     [music, title],
   )
+  const page = useRef<HTMLDivElement>(null)
   const old = chosen !== undefined && chosen !== moments[0]
   const restore = old ? (
     <Button onClick={() => onRestore(chosen)}>{t('history.restore')}</Button>
@@ -60,6 +61,8 @@ export function VersionHistory({
       }}
     >
       <DialogContent
+        ref={page}
+        initialFocus={page}
         showCloseButton={false}
         aria-describedby={undefined}
         fillsScreen

@@ -1,6 +1,6 @@
 import '@/styles/index.css'
 import { useState } from 'react'
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
@@ -83,4 +83,38 @@ it('a phone sheet with nothing to submit closes with Done, not Cancel', async ()
   await render(<Opened size="tall" />)
   await expect.element(page.getByRole('button', { name: 'Done' })).toBeVisible()
   expect(page.getByRole('button', { name: 'Cancel' }).query()).toBeNull()
+})
+
+describe('without a field to fill in', () => {
+  const nothing = () => undefined
+
+  it.each([
+    [
+      'a window to read',
+      <AdaptiveDialog open onOpenChange={nothing} title="Shortcuts" children="Space" />,
+    ],
+    [
+      'a window to save',
+      <AdaptiveDialog
+        open
+        onOpenChange={nothing}
+        title="Shortcuts"
+        submit={{ label: 'Save', onSubmit: nothing }}
+        children="Space"
+      />,
+    ],
+    [
+      'a page on the phone',
+      <AdaptiveDialog
+        open
+        onOpenChange={nothing}
+        title="Shortcuts"
+        phone="page"
+        children="Space"
+      />,
+    ],
+  ])('gives the focus to %s itself, not to its Close', async (_, dialog) => {
+    await render(dialog)
+    await expect.element(page.getByRole('dialog', { name: 'Shortcuts' })).toHaveFocus()
+  })
 })

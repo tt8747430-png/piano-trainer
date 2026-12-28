@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { useRef, type ComponentProps, type ReactNode } from 'react'
 import { BackButton } from './BackButton'
 import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
 import { useClearsToast } from './use-clears-toast'
@@ -14,16 +14,22 @@ export function PhonePage({
   open: boolean
   title: string
   onBack(): void
-  initialFocus?: ComponentProps<typeof DialogContent>['initialFocus']
+  initialFocus?: () => HTMLElement | true
   finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
   children: ReactNode
 }) {
+  const popup = useRef<HTMLDivElement>(null)
+  const fieldOrPage = () => {
+    const field = initialFocus?.() ?? true
+    return field === true ? (popup.current ?? true) : field
+  }
   useClearsToast(open)
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onBack())}>
       <DialogContent
+        ref={popup}
         showCloseButton={false}
-        {...(initialFocus === undefined ? {} : { initialFocus })}
+        initialFocus={fieldOrPage}
         {...(finalFocus === undefined ? {} : { finalFocus })}
         fillsScreen
       >

@@ -314,13 +314,13 @@ export function SheetContent({
   const firstField = use(FirstFocus)
   const head = useRef<HTMLDivElement>(null)
   const fieldOrSheet = () => {
-    const field = firstField()
+    const field = (initialFocus ?? firstField)()
     return field === true
       ? (closestOf(head.current, '[data-slot=drawer-popup]', HTMLElement) ?? true)
       : field
   }
   const focus = {
-    initialFocus: initialFocus ?? fieldOrSheet,
+    initialFocus: fieldOrSheet,
     ...(finalFocus === undefined ? {} : { finalFocus }),
   }
   const wide = useMediaQuery(WIDE)

@@ -115,7 +115,8 @@ export function AdaptiveDialog({
   const footCloses = cancels || dismiss === 'done'
   const phoneFocus = initialFocus ?? (submit ? () => form.field() ?? true : undefined)
   const focus = {
-    initialFocus: initialFocus ?? (nav ? popup : () => firstField(popup.current) ?? true),
+    initialFocus:
+      initialFocus ?? (nav ? popup : () => firstField(popup.current) ?? popup.current ?? true),
     ...(finalFocus === undefined ? {} : { finalFocus }),
   }
   const wayBack = back ? <BackButton {...back} /> : undefined
