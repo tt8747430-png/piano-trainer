@@ -180,9 +180,7 @@ export function createSyncRunner({
     }
     if (theirs && local && versionOf(theirs) < local.version) keepAside(key, theirs)
     const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) =>
-      versionOf(other) === versionOf(target)
-        ? mergeDocuments(target, other, base ?? EMPTY).document
-        : target
+      versionOf(other) === versionOf(target) ? mergeDocuments(target, other, base ?? EMPTY) : target
     const first = entry.base === null
     let target =
       theirs && changedThere

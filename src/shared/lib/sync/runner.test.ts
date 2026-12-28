@@ -82,3 +82,40 @@ describe('a cloud row taken into another save', () => {
     expect(pushed).toEqual([])
   })
 })
+
+describe('the first sync of a browser that already holds saves', () => {
+  const first = async (here: Record<string, unknown>, account: Record<string, unknown>) => {
+    const { cloud, pushed } = cloudWith({ ...ROW, data: { ...account, _version: 1 } })
+    const storage = createMemoryStorage()
+    const runner = createSyncRunner({
+      cloud,
+      saves: [{ table: 'progress', key: 'pt-progress' }],
+      storage,
+      announce: () => undefined,
+      now: () => '2026-12-19T10:00:00.000Z',
+    })
+    runner.storage.setItem('pt-progress', JSON.stringify({ state: here, version: 1 }))
+    expect(await runner.syncNow()).toBe('synced')
+    const saved: unknown = JSON.parse(storage.getItem('pt-progress') ?? 'null')
+    return { saved, pushed }
+  }
+
+  it.each([
+    [
+      'entries by name',
+      { songs: { waltz: { times: 1 }, here: { times: 2 } } },
+      { songs: { waltz: { times: 9 }, there: { times: 3 } } },
+      { songs: { waltz: { times: 9 }, there: { times: 3 }, here: { times: 2 } } },
+    ],
+    [
+      'entries with an id',
+      { songs: [{ id: 'waltz', bars: 1 }, { id: 'here' }] },
+      { songs: [{ id: 'waltz', bars: 9 }, { id: 'there' }] },
+      { songs: [{ id: 'waltz', bars: 9 }, { id: 'there' }, { id: 'here' }] },
+    ],
+  ])("keeps the account's copy of what both hold: %s", async (_, here, account, expected) => {
+    const { saved, pushed } = await first(here, account)
+    expect(saved).toEqual({ state: expected, version: 1 })
+    expect(pushed.at(-1)?.data).toEqual({ ...expected, _version: 1 })
+  })
+})

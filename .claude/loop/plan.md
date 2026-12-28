@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [first-sync-overwrites] The first sign-in keeps the newer copy
-- Reached: headings done; reading merge.ts
+- Item: Next: a fresh look over the app's screens
+- Reached: first sync fixed, on develop only
 - Checklist: Keep the newer copy at first sign-in
-- Steps: Read how the first sync merges (0%); Write the failing test (0%); Fix the merge (0%); Run its tests, commit and push (0%)
+- Steps: Read how the first sync merges (0%); Write the failing test (0%); Fix the merge (0%); Run its tests, commit and push (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -56,7 +56,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [first-sync-overwrites] Bug, loses data: at the first sign-in in a browser, an entry both sides have (a song's progress, an edited song) keeps the browser's copy and drops the account's (`src/shared/lib/sync/merge.ts`, `byKey` ignores `newer`; the runner means the account to win). Starts with a failing test. Outside the design system, so it waits unless the owner says otherwise
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score
 
