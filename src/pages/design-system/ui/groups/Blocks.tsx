@@ -51,7 +51,14 @@ const AT: Pick<ComponentProps<typeof PlayableScore>, 'current' | 'loop'> = {
   current: 0,
   loop: null,
 }
-const WAITS = { kind: 'play', notes: [[note('C'), note('E'), note('G')]] } as const
+const LEFT = { hand: 'lh', notes: [note('C')] } as const
+const RIGHT = { hand: 'rh', notes: [note('E'), note('G')] } as const
+const WAIT_STATES = {
+  play: { kind: 'play', notes: [LEFT, RIGHT] },
+  not: { kind: 'not', note: note('F', 1), notes: [RIGHT] },
+  octave: { kind: 'octave', way: 'lower', notes: [RIGHT] },
+  right: { kind: 'right' },
+} as const
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
 const STORE = createEditorStore(readDraft(MUSIC), nothing)
@@ -234,8 +241,17 @@ export function Blocks() {
         </Show>
       </Specimen>
       <Specimen name="WaitModePrompt">
-        <Show>
-          <WaitModePrompt feedback={WAITS} />
+        <Show title={t('shows.waitPlay')}>
+          <WaitModePrompt feedback={WAIT_STATES.play} />
+        </Show>
+        <Show title={t('shows.waitWrong')}>
+          <WaitModePrompt feedback={WAIT_STATES.not} />
+        </Show>
+        <Show title={t('shows.waitOctave')}>
+          <WaitModePrompt feedback={WAIT_STATES.octave} />
+        </Show>
+        <Show title={t('shows.waitRight')}>
+          <WaitModePrompt feedback={WAIT_STATES.right} />
         </Show>
       </Specimen>
       <Specimen name="TapPad">
