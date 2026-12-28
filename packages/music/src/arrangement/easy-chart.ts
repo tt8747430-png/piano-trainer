@@ -1,4 +1,5 @@
-import { beatsToTicks, midi, pitchClassOf, simplifyChord } from '@piano/music'
+import { beatsToTicks, midi, pitchClassOf } from '@piano/music'
+import { simplifiedChord } from './simplify'
 import type { Chart, ChartBar, HandNote } from './types'
 
 const ROOT_OCTAVE = 48
@@ -26,11 +27,7 @@ function easyBar(bar: ChartBar): ChartBar {
   })
   return {
     ...bar,
-    chords: bar.chords.map(({ beats, method, ...chord }) => ({
-      ...simplifyChord(chord),
-      beats,
-      ...(method === undefined ? {} : { method }),
-    })),
+    chords: bar.chords.map(simplifiedChord),
     hands: { rh: topLine(bar.hands?.rh ?? []), lh: roots },
   }
 }
