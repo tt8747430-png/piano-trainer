@@ -69,7 +69,7 @@ function OnThisPage({ page }: { page: DesignPageId }) {
           key={name}
           href={`#${name}`}
           aria-current={reading === name}
-          className="flex min-h-9 items-center px-4 text-sm text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground"
+          className="flex min-h-9 items-center px-4 text-sm focus-visible:-outline-offset-3 text-muted-foreground hover:bg-muted hover:text-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground"
         >
           {t(`parts.${name}`)}
         </a>
@@ -80,7 +80,8 @@ function OnThisPage({ page }: { page: DesignPageId }) {
 
 const TRAIL_LINK =
   'flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline lg:min-h-8'
-const NEXT_LINK = 'flex min-h-20 flex-col justify-center px-4 hover:bg-muted lg:px-12'
+const NEXT_LINK =
+  'flex min-h-20 flex-col justify-center px-4 hover:bg-muted focus-visible:-outline-offset-3 lg:px-12'
 
 function Neighbours({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')

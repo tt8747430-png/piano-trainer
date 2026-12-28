@@ -107,7 +107,18 @@ const TEXT_ON = {
   'inverse-foreground': ['inverse'],
   'inverse-muted': ['inverse'],
   play: ['inverse'],
-  ink: ['key-white', 'key-played', 'key-scale', 'key-tonic', 'role-root'],
+  ink: [
+    'key-white',
+    'key-played',
+    'key-scale',
+    'key-tonic',
+    'role-root',
+    'tint-orange-solid',
+    'tint-yellow-solid',
+    'tint-green-solid',
+    'tint-sky-solid',
+    'tint-violet-solid',
+  ],
   paper: ['ink'],
   'tint-orange-text': ['tint-orange'],
   'tint-yellow-text': ['tint-yellow'],
@@ -117,6 +128,7 @@ const TEXT_ON = {
 } as const
 
 const SIGNS = [
+  'play-sign',
   'input',
   'ring',
   'chosen-edge',

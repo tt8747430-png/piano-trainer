@@ -60,8 +60,10 @@ export function ResizeHandle({
       onPointerCancel={up}
       onKeyDown={keys}
       className={cn(
-        'relative z-5 flex shrink-0 touch-none items-center justify-center focus-visible:-outline-offset-3',
-        vertical ? '-mx-1 w-2.25 cursor-col-resize' : '-my-1.5 h-3.25 cursor-row-resize',
+        'relative z-5 flex shrink-0 touch-none items-center justify-center pointer-coarse:before:absolute focus-visible:-outline-offset-3',
+        vertical
+          ? '-mx-1 w-2.25 cursor-col-resize before:-inset-x-4.5 before:inset-y-0'
+          : '-my-1.5 h-3.25 cursor-row-resize before:inset-x-0 before:-inset-y-4',
       )}
     >
       <span

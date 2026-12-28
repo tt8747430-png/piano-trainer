@@ -96,7 +96,9 @@ export function KeyRing({
             >
               {keyLabel(key)}
             </span>
-            <span className="text-[length:3.4cqw] tabular-nums opacity-75">{countMark(count)}</span>
+            <span className="text-[length:max(0.75rem,3.4cqw)] tabular-nums opacity-75">
+              {countMark(count)}
+            </span>
           </span>
         )
       })}

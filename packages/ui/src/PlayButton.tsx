@@ -8,7 +8,7 @@ import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { PLAY_LOOK } from './play-look'
 
-const YELLOW_SIGN = 'text-tint-yellow-strong dark:text-tint-yellow-solid'
+const YELLOW_SIGN = 'text-play-sign'
 
 const TILE = 'relative h-auto min-h-11 min-w-0 flex-col gap-0 px-4 py-2 whitespace-normal'
 

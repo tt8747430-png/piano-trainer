@@ -19,7 +19,7 @@ function Strip({ drawing = 'first', grip = false }: { drawing?: string; grip?: b
           <g className="system">
             <path className="brace" d="M0 0v80" />
             {BARS.map((bar) => (
-              <g key={bar} className="measure">
+              <g key={bar} id={`bar-${bar}`} className="measure">
                 <rect className="clef" x={bar * 200} width="10" height="40" />
                 <g className="note">
                   <rect x={bar * 200 + 60} width="8" height="8" />
@@ -43,6 +43,7 @@ it('keeps the start of the first bar in view, and copies no bar after it', async
   expect(copied('.measure')).toBe(1)
   expect(copied('.brace')).toBe(1)
   expect(screen.container.querySelectorAll('#head')).toHaveLength(1)
+  expect(screen.container.querySelectorAll('#bar-0')).toHaveLength(1)
   expect(screen.container.querySelectorAll('style')).toHaveLength(1)
 })
 

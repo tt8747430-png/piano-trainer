@@ -60,12 +60,12 @@ export function KeepOnDeviceFields({
             {t('storage.used', { size: megabytes(used, locale) })}
           </p>
           <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
-            <span className="h-full bg-tint-sky-strong" style={{ width: share(appAndSongs) }} />
+            <span className="h-full bg-primary" style={{ width: share(appAndSongs) }} />
             <span className="h-full bg-success" style={{ width: share(pianoPart) }} />
           </span>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground tabular-nums">
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 shrink-0 rounded-full bg-tint-sky-strong" />
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
               {t('storage.appAndSongs', { size: megabytes(appAndSongs, locale) })}
             </span>
             <span className="flex items-center gap-1.5">

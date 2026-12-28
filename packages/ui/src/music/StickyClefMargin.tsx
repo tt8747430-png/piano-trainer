@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { elementIn } from '../lib/elements'
 import { SLOT_HOOK } from '../lib/dom-hooks'
 import { useCanvasPin } from './canvas-reveal'
-import { copyDrawing } from '../copy-drawing'
+import { copyDrawing, withoutIds } from '../copy-drawing'
 
 const CLEAR = 4
 const FADE = 24
@@ -63,7 +63,7 @@ export function StickyClefMargin({ system }: { system: RefObject<HTMLDivElement 
       const canvas = host.closest(`${SLOT_HOOK.is('page-canvas')} > div`)
       box.style.setProperty('--system-left', String(canvas ? offsetIn(host, canvas) : 0))
       box.style.width = `${Math.max(0, lead)}px`
-      box.replaceChildren(drawn)
+      box.replaceChildren(withoutIds(drawn))
     }
     copy()
     const watch = new MutationObserver((records) => {

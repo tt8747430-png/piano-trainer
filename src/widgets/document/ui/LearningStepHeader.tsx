@@ -22,7 +22,7 @@ export function LearningStepHeader({ step }: { step: StepId }) {
           <Link
             to="/levels/$levelId"
             params={{ levelId: level.id }}
-            className="rounded-inner text-sm text-muted-foreground hover:text-foreground"
+            className="relative rounded-inner text-sm before:absolute before:inset-x-0 before:-inset-y-3 text-muted-foreground hover:text-foreground"
           >
             {t('stepLevel', { level: localText(level.title, locale) })}
           </Link>

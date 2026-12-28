@@ -77,11 +77,11 @@ function SplitHandle({
         event.preventDefault()
         move(next)
       }}
-      className="group absolute inset-x-0 z-10 -mt-3 flex h-6 cursor-ns-resize touch-none items-center focus-visible:outline-none"
+      className="group absolute inset-x-0 z-10 -mt-3 flex h-6 pointer-coarse:-mt-5.5 pointer-coarse:h-11 cursor-ns-resize touch-none items-center focus-visible:outline-none"
       style={{ top: `${top * 100}%` }}
     >
       <span className="h-0.5 w-full bg-destructive group-focus-visible:h-1" />
-      <span className="absolute left-2 flex h-6 items-center rounded-control bg-destructive px-2 text-sm font-semibold whitespace-nowrap text-destructive-foreground">
+      <span className="absolute left-2 flex h-6 items-center rounded-control bg-destructive px-2 text-sm font-semibold whitespace-nowrap text-destructive-foreground group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring">
         {t('review.splitAt', { key: name })}
       </span>
     </div>

@@ -29,7 +29,7 @@ export function IntervalTiles({
             <h3 id={`interval-group-${group}`} className="section-label">
               {t(`intervals.group.${group}`)}
             </h3>
-            <div className="grid grid-cols-7 gap-2 large-text:grid-cols-4">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2 large-text:grid-cols-4">
               {shown.map((name) => {
                 const { title, short } = said(name)
                 return (
@@ -42,7 +42,7 @@ export function IntervalTiles({
                     className="h-auto min-h-13 w-full flex-col gap-0 px-0 leading-natural"
                   >
                     <span className="font-semibold">{short}</span>
-                    <span className="text-xs/[normal] font-normal tabular-nums opacity-70">
+                    <span className="text-xs/[normal] font-normal tabular-nums">
                       {INTERVALS[name].semitones}
                     </span>
                   </Button>

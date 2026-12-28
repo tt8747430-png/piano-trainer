@@ -189,7 +189,7 @@ export function Overview() {
           <PageLink
             key={page}
             page={page}
-            className="flex flex-col gap-6 bg-card p-4 first:md:col-span-2 hover:bg-muted lg:px-12 lg:py-8"
+            className="flex flex-col gap-6 bg-card p-4 first:md:col-span-2 hover:bg-muted focus-visible:-outline-offset-3 lg:px-12 lg:py-8"
           >
             <FoundationFace page={page} />
             <span className="flex flex-col">

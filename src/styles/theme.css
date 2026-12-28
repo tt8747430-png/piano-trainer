@@ -25,6 +25,7 @@
   --color-play: var(--play);
   --color-play-hover: var(--play-hover);
   --color-play-foreground: var(--play-foreground);
+  --color-play-sign: var(--play-sign);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-inverse: var(--inverse);
@@ -70,11 +71,6 @@
   --color-tint-green-solid: var(--tint-green-solid);
   --color-tint-sky-solid: var(--tint-sky-solid);
   --color-tint-violet-solid: var(--tint-violet-solid);
-  --color-tint-orange-strong: var(--tint-orange-strong);
-  --color-tint-yellow-strong: var(--tint-yellow-strong);
-  --color-tint-green-strong: var(--tint-green-strong);
-  --color-tint-sky-strong: var(--tint-sky-strong);
-  --color-tint-violet-strong: var(--tint-violet-strong);
 
   --color-hand-rh: var(--hand-rh);
   --color-hand-lh: var(--hand-lh);

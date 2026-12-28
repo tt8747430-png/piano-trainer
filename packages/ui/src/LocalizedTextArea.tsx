@@ -30,7 +30,7 @@ export function LocalizedTextArea({
       aria-invalid={value[locale].trim() === '' || undefined}
       onChange={(event) => onChange({ ...value, [locale]: event.target.value.replace(/\n/g, ' ') })}
       className={cn(
-        'w-full resize-none bg-transparent caret-primary outline-none field-sizing-content placeholder:text-muted-foreground',
+        'w-full resize-none rounded-inner bg-transparent caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground',
         size === 'title' && 'text-3xl font-semibold text-balance sm:text-4xl',
         size === 'heading' && 'text-2xl text-balance',
         size === 'text' && 'text-lg leading-relaxed text-muted-foreground',

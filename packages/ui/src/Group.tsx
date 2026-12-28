@@ -49,7 +49,7 @@ const isAction = (action: ReactNode | GroupAction): action is GroupAction =>
   typeof action === 'object' && action !== null && 'label' in action
 
 function HeadAction({ label, onClick, render }: GroupAction) {
-  const look = { tone: 'link', className: '-my-2.5 -me-1 px-1' } as const
+  const look = { tone: 'link', className: '-my-2.5 -me-1 min-w-11 justify-end px-1' } as const
   return render ? (
     <Button {...look} render={render}>
       {label}

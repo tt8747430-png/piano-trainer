@@ -128,8 +128,8 @@ export function Playground({
   )
 
   return (
-    <figure className="@container flex flex-col rounded-control border border-border bg-card">
-      <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
+    <figure className="@container flex flex-col rounded-card border border-border bg-card">
+      <div className="sticky top-0 z-under-dock rounded-t-card border-b border-border bg-card">
         {states.length > 0 ? (
           <div className="flex items-center border-b border-border p-2">
             <Choice
@@ -189,7 +189,7 @@ export function Playground({
           </div>
         </div>
       ) : null}
-      <div className="overflow-hidden rounded-b-control border-t border-border">
+      <div className="overflow-hidden rounded-b-card border-t border-border">
         <CodeBlock
           code={codeOf(changed(opened, name, changes, icon), ...(mounted ? [mounted] : []))}
         />

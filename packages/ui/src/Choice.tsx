@@ -52,7 +52,8 @@ const COLUMNS = {
 
 const SEGMENT = {
   row: 'min-h-11 min-w-11 rounded-inner px-3 narrow-phone:px-1 py-1 text-sm font-medium ',
-  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-2 text-sm font-semibold',
+  dense:
+    'min-h-10 min-w-10 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-inner px-3 low-phone:px-2 text-sm font-semibold',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {

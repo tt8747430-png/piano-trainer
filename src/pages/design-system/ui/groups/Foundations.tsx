@@ -30,8 +30,8 @@ function Swatch({ name, step, value, ink, ratio }: ReturnType<typeof rampOf>[num
         type="button"
         onClick={copy}
         aria-label={t('copyColour', { name })}
-        className="flex h-20 w-full flex-col justify-between p-2 text-start font-mono text-xs focus-visible:relative focus-visible:z-1"
-        style={{ background: value, color: tokens.palette[ink] }}
+        className="flex h-20 w-full flex-col justify-between p-2 text-start font-mono text-xs focus-visible:-outline-offset-3"
+        style={{ background: value, color: tokens.palette[ink], outlineColor: tokens.palette[ink] }}
       >
         <span className="font-semibold">{step}</span>
         <span role="status" className="flex flex-col">

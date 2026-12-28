@@ -70,12 +70,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
           strokeWidth={10}
           strokeLinecap="round"
         />
-        <path
-          d={arc(-close, close)}
-          fill="none"
-          stroke="var(--tint-green-strong)"
-          strokeWidth={10}
-        />
+        <path d={arc(-close, close)} fill="none" stroke="var(--success)" strokeWidth={10} />
         <path
           d={arc(-onTime, onTime)}
           fill="none"

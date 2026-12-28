@@ -1,4 +1,4 @@
-import { copyDrawing } from '@piano/ui'
+import { copyDrawing, withoutIds } from '@piano/ui'
 import { useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { elementIn, SLOT_HOOK, zoomOf } from '@piano/ui/lib'
@@ -37,7 +37,7 @@ export function TouchLoupe({ at }: { at: LoupeAt }) {
     const copy = () => {
       const middle = sheet.getBoundingClientRect().left + x * zoom
       const near = copyNear(score, middle - SIZE, middle + SIZE)
-      if (near) lens.current?.replaceChildren(near)
+      if (near instanceof Element) lens.current?.replaceChildren(withoutIds(near))
     }
     copy()
     let frame = 0
