@@ -5,6 +5,7 @@ import { selectErrorReports } from '@/entities/settings'
 import { keptRecordingFiles } from '@/entities/recording'
 import { sweepRecordingFiles } from '@/shared/api/audio'
 import { lessonTextsReady } from '@/shared/api/content'
+import { LOCAL_BUILD } from '@/shared/config'
 import { createErrorReports } from '@/shared/lib/error-reports'
 import { App } from './app/App'
 import {
@@ -49,8 +50,9 @@ const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache, report)
 const sync = createSync(createCloud(backend))
 const stores = createStores({ storage: sync.storage }, {}, report)
-const errors = createErrorReports(createErrorReporter(backend), () =>
-  selectErrorReports(stores.settings.getState()),
+const errors = createErrorReports(
+  createErrorReporter(backend),
+  () => !LOCAL_BUILD && selectErrorReports(stores.settings.getState()),
 )
 reportNow = errors.report
 for (const [thrown, path] of early.splice(0)) errors.report(thrown, path)

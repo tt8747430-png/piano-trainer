@@ -32,7 +32,10 @@ export function ErrorsTab() {
                 <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-3 focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
                   <span className="font-mono text-sm font-semibold break-words">{message}</span>
                   <span className="text-sm font-semibold text-destructive">
-                    {t('errors.count', { count, places })}
+                    {t('errors.count', {
+                      times: t('errors.times', { count }),
+                      screens: t('errors.screens', { count: places }),
+                    })}
                   </span>
                   <span className="truncate text-sm text-muted-foreground">
                     {t('errors.where', {

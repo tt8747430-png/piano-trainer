@@ -12,7 +12,7 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
     <Link
       to="/admin/$section"
       params={{ section: 'accounts' }}
-      className="flex min-w-0 flex-col justify-center gap-0.5 card px-4 py-3 leading-natural lg:items-center lg:text-center reacts"
+      className="flex min-w-0 flex-col gap-0.5 px-4 py-3 leading-natural focus-visible:-outline-offset-3 reacts"
     >
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       <span className="text-sm text-muted-foreground">{label}</span>
@@ -21,19 +21,16 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
   )
 }
 
-const TILES = 'grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4'
+const TILES = 'grid grid-cols-3 divide-x divide-border'
 
 function OverviewSkeleton() {
   const { t } = useTranslation('admin')
   return (
     <>
-      <Group surface="bare" title={t('overview.title')}>
+      <Group title={t('overview.title')}>
         <div aria-hidden className={TILES}>
           {[0, 1, 2].map((tile) => (
-            <div
-              key={tile}
-              className="flex flex-col justify-center gap-0.5 card px-4 py-3 leading-natural lg:items-center"
-            >
+            <div key={tile} className="flex min-w-0 flex-col gap-0.5 px-4 py-3 leading-natural">
               <SkeletonLine text="text-2xl" bar="h-6 w-12" />
               <SkeletonLine text="text-sm" bar="h-3.5 w-24" />
               <SkeletonLine text="text-sm" bar="h-3.5 w-20" />
@@ -117,7 +114,7 @@ export function OverviewTab() {
     <LoadedState loaded={loaded} reload={reload} skeleton={<OverviewSkeleton />}>
       {(overview) => (
         <>
-          <Group surface="bare" title={t('overview.title')}>
+          <Group title={t('overview.title')}>
             <div className={TILES}>
               <Tile
                 value={overview.accounts}

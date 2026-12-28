@@ -80,7 +80,7 @@ export function DraftPublishScreen<T>({
             {t(`publishPage.standing.${standing}`)}
           </StatusDot>
           <Group surface="bare" title={t('publishPage.changes')} info={t('publishPage.whyBody')}>
-            <p className="px-1 text-pretty">
+            <p className="text-pretty">
               {draft.drafted || !published
                 ? t('publishPage.changesDrafted')
                 : t('publishPage.changesNone')}
@@ -121,7 +121,6 @@ export function DraftPublishScreen<T>({
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
             <Checkbox
-              className="px-1"
               checked={rights}
               onCheckedChange={setRights}
               label={

@@ -1,2 +1,2 @@
 export { BAR_COLORS, THEME_COLORS } from './theme-colors'
-export { APP_BUILD, APP_VERSION, CONTENT_FILES_URL } from './build'
+export { APP_BUILD, APP_VERSION, LOCAL_BUILD, CONTENT_FILES_URL } from './build'

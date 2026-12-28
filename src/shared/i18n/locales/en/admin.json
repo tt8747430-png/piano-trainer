@@ -220,8 +220,11 @@
     "unreadableLine": "Its published version can’t be converted. Edit it in place instead."
   },
   "errors": {
-    "count_one": "Once, on {{places}} screen",
-    "count_other": "{{count}} times, on {{places}} screens",
+    "count": "{{times}}, {{screens}}",
+    "times_one": "Once",
+    "times_other": "{{count}} times",
+    "screens_one": "on {{count}} screen",
+    "screens_other": "on {{count}} screens",
     "none": "No errors reported.",
     "where": "{{date}} · {{path}} · build {{build}}",
     "stack": "Stack trace"
