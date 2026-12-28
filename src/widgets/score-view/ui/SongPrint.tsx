@@ -91,7 +91,7 @@ export function SongPrint({
       ) : (
         <section className="flex flex-col gap-6">
           <div className="flex flex-col gap-1">
-            <ScoreTitle title={title} place="page" />
+            <ScoreTitle title={title} credits={credits} place="page" />
             <p className="text-center text-muted-foreground tabular-nums">
               {[keyName(performance.key), performance.meter, t('bpm', { tempo })].join(' · ')}
             </p>

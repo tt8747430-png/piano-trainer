@@ -1,6 +1,13 @@
 import { PAGE, paginate } from '@piano/ui/lib'
-import { endTextHeight, ScoreCredits, pageHeadRoom, ScorePaper, ScoreTitle } from '@piano/ui/music'
-import type { ComponentProps, ReactNode } from 'react'
+import {
+  endTextHeight,
+  ScoreCredits,
+  pageHeadRoom,
+  ScorePaper,
+  ScoreTitle,
+  type Dividers,
+} from '@piano/ui/music'
+import type { ReactNode } from 'react'
 import type { SheetHeader } from '@/entities/piece'
 import { laidPages, type LayoutPages, type StyleLayers } from '@piano/music/notation'
 import type { ScoreSystem } from '../model/score-systems'
@@ -29,7 +36,7 @@ export function SheetPages({
   pages?: LayoutPages | undefined
   styles?: StyleLayers | undefined
   between?: number
-  dividers?: ComponentProps<typeof ScorePaper>['dividers']
+  dividers?: Dividers | undefined
   system: (system: ScoreSystem) => ReactNode
 }) {
   const endText = credits?.endText
@@ -73,7 +80,7 @@ export function SheetPages({
             titled && index === 0 ? (
               <div className="flex flex-col" style={{ gap: between }}>
                 <div>
-                  <ScoreTitle {...heading} />
+                  <ScoreTitle {...heading} credits={credits} />
                   <ScoreCredits credits={credits} place="page" />
                 </div>
                 {shown(item)}

@@ -95,7 +95,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
   return (
     <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
       <div data-slot="title-target" onPointerDown={grab?.(TITLE_REF)}>
-        <ScoreTitle title={meta.title} place={place}>
+        <ScoreTitle title={meta.title} place={place} credits={credits} edit={shown}>
           {name}
         </ScoreTitle>
       </div>

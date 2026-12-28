@@ -11,7 +11,7 @@ export function ViewTitle({
 }) {
   return (
     <div {...AREA_HOOK.on('title')} className={LINES_HEAD}>
-      <ScoreTitle title={title} place="lines" />
+      <ScoreTitle title={title} credits={credits} place="lines" />
       <ScoreCredits credits={credits} place="lines" />
     </div>
   )

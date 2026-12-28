@@ -217,7 +217,7 @@ export function PlayableScore({
             number={1}
             label={t('sheet.page', { n: 1, of: 1 })}
             filled={false}
-            across
+            form="panorama"
             gap={0}
             blocks={[
               {
