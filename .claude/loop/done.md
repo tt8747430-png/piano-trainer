@@ -799,3 +799,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-leftovers] Design-system leftovers noted on the way: the new parts at the largest text size and at 320 px; the covers' hover still uses a brightness filter; the course page's noteheads with progress; layout shift on the changed screens (done 2026-12-28)
 - [x] [ds-layers] Every menu, sheet, dialog and popover opened on the new design system, phone and laptop, day and night: what looks off is fixed in the shared component (done 2026-12-28)
 - [x] [ds-ru-contrast] The new design system in Russian and in high contrast, phone and laptop: cut or crowded words and lost edges are fixed in the shared component (done 2026-12-28)
+- [x] [ds-tabbar] The phone tab bar floats over the page with content showing under it: checked against the spec, and docked if no ruling keeps it (done 2026-12-28)
