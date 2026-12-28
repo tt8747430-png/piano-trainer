@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-practices]
-- Reached: merge audit done and told; next the options list, each line checked in today's code
+- Item: [review-3-marks]
+- Reached: review 5 looked at and closed; next the marks' saved shape
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (90%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (92%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (99%)
+- Steps: Remove useless parts and leftovers (95%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (95%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -172,14 +172,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 
-- [ ] [e-look] Not looked at after E: the course editor, a level's editor and the admin pages with content (signed in, look only)
-- [ ] [review-5-look] Not looked at after review 5: the swipe tray, the new "Off, and why" examples (signed in), wheel sectors under a real pointer
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
 - [ ] [review-3-left] After the merges: key links (`keyParam`) and content sources cannot hold a mode; six band recordings changed (bars shorter or longer than their time signature) and nobody has listened to them; not looked at: the note bar over a chart, reminders after a key change, the chord dialog's pickers opened. (`ossiaStaves` stays: typed text is escaped, so its id rewrite reaches only ids, and lookups need the plain ids)
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
-- [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
 - [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
 - [ ] [repeats-more] D.C. al Fine and the chord grid seen (2026-12-28; the grid and the printed chart now show repeats, endings and jumps). Not looked at: Rhythm, a recording and a take through a repeat; the printed chart; D.S.
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
