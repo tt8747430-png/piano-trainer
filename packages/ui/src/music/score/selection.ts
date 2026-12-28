@@ -7,8 +7,8 @@ export const MARK = { reach: 0.5, pad: 0.3, lead: 0.5, inset: 0.4 } as const
 const GRAB = 0.35
 
 export const MARK_CLASS = {
-  band: 'rounded-control bg-ring/15',
-  line: 'w-0.5 rounded-full bg-ring',
+  band: 'rounded-control bg-chosen-edge/15',
+  line: 'w-0.5 rounded-full bg-chosen-edge',
   playhead: 'w-0.5 rounded-full bg-key-played',
   loop: 'rounded-inner bg-loop/20',
 } as const

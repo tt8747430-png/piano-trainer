@@ -66,7 +66,7 @@ export function LassoLayer() {
       {box ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed rounded-control border border-dashed border-ring bg-ring/10"
+          className="pointer-events-none fixed rounded-control border border-dashed border-chosen-edge bg-chosen-edge/10"
           style={{
             left: box.left,
             top: box.top,

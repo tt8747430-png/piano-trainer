@@ -88,7 +88,7 @@ export function AccidGrips({
             {moving ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute z-40 rounded-control border border-dashed border-ring"
+                className="pointer-events-none absolute z-40 rounded-control border border-dashed border-chosen-edge"
                 style={{
                   left: accid.left + moving.dx - 2,
                   top: accid.top + moving.dy - 2,

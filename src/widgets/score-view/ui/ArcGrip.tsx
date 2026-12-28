@@ -84,7 +84,7 @@ export function ArcGrip({
     <>
       <svg
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-40 overflow-visible text-ring"
+        className="pointer-events-none absolute inset-0 z-40 overflow-visible text-chosen-edge"
         width="100%"
         height="100%"
       >

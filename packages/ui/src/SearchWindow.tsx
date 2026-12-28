@@ -138,7 +138,7 @@ function SearchContent({
       keepHighlight
     >
       <div className="flex min-h-0 flex-1 flex-col max-lg:gap-3">
-        <label className="flex h-12 shrink-0 items-center gap-3 rounded-control border border-input bg-card ps-4 pe-1 text-muted-foreground focus-within:border-ring lg:h-15 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-border lg:focus-within:border-border">
+        <label className="flex h-12 shrink-0 items-center gap-3 rounded-control border border-input bg-card ps-4 pe-1 text-muted-foreground focus-within:border-primary lg:h-15 lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-border lg:focus-within:border-border">
           <Search aria-hidden className="size-5 shrink-0" />
           <Autocomplete.Input
             ref={field}

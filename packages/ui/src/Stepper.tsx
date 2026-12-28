@@ -12,7 +12,7 @@ const BUTTON =
 const LOOKS = {
   joined: {
     group:
-      'flex w-fit shrink-0 items-center rounded-control bg-card ring-1 ring-input has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-ring large-text:max-w-full',
+      'flex w-fit shrink-0 items-center rounded-control bg-card ring-1 ring-input has-[input:focus]:ring-2 has-[input:focus]:ring-primary large-text:max-w-full',
     button: cn(BUTTON, 'large-text:w-8'),
     value: 'text-sm font-semibold',
     field: 'h-11 w-16 bg-transparent px-0 outline-none',

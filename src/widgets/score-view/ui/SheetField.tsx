@@ -257,7 +257,7 @@ export function SheetField({
                 'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
                 PLACES[kind] === ON &&
                   !docked &&
-                  'rounded-inner border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none',
+                  'rounded-inner border-0 bg-background shadow-none ring-[1.5px] ring-chosen-edge outline-none',
                 FACES[kind],
                 inPlace &&
                   'h-auto w-auto flex-none rounded-inner bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',

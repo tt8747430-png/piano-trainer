@@ -107,7 +107,7 @@ function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
     <svg
       aria-hidden
       data-slot="attachment-line"
-      className="pointer-events-none absolute z-20 overflow-visible text-ring"
+      className="pointer-events-none absolute z-20 overflow-visible text-chosen-edge"
       style={{ left, top, width: Math.abs(x2 - x1) + 2, height: Math.abs(y2 - y1) + 2 }}
     >
       <line

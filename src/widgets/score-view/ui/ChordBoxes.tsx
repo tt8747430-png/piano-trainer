@@ -211,7 +211,7 @@ export function ChordBoxes({
               key={from}
               aria-hidden
               data-slot="text-gap"
-              className="pointer-events-none absolute z-20 h-2 border-x border-ring before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-ring"
+              className="pointer-events-none absolute z-20 h-2 border-x border-chosen-edge before:absolute before:inset-x-0 before:top-1/2 before:border-t before:border-chosen-edge"
               style={{
                 left: from + 2,
                 width: Math.max(0, to - from - 4),

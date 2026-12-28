@@ -42,7 +42,7 @@ export function useWheelSectors() {
       d={reached}
       strokeWidth={RING}
       data-slot="wheel-focus"
-      className="pointer-events-none fill-none stroke-ring"
+      className="pointer-events-none fill-none stroke-(--focus-ring)"
     />
   ) : null
   return { sectorProps, ring }

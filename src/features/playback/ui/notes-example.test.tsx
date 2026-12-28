@@ -12,17 +12,15 @@ import { NotesExample } from './NotesExample'
 const { innerWidth, innerHeight } = window
 afterEach(() => page.viewport(innerWidth, innerHeight))
 
-it('lets every bar be played when each fills a line of its own', async () => {
-  await page.viewport(402, 874)
-  const bar = 'C4/8 D4/8 E4/8 F4/8 G4/8 F4/8 E4/8 D4/8'
-  await render(
+const renderExample = (notes: string, width: number) =>
+  render(
     <ServicesProvider
       services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
     >
       <SettingsStoreProvider store={createSettingsStore()}>
-        <div style={{ width: 370 }}>
+        <div style={{ width }}>
           <NotesExample
-            notes={`${bar} ${bar}`}
+            notes={notes}
             clef="treble"
             meter="4/4"
             keyParam={keyParam(C_MAJOR)}
@@ -32,7 +30,22 @@ it('lets every bar be played when each fills a line of its own', async () => {
       </SettingsStoreProvider>
     </ServicesProvider>,
   )
+
+it('lets every bar be played when each fills a line of its own', async () => {
+  await page.viewport(402, 874)
+  const bar = 'C4/8 D4/8 E4/8 F4/8 G4/8 F4/8 E4/8 D4/8'
+  await renderExample(`${bar} ${bar}`, 370)
   const second = page.getByRole('button', { name: 'Play bar 2' })
   await expect.element(second, { timeout: 10_000 }).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'Play bar 1' })).toBeVisible()
+})
+
+it('colours the note the pointer is on', async () => {
+  const { container } = await renderExample('C4/4 D4/4 E4/4 F4/4', 600)
+  const note = page.getByRole('button', { name: 'Play D' })
+  await expect.element(note, { timeout: 10_000 }).toBeVisible()
+  await note.hover()
+  const colours = () =>
+    [...container.querySelectorAll('g.note')].map((each) => getComputedStyle(each).color)
+  await expect.poll(() => new Set(colours()).size).toBe(2)
 })

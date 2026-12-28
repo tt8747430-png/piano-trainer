@@ -14,6 +14,6 @@ export function PedalMarks({
   const span = tick === undefined ? null : pedalSpanAt(performance.pedal, tick)
   if (span === null) return null
   return (
-    <style data-slot="pedal-marks">{`${SLOT_HOOK.is('score')} #${pedalId(span.from)} { fill: var(--color-ring); color: var(--color-ring); }`}</style>
+    <style data-slot="pedal-marks">{`${SLOT_HOOK.is('score')} #${pedalId(span.from)} { fill: var(--color-chosen-edge); color: var(--color-chosen-edge); }`}</style>
   )
 }

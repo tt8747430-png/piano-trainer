@@ -55,7 +55,7 @@ function Toasts() {
     <Toast
       key={each.id}
       toast={each}
-      className="min-h-13 rounded-card border-0 lg:left-0 lg:mx-auto lg:min-h-10 lg:w-fit lg:max-w-full lg:rounded-control bg-inverse text-inverse-foreground shadow-none dark:ring-1 dark:ring-input data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-quick [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="min-h-13 rounded-card border-0 lg:left-0 lg:mx-auto lg:min-h-10 lg:w-fit lg:max-w-full lg:rounded-control bg-inverse text-inverse-foreground shadow-none dark:ring-1 dark:ring-input data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-quick [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--focus-ring) focus-visible:outline-solid"
     >
       <ToastContent className="gap-2 py-1 pr-4 pl-4 has-[button]:pr-1 lg:pl-4 large-text:flex-col large-text:items-stretch large-text:gap-0 large-text:py-2">
         {each.type === 'loading' ? <Spinner className="size-5 shrink-0" /> : null}

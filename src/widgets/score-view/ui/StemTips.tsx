@@ -282,7 +282,7 @@ export function StemTips({
                   y1={first.tip.y - top + BAND + (first.tip.up ? 0 : 2 * half)}
                   x2={last.tip.x - first.tip.x}
                   y2={last.tip.y - top + BAND + (first.tip.up ? 0 : 2 * half)}
-                  className="stroke-ring"
+                  className="stroke-chosen-edge"
                   strokeWidth={5}
                   strokeLinecap="round"
                 />
@@ -320,7 +320,7 @@ export function StemTips({
             y1={pen.from.tip.y}
             x2={along(pen.from, pen) ? pen.from.tip.x : pen.x}
             y2={pen.y}
-            className="stroke-ring"
+            className="stroke-chosen-edge"
             strokeWidth={3}
             strokeLinecap="round"
           />

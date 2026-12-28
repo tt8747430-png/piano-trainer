@@ -40,7 +40,7 @@
 }
 [data-slot='score'] .note-chosen,
 [data-slot='score'] g.staff .note-sounding.note-chosen {
-  color: var(--ring);
+  color: var(--chosen-edge);
 }
 [data-slot='score'] g.note-chosen :is(text, tspan) {
   fill: currentColor;

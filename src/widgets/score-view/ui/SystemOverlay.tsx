@@ -820,7 +820,7 @@ export function SystemOverlay({
         <div
           aria-hidden
           data-slot="cross-to"
-          className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-ring/10"
+          className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-chosen-edge/10"
           style={{
             top: layout.staves[crossTo].top - spaceOf(layout),
             height:
@@ -883,7 +883,7 @@ export function SystemOverlay({
         >
           <span
             aria-hidden
-            className="h-8 w-1 rounded-control opacity-0 transition-opacity group-hover:opacity-100 bg-ring"
+            className="h-8 w-1 rounded-control opacity-0 transition-opacity group-hover:opacity-100 bg-chosen-edge"
           />
         </span>
       ) : null}
