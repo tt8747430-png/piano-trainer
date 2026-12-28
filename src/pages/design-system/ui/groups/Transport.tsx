@@ -77,18 +77,18 @@ export function Transport() {
         </Show>
       </Specimen>
       <Specimen name="PhoneTransport">
-        <Live start={STOPPED} wide>
+        <Live start={{ ...STOPPED, options: false }} wide>
           {(now, set) => (
             <PhoneTransport
               playing={now.playing}
               playLabel={t('words.practise')}
               loop={now.loop}
               loopLabel={t('words.loop')}
-              optionsOpen={false}
-              onStart={() => set(STOPPED)}
+              optionsOpen={now.options}
+              onStart={() => set({ ...STOPPED, options: now.options })}
               onPlay={() => set({ ...now, playing: !now.playing })}
               onLoop={() => set({ ...now, loop: !now.loop })}
-              onOptions={nothing}
+              onOptions={() => set({ ...now, options: !now.options })}
             />
           )}
         </Live>

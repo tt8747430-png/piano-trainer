@@ -182,7 +182,7 @@ function MovePicker({
         <li key={playlist.id}>
           <PlaceRow
             depth={depth}
-            tile={<CoverTile look={playlist.look} large />}
+            tile={<CoverTile paint={playlist.look.paint} large />}
             name={nameOf(playlist)}
             here={here === playlist.id}
             barred={barredWhy(playlist)}
@@ -202,7 +202,7 @@ function MovePicker({
     <li key={playlist.id}>
       <PlaceRow
         depth={0}
-        tile={<CoverTile look={playlist.look} large />}
+        tile={<CoverTile paint={playlist.look.paint} large />}
         name={nameOf(playlist)}
         here={here === playlist.id}
         barred={barredWhy(playlist)}

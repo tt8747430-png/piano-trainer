@@ -1,4 +1,4 @@
-import type { CoverLook } from './cover-look'
+import type { CoverPaint } from './cover-look'
 import { PAINT } from '../paint'
 import { cn } from '../lib/cn'
 
@@ -28,11 +28,11 @@ function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
 }
 
 export function CoverTile({
-  look,
+  paint,
   large = false,
   className,
 }: {
-  look: CoverLook
+  paint: CoverPaint
   large?: boolean
   className?: string
 }) {
@@ -43,7 +43,7 @@ export function CoverTile({
       className={cn(
         'grid shrink-0 place-items-center overflow-hidden large-text:hidden',
         large ? 'size-11 rounded-control' : 'size-7.5 rounded-tile',
-        PAINT[look.paint].fill,
+        PAINT[paint].fill,
         className,
       )}
     >

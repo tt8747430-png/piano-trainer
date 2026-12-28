@@ -12,6 +12,6 @@ export function usePlaylistFace(
     title: nameOf(playlist),
     detail: useHoldsLine(holds),
     size: 'place',
-    lead: <CoverTile look={playlist.look} large />,
+    lead: <CoverTile paint={playlist.look.paint} large />,
   }
 }

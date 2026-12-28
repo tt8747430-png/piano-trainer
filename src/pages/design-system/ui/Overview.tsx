@@ -1,3 +1,4 @@
+import { usePageHeading } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { tokens } from '@piano/tokens'
 import { LiveKeyboard } from '@/features/playback'
@@ -94,10 +95,14 @@ function FoundationFace({ page }: { page: FoundationId }) {
 export function Overview() {
   const { t } = useTranslation('design')
   const laptop = useMediaQuery(LAPTOP)
+  const heading = usePageHeading<HTMLHeadingElement>(t('title'))
   return (
     <>
       <header className="flex flex-col gap-3 px-4 pt-10 pb-8 lg:px-12 lg:pt-16 lg:pb-12">
-        <h1 className="font-sans text-4xl font-semibold tracking-title lg:text-5xl">
+        <h1
+          {...heading}
+          className="font-sans text-4xl font-semibold tracking-title outline-none lg:text-5xl"
+        >
           {t('title')}
         </h1>
         <p className="max-w-prose text-lg text-muted-foreground">{t('lead')}</p>

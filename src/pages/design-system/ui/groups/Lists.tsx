@@ -63,21 +63,23 @@ export function Lists() {
         </Show>
       </Specimen>
       <Specimen name="Listbox">
-        <Show wide>
-          <Listbox
-            label={t('words.practice')}
-            groups={[
-              {
-                options: ORDER.map((key) => ({
-                  key,
-                  selected: key === 'song',
-                  content: t(`words.${key}`),
-                  onChoose: nothing,
-                })),
-              },
-            ]}
-          />
-        </Show>
+        <Live start="song" wide>
+          {(chosen: string, set) => (
+            <Listbox
+              label={t('words.practice')}
+              groups={[
+                {
+                  options: ORDER.map((key) => ({
+                    key,
+                    selected: key === chosen,
+                    content: t(`words.${key}`),
+                    onChoose: () => set(key),
+                  })),
+                },
+              ]}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="AddRow">
         <Show wide>

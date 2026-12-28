@@ -9,7 +9,7 @@ import { Switch } from '@piano/ui/primitives/switch'
 import { codeOf } from '../model/code-of'
 import { controlsOf, presetValue, type Value } from '../model/controls'
 import type { ComponentName } from '../model/pages'
-import { ADDED, HIDDEN, INNER, ONLY_WITH } from '../model/playable'
+import { ADDED, HIDDEN, INNER, ONLY_WITH, rangeOf } from '../model/playable'
 import { changeTarget, targetProps } from '../model/target'
 import { ControlField } from './Controls'
 import { FORCED, statesShownBy, type ForcedState } from './forced-states'
@@ -135,6 +135,7 @@ export function Playground({
     <ControlField
       key={key}
       control={control}
+      range={rangeOf(of, control.name, targetProps(shown, of) ?? {})}
       onChange={(value) => change(of, control.name, value)}
     />
   )

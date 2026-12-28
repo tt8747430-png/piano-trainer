@@ -26,7 +26,6 @@ const PARTS: Readonly<Record<string, string>> = {
   RailPanel: 'shown inside Rail',
   RailPanelWidth: 'context',
   RailPanelWindow: 'context',
-  RowFace: 'shown inside Row',
   LessonLine: 'shown around LessonRow',
   LessonStop: 'shown around LessonRow',
   SelectAct: 'shown inside SelectDock',

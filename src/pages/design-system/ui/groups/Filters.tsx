@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui/primitives/button'
 import { useTranslation } from 'react-i18next'
 import {
   FilterChips,
@@ -7,7 +8,7 @@ import {
   FilterGroup,
   FilterSheet,
 } from '@piano/ui'
-import { Live, Show, Specimen } from '../Specimen'
+import { Live, Specimen } from '../Specimen'
 
 const LEVELS = ['easy', 'hard'] as const
 type Level = (typeof LEVELS)[number]
@@ -63,9 +64,17 @@ export function Filters() {
         </Live>
       </Specimen>
       <Specimen name="FilteredNotice">
-        <Show wide>
-          <FilteredNotice shown={4} hidden={20} onClear={() => undefined} />
-        </Show>
+        <Live start={true} wide>
+          {(shown, set) =>
+            shown ? (
+              <FilteredNotice shown={4} hidden={20} onClear={() => set(false)} />
+            ) : (
+              <Button variant="link" onClick={() => set(true)}>
+                {t('words.showAgain')}
+              </Button>
+            )
+          }
+        </Live>
       </Specimen>
     </>
   )

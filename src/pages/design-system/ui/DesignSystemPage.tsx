@@ -108,11 +108,15 @@ function Neighbours({ page }: { page: DesignPageId }) {
 function Article({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')
   const titleOf = usePageTitle()
+  const heading = usePageHeading<HTMLHeadingElement>(titleOf(page))
   const Foundation = isFoundation(page) ? FOUNDATION_PAGES[page] : null
   return (
     <article className="mx-auto flex max-w-5xl flex-col border-hairline pb-20 2xl:border-x">
       <header className="flex flex-col gap-3 px-4 pt-10 pb-10 lg:px-12 lg:pt-14">
-        <h1 className="font-sans text-4xl font-semibold tracking-title wrap-anywhere">
+        <h1
+          {...heading}
+          className="font-sans text-4xl font-semibold tracking-title wrap-anywhere outline-none"
+        >
           {titleOf(page)}
         </h1>
         <p className="max-w-prose text-lg text-muted-foreground">
@@ -131,8 +135,6 @@ export function DesignSystemPage() {
   const { page: asked } = useParams({ strict: false })
   const page = asked && isDesignPage(asked) ? asked : null
   const [open, setOpen] = useState(false)
-  const titleOf = usePageTitle()
-  usePageHeading(page ? titleOf(page) : t('title'))
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-hairline px-2">

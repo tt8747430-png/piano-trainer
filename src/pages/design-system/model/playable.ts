@@ -39,3 +39,32 @@ export const ONLY_WITH: Readonly<
   Choice: { columns: ['look', 'tiles'], tone: ['look', 'chips'], scroll: ['look', 'chips'] },
   Row: { reason: ['disabled', true] },
 }
+
+interface Range {
+  readonly min: number
+  readonly max: number
+  readonly step: number
+}
+
+const RANGES: Readonly<Record<string, Readonly<Record<string, Range>>>> = {
+  PanSlider: { value: { min: -100, max: 100, step: 10 } },
+  VolumeSlider: { value: { min: 0, max: 100, step: 5 } },
+  RunHero: { accuracy: { min: 0, max: 100, step: 5 } },
+}
+const ANY: Range = { min: 0, max: 9999, step: 1 }
+
+export function rangeOf(
+  name: string,
+  prop: string,
+  props: Readonly<Record<string, unknown>>,
+): Range {
+  const known = RANGES[name]?.[prop]
+  if (known) return known
+  if (prop !== 'value') return ANY
+  const { min, max, step } = props
+  return {
+    min: typeof min === 'number' ? min : ANY.min,
+    max: typeof max === 'number' ? max : ANY.max,
+    step: typeof step === 'number' ? step : ANY.step,
+  }
+}

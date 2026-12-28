@@ -13,6 +13,7 @@ const SIZE = {
   hero: 'size-19 text-4xl',
   account: 'size-16 text-3xl',
   nav: 'size-9 text-base',
+  stack: '-me-1.5 size-8 text-sm ring-2 ring-card',
 } as const
 
 const isAddress = (picture: string) => /^(https?:|blob:|data:)/.test(picture)

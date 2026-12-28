@@ -1,6 +1,7 @@
 import { Check, Star, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
+import { useEmbeddedPage } from '../lib/embedded-page'
 
 const GOOD_RUN = 80
 
@@ -16,7 +17,10 @@ export function RunHero({
   const verdict = accuracy === 100 ? 'perfect' : accuracy >= GOOD_RUN ? 'good' : 'practice'
   const Verdict = verdict === 'perfect' ? Star : verdict === 'good' ? Check : RotateCcw
   const heading = useRef<HTMLHeadingElement>(null)
-  useEffect(() => heading.current?.focus({ preventScroll: true }), [])
+  const embedded = useEmbeddedPage()
+  useEffect(() => {
+    if (!embedded) heading.current?.focus({ preventScroll: true })
+  }, [embedded])
   return (
     <div className="flex flex-col items-center gap-2 text-center landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3">
       <span

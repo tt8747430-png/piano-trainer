@@ -1,4 +1,4 @@
-import { InitialMark } from '@piano/ui'
+import { Avatar } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { SearchX, Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -63,7 +63,7 @@ export function AccountsTab() {
               {accounts.map((account) => (
                 <div key={account.id} className="flex flex-col gap-3 py-3 ps-4 pe-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <InitialMark name={nameOf(account)} size="row" />
+                    <Avatar name={nameOf(account)} size="nav" />
                     <div className="flex min-w-0 flex-col gap-0.5 leading-natural">
                       <span className="truncate font-semibold">{nameOf(account)}</span>
                       {account.name.trim() ? (

@@ -111,7 +111,7 @@ export function Pickers() {
             title={t('words.time')}
             trigger={<Button variant="outline">{t('words.time')}</Button>}
           >
-            <PickerActions changed onCancel={nothing} onApply={nothing} />
+            {(close) => <PickerActions changed onCancel={close} onApply={close} />}
           </SignPicker>
         </Show>
       </Specimen>

@@ -1,6 +1,17 @@
+import { Button } from '@piano/ui/primitives/button'
+import { Link } from '@tanstack/react-router'
 import { Bell, Inbox, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Group, LoadingRows, Row, Said, LessonLine, LessonRow, LessonStop } from '@piano/ui'
+import {
+  Group,
+  LoadingRows,
+  Row,
+  Said,
+  LessonLine,
+  LessonRow,
+  LessonStop,
+  RowFace,
+} from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 export function Rows() {
@@ -48,6 +59,48 @@ export function Rows() {
             </Group>
           )}
         </Live>
+        <Show wide title={t('kinds.opens')}>
+          <Group>
+            <Row
+              as="link"
+              render={<Link to="/songs" />}
+              title={t('words.song')}
+              detail={t('words.composer')}
+              numeral={3}
+              paint="sky"
+            />
+          </Group>
+        </Show>
+        <Show wide title={t('kinds.menu')}>
+          <Group>
+            <Row as="select" title={t('words.level')} value={t('words.easy')} />
+          </Group>
+        </Show>
+        <Show wide title={t('kinds.control')}>
+          <Group>
+            <Row
+              as="static"
+              title={t('words.countIn')}
+              control={<Button variant="soft">{t('words.listen')}</Button>}
+            />
+          </Group>
+        </Show>
+        <Show wide title={t('kinds.danger')}>
+          <Group>
+            <Row title={t('words.remove')} tone="danger" onClick={() => undefined} />
+          </Group>
+        </Show>
+      </Specimen>
+      <Specimen name="RowFace">
+        <Show wide>
+          <RowFace
+            title={t('words.song')}
+            detail={t('words.composer')}
+            icon={Music}
+            paint="grass"
+            value={t('words.easy')}
+          />
+        </Show>
       </Specimen>
       <Specimen name="LessonRow">
         <Show wide>

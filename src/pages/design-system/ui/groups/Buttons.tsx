@@ -1,3 +1,4 @@
+import { PlayLabel } from '@piano/ui/music'
 import { Play, Plus, Search, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -90,6 +91,15 @@ export function Buttons() {
             <PlayToggle playing={playing} onClick={() => set(!playing)}>
               {t('words.chord')}
             </PlayToggle>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="PlayLabel">
+        <Live start={false}>
+          {(playing, set) => (
+            <Button onClick={() => set(!playing)}>
+              <PlayLabel playing={playing}>{t('words.listen')}</PlayLabel>
+            </Button>
           )}
         </Live>
       </Specimen>

@@ -11,6 +11,8 @@ import {
   DocText,
   CopyLinkField,
   RightsCheck,
+  Group,
+  Row,
 } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -18,6 +20,8 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const ADDRESS = 'https://piano-trainer.example/songs/public/fur-elise'
 const nothing = () => undefined
+
+const NONE: readonly string[] = []
 
 export function Fields() {
   const { t } = useTranslation('design')
@@ -62,7 +66,7 @@ export function Fields() {
             <TypedField
               label={t('words.title')}
               value={value}
-              error={value ? '' : t('words.titleError')}
+              error={value.length > 12 ? t('words.tooLong') : null}
               onChange={set}
             />
           )}
@@ -97,9 +101,20 @@ export function Fields() {
         </Live>
       </Specimen>
       <Specimen name="AddField">
-        <Show wide>
-          <AddField label={t('words.newPlaylist')} onAdd={() => undefined} />
-        </Show>
+        <Live start={NONE} wide>
+          {(names, set) => (
+            <div className="flex flex-col gap-2">
+              {names.length > 0 ? (
+                <Group>
+                  {names.map((name) => (
+                    <Row key={name} as="static" title={name} />
+                  ))}
+                </Group>
+              ) : null}
+              <AddField label={t('words.newPlaylist')} onAdd={(name) => set([...names, name])} />
+            </div>
+          )}
+        </Live>
       </Specimen>
       <Specimen name="CopyLinkField">
         <Show wide>

@@ -93,13 +93,15 @@ export function PlayerSettings() {
       <Specimen name="PlayerSetup">
         <Live start={FIGURES} wide>
           {(figures, set) => (
-            <PlayerSetup
-              figures={figures}
-              fit={FIT}
-              onFigures={(change) => set({ ...figures, ...change })}
-            >
-              <PatternCard />
-            </PlayerSetup>
+            <SettingsPanelContext value={{ title: t('words.settings') }}>
+              <PlayerSetup
+                figures={figures}
+                fit={FIT}
+                onFigures={(change) => set({ ...figures, ...change })}
+              >
+                <PatternCard />
+              </PlayerSetup>
+            </SettingsPanelContext>
           )}
         </Live>
       </Specimen>

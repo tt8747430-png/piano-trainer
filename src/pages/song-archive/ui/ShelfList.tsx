@@ -62,7 +62,7 @@ function PlaylistShelfRow({
       {...row}
       song={undefined}
       face={{
-        mark: <CoverTile look={playlist.look} large />,
+        mark: <CoverTile paint={playlist.look.paint} large />,
         title: nameOf(playlist),
         line: t('shelf.playlistLine', {
           songs: t('playlist.songCount', { count: playlist.items.length }),

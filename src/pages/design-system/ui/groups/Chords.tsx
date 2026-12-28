@@ -5,7 +5,6 @@ import {
   Piano2DPicture,
   Piano3DPicture,
   PianoHands,
-  PlayLabel,
   PositionField,
   ProgressionField,
   ProgressionTiles,
@@ -16,7 +15,6 @@ import {
   ChordSummary,
   type DrawnChord,
 } from '@piano/ui/music'
-import { Button } from '@piano/ui/primitives/button'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { written } from '../../model/code-of'
@@ -209,15 +207,6 @@ export function Chords() {
               position={position}
               onChange={(change) => set({ ...position, ...change })}
             />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="PlayLabel">
-        <Live start={false}>
-          {(playing, set) => (
-            <Button onClick={() => set(!playing)}>
-              <PlayLabel playing={playing}>{t('words.listen')}</PlayLabel>
-            </Button>
           )}
         </Live>
       </Specimen>

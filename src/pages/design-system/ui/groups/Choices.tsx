@@ -8,6 +8,7 @@ import { Live, Specimen } from '../Specimen'
 const HANDS = ['both', 'right', 'left'] as const
 type Hands = (typeof HANDS)[number]
 const FIRST: Hands = 'both'
+const BOTH: Hands[] = [FIRST]
 
 export function Choices() {
   const { t } = useTranslation('design')
@@ -29,11 +30,47 @@ export function Choices() {
             )}
           </Live>
         ))}
+        <Live start={BOTH} wide>
+          {(value, set) => (
+            <Choice
+              multiple
+              look="chips"
+              label={t('words.hands')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="Picker">
         <Live start={FIRST}>
           {(value, set) => (
             <Picker label={t('words.hands')} options={hands} value={value} onChange={set} />
+          )}
+        </Live>
+        <Live start={BOTH}>
+          {(value, set) => (
+            <Picker<Hands>
+              multiple
+              label={t('words.hands')}
+              options={hands}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={FIRST}>
+          {(value, set) => (
+            <Picker
+              label={t('words.hands')}
+              groups={[
+                { label: t('words.hands'), options: hands.slice(0, 2) },
+                { options: hands.slice(2) },
+              ]}
+              value={value}
+              onChange={set}
+            />
           )}
         </Live>
       </Specimen>

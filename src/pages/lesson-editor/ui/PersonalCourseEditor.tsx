@@ -63,7 +63,7 @@ function CoverChoice({ course, onChange }: { course: Written; onChange: (next: W
           className="h-auto min-h-11 max-w-full gap-3 px-2"
           aria-label={t('learn:personal.coverIs', { cover: value })}
         >
-          <CoverTile look={course.look} />
+          <CoverTile paint={course.look.paint} />
           <span className="truncate">{value}</span>
           <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
         </Button>

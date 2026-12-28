@@ -21,7 +21,6 @@ import {
   Toaster,
   TileMark,
   AppIcon,
-  InitialMark,
   KindTile,
   LearnedBadge,
   LineIcon,
@@ -32,7 +31,7 @@ import {
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
 import { written } from '../../model/code-of'
-import { Show, Specimen } from '../Specimen'
+import { Live, Show, Specimen } from '../Specimen'
 
 const PAINTS = ['sand', 'sky', 'grass', 'yellow', 'lilac', 'plain'] as const
 
@@ -43,13 +42,21 @@ export function Feedback() {
   return (
     <>
       <Specimen name="Notice">
-        <Show wide>
-          <Notice
-            line={t('words.offline')}
-            detail={t('words.offlineDetail')}
-            onClose={() => undefined}
-          />
-        </Show>
+        <Live start={true} wide>
+          {(shown, set) =>
+            shown ? (
+              <Notice
+                line={t('words.offline')}
+                detail={t('words.offlineDetail')}
+                onClose={() => set(false)}
+              />
+            ) : (
+              <Button variant="link" onClick={() => set(true)}>
+                {t('words.showAgain')}
+              </Button>
+            )
+          }
+        </Live>
       </Specimen>
       <Specimen name="Toaster">
         <Show mounted={<Toaster />}>
@@ -101,7 +108,9 @@ export function Feedback() {
       <Specimen name="RankMark">
         <Show>
           <RankMark rank={1} label={t('words.easy')} />
+          <RankMark rank={2} label={t('words.medium')} />
           <RankMark rank={3} label={t('words.hard')} />
+          <RankMark rank={4} label={t('words.expert')} />
         </Show>
       </Specimen>
       <Specimen name="StatusMark">
@@ -119,7 +128,15 @@ export function Feedback() {
       <Specimen name="Avatar">
         <Show>
           <Avatar name={t('words.composer')} size="row" />
+          <Avatar name={t('words.composer')} size="row" picture="piano" />
+          <Avatar name={null} size="row" />
           <Avatar name={t('words.composer')} size="hero" />
+        </Show>
+        <Show>
+          <span className="flex">
+            <Avatar name={t('words.composer')} size="stack" />
+            <Avatar name={t('words.song')} size="stack" picture="guitar" />
+          </span>
         </Show>
       </Specimen>
       <Specimen name="TileMark">
@@ -194,11 +211,6 @@ export function Feedback() {
       <Specimen name="KindTile">
         <Show>
           <KindTile icon={Music} />
-        </Show>
-      </Specimen>
-      <Specimen name="InitialMark">
-        <Show>
-          <InitialMark name={t('words.composer')} size="row" />
         </Show>
       </Specimen>
       <Specimen name="AppIcon">
