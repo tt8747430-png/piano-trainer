@@ -44,13 +44,13 @@ function SwitchesSkeleton() {
         <div key={feature} aria-hidden className={FEATURE}>
           <div className={FEATURE_NAMES}>
             <span className="flex min-h-[1lh] items-center">
-              <Skeleton className="h-4 w-40 rounded-full" />
+              <Skeleton className="h-4 w-40" />
             </span>
             <span className="flex min-h-[1lh] items-center text-sm">
-              <Skeleton className="h-3.5 w-28 rounded-full" />
+              <Skeleton className="h-3.5 w-28" />
             </span>
           </div>
-          <Skeleton className="h-13 rounded-control lg:h-11" />
+          <Skeleton shape="control" className="h-13 lg:h-11" />
         </div>
       ))}
     </Group>

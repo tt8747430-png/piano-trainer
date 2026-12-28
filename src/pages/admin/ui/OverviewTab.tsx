@@ -103,7 +103,7 @@ function Attention({ overview }: { overview: Overview | null }) {
 function SkeletonLine({ text, bar }: { text: string; bar: string }) {
   return (
     <span className={`flex min-h-[1lh] items-center ${text}`}>
-      <Skeleton className={`rounded-full ${bar}`} />
+      <Skeleton className={bar} />
     </span>
   )
 }

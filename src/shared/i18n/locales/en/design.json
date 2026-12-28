@@ -171,7 +171,7 @@
     "Toaster": "Confirms an action briefly, often with Undo.",
     "FieldError": "What is wrong, in one line.",
     "Spinner": "Work of unknown length.",
-    "Skeleton": "Holds the place of text while it loads.",
+    "Skeleton": "Holds the place of what is loading, in its size and shape.",
     "ProgressBar": "How much is done, as a line, with or without the count.",
     "NoteProgress": "A lesson as a notehead: hollow until read, filling as you read, solid green once learned.",
     "LevelMark": "A level from one to four.",

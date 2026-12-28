@@ -131,8 +131,8 @@ function Hero() {
           <p role="status" className="sr-only">
             {t('profile.loading')}
           </p>
-          <Skeleton className="h-6 rounded-inner" />
-          <Skeleton className="h-3.5 w-1/2 rounded-full" />
+          <Skeleton shape="tile" className="h-6" />
+          <Skeleton className="h-3.5 w-1/2" />
         </div>
       ) : account ? (
         <div className="flex min-w-0 flex-col gap-0.5">

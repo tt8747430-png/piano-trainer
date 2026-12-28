@@ -43,8 +43,8 @@ export function RoutePending() {
           inner && '-ms-1 gap-2 lg:gap-0 lg:in-[main]:-mt-4',
         )}
       >
-        {inner ? <Skeleton className="m-1 size-9 shrink-0 rounded-control" /> : null}
-        <Skeleton className={inner ? 'h-5 w-40 rounded-control' : 'h-8 w-36 rounded-control'} />
+        {inner ? <Skeleton shape="control" className="m-1 size-9 shrink-0" /> : null}
+        <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
       </div>
       {shape === 'rows' ? (
         <Group loading={t('loading')} loadingRows={5} />
@@ -74,11 +74,11 @@ export function RoutePending() {
 function TextShape({ column = false }: { column?: boolean }) {
   return (
     <div className={cn('flex flex-col gap-4', column && 'mx-auto w-full max-w-190 lg:pt-6')}>
-      <Skeleton className="h-7 w-3/5 rounded-control" />
+      <Skeleton shape="control" className="h-7 w-3/5" />
       {TEXT.map((width, line) => (
-        <Skeleton key={line} className={`h-4 rounded-full ${width}`} />
+        <Skeleton key={line} className={`h-4 ${width}`} />
       ))}
-      <Skeleton className="mt-2 h-40 w-full rounded-card" />
+      <Skeleton shape="card" className="mt-2 h-40 w-full" />
     </div>
   )
 }
@@ -108,10 +108,13 @@ function RunShape() {
   return (
     <>
       <div className="flex flex-col gap-12 pt-15 lg:pt-12">
-        <Skeleton className="h-30 w-full rounded-inner lg:h-45" />
-        <Skeleton className="h-30 w-full rounded-inner lg:h-45" />
+        <Skeleton shape="tile" className="h-30 w-full lg:h-45" />
+        <Skeleton shape="tile" className="h-30 w-full lg:h-45" />
       </div>
-      <Skeleton className="fixed inset-x-0 bottom-0 h-28 rounded-none lg:left-sidebar lg:h-42.5 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0" />
+      <Skeleton
+        shape="square"
+        className="fixed inset-x-0 bottom-0 h-28 lg:left-sidebar lg:h-42.5 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
+      />
     </>
   )
 }
@@ -120,10 +123,11 @@ function KeysShape({ tall = false }: { tall?: boolean }) {
   return (
     <div className="flex flex-col gap-4">
       <Skeleton
-        className={`-mx-gutter rounded-none landscape-phone:hidden ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
+        shape="square"
+        className={`-mx-gutter landscape-phone:hidden ${tall ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
       />
-      <Skeleton className="h-10 w-2/5 rounded-control lg:w-1/4" />
-      <Skeleton className="h-48 w-full rounded-card" />
+      <Skeleton shape="control" className="h-10 w-2/5 lg:w-1/4" />
+      <Skeleton shape="card" className="h-48 w-full" />
     </div>
   )
 }
@@ -133,9 +137,9 @@ function SongShape() {
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8">
       <SheetShape />
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-9 w-3/5 rounded-control" />
-        <Skeleton className="h-4 w-2/5 rounded-full" />
-        <Skeleton className="h-12 w-full rounded-control" />
+        <Skeleton shape="control" className="h-9 w-3/5" />
+        <Skeleton className="h-4 w-2/5" />
+        <Skeleton shape="control" className="h-12 w-full" />
       </div>
     </div>
   )
@@ -144,10 +148,10 @@ function SongShape() {
 function SheetShape({ tall = false }: { tall?: boolean }) {
   return (
     <div className={`flex flex-col gap-10 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-112'}`}>
-      <Skeleton className="mx-auto h-6 w-3/5 rounded-full" />
-      <Skeleton className="h-16 w-full rounded-inner" />
-      <Skeleton className="h-16 w-full rounded-inner" />
-      {tall ? <Skeleton className="h-16 w-full rounded-inner" /> : null}
+      <Skeleton className="mx-auto h-6 w-3/5" />
+      <Skeleton shape="tile" className="h-16 w-full" />
+      <Skeleton shape="tile" className="h-16 w-full" />
+      {tall ? <Skeleton shape="tile" className="h-16 w-full" /> : null}
     </div>
   )
 }
@@ -156,20 +160,20 @@ function CourseShape() {
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-10">
-        <Skeleton className="h-33 w-full rounded-card lg:h-64" />
+        <Skeleton shape="card" className="h-33 w-full lg:h-64" />
         <div className="flex flex-col gap-4">
-          <Skeleton className="h-9 w-3/5 rounded-control" />
+          <Skeleton shape="control" className="h-9 w-3/5" />
           {TEXT.slice(0, 3).map((width) => (
-            <Skeleton key={width} className={`h-4 rounded-full ${width}`} />
+            <Skeleton key={width} className={`h-4 ${width}`} />
           ))}
-          <Skeleton className="mt-auto h-12 w-full rounded-control" />
+          <Skeleton shape="control" className="mt-auto h-12 w-full" />
         </div>
       </div>
       <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
         {TEXT.map((_, row) => (
           <div key={row} className="flex items-center gap-4">
-            <Skeleton className="size-11 shrink-0 rounded-full" />
-            <Skeleton className="h-4 w-1/2 rounded-full" />
+            <Skeleton className="size-11 shrink-0" />
+            <Skeleton className="h-4 w-1/2" />
           </div>
         ))}
       </div>
@@ -180,14 +184,14 @@ function CourseShape() {
 function TempoShape() {
   return (
     <div className="mx-auto flex w-full max-w-190 flex-col gap-5">
-      <Skeleton className="mx-auto mt-6 h-21 w-32 rounded-card lg:h-38 lg:w-53" />
-      <Skeleton className="my-2.5 h-2 w-full rounded-full" />
+      <Skeleton shape="card" className="mx-auto mt-6 h-21 w-32 lg:h-38 lg:w-53" />
+      <Skeleton className="my-2.5 h-2 w-full" />
       <div className="flex h-27.5 gap-2 lg:h-28">
         {[1, 2, 3, 4].map((beat) => (
-          <Skeleton key={beat} className="flex-1 rounded-card" />
+          <Skeleton shape="card" key={beat} className="flex-1" />
         ))}
       </div>
-      <Skeleton className="h-90 w-full rounded-card" />
+      <Skeleton shape="card" className="h-90 w-full" />
     </div>
   )
 }

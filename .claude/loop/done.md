@@ -830,3 +830,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [shots-keyboards] Settings, Keyboards: order, words, info button inside the row's hover, pedal rows that look like buttons, Bluetooth. (done 2026-12-28: d3002045b, cfdda1cf4, dc2f005ae)
 - (2026-12-28) "cleanup the mac and its reseources and ram adn processes" (done 2026-12-28)
 - [x] [ds-signed-in] The design system site and the parts never seen on screen, looked at signed in as the admin (done 2026-12-28)
+- [x] [ds-skeleton-looks] Loading shapes styled by hand in some 40 ways: a few named shapes of `Skeleton`, then the same check for `Toolbar` and `PlayButton` (done 2026-12-28; five named corners, sizes stay with the screen; Toolbar and PlayButton only carry layout)

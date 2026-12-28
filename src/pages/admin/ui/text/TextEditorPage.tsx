@@ -404,15 +404,15 @@ function TextSkeleton({ label }: { label: string }) {
   const lines = (
     <div className="flex flex-col gap-4 card p-4 lg:h-full">
       {SOURCE_LINES.map((width, line) => (
-        <Skeleton key={line} className={`h-4 rounded-full ${width}`} />
+        <Skeleton key={line} className={`h-4 ${width}`} />
       ))}
     </div>
   )
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-      <Skeleton className="h-3.5 w-32 rounded-full lg:ms-10" />
-      <Skeleton className="h-13 rounded-control lg:hidden" />
-      <Skeleton className="h-13 rounded-control lg:hidden" />
+      <Skeleton className="h-3.5 w-32 lg:ms-10" />
+      <Skeleton shape="control" className="h-13 lg:hidden" />
+      <Skeleton shape="control" className="h-13 lg:hidden" />
       <div className="lg:-ms-4 lg:-me-7 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-6 lg:pb-7">
         {lines}
         <div className="max-lg:hidden">{lines}</div>

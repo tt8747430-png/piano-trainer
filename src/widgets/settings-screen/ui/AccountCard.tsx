@@ -119,7 +119,7 @@ function AccountCardFace({
             <span className="sr-only">{t('common:loading')}</span>
             {['w-3/5', 'w-4/5', 'w-1/2'].map((width) => (
               <span key={width} className="flex h-5 items-center">
-                <Skeleton className={cn('h-3 rounded-full', width)} />
+                <Skeleton className={cn('h-3', width)} />
               </span>
             ))}
           </span>

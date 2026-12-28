@@ -79,16 +79,16 @@ export function ReadingItem({ label }: { label: string }) {
         head={
           <>
             <div aria-hidden className="flex items-center gap-3">
-              <Skeleton className="size-11 rounded-full" />
+              <Skeleton className="size-11" />
               <span className="flex flex-col gap-2">
-                <Skeleton className="h-3 w-16 rounded-full" />
-                <Skeleton className="h-4 w-36 rounded-full" />
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-4 w-36" />
               </span>
             </div>
             <span aria-hidden className="flex h-5 items-center">
-              <Skeleton className="h-3.5 w-44 rounded-full" />
+              <Skeleton className="h-3.5 w-44" />
             </span>
-            <Skeleton className="h-12 rounded-control" />
+            <Skeleton shape="control" className="h-12" />
           </>
         }
         music={<SongPreview song={undefined} />}

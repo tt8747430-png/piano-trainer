@@ -40,8 +40,8 @@ function AccountPending({ collapsed }: { collapsed: boolean }) {
         collapsed ? 'size-11 justify-center' : 'px-3',
       )}
     >
-      <Skeleton className="size-5 shrink-0 rounded-full" />
-      {collapsed ? null : <Skeleton className="h-3.5 w-28 rounded-full" />}
+      <Skeleton className="size-5 shrink-0" />
+      {collapsed ? null : <Skeleton className="h-3.5 w-28" />}
     </span>
   )
 }

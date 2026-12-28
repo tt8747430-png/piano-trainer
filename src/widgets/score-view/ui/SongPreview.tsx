@@ -24,11 +24,11 @@ function SongPreviewSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <Skeleton className="h-4 w-36 rounded-full" />
-        <Skeleton className="h-11 w-22 rounded-control" />
+        <Skeleton className="h-4 w-36" />
+        <Skeleton shape="control" className="h-11 w-22" />
       </div>
       <div className="flex flex-col gap-8 card px-4 pt-6 pb-8">
-        <Skeleton className="mx-auto mt-3 h-7 w-2/5 max-w-60 lg:mt-9 rounded-full" />
+        <Skeleton className="mx-auto mt-3 h-7 w-2/5 max-w-60 lg:mt-9" />
         {Array.from({ length: READING_SYSTEMS }, (_, at) => (
           <ScoreSkeleton
             key={at}

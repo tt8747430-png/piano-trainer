@@ -9,10 +9,10 @@ export function LoadingRows({ label, rows = 3 }: { label: string; rows?: number 
     <div role="status" aria-label={label} className="flex flex-col rows-line">
       {Array.from({ length: rows }, (_, row) => (
         <div key={row} aria-hidden className="flex h-16 items-center gap-3 px-4">
-          <Skeleton className="size-10 shrink-0 rounded-inner" />
+          <Skeleton shape="tile" className="size-10 shrink-0" />
           <span className="flex min-w-0 flex-1 flex-col gap-2">
-            <Skeleton className={cn('h-3.5 rounded-full', TITLES[row % TITLES.length])} />
-            <Skeleton className={cn('h-3 rounded-full', DETAILS[row % DETAILS.length])} />
+            <Skeleton className={cn('h-3.5', TITLES[row % TITLES.length])} />
+            <Skeleton className={cn('h-3', DETAILS[row % DETAILS.length])} />
           </span>
         </div>
       ))}
