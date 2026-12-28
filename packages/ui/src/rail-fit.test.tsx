@@ -4,6 +4,7 @@ import { expect, it } from 'vitest'
 import { page, userEvent, type Locator } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
+import { Group } from './Group'
 import { PanelMemoryContext } from './panel-memory'
 import { Rail, RailPanel } from './Rail'
 import type { PanelMode } from './rail-panel'
@@ -127,3 +128,36 @@ it('hands the focus to the strip when hidden, and back to the button that hides'
   await userEvent.keyboard('{Enter}')
   await expect.element(hide).toHaveFocus()
 })
+
+it.each(['bottom', 'max'] as const)(
+  'brings all of a tall panel into view, with a card in one piece: %s',
+  async (mode) => {
+    await render(
+      <div className="relative h-150 w-250">
+        <Rail
+          id="test-rail"
+          label="Score settings"
+          places={[{ value: 'view', label: 'View', icon: Eye }]}
+          value="view"
+          onValue={() => undefined}
+          win={{ mode, at: { right: 24, top: 100 }, onMode: () => {}, onMove: () => {} }}
+          panel={
+            <RailPanel title="View">
+              <div className="card">Card</div>
+              <Group title="Tall">
+                <div className="h-250">Tall one</div>
+                <button type="button">Last</button>
+              </Group>
+            </RailPanel>
+          }
+        />
+      </div>,
+    )
+    const last = page.getByRole('button', { name: 'Last' })
+    last.element().scrollIntoView()
+    await expect.element(last).toBeInViewport()
+    expect(
+      page.getByText('Card', { exact: true }).element().getBoundingClientRect().height,
+    ).toBeGreaterThan(0)
+  },
+)

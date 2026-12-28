@@ -147,14 +147,8 @@ const PANEL_PLACE = {
   float: 'fixed z-bar h-(--panel-rail-float) layer',
 } as const
 
-const PANEL_BODY = {
-  left: 'relative flex flex-col gap-4 overflow-y-auto',
-  right: 'relative flex flex-col gap-4 overflow-y-auto',
-  float: 'relative flex flex-col gap-4 overflow-y-auto',
-  max: 'relative block columns-[340px] gap-x-8 overflow-y-auto [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
-  bottom:
-    'block columns-[340px] gap-x-8 overflow-x-auto overflow-y-hidden [column-fill:auto] [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
-} as const
+const STACKED = 'flex min-h-full flex-col gap-4'
+const IN_COLUMNS = 'columns-[340px] gap-x-8 *:mb-4 *:break-inside-avoid'
 
 export function PanelPlaceMenu<Place extends PanelMode>({
   places,
@@ -273,8 +267,10 @@ export function RailPanel({
         {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
-      <div className={cn('min-h-0 flex-1 px-4 pt-4 pb-6', PANEL_BODY[mode])}>
-        <Ground is="panel">{children}</Ground>
+      <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
+        <div className={side || floating ? STACKED : IN_COLUMNS}>
+          <Ground is="panel">{children}</Ground>
+        </div>
       </div>
       {EDGES[mode].map((edge) => (
         <PanelEdge
