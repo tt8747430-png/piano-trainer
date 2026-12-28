@@ -45,3 +45,9 @@ it('names a key in Russian by its syllable, small inside a sentence', async () =
 it('keeps the letter in English', async () => {
   expect(await said('en', { tonic: note('B', -1), minor: false })).toContain('B♭ major')
 })
+
+it('names the mode of a modal key', async () => {
+  const dorian: Key = { tonic: note('D'), minor: true, mode: 'dorian' }
+  expect(await said('en', dorian)).toContain('D Dorian |')
+  expect(await said('ru', dorian)).toContain('Ре дорийский |')
+})
