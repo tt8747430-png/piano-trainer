@@ -2,7 +2,13 @@ import type { Locale, LocalText } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFixedT } from '@/shared/i18n'
-import { AddRow, RowGroups, type AddGroup, type DocRow, DocText } from '@piano/ui'
+import {
+  AddItemRow,
+  ReorderableList,
+  type AddGroup,
+  type ReorderableRow,
+  LocalizedTextArea,
+} from '@piano/ui'
 
 export function CourseParts({
   locale,
@@ -24,7 +30,7 @@ export function CourseParts({
   onTitle: (title: LocalText) => void
   onSummary: (summary: LocalText) => void
   summaryPlaceholder: string
-  rows: readonly DocRow[]
+  rows: readonly ReorderableRow[]
   found: readonly AddGroup[]
   onPick: (id: string) => void
   onCreate: (name: string) => Promise<boolean>
@@ -36,7 +42,7 @@ export function CourseParts({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <DocText
+        <LocalizedTextArea
           size="title"
           label={t('edit.kinds.title')}
           value={title}
@@ -44,7 +50,7 @@ export function CourseParts({
           placeholder={words('edit.doc.courseTitle')}
           onChange={onTitle}
         />
-        <DocText
+        <LocalizedTextArea
           label={t('edit.kinds.summary')}
           value={summary}
           locale={locale}
@@ -53,7 +59,7 @@ export function CourseParts({
         />
       </div>
       {children}
-      <RowGroups
+      <ReorderableList
         groups={[
           {
             key: 'lessons',
@@ -62,7 +68,7 @@ export function CourseParts({
             empty: t('edit.course.noLessons'),
             rows,
             foot: (
-              <AddRow
+              <AddItemRow
                 label={t('edit.order.addLesson')}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}

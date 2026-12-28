@@ -36,7 +36,7 @@ import {
   scaleKindsIn,
   type Midi,
 } from '@piano/music'
-import { Picker, Fab, FloatingActions, Row, Choice, Group, SettingField } from '@piano/ui'
+import { Picker, Row, Choice, Group, LabelledControl, ActionBar, ActionBarButton } from '@piano/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'
@@ -125,7 +125,7 @@ export function TrainerSetup({
 
       <SetupGroup title={t('quiz:setup.options')}>
         {drill === 'flashcards' ? (
-          <SettingField label={t('quiz:show.label')}>
+          <LabelledControl label={t('quiz:show.label')}>
             <Choice
               label={t('quiz:show.label')}
               value={view.show ?? 'name'}
@@ -135,10 +135,10 @@ export function TrainerSetup({
               }))}
               onChange={(show) => onChange({ show: show === 'name' ? undefined : show })}
             />
-          </SettingField>
+          </LabelledControl>
         ) : null}
         {levels.length > 0 ? (
-          <SettingField label={t('quiz:level')} layout="beside">
+          <LabelledControl label={t('quiz:level')} layout="beside">
             <Picker
               label={t('quiz:level')}
               look="bare"
@@ -149,7 +149,7 @@ export function TrainerSetup({
                 onChange({ level: next === trainer.levels[0] ? undefined : next })
               }
             />
-          </SettingField>
+          </LabelledControl>
         ) : null}
         {fields.has('chords') ? (
           <ListSheetRow
@@ -214,7 +214,7 @@ export function TrainerSetup({
           />
         ) : null}
         {fields.has('ways') && drill === 'ear' ? (
-          <SettingField label={t('quiz:choice.ways')} layout="beside">
+          <LabelledControl label={t('quiz:choice.ways')} layout="beside">
             <Choice
               look="chips"
               multiple
@@ -226,7 +226,7 @@ export function TrainerSetup({
               }))}
               onChange={(chosen) => write('ways', chosen)}
             />
-          </SettingField>
+          </LabelledControl>
         ) : null}
         {fields.has('scales') ? (
           <ListSheetRow
@@ -261,7 +261,7 @@ export function TrainerSetup({
         ) : null}
         {fields.has('range')
           ? (['from', 'to'] as const).map((end) => (
-              <SettingField key={end} label={t(`quiz:choice.${end}`)} layout="beside">
+              <LabelledControl key={end} label={t(`quiz:choice.${end}`)} layout="beside">
                 <Picker
                   label={t(`quiz:choice.${end}`)}
                   look="bare"
@@ -272,7 +272,7 @@ export function TrainerSetup({
                   }))}
                   onChange={(value) => onChange({ [end]: value })}
                 />
-              </SettingField>
+              </LabelledControl>
             ))
           : null}
         {fields.has('descending') ? (
@@ -299,7 +299,7 @@ export function TrainerSetup({
             onCheckedChange={(on) => onChange({ arpeggio: on || undefined })}
           />
         ) : null}
-        <SettingField label={t('quiz:rounds.label')} layout="beside">
+        <LabelledControl label={t('quiz:rounds.label')} layout="beside">
           <div className="w-44">
             <Choice
               label={t('quiz:rounds.label')}
@@ -312,11 +312,11 @@ export function TrainerSetup({
               onChange={(rounds) => onChange({ rounds })}
             />
           </div>
-        </SettingField>
+        </LabelledControl>
       </SetupGroup>
 
       <SetupGroup title={t('quiz:setup.timing')}>
-        <SettingField
+        <LabelledControl
           label={t('quiz:timing.limit')}
           info={t('quiz:timing.limitInfo')}
           layout="beside"
@@ -334,7 +334,7 @@ export function TrainerSetup({
             ]}
             onChange={(limit) => onChange({ limit: limit === 0 ? undefined : limit })}
           />
-        </SettingField>
+        </LabelledControl>
         <Row
           as="switch"
           setting="trainer.autoNext"
@@ -347,9 +347,14 @@ export function TrainerSetup({
 
       {footer}
 
-      <FloatingActions>
-        <Fab extended label={t('quiz:setup.start')} icon={Play} onClick={onStart} />
-      </FloatingActions>
+      <ActionBar label={t('quiz:setup.start')}>
+        <ActionBarButton
+          label={t('quiz:setup.start')}
+          icon={Play}
+          onClick={onStart}
+          emphasis="main"
+        />
+      </ActionBar>
     </div>
   )
 }

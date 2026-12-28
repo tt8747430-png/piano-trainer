@@ -86,7 +86,13 @@ export {
   rowSounds,
   scaleSounds,
 } from './model/example-sounds'
-export { ChordRow, RowPlay, RowPlayLine, RowRoles, RowStaff } from './ui/ChordRow'
+export {
+  PlayableProgression,
+  ProgressionPlayButton,
+  ProgressionPlayRow,
+  ProgressionFunctions,
+  ProgressionStaff,
+} from './ui/PlayableProgression'
 export { ScaleExample } from './ui/ScaleExample'
 export { VoicingsExample } from './ui/VoicingsExample'
 export { ScaleChordGrid } from './ui/ScaleChordGrid'
@@ -101,13 +107,8 @@ export { useLaptopKeysPx } from './ui/use-laptop-keys-px'
 export { TypingSwitch } from './ui/TypingSwitch'
 export { LiveHands } from './ui/LiveHands'
 export { LiveKeyboard } from './ui/LiveKeyboard'
-export { ExampleKeys } from './ui/ExampleKeys'
-export {
-  PianoKeysChoices,
-  PianoKeysPopover,
-  PianoSheet,
-  type PianoKeysShown,
-} from './ui/PianoSheet'
+export { ExampleKeyboard } from './ui/ExampleKeyboard'
+export { PianoKeysSettings, PianoSheet, type PianoKeysShown } from './ui/PianoSheet'
 
 export { type LiveGraph } from './live-graph'
 
@@ -121,10 +122,10 @@ export { useMidiSync } from './use-midi-sync'
 export { useMidiSummary } from './use-midi-summary'
 export { BluetoothSteps } from './ui/BluetoothSteps'
 export { MidiButton } from './ui/MidiButton'
-export { MidiControl } from './ui/MidiControl'
+export { ConnectMidiPiano } from './ui/ConnectMidiPiano'
 export { MidiAccessNotice } from './ui/MidiAccessNotice'
 
-export { MidiKeyboardRows } from './ui/MidiKeyboardRows'
+export { MidiSettingsRows } from './ui/MidiSettingsRows'
 export { MicrophoneRow } from './ui/MicrophoneRow'
 export type { MicrophoneInput } from './use-microphone'
 export { useMicrophoneChords } from './use-microphone-chords'

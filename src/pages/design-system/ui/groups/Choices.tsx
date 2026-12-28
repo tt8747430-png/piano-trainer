@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Choice, NumberEntry, Picker, PickerList, Stepper } from '@piano/ui'
+import { Choice, Picker, PickerList, Stepper } from '@piano/ui'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Slider } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -16,7 +16,7 @@ export function Choices() {
   return (
     <>
       <Specimen name="Choice">
-        {(['segmented', 'chips', 'tiles', 'rows'] as const).map((look) => (
+        {(['segmented', 'chips', 'tiles', 'cards', 'rows'] as const).map((look) => (
           <Live key={look} start={FIRST} wide>
             {(value, set) => (
               <Choice
@@ -42,6 +42,20 @@ export function Choices() {
             />
           )}
         </Live>
+        {(['under', 'beside', 'fold'] as const).map((field) => (
+          <Live key={field} start={FIRST} wide>
+            {(value, set) => (
+              <Choice
+                field={field}
+                label={t('words.hands')}
+                info={t('words.titleNote')}
+                options={hands}
+                value={value}
+                onChange={set}
+              />
+            )}
+          </Live>
+        ))}
       </Specimen>
       <Specimen name="Picker">
         <Live start={FIRST}>
@@ -108,11 +122,25 @@ export function Choices() {
             <Stepper label={t('words.bars')} value={value} min={1} max={16} onChange={set} />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="NumberEntry">
         <Live start={96}>
           {(value, set) => (
-            <NumberEntry
+            <Stepper
+              typed
+              label={t('words.tempo')}
+              value={value}
+              min={30}
+              max={240}
+              decrease={t('words.slower')}
+              increase={t('words.faster')}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={96}>
+          {(value, set) => (
+            <Stepper
+              typed
+              look="apart"
               label={t('words.tempo')}
               value={value}
               min={30}

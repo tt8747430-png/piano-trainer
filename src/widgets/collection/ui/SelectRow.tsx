@@ -5,7 +5,8 @@ import { cn, useSortableItem } from '@piano/ui/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
 import { CheckMark, DragHandle, ROW_CONTROL } from '@piano/ui'
 
-const SHELL = 'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out'
+const SHELL =
+  'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out'
 
 const BODY =
   'group/row flex min-h-16 min-w-0 flex-1 items-center gap-3 self-stretch rounded-card py-2 ps-4 text-start focus-visible:-outline-offset-3'

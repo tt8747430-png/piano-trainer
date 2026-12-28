@@ -1,16 +1,9 @@
-import { PhoneMenuButton } from '@piano/ui/music'
-import { ArrowUpDown, Cable, Drum, FileText, Gauge } from 'lucide-react'
+import { PlayerBarButton } from '@piano/ui/music'
+import { ArrowUpDown, Cable, Drum, FileText, Gauge, Menu } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
-import {
-  Sheet,
-  SheetContent,
-  type MenuItem,
-  BackButton,
-  PhoneMenuRule,
-  PhoneMenuRow,
-} from '@piano/ui'
+import { Sheet, SheetContent, type MenuItem, BackButton, PhoneMenuRule, Row } from '@piano/ui'
 import { fileIcon } from './file-icons'
 
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
@@ -48,14 +41,22 @@ export function PhoneMenu({
     midi: t('chordPlayer.settings.midi'),
     export: t('chordPlayer.exportMenu.label'),
   }
+  const open = page !== null && page !== 'repeats'
   const go = (next: Exclude<PhonePage, 'menu'>) => () => onPage(next)
   const inPage = page !== null && page !== 'menu' ? page : null
   const back =
     inPage && inPage !== 'repeats' ? <BackButton onClick={() => onPage('menu')} /> : undefined
   return (
     <>
-      <PhoneMenuButton open={page !== null && page !== 'repeats'} onClick={() => onPage('menu')} />
-      <Sheet open={page !== null} onOpenChange={(open) => (open ? null : onPage(null))}>
+      <PlayerBarButton
+        icon={Menu}
+        label={t('common:menu')}
+        on={open}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => onPage('menu')}
+      />
+      <Sheet open={page !== null} onOpenChange={(next) => (next ? null : onPage(null))}>
         <SheetContent
           title={inPage ? titles[inPage] : name}
           back={back}
@@ -66,33 +67,38 @@ export function PhoneMenu({
           ) : (
             <div className="-mx-2 flex flex-col gap-2">
               <div className="flex flex-col">
-                <PhoneMenuRow
+                <Row
+                  opens
                   icon={Drum}
-                  label={t('chordPlayer.style')}
+                  title={t('chordPlayer.style')}
                   value={rows.styleName}
                   onClick={go('style')}
                 />
-                <PhoneMenuRow
+                <Row
+                  opens
                   icon={ArrowUpDown}
-                  label={t('chordPlayer.playback.key')}
+                  title={t('chordPlayer.playback.key')}
                   value={rows.keyName}
                   onClick={go('key')}
                 />
-                <PhoneMenuRow
+                <Row
+                  opens
                   icon={Gauge}
-                  label={t('chordPlayer.tempo')}
+                  title={t('chordPlayer.tempo')}
                   value={rows.tempo}
                   onClick={go('tempo')}
                 />
-                <PhoneMenuRow
+                <Row
+                  opens
                   icon={FileText}
-                  label={t('chordPlayer.rail.chart')}
+                  title={t('chordPlayer.rail.chart')}
                   value={rows.chart}
                   onClick={go('chart')}
                 />
-                <PhoneMenuRow
+                <Row
+                  opens
                   icon={Cable}
-                  label={t('chordPlayer.settings.midi')}
+                  title={t('chordPlayer.settings.midi')}
                   value={midi}
                   onClick={go('midi')}
                 />
@@ -106,10 +112,10 @@ export function PhoneMenu({
                     <PhoneMenuRule />
                     <div className="flex flex-col">
                       {group.map((act) => (
-                        <PhoneMenuRow
+                        <Row
                           key={act.key}
                           icon={fileIcon(act.key)}
-                          label={act.label}
+                          title={act.label}
                           opens={'items' in act || act.key === 'progressions'}
                           onClick={() => {
                             if ('items' in act) return onPage('export')

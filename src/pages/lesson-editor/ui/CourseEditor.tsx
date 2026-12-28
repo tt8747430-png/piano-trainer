@@ -15,8 +15,8 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { Picker, type EditAction, DocText, Properties, PropertyRow } from '@piano/ui'
-import { AboutDocument, DraftScreen } from '@/widgets/document'
+import { Picker, type EditAction, LocalizedTextArea, PropertyList, PropertyRow } from '@piano/ui'
+import { AboutTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
 
@@ -81,9 +81,9 @@ function CourseDocument({
       onCreate={(name) => onAdd(name, { ...record, lessons: ids })}
       onOrder={(order) => change({ ...record, lessons: order })}
     >
-      <Properties label={t('learn:edit.doc.properties')}>
+      <PropertyList label={t('learn:edit.doc.properties')}>
         <PropertyRow name={t('learn:edit.course.line')}>
-          <DocText
+          <LocalizedTextArea
             label={t('learn:edit.course.line')}
             value={record.line ?? course.line}
             locale={locale}
@@ -127,12 +127,12 @@ function CourseDocument({
             onChange={(weeks) => change({ ...record, weeks })}
           />
         </PropertyRow>
-      </Properties>
+      </PropertyList>
       <section aria-labelledby={courseAboutId} className="flex flex-col gap-2">
         <h2 id={courseAboutId} className="font-sans text-xl font-bold">
           {t('learn:course.about')}
         </h2>
-        <AboutDocument
+        <AboutTextEditor
           initial={record.about ?? []}
           locale={locale}
           label={t('learn:course.about')}

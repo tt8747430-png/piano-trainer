@@ -342,11 +342,11 @@ export const textScale = (text: PageText, part: TextPart): number =>
 
 export const TEXT_FONT_NAMES: Readonly<Record<TextFont, string>> = {
   serif: 'Iowan Old Style',
-  sans: 'Instrument Sans',
+  sans: 'Geist',
 }
 
 const FONT_FAMILIES: Readonly<Record<TextFont, string>> = {
-  serif: 'var(--font-display)',
+  serif: 'var(--font-score)',
   sans: 'var(--font-sans)',
 }
 

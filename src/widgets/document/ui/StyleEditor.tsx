@@ -13,7 +13,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { Choice, Pinned } from '@piano/ui'
+import { Choice, StickyBar } from '@piano/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),
@@ -107,11 +107,11 @@ export function StyleEditor({
           {preview}
         </section>
       ) : (
-        <Pinned className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-hairline bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
+        <StickyBar className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-hairline bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
           <section aria-label={t('style.preview')} className="h-full">
             {preview}
           </section>
-        </Pinned>
+        </StickyBar>
       )}
       <div className="flex min-w-0 flex-col gap-7">
         <PresetStrip value={value} onChange={onChange} />
@@ -234,7 +234,7 @@ function PresetStrip({
             <span className={cn(face, on && 'ring-2 ring-foreground')}>
               <StyledCard
                 style={preset === 'custom' ? value : BLOCK_PRESETS[preset]}
-                className="grid h-11 w-16 place-items-center font-display text-lg font-semibold"
+                className="grid h-11 w-16 place-items-center text-lg font-semibold"
               >
                 <span aria-hidden>Aa</span>
               </StyledCard>
@@ -338,7 +338,7 @@ function StyleGroup({ title, children }: { title: string; children: ReactNode })
   const id = useId()
   return (
     <section aria-labelledby={id} className="flex flex-col gap-5">
-      <h2 id={id} className="font-display text-xl font-semibold">
+      <h2 id={id} className="text-xl font-semibold">
         {title}
       </h2>
       {children}

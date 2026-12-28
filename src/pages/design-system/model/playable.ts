@@ -15,28 +15,22 @@ export const ADDED: Readonly<Record<string, readonly OptionShape[]>> = {
 export const HIDDEN: Readonly<Record<string, readonly string[]>> = {
   Avatar: ['picture'],
   Choice: ['again', 'bare'],
-  FilterSheet: ['sorted'],
-  FormField: ['checked'],
   Group: ['label', 'value', 'loadingRows', 'size'],
   InlineText: ['max'],
   Input: ['checked'],
-  NameField: ['checked'],
-  NumberEntry: ['largeStep'],
   PianoKeyboard: ['swipe', 'markNotes'],
   Picker: ['spoken', 'none'],
   ProgressRing: ['track'],
   Rail: ['value'],
   ResizeGrip: ['flip'],
   Row: ['as', 'checked', 'description', 'numeral', 'keys'],
-  Said: ['primary', 'quiet', 'pair'],
-  StatusMark: ['tone'],
-  TileMark: ['numeral'],
+  IconTile: ['numeral'],
 }
 
 export const ONLY_WITH: Readonly<
   Record<string, Readonly<Record<string, readonly [prop: string, value: unknown]>>>
 > = {
-  Choice: { columns: ['look', 'tiles'], tone: ['look', 'chips'], scroll: ['look', 'chips'] },
+  Choice: { columns: ['look', 'tiles'], scroll: ['look', 'chips'] },
   Row: { reason: ['disabled', true] },
 }
 
@@ -47,9 +41,8 @@ interface Range {
 }
 
 const RANGES: Readonly<Record<string, Readonly<Record<string, Range>>>> = {
-  PanSlider: { value: { min: -100, max: 100, step: 10 } },
-  VolumeSlider: { value: { min: 0, max: 100, step: 5 } },
-  RunHero: { accuracy: { min: 0, max: 100, step: 5 } },
+  MixerSlider: { value: { min: -100, max: 100, step: 5 } },
+  RunReport: { accuracy: { min: 0, max: 100, step: 5 } },
 }
 const ANY: Range = { min: 0, max: 9999, step: 1 }
 

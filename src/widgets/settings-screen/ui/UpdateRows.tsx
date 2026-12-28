@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { Row, StatusMark } from '@piano/ui'
+import { Row, StatusDot } from '@piano/ui'
 
 export function UpdateRows() {
   const { t } = useTranslation('settings')
@@ -10,14 +10,15 @@ export function UpdateRows() {
   return (
     <>
       <p role="status" className="flex min-h-13 items-center gap-2 px-4 py-2">
-        <StatusMark
-          busy={busy}
-          tone={
-            status === 'ready'
-              ? 'bg-primary'
-              : status === 'current'
-                ? 'bg-success'
-                : 'bg-muted-foreground'
+        <StatusDot
+          state={
+            busy
+              ? 'busy'
+              : status === 'ready'
+                ? 'attention'
+                : status === 'current'
+                  ? 'good'
+                  : 'idle'
           }
         />
         {t(`about.update.${status}`)}

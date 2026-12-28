@@ -45,7 +45,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       detail: localText(exercise.focus ?? exercise.trains, locale),
       group,
       stage: exercise.stage,
-      picture: { text: exercise.mark ?? '', paint: paintOf(group) },
+      picture: { kind: 'word', text: exercise.mark ?? '', paint: paintOf(group) },
       link: <Link to="/practice/exercises/$exerciseId" params={{ exerciseId: exercise.id }} />,
       favourite,
       actions: [favouriteAction(favourite, () => favourites.toggle(exercise.id))],

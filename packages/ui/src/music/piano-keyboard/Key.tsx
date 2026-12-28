@@ -2,7 +2,7 @@ import { memo, useId, type PointerEvent } from 'react'
 import { cn } from '../../lib/cn'
 import { BLACK_HEIGHT, type KeyGeometry } from '../../lib/keyboard-layout'
 import type { Midi } from '@piano/music'
-import { Glyph } from '../../Glyph'
+import { DecorativeText } from '../../DecorativeText'
 import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'
 import { MIDI_HOOK } from '../../dom-hooks'
@@ -37,11 +37,6 @@ const DOWN: Readonly<Record<KeyFill, string>> = {
   lh: cn('bg-hand-lh/50 outline-2 -outline-offset-2 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff', LABEL_INK),
 }
-
-const FACE = {
-  white: { rest: 'key-face-white', down: 'key-face-white-down' },
-  black: { rest: 'key-face-black', down: 'key-face-black-down' },
-} as const
 
 interface KeyProps {
   readonly geometry: KeyGeometry
@@ -109,9 +104,8 @@ function KeyButton({
       onClick={(event) => onClickPress(geometry.midi, event.detail)}
       onFocus={() => onFocusKey(geometry.midi)}
       className={cn(
-        'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition duration-quick ease-out outline-none hover:brightness-95',
+        'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition-transform duration-press ease-out outline-none hover:brightness-95',
         black ? 'z-10 rounded-b-key' : 'rounded-b-key border-r border-key-bed',
-        FACE[black ? 'black' : 'white'][look.down ? 'down' : 'rest'],
         (look.down ? DOWN : REST)[look.fill],
         look.down ? 'translate-y-0.5' : null,
         look.outlined ? 'ring-3 ring-ring ring-inset' : null,
@@ -126,9 +120,9 @@ function KeyButton({
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-quick ease-out',
-          black ? 'h-2 key-front-black' : 'h-1.5 key-lip-white',
-          look.down ? 'scale-y-33' : null,
+          'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-press ease-out',
+          black ? 'h-2.5 bg-(--key-lip-black)' : 'h-2 bg-(--key-lip-white)',
+          look.down ? 'scale-y-25' : null,
         )}
       />
       <span
@@ -145,7 +139,7 @@ function KeyButton({
         </span>
       ) : null}
       {look.letter ? (
-        <Glyph text={look.letter} className="relative key-cap rounded-key font-semibold" />
+        <DecorativeText text={look.letter} className="relative key-cap rounded-key font-semibold" />
       ) : null}
       {look.label ? (
         <span
@@ -159,12 +153,12 @@ function KeyButton({
           )}
         >
           {look.label.caption ? (
-            <Glyph
+            <DecorativeText
               text={look.label.caption}
               className="text-xs font-semibold large-text:text-[3.2vw]"
             />
           ) : null}
-          <Glyph
+          <DecorativeText
             text={fitted ? fitted.text : look.label.text}
             style={fitted ? { fontSize: fitted.size } : undefined}
             className={cn(
@@ -179,7 +173,7 @@ function KeyButton({
             )}
           />
           {look.label.note ? (
-            <Glyph
+            <DecorativeText
               text={look.label.note}
               className={cn(
                 'text-xs font-semibold opacity-80 large-text:text-[3.2vw]',

@@ -1,4 +1,13 @@
-import { SettingsGear, FavouriteButton } from '@piano/ui'
+import {
+  FavouriteButton,
+  IconButton,
+  sayUndo,
+  BackButton,
+  ScreenHeader,
+  ActionMenu,
+  ButtonLink,
+  SettingsButton,
+} from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Trash2 } from 'lucide-react'
@@ -14,14 +23,13 @@ import { usePracticeFavourites } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { MoreMenu, RoundButton, RoundLink, sayUndo, BackButton, ScreenHeader } from '@piano/ui'
-import { PianoButton } from '@/widgets/collection'
+import { KeyboardSettingsButton } from '@/widgets/collection'
 import {
-  KeepProgressionSheet,
+  SaveProgressionSheet,
   ProgressionExplorer,
   type ProgressionsView,
 } from '@/widgets/explorer'
-import { ProgressionSettings } from './ProgressionSettings'
+import { ProgressionDisplaySettings } from './ProgressionDisplaySettings'
 
 type ShownProgression =
   | { readonly kind: 'progression'; readonly progression: Progression }
@@ -64,14 +72,14 @@ export function ProgressionScreen({
   const tools = (
     <>
       {listed ? null : (
-        <RoundButton
+        <IconButton
           label={t('progressions.personal.keep')}
           icon={BookmarkPlus}
           onClick={() => setOpen('keep')}
         />
       )}
       {listed && !editing && editsContent(account) ? (
-        <RoundLink
+        <ButtonLink
           label={t('progressions.edit.open')}
           icon={PencilLine}
           render={
@@ -88,20 +96,20 @@ export function ProgressionScreen({
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('progressions.title')}
-        titleOnPage="phone"
+        titleStyle="on-page-phone"
         back={<BackButton />}
         tools={tools}
         settings={
           <>
-            <SettingsGear title={t('progressions.settings')}>
-              <ProgressionSettings />
-            </SettingsGear>
-            <PianoButton />
+            <SettingsButton label={t('progressions.settings')}>
+              <ProgressionDisplaySettings />
+            </SettingsButton>
+            <KeyboardSettingsButton />
           </>
         }
         more={
           listed && editing ? (
-            <MoreMenu
+            <ActionMenu
               label={t('progressions.personal.more')}
               actions={[
                 {
@@ -138,7 +146,7 @@ export function ProgressionScreen({
         about={about}
       />
       {open === 'keep' ? (
-        <KeepProgressionSheet
+        <SaveProgressionSheet
           open
           onOpenChange={(next) => setOpen(next ? 'keep' : 'none')}
           start={{

@@ -2,6 +2,7 @@ import { Collapsible } from '@base-ui/react/collapsible'
 import type { LucideIcon } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { FoldChevron } from './FoldSection'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
@@ -13,10 +14,10 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'fill' | 'framed' | 'bare' | 'grid' | 'panel' | 'band' | 'chips'
+export type GroupSurface = 'card' | 'fill' | 'framed' | 'bare' | 'panel' | 'band'
 
 const HEADING = {
-  section: 'font-sans text-xl leading-6 font-bold',
+  section: 'font-sans text-xl leading-6 font-semibold',
   list: 'caps',
   row: 'font-sans text-base font-normal',
 } as const
@@ -26,22 +27,17 @@ const BODY: Record<GroupSurface, string> = {
   fill: 'flex flex-col overflow-hidden rounded-card bg-muted has-focus-visible:overflow-visible rows-line',
   framed: 'flex flex-col gap-3',
   bare: 'flex flex-col gap-3',
-  grid: 'grid-cards gap-x-2 card p-2',
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
   band: '-mx-3 flex flex-col rows-line',
-  chips:
-    'flex flex-wrap gap-2 *:relative *:flex *:h-8 *:items-center *:rounded-control *:bg-muted *:px-3 *:text-subhead *:font-semibold',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
-  card: 'sheet',
+  card: 'card',
   fill: 'fill',
   framed: 'page',
   bare: 'page',
-  grid: 'grid',
   panel: 'panel',
   band: 'band',
-  chips: 'page',
 }
 
 export function Group({
@@ -53,14 +49,13 @@ export function Group({
   action,
   footnote,
   tone,
-  surface = 'card',
+  surface: asked = 'card',
   list = false,
   loading,
   loadingRows = 3,
   size = 'place',
   fold,
   count,
-  mark,
   value,
   icon: Icon,
   setting,
@@ -82,8 +77,7 @@ export function Group({
   loadingRows?: number
   size?: RowSize
   fold?: Fold | undefined
-  count?: number | undefined
-  mark?: string | undefined
+  count?: number | string | undefined
   value?: string | undefined
   icon?: LucideIcon | undefined
   setting?: string | undefined
@@ -92,9 +86,10 @@ export function Group({
   children?: ReactNode
 }) {
   const headingId = useId()
+  const laptop = useMediaQuery(LAPTOP)
+  const surface = asked === 'panel' && !laptop ? 'card' : asked
   const Heading = tag
-  const inset =
-    level === 'list' && surface !== 'bare' && surface !== 'band' && surface !== 'chips' && !fold
+  const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
     <div className="shown-late card overflow-hidden">
@@ -110,16 +105,10 @@ export function Group({
       <Surface value={ROWS_ON[surface]}>{children}</Surface>
     </Body>
   )
-  const extras = (
-    <>
-      {count === undefined ? null : (
-        <span className="font-sans text-base font-normal text-muted-foreground">{count}</span>
-      )}
-      {mark ? (
-        <span className="font-sans text-base font-normal text-muted-foreground">· {mark}</span>
-      ) : null}
-    </>
-  )
+  const extras =
+    count === undefined ? null : (
+      <span className="font-sans text-base font-normal text-muted-foreground">{count}</span>
+    )
   const foot = footnote ? (
     <p data-slot="group-foot" className="px-4 text-sm text-muted-foreground">
       {footnote}
@@ -184,7 +173,7 @@ export function Group({
         </div>
         <Collapsible.Panel
           keepMounted
-          className="flex flex-col gap-3 transition-[opacity,translate] duration-200 ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
+          className="flex flex-col gap-3 transition-[opacity,translate] duration-quick ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
         >
           {body}
           {foot}
@@ -212,7 +201,7 @@ export function Group({
         >
           <Heading id={headingId} data-slot="group-heading" className={HEADING[level]}>
             {title}
-            {count === undefined && !mark ? null : <> {extras}</>}
+            {count === undefined ? null : <> {extras}</>}
           </Heading>
           {tip}
           {action ? <span className="ms-auto">{action}</span> : null}

@@ -1,4 +1,4 @@
-import { LeadSymbol, symbolLetters } from '@piano/ui/music'
+import { ChordSymbol, symbolLetters } from '@piano/ui/music'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
@@ -30,7 +30,7 @@ export function ChordFace({
 }) {
   return (
     <span className="grid min-h-[60px] min-w-16 place-items-start rounded-inner bg-card px-2 pt-1 text-[21px] font-medium whitespace-nowrap text-foreground elevation-menu">
-      <LeadSymbol text={boxName(chord, musicKey, names)} />
+      <ChordSymbol symbol={boxName(chord, musicKey, names)} />
     </span>
   )
 }
@@ -194,7 +194,7 @@ export const ChordTile = memo(function ChordTile({
         title={t('chordPlayer.boxHint')}
         onClick={onTap}
         onKeyDown={onKeyDown}
-        style={{ '--line': letters.line, '--popover': letters.raised }}
+        style={{ '--line': letters.line, '--raised': letters.raised }}
         className={cn(
           '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
@@ -204,7 +204,7 @@ export const ChordTile = memo(function ChordTile({
         )}
       >
         <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium text-foreground">
-          <LeadSymbol text={name} />
+          <ChordSymbol symbol={name} />
         </span>
         <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-2.5">
           {Array.from({ length: shown }, (_, tick) => (

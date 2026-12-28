@@ -4,7 +4,7 @@ import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pa
 import { localText } from '@/shared/i18n'
 import type { Figure } from '@piano/music/arrangement'
 import { cn, useLocale } from '@piano/ui/lib'
-import { Group, Labelled, OpensMark, PAINT } from '@piano/ui'
+import { Group, OpensPageChevron, PAINT, LabelledControl } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
@@ -84,7 +84,7 @@ function HandButton({
         <span className="block font-semibold text-pretty">{name}</span>
       </span>
       {figure ? <FigureRoll hand={page} figure={figure} className="text-muted-foreground" /> : null}
-      <OpensMark />
+      <OpensPageChevron />
     </button>
   )
 }
@@ -113,7 +113,7 @@ export function PatternCard() {
   return (
     <Group surface="bare" title={t('accompaniment')} className="gap-5">
       <section aria-label={t('pattern')}>
-        <Labelled label={t('pattern')} info={t('patternAbout')}>
+        <LabelledControl label={t('pattern')} info={t('patternAbout')}>
           <div className="overflow-hidden card">
             <button
               type="button"
@@ -146,7 +146,7 @@ export function PatternCard() {
                   </span>
                 ) : null}
               </span>
-              <OpensMark />
+              <OpensPageChevron />
             </button>
             <div className="grid rows-hairline border-t border-hairline">
               <HandFigure
@@ -177,7 +177,7 @@ export function PatternCard() {
               {t('backToPattern')}
             </Button>
           ) : null}
-        </Labelled>
+        </LabelledControl>
       </section>
       <InversionField />
     </Group>

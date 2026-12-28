@@ -1,6 +1,6 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
+import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -16,7 +16,7 @@ import {
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { ScreenKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
-import { PianoButton, EntryRow } from '@/widgets/collection'
+import { KeyboardSettingsButton, EntryRow } from '@/widgets/collection'
 import { toggleHidden, useMarkPracticeUsed, usePatternFavourites } from '@/features/manage-items'
 import { Button } from '@piano/ui/primitives/button'
 import { localText } from '@/shared/i18n'
@@ -25,16 +25,15 @@ import {
   ButtonLink,
   Group,
   type MenuAction,
-  MoreMenu,
-  PlayTile,
   Row,
   sayUndo,
   BackButton,
-  NotFound,
   ScreenHeader,
   FavouriteButton,
+  IconTile,
+  PageFailure,
 } from '@piano/ui'
-import { PatternPieces, PatternStaff } from '@/widgets/score-view'
+import { PatternBar, PatternStaff } from '@/widgets/score-view'
 import { createVisitState, pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@piano/music'
 import { ProgressionPractice } from '@/widgets/explorer'
@@ -149,8 +148,8 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       <ScreenHeader
         title={t('patterns.title')}
         back={<BackButton />}
-        settings={<PianoButton />}
-        more={<MoreMenu actions={more.actions} />}
+        settings={<KeyboardSettingsButton />}
+        more={<ActionMenu actions={more.actions} />}
       />
       {editable ? (
         <PatternPublishWindow
@@ -190,7 +189,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
                   <Row
                     as="link"
                     size="place"
-                    lead={<PlayTile />}
+                    lead={<IconTile icon={Play} paint="yellow" size="medium" />}
                     title={entryTitles(sample.piece, locale).primary}
                     detail={t('patterns.practise')}
                     render={
@@ -229,25 +228,19 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           ) : null}
         </div>
       </div>
-      <PatternPieces
+      <PatternBar
         sample={sample}
         onShow={show}
-        menuLabel={t('patterns.playOver')}
-        menu={(trigger) => (
-          <ActionMenu
-            label={t('patterns.playOver')}
-            align="end"
-            render={trigger}
-            trigger={null}
-            actions={overs.map((each) => ({
-              key: each.id ?? 'c',
-              group: t('patterns.playOver'),
-              label: each.label,
-              checked: overId === each.id,
-              onSelect: () => setOverId(each.id),
-            }))}
-          />
-        )}
+        menu={{
+          label: t('patterns.playOver'),
+          actions: overs.map((each) => ({
+            key: each.id ?? 'c',
+            group: t('patterns.playOver'),
+            label: each.label,
+            checked: overId === each.id,
+            onSelect: () => setOverId(each.id),
+          })),
+        }}
       />
     </div>
   )
@@ -260,11 +253,11 @@ export function PatternPage() {
   return pattern ? (
     <PatternView key={pattern.id} pattern={pattern} />
   ) : (
-    <NotFound>
+    <PageFailure kind="missing">
       <ButtonLink render={<Link to="/practice/accompaniment" />}>
         {t('notFound.toAccompaniment')}
       </ButtonLink>
-    </NotFound>
+    </PageFailure>
   )
 }
 

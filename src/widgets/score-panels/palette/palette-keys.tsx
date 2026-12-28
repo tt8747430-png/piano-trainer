@@ -8,7 +8,7 @@ import {
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { FoldSection, ToolKey } from '@piano/ui'
+import { FoldSection, ToolButton } from '@piano/ui'
 import {
   type PaletteCategory,
   type CommandId,
@@ -28,19 +28,13 @@ import {
 } from './palette-form'
 import { useTileDrag } from './use-tile-drag'
 
-const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
-
 const TILE =
-  'h-12 min-w-12 shrink-0 rounded-control border-0 bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent hover:text-foreground focus-visible:-outline-offset-3 active:scale-100 landscape-phone:h-11 landscape-phone:min-w-11'
+  'min-w-12 shrink-0 px-2 text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 landscape-phone:min-w-11'
 
-const TOOLBAR_TILE =
-  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:elevation-thumb aria-pressed:hover:bg-card focus-visible:-outline-offset-3'
-
-const BAR_TILE =
-  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-loop focus-visible:-outline-offset-3'
+const BAR_TILE = 'shrink-0 px-1.5 focus-visible:-outline-offset-3'
 
 const WRITTEN_TILE =
-  'flex h-auto min-h-10 w-full items-center justify-start gap-2 rounded-none border-0 bg-transparent px-2 py-1 text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:hover:bg-muted focus-visible:-outline-offset-3 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
+  'h-auto min-h-10 w-full justify-start gap-2 rounded-none px-2 py-1 pointer-coarse:min-h-11 focus-visible:-outline-offset-3 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
 
 const WIDE = 'min-w-24 px-3'
 
@@ -51,10 +45,10 @@ const FREE_COLUMNS = {
   4: 'grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]',
 } as const
 
-const NAMED =
-  'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_[data-slot=tool-name]]:not-sr-only [&_[data-slot=tool-name]]:min-w-0! [&_[data-slot=tool-name]]:max-w-full [&_[data-slot=tool-name]]:justify-self-start [&_[data-slot=tool-name]]:text-left [&_[data-slot=tool-name]]:leading-tight [&_[data-slot=tool-name]]:text-pretty [&_[data-slot=tool-name]]:hyphens-auto [&_[data-slot=tool-name]]:wrap-anywhere [&_[data-slot=tool-name]]:whitespace-normal [&_[data-slot=tool-name]]:font-sans [&_[data-slot=tool-name]]:text-sm [&_[data-slot=tool-name]]:font-normal [&_[data-slot=tool-name]]:not-italic [&_[data-slot=tool-name]]:text-foreground'
+const NAMED_TILE =
+  'grid h-auto min-h-11 min-w-0 grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3 focus-visible:-outline-offset-3'
 
-export const SERIF_SIGN = 'font-display text-lg font-bold leading-none'
+export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
 
 export function PaletteSection({
   category,
@@ -93,6 +87,7 @@ export function KeyGrid({
   const inRecent = use(RecentTools) !== null
   const free = use(FreeTiles)
   const names = useSettings(selectPaletteNames)
+  const outer = use(WrittenTools)
   return (
     <div
       {...group}
@@ -103,7 +98,7 @@ export function KeyGrid({
           : cn(
               'grid empty:hidden overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*,&_div.contents>*]:rounded-none! [&>*,&_div.contents>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
               names
-                ? NAMED
+                ? 'grid-cols-2'
                 : free !== null
                   ? FREE_COLUMNS[free]
                   : fit
@@ -112,7 +107,7 @@ export function KeyGrid({
             )
       }
     >
-      {children}
+      <WrittenTools value={names && !inRecent ? 'named-tile' : outer}>{children}</WrittenTools>
     </div>
   )
 }
@@ -137,6 +132,19 @@ export function WrittenKeys({
   )
 }
 
+const WRITTEN_TILES = {
+  name: { wording: 'name', tile: WRITTEN_TILE },
+  reason: { wording: 'reason', tile: WRITTEN_TILE },
+  'named-tile': { wording: 'name', tile: NAMED_TILE },
+} as const
+
+const UNWRITTEN = { wording: undefined, tile: undefined }
+
+function useWritten() {
+  const look = use(WrittenTools)
+  return look === undefined ? UNWRITTEN : WRITTEN_TILES[look]
+}
+
 export function PaletteKey({
   label,
   command,
@@ -146,7 +154,7 @@ export function PaletteKey({
   children,
   onClick,
   ...props
-}: ComponentProps<typeof ToolKey> & {
+}: ComponentProps<typeof ToolButton> & {
   command?: CommandId | undefined
   recentName?: string
   span?: 'wide'
@@ -156,28 +164,23 @@ export function PaletteKey({
   const tip = useKeyTip(label, command)
   const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
-  const written = use(WrittenTools)
+  const { wording, tile } = useWritten()
   const drag = useTileDrag(children)
   const name = recentName ?? command
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
   return (
     <>
-      <ToolKey
+      <ToolButton
         label={label}
         data-span={span}
         tip={tip}
         tipSide={tipSide}
-        written={written}
+        wording={wording}
+        size={wording !== undefined || form === 'grid' ? 'palette' : 'bar'}
         className={cn(
-          written
-            ? WRITTEN_TILE
-            : form === 'toolbar'
-              ? TOOLBAR_TILE
-              : form === 'bar'
-                ? BAR_TILE
-                : cn(TILE, PRESSED),
-          span === 'wide' && WIDE,
+          tile ?? (form === 'grid' ? TILE : BAR_TILE),
+          span === 'wide' && !tile && WIDE,
           className,
         )}
         style={recent === null ? undefined : { order: place }}
@@ -192,7 +195,7 @@ export function PaletteKey({
         {...props}
       >
         {children}
-      </ToolKey>
+      </ToolButton>
       {drag.ghost}
     </>
   )
@@ -268,32 +271,30 @@ export function SignTile({
   children,
   onClick,
   ...props
-}: Omit<ComponentProps<typeof ToolKey>, 'tip' | 'className'> & {
+}: Omit<ComponentProps<typeof ToolButton>, 'tip' | 'className'> & {
   command?: CommandId | undefined
 }) {
   const tip = useKeyTip(label, command)
   const drag = useTileDrag(children)
+  const { wording, tile } = useWritten()
   if (use(RecentTools) !== null) return null
   return (
     <>
-      <ToolKey
+      <ToolButton
         label={label}
         tip={tip}
         data-span="wide"
         {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
         onClick={onClick}
-        className={cn(
-          'flex min-w-0 items-center justify-center px-1 text-foreground/80 hover:text-foreground focus-visible:z-10',
-          TILE,
-          WIDE,
-          PRESSED,
-        )}
+        wording={wording}
+        size="palette"
+        className={cn('focus-visible:z-10', tile ?? cn(TILE, WIDE), 'text-foreground/80')}
         {...props}
       >
         <span aria-hidden className="flex h-9 shrink-0 justify-center">
           {children}
         </span>
-      </ToolKey>
+      </ToolButton>
       {drag.ghost}
     </>
   )
@@ -341,8 +342,8 @@ export function Printed({
         music
           ? 'font-music text-3xl leading-none'
           : upright
-            ? 'font-display text-lg leading-tight font-bold'
-            : 'font-display text-sm leading-tight font-semibold italic',
+            ? 'font-score text-lg leading-tight font-bold'
+            : 'font-score text-sm leading-tight font-semibold italic',
       )}
     >
       {text}
@@ -350,7 +351,7 @@ export function Printed({
   )
 }
 
-export function PanelGroup({
+export function FoldingPaletteGroup({
   fold,
   title,
   children,

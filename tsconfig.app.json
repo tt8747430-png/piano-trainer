@@ -6,6 +6,7 @@
     "types": ["vite/client", "vite-plugin-pwa/react"],
     "skipLibCheck": true,
 
+    "module": "esnext",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,

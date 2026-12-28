@@ -1,4 +1,4 @@
-import { LeadSymbol, LoopGrip } from '@piano/ui/music'
+import { ChordSymbol, LoopGrip } from '@piano/ui/music'
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
 import {
@@ -12,7 +12,7 @@ import {
 } from '@piano/ui/lib'
 import { barUnder } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
-import { opensOnPickup, printedSymbol, type Tick } from '@piano/music'
+import { opensOnPickup, type Tick } from '@piano/music'
 import { firstBeats } from '../model/strip-place'
 import { stripNames } from '../model/strip-names'
 
@@ -118,7 +118,7 @@ export function BeatStrip({
                         {named.symbols.map((symbol, i) => (
                           <span key={i}>
                             {i > 0 ? ' ' : ''}
-                            <LeadSymbol text={printedSymbol(symbol)} />
+                            <ChordSymbol symbol={symbol} />
                           </span>
                         ))}
                       </span>

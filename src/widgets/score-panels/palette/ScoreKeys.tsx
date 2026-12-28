@@ -43,7 +43,7 @@ import {
 } from '@piano/music'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
-import { KeysWait } from '@piano/ui'
+import { ToolsPaused } from '@piano/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@piano/ui/smufl'
 import { AnswerKey } from './AnswerKey'
 import { useNotesChosen } from './use-notes-chosen'
@@ -54,7 +54,7 @@ import {
   CommandKey,
   KeyGrid,
   PaletteKey,
-  PanelGroup,
+  FoldingPaletteGroup,
   Printed,
   SERIF_SIGN,
   SignTile,
@@ -210,7 +210,7 @@ function ExpressionKeys({ expressions }: { expressions: readonly Expression[] })
         description={expressionMeaning(expression, locale)}
         onClick={add}
       >
-        <SmuflGlyph names={[glyph]} em={16} />
+        <SmuflGlyph names={glyph} em={16} />
       </PaletteKey>
     ) : (
       <TermKey
@@ -245,18 +245,18 @@ export function SymbolKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   return (
-    <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-      <PanelGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
+    <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
+      <FoldingPaletteGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
         <KeyGrid>
           <ExpressionKeys expressions={expressionsIn('conductor')} />
         </KeyGrid>
-      </PanelGroup>
-      <PanelGroup fold="comments/function" title={t('palette.groups.function')}>
+      </FoldingPaletteGroup>
+      <FoldingPaletteGroup fold="comments/function" title={t('palette.groups.function')}>
         <KeyGrid>
           <ExpressionKeys expressions={expressionsIn('function')} />
         </KeyGrid>
-      </PanelGroup>
-    </KeysWait>
+      </FoldingPaletteGroup>
+    </ToolsPaused>
   )
 }
 
@@ -358,14 +358,14 @@ export function TempoKeys() {
   ] as const
   return (
     <>
-      <PanelGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
+      <FoldingPaletteGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
         <KeyGrid label={t('palette.groups.tapTempo')}>
           <TapTempoKeys />
         </KeyGrid>
-      </PanelGroup>
-      <PanelGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
+      </FoldingPaletteGroup>
+      <FoldingPaletteGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
         <KeyGrid label={t('palette.groups.absoluteTempo')}>
-          <KeysWait value={waits}>
+          <ToolsPaused value={waits}>
             <TempoChangePopover
               trigger={
                 <PaletteKey label={t('tempo.change')} span="wide">
@@ -375,26 +375,26 @@ export function TempoKeys() {
                 </PaletteKey>
               }
             />
-          </KeysWait>
+          </ToolsPaused>
           <FieldKey field="tempo" />
           <TempoWordKeys />
         </KeyGrid>
-      </PanelGroup>
+      </FoldingPaletteGroup>
       {sections.map(([fold, title, expressions]) => (
-        <PanelGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
+        <FoldingPaletteGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
           <KeyGrid label={t(`palette.groups.${title}`)}>
-            <KeysWait value={waits}>
+            <ToolsPaused value={waits}>
               {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
               <ExpressionKeys expressions={expressions} />
-            </KeysWait>
+            </ToolsPaused>
           </KeyGrid>
-        </PanelGroup>
+        </FoldingPaletteGroup>
       ))}
-      <PanelGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
-        <KeysWait value={waits}>
+      <FoldingPaletteGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
+        <ToolsPaused value={waits}>
           <TempoEquationKeys />
-        </KeysWait>
-      </PanelGroup>
+        </ToolsPaused>
+      </FoldingPaletteGroup>
     </>
   )
 }
@@ -502,7 +502,7 @@ function TempoWordKeys() {
   const chosen = useNotesChosen()
   const unit = useEditorState((state) => beatUnit(meterAt(state.draft, chosenTick(state))))
   return (
-    <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+    <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
       {TEMPO_TERMS.map((term) => (
         <TermKey
           key={term.id}
@@ -512,7 +512,7 @@ function TempoWordKeys() {
           onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
         />
       ))}
-    </KeysWait>
+    </ToolsPaused>
   )
 }
 
@@ -532,7 +532,7 @@ function CharacterKey({ flag }: { flag: CharacterFlag }) {
   const key = CHARACTER_KEYS[flag]
   return (
     <CommandKey command={`score/${flag}`}>
-      <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
+      <span aria-hidden className={cn('font-score text-[17px]', key.face)}>
         {key.sign}
       </span>
     </CommandKey>
@@ -543,7 +543,7 @@ function TextFlagKey({ flag }: { flag: TextFlag }) {
   const key = TEXT_FLAG_KEYS[flag]
   return (
     <CommandKey command={flag === 'textErase' ? 'score/text-erase' : 'score/text-below'}>
-      <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
+      <span aria-hidden className={cn('font-score text-[17px]', key.face)}>
         {key.sign}
       </span>
     </CommandKey>
@@ -555,7 +555,7 @@ function TextBoxKey() {
     <CommandKey command="score/text-box">
       <span
         aria-hidden
-        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-display text-footnote italic"
+        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-score text-footnote italic"
       >
         Aa
       </span>
@@ -574,10 +574,10 @@ export function TextKeys() {
       <ChordLookKey look="bracketed" />
       <ChordLookKey look="hidden" />
       <AnswerKey />
-      <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+      <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
         <NashvilleKey />
-      </KeysWait>
+      </ToolsPaused>
       <FieldKey field="text" />
       <TextBoxKey />
       <CharacterKey flag="bold" />
@@ -589,11 +589,11 @@ export function TextKeys() {
       <SystemTextKey />
       <FieldKey field="figures" />
       <RehearsalKey />
-      <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+      <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (
           <ExpressionKeys key={group} expressions={expressionsIn(group)} />
         ))}
-      </KeysWait>
+      </ToolsPaused>
     </KeyGrid>
   )
 }
@@ -603,7 +603,7 @@ function SystemTextKey() {
     <CommandKey command="score/text-system">
       <span
         aria-hidden
-        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-display text-footnote italic"
+        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-score text-footnote italic"
       >
         Aa
       </span>

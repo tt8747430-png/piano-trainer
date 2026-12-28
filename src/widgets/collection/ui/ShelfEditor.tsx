@@ -5,10 +5,10 @@ import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState }
 import { useTranslation } from 'react-i18next'
 import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
-import { PublishWord, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
+import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
-import { PAINT, RowGroups, type RowOrder, OpeningState } from '@piano/ui'
+import { PAINT, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 export interface AboutEditing {
@@ -74,7 +74,7 @@ function ShelvesDocument({
           }}
         />
       </section>
-      <RowGroups
+      <ReorderableList
         fixed
         groups={shelvesOf(order).map(({ shelf, courses }) => ({
           key: shelf.key,
@@ -135,7 +135,7 @@ export function ShelfEditor({
     <>
       {bar(
         load.state === 'ready' ? (
-          <PublishWord
+          <PublishDraftButton
             draft={draft}
             unreadable={t('learn:edit.courses.editorsOnly')}
             onReset={draft.reopen}
@@ -144,7 +144,7 @@ export function ShelfEditor({
       )}
       <div className="page-column mt-4 flex min-w-0 flex-col gap-2">
         {load.state !== 'ready' ? (
-          <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
+          <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
         ) : (
           <Fragment key={draft.opened}>
             <ShelvesDocument

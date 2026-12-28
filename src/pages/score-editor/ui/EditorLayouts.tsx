@@ -13,7 +13,7 @@ import {
 import { voicesByStaff } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { useSetSearch } from '@/shared/lib'
-import { LaidSheets, SheetMusic } from '@/widgets/score-view'
+import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
 import { type EditSearch, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 const NO_HEADINGS: readonly string[] = []
@@ -79,7 +79,7 @@ export function EditorLayouts({
     show('score')
   }
   return (
-    <LaidSheets
+    <ScoreLayouts
       layouts={{
         music,
         voices,
@@ -93,7 +93,7 @@ export function EditorLayouts({
       format={undefined}
       sheet={(format, laidOut) => (
         <div className="h-full min-h-0 overflow-y-auto overscroll-contain">
-          <SheetMusic
+          <PlayableScore
             view={view}
             performance={performance}
             laidOut={laidOut}

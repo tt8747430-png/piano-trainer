@@ -208,6 +208,6 @@ const LINE_ICONS = {
   ),
 } as const
 
-export function LineIcon({ line }: { line: keyof typeof LINE_ICONS }) {
+export function LineSign({ line }: { line: keyof typeof LINE_ICONS }) {
   return LINE_ICONS[line]
 }

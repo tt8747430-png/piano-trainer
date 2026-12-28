@@ -51,7 +51,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
         ...(progression.character ? [progression.character.en, progression.character.ru] : []),
         numerals,
       ],
-      picture: { chords: progressionNumerals(progression, minor), minor },
+      picture: { kind: 'functions', chords: progressionNumerals(progression, minor), minor },
       link: (
         <Link
           to="/practice/progressions/$progressionId"

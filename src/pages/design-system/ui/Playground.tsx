@@ -144,7 +144,7 @@ export function Playground({
     <figure className="@container flex flex-col rounded-control border border-border bg-card">
       <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
         {states.length > 0 ? (
-          <div className="flex min-h-13 items-center border-b border-hairline px-3">
+          <div className="flex items-center border-b border-hairline p-2">
             <OptionPicker
               joined
               label={t('play.state')}

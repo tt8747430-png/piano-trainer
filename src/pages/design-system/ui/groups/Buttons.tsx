@@ -1,18 +1,13 @@
-import { PlayLabel } from '@piano/ui/music'
 import { Play, Plus, Search, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   ButtonLink,
   Group,
   HeadingAction,
-  HeartToggle,
   PlayButton,
   PlayToggle,
-  RoundButton,
-  RoundLink,
+  IconButton,
   Row,
-  WideLink,
-  NameHeart,
   SortButton,
   FavouriteButton,
   LearnedToggle,
@@ -21,6 +16,8 @@ import { Button } from '@piano/ui/primitives/button'
 import { Live, Show, Specimen } from '../Specimen'
 
 const UP: 'ascending' | 'descending' = 'ascending'
+
+const nothing = () => undefined
 
 export function Buttons() {
   const { t } = useTranslation('design')
@@ -70,12 +67,20 @@ export function Buttons() {
             {t('words.song')}
           </ButtonLink>
         </Show>
-      </Specimen>
-      <Specimen name="RoundButton">
         <Show>
-          <RoundButton label={t('words.search')} icon={Search} />
-          <RoundButton label={t('words.add')} icon={Plus} />
-          <RoundButton label={t('words.settings')} icon={Settings} disabled />
+          <ButtonLink icon={Settings} label={t('words.settings')} href="#ButtonLink" />
+        </Show>
+        <Show wide>
+          <ButtonLink size="wide" href="#ButtonLink">
+            {t('words.practise')}
+          </ButtonLink>
+        </Show>
+      </Specimen>
+      <Specimen name="IconButton">
+        <Show>
+          <IconButton label={t('words.search')} icon={Search} />
+          <IconButton label={t('words.add')} icon={Plus} />
+          <IconButton label={t('words.settings')} icon={Settings} disabled />
         </Show>
       </Specimen>
       <Specimen name="PlayButton">
@@ -84,6 +89,21 @@ export function Buttons() {
             <PlayButton label={t('words.listen')} playing={playing} onClick={() => set(!playing)} />
           )}
         </Live>
+        <Show title={t('shows.labelledPlay')}>
+          <PlayButton look="labelled" label={t('words.listen')} playing={false} onClick={nothing} />
+          <PlayButton look="labelled" label={t('words.listen')} playing onClick={nothing} />
+        </Show>
+        <Show title={t('shows.mainPlay')}>
+          <PlayButton tone="primary" label={t('words.listen')} playing={false} onClick={nothing} />
+          <PlayButton
+            look="labelled"
+            tone="primary"
+            size="lg"
+            label={t('words.listen')}
+            playing={false}
+            onClick={nothing}
+          />
+        </Show>
       </Specimen>
       <Specimen name="PlayToggle">
         <Live start={false}>
@@ -93,36 +113,6 @@ export function Buttons() {
             </PlayToggle>
           )}
         </Live>
-      </Specimen>
-      <Specimen name="PlayLabel">
-        <Live start={false}>
-          {(playing, set) => (
-            <Button onClick={() => set(!playing)}>
-              <PlayLabel playing={playing}>{t('words.listen')}</PlayLabel>
-            </Button>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="HeartToggle">
-        <Live start={true}>
-          {(loved, set) => (
-            <HeartToggle
-              label={t('words.favourite')}
-              pressed={loved}
-              onToggle={() => set(!loved)}
-            />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="RoundLink">
-        <Show>
-          <RoundLink label={t('words.settings')} icon={Settings} render={<a href="#RoundLink" />} />
-        </Show>
-      </Specimen>
-      <Specimen name="WideLink">
-        <Show wide>
-          <WideLink label={t('words.practise')} render={<a href="#WideLink" />} />
-        </Show>
       </Specimen>
       <Specimen name="HeadingAction">
         <Show wide>
@@ -134,21 +124,29 @@ export function Buttons() {
           </Group>
         </Show>
       </Specimen>
-      <Specimen name="NameHeart">
-        <Live start={false}>
-          {(loved, set) => (
-            <NameHeart label={t('words.favourite')} pressed={loved} onToggle={() => set(!loved)} />
-          )}
-        </Live>
-      </Specimen>
       <Specimen name="FavouriteButton">
         <Live start={true}>
           {(loved, set) => <FavouriteButton pressed={loved} onToggle={() => set(!loved)} />}
+        </Live>
+        <Live start={true}>
+          {(loved, set) => (
+            <FavouriteButton place="row" pressed={loved} onToggle={() => set(!loved)} />
+          )}
+        </Live>
+        <Live start={true}>
+          {(loved, set) => (
+            <FavouriteButton place="bar" pressed={loved} onToggle={() => set(!loved)} />
+          )}
         </Live>
       </Specimen>
       <Specimen name="LearnedToggle">
         <Live start={false}>
           {(learned, set) => <LearnedToggle learned={learned} onToggle={() => set(!learned)} />}
+        </Live>
+        <Live start={true}>
+          {(learned, set) => (
+            <LearnedToggle look="bar" learned={learned} onToggle={() => set(!learned)} />
+          )}
         </Live>
       </Specimen>
       <Specimen name="SortButton">

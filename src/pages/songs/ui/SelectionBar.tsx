@@ -1,12 +1,27 @@
-import { Fragment, type ReactNode } from 'react'
 import { BAR_CATALOG, barOf, useSettings, type BarAction } from '@/entities/settings'
-import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
-import { Archive, Ellipsis, FolderInput, FolderOutput, Heart, Trash2, Upload } from 'lucide-react'
+import {
+  Archive,
+  Ellipsis,
+  FolderInput,
+  FolderOutput,
+  Heart,
+  Trash2,
+  Upload,
+  type LucideIcon,
+} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import { FloatingActions, SelectAct, SelectDock } from '@piano/ui'
+import { ActionBar, ActionBarButton, ActionMenu } from '@piano/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
+
+interface SelectionAction {
+  readonly label: string
+  readonly icon: LucideIcon
+  readonly run: () => void
+  readonly disabled: boolean
+  readonly destructive?: boolean
+}
 
 export function SelectionBar({
   page,
@@ -21,101 +36,90 @@ export function SelectionBar({
   const { select } = page
   const noSongs = select.songs.length === 0
   const chosen = useSettings((state) => barOf(state.bars, 'select.songs'))
-  const actions: Partial<Record<BarAction, ReactNode>> = {
-    favourite: (
-      <SelectAct
-        label={t(select.allFavourite ? 'select.unfavourite' : 'select.favourite')}
-        icon={Heart}
-        onClick={select.favourite}
-        disabled={noSongs}
-      />
-    ),
-    move: page.may('moveOut') ? (
-      <SelectAct
-        label={t('select.move')}
-        icon={FolderInput}
-        onClick={select.move}
-        disabled={!select.movable}
-      />
-    ) : null,
-    export: (
-      <SelectAct
-        label={t('select.export')}
-        icon={Upload}
-        onClick={select.export}
-        disabled={noSongs}
-      />
-    ),
-    archive: (
-      <SelectAct
-        label={t('select.archive')}
-        icon={Archive}
-        onClick={select.archive}
-        disabled={!select.archivable}
-        destructive
-      />
-    ),
-    delete: page.may('deleteSong') ? (
-      <SelectAct
-        label={t('select.delete')}
-        icon={Trash2}
-        onClick={select.delete}
-        disabled={!select.deletable}
-        destructive
-      />
-    ) : null,
+  const actions: Partial<Record<BarAction, SelectionAction>> = {
+    favourite: {
+      label: t(select.allFavourite ? 'select.unfavourite' : 'select.favourite'),
+      icon: Heart,
+      run: select.favourite,
+      disabled: noSongs,
+    },
+    export: {
+      label: t('select.export'),
+      icon: Upload,
+      run: select.export,
+      disabled: noSongs,
+    },
+    archive: {
+      label: t('select.archive'),
+      icon: Archive,
+      run: select.archive,
+      disabled: !select.archivable,
+      destructive: true,
+    },
+    ...(page.may('moveOut')
+      ? {
+          move: {
+            label: t('select.move'),
+            icon: FolderInput,
+            run: select.move,
+            disabled: !select.movable,
+          },
+        }
+      : {}),
+    ...(page.may('deleteSong')
+      ? {
+          delete: {
+            label: t('select.delete'),
+            icon: Trash2,
+            run: select.delete,
+            disabled: !select.deletable,
+            destructive: true,
+          },
+        }
+      : {}),
   }
-  const allowed = (action: BarAction) => actions[action] != null
-  const shown = chosen.filter(allowed)
-  const rest = BAR_CATALOG['select.songs'].filter(
-    (action) => !chosen.includes(action) && allowed(action),
-  )
+  const those = (names: readonly BarAction[]) =>
+    names.flatMap((name) => {
+      const action = actions[name]
+      return action ? [{ name, ...action }] : []
+    })
+  const shown = those(chosen)
+  const rest = those(BAR_CATALOG['select.songs'].filter((name) => !chosen.includes(name)))
   if (carrying) {
     const parent = playlist?.parent
       ? page.layout.playlists.find((each) => each.id === playlist.parent)
       : undefined
     return (
-      <FloatingActions floats>
-        <div
-          role="group"
-          aria-label={t('drag.zones')}
-          data-takes-tab-bar=""
-          className="flex w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-card border border-border bg-popover p-1 "
-        >
-          {playlist && page.may('moveOut') ? (
-            <DropZone
-              zone="out"
-              label={t('drag.moveOut', {
-                place: parent ? nameOf(parent) : t('library.home'),
-              })}
-              icon={FolderOutput}
-            />
-          ) : null}
-          <DropZone zone="archive" label={t('drag.archive')} icon={Archive} />
-        </div>
-      </FloatingActions>
+      <ActionBar label={t('drag.zones')} purpose="selection">
+        {playlist && page.may('moveOut') ? (
+          <DropZone
+            zone="out"
+            label={t('drag.moveOut', {
+              place: parent ? nameOf(parent) : t('library.home'),
+            })}
+            icon={FolderOutput}
+          />
+        ) : null}
+        <DropZone zone="archive" label={t('drag.archive')} icon={Archive} />
+      </ActionBar>
     )
   }
   return (
-    <SelectDock label={t('select.actions')}>
-      {shown.map((action) => (
-        <Fragment key={action}>{actions[action]}</Fragment>
+    <ActionBar label={t('select.actions')} purpose="selection">
+      {shown.map(({ name, run, ...action }) => (
+        <ActionBarButton key={name} {...action} onClick={run} />
       ))}
-      {rest.length > 0 ? (
-        <Popover>
-          <PopoverTrigger render={<SelectAct label={t('select.more')} icon={Ellipsis} />} />
-          <PopoverContent
-            side="top"
-            align="end"
-            aria-label={t('select.more')}
-            className="docked flex w-auto gap-2 rounded-control px-2 py-2"
-          >
-            {rest.map((action) => (
-              <Fragment key={action}>{actions[action]}</Fragment>
-            ))}
-          </PopoverContent>
-        </Popover>
-      ) : null}
-    </SelectDock>
+      <ActionMenu
+        label={t('select.more')}
+        align="end"
+        button={<ActionBarButton label={t('select.more')} icon={Ellipsis} />}
+        actions={rest.map(({ name, run, disabled, ...action }) => ({
+          key: name,
+          hidden: disabled,
+          onSelect: run,
+          ...action,
+        }))}
+      />
+    </ActionBar>
   )
 }

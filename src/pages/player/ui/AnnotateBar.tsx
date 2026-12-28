@@ -19,7 +19,7 @@ const FACE: Readonly<Record<AnnotationKind, ReactNode>> = {
   fingering: '1–5',
   dynamic: 'mf',
   breath: <BreathMarkIcon aria-hidden className="size-6" />,
-  pause: <SmuflGlyph names={['fermataAbove']} em={24} cell={24} />,
+  pause: <SmuflGlyph names="fermataAbove" em={24} cell={24} />,
   circle: <Circle aria-hidden className="size-5" />,
 }
 
@@ -60,7 +60,7 @@ export function AnnotateBar({
           />
         }
       >
-        {kind === 'dynamic' ? <i className="font-display">{FACE.dynamic}</i> : FACE[kind]}
+        {kind === 'dynamic' ? <i className="font-score">{FACE.dynamic}</i> : FACE[kind]}
       </PopoverTrigger>
       <PopoverContent
         anchor={barRef}

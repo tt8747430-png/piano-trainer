@@ -1,4 +1,5 @@
 import { Switch as SwitchPrimitive } from '@base-ui/react/switch'
+import { Check } from 'lucide-react'
 import { cn } from '../lib/cn'
 
 function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
@@ -13,8 +14,14 @@ function Switch({ className, ...props }: SwitchPrimitive.Root.Props) {
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-[1.6875rem] rounded-full bg-thumb elevation-thumb transition-transform duration-quick ease-out data-checked:translate-x-[calc(1.5rem-var(--spacing))] data-unchecked:translate-x-0"
-      />
+        className="pointer-events-none grid size-[1.6875rem] place-items-center rounded-full bg-thumb elevation-thumb transition-transform duration-quick ease-out data-checked:translate-x-[calc(1.5rem-var(--spacing))] data-unchecked:translate-x-0"
+      >
+        <Check
+          aria-hidden
+          className="size-4 text-chosen-solid opacity-0 transition-opacity duration-quick group-data-checked/switch:opacity-100"
+          strokeWidth={3}
+        />
+      </SwitchPrimitive.Thumb>
     </SwitchPrimitive.Root>
   )
 }

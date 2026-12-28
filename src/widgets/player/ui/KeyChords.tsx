@@ -1,4 +1,4 @@
-import { LeadSymbol } from '@piano/ui/music'
+import { ChordSymbol } from '@piano/ui/music'
 import { useDraggable } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
@@ -27,7 +27,7 @@ function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void
           if (event.key !== ' ') listeners?.onKeyDown?.(event)
         }}
       >
-        <LeadSymbol text={name} />
+        <ChordSymbol symbol={name} />
       </button>
     </li>
   )

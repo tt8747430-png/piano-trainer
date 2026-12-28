@@ -1,13 +1,10 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
-import { Docked } from '../Docked'
 import { cn, LAPTOP, useElementSize, useMediaQuery } from '../lib'
 import { Button } from '../primitives/button'
-import { StatTile } from '../StatTile'
 import { mistakeBars, type RunStep } from './mistake-bars'
-import { RunHero } from './RunHero'
-import { RunRecord } from './RunRecord'
+import { RunReport, type RunFigure } from './RunReport'
 import { RunStaff } from './RunStaff'
 import { signedMs, timingLean } from './timing-lean'
 
@@ -79,6 +76,7 @@ export function RunResults({
 }) {
   const { t } = useTranslation(['account', 'music'])
   const laptop = useMediaQuery(LAPTOP)
+  const rhythmFigures = useRhythmFigures(run.rhythm, run.accuracy)
   const bars = run.steps.length
   const right = run.steps.filter((step) => step !== 'slip').length
   const pauses = run.steps.filter((step) => step === 'pause').length
@@ -136,52 +134,39 @@ export function RunResults({
       )}
     </div>
   )
-  const foot = (
-    <div className="flex flex-col items-center">
-      <RunRecord accuracy={run.accuracy} best={best} attempt={attempt} />
-      {profile}
-    </div>
-  )
+  const figures: readonly RunFigure[] = run.rhythm
+    ? rhythmFigures
+    : [
+        {
+          figure: t('profile.history.accuracy', { percent: run.accuracy }),
+          sub: t(`${r}.ofAll`, { right, count: bars }),
+          label: t(`${r}.accuracy`),
+        },
+        ...(jam
+          ? []
+          : [
+              {
+                figure: String(pauses),
+                sub: t(chords.length > 0 ? `${r}.ofChords` : `${r}.ofBars`, { count: bars }),
+                label: t(`${r}.pauses`),
+              },
+            ]),
+        {
+          figure: String(run.tempo),
+          unit: t('music:tempoForm.unit'),
+          ...(jam ? {} : { sub: t(`${r}.inWait`) }),
+          label: t(`${r}.tempo`),
+        },
+      ]
   return (
-    <div
-      className={cn(
-        'mx-auto flex w-full flex-col',
-        laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-5 pt-2 pb-docked-8',
-      )}
+    <RunReport
+      title={run.title}
+      accuracy={run.accuracy}
+      figures={figures}
+      record={{ best, attempt }}
+      actions={acts}
+      foot={profile}
     >
-      <RunHero accuracy={run.accuracy} title={run.title} />
-      <dl
-        className={cn(
-          'grid narrow-phone:grid-cols-1',
-          jam ? 'grid-cols-2' : 'grid-cols-3',
-          laptop ? 'gap-4' : 'gap-3 narrow-phone:gap-2',
-        )}
-      >
-        {run.rhythm ? (
-          <RhythmTiles rhythm={run.rhythm} accuracy={run.accuracy} />
-        ) : (
-          <>
-            <StatTile
-              figure={t('profile.history.accuracy', { percent: run.accuracy })}
-              sub={t(`${r}.ofAll`, { right, count: bars })}
-              label={t(`${r}.accuracy`)}
-            />
-            {jam ? null : (
-              <StatTile
-                figure={String(pauses)}
-                sub={t(chords.length > 0 ? `${r}.ofChords` : `${r}.ofBars`, { count: bars })}
-                label={t(`${r}.pauses`)}
-              />
-            )}
-            <StatTile
-              figure={String(run.tempo)}
-              unit={t('music:tempoField.unit')}
-              {...(jam ? {} : { sub: t(`${r}.inWait`) })}
-              label={t(`${r}.tempo`)}
-            />
-          </>
-        )}
-      </dl>
       {run.rhythm ? <RhythmLean offsetMs={run.rhythm.offsetMs} /> : null}
       {chords.length > 0 ? (
         <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
@@ -216,43 +201,31 @@ export function RunResults({
           )}
         </section>
       ) : null}
-      {laptop ? (
-        <div className="mx-auto flex w-full max-w-100 flex-col gap-4">
-          {acts}
-          {foot}
-        </div>
-      ) : (
-        <>
-          {foot}
-          <Docked className="pt-3 pb-0">{acts}</Docked>
-        </>
-      )}
-    </div>
+    </RunReport>
   )
 }
 
-function RhythmTiles({ rhythm, accuracy }: { rhythm: RunRhythm; accuracy: number }) {
+function useRhythmFigures(rhythm: RunRhythm | undefined, accuracy: number): readonly RunFigure[] {
   const { t } = useTranslation(['account', 'player'])
   const r = 'profile.history.result'
-  return (
-    <>
-      <StatTile
-        figure={t('profile.history.accuracy', { percent: accuracy })}
-        sub={t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes })}
-        label={t(`${r}.accuracy`)}
-      />
-      <StatTile
-        figure={String(rhythm.missed)}
-        sub={t(`${r}.extra`, { count: rhythm.extra })}
-        label={t(`${r}.missed`)}
-      />
-      <StatTile
-        figure={rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs)}
-        {...(rhythm.offsetMs === null ? {} : { unit: t('player:rhythm.ms') })}
-        label={t(`${r}.onAverage`)}
-      />
-    </>
-  )
+  if (!rhythm) return []
+  return [
+    {
+      figure: t('profile.history.accuracy', { percent: accuracy }),
+      sub: t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes }),
+      label: t(`${r}.accuracy`),
+    },
+    {
+      figure: String(rhythm.missed),
+      sub: t(`${r}.extra`, { count: rhythm.extra }),
+      label: t(`${r}.missed`),
+    },
+    {
+      figure: rhythm.offsetMs === null ? '—' : signedMs(rhythm.offsetMs),
+      ...(rhythm.offsetMs === null ? {} : { unit: t('player:rhythm.ms') }),
+      label: t(`${r}.onAverage`),
+    },
+  ]
 }
 
 function RhythmLean({ offsetMs }: { offsetMs: number | null }) {

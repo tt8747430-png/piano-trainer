@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { BackButton, ScreenHeader, PageName } from '@piano/ui'
+import { BackButton, ScreenHeader, PageTitle } from '@piano/ui'
 import { useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useCan } from '@/entities/library'
@@ -24,8 +24,7 @@ function Level({ journey }: { journey: Journey }) {
   const bar = (actions: ReactNode) => (
     <ScreenHeader
       title={title}
-      large
-      titleOnPage="phone"
+      titleStyle="on-page-phone"
       back={<BackButton />}
       edit={
         editable
@@ -49,7 +48,7 @@ function Level({ journey }: { journey: Journey }) {
     <div className="flex flex-col pb-8">
       {bar(null)}
       <div className="mt-1 flex min-w-0 flex-col gap-4 lg:mt-6">
-        <PageName className="lg:hidden">{title}</PageName>
+        <PageTitle className="lg:hidden">{title}</PageTitle>
         <LevelLessons journey={journey} />
       </div>
     </div>

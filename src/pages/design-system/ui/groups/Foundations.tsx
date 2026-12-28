@@ -2,7 +2,7 @@ import { PageSection } from '@piano/ui'
 import { useCopy } from '@piano/ui/lib'
 import { tokens } from '@piano/tokens'
 import { useTranslation } from 'react-i18next'
-import { ROLES_BY_GROUP, SCALES } from '../../model/colours'
+import { FAMILIES, ROLES_BY_GROUP, SCALES, type rampOf } from '../../model/colours'
 
 const THEME = Object.entries(tokens.theme)
 const named = (start: string) =>
@@ -10,10 +10,11 @@ const named = (start: string) =>
 const SHADOWS = Object.keys(tokens.day).filter((name) => name.startsWith('elevation-'))
 const CORNERS = named('radius-').filter(([, value]) => !value.startsWith('var(--radius-'))
 const ROOT_PX = 16
+const STEP_USES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const
 const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789'
 const CYRILLIC = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
 
-function Swatch({ name, value }: { name: string; value: string }) {
+function Swatch({ name, step, value, ink, ratio }: ReturnType<typeof rampOf>[number]) {
   const { t } = useTranslation(['design', 'common'])
   const { state, copy } = useCopy(`var(--${name})`)
   return (
@@ -21,22 +22,36 @@ function Swatch({ name, value }: { name: string; value: string }) {
       <button
         type="button"
         onClick={copy}
-        className="flex w-full flex-col gap-2 text-start"
         aria-label={t('copyColour', { name })}
+        className="flex h-20 w-full flex-col justify-between p-2 text-start font-mono text-xs focus-visible:relative focus-visible:z-1"
+        style={{ background: value, color: tokens.palette[ink] }}
       >
-        <span
-          aria-hidden
-          className="h-14 w-full rounded-inner border border-foreground/10"
-          style={{ background: value }}
-        />
-        <span className="flex w-full flex-col font-mono text-xs">
-          <span className="truncate font-semibold">{name.slice(2)}</span>
-          <span role="status" className="truncate text-muted-foreground">
-            {state === 'rest' ? value : t(`common:codeBlock.${state}`)}
-          </span>
+        <span className="font-semibold">{step}</span>
+        <span role="status" className="flex flex-col">
+          {state === 'rest' ? (
+            <>
+              <span className="max-lg:hidden">{value}</span>
+              <span className="tabular-nums">{ratio.toFixed(1)}</span>
+            </>
+          ) : (
+            t(`common:codeBlock.${state}`)
+          )}
         </span>
       </button>
     </li>
+  )
+}
+
+function RolePaint({ from, paint }: { from: string; paint: string }) {
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <span
+        aria-hidden
+        className="size-9 shrink-0 rounded-inner border border-foreground/15"
+        style={{ background: paint }}
+      />
+      <span className="min-w-0 text-muted-foreground">{from}</span>
+    </span>
   )
 }
 
@@ -45,24 +60,45 @@ export function Colours() {
   return (
     <>
       <PageSection id="palette" title={t('parts.palette')}>
-        <p className="-mt-4 text-muted-foreground">{t('paletteNote')}</p>
-        {SCALES.map(({ family, shades }) => (
-          <ul
-            key={family}
-            aria-label={family}
-            className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5 lg:grid-cols-8"
-          >
-            {shades.map(({ name, value }) => (
-              <Swatch key={name} name={name} value={value} />
-            ))}
-          </ul>
-        ))}
+        <p className="-mt-4 max-w-prose text-muted-foreground">{t('paletteNote')}</p>
+        <div className="flex flex-col gap-6">
+          {SCALES.map(({ family, shades }) => (
+            <section key={family} className="flex flex-col gap-2">
+              <h3 className="text-subhead font-semibold">{t(`families.${family}`)}</h3>
+              <ul className="grid grid-cols-6 overflow-hidden rounded-control border border-border md:grid-flow-col md:auto-cols-fr md:grid-cols-none">
+                {shades.map((shade) => (
+                  <Swatch key={shade.name} {...shade} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </PageSection>
+      <PageSection id="steps" title={t('parts.steps')}>
+        <p className="-mt-4 max-w-prose text-muted-foreground">{t('stepsNote')}</p>
+        <ul className="grid gap-x-8 md:grid-cols-2">
+          {STEP_USES.map((use) => (
+            <li key={use} className="flex items-center gap-4 border-b border-hairline py-3">
+              <span aria-hidden className="flex shrink-0">
+                {FAMILIES.map((family) => (
+                  <span
+                    key={family}
+                    className="h-9 w-3 first:rounded-s-inner last:rounded-e-inner"
+                    style={{ background: `var(--p-${family}-${use})` }}
+                  />
+                ))}
+              </span>
+              <span className="w-8 font-mono text-footnote font-semibold">{use}</span>
+              <span className="min-w-0 text-subhead">{t(`stepUse.${use}`)}</span>
+            </li>
+          ))}
+        </ul>
       </PageSection>
       <PageSection id="roles" title={t('parts.roles')}>
-        <p className="-mt-4 text-muted-foreground">{t('rolesNote')}</p>
+        <p className="-mt-4 max-w-prose text-muted-foreground">{t('rolesNote')}</p>
         {ROLES_BY_GROUP.map(({ group, roles }) => (
           <div key={group} className="flex flex-col gap-2">
-            <h3 className="font-sans text-base font-semibold">{t(`roleGroups.${group}`)}</h3>
+            <h3 className="text-base font-semibold">{t(`roleGroups.${group}`)}</h3>
             <table className="w-full table-fixed text-start font-mono text-footnote max-md:block">
               <thead className="max-md:sr-only">
                 <tr className="border-b border-border font-sans text-muted-foreground *:py-2 *:pe-4 *:text-start *:font-medium">
@@ -78,17 +114,14 @@ export function Colours() {
                     className="border-b border-hairline *:py-2 *:pe-4 *:text-start *:align-middle *:wrap-anywhere max-md:grid max-md:grid-cols-2 max-md:py-2 max-md:*:py-1"
                   >
                     <th scope="row" className="font-semibold max-md:col-span-2">
-                      <span className="flex items-center gap-3">
-                        <span
-                          aria-hidden
-                          className="size-7 shrink-0 rounded-inner border border-foreground/10"
-                          style={{ background: `var(--${role.name})` }}
-                        />
-                        {role.name}
-                      </span>
+                      {role.name}
                     </th>
-                    <td className="text-muted-foreground">{role.day}</td>
-                    <td className="text-muted-foreground">{role.night}</td>
+                    <td>
+                      <RolePaint {...role.day} />
+                    </td>
+                    <td>
+                      <RolePaint {...role.night} />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -128,7 +161,7 @@ export function Type() {
         </ul>
       </PageSection>
       <PageSection id="faces" title={t('parts.faces')}>
-        {(['sans', 'display'] as const).map((face) => (
+        {(['sans', 'mono'] as const).map((face) => (
           <div
             key={face}
             className="flex flex-col gap-6 border-b border-hairline pb-8 last:border-0 md:flex-row md:items-center md:gap-12"

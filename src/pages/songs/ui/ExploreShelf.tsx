@@ -19,10 +19,7 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
       params={{ itemId: entry.id }}
       className="flex flex-col gap-1.5 rounded-inner text-foreground focus-visible:outline-offset-2"
     >
-      <PublicCover
-        entry={entry}
-        className="rounded-inner shadow-[0_0_0_1px_var(--color-hairline)]"
-      />
+      <PublicCover entry={entry} size="wide" />
       <span className="line-clamp-2 text-subhead leading-tight font-semibold">{entry.title}</span>
       <span className="truncate text-footnote text-muted-foreground">{author}</span>
     </Link>

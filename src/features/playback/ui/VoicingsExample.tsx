@@ -1,4 +1,4 @@
-import { StaffAndPlay } from '@piano/ui/music'
+import { PlayableExample } from '@piano/ui/music'
 import { ChordButton, NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo } from 'react'
@@ -87,7 +87,7 @@ export function VoicingsExample({
           </li>
         ))}
       </ul>
-      <StaffAndPlay
+      <PlayableExample
         play={
           <PlayButton label={t('play')} playing={playback.playing === 'row'} onClick={playRow} />
         }
@@ -98,7 +98,7 @@ export function VoicingsExample({
           shownAt={shownAt}
           onShow={onShow}
         />
-      </StaffAndPlay>
+      </PlayableExample>
     </div>
   )
 }

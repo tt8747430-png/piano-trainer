@@ -1,20 +1,14 @@
 import { useNoteSpelling } from '@piano/ui/lib'
-import { PitchPicker, usePlayKey, usualName } from '@piano/ui/music'
+import { NotePicker, usePlayKey } from '@piano/ui/music'
 import { ListVideo } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectIntervals, useSettings } from '@/entities/settings'
 import { ScreenKeyboard, intervalExample, writesInterval } from '@/features/playback'
-import { keysAround, noteFromParam, noteParam, pitchClassOf } from '@piano/music'
+import { keysAround, noteFromParam, noteParam } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
-import {
-  ActionMenu,
-  FloatingActions,
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlaySplit,
-} from '@piano/ui'
+import { ActionBar, ActionBarButton, ActionBarPlay } from '@piano/ui'
 import { ROW_INTERVALS, everyInterval, oneInterval, type RowInterval } from '../model/interval-rows'
 import { intervalMusic } from '../model/interval-music'
 import { INTERVAL_PLAY_WAYS, type IntervalView } from '../model/interval-view'
@@ -90,56 +84,44 @@ export function IntervalExplorer({
           }}
         />
       </div>
-      <FloatingActions>
-        <FloatingPieces label={t('transport')}>
-          <PitchPicker
-            label={t('intervals.from')}
-            value={pitchClassOf(root)}
-            onChange={(pc) => onChange({ root: noteParam(usualName(pc)) })}
-            trigger={
-              <FloatingPiece
-                label={t('intervals.fromNote', { note: fromName })}
-                caption={t('intervals.from')}
-                captionFirst
-                round
-                aria-haspopup="dialog"
-              >
-                <span className="text-lg font-bold">{fromName}</span>
-              </FloatingPiece>
-            }
-          />
-          <FloatingPlaySplit
-            label={t('intervals.play', { name: said(chosen).short })}
-            playing={playback.playing === chosen}
-            onPlay={() => play(chosen)}
-            menuLabel={t('intervals.playAs')}
-            menu={(trigger) => (
-              <ActionMenu
-                label={t('intervals.playAs')}
-                align="end"
-                render={trigger}
-                trigger={null}
-                actions={INTERVAL_PLAY_WAYS.map((way) => ({
-                  key: way,
-                  group: t('intervals.playAs'),
-                  label: t(`intervals.way.${way}`),
-                  checked: view.way === way,
-                  onSelect: () => onChange({ way }),
-                }))}
-              />
-            )}
-          />
-          <FloatingPiece
-            label={t('intervals.playAll')}
-            caption={t('intervals.all')}
-            round
-            aria-pressed={playback.playing === 'all'}
-            onClick={playAll}
-          >
-            <ListVideo aria-hidden />
-          </FloatingPiece>
-        </FloatingPieces>
-      </FloatingActions>
+      <ActionBar label={t('transport')}>
+        <NotePicker
+          label={t('intervals.from')}
+          value={root}
+          spellings="usual"
+          onChange={(note) => onChange({ root: noteParam(note) })}
+          trigger={
+            <ActionBarButton
+              label={t('intervals.fromNote', { note: fromName })}
+              caption={t('intervals.from')}
+              picture={fromName}
+              aria-haspopup="dialog"
+            />
+          }
+        />
+        <ActionBarPlay
+          label={t('intervals.play', { name: said(chosen).short })}
+          playing={playback.playing === chosen}
+          onPlay={() => play(chosen)}
+          menu={{
+            label: t('intervals.playAs'),
+            actions: INTERVAL_PLAY_WAYS.map((way) => ({
+              key: way,
+              group: t('intervals.playAs'),
+              label: t(`intervals.way.${way}`),
+              checked: view.way === way,
+              onSelect: () => onChange({ way }),
+            })),
+          }}
+        />
+        <ActionBarButton
+          label={t('intervals.playAll')}
+          caption={t('intervals.all')}
+          icon={ListVideo}
+          pressed={playback.playing === 'all'}
+          onClick={playAll}
+        />
+      </ActionBar>
     </div>
   )
 }

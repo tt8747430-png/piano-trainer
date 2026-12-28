@@ -1,26 +1,25 @@
-import { CoverTile } from '@piano/ui/music'
-import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
-import { useSearch } from '@tanstack/react-router'
-import { SearchX, type LucideIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
-import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
-import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
+import { ItemPicture } from '@piano/ui/music'
 import {
+  StatusMessage,
+  ScreenHeader,
   CheckMark,
-  MoreMenu,
   RowFace,
-  Said,
   SearchField,
-  SelectAct,
-  SelectDock,
   useSelectMode,
   type MenuAction,
   BackButton,
-  ScreenHeader,
+  ActionMenu,
+  ActionBar,
+  ActionBarButton,
 } from '@piano/ui'
+import { useSearch } from '@tanstack/react-router'
+import { type LucideIcon } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { usePlaylistName, type ShelvedEntry, PieceCover } from '@/entities/library'
+import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
+import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
+import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
 import { Button } from '@piano/ui/primitives/button'
 import { useEntryFace } from '@/widgets/collection'
 
@@ -46,7 +45,11 @@ function SongShelfRow({ song, ...row }: RowProps & { song: Entry }) {
     <ShelfRow
       {...row}
       song={song}
-      face={{ mark: <PieceMark entry={song} />, title: face.title, line: face.detail ?? '' }}
+      face={{
+        mark: <PieceCover entry={song} size={row.laptop ? 'table' : 'row'} />,
+        title: face.title,
+        line: face.detail ?? '',
+      }}
     />
   )
 }
@@ -62,7 +65,12 @@ function PlaylistShelfRow({
       {...row}
       song={undefined}
       face={{
-        mark: <CoverTile paint={playlist.look.paint} large />,
+        mark: (
+          <ItemPicture
+            picture={{ kind: 'pages', paint: playlist.look.paint }}
+            size={row.laptop ? 'table' : 'row'}
+          />
+        ),
         title: nameOf(playlist),
         line: t('shelf.playlistLine', {
           songs: t('playlist.songCount', { count: playlist.items.length }),
@@ -117,8 +125,8 @@ function ShelfRow({
   const lead = cn(
     'flex min-w-0 flex-1 items-center rounded-control text-left text-foreground',
     laptop
-      ? 'gap-4 [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner'
-      : 'min-h-12 gap-3 py-2 [&_[data-slot=row-tile]]:size-11 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-detail]:leading-natural **:data-[slot=row-title]:leading-natural',
+      ? 'gap-4'
+      : 'min-h-12 gap-3 py-2 **:data-[slot=row-detail]:leading-natural **:data-[slot=row-title]:leading-natural',
   )
   const body =
     chosen !== null ? (
@@ -142,7 +150,7 @@ function ShelfRow({
     )
   const more =
     chosen !== null ? null : (
-      <MoreMenu on="row" label={t('library.moreOf', { name: title })} actions={item.actions} />
+      <ActionMenu on="row" label={t('library.moreOf', { name: title })} actions={item.actions} />
     )
   if (laptop)
     return (
@@ -257,13 +265,13 @@ export function ShelfList({
   const few = picked.length > 0
   const { loss } = acts
   return (
-    <div className={cn('flex flex-col gap-4 pb-28', laptop && PLACE_COLUMN)}>
+    <div className="flex flex-col gap-4 pb-28">
       {laptop ? (
-        <PlaceBar
+        <ScreenHeader
           title={heading}
           back={back ?? <BackButton />}
           count={selecting ? undefined : count}
-          acts={selectButton}
+          tools={selectButton}
           search={field}
         />
       ) : (
@@ -275,11 +283,14 @@ export function ShelfList({
       {items.length === 0 ? (
         <div className={cn(!laptop && '-mt-2')}>{empty}</div>
       ) : shown.length === 0 ? (
-        <Said
-          quiet
-          icon={SearchX}
+        <StatusMessage
+          kind="no-match"
           title={t('found.none', { query: query.trim() })}
-          action={<Button onClick={() => show({ q: '' })}>{t('common:clearSearch')}</Button>}
+          action={
+            <Button size="lg" variant="outline" onClick={() => show({ q: '' })}>
+              {t('common:clearSearch')}
+            </Button>
+          }
         />
       ) : laptop ? (
         <div role="table" aria-label={title}>
@@ -306,8 +317,8 @@ export function ShelfList({
         </ul>
       )}
       {selecting && items.length > 0 ? (
-        <SelectDock label={t('select.actions')}>
-          <SelectAct
+        <ActionBar label={t('select.actions')} purpose="selection">
+          <ActionBarButton
             label={few ? t('shelf.restore') : t('shelf.restoreAll')}
             icon={Restore}
             disabled={target.length === 0}
@@ -317,7 +328,7 @@ export function ShelfList({
             }}
           />
           {loss ? (
-            <SelectAct
+            <ActionBarButton
               label={few ? loss.label : loss.allLabel}
               icon={loss.icon}
               destructive
@@ -325,7 +336,7 @@ export function ShelfList({
               onClick={() => loss.run(target, stop)}
             />
           ) : null}
-        </SelectDock>
+        </ActionBar>
       ) : null}
     </div>
   )

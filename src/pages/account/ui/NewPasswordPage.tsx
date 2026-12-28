@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { FormField } from '@piano/ui'
+import { TextField } from '@piano/ui'
 import { Button, buttonVariants } from '@piano/ui/primitives/button'
 import { passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
@@ -46,13 +46,13 @@ export function NewPasswordPage() {
           <OfflineLine online={online} />
           <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
             <>
-              <FormField
+              <TextField
                 label={t('password')}
                 info={t('signUp.passwordInfo')}
                 type="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={setPassword}
                 error={invalid ? t('invalid.password') : undefined}
               />
             </>

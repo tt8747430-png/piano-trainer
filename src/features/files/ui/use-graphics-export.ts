@@ -1,5 +1,5 @@
 import { useReportError } from '@piano/ui/lib'
-import { useCreditSidesOf, type SheetCreditLines } from '@piano/ui/music'
+import { useCreditSidesOf, type ScoreCreditLines } from '@piano/ui/music'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -51,7 +51,7 @@ export function useGraphicsExport(): (
     GraphicsNames,
     'piano' | 'pianoShort' | 'credits' | 'files' | 'words' | 'headingsOf' | 'shown'
   > & {
-    readonly credits: SheetCreditLines
+    readonly credits: ScoreCreditLines
   },
   format: GraphicsFormat,
   ref?: LayoutRef,

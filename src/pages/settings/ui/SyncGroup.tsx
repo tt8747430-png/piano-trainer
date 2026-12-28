@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'
-import { Group, Row, StatusMark } from '@piano/ui'
+import { Group, Row, StatusDot } from '@piano/ui'
 import { SyncNowRow } from './SyncNowRow'
 
 const DOT = {
-  idle: 'bg-success',
-  syncing: 'bg-tint-yellow-strong',
-  failed: 'bg-destructive',
-  offline: 'bg-muted-foreground',
+  idle: 'good',
+  syncing: 'busy',
+  failed: 'failed',
+  offline: 'idle',
 } as const
 
 export function SyncGroup() {
@@ -33,7 +33,7 @@ export function SyncGroup() {
   return (
     <Group title={t('sync.label')} info={t('sync.what')}>
       <p role="status" className="flex min-h-12 items-center gap-2 px-4 py-1.5">
-        <StatusMark busy={state === 'syncing'} tone={DOT[state]} />
+        <StatusDot state={DOT[state]} />
         <span className="min-w-0 flex-1">{t(`sync.state.${state}`)}</span>
         {when && state === 'idle' ? (
           <span className="shrink-0 text-muted-foreground tabular-nums">{when}</span>

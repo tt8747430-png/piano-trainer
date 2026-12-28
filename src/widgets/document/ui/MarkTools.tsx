@@ -31,6 +31,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
   return (
     <>
       <ToolButton
+        keepsSelection
         label={t('edit.doc.bold')}
         pressed={bold}
         disabled={!canMark}
@@ -39,6 +40,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         <Bold aria-hidden />
       </ToolButton>
       <ToolButton
+        keepsSelection
         label={t('edit.doc.italic')}
         pressed={italic}
         disabled={!canMark}
@@ -61,6 +63,7 @@ export function HistoryTools({ editor }: { editor: Editor }) {
   return (
     <>
       <ToolButton
+        keepsSelection
         label={t('edit.doc.undo')}
         disabled={!canUndo}
         onClick={() => chain().undo().run()}
@@ -68,6 +71,7 @@ export function HistoryTools({ editor }: { editor: Editor }) {
         <Undo2 aria-hidden />
       </ToolButton>
       <ToolButton
+        keepsSelection
         label={t('edit.doc.redo')}
         disabled={!canRedo}
         onClick={() => chain().redo().run()}

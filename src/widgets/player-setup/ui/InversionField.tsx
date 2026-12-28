@@ -1,4 +1,4 @@
-import { PositionField } from '@piano/ui/music'
+import { StartingPositionFields } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternsRepository } from '@/entities/pattern'
 import { useSetup } from './setup-context'
@@ -10,7 +10,7 @@ export function InversionField() {
   const { figures, fit, onFigures } = useSetup()
   const follows = followsInversion(usePatternsRepository(), figures, fit.chart)
   return (
-    <PositionField
+    <StartingPositionFields
       notes={NOTES}
       position={{ inversion: figures.inversion ?? 0, nearest: figures.nearest }}
       disabled={!follows}

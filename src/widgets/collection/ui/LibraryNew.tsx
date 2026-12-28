@@ -1,7 +1,7 @@
 import { FolderPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NewMenu, type MenuAction } from '@piano/ui'
+import { type MenuAction, ActionMenu } from '@piano/ui'
 import { type LibraryKind } from '@/features/manage-items'
 import { NameSheet } from './ArrangeSheets'
 
@@ -21,7 +21,7 @@ export function useLibraryNew(
     },
   ]
   return {
-    menu: <NewMenu label={t('library.new')} actions={actions} />,
+    menu: <ActionMenu label={t('library.new')} button="create" actions={actions} />,
     sheet: folder ? (
       <NameSheet sheet={{ kind: 'newFolder' }} onClose={() => setFolder(false)} kind={kind} />
     ) : null,

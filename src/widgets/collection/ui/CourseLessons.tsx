@@ -1,4 +1,4 @@
-import { LessonLine, LessonRow, LessonStop } from '@piano/ui'
+import { LessonPath, LessonRow, LessonPathStep } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
@@ -28,7 +28,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
       <h2 id={id} className="font-sans text-xl leading-natural font-bold">
         {t('course.lessons')}
       </h2>
-      <LessonLine across={4}>
+      <LessonPath across={4}>
         {course.lessons.map((lesson, i) => {
           const step = courseLessonStep(course, lesson.id)
           const done = isLearned(learned, step)
@@ -39,7 +39,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
             i + 1,
           )
           return (
-            <LessonStop
+            <LessonPathStep
               key={lesson.id}
               reached={done || current}
               passed={done}
@@ -62,10 +62,10 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
                     .join(' · ') || undefined
                 }
               />
-            </LessonStop>
+            </LessonPathStep>
           )
         })}
-      </LessonLine>
+      </LessonPath>
     </section>
   )
 }

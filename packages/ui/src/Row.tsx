@@ -7,18 +7,19 @@ import { CheckMark } from './CheckMark'
 import { useDisabledReason } from './disabled-reason'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
-import { OpensMark } from './NavMarks'
+import { OpensPageChevron } from './OpensPageChevron'
 import type { Paint } from './paint'
 import { Switch } from './primitives/switch'
 import { useRowSurface } from './row-surface'
 import { settingTip } from './setting-tip'
 import { SwipeRow, type SwipeAction } from './SwipeRow'
-import { TileMark, type TilePicture } from './TileMark'
+import { IconTile, type TilePicture } from './IconTile'
 
 const LONG_WORD = /\S{21}/
 
 type RowTile =
   | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: TilePicture | undefined }
+  | { icon: LucideIcon; numeral?: undefined; paint?: undefined; picture?: undefined }
   | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
   | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
 
@@ -48,7 +49,7 @@ export function RowFace({
   info,
   detail,
   count,
-  icon,
+  icon: Icon,
   numeral,
   paint,
   picture,
@@ -82,11 +83,24 @@ export function RowFace({
       {mark}
       {lead}
       {paint ? (
-        icon ? (
-          <TileMark icon={icon} picture={picture} paint={paint} large={place} className={tint} />
+        Icon ? (
+          <IconTile
+            icon={Icon}
+            picture={picture}
+            paint={paint}
+            size={place ? 'large' : 'small'}
+            className={tint}
+          />
         ) : numeral === undefined ? null : (
-          <TileMark numeral={numeral} paint={paint} large={place} className={tint} />
+          <IconTile
+            numeral={numeral}
+            paint={paint}
+            size={place ? 'large' : 'small'}
+            className={tint}
+          />
         )
+      ) : Icon ? (
+        <Icon aria-hidden className="size-6 shrink-0 large-text:hidden" />
       ) : null}
       <span
         className={cn(
@@ -206,8 +220,13 @@ interface RowStaticKind extends RowFrame {
   control?: ReactNode
 }
 
-export type RowProps = RowFaceProps &
-  (RowButtonKind | RowLinkKind | RowCheckKind | RowSwitchKind | RowSelectKind | RowStaticKind)
+type RowSwitchProps = RowSwitchKind & { title: string } & Pick<RowText, 'info' | 'lead' | 'size'>
+type RowSelectProps = RowSelectKind & Pick<RowText, 'title' | 'value' | 'mark' | 'size'>
+
+export type RowProps =
+  | (RowFaceProps & (RowButtonKind | RowLinkKind | RowCheckKind | RowStaticKind))
+  | RowSwitchProps
+  | RowSelectProps
 
 const ROOM = {
   row: 'min-h-12 gap-3 py-2 ps-4 pe-3 text-base',
@@ -216,7 +235,7 @@ const ROOM = {
 } as const
 
 const PRESS =
-  'group/row transition-colors duration-200 ease-out hover:bg-foreground/6 focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
+  'group/row transition-colors duration-quick ease-out hover:bg-foreground/6 focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
 
 function useCompact(): boolean {
   const surface = useRowSurface()
@@ -230,9 +249,9 @@ function useRoom(size: RowSize) {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
-      surface === 'page' || surface === 'grid' ? 'rounded-card' : 'rounded-none',
+      surface === 'page' ? 'rounded-card' : 'rounded-none',
     ),
-    flush: surface !== 'page' && surface !== 'grid',
+    flush: surface !== 'page',
   }
 }
 
@@ -246,7 +265,7 @@ function Frame({
     <div
       data-slot="row-frame"
       className={cn(
-        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-quick ease-out *:data-[slot=row-main]:hover:bg-transparent has-[>[data-slot=row-main]:hover]:bg-foreground/6',
         flush ? 'rounded-none' : 'rounded-card',
       )}
     >
@@ -315,7 +334,9 @@ function faceOf({
       ? { icon, paint, picture }
       : paint && numeral !== undefined
         ? { numeral, paint }
-        : {}
+        : icon
+          ? { icon }
+          : {}
   return {
     title,
     info,
@@ -376,7 +397,7 @@ function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
               {keys}
             </kbd>
           ) : opens ? (
-            <OpensMark />
+            <OpensPageChevron />
           ) : undefined
         }
       />
@@ -394,7 +415,7 @@ function LinkRow(props: RowFaceProps & RowLinkKind & { room: string }) {
       ...dataOf(setting, controls ? 'row-main' : 'row'),
       className: cn(room, PRESS),
       'aria-current': current ? 'page' : undefined,
-      children: <RowFace {...faceOf(props)} end={opens ? <OpensMark /> : undefined} />,
+      children: <RowFace {...faceOf(props)} end={opens ? <OpensPageChevron /> : undefined} />,
     }),
   })
 }
@@ -416,7 +437,7 @@ function CheckRow(props: RowFaceProps & RowCheckKind & { room: string }) {
   )
 }
 
-function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
+function SelectRow(props: RowSelectProps & { room: string }) {
   const { render, trigger, onClick, setting, room, title, value, mark } = props
   return useRender({
     defaultTagName: 'button',
@@ -446,7 +467,7 @@ function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
               {value}
             </span>
           )}
-          <OpensMark />
+          <OpensPageChevron />
         </>
       ),
     }),
@@ -469,7 +490,7 @@ function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
   )
 }
 
-function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
+function SwitchRow(props: RowSwitchProps & { room: string }) {
   const {
     title,
     info,
@@ -483,8 +504,7 @@ function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
     lead,
   } = props
   const id = useId()
-  const label = typeof title === 'string' ? title : ''
-  const { head, last } = lastWord(label)
+  const { head, last } = lastWord(title)
   const headId = `${id}-head`
   const lastId = `${id}-last`
   const why = disabled ? reason : undefined
@@ -516,7 +536,7 @@ function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
         <span className="whitespace-nowrap">
           <span id={lastId}>{last}</span>
           {tip ? (
-            <InfoTip name={label} className="z-10 ms-1.5 align-middle">
+            <InfoTip name={title} className="z-10 ms-1.5 align-middle">
               {tip}
             </InfoTip>
           ) : null}

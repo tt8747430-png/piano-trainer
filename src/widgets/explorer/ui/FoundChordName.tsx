@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui/primitives/button'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
@@ -13,7 +14,7 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
     <div className="flex flex-col gap-1">
       <h2
         className={cn(
-          'font-display text-5xl large-text:text-[14vw] leading-[1.05] font-bold tracking-title text-balance',
+          'text-5xl large-text:text-[14vw] leading-[1.05] font-bold tracking-title text-balance',
           quiet && 'text-[2.25rem]',
         )}
       >
@@ -144,18 +145,19 @@ export function ChordReadings({
   const others = listed.filter(({ label }) => label !== shown)
   if (others.length === 0) return null
   return (
-    <Group title={t('chordFinder.readings')} tag="h3" surface="chips" className="px-4 py-3">
-      {others.map(({ at, label }) => (
-        <button
-          key={label}
-          type="button"
-          aria-label={t('chordFinder.reading', { symbol: printedSymbol(label) })}
-          onClick={() => onReading(at)}
-          className="transition-[filter] before:absolute before:inset-x-0 before:-inset-y-1.5 hover:brightness-95"
-        >
-          {printedSymbol(label)}
-        </button>
-      ))}
+    <Group title={t('chordFinder.readings')} tag="h3" surface="bare" className="px-4 py-3">
+      <div className="flex flex-wrap gap-2">
+        {others.map(({ at, label }) => (
+          <Button
+            key={label}
+            variant="quiet"
+            aria-label={t('chordFinder.reading', { symbol: printedSymbol(label) })}
+            onClick={() => onReading(at)}
+          >
+            {printedSymbol(label)}
+          </Button>
+        ))}
+      </div>
     </Group>
   )
 }

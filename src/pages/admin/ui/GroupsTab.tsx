@@ -1,24 +1,14 @@
-import { Avatar } from '@piano/ui'
+import { Avatar, StatusMessage } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Ellipsis, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
-import {
-  ActionMenu,
-  AddRow,
-  ConfirmDialog,
-  Group,
-  NewMenu,
-  NewSheet,
-  Row,
-  Said,
-  ShowAll,
-} from '@piano/ui'
+import { ActionMenu, AddItemRow, ConfirmDialog, Group, Row, ShowAll, NameDialog } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
@@ -71,8 +61,9 @@ export function GroupsTab() {
       title={t('sections.groups')}
       actions={
         loaded.kind === 'ready' && loaded.value.groups.length > 0 ? (
-          <NewMenu
+          <ActionMenu
             label={t('groups.new')}
+            button="create"
             actions={[{ key: 'new', label: t('groups.new'), onSelect: () => setNaming('') }]}
           />
         ) : null
@@ -82,12 +73,15 @@ export function GroupsTab() {
       <LoadedState loaded={loaded} reload={reload}>
         {({ groups, accounts }) =>
           groups.length === 0 ? (
-            <Said
+            <StatusMessage
               icon={Users}
               title={t('groups.none')}
               description={t('groups.noneLine')}
-              primary
-              action={<Button onClick={() => setNaming('')}>{t('groups.new')}</Button>}
+              action={
+                <Button size="lg" onClick={() => setNaming('')}>
+                  {t('groups.new')}
+                </Button>
+              }
             />
           ) : (
             <Group>
@@ -117,7 +111,7 @@ export function GroupsTab() {
           )
         }
       </LoadedState>
-      <NewSheet
+      <NameDialog
         open={naming !== null}
         onOpenChange={(open) => setNaming(open ? '' : null)}
         title={t('groups.new')}
@@ -125,8 +119,8 @@ export function GroupsTab() {
         name={naming ?? ''}
         maxLength={80}
         onName={setNaming}
-        createLabel={t('groups.add')}
-        onCreate={create}
+        submitLabel={t('groups.add')}
+        onSubmit={create}
       />
     </SettingsScreen>
   )
@@ -172,16 +166,6 @@ export function AdminGroupPage({ id }: { id: string }) {
                     </span>
                     <ActionMenu
                       label={t('groups.moreFor', { name: nameOf(account) })}
-                      align="end"
-                      trigger={<Ellipsis aria-hidden />}
-                      render={
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="text-muted-foreground"
-                          aria-label={t('groups.moreFor', { name: nameOf(account) })}
-                        />
-                      }
                       actions={[
                         {
                           key: 'remove',
@@ -191,10 +175,11 @@ export function AdminGroupPage({ id }: { id: string }) {
                             void admin.setMember(group.id, account.id, false).then(after),
                         },
                       ]}
+                      on="row"
                     />
                   </div>
                 ))}
-                <AddRow
+                <AddItemRow
                   label={t('groups.addMember')}
                   title={t('groups.addMember')}
                   nameLabel={t('groups.nameOrEmail')}

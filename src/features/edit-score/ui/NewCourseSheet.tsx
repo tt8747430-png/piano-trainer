@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { Choice, NewSheet, SheetPart, Stepper } from '@piano/ui'
+import { Choice, Stepper, NameDialog, Group } from '@piano/ui'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -38,20 +38,20 @@ export function NewCourseSheet({
     await navigate({ to: '/courses/$courseId/edit', params: { courseId: made.value } })
   }
   return (
-    <NewSheet
+    <NameDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('learn:edit.course.new')}
       nameLabel={t('learn:edit.course.name')}
       name={name}
       onName={setName}
-      createLabel={t('learn:edit.course.create')}
-      creatingLabel={t('learn:edit.course.creating')}
-      creating={creating}
-      failed={failed ? t('learn:edit.course.createFailed') : null}
-      onCreate={() => void make()}
+      submitLabel={t('learn:edit.course.create')}
+      busyLabel={t('learn:edit.course.creating')}
+      busy={creating}
+      error={failed ? t('learn:edit.course.createFailed') : null}
+      onSubmit={() => void make()}
     >
-      <SheetPart title={t('learn:edit.course.shelf')}>
+      <Group surface="bare" tag="h3" title={t('learn:edit.course.shelf')}>
         <Choice
           look="chips"
           label={t('learn:edit.course.shelf')}
@@ -59,8 +59,8 @@ export function NewCourseSheet({
           options={shelves.map(({ key, name }) => ({ value: key, label: localText(name, locale) }))}
           onChange={setShelf}
         />
-      </SheetPart>
-      <SheetPart title={t('learn:edit.course.stage')}>
+      </Group>
+      <Group surface="bare" tag="h3" title={t('learn:edit.course.stage')}>
         <Choice
           look="chips"
           label={t('learn:edit.course.stage')}
@@ -68,8 +68,8 @@ export function NewCourseSheet({
           options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}
           onChange={setStage}
         />
-      </SheetPart>
-      <SheetPart title={t('learn:edit.course.weeks')}>
+      </Group>
+      <Group surface="bare" tag="h3" title={t('learn:edit.course.weeks')}>
         <Stepper
           label={t('learn:edit.course.weeks')}
           value={weeks}
@@ -80,7 +80,7 @@ export function NewCourseSheet({
           increase={t('learn:edit.course.moreWeeks')}
           onChange={setWeeks}
         />
-      </SheetPart>
-    </NewSheet>
+      </Group>
+    </NameDialog>
   )
 }

@@ -12,14 +12,14 @@ import {
   TempoPopover,
   TempoChangePopover,
 } from '@/features/edit-score'
-import { AppNav, PlaceActions } from '@/widgets/app-nav'
+import { AppNav, PhoneSearchButton } from '@/widgets/app-nav'
 import {
   ChordExplorer,
   IntervalExplorer,
   type ChordView,
   type IntervalView,
 } from '@/widgets/explorer'
-import { ScoreBand, TapPad, TimeLeft, WaitLine } from '@/widgets/player'
+import { SongPlayerBar, TapPad, TimeLeft, WaitModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import {
   NotationsZone,
@@ -28,7 +28,7 @@ import {
   PropertiesPanel,
   NoteInputKeys,
 } from '@/widgets/score-panels'
-import { SheetMusic } from '@/widgets/score-view'
+import { PlayableScore } from '@/widgets/score-view'
 import { SettingsList, SettingsScreen } from '@/widgets/settings-screen'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
@@ -55,8 +55,8 @@ const CHORD: ChordView = {
   hands: 'rh',
 }
 const INTERVAL: IntervalView = { root: noteParam(note('C')), way: 'up', iv: 'P5' }
-type Keys = ComponentProps<typeof ScoreBand>['keysShown']
-type Popped = ComponentProps<typeof ScoreBand>['popped']
+type Keys = ComponentProps<typeof SongPlayerBar>['keysShown']
+type Popped = ComponentProps<typeof SongPlayerBar>['popped']
 const BAND: {
   playing: boolean
   speed: number
@@ -65,7 +65,10 @@ const BAND: {
   keys: Keys
   popped: Popped
 } = { playing: false, speed: 1, click: false, loop: false, keys: 'off', popped: null }
-const AT: Pick<ComponentProps<typeof SheetMusic>, 'current' | 'loop'> = { current: 0, loop: null }
+const AT: Pick<ComponentProps<typeof PlayableScore>, 'current' | 'loop'> = {
+  current: 0,
+  loop: null,
+}
 const WAITS = { kind: 'play', notes: [[note('C'), note('E'), note('G')]] } as const
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
@@ -84,15 +87,15 @@ export function Blocks() {
           </div>
         </Show>
       </Specimen>
-      <Specimen name="PlaceActions">
+      <Specimen name="PhoneSearchButton">
         <Show>
-          <PlaceActions />
+          <PhoneSearchButton />
         </Show>
       </Specimen>
-      <Specimen name="ScoreBand">
+      <Specimen name="SongPlayerBar">
         <Live start={BAND} wide>
           {(now, set) => (
-            <ScoreBand
+            <SongPlayerBar
               title={t('words.song')}
               acts={[]}
               playback={{
@@ -118,11 +121,11 @@ export function Blocks() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="SheetMusic">
+      <Specimen name="PlayableScore">
         <Live start={AT} wide>
           {(now, set) => (
             <div className="relative h-80">
-              <SheetMusic
+              <PlayableScore
                 title={t('words.song')}
                 performance={PERFORMANCE}
                 headings={[]}
@@ -235,9 +238,9 @@ export function Blocks() {
           </div>
         </Show>
       </Specimen>
-      <Specimen name="WaitLine">
+      <Specimen name="WaitModePrompt">
         <Show>
-          <WaitLine feedback={WAITS} />
+          <WaitModePrompt feedback={WAITS} />
         </Show>
       </Specimen>
       <Specimen name="TapPad">

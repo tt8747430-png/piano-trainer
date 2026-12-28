@@ -14,7 +14,7 @@ export function PlayToggle({
       variant="outline"
       aria-pressed={playing}
       className={cn(
-        'relative aria-pressed:bg-secondary aria-pressed:text-secondary-foreground',
+        'relative aria-pressed:border-play aria-pressed:bg-play aria-pressed:text-play-foreground aria-pressed:[--lip:var(--play-lip)] aria-pressed:hover:bg-play-hover',
         className,
       )}
       {...props}

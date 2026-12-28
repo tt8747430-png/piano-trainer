@@ -22,7 +22,7 @@ import {
 import { cn, LAPTOP, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, rangeOf, type Tone } from '@piano/music'
-import { RoundButton } from '@piano/ui'
+import { IconButton } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { AnsweredChoices } from './AnsweredChoices'
 import { ANSWERS_ROW } from './answers-row'
@@ -243,7 +243,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
               ) : null}
             </div>
             {hears ? (
-              <RoundButton
+              <IconButton
                 label={trainer.hearing ? t('common:stop') : t('quiz:playAgain')}
                 icon={trainer.hearing ? Square : Volume2}
                 onClick={trainer.hear}

@@ -3,35 +3,28 @@ import { midi, parseNumerals } from '@piano/music'
 import { Music } from 'lucide-react'
 import { PlayButton } from '@piano/ui'
 import {
-  AnswerHead,
-  CoverTile,
+  AnswerNotehead,
   EditHandle,
   HandleShape,
   LazyScoreView,
   LoopGrip,
-  MovementHeading,
   PageCanvas,
-  PageCredits,
-  PhoneScorePage,
-  RunHero,
+  PhoneScorePaper,
+  RunReport,
   ScoreSkeleton,
-  SheetCredits,
-  SheetEndText,
-  SheetPage,
-  SheetPill,
-  SheetTitle,
+  ScoreCredits,
+  ScoreEndText,
+  ScorePaper,
+  ScoreCornerTools,
+  ScoreTitle,
   SongPreviewSkeleton,
-  StaffAndPlay,
+  PlayableExample,
   StaffLines,
-  RunRecord,
-  PlaylistCover,
-  OpeningCover,
-  LookFields,
+  CoverFields,
   type CoverLook,
-  IncipitStaff,
-  LibraryTile,
+  ItemPicture,
   RunStaff,
-  MistakesButton,
+  PractiseMistakesButton,
   PatternRoll,
   type RollNote,
   RunResults,
@@ -55,8 +48,8 @@ const STILL = false
 const nothing = () => undefined
 const LINE = 'I vi IV V'
 const TILE = written(
-  { chords: [...(parseNumerals(LINE) ?? [])], minor: false },
-  `{ chords: parseNumerals('${LINE}') ?? [], minor: false }`,
+  { kind: 'functions' as const, chords: [...(parseNumerals(LINE) ?? [])], minor: false },
+  `{ kind: 'functions', chords: parseNumerals('${LINE}') ?? [], minor: false }`,
   parseNumerals,
 )
 const OPENING = [-2, 0, 2, 4, 1]
@@ -204,31 +197,31 @@ export function Scores() {
           <ScoreSkeleton systems={1} staves={2} />
         </Show>
       </Specimen>
-      <Specimen name="SheetPage">
+      <Specimen name="ScorePaper">
         <Show wide>
-          <SheetPage
+          <ScorePaper
             number={1}
             filled={false}
             gap={24}
             blocks={[
-              { key: 'title', content: <SheetTitle title={t('words.song')} place="page" /> },
+              { key: 'title', content: <ScoreTitle title={t('words.song')} place="page" /> },
               { key: 'music', content: music },
             ]}
           />
         </Show>
       </Specimen>
-      <Specimen name="PhoneScorePage">
+      <Specimen name="PhoneScorePaper">
         <Show wide>
-          <PhoneScorePage label={t('words.song')} foot="1">
+          <PhoneScorePaper label={t('words.song')} foot="1">
             {music}
-          </PhoneScorePage>
+          </PhoneScorePaper>
         </Show>
       </Specimen>
       <Specimen name="PageCanvas">
         <Show wide>
           <div className="relative h-96">
             <PageCanvas>
-              <SheetPage
+              <ScorePaper
                 number={1}
                 filled={false}
                 gap={24}
@@ -238,44 +231,49 @@ export function Scores() {
           </div>
         </Show>
       </Specimen>
-      <Specimen name="SheetPill">
+      <Specimen name="ScoreCornerTools">
         <Live start={STILL} wide>
           {(playing, set) => (
             <div className="relative h-24">
-              <SheetPill>
+              <ScoreCornerTools>
                 <PlayButton
                   label={t('words.listen')}
                   playing={playing}
                   onClick={() => set(!playing)}
                 />
-              </SheetPill>
+              </ScoreCornerTools>
             </div>
           )}
         </Live>
       </Specimen>
-      <Specimen name="SheetTitle">
-        <Show wide>
-          <SheetTitle title={t('words.song')} place="page" />
+      <Specimen name="ScoreTitle">
+        <Show wide title={t('shows.page')}>
+          <ScoreTitle title={t('words.song')} place="page" />
+        </Show>
+        <Show wide title={t('shows.phone')}>
+          <ScoreTitle title={t('words.song')} place="phone" />
+        </Show>
+        <Show wide title={t('shows.lines')}>
+          <ScoreTitle title={t('words.song')} place="lines" />
+        </Show>
+        <Show wide title={t('shows.movement')}>
+          <ScoreTitle title={t('words.movement')} place="movement" />
         </Show>
       </Specimen>
-      <Specimen name="MovementHeading">
-        <Show wide>
-          <MovementHeading name="Poco moto" />
+      <Specimen name="ScoreCredits">
+        <Show wide title={t('shows.page')}>
+          <ScoreCredits credits={credits} place="page" />
+        </Show>
+        <Show wide title={t('shows.phone')}>
+          <ScoreCredits credits={credits} place="phone" />
+        </Show>
+        <Show wide title={t('shows.lines')}>
+          <ScoreCredits credits={credits} place="lines" />
         </Show>
       </Specimen>
-      <Specimen name="PageCredits">
+      <Specimen name="ScoreEndText">
         <Show wide>
-          <PageCredits credits={credits} />
-        </Show>
-      </Specimen>
-      <Specimen name="SheetCredits">
-        <Show wide>
-          <SheetCredits credits={credits} />
-        </Show>
-      </Specimen>
-      <Specimen name="SheetEndText">
-        <Show wide>
-          <SheetEndText text="Fine" />
+          <ScoreEndText text="Fine" />
         </Show>
       </Specimen>
       <Specimen name="EditHandle">
@@ -293,20 +291,20 @@ export function Scores() {
           </svg>
         </Show>
       </Specimen>
-      <Specimen name="AnswerHead">
+      <Specimen name="AnswerNotehead">
         <Show>
           <svg aria-hidden viewBox="0 0 120 82" width={240}>
             <StaffLines width={120} />
-            <AnswerHead x={30} y={40} verdict="right" />
-            <AnswerHead x={60} y={32} verdict="wrong" />
-            <AnswerHead x={90} y={24} verdict="shown" />
+            <AnswerNotehead x={30} y={40} verdict="right" />
+            <AnswerNotehead x={60} y={32} verdict="wrong" />
+            <AnswerNotehead x={90} y={24} verdict="shown" />
           </svg>
         </Show>
       </Specimen>
-      <Specimen name="StaffAndPlay">
+      <Specimen name="PlayableExample">
         <Live start={STILL} wide>
           {(playing, set) => (
-            <StaffAndPlay
+            <PlayableExample
               play={
                 <PlayButton
                   label={t('words.listen')}
@@ -316,13 +314,43 @@ export function Scores() {
               }
             >
               {music}
-            </StaffAndPlay>
+            </PlayableExample>
           )}
         </Live>
       </Specimen>
-      <Specimen name="RunHero">
-        <Show wide>
-          <RunHero accuracy={94} title={t('words.song')} />
+      <Specimen name="RunReport">
+        <Show title={t('shows.newBest')} wide>
+          <RunReport
+            title={t('words.song')}
+            accuracy={100}
+            figures={[
+              { figure: '100%', sub: '16 / 16', label: t('shows.accuracy') },
+              { figure: '96', label: t('words.tempo') },
+            ]}
+            record={{ best: 94, attempt: 4 }}
+          />
+        </Show>
+        <Show title={t('shows.goodRun')} wide>
+          <RunReport
+            title={t('words.song')}
+            accuracy={94}
+            figures={[
+              { figure: '94%', sub: '15 / 16', label: t('shows.accuracy') },
+              { figure: '96', label: t('words.tempo') },
+            ]}
+            record={{ best: 88, attempt: 3 }}
+          />
+        </Show>
+        <Show title={t('shows.belowBest')} wide>
+          <RunReport
+            title={t('words.song')}
+            accuracy={60}
+            figures={[
+              { figure: '60%', sub: '10 / 16', label: t('shows.accuracy') },
+              { figure: '96', label: t('words.tempo') },
+            ]}
+            record={{ best: 88, attempt: 5 }}
+          />
         </Show>
       </Specimen>
       <Specimen name="RunResults">
@@ -330,22 +358,19 @@ export function Scores() {
           <RunResults run={RUN} best={88} attempt={3} onMistakes={nothing} onRetry={nothing} />
         </Show>
       </Specimen>
-      <Specimen name="RunRecord">
-        <Show title={t('shows.newBest')} wide>
-          <RunRecord accuracy={94} best={88} attempt={3} />
-        </Show>
-        <Show title={t('shows.belowBest')} wide>
-          <RunRecord accuracy={80} best={88} attempt={4} />
-        </Show>
-      </Specimen>
       <Specimen name="RunStaff">
         <Show>
           <RunStaff chords={RUN_CHORDS} width={280} scale={1} />
         </Show>
       </Specimen>
-      <Specimen name="MistakesButton">
+      <Specimen name="PractiseMistakesButton">
         <Show wide>
-          <MistakesButton names={['F♯', 'B♭']} count={5} onStart={nothing} className="max-w-90" />
+          <PractiseMistakesButton
+            names={['F♯', 'B♭']}
+            count={5}
+            onStart={nothing}
+            className="max-w-90"
+          />
         </Show>
       </Specimen>
       <Specimen name="PatternRoll">
@@ -369,51 +394,60 @@ export function Scores() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="CoverTile">
-        <Show>
-          <CoverTile paint="sky" large />
-          <CoverTile paint="grass" large />
-          <CoverTile paint="lilac" />
-        </Show>
-      </Specimen>
-      <Specimen name="PlaylistCover">
-        <Show title={t('shows.fourSongs')}>
-          <PlaylistCover paint="sky" openings={OPENINGS} className="size-24" />
-        </Show>
-        <Show title={t('shows.empty')}>
-          <PlaylistCover paint="grass" className="size-24" />
-        </Show>
-        <Show title={t('shows.favourites')}>
-          <PlaylistCover paint="heart" className="size-24" />
-        </Show>
-      </Specimen>
-      <Specimen name="OpeningCover">
-        <Show title={t('shows.wide')} wide>
-          <OpeningCover bars={CHORD_BARS} paint="lilac" className="w-72 rounded-inner" />
-        </Show>
-        <Show title={t('shows.tile')}>
-          <OpeningCover bars={CHORD_BARS} paint="sand" tile className="size-20 rounded-inner" />
-        </Show>
-      </Specimen>
-      <Specimen name="LookFields">
+      <Specimen name="CoverFields">
         <Live start={LOOK} wide>
-          {(look, set) => <LookFields look={look} onChange={set} />}
+          {(look, set) => <CoverFields look={look} onChange={set} />}
+        </Live>
+        <Live start={LOOK} wide>
+          {(look, set) => <CoverFields parts="colour" look={look} onChange={set} />}
+        </Live>
+        <Live start={LOOK} wide>
+          {(look, set) => <CoverFields parts="cover-colour" look={look} onChange={set} />}
         </Live>
       </Specimen>
-      <Specimen name="IncipitStaff">
-        <Show>
-          <IncipitStaff steps={OPENING} className="size-14 rounded-control" />
-        </Show>
-      </Specimen>
-      <Specimen name="LibraryTile">
-        <Show title={t('shows.chords')}>
-          <LibraryTile picture={TILE} />
-        </Show>
+      <Specimen name="ItemPicture">
         <Show title={t('shows.picture')}>
-          <LibraryTile picture={{ icon: Music, paint: 'sky' }} />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="small" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="table" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="card" />
+          <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="head" />
         </Show>
         <Show title={t('shows.text')}>
-          <LibraryTile picture={{ text: '4/4', paint: 'sand' }} />
+          <ItemPicture picture={{ kind: 'word', text: '4/4', paint: 'sand' }} size="row" />
+        </Show>
+        <Show title={t('shows.functions')}>
+          <ItemPicture picture={TILE} size="row" />
+        </Show>
+        <Show title={t('shows.pages')}>
+          <ItemPicture picture={{ kind: 'pages', paint: 'grass' }} size="row" />
+        </Show>
+        <Show title={t('shows.openingNotes')}>
+          <ItemPicture picture={{ kind: 'notes', steps: OPENING }} size="card" />
+        </Show>
+        <Show title={t('shows.wide')} wide>
+          <div className="w-72">
+            <ItemPicture
+              picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'lilac' }}
+              size="wide"
+            />
+          </div>
+        </Show>
+        <Show title={t('shows.chords')}>
+          <ItemPicture picture={{ kind: 'chords', bars: CHORD_BARS, paint: 'sand' }} size="card" />
+        </Show>
+        <Show title={t('shows.fourSongs')}>
+          <ItemPicture
+            picture={{ kind: 'playlist', paint: 'sky', openings: OPENINGS, owner: t('words.song') }}
+            size="fill"
+            className="w-24"
+          />
+        </Show>
+        <Show title={t('shows.empty')}>
+          <ItemPicture picture={{ kind: 'playlist', paint: 'grass', openings: [] }} size="card" />
+        </Show>
+        <Show title={t('shows.favourites')}>
+          <ItemPicture picture={{ kind: 'favourites' }} size="card" />
         </Show>
       </Specimen>
       <Specimen name="SongPreviewSkeleton">

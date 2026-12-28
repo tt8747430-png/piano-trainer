@@ -2,11 +2,18 @@ import { Link } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PieceMark, placeIn, usePlaylistName } from '@/entities/library'
+import { PieceCover, placeIn, usePlaylistName } from '@/entities/library'
 import type { Entry, PieceId } from '@/entities/piece'
 import { useLibraryActs } from '@/features/manage-items'
-import { Group, MakeSheet, Row, Said, HeldHeight, SearchField } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import {
+  Group,
+  Row,
+  ReservedHeight,
+  SearchField,
+  StatusMessage,
+  ButtonLink,
+  AdaptiveDialog,
+} from '@piano/ui'
 import { useEntryFace } from '@/widgets/collection'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, type AddTo } from '../model/use-library-page'
@@ -33,17 +40,17 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
     else if (to) acts.move({ songs, playlists: [] }, to)
   }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={to !== null}
       onOpenChange={(open) => {
         if (!open) close()
       }}
       title={t('adding.title', { place })}
-      footer={
-        <Button size="lg" className="w-full" disabled={chosen.size === 0} onClick={add}>
-          {chosen.size === 0 ? t('adding.none') : t('adding.add', { count: chosen.size })}
-        </Button>
-      }
+      submit={{
+        label: chosen.size === 0 ? t('adding.none') : t('adding.add', { count: chosen.size }),
+        disabled: chosen.size === 0,
+        onSubmit: add,
+      }}
     >
       {to ? (
         <SongsToAdd
@@ -58,7 +65,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
           }
         />
       ) : null}
-    </MakeSheet>
+    </AdaptiveDialog>
   )
 }
 
@@ -90,21 +97,22 @@ function SongsToAdd({
   }
   if (found.length === 0 && !page.view.filtering)
     return (
-      <Said
+      <StatusMessage
         icon={Music}
         title={t('homeEmpty.title')}
         description={t('homeEmpty.description')}
         action={
-          <Link to="/songs" search={{ view: 'explore' }}>
-            {t('homeEmpty.explore')}
-          </Link>
+          <ButtonLink size="lg" render={<Link to="/songs" search={{ view: 'explore' }} />}>
+            {' '}
+            {t('homeEmpty.explore')}{' '}
+          </ButtonLink>
         }
       />
     )
   return (
     <div className="flex flex-col gap-3">
       <SearchField surface="sheet" value={query} onChange={setQuery} label={t('all.search')} />
-      <HeldHeight held={q.trim() !== ''}>
+      <ReservedHeight held={q.trim() !== ''}>
         {songs.length > 0 ? (
           <Group list>
             {songs.map((entry) => (
@@ -122,7 +130,7 @@ function SongsToAdd({
             {q.trim() ? t('emptyQuery', { query: q.trim() }) : t('adding.allHere')}
           </p>
         )}
-      </HeldHeight>
+      </ReservedHeight>
     </div>
   )
 }
@@ -145,7 +153,7 @@ function SongToAdd({
       <Row
         as="check"
         size="place"
-        lead={<PieceMark entry={entry} large />}
+        lead={<PieceCover entry={entry} size="card" />}
         title={face.title}
         detail={now ? t('adding.now', { place: now }) : face.detail}
         checked={checked}

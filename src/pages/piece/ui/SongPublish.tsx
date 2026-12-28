@@ -4,9 +4,9 @@ import { Music } from 'lucide-react'
 import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece'
 import { useOriginalDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
-import { PublishScreen, type PublishItem, type usePublish } from '@/features/share'
-import { TileMark } from '@piano/ui'
-import { PieceMark } from '@/entities/library'
+import { PublicLibraryForm, type PublishItem, type usePublish } from '@/features/share'
+import { IconTile } from '@piano/ui'
+import { PieceCover } from '@/entities/library'
 import { useSongByline } from '../model/use-song-byline'
 import { pathTo } from '@/shared/lib'
 
@@ -21,17 +21,13 @@ export function SongPublish({
 }) {
   const line = useSongByline(piece)
   return (
-    <PublishScreen
+    <PublicLibraryForm
       item={{
         id: item.sourceId,
         kind: item.kind,
         title: item.title,
         meta: item.meta,
-        mark: (
-          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-inner">
-            <PieceMark entry={piece} />
-          </span>
-        ),
+        mark: <PieceCover entry={piece} size="head" />,
         line,
       }}
       publishing={publishing}
@@ -54,7 +50,7 @@ export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: st
       removable={!isCollectionPiece(piece.id)}
       preview={
         <div className="card flex min-h-16 items-center gap-3 p-2">
-          <TileMark icon={Music} paint="sand" />
+          <IconTile icon={Music} paint="sand" />
           <span className="text-lg font-semibold text-balance">{title}</span>
         </div>
       }

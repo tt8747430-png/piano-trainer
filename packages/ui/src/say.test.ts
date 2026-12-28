@@ -13,7 +13,7 @@ describe('sayUndo', () => {
     sayUndo('Deleted', undo)
     const [shown] = add.mock.calls.at(-1) ?? []
     expect(shown?.title).toBe('Deleted')
-    expect(shown?.timeout).toBe(6000)
+    expect(shown?.timeout).toBe(10_000)
     const onClick = shown?.actionProps?.onClick
     if (onClick) Reflect.apply(onClick, undefined, [])
     expect(undo).toHaveBeenCalledOnce()
@@ -36,5 +36,6 @@ describe('say', () => {
     const [shown] = add.mock.calls.at(-1) ?? []
     expect(shown?.id).toBe(waiting)
     expect(shown?.type).toBe('said')
+    expect(shown?.timeout).toBe(6000)
   })
 })

@@ -15,7 +15,7 @@ import {
   type ChartPiece,
 } from '@/entities/piece'
 import {
-  DraftSaid,
+  DraftStatus,
   draftWithMusic,
   useDraftActs,
   useCollectionSongDraft,
@@ -25,8 +25,7 @@ import {
 } from '@/features/edit-score'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, NotFound, NotOpen } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ButtonLink, StatusMessage, PageFailure } from '@piano/ui'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 
@@ -39,9 +38,9 @@ function Editing({ id }: { id: string }) {
   const gone = useSong(id) === undefined && target?.kind === 'song'
   if (!target || gone)
     return (
-      <NotFound>
+      <PageFailure kind="missing">
         <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
-      </NotFound>
+      </PageFailure>
     )
   return <ScoreEditor target={target} opening={opening} />
 }
@@ -80,22 +79,16 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
   if (load.state === 'loading')
     return (
       <EditorGate>
-        <NotOpen kind="opening" line={t('original.opening')} />
+        <StatusMessage kind="loading" />
       </EditorGate>
     )
   if (load.state === 'failed' || !target)
     return (
       <EditorGate>
-        <NotOpen
+        <StatusMessage
           kind={load.state === 'failed' && load.reason === 'offline' ? 'offline' : 'failed'}
-          line={t(
-            load.state === 'failed' && load.reason === 'offline'
-              ? 'original.offline'
-              : 'original.failed',
-          )}
-        >
-          <Button onClick={draft.reopen}>{t('original.retry')}</Button>
-        </NotOpen>
+          onRetry={draft.reopen}
+        />
       </EditorGate>
     )
   return (
@@ -103,7 +96,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
       key={draft.opened}
       target={target}
       opening={opening}
-      draft={{ status: <DraftSaid draft={draft} />, acts, dialogs }}
+      draft={{ status: <DraftStatus look="text" draft={draft} />, acts, dialogs }}
     />
   )
 }
@@ -114,24 +107,27 @@ function CollectionSongEditor({ id }: { id: string }) {
   if (load.state === 'loading')
     return (
       <EditorGate>
-        <NotOpen kind="opening" line={t('original.opening')} />
+        <StatusMessage kind="loading" />
       </EditorGate>
     )
   if (load.state === 'failed')
     return (
       <EditorGate>
-        <NotOpen
-          kind={load.reason === 'offline' ? 'offline' : 'failed'}
-          line={t(load.reason === 'offline' ? 'original.offline' : 'original.failed')}
-        />
+        <StatusMessage kind={load.reason === 'offline' ? 'offline' : 'failed'} />
       </EditorGate>
     )
   if (load.state === 'none')
     return (
       <EditorGate>
-        <NotOpen kind="missing" line={t('original.gone')}>
-          <ButtonLink render={<Link to="/songs" />}>{t('original.toSongs')}</ButtonLink>
-        </NotOpen>
+        <StatusMessage
+          kind="missing"
+          title={t('original.gone')}
+          action={
+            <ButtonLink size="lg" render={<Link to="/songs" />}>
+              {t('original.toSongs')}
+            </ButtonLink>
+          }
+        />
       </EditorGate>
     )
   return <EditingOriginal piece={load.song} />

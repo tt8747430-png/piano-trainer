@@ -19,7 +19,7 @@ import {
 } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, FloatingPiece, NotFound } from '@piano/ui'
+import { Choice, ActionBarButton, PageFailure } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
 import type { VoicingView } from '../model/voicing-view'
@@ -44,11 +44,11 @@ export function VoicingPage() {
   const [round, setRound] = useState(0)
   if (!voicing)
     return (
-      <NotFound>
+      <PageFailure kind="missing">
         <Link to="/practice/chords/voicings" className="font-semibold text-link">
           {t('back')}
         </Link>
-      </NotFound>
+      </PageFailure>
     )
   return (
     <Drill
@@ -108,20 +108,19 @@ function Drill({
           ? undefined
           : { label: t('music:play'), playing: playback.playing === 'shape', onToggle: play }
       }
-      bar={
+      before={
         drill.done ? undefined : (
-          <FloatingPiece
+          <ActionBarButton
             label={t('voicings.drill.skip')}
             caption={t('voicings.drill.skipShort')}
+            icon={ChevronsRight}
             onClick={drill.skip}
-          >
-            <ChevronsRight aria-hidden />
-          </FloatingPiece>
+          />
         )
       }
     >
       <div aria-live="polite" className="flex flex-col gap-1">
-        <h2 className="font-display text-[2.75rem] leading-[1.05] font-bold tracking-title">
+        <h2 className="text-[2.75rem] leading-[1.05] font-bold tracking-title">
           {drill.done || !shape ? t('voicings.drill.done') : words.chord(shape)}
         </h2>
         <p className="ms-0.5 text-subhead leading-natural text-muted-foreground">

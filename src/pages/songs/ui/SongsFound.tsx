@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import { Search, SearchX } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { Group, OpensMark, Said } from '@piano/ui'
+import { Group, OpensPageChevron, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { PlaylistFace } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
@@ -31,12 +31,15 @@ export function SongsFound({
   return (
     <div className="flex flex-col gap-6">
       {!songs && playlists.length === 0 ? (
-        <Said
-          quiet
-          icon={SearchX}
+        <StatusMessage
+          kind="no-match"
           title={t('found.none', { query })}
           description={t('found.noneLine')}
-          action={<Button onClick={onClear}>{t('found.clear')}</Button>}
+          action={
+            <Button size="lg" variant="outline" onClick={onClear}>
+              {t('found.clear')}
+            </Button>
+          }
         />
       ) : null}
       {songs ? (
@@ -61,7 +64,7 @@ export function SongsFound({
                   className={`${ROW} flex-1`}
                 >
                   <PlaylistFace playlist={playlist} holds={holds} />
-                  <OpensMark />
+                  <OpensPageChevron />
                 </Link>
               </li>
             ))}
@@ -78,7 +81,7 @@ export function SongsFound({
           <span className="min-w-0 flex-1 truncate text-base font-semibold">
             {t('found.searchExplore', { query })}
           </span>
-          <OpensMark />
+          <OpensPageChevron />
         </button>
       </Group>
     </div>

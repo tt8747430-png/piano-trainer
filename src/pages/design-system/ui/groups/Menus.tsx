@@ -1,15 +1,6 @@
 import { Copy, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  ActionMenu,
-  ActionSearch,
-  CountSort,
-  InfoTip,
-  MoreMenu,
-  NewMenu,
-  PanelPopover,
-  SortMenu,
-} from '@piano/ui'
+import { ActionMenu, ActionSearch, InfoTip, SortMenu } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -30,17 +21,20 @@ export function Menus() {
     <>
       <Specimen name="ActionMenu">
         <Show>
-          <ActionMenu label={t('words.song')} trigger={t('words.actions')} actions={actions} />
+          <ActionMenu actions={actions} />
         </Show>
-      </Specimen>
-      <Specimen name="MoreMenu">
-        <Show>
-          <MoreMenu actions={actions} />
+        <Show title={t('words.song')}>
+          <ActionMenu on="row" label={t('words.song')} actions={actions} />
         </Show>
-      </Specimen>
-      <Specimen name="NewMenu">
-        <Show>
-          <NewMenu label={t('words.add')} actions={actions.slice(0, 2)} />
+        <Show title={t('words.add')}>
+          <ActionMenu button="create" label={t('words.add')} actions={actions.slice(0, 2)} />
+        </Show>
+        <Show title={t('words.actions')}>
+          <ActionMenu
+            label={t('words.song')}
+            button={<Button variant="outline">{t('words.actions')}</Button>}
+            actions={actions}
+          />
         </Show>
       </Specimen>
       <Specimen name="SortMenu">
@@ -49,11 +43,14 @@ export function Menus() {
             <SortMenu label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="CountSort">
+        <Live start={FIRST}>
+          {(sort, set) => (
+            <SortMenu look="icon" label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
+          )}
+        </Live>
         <Live start={FIRST} wide>
           {(sort, set) => (
-            <CountSort count={24} label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
+            <SortMenu count={24} label={t('words.sort')} sort={sort} sorts={sorts} onSort={set} />
           )}
         </Live>
       </Specimen>
@@ -75,21 +72,6 @@ export function Menus() {
                 }))}
               />
             </>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="PanelPopover">
-        <Live start={false}>
-          {(open, set) => (
-            <PanelPopover
-              title={t('words.settings')}
-              open={open}
-              onOpenChange={set}
-              className="w-72"
-              trigger={<Button variant="outline">{t('words.settings')}</Button>}
-            >
-              <p className="p-4">{t('words.titleNote')}</p>
-            </PanelPopover>
           )}
         </Live>
       </Specimen>

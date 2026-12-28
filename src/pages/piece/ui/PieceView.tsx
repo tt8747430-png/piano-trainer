@@ -54,12 +54,12 @@ export function PieceView({ piece }: { piece: Piece }) {
         entry={piece}
         tools={
           <>
-            <LearnedButton step={step} bar worded />
+            <LearnedButton step={step} look="bar" />
             {piece.kind === 'study' ? null : (
               <FavouriteButton
                 pressed={favourites.list.includes(piece.id)}
                 onToggle={() => favourites.toggle(piece.id)}
-                round
+                place="bar"
               />
             )}
           </>

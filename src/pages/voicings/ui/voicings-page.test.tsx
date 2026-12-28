@@ -18,7 +18,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@piano/music'
 import { ServicesProvider } from '@/shared/lib/services'
-import { FloatingHost } from '@piano/ui'
+import { ActionBarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { VoicingsPage } from './VoicingsPage'
 
@@ -65,9 +65,9 @@ async function opened() {
               voicings: composeCollections([]),
             }}
           >
-            <FloatingHost screen="voicings">
+            <ActionBarHost>
               <RouterProvider router={router} />
-            </FloatingHost>
+            </ActionBarHost>
           </CollectionsProvider>
         </VoicingsStoreProvider>
       </SettingsStoreProvider>

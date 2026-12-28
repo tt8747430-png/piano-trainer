@@ -4,7 +4,7 @@ import { cn } from '@piano/ui/lib'
 import { comboKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import { RECALL_COMBO } from './recall-combo'
 
-export interface BandRecord {
+export interface PlayerBarRecord {
   readonly on: boolean
   readonly onToggle: () => void
   readonly onRecall: () => void
@@ -13,7 +13,7 @@ export interface BandRecord {
 const ROW =
   'flex min-h-11 w-full items-center text-left text-subhead transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
 
-export function RecordRow({ record }: { record: BandRecord }) {
+export function RecordRow({ record }: { record: PlayerBarRecord }) {
   const { t } = useTranslation('player')
   const mac = useShortcutsPlatform()
   return (
@@ -31,7 +31,9 @@ export function RecordRow({ record }: { record: BandRecord }) {
             record.on ? 'rounded-[2px]' : 'rounded-control',
           )}
         />
-        <span className="flex-1">{t(record.on ? 'band.stopRecording' : 'band.record')}</span>
+        <span className="flex-1">
+          {t(record.on ? 'playerBar.stopRecording' : 'playerBar.record')}
+        </span>
       </button>
       <button
         type="button"
@@ -40,7 +42,7 @@ export function RecordRow({ record }: { record: BandRecord }) {
         className={cn(ROW, 'gap-2 border-t border-border ps-2.5 pe-2 disabled:opacity-50')}
       >
         <History aria-hidden className="size-4 shrink-0" />
-        <span className="flex-1">{t('band.recall')}</span>
+        <span className="flex-1">{t('playerBar.recall')}</span>
         <span className="hidden text-footnote text-muted-foreground pointer-fine:inline">
           {comboKeys(RECALL_COMBO, mac).join(mac ? '' : ' ')}
         </span>

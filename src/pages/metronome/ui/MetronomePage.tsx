@@ -1,6 +1,6 @@
 import { ToolPage } from '@piano/ui'
-import { TempoSteps } from '@piano/ui/music'
-import { FloatingPiece } from '@piano/ui'
+import { TempoStepper } from '@piano/ui/music'
+import { ActionBarButton } from '@piano/ui'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome } from '@/features/playback'
@@ -52,19 +52,18 @@ export function MetronomePage() {
         playing: metronome.playing,
         onToggle: metronome.toggle,
       }}
-      bar={
-        <FloatingPiece
+      before={
+        <ActionBarButton
           label={t('practice:metronome.tap')}
           caption={t('practice:metronome.tapShort')}
+          icon={Hand}
           onClick={metronome.tap}
-        >
-          <Hand aria-hidden />
-        </FloatingPiece>
+        />
       }
       column={760}
       side={<MetronomeSettings metronome={metronome} />}
     >
-      <TempoSteps
+      <TempoStepper
         bpm={metronome.tempoNow}
         mark={tempoWordText(tempoWord(metronome.tempoNow))}
         onStep={metronome.nudge}

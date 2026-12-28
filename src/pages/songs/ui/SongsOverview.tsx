@@ -12,7 +12,7 @@ import { useLibraryPage, usePending } from '../model/use-library-page'
 import { AllSongsShelf } from './AllSongsShelf'
 import { ExploreShelf } from './ExploreShelf'
 import { LibraryDialogs } from './LibraryDialogs'
-import { LibraryEmpty } from './LibraryEmpty'
+import { SongLibraryEmpty } from './SongLibraryEmpty'
 import { LibraryScreen } from './LibraryScreen'
 import { NewActions } from './NewActions'
 import { PlaylistShelf } from './PlaylistShelf'
@@ -73,7 +73,7 @@ function SongsPhone({
     <div className="flex flex-col gap-4 pb-24">
       <ScreenHeader
         title={t('title')}
-        large
+        titleStyle="large"
         tools={<NewActions page={page} playlist={null} onImport={onImport} />}
       />
       {search ? <div className="-mt-2">{search}</div> : null}
@@ -81,7 +81,7 @@ function SongsPhone({
         <SongsFound page={page} query={query} onClear={() => show({ q: '' })} />
       ) : empty ? (
         <div className="flex flex-col gap-7">
-          <LibraryEmpty page={page} place="home" filter={NO_FILTER} onClear={() => undefined} />
+          <SongLibraryEmpty page={page} place="home" filter={NO_FILTER} onClear={() => undefined} />
           <ExploreShelf />
         </div>
       ) : (

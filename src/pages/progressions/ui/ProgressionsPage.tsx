@@ -9,7 +9,7 @@ import { type MenuAction, BackButton } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { NewProgressionSheet } from '@/widgets/document'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
-import { KeepProgressionSheet } from '@/widgets/explorer'
+import { SaveProgressionSheet } from '@/widgets/explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }
@@ -48,7 +48,7 @@ export function ProgressionsPage() {
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
         header={{
-          large: true,
+          titleStyle: 'large',
           title: t('pages.progressions'),
           back: <BackButton />,
           edit,
@@ -79,7 +79,7 @@ export function ProgressionsPage() {
       />
       {editing ? null : creating.sheet}
       {open === 'personal' ? (
-        <KeepProgressionSheet
+        <SaveProgressionSheet
           open
           onOpenChange={(next) => setOpen(next ? 'personal' : 'none')}
           start={NEW_LINE}

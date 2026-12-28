@@ -12,7 +12,7 @@ import {
   type JourneyStep,
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
-import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-score'
+import { PublishDraftButton, useAddLesson, useJourneyDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { slug } from '@/shared/lib'
@@ -21,11 +21,11 @@ import {
   PAINT,
   say,
   sayUndo,
-  AddRow,
-  RowGroups,
+  AddItemRow,
+  ReorderableList,
   type RowOrder,
-  DocText,
-  OpeningState,
+  LocalizedTextArea,
+  StatusMessage,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { rowKey, withOrder } from '../model/journey-order'
@@ -57,7 +57,7 @@ function ChapterHead({
         <span className="px-3 text-sm font-semibold text-muted-foreground">
           {t('edit.journey.chapterN', { n: at + 1 })}
         </span>
-        <DocText
+        <LocalizedTextArea
           size="heading"
           label={t('edit.journey.chapterName')}
           value={chapter.title}
@@ -69,11 +69,12 @@ function ChapterHead({
       </div>
       <ActionMenu
         label={menu}
-        align="end"
-        trigger={<Ellipsis aria-hidden />}
-        render={
-          <Button variant="ghost" size="icon" className="shrink-0" aria-label={menu} title={menu} />
+        button={
+          <Button variant="ghost" size="icon" className="shrink-0" aria-label={menu} title={menu}>
+            <Ellipsis aria-hidden />
+          </Button>
         }
+        align="end"
         actions={[
           {
             key: 'remove',
@@ -143,7 +144,7 @@ function LevelDocument({
   }
   return (
     <div className="flex flex-col gap-2">
-      <DocText
+      <LocalizedTextArea
         size="title"
         label={t('edit.kinds.title')}
         value={journey.title}
@@ -151,14 +152,14 @@ function LevelDocument({
         placeholder={words('edit.doc.journeyTitle')}
         onChange={(title) => change({ ...journey, title })}
       />
-      <DocText
+      <LocalizedTextArea
         label={t('edit.journey.goal')}
         value={journey.goal}
         locale={locale}
         placeholder={words('edit.doc.journeyGoal')}
         onChange={(goal) => change({ ...journey, goal })}
       />
-      <RowGroups
+      <ReorderableList
         groups={journey.chapters.map((chapter, c) => {
           const name = localText(chapter.title, shown) || chapter.id
           return {
@@ -182,7 +183,7 @@ function LevelDocument({
             ),
             rows: chapter.steps.map((step) => rowOf(chapter, step)),
             foot: (
-              <AddRow
+              <AddItemRow
                 label={t('edit.order.addLesson')}
                 title={t('edit.order.newLesson')}
                 createLabel={t('edit.order.createLesson')}
@@ -195,7 +196,7 @@ function LevelDocument({
         onChange={reorder}
       />
       <div className="mt-6 border-t border-border pt-4">
-        <AddRow
+        <AddItemRow
           label={t('edit.order.addChapter')}
           title={t('edit.order.newChapter')}
           createLabel={t('edit.order.createChapter')}
@@ -254,7 +255,7 @@ export function LevelEditor({
     <>
       {bar(
         load.state === 'ready' ? (
-          <PublishWord
+          <PublishDraftButton
             draft={draft}
             unreadable={t('learn:edit.journey.unreadable')}
             onReset={draft.reopen}
@@ -263,7 +264,7 @@ export function LevelEditor({
       )}
       <div className="page-column mt-4 flex min-w-0 flex-col gap-6">
         {load.state !== 'ready' ? (
-          <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
+          <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
         ) : (
           <Fragment key={`${draft.opened}-${locale}`}>
             <LevelDocument

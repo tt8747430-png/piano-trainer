@@ -1,22 +1,13 @@
-import { Piano2DPicture, Piano3DPicture, usePitchName } from '@piano/ui/music'
+import { PianoPicture, usePitchName } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
-import { useState, type ComponentProps, type ReactElement } from 'react'
+import { useState, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '../set-keyboard'
 import { LAPTOP, useMediaQuery, CHORD_LABELS, type ChordLabels, NAMED_KEYS } from '@piano/ui/lib'
 import { type Midi } from '@piano/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
-import {
-  Picker,
-  Group,
-  Choice,
-  PanelPopover,
-  Row,
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from '@piano/ui'
+import { Picker, Group, Choice, Row, Sheet, SheetContent, SheetTrigger } from '@piano/ui'
 
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
 
@@ -77,7 +68,7 @@ export function PianoSheet<R extends string>({
             {
               value: 'hands',
               label: t('pianoSheet.hands'),
-              icon: <Piano3DPicture />,
+              icon: <PianoPicture view="hands" />,
               more: stage ? (
                 <Row
                   as="switch"
@@ -87,7 +78,7 @@ export function PianoSheet<R extends string>({
                 />
               ) : undefined,
             },
-            { value: 'keys', label: t('pianoSheet.keys'), icon: <Piano2DPicture /> },
+            { value: 'keys', label: t('pianoSheet.keys'), icon: <PianoPicture view="keys" /> },
           ]}
           onChange={(next) => onHands(next === 'hands')}
         />
@@ -159,20 +150,13 @@ export function PianoSheet<R extends string>({
   )
   if (laptop && anchored)
     return (
-      <PanelPopover
-        title={t('pianoSheet.title')}
-        open={open}
-        onOpenChange={setOpen}
-        trigger={trigger}
-        side="top"
-        sideOffset={12}
-        className="w-95"
-      >
-        {body}
-      </PanelPopover>
+      <Sheet laptop="popover" width="w-95" side="top" open={open} onOpenChange={setOpen}>
+        <SheetTrigger render={trigger} />
+        <SheetContent title={t('pianoSheet.title')}>{body}</SheetContent>
+      </Sheet>
     )
   return (
-    <Sheet open={open} onOpenChange={setOpen} beside>
+    <Sheet open={open} onOpenChange={setOpen} laptop="side">
       <SheetTrigger render={trigger} />
       <SheetContent title={t('pianoSheet.title')}>{body}</SheetContent>
     </Sheet>
@@ -181,95 +165,76 @@ export function PianoSheet<R extends string>({
 
 export type PianoKeysShown = PianoShown | 'off'
 
-export function PianoKeysPopover({
-  shown,
-  onShown,
-  ...popover
-}: {
-  shown: PianoKeysShown
-  onShown: (shown: PianoKeysShown) => void
-} & Omit<ComponentProps<typeof PanelPopover>, 'title' | 'className' | 'children'>) {
-  const { t } = useTranslation(['player', 'common'])
-  const store = useSettingsStoreApi()
-  const { namedKeys } = useSettings(selectKeyboard)
-  const title = t('common:pianoKeys')
-  return (
-    <PanelPopover title={title} className="w-80" {...popover}>
-      <Group surface="band" label={title}>
-        <Row
-          as="static"
-          title={t('pianoSheet.piano')}
-          control={
-            <>
-              <Picker<PianoKeysShown>
-                look="quiet"
-                align="end"
-                label={t('pianoSheet.piano')}
-                value={shown}
-                options={(['hands', 'keys', 'off'] as const).map((each) => ({
-                  value: each,
-                  label: t(`common:keyboardTools.short.${each}`),
-                }))}
-                onChange={onShown}
-              />
-            </>
-          }
-        />
-        <Row
-          as="static"
-          title={t('pianoSheet.labels')}
-          setting="keyboard.namedKeys"
-          control={
-            <Picker
-              look="quiet"
-              align="end"
-              label={t('pianoSheet.labels')}
-              value={namedKeys}
-              options={NAMED_KEYS.map((each) => ({
-                value: each,
-                label: t(`pianoSheet.named.${each}`),
-              }))}
-              onChange={(each) => setKeyboard(store, { namedKeys: each })}
-            />
-          }
-        />
-      </Group>
-    </PanelPopover>
-  )
-}
+const SHOWN = ['hands', 'keys', 'off'] as const
 
-export function PianoKeysChoices({
+export function PianoKeysSettings({
   shown,
   onShown,
+  surface = 'sheet',
 }: {
   shown: PianoKeysShown
   onShown: (shown: PianoKeysShown) => void
+  surface?: 'sheet' | 'band'
 }) {
   const { t } = useTranslation(['player', 'common'])
   const store = useSettingsStoreApi()
   const { namedKeys } = useSettings(selectKeyboard)
+  const views = SHOWN.map((each) => ({
+    value: each,
+    label: t(`common:keyboardTools.short.${each}`),
+  }))
+  const names = NAMED_KEYS.map((each) => ({ value: each, label: t(`pianoSheet.named.${each}`) }))
+  const setNames = (each: (typeof NAMED_KEYS)[number]) => setKeyboard(store, { namedKeys: each })
+  if (surface === 'sheet')
+    return (
+      <Group label={t('common:pianoKeys')}>
+        <Choice<PianoKeysShown>
+          field="under"
+          label={t('pianoSheet.piano')}
+          value={shown}
+          options={views}
+          onChange={onShown}
+        />
+        <Choice
+          field="under"
+          label={t('pianoSheet.labels')}
+          setting="keyboard.namedKeys"
+          value={namedKeys}
+          options={names}
+          onChange={setNames}
+        />
+      </Group>
+    )
   return (
-    <Group label={t('common:pianoKeys')}>
-      <Choice<PianoKeysShown>
-        field="under"
-        label={t('pianoSheet.piano')}
-        value={shown}
-        options={(['hands', 'keys', 'off'] as const).map((each) => ({
-          value: each,
-          label: t(`common:keyboardTools.short.${each}`),
-        }))}
-        onChange={onShown}
+    <Group surface="band" label={t('common:pianoKeys')}>
+      <Row
+        as="static"
+        title={t('pianoSheet.piano')}
+        control={
+          <Picker<PianoKeysShown>
+            look="quiet"
+            align="end"
+            label={t('pianoSheet.piano')}
+            value={shown}
+            options={views}
+            onChange={onShown}
+          />
+        }
       />
-      <Choice
-        field="under"
-        label={t('pianoSheet.labels')}
+      <Row
+        as="static"
+        title={t('pianoSheet.labels')}
         setting="keyboard.namedKeys"
-        value={namedKeys}
-        options={NAMED_KEYS.map((each) => ({
-          value: each,
-          label: t(`pianoSheet.named.${each}`),
-        }))}
-        onChange={(each) => setKeyboard(store, { namedKeys: each })}
+        control={
+          <Picker
+            look="quiet"
+            align="end"
+            label={t('pianoSheet.labels')}
+            value={namedKeys}
+            options={names}
+            onChange={setNames}
+          />
+        }
       />
     </Group>
   )

@@ -5,7 +5,7 @@ import { useSetSearch } from '@/shared/lib'
 import { numeralText, walkKeys } from '@piano/music'
 import type { ProgressionSearch } from '../model/progression-search'
 import { useProgressionPlayer } from '../model/use-progression-player'
-import { ProgressionSettings, ProgressionSetup } from './ProgressionSetup'
+import { ProgressionPlayerSettings, ProgressionSetup } from './ProgressionSetup'
 import { RunLayout } from './RunLayout'
 
 export function ProgressionPlayerPage() {
@@ -26,7 +26,7 @@ export function ProgressionPlayerPage() {
       keys={choice.walk ? walkKeys(choice.key, choice.walk).length : 1}
       setup={<ProgressionSetup choice={choice} onChange={changeSetup} />}
       settings={
-        <ProgressionSettings
+        <ProgressionPlayerSettings
           choice={choice}
           fit={fit}
           swing={search.swing}

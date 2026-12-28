@@ -1,12 +1,11 @@
-import { GearButton } from '@piano/ui'
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { BackButton, ScreenHeader, SettingsButton } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
-import { PianoButton } from '@/widgets/collection'
-import { StepPanel } from '@/widgets/document'
+import { KeyboardSettingsButton } from '@/widgets/collection'
+import { LearningStepHeader } from '@/widgets/document'
 
 export function ScalesPage() {
   const { t } = useTranslation('practice')
@@ -20,16 +19,16 @@ export function ScalesPage() {
         back={<BackButton />}
         settings={
           <>
-            <GearButton
-              title={t('scales.settings')}
+            <SettingsButton
+              label={t('scales.settings')}
               open={settingsOpen}
-              onToggle={() => setSettingsOpen(!settingsOpen)}
+              onClick={() => setSettingsOpen(!settingsOpen)}
             />
-            <PianoButton />
+            <KeyboardSettingsButton />
           </>
         }
       />
-      {step ? <StepPanel step={step} /> : null}
+      {step ? <LearningStepHeader step={step} /> : null}
       <ScaleExplorer
         scale={scale}
         onChange={onChange}

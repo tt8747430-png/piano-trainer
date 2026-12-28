@@ -1,10 +1,10 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check, FileUp, MoreHorizontal, Plus } from 'lucide-react'
+import { Check, FileUp, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { ActionMenu, Group, NewSheet, Row } from '@piano/ui'
+import { ActionMenu, Group, Row, NameDialog } from '@piano/ui'
 
 export interface VersionRow {
   readonly id: string
@@ -92,16 +92,9 @@ export function VersionsPanel({
                 ) : null}
               </Radio.Root>
               <ActionMenu
-                label={row.name}
-                align="end"
-                trigger={<MoreHorizontal aria-hidden className="size-5" />}
-                render={
-                  <button
-                    type="button"
-                    aria-label={t('versions.more', { name: row.name })}
-                    className="me-1 grid size-11 flex-none cursor-pointer place-items-center rounded-control text-muted-foreground hover:bg-muted"
-                  />
-                }
+                on="row"
+                className="me-1"
+                label={t('versions.more', { name: row.name })}
                 actions={[
                   {
                     key: 'rename',
@@ -163,7 +156,7 @@ export function VersionsPanel({
           />
         </Group>
       ) : null}
-      <NewSheet
+      <NameDialog
         open={renaming !== null}
         onOpenChange={(next) => (next ? null : setRenaming(null))}
         title={t('versions.renameTitle')}
@@ -171,8 +164,8 @@ export function VersionsPanel({
         name={renaming?.name ?? ''}
         maxLength={maxName}
         onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
-        createLabel={t('versions.save')}
-        onCreate={() => {
+        submitLabel={t('versions.save')}
+        onSubmit={() => {
           if (renaming && onRename(renaming.id, renaming.name)) setRenaming(null)
         }}
       />

@@ -29,9 +29,7 @@ export function DegreeSlots({
             )}
           >
             <span className="text-xs text-muted-foreground">{ROMAN_NUMERALS[i]}</span>
-            <span className="font-display text-lg font-semibold">
-              {shown ? spell(tone.note) : ' '}
-            </span>
+            <span className="text-lg font-semibold">{shown ? spell(tone.note) : ' '}</span>
             {wrong ? <span className="sr-only">{t('common:keyState.wrong')}</span> : null}
           </li>
         )

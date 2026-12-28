@@ -87,7 +87,7 @@ function ChoosePlaylistSheet({
   const { playlists } = useLibraryLayout()
   const nameOf = usePlaylistName()
   return (
-    <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
       <SheetContent title={t('groups.choosePlaylist')}>
         {playlists.length === 0 ? (
           <p className="text-pretty text-muted-foreground">{t('groups.noPlaylists')}</p>

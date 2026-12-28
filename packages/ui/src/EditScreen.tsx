@@ -14,7 +14,7 @@ export function EditScreen({
 }) {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-8">
-      <ScreenHeader title={heading} back={back} titleOnPage edit={edit} />
+      <ScreenHeader title={heading} back={back} titleStyle="on-page" edit={edit} />
       {children}
     </div>
   )

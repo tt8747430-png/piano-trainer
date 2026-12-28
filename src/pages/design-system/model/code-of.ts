@@ -120,7 +120,7 @@ const FLIPS: Readonly<Record<string, readonly string[]>> = {
 
 const MUSIC_ENTRY = '@piano/ui/music'
 const STATE_TYPES: Readonly<Record<string, string>> = {
-  TempoField: 'TempoValue',
+  TempoForm: 'TempoValue',
   TimeSignatureTiles: 'TimeSignatureValue',
   TimeSignatureWheels: 'TimeSignatureValue',
 }
@@ -182,9 +182,7 @@ function printer() {
     const type = prop === 'value' ? STATE_TYPES[component] : undefined
     if (type) imports.get(MUSIC_ENTRY)?.add(`type ${type}`)
     const start = `const [${name}, ${set}] = useState${type ? `<${type}>` : ''}(`
-    states.push(
-      `${start}${component === 'PitchPicker' ? `${used(pitchClass)}(${String(value)})` : valueOf(value, WIDTH, start.length + 1)})`,
-    )
+    states.push(`${start}${valueOf(value, WIDTH, start.length + 1)})`)
     return { name, set }
   }
 

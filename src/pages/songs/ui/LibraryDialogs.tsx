@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isSongCollectionId, useRepertoire } from '@/entities/piece'
-import { DeletePlaylistAsk, PlaylistSheet, MoveSheet } from '@/features/manage-items'
+import { DeletePlaylistDialog, NewPlaylistSheet, MoveSheet } from '@/features/manage-items'
 import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/files'
 import type { LibraryPage } from '../model/use-library-page'
 import { AddSongsSheet } from './AddSongsSheet'
@@ -49,7 +49,7 @@ export function LibraryDialogs({
           if (page.select.on) page.select.exit()
         }}
       />
-      <PlaylistSheet
+      <NewPlaylistSheet
         target={pending?.kind === 'playlist' ? pending.target : null}
         onOpenChange={shut}
         onMade={(id) =>
@@ -57,7 +57,7 @@ export function LibraryDialogs({
         }
       />
       <AddSongsSheet to={pending?.kind === 'add-songs' ? pending.to : null} onClose={page.close} />
-      <DeletePlaylistAsk
+      <DeletePlaylistDialog
         playlist={pending?.kind === 'delete-playlist' ? pending.playlist : null}
         onOpenChange={shut}
         onDeleted={() => {

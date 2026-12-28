@@ -1,4 +1,4 @@
-import { RootGrid } from '@piano/ui/music'
+import { RootChoice } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -27,7 +27,7 @@ import {
   type Midi,
   type PitchClass,
 } from '@piano/music'
-import { confirm, Labelled, NewSheet, say } from '@piano/ui'
+import { confirm, say, NameDialog, LabelledControl } from '@piano/ui'
 import { NoteTiles } from './NoteTiles'
 
 interface Draft {
@@ -93,7 +93,7 @@ export function VoicingSheet({
     })
   }
   return (
-    <NewSheet
+    <NameDialog
       open={open}
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -103,9 +103,9 @@ export function VoicingSheet({
       name={name}
       onName={(name) => change({ name })}
       maxLength={60}
-      createLabel={t('voicings.capture.save')}
+      submitLabel={t('voicings.capture.save')}
       ready={canKeep(keys)}
-      onCreate={create}
+      onSubmit={create}
       lead={
         <>
           <div className="-mx-4 lg:-mx-5">
@@ -121,14 +121,14 @@ export function VoicingSheet({
         </>
       }
     >
-      <Labelled label={t('voicings.capture.root')}>
-        <RootGrid
+      <LabelledControl label={t('voicings.capture.root')}>
+        <RootChoice
           chord
           label={t('voicings.capture.root')}
           value={shapeRoot(shape)}
           onChange={(next) => change({ root: pitchClassOf(next) })}
         />
-      </Labelled>
-    </NewSheet>
+      </LabelledControl>
+    </NameDialog>
   )
 }

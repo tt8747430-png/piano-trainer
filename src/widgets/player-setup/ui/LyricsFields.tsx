@@ -1,8 +1,7 @@
-import { SwitchRow, PanelGroup } from '@piano/ui'
+import { Group, Choice, Row } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, TEXT_SIZES, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { Group, Choice } from '@piano/ui'
 
 export function LyricsFields() {
   const { t } = useTranslation('player')
@@ -19,18 +18,20 @@ export function LyricsFields() {
           onChange={(chosen) => setScoreView(store, { textSize: chosen })}
         />
       </Group>
-      <PanelGroup>
-        <SwitchRow
-          label={t('views.chordDiagrams')}
-          on={pinned}
-          onChange={(on) => setScoreView(store, { pinned: on })}
+      <Group surface="panel">
+        <Row
+          as="switch"
+          title={t('views.chordDiagrams')}
+          checked={pinned}
+          onCheckedChange={(on) => setScoreView(store, { pinned: on })}
         />
-        <SwitchRow
-          label={t('views.beatStrip')}
-          on={lyricsStrip}
-          onChange={(on) => setScoreView(store, { lyricsStrip: on })}
+        <Row
+          as="switch"
+          title={t('views.beatStrip')}
+          checked={lyricsStrip}
+          onCheckedChange={(on) => setScoreView(store, { lyricsStrip: on })}
         />
-      </PanelGroup>
+      </Group>
     </>
   )
 }

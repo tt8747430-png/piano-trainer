@@ -18,7 +18,7 @@ export function PieceChords({
   const chords = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
   if (chords.length === 0) return null
   return (
-    <Group level="section" surface="bare" title={t('chordSummary')}>
+    <Group level="section" surface="bare" title={t('songChordList')}>
       <SongChords chords={chords} />
       {children}
     </Group>

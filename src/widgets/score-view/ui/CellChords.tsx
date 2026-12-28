@@ -1,4 +1,4 @@
-import { RaisedSymbol } from '@piano/ui/music'
+import { ChordSymbol } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { printedSymbol } from '@piano/music'
 import { INSET, LATER, LEAST, namesWidth } from './beat-columns'
@@ -9,7 +9,7 @@ const FACE: Record<ChordFace, { most: string; look: string }> = {
     most: 'var(--chord-most)',
     look: 'font-medium [--chord-most:1.1875rem] sm:[--chord-most:1.75rem]',
   },
-  chart: { most: '1.375rem', look: 'font-display font-bold' },
+  chart: { most: '1.375rem', look: 'font-score font-bold' },
 }
 
 export function CellChords({
@@ -39,7 +39,7 @@ export function CellChords({
       {printed.map((symbol, i) => {
         return (
           <span key={i} style={i > 0 ? { fontSize: `${LATER}em` } : undefined}>
-            <RaisedSymbol symbol={symbol} />
+            <ChordSymbol symbol={symbol} />
           </span>
         )
       })}

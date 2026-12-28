@@ -11,7 +11,7 @@ import {
   type Key,
   type Numeral,
 } from '@piano/music'
-import { TypedField } from '../TypedField'
+import { TextField } from '../TextField'
 import { Button } from '../primitives/button'
 
 const written = (numerals: readonly Numeral[]): string => numerals.map(numeralText).join(' ')
@@ -41,10 +41,15 @@ export function ProgressionField({
       : writtenKey({ tonic: musicKey.tonic, minor })
   return (
     <div className="flex flex-col gap-2">
-      <TypedField
+      <TextField
+        holds="symbols"
         label={t('progressions.field')}
         value={text}
-        error={readProgression(text, from) === null ? t('progressions.unread') : null}
+        error={
+          text.trim() !== '' && readProgression(text, from) === null
+            ? t('progressions.unread')
+            : undefined
+        }
         onChange={(next) => {
           const read = readProgression(next, from)
           const param = read ? numeralsParam(read.numerals) : progression

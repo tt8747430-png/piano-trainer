@@ -20,12 +20,11 @@ export function PieceHeader({
   return (
     <ScreenHeader
       title={entryTitles(entry, locale).primary}
-      large
       back={<BackButton />}
       tools={tools}
       settings={settings}
       edit={edit}
-      titleOnPage={titleOnPage}
+      titleStyle={titleOnPage ? 'on-page' : 'large'}
     />
   )
 }

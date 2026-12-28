@@ -217,7 +217,7 @@ export function TappableStaff({
                         className={cn(
                           "absolute z-20 flex items-start rounded-control px-1 choice pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px/var(--fit,1))] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
                           bar.symbol
-                            ? 'font-display text-sm font-semibold text-foreground'
+                            ? 'font-score text-sm font-semibold text-foreground'
                             : 'text-xs font-semibold text-muted-foreground tabular-nums',
                         )}
                         style={{

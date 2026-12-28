@@ -30,7 +30,7 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
 import { elementIn } from '@piano/ui/lib'
-import { FloatingHost } from '@piano/ui'
+import { ActionBarHost } from '@piano/ui'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
@@ -97,9 +97,9 @@ const opened = async () => {
                     }}
                   >
                     <SettingsStoreProvider store={createSettingsStore()}>
-                      <FloatingHost screen="songs">
+                      <ActionBarHost>
                         <RouterProvider router={router} />
-                      </FloatingHost>
+                      </ActionBarHost>
                     </SettingsStoreProvider>
                   </CollectionsProvider>
                 </LibraryStoreProvider>

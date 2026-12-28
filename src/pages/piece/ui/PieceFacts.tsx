@@ -24,7 +24,7 @@ export function PieceFacts({ entry }: { entry: Entry }) {
       {secondary ? <p>{secondary}</p> : null}
       <dl className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <dt className="sr-only">{t('music:key.label')}</dt>
-        <dd className="relative font-display font-semibold text-foreground tabular-nums">
+        <dd className="relative font-semibold text-foreground tabular-nums">
           <ScaleLink entry={entry}>{keyShown(pieceKey(entry), locale)}</ScaleLink>
         </dd>
         <dd aria-hidden>·</dd>

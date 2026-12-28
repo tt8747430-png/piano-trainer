@@ -1,19 +1,17 @@
-import { note, pitchClass, type Key, type SpelledNote } from '@piano/music'
+import { note, type Key, type SpelledNote } from '@piano/music'
 import { Group } from '@piano/ui'
 import {
   ClefSign,
   KeyPicker,
   KeysChecklist,
   KeySignaturePicker,
-  MarkStepper,
   NotePicker,
   PickerActions,
   PickerCell,
   PickerGrid,
-  PitchPicker,
-  RootGrid,
+  RootChoice,
   SignPicker,
-  TempoField,
+  TempoForm,
   TimeSignatureTiles,
   TimeSignatureWheels,
   UnitNote,
@@ -57,15 +55,28 @@ export function Pickers() {
         <Live start={ROOT}>
           {(value, set) => <NotePicker label={t('words.root')} value={value} onChange={set} />}
         </Live>
+        <Show title={t('shows.usualNames')}>
+          <NotePicker
+            label={t('words.root')}
+            value={ROOT}
+            spellings="usual"
+            look="bare"
+            onChange={nothing}
+          />
+        </Show>
+        <Show title={t('shows.inTitle')}>
+          <NotePicker
+            label={t('words.root')}
+            value={ROOT}
+            naming="chord"
+            look="title"
+            onChange={nothing}
+          />
+        </Show>
       </Specimen>
-      <Specimen name="RootGrid">
+      <Specimen name="RootChoice">
         <Live start={ROOT} wide>
-          {(value, set) => <RootGrid label={t('words.root')} value={value} onChange={set} />}
-        </Live>
-      </Specimen>
-      <Specimen name="PitchPicker">
-        <Live start={pitchClass(0)}>
-          {(value, set) => <PitchPicker label={t('words.root')} value={value} onChange={set} />}
+          {(value, set) => <RootChoice label={t('words.root')} value={value} onChange={set} />}
         </Live>
       </Specimen>
       <Specimen name="TimeSignatureTiles">
@@ -84,10 +95,10 @@ export function Pickers() {
           {(value, set) => <TimeSignatureWheels value={value} onChange={set} />}
         </Live>
       </Specimen>
-      <Specimen name="TempoField">
+      <Specimen name="TempoForm">
         <Live start={TEMPO} wide>
           {(value, set) => (
-            <TempoField
+            <TempoForm
               value={value}
               units={UNITS}
               low={20}
@@ -95,13 +106,6 @@ export function Pickers() {
               onChange={set}
               onHear={nothing}
             />
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="MarkStepper">
-        <Live start={96}>
-          {(mark, set) => (
-            <MarkStepper mark={mark} low={20} high={300} label={t('words.tempo')} onChange={set} />
           )}
         </Live>
       </Specimen>

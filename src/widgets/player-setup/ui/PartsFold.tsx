@@ -1,4 +1,4 @@
-import { PanelGroup } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { SoloIcon } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { Eye, EyeOff, Piano } from 'lucide-react'
@@ -14,7 +14,6 @@ import {
   type ScoreTrack,
 } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
-import { Group, Row } from '@piano/ui'
 import { PartGlyph, PartToggle } from './PartControls'
 
 export function PartsFold({
@@ -42,7 +41,7 @@ export function PartsFold({
   const first = parts[0]?.id
   return (
     <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
-      <PanelGroup label={t('parts.title')}>
+      <Group surface="panel" label={t('parts.title')}>
         {head}
         <Row
           as="switch"
@@ -50,7 +49,7 @@ export function PartsFold({
           checked={inSight === parts.length}
           onCheckedChange={(on) => showOnly((id) => on || id === first)}
         />
-      </PanelGroup>
+      </Group>
       <div className="flex flex-col gap-2">
         {parts.map((part) => {
           const on = shown(part.id)

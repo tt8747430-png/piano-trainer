@@ -1,4 +1,4 @@
-import { RaisedSymbol } from '@piano/ui/music'
+import { ChordSymbol } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { cn, useMediaQuery } from '@piano/ui/lib'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@piano/ui/primitives/tooltip'
@@ -27,7 +27,7 @@ export function ChordChip({
         sounding ? 'bg-foreground text-background' : 'bg-muted hover:bg-hairline',
       )}
     >
-      <RaisedSymbol symbol={symbol} />
+      <ChordSymbol symbol={symbol} />
     </button>
   )
   if (!hovers) return chip

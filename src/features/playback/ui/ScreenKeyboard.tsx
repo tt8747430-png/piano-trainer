@@ -9,7 +9,7 @@ import {
   type Midi,
 } from '@piano/music'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { Docked } from '@piano/ui'
+import { ScreenFooter } from '@piano/ui'
 import { useFoldKeys, type KeysScreen } from '../model/use-fold-keys'
 import { LiveKeyboard } from './LiveKeyboard'
 
@@ -81,12 +81,12 @@ export function ScreenKeyboard({
   )
   if (place === 'dock')
     return (
-      <Docked bleed className="vt-keys">
+      <ScreenFooter bleed className="vt-keys">
         {body}
-      </Docked>
+      </ScreenFooter>
     )
   return (
-    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-floating', className)}>
+    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-action-bar', className)}>
       {body}
     </div>
   )

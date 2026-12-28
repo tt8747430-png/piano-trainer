@@ -1,4 +1,4 @@
-import { StaffAndPlay } from '@piano/ui/music'
+import { PlayableExample } from '@piano/ui/music'
 import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
@@ -13,16 +13,16 @@ import {
 } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
 import {
-  ExampleKeys,
+  ExampleKeyboard,
   intervalExample,
   IntervalCard,
   NotesExample,
-  ChordRow,
-  RowRoles,
+  PlayableProgression,
+  ProgressionFunctions,
   symbolsRow,
   progressionRow,
-  RowStaff,
-  RowPlay,
+  ProgressionStaff,
+  ProgressionPlayButton,
   ScaleExample,
   VoicingsExample,
   voicingShown,
@@ -60,14 +60,14 @@ function OwnKeys({
   return (
     <div className="flex flex-col gap-3">
       {children(setShown)}
-      <ExampleKeys shown={shown} within={within} />
+      <ExampleKeyboard shown={shown} within={within} />
     </div>
   )
 }
 
 function LinkCard({ title, target }: { title: string; target: LessonLink }) {
   return (
-    <ul className="[&_a]:min-h-15 [&_a]:px-0 [&_[data-slot=row-tile]_svg]:size-5">
+    <ul className="[&_a]:min-h-15 [&_a]:px-0 [&_[data-slot=icon-tile]_svg]:size-5">
       <li>
         <LessonLinkRow title={title} target={target} />
       </li>
@@ -182,9 +182,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'note':
       return block.rule ? (
         <div className="flex flex-col gap-1 card p-4">
-          <p className="font-display text-xl font-semibold text-balance">
-            {localText(block.rule, locale)}
-          </p>
+          <p className="text-xl font-semibold text-balance">{localText(block.rule, locale)}</p>
           <p className="text-base text-muted-foreground">
             <LessonText text={block.text} />
           </p>
@@ -203,11 +201,11 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return <VariantsBlock variants={block.variants} />
     case 'chords':
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
-        <ChordRow chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
-          <StaffAndPlay play={<RowPlay variant="outline" />}>
-            <RowStaff />
-          </StaffAndPlay>
-        </ChordRow>
+        <PlayableProgression chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
+          <PlayableExample play={<ProgressionPlayButton variant="outline" />}>
+            <ProgressionStaff />
+          </PlayableExample>
+        </PlayableProgression>
       ) : (
         <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
       )
@@ -271,11 +269,15 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       const { numerals, key, size } = readProgression(block)
       const motion = block.show === 'motion'
       return (
-        <ChordRow chords={progressionRow(numerals, key, size)} musicKey={key} onShow={SOUNDS_ONLY}>
-          <RowStaff />
-          <RowRoles />
+        <PlayableProgression
+          chords={progressionRow(numerals, key, size)}
+          musicKey={key}
+          onShow={SOUNDS_ONLY}
+        >
+          <ProgressionStaff />
+          <ProgressionFunctions />
           <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>
-            <RowPlay
+            <ProgressionPlayButton
               variant="outline"
               {...(motion ? { label: t('music:harmony.playChain') } : {})}
             />
@@ -297,7 +299,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
               <ArrowUpRight aria-hidden data-icon="inline-end" />
             </ButtonLink>
           </div>
-        </ChordRow>
+        </PlayableProgression>
       )
     }
     case 'link':

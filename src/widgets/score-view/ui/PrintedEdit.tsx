@@ -26,8 +26,7 @@ function SignsMenu({ signs, trigger }: { signs: readonly PrintedSign[]; trigger:
   return (
     <ActionMenu
       label={signs.map(nameOf).join(' · ')}
-      trigger={null}
-      render={trigger}
+      button={trigger}
       actions={signs.map((sign) => ({
         key: sign.kind,
         label: nameOf(sign),

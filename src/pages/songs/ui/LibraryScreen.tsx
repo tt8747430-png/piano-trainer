@@ -1,9 +1,8 @@
-import { PLACE_COLUMN } from '@piano/ui'
+import { Group, Row, SortMenu } from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CountSort, Group, Row } from '@piano/ui'
 import {
   playlistArchive,
   LIBRARY_SORTS,
@@ -22,11 +21,11 @@ import type { PlaylistSearch, SongsFilter } from '../model/songs-filter'
 import { useLibraryPage, type usePending } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { LibraryDialogs } from './LibraryDialogs'
-import { LibraryEmpty } from './LibraryEmpty'
+import { SongLibraryEmpty } from './SongLibraryEmpty'
 import { LibraryHeader } from './LibraryHeader'
-import { LibrarySearch } from './LibrarySearch'
+import { SongLibrarySearch } from './SongLibrarySearch'
 import { LibrarySelect } from './LibrarySelect'
-import { LibraryTable } from './LibraryTable'
+import { SongLibraryTable } from './SongLibraryTable'
 import { NewActions } from './NewActions'
 import { PlaylistShelf } from './PlaylistShelf'
 import { SelectAll } from './SelectAll'
@@ -95,7 +94,7 @@ export function LibraryScreen({
       : t('all.title')
   const searchAt = (at: 'row' | 'bar' | 'under') =>
     empty && !view.filtering ? null : (
-      <LibrarySearch
+      <SongLibrarySearch
         at={at}
         filter={filter}
         page={page}
@@ -104,7 +103,7 @@ export function LibraryScreen({
       />
     )
   const count = empty ? null : (
-    <CountSort
+    <SortMenu
       count={
         page.select.on ? (
           <SelectAll select={page.select} />
@@ -127,10 +126,7 @@ export function LibraryScreen({
     />
   )
   return (
-    <div
-      className={cn('flex flex-col gap-3 pb-4', laptop && cn('gap-4', PLACE_COLUMN))}
-      {...drop.dropProps}
-    >
+    <div className={cn('flex flex-col gap-3 pb-4', laptop && 'gap-4')} {...drop.dropProps}>
       <LibraryHeader
         page={page}
         playlist={playlist}
@@ -167,7 +163,7 @@ export function LibraryScreen({
         </>
       )}
       {empty ? (
-        <LibraryEmpty
+        <SongLibraryEmpty
           page={page}
           place={playlist ? playlist.id : all === 'favourites' ? 'favourites' : 'home'}
           filter={filter}
@@ -180,10 +176,10 @@ export function LibraryScreen({
           ) : null}
           {all === 'all' && !view.filtering && !page.select.on ? (
             <Group level="section" surface="bare" title={t('all.title')}>
-              <LibraryTable page={page} noPlaylists />
+              <SongLibraryTable page={page} noPlaylists />
             </Group>
           ) : (
-            <LibraryTable page={page} playlist={playlist} noPlaylists={all !== false} />
+            <SongLibraryTable page={page} playlist={playlist} noPlaylists={all !== false} />
           )}
         </div>
       ) : page.select.on ? (

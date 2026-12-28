@@ -45,13 +45,12 @@ export function KeyWheel({
       if (at === ring) return 'fill-primary'
       return at === 'major' ? 'fill-key-related' : 'fill-key-relative'
     }
-    if (placesApart(count, chosen) === 1)
-      return at === 'major' ? 'fill-key-related' : 'fill-key-related'
+    if (placesApart(count, chosen) === 1) return 'fill-key-related'
     return at === 'major' ? 'fill-card' : 'fill-background'
   }
   const ink = (count: number, at: CircleRing) => {
-    if (count === chosen && (at === ring || at === 'minor')) return 'text-primary-foreground'
-    return at === 'major' ? 'text-foreground' : 'text-muted-foreground'
+    if (count === chosen && at === ring) return 'text-primary-foreground'
+    return at === 'major' || count === chosen ? 'text-foreground' : 'text-muted-foreground'
   }
   return (
     <div className="@container relative mx-auto aspect-square w-full max-w-[min(40rem,calc(100dvh-12rem))] landscape-phone:max-w-[calc(100dvh-7rem)]">

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { DraftListing } from '@/shared/api/content-editing'
 import { isLocalText, localText } from '@/shared/i18n'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { Group, OpensMark } from '@piano/ui'
+import { Group, OpensPageChevron } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
@@ -93,7 +93,7 @@ export function DraftsTab() {
                           )}
                         </span>
                       </span>
-                      <OpensMark />
+                      <OpensPageChevron />
                     </>
                   ),
                 })}

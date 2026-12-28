@@ -1,4 +1,4 @@
-import { SheetSection } from '@piano/ui'
+import { Choice, Sheet, SheetContent, Group } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   ARRANGER_NUMBERS,
@@ -8,7 +8,6 @@ import {
   type Main,
   type SectionMarks,
 } from '@piano/music/arrangement'
-import { Choice, Sheet, SheetContent } from '@piano/ui'
 import { ROMAN } from './marks-line'
 
 type Pick<V extends string> = V | 'none'
@@ -49,23 +48,23 @@ export function ArrangerSheet({
     return ARRANGER_NUMBERS.find((each) => each === n) ?? null
   }
   return (
-    <Sheet at={{ width: 'w-115', tall: 460 }} open={open} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" width="w-115" height={460} open={open} onOpenChange={onOpenChange}>
       <SheetContent aside="end" title={t('chordPlayer.arranger.title', { name })}>
         <div className="flex flex-col gap-6">
           {first ? (
-            <SheetSection title={t('chordPlayer.arranger.introLabel')}>
+            <Group surface="bare" tag="h3" title={t('chordPlayer.arranger.introLabel')}>
               <Choice
                 label={t('chordPlayer.arranger.introLabel')}
                 value={numbered(marks.intro)}
                 options={numberedOptions('intro')}
                 onChange={(value) => onChange({ ...marks, intro: readNumber(value) })}
               />
-            </SheetSection>
+            </Group>
           ) : null}
           {Array.from({ length: repeats }, (_, pass) => {
             const title = t('chordPlayer.arranger.pass', { count: pass + 1, ordinal: true })
             return (
-              <SheetSection key={pass} title={title}>
+              <Group surface="bare" tag="h3" key={pass} title={title}>
                 <Choice
                   label={title}
                   value={orNone<Main>(marks.mains[pass] ?? null)}
@@ -79,10 +78,10 @@ export function ArrangerSheet({
                     })
                   }
                 />
-              </SheetSection>
+              </Group>
             )
           })}
-          <SheetSection title={t('chordPlayer.arranger.intoLabel')}>
+          <Group surface="bare" tag="h3" title={t('chordPlayer.arranger.intoLabel')}>
             <Choice
               label={t('chordPlayer.arranger.intoLabel')}
               value={orNone<Into>(marks.into)}
@@ -93,16 +92,16 @@ export function ArrangerSheet({
               ]}
               onChange={(value) => onChange({ ...marks, into: fromNone<Into>(value) })}
             />
-          </SheetSection>
+          </Group>
           {last ? (
-            <SheetSection title={t('chordPlayer.arranger.endingLabel')}>
+            <Group surface="bare" tag="h3" title={t('chordPlayer.arranger.endingLabel')}>
               <Choice
                 label={t('chordPlayer.arranger.endingLabel')}
                 value={numbered(marks.ending)}
                 options={numberedOptions('ending')}
                 onChange={(value) => onChange({ ...marks, ending: readNumber(value) })}
               />
-            </SheetSection>
+            </Group>
           ) : null}
         </div>
       </SheetContent>

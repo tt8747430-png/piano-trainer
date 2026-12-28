@@ -1,8 +1,8 @@
 import { useLocale } from '@piano/ui/lib'
-import { SettingsWindow } from '@piano/ui'
+import { AdaptiveDialog } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
-import { PublishScreen } from '@/features/share'
+import { PublicLibraryForm } from '@/features/share'
 import { localText } from '@/shared/i18n'
 import type { SettingsWindowOpen } from '@/shared/lib'
 import { usePatternPublish } from '../model/use-pattern-publish'
@@ -16,9 +16,14 @@ export function PatternPublishWindow({
   const locale = useLocale()
   const { item, publishing } = usePatternPublish(pattern, localText(pattern.name, locale))
   return (
-    <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('editor:publishPage.title')}>
+    <AdaptiveDialog
+      size="tall"
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('editor:publishPage.title')}
+    >
       {item ? (
-        <PublishScreen
+        <PublicLibraryForm
           item={{
             id: item.sourceId,
             kind: item.kind,
@@ -29,6 +34,6 @@ export function PatternPublishWindow({
           publishing={publishing}
         />
       ) : null}
-    </SettingsWindow>
+    </AdaptiveDialog>
   )
 }

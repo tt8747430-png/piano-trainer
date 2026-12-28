@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { TRACK_NAME_MAX } from '@/entities/piece'
 import { ShareChordSheet } from '@/features/share'
-import { NewSheet } from '@piano/ui'
+import { NameDialog } from '@piano/ui'
 import { ChordPlayer, type ChordSheetMusic, type ChordSheetPrint } from '@/widgets/player'
-import { SheetMusic, SongPrint, type SheetViewChoice } from '@/widgets/score-view'
+import { PlayableScore, SongPrint, type SheetViewChoice } from '@/widgets/score-view'
 import { useChordPlayerPage } from '../model/use-chord-player-page'
 
 const LINES: SheetViewChoice = {
@@ -16,7 +16,7 @@ const LINES: SheetViewChoice = {
 const NO_LOOP = () => undefined
 
 const sheetMusic = (shown: ChordSheetMusic) => (
-  <SheetMusic
+  <PlayableScore
     view={LINES}
     title=""
     loop={null}
@@ -59,7 +59,7 @@ export function ChordPlayerPage() {
       {page.saved ? (
         <ShareChordSheet open={page.sharing} onOpenChange={page.setSharing} sheet={page.saved} />
       ) : null}
-      <NewSheet
+      <NameDialog
         open={page.saving !== null}
         onOpenChange={(open) => (open ? page.startSaving() : page.closeSaving())}
         title={t('chordPlayer.save.title')}
@@ -67,10 +67,10 @@ export function ChordPlayerPage() {
         name={page.saving ?? ''}
         maxLength={TRACK_NAME_MAX}
         onName={page.setSaving}
-        createLabel={t(
+        submitLabel={t(
           page.shareAfterSave ? 'chordPlayer.save.andShare' : 'chordPlayer.save.create',
         )}
-        onCreate={() => page.saveAs(page.saving ?? '')}
+        onSubmit={() => page.saveAs(page.saving ?? '')}
       />
     </>
   )

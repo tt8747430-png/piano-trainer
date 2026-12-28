@@ -35,7 +35,7 @@ import { PublicLibraryProvider } from '@/shared/lib/public-library'
 import { type Services, ServicesProvider } from '@/shared/lib/services'
 import type { SyncRunner } from '@/shared/lib/sync'
 import { ShortcutsProvider } from '@piano/ui/lib'
-import { Confirmer, Toaster } from '@piano/ui'
+import { ConfirmHost, Toaster } from '@piano/ui'
 import { AudioRoom } from './providers/AudioRoom'
 import { AudioUnlock } from './providers/AudioUnlock'
 import { ErrorListener } from './providers/ErrorListener'
@@ -132,7 +132,7 @@ export function App({
                                                                       router={router}
                                                                     />
                                                                     <Toaster />
-                                                                    <Confirmer />
+                                                                    <ConfirmHost />
                                                                     <SpeedInsights />
                                                                   </ShortcutsProvider>
                                                                 </NoteNames>

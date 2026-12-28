@@ -26,7 +26,7 @@ export function InCoursesRow({ lessonId }: { lessonId: string }) {
         opens
         onClick={() => setOpen(true)}
       />
-      <Sheet at={{}} open={open} onOpenChange={setOpen}>
+      <Sheet laptop="popover" open={open} onOpenChange={setOpen}>
         <SheetContent title={t('personal.inCourses')}>
           <ul className="flex flex-col rows-hairline overflow-hidden card">
             {courses.map((course) => (

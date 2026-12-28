@@ -23,7 +23,7 @@ export function RoutePending() {
   return (
     <div
       data-slot="route-pending"
-      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-floating lg:[&:not(main_*)]:pl-sidebar"
+      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-action-bar lg:[&:not(main_*)]:pl-sidebar"
     >
       <div
         aria-hidden
@@ -74,7 +74,7 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
   const { t } = useTranslation('common')
   return (
     <div
-      data-band
+      data-player-bar
       data-slot="route-pending"
       role="status"
       aria-label={t('loading')}

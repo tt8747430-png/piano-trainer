@@ -1,6 +1,6 @@
 export { usePublish, type PublishItem } from './model/use-publish'
 
-export { PublishScreen } from './ui/PublishScreen'
+export { PublicLibraryForm } from './ui/PublicLibraryForm'
 
 export { songToShare } from './model/played-as'
 export { readSongLink, songLinkData } from './model/song-link'

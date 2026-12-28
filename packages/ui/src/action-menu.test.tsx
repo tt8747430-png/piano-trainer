@@ -1,0 +1,99 @@
+import { useState } from 'react'
+import { expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { Archive, Pencil } from 'lucide-react'
+import { allLocalesReady } from '@/shared/i18n'
+import '@/styles/index.css'
+import { ConfirmDialog } from './ConfirmDialog'
+import { ActionMenu } from './ActionMenu'
+
+await allLocalesReady()
+
+function Songs() {
+  const [songs, setSongs] = useState(['Minuet', 'Waltz', 'Gavotte'])
+  return (
+    <main>
+      <h1 tabIndex={-1}>Songs</h1>
+      <ul>
+        {songs.map((song) => (
+          <li key={song}>
+            {song}
+            <ActionMenu
+              on="row"
+              label={`More for ${song}`}
+              actions={[
+                { key: 'rename', label: 'Rename', icon: Pencil, onSelect: () => undefined },
+                {
+                  key: 'archive',
+                  label: 'Archive',
+                  icon: Archive,
+                  onSelect: () => setSongs((all) => all.filter((each) => each !== song)),
+                },
+              ]}
+            />
+          </li>
+        ))}
+      </ul>
+    </main>
+  )
+}
+
+const more = (song: string) => page.getByRole('button', { name: `More for ${song}` })
+
+const archive = async (song: string) => {
+  const button = more(song).element()
+  if (button instanceof HTMLElement) button.focus()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('menuitem', { name: 'Rename' })).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}{Enter}')
+  await expect.element(more(song)).not.toBeInTheDocument()
+}
+
+it('hands the focus to the next row, the one before, then the title', async () => {
+  await render(<Songs />)
+  await archive('Waltz')
+  await expect.element(more('Gavotte')).toHaveFocus()
+  await archive('Gavotte')
+  await expect.element(more('Minuet')).toHaveFocus()
+  await archive('Minuet')
+  await expect.element(page.getByRole('heading', { name: 'Songs' })).toHaveFocus()
+})
+
+function Recordings() {
+  const [takes, setTakes] = useState(['First', 'Second'])
+  const [asked, setAsked] = useState<string | null>(null)
+  return (
+    <main>
+      <h1 tabIndex={-1}>Recordings</h1>
+      {takes.map((take) => (
+        <ActionMenu
+          key={take}
+          on="row"
+          label={`More for ${take}`}
+          actions={[
+            { key: 'delete', label: 'Delete', icon: Archive, onSelect: () => setAsked(take) },
+          ]}
+        />
+      ))}
+      <ConfirmDialog
+        open={asked !== null}
+        onOpenChange={() => setAsked(null)}
+        title="Delete it?"
+        body="It can't be brought back."
+        action="Delete it"
+        cancel="Keep"
+        onConfirm={() => setTakes((all) => all.filter((each) => each !== asked))}
+      />
+    </main>
+  )
+}
+
+it('hands the focus on after a question, too', async () => {
+  await render(<Recordings />)
+  const first = page.getByRole('button', { name: 'Delete' }).first()
+  await first.click()
+  await page.getByRole('button', { name: 'Delete it' }).click()
+  await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+  await expect.element(page.getByRole('button', { name: 'Delete' })).toHaveFocus()
+})

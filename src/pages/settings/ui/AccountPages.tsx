@@ -4,7 +4,7 @@ import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { FormField, Group, Problem, Row, say } from '@piano/ui'
+import { Group, Problem, Row, say, TextField } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
@@ -60,32 +60,32 @@ function PasswordForm() {
           if (ready) void submit()
         }}
       >
-        <FormField
+        <TextField
           label={t('changePassword.current')}
           type="password"
           autoComplete="current-password"
           value={current}
           error={problem === 'wrong' ? t('changePassword.wrong') : undefined}
-          onChange={(event) => {
-            setCurrent(event.target.value)
+          onChange={(value) => {
+            setCurrent(value)
             setProblem(null)
           }}
         />
-        <FormField
+        <TextField
           label={t('changePassword.next')}
           type="password"
           autoComplete="new-password"
           value={next}
           error={short ? t('changePassword.short') : undefined}
-          onChange={(event) => setNext(event.target.value)}
+          onChange={setNext}
         />
-        <FormField
+        <TextField
           label={t('changePassword.confirm')}
           type="password"
           autoComplete="new-password"
           value={again}
           error={mismatch ? t('changePassword.mismatch') : undefined}
-          onChange={(event) => setAgain(event.target.value)}
+          onChange={setAgain}
         />
         {problem === 'failed' ? <Problem>{t('changePassword.failed')}</Problem> : null}
         {online ? null : (

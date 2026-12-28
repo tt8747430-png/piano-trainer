@@ -1,4 +1,4 @@
-import { AddField } from '@piano/ui'
+import { AddNameForm } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   collectionsByName,
@@ -9,7 +9,7 @@ import {
 } from '@/entities/voicing-library'
 import { useCollections } from '@/entities/library'
 import { unfileVoicings } from '@/features/manage-voicings'
-import { Group, MakeSheet, Row, say } from '@piano/ui'
+import { Group, Row, say, AdaptiveDialog } from '@piano/ui'
 
 export function FolderSheet({
   voicings,
@@ -44,7 +44,7 @@ export function FolderSheet({
     if (repository.making?.create({ name, items: ids })) moved(name.trim())
   }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={voicings !== undefined}
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -64,7 +64,7 @@ export function FolderSheet({
           </li>
         ))}
       </Group>
-      <AddField label={t('voicings.newFolder')} onAdd={make} />
-    </MakeSheet>
+      <AddNameForm label={t('voicings.newFolder')} onAdd={make} />
+    </AdaptiveDialog>
   )
 }

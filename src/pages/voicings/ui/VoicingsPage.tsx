@@ -1,6 +1,6 @@
-import { MiniKeys } from '@piano/ui/music'
+import { KeyDiagram } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
-import { Folder, Piano, SearchX, Tag, Trash2 } from 'lucide-react'
+import { Folder, Piano, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,19 +23,18 @@ import {
   CheckMark,
   Choice,
   Group,
-  MoreMenu,
-  NewMenu,
   Row,
-  Said,
   say,
   sayUndo,
   SearchField,
-  SelectAct,
-  SelectDock,
   useSelectMode,
   type MenuAction,
   BackButton,
   ScreenHeader,
+  StatusMessage,
+  ActionMenu,
+  ActionBar,
+  ActionBarButton,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SAMPLE } from '../model/sample'
@@ -164,15 +163,16 @@ export function VoicingsPage() {
     <div className="flex flex-col pb-44">
       <ScreenHeader
         title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
-        large
+        titleStyle="large"
         back={<BackButton />}
         tools={
           none ? null : (
             <>
               {selectButton}
               {selectOn ? null : (
-                <NewMenu
+                <ActionMenu
                   label={t('voicings.new')}
+                  button="create"
                   actions={[
                     {
                       key: 'new',
@@ -206,38 +206,33 @@ export function VoicingsPage() {
           </>
         )}
         {none ? (
-          <Said
+          <StatusMessage
             icon={Piano}
             title={t('voicings.empty.title')}
             description={t('voicings.empty.line')}
-            pair
             action={
               <>
-                <Button
-                  className="h-12.5 rounded-control border-0 px-5 font-bold"
-                  onClick={() => show({ sheet: 'new' })}
-                >
-                  {t('voicings.empty.create')}
-                </Button>
-                <button
-                  type="button"
-                  className="inline-flex min-h-11 items-center px-2 font-semibold text-link"
-                  onClick={trySample}
-                >
-                  {t('voicings.empty.sample')}
-                </button>
+                {' '}
+                <Button size="lg" onClick={() => show({ sheet: 'new' })}>
+                  {' '}
+                  {t('voicings.empty.create')}{' '}
+                </Button>{' '}
+                <Button size="lg" variant="outline" onClick={trySample}>
+                  {' '}
+                  {t('voicings.empty.sample')}{' '}
+                </Button>{' '}
               </>
             }
           />
         ) : shown.length === 0 ? (
-          <Said
-            quiet
-            icon={SearchX}
+          <StatusMessage
+            kind="no-match"
             title={t('voicings.noMatch', { query: view.q.trim() })}
             description={t('voicings.noMatchLine')}
             action={
-              <Button onClick={() => setView({ q: '', tag: ALL })}>
-                {t('common:clearSearch')}
+              <Button size="lg" variant="outline" onClick={() => setView({ q: '', tag: ALL })}>
+                {' '}
+                {t('common:clearSearch')}{' '}
               </Button>
             }
           />
@@ -269,27 +264,27 @@ export function VoicingsPage() {
         )}
       </div>
       {none ? null : selectOn ? (
-        <SelectDock label={t('songs:select.actions')}>
-          <SelectAct
+        <ActionBar label={t('songs:select.actions')} purpose="selection">
+          <ActionBarButton
             label={t('voicings.menu.move')}
             icon={Folder}
             onClick={() => show({ sheet: 'move', voicings: picked })}
             disabled={picked.length === 0}
           />
-          <SelectAct
+          <ActionBarButton
             label={t('voicings.menu.tags')}
             icon={Tag}
             onClick={() => show({ sheet: 'tags', voicings: picked })}
             disabled={picked.length === 0}
           />
-          <SelectAct
+          <ActionBarButton
             label={t('voicings.menu.delete')}
             icon={Trash2}
             onClick={deletePicked}
             disabled={picked.length === 0}
             destructive
           />
-        </SelectDock>
+        </ActionBar>
       ) : null}
       <VoicingSheet
         key={round}
@@ -335,7 +330,7 @@ function VoicingRow({
           trigger={{ role: 'checkbox', 'aria-checked': picked }}
           onClick={onPick}
           mark={<CheckMark checked={picked} />}
-          lead={<MiniKeys keys={voicing.keys} />}
+          lead={<KeyDiagram keys={voicing.keys} marks="filled" />}
           title={voicing.name}
           detail={detail}
         />
@@ -345,13 +340,13 @@ function VoicingRow({
           size="place"
           opens={false}
           press={press}
-          lead={<MiniKeys keys={voicing.keys} />}
+          lead={<KeyDiagram keys={voicing.keys} marks="filled" />}
           title={voicing.name}
           detail={detail}
           render={
             <Link to="/practice/chords/voicings/$voicingId" params={{ voicingId: voicing.id }} />
           }
-          controls={<MoreMenu on="row" label={more} actions={actions} />}
+          controls={<ActionMenu on="row" label={more} actions={actions} />}
         />
       )}
     </li>

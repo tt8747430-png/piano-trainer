@@ -1,8 +1,8 @@
-import { LibraryTile } from '@piano/ui/music'
+import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { HeartToggle, menuOf, MoreMenu, Row, swipeOf } from '@piano/ui'
+import { menuOf, Row, swipeOf, ActionMenu, FavouriteButton } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 
 const LEADING = ['favourite'] as const
@@ -21,7 +21,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
     title: item.name,
     detail: [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
     size: 'place',
-    lead: <LibraryTile picture={item.picture} />,
+    lead: <ItemPicture picture={item.picture} size="row" />,
     trailing:
       item.trailing ??
       (item.third && !item.stage ? (
@@ -49,13 +49,14 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
         controls={
           <>
             {favourite ? (
-              <HeartToggle
+              <FavouriteButton
+                place="row"
                 pressed={item.favourite}
                 label={favourite.label}
                 onToggle={() => favourite.onSelect()}
               />
             ) : null}
-            <MoreMenu
+            <ActionMenu
               on="row"
               label={t('library.moreOf', { name: item.name })}
               actions={menuOf(item.actions)}

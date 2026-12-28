@@ -4,7 +4,7 @@ import { createContext, use, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { followPointer } from './lib/follow-pointer'
-import { ControlsPanel } from './ControlsPanel'
+import { TabPanel } from './TabPanel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -224,7 +224,7 @@ export function RailPanel({
       )
     }
   return (
-    <ControlsPanel
+    <TabPanel
       value={open}
       render={<section />}
       style={{
@@ -287,6 +287,6 @@ export function RailPanel({
           />
         </>
       ) : null}
-    </ControlsPanel>
+    </TabPanel>
   )
 }

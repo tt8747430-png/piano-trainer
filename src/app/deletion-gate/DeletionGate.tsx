@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -11,7 +12,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
 import { dateSaid } from '@/shared/lib'
 import { Problem } from '@piano/ui'
 
@@ -52,9 +52,9 @@ export function DeletionGate() {
           <AlertDialogCancel onClick={() => void auth.signOut()}>
             {t('deletionGate.signOut')}
           </AlertDialogCancel>
-          <Button disabled={keeping === 'asked'} onClick={() => void keep()}>
+          <AlertDialogAction disabled={keeping === 'asked'} onClick={() => void keep()}>
             {t('deletionGate.keep')}
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

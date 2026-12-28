@@ -8,6 +8,7 @@ import { usePublicLibrary } from '@/shared/lib/public-library'
 import { ButtonLink, Choice } from '@piano/ui'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -15,7 +16,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
 import { Textarea } from '@piano/ui/primitives/textarea'
 
 const REASONS = [
@@ -93,11 +93,20 @@ export function ReportDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>{t('public.cancel')}</AlertDialogCancel>
           {!account ? (
-            <ButtonLink render={<Link to="/account/sign-in" />}>{t('public.signIn')}</ButtonLink>
+            <ButtonLink
+              size="lg"
+              className="min-w-0 flex-[1_1_6rem]"
+              render={<Link to="/account/sign-in" />}
+            >
+              {t('public.signIn')}
+            </ButtonLink>
           ) : state === 'sent' ? null : (
-            <Button disabled={state === 'sending' || !online} onClick={() => void send()}>
+            <AlertDialogAction
+              disabled={state === 'sending' || !online}
+              onClick={() => void send()}
+            >
               {t('public.send')}
-            </Button>
+            </AlertDialogAction>
           )}
         </AlertDialogFooter>
       </AlertDialogContent>

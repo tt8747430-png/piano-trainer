@@ -1,18 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import {
-  FormField,
   InlineText,
-  Labelled,
-  NameField,
   SearchField,
-  SettingField,
-  TypedField,
-  AddField,
-  DocText,
-  CopyLinkField,
-  RightsCheck,
+  AddNameForm,
+  LocalizedTextArea,
+  LinkField,
+  ShareRightsCheckbox,
   Group,
   Row,
+  TextField,
+  LabelledControl,
+  Stepper,
 } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -37,13 +35,53 @@ export function Fields() {
           <Textarea aria-label={t('words.notes')} placeholder={t('words.notes')} />
         </Show>
       </Specimen>
-      <Specimen name="FormField">
-        <Show>
-          <FormField label={t('words.title')} note={t('words.titleNote')} />
-        </Show>
-        <Show>
-          <FormField label={t('words.title')} error={t('words.titleError')} />
-        </Show>
+      <Specimen name="TextField">
+        <Live start={t('words.playlist')}>
+          {(value, set) => (
+            <TextField
+              label={t('words.title')}
+              note={t('words.titleNote')}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start={t('words.playlist')}>
+          {(value, set) => (
+            <TextField holds="name" label={t('words.title')} value={value} onChange={set} />
+          )}
+        </Live>
+        <Live start="Cmaj7">
+          {(value, set) => (
+            <TextField
+              holds="symbols"
+              label={t('words.chord')}
+              value={value}
+              error={value.length > 12 ? t('words.tooLong') : undefined}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start="">
+          {(value, set) => (
+            <TextField
+              label={t('words.title')}
+              value={value}
+              error={value === '' ? t('words.titleError') : undefined}
+              onChange={set}
+            />
+          )}
+        </Live>
+        <Live start="nocturne">
+          {(value, set) => (
+            <TextField label={t('words.password')} type="password" value={value} onChange={set} />
+          )}
+        </Live>
+        <Live start={t('words.titleNote')}>
+          {(value, set) => (
+            <TextField label={t('words.notes')} rows={4} value={value} onChange={set} />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="SearchField">
         <Live start="" wide>
@@ -55,41 +93,26 @@ export function Fields() {
           {(value, set) => <InlineText label={t('words.title')} value={value} onCommit={set} />}
         </Live>
       </Specimen>
-      <Specimen name="NameField">
-        <Show>
-          <NameField label={t('words.title')} defaultValue={t('words.playlist')} />
+      <Specimen name="LabelledControl">
+        <Show wide>
+          <LabelledControl label={t('words.title')} info={t('words.titleNote')}>
+            <Input aria-label={t('words.title')} />
+          </LabelledControl>
         </Show>
-      </Specimen>
-      <Specimen name="TypedField">
-        <Live start="">
-          {(value, set) => (
-            <TypedField
-              label={t('words.title')}
-              value={value}
-              error={value.length > 12 ? t('words.tooLong') : null}
-              onChange={set}
-            />
+        <Live start={4} wide>
+          {(bars, set) => (
+            <Group>
+              <LabelledControl label={t('words.bars')} layout="beside">
+                <Stepper label={t('words.bars')} value={bars} min={1} max={16} onChange={set} />
+              </LabelledControl>
+            </Group>
           )}
         </Live>
       </Specimen>
-      <Specimen name="Labelled">
-        <Show wide>
-          <Labelled label={t('words.title')}>
-            <Input aria-label={t('words.title')} />
-          </Labelled>
-        </Show>
-      </Specimen>
-      <Specimen name="SettingField">
-        <Show wide>
-          <SettingField label={t('words.title')} description={t('words.titleNote')}>
-            <Input aria-label={t('words.title')} />
-          </SettingField>
-        </Show>
-      </Specimen>
-      <Specimen name="DocText">
+      <Specimen name="LocalizedTextArea">
         <Live start={{ en: t('words.song'), ru: t('words.song') }} wide>
           {(value, set) => (
-            <DocText
+            <LocalizedTextArea
               label={t('words.title')}
               value={value}
               locale="en"
@@ -100,7 +123,7 @@ export function Fields() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="AddField">
+      <Specimen name="AddNameForm">
         <Live start={NONE} wide>
           {(names, set) => (
             <div className="flex flex-col gap-2">
@@ -111,20 +134,24 @@ export function Fields() {
                   ))}
                 </Group>
               ) : null}
-              <AddField label={t('words.newPlaylist')} onAdd={(name) => set([...names, name])} />
+              <AddNameForm label={t('words.newPlaylist')} onAdd={(name) => set([...names, name])} />
             </div>
           )}
         </Live>
       </Specimen>
-      <Specimen name="CopyLinkField">
+      <Specimen name="LinkField">
         <Show wide>
-          <CopyLinkField url={ADDRESS} onCopy={nothing} />
+          <LinkField url={ADDRESS} onCopy={nothing} />
         </Show>
       </Specimen>
-      <Specimen name="RightsCheck">
+      <Specimen name="ShareRightsCheckbox">
         <Live start={false} wide>
           {(checked, set) => (
-            <RightsCheck checked={checked} onChange={set} terms={<a href="#RightsCheck" />} />
+            <ShareRightsCheckbox
+              checked={checked}
+              onChange={set}
+              terms={<a href="#ShareRightsCheckbox" />}
+            />
           )}
         </Live>
       </Specimen>

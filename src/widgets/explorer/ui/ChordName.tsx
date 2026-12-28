@@ -50,8 +50,8 @@ export function ChordName({
       className="flex flex-wrap items-stretch justify-start gap-2"
     >
       <NotePicker
-        chord
-        title
+        naming="chord"
+        look="title"
         label={t('practice:root')}
         value={root}
         onChange={(spelled) => onChange({ root: noteParam(spelled) })}

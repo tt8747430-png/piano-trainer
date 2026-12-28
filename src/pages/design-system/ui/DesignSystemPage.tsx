@@ -1,9 +1,9 @@
 import { StandIns } from './StandIns'
 import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
-import { useState, type JSX } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { RoundButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
+import { IconButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
@@ -18,16 +18,24 @@ import {
 import { sectionsOf } from '../model/sections'
 import { ComponentPage } from './ComponentPage'
 import { Colours, Shape, Type } from './groups/Foundations'
+import { Layout } from './groups/Layout'
+import { Motion } from './groups/Motion'
+import { States } from './groups/States'
+import { Writing } from './groups/Writing'
 import { Overview } from './Overview'
 import { PageLink } from './PageLink'
 import { SiteNav } from './SiteNav'
 import { SiteSearch } from './SiteSearch'
 import { usePageTitle } from './use-page-title'
 
-const FOUNDATION_PAGES: Readonly<Record<FoundationId, () => JSX.Element>> = {
+const FOUNDATION_PAGES: Readonly<Record<FoundationId, () => ReactNode>> = {
   colours: Colours,
   type: Type,
   shape: Shape,
+  layout: Layout,
+  motion: Motion,
+  states: States,
+  writing: Writing,
 }
 
 function ThemeSwitch() {
@@ -35,7 +43,7 @@ function ThemeSwitch() {
   const settings = useSettingsStoreApi()
   const dark = resolveTheme(useSettings(selectTheme), useMediaQuery(DARK_SCHEME)) === 'dark'
   return (
-    <RoundButton
+    <IconButton
       label={t(dark ? 'light' : 'dark')}
       icon={dark ? Sun : Moon}
       variant="ghost"
@@ -119,7 +127,7 @@ function Article({ page }: { page: DesignPageId }) {
         >
           {titleOf(page)}
         </h1>
-        <p className="max-w-prose text-lg text-muted-foreground">
+        <p className="max-w-prose text-lg text-pretty text-muted-foreground">
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
         </p>
       </header>
@@ -145,7 +153,7 @@ export function DesignSystemPage() {
         <SiteSearch />
         <ThemeSwitch />
         <div className="lg:hidden">
-          <RoundButton
+          <IconButton
             label={t('components')}
             icon={Menu}
             variant="ghost"

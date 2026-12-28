@@ -1,9 +1,7 @@
 import {
-  hasCredits,
   LINES_HEAD,
-  PageCredits,
-  SheetCredits,
-  SheetTitle,
+  ScoreCredits,
+  ScoreTitle,
   type CreditEdit,
   type TitlePlace,
 } from '@piano/ui/music'
@@ -94,31 +92,24 @@ export function TitleField({ place }: { place: TitlePlace }) {
     />
   )
   const grab = example ? undefined : headGrab
-  const paged = place === 'page' || place === 'phone'
   return (
     <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
       <div data-slot="title-target" onPointerDown={grab?.(TITLE_REF)}>
-        <SheetTitle title={meta.title} place={place}>
+        <ScoreTitle title={meta.title} place={place}>
           {name}
-        </SheetTitle>
+        </ScoreTitle>
       </div>
-      {hasCredits(credits) || (paged && !example) ? (
-        <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_REF)}>
-          {paged ? (
-            <PageCredits
-              credits={credits ?? {}}
-              phone={place === 'phone'}
-              edit={shown}
-              empty={{
-                lyricist: t('scoreSettings.names.lyricist'),
-                composer: t('scoreSettings.names.composer'),
-              }}
-            />
-          ) : (
-            <SheetCredits credits={credits ?? {}} edit={shown} />
-          )}
-        </div>
-      ) : null}
+      <div data-slot="credits-target" onPointerDown={grab?.(CREDITS_REF)} className="empty:hidden">
+        <ScoreCredits
+          credits={credits}
+          place={place}
+          edit={shown}
+          empty={{
+            lyricist: t('scoreSettings.names.lyricist'),
+            composer: t('scoreSettings.names.composer'),
+          }}
+        />
+      </div>
     </div>
   )
 }

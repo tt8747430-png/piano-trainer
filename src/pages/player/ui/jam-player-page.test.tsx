@@ -14,6 +14,7 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
 import { ServicesProvider } from '@/shared/lib/services'
+import { ActionBarHost } from '@piano/ui'
 import { ShortcutsProvider } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { JamPlayerPage } from './JamPlayerPage'
@@ -40,7 +41,9 @@ it('starts and stops the Jam with Space', async () => {
       <SettingsStoreProvider store={createSettingsStore()}>
         <ProgressStoreProvider store={createProgressStore()}>
           <ShortcutsProvider>
-            <RouterProvider router={router} />
+            <ActionBarHost>
+              <RouterProvider router={router} />
+            </ActionBarHost>
           </ShortcutsProvider>
         </ProgressStoreProvider>
       </SettingsStoreProvider>

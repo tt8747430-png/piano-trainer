@@ -99,7 +99,7 @@ export function KeyRing({
       })}
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 low-phone:gap-0 *:pointer-events-auto">
         <KeyStaff count={shown} />
-        <p className="max-w-[46cqw] text-center font-display text-xl leading-tight font-semibold text-balance">
+        <p className="max-w-[46cqw] text-center text-xl leading-tight font-semibold text-balance">
           {looked === null && value.open ? t('key.open') : name(signatureKey(shown, value.minor))}
         </p>
         {children ? (

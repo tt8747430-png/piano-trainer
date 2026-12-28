@@ -8,7 +8,7 @@ import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
 import { useLessonDraft, exampleTarget } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, NotOpen, OpeningState } from '@piano/ui'
+import { say, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   exampleBlock,
@@ -29,7 +29,7 @@ export function ExampleEditorPage() {
   if (!editsContent(account))
     return (
       <EditorGate>
-        <NotOpen line={t('original.editorsOnly')} />
+        <StatusMessage kind="locked" title={t('original.editorsOnly')} />
       </EditorGate>
     )
   const lesson =
@@ -57,14 +57,14 @@ function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; a
   if (load.state !== 'ready')
     return (
       <EditorGate>
-        <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
+        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
       </EditorGate>
     )
   const block = notesBlocks(load.value)[at]
   if (!block)
     return (
       <EditorGate>
-        <NotOpen kind="missing" line={t('example.missing')} />
+        <StatusMessage kind="missing" title={t('example.missing')} />
       </EditorGate>
     )
   return (

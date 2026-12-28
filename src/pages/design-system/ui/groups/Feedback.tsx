@@ -1,4 +1,4 @@
-import { Music } from 'lucide-react'
+import { Music, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
@@ -6,27 +6,23 @@ import {
   FilterIcon,
   KeysIcon,
   Notice,
-  OpensMark,
-  PlayTile,
+  OpensPageChevron,
   Problem,
   ProgressBar,
-  ProgressMeter,
   ProgressRing,
-  RankMark,
+  LevelMark,
   say,
   Skeleton,
   Spinner,
-  StatusMark,
-  ThingHead,
+  ItemSummary,
   Toaster,
-  TileMark,
-  AppIcon,
-  KindTile,
+  AppLogo,
   LearnedBadge,
-  LineIcon,
+  StrokeIcon,
   SavesCount,
-  NextMark,
-  StandingLine,
+  UpNextBadge,
+  IconTile,
+  StatusDot,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
@@ -91,11 +87,24 @@ export function Feedback() {
           <div className="flex">
             <ProgressBar done={6} total={8} tone="primary" label={t('words.practice')} />
           </div>
+          <div className="flex">
+            <ProgressBar done={4} total={8} tone="ink" label={t('words.practice')} />
+          </div>
+          <div className="flex">
+            <ProgressBar done={2} total={8} tone="soft" label={t('words.practice')} />
+          </div>
         </Show>
-      </Specimen>
-      <Specimen name="ProgressMeter">
         <Show wide>
-          <ProgressMeter done={3} total={8} count={t('words.count')} said={t('words.count')} />
+          <ProgressBar done={3} total={8} label={t('words.practice')} count={t('words.count')} />
+        </Show>
+        <Show wide>
+          <ProgressBar
+            done={3}
+            total={8}
+            label={t('words.practice')}
+            count={t('words.count')}
+            countPlace="above"
+          />
         </Show>
       </Specimen>
       <Specimen name="ProgressRing">
@@ -105,18 +114,30 @@ export function Feedback() {
           </ProgressRing>
         </Show>
       </Specimen>
-      <Specimen name="RankMark">
+      <Specimen name="LevelMark">
         <Show>
-          <RankMark rank={1} label={t('words.easy')} />
-          <RankMark rank={2} label={t('words.medium')} />
-          <RankMark rank={3} label={t('words.hard')} />
-          <RankMark rank={4} label={t('words.expert')} />
+          <LevelMark rank={1} label={t('words.easy')} />
+          <LevelMark rank={2} label={t('words.medium')} />
+          <LevelMark rank={3} label={t('words.hard')} />
+          <LevelMark rank={4} label={t('words.expert')} />
         </Show>
       </Specimen>
-      <Specimen name="StatusMark">
+      <Specimen name="StatusDot">
         <Show>
-          <StatusMark busy={false} tone="bg-success" />
-          <StatusMark busy tone="bg-success" />
+          <StatusDot state="idle" />
+          <StatusDot state="busy" />
+          <StatusDot state="good" />
+          <StatusDot state="attention" />
+          <StatusDot state="failed" />
+        </Show>
+        <Show title={t('shows.published')}>
+          <StatusDot state="good">{t('shows.published')}</StatusDot>
+        </Show>
+        <Show title={t('shows.changed')}>
+          <StatusDot state="attention">{t('shows.changed')}</StatusDot>
+        </Show>
+        <Show title={t('shows.unpublished')}>
+          <StatusDot state="idle">{t('shows.unpublished')}</StatusDot>
         </Show>
       </Specimen>
       <Specimen name="CheckMark">
@@ -139,22 +160,32 @@ export function Feedback() {
           </span>
         </Show>
       </Specimen>
-      <Specimen name="TileMark">
+      <Specimen name="IconTile">
         <Show>
           {PAINTS.map((paint) => (
-            <TileMark key={paint} icon={Music} paint={paint} />
+            <IconTile key={paint} icon={Music} paint={paint} />
           ))}
         </Show>
-      </Specimen>
-      <Specimen name="PlayTile">
         <Show>
-          <PlayTile />
+          {PAINTS.map((paint) => (
+            <IconTile key={paint} icon={Music} paint={paint} size="medium" />
+          ))}
+        </Show>
+        <Show>
+          {PAINTS.map((paint) => (
+            <IconTile key={paint} icon={Music} paint={paint} size="large" />
+          ))}
+        </Show>
+        <Show>
+          <IconTile icon={Play} paint="yellow" size="medium" />
+          <IconTile numeral={3} paint="sky" />
+          <IconTile numeral={3} paint="sky" size="large" />
         </Show>
       </Specimen>
-      <Specimen name="ThingHead">
+      <Specimen name="ItemSummary">
         <Show>
-          <ThingHead
-            mark={<TileMark icon={Music} paint="sand" />}
+          <ItemSummary
+            mark={<IconTile icon={Music} paint="sand" />}
             name={t('words.song')}
             line={t('words.composer')}
           />
@@ -177,9 +208,9 @@ export function Feedback() {
           <FilterIcon aria-hidden className="size-6" />
         </Show>
       </Specimen>
-      <Specimen name="OpensMark">
+      <Specimen name="OpensPageChevron">
         <Show>
-          <OpensMark />
+          <OpensPageChevron />
         </Show>
       </Specimen>
       <Specimen name="LearnedBadge">
@@ -187,20 +218,9 @@ export function Feedback() {
           <LearnedBadge label={t('words.learned')} />
         </Show>
       </Specimen>
-      <Specimen name="NextMark">
+      <Specimen name="UpNextBadge">
         <Show>
-          <NextMark />
-        </Show>
-      </Specimen>
-      <Specimen name="StandingLine">
-        <Show title={t('shows.published')}>
-          <StandingLine standing="published" />
-        </Show>
-        <Show title={t('shows.changed')}>
-          <StandingLine standing="changed" />
-        </Show>
-        <Show title={t('shows.unpublished')}>
-          <StandingLine standing="unpublished" />
+          <UpNextBadge />
         </Show>
       </Specimen>
       <Specimen name="SavesCount">
@@ -208,21 +228,16 @@ export function Feedback() {
           <SavesCount count={24} label={t('words.saves')} />
         </Show>
       </Specimen>
-      <Specimen name="KindTile">
+      <Specimen name="AppLogo">
         <Show>
-          <KindTile icon={Music} />
+          <AppLogo />
         </Show>
       </Specimen>
-      <Specimen name="AppIcon">
+      <Specimen name="StrokeIcon">
         <Show>
-          <AppIcon />
-        </Show>
-      </Specimen>
-      <Specimen name="LineIcon">
-        <Show>
-          <LineIcon>
+          <StrokeIcon>
             <path d="M4 7h16M4 12h16M4 17h10" />
-          </LineIcon>
+          </StrokeIcon>
         </Show>
       </Specimen>
     </>

@@ -1,4 +1,4 @@
-import { PanSlider, SoloIcon, VolumeSlider } from '@piano/ui/music'
+import { MixerSlider, SoloIcon } from '@piano/ui/music'
 import { ChevronDown, Volume2, VolumeX } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -95,8 +95,9 @@ export function AudioPanel({
         <Group surface="panel">
           <div className="px-3 py-1">
             <span className="flex min-h-9 items-end text-base">{t('audio.master')}</span>
-            <VolumeSlider
-              bare
+            <MixerSlider
+              kind="volume"
+              look="row"
               label={t('audio.master')}
               setting="sound.master"
               value={sound.master}
@@ -328,8 +329,9 @@ function Channel({
           </button>
         ) : null}
       </div>
-      <VolumeSlider
-        bare
+      <MixerSlider
+        kind="volume"
+        look="row"
         label={t('audio.level', { part: track.label })}
         setting={track.id === 'recording' ? 'sound.recording' : 'sound.staves'}
         value={level}
@@ -355,7 +357,9 @@ function StaffPan({ staff, part }: { staff: StaffId; part: string }) {
   const settings = useSettingsStoreApi()
   const pan = useSettings((state) => selectSound(state).pans[staff] ?? 0)
   return (
-    <PanSlider
+    <MixerSlider
+      kind="pan"
+      look="row"
       label={t('audio.pan', { part })}
       setting="sound.pans"
       value={pan}

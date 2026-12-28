@@ -81,9 +81,14 @@ export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): S
   return { ...parts, letters: styledLetters(parts.letters, parts.raised, print) }
 }
 
+const NUMERAL_ROOT = /^[♭♯]?(?:VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)/
+const NUMERAL_BASS = /\/(?=[♭♯]?[IViv]|[357]$)/
+
 export function symbolParts(symbol: string): SymbolParts {
-  const [chord = '', bass = ''] = printedSymbol(symbol).split(/\/(?=[A-G])/)
-  const root = /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''
+  const printed = printedSymbol(symbol)
+  const numeral = NUMERAL_ROOT.exec(printed)?.[0]
+  const [chord = '', bass = ''] = printed.split(numeral ? NUMERAL_BASS : /\/(?=[A-G])/)
+  const root = numeral ?? /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''
   const quality = chord.slice(root.length)
   const [, letters = '', raised = ''] = /^([a-zA-Z°ø+]*?)((?:[♯♭]?\d|\(|sus|add|alt).*)?$/u.exec(
     quality,

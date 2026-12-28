@@ -1,8 +1,7 @@
-import { CardList } from '@piano/ui'
+import { Row, Group } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
-import { Row } from '@piano/ui'
 import { useRunLines, type RunLine } from '../model/runs'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileSection } from './ProfileSection'
@@ -38,13 +37,13 @@ export function HistoryPreview() {
       title={t('profile.history.title')}
       to={practised || lines.length > 0 ? '/profile/history' : undefined}
     >
-      <CardList>
+      <Group>
         {lines.length === 0 ? (
           <NoHistory />
         ) : (
           lines.map((line) => <RunRow key={line.id} {...line} />)
         )}
-      </CardList>
+      </Group>
     </ProfileSection>
   )
 }

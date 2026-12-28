@@ -1,4 +1,4 @@
-import { SwitchRow, PanelGroup } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
@@ -9,13 +9,14 @@ export function DiagramsFields({ noWords }: { noWords?: string | undefined }) {
   const store = useSettingsStoreApi()
   const strip = useSettings((state) => selectScoreView(state).diagramsStrip)
   return (
-    <PanelGroup>
-      <SwitchRow
-        label={t('views.beatStrip')}
-        on={strip}
-        onChange={(diagramsStrip) => setScoreView(store, { diagramsStrip })}
+    <Group surface="panel">
+      <Row
+        as="switch"
+        title={t('views.beatStrip')}
+        checked={strip}
+        onCheckedChange={(diagramsStrip) => setScoreView(store, { diagramsStrip })}
       />
       <ViewPart part="lyrics" label={t('views.lyricsLine')} reason={noWords} />
-    </PanelGroup>
+    </Group>
   )
 }

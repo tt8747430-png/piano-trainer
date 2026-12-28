@@ -18,16 +18,7 @@ function About() {
   return (
     <div className="pt-4">
       <PropertyPickerRow title="About" value={about} empty="None">
-        {(tools) => (
-          <TextEditor
-            label="About"
-            initial={about}
-            maxLength={200}
-            multiline
-            tools={tools}
-            onSave={setAbout}
-          />
-        )}
+        <TextEditor label="About" initial={about} maxLength={200} multiline onSave={setAbout} />
       </PropertyPickerRow>
     </div>
   )

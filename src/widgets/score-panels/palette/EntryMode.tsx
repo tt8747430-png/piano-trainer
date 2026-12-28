@@ -11,7 +11,7 @@ import {
 } from '@/features/edit-score'
 import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { Choice, Group, Row, ToolKey } from '@piano/ui'
+import { Choice, Group, Row, ToolButton } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Switch } from '@piano/ui/primitives/switch'
 import { useKeyTip } from './palette-form'
@@ -28,7 +28,7 @@ function ModeKey({
   const { label, state, reason, run } = useCommand(command)
   const tip = useKeyTip(label, command)
   return (
-    <ToolKey
+    <ToolButton
       label={label}
       tip={tip}
       tipSide="right"
@@ -36,11 +36,11 @@ function ModeKey({
       disabled={!state.enabled}
       reason={reason}
       onClick={() => run('pointer')}
-      className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-inner border-0 bg-transparent px-1 text-sm font-semibold text-foreground shadow-none active:scale-100 aria-pressed:bg-link! aria-pressed:text-background!"
+      className="w-auto min-w-0 flex-1 gap-1.5 px-1 text-sm font-semibold"
     >
       {children}
       <span aria-hidden>{word}</span>
-    </ToolKey>
+    </ToolButton>
   )
 }
 

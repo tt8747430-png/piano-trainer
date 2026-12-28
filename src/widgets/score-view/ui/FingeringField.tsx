@@ -112,16 +112,17 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
         docked ? (
           <>
             <ToolButton
+              keepsSelection
               label={t('fingerSubstitution')}
               disabled={!/(^|[^-])[1-5]$/.test(text)}
               onClick={() => setText(`${text}-`)}
             >
               <Minus aria-hidden />
             </ToolButton>
-            <ToolButton label={t('back')} onClick={() => go(-1)}>
+            <ToolButton keepsSelection label={t('back')} onClick={() => go(-1)}>
               <ChevronLeft aria-hidden />
             </ToolButton>
-            <ToolButton label={t('on')} onClick={() => go(1)}>
+            <ToolButton keepsSelection label={t('on')} onClick={() => go(1)}>
               <ChevronRight aria-hidden />
             </ToolButton>
           </>

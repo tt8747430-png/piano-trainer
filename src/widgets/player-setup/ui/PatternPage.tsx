@@ -21,7 +21,7 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { Choice, FilterChips, Group, Row, HeldHeight, SearchField } from '@piano/ui'
+import { Choice, ActiveFilterChips, Group, Row, ReservedHeight, SearchField } from '@piano/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -114,7 +114,7 @@ export function PatternPage({
         options={places.map((id) => ({ value: id, label: placeName(id) }))}
         onChange={(place) => onView({ place })}
       />
-      <FilterChips
+      <ActiveFilterChips
         chips={
           view.stage === 'any'
             ? []
@@ -138,7 +138,7 @@ export function PatternPage({
           {t('player:fromChart')}
         </button>
       ) : null}
-      <HeldHeight held={view.q.trim() !== ''} className="flex flex-col gap-3">
+      <ReservedHeight held={view.q.trim() !== ''} className="flex flex-col gap-3">
         {folds.length > 1 ? (
           <div className="mx-0.5 -mt-3 -mb-3.5 flex justify-end">
             <button
@@ -193,7 +193,7 @@ export function PatternPage({
             ))}
           </div>
         )}
-      </HeldHeight>
+      </ReservedHeight>
       <Group>
         <Row
           as="link"

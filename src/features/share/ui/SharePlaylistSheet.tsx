@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, Picker, Group, Problem, Said, Sheet, SheetContent } from '@piano/ui'
+import { ButtonLink, Picker, Group, Problem, Sheet, SheetContent, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { useGroupsData } from '../model/use-groups-data'
@@ -21,7 +21,7 @@ export function SharePlaylistSheet({
   playlist: PlaylistShare
 }) {
   return (
-    <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
       {open ? <ShareForm playlist={playlist} onDone={() => onOpenChange(false)} /> : null}
     </Sheet>
   )
@@ -73,13 +73,14 @@ function ShareForm({ playlist, onDone }: { playlist: PlaylistShare; onDone: () =
       }
     >
       {data.kind === 'guest' ? (
-        <Said
+        <StatusMessage
           icon={UserRound}
           title={t('groups.guestTitle')}
           description={t('groups.guestLine')}
-          primary
           action={
-            <ButtonLink render={<Link to="/account/sign-in" />}>{t('groups.signIn')}</ButtonLink>
+            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+              {t('groups.signIn')}
+            </ButtonLink>
           }
         />
       ) : data.kind === 'loading' ? (

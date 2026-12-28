@@ -1,10 +1,9 @@
-import { CardList } from '@piano/ui'
+import { ProgressBar, Row, Group } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { badgesOf, type Badge } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { ProgressBar, Row } from '@piano/ui'
 import { useBadgeStanding } from '../model/use-badge-standing'
 import { BadgeMark } from './marks'
 import { ProfileSection } from './ProfileSection'
@@ -41,11 +40,11 @@ export function BadgesPreview() {
   )
   return (
     <ProfileSection fold="badges" title={t('profile.badges.title')} to="/profile/badges">
-      <CardList>
+      <Group>
         {badges.slice(0, 3).map((badge) => (
           <BadgeRow key={badge.id} badge={badge} />
         ))}
-      </CardList>
+      </Group>
     </ProfileSection>
   )
 }

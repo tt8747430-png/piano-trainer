@@ -1,5 +1,5 @@
 import { formatPercent, useLocale } from '@piano/ui/lib'
-import { VolumeSlider } from '@piano/ui/music'
+import { MixerSlider } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { Metronome } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -32,7 +32,8 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
           render={<Link to="/practice/metronome" />}
         />
         <div className="px-4 pt-3">
-          <VolumeSlider
+          <MixerSlider
+            kind="volume"
             label={t('sound.click')}
             setting="sound.click"
             value={click}

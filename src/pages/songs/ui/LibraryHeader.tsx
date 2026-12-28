@@ -1,4 +1,11 @@
-import { PlaceBar } from '@piano/ui'
+import {
+  ScreenHeader,
+  useSelectMode,
+  type MenuAction,
+  BackButton,
+  type EditAction,
+  ActionMenu,
+} from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { Archive, CircleCheck, Palette, PencilLine, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -6,14 +13,6 @@ import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import { useMediaQuery, LAPTOP, useUp } from '@piano/ui/lib'
-import {
-  MoreMenu,
-  useSelectMode,
-  type MenuAction,
-  BackButton,
-  ScreenHeader,
-  type EditAction,
-} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import type { LibraryPage } from '../model/use-library-page'
 import { SelectAll } from './SelectAll'
@@ -69,9 +68,9 @@ export function LibraryHeader({
   const chosenTitle = t('select.count', { count: select.count })
   if (select.on)
     return laptop ? (
-      <PlaceBar
+      <ScreenHeader
         title={chosenTitle}
-        acts={
+        tools={
           <>
             {chooses ? <SelectAll select={select} /> : null}
             {selectButton}
@@ -102,13 +101,13 @@ export function LibraryHeader({
     const title = all === 'favourites' ? t('places.favourites') : t(laptop ? 'title' : 'all.title')
     const back = <BackButton label={t('playlist.up', { name: t('title') })} onClick={up} />
     return laptop ? (
-      <PlaceBar
+      <ScreenHeader
         title={title}
         back={all === 'favourites' ? back : undefined}
         count={count}
-        acts={
+        tools={
           <>
-            <MoreMenu actions={all === 'all' ? [...selecting, ...shelves] : selecting} />
+            <ActionMenu actions={all === 'all' ? [...selecting, ...shelves] : selecting} />
             {create}
           </>
         }
@@ -164,7 +163,7 @@ export function LibraryHeader({
     },
   ]
   const more = edit?.editing ? null : (
-    <MoreMenu
+    <ActionMenu
       label={t('playlist.more', { name })}
       actions={actions.filter((action): action is MenuAction => action !== false)}
     />
@@ -172,11 +171,11 @@ export function LibraryHeader({
   return (
     <>
       {laptop ? (
-        <PlaceBar
+        <ScreenHeader
           title={name}
           back={back}
           count={count}
-          acts={
+          tools={
             edit?.editing ? (
               <Button variant="bar" onClick={edit.onDone}>
                 {t('select.done')}

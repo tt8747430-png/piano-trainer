@@ -1,7 +1,7 @@
 import { ToolPage } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
 import { ScaleIcon } from '@piano/ui/music'
-import { FloatingPieceLink } from '@piano/ui'
+import { ActionBarButton } from '@piano/ui'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -74,9 +74,10 @@ export function CircleOfFifthsPage() {
           ),
       }}
       after={
-        <FloatingPieceLink
+        <ActionBarButton
           label={t('practice:tools.circle.open')}
           caption={t('practice:tools.circle.openShort')}
+          icon={ScaleIcon}
           render={
             <Link
               to="/practice/scales"
@@ -86,9 +87,7 @@ export function CircleOfFifthsPage() {
               }}
             />
           }
-        >
-          <ScaleIcon aria-hidden />
-        </FloatingPieceLink>
+        />
       }
     >
       <KeyWheel
@@ -98,7 +97,7 @@ export function CircleOfFifthsPage() {
       >
         <h2
           aria-live="polite"
-          className="max-w-[27cqw] font-display text-2xl large-text:text-[7cqw] leading-[1.05] font-bold tracking-title text-balance landscape-phone:text-xl lg:text-[2.25rem]"
+          className="max-w-[27cqw] text-2xl large-text:text-[7cqw] leading-[1.05] font-bold tracking-title text-balance landscape-phone:text-xl lg:text-[2.25rem]"
         >
           {name(key)}
         </h2>

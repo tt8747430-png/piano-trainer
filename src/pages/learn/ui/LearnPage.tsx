@@ -2,8 +2,8 @@ import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Group, NewMenu, Row, ScreenHeader } from '@piano/ui'
-import { PlaceActions } from '@/widgets/app-nav'
+import { Group, Row, ScreenHeader, ActionMenu } from '@piano/ui'
+import { PhoneSearchButton } from '@/widgets/app-nav'
 import { ContinueAction } from '@/widgets/item-head'
 import {
   CourseCovers,
@@ -22,11 +22,11 @@ export function LearnPage() {
     <div className="flex flex-col pb-8">
       <ScreenHeader
         title={t('title')}
-        large
+        titleStyle="large"
         tools={
           <>
-            <PlaceActions />
-            <NewMenu label={t('personal.new')} actions={newActions} quiet />
+            <PhoneSearchButton />
+            <ActionMenu label={t('personal.new')} button="create" actions={newActions} on="bar" />
           </>
         }
       />

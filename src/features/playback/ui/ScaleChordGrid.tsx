@@ -1,4 +1,4 @@
-import { LeadSymbol, MiniKeys } from '@piano/ui/music'
+import { ChordSymbol, KeyDiagram } from '@piano/ui/music'
 import { useId } from 'react'
 import { cn } from '@piano/ui/lib'
 import { printedSymbol, type PlacedScaleChord } from '@piano/music'
@@ -41,10 +41,10 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                   playing && 'ring-2 ring-primary',
                 )}
               >
-                <MiniKeys keys={keys} sounding={playing} className="sm:w-full" />
+                <KeyDiagram keys={keys} marks="filled" sounding={playing} className="sm:w-full" />
                 <span aria-hidden className="flex flex-col items-center">
                   <span className="text-base font-bold">
-                    <LeadSymbol text={symbol} />
+                    <ChordSymbol symbol={symbol} />
                   </span>
                   <span className="-mt-0.5 text-footnote text-muted-foreground">
                     {placed.numeral}

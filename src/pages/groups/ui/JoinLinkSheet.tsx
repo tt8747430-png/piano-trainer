@@ -1,9 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useId, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inviteCodeOf } from '@/features/share'
-import { MakeSheet, NameField, Problem } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { AdaptiveDialog, TextField } from '@piano/ui'
 
 export function JoinLinkSheet({
   open,
@@ -13,9 +12,8 @@ export function JoinLinkSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('songs')
-  const joinLinkId = useId()
   const navigate = useNavigate()
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLElement | null>(null)
   const [link, setLink] = useState('')
   const [wrong, setWrong] = useState(false)
   const openInvite = () => {
@@ -26,46 +24,34 @@ export function JoinLinkSheet({
     void navigate({ to: '/songs/groups/join', search: { code } })
   }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('groups.joinLink')}
       initialFocus={() => field.current ?? true}
-      footer={
-        <Button
-          type="submit"
-          form={joinLinkId}
-          size="lg"
-          className="w-full"
-          disabled={link.trim() === ''}
-        >
-          {t('groups.joinLinkOpen')}
-        </Button>
-      }
+      submit={{
+        label: t('groups.joinLinkOpen'),
+        disabled: link.trim() === '',
+        error: wrong ? t('groups.joinLinkWrong') : null,
+        onSubmit: openInvite,
+      }}
     >
-      <form
-        id={joinLinkId}
-        onSubmit={(event) => {
-          event.preventDefault()
-          openInvite()
+      <TextField
+        holds="name"
+        ref={(node) => {
+          field.current = node
         }}
-        className="flex flex-col gap-2"
-      >
-        <NameField
-          ref={field}
-          label={t('groups.joinLinkField')}
-          placeholder={t('groups.joinLinkPlaceholder')}
-          value={link}
-          inputMode="url"
-          enterKeyHint="go"
-          aria-invalid={wrong}
-          onChange={(event) => {
-            setLink(event.target.value)
-            setWrong(false)
-          }}
-        />
-        {wrong ? <Problem>{t('groups.joinLinkWrong')}</Problem> : null}
-      </form>
-    </MakeSheet>
+        label={t('groups.joinLinkField')}
+        placeholder={t('groups.joinLinkPlaceholder')}
+        value={link}
+        inputMode="url"
+        enterKeyHint="go"
+        aria-invalid={wrong}
+        onChange={(value) => {
+          setLink(value)
+          setWrong(false)
+        }}
+      />
+    </AdaptiveDialog>
   )
 }

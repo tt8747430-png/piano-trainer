@@ -1,11 +1,11 @@
-import { CloudOff, Link2Off, TriangleAlert, UserRound, Users } from 'lucide-react'
+import { UserRound, Users } from 'lucide-react'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, Said, BackButton, ScreenHeader } from '@piano/ui'
+import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { Button } from '@piano/ui/primitives/button'
 
@@ -61,13 +61,14 @@ export function JoinGroupPage() {
     <div className="page-column flex flex-col gap-6 pb-8">
       <ScreenHeader title={t('groups.title')} back={<BackButton />} />
       {shown.kind === 'guest' ? (
-        <Said
+        <StatusMessage
           icon={UserRound}
           title={t('groups.joinGuestTitle')}
           description={t('groups.joinGuestLine')}
-          primary
           action={
-            <ButtonLink render={<Link to="/account/sign-in" />}>{t('groups.signIn')}</ButtonLink>
+            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+              {t('groups.signIn')}
+            </ButtonLink>
           }
         />
       ) : shown.kind === 'loading' ? (
@@ -79,24 +80,23 @@ export function JoinGroupPage() {
           {t('groups.loading')}
         </p>
       ) : shown.kind === 'gone' ? (
-        <Said icon={Link2Off} title={t('groups.joinGone')} />
+        <StatusMessage kind="missing" title={t('groups.joinGone')} />
       ) : shown.kind === 'failed' ? (
-        <Said
-          icon={shown.offline ? CloudOff : TriangleAlert}
+        <StatusMessage
+          kind={shown.offline ? 'offline' : 'failed'}
           title={t(shown.offline ? 'groups.offlineTitle' : 'groups.failedTitle')}
           description={t(shown.offline ? 'groups.offlineLine' : 'groups.failedLine')}
-          primary
-          action={<Button onClick={retry}>{t('groups.retry')}</Button>}
+          onRetry={retry}
         />
       ) : (
-        <Said
+        <StatusMessage
           icon={Users}
           title={t('groups.joinTitle', { name: shown.invite.name })}
           description={t('groups.members', { count: shown.invite.members })}
-          primary
           action={
-            <Button disabled={joining} onClick={() => void join()}>
-              {t('groups.join')}
+            <Button size="lg" disabled={joining} onClick={() => void join()}>
+              {' '}
+              {t('groups.join')}{' '}
             </Button>
           }
         />

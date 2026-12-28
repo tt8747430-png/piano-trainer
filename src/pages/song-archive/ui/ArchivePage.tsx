@@ -8,7 +8,7 @@ import {
   type ShelvedPlaylist,
 } from '@/entities/library'
 import { useSongsRepository, type PieceId } from '@/entities/piece'
-import { DeletePlaylistAsk, useLibraryActs } from '@/features/manage-items'
+import { DeletePlaylistDialog, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -99,7 +99,7 @@ export function ArchivePage() {
             : {}),
         }}
       />
-      <DeletePlaylistAsk
+      <DeletePlaylistDialog
         playlist={deletingPlaylist}
         onOpenChange={(open) => (open ? undefined : setDeletingPlaylist(null))}
       />

@@ -17,7 +17,7 @@ import {
   type TrainerView,
 } from '@/features/trainer'
 import { createVisitMemory, useSetSearch } from '@/shared/lib'
-import { InfoTip, RoundButton, BackButton, ScreenHeader } from '@piano/ui'
+import { InfoTip, IconButton, BackButton, ScreenHeader } from '@piano/ui'
 import { PractiseMistakes } from '@/widgets/player'
 import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'
@@ -72,7 +72,7 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
         title={title}
         back={
           running ? (
-            <RoundButton label={t('common:close')} icon={X} onClick={close} />
+            <IconButton label={t('common:close')} icon={X} onClick={close} />
           ) : (
             <BackButton />
           )

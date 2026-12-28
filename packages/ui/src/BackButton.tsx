@@ -1,7 +1,7 @@
 import { useUp } from './lib/up'
 import { ChevronLeft, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { RoundButton } from './RoundButton'
+import { IconButton } from './IconButton'
 
 export function BackButton({
   label,
@@ -15,7 +15,7 @@ export function BackButton({
   const { t } = useTranslation('common')
   const up = useUp()
   return (
-    <RoundButton
+    <IconButton
       label={label ?? t(close ? 'close' : 'back')}
       icon={close ? X : ChevronLeft}
       onClick={onClick ?? up}

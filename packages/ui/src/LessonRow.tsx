@@ -4,8 +4,8 @@ import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { unbroken } from './lib/unbroken'
-import { OpensMark } from './NavMarks'
-import { NextMark } from './NextMark'
+import { OpensPageChevron } from './OpensPageChevron'
+import { UpNextBadge } from './UpNextBadge'
 import { PAINT } from './paint'
 import { ProgressRing } from './ProgressRing'
 
@@ -78,13 +78,13 @@ export function LessonRow({
         {detail || current ? (
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
             {detail}
-            {current ? <NextMark /> : null}
+            {current ? <UpNextBadge /> : null}
           </span>
         ) : null}
       </span>
       {opens ? (
         <span className="lg:hidden">
-          <OpensMark />
+          <OpensPageChevron />
         </span>
       ) : null}
     </>
@@ -100,7 +100,7 @@ export function LessonRow({
   })
 }
 
-export function LessonLine({ across, children }: { across: 3 | 4; children: ReactNode }) {
+export function LessonPath({ across, children }: { across: 3 | 4; children: ReactNode }) {
   return (
     <ol
       className={cn(
@@ -115,7 +115,7 @@ export function LessonLine({ across, children }: { across: 3 | 4; children: Reac
   )
 }
 
-export function LessonStop({
+export function LessonPathStep({
   reached,
   passed,
   first,

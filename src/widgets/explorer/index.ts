@@ -13,7 +13,7 @@ export {
   type ProgressionSearch,
   type ProgressionsView,
 } from './model/progressions-view'
-export { KeepProgressionSheet } from './ui/KeepProgressionSheet'
+export { SaveProgressionSheet } from './ui/SaveProgressionSheet'
 export { ProgressionExplorer } from './ui/ProgressionExplorer'
 export { ProgressionPractice } from './ui/ProgressionPractice'
 export { EMPTY_LOG, logKeys, type ChordLog } from './model/chord-log'

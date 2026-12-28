@@ -1,4 +1,4 @@
-import { FittedRow } from '@piano/ui'
+import { ShrinkToFit } from '@piano/ui'
 import type { ShownKeys } from '@piano/ui/music'
 import { useCallback, useState, type ComponentProps } from 'react'
 import { fillsLine, STAFF_TEMPO, type StaffLine } from '../model/staff-lines'
@@ -38,7 +38,7 @@ export function TappableLines({
       ? Math.max(...full.map(({ from }) => widths[from] ?? 0))
       : undefined
   return (
-    <FittedRow>
+    <ShrinkToFit>
       <div className="flex flex-col items-start gap-2">
         {lines.map((line) => (
           <TappableStaff
@@ -57,6 +57,6 @@ export function TappableLines({
           />
         ))}
       </div>
-    </FittedRow>
+    </ShrinkToFit>
   )
 }

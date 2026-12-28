@@ -67,12 +67,18 @@ export function ChordTrail({
   const before = names.slice(0, -1).filter((name) => name.symbol !== '')
   if (before.length === 0) return null
   return (
-    <Group title={t('practice:chordFinder.played')} tag="h3" surface="chips" className="px-4 py-3">
-      {before.map((name, i) => (
-        <span key={i} aria-label={name.heard}>
-          {name.symbol}
-        </span>
-      ))}
+    <Group title={t('practice:chordFinder.played')} tag="h3" surface="bare" className="px-4 py-3">
+      <ul className="flex flex-wrap gap-2">
+        {before.map((name, i) => (
+          <li
+            key={i}
+            aria-label={name.heard}
+            className="flex h-9 items-center rounded-control bg-muted px-3 text-subhead font-semibold"
+          >
+            {name.symbol}
+          </li>
+        ))}
+      </ul>
     </Group>
   )
 }

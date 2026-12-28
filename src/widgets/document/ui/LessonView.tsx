@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale, type Locale } from '@piano/ui/lib'
+import { useLocale, type Locale } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
@@ -21,13 +21,12 @@ import { SectionHeading, Takeaway } from './SectionParts'
 import { QuestionBlock } from './QuestionBlock'
 import {
   ButtonLink,
-  FloatingActions,
-  FloatingBar,
   Sheet,
   SheetContent,
   SheetTrigger,
+  ActionBar,
+  ActionBarButton,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 
 const sectionId = (index: number) => `section-${index + 1}`
 
@@ -117,54 +116,32 @@ function LessonBar({
   const [open, setOpen] = useState(false)
   const of = lesson.sections.length
   return (
-    <FloatingBar
-      label={t('lessonBar')}
-      className="in-bar:w-auto in-bar:max-w-none in-bar:bg-transparent in-bar:p-0 in-bar:shadow-none in-bar:backdrop-filter-none"
-    >
-      <Sheet at={{ side: 'bottom', width: 'w-130' }} open={open} onOpenChange={setOpen}>
+    <ActionBar label={t('lessonBar')}>
+      <Sheet laptop="popover" side="bottom" width="w-130" open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
-            <Button
-              variant="ghost"
-              title={t('contents')}
-              className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight small-phone:px-2 large-text:min-w-fit large-text:px-1.5 in-bar:h-11 in-bar:max-w-100"
+            <ActionBarButton
+              label={`${t('sectionOf', { at: at + 1, of })}. ${sectionName(lesson, at, locale)}`}
+              caption={sectionName(lesson, at, locale)}
+              picture={`${at + 1}/${of}`}
+              aria-haspopup="dialog"
             />
           }
-        >
-          <span className="text-footnote leading-none font-normal text-muted-foreground narrow-phone:sr-only in-bar:leading-tight">
-            {t('sectionOf', { at: at + 1, of })}
-          </span>
-          <span className="hyphens-long-words line-clamp-2 max-w-full shrink-0 text-start text-subhead leading-[1.15] font-bold text-balance whitespace-normal narrow-phone:sr-only in-bar:line-clamp-1">
-            {sectionName(lesson, at, locale)}
-          </span>
-          <span
-            aria-hidden
-            className="hidden text-subhead font-bold whitespace-nowrap tabular-nums narrow-phone:inline"
-          >
-            {at + 1}/{of}
-          </span>
-        </SheetTrigger>
+        />
         <SheetContent title={t('contents')} footer={<UpRow up={up} onGo={() => setOpen(false)} />}>
           <nav aria-label={t('contents')}>
             <SectionLinks lesson={lesson} reading={sectionId(at)} onGo={() => setOpen(false)} />
           </nav>
         </SheetContent>
       </Sheet>
-      <ButtonLink
-        size="lg"
-        className={cn(
-          'shrink-0 gap-1 large-text:shrink large-text:text-[5vw]/[1.2] large-text:whitespace-normal in-bar:h-11',
-          onward.ahead
-            ? 'ps-5 pe-4 small-phone:gap-0 small-phone:ps-4 small-phone:pe-2 large-text:ps-3 large-text:pe-1'
-            : 'px-5 large-text:px-3',
-        )}
+      <ActionBarButton
+        emphasis="main"
+        label={onward.label}
+        {...(onward.ahead ? { icon: ChevronRight } : {})}
         render={onward.link}
         onClick={onward.onGo}
-      >
-        {onward.label}
-        {onward.ahead ? <ChevronRight aria-hidden className="size-5" /> : null}
-      </ButtonLink>
-    </FloatingBar>
+      />
+    </ActionBar>
   )
 }
 
@@ -267,9 +244,7 @@ export function LessonView({
         {head}
         <LessonSections lesson={lesson} listening={at} onDone={answered} />
         {lesson.sections.length > 0 ? (
-          <FloatingActions>
-            <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
-          </FloatingActions>
+          <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
         ) : null}
       </div>
     </Glossed>

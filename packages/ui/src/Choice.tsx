@@ -2,14 +2,15 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Toggle } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { Group } from './Group'
 import { optionName, type Option, type OptionValue } from './option'
 import { useRowSurface } from './row-surface'
-import { SettingField } from './SettingField'
+import { LabelledControl } from './LabelledControl'
 import { ToolbarItem } from './primitives/toolbar'
 
-type ChoiceLook = 'segmented' | 'chips' | 'tiles' | 'cards' | 'rows' | 'icons'
+type ChoiceLook = 'segmented' | 'chips' | 'tiles' | 'cards' | 'rows'
 
 interface ChoiceBase<V extends OptionValue> {
   readonly look?: ChoiceLook
@@ -17,7 +18,7 @@ interface ChoiceBase<V extends OptionValue> {
   readonly options: readonly Option<V>[]
   readonly disabled?: boolean
   readonly className?: string
-  readonly field?: 'under' | 'beside'
+  readonly field?: 'under' | 'beside' | 'fold'
   readonly setting?: string
   readonly info?: ReactNode
   readonly size?: 'row' | 'dense'
@@ -64,9 +65,7 @@ const ITEM: Record<ChoiceLook, string> = {
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-chosen aria-checked:text-chosen-foreground aria-checked:ring-2 aria-checked:ring-chosen-edge aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
-  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-200 ease-out hover:bg-muted active:bg-pressed',
-  icons:
-    'grid size-11 place-items-center rounded-control text-muted-foreground choice [&_svg]:size-5',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-quick ease-out hover:bg-muted active:bg-pressed',
 }
 
 const GROUP: Record<ChoiceLook, string> = {
@@ -75,7 +74,6 @@ const GROUP: Record<ChoiceLook, string> = {
   tiles: 'grid gap-2',
   cards: 'gap-2',
   rows: 'flex flex-col',
-  icons: 'flex items-center',
 }
 
 const FOUR_OR_TWO =
@@ -95,6 +93,17 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   )
 }
 
+function drawnAsSign(look: ChoiceLook, option: Option<OptionValue>): boolean {
+  return look === 'segmented' && option.face !== undefined
+}
+
+function hoverText(option: Option<OptionValue>): string | undefined {
+  if (option.reason !== undefined) return option.reason
+  return option.face === undefined
+    ? undefined
+    : (option.detail ?? optionName(option) ?? option.label)
+}
+
 function Face<V extends OptionValue>({
   option,
   look,
@@ -109,23 +118,17 @@ function Face<V extends OptionValue>({
   tile: ChoiceBase<V>['tile']
 }) {
   if (tile) return tile(option, chosen)
-  const detail = option.detail ? (
-    <span id={`${id}-detail`} className="text-sm font-normal text-muted-foreground">
-      {option.detail}
-    </span>
-  ) : null
+  const detail =
+    option.detail && !drawnAsSign(look, option) ? (
+      <span id={`${id}-detail`} className="text-sm font-normal text-muted-foreground">
+        {option.detail}
+      </span>
+    ) : null
   const why = option.reason ? (
     <span id={`${id}-why`} hidden>
       {option.reason}
     </span>
   ) : null
-  if (look === 'icons')
-    return (
-      <>
-        <span aria-hidden>{option.icon}</span>
-        {why}
-      </>
-    )
   if (look === 'chips')
     return (
       <>
@@ -210,7 +213,7 @@ function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V
 }
 
 function described(id: string, look: ChoiceLook, option: Option<OptionValue>): string | undefined {
-  const detail = option.detail && look !== 'icons' && look !== 'chips'
+  const detail = option.detail && look !== 'chips' && !drawnAsSign(look, option)
   return (
     [option.reason ? `${id}-why` : undefined, detail ? `${id}-detail` : undefined]
       .filter(Boolean)
@@ -219,8 +222,11 @@ function described(id: string, look: ChoiceLook, option: Option<OptionValue>): s
 }
 
 function itemName(look: ChoiceLook, option: Option<OptionValue>): string | undefined {
-  if (look === 'icons' || look === 'tiles') return optionName(option) ?? option.label
-  return optionName(option) ?? (option.detail && look === 'segmented' ? option.label : undefined)
+  if (look === 'tiles') return optionName(option) ?? option.label
+  return (
+    optionName(option) ??
+    ((option.detail || option.face) && look === 'segmented' ? option.label : undefined)
+  )
 }
 
 function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean): string {
@@ -259,7 +265,7 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
         value={option.value}
         aria-label={itemName(look, option)}
         aria-describedby={described(own, look, option)}
-        title={option.reason ?? (look === 'icons' ? (option.detail ?? option.label) : undefined)}
+        title={hoverText(option)}
         disabled={option.reason !== undefined}
         data-empty={option.count === 0 ? '' : undefined}
         onClick={props.again && chosen ? () => props.onChange(option.value) : undefined}
@@ -272,7 +278,7 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   return (
     <RadioGroup
       aria-label={props.label}
-      data-setting={props.field ? undefined : props.setting}
+      data-setting={props.field && props.field !== 'fold' ? undefined : props.setting}
       value={props.value}
       disabled={props.disabled ?? false}
       onValueChange={(next) => {
@@ -329,7 +335,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
     <div
       role="group"
       aria-label={props.label}
-      data-setting={props.field ? undefined : props.setting}
+      data-setting={props.field && props.field !== 'fold' ? undefined : props.setting}
       className={cn(groupClass({ ...props, look }, flush), look === 'chips' && 'gap-y-2')}
     >
       {props.options.map((option, index) => {
@@ -340,9 +346,7 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
             <Toggle
               aria-label={itemName(look, option)}
               aria-describedby={described(own, look, option)}
-              title={
-                option.reason ?? (look === 'icons' ? (option.detail ?? option.label) : undefined)
-              }
+              title={hoverText(option)}
               pressed={on}
               disabled={disabled || option.reason !== undefined}
               onPressedChange={(next) =>
@@ -365,17 +369,46 @@ function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   )
 }
 
+function FoldedField({
+  label,
+  info,
+  children,
+}: {
+  label: string
+  info: ReactNode
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(true)
+  return (
+    <Group
+      level="section"
+      surface="bare"
+      title={label}
+      info={info}
+      fold={{ open, toggle: () => setOpen((was) => !was) }}
+    >
+      {children}
+    </Group>
+  )
+}
+
 export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
   const choice = props.multiple ? <ManyOf {...props} /> : <OneOf {...props} />
   if (!props.field) return choice
+  if (props.field === 'fold')
+    return (
+      <FoldedField label={props.label} info={props.info}>
+        {choice}
+      </FoldedField>
+    )
   return (
-    <SettingField
+    <LabelledControl
       label={props.label}
       info={props.info}
       layout={props.field}
       setting={props.setting}
     >
       {choice}
-    </SettingField>
+    </LabelledControl>
   )
 }

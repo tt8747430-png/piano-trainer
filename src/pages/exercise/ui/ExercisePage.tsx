@@ -18,25 +18,23 @@ import {
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
 import { ScreenKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
-import { PianoButton } from '@/widgets/collection'
+import { KeyboardSettingsButton } from '@/widgets/collection'
 import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { keysAround, midiOf, noteParam, type Hand } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
-  FloatingActions,
   Group,
   Row,
   Choice,
   Stepper,
   BackButton,
-  FloatingPiece,
-  FloatingPieceLink,
-  FloatingPieces,
-  FloatingPlayLink,
   ScreenHeader,
   FavouriteButton,
+  ActionBar,
+  ActionBarButton,
+  ActionBarPlay,
 } from '@piano/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
 import { firstPosition } from '../model/first-position'
@@ -121,7 +119,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <ScreenHeader
         title={t('practice:exercisePage.title')}
         back={<BackButton />}
-        settings={<PianoButton />}
+        settings={<KeyboardSettingsButton />}
       />
       <ScreenKeyboard
         shown={shown}
@@ -298,61 +296,53 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           </section>
         </div>
       </div>
-      <FloatingActions>
-        <FloatingPieces label={t('practice:transport')} compact={exercise.options.oneKey}>
-          {exercise.options.oneKey ? null : (
-            <KeyPicker
-              label={t('practice:exercisePage.key')}
-              value={musicKey}
-              oneMode={exercise.fields.tonality !== true}
-              onChange={(key) =>
-                setSearch({
-                  root: noteParam(key.tonic),
-                  ...(exercise.fields.tonality ? { tonality: key.minor ? 'minor' : 'major' } : {}),
-                  tempo: undefined,
-                })
-              }
-              trigger={
-                <FloatingPiece
-                  label={t('practice:exercisePage.keyIs', { key: spell(choice.root) })}
-                  caption={t('practice:exercisePage.key')}
-                  captionFirst
-                  round
-                  aria-haspopup="dialog"
-                >
-                  <span className="text-lg font-bold">{spell(choice.root)}</span>
-                </FloatingPiece>
-              }
-            />
-          )}
-          <FloatingPlayLink
-            label={t('practice:exercisePage.start')}
-            render={
-              <Link
-                to="/play/exercise/$exerciseId"
-                params={{ exerciseId: exercise.id }}
-                search={{ ...playSearch, mode: 'wait' }}
-                state={START_PLAYING}
+      <ActionBar label={t('practice:transport')}>
+        {exercise.options.oneKey ? null : (
+          <KeyPicker
+            label={t('practice:exercisePage.key')}
+            value={musicKey}
+            oneMode={exercise.fields.tonality !== true}
+            onChange={(key) =>
+              setSearch({
+                root: noteParam(key.tonic),
+                ...(exercise.fields.tonality ? { tonality: key.minor ? 'minor' : 'major' } : {}),
+                tempo: undefined,
+              })
+            }
+            trigger={
+              <ActionBarButton
+                label={t('practice:exercisePage.keyIs', { key: spell(choice.root) })}
+                caption={t('practice:exercisePage.key')}
+                picture={spell(choice.root)}
+                aria-haspopup="dialog"
               />
             }
           />
-          <FloatingPieceLink
-            label={t('practice:exercisePage.listen')}
-            caption={t('practice:exercisePage.listen')}
-            round
-            render={
-              <Link
-                to="/play/exercise/$exerciseId"
-                params={{ exerciseId: exercise.id }}
-                search={{ ...playSearch, mode: 'listen' }}
-                state={START_PLAYING}
-              />
-            }
-          >
-            <Volume2 aria-hidden />
-          </FloatingPieceLink>
-        </FloatingPieces>
-      </FloatingActions>
+        )}
+        <ActionBarPlay
+          label={t('practice:exercisePage.start')}
+          render={
+            <Link
+              to="/play/exercise/$exerciseId"
+              params={{ exerciseId: exercise.id }}
+              search={{ ...playSearch, mode: 'wait' }}
+              state={START_PLAYING}
+            />
+          }
+        />
+        <ActionBarButton
+          label={t('practice:exercisePage.listen')}
+          icon={Volume2}
+          render={
+            <Link
+              to="/play/exercise/$exerciseId"
+              params={{ exerciseId: exercise.id }}
+              search={{ ...playSearch, mode: 'listen' }}
+              state={START_PLAYING}
+            />
+          }
+        />
+      </ActionBar>
     </div>
   )
 }

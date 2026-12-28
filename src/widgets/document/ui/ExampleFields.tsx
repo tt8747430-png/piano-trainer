@@ -70,7 +70,7 @@ export function VoicingsFields({
               value={voicing.symbol}
               spellCheck={false}
               autoCapitalize="off"
-              className="w-24 shrink-0 font-display"
+              className="w-24 shrink-0 "
               onChange={(event) => set(i, { symbol: event.target.value })}
             />
             <Input
@@ -210,7 +210,6 @@ export function LinkFields({
           value={target.chord}
           spellCheck={false}
           autoCapitalize="off"
-          className="font-display"
           onChange={(event) => go({ ...target, chord: event.target.value })}
         />
       ) : target.opens === 'scales' ? (
@@ -245,7 +244,6 @@ export function LinkFields({
             value={target.numerals}
             spellCheck={false}
             autoCapitalize="off"
-            className="font-display"
             onChange={(event) => go({ ...target, numerals: event.target.value })}
           />
           <KeyPicker value={target.key} onChange={(key) => go({ ...target, key })} />

@@ -11,31 +11,28 @@ const ICONS: Readonly<Record<PhoneSheetView, LucideIcon>> = {
   panorama: GalleryHorizontalEnd,
 }
 
-export function SheetLayoutTools({ written = false }: { written?: boolean }) {
+export function SheetLayoutTools({ face = 'icons' }: { face?: 'icons' | 'names' }) {
   const { t } = useTranslation('music')
   const { layout, views, onLayout } = useSheetLayout()
   return (
     <Choice
-      look={written ? 'segmented' : 'icons'}
       size="dense"
-      {...(written ? { className: 'w-auto shrink-0' } : {})}
+      className="w-auto shrink-0"
       label={t('sheet.layout.label')}
       setting="scoreView.layout"
       value={layout}
       options={views.map((each) => {
         const Icon = ICONS[each]
+        const label = t(`sheet.layout.${each}`)
+        if (face === 'names') return { value: each, label }
         return {
           value: each,
-          label: t(`sheet.layout.${each}`),
-          ...(written
-            ? {}
-            : {
-                detail: t('sheet.layout.described', {
-                  layout: t(`sheet.layout.${each}`),
-                  description: t(`sheet.layout.describe.${each}`),
-                }),
-                icon: <Icon aria-hidden />,
-              }),
+          label,
+          detail: t('sheet.layout.described', {
+            layout: label,
+            description: t(`sheet.layout.describe.${each}`),
+          }),
+          face: <Icon aria-hidden className="size-5" />,
         }
       })}
       onChange={onLayout}
@@ -50,9 +47,12 @@ export function SheetLayoutKey({ className }: { className: string }) {
   return (
     <ActionMenu
       label={t('sheet.layout.label')}
+      button={
+        <Button variant="ghost" aria-label={t('sheet.layout.label')} className={className}>
+          <Icon aria-hidden />
+        </Button>
+      }
       align="end"
-      trigger={<Icon aria-hidden />}
-      render={<Button variant="ghost" aria-label={t('sheet.layout.label')} className={className} />}
       actions={views.map((each) => ({
         key: each,
         label: t(`sheet.layout.${each}`),

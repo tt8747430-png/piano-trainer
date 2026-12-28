@@ -1,6 +1,6 @@
 import type { ShownKeys } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { ChordRow, RowPlayLine } from '@/features/playback'
+import { PlayableProgression, ProgressionPlayRow } from '@/features/playback'
 import { printedChord, type Chord, type PassingChords } from '@piano/music'
 
 export function SuggestionCard({
@@ -18,8 +18,11 @@ export function SuggestionCard({
   const [first, second] = way.chords
   return (
     <li>
-      <ChordRow chords={[from, ...way.chords, to].map((chord) => ({ chord }))} onShow={onShow}>
-        <RowPlayLine
+      <PlayableProgression
+        chords={[from, ...way.chords, to].map((chord) => ({ chord }))}
+        onShow={onShow}
+      >
+        <ProgressionPlayRow
           title={t('passingChords.into', {
             chords: way.chords.map(printedChord).join(' '),
             to: printedChord(to),
@@ -30,7 +33,7 @@ export function SuggestionCard({
             to: printedChord(to),
           })}
         />
-      </ChordRow>
+      </PlayableProgression>
     </li>
   )
 }

@@ -1,4 +1,4 @@
-import { RootGrid, TempoSteps } from '@piano/ui/music'
+import { RootChoice, TempoStepper } from '@piano/ui/music'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
@@ -13,7 +13,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiKeyboardRows } from '@/features/playback'
+import { MidiSettingsRows } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { localText } from '@/shared/i18n'
 import { cn, formatPercent, useLocale } from '@piano/ui/lib'
@@ -213,7 +213,7 @@ export function MidiBody({
 }) {
   return (
     <>
-      <MidiKeyboardRows surface={surface} />
+      <MidiSettingsRows surface={surface} />
       {follow ? <FollowRow /> : null}
     </>
   )
@@ -383,7 +383,7 @@ export function PlaybackBody({
 export function KeyBody({ hand }: { hand: ChordTrackInHand }) {
   const { t } = useTranslation('practice')
   return (
-    <RootGrid
+    <RootChoice
       label={t('chordPlayer.playback.key')}
       value={hand.shown.key.tonic}
       keyOf={hand.shown.key.minor ? 'minor' : 'major'}
@@ -402,7 +402,7 @@ export function TempoBody({ hand }: { hand: ChordTrackInHand }) {
     hand.setTempo(Math.min(BAND_TEMPO.max, Math.max(BAND_TEMPO.min, next)))
   return (
     <div className="flex flex-col gap-3 py-1">
-      <TempoSteps
+      <TempoStepper
         bpm={tempo}
         mark={tempoWordText(tempoWord(tempo))}
         size="small"

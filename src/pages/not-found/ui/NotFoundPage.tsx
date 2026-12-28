@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink, NotFound } from '@piano/ui'
+import { ButtonLink, PageFailure } from '@piano/ui'
 
 const WAYS = {
   songs: { to: '/songs', label: 'notFound.toSongs' },
@@ -19,8 +19,8 @@ export function NotFoundPage({ way }: { way: NotFoundWay }) {
   const { t } = useTranslation('common')
   const { to, label } = WAYS[way]
   return (
-    <NotFound>
+    <PageFailure kind="missing">
       <ButtonLink render={<Link to={to} />}>{t(label)}</ButtonLink>
-    </NotFound>
+    </PageFailure>
   )
 }

@@ -17,7 +17,7 @@ import { scoreSystems } from '../model/score-systems'
 import { systemGap } from '../model/system-gap'
 import { useLaidOut } from './use-laid-out'
 import { SheetLabels } from './SheetLabels'
-import type { SheetViewChoice } from './SheetMusic'
+import type { SheetViewChoice } from './PlayableScore'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 

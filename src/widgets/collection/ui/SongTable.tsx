@@ -2,8 +2,8 @@ import { SortButton } from '@piano/ui'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
-import { CheckMark, menuOf, MoreMenu, type RowAction } from '@piano/ui'
-import { PieceMark, type LibrarySort, type SortDirection } from '@/entities/library'
+import { CheckMark, menuOf, type RowAction, ActionMenu } from '@piano/ui'
+import { PieceCover, type LibrarySort, type SortDirection } from '@/entities/library'
 import { cn } from '@piano/ui/lib'
 import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
@@ -105,18 +105,18 @@ function SongTableRow({
             aria-checked={select.chosen(entry.id)}
             aria-label={face.title}
             onClick={() => select.toggle(entry.id)}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground"
           >
             <CheckMark checked={select.chosen(entry.id)} />
-            <PieceMark entry={entry} />
+            <PieceCover entry={entry} size="table" />
             <SongName title={face.title} credit={credit} />
           </button>
         ) : (
           <PieceLink
             entry={entry}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground"
           >
-            <PieceMark entry={entry} />
+            <PieceCover entry={entry} size="table" />
             <SongName title={face.title} credit={credit} />
           </PieceLink>
         )}
@@ -138,7 +138,7 @@ function SongTableRow({
       </span>
       <span role="cell" className="relative flex justify-end">
         {select ? null : (
-          <MoreMenu
+          <ActionMenu
             on="row"
             label={t('library.moreOf', { name: face.title })}
             actions={menuOf(actions)}

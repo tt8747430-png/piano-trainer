@@ -4,13 +4,14 @@ import {
   ModePanel,
   ModeScreen,
   ViewIcon,
-  HistoryPill,
+  PlayerBarButton,
   RunResults,
 } from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
   Highlighter,
+  Clock,
   History,
   Mic,
   Hand,
@@ -43,19 +44,19 @@ import { useShortcuts } from '@piano/ui/lib'
 import { opensOnPickup, TICKS_PER_BEAT, HANDS } from '@piano/music'
 import { Rail, RailButton, RailPanel, type MenuAction, type MenuItem, RailActions } from '@piano/ui'
 import {
-  PhoneScoreBand,
-  ScoreBand,
-  type BandChoice,
-  type BandPlayback,
-  type BandRecord,
-  type BandTranspose,
+  PhoneSongPlayerBar,
+  SongPlayerBar,
+  type PlayerBarChoice,
+  type PlayerBarPlayback,
+  type PlayerBarRecord,
+  type PlayerBarTranspose,
   type PhonePlace,
   type Popped,
   PlayerArea,
   PlayerScreen,
   PLAYER_KEYS,
   usePlayerShortcuts,
-  WaitLine,
+  WaitModePrompt,
   PlayedThrough,
   RhythmMeter,
   TapPad,
@@ -64,12 +65,12 @@ import {
   type PracticeView,
 } from '@/widgets/player'
 import {
-  ChordView,
+  SongChartView,
   shownView,
   viewNeeds,
-  LaidSheets,
+  ScoreLayouts,
   ScoreLayoutShown,
-  SheetMusic,
+  PlayableScore,
   type SheetLayouts,
   type SongHistory,
   SongPrint,
@@ -152,7 +153,7 @@ export function PlayerLayout({
   panel: PlayerPanel
   onPanel(panel: PlayerPanel): void
   version?: string | undefined
-  transpose?: BandTranspose | undefined
+  transpose?: PlayerBarTranspose | undefined
   history?: SongHistory | null
   bestBefore?: number | null
   annotations?: readonly ScoreAnnotation[] | undefined
@@ -164,7 +165,7 @@ export function PlayerLayout({
   piano?: boolean
   staves?: readonly { readonly name?: StaffName }[]
   recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
-  record: BandRecord
+  record: PlayerBarRecord
   title: string
   credits?: SheetHeader | undefined
   after?: ((view: SheetViewChoice) => ReactNode) | undefined
@@ -251,14 +252,14 @@ export function PlayerLayout({
     piano,
   })
   const exportItems = useExportItems()(files)
-  const bandActs: MenuItem[] = (
+  const barActs: MenuItem[] = (
     [
       ...(recordings
         ? [
             {
               key: 'recordings',
               group: 'song',
-              label: t('band.recordings'),
+              label: t('playerBar.recordings'),
               value: String(recordings.count),
               onSelect: recordings.onSelect,
             },
@@ -360,13 +361,13 @@ export function PlayerLayout({
       ? [
           {
             id: 'transpose',
-            label: t('band.transpose'),
+            label: t('playerBar.transpose'),
             icon: ArrowUpDown,
             run: () => setPopped('transpose'),
           },
         ]
       : []),
-    { id: 'mode', label: t('band.mode'), icon: Hourglass, run: () => setPopped('options') },
+    { id: 'mode', label: t('playerBar.mode'), icon: Hourglass, run: () => setPopped('options') },
     ...(twoHands
       ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
       : []),
@@ -377,7 +378,7 @@ export function PlayerLayout({
           {
             key: 'recordings',
             icon: Mic,
-            label: t('band.recordings'),
+            label: t('playerBar.recordings'),
             value: String(recordings.count),
             onSelect: recordings.onSelect,
             opens: true,
@@ -438,7 +439,7 @@ export function PlayerLayout({
         {audio}
       </RailPanel>
     ) : null
-  const bandPlayback: BandPlayback = {
+  const barPlayback: PlayerBarPlayback = {
     playing,
     resumes: true,
     onStart: () => practice.jumpToBeatGroup(0),
@@ -448,31 +449,31 @@ export function PlayerLayout({
     click: player.click,
     onClick: player.setClick,
     loop: player.loop !== null,
-    loopLabel: t(player.loop ? 'band.stopLoop' : 'band.loop'),
+    loopLabel: t(player.loop ? 'playerBar.stopLoop' : 'playerBar.loop'),
     onLoop: player.toggleLoop,
     keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
   }
-  const paceChoices: readonly BandChoice[] = [
+  const paceChoices: readonly PlayerBarChoice[] = [
     {
       key: 'mode',
       icon: Hourglass,
-      label: t('band.mode'),
+      label: t('playerBar.mode'),
       options: [
         {
           value: 'listen',
-          label: t('band.listen'),
+          label: t('playerBar.listen'),
           chosen: view.mode === 'listen',
           pick: () => player.listenAt(player.tempo),
         },
         {
           value: 'wait',
-          label: t('band.wait'),
+          label: t('playerBar.wait'),
           chosen: view.mode === 'wait',
           pick: () => player.setMode('wait'),
         },
         {
           value: 'rhythm',
-          label: t('band.rhythm'),
+          label: t('playerBar.rhythm'),
           chosen: view.mode === 'rhythm',
           pick: () => player.setMode('rhythm'),
         },
@@ -554,11 +555,11 @@ export function PlayerLayout({
     <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       {laptop ? (
         <div className="z-20">
-          <ScoreBand
+          <SongPlayerBar
             title={title}
             version={version}
-            acts={bandActs}
-            playback={bandPlayback}
+            acts={barActs}
+            playback={barPlayback}
             practice={paceChoices}
             transpose={transpose}
             mode="practice"
@@ -569,7 +570,12 @@ export function PlayerLayout({
             end={
               history ? (
                 <>
-                  <HistoryPill when={history.when} onOpen={history.open} />
+                  <PlayerBarButton
+                    icon={Clock}
+                    label={t('player:history.open', { when: history.when })}
+                    text={t('player:history.saved', { when: history.when })}
+                    onClick={history.open}
+                  />
                   {history.layer}
                 </>
               ) : null
@@ -581,9 +587,9 @@ export function PlayerLayout({
           />
         </div>
       ) : (
-        <PhoneScoreBand
+        <PhoneSongPlayerBar
           title={title}
-          playback={bandPlayback}
+          playback={barPlayback}
           practice={paceChoices}
           audio={audio}
           transpose={transpose}
@@ -603,7 +609,7 @@ export function PlayerLayout({
             },
           ]}
           moreRows={phoneMore}
-          fileActs={bandActs.filter((act) => act.group === 'file')}
+          fileActs={barActs.filter((act) => act.group === 'file')}
           record={record}
           microphone={player.microphone}
         />
@@ -637,12 +643,12 @@ export function PlayerLayout({
               {annotating}
               <div className="min-h-0 min-w-0 flex-1">
                 {shown === 'sheet' ? (
-                  <LaidSheets
+                  <ScoreLayouts
                     layouts={layouts}
                     format={layout}
                     sheet={(format, laidOut) => (
                       <ScoreLayoutShown layout={format} notation={notation} styles={styles}>
-                        <SheetMusic
+                        <PlayableScore
                           view={sheetView}
                           piano={piano}
                           staffNames={names}
@@ -671,7 +677,7 @@ export function PlayerLayout({
                     )}
                   />
                 ) : (
-                  <ChordView
+                  <SongChartView
                     view={shown}
                     title={title}
                     credits={credits}
@@ -703,7 +709,7 @@ export function PlayerLayout({
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />
                 ) : (
-                  <WaitLine feedback={player.feedback} />
+                  <WaitModePrompt feedback={player.feedback} />
                 )}
               </PlayerArea>
             ) : null}
@@ -730,7 +736,7 @@ export function PlayerLayout({
             ) : null}
             <CountInBeat count={practice.counting} />
             {printing ? (
-              <LaidSheets
+              <ScoreLayouts
                 layouts={layouts && { ...layouts, beside: undefined, onMain: undefined }}
                 format={layout}
                 sheet={(format, laidOut) => (

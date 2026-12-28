@@ -1,4 +1,5 @@
-import { PaletteGlyph, TupletGlyph } from '@piano/ui/music'
+import { SmuflGlyph } from '@piano/ui/smufl'
+import { TupletGlyph } from '@piano/ui/music'
 import { type ReactNode, use, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -244,7 +245,7 @@ function MicrotoneKeys() {
       reason={t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'microtone', accidental: kind })}
     >
-      <PaletteGlyph smufl={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
+      <SmuflGlyph names={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
     </PaletteKey>
   ))
 }
@@ -583,7 +584,7 @@ function CourtesyKey() {
     <CommandKey command="score/courtesy">
       <span
         aria-hidden
-        className="flex items-center font-serif text-lg leading-none [&_svg]:size-4"
+        className="flex items-center font-score text-lg leading-none [&_svg]:size-4"
       >
         (<Sharp />)
       </span>
@@ -859,7 +860,7 @@ function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
           />
         </svg>
       ) : (
-        <span className="font-display text-sm leading-none font-bold italic">8ve</span>
+        <span className="font-score text-sm leading-none font-bold italic">8ve</span>
       )}
     </span>
   )
@@ -884,7 +885,7 @@ export function GraceKey() {
       chosen={kind}
       onChoose={(each) => actions.dispatch({ type: 'graceKind', kind: each })}
     >
-      <PaletteGlyph smufl={GRACE_GLYPHS[kind]} />
+      <SmuflGlyph names={GRACE_GLYPHS[kind]} />
     </CornerKey>
   )
 }
@@ -1389,12 +1390,12 @@ function TransformKeys() {
         <Replace aria-hidden className="size-6" />
       </CommandKey>
       <CommandKey command="score/halve">
-        <span aria-hidden className="font-display text-lg leading-none">
+        <span aria-hidden className="font-score text-lg leading-none">
           ♩÷2
         </span>
       </CommandKey>
       <CommandKey command="score/double">
-        <span aria-hidden className="font-display text-lg leading-none">
+        <span aria-hidden className="font-score text-lg leading-none">
           ♩×2
         </span>
       </CommandKey>

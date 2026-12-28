@@ -8,7 +8,7 @@ export function FoldChevron() {
     <ChevronDown
       aria-hidden
       strokeWidth={2.2}
-      className="size-4.5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-data-panel-open/fold:rotate-180 motion-reduce:transition-none"
+      className="size-4.5 shrink-0 text-muted-foreground transition-transform duration-quick ease-out group-data-panel-open/fold:rotate-180 motion-reduce:transition-none"
     />
   )
 }
@@ -56,7 +56,7 @@ export function FoldSection({
       </Heading>
       <Collapsible.Panel
         className={cn(
-          'flex flex-col transition-[opacity,translate] duration-200 ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none',
+          'flex flex-col transition-[opacity,translate] duration-quick ease-out data-ending-style:transition-none data-starting-style:-translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none',
           bodyClassName,
         )}
       >

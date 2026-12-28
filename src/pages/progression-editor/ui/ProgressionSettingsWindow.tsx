@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { ProgressionTiles, LibraryTile } from '@piano/ui/music'
+import { NumeralTiles, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +19,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, ThingHead, DeleteGroup, NotOpen, SettingsWindow } from '@piano/ui'
+import { Group, Row, say, ItemSummary, DeleteGroup, StatusMessage, AdaptiveDialog } from '@piano/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
@@ -40,26 +40,31 @@ export function ProgressionSettingsWindow({
 } & SettingsWindowState) {
   const { t } = useTranslation(['common', 'editor'])
   return (
-    <SettingsWindow
+    <AdaptiveDialog
+      size="tall"
       open={open}
       onOpenChange={onOpenChange}
       title={t(page === 'publish' ? 'editor:publishPage.title' : 'nav.settings')}
-      onBack={page === 'publish' ? () => onPage('settings') : undefined}
+      back={
+        page === 'publish'
+          ? { label: t('nav.settings'), onClick: () => onPage('settings') }
+          : undefined
+      }
     >
       {page === 'publish' ? (
         <ProgressionPublish progression={progression} draft={draft} />
       ) : (
-        <ProgressionSettings
+        <ProgressionEditorSettings
           progression={progression}
           draft={draft}
           onPublish={() => onPage('publish')}
         />
       )}
-    </SettingsWindow>
+    </AdaptiveDialog>
   )
 }
 
-function ProgressionSettings({
+function ProgressionEditorSettings({
   progression,
   draft,
   onPublish,
@@ -92,16 +97,16 @@ function ProgressionSettings({
   })
   return (
     <div className="flex flex-col gap-6">
-      <ThingHead
+      <ItemSummary
         mark={
-          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-inner">
-            <LibraryTile
-              picture={{
-                chords: progressionNumerals(written, progressionMode(written, false)),
-                minor: progressionMode(written, false),
-              }}
-            />
-          </span>
+          <ItemPicture
+            size="head"
+            picture={{
+              kind: 'functions',
+              chords: progressionNumerals(written, progressionMode(written, false)),
+              minor: progressionMode(written, false),
+            }}
+          />
         }
         name={title}
         line={progressionLine(written, progressionMode(written, false))}
@@ -121,9 +126,10 @@ function ProgressionSettings({
           )}
         </>
       ) : (
-        <NotOpen
-          line={t('practice:progressions.edit.editorsOnly')}
-          why={t('practice:progressions.edit.editorsWhy')}
+        <StatusMessage
+          kind="locked"
+          title={t('practice:progressions.edit.editorsOnly')}
+          description={t('practice:progressions.edit.editorsWhy')}
         />
       )}
     </div>
@@ -158,7 +164,7 @@ function ProgressionPublish({
         <div className="card flex min-h-16 items-center gap-3 p-2">
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-lg font-semibold text-balance">{title}</span>
-            <ProgressionTiles
+            <NumeralTiles
               numerals={progressionNumerals(written, progressionMode(written, false))}
               minor={progressionMode(written, false)}
             />

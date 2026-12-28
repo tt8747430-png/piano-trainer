@@ -1,4 +1,4 @@
-import { ChordSummary } from '@piano/ui/music'
+import { SongChordList } from '@piano/ui/music'
 import type { SheetHeader } from '@/entities/piece'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -138,7 +138,7 @@ export function ChordsOverLyrics({
           {pinned ? (
             <div className={cn('px-gutter', stripShown && 'mt-3')}>
               <div className="page-column">
-                <ChordSummary chords={summary} sounding={sounding} onChord={onSymbol} />
+                <SongChordList chords={summary} sounding={sounding} onChord={onSymbol} />
               </div>
             </div>
           ) : null}

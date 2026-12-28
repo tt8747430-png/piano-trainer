@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react'
-import { RoundButton } from './RoundButton'
+import { IconButton } from './IconButton'
 
 export function SearchTrigger({
   label,
@@ -22,7 +22,7 @@ export function SearchTrigger({
         {keys ? <kbd className="font-sans text-footnote">{keys}</kbd> : null}
       </button>
       <div className="lg:hidden">
-        <RoundButton label={label} icon={Search} variant="ghost" onClick={onClick} />
+        <IconButton label={label} icon={Search} variant="ghost" onClick={onClick} />
       </div>
     </>
   )

@@ -5,7 +5,7 @@ import { type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
-import { OpensMark, PAINT, NextMark } from '@piano/ui'
+import { OpensPageChevron, PAINT, UpNextBadge } from '@piano/ui'
 import { courseProgress, isComplete } from '@/features/progress'
 import { useCourseLine } from './use-course-line'
 
@@ -46,8 +46,8 @@ export function CourseCard({ course, current }: { course: Course; current: boole
         </span>
         {line ? <span className="text-sm text-muted-foreground">{line}</span> : null}
       </span>
-      {current ? <NextMark size="row" /> : null}
-      <OpensMark className="lg:hidden" />
+      {current ? <UpNextBadge size="row" /> : null}
+      <OpensPageChevron className="lg:hidden" />
     </Link>
   )
 }

@@ -1,0 +1,93 @@
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { printedSymbol } from '@piano/music'
+import { cn, elementIn, useNoteSpelling, useScrollMotion } from '../lib'
+import { ChordDiagram, type DrawnChord } from './ChordDiagram'
+import { ChordSymbol } from './ChordSymbol'
+import { KeyDiagram } from './KeyDiagram'
+
+export function SongChordList({
+  chords,
+  sounding,
+  onChord,
+}: {
+  chords: readonly DrawnChord[]
+  sounding?: string | null
+  onChord: (symbol: string) => void
+}) {
+  const { t } = useTranslation('music')
+  const spell = useNoteSpelling()
+  const row = useRef<HTMLUListElement>(null)
+  const motion = useScrollMotion()
+  const follows = sounding !== undefined
+  useEffect(() => {
+    const list = row.current
+    const now = elementIn(list, '[aria-current]', HTMLElement)
+    if (!list || !now) return
+    const left = now.offsetLeft
+    const right = left + now.offsetWidth
+    if (left >= list.scrollLeft && right <= list.scrollLeft + list.clientWidth) return
+    list.scrollTo({
+      left: Math.max(0, left - (list.clientWidth - now.offsetWidth) / 2),
+      behavior: motion,
+    })
+  }, [sounding, motion])
+  if (chords.length === 0) return null
+  return (
+    <ul
+      ref={row}
+      aria-label={t('songChordList')}
+      className={cn(
+        'relative flex overflow-x-auto overscroll-x-contain scrollbar-none',
+        follows
+          ? 'gap-4'
+          : '-mx-4 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible',
+      )}
+    >
+      {chords.map((each) => {
+        const now = each.symbol === sounding
+        return (
+          <li key={each.symbol} className="shrink-0 lg:min-w-0">
+            <button
+              type="button"
+              aria-current={now ? 'true' : undefined}
+              aria-label={
+                follows
+                  ? undefined
+                  : t('chordDiagram', {
+                      symbol: printedSymbol(each.symbol),
+                      notes: each.notes.map(spell).join(' '),
+                    })
+              }
+              onClick={() => onChord(each.symbol)}
+              className={cn(
+                'flex flex-col items-center focus-visible:-outline-offset-3',
+                follows
+                  ? 'gap-2 rounded-control'
+                  : 'gap-2 rounded-card bg-card p-3 lg:w-full line-in transition-[filter] duration-quick ease-out hover:brightness-[0.97]',
+              )}
+            >
+              {follows ? (
+                <ChordDiagram chord={each} className="h-[42px] w-auto landscape-phone:h-8" />
+              ) : (
+                <KeyDiagram keys={each.keys} marks="filled" />
+              )}
+              <span
+                aria-hidden
+                className={cn(
+                  'leading-tight',
+                  follows
+                    ? 'font-sans text-sm leading-6 font-medium'
+                    : 'font-sans text-base font-bold',
+                  now && 'font-bold',
+                )}
+              >
+                <ChordSymbol symbol={each.symbol} />
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

@@ -16,7 +16,6 @@
   "offline": "You’re offline. Administration needs a connection.",
   "failed": "Couldn’t load. Try again in a moment.",
   "refused": "The server declined the request.",
-  "again": "Try again",
   "offlineTitle": "You’re offline",
   "offlineLine": "Administration needs the internet.",
   "failedTitle": "This didn’t load",

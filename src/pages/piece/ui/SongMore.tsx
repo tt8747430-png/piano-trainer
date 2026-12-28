@@ -1,9 +1,9 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Ellipsis, Music, Settings } from 'lucide-react'
+import { Music, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { useSongActions } from '@/features/manage-items'
-import { ActionMenu, RoundButton } from '@piano/ui'
+import { ActionMenu } from '@piano/ui'
 
 export function SongMore({ piece, onSettings }: { piece: Piece; onSettings: () => void }) {
   const { t } = useTranslation('piece')
@@ -14,9 +14,6 @@ export function SongMore({ piece, onSettings }: { piece: Piece; onSettings: () =
     <>
       <ActionMenu
         label={t('more')}
-        align="end"
-        trigger={null}
-        render={<RoundButton label={t('more')} icon={Ellipsis} />}
         actions={[
           {
             key: 'edit',

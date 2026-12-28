@@ -67,7 +67,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           {link(
             'gap-3.5 rounded-control after:absolute after:inset-0',
             <>
-              <PublicCover entry={entry} tile cell className="w-10 shrink-0 rounded-inner" />
+              <PublicCover entry={entry} size="table" />
               <span className="line-clamp-2 text-subhead/[1.3] font-semibold wrap-break-word">
                 {unbroken(entry.title)}
               </span>
@@ -111,11 +111,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
       {link(
         'min-h-20 flex-1 gap-4 py-3 pl-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
         <>
-          <PublicCover
-            entry={entry}
-            tile
-            className="w-14 shrink-0 rounded-control large-text:hidden"
-          />
+          <PublicCover entry={entry} size="card" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="line-clamp-2 large-text:line-clamp-4 text-base leading-tight font-semibold text-pretty wrap-break-word hyphens-long-words">
               {entry.title}

@@ -13,11 +13,11 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { Labelled, Choice } from '@piano/ui'
+import { Choice, LabelledControl } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { SettingsSheet } from '@/widgets/player-setup'
+import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
-import { SheetMusic, type SheetViewChoice } from '@/widgets/score-view'
+import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
 import { ExerciseMusicFields } from './ExerciseMusicFields'
 import { ExerciseWayFields } from './ExerciseWayFields'
 import { RunLayout } from './RunLayout'
@@ -111,7 +111,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       place={place}
       tempoInfo={t('tempoInfo')}
       music={
-        <SheetMusic
+        <PlayableScore
           view={RUN_SHEET}
           title=""
           performance={performance}
@@ -152,17 +152,17 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               onChange={changeSetup}
             />
           ) : (
-            <Labelled label={tp('exercisePage.hands')}>
+            <LabelledControl label={tp('exercisePage.hands')}>
               <Choice
                 options={paintedHands}
                 label={tp('exercisePage.hands')}
                 value={view.hands}
                 onChange={player.setHands}
               />
-            </Labelled>
+            </LabelledControl>
           )}
           {exercise.options.oneKey ? null : (
-            <Labelled label={tp('exercisePage.order')}>
+            <LabelledControl label={tp('exercisePage.order')}>
               <Choice
                 label={tp('exercisePage.order')}
                 value={search.order ?? 'fifths'}
@@ -175,14 +175,14 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   setSearch({ order: each === 'chromatic' ? each : undefined })
                 }}
               />
-            </Labelled>
+            </LabelledControl>
           )}
         </>
       }
       settings={
-        <SettingsSheet page={page} onPage={setPage}>
+        <PlayerSettingsSheet page={page} onPage={setPage}>
           <PlayingSection swing={view.swing} onSwing={player.setSwing} />
-        </SettingsSheet>
+        </PlayerSettingsSheet>
       }
     />
   )

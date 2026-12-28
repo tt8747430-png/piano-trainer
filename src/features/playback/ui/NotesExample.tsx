@@ -1,4 +1,4 @@
-import { FittedRow } from '@piano/ui'
+import { ShrinkToFit } from '@piano/ui'
 import { useElementSize, useNoteSpelling } from '@piano/ui/lib'
 import type { ShownKeys } from '@piano/ui/music'
 import { useMemo, useRef } from 'react'
@@ -70,7 +70,7 @@ export function NotesExample({
         />
       </div>
       {rows.map((row) => (
-        <FittedRow key={row.from}>
+        <ShrinkToFit key={row.from}>
           <TappableStaff
             music={row.music}
             score={row.score}
@@ -82,7 +82,7 @@ export function NotesExample({
             playhead={at !== null && at >= row.start && at < row.end ? at - row.start : null}
             onShow={onShow}
           />
-        </FittedRow>
+        </ShrinkToFit>
       ))}
     </figure>
   )

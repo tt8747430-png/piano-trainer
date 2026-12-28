@@ -12,7 +12,7 @@ import {
 } from '@/entities/settings'
 import {
   isMidiConnected,
-  MidiControl,
+  ConnectMidiPiano,
   useMidiConnection,
   useMidiDevices,
 } from '@/features/playback'
@@ -27,8 +27,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@piano/music'
-import { Group, Choice, MakeSheet, Row, Stepper } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { Group, Choice, Row, Stepper, AdaptiveDialog } from '@piano/ui'
 
 export function RecordSheet({
   open,
@@ -80,16 +79,16 @@ export function RecordSheet({
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: true } })
   }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('recording.title')}
-      footer={
-        <Button size="lg" className="w-full gap-3" disabled={!connected} onClick={start}>
-          <span aria-hidden className="size-3.5 rounded-full bg-destructive" />
-          {t('recording.start')}
-        </Button>
-      }
+      submit={{
+        label: t('recording.start'),
+        icon: <span aria-hidden className="size-3.5 rounded-full bg-destructive" />,
+        disabled: !connected,
+        onSubmit: start,
+      }}
     >
       <div className="flex flex-col gap-4">
         <Group>
@@ -100,7 +99,7 @@ export function RecordSheet({
             onClick={() => void navigate({ to: '/settings/connect-piano' })}
           />
         </Group>
-        {connected ? null : <MidiControl />}
+        {connected ? null : <ConnectMidiPiano />}
         <Group>
           <Row
             as="static"
@@ -141,6 +140,6 @@ export function RecordSheet({
           />
         </Group>
       </div>
-    </MakeSheet>
+    </AdaptiveDialog>
   )
 }

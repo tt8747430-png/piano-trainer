@@ -12,8 +12,16 @@ const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
 
 export type ArrangerSize = 'full' | 'compact' | 'minimized'
 
-const CARD = 'rounded-card bg-card layer-shadow'
-const FLAT_CARD = 'card'
+type ArrangerPlace = 'panel' | 'dock' | 'phone' | 'header'
+
+const FLOATING = 'rounded-card bg-card layer-shadow'
+
+const SURFACE: Readonly<Record<ArrangerPlace, string>> = {
+  panel: 'card',
+  dock: FLOATING,
+  phone: FLOATING,
+  header: 'rounded-card bg-card',
+}
 
 function Lamp({
   on,
@@ -42,7 +50,7 @@ function Lamp({
         className={cn(
           'h-11 min-w-11 rounded-inner px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out disabled:opacity-50',
           on
-            ? 'bg-chosen text-foreground shadow-[0_0_0_1.5px_var(--color-foreground)]'
+            ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
             : 'bg-card text-foreground line-out enabled:hover:bg-muted',
           className,
         )}
@@ -88,17 +96,15 @@ export function ArrangerStrip({
   panel,
   device,
   size,
+  place,
   wide = false,
-  flat = false,
-  noStart = false,
   onSize,
 }: {
   panel: ArrangerPanel
   device: string
   size: ArrangerSize
+  place: ArrangerPlace
   wide?: boolean
-  flat?: boolean
-  noStart?: boolean
   onSize(size: ArrangerSize): void
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -188,12 +194,13 @@ export function ArrangerStrip({
       <Toolbar
         label={t('chordPlayer.arranger.strip', { device })}
         className={cn(
-          'relative flex h-16 w-full min-w-0 items-center gap-2 pr-2 pl-3',
-          flat ? FLAT_CARD : CARD,
+          'relative flex w-full min-w-0 items-center gap-2 pr-2 pl-3',
+          place === 'header' ? 'h-12' : 'h-16',
+          SURFACE[place],
         )}
       >
         {dot}
-        {noStart ? null : wide ? (
+        {place === 'header' ? null : wide ? (
           startStop
         ) : (
           <Lamp
@@ -265,13 +272,13 @@ export function ArrangerStrip({
   return (
     <Toolbar
       label={t('chordPlayer.arranger.strip', { device })}
-      className={cn('relative flex w-full min-w-0 flex-col gap-2 p-3', flat ? FLAT_CARD : CARD)}
+      className={cn('relative flex w-full min-w-0 flex-col gap-2 p-3', SURFACE[place])}
     >
       <div className="flex min-h-10 items-center gap-2">
         {dot}
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</span>
         {startStop}
-        {flat ? null : (
+        {place === 'panel' ? null : (
           <>
             <HeadButton label={t('chordPlayer.arranger.compact')} onClick={() => onSize('compact')}>
               <ChevronDown aria-hidden />

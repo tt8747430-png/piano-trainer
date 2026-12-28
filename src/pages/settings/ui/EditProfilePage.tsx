@@ -8,13 +8,13 @@ import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import {
   Avatar,
   BUILT_IN_AVATARS,
-  FormField,
   Group,
   isBuiltInAvatar,
   Row,
   say,
   Sheet,
   SheetContent,
+  TextField,
 } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { Button } from '@piano/ui/primitives/button'
@@ -127,16 +127,16 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             </p>
           ) : null}
         </div>
-        <FormField
+        <TextField
           label={t('editProfile.name')}
           autoComplete="name"
           value={name}
           maxLength={NAME_MAX}
           readOnly={readOnly}
-          onChange={(event) => setName(event.target.value)}
+          onChange={setName}
         />
         <div className="flex flex-col gap-1">
-          <FormField
+          <TextField
             label={t('editProfile.username')}
             autoComplete="username"
             autoCapitalize="none"
@@ -145,7 +145,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             maxLength={24}
             readOnly={readOnly}
             error={check === 'invalid' || check === 'taken' ? t(`editProfile.${check}`) : undefined}
-            onChange={(event) => setHandle(event.target.value.toLowerCase().replace(/^@/, ''))}
+            onChange={(value) => setHandle(value.toLowerCase().replace(/^@/, ''))}
           />
           {check === 'available' || check === 'checking' ? (
             <p
@@ -161,12 +161,12 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
-          <FormField
+          <TextField
             label={t('editProfile.bio')}
             value={bio}
             maxLength={BIO_MAX}
             readOnly={readOnly}
-            onChange={(event) => setBio(event.target.value)}
+            onChange={setBio}
           />
           <p className="self-end text-sm text-muted-foreground tabular-nums">
             {t('editProfile.count', { count: bio.length, max: BIO_MAX })}
@@ -228,7 +228,7 @@ function PhotoSheet({
     done((await uploadAvatar(made)).ok)
   }
   return (
-    <Sheet at={{}} open={open} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
       <SheetContent title={t('editProfile.changePhoto')}>
         <div className="flex flex-col gap-5 pb-2">
           <input

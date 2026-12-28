@@ -1,4 +1,4 @@
-import { KeySignGlyph } from '@piano/ui/music'
+import { KeySignatureIcon } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
@@ -32,7 +32,7 @@ import {
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
 import { PickerLayoutContext } from '@piano/ui/music'
-import { ControlsPanel, KeysWait, Toolbar, ToolSeparator } from '@piano/ui'
+import { TabPanel, ToolsPaused, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { BarSections } from './BarKeys'
@@ -42,7 +42,7 @@ import { FlipKey } from './FlipKey'
 import { AnswerKey } from './AnswerKey'
 import { HideKey } from './HideKey'
 import { MoveMarkKeys } from './MoveMarkKeys'
-import { KeyPicker } from './KeyPicker'
+import { ScoreKeyPalette } from './ScoreKeyPalette'
 import { LineKeys } from './LineKeys'
 import {
   SwingKeys,
@@ -71,7 +71,7 @@ import {
 } from './palette-form'
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
-import { PaletteFold, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
+import { PaletteFold, KeyGrid, PaletteSection, FoldingPaletteGroup } from './palette-keys'
 import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
@@ -96,9 +96,9 @@ function Category({ category }: { category: PaletteCategory }) {
   return (
     <PaletteSection category={category} title={title}>
       <PaletteFold fold={`palette.${category}`} title={title}>
-        <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+        <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
           <TypedTools category={category} />
-        </KeysWait>
+        </ToolsPaused>
       </PaletteFold>
     </PaletteSection>
   )
@@ -194,9 +194,9 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'comments':
       return (
         <>
-          <PanelGroup fold="comments/comments" title={t('palette.groups.comments')}>
+          <FoldingPaletteGroup fold="comments/comments" title={t('palette.groups.comments')}>
             <CommentKeys />
-          </PanelGroup>
+          </FoldingPaletteGroup>
           <SymbolKeys />
         </>
       )
@@ -225,7 +225,7 @@ function Tools({ category }: { category: PaletteCategory }) {
         </>
       )
     case 'key':
-      return <KeyPicker after={<FieldKey field="key" />} />
+      return <ScoreKeyPalette after={<FieldKey field="key" />} />
     case 'time':
       return <TimePicker after={<FieldKey field="time" />} />
     case 'repeats':
@@ -262,9 +262,9 @@ function RecentFrom({ category }: { category: PaletteCategory }) {
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
   return (
-    <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+    <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
       <Tools category={category} />
-    </KeysWait>
+    </ToolsPaused>
   )
 }
 
@@ -351,15 +351,15 @@ const CATEGORY_SIGN: Record<
   notes: { sign: '♩', face: 'music' },
   pitch: { sign: '♭♯', face: 'music' },
   articulations: { sign: '>', face: 'serif' },
-  ornaments: { sign: <SmuflGlyph names={['ornamentTrill']} />, face: 'glyph' },
-  dynamics: { sign: <SmuflGlyph names={['dynamicForte']} />, face: 'glyph' },
+  ornaments: { sign: <SmuflGlyph names="ornamentTrill" />, face: 'glyph' },
+  dynamics: { sign: <SmuflGlyph names="dynamicForte" />, face: 'glyph' },
   bars: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
-  clef: { sign: <SmuflGlyph names={['gClef']} em={15} />, face: 'glyph' },
-  key: { sign: <KeySignGlyph />, face: 'glyph' },
+  clef: { sign: <SmuflGlyph names="gClef" em={15} />, face: 'glyph' },
+  key: { sign: <KeySignatureIcon />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },
   repeats: { sign: '\u{1D106}', face: 'music' },
-  holds: { sign: <SmuflGlyph names={['fermataAbove']} />, face: 'glyph' },
+  holds: { sign: <SmuflGlyph names="fermataAbove" />, face: 'glyph' },
   techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },
   comments: { sign: <MessageSquare aria-hidden className="size-4" />, face: 'glyph' },
@@ -370,8 +370,8 @@ const MARK = 'absolute inset-0 rounded-inner bg-card elevation-thumb'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',
-  term: 'font-display text-lg font-bold italic',
-  serif: 'font-display text-lg font-bold',
+  term: 'font-score text-lg font-bold italic',
+  serif: 'font-score text-lg font-bold',
   sans: 'font-sans text-subhead font-semibold',
   glyph: 'grid size-11 place-items-center',
 } as const
@@ -465,7 +465,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-loop"
+        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 hover:bg-muted active:bg-pressed disabled:opacity-40 aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge aria-pressed:ring-inset"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -692,10 +692,7 @@ export function NotationsZone({
   return (
     <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
-        <ControlsPanel
-          value={category}
-          className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
-        >
+        <TabPanel value={category} className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s">
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
             <h2 className="min-w-0 flex-1 truncate font-sans text-subhead font-semibold text-foreground">
               {title}
@@ -712,9 +709,9 @@ export function NotationsZone({
                   <InZone value>
                     <Laid>
                       <PaletteSection category={category} title={title}>
-                        <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+                        <ToolsPaused value={waits ? t(`reason.${waits}`) : null}>
                           <TypedTools category={category} />
-                        </KeysWait>
+                        </ToolsPaused>
                         {category === 'clef' ? (
                           <KeyGrid label={t('palette.octaveLines')}>
                             <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
@@ -731,7 +728,7 @@ export function NotationsZone({
               </FreeTiles>
             </PickerFree>
           </fieldset>
-        </ControlsPanel>
+        </TabPanel>
       ) : null}
       <div className="flex min-h-0 w-rail shrink-0 flex-col line-s">
         <div

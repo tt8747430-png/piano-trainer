@@ -10,7 +10,7 @@ import {
 } from '@/entities/piece'
 import { cn, elementIn, LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import { useShortcuts } from '@piano/ui/lib'
-import { MoreMenu, type MenuItem } from '@piano/ui'
+import { type MenuItem, ActionMenu } from '@piano/ui'
 
 function addressOf(ref: LayoutRef): string {
   const address = new URL(window.location.href)
@@ -111,7 +111,7 @@ export function LayoutTabs({
           </li>
         ))}
       </ul>
-      {laptop ? <MoreMenu on="row" label={t('parts.more')} actions={menu} /> : null}
+      {laptop ? <ActionMenu on="row" label={t('parts.more')} actions={menu} /> : null}
     </nav>
   )
 }

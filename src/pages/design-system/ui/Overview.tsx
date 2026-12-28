@@ -1,9 +1,10 @@
 import { usePageHeading } from '@piano/ui'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { tokens } from '@piano/tokens'
-import { LiveKeyboard } from '@/features/playback'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { midi } from '@piano/music'
+import { cn } from '@piano/ui/lib'
+import { FAMILIES, INK_ON } from '../model/colours'
+import { ColourKeyboard } from './ColourKeyboard'
 import {
   COMPONENTS,
   FOUNDATION_IDS,
@@ -16,69 +17,109 @@ import {
 import { PageLink } from './PageLink'
 import { ShownComponent } from './ShownComponent'
 
-const PHONE_KEYS = { from: midi(60), to: midi(76) }
-const LAPTOP_KEYS = { from: midi(48), to: midi(95) }
+const MEANINGS = ['acts', 'plays', 'learned', 'wrong'] as const
+const MEANING_FAMILY = {
+  acts: 'blue',
+  plays: 'yellow',
+  learned: 'green',
+  wrong: 'red',
+} as const
 
 const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
-  buttons: ['PlayButton', 'PlayToggle', 'HeartToggle', 'RoundLink'],
+  buttons: ['PlayButton', 'PlayToggle', 'FavouriteButton', 'ButtonLink'],
   choices: ['Switch', 'Stepper', 'Picker'],
   fields: ['SearchField'],
   rows: ['Group'],
-  menus: ['NewMenu', 'MoreMenu'],
-  dialogs: ['ConfirmDialog', 'NewSheet'],
-  feedback: ['ProgressRing', 'Avatar', 'RankMark', 'Kbd'],
+  menus: ['ActionMenu'],
+  dialogs: ['ConfirmDialog', 'NameDialog'],
+  feedback: ['ProgressRing', 'Avatar', 'LevelMark', 'Kbd'],
   tools: ['Toolbar', 'Toggle'],
-  filters: ['FilterChips'],
+  filters: ['ActiveFilterChips'],
   lists: ['FoldSection'],
   music: ['KeyDiagram'],
-  chords: ['ProgressionTiles'],
+  chords: ['NumeralTiles'],
   pickers: ['UnitNote', 'ClefSign'],
   scores: ['LazyScoreView'],
-  transport: ['TempoSteps'],
-  signs: ['PaletteGlyph', 'KeySignGlyph'],
-  bars: ['FloatingBar'],
-  floating: ['FloatingPlayPiece'],
-  pages: ['BackButton', 'PageName'],
-  settings: ['GearButton'],
-  blocks: ['WaitLine'],
-  playing: ['ExampleKeys'],
-  songs: ['PieceMark'],
-  library: ['PublishWord'],
-  playerSettings: ['PianoButton'],
+  transport: ['TempoStepper'],
+  signs: ['SmuflGlyph', 'KeySignatureIcon'],
+  bars: ['ActionBarPlay'],
+  pages: ['BackButton', 'PageTitle'],
+  settings: ['SettingsButton'],
+  blocks: ['WaitModePrompt'],
+  playing: ['ExampleKeyboard'],
+  songs: ['PieceCover'],
+  library: ['PublishDraftButton'],
+  playerSettings: ['KeyboardSettingsButton'],
   lessons: ['ProgressionPractice'],
   docs: ['OptionPicker'],
 }
 
-const STRIPES = [
-  'p-red-500',
-  'p-orange-500',
-  'p-yellow-500',
-  'p-lime-500',
-  'p-green-500',
-  'p-teal-500',
-  'p-sky-500',
-  'p-blue-500',
-  'p-violet-500',
-  'p-pink-500',
-] as const
 const CYRILLIC = 'Яя'
+const GAPS = [4, 8, 12, 16, 24] as const
+const STATE_FILLS = [
+  'bg-primary',
+  'bg-primary-hover',
+  'bg-chosen border-2 border-chosen-edge',
+  'bg-primary opacity-50',
+] as const
+const MOTION_TRAIL = [0.15, 0.3, 0.55, 1]
 const CORNERS = ['radius-inner', 'radius-control', 'radius-window', 'radius-full'] as const
 
 function FoundationFace({ page }: { page: FoundationId }) {
+  const { t } = useTranslation('design')
   if (page === 'colours')
     return (
       <div aria-hidden className="flex h-28 w-full">
-        {STRIPES.map((name) => (
-          <span key={name} className="flex-1" style={{ background: tokens.palette[name] }} />
+        {FAMILIES.map((family) => (
+          <span key={family} className="flex-1" style={{ background: `var(--p-${family}-500)` }} />
         ))}
       </div>
     )
   if (page === 'type')
     return (
-      <div aria-hidden className="flex h-28 items-center gap-8 text-5xl">
+      <div aria-hidden className="flex h-28 items-center gap-6 text-4xl">
         <span className="font-sans font-semibold">Aa</span>
-        <span className="font-display">Aa</span>
+        <span className="font-mono">Aa</span>
         <span className="font-sans">{CYRILLIC}</span>
+      </div>
+    )
+  if (page === 'layout')
+    return (
+      <div aria-hidden className="flex h-28 items-center">
+        {GAPS.map((gap) => (
+          <span
+            key={gap}
+            className="h-14 w-6 rounded-inner bg-primary"
+            style={{ marginRight: gap }}
+          />
+        ))}
+      </div>
+    )
+  if (page === 'states')
+    return (
+      <div aria-hidden className="flex h-28 items-center gap-3">
+        {STATE_FILLS.map((fill) => (
+          <span key={fill} className={cn('size-12 rounded-control', fill)} />
+        ))}
+      </div>
+    )
+  if (page === 'writing')
+    return (
+      <div aria-hidden className="flex h-28 items-center gap-3 text-2xl font-semibold">
+        <Check className="size-7 text-success" strokeWidth={3} />
+        {t('writing.verb.write')}
+      </div>
+    )
+  if (page === 'motion')
+    return (
+      <div aria-hidden className="flex h-28 items-center">
+        {MOTION_TRAIL.map((opacity) => (
+          <span
+            key={opacity}
+            className="-me-6 size-14 rounded-control bg-primary"
+            style={{ opacity }}
+          />
+        ))}
       </div>
     )
   return (
@@ -86,7 +127,7 @@ function FoundationFace({ page }: { page: FoundationId }) {
       {CORNERS.map((name) => (
         <span
           key={name}
-          className="size-14 border-2 border-foreground"
+          className="aspect-square max-w-12 flex-1 border-2 border-foreground"
           style={{ borderRadius: tokens.theme[name] }}
         />
       ))}
@@ -96,7 +137,6 @@ function FoundationFace({ page }: { page: FoundationId }) {
 
 export function Overview() {
   const { t } = useTranslation('design')
-  const laptop = useMediaQuery(LAPTOP)
   const heading = usePageHeading<HTMLHeadingElement>(t('title'))
   return (
     <>
@@ -112,21 +152,35 @@ export function Overview() {
           {t('componentCount', { count: COMPONENTS.length })}
         </p>
       </header>
-      <LiveKeyboard
-        range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
-        height={laptop ? 200 : 150}
-        typable={false}
-        spacePedal={false}
-      />
+      <div className="px-4 lg:px-12">
+        <ColourKeyboard />
+      </div>
+      <ul className="grid grid-cols-2 gap-2 px-4 pt-8 pb-12 lg:grid-cols-4 lg:px-12">
+        {MEANINGS.map((meaning) => (
+          <li
+            key={meaning}
+            className={cn(
+              'flex flex-col gap-6 rounded-control p-4',
+              INK_ON[MEANING_FAMILY[meaning]],
+            )}
+            style={{ background: `var(--p-${MEANING_FAMILY[meaning]}-500)` }}
+          >
+            <span className="text-xl font-semibold tracking-title">
+              {t(`meanings.${meaning}.title`)}
+            </span>
+            <span className="text-sm">{t(`meanings.${meaning}.use`)}</span>
+          </li>
+        ))}
+      </ul>
       <h2 className="border-t border-hairline px-4 pt-12 pb-5 font-sans text-2xl font-semibold tracking-title lg:px-12">
         {t('foundations')}
       </h2>
-      <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-3">
+      <div className="grid gap-px border-y border-hairline bg-hairline md:grid-cols-2 xl:grid-cols-4">
         {FOUNDATION_IDS.map((page) => (
           <PageLink
             key={page}
             page={page}
-            className="flex flex-col gap-6 bg-card p-4 hover:bg-muted lg:px-12 lg:py-8"
+            className="flex flex-col gap-6 bg-card p-4 first:md:col-span-2 hover:bg-muted lg:px-12 lg:py-8"
           >
             <FoundationFace page={page} />
             <span className="flex flex-col">

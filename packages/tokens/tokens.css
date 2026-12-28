@@ -148,7 +148,7 @@
   --medal-silver: var(--p-ink-400);
   --medal-gold: var(--p-yellow-500);
   --medal-platinum: var(--p-teal-400);
-  --scrim: color-mix(in oklab, var(--p-ink-950) 56%, transparent);
+  --scrim: color-mix(in oklab, var(--p-ink-950) 44%, transparent);
   --key-related: var(--p-blue-100);
   --key-relative: var(--p-blue-200);
   --chosen-solid: var(--p-blue-500);
@@ -187,14 +187,14 @@
   --warning: var(--p-orange-700);
   --destructive: var(--p-red-600);
   --heart: var(--p-red-500);
-  --heart-rest: var(--p-ink-400);
+  --heart-rest: var(--p-ink-500);
   --destructive-foreground: var(--p-ink-0);
   --destructive-soft: var(--p-red-100);
   --destructive-text: var(--p-red-700);
   --border: var(--p-ink-200);
   --input: var(--p-ink-500);
   --hairline: var(--p-ink-100);
-  --ring: var(--p-blue-500);
+  --ring: var(--p-ink-950);
   --thumb: var(--p-ink-0);
   --shade: var(--p-ink-950);
   --elevation-thumb: 0 1px 2px color-mix(in oklab, var(--shade) 24%, transparent);
@@ -230,14 +230,9 @@
   --key-white: var(--p-ink-0);
   --key-black: var(--p-ink-950);
   --key-bed: var(--p-ink-300);
-  --key-shade: color-mix(in oklab, var(--p-ink-950) 7%, transparent);
-  --key-sheen: color-mix(in oklab, var(--p-ink-0) 12%, transparent);
+  --key-lip-white: color-mix(in oklab, var(--p-ink-950) 16%, transparent);
+  --key-lip-black: color-mix(in oklab, var(--p-ink-0) 24%, transparent);
   --key-felt: var(--p-red-600);
-  --key-far: color-mix(in oklab, var(--p-ink-950) 10%, transparent);
-  --key-near: color-mix(in oklab, var(--p-ink-950) 4%, transparent);
-  --key-edge-light: color-mix(in oklab, var(--p-ink-0) 60%, transparent);
-  --key-edge-shade: color-mix(in oklab, var(--p-ink-950) 12%, transparent);
-  --key-cast: color-mix(in oklab, var(--p-ink-950) 22%, transparent);
   --on-key-white: var(--p-ink-950);
   --on-key-black: var(--p-ink-0);
   --key-played: var(--p-sky-500);
@@ -251,22 +246,23 @@
   --secondary-hover: var(--p-blue-200);
   --secondary-lip: var(--p-blue-300);
   --muted-hover: var(--p-ink-200);
+  --track: var(--p-ink-300);
   --outline-lip: var(--p-ink-200);
   --destructive-hover: var(--p-red-700);
   --destructive-lip: var(--p-red-800);
-  --control-off: var(--p-ink-400);
+  --control-off: var(--p-ink-500);
   --pressed: var(--p-ink-200);
   --play: var(--p-yellow-500);
-  --play-hover: var(--p-yellow-400);
+  --play-hover: var(--p-yellow-300);
   --play-lip: var(--p-yellow-600);
   --play-foreground: var(--p-ink-950);
   --success-soft: var(--p-green-100);
   --warning-soft: var(--p-yellow-100);
   --info: var(--p-sky-700);
   --playhead: var(--p-pink-500);
-  --correct: var(--p-green-500);
+  --correct: var(--p-green-600);
   --wrong: var(--p-red-500);
-  --off-beat: var(--p-yellow-500);
+  --off-beat: var(--p-yellow-700);
 }
 @media screen {
   [data-theme='dark'] {
@@ -287,7 +283,7 @@
     --loop: var(--p-teal-400);
     --section: var(--p-ink-900);
     --practice-soft: var(--p-orange-700);
-    --scrim: color-mix(in oklab, var(--p-ink-950) 80%, transparent);
+    --scrim: color-mix(in oklab, var(--p-ink-950) 68%, transparent);
     --key-related: var(--p-blue-800);
     --key-relative: var(--p-blue-700);
     --secondary: var(--p-blue-800);
@@ -310,15 +306,16 @@
     --border: var(--p-ink-800);
     --input: var(--p-ink-500);
     --hairline: var(--p-ink-850);
-    --ring: var(--p-blue-400);
+    --ring: var(--p-ink-0);
     --hand-rh-ink: var(--p-orange-400);
     --hand-lh-ink: var(--p-violet-300);
     --hand-staff-ink: var(--p-green-400);
     --key-white: var(--p-ink-100);
     --key-bed: var(--p-ink-700);
     --key-felt: var(--p-red-700);
-    --key-cast: color-mix(in oklab, var(--p-ink-950) 45%, transparent);
     --mark-wash: 55%;
+    --off-beat: var(--p-yellow-400);
+    --correct: var(--p-green-400);
     --tint-orange: var(--p-orange-900);
     --tint-orange-text: var(--p-orange-300);
     --tint-yellow: var(--p-yellow-900);
@@ -332,10 +329,11 @@
     --secondary-hover: var(--p-blue-700);
     --secondary-lip: var(--p-blue-900);
     --muted-hover: var(--p-ink-800);
+    --track: var(--p-ink-800);
     --outline-lip: var(--p-ink-800);
     --destructive-hover: var(--p-red-300);
     --destructive-lip: var(--p-red-600);
-    --control-off: var(--p-ink-600);
+    --control-off: var(--p-ink-500);
     --pressed: var(--p-ink-800);
     --success-soft: var(--p-green-900);
     --warning-soft: var(--p-yellow-900);
@@ -354,6 +352,16 @@
     --mark-wash: 70%;
     --primary: var(--p-blue-700);
     --link: var(--p-blue-700);
+    --destructive: var(--p-red-700);
+    --destructive-text: var(--p-red-800);
+    --success: var(--p-green-800);
+    --warning: var(--p-orange-800);
+    --info: var(--p-sky-800);
+    --chosen-solid: var(--p-blue-700);
+    --tint-orange-text: var(--p-orange-800);
+    --tint-yellow-text: var(--p-yellow-900);
+    --tint-green-text: var(--p-green-800);
+    --tint-sky-text: var(--p-sky-800);
   }
   @media screen {
     [data-theme='dark'] {
@@ -363,8 +371,18 @@
       --hairline: var(--p-ink-700);
       --key-bed: var(--p-ink-500);
       --mark-wash: 70%;
-      --primary: var(--p-blue-500);
+      --primary: var(--p-blue-300);
+      --primary-hover: var(--p-blue-200);
+      --primary-lip: var(--p-blue-500);
+      --primary-foreground: var(--p-ink-950);
       --link: var(--p-blue-200);
+      --destructive: var(--p-red-300);
+      --destructive-text: var(--p-red-100);
+      --success: var(--p-green-300);
+      --warning: var(--p-orange-200);
+      --info: var(--p-sky-200);
+      --chosen-solid: var(--p-blue-300);
+      --chosen-solid-foreground: var(--p-ink-950);
     }
   }
 }
@@ -405,25 +423,29 @@
   --text-name: 1.625rem;
   --text-long-title: 1.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-press: 100ms;
+  --duration-quick: 150ms;
+  --duration-move: 250ms;
   --font-sans:
     'Geist Variable', 'Text Accidentals', 'Text Music Signs', -apple-system, 'Helvetica Neue',
     system-ui, sans-serif;
-  --font-display: var(--font-sans);
+  --font-score:
+    'Iowan Old Style', 'Text Accidentals', 'Text Music Signs', 'Palatino', Georgia, serif;
   --font-music: 'Noto Music', serif;
   --font-mono: 'Geist Mono Variable', 'Text Accidentals', ui-monospace, 'SF Mono', Menlo, monospace;
   --radius-inner: 0.25rem;
   --radius-key: 0.25rem;
-  --radius-control: 0.375rem;
-  --radius-menu: 0.5rem;
-  --radius-card: 0.625rem;
-  --radius-window: 0.75rem;
+  --radius-control: 0.5rem;
+  --radius-menu: 0.75rem;
+  --radius-card: 0.75rem;
+  --radius-window: 1rem;
   --radius-full: calc(infinity * 1px);
   --radius-xs: 0.25rem;
   --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.375rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.75rem;
-  --radius-4xl: 0.75rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.75rem;
+  --radius-3xl: 1rem;
+  --radius-4xl: 1rem;
 }

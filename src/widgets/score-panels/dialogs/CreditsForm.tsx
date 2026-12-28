@@ -7,9 +7,7 @@ import {
   useSaidHeader,
   type HeaderField,
 } from '@/entities/piece'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { DialogField, FormDialog, PhonePage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { AdaptiveDialog, TextField } from '@piano/ui'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const
@@ -24,7 +22,6 @@ export function CreditsForm() {
 function CreditsLayer() {
   const { t } = useTranslation('editor')
   const { actions, meta, view } = useScoreEditorContext()
-  const laptop = useMediaQuery(LAPTOP)
   const header = useEditorState((state) => state.draft.header)
   const shown = useSaidHeader(header)
   const [typed, setTyped] = useState<Typed>(() => ({
@@ -38,7 +35,7 @@ function CreditsLayer() {
     endText: header?.endText ?? '',
   }))
   const shut = () => view.setCredits(null)
-  const back = () => {
+  const leave = () => {
     const from = view.credits
     shut()
     if (from === 'menu') view.setMenu(true)
@@ -59,18 +56,25 @@ function CreditsLayer() {
           ? t('credits.endText')
           : t(`scoreSettings.names.${name}`)
     return (
-      <DialogField
+      <TextField
         label={label}
-        {...(name === 'endText' ? { placeholder: t('credits.endTextHint') } : {})}
+        placeholder={name === 'endText' ? t('credits.endTextHint') : undefined}
         value={typed[name]}
         maxLength={name === 'title' ? TITLE_MAX : name === 'endText' ? END_TEXT_MAX : HEADER_MAX}
-        {...(rows ? { rows } : {})}
-        onValue={(value) => setTyped((was) => ({ ...was, [name]: value }))}
+        rows={rows}
+        onChange={(value) => setTyped((was) => ({ ...was, [name]: value }))}
       />
     )
   }
-  const fields = (
-    <>
+  return (
+    <AdaptiveDialog
+      open
+      onOpenChange={(next) => (next ? undefined : leave())}
+      title={t('credits.title')}
+      size="medium"
+      phone="page"
+      submit={{ label: t('credits.save'), onSubmit: save }}
+    >
       {field('title')}
       {field('subtitle')}
       <div className="grid gap-x-6 gap-y-4 md:grid-cols-2">
@@ -83,29 +87,6 @@ function CreditsLayer() {
       </div>
       {field('copyright', 3)}
       {field('endText', 4)}
-    </>
-  )
-  if (laptop)
-    return (
-      <FormDialog
-        open
-        onOpenChange={(next) => (next ? undefined : shut())}
-        title={t('credits.title')}
-        width={640}
-        saveLabel={t('credits.save')}
-        onSave={save}
-      >
-        <div className="flex flex-col gap-4">{fields}</div>
-      </FormDialog>
-    )
-  return (
-    <PhonePage open title={t('credits.title')} onBack={back}>
-      {fields}
-      <div className="flex justify-end">
-        <Button className="h-11 rounded-control px-5 font-bold" onClick={save}>
-          {t('credits.save')}
-        </Button>
-      </div>
-    </PhonePage>
+    </AdaptiveDialog>
   )
 }

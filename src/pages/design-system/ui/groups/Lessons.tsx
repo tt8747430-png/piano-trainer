@@ -7,13 +7,13 @@ import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keyParam, note } from '@piano/music'
 import { Button } from '@piano/ui/primitives/button'
-import { AboutView, StepPanel, AboutDocument } from '@/widgets/document'
-import { KeepProgressionSheet, ProgressionPractice } from '@/widgets/explorer'
+import { AboutView, LearningStepHeader, AboutTextEditor } from '@/widgets/document'
+import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/explorer'
 import { Live, Show, Specimen } from '../Specimen'
 
 const C_MAJOR = { tonic: note('C'), minor: false }
 const LINE = { p: 'I vi IV V', key: keyParam(C_MAJOR) }
-const START: ComponentProps<typeof KeepProgressionSheet>['start'] = {
+const START: ComponentProps<typeof SaveProgressionSheet>['start'] = {
   name: '',
   line: LINE.p,
   key: LINE.key,
@@ -58,7 +58,12 @@ function Writing() {
   const about = useExampleAbout()
   return (
     <Show wide>
-      <AboutDocument initial={about} locale={locale} label={t('words.about')} onChange={nothing} />
+      <AboutTextEditor
+        initial={about}
+        locale={locale}
+        label={t('words.about')}
+        onChange={nothing}
+      />
     </Show>
   )
 }
@@ -73,12 +78,12 @@ export function Lessons() {
           <AboutView about={about} label={t('words.lessonOne')} />
         </Show>
       </Specimen>
-      <Specimen name="AboutDocument">
+      <Specimen name="AboutTextEditor">
         <Writing />
       </Specimen>
-      <Specimen name="StepPanel">
+      <Specimen name="LearningStepHeader">
         <Show wide>
-          <StepPanel step="scale:major" />
+          <LearningStepHeader step="scale:major" />
         </Show>
       </Specimen>
       <Specimen name="ProgressionPractice">
@@ -86,14 +91,14 @@ export function Lessons() {
           <ProgressionPractice musicKey={C_MAJOR} inPlayer={LINE} />
         </Show>
       </Specimen>
-      <Specimen name="KeepProgressionSheet">
+      <Specimen name="SaveProgressionSheet">
         <Live start={false}>
           {(open: boolean, set) => (
             <>
               <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
-              <KeepProgressionSheet open={open} start={START} onKept={nothing} onOpenChange={set} />
+              <SaveProgressionSheet open={open} start={START} onKept={nothing} onOpenChange={set} />
             </>
           )}
         </Live>

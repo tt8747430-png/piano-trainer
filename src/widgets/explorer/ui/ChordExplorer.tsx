@@ -12,12 +12,11 @@ import { chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,
-  FloatingActions,
   type MenuAction,
   sayUndo,
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlaySplit,
+  ActionBar,
+  ActionBarButton,
+  ActionBarPlay,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
@@ -38,7 +37,7 @@ import {
 import { ChordName } from './ChordName'
 import { ChordPractice } from './ChordPractice'
 import { ChordReach } from './ChordReach'
-import { ChordSheet } from './ChordSheet'
+import { ChordStaff } from './ChordStaff'
 import { ChordStage } from './ChordStage'
 import { NextChordSheet } from './NextChordSheet'
 import { staffKey } from '../model/next-chords'
@@ -210,30 +209,28 @@ export function ChordExplorer({
     >
       <ActionMenu
         label={t('practice:chords.voicing.label')}
-        align="end"
-        render={<Button variant="outline" />}
-        trigger={
-          <>
+        button={
+          <Button variant="outline">
             <span className="text-muted-foreground max-xl:sr-only">
               {t('practice:chords.voicing.label')}
             </span>
             {voicingName(chord.voicing)}
             <ChevronDown aria-hidden />
-          </>
+          </Button>
         }
+        align="end"
         actions={voicings}
       />
       {handsChoice ? (
         <ActionMenu
           label={t('practice:hands')}
-          align="end"
-          render={<Button variant="outline" />}
-          trigger={
-            <>
+          button={
+            <Button variant="outline">
               {t(`common:hands.${handsShown}`)}
               <ChevronDown aria-hidden />
-            </>
+            </Button>
           }
+          align="end"
           actions={handWays}
         />
       ) : null}
@@ -252,15 +249,16 @@ export function ChordExplorer({
         </Button>
         <ActionMenu
           label={t('practice:chords.playAs.label')}
-          align="end"
-          render={
+          button={
             <Button
               size="icon"
               aria-label={t('practice:chords.playAs.label')}
               className="w-9 rounded-l-none border-s border-s-current/20"
-            />
+            >
+              <ChevronDown aria-hidden />
+            </Button>
           }
-          trigger={<ChevronDown aria-hidden />}
+          align="end"
           actions={playWays}
         />
       </div>
@@ -277,7 +275,7 @@ export function ChordExplorer({
           {laptop ? tools : null}
         </div>
         <section className="card flex flex-col gap-3 px-3 py-4">
-          <ChordSheet
+          <ChordStaff
             chords={sheet}
             at={sounding ?? chosenAt}
             onPick={pick}
@@ -306,55 +304,40 @@ export function ChordExplorer({
         onRemove={removed}
       />
       {laptop ? null : (
-        <FloatingActions>
-          <FloatingPieces label={t('practice:transport')}>
-            <ActionMenu
-              label={t('practice:chords.voicing.label')}
-              render={
-                <FloatingPiece
-                  label={t('practice:chords.voicing.labelled', {
-                    voicing: voicingName(chord.voicing),
-                  })}
-                  caption={t('practice:chords.voicing.label')}
-                >
-                  <VoicingPicture placed={placed} />
-                </FloatingPiece>
-              }
-              trigger={null}
-              actions={voicings}
-            />
-            <FloatingPlaySplit
-              label={playLabel}
-              playing={playback.playing === playAs}
-              onPlay={() => sound(playAs)}
-              menuLabel={t('practice:chords.playAs.label')}
-              menu={(trigger) => (
-                <ActionMenu
-                  label={t('practice:chords.playAs.label')}
-                  align="end"
-                  render={trigger}
-                  trigger={null}
-                  actions={playWays}
-                />
-              )}
-            />
-            <ActionMenu
-              label={t('practice:hands')}
-              align="end"
-              render={
-                <FloatingPiece
-                  label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
-                  caption={t('practice:hands')}
-                  disabled={!handsChoice}
-                >
-                  <HandsPicture hands={handsShown} />
-                </FloatingPiece>
-              }
-              trigger={null}
-              actions={handWays}
-            />
-          </FloatingPieces>
-        </FloatingActions>
+        <ActionBar label={t('practice:transport')}>
+          <ActionMenu
+            label={t('practice:chords.voicing.label')}
+            button={
+              <ActionBarButton
+                label={t('practice:chords.voicing.labelled', {
+                  voicing: voicingName(chord.voicing),
+                })}
+                caption={t('practice:chords.voicing.label')}
+                picture={<VoicingPicture placed={placed} />}
+              />
+            }
+            actions={voicings}
+          />
+          <ActionBarPlay
+            label={playLabel}
+            playing={playback.playing === playAs}
+            onPlay={() => sound(playAs)}
+            menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
+          />
+          <ActionMenu
+            label={t('practice:hands')}
+            button={
+              <ActionBarButton
+                label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
+                caption={t('practice:hands')}
+                picture={<HandsPicture hands={handsShown} />}
+                disabled={!handsChoice}
+              />
+            }
+            align="end"
+            actions={handWays}
+          />
+        </ActionBar>
       )}
     </div>
   )

@@ -1,7 +1,7 @@
 import { Picker, Row } from '@piano/ui'
-import { chosenOf, pickOf, type BandChoice } from '../model/band'
+import { chosenOf, pickOf, type PlayerBarChoice } from '../model/player-bar'
 
-export function ChoiceRow({ choice }: { choice: BandChoice }) {
+export function ChoiceRow({ choice }: { choice: PlayerBarChoice }) {
   return (
     <Row
       as="static"

@@ -1,4 +1,4 @@
-import { AddField } from '@piano/ui'
+import { AddNameForm } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   allTagged,
@@ -8,7 +8,7 @@ import {
   useVoicingsStoreApi,
 } from '@/entities/voicing-library'
 import { tagVoicings } from '@/features/manage-voicings'
-import { Group, MakeSheet, Row } from '@piano/ui'
+import { Group, Row, AdaptiveDialog } from '@piano/ui'
 
 export function TagsSheet({
   ids,
@@ -26,7 +26,7 @@ export function TagsSheet({
     if (ids) tagVoicings(store, ids, tag)
   }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={ids !== undefined}
       onOpenChange={(next) => {
         if (!next) onClose()
@@ -48,12 +48,12 @@ export function TagsSheet({
           ))}
         </Group>
       ) : null}
-      <AddField
+      <AddNameForm
         label={t('voicings.newTag')}
         onAdd={(tag) => {
           if (!allTagged(live, tag)) toggle(tag)
         }}
       />
-    </MakeSheet>
+    </AdaptiveDialog>
   )
 }

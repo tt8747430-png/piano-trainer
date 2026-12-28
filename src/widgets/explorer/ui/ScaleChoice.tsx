@@ -6,7 +6,7 @@ import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@piano/m
 import { Picker } from '@piano/ui'
 import type { ScaleView } from '../model/scale-view'
 
-const LONG_WORD = 10
+const LONG_WORD = 9
 
 const fitting = (name: string) =>
   name.split(/[ –-]/).some((word) => word.length >= LONG_WORD)
@@ -30,7 +30,7 @@ export function ScaleChoice({
   return (
     <h2 aria-label={name} className="flex min-w-0 flex-wrap items-stretch gap-2">
       <NotePicker
-        title
+        look="title"
         label={t('practice:scales.tonic')}
         name={nameTonic}
         value={noteFromParam(scale.root)}

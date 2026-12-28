@@ -13,7 +13,7 @@ export function PageSection({
     <section
       id={id}
       tabIndex={-1}
-      className="flex scroll-mt-4 flex-col gap-6 border-t border-hairline px-4 py-10 outline-none lg:px-12"
+      className="flex scroll-mt-4 flex-col gap-6 border-t border-hairline px-4 py-8 outline-none lg:px-12 lg:py-12"
     >
       <h2 className="font-sans text-2xl font-semibold tracking-title">{title}</h2>
       {children}

@@ -9,21 +9,21 @@ import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { midi, type KeyRange, type Midi } from '@piano/music'
 import {
-  Docked,
+  ScreenFooter,
   Group,
-  Labelled,
-  RoundButton,
+  IconButton,
   Row,
   Choice,
   Sheet,
   SheetContent,
   Stepper,
   ScreenHeader,
+  LabelledControl,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import {
   usePlayerShortcuts,
-  WaitLine,
+  WaitModePrompt,
   type PracticePlayer,
   type PracticeView,
   AllPractice,
@@ -172,7 +172,7 @@ export function RunLayout({
     <div className={cn('flex flex-col', music ? 'h-screen-free' : 'min-h-screen-free')}>
       <ScreenHeader
         title={title}
-        back={<RoundButton label={t('common:close')} icon={X} onClick={onClose} />}
+        back={<IconButton label={t('common:close')} icon={X} onClick={onClose} />}
         settings={
           <div className="flex items-center gap-2">
             {view.mode === 'listen' ? null : (
@@ -180,7 +180,7 @@ export function RunLayout({
                 {t(`player:modes.${view.mode}.name`)}
               </span>
             )}
-            <div className="flex items-center rounded-control docked max-lg:bg-transparent max-lg:shadow-none max-lg:backdrop-filter-none">
+            <div className="flex items-center rounded-control docked max-lg:border-transparent max-lg:bg-transparent">
               <SettingsExtrasContext value={extras}>{settings}</SettingsExtrasContext>
             </div>
           </div>
@@ -191,7 +191,10 @@ export function RunLayout({
         where={where}
         prompt={
           waits ? (
-            <WaitLine feedback={player.feedback} className="min-w-0 flex-1 large-text:basis-auto" />
+            <WaitModePrompt
+              feedback={player.feedback}
+              className="min-w-0 flex-1 large-text:basis-auto"
+            />
           ) : rhythm && low ? (
             <RhythmMeter
               run={practice.rhythm}
@@ -204,23 +207,23 @@ export function RunLayout({
         {rhythm && !low ? <RhythmMeter run={practice.rhythm} /> : null}
       </RunStatus>
       {music ? (
-        <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:calc(var(--over-docked,0px)+1.25rem)] landscape-phone:[--float-room:0px]">
+        <div className="mx-auto -mb-(--foot-pad) min-h-0 w-full max-w-[73.5625rem] flex-1 [--float-room:0px]">
           {music}
         </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center pb-(--over-docked,0px)">
+        <div className="mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center">
           <RunChords chords={shownNotes} />
         </div>
       )}
       {rhythm ? (
-        <Docked bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
+        <ScreenFooter bleed className="lg:shadow-[0_-1px_0_var(--color-hairline)]">
           <TapPad
             height={tapPadPx}
             verdict={practice.rhythm?.last?.verdict ?? null}
             keysHint={laptop}
             onTap={(pageTime) => (playing ? practice.tap(pageTime, null) : practice.play())}
           />
-        </Docked>
+        </ScreenFooter>
       ) : (
         <ScreenKeyboard
           shown={{ keys: keysNow, marks }}
@@ -245,7 +248,7 @@ export function RunLayout({
         onSetupOpen={setSetupOpen}
       />
       <CountInBeat count={practice.counting} />
-      <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
+      <Sheet laptop="side" open={setupOpen} onOpenChange={setSetupOpen}>
         <SheetContent
           title={t('player:setup')}
           dismiss="close"
@@ -258,20 +261,20 @@ export function RunLayout({
           }
         >
           <div className="flex flex-col gap-6">
-            <Labelled label={t('player:pace.title')}>
+            <LabelledControl label={t('player:pace.title')}>
               <Choice
                 label={t('player:pace.title')}
                 value={view.mode}
                 options={[
                   { value: 'listen', label: t('player:practiceSheet.play') },
-                  { value: 'wait', label: t('player:band.wait') },
+                  { value: 'wait', label: t('player:playerBar.wait') },
                   { value: 'rhythm', label: t('player:modes.rhythm.name') },
                 ]}
                 onChange={(mode) =>
                   mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
                 }
               />
-            </Labelled>
+            </LabelledControl>
             {setup}
             <Group surface="fill">
               <Row

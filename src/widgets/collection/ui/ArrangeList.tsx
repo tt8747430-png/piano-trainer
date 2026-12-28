@@ -1,4 +1,4 @@
-import { LibraryTile } from '@piano/ui/music'
+import { ItemPicture } from '@piano/ui/music'
 import {
   closestCenter,
   DndContext,
@@ -38,7 +38,7 @@ import {
   rowDragId,
 } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
-import { TableFrame, type TableColumns } from './LibraryTable'
+import { TableFrame, type TableColumns } from './PracticeTable'
 import { PlaceMenu } from './PlaceMenu'
 import { SortablePlace, SortableRow } from './SortableParts'
 import { spanOf } from './span-of'
@@ -220,7 +220,7 @@ function EditRowFace({ item }: { item: LibraryItem }) {
   const { picture } = item
   return (
     <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-card bg-card px-3">
-      <LibraryTile picture={picture} />
+      <ItemPicture picture={picture} size="row" />
       <span className="min-w-0 flex-1 font-semibold">{item.name}</span>
     </div>
   )

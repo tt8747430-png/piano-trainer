@@ -1,4 +1,4 @@
-import { AnswerHead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from '@piano/ui/music'
+import { AnswerNotehead, STAFF_HEIGHT, StaffLines, type AnswerVerdict } from '@piano/ui/music'
 import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SavedAnswer } from '@/entities/progress'
@@ -100,7 +100,7 @@ function AnswerStrip({
                 className="block"
               >
                 <StaffLines width={CELL} bar={last || (index + 1) % BAR === 0} />
-                <AnswerHead x={CELL / 2 - 1} y={HEAD_Y} verdict={verdictOf(answer)} />
+                <AnswerNotehead x={CELL / 2 - 1} y={HEAD_Y} verdict={verdictOf(answer)} />
               </svg>
               <span
                 aria-hidden
@@ -168,7 +168,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 className="flex min-h-[2lh] items-baseline gap-3 font-display text-2xl leading-tight text-balance sm:text-3xl">
+        <h3 className="flex min-h-[2lh] items-baseline gap-3 text-2xl leading-tight text-balance sm:text-3xl">
           <span className="text-muted-foreground tabular-nums">{number}</span>
           <span className="min-w-0">{words.prompt(question)}</span>
         </h3>

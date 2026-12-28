@@ -8,25 +8,32 @@ import { render } from 'vitest-browser-react'
 import { localeReady } from '@/shared/i18n'
 import { printedNote, type SpelledNote } from '@piano/music'
 import '@/styles/index.css'
-import { ActionMenu } from '@piano/ui'
-import { ActionSearch } from '@piano/ui'
-import { BandModes, ModePanel, ModeScreen } from './music/Band'
-import { Choice } from '@piano/ui'
+import {
+  ActionMenu,
+  ActionSearch,
+  Choice,
+  Rail,
+  RailButton,
+  RailPanel,
+  Row,
+  ToolButton,
+  Toolbar,
+  ToolbarItem,
+  ConfirmDialog,
+  Group,
+  AdaptiveDialog,
+  Listbox,
+  Picker,
+  PickerList,
+  Stepper,
+} from '@piano/ui'
+import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
 import { OctaveGrid } from './music/pickers/OctaveGrid'
-import { Rail, RailButton, RailPanel } from '@piano/ui'
-import { Row } from '@piano/ui'
-import { ToolKey } from '@piano/ui'
-import { Toolbar, ToolbarItem } from '@piano/ui'
-import { ConfirmDialog } from '@piano/ui'
-import { Group } from '@piano/ui'
-import { FormDialog } from '@piano/ui'
-import { Listbox } from '@piano/ui'
-import { NumberEntry } from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
 import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Switch } from '@piano/ui/primitives/switch'
 import { TooltipProvider } from '@piano/ui/primitives/tooltip'
-import { Picker, PickerList } from '@piano/ui'
-import { VolumeSlider } from './music/VolumeSlider'
+import { MixerSlider } from './music/MixerSlider'
 
 await localeReady
 
@@ -115,7 +122,9 @@ function ManyKeys({ picker = false }: { picker?: boolean }) {
 
 function Volume() {
   const [value, setValue] = useState(80)
-  return <VolumeSlider label="Volume" setting="Piano" value={value} onChange={setValue} />
+  return (
+    <MixerSlider kind="volume" label="Volume" setting="Piano" value={value} onChange={setValue} />
+  )
 }
 
 function Note() {
@@ -152,7 +161,7 @@ function Modes({ waiting }: { waiting?: string }) {
   return (
     <ModeScreen mode={mode}>
       <div className="flex bg-inverse p-3">
-        <BandModes
+        <PlayerModeTabs
           mode={mode}
           waiting={waiting}
           onPractice={() => setMode('practice')}
@@ -217,7 +226,7 @@ const CASES: readonly Case[] = [
     ui: (
       <ActionMenu
         label="Song actions"
-        trigger="Song actions"
+        button={<Button variant="outline">Song actions</Button>}
         actions={[
           { key: 'copy', label: 'Make a copy', onSelect: () => {} },
           { key: 'print', label: 'Print', onSelect: () => {} },
@@ -269,7 +278,7 @@ const CASES: readonly Case[] = [
       return byRole('listbox')(container)
     },
   },
-  ...(['segmented', 'chips', 'tiles', 'cards', 'rows', 'icons'] as const).map((look): Case => ({
+  ...(['segmented', 'chips', 'tiles', 'cards', 'rows'] as const).map((look): Case => ({
     name: `the choice as ${look}`,
     pattern: 'radio-group',
     ui: (
@@ -391,16 +400,14 @@ const CASES: readonly Case[] = [
     ui: (
       <Opener name="Rename">
         {(open, set) => (
-          <FormDialog
+          <AdaptiveDialog
             open={open}
             onOpenChange={set}
             title="Rename"
-            width={400}
-            saveLabel="Save"
-            onSave={() => set(false)}
+            submit={{ label: 'Save', onSubmit: () => set(false) }}
           >
             <input aria-label="Name" defaultValue="Ode to joy" />
-          </FormDialog>
+          </AdaptiveDialog>
         )}
       </Opener>
     ),
@@ -477,12 +484,12 @@ const CASES: readonly Case[] = [
     pattern: 'toolbar',
     ui: (
       <Toolbar label="Song">
-        <ToolKey label="Print">
+        <ToolButton label="Print">
           <Printer aria-hidden />
-        </ToolKey>
+        </ToolButton>
         <ActionMenu
           label="Song actions"
-          trigger="Song actions"
+          button={<Button variant="outline">Song actions</Button>}
           actions={[
             { key: 'copy', label: 'Make a copy', onSelect: () => {} },
             { key: 'print', label: 'Print', onSelect: () => {} },
@@ -719,7 +726,8 @@ describe('the action search', () => {
 function Tempo() {
   const [value, setValue] = useState(90)
   return (
-    <NumberEntry
+    <Stepper
+      typed
       label="Tempo"
       value={value}
       min={40}
@@ -731,7 +739,7 @@ function Tempo() {
   )
 }
 
-describe('the number entry', () => {
+describe('the typed stepper', () => {
   it('steps by arrows, Shift for ten, Home and End, and takes a typed number on Enter', async () => {
     await render(<Tempo />)
     const field = page.getByRole('textbox', { name: 'Tempo' })
@@ -768,9 +776,9 @@ function Tools() {
       <button type="button">Before</button>
       <Toolbar label="Tools">
         {['Select', 'Pen', 'Eraser'].map((name) => (
-          <ToolKey key={name} label={name} pressed={tool === name} onClick={() => setTool(name)}>
+          <ToolButton key={name} label={name} pressed={tool === name} onClick={() => setTool(name)}>
             <Search />
-          </ToolKey>
+          </ToolButton>
         ))}
       </Toolbar>
       <button type="button">After</button>
@@ -800,9 +808,9 @@ describe('the toolbar', () => {
         <button type="button">Before</button>
         <Toolbar label="Tools">
           {['Select', 'Pen'].map((name) => (
-            <ToolKey key={name} label={name} pressed={name === 'Pen'} onClick={() => {}}>
+            <ToolButton key={name} label={name} pressed={name === 'Pen'} onClick={() => {}}>
               <Search />
-            </ToolKey>
+            </ToolButton>
           ))}
         </Toolbar>
         <button type="button">After</button>
@@ -822,12 +830,12 @@ describe('the toolbar', () => {
   it('comes back from a menu to the key that opened it, not to the pressed key', async () => {
     await render(
       <Toolbar label="Score">
-        <ToolKey label="Select" pressed onClick={() => {}}>
+        <ToolButton label="Select" pressed onClick={() => {}}>
           <Search />
-        </ToolKey>
+        </ToolButton>
         <ActionMenu
           label="Zoom"
-          trigger="Zoom"
+          button={<Button variant="outline">Zoom</Button>}
           actions={[{ key: 'fit', label: 'Fit the page', onSelect: () => {} }]}
         />
       </Toolbar>,

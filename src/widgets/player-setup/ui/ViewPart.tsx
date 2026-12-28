@@ -1,4 +1,4 @@
-import { SwitchRow } from '@piano/ui'
+import { Row } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   selectPractice,
@@ -57,6 +57,13 @@ export function ViewPart({
   const { t } = useTranslation('music')
   const [on, turn] = usePart(part)
   return (
-    <SwitchRow label={label ?? t(`view.parts.${part}`)} on={on} reason={reason} onChange={turn} />
+    <Row
+      as="switch"
+      title={label ?? t(`view.parts.${part}`)}
+      checked={on}
+      disabled={reason !== undefined}
+      reason={reason}
+      onCheckedChange={turn}
+    />
   )
 }

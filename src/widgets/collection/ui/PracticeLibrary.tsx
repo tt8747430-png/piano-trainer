@@ -4,7 +4,7 @@ import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useMediaQuery, LAPTOP, WIDE, useLocale } from '@piano/ui/lib'
 import { createVisitState, useSetSearch } from '@/shared/lib'
-import { FilteredNotice, Group, ShowAll, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
+import { HiddenByFilters, Group, ShowAll, ScreenHeader, type ScreenHeaderProps } from '@piano/ui'
 import {
   FAVOURITES,
   RECENT,
@@ -24,10 +24,10 @@ import {
 } from '@/features/manage-items'
 import { ArrangeList } from './ArrangeList'
 import { ArrangeSheets } from './ArrangeSheets'
-import { LibraryEmpty } from './LibraryEmpty'
+import { PracticeLibraryEmpty } from './PracticeLibraryEmpty'
 import { LibraryRow } from './LibraryRow'
-import { LibrarySearch } from './LibrarySearch'
-import { LibraryTable, type TableColumns } from './LibraryTable'
+import { PracticeLibrarySearch } from './PracticeLibrarySearch'
+import { PracticeTable, type TableColumns } from './PracticeTable'
 
 const FOLDED = 5
 
@@ -152,7 +152,7 @@ export function PracticeLibrary({
         wide ? (
           <>
             <div inert={editing} className={cn('contents', editing && '*:opacity-50')}>
-              <LibrarySearch at="bar" {...search} />
+              <PracticeLibrarySearch at="bar" {...search} />
             </div>
             {header.tools}
           </>
@@ -168,9 +168,9 @@ export function PracticeLibrary({
         inert={editing}
         className={cn('flex flex-col gap-4 empty:hidden', editing && 'opacity-50')}
       >
-        <LibrarySearch at={wide ? 'under' : 'row'} {...search} />
+        <PracticeLibrarySearch at={wide ? 'under' : 'row'} {...search} />
       </div>
-      <FilteredNotice
+      <HiddenByFilters
         shown={shown.items.length}
         hidden={shown.filtering ? shown.scope - shown.items.length : 0}
         onClear={() => set({ q: '', ...LIBRARY_FILTERS_OFF })}
@@ -184,7 +184,7 @@ export function PracticeLibrary({
           table={laptop ? { levels, columns } : undefined}
         />
       ) : shown.items.length === 0 ? (
-        <LibraryEmpty
+        <PracticeLibraryEmpty
           kind={kind}
           view={view}
           place={shown.place}
@@ -192,7 +192,7 @@ export function PracticeLibrary({
           personal={personal?.empty}
         />
       ) : laptop ? (
-        <LibraryTable
+        <PracticeTable
           kind={kind}
           sections={shown.sections}
           levels={levels}

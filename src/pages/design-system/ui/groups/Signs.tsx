@@ -1,8 +1,7 @@
 import {
   BreathMarkIcon,
-  KeySignGlyph,
+  KeySignatureIcon,
   OctaveLineGlyph,
-  PaletteGlyph,
   ScaleIcon,
   SelectionBarIcon,
   SoloIcon,
@@ -10,6 +9,7 @@ import {
   ViewIcon,
 } from '@piano/ui/music'
 import { SmuflGlyph, SmuflPath, SmuflRun, TimeSignatureSign } from '@piano/ui/smufl'
+import { useTranslation } from 'react-i18next'
 import { Show, Specimen } from '../Specimen'
 
 const ICONS = { ScaleIcon, BreathMarkIcon, SoloIcon, SelectionBarIcon, ViewIcon }
@@ -22,11 +22,15 @@ const ICON_NAMES = [
 ] as const
 
 export function Signs() {
+  const { t } = useTranslation('design')
   return (
     <>
       <Specimen name="SmuflGlyph">
         <Show>
-          <SmuflGlyph names={['gClef']} em={40} />
+          <SmuflGlyph names="gClef" em={40} />
+        </Show>
+        <Show title={t('shows.severalSigns')}>
+          <SmuflGlyph names={['graceNoteAcciaccaturaStemUp', 'graceNoteAcciaccaturaStemUp']} />
         </Show>
       </Specimen>
       <Specimen name="SmuflPath">
@@ -50,11 +54,6 @@ export function Signs() {
           </svg>
         </Show>
       </Specimen>
-      <Specimen name="PaletteGlyph">
-        <Show>
-          <PaletteGlyph smufl="gClef" />
-        </Show>
-      </Specimen>
       <Specimen name="TupletGlyph">
         <Show>
           <TupletGlyph num={3} />
@@ -67,9 +66,9 @@ export function Signs() {
           </div>
         </Show>
       </Specimen>
-      <Specimen name="KeySignGlyph">
+      <Specimen name="KeySignatureIcon">
         <Show>
-          <KeySignGlyph />
+          <KeySignatureIcon />
         </Show>
       </Specimen>
       {ICON_NAMES.map((name) => {

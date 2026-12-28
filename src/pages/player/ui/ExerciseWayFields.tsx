@@ -8,7 +8,7 @@ import {
 } from '@/entities/exercise'
 import { HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@piano/music'
-import { Labelled, Choice } from '@piano/ui'
+import { Choice, LabelledControl } from '@piano/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({
@@ -33,7 +33,7 @@ export function ExerciseWayFields({
   return (
     <>
       {fields.rhythm ? (
-        <Labelled label={t('exercise.rhythm.label')}>
+        <LabelledControl label={t('exercise.rhythm.label')}>
           <Choice
             label={t('exercise.rhythm.label')}
             value={choice.rhythm}
@@ -43,10 +43,10 @@ export function ExerciseWayFields({
             }))}
             onChange={(rhythm) => onChange({ rhythm })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
       {fields.fingering && fingerings.length > 1 ? (
-        <Labelled label={t('exercise.fingering')}>
+        <LabelledControl label={t('exercise.fingering')}>
           <Choice
             label={t('exercise.fingering')}
             value={choice.fingering}
@@ -56,7 +56,7 @@ export function ExerciseWayFields({
             }))}
             onChange={(fingering) => onChange({ fingering })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
       {fields.inversion ? (
         <Choice
@@ -69,17 +69,17 @@ export function ExerciseWayFields({
         />
       ) : null}
       {fields.octaves && fields.octaves.length > 1 ? (
-        <Labelled label={t('exercise.octaves')}>
+        <LabelledControl label={t('exercise.octaves')}>
           <Choice
             label={t('exercise.octaves')}
             value={choice.octaves}
             options={fields.octaves.map((octaves) => ({ value: octaves, label: String(octaves) }))}
             onChange={(octaves) => onChange({ octaves })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
       {fields.figure ? (
-        <Labelled label={t('exercise.figure')}>
+        <LabelledControl label={t('exercise.figure')}>
           <Choice
             label={t('exercise.figure')}
             value={choice.figure}
@@ -89,10 +89,10 @@ export function ExerciseWayFields({
             }))}
             onChange={(figure) => onChange({ figure })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
       {fields.voicing ? (
-        <Labelled label={t('exercise.voicing')}>
+        <LabelledControl label={t('exercise.voicing')}>
           <Choice
             label={t('exercise.voicing')}
             value={choice.voicing}
@@ -102,10 +102,10 @@ export function ExerciseWayFields({
             }))}
             onChange={(voicing) => onChange({ voicing })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
       {fields.from ? (
-        <Labelled label={t('exercise.from')}>
+        <LabelledControl label={t('exercise.from')}>
           <Choice
             label={t('exercise.from')}
             value={choice.from}
@@ -115,7 +115,7 @@ export function ExerciseWayFields({
             }))}
             onChange={(from) => onChange({ from })}
           />
-        </Labelled>
+        </LabelledControl>
       ) : null}
     </>
   )

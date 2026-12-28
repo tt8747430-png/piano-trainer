@@ -122,28 +122,22 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
       {writes ? (
         <>
           <PropertyPickerRow title={t('piece:details.title')} value={facts.title} empty={empty}>
-            {(tools) => (
-              <TextEditor
-                label={t('piece:details.title')}
-                initial={facts.title}
-                maxLength={TITLE_MAX}
-                tools={tools}
-                onSave={(title) => writes.facts({ title })}
-              />
-            )}
+            <TextEditor
+              label={t('piece:details.title')}
+              initial={facts.title}
+              maxLength={TITLE_MAX}
+              onSave={(title) => writes.facts({ title })}
+            />
           </PropertyPickerRow>
           <PropertyPickerRow title={t('piece:details.about')} value={facts.about} empty={empty}>
-            {(tools) => (
-              <TextEditor
-                label={t('piece:details.about')}
-                initial={facts.about}
-                maxLength={ABOUT_MAX}
-                multiline
-                placeholder={t('piece:details.aboutPlaceholder')}
-                tools={tools}
-                onSave={(about) => writes.facts({ about })}
-              />
-            )}
+            <TextEditor
+              label={t('piece:details.about')}
+              initial={facts.about}
+              maxLength={ABOUT_MAX}
+              multiline
+              placeholder={t('piece:details.aboutPlaceholder')}
+              onSave={(about) => writes.facts({ about })}
+            />
           </PropertyPickerRow>
         </>
       ) : null}
@@ -153,15 +147,12 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
         if (!writes) return null
         return (
           <PropertyPickerRow key={field} title={name} value={said(value)} empty={empty}>
-            {(tools) => (
-              <TextEditor
-                label={name}
-                initial={value}
-                maxLength={HEADER_MAX}
-                tools={tools}
-                onSave={(text) => writes.credit(field, text)}
-              />
-            )}
+            <TextEditor
+              label={name}
+              initial={value}
+              maxLength={HEADER_MAX}
+              onSave={(text) => writes.credit(field, text)}
+            />
           </PropertyPickerRow>
         )
       })}
@@ -187,22 +178,19 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           value={level ? t(`common:stage.${level}`) : ''}
           empty={empty}
         >
-          {(tools) => (
-            <ChoiceEditor<Stage | 'none'>
-              label={t('piece:details.level')}
-              value={details.level ?? 'none'}
-              tools={tools}
-              choices={[
-                { value: 'none', label: t('piece:details.none') },
-                ...STAGES.map((stage) => ({
-                  value: stage,
-                  label: t(`common:stage.${stage}`),
-                  mark: <StageMark stage={stage} />,
-                })),
-              ]}
-              onChoose={(chosen) => set({ level: chosen === 'none' ? null : chosen })}
-            />
-          )}
+          <ChoiceEditor<Stage | 'none'>
+            label={t('piece:details.level')}
+            value={details.level ?? 'none'}
+            choices={[
+              { value: 'none', label: t('piece:details.none') },
+              ...STAGES.map((stage) => ({
+                value: stage,
+                label: t(`common:stage.${stage}`),
+                mark: <StageMark stage={stage} />,
+              })),
+            ]}
+            onChoose={(chosen) => set({ level: chosen === 'none' ? null : chosen })}
+          />
         </PropertyPickerRow>
       )}
       <PropertyPickerRow
@@ -210,52 +198,43 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
         value={details.genre ? t(`piece:details.genres.${details.genre}`) : ''}
         empty={empty}
       >
-        {(tools) => (
-          <ChoiceEditor
-            label={t('piece:details.genre')}
-            value={details.genre ?? 'none'}
-            tools={tools}
-            choices={[
-              { value: 'none', label: t('piece:details.none') },
-              ...SONG_GENRES.map((genre) => ({
-                value: genre,
-                label: t(`piece:details.genres.${genre}`),
-              })),
-            ]}
-            onChoose={(chosen) => set({ genre: chosen === 'none' ? null : chosen })}
-          />
-        )}
+        <ChoiceEditor
+          label={t('piece:details.genre')}
+          value={details.genre ?? 'none'}
+          choices={[
+            { value: 'none', label: t('piece:details.none') },
+            ...SONG_GENRES.map((genre) => ({
+              value: genre,
+              label: t(`piece:details.genres.${genre}`),
+            })),
+          ]}
+          onChoose={(chosen) => set({ genre: chosen === 'none' ? null : chosen })}
+        />
       </PropertyPickerRow>
       <PropertyPickerRow
         title={t('piece:details.language')}
         value={details.language ? t(`piece:details.languages.${details.language}`) : ''}
         empty={empty}
       >
-        {(tools) => (
-          <ChoiceEditor
-            label={t('piece:details.language')}
-            value={details.language ?? 'none'}
-            tools={tools}
-            choices={[
-              { value: 'none', label: t('piece:details.noWords') },
-              ...SONG_LANGUAGES.map((language) => ({
-                value: language,
-                label: t(`piece:details.languages.${language}`),
-              })),
-            ]}
-            onChoose={(chosen) => set({ language: chosen === 'none' ? null : chosen })}
-          />
-        )}
+        <ChoiceEditor
+          label={t('piece:details.language')}
+          value={details.language ?? 'none'}
+          choices={[
+            { value: 'none', label: t('piece:details.noWords') },
+            ...SONG_LANGUAGES.map((language) => ({
+              value: language,
+              label: t(`piece:details.languages.${language}`),
+            })),
+          ]}
+          onChoose={(chosen) => set({ language: chosen === 'none' ? null : chosen })}
+        />
       </PropertyPickerRow>
       <PropertyPickerRow title={t('piece:details.tags')} value={list(details.tags)} empty={empty}>
-        {(tools) => (
-          <TagsEditor
-            tags={details.tags}
-            suggestions={(typed) => tagSuggestions(library, details.tags, typed)}
-            tools={tools}
-            onChange={(tags) => set({ tags: [...tags] })}
-          />
-        )}
+        <TagsEditor
+          tags={details.tags}
+          suggestions={(typed) => tagSuggestions(library, details.tags, typed)}
+          onChange={(tags) => set({ tags: [...tags] })}
+        />
       </PropertyPickerRow>
     </Group>
   )

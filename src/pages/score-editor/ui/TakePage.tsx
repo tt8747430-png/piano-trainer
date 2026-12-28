@@ -12,12 +12,12 @@ import {
   ButtonLink,
   Group,
   PlayButton,
-  RoundButton,
+  IconButton,
   Row,
   sayUndo,
   BackButton,
-  NotFound,
   ScreenHeader,
+  PageFailure,
 } from '@piano/ui'
 import {
   wholeTake,
@@ -61,7 +61,7 @@ function TakeView({ take }: { take: Take }) {
         column="until-laptop"
         title={title}
         back={<BackButton />}
-        tools={<RoundButton label={t('recorder.download')} icon={Download} onClick={download} />}
+        tools={<IconButton label={t('recorder.download')} icon={Download} onClick={download} />}
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-[73.75rem] lg:px-[calc(3.5rem-var(--gutter))]">
         <TakeNameField take={take} />
@@ -118,12 +118,12 @@ export function TakePage() {
   return take ? (
     <TakeView key={take.id} take={take} />
   ) : (
-    <NotFound>
+    <PageFailure kind="missing">
       <ButtonLink
         render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
       >
         {t('notFound.toTakes')}
       </ButtonLink>
-    </NotFound>
+    </PageFailure>
   )
 }

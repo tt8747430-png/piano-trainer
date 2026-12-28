@@ -21,7 +21,6 @@ import { PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/sch
 import { usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,
-  FloatingActions,
   Group,
   Choice,
   Picker,
@@ -29,9 +28,9 @@ import {
   Sheet,
   SheetContent,
   Stepper,
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlaySplit,
+  ActionBar,
+  ActionBarButton,
+  ActionBarPlay,
 } from '@piano/ui'
 import { keyOfScale } from '../model/scale-key'
 import { runStaff } from '../model/run-staff'
@@ -198,63 +197,51 @@ export function RunView({
         </Group>
       }
       bar={
-        <FloatingActions>
-          <FloatingPieces label={t('practice:transport')}>
-            <FloatingPiece
+        <>
+          <ActionBar label={t('practice:transport')}>
+            <ActionBarButton
               label={t('practice:scales.tempoIs', {
                 tempo: t('music:bpm', { tempo: scale.tempo }),
               })}
-              caption={t('music:tempoField.unit')}
-              unit
-              round
+              caption={t('music:tempoForm.unit')}
+              picture={scale.tempo}
               aria-haspopup="dialog"
               onClick={() => setTempoOpen(true)}
-            >
-              <span className="text-lg font-bold tabular-nums">{scale.tempo}</span>
-            </FloatingPiece>
-            <FloatingPlaySplit
+            />
+            <ActionBarPlay
               label={t('practice:scales.playScale')}
               playing={playback.playing === 'up-down'}
               onPlay={play}
-              menuLabel={t('practice:scales.playHow')}
-              menu={(trigger) => (
-                <ActionMenu
-                  label={t('practice:scales.playHow')}
-                  align="end"
-                  render={trigger}
-                  trigger={null}
-                  actions={[
-                    ...RUN_DIRECTIONS.map((way) => ({
-                      key: way,
-                      label: t(`practice:scales.direction.${way}`),
-                      checked: (direction ?? 'both') === way,
-                      onSelect: () => onChange({ direction: way === 'both' ? undefined : way }),
-                    })),
-                    ...RUN_OCTAVES.map((count) => ({
-                      key: `octaves-${count}`,
-                      group: 'octaves',
-                      unnamed: true,
-                      label: t('practice:scales.octaveCount', { count }),
-                      checked: octaves === count,
-                      onSelect: () => onChange({ octaves: count }),
-                    })),
-                  ]}
-                />
-              )}
+              menu={{
+                label: t('practice:scales.playHow'),
+                actions: [
+                  ...RUN_DIRECTIONS.map((way) => ({
+                    key: way,
+                    label: t(`practice:scales.direction.${way}`),
+                    checked: (direction ?? 'both') === way,
+                    onSelect: () => onChange({ direction: way === 'both' ? undefined : way }),
+                  })),
+                  ...RUN_OCTAVES.map((count) => ({
+                    key: `octaves-${count}`,
+                    group: 'octaves',
+                    unnamed: true,
+                    label: t('practice:scales.octaveCount', { count }),
+                    checked: octaves === count,
+                    onSelect: () => onChange({ octaves: count }),
+                  })),
+                ],
+              }}
             />
             <ActionMenu
               label={t('practice:hands')}
-              align="end"
-              render={
-                <FloatingPiece
+              button={
+                <ActionBarButton
                   label={t('practice:handsAre', { hands: t(`common:hands.${hands}`) })}
                   caption={t('practice:hands')}
-                  round
-                >
-                  <HandsPicture hands={hands} />
-                </FloatingPiece>
+                  picture={<HandsPicture hands={hands} />}
+                />
               }
-              trigger={null}
+              align="end"
               actions={HANDS.map((each) => ({
                 key: each,
                 label: t(`common:hands.${each}`),
@@ -262,8 +249,8 @@ export function RunView({
                 onSelect: () => onChange({ hands: each }),
               }))}
             />
-          </FloatingPieces>
-          <Sheet at={{ side: 'bottom' }} open={tempoOpen} onOpenChange={setTempoOpen}>
+          </ActionBar>
+          <Sheet laptop="popover" side="bottom" open={tempoOpen} onOpenChange={setTempoOpen}>
             <SheetContent title={t('practice:scales.tempo')}>
               <div className="flex justify-center">
                 <Stepper
@@ -281,7 +268,7 @@ export function RunView({
               </div>
             </SheetContent>
           </Sheet>
-        </FloatingActions>
+        </>
       }
     >
       {chords.length > 0 ? (

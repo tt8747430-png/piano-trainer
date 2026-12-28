@@ -4,21 +4,21 @@ import { Volume2 } from 'lucide-react'
 import { type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group, Row } from '@piano/ui'
-import { PianoButton } from '@/widgets/collection'
-import { PhoneScoreBand } from '@/widgets/player'
+import { KeyboardSettingsButton } from '@/widgets/collection'
+import { PhoneSongPlayerBar } from '@/widgets/player'
 import {
   AudioPanel,
   LayoutRows,
-  SettingsSheet,
+  PlayerSettingsSheet,
   ViewPanel,
-  PlayerSetup,
+  AccompanimentSettings,
   PatternCard,
   SongVersions,
   AudioRecordings,
   SettingsPanelContext,
   SettingsExtrasContext,
 } from '@/widgets/player-setup'
-import { LaidSheets, SheetMusic } from '@/widgets/score-view'
+import { ScoreLayouts, PlayableScore } from '@/widgets/score-view'
 import { written } from '../../model/code-of'
 import { SONG } from '../../model/example-song'
 import { Live, Show, Specimen } from '../Specimen'
@@ -35,8 +35,8 @@ const DUET: ChartPiece = {
 }
 const CAST = written(DUET, 'song')
 const LAID: Pick<Laid, 'layout' | 'beside'> = { layout: 'score', beside: undefined }
-type Phone = ComponentProps<typeof PhoneScoreBand>
-type Setup = ComponentProps<typeof PlayerSetup>
+type Phone = ComponentProps<typeof PhoneSongPlayerBar>
+type Setup = ComponentProps<typeof AccompanimentSettings>
 const BAND: { playing: boolean; keys: Phone['keysShown'] } = { playing: false, keys: 'off' }
 const PLAYED = written(arrangePiece(DUET, ownChoice(DUET), catalogPatterns), 'performance')
 
@@ -60,7 +60,7 @@ export function PlayerSettings() {
   ]
   return (
     <>
-      <Specimen name="SettingsSheet">
+      <Specimen name="PlayerSettingsSheet">
         <Live start="main" wide>
           {(page: string, set) => (
             <SettingsPanelContext value={{ title: t('words.settings') }}>
@@ -80,27 +80,27 @@ export function PlayerSettings() {
                   ],
                 }}
               >
-                <SettingsSheet page={page} onPage={set}>
+                <PlayerSettingsSheet page={page} onPage={set}>
                   <Group>
                     <Row title={t('words.countIn')} onClick={nothing} />
                   </Group>
-                </SettingsSheet>
+                </PlayerSettingsSheet>
               </SettingsExtrasContext>
             </SettingsPanelContext>
           )}
         </Live>
       </Specimen>
-      <Specimen name="PlayerSetup">
+      <Specimen name="AccompanimentSettings">
         <Live start={FIGURES} wide>
           {(figures, set) => (
             <SettingsPanelContext value={{ title: t('words.settings') }}>
-              <PlayerSetup
+              <AccompanimentSettings
                 figures={figures}
                 fit={FIT}
                 onFigures={(change) => set({ ...figures, ...change })}
               >
                 <PatternCard />
-              </PlayerSetup>
+              </AccompanimentSettings>
             </SettingsPanelContext>
           )}
         </Live>
@@ -136,11 +136,11 @@ export function PlayerSettings() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="LaidSheets">
+      <Specimen name="ScoreLayouts">
         <Live start={LAID} wide>
           {(now, set) => (
             <div className="h-120">
-              <LaidSheets
+              <ScoreLayouts
                 format={undefined}
                 layouts={{
                   music: CAST,
@@ -150,7 +150,7 @@ export function PlayerSettings() {
                   onBeside: (beside) => set({ ...now, beside }),
                 }}
                 sheet={(layout, laidOut) => (
-                  <SheetMusic
+                  <PlayableScore
                     title={t('words.song')}
                     performance={PLAYED}
                     headings={[]}
@@ -178,16 +178,16 @@ export function PlayerSettings() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PianoButton">
+      <Specimen name="KeyboardSettingsButton">
         <Show>
-          <PianoButton />
+          <KeyboardSettingsButton />
         </Show>
       </Specimen>
-      <Specimen name="PhoneScoreBand">
+      <Specimen name="PhoneSongPlayerBar">
         <Live start={BAND} wide>
           {(now, set) => (
             <div className="mx-auto w-full max-w-sm">
-              <PhoneScoreBand
+              <PhoneSongPlayerBar
                 title={t('words.song')}
                 playback={{
                   playing: now.playing,

@@ -24,7 +24,7 @@ import { useFixedT, useQualityName, useScaleKindName } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
-import { Picker, InfoTip, KeysIcon, OpensMark, Choice, TileMark, Toolbar } from '@piano/ui'
+import { Picker, InfoTip, KeysIcon, OpensPageChevron, Choice, Toolbar, IconTile } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -548,7 +548,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
           ) : (
             <div className="card px-2">
               <div className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-1">
-                <TileMark {...linkTile(block.target)} />
+                <IconTile {...linkTile(block.target)} />
                 <WordsLine
                   label={t('edit.doc.linkTitle')}
                   value={block.title}
@@ -556,7 +556,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
                   className="h-auto min-h-10 flex-1 rounded-control border-transparent bg-transparent px-1 text-lg font-semibold shadow-none md:text-lg dark:bg-transparent"
                   onChange={(title) => change({ ...block, title })}
                 />
-                <OpensMark />
+                <OpensPageChevron />
               </div>
             </div>
           )}

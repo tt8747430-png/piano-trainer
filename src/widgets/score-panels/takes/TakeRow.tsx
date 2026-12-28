@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { Download, Ellipsis, NotebookPen, Trash2 } from 'lucide-react'
+import { Download, NotebookPen, Trash2 } from 'lucide-react'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Take } from '@/entities/take'
 import { ActionMenu, CheckMark, PlayButton, sayUndo } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { cn } from '@piano/ui/lib'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { useTakeTitle } from './use-take-title'
@@ -96,18 +95,7 @@ export function TakeRow({
         />
       </div>
       <ActionMenu
-        label={title}
-        align="end"
-        render={
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('recorder.more')}
-            title={t('recorder.more')}
-            className="shrink-0"
-          />
-        }
-        trigger={<Ellipsis aria-hidden />}
+        label={t('recorder.more')}
         actions={[
           ...(onPick
             ? []
@@ -136,6 +124,7 @@ export function TakeRow({
             },
           },
         ]}
+        on="row"
       />
     </li>
   )

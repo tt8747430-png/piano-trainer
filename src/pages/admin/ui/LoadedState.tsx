@@ -1,9 +1,7 @@
-import { CloudOff, ShieldX, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetFailure } from '@/shared/api/network'
-import { Button } from '@piano/ui/primitives/button'
-import { Group, Said } from '@piano/ui'
+import { Group, StatusMessage } from '@piano/ui'
 import type { Loaded } from '@/shared/lib'
 
 export function FailureLine({ reason }: { reason: NetFailure }) {
@@ -16,9 +14,9 @@ export function FailureLine({ reason }: { reason: NetFailure }) {
 }
 
 const FAILED = {
-  offline: { icon: CloudOff, title: 'offlineTitle', line: 'offlineLine' },
-  refused: { icon: ShieldX, title: 'refusedTitle', line: 'refusedLine' },
-  failed: { icon: TriangleAlert, title: 'failedTitle', line: 'failedLine' },
+  offline: { kind: 'offline', title: 'offlineTitle', line: 'offlineLine' },
+  refused: { kind: 'locked', title: 'refusedTitle', line: 'refusedLine' },
+  failed: { kind: 'failed', title: 'failedTitle', line: 'failedLine' },
 } as const satisfies Record<NetFailure, unknown>
 
 export function LoadedState<T>({
@@ -34,12 +32,11 @@ export function LoadedState<T>({
   if (loaded.kind === 'loading') return <Group loading={t('loading')} />
   if (loaded.kind === 'failed')
     return (
-      <Said
-        icon={FAILED[loaded.reason].icon}
+      <StatusMessage
+        kind={FAILED[loaded.reason].kind}
         title={t(FAILED[loaded.reason].title)}
         description={t(FAILED[loaded.reason].line)}
-        primary
-        action={<Button onClick={reload}>{t('again')}</Button>}
+        onRetry={reload}
       />
     )
   return <>{children(loaded.value)}</>

@@ -31,7 +31,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { Group, Row, ThingHead, SettingsWindow } from '@piano/ui'
+import { Group, Row, ItemSummary, AdaptiveDialog } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -46,7 +46,7 @@ export function SongSettingsWindow({
   page,
   onPage,
 }: { piece: Piece } & SettingsWindowState) {
-  const { t } = useTranslation(['piece', 'songs', 'editor'])
+  const { t } = useTranslation(['piece', 'songs', 'editor', 'common'])
   const { account } = useAccount()
   const editing = useSongEditing(piece.id)
   const songs = useSongsRepository()
@@ -106,15 +106,17 @@ export function SongSettingsWindow({
     editsContent(account) && hasEditableOriginal(piece.id) && !isDegreePiece(piece) ? piece : null
   const shown = page === 'publish' && !item && !original ? 'settings' : page
   return (
-    <SettingsWindow
+    <AdaptiveDialog
+      size="tall"
       open={open}
       onOpenChange={onOpenChange}
       title={t(TITLES[shown])}
-      backTo={shown === 'newPlaylist' ? t('songs:library.addToPlaylist') : undefined}
-      onBack={
+      back={
         shown === 'settings'
           ? undefined
-          : () => onPage(shown === 'newPlaylist' ? 'playlist' : 'settings')
+          : shown === 'newPlaylist'
+            ? { label: t('songs:library.addToPlaylist'), onClick: () => onPage('playlist') }
+            : { label: t('common:nav.settings'), onClick: () => onPage('settings') }
       }
     >
       {shown === 'publish' ? (
@@ -140,7 +142,7 @@ export function SongSettingsWindow({
         />
       ) : (
         <div className="flex flex-col gap-6">
-          <ThingHead mark={<SongCoverPicker piece={piece} />} name={title} line={byline} />
+          <ItemSummary mark={<SongCoverPicker piece={piece} />} name={title} line={byline} />
           {inLibrary ? (
             <Group title={t('settings.library')}>
               {archived || !library.actions.some((each) => each.key === 'move') ? null : (
@@ -213,7 +215,7 @@ export function SongSettingsWindow({
           returnTo={danger}
         />
       ) : null}
-    </SettingsWindow>
+    </AdaptiveDialog>
   )
 }
 

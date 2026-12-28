@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateProgression } from '@/features/edit-score'
-import { NewSheet } from '@piano/ui'
+import { NameDialog } from '@piano/ui'
 
 export function NewProgressionSheet({
   open,
@@ -30,18 +30,18 @@ export function NewProgressionSheet({
     })
   }
   return (
-    <NewSheet
+    <NameDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('progressions.edit.new')}
       nameLabel={t('progressions.edit.name')}
       name={name}
       onName={setName}
-      createLabel={t('progressions.edit.create')}
-      creatingLabel={t('progressions.edit.creating')}
-      creating={creating}
-      failed={failed ? t('progressions.edit.createFailed') : null}
-      onCreate={() => void make()}
+      submitLabel={t('progressions.edit.create')}
+      busyLabel={t('progressions.edit.creating')}
+      busy={creating}
+      error={failed ? t('progressions.edit.createFailed') : null}
+      onSubmit={() => void make()}
     />
   )
 }

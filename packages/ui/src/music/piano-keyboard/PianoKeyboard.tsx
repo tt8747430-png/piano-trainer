@@ -238,10 +238,6 @@ export function PianoKeyboard({
         {keyButtons}
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-1 z-20 h-2 bg-linear-to-b from-key-shade to-transparent"
-        />
-        <span
-          aria-hidden
           data-slot="key-felt"
           className="pointer-events-none absolute inset-x-0 top-0 z-20 key-felt"
         />

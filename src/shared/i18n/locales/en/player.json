@@ -99,7 +99,6 @@
     "denied": "Allow the microphone in the browser to use the tuner.",
     "missing": "Connect a microphone to use the tuner.",
     "failed": "The microphone didn’t start. Close any other app using it, then try again.",
-    "retry": "Try again",
     "hz": "{{hz}} Hz",
     "waiting": "Listening",
     "lower": "Lower reference pitch",
@@ -473,7 +472,7 @@
     "shortcuts": "Shortcuts",
     "properties": "Properties"
   },
-  "band": {
+  "playerBar": {
     "espressivo": {
       "label": "Expression",
       "meccanico": "Meccanico",

@@ -160,7 +160,7 @@ export { useLessonDraft } from './model/use-lesson-draft'
 export { useCollectionSongDraft } from './model/use-collection-song-draft'
 export { draftWithMusic, useOriginalDraft } from './model/use-original-draft'
 export { useProgressionDraft } from './model/use-progression-draft'
-export { DraftActions, DraftPublishing, DraftSaid, DraftStatus, PublishWord } from './ui/DraftBar'
+export { DraftActions, DraftHistoryRows, DraftStatus, PublishDraftButton } from './ui/DraftBar'
 export { useDraftActs, type DraftAct } from './ui/use-draft-acts'
 export { useContentRemoval } from './model/use-content-removal'
 export {
@@ -268,7 +268,7 @@ export {
   useCommentShortcuts,
   useMovementKey,
 } from './model/use-comments'
-export { ACTION_BUTTON, PHONE_ACTION, UndoKeys, EditActions } from './ui/EditActions'
+export { PHONE_ACTION, UndoKeys, EditActions } from './ui/EditActions'
 export { useCommand, useCommandLabel, useCommandView } from './model/use-command'
 export {
   isPaletteCategory,

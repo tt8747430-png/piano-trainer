@@ -72,8 +72,8 @@ export function useAccompanimentLibrary(): {
       feel,
       words: [shelf],
       picture: editing
-        ? { icon: UserRound, paint: 'sand' }
-        : { icon: AudioWaveform, paint: 'lilac' },
+        ? { kind: 'icon', icon: UserRound, paint: 'sand' }
+        : { kind: 'icon', icon: AudioWaveform, paint: 'lilac' },
       link: (
         <Link to="/practice/accompaniment/patterns/$patternId" params={{ patternId: pattern.id }} />
       ),

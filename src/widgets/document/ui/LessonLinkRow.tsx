@@ -5,11 +5,11 @@ import { pieceById } from '@/entities/piece'
 import { isDrill } from '@/features/trainer'
 import { keyParam, keyScale, note, noteParam, numeralsParam, parseChordSymbol } from '@piano/music'
 import { qualityParams } from '@/shared/lib'
-import { Row, TileMark } from '@piano/ui'
+import { Row, IconTile } from '@piano/ui'
 import { linkTile } from '../model/link-tile'
 
 function LinkTile({ target }: { target: LessonLink }) {
-  return <TileMark large {...linkTile(target)} />
+  return <IconTile size="large" {...linkTile(target)} />
 }
 
 export function LessonLinkRow({ title, target }: { title: string; target: LessonLink }) {

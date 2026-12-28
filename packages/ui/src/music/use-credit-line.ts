@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { type SheetCreditLines } from './sheet-credits'
+import { type ScoreCreditLines } from './score-credits'
 
 export type CreditField = 'lyricist' | 'translator' | 'composer' | 'both' | 'tune' | 'arranger'
 
@@ -24,15 +24,15 @@ export interface CreditSides {
 
 const NAMES = '\u0000'
 const KEYS = {
-  lyricist: 'sheetCredits.words',
-  translator: 'sheetCredits.translator',
-  composer: 'sheetCredits.music',
-  both: 'sheetCredits.wordsAndMusic',
-  tune: 'sheetCredits.tune',
-  arranger: 'sheetCredits.arranger',
+  lyricist: 'scoreCredits.words',
+  translator: 'scoreCredits.translator',
+  composer: 'scoreCredits.music',
+  both: 'scoreCredits.wordsAndMusic',
+  tune: 'scoreCredits.tune',
+  arranger: 'scoreCredits.arranger',
 } as const
 
-export function useCreditPartsOf(): (credits: SheetCreditLines | undefined) => CreditParts {
+export function useCreditPartsOf(): (credits: ScoreCreditLines | undefined) => CreditParts {
   const { t } = useTranslation('common')
   const part = (field: CreditField, names: string | undefined): CreditPart | null => {
     if (!names) return null
@@ -55,7 +55,7 @@ export function useCreditPartsOf(): (credits: SheetCreditLines | undefined) => C
 
 export const printedPart = (part: CreditPart): string => part.before + part.names + part.after
 
-export function useCreditSidesOf(): (credits: SheetCreditLines | undefined) => CreditSides {
+export function useCreditSidesOf(): (credits: ScoreCreditLines | undefined) => CreditSides {
   const partsOf = useCreditPartsOf()
   return (credits) => {
     const { words, music, arranger } = partsOf(credits)
@@ -77,7 +77,7 @@ const LINE_ORDER: readonly CreditField[] = [
 ]
 
 export function useCreditLinePartsOf(): (
-  credits: SheetCreditLines | undefined,
+  credits: ScoreCreditLines | undefined,
 ) => readonly CreditPart[] {
   const partsOf = useCreditPartsOf()
   return (credits) => {

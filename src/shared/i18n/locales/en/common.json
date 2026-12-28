@@ -433,7 +433,7 @@
     },
     "reset": "Reset to default"
   },
-  "sheetCredits": {
+  "scoreCredits": {
     "words": "Words: {{names}}",
     "music": "Music: {{names}}",
     "wordsAndMusic": "Words and music: {{names}}",
@@ -447,5 +447,13 @@
     "copied": "Copied",
     "failed": "Couldn’t copy"
   },
-  "add": "Add"
+  "add": "Add",
+  "status": {
+    "loading": "Opening…",
+    "offline": "You’re offline",
+    "offlineLine": "It will open when you reconnect.",
+    "failed": "It couldn’t be opened",
+    "failedLine": "Check your connection, then try again.",
+    "retry": "Try again"
+  }
 }

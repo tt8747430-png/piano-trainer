@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
-import { SettingField } from '@piano/ui'
+import { LabelledControl } from '@piano/ui'
 
 const WIDTHS = {
   regular: 'lg:w-90',
@@ -17,11 +17,8 @@ export function EndRow({
   children: ReactNode
 }) {
   return (
-    <SettingField
-      label={label}
-      className="lg:flex-row lg:items-center lg:gap-3 lg:py-1 lg:[&>span]:flex-1"
-    >
+    <LabelledControl label={label} layout="beside" className="lg:py-1">
       <div className={cn('w-full flex-none', WIDTHS[width])}>{children}</div>
-    </SettingField>
+    </LabelledControl>
   )
 }

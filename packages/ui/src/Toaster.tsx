@@ -42,7 +42,7 @@ function MessageAction({ undoes }: { undoes: boolean }) {
         <Button
           variant="ghost"
           onClick={() => handOnFocus(screenTitle)}
-          className="px-3 text-subhead text-inverse-link large-text:self-end hover:bg-background/10 hover:text-inverse-link"
+          className="px-3 text-subhead text-inverse-link large-text:self-end hover:bg-inverse-foreground/10 active:bg-inverse-foreground/20 hover:text-inverse-link"
         />
       }
     />
@@ -55,7 +55,7 @@ function Toasts() {
     <Toast
       key={each.id}
       toast={each}
-      className="min-h-13 rounded-card border-0 lg:left-0 lg:mx-auto lg:min-h-10 lg:w-fit lg:max-w-full lg:rounded-control bg-foreground text-background shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-quick [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="min-h-13 rounded-card border-0 lg:left-0 lg:mx-auto lg:min-h-10 lg:w-fit lg:max-w-full lg:rounded-control bg-inverse text-inverse-foreground shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-quick [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
       <ToastContent className="gap-2 py-1 pr-4 pl-4 has-[button]:pr-1 lg:pl-3.5 large-text:flex-col large-text:items-stretch large-text:gap-0 large-text:py-2">
         {each.type === 'loading' ? <Spinner className="size-5 shrink-0" /> : null}

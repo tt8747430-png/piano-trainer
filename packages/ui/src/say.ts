@@ -2,6 +2,7 @@ import { getI18n } from 'react-i18next'
 import { toast } from './primitives/toast'
 
 const TOAST_MS = 6000
+const TOAST_WITH_ACTION_MS = 10_000
 
 export const UNDO = 'undo'
 
@@ -18,7 +19,7 @@ export function say(
     ...(after ? { id: after } : {}),
     title: line,
     type,
-    timeout: TOAST_MS,
+    timeout: action ? TOAST_WITH_ACTION_MS : TOAST_MS,
     priority: 'low',
     actionProps: action
       ? {

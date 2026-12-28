@@ -28,9 +28,7 @@ import {
   staffLayer,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { DialogField, FormDialog, say, PhonePage } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { AdaptiveDialog, say, TextField } from '@piano/ui'
 import { RecentTools } from './palette-form'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
@@ -177,7 +175,6 @@ function CommentLayer() {
   const { store: editor } = useScoreEditorContext()
   const movement = useMovementKey()
   const store = usePiecesStoreApi()
-  const laptop = useMediaQuery(LAPTOP)
   const comments = useComments()
   const form = useCommentForm((state) => state.form)
   const open = useCommentForm((state) => state.open)
@@ -197,39 +194,24 @@ function CommentLayer() {
     else choose(createComment(store, movement, placeOf(editor.getState()), typed))
     shut()
   }
-  const field = (
-    <DialogField
-      label={t('comments.text')}
-      placeholder={t('comments.hint')}
-      value={text}
-      maxLength={COMMENT_TEXT_MAX}
-      rows={5}
-      autoFocus
-      onValue={setText}
-    />
-  )
-  if (laptop)
-    return (
-      <FormDialog
-        open
-        onOpenChange={(next) => (next ? undefined : shut())}
-        title={title}
-        width={480}
-        saveLabel={t('comments.save')}
-        onSave={save}
-        finalFocus={returnTo}
-      >
-        {field}
-      </FormDialog>
-    )
   return (
-    <PhonePage open title={title} onBack={shut}>
-      {field}
-      <div className="flex justify-end">
-        <Button className="h-11 rounded-control px-5 font-bold" onClick={save}>
-          {t('comments.save')}
-        </Button>
-      </div>
-    </PhonePage>
+    <AdaptiveDialog
+      open
+      onOpenChange={(next) => (next ? undefined : shut())}
+      title={title}
+      phone="page"
+      submit={{ label: t('comments.save'), onSubmit: save }}
+      finalFocus={returnTo}
+    >
+      <TextField
+        label={t('comments.text')}
+        placeholder={t('comments.hint')}
+        value={text}
+        maxLength={COMMENT_TEXT_MAX}
+        rows={5}
+        autoFocus
+        onChange={setText}
+      />
+    </AdaptiveDialog>
   )
 }

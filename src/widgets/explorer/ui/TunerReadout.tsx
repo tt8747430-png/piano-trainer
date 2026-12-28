@@ -9,7 +9,7 @@ import {
 } from '@/shared/api/audio'
 import { cn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@piano/music'
-import { Said } from '@piano/ui'
+import { StatusMessage } from '@piano/ui'
 
 const EVERY_MS = 100
 const IN_TUNE = 5
@@ -81,16 +81,12 @@ export function TunerReadout({
   if (heard.kind === 'refused')
     return (
       <div role="alert" data-fill className="flex w-full flex-1 flex-col justify-center lg:-my-4">
-        <Said
+        <StatusMessage
+          kind="failed"
           icon={MicOff}
           title={t('tuner.noMicrophone')}
           description={t(`tuner.${heard.problem}`)}
-          primary
-          action={
-            <button type="button" onClick={() => setAttempt((count) => count + 1)}>
-              {t('tuner.retry')}
-            </button>
-          }
+          onRetry={() => setAttempt((count) => count + 1)}
         />
       </div>
     )

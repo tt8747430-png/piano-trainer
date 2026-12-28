@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useVoicingsStoreApi, type SavedVoicing } from '@/entities/voicing-library'
 import { renameVoicing } from '@/features/manage-voicings'
-import { NewSheet } from '@piano/ui'
+import { NameDialog } from '@piano/ui'
 
 export function RenameSheet({
   voicing,
@@ -16,7 +16,7 @@ export function RenameSheet({
   const [typed, setTyped] = useState<string | null>(null)
   const name = typed ?? voicing?.name ?? ''
   return (
-    <NewSheet
+    <NameDialog
       open={voicing !== undefined}
       onOpenChange={(next) => {
         if (!next) {
@@ -29,8 +29,8 @@ export function RenameSheet({
       name={name}
       onName={setTyped}
       maxLength={60}
-      createLabel={t('voicings.rename')}
-      onCreate={() => {
+      submitLabel={t('voicings.rename')}
+      onSubmit={() => {
         if (voicing) renameVoicing(store, voicing.id, name)
         setTyped(null)
         onClose()

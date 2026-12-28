@@ -1,4 +1,4 @@
-import { RootGrid } from '@piano/ui/music'
+import { RootChoice } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
@@ -10,8 +10,8 @@ import {
   qualitySuffix,
   type ChordQuality,
 } from '@piano/music'
-import { Labelled, Picker, Choice } from '@piano/ui'
-import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
+import { Picker, Choice, LabelledControl } from '@piano/ui'
+import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
@@ -45,14 +45,14 @@ export function ChromaticSetup({
           if (checked) onChange({ chords: [checked, ...others] })
         }}
       />
-      <Labelled label={t('player:root')}>
-        <RootGrid
+      <LabelledControl label={t('player:root')}>
+        <RootChoice
           label={t('player:root')}
           value={choice.root}
           onChange={(root) => onChange({ root: noteParam(root) })}
         />
-      </Labelled>
-      <Labelled label={t('player:direction')}>
+      </LabelledControl>
+      <LabelledControl label={t('player:direction')}>
         <Choice
           label={t('player:direction')}
           value={choice.direction}
@@ -62,7 +62,7 @@ export function ChromaticSetup({
           }))}
           onChange={(direction) => onChange({ direction })}
         />
-      </Labelled>
+      </LabelledControl>
     </>
   )
 }
@@ -79,9 +79,9 @@ export function ChromaticSettings({
   onSwing: (feel: SwingFeel) => void
 }) {
   return (
-    <PlayerSetup figures={choice} fit={CHROMATIC.fit} onFigures={onChange}>
+    <AccompanimentSettings figures={choice} fit={CHROMATIC.fit} onFigures={onChange}>
       <PatternCard />
       <PlayingSection swing={swing} onSwing={onSwing} />
-    </PlayerSetup>
+    </AccompanimentSettings>
   )
 }

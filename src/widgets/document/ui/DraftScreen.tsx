@@ -2,9 +2,14 @@ import { openingOf } from '@/features/edit-score'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, type Locale } from '@piano/ui/lib'
-import { DraftActions, DraftStatus, PublishWord, type ContentDraft } from '@/features/edit-score'
+import {
+  DraftActions,
+  DraftStatus,
+  PublishDraftButton,
+  type ContentDraft,
+} from '@/features/edit-score'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, NotOpen, ScreenHeader, type EditAction, OpeningState } from '@piano/ui'
+import { ButtonLink, ScreenHeader, type EditAction, StatusMessage } from '@piano/ui'
 import { languageActions } from './LanguageChoice'
 
 export function DraftScreen<T>({
@@ -45,15 +50,18 @@ export function DraftScreen<T>({
   const { load } = draft
   const editor = editsContent(account)
   const open = editor && load.state === 'ready'
+  const toBack = (
+    <ButtonLink size="lg" render={backTo.link}>
+      {backTo.label}
+    </ButtonLink>
+  )
   const gate = !editor ? (
-    <NotOpen line={editorsOnly} {...(editorsWhy ? { why: editorsWhy } : {})}>
-      <ButtonLink render={backTo.link}>{backTo.label}</ButtonLink>
-    </NotOpen>
+    <StatusMessage kind="locked" title={editorsOnly} description={editorsWhy} action={toBack} />
   ) : load.state === 'ready' ? null : (
-    <OpeningState
-      state={openingOf(load)}
-      onRetry={draft.reopen}
-      back={<ButtonLink render={backTo.link}>{backTo.label}</ButtonLink>}
+    <StatusMessage
+      kind={openingOf(load)}
+      onRetry={load.state === 'failed' && load.reason === 'offline' ? undefined : draft.reopen}
+      action={load.state === 'failed' && load.reason === 'offline' ? toBack : undefined}
     />
   )
   return (
@@ -61,7 +69,7 @@ export function DraftScreen<T>({
       <ScreenHeader
         title={heading}
         back={back}
-        titleOnPage={form ? 'phone' : true}
+        titleStyle={form ? 'on-page-phone' : 'on-page'}
         tools={
           open && !oneTap ? (
             <>
@@ -84,7 +92,11 @@ export function DraftScreen<T>({
               ? {
                   ...edit,
                   publish: (
-                    <PublishWord draft={draft} unreadable={unreadable} onReset={draft.reopen} />
+                    <PublishDraftButton
+                      draft={draft}
+                      unreadable={unreadable}
+                      onReset={draft.reopen}
+                    />
                   ),
                 }
               : edit

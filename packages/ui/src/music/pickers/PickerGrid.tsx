@@ -1,6 +1,6 @@
 import { use, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
-import { KeysWait } from '../../keys-wait'
+import { ToolsPaused } from '../../tools-paused'
 import { PickerFree } from './picker-free'
 
 const COLUMNS = 'grid-cols-4 min-[23.75rem]:grid-cols-7'
@@ -103,7 +103,7 @@ export function PickerCell({
   onClick: () => void
   children: ReactNode
 }) {
-  const wait = use(KeysWait)
+  const wait = use(ToolsPaused)
   return (
     <button
       type="button"

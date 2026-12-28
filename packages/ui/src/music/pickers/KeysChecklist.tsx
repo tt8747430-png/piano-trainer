@@ -31,7 +31,7 @@ export function KeysChecklist({
   return (
     <div>
       <Sheet
-        at={{}}
+        laptop="popover"
         open={open}
         onOpenChange={(next) => {
           if (next) setDraft(new Set(value.map(keySignature)))

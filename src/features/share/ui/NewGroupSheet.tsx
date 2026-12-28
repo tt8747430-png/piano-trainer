@@ -1,9 +1,8 @@
-import { type FormEvent, useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GROUP_NAME_MAX, type LearnerGroup } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { MakeSheet, NameField, Problem } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { NameDialog } from '@piano/ui'
 
 export function NewGroupSheet({
   open,
@@ -27,54 +26,31 @@ function NewGroupForm({
   onMade: (group: LearnerGroup) => void
 }) {
   const { t } = useTranslation('songs')
-  const newGroupId = useId()
   const port = useGroups()
   const [name, setName] = useState('')
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
-  const typed = name.trim()
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    if (!typed || busy) return
+  const create = async () => {
     setBusy(true)
-    const made = await port.create(typed)
+    const made = await port.create(name.trim())
     setBusy(false)
     if (made.ok) onMade(made.value)
     else setProblem(t(made.reason === 'offline' ? 'groups.offline' : 'groups.failed'))
   }
   return (
-    <MakeSheet
+    <NameDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('groups.new')}
-      footer={
-        <Button
-          type="submit"
-          form={newGroupId}
-          size="lg"
-          className="w-full"
-          disabled={!typed || busy}
-        >
-          {t('groups.create')}
-        </Button>
-      }
-    >
-      <form
-        id={newGroupId}
-        onSubmit={(event) => void submit(event)}
-        className="flex flex-col gap-4"
-      >
-        <NameField
-          label={t('groups.name')}
-          autoFocus
-          value={name}
-          placeholder={t('groups.namePlaceholder')}
-          enterKeyHint="done"
-          maxLength={GROUP_NAME_MAX}
-          onChange={(event) => setName(event.target.value)}
-        />
-        {problem ? <Problem>{problem}</Problem> : null}
-      </form>
-    </MakeSheet>
+      nameLabel={t('groups.name')}
+      name={name}
+      onName={setName}
+      maxLength={GROUP_NAME_MAX}
+      placeholder={t('groups.namePlaceholder')}
+      submitLabel={t('groups.create')}
+      busy={busy}
+      error={problem}
+      onSubmit={() => void create()}
+    />
   )
 }

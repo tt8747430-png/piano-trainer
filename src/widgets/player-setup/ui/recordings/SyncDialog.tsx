@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { UNSYNCED, withSyncPoint } from '@/entities/recording'
 import { clockTime } from '@/features/edit-score'
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
-import { FormDialog, PlayButton } from '@piano/ui'
+import { PlayButton, AdaptiveDialog } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { barToTap, tapped, type SyncTaps } from '../../model/sync-taps'
 import { useSyncPlayback } from './use-sync-playback'
 import { Waveform } from './Waveform'
-
-const WIDTH = 760
 
 const isUnsynced = ({ sync }: Recording): boolean =>
   sync.length === 1 && sync[0]?.bar === 1 && sync[0].at === 0
@@ -51,17 +49,19 @@ export function SyncDialog({
     playback.play()
   }
   return (
-    <FormDialog
+    <AdaptiveDialog
       open
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
       title={t('audio.recordings.sync')}
-      width={WIDTH}
-      saveLabel={t('audio.recordings.save')}
-      onSave={() => {
-        onSave(taps.points.length > 0 ? taps.points : UNSYNCED)
-        onClose()
+      size="large"
+      submit={{
+        label: t('audio.recordings.save'),
+        onSubmit: () => {
+          onSave(taps.points.length > 0 ? taps.points : UNSYNCED)
+          onClose()
+        },
       }}
     >
       {waveform === 'loading' ? (
@@ -137,6 +137,6 @@ export function SyncDialog({
           {t('audio.recordings.reset')}
         </Button>
       </div>
-    </FormDialog>
+    </AdaptiveDialog>
   )
 }

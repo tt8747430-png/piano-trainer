@@ -210,7 +210,7 @@ export function LabelRow({
             data-slot="bar-number"
             onPointerDown={onGrab ? (event) => onGrab({ ref, part: LABEL }, event) : undefined}
             className={cn(
-              'absolute font-display leading-none text-foreground italic',
+              'absolute font-score leading-none text-foreground italic',
               frame !== 'none' &&
                 'grid -translate-x-[0.25em] place-items-center border border-current px-[0.25em] py-[0.12em]',
               frame === 'circle' && 'aspect-square rounded-full',
@@ -244,7 +244,7 @@ export function LabelRow({
             onPointerDown={
               onGrab && ref ? (event) => onGrab({ ref, part: LABEL }, event) : undefined
             }
-            className="absolute top-0 overflow-x-clip text-ellipsis whitespace-nowrap font-display text-xs text-foreground has-focus-visible:overflow-visible"
+            className="absolute top-0 overflow-x-clip text-ellipsis whitespace-nowrap font-score text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
               left,
               maxWidth: Math.max(0, until - left - LABEL_INSET_PX),
@@ -271,7 +271,7 @@ export function LabelRow({
             aria-hidden
             data-slot="chord-symbol"
             className={cn(
-              'absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap',
+              'absolute font-[family-name:var(--chords-font,var(--font-score))] leading-none font-bold whitespace-nowrap',
               look === 'hidden' && 'opacity-35',
               look === 'answer' && answersHidden && (hiddenShown ? 'opacity-35' : 'invisible'),
             )}

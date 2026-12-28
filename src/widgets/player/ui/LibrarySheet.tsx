@@ -1,4 +1,3 @@
-import { Ellipsis } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChordSheetSong } from '@/entities/book'
@@ -24,14 +23,13 @@ import {
   ActionMenu,
   Choice,
   Group,
-  NewSheet,
   say,
   sayUndo,
   Sheet,
   SheetContent,
   PhonePage,
+  NameDialog,
 } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
 import { songShelves } from '../model/app-songs'
 
 function PickRow({
@@ -131,9 +129,6 @@ export function LibrarySheet({
                   </button>
                   <ActionMenu
                     label={label}
-                    align="end"
-                    trigger={<Ellipsis aria-hidden />}
-                    render={<Button variant="ghost" size="icon" aria-label={label} title={label} />}
                     actions={[
                       {
                         key: 'rename',
@@ -162,6 +157,7 @@ export function LibrarySheet({
                         onSelect: () => remove(sheet),
                       },
                     ]}
+                    on="row"
                   />
                 </li>
               )
@@ -225,8 +221,8 @@ export function LibrarySheet({
   return (
     <>
       {laptop ? (
-        <Sheet at={{ width: 'w-80', tall: 156 }} open={open} onOpenChange={onOpenChange}>
-          <SheetContent title={t('chordPlayer.library')} tall>
+        <Sheet laptop="popover" width="w-80" height={156} open={open} onOpenChange={onOpenChange}>
+          <SheetContent title={t('chordPlayer.library')} size="tall">
             {body}
           </SheetContent>
         </Sheet>
@@ -235,7 +231,7 @@ export function LibrarySheet({
           {body}
         </PhonePage>
       )}
-      <NewSheet
+      <NameDialog
         open={renaming !== null}
         onOpenChange={(next) => (next ? null : setRenaming(null))}
         title={t('chordPlayer.row.renameTitle')}
@@ -243,8 +239,8 @@ export function LibrarySheet({
         name={renaming?.name ?? ''}
         maxLength={TRACK_NAME_MAX}
         onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
-        createLabel={t('chordPlayer.row.rename')}
-        onCreate={() => {
+        submitLabel={t('chordPlayer.row.rename')}
+        onSubmit={() => {
           if (renaming && renameTrack(store, renaming.id, renaming.name)) setRenaming(null)
         }}
       />

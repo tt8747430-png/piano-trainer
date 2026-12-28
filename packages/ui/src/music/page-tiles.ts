@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { ScaleIcon } from './icons/ScaleIcon'
 import { PAGE_PICTURES } from './page-pictures'
-import type { TilePicture } from '../TileMark'
+import type { TilePicture } from '../IconTile'
 import type { Paint } from '../paint'
 
 export interface Tile {

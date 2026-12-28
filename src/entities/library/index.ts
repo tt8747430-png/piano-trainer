@@ -75,4 +75,4 @@ export {
   type SongDetails,
   type SongGenre,
 } from './model/song-details'
-export { PieceMark } from './ui/PieceMark'
+export { PieceCover } from './ui/PieceCover'

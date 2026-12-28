@@ -1,12 +1,12 @@
-import { Avatar } from '@piano/ui'
+import { Avatar, StatusMessage } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
-import { SearchX, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminAccount } from '@/shared/api/admin'
 import type { AccountRole } from '@/shared/api/auth'
 import { useAdmin } from '@/shared/lib/admin'
-import { Choice, ConfirmDialog, Group, Said, SearchField } from '@piano/ui'
+import { Choice, ConfirmDialog, Group, SearchField } from '@piano/ui'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { dateSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
@@ -48,15 +48,18 @@ export function AccountsTab() {
         {(accounts) =>
           accounts.length === 0 ? (
             query.trim() ? (
-              <Said
-                icon={SearchX}
+              <StatusMessage
+                kind="no-match"
                 title={t('accounts.noneFor', { query: query.trim() })}
                 description={t('accounts.noneLine')}
-                quiet
-                action={<Button onClick={() => setQuery('')}>{t('accounts.clear')}</Button>}
+                action={
+                  <Button size="lg" variant="outline" onClick={() => setQuery('')}>
+                    {t('accounts.clear')}
+                  </Button>
+                }
               />
             ) : (
-              <Said icon={Users} title={t('accounts.none')} />
+              <StatusMessage icon={Users} title={t('accounts.none')} />
             )
           ) : (
             <Group>

@@ -1,11 +1,10 @@
-import type { PickerTools } from '@piano/ui'
 import { Plus, Tag, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
 import { Button } from '@piano/ui/primitives/button'
 import { Textarea } from '@piano/ui/primitives/textarea'
-import { NameField, PickerList } from '@piano/ui'
+import { PickerList, useSheetDraft, TextField } from '@piano/ui'
 
 export function TextEditor({
   label,
@@ -13,7 +12,6 @@ export function TextEditor({
   maxLength,
   multiline = false,
   placeholder,
-  tools,
   onSave,
 }: {
   label: string
@@ -21,7 +19,6 @@ export function TextEditor({
   maxLength: number
   multiline?: boolean
   placeholder?: string
-  tools: PickerTools
   onSave: (text: string) => void
 }) {
   const { t } = useTranslation('common')
@@ -29,10 +26,10 @@ export function TextEditor({
   const keep = () => {
     if (text !== initial) onSave(text)
   }
-  useEffect(() => tools.keepOnLeave(keep))
+  const { close, field } = useSheetDraft(keep)
   const save = () => {
     keep()
-    tools.close()
+    close()
   }
   return (
     <form
@@ -46,7 +43,7 @@ export function TextEditor({
         <label className="flex flex-col gap-1">
           <span className="text-sm text-muted-foreground">{label}</span>
           <Textarea
-            ref={(node) => tools.field(node)}
+            ref={field}
             value={text}
             rows={6}
             maxLength={maxLength}
@@ -56,14 +53,14 @@ export function TextEditor({
           />
         </label>
       ) : (
-        <NameField
-          ref={(node) => tools.field(node)}
+        <TextField
+          holds="name"
+          ref={field}
           label={label}
           value={text}
           maxLength={maxLength}
           placeholder={placeholder}
-          enterKeyHint="done"
-          onChange={(event) => setText(event.target.value)}
+          onChange={setText}
         />
       )}
       <Button type="submit" size="lg" className="self-end">
@@ -83,15 +80,14 @@ export function ChoiceEditor<V extends string>({
   label,
   value,
   choices,
-  tools,
   onChoose,
 }: {
   label: string
   value: V
   choices: readonly PropertyChoice<V>[]
-  tools: PickerTools
   onChoose: (value: V) => void
 }) {
+  const { close } = useSheetDraft()
   return (
     <PickerList
       label={label}
@@ -106,7 +102,7 @@ export function ChoiceEditor<V extends string>({
       ]}
       chosen={(each) => each === value}
       onChoose={(next) => {
-        tools.close()
+        close()
         if (next !== value) onChoose(next)
       }}
     />
@@ -116,17 +112,16 @@ export function ChoiceEditor<V extends string>({
 export function TagsEditor({
   tags,
   suggestions,
-  tools,
   onChange,
 }: {
   tags: readonly string[]
   suggestions: (typed: string) => readonly string[]
-  tools: PickerTools
   onChange: (tags: readonly string[]) => void
 }) {
   const { t } = useTranslation(['piece', 'common'])
+  const { close, field } = useSheetDraft()
   const [typed, setTyped] = useState('')
-  const input = useRef<HTMLInputElement | null>(null)
+  const input = useRef<HTMLElement | null>(null)
   const created = tagOf(typed)
   const offered = suggestions(typed).slice(0, 6)
   const add = (tag: string) => {
@@ -164,16 +159,16 @@ export function TagsEditor({
           if (created) add(created)
         }}
       >
-        <NameField
+        <TextField
+          holds="name"
           ref={(node) => {
             input.current = node
-            tools.field(node)
+            field(node)
           }}
           label={t('piece:details.addTag')}
           value={typed}
           maxLength={TAG_MAX}
-          enterKeyHint="done"
-          onChange={(event) => setTyped(event.target.value)}
+          onChange={setTyped}
         />
       </form>
       {offered.length > 0 || (created && !tags.includes(created)) ? (
@@ -197,7 +192,7 @@ export function TagsEditor({
           ) : null}
         </ul>
       ) : null}
-      <Button size="lg" className="self-end" onClick={tools.close}>
+      <Button size="lg" className="self-end" onClick={close}>
         {t('common:editMode.done')}
       </Button>
     </div>

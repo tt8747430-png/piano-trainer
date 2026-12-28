@@ -1,8 +1,7 @@
-import { CardList } from '@piano/ui'
+import { Row, Group } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { MilestoneId } from '@/entities/progress'
-import { Row } from '@piano/ui'
 import { ProfileSection } from './ProfileSection'
 import { useDayName } from '../model/format'
 import { useMilestones } from '../model/use-milestones'
@@ -47,11 +46,11 @@ export function AchievementsPreview() {
       title={t('profile.achievements.title')}
       to="/profile/achievements"
     >
-      <CardList>
+      <Group>
         {shown.map((milestone) => (
           <MilestoneRow key={milestone.id} {...milestone} />
         ))}
-      </CardList>
+      </Group>
     </ProfileSection>
   )
 }

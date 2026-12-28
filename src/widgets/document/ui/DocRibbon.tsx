@@ -79,6 +79,7 @@ function HomeTools({ editor, frame }: { editor: Editor; frame: RefObject<HTMLDiv
       ) : null}
       <RibbonGroup label={t('edit.doc.block')}>
         <ToolButton
+          keepsSelection
           label={t('edit.doc.ribbon.up')}
           disabled={index <= fixed}
           onClick={() => actOnBlock(editor, index, 'up')}
@@ -86,6 +87,7 @@ function HomeTools({ editor, frame }: { editor: Editor; frame: RefObject<HTMLDiv
           <ArrowUp aria-hidden />
         </ToolButton>
         <ToolButton
+          keepsSelection
           label={t('edit.doc.ribbon.down')}
           disabled={index < fixed || index >= blocks - 1}
           onClick={() => actOnBlock(editor, index, 'down')}

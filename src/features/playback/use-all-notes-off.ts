@@ -17,10 +17,10 @@ export function useAllNotesOff(stop: () => void): () => void {
     for (const key of audio.live()) audio.release(key)
     const down = audio.pedals()
     for (const pedal of PEDALS) if (down[pedal]) audio.pedal(pedal, false)
-    say(t('band.notesOff'))
+    say(t('playerBar.notesOff'))
   }
   useShortcuts(t('shortcuts.group'), [
-    { label: t('band.notesOff'), combo: ALL_NOTES_OFF_KEYS, run },
+    { label: t('playerBar.notesOff'), combo: ALL_NOTES_OFF_KEYS, run },
   ])
   return run
 }

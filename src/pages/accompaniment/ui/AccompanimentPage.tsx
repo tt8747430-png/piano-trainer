@@ -4,15 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { ButtonLink, BackButton } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
-import { useAccompanimentLibrary } from '@/features/manage-items'
+import { useAccompanimentLibrary, type LibraryItem } from '@/features/manage-items'
 
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')
   const view = useSearch({ from: '/shell/practice/accompaniment' })
   const { groups, items: rows, patterns, personal } = useAccompanimentLibrary()
-  const items = rows.map((item) => {
+  const items = rows.map((item): LibraryItem => {
     const pattern = patterns.get(item.id)
-    return pattern ? { ...item, picture: { drawn: <PatternTile pattern={pattern} /> } } : item
+    return pattern
+      ? { ...item, picture: { kind: 'drawn', node: <PatternTile pattern={pattern} /> } }
+      : item
   })
   const { editing, edit } = useArrangeMode()
   const navigate = useNavigate()
@@ -28,7 +30,7 @@ export function AccompanimentPage() {
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
         header={{
-          large: true,
+          titleStyle: 'large',
           title: t('pages.accompaniment'),
           back: <BackButton />,
           edit,

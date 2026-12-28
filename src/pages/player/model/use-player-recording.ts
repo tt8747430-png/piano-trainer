@@ -18,7 +18,7 @@ import type { Performance } from '@piano/music/arrangement'
 import type { StaffId } from '@piano/music/notation'
 import { useShortcuts } from '@piano/ui/lib'
 import { say } from '@piano/ui'
-import { RECALL_COMBO, type BandRecord } from '@/widgets/player'
+import { RECALL_COMBO, type PlayerBarRecord } from '@/widgets/player'
 
 export function usePlayerRecording(
   pieceId: PieceId,
@@ -27,7 +27,7 @@ export function usePlayerRecording(
   bar: number,
   quiet: () => void,
   mine: readonly StaffId[] | null = null,
-): BandRecord {
+): PlayerBarRecord {
   const { t } = useTranslation(['player', 'editor'])
   const takes = useTakesStoreApi()
   const settings = useSettingsStoreApi()
@@ -54,8 +54,8 @@ export function usePlayerRecording(
       feedbackOf(performance, { id: saved, ...take }, { staves: take.staves }).percent,
     )
     if (ending === 'stopped')
-      say(t('band.recordingKept'), {
-        label: t('band.openRecording'),
+      say(t('playerBar.recordingKept'), {
+        label: t('playerBar.openRecording'),
         onClick: () =>
           void navigate({
             to: '/edit/$pieceId/takes/$takeId',
@@ -95,7 +95,7 @@ export function usePlayerRecording(
     if (room === null) return
     quiet()
     recorder.start(planOf(room, settings.getState().recorder.countIn))
-    say(t('band.recordingNow'))
+    say(t('playerBar.recordingNow'))
   }
   const recall = () => {
     const room = ready()
@@ -103,7 +103,7 @@ export function usePlayerRecording(
     recorder.recall(planOf(room, 0))
   }
   useShortcuts(t('shortcuts.recording'), [
-    { label: t('band.recall'), combo: RECALL_COMBO, run: recall },
+    { label: t('playerBar.recall'), combo: RECALL_COMBO, run: recall },
   ])
   return { on, onToggle: on ? recorder.stop : record, onRecall: recall }
 }

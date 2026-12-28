@@ -1,5 +1,5 @@
 import * as P from './PagePictures'
-import type { TilePicture } from '../TileMark'
+import type { TilePicture } from '../IconTile'
 
 export const PAGE_PICTURE_IDS = [
   'keys',

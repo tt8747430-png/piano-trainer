@@ -1,5 +1,4 @@
-import { SignPicker } from '@piano/ui/music'
-import { UnitNote } from '@piano/ui/music'
+import { SignPicker, UnitNote, FieldRow, TempoForm, type TempoValue } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +12,8 @@ import {
   type TempoUnit,
   type Tick,
 } from '@piano/music'
-import { Choice } from '@piano/ui'
+import { Choice, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@piano/ui/music'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHearTempo } from './use-hear-tempo'
@@ -41,7 +39,7 @@ function UpTo({
   high: number
   onChange: (upTo: number | null) => void
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   return (
     <FieldRow name={t('tempo.upTo')}>
       {upTo === null ? (
@@ -57,12 +55,16 @@ function UpTo({
         </Button>
       ) : (
         <div className="flex items-center gap-2">
-          <MarkStepper
-            mark={upTo}
-            low={mark + 1}
-            high={high}
+          <Stepper
+            typed
+            look="apart"
+            value={upTo}
+            min={mark + 1}
+            max={high}
             label={t('tempo.upTo')}
             onChange={onChange}
+            decrease={t('music:tempoForm.slower')}
+            increase={t('music:tempoForm.faster')}
           />
           <Button
             type="button"
@@ -139,7 +141,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     look !== wasLook
   return (
     <div className="flex flex-col gap-3">
-      <TempoField
+      <TempoForm
         value={value}
         onHear={hearTempo}
         units={tempoUnitsFor(meter)}
@@ -151,7 +153,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
         }}
       >
         <UpTo mark={value.mark} upTo={upTo} high={high} onChange={setUpTo} />
-      </TempoField>
+      </TempoForm>
       <div className="flex flex-col gap-2">
         <span aria-hidden className="text-sm">
           {t('tempo.shown')}
@@ -206,7 +208,7 @@ function TempoChangePicker({ onDone, at }: { onDone: () => void; at?: Tick | und
   const [value, setValue] = useState<TempoValue>({ mark, unit, text: null })
   return (
     <div className="flex flex-col gap-3">
-      <TempoField
+      <TempoForm
         value={value}
         onHear={hearTempo}
         units={null}

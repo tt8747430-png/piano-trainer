@@ -1,10 +1,9 @@
-import { SettingsGear } from '@piano/ui'
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { BackButton, ScreenHeader, SettingsButton } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { IntervalExplorer, type IntervalView } from '@/widgets/explorer'
-import { PianoButton } from '@/widgets/collection'
+import { KeyboardSettingsButton } from '@/widgets/collection'
 import { IntervalSettings } from './IntervalSettings'
 
 export function IntervalsPage() {
@@ -18,10 +17,10 @@ export function IntervalsPage() {
         back={<BackButton />}
         settings={
           <>
-            <SettingsGear title={t('intervals.settings')}>
+            <SettingsButton label={t('intervals.settings')}>
               <IntervalSettings />
-            </SettingsGear>
-            <PianoButton />
+            </SettingsButton>
+            <KeyboardSettingsButton />
           </>
         }
       />

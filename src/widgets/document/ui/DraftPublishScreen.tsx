@@ -15,17 +15,18 @@ import {
   ConfirmDialog,
   Group,
   InfoTip,
-  OpensMark,
+  OpensPageChevron,
   say,
-  NotOpen,
-  OpeningState,
-  VersionsDialog,
-  CopyLinkField,
-  RightsCheck,
-  StandingLine,
+  VersionsWindow,
+  LinkField,
+  ShareRightsCheckbox,
+  StatusMessage,
+  StatusDot,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
+
+const STANDING_DOT = { unpublished: 'idle', published: 'good', changed: 'attention' } as const
 
 export function DraftPublishScreen<T>({
   kind,
@@ -87,15 +88,17 @@ export function DraftPublishScreen<T>({
   return (
     <div className="flex flex-col gap-6">
       {!editsContent(account) ? (
-        <NotOpen line={t('original.editorsOnly')} />
+        <StatusMessage kind="locked" title={t('original.editorsOnly')} />
       ) : load.state !== 'ready' ? (
-        <OpeningState state={openingOf(load)} onRetry={draft.reopen} />
+        <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />
       ) : published === null ? (
-        <NotOpen kind="opening" line={t('original.opening')} />
+        <StatusMessage kind="loading" />
       ) : (
         <>
           <div className="flex items-center justify-between gap-2">
-            <StandingLine standing={standing} />
+            <StatusDot state={STANDING_DOT[standing]}>
+              {t(`publishPage.standing.${standing}`)}
+            </StatusDot>
             <InfoTip name={t('publishPage.title')}>{t('publishPage.whyBody')}</InfoTip>
           </div>
           <Group surface="bare" title={t('publishPage.changes')}>
@@ -110,7 +113,7 @@ export function DraftPublishScreen<T>({
           </Group>
           {published ? (
             <Group surface="bare" title={t('publishPage.link')} className="gap-3">
-              <CopyLinkField
+              <LinkField
                 url={`${window.location.origin}${path}`}
                 onCopy={() =>
                   void copyText(`${window.location.origin}${path}`).then((copied) =>
@@ -131,12 +134,16 @@ export function DraftPublishScreen<T>({
                   <History aria-hidden />
                   {t('publishPage.versions')}
                 </span>
-                <OpensMark />
+                <OpensPageChevron />
               </Button>
             </Group>
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
-            <RightsCheck checked={rights} onChange={setRights} terms={<Link to="/legal/terms" />} />
+            <ShareRightsCheckbox
+              checked={rights}
+              onChange={setRights}
+              terms={<Link to="/legal/terms" />}
+            />
             <Button
               size="lg"
               disabled={busy || !rights || (published === true && !draft.drafted)}
@@ -158,7 +165,7 @@ export function DraftPublishScreen<T>({
           </div>
         </>
       )}
-      <VersionsDialog
+      <VersionsWindow
         open={asked === 'versions'}
         onOpenChange={(open) => (open ? undefined : setAsked(null))}
         title={title}

@@ -1,4 +1,4 @@
-import { RaisedSymbol } from '@piano/ui/music'
+import { ChordSymbol } from '@piano/ui/music'
 import { Fragment, useMemo } from 'react'
 import type { Performance } from '@piano/music/arrangement'
 import { lyricLines, shownLines } from '../model/lyric-lines'
@@ -27,8 +27,8 @@ export function PrintedLyrics({
               line={line}
               className="break-inside-avoid"
               chord={(chord) => (
-                <span className="font-display leading-tight font-semibold whitespace-nowrap">
-                  <RaisedSymbol symbol={performance.chords[chord]?.symbol ?? ''} />
+                <span className="font-score leading-tight font-semibold whitespace-nowrap">
+                  <ChordSymbol symbol={performance.chords[chord]?.symbol ?? ''} />
                 </span>
               )}
             />

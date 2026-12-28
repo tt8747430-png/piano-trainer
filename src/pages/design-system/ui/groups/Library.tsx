@@ -4,10 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { Trash2, Hand } from 'lucide-react'
 import type { RowAction } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { DraftPublishing, DraftStatus, PublishWord, useLessonDraft } from '@/features/edit-score'
-import { DeletePlaylistAsk, MoveSheet, PlaylistSheet } from '@/features/manage-items'
+import {
+  DraftHistoryRows,
+  DraftStatus,
+  PublishDraftButton,
+  useLessonDraft,
+} from '@/features/edit-score'
+import { DeletePlaylistDialog, MoveSheet, NewPlaylistSheet } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
-import { PublishScreen, SharePlaylistSheet } from '@/features/share'
+import { PublicLibraryForm, SharePlaylistSheet } from '@/features/share'
 import { ReportDialog, SongTable, PracticeLibrary } from '@/widgets/collection'
 import { PublishRow, DraftScreen, DraftPublishScreen } from '@/widgets/document'
 import { written } from '../../model/code-of'
@@ -16,7 +21,7 @@ import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const ok = () => Promise.resolve({ ok: true, value: undefined } as const)
-type Draft = ComponentProps<typeof DraftPublishing>['draft']
+type Draft = ComponentProps<typeof DraftHistoryRows>['draft']
 const DRAFT: Draft = written(
   {
     drafted: true,
@@ -33,7 +38,7 @@ const SORTED: Pick<Sorting, 'sort' | 'direction'> = { sort: 'title', direction: 
 const MOVING = { songs: [], playlists: [] }
 const NEW = { kind: 'new', parent: null } as const
 const SHARED = { playlistKey: 'example', name: '', picture: 'piano', paint: 'sky', songs: [] }
-type Publishing = ComponentProps<typeof PublishScreen>['publishing']
+type Publishing = ComponentProps<typeof PublicLibraryForm>['publishing']
 
 const FOUND: ComponentProps<typeof PracticeLibrary>['view'] = {
   q: '',
@@ -83,7 +88,7 @@ export function Library() {
     name,
     detail: '8',
     group: 'hands',
-    picture: { icon: Hand, paint: 'sky' as const },
+    picture: { kind: 'icon' as const, icon: Hand, paint: 'sky' as const },
     link: <Link to="/practice" />,
     favourite: false,
     actions: [],
@@ -141,14 +146,14 @@ export function Library() {
           />
         </Show>
       </Specimen>
-      <Specimen name="PlaylistSheet">
+      <Specimen name="NewPlaylistSheet">
         <Live start={false}>
           {(open: boolean, set) => (
             <>
               <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
-              <PlaylistSheet target={open ? NEW : null} onOpenChange={set} />
+              <NewPlaylistSheet target={open ? NEW : null} onOpenChange={set} />
             </>
           )}
         </Live>
@@ -165,14 +170,14 @@ export function Library() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="DeletePlaylistAsk">
+      <Specimen name="DeletePlaylistDialog">
         <Live start={false}>
           {(open: boolean, set) => (
             <>
               <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
-              <DeletePlaylistAsk
+              <DeletePlaylistDialog
                 playlist={
                   open
                     ? {
@@ -218,22 +223,22 @@ export function Library() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PublishScreen">
+      <Specimen name="PublicLibraryForm">
         <Show wide>
-          <PublishScreen
+          <PublicLibraryForm
             item={{ id: 'example', kind: 'song', title: t('words.song'), meta: {} }}
             publishing={publishing}
           />
         </Show>
       </Specimen>
-      <Specimen name="PublishWord">
+      <Specimen name="PublishDraftButton">
         <Show>
-          <PublishWord draft={DRAFT} unreadable={t('words.titleError')} onReset={nothing} />
+          <PublishDraftButton draft={DRAFT} unreadable={t('words.titleError')} onReset={nothing} />
         </Show>
       </Specimen>
-      <Specimen name="DraftPublishing">
+      <Specimen name="DraftHistoryRows">
         <Show wide>
-          <DraftPublishing
+          <DraftHistoryRows
             draft={DRAFT}
             title={t('words.song')}
             status={undefined}
@@ -243,10 +248,15 @@ export function Library() {
         </Show>
       </Specimen>
       <Specimen name="DraftStatus">
-        <Show>
+        <Show title={t('shows.icon')}>
           <DraftStatus draft={{ drafted: true, saved: 'saved' }} />
           <DraftStatus draft={{ drafted: true, saved: 'saving' }} />
           <DraftStatus draft={{ drafted: true, saved: 'offline' }} />
+        </Show>
+        <Show title={t('shows.text')}>
+          <DraftStatus look="text" draft={{ drafted: false, saved: 'saved' }} />
+          <DraftStatus look="text" draft={{ drafted: true, saved: 'saved' }} />
+          <DraftStatus look="text" draft={{ drafted: true, saved: 'failed' }} />
         </Show>
       </Specimen>
       <Specimen name="PublishRow">

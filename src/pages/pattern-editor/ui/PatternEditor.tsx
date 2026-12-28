@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Choice, Labelled, NameField, BackButton, ScreenHeader } from '@piano/ui'
+import { Choice, BackButton, ScreenHeader, TextField, LabelledControl } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
@@ -52,11 +52,12 @@ export function PatternEditor({
       >
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-10">
           <div className="flex flex-col gap-4">
-            <NameField
+            <TextField
+              holds="name"
               label={t('practice:patterns.editor.name')}
               value={draft.name}
               maxLength={PATTERN_NAME_MAX}
-              onChange={(event) => change({ name: event.target.value })}
+              onChange={(value) => change({ name: value })}
             />
             <div className="mt-auto hidden lg:flex">{acts}</div>
           </div>
@@ -76,7 +77,7 @@ export function PatternEditor({
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
-          <Labelled label={t('practice:patterns.rightHand')}>
+          <LabelledControl label={t('practice:patterns.rightHand')}>
             <div className="flex flex-col gap-3">
               {figureBook().rh.groups.map((group) => (
                 <FigureGroup
@@ -91,8 +92,8 @@ export function PatternEditor({
                 />
               ))}
             </div>
-          </Labelled>
-          <Labelled label={t('practice:patterns.leftHand')}>
+          </LabelledControl>
+          <LabelledControl label={t('practice:patterns.leftHand')}>
             <div className="flex flex-col gap-3">
               {figureBook().lh.groups.map((group) => (
                 <FigureGroup
@@ -107,7 +108,7 @@ export function PatternEditor({
                 />
               ))}
             </div>
-          </Labelled>
+          </LabelledControl>
         </div>
         <div className="lg:hidden">{acts}</div>
       </form>

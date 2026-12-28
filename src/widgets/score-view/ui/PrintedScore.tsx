@@ -6,7 +6,7 @@ import { systemLead, measureWidths, type NotationLayout } from '@piano/music/not
 import { labelRow, ScoreView, scoreHeight } from '@piano/ui/score'
 import { scoreSystems } from '../model/score-systems'
 import { SheetLabels } from './SheetLabels'
-import type { SheetViewChoice } from './SheetMusic'
+import type { SheetViewChoice } from './PlayableScore'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 

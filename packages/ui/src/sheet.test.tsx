@@ -39,14 +39,18 @@ it('opens an inner page at its top and goes back to where the first page was', a
 function PageWithPanels() {
   const [shown, setShown] = useState<'setup' | 'piano' | null>(null)
   const panel = (name: 'setup' | 'piano') => (
-    <Sheet beside open={shown === name} onOpenChange={(open) => setShown(open ? name : null)}>
+    <Sheet
+      laptop="side"
+      open={shown === name}
+      onOpenChange={(open) => setShown(open ? name : null)}
+    >
       <SheetContent title={name}>
         <p>{`Inside ${name}`}</p>
       </SheetContent>
     </Sheet>
   )
   return (
-    <main className="pr-floating" style={{ height: 400 }}>
+    <main className="pr-action-bar" style={{ height: 400 }}>
       <button onClick={() => setShown('setup')}>Open setup</button>
       <button>Tap</button>
       <p data-testid="page">The page</p>
@@ -62,10 +66,10 @@ function TwoOwnPanels() {
   return (
     <>
       <button onClick={() => setPiano(true)}>Open piano</button>
-      <Sheet beside open={setup} onOpenChange={setSetup}>
+      <Sheet laptop="side" open={setup} onOpenChange={setSetup}>
         <SheetContent title="Setup">Inside setup</SheetContent>
       </Sheet>
-      <Sheet beside open={piano} onOpenChange={setPiano}>
+      <Sheet laptop="side" open={piano} onOpenChange={setPiano}>
         <SheetContent title="Piano">Inside piano</SheetContent>
       </Sheet>
     </>
@@ -152,7 +156,7 @@ function OpenedFromAMenu() {
     <main>
       <button>Before</button>
       <button onClick={() => setOpen(true)}>Open it</button>
-      <Sheet at={{}} open={open} onOpenChange={setOpen}>
+      <Sheet laptop="popover" open={open} onOpenChange={setOpen}>
         <SheetContent title="Places">
           <button>First</button>
           <button>Last</button>

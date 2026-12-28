@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
-import { ButtonLink, Said, BackButton, ScreenHeader } from '@piano/ui'
+import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SongPreview } from '@/widgets/score-view'
 
@@ -50,12 +50,15 @@ export function SharedSongPage() {
           <SongPreviewSkeleton />
         </div>
       ) : reading.kind === 'none' ? (
-        <Said
+        <StatusMessage
           icon={Music}
           title={t('shared.none')}
           description={t('shared.noneLine')}
-          quiet
-          action={<ButtonLink render={<Link to="/songs" />}>{t('shared.toSongs')}</ButtonLink>}
+          action={
+            <ButtonLink size="lg" variant="outline" render={<Link to="/songs" />}>
+              {t('shared.toSongs')}
+            </ButtonLink>
+          }
         />
       ) : (
         <>

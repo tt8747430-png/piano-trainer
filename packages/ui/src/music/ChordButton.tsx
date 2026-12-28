@@ -27,7 +27,7 @@ export function ChordButton({
     >
       <span
         className={cn(
-          'max-w-full font-display leading-tight font-semibold whitespace-normal wrap-anywhere',
+          'max-w-full leading-tight font-semibold whitespace-normal wrap-anywhere',
           symbol.length > 7 ? 'text-base' : symbol.length > 5 ? 'text-lg' : 'text-xl',
         )}
       >
@@ -41,12 +41,15 @@ export function ChordButton({
           ))}
       </span>
       {numeral ? (
-        <span className="max-w-full text-sm text-balance text-muted-foreground">
+        <span className="max-w-full text-sm text-balance text-muted-foreground in-aria-pressed:text-current">
           {printedSymbol(numeral)}
         </span>
       ) : null}
       {detail ? (
-        <span data-detail="" className="max-w-full text-xs text-balance text-muted-foreground">
+        <span
+          data-detail=""
+          className="max-w-full text-xs text-balance text-muted-foreground in-aria-pressed:text-current"
+        >
           {detail}
         </span>
       ) : null}

@@ -29,7 +29,7 @@ function runLookOf(id: string): string {
   const font = kinds.includes('sans')
     ? 'var(--font-sans)'
     : kinds.includes('serif')
-      ? 'var(--font-display)'
+      ? 'var(--font-score)'
       : ''
   return [
     lines.length > 0 ? `text-decoration: ${lines.join(' ')}` : '',

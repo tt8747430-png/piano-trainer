@@ -1,3 +1,4 @@
+import { Button } from '@piano/ui/primitives/button'
 import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/practice-pages'
 import { PAGE_TILES } from '@piano/ui/music'
 import { Autocomplete } from '@base-ui/react/autocomplete'
@@ -15,7 +16,14 @@ import { localText } from '@/shared/i18n'
 import { cn, LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { type Up } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
-import { OpensMark, Said, Sheet, SheetContent, TileMark, useClearsToast } from '@piano/ui'
+import {
+  OpensPageChevron,
+  Sheet,
+  SheetContent,
+  useClearsToast,
+  StatusMessage,
+  IconTile,
+} from '@piano/ui'
 import { Kbd } from '@piano/ui/primitives/kbd'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@piano/ui/primitives/dialog'
 import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../model/index-entries'
@@ -24,7 +32,7 @@ import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
 import { continuePlace, continueStep, continueVerb } from '@/features/progress'
-import { PieceMark } from '@/entities/library'
+import { PieceCover } from '@/entities/library'
 
 interface Option {
   readonly id: string
@@ -51,19 +59,19 @@ const LESSON_TILE = (
   </span>
 )
 
-const pageTile = (page: PracticePageId) => <TileMark large {...PRACTICE_PAGES[page].tile} />
+const pageTile = (page: PracticePageId) => <IconTile size="large" {...PRACTICE_PAGES[page].tile} />
 
 function pictureOf(target: IndexTarget): ReactNode {
   switch (target.opens) {
     case 'piece':
-      return <PieceMark entry={target.entry} />
+      return <PieceCover entry={target.entry} size="row" />
     case 'playlist':
-      return <TileMark large {...PAGE_TILES.playlist} />
+      return <IconTile size="large" {...PAGE_TILES.playlist} />
     case 'lesson':
     case 'course-lesson':
       return LESSON_TILE
     case 'course':
-      return <TileMark large {...PAGE_TILES.course} />
+      return <IconTile size="large" {...PAGE_TILES.course} />
     case 'page':
       return pageTile(target.page)
     case 'chord':
@@ -78,9 +86,11 @@ function pictureOf(target: IndexTarget): ReactNode {
     case 'pattern':
       return pageTile('accompaniment')
     case 'term':
-      return <TileMark large icon={PAGE_TILES.glossary.icon} paint={PAGE_TILES.glossary.paint} />
+      return (
+        <IconTile size="large" icon={PAGE_TILES.glossary.icon} paint={PAGE_TILES.glossary.paint} />
+      )
     case 'setting':
-      return <TileMark large icon={target.page.icon} paint={target.page.paint} />
+      return <IconTile size="large" icon={target.page.icon} paint={target.page.paint} />
     case 'exercise':
       return pageTile('exercises')
   }
@@ -133,7 +143,11 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
                 }`,
                 link,
                 picture:
-                  next.step.kind === 'piece' && piece ? <PieceMark entry={piece} /> : LESSON_TILE,
+                  next.step.kind === 'piece' && piece ? (
+                    <PieceCover entry={piece} size="row" />
+                  ) : (
+                    LESSON_TILE
+                  ),
               },
             ]
           : []
@@ -236,15 +250,14 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
             )}
           </Autocomplete.List>
           <Autocomplete.Empty className="empty:hidden">
-            <Said
-              icon={Search}
+            <StatusMessage
+              kind="no-match"
               title={t('none', { query: wanted.trim() })}
               description={t('noneHint')}
-              quiet
               action={
-                <button type="button" onClick={() => ask('')}>
+                <Button size="lg" variant="outline" onClick={() => ask('')}>
                   {t('clear')}
-                </button>
+                </Button>
               }
             />
           </Autocomplete.Empty>
@@ -276,7 +289,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   if (!wide)
     return (
       <Sheet open onOpenChange={(open) => (open ? undefined : onClose())}>
-        <SheetContent title={t('title')} tall initialFocus={() => fieldRef.current ?? true}>
+        <SheetContent title={t('title')} size="tall" initialFocus={() => fieldRef.current ?? true}>
           {content}
         </SheetContent>
       </Sheet>
@@ -355,7 +368,7 @@ function PaletteSection({
                   {t('archived')}
                 </span>
               ) : null}
-              <OpensMark />
+              <OpensPageChevron />
             </Autocomplete.Item>
           )}
         </Autocomplete.Collection>

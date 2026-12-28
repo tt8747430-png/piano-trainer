@@ -7,11 +7,11 @@ import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import {
   Group,
   type MenuAction,
-  NewMenu,
-  RoundButton,
+  IconButton,
   Row,
   BackButton,
   ScreenHeader,
+  ActionMenu,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useSharer } from '../model/use-sharer'
@@ -46,13 +46,15 @@ export function GroupsPage() {
                   {t('groups.joinLink')}
                 </Button>
               ) : (
-                <RoundButton
+                <IconButton
                   label={t('groups.joinLink')}
                   icon={Link2}
                   onClick={() => setOpen('join')}
                 />
               )}
-              {ready ? <NewMenu label={t('groups.new')} actions={making} /> : null}
+              {ready ? (
+                <ActionMenu label={t('groups.new')} button="create" actions={making} />
+              ) : null}
             </>
           ) : null
         }

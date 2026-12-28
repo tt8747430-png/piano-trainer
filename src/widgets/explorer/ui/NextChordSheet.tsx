@@ -45,7 +45,7 @@ export function NextChordSheet({
     onOpenChange(next)
   }
   return (
-    <Sheet at={{ width: 'w-100' }} open={open} onOpenChange={close}>
+    <Sheet laptop="popover" width="w-100" open={open} onOpenChange={close}>
       <SheetContent
         title={
           changing ? t('chords.next.change', { chord: symbolOf(changing) }) : t('chords.next.title')
@@ -128,7 +128,7 @@ export function NextChordSheet({
                       className="flex h-full flex-col items-center justify-center gap-0.5 card text-foreground"
                     >
                       <span
-                        className={`font-display font-bold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
+                        className={`font-bold whitespace-nowrap ${way === 'diatonic' ? 'text-2xl' : 'text-xl'}`}
                       >
                         {symbol}
                       </span>

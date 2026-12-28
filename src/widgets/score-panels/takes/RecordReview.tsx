@@ -17,7 +17,7 @@ import {
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
-import { Picker, Group, Labelled, Row, sayUndo, Choice } from '@piano/ui'
+import { Picker, Group, Row, sayUndo, Choice, LabelledControl } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { ScoreView } from '@piano/ui/score'
 import { gridKey, reviewGrids, reviewMusic } from './review'
@@ -109,7 +109,7 @@ export function RecordReview({ take }: { take: Take }) {
           split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
         />
       </section>
-      <Labelled label={t('review.quantize')}>
+      <LabelledControl label={t('review.quantize')}>
         <Choice
           label={t('review.quantize')}
           value={chosen}
@@ -120,7 +120,7 @@ export function RecordReview({ take }: { take: Take }) {
           }))}
           onChange={setChosen}
         />
-      </Labelled>
+      </LabelledControl>
       <Group>
         {NOTATE_SWITCHES.map((each) => (
           <Row

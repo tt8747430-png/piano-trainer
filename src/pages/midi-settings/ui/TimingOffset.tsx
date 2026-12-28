@@ -5,7 +5,7 @@ import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/setting
 import { setLatency, useMidiDevices } from '@/features/playback'
 import { CALIBRATION_TAPS, COMPUTER_KEYBOARD } from '@/shared/lib'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { Row, say, Sheet, SheetContent } from '@piano/ui'
+import { InfoTip, Row, say, Sheet, SheetContent } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@piano/ui/primitives/dialog'
 import { useCalibration } from '../model/use-calibration'
@@ -147,7 +147,7 @@ export function TimingOffset() {
         as="select"
         setting="midi.latency"
         title={title}
-        info={t('midiSettings.timing.detail')}
+        controls={<InfoTip name={title}>{t('midiSettings.timing.detail')}</InfoTip>}
         value={offset === undefined ? t('midiSettings.timing.notSet') : ms(offset)}
         onClick={() => setOpen(true)}
       />

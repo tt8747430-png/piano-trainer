@@ -10,7 +10,7 @@ import {
   type ChartPiece,
 } from '@/entities/piece'
 import { opening } from '../model/opening'
-import { SheetMusic, type SheetViewChoice } from './SheetMusic'
+import { PlayableScore, type SheetViewChoice } from './PlayableScore'
 import { useLaidOut } from './use-laid-out'
 
 const STILL = () => undefined
@@ -48,7 +48,7 @@ export function WrittenMusic({
   const headings = useSheetHeadings(piece)
   const credits = useSaidHeader(piece.header)
   const sheet = (
-    <SheetMusic
+    <PlayableScore
       view={VIEWS[layout]}
       title={title}
       credits={credits}

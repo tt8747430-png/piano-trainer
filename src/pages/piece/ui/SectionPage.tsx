@@ -6,7 +6,14 @@ import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { ButtonLink, FabLink, FloatingActions, BackButton, NotFound, ScreenHeader } from '@piano/ui'
+import {
+  ButtonLink,
+  BackButton,
+  ScreenHeader,
+  ActionBar,
+  ActionBarButton,
+  PageFailure,
+} from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
@@ -33,12 +40,10 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         />
         <SectionLessonGroups piece={piece} performance={performance} lessons={lessons} />
       </div>
-      <FloatingActions>
-        <FabLink
-          extended
+      <ActionBar label={t('practise')}>
+        <ActionBarButton
           label={t('practise')}
           icon={Play}
-          className="[&_svg]:fill-current"
           render={
             <Link
               to="/play/$pieceId"
@@ -47,8 +52,9 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
               state={OPEN_PLAINLY}
             />
           }
+          emphasis="main"
         />
-      </FloatingActions>
+      </ActionBar>
     </div>
   )
 }
@@ -60,9 +66,9 @@ export function SectionPage() {
   const index = piece && section !== undefined ? sectionIndex(piece, section) : null
   if (!piece || index === null) {
     return (
-      <NotFound>
+      <PageFailure kind="missing">
         <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
-      </NotFound>
+      </PageFailure>
     )
   }
   return (

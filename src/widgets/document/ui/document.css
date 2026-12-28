@@ -8,7 +8,7 @@
   max-width: 65ch;
 }
 .lesson-doc p[data-lesson-title] {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.875rem;
   line-height: 1.15;
   font-weight: 600;
@@ -57,7 +57,7 @@
   border: 1px solid var(--border);
 }
 .lesson-doc p[data-note-rule] {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 600;
 }
@@ -69,7 +69,7 @@
   border-radius: var(--radius-card);
   background: var(--paint-lilac);
   padding: 1rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 1.25rem;
   font-weight: 600;
 }

@@ -10,7 +10,7 @@ import {
   type FlowId,
 } from '@/entities/piece'
 import { type MovementEdit, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { Group, MoreMenu, Row, type MenuAction } from '@piano/ui'
+import { Group, Row, type MenuAction, ActionMenu } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 
 function TitleField({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
@@ -125,7 +125,9 @@ export function MovementsList() {
               title={name}
               current={cast.id === shown}
               onClick={() => edit({ kind: 'show', id: cast.id })}
-              controls={<MoreMenu on="row" label={t('movements.more', { name })} actions={more} />}
+              controls={
+                <ActionMenu on="row" label={t('movements.more', { name })} actions={more} />
+              }
             />
           )
         })}

@@ -40,8 +40,7 @@ export function StaffMenu({
     return (
       <ActionMenu
         label={t('printed.pianoStaves')}
-        render={trigger}
-        trigger={null}
+        button={trigger}
         actions={[
           {
             key: 'add',
@@ -64,9 +63,8 @@ export function StaffMenu({
     <>
       <ActionMenu
         ref={setAnchor}
+        button={trigger}
         label={layerName(staves)}
-        render={trigger}
-        trigger={null}
         actions={[
           {
             key: 'rename',

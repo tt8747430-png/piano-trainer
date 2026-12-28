@@ -130,7 +130,7 @@ export function RoundStaff({
       {hidden ? (
         <span
           aria-hidden
-          className="absolute inset-0 grid place-items-center rounded-card bg-muted font-display text-4xl font-semibold text-muted-foreground"
+          className="absolute inset-0 grid place-items-center rounded-card bg-muted font-score text-4xl font-semibold text-muted-foreground"
         >
           ?
         </span>

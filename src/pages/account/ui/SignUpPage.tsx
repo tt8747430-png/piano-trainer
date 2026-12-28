@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { FormField } from '@piano/ui'
+import { TextField } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { emailProblem, passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
@@ -57,29 +57,27 @@ export function SignUpPage() {
       <SocialButtons online={online} onProblem={setProblem} />
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <>
-          <FormField
+          <TextField
             label={t('name')}
             autoComplete="name"
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={setName}
             error={invalid.name ? t('invalid.name') : undefined}
           />
-          <FormField
+          <TextField
             label={t('email')}
             type="email"
-            autoComplete="email"
-            inputMode="email"
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={setEmail}
             error={invalid.email ? t('invalid.email') : undefined}
           />
-          <FormField
+          <TextField
             label={t('password')}
             info={t('signUp.passwordInfo')}
             type="password"
             autoComplete="new-password"
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={setPassword}
             error={invalid.password ? t('invalid.password') : undefined}
           />
         </>

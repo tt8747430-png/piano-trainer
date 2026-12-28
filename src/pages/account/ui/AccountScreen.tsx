@@ -4,7 +4,7 @@ import type { AuthProblem } from '@/shared/lib/account'
 import { LiveKeyboard } from '@/features/playback'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { midi, type KeyRange } from '@piano/music'
-import { Problem, AppIcon, BackButton, usePageHeading } from '@piano/ui'
+import { Problem, AppLogo, BackButton, usePageHeading } from '@piano/ui'
 
 const PLAYED: KeyRange = { from: midi(48), to: midi(71) }
 const KEYS_PX = 260
@@ -31,7 +31,7 @@ export function AccountScreen({
           <header className="flex flex-col gap-2">
             <h1
               {...heading}
-              className="outline-none font-display text-4xl large-text:text-[10vw]/[1.1] tracking-title text-balance"
+              className="outline-none text-4xl large-text:text-[10vw]/[1.1] tracking-title text-balance"
             >
               {title}
             </h1>
@@ -54,10 +54,8 @@ function AccountStage() {
       className="flex min-w-0 flex-col justify-between overflow-hidden bg-inverse text-inverse-foreground"
     >
       <div className="flex flex-1 flex-col justify-center gap-5 px-14">
-        <AppIcon />
-        <p className="max-w-110 font-display text-5xl/[1.12] tracking-title text-balance">
-          {t('why')}
-        </p>
+        <AppLogo />
+        <p className="max-w-110 text-5xl/[1.12] tracking-title text-balance">{t('why')}</p>
       </div>
       <div className="flex flex-col gap-3">
         <p className="px-14 text-subhead text-inverse-muted">{t('stage.play')}</p>

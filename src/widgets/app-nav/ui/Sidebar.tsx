@@ -121,10 +121,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
         )}
       >
         {folded ? null : (
-          <p
-            aria-hidden
-            className="min-w-0 flex-1 pl-3 font-display text-lg leading-tight font-normal"
-          >
+          <p aria-hidden className="min-w-0 flex-1 pl-3 text-lg leading-tight font-normal">
             {t('appName')}
           </p>
         )}

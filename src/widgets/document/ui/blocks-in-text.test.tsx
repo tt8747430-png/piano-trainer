@@ -1,4 +1,4 @@
-import { RoleTiles } from '@piano/ui/music'
+import { ChordFunctionTiles } from '@piano/ui/music'
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -38,10 +38,10 @@ it('leaves the chords of a progression in their row', async () => {
   await render(
     <div className="lesson-doc">
       <div data-node-view-wrapper="">
-        <RoleTiles label="Chords">
+        <ChordFunctionTiles label="Chords">
           <li>I</li>
           <li>IV</li>
-        </RoleTiles>
+        </ChordFunctionTiles>
       </div>
     </div>,
   )

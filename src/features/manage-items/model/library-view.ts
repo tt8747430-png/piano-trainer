@@ -1,4 +1,4 @@
-import { type LibraryPicture } from '@piano/ui/music'
+import { type ItemPictureOf } from '@piano/ui/music'
 import type { ReactElement, ReactNode } from 'react'
 import type { PatternFeel, PatternTexture } from '@/entities/pattern'
 import { stageRank, type Stage } from '@/entities/step'
@@ -59,7 +59,7 @@ export interface LibraryItem {
   readonly extra?: string
   readonly third?: string
   readonly words?: readonly string[]
-  readonly picture: LibraryPicture
+  readonly picture: ItemPictureOf
   readonly link: ReactElement
   readonly favourite: boolean
   readonly actions: readonly RowAction[]

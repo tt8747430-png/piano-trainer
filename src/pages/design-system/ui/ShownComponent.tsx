@@ -5,7 +5,6 @@ import { Blocks } from './groups/Blocks'
 import { Buttons } from './groups/Buttons'
 import { Choices } from './groups/Choices'
 import { Docs } from './groups/Docs'
-import { Floating } from './groups/Floating'
 import { Playing } from './groups/Playing'
 import { Library } from './groups/Library'
 import { PlayerSettings } from './groups/PlayerSettings'
@@ -47,7 +46,6 @@ const SPECIMENS: Readonly<Record<GroupId, () => JSX.Element>> = {
   transport: Transport,
   signs: Signs,
   bars: Bars,
-  floating: Floating,
   pages: Pages,
   settings: Settings,
   blocks: Blocks,

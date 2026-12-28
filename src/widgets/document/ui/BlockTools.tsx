@@ -140,8 +140,7 @@ export function BlockTools({
       {node ? (
         <ActionMenu
           label={t('edit.doc.blockMenu', { name })}
-          trigger={<Ellipsis aria-hidden />}
-          render={
+          button={
             <Button
               variant="tool"
               size="icon"
@@ -150,7 +149,9 @@ export function BlockTools({
               className="shrink-0"
               onMouseDown={(event) => event.preventDefault()}
               onPointerDown={() => selectBlock(editor, index)}
-            />
+            >
+              <Ellipsis aria-hidden />
+            </Button>
           }
           actions={blockActions(editor, index, t, styleBlock)}
         />

@@ -14,7 +14,7 @@ import {
 } from '@/entities/progress'
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
-import { ProgressMeter, WideLink, LessonLine, LessonRow, LessonStop } from '@piano/ui'
+import { LessonPath, LessonRow, LessonPathStep, ButtonLink, ProgressBar } from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { useStepTitle } from '@/entities/course'
@@ -75,7 +75,7 @@ function StepRow({
         ]
   const Icon = step.kind === 'lesson' ? null : ICON[step.kind]
   return (
-    <LessonStop {...place}>
+    <LessonPathStep {...place}>
       <LessonRow
         render={<StepLink step={step} />}
         mark={Icon ? <Icon strokeWidth={1.75} /> : undefined}
@@ -86,7 +86,7 @@ function StepRow({
         title={title}
         detail={detail.filter(Boolean).join(' · ')}
       />
-    </LessonStop>
+    </LessonPathStep>
   )
 }
 
@@ -123,7 +123,7 @@ function ChapterGroup({
           {t('journey.of', { learned: done, total: ids.length })}
         </span>
       </h3>
-      <LessonLine across={3}>
+      <LessonPath across={3}>
         {chapter.steps.map((step) => {
           const stepId = stepIdOf(step)
           return (
@@ -137,7 +137,7 @@ function ChapterGroup({
             />
           )
         })}
-      </LessonLine>
+      </LessonPath>
     </section>
   )
 }
@@ -179,20 +179,23 @@ export function LevelLessons({ journey }: { journey: Journey }) {
         <p className="mb-1 max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
           {localText(journey.goal, locale)}
         </p>
-        <ProgressMeter
+        <ProgressBar
           done={progress.done}
           total={progress.total}
           count={`${t(`common:stage.${journey.stage}`)} · ${t('learn:progress', counts)}`}
           said={t('learn:progress', counts)}
-          above
+          countPlace="above"
           className="text-sm/[normal]"
         />
         {go ? (
-          <WideLink
+          <ButtonLink
+            size="wide"
             className="mt-1"
-            label={t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
+
             render={<StepLink step={go} />}
-          />
+          >
+            {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
+          </ButtonLink>
         ) : null}
       </div>
       <div className="flex flex-col gap-8 lg:gap-10">

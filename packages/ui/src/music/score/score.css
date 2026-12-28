@@ -73,22 +73,22 @@
   fill: var(--muted-foreground);
 }
 [data-slot='score'] g.harm text {
-  font-family: var(--chords-font, var(--font-display));
+  font-family: var(--chords-font, var(--font-score));
 }
 [data-slot='score'] g.tempo text {
-  font-family: var(--tempo-font, var(--font-display));
+  font-family: var(--tempo-font, var(--font-score));
 }
 [data-slot='score'] g.reh text {
-  font-family: var(--font-display);
+  font-family: var(--font-score);
 }
 [data-slot='score'] g.dir text {
-  font-family: var(--text-font, var(--font-display));
+  font-family: var(--text-font, var(--font-score));
 }
 [data-slot='score'] g.dir.font-sans text {
   font-family: var(--font-sans);
 }
-[data-slot='score'] g.dir.font-serif text {
-  font-family: var(--font-display);
+[data-slot='score'] g.dir.font-score text {
+  font-family: var(--font-score);
 }
 [data-slot='score'] g.note.role-root .notehead use,
 [data-slot='score'] g.note.role-3rd .notehead use,
@@ -167,7 +167,7 @@
 }
 [data-slot='score'] g.verse text {
   fill: currentColor;
-  font-family: var(--words-font, var(--font-display));
+  font-family: var(--words-font, var(--font-score));
 }
 [data-slot='score'] g.note-chosen g.verse {
   color: var(--foreground);

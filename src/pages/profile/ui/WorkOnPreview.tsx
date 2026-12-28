@@ -1,4 +1,4 @@
-import { CardList } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -14,7 +14,6 @@ import {
 import { CUSTOM } from '@/features/trainer'
 import { cn } from '@piano/ui/lib'
 import { skillOf } from '@piano/music'
-import { Group, Row } from '@piano/ui'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileSection } from './ProfileSection'
 
@@ -103,9 +102,9 @@ export function WorkOnPreview() {
       info={t('profile.workOn.info', { last: EVIDENCE_SIZE, after: WEAK_AFTER })}
     >
       {groups.length === 0 ? (
-        <CardList>
+        <Group>
           <ProfileEmpty text={t('profile.workOn.none', { after: WEAK_AFTER })} />
-        </CardList>
+        </Group>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-x-8">
           {groups.map((group) => (

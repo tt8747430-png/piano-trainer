@@ -8,7 +8,8 @@ export const PaletteFormContext = createContext<PaletteForm>('grid')
 
 export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
 
-export const WrittenTools = createContext<'name' | 'reason' | undefined>(undefined)
+export type WrittenLook = 'name' | 'reason' | 'named-tile'
+export const WrittenTools = createContext<WrittenLook | undefined>(undefined)
 
 export const ToolbarHere = createContext(false)
 export const InZone = createContext(false)

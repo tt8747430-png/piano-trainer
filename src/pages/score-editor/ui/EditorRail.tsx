@@ -1,5 +1,17 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { PanelGroup, RailActions } from '@piano/ui'
+import {
+  RailActions,
+  Rail,
+  RailButton,
+  RailPanel,
+  RailPanelWindow,
+  type PanelMode,
+  type PanelWindow,
+  RailPanelWidth,
+  ResizeGrip,
+  type SearchedAction,
+  Group,
+} from '@piano/ui'
 import { ViewIcon } from '@piano/ui/music'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
@@ -33,17 +45,6 @@ import { NotationPanel } from './NotationPanel'
 import { useShortcuts } from '@piano/ui/lib'
 import { cn, elementIn, SLOT_HOOK } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import {
-  Rail,
-  RailButton,
-  RailPanel,
-  RailPanelWindow,
-  type PanelMode,
-  type PanelWindow,
-  RailPanelWidth,
-  ResizeGrip,
-  type SearchedAction,
-} from '@piano/ui'
 import {
   AudioPanel,
   AudioRecordings,
@@ -276,7 +277,7 @@ export function EditorView() {
         )}
         onPick={(music) => setScoreView(settings, { music })}
       />
-      <PanelGroup label={t('parts.title')}>
+      <Group surface="panel" label={t('parts.title')}>
         <LayoutRows
           music={draft}
           voices={voices}
@@ -284,7 +285,7 @@ export function EditorView() {
           beside={beside}
           onBeside={(next) => setSearch({ beside: next })}
         />
-      </PanelGroup>
+      </Group>
     </EditingViewContext>
   )
 }

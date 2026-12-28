@@ -1,5 +1,4 @@
-import { CardList } from '@piano/ui'
-import { BackButton, ScreenHeader } from '@piano/ui'
+import { BackButton, ScreenHeader, Group } from '@piano/ui'
 import { useParams } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -32,7 +31,7 @@ export function AchievementsPage() {
   ] as const
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column title={t('profile.achievements.title')} back={<BackButton />} />
+      <ScreenHeader column="always" title={t('profile.achievements.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-8">
         <section aria-labelledby={recordsId} className="flex flex-col gap-3">
           <h2 id={recordsId} className="font-sans text-xl font-bold">
@@ -60,11 +59,11 @@ export function AchievementsPage() {
               {t('profile.achievements.milestonesSay')}
             </p>
           </div>
-          <CardList page>
+          <Group>
             {milestones.map((milestone) => (
               <MilestoneRow key={milestone.id} {...milestone} />
             ))}
-          </CardList>
+          </Group>
         </section>
       </div>
     </div>
@@ -82,7 +81,7 @@ export function AchievementPage() {
   const name = t(`profile.achievements.names.${achievementId}`)
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column title={name} back={<BackButton />} />
+      <ScreenHeader column="always" title={name} back={<BackButton />} />
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark earned={day !== null} size="hero" />

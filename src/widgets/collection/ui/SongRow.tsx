@@ -5,14 +5,14 @@ import { PieceLink, type Entry } from '@/entities/piece'
 import { useLongPress } from '@/shared/lib'
 import {
   menuOf,
-  MoreMenu,
   Row,
   RowFace,
   swipeOf,
   type RowAction,
   type RowFaceProps,
+  ActionMenu,
 } from '@piano/ui'
-import { PieceMark } from '@/entities/library'
+import { PieceCover } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'
 
@@ -24,7 +24,7 @@ function useSongFace(entry: Entry): RowFaceProps & { title: string } {
   return {
     ...face,
     size: 'place',
-    lead: <PieceMark entry={entry} large />,
+    lead: <PieceCover entry={entry} size="card" />,
     children: (
       <>
         {face.children}
@@ -67,7 +67,7 @@ export function SongRow({
         press={press}
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
-          <MoreMenu
+          <ActionMenu
             on="row"
             label={t('library.moreOf', { name: face.title })}
             actions={menuOf(actions)}

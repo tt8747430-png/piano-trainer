@@ -7,7 +7,6 @@
   },
   "title": "Settings",
   "dialog": {
-    "close": "Close",
     "search": "Search",
     "searchLabel": "Search settings",
     "none": "No settings match",

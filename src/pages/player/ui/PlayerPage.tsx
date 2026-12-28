@@ -1,4 +1,4 @@
-import { PanelGroup } from '@piano/ui'
+import { ButtonLink, Group, PageFailure } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
@@ -53,7 +53,6 @@ import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { RECORDINGS_ONLY, useSetSearch, useShallowStable } from '@/shared/lib'
 import { isCompound, noteFromParam, noteParam, transposition } from '@piano/music'
-import { ButtonLink, NotFound } from '@piano/ui'
 import {
   AudioPanel,
   AudioRecordings,
@@ -348,7 +347,11 @@ function PiecePlayer({
           ) : undefined
         }
         myPart={
-          myPart ? <PanelGroup label={t('player:parts.mine')}>{myPart}</PanelGroup> : undefined
+          myPart ? (
+            <Group surface="panel" label={t('player:parts.mine')}>
+              {myPart}
+            </Group>
+          ) : undefined
         }
         parts={
           <PartsFold
@@ -434,9 +437,9 @@ export function PlayerPage() {
   }, [main, music, flow])
   if (!piece) {
     return (
-      <NotFound>
+      <PageFailure kind="missing">
         <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
-      </NotFound>
+      </PageFailure>
     )
   }
   const shownFlow = isDegreePiece(piece) ? '' : flowOf(piece).id

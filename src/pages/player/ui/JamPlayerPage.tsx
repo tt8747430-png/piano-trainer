@@ -11,7 +11,7 @@ import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { chordSkill, midi, pitchClass, spellChord, type KeyRange, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
-import { RoundButton, Sheet, SheetContent, ScreenHeader } from '@piano/ui'
+import { IconButton, Sheet, SheetContent, ScreenHeader } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
@@ -111,7 +111,7 @@ export function JamPlayerPage() {
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader
         title={title}
-        back={<RoundButton label={t('common:close')} icon={X} onClick={close} />}
+        back={<IconButton label={t('common:close')} icon={X} onClick={close} />}
       />
       <RunStatus place={{ done: jam.bars.length, of: setup.length }} where={where} />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
@@ -144,7 +144,7 @@ export function JamPlayerPage() {
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
       />
-      <Sheet beside open={setupOpen} onOpenChange={setSetupOpen}>
+      <Sheet laptop="side" open={setupOpen} onOpenChange={setSetupOpen}>
         <SheetContent
           title={t('player:setup')}
           dismiss="close"

@@ -13,7 +13,7 @@ export type HookedSlot =
   | 'loop'
   | 'washed'
   | 'screen-bar'
-  | 'pinned'
+  | 'sticky-bar'
   | 'dialog-content'
   | 'alert-dialog-content'
   | 'notes-zone'

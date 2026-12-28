@@ -2,9 +2,8 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { useEmbeddedPage } from './lib/embedded-page'
-import { FloatingActions } from './FloatingActions'
+import { ActionBar, ActionBarPlay } from './ActionBar'
 import { BackButton } from './BackButton'
-import { FloatingPieces, FloatingPlayPiece } from './FloatingPieces'
 import { ScreenHeader } from './ScreenHeader'
 
 export interface ToolPlay {
@@ -32,8 +31,7 @@ export function ToolPage({
   controls,
   side,
   play,
-  dial,
-  bar,
+  before,
   after,
   keys,
   start = false,
@@ -46,8 +44,7 @@ export function ToolPage({
   controls?: ReactNode
   side?: ReactNode
   play?: ToolPlay
-  dial?: ReactNode
-  bar?: ReactNode
+  before?: ReactNode
   after?: ReactNode
   keys?: ReactNode
   start?: boolean
@@ -111,24 +108,19 @@ export function ToolPage({
           {controls ? <div className="flex w-full flex-col gap-6">{controls}</div> : null}
         </div>
       )}
-      {play || dial ? (
-        <FloatingActions>
-          {dial}
-          {play ? (
-            <FloatingPieces label={title} compact>
-              {bar}
-              <FloatingPlayPiece
-                label={play.label}
-                stopLabel={play.stopLabel}
-                icon={play.icon}
-                playing={play.playing}
-                disabled={play.disabled === true && !play.playing}
-                onClick={play.onToggle}
-              />
-              {after}
-            </FloatingPieces>
-          ) : null}
-        </FloatingActions>
+      {play ? (
+        <ActionBar label={title}>
+          {before}
+          <ActionBarPlay
+            label={play.label}
+            stopLabel={play.stopLabel}
+            icon={play.icon}
+            playing={play.playing}
+            disabled={play.disabled === true && !play.playing}
+            onPlay={play.onToggle}
+          />
+          {after}
+        </ActionBar>
       ) : null}
     </div>
   )

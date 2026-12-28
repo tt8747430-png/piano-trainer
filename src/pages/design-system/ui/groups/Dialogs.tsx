@@ -2,18 +2,20 @@ import { written } from '../../model/code-of'
 import { useTranslation } from 'react-i18next'
 import {
   ConfirmDialog,
-  DialogField,
-  FormDialog,
-  MakeSheet,
-  NewSheet,
+  AdaptiveDialog,
+  Row,
+  SearchField,
   Sheet,
   SheetContent,
-  SheetPart,
-  VersionsDialog,
+  SheetTrigger,
+  VersionsWindow,
   type VersionsFound,
+  NameDialog,
+  TextField,
+  Group,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { Live, Specimen } from '../Specimen'
+import { Live, Show, Specimen } from '../Specimen'
 
 const KEPT: VersionsFound = {
   ok: true,
@@ -23,6 +25,8 @@ const KEPT: VersionsFound = {
   ],
 }
 const keptVersions = written(() => Promise.resolve(KEPT), '() => Promise.resolve(kept)')
+
+const nothing = () => undefined
 
 export function Dialogs() {
   const { t } = useTranslation('design')
@@ -40,65 +44,129 @@ export function Dialogs() {
               {opener(set)}
               <Sheet open={open} onOpenChange={set}>
                 <SheetContent title={t('words.settings')}>
-                  <p className="p-4">{t('words.titleNote')}</p>
+                  <p>{t('words.titleNote')}</p>
+                </SheetContent>
+              </Sheet>
+            </>
+          )}
+        </Live>
+        <Show>
+          <Sheet laptop="popover" width="w-72">
+            <SheetTrigger render={<Button variant="outline">{t('words.level')}</Button>} />
+            <SheetContent title={t('words.level')}>
+              <p>{t('words.titleNote')}</p>
+            </SheetContent>
+          </Sheet>
+        </Show>
+        <Live start={false}>
+          {(open, set) => (
+            <>
+              {opener(set)}
+              <Sheet laptop="side" open={open} onOpenChange={set}>
+                <SheetContent title={t('words.settings')}>
+                  <p>{t('words.titleNote')}</p>
                 </SheetContent>
               </Sheet>
             </>
           )}
         </Live>
       </Specimen>
-      <Specimen name="MakeSheet">
+      <Specimen name="AdaptiveDialog">
+        <Live start={{ open: false, name: t('words.playlist') }}>
+          {(now, set) => (
+            <>
+              {opener((open) => set({ ...now, open }))}
+              <AdaptiveDialog
+                open={now.open}
+                onOpenChange={(open) => set({ ...now, open })}
+                title={t('words.rename')}
+                submit={{ label: t('words.save'), onSubmit: () => set({ ...now, open: false }) }}
+              >
+                <TextField
+                  label={t('words.title')}
+                  value={now.name}
+                  onChange={(name) => set({ ...now, name })}
+                />
+              </AdaptiveDialog>
+            </>
+          )}
+        </Live>
         <Live start={false}>
           {(open, set) => (
             <>
               {opener(set)}
-              <MakeSheet open={open} onOpenChange={set} title={t('words.song')}>
-                <SheetPart title={t('words.notes')} detail={t('words.titleNote')}>
-                  <p>{t('words.countInHelp')}</p>
-                </SheetPart>
-              </MakeSheet>
+              <AdaptiveDialog
+                size="tall"
+                phone="page"
+                dismiss="close"
+                open={open}
+                onOpenChange={set}
+                title={t('words.settings')}
+              >
+                <Group title={t('words.practice')}>
+                  <Row title={t('words.tempo')} value="96" />
+                </Group>
+              </AdaptiveDialog>
+            </>
+          )}
+        </Live>
+        <Live start={false}>
+          {(open, set) => (
+            <>
+              {opener(set)}
+              <AdaptiveDialog
+                size="large"
+                dismiss="done"
+                open={open}
+                onOpenChange={set}
+                title={t('words.settings')}
+                nav={{
+                  label: t('words.settings'),
+                  content: <SearchField label={t('words.search')} value="" onChange={nothing} />,
+                }}
+              >
+                <p>{t('words.countInHelp')}</p>
+              </AdaptiveDialog>
+            </>
+          )}
+        </Live>
+        <Live start={false}>
+          {(open, set) => (
+            <>
+              {opener(set)}
+              <AdaptiveDialog
+                size="medium"
+                open={open}
+                onOpenChange={set}
+                title={t('words.settings')}
+                back={{ label: t('words.practice'), onClick: () => set(false) }}
+                submit={{
+                  label: t('words.save'),
+                  onSubmit: nothing,
+                  error: t('words.titleError'),
+                }}
+              >
+                <p>{t('words.countInHelp')}</p>
+              </AdaptiveDialog>
             </>
           )}
         </Live>
       </Specimen>
-      <Specimen name="NewSheet">
+      <Specimen name="NameDialog">
         <Live start={{ open: false, name: '' }}>
           {(now, set) => (
             <>
               {opener((open) => set({ ...now, open }))}
-              <NewSheet
+              <NameDialog
                 open={now.open}
                 onOpenChange={(open) => set({ ...now, open })}
                 title={t('words.newPlaylist')}
                 nameLabel={t('words.title')}
                 name={now.name}
                 onName={(name) => set({ ...now, name })}
-                createLabel={t('words.create')}
-                onCreate={() => set({ open: false, name: '' })}
+                submitLabel={t('words.create')}
+                onSubmit={() => set({ open: false, name: '' })}
               />
-            </>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="FormDialog">
-        <Live start={{ open: false, name: t('words.playlist') }}>
-          {(now, set) => (
-            <>
-              {opener((open) => set({ ...now, open }))}
-              <FormDialog
-                open={now.open}
-                onOpenChange={(open) => set({ ...now, open })}
-                title={t('words.edit')}
-                width={420}
-                saveLabel={t('words.save')}
-                onSave={() => set({ ...now, open: false })}
-              >
-                <DialogField
-                  label={t('words.title')}
-                  value={now.name}
-                  onValue={(name) => set({ ...now, name })}
-                />
-              </FormDialog>
             </>
           )}
         </Live>
@@ -120,12 +188,12 @@ export function Dialogs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="VersionsDialog">
+      <Specimen name="VersionsWindow">
         <Live start={false}>
           {(open, set) => (
             <>
               {opener(set)}
-              <VersionsDialog
+              <VersionsWindow
                 open={open}
                 onOpenChange={set}
                 title={t('words.song')}

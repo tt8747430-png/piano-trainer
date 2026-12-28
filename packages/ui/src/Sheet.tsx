@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
+import { useHeldWhile } from './lib/use-held-while'
 import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
 import { InfoTip } from './InfoTip'
@@ -29,42 +30,36 @@ import {
 } from './primitives/drawer'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { holdTallestUnder } from './hold-tallest'
+import { createSheetDrafts, SheetDraftContext } from './sheet-draft'
 import { useClearsToast } from './use-clears-toast'
 import { useOneSidePanel } from './use-one-side-panel'
 import { usePageScroll } from './use-page-scroll'
 
-const FLOATING_CARD = [
-  'lg:max-w-110',
-  'lg:data-[swipe-direction=down]:bottom-28',
-  'lg:data-[swipe-direction=down]:rounded-control',
-  'lg:data-[swipe-direction=down]:border-0',
-  'lg:data-[swipe-direction=down]:after:hidden',
-  'lg:max-h-[calc(var(--app-height,100dvh)-9rem)]',
-  'lg:layer-shadow',
-].join(' ')
+const POPOVER_GAP = 8
 
 const SIDE_PANEL =
-  'bg-background text-base duration-quick data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:layer-shadow'
+  'text-base duration-move data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:layer-shadow'
 
 const BOTTOM_SHEET =
-  'page-column rounded-t-window bg-background *:data-[slot=drawer-content]:flex-auto pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'
+  'page-column rounded-t-window *:data-[slot=drawer-content]:flex-auto pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'
 
 const BesideContext = createContext(false)
 
 const PAGE_ROOM = { inline: '--side-panel' }
 
-interface SheetAt {
-  readonly side?: 'top' | 'bottom' | 'left' | 'right'
-  readonly align?: 'start' | 'center' | 'end'
-  readonly width?: string
-  readonly tall?: number
+interface PopoverPlace {
+  readonly width?: string | undefined
+  readonly side?: 'top' | 'bottom' | 'left' | 'right' | undefined
+  readonly align?: 'start' | 'center' | 'end' | undefined
 }
 
-interface Popped extends SheetAt {
+interface Popped extends PopoverPlace {
   readonly anchor: Anchor | null
 }
 
 const PoppedContext = createContext<Popped | null>(null)
+const StandByContext = createContext<((trigger: HTMLElement | null) => void) | null>(null)
+const FirstFocus = createContext<() => HTMLElement | true>(() => true)
 
 function regionOf(anchor: Anchor): { readonly left: number; readonly right: number } {
   const control = anchor instanceof Element ? anchor : anchor.contextElement
@@ -83,18 +78,18 @@ function alignBy(anchor: Anchor | null): 'start' | 'end' {
   return left + right < region.left + region.right ? 'start' : 'end'
 }
 
-function sideBy(anchor: Anchor | null, tall = 280): 'top' | 'bottom' {
+function sideBy(anchor: Anchor | null, height = 280): 'top' | 'bottom' {
   if (anchor === null) return 'bottom'
   const { top, bottom } = anchor.getBoundingClientRect()
   const under = window.innerHeight - bottom
-  return bottom + 4 + tall > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
+  return bottom + POPOVER_GAP + height > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
 }
 
-export const SHEET_HEAD =
+const SHEET_HEAD =
   'grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] gap-2 large-text:grid-cols-[auto_minmax(0,1fr)_auto]'
 
-export const SHEET_DISMISS =
-  'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold text-link large-text:text-[6vw] hover:bg-transparent hover:underline'
+const SHEET_DISMISS =
+  'col-start-3 row-start-1 justify-self-end px-1 text-lg font-semibold tracking-normal text-link large-text:text-[6vw] hover:bg-transparent hover:underline'
 
 const CONTROL =
   'a, button, input, select, textarea, canvas, [role=button], [role=slider], [role=menuitem], [contenteditable]'
@@ -103,74 +98,108 @@ function onControl(event: Event): boolean {
   return event.target instanceof Element && event.target.closest(CONTROL) !== null
 }
 
-type TriggerProps = Omit<ComponentProps<'button'>, 'ref'> & { render?: ReactElement }
+type TriggerProps = Omit<ComponentProps<'button'>, 'ref'> & {
+  render?: ReactElement | ((props: ComponentProps<'button'>) => ReactElement)
+}
 
 export function SheetTrigger(props: TriggerProps) {
-  return use(PoppedContext) ? <PopoverTrigger {...props} /> : <DrawerTrigger {...props} />
+  const standBy = use(StandByContext)
+  return standBy ? <PopoverTrigger ref={standBy} {...props} /> : <DrawerTrigger {...props} />
 }
 
 const holdTallest = holdTallestUnder('var(--drawer-content-max-height, 100dvh)')
 const holdTallestPopped = holdTallestUnder('min(calc(var(--available-height) - 1rem), 47.5rem)')
 
-export function Sheet({
-  children,
-  beside = false,
-  at,
-  open,
-  onOpenChange,
-}: {
+export interface SheetProps extends PopoverPlace {
   children?: ReactNode
   open?: boolean
   onOpenChange?: (open: boolean, event: Event, reason?: string) => void
-  beside?: boolean
-  at?: SheetAt
-}) {
-  const laptop = useMediaQuery(LAPTOP)
-  const [anchor, setAnchor] = useState<Anchor | null>(null)
-  const now = open === true && anchor === null ? justPressed() : null
-  if (now !== null) setAnchor(now)
-  if (open === false && anchor !== null) setAnchor(null)
-  useClearsToast(open === true)
+  laptop?: 'bottom' | 'side' | 'popover'
+  height?: number
+  anchor?: Element | null
+}
+
+export function Sheet({
+  children,
+  open,
+  onOpenChange,
+  laptop: place = 'bottom',
+  width,
+  side,
+  align,
+  height,
+  anchor: given,
+}: SheetProps) {
+  const [drafts] = useState(createSheetDrafts)
+  const [own, setOwn] = useState(false)
+  const shown = open ?? own
+  const onLaptop = useMediaQuery(LAPTOP)
+  const heldLaptop = useHeldWhile(shown, onLaptop)
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null)
+  const [pressed, setPressed] = useState<Anchor | null>(null)
+  const now = shown && pressed === null ? justPressed() : null
+  if (now !== null) setPressed(now)
+  if (!shown && pressed !== null) setPressed(null)
+  useClearsToast(shown)
   const wide = useMediaQuery(WIDE)
-  const panel = beside && laptop
-  useOneSidePanel(panel && open === true, () => onOpenChange?.(false, new Event('close')))
-  if (at !== undefined && laptop)
+  const panel = place === 'side' && onLaptop
+  const change = (next: boolean, event: Event, reason = '') => {
+    if (!next) drafts.leave(reason)
+    setOwn(next)
+    onOpenChange?.(next, event, reason)
+  }
+  useOneSidePanel(panel && shown, () => change(false, new Event('close')))
+  const content = (
+    <SheetDraftContext
+      value={{ ...drafts, close: () => change(false, new Event('close'), 'close-press') }}
+    >
+      <FirstFocus value={drafts.focused}>{children}</FirstFocus>
+    </SheetDraftContext>
+  )
+  if (place === 'popover' && heldLaptop) {
+    const anchor = given ?? trigger ?? pressed
     return (
       <Popover
-        {...(open === undefined ? {} : { open, modal: 'trap-focus' })}
-        onOpenChange={(next, details) => onOpenChange?.(next, details.event, details.reason)}
+        open={shown}
+        modal={trigger === null ? 'trap-focus' : false}
+        onOpenChange={(next, details) => change(next, details.event, details.reason)}
       >
         <PoppedContext
           value={{
-            ...at,
-            align: at.align ?? alignBy(anchor),
-            side: at.side ?? sideBy(anchor, at.tall),
-            anchor: open === undefined ? null : anchor,
+            width,
+            align: align ?? alignBy(anchor),
+            side: side ?? sideBy(anchor, height),
+            anchor,
           }}
         >
-          {children}
+          <StandByContext value={setTrigger}>{content}</StandByContext>
         </PoppedContext>
       </Popover>
     )
+  }
   return (
     <Drawer
-      showSwipeHandle={!laptop}
+      showSwipeHandle={!onLaptop}
       swipeDirection={panel ? 'right' : 'down'}
       modal={!panel}
-      {...(open === undefined ? {} : { open })}
+      open={shown}
       onOpenChange={(next, details) => {
         const left =
           details.reason === 'focus-out' ||
           (details.reason === 'outside-press' && onControl(details.event))
         if (panel && wide && left) return details.cancel()
-        onOpenChange?.(next, details.event, details.reason)
+        change(next, details.event, details.reason)
       }}
     >
-      <BesideContext value={panel}>
-        <DrawerPrimitive.VirtualKeyboardProvider>
-          {children}
-        </DrawerPrimitive.VirtualKeyboardProvider>
-      </BesideContext>
+      <PoppedContext value={null}>
+        <StandByContext value={null}>
+          <BesideContext value={panel}>
+            <DrawerPrimitive.VirtualKeyboardProvider>
+              {content}
+            </DrawerPrimitive.VirtualKeyboardProvider>
+          </BesideContext>
+        </StandByContext>
+      </PoppedContext>
     </Drawer>
   )
 }
@@ -184,11 +213,10 @@ export function SheetContent({
   back,
   children,
   footer,
-  full = false,
-  tall = false,
-  floating = false,
+  size = 'fit',
   aside,
   initialFocus,
+  finalFocus,
   dismiss = 'done',
 }: {
   title: string
@@ -199,15 +227,19 @@ export function SheetContent({
   back?: ReactNode
   children: ReactNode
   footer?: ReactNode
-  full?: boolean
-  tall?: boolean
-  floating?: boolean
+  size?: 'fit' | 'tall'
   aside?: 'start' | 'end'
   initialFocus?: () => HTMLElement | true
+  finalFocus?: ComponentProps<typeof PopoverContent>['finalFocus']
   dismiss?: 'done' | 'cancel' | 'close'
 }) {
   const { t } = useTranslation('common')
   const beside = use(BesideContext)
+  const firstField = use(FirstFocus)
+  const focus = {
+    initialFocus: initialFocus ?? firstField,
+    ...(finalFocus === undefined ? {} : { finalFocus }),
+  }
   const wide = useMediaQuery(WIDE)
   const [panel, setPanel] = useState<HTMLDivElement | null>(null)
   useRootSize(wide ? panel : null, PAGE_ROOM)
@@ -221,13 +253,13 @@ export function SheetContent({
         {...pageScroll}
         side={popped.side}
         align={popped.align ?? 'start'}
-        sideOffset={4}
+        sideOffset={POPOVER_GAP}
         collisionAvoidance={{ side: 'none', align: 'shift' }}
         {...(popped.anchor ? { anchor: popped.anchor } : {})}
-        {...(initialFocus ? { initialFocus } : {})}
+        {...focus}
         aria-label={title}
         className={cn(
-          'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] gap-3 overflow-x-hidden overflow-y-auto rounded-menu p-4 text-base',
+          'max-h-[min(calc(var(--available-height)-1rem),47.5rem)] gap-3 overflow-x-hidden overflow-y-auto text-base',
           popped.width ?? 'w-95',
         )}
       >
@@ -235,7 +267,7 @@ export function SheetContent({
           {back}
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              <h2 className="font-sans text-lg/5 font-semibold text-balance break-words">
+              <h2 className="text-lg/tight font-semibold tracking-title text-balance break-words">
                 {heading ?? title}
               </h2>
               {info ? <InfoTip name={title}>{info}</InfoTip> : null}
@@ -258,18 +290,15 @@ export function SheetContent({
   return (
     <DrawerContent
       ref={beside ? setPanel : holdTallest}
-      {...(initialFocus ? { initialFocus } : {})}
+      {...focus}
       style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
       className={cn(
         beside ? SIDE_PANEL : BOTTOM_SHEET,
         !beside &&
           foot !== undefined &&
           'data-[swipe-direction=down]:bottom-(--sheet-foot) data-[swipe-direction=down]:after:hidden data-[swipe-direction=down]:[--drawer-content-max-height:min(calc((var(--app-height,100dvh)-var(--sheet-foot))*0.86),calc(var(--app-height,100dvh)-var(--sheet-foot)-env(safe-area-inset-top)-9.75rem))] landscape-phone:max-h-[calc(100dvh-1rem-var(--sheet-foot))]',
-        tall &&
+        size === 'tall' &&
           'h-[calc(var(--app-height,100dvh)*0.86)] landscape-phone:h-[calc(var(--app-height,100dvh)-1rem)]',
-        full &&
-          'h-[calc(var(--app-height,100dvh)-1rem)] max-h-[calc(var(--app-height,100dvh)-1rem)] max-w-5xl',
-        floating && FLOATING_CARD,
         aside && 'landscape-phone:max-w-[min(26.25rem,50%)]',
         aside === 'start' && 'landscape-phone:ms-2 landscape-phone:me-auto',
         aside === 'end' && 'landscape-phone:ms-auto landscape-phone:me-2',
@@ -301,7 +330,12 @@ export function SheetContent({
               beside && 'justify-start',
             )}
           >
-            <DrawerTitle className="font-sans text-lg/5 font-semibold text-balance wrap-anywhere hyphens-long-words large-text:text-[7vw]">
+            <DrawerTitle
+              className={cn(
+                'text-lg/tight text-balance wrap-anywhere hyphens-long-words large-text:text-[7vw]',
+                beside && 'text-xl/tight',
+              )}
+            >
               {heading ?? title}
             </DrawerTitle>
             {info ? <InfoTip name={title}>{info}</InfoTip> : null}

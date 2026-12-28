@@ -5,16 +5,16 @@ import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
-import { Labelled, Picker } from '@piano/ui'
+import { Picker, LabelledControl } from '@piano/ui'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 
@@ -33,10 +33,10 @@ function ScaleRow({
   const { t } = useTranslation(['editor', 'music'])
   const nameScaleAfterRoot = useScaleNameAfterRoot()
   return (
-    <Labelled label={label}>
+    <LabelledControl label={label}>
       <div className="flex gap-2">
         <NotePicker
-          bare
+          look="bare"
           label={t('editor:transformScale.root', { scale: label })}
           value={scale.root}
           onChange={(root) => onChange({ ...scale, root })}
@@ -50,7 +50,7 @@ function ScaleRow({
           className="min-w-0 flex-1"
         />
       </div>
-    </Labelled>
+    </LabelledControl>
   )
 }
 
@@ -81,7 +81,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
         </div>
         <AlertDialogFooter>
           <AlertDialogCancel>{t('transformScale.cancel')}</AlertDialogCancel>
-          <Button
+          <AlertDialogAction
             disabled={same}
             onClick={() => {
               actions.dispatch({ type: 'transformScale', from, to })
@@ -89,7 +89,7 @@ export function TransformScaleDialog({ onClose }: { onClose: () => void }) {
             }}
           >
             {t('transformScale.apply')}
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

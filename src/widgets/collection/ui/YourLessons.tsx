@@ -10,7 +10,7 @@ import { lessonStepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, OpensMark, PAINT } from '@piano/ui'
+import { Group, OpensPageChevron, PAINT } from '@piano/ui'
 
 function ItemTile({ learned }: { learned: boolean }) {
   return (
@@ -70,7 +70,7 @@ export function YourLessons() {
                 </span>
               </span>
               <span className="lg:hidden">
-                <OpensMark />
+                <OpensPageChevron />
               </span>
             </ItemLink>
           </li>

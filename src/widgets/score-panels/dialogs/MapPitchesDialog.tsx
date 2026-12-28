@@ -10,9 +10,10 @@ import {
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { note } from '@piano/music'
-import { RoundButton } from '@piano/ui'
+import { IconButton } from '@piano/ui'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogFooter,
@@ -52,20 +53,20 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
           {maps.map((map, at) => (
             <li key={at} className="flex items-center gap-2">
               <NotePicker
-                bare
+                look="bare"
                 label={t('mapPitches.from', { n: at + 1 })}
                 value={map.from}
                 onChange={(from) => set(at, { ...map, from })}
               />
               <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
               <NotePicker
-                bare
+                look="bare"
                 label={t('mapPitches.to', { n: at + 1, from: spell(map.from) })}
                 value={map.to}
                 onChange={(to) => set(at, { ...map, to })}
               />
               {maps.length > 1 ? (
-                <RoundButton
+                <IconButton
                   label={t('mapPitches.remove', { from: spell(map.from) })}
                   icon={X}
                   className="ml-auto"
@@ -87,7 +88,7 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel>{t('mapPitches.cancel')}</AlertDialogCancel>
-          <Button
+          <AlertDialogAction
             disabled={!maps.some(changes)}
             onClick={() => {
               actions.dispatch({ type: 'mapPitches', maps: maps.filter(changes) })
@@ -95,7 +96,7 @@ export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
             }}
           >
             {t('mapPitches.apply')}
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

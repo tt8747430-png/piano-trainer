@@ -1,95 +1,92 @@
 import {
-  Band,
-  BandButton,
-  BandClose,
-  BandOptions,
-  BandPill,
-  BandTransport,
   CountInBeat,
-  PanSlider,
-  PhoneBand,
-  PhoneBandButton,
-  PhoneTransport,
+  MixerSlider,
   PlayGlyph,
-  TempoSteps,
-  VolumeSlider,
-  HistoryPill,
+  TempoStepper,
+  PlayerBar,
+  PlayerBarButton,
+  PlayerTransport,
 } from '@piano/ui/music'
-import { SlidersHorizontal } from 'lucide-react'
+import { Clock, Menu, SlidersHorizontal, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
-const nothing = () => undefined
 const STOPPED = { playing: false, metronome: false, loop: false }
 
 export function Transport() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="Band">
-        <Show wide>
-          <Band label={t('words.song')}>
-            <BandClose />
+      <Specimen name="PlayerBar">
+        <Show wide title={t('shows.laptop')}>
+          <PlayerBar label={t('words.song')} form="laptop">
             <span className="flex-1 truncate font-semibold">{t('words.song')}</span>
-            <BandPill label={t('words.tempo')} value="96" />
-            <BandButton label={t('words.settings')}>
-              <SlidersHorizontal aria-hidden className="size-5" />
-            </BandButton>
-          </Band>
+            <PlayerBarButton label={t('words.tempo')} value="96" />
+            <PlayerBarButton label={t('words.settings')} icon={SlidersHorizontal} on />
+            <PlayerBarButton label={t('words.saved')} icon={Clock} text="14:32" />
+          </PlayerBar>
+        </Show>
+        <Show wide title={t('shows.phone')}>
+          <PlayerBar label={t('words.song')} form="phone">
+            <PlayerBarButton label={t('words.settings')} icon={SlidersHorizontal} end />
+            <PlayerBarButton label={t('words.actions')} icon={Menu} />
+          </PlayerBar>
         </Show>
       </Specimen>
-      <Specimen name="BandTransport">
-        <Live start={STOPPED} wide>
-          {(now, set) => (
-            <div className="flex justify-center bg-inverse p-3">
-              <BandTransport
-                playing={now.playing}
-                playLabel={t('words.practise')}
-                metronome={now.metronome}
-                metronomeLabel={t('words.metronome')}
-                loop={now.loop}
-                loopLabel={t('words.loop')}
-                options={<BandOptions />}
-                onStart={() => set(STOPPED)}
-                onPlay={() => set({ ...now, playing: !now.playing })}
-                onMetronome={() => set({ ...now, metronome: !now.metronome })}
-                onLoop={() => set({ ...now, loop: !now.loop })}
-              />
-            </div>
-          )}
-        </Live>
-      </Specimen>
-      <Specimen name="HistoryPill">
-        <Show wide>
-          <div className="flex justify-end bg-inverse p-3">
-            <HistoryPill when="14:32" onOpen={nothing} />
-          </div>
-        </Show>
-      </Specimen>
-      <Specimen name="PhoneBand">
-        <Show wide>
-          <PhoneBand label={t('words.song')}>
-            <span className="flex-1 truncate font-semibold">{t('words.song')}</span>
-            <PhoneBandButton label={t('words.settings')} end>
-              <SlidersHorizontal aria-hidden className="size-5" />
-            </PhoneBandButton>
-          </PhoneBand>
-        </Show>
-      </Specimen>
-      <Specimen name="PhoneTransport">
+      <Specimen name="PlayerTransport">
         <Live start={{ ...STOPPED, options: false }} wide>
           {(now, set) => (
-            <PhoneTransport
-              playing={now.playing}
-              playLabel={t('words.practise')}
-              loop={now.loop}
-              loopLabel={t('words.loop')}
-              optionsOpen={now.options}
-              onStart={() => set({ ...STOPPED, options: now.options })}
-              onPlay={() => set({ ...now, playing: !now.playing })}
-              onLoop={() => set({ ...now, loop: !now.loop })}
-              onOptions={() => set({ ...now, options: !now.options })}
-            />
+            <PlayerBar label={t('words.song')} form="laptop">
+              <PlayerTransport
+                playback={{
+                  playing: now.playing,
+                  playLabel: t('words.practise'),
+                  loop: now.loop,
+                  loopLabel: t('words.loop'),
+                  onStart: () => set({ ...STOPPED, options: now.options }),
+                  onPlay: () => set({ ...now, playing: !now.playing }),
+                  onLoop: () => set({ ...now, loop: !now.loop }),
+                }}
+                metronome={{
+                  on: now.metronome,
+                  label: t('words.metronome'),
+                  onToggle: () => set({ ...now, metronome: !now.metronome }),
+                }}
+                options={
+                  <PlayerBarButton
+                    icon={Volume2}
+                    label={t('words.settings')}
+                    on={now.options}
+                    onClick={() => set({ ...now, options: !now.options })}
+                  />
+                }
+              />
+            </PlayerBar>
+          )}
+        </Live>
+        <Live start={{ ...STOPPED, options: false }} wide>
+          {(now, set) => (
+            <PlayerBar label={t('words.song')} form="phone">
+              <PlayerTransport
+                playback={{
+                  playing: now.playing,
+                  playLabel: t('words.practise'),
+                  loop: now.loop,
+                  loopLabel: t('words.loop'),
+                  onStart: () => set({ ...STOPPED, options: now.options }),
+                  onPlay: () => set({ ...now, playing: !now.playing }),
+                  onLoop: () => set({ ...now, loop: !now.loop }),
+                }}
+                options={
+                  <PlayerBarButton
+                    icon={Volume2}
+                    label={t('words.settings')}
+                    on={now.options}
+                    onClick={() => set({ ...now, options: !now.options })}
+                  />
+                }
+              />
+            </PlayerBar>
           )}
         </Live>
       </Specimen>
@@ -98,22 +95,46 @@ export function Transport() {
           <PlayGlyph playing={false} className="size-8" />
         </Show>
       </Specimen>
-      <Specimen name="TempoSteps">
+      <Specimen name="TempoStepper">
         <Live start={96}>
-          {(bpm, set) => <TempoSteps bpm={bpm} onStep={(step) => set(bpm + step)} />}
+          {(bpm, set) => <TempoStepper bpm={bpm} onStep={(step) => set(bpm + step)} />}
         </Live>
       </Specimen>
-      <Specimen name="VolumeSlider">
+      <Specimen name="MixerSlider">
         <Live start={80} wide>
           {(value, set) => (
-            <VolumeSlider label={t('words.volume')} setting="volume" value={value} onChange={set} />
+            <MixerSlider
+              kind="volume"
+              look="stacked"
+              label={t('words.volume')}
+              setting="volume"
+              value={value}
+              onChange={set}
+            />
           )}
         </Live>
-      </Specimen>
-      <Specimen name="PanSlider">
+        <Live start={80} wide>
+          {(value, set) => (
+            <MixerSlider
+              kind="volume"
+              look="row"
+              label={t('words.volume')}
+              setting="volume"
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
         <Live start={0} wide>
           {(value, set) => (
-            <PanSlider label={t('words.pan')} setting="pan" value={value} onChange={set} />
+            <MixerSlider
+              kind="pan"
+              look="row"
+              label={t('words.pan')}
+              setting="pan"
+              value={value}
+              onChange={set}
+            />
           )}
         </Live>
       </Specimen>

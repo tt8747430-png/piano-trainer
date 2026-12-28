@@ -1,4 +1,4 @@
-import { LazyScoreView, MagicMargin, useCanvasReveal } from '@piano/ui/music'
+import { LazyScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import { memo, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/entities/piece'
@@ -125,7 +125,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
       className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >
-      {across ? <MagicMargin system={ref} /> : null}
+      {across ? <StickyClefMargin system={ref} /> : null}
       <LazyScoreView
         scale={scale}
         fingers={fingers}

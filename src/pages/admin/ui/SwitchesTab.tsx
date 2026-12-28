@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { Group, NewMenu, NewSheet, Said, Choice, SheetPart } from '@piano/ui'
+import { Group, Choice, StatusMessage, NameDialog, ActionMenu } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Input } from '@piano/ui/primitives/input'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -59,8 +59,9 @@ export function SwitchesTab() {
       title={t('sections.flags')}
       actions={
         loaded.kind === 'ready' && loaded.value.switches.length > 0 ? (
-          <NewMenu
+          <ActionMenu
             label={t('switches.new')}
+            button="create"
             actions={[{ key: 'new', label: t('switches.new'), onSelect: open }]}
           />
         ) : null
@@ -70,11 +71,14 @@ export function SwitchesTab() {
       <LoadedState loaded={loaded} reload={reload}>
         {({ switches, groups }) =>
           switches.length === 0 ? (
-            <Said
+            <StatusMessage
               icon={Flag}
               title={t('switches.none')}
-              primary
-              action={<Button onClick={open}>{t('switches.new')}</Button>}
+              action={
+                <Button size="lg" onClick={open}>
+                  {t('switches.new')}
+                </Button>
+              }
             />
           ) : (
             <Group>
@@ -104,7 +108,7 @@ export function SwitchesTab() {
           )
         }
       </LoadedState>
-      <NewSheet
+      <NameDialog
         open={naming !== null}
         onOpenChange={(next) => (next ? open() : setNaming(null))}
         title={t('switches.new')}
@@ -112,10 +116,10 @@ export function SwitchesTab() {
         name={naming ?? ''}
         maxLength={120}
         onName={setNaming}
-        createLabel={t('switches.create')}
-        onCreate={create}
+        submitLabel={t('switches.create')}
+        onSubmit={create}
       >
-        <SheetPart title={t('switches.key')}>
+        <Group surface="bare" tag="h3" title={t('switches.key')}>
           <Input
             aria-label={t('switches.key')}
             value={key}
@@ -128,8 +132,8 @@ export function SwitchesTab() {
           {key !== '' && !KEY.test(key) ? (
             <p className="text-sm text-destructive">{t('switches.invalidKey')}</p>
           ) : null}
-        </SheetPart>
-      </NewSheet>
+        </Group>
+      </NameDialog>
     </SettingsScreen>
   )
 }

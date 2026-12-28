@@ -11,9 +11,9 @@ import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
-import { Group, RoundButton, Row, KeysIcon, BackButton, ScreenHeader } from '@piano/ui'
+import { Group, IconButton, Row, KeysIcon, BackButton, ScreenHeader } from '@piano/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
-import { StepPanel } from '@/widgets/document'
+import { LearningStepHeader } from '@/widgets/document'
 
 export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])
@@ -66,7 +66,7 @@ export function ChordsPage() {
               },
             }}
             trigger={
-              <RoundButton
+              <IconButton
                 label={t('player:pianoSheet.title')}
                 icon={KeysIcon}
                 aria-haspopup="dialog"
@@ -75,7 +75,7 @@ export function ChordsPage() {
           />
         }
       />
-      {step ? <StepPanel step={step} /> : null}
+      {step ? <LearningStepHeader step={step} /> : null}
       <ChordExplorer chord={chord} onChange={onChange} />
       <div className="md:mx-auto md:w-full md:max-w-[55rem]">
         <Group>

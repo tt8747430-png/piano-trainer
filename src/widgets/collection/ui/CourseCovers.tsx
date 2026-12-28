@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, PAINT, HeadingAction, NextMark } from '@piano/ui'
+import { Group, PAINT, HeadingAction, UpNextBadge } from '@piano/ui'
 import { continueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
 import { useCourseLine } from './use-course-line'
@@ -54,10 +54,10 @@ function CourseCover({
         )}
       >
         <span className="flex min-h-6 items-center gap-2">
-          {current ? <NextMark /> : null}
+          {current ? <UpNextBadge /> : null}
           <span className="truncate text-xs font-semibold text-muted-foreground">{state}</span>
         </span>
-        <span className="font-display text-[1.1875rem]/[1.15] text-balance text-foreground wrap-break-word">
+        <span className="text-[1.1875rem]/[1.15] text-balance text-foreground wrap-break-word">
           {localText(course.title, locale)}
         </span>
       </span>

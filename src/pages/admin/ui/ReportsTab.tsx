@@ -3,7 +3,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { ConfirmDialog, Group, Said, say } from '@piano/ui'
+import { ConfirmDialog, Group, say, StatusMessage } from '@piano/ui'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
@@ -27,7 +27,11 @@ export function ReportsTab() {
       <LoadedState loaded={loaded} reload={reload}>
         {(reports) =>
           reports.length === 0 ? (
-            <Said icon={Check} title={t('reports.none')} description={t('reports.noneLine')} />
+            <StatusMessage
+              icon={Check}
+              title={t('reports.none')}
+              description={t('reports.noneLine')}
+            />
           ) : (
             <Group>
               {reports.map((report) => (

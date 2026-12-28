@@ -1,16 +1,15 @@
-import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
-import { COVER_PAINTS, PlaylistCover } from '@piano/ui/music'
 import {
+  StatusMessage,
   ButtonLink,
   ConfirmDialog,
   Group,
   Problem,
   Row,
   type RowAction,
-  Said,
   BackButton,
   ScreenHeader,
 } from '@piano/ui'
+import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
@@ -18,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, useRepertoire, type Entry, type PieceId, incipitOf } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
-import { cn, LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { useSharer } from '../model/use-sharer'
@@ -54,15 +53,16 @@ export function SharedPlaylistPage() {
         {data.kind === 'loading' ? (
           <Group loading={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
-          <Said icon={Users} title={t('groups.notFound')} />
+          <StatusMessage kind="missing" title={t('groups.notFound')} />
         ) : data.kind === 'guest' ? (
-          <Said
+          <StatusMessage
             icon={Users}
             title={t('groups.sharedGuestTitle')}
             description={t('groups.sharedGuestLine')}
-            primary
             action={
-              <ButtonLink render={<Link to="/account/sign-in" />}>{t('groups.signIn')}</ButtonLink>
+              <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+                {t('groups.signIn')}
+              </ButtonLink>
             }
           />
         ) : (
@@ -101,13 +101,17 @@ export function SharedPlaylistPage() {
   ]
   const head = (
     <div className="flex items-center gap-4">
-      <PlaylistCover
-        paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
-        openings={entries.flatMap((entry) => {
-          const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-          return found && found.kind !== 'listing' ? [incipitOf(found)] : []
-        })}
-        face={playlist.mine ? undefined : playlist.ownerName}
+      <ItemPicture
+        size="fill"
+        picture={{
+          kind: 'playlist',
+          paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
+          openings: entries.flatMap((entry) => {
+            const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
+            return found && found.kind !== 'listing' ? [incipitOf(found)] : []
+          }),
+          owner: playlist.mine ? undefined : playlist.ownerName,
+        }}
         className="size-24 lg:size-40"
       />
       <div className="flex min-w-0 flex-col gap-1">
@@ -150,8 +154,8 @@ export function SharedPlaylistPage() {
     </>
   )
   return laptop ? (
-    <div className={cn('flex flex-col gap-6 pb-8', PLACE_COLUMN)}>
-      <PlaceBar
+    <div className="flex flex-col gap-6 pb-8">
+      <ScreenHeader
         title={playlist.name}
         back={<BackButton />}
         count={t('playlist.songCount', { count: entries.length })}
@@ -168,7 +172,7 @@ export function SharedPlaylistPage() {
     </div>
   ) : (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
-      <ScreenHeader title={playlist.name} large back={<BackButton />} />
+      <ScreenHeader title={playlist.name} titleStyle="large" back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
       {songs}

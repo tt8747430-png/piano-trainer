@@ -39,9 +39,9 @@ export function PartToggle({
       className={cn(
         'grid size-11 shrink-0 cursor-pointer place-items-center rounded-control',
         on === 'mixed'
-          ? 'bg-chosen text-foreground'
+          ? 'bg-chosen text-chosen-foreground'
           : on
-            ? 'bg-foreground text-background'
+            ? 'bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset'
             : 'text-foreground hover:bg-muted',
       )}
     >

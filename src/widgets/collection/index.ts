@@ -34,7 +34,7 @@ export { EntryRow } from './ui/EntryRow'
 export { useEntryFace } from './ui/use-entry-face'
 
 export { usePracticeVisits } from './ui/use-practice-visits'
-export { PianoButton } from './ui/PianoButton'
+export { KeyboardSettingsButton } from './ui/KeyboardSettingsButton'
 export { useAuthorName } from './model/use-author-name'
 export { EXPLORE_COLUMNS, ExploreFeedCard } from './ui/ExploreFeedCard'
 export { ReportDialog } from './ui/ReportDialog'

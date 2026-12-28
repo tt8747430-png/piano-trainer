@@ -25,14 +25,7 @@ export function ProgressRing({
             className,
           )}
         >
-          <circle
-            cx="20"
-            cy="20"
-            r="18.5"
-            fill="none"
-            strokeWidth="2.5"
-            className="stroke-hairline"
-          />
+          <circle cx="20" cy="20" r="18.5" fill="none" strokeWidth="2.5" className="stroke-track" />
           {done > 0 ? (
             <circle
               cx="20"

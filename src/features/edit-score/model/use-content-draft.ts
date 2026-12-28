@@ -1,4 +1,3 @@
-import type { Opening } from '@piano/ui'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
 import type { KeptVersion } from '@/shared/api/content-editing'
@@ -12,8 +11,10 @@ export type DraftLoad<T> =
   | { readonly state: 'failed'; readonly reason: NetFailed['reason'] }
   | { readonly state: 'ready'; readonly value: T }
 
-export const openingOf = (load: DraftLoad<unknown>): Opening =>
-  load.state === 'failed' ? (load.reason === 'offline' ? 'offline' : 'failed') : load.state
+export const openingOf = (
+  load: Exclude<DraftLoad<unknown>, { state: 'ready' }>,
+): 'loading' | 'offline' | 'failed' =>
+  load.state === 'loading' ? 'loading' : load.reason === 'offline' ? 'offline' : 'failed'
 
 type DraftSaved = 'idle' | 'saving' | 'saved' | 'offline' | 'failed'
 

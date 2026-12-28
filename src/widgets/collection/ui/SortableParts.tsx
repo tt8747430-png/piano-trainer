@@ -7,7 +7,7 @@ import { type LibraryItem } from '@/features/manage-items'
 import { PLACE_HOOK } from '../model/arrange-dnd'
 import { TableOf } from './arrange-table'
 import { LibraryRow } from './LibraryRow'
-import { FoldHeadRow, ItemRow } from './LibraryTable'
+import { FoldHeadRow, ItemRow } from './PracticeTable'
 import { spanOf } from './span-of'
 
 export function SortablePlace({
@@ -73,8 +73,7 @@ export function SortablePlace({
         level="section"
         surface="bare"
         title={name}
-        count={count}
-        mark={mark}
+        count={mark ? `${count} · ${mark}` : count}
         fold={fold}
         action={
           <span className="-my-2.5 me-1 flex items-center">

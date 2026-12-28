@@ -7,7 +7,7 @@ import { isLocalText, localText } from '@/shared/i18n'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, OpensMark } from '@piano/ui'
+import { Group, OpensPageChevron } from '@piano/ui'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 
@@ -67,7 +67,7 @@ export function TextsTab() {
                     {statesOf(text)}
                   </span>
                 </span>
-                <OpensMark />
+                <OpensPageChevron />
               </Link>
             ))}
           </Group>

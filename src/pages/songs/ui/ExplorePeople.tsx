@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { SearchX, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { queryMatcher } from '@piano/ui/lib'
-import { Avatar, OpensMark, Said } from '@piano/ui'
+import { Avatar, OpensPageChevron, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 interface Person {
@@ -41,12 +41,18 @@ export function ExplorePeople({
   const people = everyone.filter(queryMatcher(everyone, (person) => [person.name], wanted))
   if (people.length === 0)
     return (
-      <Said
-        quiet
-        icon={wanted ? SearchX : Users}
+      <StatusMessage
+        kind={wanted ? 'no-match' : 'empty'}
+        icon={wanted ? undefined : Users}
         title={wanted ? t('explore.noPeople', { query: query.trim() }) : t('explore.noPeopleYet')}
         description={wanted ? undefined : t('explore.noPeopleYetLine')}
-        action={wanted ? <Button onClick={onClear}>{t('explore.clear')}</Button> : undefined}
+        action={
+          wanted ? (
+            <Button size="lg" variant="outline" onClick={onClear}>
+              {t('explore.clear')}
+            </Button>
+          ) : undefined
+        }
       />
     )
   return (
@@ -73,7 +79,7 @@ export function ExplorePeople({
                 {t('explore.songCount', { count: person.songs })}
               </span>
             </span>
-            <OpensMark />
+            <OpensPageChevron />
           </Link>
         </li>
       ))}

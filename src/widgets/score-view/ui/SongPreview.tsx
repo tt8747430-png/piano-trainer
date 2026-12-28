@@ -1,5 +1,4 @@
 import { useKeyName } from '@piano/ui/lib'
-import { Play, Square } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { catalogPatterns } from '@/entities/pattern'
@@ -13,7 +12,7 @@ import {
 } from '@/entities/piece'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { Button } from '@piano/ui/primitives/button'
+import { PlayButton } from '@piano/ui'
 import { WrittenMusic } from './WrittenMusic'
 
 export function SongPreview({ song }: { song: SharedSong }) {
@@ -38,19 +37,12 @@ export function SongPreview({ song }: { song: SharedSong }) {
         <span className="text-subhead text-muted-foreground tabular-nums">
           {keyName(pieceKey(piece))} · {piece.meter} · {tempo}
         </span>
-        <Button
-          variant="quiet"
-          aria-pressed={playing}
-          className="shrink-0 rounded-control"
+        <PlayButton
+          look="labelled"
+          label={t('public.play')}
+          playing={playing}
           onClick={() => playback.toggle('song', () => sounds)}
-        >
-          {playing ? (
-            <Square aria-hidden className="size-3 fill-current" />
-          ) : (
-            <Play aria-hidden className="size-3 fill-current" />
-          )}
-          {playing ? t('public.stop') : t('public.play')}
-        </Button>
+        />
       </div>
       <WrittenMusic
         title={song.title}

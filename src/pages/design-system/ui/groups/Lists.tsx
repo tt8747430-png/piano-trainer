@@ -1,6 +1,15 @@
 import { Archive, Heart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { AddRow, FoldSection, Group, Listbox, Row, RowGroups, ShowAll, SwipeRow } from '@piano/ui'
+import {
+  AddItemRow,
+  FoldSection,
+  Group,
+  Listbox,
+  Row,
+  ReorderableList,
+  ShowAll,
+  SwipeRow,
+} from '@piano/ui'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -12,10 +21,10 @@ export function Lists() {
   const nothing = () => undefined
   return (
     <>
-      <Specimen name="RowGroups">
+      <Specimen name="ReorderableList">
         <Live start={ORDER} wide>
           {(order: readonly Item[], set) => (
-            <RowGroups
+            <ReorderableList
               groups={[
                 {
                   key: 'songs',
@@ -81,10 +90,10 @@ export function Lists() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="AddRow">
+      <Specimen name="AddItemRow">
         <Show wide>
           <Group label={t('words.practice')}>
-            <AddRow
+            <AddItemRow
               label={t('words.add')}
               title={t('words.newPlaylist')}
               createLabel={t('words.create')}

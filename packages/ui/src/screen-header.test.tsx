@@ -49,7 +49,11 @@ it.each([375, 360, 320])(
   async (width) => {
     await page.viewport(402, 874)
     await render(
-      <ScreenHeader large title="Progressions" back={<button type="button">Back</button>} />,
+      <ScreenHeader
+        titleStyle="large"
+        title="Progressions"
+        back={<button type="button">Back</button>}
+      />,
     )
     const size = () => {
       const title = page.getByRole('heading', { name: 'Progressions' }).element()

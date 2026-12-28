@@ -169,7 +169,7 @@ export function ExportSheet({
 }) {
   const { t } = useTranslation('songs')
   return (
-    <Sheet at={{}} open={subject !== null} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" open={subject !== null} onOpenChange={onOpenChange}>
       {subject !== null ? (
         <SheetContent title={t('export.title')} description={subject}>
           <ExportRows files={files} onDone={() => onOpenChange(false)} />

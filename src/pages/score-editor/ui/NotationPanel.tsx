@@ -21,7 +21,7 @@ import { isCompound } from '@piano/music'
 import { Choice, sayUndo } from '@piano/ui'
 import {
   AccompanimentRows,
-  PlayerSetup,
+  AccompanimentSettings,
   SettingsPanelContext,
   type FigureChange,
 } from '@/widgets/player-setup'
@@ -80,7 +80,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   }
   return (
     <SettingsPanelContext value={{ title, onFold }}>
-      <PlayerSetup figures={choice} fit={fit} onFigures={write}>
+      <AccompanimentSettings figures={choice} fit={fit} onFigures={write}>
         {chorded ? (
           <div className="flex flex-col gap-2 pb-1">
             <Choice
@@ -94,7 +94,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
         ) : (
           <p className="text-base text-muted-foreground">{t('player:needs.chords')}</p>
         )}
-      </PlayerSetup>
+      </AccompanimentSettings>
     </SettingsPanelContext>
   )
 }

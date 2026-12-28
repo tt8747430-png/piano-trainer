@@ -1,7 +1,7 @@
-import { LookFields } from '@piano/ui/music'
+import { CoverFields } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
-import { Choice, NewSheet, SheetPart } from '@piano/ui'
+import { Choice, NameDialog, Group } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -86,7 +86,7 @@ export function NewLearnItemSheet({
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: created } })
   }
   return (
-    <NewSheet
+    <NameDialog
       open={kind !== null}
       onOpenChange={close}
       title={kind === 'course' ? t('personal.newCourse') : t('personal.newLesson')}
@@ -94,12 +94,12 @@ export function NewLearnItemSheet({
       name={name}
       onName={setName}
       maxLength={ITEM_NAME_MAX}
-      createLabel={kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse')}
-      failed={failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null}
-      onCreate={create}
+      submitLabel={kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse')}
+      error={failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null}
+      onSubmit={create}
     >
       {kind === 'lesson' && courses.length > 0 ? (
-        <SheetPart title={t('personal.inCourse')}>
+        <Group surface="bare" tag="h3" title={t('personal.inCourse')}>
           <Choice<string>
             look="chips"
             label={t('personal.inCourse')}
@@ -113,10 +113,10 @@ export function NewLearnItemSheet({
             ]}
             onChange={setInto}
           />
-        </SheetPart>
+        </Group>
       ) : null}
       {kind === 'course' ? (
-        <SheetPart title={t('personal.startFrom')}>
+        <Group surface="bare" tag="h3" title={t('personal.startFrom')}>
           <Choice<string>
             look="chips"
             label={t('personal.startFrom')}
@@ -130,10 +130,10 @@ export function NewLearnItemSheet({
             ]}
             onChange={startFrom}
           />
-        </SheetPart>
+        </Group>
       ) : null}
       {kind === 'course' && shelfKey !== undefined ? (
-        <SheetPart title={t('personal.shelf')}>
+        <Group surface="bare" tag="h3" title={t('personal.shelf')}>
           <Choice<string>
             look="chips"
             label={t('personal.shelf')}
@@ -144,13 +144,13 @@ export function NewLearnItemSheet({
             }))}
             onChange={setShelf}
           />
-        </SheetPart>
+        </Group>
       ) : null}
       {kind === 'course' ? (
-        <SheetPart title={t('personal.cover')}>
-          <LookFields look={look} onChange={setLook} pictures={false} paintLabel={false} covers />
-        </SheetPart>
+        <Group surface="bare" tag="h3" title={t('personal.cover')}>
+          <CoverFields look={look} onChange={setLook} parts="cover-colour" />
+        </Group>
       ) : null}
-    </NewSheet>
+    </NameDialog>
   )
 }

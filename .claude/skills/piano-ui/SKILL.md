@@ -60,7 +60,8 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
 
 ### Shape and layers
 
-- Corners: `rounded-inner` 4, `-control` 6, `-menu` 8, `-card` 10, `-window` 12; `-full` only for avatars, switches,
+- Spacing: 4, 8, 12, 16, 24, 32, 48 px only (`gap-1 2 3 4 6 8 12`); what each is for is on the site's Layout page.
+- Corners: `rounded-inner` 4, `-control` 8, `-menu` 12, `-card` 12, `-window` 16; `-full` only for avatars, switches,
   dots and progress. Nested corners step down.
 - Flat. Only menus (`elevation-menu`) and windows (`window-shadow`) have a shadow. No glass. No card in a card.
 - Nothing floats over a page that scrolls: actions are docked to the edge on a phone and sit in the header on a laptop.

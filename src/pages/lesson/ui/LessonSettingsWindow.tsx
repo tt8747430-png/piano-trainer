@@ -15,7 +15,7 @@ import {
 } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { ITEM_NAME_MAX } from '@/entities/course'
-import { DraftPublishing, useContentRemoval, useLessonDraft } from '@/features/edit-score'
+import { DraftHistoryRows, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
@@ -25,10 +25,10 @@ import {
   Row,
   say,
   sayUndo,
-  ThingHead,
+  ItemSummary,
   DeleteGroup,
-  ItemRows,
-  SettingsWindow,
+  ItemActionRows,
+  AdaptiveDialog,
 } from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
@@ -184,11 +184,11 @@ function LessonSettings({
         ? where.course
         : t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
   return (
-    <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
+        <ItemSummary mark={<LessonMark />} name={title} line={placeLine} />
         {where.kind === 'personal' ? (
-          <ItemRows
+          <ItemActionRows
             title={title}
             group={t('settings.lesson')}
             rename={t('personal.renameLesson')}
@@ -206,7 +206,7 @@ function LessonSettings({
             }}
           >
             <InCoursesRow lessonId={lesson.id} />
-          </ItemRows>
+          </ItemActionRows>
         ) : (
           <Group title={t('settings.lesson')}>
             {where.kind === 'level' ? (
@@ -243,7 +243,7 @@ function LessonSettings({
         />
         {deletion ? <DeleteGroup label={t('personal.deleteLesson')} {...deletion} /> : null}
       </div>
-    </SettingsWindow>
+    </AdaptiveDialog>
   )
 }
 
@@ -252,7 +252,7 @@ function LessonPublishing({ lesson, id, title }: { lesson: Lesson; id: string; t
   const draft = useLessonDraft(lesson, id)
   const { published, standing } = useStanding('lesson', id, draft)
   return (
-    <DraftPublishing
+    <DraftHistoryRows
       draft={draft}
       title={title}
       status={published === null ? undefined : t(`publishPage.standing.${standing}`)}

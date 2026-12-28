@@ -1,8 +1,7 @@
 import { Play, Square, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
 import { Button } from '@piano/ui/primitives/button'
-import { useScoreEditorContext, ACTION_BUTTON, UndoKeys } from '@/features/edit-score'
+import { useScoreEditorContext, UndoKeys } from '@/features/edit-score'
 
 export function CloseKey({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('common')
@@ -27,7 +26,7 @@ export function EditorActions({ phone = false }: { phone?: boolean }) {
     <div className="flex items-center gap-2">
       {phone ? null : (
         <div className="flex items-center rounded-control docked">
-          <UndoKeys className={cn(ACTION_BUTTON, 'rounded-control text-foreground')} />
+          <UndoKeys />
         </div>
       )}
       <Button

@@ -38,7 +38,7 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
           href={`#${letterId(letter)}`}
           aria-current={reading === letterId(letter) ? 'location' : undefined}
           className={cn(
-            'grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-control font-display text-lg font-semibold',
+            'grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-control text-lg font-semibold',
             reading === letterId(letter)
               ? 'bg-foreground text-background'
               : 'text-muted-foreground hover:bg-muted',
@@ -60,7 +60,7 @@ export function GlossaryPage() {
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
   return (
     <div className="flex flex-col gap-4 pb-24">
-      <ScreenHeader title={t('glossary.title')} large back={<BackButton />} />
+      <ScreenHeader title={t('glossary.title')} titleStyle="large" back={<BackButton />} />
       <SearchField
         label={t('glossary.searchLabel')}
         hint={t('glossary.search')}
@@ -90,7 +90,7 @@ export function GlossaryPage() {
               >
                 <h2
                   id={`${letterId(letter)}-heading`}
-                  className="mt-8 border-b border-(--hairline) pb-1 font-display text-5xl leading-none font-semibold text-muted-foreground"
+                  className="mt-8 border-b border-(--hairline) pb-1 text-5xl leading-none font-semibold text-muted-foreground"
                 >
                   {letter}
                 </h2>
@@ -105,7 +105,7 @@ export function GlossaryPage() {
                       )}
                     >
                       <dt className="flex min-w-0 flex-col">
-                        <span className="font-display text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
+                        <span className="text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
                           {term.term}
                         </span>
                         {term.other !== term.term ? (

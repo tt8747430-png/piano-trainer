@@ -69,7 +69,7 @@ export function useEntryFace(
           <span
             data-slot="row-chords"
             aria-hidden
-            className="block truncate font-display text-sm font-medium text-muted-foreground"
+            className="block truncate text-sm font-medium text-muted-foreground"
           >
             {chords.map(printedSymbol).join(CHORD_SPACE)}
           </span>

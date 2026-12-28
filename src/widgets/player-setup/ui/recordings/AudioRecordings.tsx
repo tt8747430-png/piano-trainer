@@ -20,10 +20,8 @@ import {
 } from '@/entities/recording'
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
-import { DialogField, FormDialog, Group, MoreMenu, Row, say, sayUndo } from '@piano/ui'
+import { Group, Row, say, sayUndo, AdaptiveDialog, TextField, ActionMenu } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
-
-const NAME_WIDTH = 420
 
 const nameOfFile = (file: File): string =>
   file.name.replace(/\.[^.]+$/, '').slice(0, RECORDING_NAME_MAX)
@@ -40,27 +38,28 @@ function RenameDialog({
   const { t } = useTranslation('player')
   const [typed, setTyped] = useState(name)
   return (
-    <FormDialog
+    <AdaptiveDialog
       open
       onOpenChange={(open) => {
         if (!open) onClose()
       }}
       title={t('audio.recordings.rename')}
-      width={NAME_WIDTH}
-      saveLabel={t('audio.recordings.save')}
-      onSave={() => {
-        onSave(typed)
-        onClose()
+      submit={{
+        label: t('audio.recordings.save'),
+        onSubmit: () => {
+          onSave(typed)
+          onClose()
+        },
       }}
     >
-      <DialogField
+      <TextField
         label={t('audio.recordings.name')}
         value={typed}
-        onValue={setTyped}
+        onChange={setTyped}
         maxLength={RECORDING_NAME_MAX}
         autoFocus
       />
-    </FormDialog>
+    </AdaptiveDialog>
   )
 }
 
@@ -121,7 +120,7 @@ export function AudioRecordings({
             onClick={() => edit((now) => chosenRecording(now, recording.id))}
             controls={
               song.added.includes(recording) ? (
-                <MoreMenu
+                <ActionMenu
                   on="row"
                   label={t('audio.recordings.more', { name: nameOf(recording) })}
                   actions={[

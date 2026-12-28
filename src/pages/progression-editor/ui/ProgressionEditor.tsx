@@ -1,4 +1,3 @@
-import { Settings } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { progressionStyles, type CatalogProgression } from '@/entities/progression-library'
@@ -7,7 +6,7 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, FormField, Group, Labelled, NameField, Problem, RoundButton } from '@piano/ui'
+import { Choice, Group, Problem, TextField, LabelledControl, SettingsButton } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -43,28 +42,29 @@ function ProgressionDocument({
   const wrong = unread(major) || unread(minor)
   return (
     <div className="flex flex-col gap-6">
-      <NameField
+      <TextField
+        holds="name"
         label={t('progressions.edit.name')}
         value={progression.name[locale]}
         placeholder={words('progressions.edit.name')}
         aria-invalid={progression.name[locale].trim() === '' || undefined}
-        onChange={(event) =>
-          change({ ...progression, name: { ...progression.name, [locale]: event.target.value } })
+        onChange={(value) =>
+          change({ ...progression, name: { ...progression.name, [locale]: value } })
         }
       />
-      <FormField
+      <TextField
         label={t('progressions.edit.character')}
         value={progression.character[locale]}
         placeholder={words('progressions.edit.character')}
         aria-invalid={progression.character[locale].trim() === '' || undefined}
-        onChange={(event) =>
+        onChange={(value) =>
           change({
             ...progression,
-            character: { ...progression.character, [locale]: event.target.value },
+            character: { ...progression.character, [locale]: value },
           })
         }
       />
-      <Labelled label={t('progressions.edit.style')}>
+      <LabelledControl label={t('progressions.edit.style')}>
         <Choice
           look="chips"
           label={t('progressions.edit.style')}
@@ -75,7 +75,7 @@ function ProgressionDocument({
           }))}
           onChange={(style) => change({ ...progression, style })}
         />
-      </Labelled>
+      </LabelledControl>
       <Group title={t('progressions.edit.lines')} info={t('progressions.edit.linesInfo')}>
         <LineRow
           label={t('progressions.edit.major')}
@@ -118,7 +118,7 @@ function LineRow({
         enterKeyHint="done"
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          'min-w-0 flex-1 bg-transparent text-end font-display text-base focus-visible:outline-none',
+          'min-w-0 flex-1 bg-transparent text-end text-base focus-visible:outline-none',
           wrong && 'text-destructive',
         )}
       />
@@ -161,9 +161,8 @@ export function ProgressionEditor({
           open: openPublish,
         }}
         settings={
-          <RoundButton
+          <SettingsButton
             label={t('common:nav.settings')}
-            icon={Settings}
             onClick={() => settingsWindow.openAt('settings')}
           />
         }

@@ -1,12 +1,10 @@
-import { RunHero, RunRecord } from '@piano/ui/music'
-import { StatTile } from '@piano/ui'
+import { RunReport } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
 import { jamTally, weakestOf, type JamBar, type JamCount, type JamSetup } from '@/features/jam'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedNote } from '@piano/music'
-import { Docked } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { AllPractice } from '@/widgets/player'
 import { degreeNumeral } from '../model/jam-names'
@@ -92,12 +90,6 @@ export function JamResults({
       </Button>
     </div>
   )
-  const foot = (
-    <div className="flex flex-col items-center">
-      <RunRecord accuracy={tally.accuracy} best={best} attempt={attempt} />
-      <AllPractice />
-    </div>
-  )
   const legend = [
     ['✓', 'text-tint-green-text', 'onTime'],
     ['●', 'text-tint-yellow-text', 'earlyOrLate'],
@@ -106,31 +98,31 @@ export function JamResults({
     ['●', 'text-muted-foreground', 'missed'],
   ] as const
   return (
-    <div
-      className={cn(
-        'mx-auto flex w-full flex-col',
-        laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-5 pt-2 pb-docked-8',
-      )}
+    <RunReport
+      title={title}
+      accuracy={tally.accuracy}
+      figures={[
+        {
+          figure: t('account:profile.history.accuracy', { percent: tally.accuracy }),
+          sub: t('jam.result.ofAll', { right: tally.right, count: tally.count }),
+          label: t(`${r}.accuracy`),
+        },
+        {
+          figure: String(tally.onTime),
+          sub: t('jam.result.ofRight', { count: tally.right }),
+          label: t('jam.result.onTime'),
+        },
+        {
+          figure: String(setup.tempo),
+          unit: t('music:tempoForm.unit'),
+          sub: t('jam.chordCount', { count: setup.length }),
+          label: t(`${r}.tempo`),
+        },
+      ]}
+      record={{ best, attempt }}
+      actions={acts}
+      foot={<AllPractice />}
     >
-      <RunHero accuracy={tally.accuracy} title={title} />
-      <dl className={cn('grid grid-cols-3 narrow-phone:grid-cols-1', laptop ? 'gap-4' : 'gap-3')}>
-        <StatTile
-          figure={t('account:profile.history.accuracy', { percent: tally.accuracy })}
-          sub={t('jam.result.ofAll', { right: tally.right, count: tally.count })}
-          label={t(`${r}.accuracy`)}
-        />
-        <StatTile
-          figure={String(tally.onTime)}
-          sub={t('jam.result.ofRight', { count: tally.right })}
-          label={t('jam.result.onTime')}
-        />
-        <StatTile
-          figure={String(setup.tempo)}
-          unit={t('music:tempoField.unit')}
-          sub={t('jam.chordCount', { count: setup.length })}
-          label={t(`${r}.tempo`)}
-        />
-      </dl>
       <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-5')}>
         <StatRows
           title={t('jam.result.byQuality')}
@@ -146,7 +138,7 @@ export function JamResults({
           rows={tally.byDegree}
           name={(row) => (
             <>
-              <span className="min-w-10 shrink-0 font-display text-xl/[1.05] font-bold">
+              <span className="min-w-10 shrink-0 text-xl/[1.05] font-bold">
                 {degreeNumeral(row.key, setup.key)}
               </span>
               <span className="min-w-0 flex-1 truncate text-subhead text-muted-foreground large-text:min-w-fit">
@@ -167,17 +159,6 @@ export function JamResults({
           ))}
         </p>
       </section>
-      {laptop ? (
-        <div className="mx-auto flex w-full max-w-100 flex-col gap-4">
-          {acts}
-          {foot}
-        </div>
-      ) : (
-        <>
-          {foot}
-          <Docked className="pt-3 pb-0">{acts}</Docked>
-        </>
-      )}
-    </div>
+    </RunReport>
   )
 }

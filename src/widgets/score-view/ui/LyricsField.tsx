@@ -123,6 +123,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
         beside={
           <>
             <ToolButton
+              keepsSelection
               label={t('lyrics.previousVerse')}
               disabled={verse === 0}
               onClick={() => toVerse(verse - 1)}
@@ -130,16 +131,23 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
               <ChevronUp aria-hidden />
             </ToolButton>
             <ToolButton
+              keepsSelection
               label={t('lyrics.nextVerse')}
               disabled={verse >= count}
               onClick={() => toVerse(verse + 1)}
             >
               <ChevronDown aria-hidden />
             </ToolButton>
-            <ToolButton label={t('lyrics.translation')} pressed={translated} onClick={translate}>
+            <ToolButton
+              keepsSelection
+              label={t('lyrics.translation')}
+              pressed={translated}
+              onClick={translate}
+            >
               <Languages aria-hidden />
             </ToolButton>
             <ToolButton
+              keepsSelection
               label={t('lyrics.wholeVerse', { n: verse + 1 })}
               onClick={() => {
                 save()

@@ -87,7 +87,7 @@ Reference these guidelines when:
 - loading states should use aria-busy or status text
 - toasts must not be the only way to convey critical information
 
-> **In this repo:** a toast is `say` (`packages/ui/src/say.ts`, 6 s, paused under the pointer).
+> **In this repo:** a toast is `say` (`packages/ui/src/say.ts`, 6 s, or 10 s with an action, paused under the pointer).
 
 - expandable controls must use aria-expanded and aria-controls
 

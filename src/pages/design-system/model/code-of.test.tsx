@@ -1,7 +1,7 @@
-import { MiniKeys } from '@piano/ui/music'
+import { KeyDiagram } from '@piano/ui/music'
 import { Play } from 'lucide-react'
 import { describe, expect, it } from 'vitest'
-import { FilterChips, MakeSheet, PickerList, RoundButton, say, Stepper } from '@piano/ui'
+import { ActiveFilterChips, AdaptiveDialog, PickerList, IconButton, say, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { midi } from '@piano/music'
 import { codeOf, written } from './code-of'
@@ -46,14 +46,14 @@ describe('the code shown under a component', () => {
 })
 
 it('imports what it uses, once', () => {
-  expect(codeOf(<Button>Play</Button>, <RoundButton label="Play" icon={Play} />)).toBe(
+  expect(codeOf(<Button>Play</Button>, <IconButton label="Play" icon={Play} />)).toBe(
     [
       "import { Play } from 'lucide-react'",
-      "import { RoundButton } from '@piano/ui'",
+      "import { IconButton } from '@piano/ui'",
       BUTTON,
       '',
       '<Button>Play</Button>',
-      '<RoundButton label="Play" icon={Play} />',
+      '<IconButton label="Play" icon={Play} />',
     ].join('\n'),
   )
 })
@@ -75,14 +75,14 @@ it('opens a sheet from the button beside it', () => {
   const code = codeOf(
     <>
       <Button onClick={nothing}>Open</Button>
-      <MakeSheet open={false} onOpenChange={nothing} title="Notes">
+      <AdaptiveDialog open={false} onOpenChange={nothing} title="Notes">
         <p>Notes</p>
-      </MakeSheet>
+      </AdaptiveDialog>
     </>,
   )
   expect(code).toContain('const [open, setOpen] = useState(false)')
   expect(code).toContain('<Button onClick={() => setOpen(true)}>Open</Button>')
-  expect(code).toContain('<MakeSheet open={open} onOpenChange={setOpen} title="Notes">')
+  expect(code).toContain('<AdaptiveDialog open={open} onOpenChange={setOpen} title="Notes">')
 })
 
 it('writes each item of a list on its own line and finds the chosen one', () => {
@@ -104,13 +104,13 @@ it('writes each item of a list on its own line and finds the chosen one', () => 
 })
 
 it('writes a function inside a list as one that does nothing', () => {
-  expect(codeOf(<FilterChips chips={[{ id: 'easy', name: 'Easy', off: nothing }]} />)).toContain(
-    "<FilterChips chips={[{ id: 'easy', name: 'Easy', off: () => {} }]} />",
-  )
+  expect(
+    codeOf(<ActiveFilterChips chips={[{ id: 'easy', name: 'Easy', off: nothing }]} />),
+  ).toContain("<ActiveFilterChips chips={[{ id: 'easy', name: 'Easy', off: () => {} }]} />")
 })
 
 it('writes note numbers the way the app does', () => {
-  const code = codeOf(<MiniKeys keys={[60, 64].map(midi)} />)
+  const code = codeOf(<KeyDiagram keys={[60, 64].map(midi)} />)
   expect(code).toContain("import { midi } from '@piano/music'")
-  expect(code).toContain('<MiniKeys keys={[60, 64].map(midi)} />')
+  expect(code).toContain('<KeyDiagram keys={[60, 64].map(midi)} />')
 })

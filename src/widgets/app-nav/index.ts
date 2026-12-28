@@ -1,2 +1,2 @@
 export { AppNav } from './ui/AppNav'
-export { PlaceActions } from './ui/PlaceActions'
+export { PhoneSearchButton } from './ui/PhoneSearchButton'

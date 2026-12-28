@@ -63,7 +63,7 @@
     "other": "Other scales"
   },
   "scaleOn": "{{root}} {{scale}}",
-  "tempoField": {
+  "tempoForm": {
     "beat": "Beat",
     "bpm": "BPM",
     "unit": "BPM",
@@ -338,7 +338,7 @@
   },
   "rowChords": "Chords",
   "chordDiagram": "{{symbol}}: {{notes}}",
-  "chordSummary": "Chords",
+  "songChordList": "Chords",
   "chordSheet": {
     "title": "{{symbol}} chord",
     "learn": "Hold it on the keys",

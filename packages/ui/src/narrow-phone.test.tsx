@@ -4,32 +4,34 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { Moon } from 'lucide-react'
+import { Eye, Menu, Moon, Piano, Volume2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { Choice } from '@piano/ui'
-import { Fab } from '@piano/ui'
 import {
-  FloatingPiece,
-  FloatingPieces,
-  FloatingPlayPiece,
-  FloatingPlaySplit,
-} from './FloatingPieces'
-import { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './music/PhoneBand'
-import { Row } from '@piano/ui'
-import { ActionMenu } from '@piano/ui'
-import { PhoneMenuRow } from './PhoneMenuPanel'
-import { Picker } from '@piano/ui'
+  Choice,
+  ActionBar,
+  ActionBarButton,
+  ActionBarHost,
+  ActionBarPlay,
+  Row,
+  ActionMenu,
+  Picker,
+  Sheet,
+  SheetContent,
+  Stepper,
+  ButtonLink,
+} from '@piano/ui'
+import { Button } from '@piano/ui/primitives/button'
+import { PlayerBar } from './music/PlayerBar'
+import { PlayerBarButton } from './music/PlayerBarButton'
+import { PlayerTransport } from './music/PlayerTransport'
 import { Switch } from '@piano/ui/primitives/switch'
-import { FieldRow } from './music/pickers/tempo-field'
-import { Sheet, SheetContent } from '@piano/ui'
-import { Stepper } from '@piano/ui'
-import { TempoSteps } from './music/TempoSteps'
-import { WideLink } from '@piano/ui'
+import { FieldRow } from './music/pickers/TempoForm'
+import { TempoStepper } from './music/TempoStepper'
 
 await allLocalesReady()
 
@@ -74,58 +76,44 @@ function outside(width: number): string[] {
 it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', async (width) => {
   await show(
     width,
-    <PhoneBand label="Song">
-      <PhoneBandButton label="View">V</PhoneBandButton>
-      <PhoneTransport
-        playing={false}
-        playLabel="Play"
-        onStart={nothing}
-        onPlay={nothing}
-        loop={false}
-        loopLabel="Loop"
-        onLoop={nothing}
-        optionsOpen={false}
-        onOptions={nothing}
+    <PlayerBar label="Song" form="phone">
+      <PlayerBarButton label="View" icon={Eye} />
+      <PlayerTransport
+        playback={{
+          playing: false,
+          playLabel: 'Play',
+          loop: false,
+          loopLabel: 'Loop',
+          onStart: nothing,
+          onPlay: nothing,
+          onLoop: nothing,
+        }}
+        options={<PlayerBarButton label="Options" icon={Volume2} />}
       />
-      <PhoneBandButton label="Keys" end>
-        K
-      </PhoneBandButton>
-      <PhoneMenuButton open={false} />
-    </PhoneBand>,
+      <PlayerBarButton label="Keys" icon={Piano} end />
+      <PlayerBarButton label="Menu" icon={Menu} />
+    </PlayerBar>,
   )
   expect(outside(width)).toEqual([])
 })
 
-it.each(WIDTHS)('keeps the play dock on a screen %i px wide', async (width) => {
+it.each(WIDTHS)('keeps the action bar on a screen %i px wide', async (width) => {
   await show(
     width,
-    <div className="px-gutter">
-      <FloatingPieces label="Playback">
-        <FloatingPiece label="Tempo" caption="Уд/мин">
-          72
-        </FloatingPiece>
-        <FloatingPlaySplit
+    <ActionBarHost>
+      <ActionBar label="Playback">
+        <ActionBarButton label="Tempo" caption="Уд/мин" picture={72} />
+        <ActionBarPlay
           label="Играть гамму"
           playing={false}
           onPlay={nothing}
-          menuLabel="How"
-          menu={(trigger) => trigger}
+          menu={{ label: 'How', actions: [{ key: 'up', label: 'Вверх', onSelect: nothing }] }}
         />
-        <FloatingPiece label="Hands" caption="Руки">
-          H
-        </FloatingPiece>
-      </FloatingPieces>
-      <FloatingPieces label="Jam" compact>
-        <FloatingPiece label="Options" caption="Параметры">
-          O
-        </FloatingPiece>
-        <FloatingPlayPiece label="Играть" playing={false} onClick={nothing} />
-        <FloatingPiece label="Speed" caption="Темп">
-          72 уд/мин
-        </FloatingPiece>
-      </FloatingPieces>
-    </div>,
+        <ActionBarButton label="Hands" caption="Руки" icon={Piano} />
+      </ActionBar>
+    </ActionBarHost>,
   )
+  await expect.element(page.getByRole('toolbar')).toBeVisible()
   expect(outside(width)).toEqual([])
 })
 
@@ -133,7 +121,7 @@ it.each(WIDTHS)('keeps the tempo steps on a screen %i px wide', async (width) =>
   await show(
     width,
     <div className="px-gutter">
-      <TempoSteps bpm={120} onStep={nothing} />
+      <TempoStepper bpm={120} onStep={nothing} />
     </div>,
   )
   expect(outside(width)).toEqual([])
@@ -230,10 +218,10 @@ it('moves a switch’s knob to its end when letters are twice as big', async () 
     .toBeLessThan(3)
 })
 
-it('writes a phone menu row out in full when letters are twice as big', async () => {
+it('writes a menu row with a value out in full when letters are twice as big', async () => {
   await show(
     LETTERS_TWICE_AS_BIG,
-    <PhoneMenuRow icon={Moon} label="Транспонировать" value="до мажор" onClick={nothing} />,
+    <Row opens icon={Moon} title="Транспонировать" value="до мажор" onClick={nothing} />,
   )
   expect(cut('Транспонировать')).toBe(false)
   expect(cut('до мажор')).toBe(false)
@@ -246,7 +234,7 @@ it('writes a menu action out in full when letters are twice as big', async () =>
     LETTERS_TWICE_AS_BIG,
     <ActionMenu
       label="More"
-      trigger="More"
+      button={<Button variant="outline">More</Button>}
       actions={[
         { key: 'add', label: 'Добавить в избранное', icon: Moon, onSelect: nothing },
         { key: 'edit', label: 'Редактировать ноты', icon: Moon, onSelect: nothing },
@@ -302,11 +290,16 @@ it('keeps five long choices apart when letters are twice as big', async () => {
   }
 })
 
-it('keeps a long floating button on the screen when letters are twice as big', async () => {
+it('keeps a long action on the screen when letters are twice as big', async () => {
   await show(
     LETTERS_TWICE_AS_BIG,
-    <Fab extended label="Review the missed ones" icon={Moon} onClick={nothing} />,
+    <ActionBarHost>
+      <ActionBar label="Review">
+        <ActionBarButton emphasis="main" label="Review the missed ones" icon={Moon} />
+      </ActionBar>
+    </ActionBarHost>,
   )
+  await expect.element(page.getByRole('toolbar')).toBeVisible()
   expect(outside(LETTERS_TWICE_AS_BIG)).toEqual([])
 })
 
@@ -344,7 +337,9 @@ it('wraps a long title inside its button', async () => {
   await page.viewport(320, HEIGHT)
   await render(
     <div className="px-gutter">
-      <WideLink label="Начать: Как ориентироваться на клавиатуре" render={<a href="/" />} />
+      <ButtonLink size="wide" render={<a href="/" />}>
+        Начать: Как ориентироваться на клавиатуре
+      </ButtonLink>
     </div>,
   )
   const link = page.getByRole('link').element()

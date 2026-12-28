@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { useLongPress } from '@/shared/lib'
-import { menuOf, MoreMenu, OpensMark, Row, swipeOf, type RowAction } from '@piano/ui'
+import { menuOf, OpensPageChevron, Row, swipeOf, type RowAction, ActionMenu } from '@piano/ui'
 import { usePlaylistFace } from './use-playlist-face'
 import type { PlaylistHolds } from './use-holds-line'
 
@@ -29,12 +29,12 @@ export function PlaylistRow({
         as="link"
         {...face}
         opens={false}
-        trailing={<OpensMark className="pointer-fine:hidden" />}
+        trailing={<OpensPageChevron className="pointer-fine:hidden" />}
         render={<Link to="/songs/playlists/$playlistId" params={{ playlistId: playlist.id }} />}
         press={press}
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
-          <MoreMenu
+          <ActionMenu
             on="row"
             label={t('library.moreOf', { name: face.title })}
             actions={menuOf(actions)}

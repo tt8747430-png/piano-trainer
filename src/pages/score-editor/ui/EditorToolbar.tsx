@@ -3,7 +3,7 @@ import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/playback'
-import { cn, ZOOM_STOPS } from '@piano/ui/lib'
+import { ZOOM_STOPS } from '@piano/ui/lib'
 import { useFullScreen } from '@/shared/lib'
 import {
   keysSaid,
@@ -12,7 +12,7 @@ import {
   useShortcuts,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
-import { KeysIcon, ToolKey, Toolbar, ToolSeparator } from '@piano/ui'
+import { KeysIcon, ToolButton, Toolbar, ToolSeparator } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { NoteInputKeys } from '@/widgets/score-panels'
-import { ACTION_BUTTON, EditActions } from '@/features/edit-score'
+import { EditActions } from '@/features/edit-score'
 
 export function EditorToolbar({
   zoom,
@@ -61,17 +61,16 @@ export function EditorToolbar({
     key?: readonly string[],
     disabled?: { when: boolean; reason: string },
   ) => (
-    <ToolKey
+    <ToolButton
       label={label}
       tip={key ? tipWithKeys(label, key, mac) : label}
       tipSide="bottom"
       disabled={disabled?.when}
       reason={disabled?.reason}
       onClick={onClick}
-      className={cn(ACTION_BUTTON, 'text-foreground')}
     >
       {icon}
-    </ToolKey>
+    </ToolButton>
   )
   return (
     <Toolbar
@@ -88,27 +87,25 @@ export function EditorToolbar({
         </>
       ) : null}
       {full ? (
-        <ToolKey
+        <ToolButton
           label={full.on ? t('exitFullScreen') : t('fullScreen')}
           tip={tipWithKeys(full.on ? t('exitFullScreen') : t('fullScreen'), [shift, mod, 'F'], mac)}
           tipSide="bottom"
           onClick={full.toggle}
-          className={cn(ACTION_BUTTON, 'text-foreground')}
         >
           {full.on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
-        </ToolKey>
+        </ToolButton>
       ) : null}
       <ToolSeparator />
-      <ToolKey
+      <ToolButton
         label={t('common:pianoKeys')}
         tip={t('common:pianoKeys')}
         tipSide="bottom"
         pressed={!folded}
         onClick={() => fold(!folded)}
-        className={cn(ACTION_BUTTON, 'text-foreground')}
       >
         <KeysIcon aria-hidden />
-      </ToolKey>
+      </ToolButton>
       <ToolSeparator />
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
       {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
@@ -127,17 +124,16 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
     key: readonly string[],
     disabled: { when: boolean; reason: string },
   ) => (
-    <ToolKey
+    <ToolButton
       label={label}
       tip={tipWithKeys(label, key, mac)}
       tipSide="top"
       disabled={disabled.when}
       reason={disabled.reason}
       onClick={onClick}
-      className={cn(ACTION_BUTTON, 'text-foreground')}
     >
       {icon}
-    </ToolKey>
+    </ToolButton>
   )
   return (
     <>

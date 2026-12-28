@@ -1,7 +1,8 @@
-import { type PublishStanding } from '@piano/ui'
 import { useEffect, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
+
+export type PublishStanding = 'unpublished' | 'published' | 'changed'
 
 export function useStanding(
   kind: ContentKind,

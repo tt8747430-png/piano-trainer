@@ -6,7 +6,7 @@ import { usePiecesStoreApi } from '@/entities/piece'
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { ButtonLink, Problem, Said, say, Choice, Sheet, SheetContent } from '@piano/ui'
+import { ButtonLink, Problem, say, Choice, Sheet, SheetContent, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
@@ -23,7 +23,7 @@ export function ShareChordSheet({
   sheet: SharedTrack
 }) {
   return (
-    <Sheet at={{ width: 'w-115' }} open={open} onOpenChange={onOpenChange}>
+    <Sheet laptop="popover" width="w-115" open={open} onOpenChange={onOpenChange}>
       {open ? <ShareForm sheet={sheet} onDone={() => onOpenChange(false)} /> : null}
     </Sheet>
   )
@@ -67,13 +67,12 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
   return (
     <SheetContent title={t('chordPlayer.online.share')}>
       {guest ? (
-        <Said
+        <StatusMessage
           icon={UserRound}
           title={t('chordPlayer.online.guestTitle')}
           description={t('chordPlayer.online.guestLine')}
-          primary
           action={
-            <ButtonLink render={<Link to="/account/sign-in" />}>
+            <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
               {t('chordPlayer.online.signIn')}
             </ButtonLink>
           }

@@ -1,9 +1,10 @@
-import { SHEET_PICKER, SheetAct, SheetCard, SheetRow, SheetSection } from '@piano/ui'
-import { LeadSymbol, NotePicker } from '@piano/ui/music'
+import { Button } from '@piano/ui/primitives/button'
+import { Picker, Sheet, SheetContent, Stepper, TextField, Group, Row, IconButton } from '@piano/ui'
+import { ChordSymbol, NotePicker } from '@piano/ui/music'
 import { Copy, Play, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useNoteSpelling } from '@piano/ui/lib'
+import { useNoteSpelling } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
 import { LayerFloor } from '@piano/ui/lib'
 import {
@@ -23,7 +24,6 @@ import {
   type ChordQuality,
   type Key,
 } from '@piano/music'
-import { Picker, Sheet, SheetContent, Stepper, TypedField } from '@piano/ui'
 import { likeliestChords } from '../model/key-chords'
 
 const BASS_ROLES = ['root', '3rd', '5th', '7th'] as const
@@ -78,7 +78,7 @@ export function ChordDialog({
   const { t } = useTranslation('practice')
   const spell = useNoteSpelling()
   const [typed, setTyped] = useState<string | null>(started ?? null)
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLElement | null>(null)
   const readTyped = (text: string) => {
     const entry = readChordEntry(rootsInCapitals(text), chord)
     return entry === NO_CHORD_ENTRY ? null : entry
@@ -102,20 +102,25 @@ export function ChordDialog({
   }
   return (
     <LayerFloor value={floor ?? 0}>
-      <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
+      <Sheet laptop="popover" width="w-115" height={420} open={open} onOpenChange={onOpenChange}>
         <SheetContent
           title={printedChord(chord)}
-          heading={<LeadSymbol text={printedChord(chord)} />}
+          heading={<ChordSymbol symbol={printedChord(chord)} />}
           {...(aside === undefined ? {} : { aside })}
           {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
         >
           <div className="flex flex-col gap-4 lg:gap-3">
             {typed !== null ? (
-              <TypedField
-                ref={field}
+              <TextField
+                holds="symbols"
+                ref={(node) => {
+                  field.current = node
+                }}
                 label={t('chordPlayer.chord.symbol')}
                 value={typed}
-                error={read ? null : t('chordPlayer.unread', { text: typed })}
+                error={
+                  read || typed.trim() === '' ? undefined : t('chordPlayer.unread', { text: typed })
+                }
                 onChange={(text) => {
                   setTyped(text)
                   const chosen = readTyped(text)
@@ -129,88 +134,102 @@ export function ChordDialog({
               />
             ) : null}
             <div className="flex flex-col gap-2">
-              <SheetCard>
-                <SheetRow label={t('chordPlayer.chord.name')}>
-                  <NotePicker
-                    chord
-                    label={t('chordPlayer.chord.root')}
-                    bare
-                    className={cn(SHEET_PICKER, 'min-w-18')}
-                    value={chord.root}
-                    onChange={(root) => take({ root, quality: chord.quality })}
-                  />
-                  <Picker
-                    label={t('chordPlayer.chord.quality')}
-                    look="bare"
-                    className={cn(SHEET_PICKER, 'min-w-30')}
-                    value={qualitySuffix(chord.quality)}
-                    options={kinds.map((quality) => ({
-                      value: qualitySuffix(quality),
-                      label:
-                        quality === 'maj'
-                          ? t('chordPlayer.chord.major')
-                          : quality === 'min'
-                            ? t('chordPlayer.chord.minor')
-                            : quality === 'dim'
-                              ? t('chordPlayer.chord.diminished')
-                              : printedSymbol(qualitySuffix(quality)),
-                    }))}
-                    onChange={(suffix) => {
-                      const quality = kinds.find((each) => qualitySuffix(each) === suffix)
-                      if (quality) take({ root: chord.root, quality })
-                    }}
-                  />
-                </SheetRow>
-                <SheetRow label={t('chordPlayer.chord.bass')}>
-                  <Picker
-                    label={t('chordPlayer.chord.bass')}
-                    look="bare"
-                    className={cn(SHEET_PICKER, 'min-w-34')}
-                    value={bassRole}
-                    options={BASS_ROLES.flatMap((role) => {
-                      const tone = tones.find((each) => each.role === role)
-                      if (!tone && role !== 'root') return []
-                      return [
-                        {
-                          value: role,
+              <Group>
+                <Row
+                  as="static"
+                  title={t('chordPlayer.chord.name')}
+                  control={
+                    <>
+                      <NotePicker
+                        naming="chord"
+                        label={t('chordPlayer.chord.root')}
+                        look="bare"
+                        className="min-w-18"
+                        value={chord.root}
+                        onChange={(root) => take({ root, quality: chord.quality })}
+                      />
+                      <Picker
+                        label={t('chordPlayer.chord.quality')}
+                        look="bare"
+                        className="min-w-30"
+                        value={qualitySuffix(chord.quality)}
+                        options={kinds.map((quality) => ({
+                          value: qualitySuffix(quality),
                           label:
-                            role === 'root' || !tone
-                              ? t('chordPlayer.chord.bassRoot', { note: spell(chord.root) })
-                              : spell(tone.note),
-                        },
-                      ]
-                    })}
-                    onChange={(role) => {
-                      const tone = tones.find((each) => each.role === role)
-                      const { bass: _bass, ...plain } = chord
-                      take(
-                        role === 'root' || !tone
-                          ? plain
-                          : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
-                      )
-                    }}
-                  />
-                </SheetRow>
-                <SheetRow label={t('chordPlayer.chord.length')}>
-                  <Stepper
-                    label={t('chordPlayer.chord.length')}
-                    value={beats}
-                    min={CHORD_BEATS.min}
-                    max={CHORD_BEATS.max}
-                    format={(count) => t('chordPlayer.chord.beats', { count })}
-                    decrease={t('chordPlayer.chord.shorter')}
-                    increase={t('chordPlayer.chord.longer')}
-                    onChange={onBeats}
-                  />
-                </SheetRow>
-              </SheetCard>
+                            quality === 'maj'
+                              ? t('chordPlayer.chord.major')
+                              : quality === 'min'
+                                ? t('chordPlayer.chord.minor')
+                                : quality === 'dim'
+                                  ? t('chordPlayer.chord.diminished')
+                                  : printedSymbol(qualitySuffix(quality)),
+                        }))}
+                        onChange={(suffix) => {
+                          const quality = kinds.find((each) => qualitySuffix(each) === suffix)
+                          if (quality) take({ root: chord.root, quality })
+                        }}
+                      />
+                    </>
+                  }
+                />
+                <Row
+                  as="static"
+                  title={t('chordPlayer.chord.bass')}
+                  control={
+                    <Picker
+                      label={t('chordPlayer.chord.bass')}
+                      look="bare"
+                      className="min-w-34"
+                      value={bassRole}
+                      options={BASS_ROLES.flatMap((role) => {
+                        const tone = tones.find((each) => each.role === role)
+                        if (!tone && role !== 'root') return []
+                        return [
+                          {
+                            value: role,
+                            label:
+                              role === 'root' || !tone
+                                ? t('chordPlayer.chord.bassRoot', { note: spell(chord.root) })
+                                : spell(tone.note),
+                          },
+                        ]
+                      })}
+                      onChange={(role) => {
+                        const tone = tones.find((each) => each.role === role)
+                        const { bass: _bass, ...plain } = chord
+                        take(
+                          role === 'root' || !tone
+                            ? plain
+                            : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
+                        )
+                      }}
+                    />
+                  }
+                />
+                <Row
+                  as="static"
+                  title={t('chordPlayer.chord.length')}
+                  control={
+                    <Stepper
+                      label={t('chordPlayer.chord.length')}
+                      value={beats}
+                      min={CHORD_BEATS.min}
+                      max={CHORD_BEATS.max}
+                      format={(count) => t('chordPlayer.chord.beats', { count })}
+                      decrease={t('chordPlayer.chord.shorter')}
+                      increase={t('chordPlayer.chord.longer')}
+                      onChange={onBeats}
+                    />
+                  }
+                />
+              </Group>
               {wrong === null ? null : (
                 <p role="alert" className="px-4 text-sm text-destructive">
                   {wrong}
                 </p>
               )}
             </div>
-            <SheetSection title={t('chordPlayer.chord.suggested')}>
+            <Group surface="bare" tag="h3" title={t('chordPlayer.chord.suggested')}>
               <ul className="grid grid-cols-4 gap-2">
                 {suggested.map((each) => (
                   <li key={chordSymbol(each)} className="flex min-w-0">
@@ -219,31 +238,27 @@ export function ChordDialog({
                       onClick={() => take(each)}
                       className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium line-out transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
                     >
-                      <LeadSymbol text={printedChord(each)} />
+                      <ChordSymbol symbol={printedChord(each)} />
                     </button>
                   </li>
                 ))}
               </ul>
-            </SheetSection>
+            </Group>
             <div className="flex gap-2">
-              <button
-                type="button"
+              <IconButton
+                variant="destructive"
+                label={t('chordPlayer.chord.remove')}
+                icon={Trash2}
                 onClick={onRemove}
-                aria-label={t('chordPlayer.chord.remove')}
-                title={t('chordPlayer.chord.remove')}
-                className="grid size-11 shrink-0 place-items-center rounded-control bg-destructive/12 text-destructive transition-colors duration-quick hover:duration-0 ease-out hover:bg-destructive/20"
-              >
-                <Trash2 aria-hidden className="size-5" />
-              </button>
-              <SheetAct icon={<Copy aria-hidden className="size-5" />} onClick={onDuplicate}>
-                {t('chordPlayer.chord.duplicate')}
-              </SheetAct>
-              <SheetAct
-                icon={<Play aria-hidden className="size-5 fill-current" />}
-                onClick={onPlayFrom}
-              >
-                {t('chordPlayer.chord.playFrom')}
-              </SheetAct>
+              />
+              <Button variant="quiet" className="min-w-0 flex-auto px-3" onClick={onDuplicate}>
+                <Copy aria-hidden className="size-5" />
+                <span className="truncate">{t('chordPlayer.chord.duplicate')}</span>
+              </Button>
+              <Button variant="quiet" className="min-w-0 flex-auto px-3" onClick={onPlayFrom}>
+                <Play aria-hidden className="size-5 fill-current" />
+                <span className="truncate">{t('chordPlayer.chord.playFrom')}</span>
+              </Button>
             </div>
           </div>
         </SheetContent>

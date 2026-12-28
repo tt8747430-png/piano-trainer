@@ -17,7 +17,7 @@ export function ExercisesPage() {
     <div className="flex flex-col gap-4 pb-4">
       <PracticeLibrary
         header={{
-          large: true,
+          titleStyle: 'large',
           title,
           back: <BackButton />,
           edit,

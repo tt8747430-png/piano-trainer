@@ -17,8 +17,8 @@ const AboutView = lazy(() =>
   import('@/widgets/document').then((module) => ({ default: module.AboutView })),
 )
 
-const AboutDocument = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.AboutDocument })),
+const AboutTextEditor = lazy(() =>
+  import('@/widgets/document').then((module) => ({ default: module.AboutTextEditor })),
 )
 
 const aboutView = (about: About, label: string) => (
@@ -30,7 +30,7 @@ const aboutView = (about: About, label: string) => (
 function AboutEditor(editing: AboutEditing) {
   return (
     <Suspense fallback={null}>
-      <AboutDocument {...editing} />
+      <AboutTextEditor {...editing} />
     </Suspense>
   )
 }
@@ -44,7 +44,7 @@ export function CoursesPage() {
   const bar = (actions: ReactNode) => (
     <ScreenHeader
       title={t('courses')}
-      large
+      titleStyle="large"
       back={<BackButton />}
       tools={<CoursesAbout aboutView={aboutView} />}
       edit={

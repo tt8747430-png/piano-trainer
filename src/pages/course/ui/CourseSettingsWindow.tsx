@@ -1,4 +1,4 @@
-import { LookFields } from '@piano/ui/music'
+import { CoverFields } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -11,7 +11,7 @@ import {
   useCourseEditing,
   type Course,
 } from '@/entities/course'
-import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
+import { DraftHistoryRows, useContentRemoval, useCourseDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
@@ -21,10 +21,10 @@ import {
   Row,
   say,
   sayUndo,
-  ThingHead,
+  ItemSummary,
   DeleteGroup,
-  ItemRows,
-  SettingsWindow,
+  ItemActionRows,
+  AdaptiveDialog,
 } from '@piano/ui'
 import { useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
@@ -73,9 +73,9 @@ export function CourseSettingsWindow({
     if (shared === 'failed') say(t('settings.shareFailed'))
   }
   return (
-    <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <AdaptiveDialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <ThingHead
+        <ItemSummary
           mark={<CourseMark look={course.look} />}
           name={title}
           line={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
@@ -84,7 +84,7 @@ export function CourseSettingsWindow({
         />
         {editing ? (
           <>
-            <ItemRows
+            <ItemActionRows
               title={title}
               group={t('settings.course')}
               rename={t('personal.renameCourse')}
@@ -102,10 +102,8 @@ export function CourseSettingsWindow({
               }}
             />
             <Group surface="bare" title={t('personal.cover')}>
-              <LookFields
-                pictures={false}
-                paintLabel={false}
-                covers
+              <CoverFields
+                parts="cover-colour"
                 look={course.look}
                 onChange={(look) => editing.setLook(course.id, look)}
               />
@@ -138,7 +136,7 @@ export function CourseSettingsWindow({
         />
         {deletion ? <DeleteGroup label={t('personal.deleteCourse')} {...deletion} /> : null}
       </div>
-    </SettingsWindow>
+    </AdaptiveDialog>
   )
 }
 
@@ -147,7 +145,7 @@ function CoursePublishing({ course, title }: { course: Course; title: string }) 
   const draft = useCourseDraft(course)
   const { published, standing } = useStanding('course', course.id, draft)
   return (
-    <DraftPublishing
+    <DraftHistoryRows
       draft={draft}
       title={title}
       status={published === null ? undefined : t(`publishPage.standing.${standing}`)}

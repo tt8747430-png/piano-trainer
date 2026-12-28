@@ -10,8 +10,7 @@ import {
 } from '@piano/music/arrangement'
 import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
-import { MakeSheet, BackButton } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { AdaptiveDialog } from '@piano/ui'
 import {
   sectionHead,
   songOfPastedChart,
@@ -210,22 +209,17 @@ export function PasteSheet({
     </label>
   )
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={open}
       onOpenChange={(next) => (next ? null : onClose())}
       title={t('import.paste.action')}
-      wide={wide}
-      back={<BackButton label={t('import.paste.back')} onClick={onBack} />}
-      footer={
-        <Button
-          size="lg"
-          className="w-full"
-          disabled={made === null}
-          onClick={() => (made ? onCreate(made) : null)}
-        >
-          {t('import.paste.create')}
-        </Button>
-      }
+      size={wide ? 'large' : 'small'}
+      back={{ label: t('import.paste.back'), onClick: onBack }}
+      submit={{
+        label: t('import.paste.create'),
+        disabled: made === null,
+        onSubmit: () => (made ? onCreate(made) : null),
+      }}
     >
       <div className={cn('flex flex-col gap-5', wide && 'pt-1')}>
         <label className="flex flex-col gap-2">
@@ -251,6 +245,6 @@ export function PasteSheet({
           </>
         )}
       </div>
-    </MakeSheet>
+    </AdaptiveDialog>
   )
 }

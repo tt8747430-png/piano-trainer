@@ -53,7 +53,7 @@ export function ListSheetRow({
     recommended.length === chosen.size && recommended.every((option) => chosen.has(option))
   return (
     <div>
-      <Sheet at={{}}>
+      <Sheet laptop="popover">
         <Row
           as="select"
           title={label}
@@ -140,7 +140,7 @@ export function ListSheetRow({
                               {option.label}
                             </span>
                             {option.example ? (
-                              <span className="shrink-0 font-display font-semibold text-muted-foreground">
+                              <span className="shrink-0 font-semibold text-muted-foreground">
                                 {option.example}
                               </span>
                             ) : null}

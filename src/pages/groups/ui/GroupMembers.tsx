@@ -1,4 +1,3 @@
-import { Ellipsis } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupMember, LearnerGroup } from '@/shared/api/groups'
@@ -52,7 +51,7 @@ export function GroupMembers({
               <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-control bg-tint-yellow font-display text-lg font-semibold text-tint-yellow-text"
+                  className="grid size-10 shrink-0 place-items-center rounded-control bg-tint-yellow text-lg font-semibold text-tint-yellow-text"
                 >
                   {(Array.from(name)[0] ?? '?').toLocaleUpperCase()}
                 </span>
@@ -72,15 +71,6 @@ export function GroupMembers({
                 {group.mine && !member.owner ? (
                   <ActionMenu
                     label={t('groups.moreFor', { name })}
-                    align="end"
-                    trigger={<Ellipsis aria-hidden />}
-                    render={
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t('groups.moreFor', { name })}
-                      />
-                    }
                     actions={[
                       {
                         key: 'remove',
@@ -89,6 +79,7 @@ export function GroupMembers({
                         onSelect: () => onAsk(member),
                       },
                     ]}
+                    on="row"
                   />
                 ) : null}
               </li>

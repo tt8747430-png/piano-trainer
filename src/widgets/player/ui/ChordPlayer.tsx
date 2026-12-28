@@ -1,15 +1,10 @@
 import {
   HiddenTitle,
-  Band,
-  BandButton,
-  BandClose,
-  BandOptions,
-  BandPill,
-  BandTransport,
   CountInBeat,
-  PhoneBand,
-  PhoneBandButton,
-  PhoneTransport,
+  PlayerBar,
+  PlayerBarButton,
+  PlayerTransport,
+  type TransportPlayback,
 } from '@piano/ui/music'
 import {
   closestCenter,
@@ -31,8 +26,9 @@ import {
   Plus,
   Search,
   Undo2,
+  Volume2,
 } from 'lucide-react'
-import { useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChordSheetSong } from '@/entities/book'
 import { usePieces, usePiecesStoreApi } from '@/entities/piece'
@@ -136,7 +132,6 @@ import {
   KeysIcon,
   type MenuAction,
   type MenuItem,
-  PanelPopover,
   Rail,
   RailButton,
   RailPanel,
@@ -145,6 +140,9 @@ import {
   sayUndo,
   sayWhile,
   useDragWords,
+  Sheet,
+  SheetContent,
+  SheetTrigger,
 } from '@piano/ui'
 import { PLAYER_KEYS } from '../model/player-keys'
 import { boxName } from '../model/box-name'
@@ -237,8 +235,6 @@ function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
 
 type Popped = 'options' | 'key' | 'tempo' | 'style' | 'midi'
 
-const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
-
 const RAIL: readonly {
   readonly panel: Exclude<ChordPanel, 'none'>
   readonly icon: typeof Music
@@ -250,8 +246,8 @@ const RAIL: readonly {
 ]
 
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
-const FOOT = { block: '--docked' }
-const OVER = { block: '--over-docked' }
+const FOOT = { block: '--screen-footer' }
+const OVER = { block: '--over-screen-footer' }
 const HEARD_MS = 750
 
 export function ChordPlayer({
@@ -601,6 +597,16 @@ export function ChordPlayer({
   const progressionMaking = useProgressionMaking()
   const styleName = localText(style.name, locale)
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
+  const transport: TransportPlayback = {
+    playing,
+    canPlay: hasChords,
+    playLabel,
+    loop: band.looped !== null,
+    loopLabel,
+    onStart: toStart,
+    onPlay: toggle,
+    onLoop: toggleLoop,
+  }
   const keyHead = t('chordPlayer.keyChords', { key: keyName(shown.key) })
   const state = hand.draft
     ? t('chordPlayer.draft.label')
@@ -858,8 +864,7 @@ export function ChordPlayer({
       device={band.device}
       size={size}
       wide={where === 'dock' || (where === 'phone' && arrangerFloats)}
-      flat={where === 'panel'}
-      noStart={where === 'header'}
+      place={where}
       onSize={(next) => {
         if (where === 'phone' || where === 'header') return setPhoneArranger(next)
         if (next === 'full') onPanel('arranger')
@@ -944,26 +949,25 @@ export function ChordPlayer({
             className={cn(
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
               laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
-              arrangerFloats && 'pb-[calc(var(--over-docked)+32px)]',
+              arrangerFloats && 'pb-[calc(var(--over-screen-footer)+32px)]',
             )}
           >
             {laptop ? null : (
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
                 <ActionMenu
                   label={t('chordPlayer.sheets.menu')}
-                  wide
-                  render={
+                  button={
                     <button
                       type="button"
                       aria-label={t('chordPlayer.sheets.open', { name, state })}
                       className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
-                    />
+                    >
+                      <span className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
+                        <NameRun name={name} chevron="ml-1 align-[1px]" />
+                      </span>
+                    </button>
                   }
-                  trigger={
-                    <span className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
-                      <NameRun name={name} chevron="ml-1 align-[1px]" />
-                    </span>
-                  }
+                  wide
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
                 <span
@@ -1103,8 +1107,6 @@ export function ChordPlayer({
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => setPopped(open ? which : null),
-    sideOffset: 20,
-    collisionAvoidance: UNDER_THE_BAND,
   })
   const keysLabel = t('common:pianoKeys')
 
@@ -1123,20 +1125,15 @@ export function ChordPlayer({
         }}
       />
       {laptop ? (
-        <Band label={t('pages.chordPlayer')}>
-          <BandClose />
+        <PlayerBar label={t('pages.chordPlayer')} form="laptop">
           <ActionMenu
             label={t('chordPlayer.sheets.menu')}
-            wide
-            render={
+            button={
               <button
                 type="button"
                 aria-label={t('chordPlayer.sheets.open', { name, state })}
                 className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
-              />
-            }
-            trigger={
-              <>
+              >
                 <span className="flex min-w-0 flex-col">
                   <span className="line-clamp-2 font-sans text-lg/5 font-semibold">
                     <NameRun name={name} chevron="ml-1 align-[-2px] text-inverse-muted" />
@@ -1145,149 +1142,145 @@ export function ChordPlayer({
                     {state}
                   </span>
                 </span>
-              </>
+              </button>
             }
+            wide
             actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
           />
-          <BandTransport
-            keys={{ play: { key: ' ' } }}
-            playing={playing}
-            playLabel={playLabel}
-            canPlay={hasChords}
-            onStart={toStart}
-            onPlay={toggle}
+          <PlayerTransport
+            playback={{ ...transport, keys: { play: { key: ' ' } } }}
             options={
-              <PanelPopover
-                title={t('common:playbackOptions')}
-                {...pop('options')}
-                trigger={<BandOptions open={popped === 'options'} />}
-                align="start"
-                className="w-80"
-              >
-                <div className="flex flex-col gap-6">
-                  <PlaybackBody hand={hand} />
-                  <AudioBody hand={hand} style={style} />
-                </div>
-              </PanelPopover>
+              <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
+                <SheetTrigger
+                  render={
+                    <PlayerBarButton
+                      icon={Volume2}
+                      label={t('common:playbackOptions')}
+                      on={popped === 'options'}
+                      aria-haspopup="dialog"
+                    />
+                  }
+                />
+                <SheetContent title={t('common:playbackOptions')}>
+                  <div className="flex flex-col gap-6">
+                    <PlaybackBody hand={hand} />
+                    <AudioBody hand={hand} style={style} />
+                  </div>
+                </SheetContent>
+              </Sheet>
             }
-            metronome={metronome}
-            metronomeLabel={t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`)}
-            onMetronome={toggleMetronome}
-            loop={band.looped !== null}
-            loopLabel={loopLabel}
-            onLoop={toggleLoop}
+            metronome={{
+              on: metronome,
+              label: t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`),
+              onToggle: toggleMetronome,
+            }}
           >
-            <PanelPopover
-              title={t('chordPlayer.playback.key')}
-              {...pop('key')}
-              trigger={
-                <BandPill
-                  label={t('chordPlayer.playback.key')}
-                  value={keyName(shown.key)}
-                  aria-expanded={popped === 'key'}
-                />
-              }
-              align="start"
-              className="w-80"
-            >
-              <KeyBody hand={hand} />
-            </PanelPopover>
-            <PanelPopover
-              title={t('chordPlayer.tempo')}
-              {...pop('tempo')}
-              trigger={
-                <BandPill
-                  label={t('chordPlayer.tempo')}
-                  value={t('chordPlayer.bpm', { count: tempo })}
-                  aria-expanded={popped === 'tempo'}
-                />
-              }
-              align="start"
-              className="w-80"
-            >
-              <TempoBody hand={hand} />
-            </PanelPopover>
-            <PanelPopover
-              title={t('chordPlayer.style')}
-              {...pop('style')}
-              trigger={
-                <BandPill
-                  label={t('chordPlayer.style')}
-                  value={styleName}
-                  aria-expanded={popped === 'style'}
-                />
-              }
-              align="start"
-              className="w-80"
-            >
-              <StyleRows
-                book={book}
-                value={style.id}
-                onChoose={(chosen) => {
-                  setPopped(null)
-                  chooseStyle(chosen)
-                }}
+            <Sheet laptop="popover" width="w-80" align="start" {...pop('key')}>
+              <SheetTrigger
+                render={
+                  <PlayerBarButton
+                    label={t('chordPlayer.playback.key')}
+                    value={keyName(shown.key)}
+                    aria-expanded={popped === 'key'}
+                  />
+                }
               />
-            </PanelPopover>
-            <PanelPopover
-              title={t('chordPlayer.settings.midi')}
-              {...pop('midi')}
-              trigger={
-                <BandButton
-                  label={t('common:midi.label')}
-                  open={popped === 'midi'}
-                  aria-haspopup="dialog"
-                >
-                  <Cable aria-hidden className="size-5" strokeWidth={2} />
-                </BandButton>
-              }
-              align="start"
-              className="w-90"
-            >
-              <MidiBody surface="band" />
-            </PanelPopover>
-          </BandTransport>
+              <SheetContent title={t('chordPlayer.playback.key')}>
+                <KeyBody hand={hand} />
+              </SheetContent>
+            </Sheet>
+            <Sheet laptop="popover" width="w-80" align="start" {...pop('tempo')}>
+              <SheetTrigger
+                render={
+                  <PlayerBarButton
+                    label={t('chordPlayer.tempo')}
+                    value={t('chordPlayer.bpm', { count: tempo })}
+                    aria-expanded={popped === 'tempo'}
+                  />
+                }
+              />
+              <SheetContent title={t('chordPlayer.tempo')}>
+                <TempoBody hand={hand} />
+              </SheetContent>
+            </Sheet>
+            <Sheet laptop="popover" width="w-80" align="start" {...pop('style')}>
+              <SheetTrigger
+                render={
+                  <PlayerBarButton
+                    label={t('chordPlayer.style')}
+                    value={styleName}
+                    aria-expanded={popped === 'style'}
+                  />
+                }
+              />
+              <SheetContent title={t('chordPlayer.style')}>
+                <StyleRows
+                  book={book}
+                  value={style.id}
+                  onChoose={(chosen) => {
+                    setPopped(null)
+                    chooseStyle(chosen)
+                  }}
+                />
+              </SheetContent>
+            </Sheet>
+            <Sheet laptop="popover" width="w-90" align="start" {...pop('midi')}>
+              <SheetTrigger
+                render={
+                  <PlayerBarButton
+                    icon={Cable}
+                    label={t('common:midi.label')}
+                    on={popped === 'midi'}
+                    aria-haspopup="dialog"
+                  />
+                }
+              />
+              <SheetContent title={t('chordPlayer.settings.midi')}>
+                <MidiBody surface="band" />
+              </SheetContent>
+            </Sheet>
+          </PlayerTransport>
           <span className="flex-1" />
-          <BandButton label={t('chordPlayer.undo')} disabled={!hand.canUndo} onClick={hand.undo}>
-            <Undo2 aria-hidden className="size-5" strokeWidth={2} />
-          </BandButton>
-          <BandButton
+          <PlayerBarButton
+            icon={Undo2}
+            label={t('chordPlayer.undo')}
+            disabled={!hand.canUndo}
+            onClick={hand.undo}
+          />
+          <PlayerBarButton
+            icon={KeysIcon}
             label={keysLabel}
-            open={keysShown}
+            on={keysShown}
             aria-pressed={keysShown}
             onClick={() => onKeys(!keysShown)}
-          >
-            <KeysIcon aria-hidden className="size-5" />
-          </BandButton>
-        </Band>
+          />
+        </PlayerBar>
       ) : (
-        <PhoneBand label={t('pages.chordPlayer')}>
-          <PhoneTransport
-            playing={playing}
-            playLabel={playLabel}
-            canPlay={hasChords}
-            onStart={toStart}
-            onPlay={toggle}
-            loop={band.looped !== null}
-            loopLabel={loopLabel}
-            onLoop={toggleLoop}
-            optionsOpen={page === 'repeats'}
-            onOptions={() => setPage('repeats')}
+        <PlayerBar label={t('pages.chordPlayer')} form="phone">
+          <PlayerTransport
+            playback={transport}
+            options={
+              <PlayerBarButton
+                icon={Volume2}
+                label={t('common:playbackOptions')}
+                on={page === 'repeats'}
+                aria-haspopup="dialog"
+                aria-expanded={page === 'repeats'}
+                onClick={() => setPage('repeats')}
+              />
+            }
           />
           {arrangerInHeader ? (
-            <div className="mx-2 min-w-0 flex-1 [&_[role=toolbar]]:h-12 [&_[role=toolbar]]:shadow-none">
-              {arrangerStrip(phoneArranger, 'header')}
-            </div>
+            <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
           ) : null}
-          <PhoneBandButton
+          <PlayerBarButton
+            icon={KeysIcon}
             label={keysLabel}
             on={keysShown}
             end
             aria-pressed={keysShown}
             onClick={() => onKeys(!keysShown)}
-          >
-            <KeysIcon aria-hidden className="size-6" />
-          </PhoneBandButton>
+          />
           <PhoneMenu
             page={page}
             onPage={setPage}
@@ -1345,7 +1338,7 @@ export function ChordPlayer({
               ),
             }}
           />
-        </PhoneBand>
+        </PlayerBar>
       )}
       {chart}
       {printed

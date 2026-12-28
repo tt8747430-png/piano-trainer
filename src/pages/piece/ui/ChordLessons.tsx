@@ -8,7 +8,7 @@ import { recordHold } from '@/features/progress'
 import type { Performance } from '@piano/music/arrangement'
 import { printedSymbol } from '@piano/music'
 import { Group, Row } from '@piano/ui'
-import { ChordSheet } from '@/widgets/score-view'
+import { ChordDetailsSheet } from '@/widgets/score-view'
 import type { ChordLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
 
@@ -69,7 +69,7 @@ export function ChordLessons({
         ))}
       </Group>
       {shown && chord ? (
-        <ChordSheet
+        <ChordDetailsSheet
           chord={chord}
           open={shown.open}
           onOpenChange={(open) => setShown({ ...shown, open })}

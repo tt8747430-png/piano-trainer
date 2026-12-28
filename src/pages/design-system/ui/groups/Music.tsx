@@ -1,8 +1,7 @@
 import {
   ChordButton,
-  ChordText,
+  ChordSymbol,
   KeyDiagram,
-  MiniKeys,
   PianoKeyboard,
   ChordDiagram,
   type DrawnChord,
@@ -36,16 +35,14 @@ export function Music() {
             <KeyDiagram keys={CHORD} range={RANGE} label={t('words.chord')} />
           </div>
         </Show>
+        <Show title={t('shows.inARow')}>
+          <KeyDiagram keys={CHORD} marks="filled" />
+          <KeyDiagram keys={CHORD} marks="filled" sounding />
+        </Show>
       </Specimen>
       <Specimen name="ChordDiagram">
         <Show>
           <ChordDiagram chord={C_CHORD} />
-        </Show>
-      </Specimen>
-      <Specimen name="MiniKeys">
-        <Show>
-          <MiniKeys keys={CHORD} />
-          <MiniKeys keys={CHORD} sounding />
         </Show>
       </Specimen>
       <Specimen name="ChordButton">
@@ -60,9 +57,21 @@ export function Music() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ChordText">
+      <Specimen name="ChordSymbol">
         <Show>
-          <ChordText symbol={t('words.chord')} />
+          <p className="text-3xl font-semibold">
+            <ChordSymbol symbol={t('words.chord')} />
+          </p>
+        </Show>
+        <Show title={t('shows.alteredChord')}>
+          <p className="text-3xl font-semibold">
+            <ChordSymbol symbol="F#7(#11)/A#" />
+          </p>
+        </Show>
+        <Show title={t('shows.romanNumeral')}>
+          <p className="text-3xl font-semibold">
+            <ChordSymbol symbol="vii°7/V" />
+          </p>
         </Show>
       </Specimen>
     </>

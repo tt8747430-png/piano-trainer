@@ -31,7 +31,7 @@ import { useElementSize } from '../lib/use-element-size'
 import { useLatestCallback } from '../lib/use-latest-callback'
 import { useShortcuts } from '../lib/shortcuts/use-shortcuts'
 import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
-import { SheetPill } from './SheetPill'
+import { ScoreCornerTools } from './ScoreCornerTools'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 import { CHOOSE_AT_HOOK } from '../dom-hooks'
@@ -456,7 +456,7 @@ export function PageCanvas({
           </ShiftContext>
         </RevealContext>
       </div>
-      {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
+      {tools ? <ScoreCornerTools covered={covered}>{tools}</ScoreCornerTools> : null}
     </div>
   )
 }

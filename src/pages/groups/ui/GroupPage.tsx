@@ -7,11 +7,11 @@ import { useGroups } from '@/shared/lib/groups'
 import {
   ConfirmDialog,
   Group,
-  MoreMenu,
-  NameField,
   Problem,
   BackButton,
   ScreenHeader,
+  TextField,
+  ActionMenu,
 } from '@piano/ui'
 import { GroupMembers, type MemberAsk } from './GroupMembers'
 import { GroupsState } from './GroupsState'
@@ -90,11 +90,11 @@ function GroupView({
     <div className="flex flex-col gap-6 pb-8">
       <ScreenHeader
         title={group.name}
-        large
+        titleStyle="large"
         back={<BackButton />}
         more={
           editing === null ? (
-            <MoreMenu
+            <ActionMenu
               actions={[
                 group.mine
                   ? {
@@ -134,12 +134,12 @@ function GroupView({
               }}
               className="card p-4"
             >
-              <NameField
+              <TextField
+                holds="name"
                 label={t('groups.rename')}
                 value={editing}
                 maxLength={GROUP_NAME_MAX}
-                enterKeyHint="done"
-                onChange={(event) => setEditing(event.target.value)}
+                onChange={setEditing}
               />
             </form>
           ) : null}

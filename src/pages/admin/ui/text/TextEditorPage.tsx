@@ -18,9 +18,17 @@ import {
   sourceProblems,
   type SourceProblem,
 } from '@/shared/lib/content-source'
-import { Choice, ConfirmDialog, MoreMenu, Said, say, BackButton, ScreenHeader } from '@piano/ui'
+import {
+  Choice,
+  ConfirmDialog,
+  say,
+  BackButton,
+  ScreenHeader,
+  StatusMessage,
+  ActionMenu,
+} from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { LoaderCircle } from 'lucide-react'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'
 import { TextPreview } from './TextPreview'
@@ -208,22 +216,21 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       <div className="flex flex-col gap-4">
         <ScreenHeader title={t('sections.texts')} back={back} />
         {failed === null ? (
-          <Said icon={LoaderCircle} busy title={t('loading')} />
+          <StatusMessage kind="loading" title={t('loading')} />
         ) : failed.code === SOURCE_TABLES_MISSING ? (
           <NotSetUp onAgain={editor.retry} />
         ) : failed.code === 'unreadable' ? (
-          <Said
-            icon={CircleAlert}
+          <StatusMessage
+            kind="failed"
             title={t('texts.unreadableTitle')}
             description={t('texts.unreadableLine')}
           />
         ) : (
-          <Said
-            icon={CircleAlert}
+          <StatusMessage
+            kind={failed.reason === 'offline' ? 'offline' : 'failed'}
             title={failed.reason === 'offline' ? t('offlineTitle') : t('failedTitle')}
             description={failed.reason === 'offline' ? t('offlineLine') : t('failedLine')}
-            primary
-            action={<Button onClick={editor.retry}>{t('again')}</Button>}
+            onRetry={editor.retry}
           />
         )}
       </div>
@@ -299,7 +306,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       <ScreenHeader
         title={title}
         back={back}
-        titleOnPage="phone"
+        titleStyle="on-page-phone"
         tools={
           <>
             {wide ? <div className="w-60">{languages}</div> : null}
@@ -307,7 +314,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
               <Save aria-hidden />
               {t('texts.save')}
             </Button>
-            <MoreMenu
+            <ActionMenu
               label={t('texts.more')}
               actions={[
                 { key: 'export', label: t('texts.exportPo'), icon: FileDown, onSelect: exportPo },

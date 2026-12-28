@@ -33,19 +33,11 @@ export function ProfilePage() {
     <div className="flex flex-col gap-2 lg:gap-4">
       <ScreenHeader
         title={account ? name || account.email : t('profile.title')}
-        large
+        titleStyle="large"
         tools={
           <div className="flex items-center gap-2">
             <span className="relative">
-              <ButtonLink
-                variant="bar"
-                size="icon"
-                aria-label={bell}
-                title={bell}
-                render={<Link to="/profile/notifications" />}
-              >
-                <Bell aria-hidden />
-              </ButtonLink>
+              <ButtonLink icon={Bell} label={bell} render={<Link to="/profile/notifications" />} />
               {unread > 0 ? (
                 <span
                   aria-hidden
@@ -56,15 +48,7 @@ export function ProfilePage() {
               ) : null}
             </span>
             <span className="relative">
-              <ButtonLink
-                variant="bar"
-                size="icon"
-                aria-label={gear}
-                title={gear}
-                render={<Link to="/settings" />}
-              >
-                <Settings aria-hidden />
-              </ButtonLink>
+              <ButtonLink icon={Settings} label={gear} render={<Link to="/settings" />} />
               {updateReady ? (
                 <span
                   aria-hidden

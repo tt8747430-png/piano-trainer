@@ -1,4 +1,12 @@
-import { SettingsGear, ToolPage } from '@piano/ui'
+import {
+  ToolPage,
+  Group,
+  Row,
+  Sheet,
+  SheetContent,
+  ActionBarButton,
+  SettingsButton,
+} from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { KeyPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -10,9 +18,8 @@ import { keyListParam, partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { Group, Row, Sheet, SheetContent, FloatingPiece, FloatingPieceLink } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { PianoButton } from '@/widgets/collection'
+import { KeyboardSettingsButton } from '@/widgets/collection'
 import { scaleOverlay } from '../model/scale-overlay'
 import {
   ChordKeys,
@@ -79,11 +86,11 @@ export function ChordFinderPage() {
       title={t('practice:pages.chordFinder')}
       start
       column={880}
-      actions={<PianoButton screen="playing" />}
+      actions={<KeyboardSettingsButton screen="playing" />}
       settings={
-        <SettingsGear title={t('practice:chordFinder.settings')}>
+        <SettingsButton label={t('practice:chordFinder.settings')}>
           <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
-        </SettingsGear>
+        </SettingsButton>
       }
       keys={
         <ScreenKeyboard
@@ -107,22 +114,22 @@ export function ChordFinderPage() {
           ? { label: t('music:play'), playing: playback.playing === 'chord', onToggle: play }
           : undefined
       }
-      bar={
+      before={
         keys.length > 0 ? (
-          <FloatingPiece
+          <ActionBarButton
             label={t('practice:chordFinder.clear')}
             caption={t('practice:chordFinder.clearShort')}
+            icon={Eraser}
             onClick={finder.clear}
-          >
-            <Eraser aria-hidden />
-          </FloatingPiece>
+          />
         ) : undefined
       }
       after={
         reading && opensInChords ? (
-          <FloatingPieceLink
+          <ActionBarButton
             label={t('practice:chordFinder.open')}
             caption={t('practice:chordFinder.openShort')}
+            icon={Music2}
             render={
               <Link
                 to="/practice/chords"
@@ -133,9 +140,7 @@ export function ChordFinderPage() {
                 }}
               />
             }
-          >
-            <Music2 aria-hidden />
-          </FloatingPieceLink>
+          />
         ) : undefined
       }
       side={
@@ -224,13 +229,13 @@ export function ChordFinderPage() {
       ) : null}
       {reading ? <ChordNotes found={reading} keys={keys} /> : null}
       {reading ? (
-        <Sheet at={{}} open={keysOpen} onOpenChange={setKeysOpen}>
+        <Sheet laptop="popover" open={keysOpen} onOpenChange={setKeysOpen}>
           <SheetContent title={t('practice:chordFinder.inKeys')}>
             <ChordKeys found={reading} />
           </SheetContent>
         </Sheet>
       ) : null}
-      <Sheet at={{}} open={scalesOpen} onOpenChange={setScalesOpen}>
+      <Sheet laptop="popover" open={scalesOpen} onOpenChange={setScalesOpen}>
         <SheetContent title={t('practice:chordFinder.inScales')}>
           <FinderScales scales={scales} />
         </SheetContent>

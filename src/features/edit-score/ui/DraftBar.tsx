@@ -1,9 +1,9 @@
-import { CloudCheck, CloudOff, Ellipsis, History, LoaderCircle, Trash2 } from 'lucide-react'
+import { CloudCheck, CloudOff, History, LoaderCircle, Trash2 } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_UNPUBLISHED, SOURCE_UNWRITABLE } from '@/shared/api/content-editing'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, ButtonLink, Group, type MenuAction, RoundButton, Row, say } from '@piano/ui'
+import { ActionMenu, ButtonLink, Group, type MenuAction, Row, say } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftAsk } from '../model/use-draft-ask'
@@ -21,17 +21,25 @@ function statusKey(draft: DraftState) {
 
 export function DraftStatus({
   draft,
+  look = 'icon',
   compact = true,
   className,
 }: {
   draft: DraftState
+  look?: 'icon' | 'text'
   compact?: boolean
   className?: string
 }) {
   const { t } = useTranslation('editor')
   const key = statusKey(draft)
-  if (!key) return null
   const unsaved = draft.saved === 'offline' || draft.saved === 'failed'
+  if (look === 'text')
+    return (
+      <span role="status" className={cn(unsaved && 'text-destructive-text', className)}>
+        {t(key ?? 'original.asPublished')}
+      </span>
+    )
+  if (!key) return null
   const said = t(key)
   const Icon = unsaved ? CloudOff : draft.saved === 'saving' ? LoaderCircle : CloudCheck
   return (
@@ -40,7 +48,7 @@ export function DraftStatus({
       title={said}
       className={cn(
         'flex min-w-0 shrink items-center gap-1.5 text-sm text-muted-foreground',
-        unsaved && 'text-destructive',
+        unsaved && 'text-destructive-text',
         className,
       )}
     >
@@ -50,16 +58,6 @@ export function DraftStatus({
       />
       <span className={cn('truncate', compact && 'max-sm:sr-only')}>{said}</span>
     </p>
-  )
-}
-
-export function DraftSaid({ draft }: { draft: DraftState }) {
-  const { t } = useTranslation('editor')
-  const unsaved = draft.saved === 'offline' || draft.saved === 'failed'
-  return (
-    <span role="status" className={unsaved ? 'text-destructive' : undefined}>
-      {t(statusKey(draft) ?? 'original.asPublished')}
-    </span>
   )
 }
 
@@ -90,9 +88,6 @@ export function DraftActions({
     <>
       <ActionMenu
         label={t('original.more')}
-        align="end"
-        trigger={null}
-        render={<RoundButton label={t('original.more')} icon={Ellipsis} className="shrink-0" />}
         actions={[
           ...more,
           ...(toPublish
@@ -180,7 +175,7 @@ function usePublishNow(draft: DraftActing, unreadable: string, onReset: () => vo
   return { busy, publish }
 }
 
-export function PublishWord({
+export function PublishDraftButton({
   draft,
   unreadable,
   onReset,
@@ -203,7 +198,7 @@ export function PublishWord({
   )
 }
 
-export function DraftPublishing({
+export function DraftHistoryRows({
   draft,
   title,
   status,

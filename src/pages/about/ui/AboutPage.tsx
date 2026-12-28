@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
 import { localText } from '@/shared/i18n'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
-import { Group, Row, AppIcon } from '@piano/ui'
+import { Group, Row, AppLogo } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function AboutPage() {
@@ -15,7 +15,7 @@ export function AboutPage() {
   return (
     <SettingsScreen title={t('aboutPage.title')}>
       <div className="flex items-center gap-4">
-        <AppIcon />
+        <AppLogo />
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-xl font-bold wrap-break-word hyphens-long-words">
             {t('common:appName')}

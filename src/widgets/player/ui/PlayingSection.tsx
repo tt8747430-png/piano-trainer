@@ -1,13 +1,13 @@
 import { Children, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
-import { Group, Labelled, Choice } from '@piano/ui'
+import { Group, Choice, LabelledControl } from '@piano/ui'
 import { SwingPicture } from './SwingPicture'
 
 function SwingField({ swing, onSwing }: { swing: SwingFeel; onSwing: (feel: SwingFeel) => void }) {
   const { t } = useTranslation('player')
   return (
-    <Labelled label={t('swing.label')} info={t('swing.about')}>
+    <LabelledControl label={t('swing.label')} info={t('swing.about')}>
       <Choice
         look="tiles"
         label={t('swing.label')}
@@ -20,7 +20,7 @@ function SwingField({ swing, onSwing }: { swing: SwingFeel; onSwing: (feel: Swin
         }))}
         onChange={onSwing}
       />
-    </Labelled>
+    </LabelledControl>
   )
 }
 

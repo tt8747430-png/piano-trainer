@@ -63,7 +63,7 @@
     "other": "Другие гаммы"
   },
   "scaleOn": "{{root}} {{scale}}",
-  "tempoField": {
+  "tempoForm": {
     "beat": "Доля",
     "bpm": "Уд/мин",
     "unit": "уд/мин",
@@ -338,7 +338,7 @@
     "playChain": "Сыграть последовательность"
   },
   "chordDiagram": "{{symbol}}: {{notes}}",
-  "chordSummary": "Аккорды",
+  "songChordList": "Аккорды",
   "chordSheet": {
     "title": "Аккорд {{symbol}}",
     "learn": "Возьмите его на клавишах",

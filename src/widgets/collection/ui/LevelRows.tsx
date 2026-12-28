@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
-import { Group, OpensMark } from '@piano/ui'
+import { Group, OpensPageChevron } from '@piano/ui'
 import { journeyProgress } from '@/features/progress'
 
 function LevelRing({ n, share }: { n: number; share: number }) {
@@ -53,7 +53,7 @@ export function LevelRows() {
           {count}
         </span>
         <span className="lg:hidden">
-          <OpensMark />
+          <OpensPageChevron />
         </span>
       </Link>
     )

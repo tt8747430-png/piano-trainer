@@ -1,4 +1,4 @@
-import { StaffAndPlay } from '@piano/ui/music'
+import { PlayableExample } from '@piano/ui/music'
 import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +40,7 @@ export function ChordExamples({
   if (lines) {
     const keys = examples.map((example) => example.keys)
     return (
-      <StaffAndPlay
+      <PlayableExample
         play={
           <PlayButton
             label={t('play')}
@@ -53,7 +53,7 @@ export function ChordExamples({
         }
       >
         <TappableLines lines={lines} shownAt={(place) => examples[place]} onShow={onShow} />
-      </StaffAndPlay>
+      </PlayableExample>
     )
   }
   return (
@@ -72,7 +72,7 @@ export function ChordExamples({
               playback.toggle(place, () => chordSounds(example.keys, { arpeggio: false }))
             }}
           >
-            <span className="font-display text-xl font-semibold">{printedSymbol(symbol)}</span>
+            <span className="text-xl font-semibold">{printedSymbol(symbol)}</span>
           </PlayToggle>
         )
       })}

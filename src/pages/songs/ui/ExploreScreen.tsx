@@ -1,8 +1,7 @@
-import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
+import { ScreenHeader, Choice, ActiveFilterChips, SearchField, BackButton } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import { Choice, FilterChips, SearchField, BackButton, ScreenHeader } from '@piano/ui'
 import { EXPLORE_CATEGORIES, EXPLORE_KINDS, type SongsHome } from '../model/explore-view'
 import { ExploreResults, ExploreSort } from './ExploreResults'
 import { useExploreFeed } from './use-explore-feed'
@@ -24,7 +23,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   )
   const sort = <ExploreSort home={home} feed={feed} onSort={(shelf) => show({ shelf })} />
   const byChip = home.by ? (
-    <FilterChips
+    <ActiveFilterChips
       chips={[{ id: 'by', name: t('explore.by', { name: home.by }), off: () => show({ by: '' }) }]}
     />
   ) : null
@@ -55,8 +54,8 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   )
   if (laptop)
     return (
-      <div className={cn('flex flex-col gap-4 pb-4', PLACE_COLUMN)}>
-        <PlaceBar
+      <div className="flex flex-col gap-4 pb-4">
+        <ScreenHeader
           title={t('common:nav.explore')}
           count={
             songs && feed.browse.kind === 'found' && feed.entries.length > 0

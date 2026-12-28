@@ -2,9 +2,8 @@ import { chordSummary } from '@/features/playback'
 import { CHART, PERFORMANCE, SONG } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@piano/ui/primitives/button'
-import { PieceMark } from '@/entities/library'
-import { PieceCover } from '@/widgets/item-head'
-import { ChordSheet, ChordView, SongPreview, SongPrint } from '@/widgets/score-view'
+import { PieceCover } from '@/entities/library'
+import { ChordDetailsSheet, SongChartView, SongPreview, SongPrint } from '@/widgets/score-view'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -24,13 +23,16 @@ export function Songs() {
     <>
       <Specimen name="PieceCover">
         <Show>
-          <PieceCover entry={ENTRY} className="w-32" />
+          <PieceCover entry={ENTRY} size="page" label={t('words.song')} className="w-32" />
         </Show>
-      </Specimen>
-      <Specimen name="PieceMark">
-        <Show>
-          <PieceMark entry={ENTRY} />
-          <PieceMark entry={ENTRY} large />
+        <Show title={t('shows.sizes')}>
+          <PieceCover entry={ENTRY} size="table" />
+          <PieceCover entry={ENTRY} size="row" />
+          <PieceCover entry={ENTRY} size="card" />
+          <PieceCover entry={ENTRY} size="head" />
+        </Show>
+        <Show title={t('shows.shelf')}>
+          <PieceCover entry={ENTRY} size="shelf" className="w-33" />
         </Show>
       </Specimen>
       <Specimen name="SongPreview">
@@ -38,11 +40,11 @@ export function Songs() {
           <SongPreview song={{ title: t('words.song'), music: MUSIC }} />
         </Show>
       </Specimen>
-      <Specimen name="ChordView">
+      <Specimen name="SongChartView">
         <Live start={AT} wide>
           {(now, set) => (
             <div className="relative h-100">
-              <ChordView
+              <SongChartView
                 view="grid"
                 title={t('words.song')}
                 performance={PLAYED}
@@ -84,14 +86,14 @@ export function Songs() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="ChordSheet">
+      <Specimen name="ChordDetailsSheet">
         <Live start={false}>
           {(open: boolean, set) => (
             <>
               <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
-              {CHORD ? <ChordSheet open={open} onOpenChange={set} chord={CHORD} /> : null}
+              {CHORD ? <ChordDetailsSheet open={open} onOpenChange={set} chord={CHORD} /> : null}
             </>
           )}
         </Live>

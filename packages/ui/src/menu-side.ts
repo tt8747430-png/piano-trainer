@@ -1,3 +1,3 @@
 import { createContext } from 'react'
 
-export const MenuSide = createContext<'bottom' | 'left'>('bottom')
+export const MenuSide = createContext<'bottom' | 'top' | 'left'>('bottom')

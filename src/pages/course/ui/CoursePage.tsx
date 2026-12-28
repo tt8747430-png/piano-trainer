@@ -1,6 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { courseStepIds, useCourse, useCourseEditing, type Course } from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
@@ -9,7 +8,7 @@ import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { PAINT, RoundButton, WideLink, BackButton, ScreenHeader, PageName } from '@piano/ui'
+import { PAINT, BackButton, ScreenHeader, PageTitle, ButtonLink, SettingsButton } from '@piano/ui'
 import {
   CourseBanner,
   CourseLessonLink,
@@ -35,16 +34,20 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const piece = step?.kind === 'piece' ? step.pieceId : undefined
   if (!lesson && !piece)
     return editable ? (
-      <WideLink
-        label={t('edit.order.addLesson')}
+      <ButtonLink
+        size="wide"
+
         render={<Link to="/courses/$courseId/edit" params={{ courseId: course.id }} replace />}
-      />
+      >
+        {t('edit.order.addLesson')}
+      </ButtonLink>
     ) : null
   const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
-    <WideLink
-      label={t(`journey.${word}`, { title })}
+    <ButtonLink
+      size="wide"
+
       render={
         lesson ? (
           <CourseLessonLink course={course} lessonId={lesson.id} />
@@ -52,7 +55,9 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
           <PieceLink entry={pieceById(piece ?? '') ?? { id: piece ?? '', kind: 'song' }} />
         )
       }
-    />
+    >
+      {t(`journey.${word}`, { title })}
+    </ButtonLink>
   )
 }
 
@@ -79,12 +84,11 @@ function CourseScreen({ course }: { course: Course }) {
     <div className="flex flex-col gap-8 pb-8">
       <ScreenHeader
         title={title}
-        titleOnPage
+        titleStyle="on-page"
         back={<BackButton />}
         settings={
-          <RoundButton
+          <SettingsButton
             label={t('settings.open')}
-            icon={Settings}
             onClick={() => settingsWindow.onOpenChange(true)}
           />
         }
@@ -106,7 +110,7 @@ function CourseScreen({ course }: { course: Course }) {
       <div className="-mt-6 flex min-w-0 flex-col gap-8">
         <CourseOverview
           cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}
-          title={<PageName>{title}</PageName>}
+          title={<PageTitle>{title}</PageTitle>}
           summary={localText(course.summary, locale) || undefined}
           facts={[
             t('course.lessonCount', { count: course.lessons.length }),

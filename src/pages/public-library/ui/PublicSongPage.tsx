@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { CloudOff, Flag, FolderOpen, Plus, SearchX, TriangleAlert } from 'lucide-react'
+import { Flag, FolderOpen, Plus } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -17,7 +17,7 @@ import { dateSaid } from '@/shared/lib'
 import { LAPTOP, useMediaQuery, useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ButtonLink, Said, BackButton, ScreenHeader } from '@piano/ui'
+import { ButtonLink, BackButton, ScreenHeader, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
@@ -122,13 +122,13 @@ export function PublicSongPage() {
         {reading.kind === 'reading' ? (
           <ReadingItem label={t('shared.reading')} />
         ) : (
-          <Said
-            icon={
+          <StatusMessage
+            kind={
               reading.kind === 'gone'
-                ? SearchX
+                ? 'missing'
                 : reading.reason === 'offline'
-                  ? CloudOff
-                  : TriangleAlert
+                  ? 'offline'
+                  : 'failed'
             }
             title={
               reading.kind === 'gone'
@@ -147,6 +147,7 @@ export function PublicSongPage() {
             action={
               reading.kind === 'failed' && reading.reason === 'offline' ? (
                 <ButtonLink
+                  size="lg"
                   variant="outline"
                   render={<Link to="/songs" search={{ view: 'library' }} />}
                 >
@@ -154,6 +155,7 @@ export function PublicSongPage() {
                 </ButtonLink>
               ) : (
                 <ButtonLink
+                  size="lg"
                   variant="outline"
                   render={<Link to="/songs" search={{ view: 'explore' }} />}
                 >

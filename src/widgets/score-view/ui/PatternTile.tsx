@@ -32,12 +32,7 @@ export function PatternTile({ pattern }: { pattern: BookPattern }) {
     <svg
       viewBox="0 0 44 44"
       aria-hidden
-      data-slot="row-tile"
-      className={cn(
-        'size-11 shrink-0 large-text:hidden rounded-inner ring-1 ring-border',
-        PAINT.lilac.fill,
-        PAINT.lilac.ink,
-      )}
+      className={cn('size-full rounded-[inherit] picture-edge', PAINT.lilac.fill, PAINT.lilac.ink)}
     >
       <path d="M6 21.5h32" className="stroke-foreground/12" />
       {end > 0

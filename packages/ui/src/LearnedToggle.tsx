@@ -3,51 +3,35 @@ import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { Toggle } from './primitives/toggle'
 
+const CHECK =
+  'grid size-5 place-items-center rounded-full border border-current group-aria-pressed/toggle:border-transparent group-aria-pressed/toggle:bg-success group-aria-pressed/toggle:text-success-foreground'
+
+const LOOKS = {
+  plain: 'gap-2 text-muted-foreground',
+  bar: 'h-11 gap-2 rounded-control border border-border bg-card px-4 text-subhead font-semibold text-foreground large-text:text-[4.5vw] hover:bg-muted max-lg:in-screen-bar:border-transparent max-lg:in-screen-bar:bg-transparent aria-pressed:border-transparent aria-pressed:bg-success-soft! aria-pressed:text-success-text!',
+} as const
+
 export function LearnedToggle({
   learned,
   onToggle,
-  bar = false,
-  worded = false,
+  look = 'plain',
   className,
 }: {
   learned: boolean
   onToggle: () => void
-  bar?: boolean
-  worded?: boolean
+  look?: keyof typeof LOOKS
   className?: string
 }) {
   const { t } = useTranslation('common')
-  if (bar)
-    return (
-      <Toggle
-        pressed={learned}
-        onPressedChange={onToggle}
-        title={t('learned.done')}
-        className={cn(
-          'docked max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:shadow-none max-lg:in-screen-bar:backdrop-filter-none h-11 min-w-11 gap-2 rounded-control border-0 px-4 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-pressed:bg-tint-green! aria-pressed:text-tint-green-text!',
-          !worded && 'max-sm:px-0',
-        )}
-      >
-        <Check
-          aria-hidden
-          className={cn('size-4', !learned && (worded ? 'hidden' : 'sm:hidden'))}
-          strokeWidth={2.75}
-        />
-        <span className={cn(!worded && 'max-sm:sr-only')}>{t('learned.done')}</span>
-      </Toggle>
-    )
   return (
-    <Toggle
-      pressed={learned}
-      onPressedChange={onToggle}
-      className={cn('gap-2 text-muted-foreground', className)}
-    >
-      <span
-        aria-hidden
-        className="grid size-5 place-items-center rounded-full border border-current group-aria-pressed/toggle:border-transparent group-aria-pressed/toggle:bg-success group-aria-pressed/toggle:text-success-foreground"
-      >
-        <Check className="size-3.5" strokeWidth={3} />
-      </span>
+    <Toggle pressed={learned} onPressedChange={onToggle} className={cn(LOOKS[look], className)}>
+      {look === 'plain' ? (
+        <span aria-hidden className={CHECK}>
+          <Check className="size-3.5" strokeWidth={3} />
+        </span>
+      ) : learned ? (
+        <Check aria-hidden className="size-4" strokeWidth={2.75} />
+      ) : null}
       {t('learned.done')}
     </Toggle>
   )

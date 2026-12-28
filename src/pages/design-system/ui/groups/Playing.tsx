@@ -6,18 +6,18 @@ import { notate } from '@piano/music/notation'
 import type { ShownKeys } from '@piano/ui/music'
 import { Button } from '@piano/ui/primitives/button'
 import {
-  ChordRow,
+  PlayableProgression,
   chordsMusic,
-  ExampleKeys,
+  ExampleKeyboard,
   LiveHands,
   LiveKeyboard,
-  MidiControl,
-  MidiKeyboardRows,
+  ConnectMidiPiano,
+  MidiSettingsRows,
   PianoSheet,
   progressionRow,
-  RowPlayLine,
-  RowRoles,
-  RowStaff,
+  ProgressionPlayRow,
+  ProgressionFunctions,
+  ProgressionStaff,
   ScreenKeyboard,
   TappableStaff,
 } from '@/features/playback'
@@ -73,9 +73,9 @@ export function Playing() {
           <ScreenKeyboard shown={CHORD} place="page" sized={150} />
         </Show>
       </Specimen>
-      <Specimen name="ExampleKeys">
+      <Specimen name="ExampleKeyboard">
         <Show wide>
-          <ExampleKeys shown={CHORD} />
+          <ExampleKeyboard shown={CHORD} />
         </Show>
       </Specimen>
       <Specimen name="LiveHands">
@@ -115,14 +115,14 @@ export function Playing() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="MidiKeyboardRows">
+      <Specimen name="MidiSettingsRows">
         <Show wide>
-          <MidiKeyboardRows />
+          <MidiSettingsRows />
         </Show>
       </Specimen>
-      <Specimen name="MidiControl">
+      <Specimen name="ConnectMidiPiano">
         <Show>
-          <MidiControl />
+          <ConnectMidiPiano />
         </Show>
       </Specimen>
       <Specimen name="TappableStaff">
@@ -130,17 +130,17 @@ export function Playing() {
           <TappableStaff music={MUSIC} score={SCORE} tempo={80} />
         </Show>
       </Specimen>
-      <Specimen name="ChordRow">
+      <Specimen name="PlayableProgression">
         <Show wide>
-          <ChordRow chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <RowStaff />
-          </ChordRow>
-          <ChordRow chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <RowRoles />
-          </ChordRow>
-          <ChordRow chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
-            <RowPlayLine title={t('words.progression')} detail={ROW_SAID} />
-          </ChordRow>
+          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
+            <ProgressionStaff />
+          </PlayableProgression>
+          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
+            <ProgressionFunctions />
+          </PlayableProgression>
+          <PlayableProgression chords={ROW} musicKey={C_MAJOR} onShow={nothing}>
+            <ProgressionPlayRow title={t('words.progression')} detail={ROW_SAID} />
+          </PlayableProgression>
         </Show>
       </Specimen>
     </>

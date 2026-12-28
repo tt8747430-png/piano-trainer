@@ -1,3 +1,4 @@
+import { Play } from 'lucide-react'
 import { useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +16,7 @@ import {
   type ScaleKind,
   type SpelledNote,
 } from '@piano/music'
-import { Group, PlayTile, Row } from '@piano/ui'
+import { Group, Row, IconTile } from '@piano/ui'
 
 const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>
   kind === 'major' || kind === 'natural' ? { tonic: root, minor: kind === 'natural' } : null
@@ -58,7 +59,7 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
             <Row
               as="link"
               size="place"
-              lead={<PlayTile />}
+              lead={<IconTile icon={Play} paint="yellow" size="medium" />}
               title={localText(exercise.name, locale)}
               detail={opening(exercise.drill, names)}
               render={
@@ -76,7 +77,7 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
           <Row
             as="link"
             size="place"
-            lead={<PlayTile />}
+            lead={<IconTile icon={Play} paint="yellow" size="medium" />}
             title={t('scales.jam')}
             detail={jamLine(jam)}
             render={<Link to="/play/jam" search={{ key: keyParam(jam) }} />}

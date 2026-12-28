@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExerciseChoice } from '@/entities/exercise'
 import type { Hand, Hands } from '@piano/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
-import { Group, Labelled, Picker, Row, Choice } from '@piano/ui'
+import { Group, Picker, Row, Choice, LabelledControl } from '@piano/ui'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
 
@@ -34,14 +34,14 @@ export function ScalePracticeFields({
   const playing = HANDS.filter((hand) => hands === 'both' || hands === hand)
   return (
     <>
-      <Labelled label={t('player:scalePractice.hands')}>
+      <LabelledControl label={t('player:scalePractice.hands')}>
         <Choice
           options={paintedHands}
           label={t('player:scalePractice.hands')}
           value={hands}
           onChange={player.setHands}
         />
-      </Labelled>
+      </LabelledControl>
       <div className="flex flex-wrap gap-2">
         {playing.map((hand) => {
           const asked = choice[OCTAVE_FIELD[hand]]
@@ -72,7 +72,7 @@ export function ScalePracticeFields({
           onCheckedChange={player.setClick}
         />
       </Group>
-      <Labelled
+      <LabelledControl
         label={t('player:scalePractice.rest.label')}
         info={t('player:scalePractice.rest.info')}
       >
@@ -85,7 +85,7 @@ export function ScalePracticeFields({
           }))}
           onChange={player.setRest}
         />
-      </Labelled>
+      </LabelledControl>
     </>
   )
 }

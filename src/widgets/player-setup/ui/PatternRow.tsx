@@ -2,7 +2,7 @@ import { Play, Square } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { cn } from '@piano/ui/lib'
-import { HeartToggle } from '@piano/ui'
+import { FavouriteButton } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { LevelBars } from './LevelBars'
 import { PatternThumb } from './PatternThumb'
@@ -71,11 +71,11 @@ export function PatternRow({
           <Play aria-hidden strokeWidth={0} className="size-3.5 fill-current" />
         )}
       </button>
-      <HeartToggle
+      <FavouriteButton
+        place="row"
         pressed={item.favourite}
         label={favourite}
         onToggle={onFavourite}
-        className="size-11"
       />
     </div>
   )

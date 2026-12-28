@@ -17,7 +17,7 @@ export function ChordKeys({ found }: { found: FoundChord }) {
             title={keyName(key)}
             {...PAGE_TILES.key}
             trailing={
-              <span className="shrink-0 font-display text-xl font-semibold">
+              <span className="shrink-0 text-xl font-semibold">
                 {printedSymbol(numeralText(numeral))}
               </span>
             }

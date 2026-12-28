@@ -1,7 +1,7 @@
 import { Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Take, TakeId } from '@/entities/take'
-import { Said } from '@piano/ui'
+import { StatusMessage } from '@piano/ui'
 import { useTakePlay } from './use-take-play'
 import { TakeRow } from './TakeRow'
 
@@ -21,7 +21,9 @@ export function TakeList({
   const { t } = useTranslation('editor')
   const play = useTakePlay()
   if (list.length === 0)
-    return <Said icon={Music} title={t('recorder.none')} description={t('recorder.noneLine')} />
+    return (
+      <StatusMessage icon={Music} title={t('recorder.none')} description={t('recorder.noneLine')} />
+    )
   return (
     <ul
       aria-label={t('recorder.title')}

@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import { ChevronDown, Ellipsis, Plus, type LucideIcon } from 'lucide-react'
 import {
   Fragment,
   useState,
@@ -6,10 +6,13 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-  useContext,
+  use,
 } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { Button } from './primitives/button'
+import { IconButton } from './IconButton'
+import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { MenuSide } from './menu-side'
 import {
   DropdownMenu,
@@ -24,6 +27,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
+import { ROW_CONTROL } from './row-control'
+import { useRowFocus } from './use-row-focus'
 
 interface MenuEntry {
   readonly key: string
@@ -64,27 +69,93 @@ function groupsOf<Item extends MenuEntry>(actions: readonly Item[]): MenuGroup<I
 
 const ITEM = '[&_svg:not([class*=size-])]:size-5'
 
-export function ActionMenu({
+interface MenuOptions {
+  actions: readonly MenuItem[]
+  on?: 'bar' | 'row' | 'page'
+  align?: 'start' | 'end'
+  wide?: boolean
+  releases?: boolean
+  className?: string
+  ref?: Ref<HTMLButtonElement>
+}
+
+type ActionMenuProps = MenuOptions &
+  (
+    | { button?: undefined; label?: string }
+    | { button: 'more'; label?: string }
+    | { button: 'create'; label: string }
+    | { button: ReactElement; label: string }
+  )
+
+const shownOf = (actions: readonly MenuItem[]) => actions.filter((action) => !action.hidden)
+
+const onlyAction = (actions: readonly MenuItem[]): MenuAction | undefined => {
+  const [only, second] = shownOf(actions)
+  return only && !second && 'onSelect' in only && only.checked === undefined ? only : undefined
+}
+
+export function ActionMenu(menu: ActionMenuProps) {
+  if (shownOf(menu.actions).length === 0) return null
+  if (menu.button === undefined || menu.button === 'more') return <MoreActions {...menu} />
+  if (menu.button === 'create') return <CreateActions {...menu} />
+  return <MenuFrom {...menu} button={menu.button} />
+}
+
+function MoreActions({ label, on = 'bar', className, ...menu }: MenuOptions & { label?: string }) {
+  const { t } = useTranslation('common')
+  const rowFocus = useRowFocus()
+  const name = label ?? t('more')
+  const only = onlyAction(menu.actions)
+  const look =
+    on === 'row'
+      ? ({ variant: 'ghost', className: cn(ROW_CONTROL, className), ...rowFocus } as const)
+      : ({ variant: 'bar', className } as const)
+  if (only?.icon)
+    return <IconButton {...look} label={only.label} icon={only.icon} onClick={only.onSelect} />
+  return (
+    <MenuFrom
+      align="end"
+      {...menu}
+      label={name}
+      button={<IconButton {...look} label={name} icon={Ellipsis} />}
+    />
+  )
+}
+
+function CreateActions({
   label,
-  trigger,
-  render = <Button variant="outline" />,
+  on = 'page',
+  className,
+  ...menu
+}: MenuOptions & { label: string }) {
+  const laptop = useMediaQuery(LAPTOP)
+  const only = onlyAction(menu.actions)
+  const name = only?.label ?? label
+  const Icon = only?.icon ?? Plus
+  const press = only ? { onClick: only.onSelect } : {}
+  const button = laptop ? (
+    <Button variant={on === 'page' ? 'default' : 'bar'} className={className} {...press}>
+      <Icon aria-hidden data-icon="inline-start" />
+      {name}
+      {only ? null : <ChevronDown aria-hidden />}
+    </Button>
+  ) : (
+    <IconButton label={name} icon={Plus} className={className} {...press} />
+  )
+  return only ? button : <MenuFrom align="end" {...menu} label={name} button={button} />
+}
+
+function MenuFrom({
+  label,
+  button,
   align = 'start',
-  actions = [],
+  actions,
   wide = false,
   releases = false,
   ref,
-}: {
-  label: string
-  trigger: ReactNode
-  render?: ReactElement
-  align?: 'start' | 'end'
-  actions?: readonly MenuItem[]
-  wide?: boolean
-  releases?: boolean
-  ref?: Ref<HTMLButtonElement>
-}) {
+}: Omit<MenuOptions, 'on' | 'className'> & { label: string; button: ReactElement }) {
   const [open, setOpen] = useState(false)
-  const shown = actions.filter((action) => !action.hidden)
+  const shown = shownOf(actions)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
   const item = (action: MenuItem): ReactNode => {
@@ -143,8 +214,7 @@ export function ActionMenu({
         </DropdownMenuGroup>
       </Fragment>
     ))
-  const side = useContext(MenuSide)
-  if (shown.length === 0) return null
+  const side = use(MenuSide)
   return (
     <DropdownMenu
       modal={false}
@@ -159,7 +229,7 @@ export function ActionMenu({
     >
       <DropdownMenuTrigger
         ref={ref}
-        render={render}
+        render={button}
         {...(releases
           ? {
               onClick: () => setOpen(!open),
@@ -168,9 +238,7 @@ export function ActionMenu({
               },
             }
           : {})}
-      >
-        {trigger}
-      </DropdownMenuTrigger>
+      />
       <DropdownMenuContent
         aria-label={label}
         align={align}

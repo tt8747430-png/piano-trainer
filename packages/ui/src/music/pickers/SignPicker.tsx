@@ -23,7 +23,7 @@ function PickerHead({
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <h2 className="flex items-center gap-1.5 font-display text-xl leading-tight font-semibold text-pretty">
+        <h2 className="flex items-center gap-1.5 font-score text-xl leading-tight font-semibold text-pretty">
           {title}
           {info ? <InfoTip name={title}>{info}</InfoTip> : null}
         </h2>

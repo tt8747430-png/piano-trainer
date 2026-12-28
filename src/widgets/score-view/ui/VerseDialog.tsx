@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import {
   AlertDialog,
+  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -10,7 +11,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
 import { Textarea } from '@piano/ui/primitives/textarea'
 
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
@@ -41,7 +41,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
         />
         <AlertDialogFooter>
           <AlertDialogCancel>{t('lyrics.cancel')}</AlertDialogCancel>
-          <Button
+          <AlertDialogAction
             disabled={text.trim() === written}
             onClick={() => {
               actions.dispatch({ type: 'verseText', verse, text })
@@ -49,7 +49,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
             }}
           >
             {t('lyrics.save')}
-          </Button>
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

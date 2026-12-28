@@ -11,11 +11,11 @@ import {
   PageCanvas,
   endTextHeight,
   pageHeadRoom,
-  SheetEndText,
+  ScoreEndText,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
-  PhoneScorePage,
-  SheetPage,
+  PhoneScorePaper,
+  ScorePaper,
   type TitlePlace,
 } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
@@ -248,16 +248,16 @@ export function ScoreSheet({
           aria-label={t('sheet.label')}
           className="h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
         >
-          <PhoneScorePage
+          <PhoneScorePaper
             label={t('music:sheet.page', { n: 1, of: 1 })}
             foot={draft.header?.copyright}
           >
             <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
               {heading('phone')}
               {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet, sized)) : null}
-              {endText ? <SheetEndText text={endText} /> : null}
+              {endText ? <ScoreEndText text={endText} /> : null}
             </div>
-          </PhoneScorePage>
+          </PhoneScorePaper>
         </section>
       </LayerNames>
     )
@@ -296,7 +296,7 @@ export function ScoreSheet({
               const titled = titledPage(page, at === opening)
               const shown = page.items.filter((item) => item.kind !== 'title' || titled)
               return (
-                <SheetPage
+                <ScorePaper
                   key={page.number}
                   number={page.number}
                   label={t('music:sheet.page', { n: page.number, of: laid.length })}
@@ -322,7 +322,7 @@ export function ScoreSheet({
                               {heading('page')}
                             </div>
                           ) : item.kind === 'end' ? (
-                            <SheetEndText key="end" text={item.text} />
+                            <ScoreEndText key="end" text={item.text} />
                           ) : (
                             drawSystem(item.sheet, scale, true)
                           ),
@@ -352,7 +352,7 @@ export function ScoreSheet({
     <LayerNames value={layerName}>
       <PageCanvas covered={covered} leastZoom={leastZoom}>
         <section aria-label={t('sheet.label')}>
-          <SheetPage
+          <ScorePaper
             number={1}
             label={t('music:sheet.page', { n: 1, of: 1 })}
             filled={false}

@@ -1,5 +1,5 @@
-import { COVER_PAINTS, PlaylistCover } from '@piano/ui/music'
-import { DragHandle, OpensMark, PAINT } from '@piano/ui'
+import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
+import { DragHandle, OpensPageChevron, PAINT } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -23,7 +23,7 @@ function Face({
   cover,
   name,
   line,
-  mark = <OpensMark />,
+  mark = <OpensPageChevron />,
 }: {
   cover: ReactNode
   name: string
@@ -71,10 +71,13 @@ function OwnFace({
   return (
     <Face
       cover={
-        <PlaylistCover
-          paint={playlist.look.paint}
-          openings={useFirstSongs(playlist.items).map(incipitOf)}
-          className={COVER}
+        <ItemPicture
+          size="card"
+          picture={{
+            kind: 'playlist',
+            paint: playlist.look.paint,
+            openings: useFirstSongs(playlist.items).map(incipitOf),
+          }}
         />
       }
       name={nameOf(playlist)}
@@ -161,7 +164,7 @@ export function Playlists({
       <li className="flex min-w-0">
         <Link to="/songs/all" search={{ favourites: true }} className={row}>
           <Face
-            cover={<PlaylistCover paint="heart" className={COVER} />}
+            cover={<ItemPicture picture={{ kind: 'favourites' }} size="card" />}
             name={t('places.favourites')}
             line={favouritesLine}
           />
@@ -185,11 +188,14 @@ export function Playlists({
             >
               <Face
                 cover={
-                  <PlaylistCover
-                    paint={isCoverPaint(playlist.paint) ? playlist.paint : 'grass'}
-                    openings={songs.map(incipitOf)}
-                    face={playlist.ownerName}
-                    className={COVER}
+                  <ItemPicture
+                    size="card"
+                    picture={{
+                      kind: 'playlist',
+                      paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
+                      openings: songs.map(incipitOf),
+                      owner: playlist.ownerName,
+                    }}
                   />
                 }
                 name={playlist.name}

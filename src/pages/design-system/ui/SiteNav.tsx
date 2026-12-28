@@ -14,7 +14,7 @@ export function SiteNav({ page, onGo }: { page: DesignPageId | null; onGo?: () =
     pages.map((id) => ({ id, label: titleOf(id) }))
   const parts: readonly SideNavPart<Place>[] = [
     { items: [{ id: 'overview', label: t('overview') }] },
-    { title: t('foundations'), items: itemsOf(FOUNDATION_IDS) },
+    { title: t('foundations'), startsOpen: true, items: itemsOf(FOUNDATION_IDS) },
     ...GROUP_IDS.map((group) => ({
       title: t(`pages.${group}.title`),
       items: itemsOf(GROUPS[group]),

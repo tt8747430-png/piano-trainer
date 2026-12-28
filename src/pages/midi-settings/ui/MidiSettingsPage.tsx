@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import {
   MidiAccessNotice,
-  MidiKeyboardRows,
+  MidiSettingsRows,
   TypingSwitch,
   useMidiLearn,
   setMidi,
@@ -38,13 +38,13 @@ export function MidiSettingsPage() {
   return (
     <SettingsScreen title={t('settings:pages.keyboards')}>
       <MidiAccessNotice />
-      <MidiKeyboardRows sound>
+      <MidiSettingsRows sound>
         <Row
           as="link"
           title={t('midiSettings.bluetooth.connect')}
           render={<Link to="/settings/connect-piano/bluetooth" />}
         />
-      </MidiKeyboardRows>
+      </MidiSettingsRows>
       <Group title={t('midiSettings.input.label')}>
         <Choice
           field="under"

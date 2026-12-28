@@ -11,7 +11,7 @@ import {
   type ArrangedPlace,
 } from '@/entities/practice-library'
 import { useMoveItem, type ArrangeSheet, type LibraryKind } from '@/features/manage-items'
-import { NewSheet, say, Sheet, SheetContent } from '@piano/ui'
+import { say, Sheet, SheetContent, NameDialog } from '@piano/ui'
 
 export function NameSheet({
   sheet,
@@ -39,7 +39,7 @@ export function NameSheet({
     onClose()
   }
   return (
-    <NewSheet
+    <NameDialog
       open
       onOpenChange={(open) => (open ? null : onClose())}
       title={t(sheet.kind === 'newFolder' ? 'library.edit.newFolder' : 'library.edit.renameTitle')}
@@ -47,9 +47,9 @@ export function NameSheet({
       name={name}
       onName={setName}
       maxLength={ARRANGED_NAME_MAX}
-      createLabel={t(sheet.kind === 'newFolder' ? 'library.edit.create' : 'library.edit.save')}
-      createIcon={sheet.kind === 'newFolder' ? <FolderPlus aria-hidden /> : undefined}
-      onCreate={save}
+      submitLabel={t(sheet.kind === 'newFolder' ? 'library.edit.create' : 'library.edit.save')}
+      icon={sheet.kind === 'newFolder' ? <FolderPlus aria-hidden /> : undefined}
+      onSubmit={save}
     />
   )
 }
@@ -70,7 +70,7 @@ function MoveSheet({
   const { t } = useTranslation('practice')
   const move = useMoveItem(kind)
   return (
-    <Sheet at={{}} open onOpenChange={(open) => (open ? null : onClose())}>
+    <Sheet laptop="popover" open onOpenChange={(open) => (open ? null : onClose())}>
       <SheetContent title={t('library.edit.moveTitle', { name: sheet.name })}>
         <ul className="card flex flex-col rows-hairline overflow-hidden">
           {places.map((place) => (

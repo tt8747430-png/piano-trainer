@@ -118,13 +118,14 @@ export const SheetSection = memo(function SheetSection({
           <h2 className="flex max-w-full min-w-0 font-sans sm:min-w-40">
             <ActionMenu
               label={t('chordPlayer.section')}
-              render={
+              button={
                 <button
                   type="button"
                   className={cn(PILL, 'min-w-0 flex-auto justify-between font-semibold')}
-                />
+                >
+                  <PillValue value={name} />
+                </button>
               }
-              trigger={<PillValue value={name} />}
               actions={[
                 ...SHEET_SECTION_KINDS.map((kind) => ({
                   key: kind,
@@ -152,12 +153,13 @@ export const SheetSection = memo(function SheetSection({
           </h2>
           <ActionMenu
             label={t('chordPlayer.repeat')}
-            render={<button type="button" className={PILL} />}
-            trigger={
-              <PillValue
-                label={t('chordPlayer.repeat')}
-                value={t('chordPlayer.times', { count: section.repeats })}
-              />
+            button={
+              <button type="button" className={PILL}>
+                <PillValue
+                  label={t('chordPlayer.repeat')}
+                  value={t('chordPlayer.times', { count: section.repeats })}
+                />
+              </button>
             }
             actions={REPEATS.map((repeats) => ({
               key: String(repeats),
@@ -170,8 +172,11 @@ export const SheetSection = memo(function SheetSection({
           {variations > 1 ? (
             <ActionMenu
               label={t('chordPlayer.variationOf')}
-              render={<button type="button" className={PILL} />}
-              trigger={<PillValue value={t('chordPlayer.variationN', { n: section.variation })} />}
+              button={
+                <button type="button" className={PILL}>
+                  <PillValue value={t('chordPlayer.variationN', { n: section.variation })} />
+                </button>
+              }
               actions={VARIATIONS.filter((each) => each <= variations).map((variation) => ({
                 key: String(variation),
                 label: t('chordPlayer.variationN', { n: variation }),

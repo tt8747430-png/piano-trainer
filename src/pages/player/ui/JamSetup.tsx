@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@piano/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { Group, Labelled, Row, Choice, Stepper } from '@piano/ui'
+import { Group, Row, Choice, Stepper, LabelledControl } from '@piano/ui'
 import { familiesParam, type JamSearch } from '../model/jam-search'
 
 const TEMPO_STEP = 4
@@ -31,7 +31,7 @@ export function JamFields({
         onChange={(chosen) => onChange({ key: keyParam(chosen) })}
         className="self-start"
       />
-      <Labelled label={t('player:jam.way')}>
+      <LabelledControl label={t('player:jam.way')}>
         <Choice
           label={t('player:jam.way')}
           value={setup.own ? 'own' : 'follow'}
@@ -41,8 +41,8 @@ export function JamFields({
           ]}
           onChange={(way) => onChange({ way: way === 'own' ? 'own' : undefined })}
         />
-      </Labelled>
-      <Labelled label={t('player:jam.chords')}>
+      </LabelledControl>
+      <LabelledControl label={t('player:jam.chords')}>
         <Group surface="fill">
           {JAM_FAMILIES.map((family) => {
             const on = setup.families.includes(family)
@@ -60,8 +60,8 @@ export function JamFields({
             )
           })}
         </Group>
-      </Labelled>
-      <Labelled label={t('player:jam.length')}>
+      </LabelledControl>
+      <LabelledControl label={t('player:jam.length')}>
         <Choice
           label={t('player:jam.length')}
           value={setup.length}
@@ -71,7 +71,7 @@ export function JamFields({
           }))}
           onChange={(length) => onChange({ length })}
         />
-      </Labelled>
+      </LabelledControl>
       <Group surface="fill">
         <Row
           as="static"

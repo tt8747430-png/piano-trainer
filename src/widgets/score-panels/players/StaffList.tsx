@@ -166,16 +166,17 @@ function RowCard({
       </div>
       <ActionMenu
         label={more}
-        align="end"
-        trigger={<Ellipsis aria-hidden className="size-6" />}
-        render={
+        button={
           <button
             type="button"
             aria-label={more}
             title={more}
             className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
-          />
+          >
+            <Ellipsis aria-hidden className="size-6" />
+          </button>
         }
+        align="end"
         actions={[
           ...(row.onRename
             ? [
@@ -240,16 +241,17 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
       </span>
       <ActionMenu
         label={more}
-        align="end"
-        trigger={<Ellipsis aria-hidden className="size-6" />}
-        render={
+        button={
           <button
             type="button"
             aria-label={more}
             title={more}
             className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
-          />
+          >
+            <Ellipsis aria-hidden className="size-6" />
+          </button>
         }
+        align="end"
         actions={group.actions}
       />
     </li>

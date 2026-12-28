@@ -8,7 +8,7 @@ import type { Tick } from '@piano/music'
 import { lyricLines, type Span } from '../model/lyric-lines'
 import { sungPlace } from '../model/sung-place'
 import { BeatStrip } from './BeatStrip'
-import { ChordRow } from './ChordRow'
+import { ChordDiagramStrip } from './ChordDiagramStrip'
 import { SungLines } from './SungLines'
 import { ViewTitle } from './ViewTitle'
 import { AREA_HOOK } from '@piano/ui'
@@ -49,7 +49,7 @@ export function ChordDiagrams({
       className="diagrams-view -mx-gutter h-full overflow-x-hidden overflow-y-auto px-gutter pb-(--float-room) landscape-phone:mx-0 landscape-phone:px-0"
     >
       <ViewTitle title={title} credits={onSide ? undefined : credits} />
-      <ChordRow performance={performance} at={span.played.from} onGo={onGo} />
+      <ChordDiagramStrip performance={performance} at={span.played.from} onGo={onGo} />
       {strip ? (
         <div {...AREA_HOOK.on('strip')} className="-mx-gutter landscape-phone:[--gutter:0px]">
           <BeatStrip

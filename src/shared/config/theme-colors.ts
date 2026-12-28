@@ -1,3 +1,7 @@
-export const THEME_COLORS = { light: '#f7f3ee', dark: '#191512' } as const
+import tokens from '../../../packages/tokens/tokens.json' with { type: 'json' }
 
-export const BAR_COLORS = { light: '#fefdfb', dark: '#24201c' } as const
+const { palette } = tokens
+
+export const THEME_COLORS = { light: palette['p-ink-0'], dark: palette['p-ink-950'] } as const
+
+export const BAR_COLORS = { light: palette['p-ink-0'], dark: palette['p-ink-900'] } as const

@@ -13,7 +13,7 @@ const item = (id: string, facts: Pick<LibraryItem, 'texture' | 'feel'>): Library
   name: id,
   detail: '',
   group: 'genres',
-  picture: { text: id, paint: 'sand' },
+  picture: { kind: 'word', text: id, paint: 'sand' },
   link: <a href={`/${id}`}>{id}</a>,
   favourite: false,
   actions: [],

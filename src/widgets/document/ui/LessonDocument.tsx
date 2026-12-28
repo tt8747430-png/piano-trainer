@@ -72,7 +72,7 @@ export function LessonDocument({
   )
 }
 
-export function AboutDocument({
+export function AboutTextEditor({
   initial,
   locale,
   label,

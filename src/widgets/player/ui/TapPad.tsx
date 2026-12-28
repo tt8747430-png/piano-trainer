@@ -40,7 +40,7 @@ export function TapPad({
         if (event.key === ' ' || event.key === 'Enter') event.preventDefault()
       }}
     >
-      <span className="font-display text-long-title tracking-title large-text:text-[10vw]">
+      <span className="text-long-title tracking-title large-text:text-[10vw]">
         {t('rhythm.pad')}
       </span>
       {keysHint ? <span className="text-footnote opacity-70">{t('rhythm.keysHint')}</span> : null}

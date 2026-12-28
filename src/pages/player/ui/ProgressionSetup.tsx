@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { PatternFit } from '@/entities/pattern'
 import type { ProgressionChoice } from '@/features/playback'
 import { KEY_WALKS, type KeyWalk } from '@piano/music'
-import { Choice, Labelled, Picker } from '@piano/ui'
-import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
+import { Choice, Picker, LabelledControl } from '@piano/ui'
+import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ProgressionChange } from '../model/progression-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
@@ -22,14 +22,14 @@ export function ProgressionSetup({
   const chordSizes = useChordSizeOptions()
   return (
     <>
-      <Labelled label={t('music:chordSize.label')}>
+      <LabelledControl label={t('music:chordSize.label')}>
         <Choice
           label={t('music:chordSize.label')}
           options={chordSizes}
           value={choice.chordSize}
           onChange={(chordSize) => onChange({ chordSize })}
         />
-      </Labelled>
+      </LabelledControl>
       <div className="flex flex-wrap gap-2">
         <Picker<KeyWalk | typeof ONE_KEY>
           label={t('player:keyWalk.label')}
@@ -45,7 +45,7 @@ export function ProgressionSetup({
   )
 }
 
-export function ProgressionSettings({
+export function ProgressionPlayerSettings({
   choice,
   fit,
   swing,
@@ -59,9 +59,9 @@ export function ProgressionSettings({
   onSwing: (feel: SwingFeel) => void
 }) {
   return (
-    <PlayerSetup figures={choice} fit={fit} onFigures={onChange}>
+    <AccompanimentSettings figures={choice} fit={fit} onFigures={onChange}>
       <PatternCard />
       <PlayingSection swing={swing} onSwing={onSwing} />
-    </PlayerSetup>
+    </AccompanimentSettings>
   )
 }

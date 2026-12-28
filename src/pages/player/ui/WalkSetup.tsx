@@ -1,9 +1,9 @@
-import { useChordSizeOptions, RootGrid } from '@piano/ui/music'
+import { useChordSizeOptions, RootChoice } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@piano/music'
-import { Choice, Labelled } from '@piano/ui'
-import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
+import { Choice, LabelledControl } from '@piano/ui'
+import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { WalkChange } from '../model/walk-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
@@ -19,21 +19,21 @@ export function WalkSetup({
   const chordSizes = useChordSizeOptions()
   return (
     <>
-      <Labelled label={t('root')}>
-        <RootGrid
+      <LabelledControl label={t('root')}>
+        <RootChoice
           label={t('root')}
           value={choice.root}
           onChange={(root) => onChange({ root: noteParam(root) })}
         />
-      </Labelled>
-      <Labelled label={t('music:chordSize.label')}>
+      </LabelledControl>
+      <LabelledControl label={t('music:chordSize.label')}>
         <Choice
           label={t('music:chordSize.label')}
           options={chordSizes}
           value={choice.chordSize}
           onChange={(chordSize) => onChange({ chordSize })}
         />
-      </Labelled>
+      </LabelledControl>
     </>
   )
 }
@@ -50,9 +50,9 @@ export function WalkSettings({
   onSwing: (feel: SwingFeel) => void
 }) {
   return (
-    <PlayerSetup figures={choice} fit={WALK.fit} onFigures={onChange}>
+    <AccompanimentSettings figures={choice} fit={WALK.fit} onFigures={onChange}>
       <PatternCard />
       <PlayingSection swing={swing} onSwing={onSwing} />
-    </PlayerSetup>
+    </AccompanimentSettings>
   )
 }

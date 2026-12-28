@@ -2,13 +2,12 @@ import {
   hasCredits,
   LINES_HEAD,
   PageCanvas,
-  PageCredits,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
-  PhoneScorePage,
-  SheetCredits,
-  SheetEndText,
-  SheetTitle,
+  PhoneScorePaper,
+  ScoreCredits,
+  ScoreEndText,
+  ScoreTitle,
   type VerdictMark,
 } from '@piano/ui/music'
 import { useRef, useMemo, type ReactNode } from 'react'
@@ -213,17 +212,17 @@ export function SheetSystems({
         aria-label={t('sheet.label')}
         className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
       >
-        <PhoneScorePage label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
+        <PhoneScorePaper label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
           <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
             <div>
-              <SheetTitle title={title} place="phone" />
-              {hasCredits(credits) ? <PageCredits credits={credits} phone /> : null}
+              <ScoreTitle title={title} place="phone" />
+              <ScoreCredits credits={credits} place="phone" />
             </div>
             {systems.map(drawSystem)}
-            {credits?.endText ? <SheetEndText text={credits.endText} /> : null}
+            {credits?.endText ? <ScoreEndText text={credits.endText} /> : null}
             {after}
           </div>
-        </PhoneScorePage>
+        </PhoneScorePaper>
       </section>
     )
 
@@ -238,14 +237,14 @@ export function SheetSystems({
       >
         {title || hasCredits(credits) ? (
           <div className={LINES_HEAD}>
-            <SheetTitle title={title} place="lines" />
-            {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
+            <ScoreTitle title={title} place="lines" />
+            <ScoreCredits credits={credits} place="lines" />
           </div>
         ) : null}
         {systems.map(drawSystem)}
         {credits?.endText ? (
           <div className={LINES_HEAD}>
-            <SheetEndText text={credits.endText} />
+            <ScoreEndText text={credits.endText} />
           </div>
         ) : null}
         {after}

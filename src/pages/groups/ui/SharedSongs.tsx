@@ -1,12 +1,11 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { SearchX } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, pieceKey, useRepertoire, type Entry } from '@/entities/piece'
 import { songLinkData, type SharedEntry } from '@/features/share'
 import { LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { keyShown, parseKey } from '@piano/music'
-import { Group, Row, type RowAction, Said, SearchField } from '@piano/ui'
+import { Group, Row, type RowAction, SearchField, StatusMessage } from '@piano/ui'
 import { SongTable } from '@/widgets/collection'
 
 const SEARCHED_FROM = 10
@@ -38,7 +37,7 @@ export function SharedSongs({
     found.length > 0 ? (
       <SongRows {...list} entries={found} />
     ) : (
-      <Said quiet icon={SearchX} title={t('emptyQuery', { query: query.trim() })} />
+      <StatusMessage kind="no-match" title={t('emptyQuery', { query: query.trim() })} />
     )
   return (
     <div className="flex flex-col gap-4">

@@ -4,9 +4,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO } from '@piano/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, MakeSheet, Row, Stepper } from '@piano/ui'
+import { Group, Choice, Row, Stepper, AdaptiveDialog } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
-import { Button } from '@piano/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
 import type { SongFileProblem } from '../model/song-of-music-xml'
@@ -55,33 +54,29 @@ export function ImportSheet({
   onOpen: () => void
 }) {
   const { t } = useTranslation('songs')
+  const submit =
+    state.kind === 'midi' || state.kind === 'printed'
+      ? {
+          label: t('import.action'),
+          onSubmit: state.kind === 'midi' ? onImportMidi : onImportPrinted,
+        }
+      : state.kind === 'done'
+        ? { label: t(into === 'song' ? 'import.open' : 'import.openVersion'), onSubmit: onOpen }
+        : state.kind === 'failed'
+          ? {
+              label: t('import.again'),
+              icon: <FileUp data-icon="inline-start" aria-hidden />,
+              onSubmit: onChoose,
+            }
+          : undefined
   const left = state.kind === 'done' ? LEFT_KINDS.filter((kind) => state.leftOut[kind]) : []
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={state.kind !== 'idle'}
       onOpenChange={(next) => (next ? null : onClose())}
       title={t('import.action')}
       dismiss={state.kind === 'choosing' ? 'cancel' : 'close'}
-      footer={
-        state.kind === 'midi' || state.kind === 'printed' ? (
-          <Button
-            size="lg"
-            className="w-full"
-            onClick={state.kind === 'midi' ? onImportMidi : onImportPrinted}
-          >
-            {t('import.action')}
-          </Button>
-        ) : state.kind === 'done' ? (
-          <Button size="lg" className="w-full" onClick={onOpen}>
-            {into === 'song' ? t('import.open') : t('import.openVersion')}
-          </Button>
-        ) : state.kind === 'failed' ? (
-          <Button size="lg" variant="outline" className="w-full" onClick={onChoose}>
-            <FileUp data-icon="inline-start" aria-hidden />
-            {t('import.again')}
-          </Button>
-        ) : undefined
-      }
+      submit={submit}
     >
       {state.kind === 'choosing' ? (
         <div className="flex flex-col gap-4">
@@ -155,7 +150,7 @@ export function ImportSheet({
           </p>
         </div>
       ) : null}
-    </MakeSheet>
+    </AdaptiveDialog>
   )
 }
 

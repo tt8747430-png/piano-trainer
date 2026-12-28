@@ -1,18 +1,15 @@
 import { beatsToTicks, midi, note, parseNumerals, printedSymbol, type Letter } from '@piano/music'
 import {
   HandsPicture,
-  LeadSymbol,
-  Piano2DPicture,
-  Piano3DPicture,
+  PianoPicture,
   PianoHands,
-  PositionField,
+  StartingPositionFields,
   ProgressionField,
-  ProgressionTiles,
-  RaisedSymbol,
-  RoleLegend,
-  RoleTile,
-  RoleTiles,
-  ChordSummary,
+  NumeralTiles,
+  ChordFunctionLegend,
+  ChordFunctionTile,
+  ChordFunctionTiles,
+  SongChordList,
   type DrawnChord,
 } from '@piano/ui/music'
 import type { ComponentProps } from 'react'
@@ -105,14 +102,10 @@ export function Chords() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="Piano2DPicture">
+      <Specimen name="PianoPicture">
         <Show>
-          <Piano2DPicture />
-        </Show>
-      </Specimen>
-      <Specimen name="Piano3DPicture">
-        <Show>
-          <Piano3DPicture />
+          <PianoPicture view="keys" />
+          <PianoPicture view="hands" />
         </Show>
       </Specimen>
       <Specimen name="HandsPicture">
@@ -122,32 +115,18 @@ export function Chords() {
           <HandsPicture hands="rh" />
         </Show>
       </Specimen>
-      <Specimen name="RaisedSymbol">
-        <Show>
-          <p className="font-display text-3xl">
-            <RaisedSymbol symbol={t('words.chord')} />
-          </p>
-        </Show>
-      </Specimen>
-      <Specimen name="LeadSymbol">
-        <Show>
-          <p className="font-display text-3xl">
-            <LeadSymbol text={t('words.chord')} />
-          </p>
-        </Show>
-      </Specimen>
-      <Specimen name="ChordSummary">
+      <Specimen name="SongChordList">
         <Live start={SOUNDING} wide>
           {(sounding, set) => (
-            <ChordSummary chords={SONG_CHORDS} sounding={sounding} onChord={set} />
+            <SongChordList chords={SONG_CHORDS} sounding={sounding} onChord={set} />
           )}
         </Live>
       </Specimen>
-      <Specimen name="RoleTiles">
+      <Specimen name="ChordFunctionTiles">
         <Live start={SILENT} wide>
           {(sounding, set) => (
-            <RoleTiles label={t('words.chords')}>
-              <RoleTile
+            <ChordFunctionTiles label={t('words.chords')}>
+              <ChordFunctionTile
                 numeral="I"
                 chord="C"
                 role={{ role: 'home' }}
@@ -156,7 +135,7 @@ export function Chords() {
                 move=""
                 onClick={() => set(sounding === 'I' ? '' : 'I')}
               />
-              <RoleTile
+              <ChordFunctionTile
                 numeral="IV"
                 chord="F"
                 role={{ role: 'away' }}
@@ -165,7 +144,7 @@ export function Chords() {
                 move=""
                 onClick={() => set(sounding === 'IV' ? '' : 'IV')}
               />
-              <RoleTile
+              <ChordFunctionTile
                 numeral="V"
                 chord="G"
                 role={{ role: 'tension' }}
@@ -174,18 +153,18 @@ export function Chords() {
                 move=""
                 onClick={() => set(sounding === 'V' ? '' : 'V')}
               />
-            </RoleTiles>
+            </ChordFunctionTiles>
           )}
         </Live>
       </Specimen>
-      <Specimen name="RoleLegend">
+      <Specimen name="ChordFunctionLegend">
         <Show>
-          <RoleLegend />
+          <ChordFunctionLegend />
         </Show>
       </Specimen>
-      <Specimen name="ProgressionTiles">
+      <Specimen name="NumeralTiles">
         <Show>
-          <ProgressionTiles numerals={NUMERALS} minor={false} />
+          <NumeralTiles numerals={NUMERALS} minor={false} />
         </Show>
       </Specimen>
       <Specimen name="ProgressionField">
@@ -199,10 +178,10 @@ export function Chords() {
           )}
         </Live>
       </Specimen>
-      <Specimen name="PositionField">
+      <Specimen name="StartingPositionFields">
         <Live start={HOME} wide>
           {(position, set) => (
-            <PositionField
+            <StartingPositionFields
               notes={4}
               position={position}
               onChange={(change) => set({ ...position, ...change })}

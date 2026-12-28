@@ -9,13 +9,13 @@ import { cn, useLocale } from '@piano/ui/lib'
 import {
   ButtonLink,
   ConfirmDialog,
-  MoreMenu,
-  RoundButton,
-  Said,
+  IconButton,
   SwipeRow,
-  TileMark,
   BackButton,
   ScreenHeader,
+  StatusMessage,
+  IconTile,
+  ActionMenu,
 } from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 
@@ -59,12 +59,12 @@ export function NotificationsPage() {
   return (
     <div className="flex flex-col gap-6">
       <ScreenHeader
-        column
+        column="always"
         title={t('profile.notifications.title')}
         back={<BackButton />}
         more={
           notices.length > 0 ? (
-            <MoreMenu
+            <ActionMenu
               label={t('profile.notifications.more')}
               actions={[
                 {
@@ -89,13 +89,14 @@ export function NotificationsPage() {
       <div className="page-column flex flex-col gap-6">
         {notices.length === 0 ? (
           <div className="max-lg:-mt-4">
-            <Said
+            <StatusMessage
               icon={BellOff}
               title={t('profile.notifications.emptyTitle')}
               description={t('profile.notifications.empty')}
               action={
                 <ButtonLink size="lg" render={<Link to="/practice" />}>
-                  {t('profile.notifications.practiseNow')}
+                  {' '}
+                  {t('profile.notifications.practiseNow')}{' '}
                 </ButtonLink>
               }
             />
@@ -198,7 +199,7 @@ function Group({
                     onClick={() => open(notice)}
                     className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-3 text-left focus-visible:-outline-offset-3"
                   >
-                    <TileMark icon={Icon} paint={notice.read ? 'sand' : 'yellow'} />
+                    <IconTile icon={Icon} paint={notice.read ? 'sand' : 'yellow'} />
                     <span className="flex min-w-0 flex-col gap-0.5">
                       <span
                         className={cn('text-pretty', notice.read ? 'font-medium' : 'font-bold')}
@@ -218,7 +219,7 @@ function Group({
                       />
                     ) : null}
                   </button>
-                  <RoundButton
+                  <IconButton
                     label={t('profile.notifications.remove')}
                     icon={X}
                     onClick={() => onRemove(notice.id)}

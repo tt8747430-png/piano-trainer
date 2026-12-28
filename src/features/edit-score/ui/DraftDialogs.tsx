@@ -2,7 +2,7 @@ import { useLocale } from '@piano/ui/lib'
 import { momentSaid } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
-import { ConfirmDialog, say, VersionsDialog } from '@piano/ui'
+import { ConfirmDialog, say, VersionsWindow } from '@piano/ui'
 import type { ContentDraft, Unreadable } from '../model/use-content-draft'
 import type { DraftAsk } from '../model/use-draft-ask'
 
@@ -74,7 +74,7 @@ export function DraftDialogs({
         onConfirm={() => void run(draft.discard, t('original.discarded'), onReset)}
       />
 
-      <VersionsDialog
+      <VersionsWindow
         open={asked === 'versions'}
         onOpenChange={(open) => !open && setAsked(null)}
         title={title}

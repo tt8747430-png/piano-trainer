@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '../lib/cn'
-import type { TilePicture } from '../TileMark'
+import type { TilePicture } from '../IconTile'
 
 const INK = 'fill-foreground'
 const LINE = 'stroke-foreground'

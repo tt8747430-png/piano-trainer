@@ -1,8 +1,7 @@
-import { SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { PublicSort } from '@/shared/api/public-library'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { Said, SortMenu } from '@piano/ui'
+import { SortMenu, StatusMessage } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { EXPLORE_COLUMNS, ExploreFeedCard } from '@/widgets/collection'
 import { EXPLORE_SHELVES, type SongsHome } from '../model/explore-view'
@@ -87,11 +86,14 @@ export function ExploreResults({
       ) : home.kind === 'people' ? (
         <ExplorePeople entries={browse.entries} query={home.q} onClear={onClear} />
       ) : entries.length === 0 && query ? (
-        <Said
-          quiet
-          icon={SearchX}
+        <StatusMessage
+          kind="no-match"
           title={t(patterns ? 'explore.noMatchPatterns' : 'explore.noMatch', { query })}
-          action={<Button onClick={onClear}>{t('explore.clear')}</Button>}
+          action={
+            <Button size="lg" variant="outline" onClick={onClear}>
+              {t('explore.clear')}
+            </Button>
+          }
         />
       ) : entries.length === 0 ? (
         <ExploreEmpty />

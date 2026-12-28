@@ -1,4 +1,4 @@
-import { LineIcon } from '@piano/ui'
+import { StrokeIcon, Picker, Stepper } from '@piano/ui'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -18,10 +18,9 @@ import {
 } from '@/features/edit-score'
 import { barsOf } from '@/entities/piece'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
-import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey, FoldingPaletteGroup, PopoverKey } from './palette-keys'
 import { RecentTools } from './palette-form'
 import { BAR_NUMBERS } from '@piano/music'
-import { Picker, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
@@ -107,20 +106,20 @@ export function BarSections({ after }: { after: ReactNode }) {
   const bars = t('palette.groups.barTools')
   return (
     <>
-      <PanelGroup fold="measures/insert" title={insertBars}>
+      <FoldingPaletteGroup fold="measures/insert" title={insertBars}>
         <InsertBarsForm />
-      </PanelGroup>
-      <PanelGroup fold="measures/rest" title={barRest}>
+      </FoldingPaletteGroup>
+      <FoldingPaletteGroup fold="measures/rest" title={barRest}>
         <KeyGrid label={barRest}>
           <BarRestKey />
         </KeyGrid>
-      </PanelGroup>
-      <PanelGroup fold="measures/tools" title={bars}>
+      </FoldingPaletteGroup>
+      <FoldingPaletteGroup fold="measures/tools" title={bars}>
         <KeyGrid label={bars}>
           <BarKeys />
           {after}
         </KeyGrid>
-      </PanelGroup>
+      </FoldingPaletteGroup>
     </>
   )
 }
@@ -154,31 +153,31 @@ function BarKeys() {
       {EDIT_KEYS.map(barKey)}
       <BarLengthKey />
       <CommandKey command="score/trim-end">
-        <LineIcon width={1.5}>
+        <StrokeIcon width={1.5}>
           <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
-        </LineIcon>
+        </StrokeIcon>
       </CommandKey>
       {barKey('systemBreak')}
       <CommandKey command="score/remove-system-breaks">
-        <LineIcon width={1.5}>
+        <StrokeIcon width={1.5}>
           <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
-        </LineIcon>
+        </StrokeIcon>
       </CommandKey>
       <CommandKey command="score/frame-break">
-        <LineIcon width={1.5}>
+        <StrokeIcon width={1.5}>
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
           <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
-        </LineIcon>
+        </StrokeIcon>
       </CommandKey>
       <CommandKey command="score/movement">
-        <LineIcon width={1.5}>
+        <StrokeIcon width={1.5}>
           <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
-        </LineIcon>
+        </StrokeIcon>
       </CommandKey>
       <CommandKey command="score/uncounted">
-        <LineIcon width={1.5}>
+        <StrokeIcon width={1.5}>
           <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
-        </LineIcon>
+        </StrokeIcon>
       </CommandKey>
       <BarNumberKey />
       {barKey('newSection')}
@@ -236,9 +235,9 @@ function BarKeys() {
       </CommandKey>
       {OSSIA_KEYS.map(({ edit, path }) => (
         <CommandKey command={`score/ossia-${edit}`} key={edit}>
-          <LineIcon width={1.5}>
+          <StrokeIcon width={1.5}>
             <path d={path} />
-          </LineIcon>
+          </StrokeIcon>
         </CommandKey>
       ))}
     </>
@@ -287,7 +286,7 @@ function StepperKey({
       label={label}
       pressed={pressed}
       face={
-        <span className="font-display text-subhead leading-none font-semibold tabular-nums">
+        <span className="font-score text-subhead leading-none font-semibold tabular-nums">
           {format(value)}
         </span>
       }

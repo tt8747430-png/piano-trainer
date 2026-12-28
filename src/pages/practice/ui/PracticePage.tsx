@@ -16,7 +16,7 @@ import { useFold } from '@/features/preferences'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { midi } from '@piano/music'
 import { Group, Row, ScreenHeader } from '@piano/ui'
-import { PlaceActions } from '@/widgets/app-nav'
+import { PhoneSearchButton } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
 
 const CONCERT_A = midi(69)
@@ -95,7 +95,7 @@ export function PracticePage() {
   const groups = useGroups()
   return (
     <div className="flex flex-col">
-      <ScreenHeader title={t('title')} large tools={<PlaceActions />} />
+      <ScreenHeader title={t('title')} titleStyle="large" tools={<PhoneSearchButton />} />
       <div className="mt-2 flex flex-col gap-6 lg:mt-4">
         {groups.map(({ id, places }) => (
           <PracticeGroup key={id} id={id} title={t(`groups.${id}`)}>

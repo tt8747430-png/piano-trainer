@@ -26,8 +26,7 @@ export function SectionMenu({
   return (
     <ActionMenu
       label={t('editor:section.kind')}
-      render={trigger}
-      trigger={null}
+      button={trigger}
       releases
       actions={[
         ...SONG_SECTION_KINDS.map((each) => ({

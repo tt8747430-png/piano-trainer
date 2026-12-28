@@ -1,4 +1,4 @@
-import { CoverTile } from '@piano/ui/music'
+import { ItemPicture } from '@piano/ui/music'
 import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,9 +16,9 @@ import {
 } from '@/entities/library'
 import { cn, elementsIn, queryMatcher } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { HeldHeight, say, SearchField, Sheet, SheetContent } from '@piano/ui'
+import { ReservedHeight, say, SearchField, Sheet, SheetContent } from '@piano/ui'
 import type { Moving } from '../move-to'
-import { PlaylistSheet } from './PlaylistSheet'
+import { NewPlaylistSheet } from './NewPlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
 
 type Place = CollectionId | null
@@ -52,7 +52,7 @@ export function MoveSheet({
   const acts = useLibraryActs()
   return (
     <>
-      <Sheet at={{}} open={moving !== null} onOpenChange={onOpenChange}>
+      <Sheet laptop="popover" open={moving !== null} onOpenChange={onOpenChange}>
         {moving ? (
           <SheetContent
             title={t(moving.playlists.length > 0 ? 'move.title' : 'library.addToPlaylist')}
@@ -103,7 +103,7 @@ function NewPlaylistFor({ making, onDone }: { making: Moving | null; onDone: () 
   const acts = useLibraryActs()
   return (
     <>
-      <PlaylistSheet
+      <NewPlaylistSheet
         target={making ? { kind: 'new', parent: null } : null}
         onOpenChange={(open) => {
           if (!open) onDone()
@@ -182,7 +182,9 @@ function MovePicker({
         <li key={playlist.id}>
           <PlaceRow
             depth={depth}
-            tile={<CoverTile paint={playlist.look.paint} large />}
+            tile={
+              <ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />
+            }
             name={nameOf(playlist)}
             here={here === playlist.id}
             barred={barredWhy(playlist)}
@@ -202,7 +204,7 @@ function MovePicker({
     <li key={playlist.id}>
       <PlaceRow
         depth={0}
-        tile={<CoverTile paint={playlist.look.paint} large />}
+        tile={<ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />}
         name={nameOf(playlist)}
         here={here === playlist.id}
         barred={barredWhy(playlist)}
@@ -226,7 +228,7 @@ function MovePicker({
           onEnter={pickFirst}
         />
       ) : null}
-      <HeldHeight held={wanted !== ''}>
+      <ReservedHeight held={wanted !== ''}>
         <ul className="flex flex-col">
           {wanted ? (
             found.length ? (
@@ -275,7 +277,7 @@ function MovePicker({
             </div>
           </li>
         </ul>
-      </HeldHeight>
+      </ReservedHeight>
     </div>
   )
 }

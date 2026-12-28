@@ -119,8 +119,8 @@ export function Specimen({ name, children }: { name: ComponentName; children: Re
   const shown = use(ShownContext)
   const playing = useMemo(() => ({ name, bare: false, playing: name }), [name])
   if (shown?.name !== name) return null
-  if (shown.bare) return <EmbeddedScreen>{children}</EmbeddedScreen>
   const [first, ...others] = elementsOf(children)
+  if (shown.bare) return <EmbeddedScreen>{first}</EmbeddedScreen>
   const several =
     first?.type === Show && childrenOf(first).filter((each) => isValidElement(each)).length > 1
   return (

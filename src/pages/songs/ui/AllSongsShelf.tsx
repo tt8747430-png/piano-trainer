@@ -6,7 +6,7 @@ import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { printedBarNumber, barsCounted } from '@piano/music'
 import { Group, HeadingAction } from '@piano/ui'
-import { PieceShelfCover } from '@/widgets/item-head'
+import { PieceCover } from '@/entities/library'
 
 const SHOWN = 8
 
@@ -39,7 +39,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                 entry={entry}
                 className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
               >
-                <PieceShelfCover entry={entry} />
+                <PieceCover entry={entry} size="shelf" />
                 <span className="line-clamp-2 text-subhead leading-tight font-semibold">
                   {unbroken(entryTitles(entry, locale).primary)}
                 </span>

@@ -1,17 +1,17 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { ButtonLink, NotFound } from '@piano/ui'
+import { ButtonLink, PageFailure } from '@piano/ui'
 
 export function TakeNotFound() {
   const { t } = useTranslation('common')
   const { pieceId } = useParams({ from: '/shell/edit/$pieceId/takes/$takeId' })
   return (
-    <NotFound>
+    <PageFailure kind="missing">
       <ButtonLink
         render={<Link to="/edit/$pieceId" params={{ pieceId }} search={{ takes: true }} />}
       >
         {t('notFound.toTakes')}
       </ButtonLink>
-    </NotFound>
+    </PageFailure>
   )
 }

@@ -1,10 +1,10 @@
-import { CloudOff, Globe, TriangleAlert } from 'lucide-react'
+import { Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
-import { Said } from '@piano/ui'
+import { StatusMessage } from '@piano/ui'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
 import { Button } from '@piano/ui/primitives/button'
 
@@ -13,19 +13,18 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
   const show = useSetSearch<SongsHome>()
   const offline = reason === 'offline'
   return (
-    <Said
-      icon={offline ? CloudOff : TriangleAlert}
+    <StatusMessage
+      kind={offline ? 'offline' : 'failed'}
       title={offline ? t('explore.offline') : t('explore.failed')}
       description={offline ? t('explore.offlineLine') : t('explore.failedLine')}
-      primary={!offline}
+      onRetry={offline ? undefined : onRetry}
       action={
         offline ? (
-          <Button variant="outline" onClick={() => show({ view: 'library' })}>
-            {t('explore.views.library')}
+          <Button size="lg" variant="outline" onClick={() => show({ view: 'library' })}>
+            {' '}
+            {t('explore.views.library')}{' '}
           </Button>
-        ) : (
-          <Button onClick={onRetry}>{t('explore.again')}</Button>
-        )
+        ) : undefined
       }
     />
   )
@@ -34,12 +33,7 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
 export function ExploreEmpty() {
   const { t } = useTranslation('songs')
   return (
-    <Said
-      icon={Globe}
-      title={t('explore.empty')}
-      description={t('explore.emptyHint')}
-      action={null}
-    />
+    <StatusMessage icon={Globe} title={t('explore.empty')} description={t('explore.emptyHint')} />
   )
 }
 

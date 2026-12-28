@@ -1,10 +1,9 @@
 import { Link } from '@tanstack/react-router'
-import { CloudOff, TriangleAlert, Users } from 'lucide-react'
+import { Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupsData } from '@/features/share'
-import { ButtonLink, Said } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
+import { ButtonLink, StatusMessage } from '@piano/ui'
 
 export function GroupsState({
   data,
@@ -18,29 +17,30 @@ export function GroupsState({
   const { t } = useTranslation('songs')
   if (data.kind === 'failed')
     return (
-      <Said
-        icon={data.reason === 'offline' ? CloudOff : TriangleAlert}
+      <StatusMessage
+        kind={data.reason === 'offline' ? 'offline' : 'failed'}
         title={t(data.reason === 'offline' ? 'groups.offlineTitle' : 'groups.failedTitle')}
         description={t(data.reason === 'offline' ? 'groups.offlineLine' : 'groups.failedLine')}
-        primary
-        action={<Button onClick={onRetry}>{t('groups.retry')}</Button>}
+        onRetry={onRetry}
       />
     )
   const guest = data.kind === 'guest'
   return guest ? (
-    <Said
+    <StatusMessage
       icon={Users}
       title={t('groups.guestTitle')}
       description={t('groups.guestLine')}
-      primary
-      action={<ButtonLink render={<Link to="/account/sign-in" />}>{t('groups.signIn')}</ButtonLink>}
+      action={
+        <ButtonLink size="lg" render={<Link to="/account/sign-in" />}>
+          {t('groups.signIn')}
+        </ButtonLink>
+      }
     />
   ) : (
-    <Said
+    <StatusMessage
       icon={Users}
       title={t('groups.empty')}
       description={t('groups.emptyLine')}
-      pair
       action={actions}
     />
   )

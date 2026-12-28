@@ -3,7 +3,7 @@ import { RotateCcw, Target } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary } from '@/features/trainer'
-import { Fab, FloatingActions, Group, Row } from '@piano/ui'
+import { Group, Row, ActionBar, ActionBarButton } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
@@ -64,14 +64,14 @@ export function TrainerRunResults({
             className="card flex flex-col gap-1 p-4 large-text:flex-row large-text:items-baseline large-text:justify-between"
           >
             <dt className="text-sm text-muted-foreground">{term}</dt>
-            <dd className="font-display text-3xl font-semibold tabular-nums">{value}</dd>
+            <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
       {summary.cards ? null : missed.length === 0 ? (
         <p className="text-muted-foreground">{t('summary.noneMissed')}</p>
       ) : (
-        <Group title={t('summary.review')} surface={toReview.length > 2 ? 'grid' : 'card'} list>
+        <Group title={t('summary.review')} list>
           {toReview.map((question, i) => {
             const page = reviewPage(question)
             return (
@@ -98,9 +98,14 @@ export function TrainerRunResults({
             {main.label}
           </Button>
         ) : (
-          <FloatingActions>
-            <Fab extended label={main.label} icon={main.icon} onClick={main.act} />
-          </FloatingActions>
+          <ActionBar label={main.label}>
+            <ActionBarButton
+              label={main.label}
+              icon={main.icon}
+              onClick={main.act}
+              emphasis="main"
+            />
+          </ActionBar>
         )}
         {missed.length > 0 ? (
           <Button variant="outline" size="lg" onClick={onAgain}>

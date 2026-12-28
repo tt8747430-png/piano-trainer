@@ -77,7 +77,7 @@ export function PlayedThrough({
         })
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('done.title')} description={t('done.of', { hands })} floating>
+      <SheetContent title={t('done.title')} description={t('done.of', { hands })}>
         <div className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1 card px-4 py-3">

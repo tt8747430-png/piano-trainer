@@ -5,7 +5,7 @@ import {
   FollowPlayheadContext,
   ModePanel,
   ModeScreen,
-  SheetPill,
+  ScoreCornerTools,
   SheetToolsContext,
 } from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
@@ -35,8 +35,15 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import { useEdgeScroll, useKeyboardHeight, useKeyboardTop, useSetSearch } from '@/shared/lib'
-import { AREA_HOOK, ResizeGrip, Sheet, SheetContent, Toolbar, ToolSeparator } from '@piano/ui'
-import { ToolKey } from '@piano/ui'
+import {
+  AREA_HOOK,
+  ResizeGrip,
+  Sheet,
+  SheetContent,
+  Toolbar,
+  ToolSeparator,
+  ToolButton,
+} from '@piano/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
 import {
@@ -48,7 +55,6 @@ import {
   type EditSearch,
   type EditorPanel as RailPlace,
   EditActions,
-  ACTION_BUTTON,
   PHONE_ACTION,
   DOCKED_FIELD_HOOK,
 } from '@/features/edit-score'
@@ -78,13 +84,13 @@ import {
   CaretLine,
   CaretClock,
   EditorPrint,
-  EditorChordView,
+  EditorSongChartView,
   EditorSheet,
   LassoLayer,
   FieldDocked,
   OpenField,
 } from '@/widgets/score-view'
-import { EditorBand } from './EditorBand'
+import { EditorPlayerBar } from './EditorPlayerBar'
 import { EditorLayouts } from './EditorLayouts'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import { EditorToolbar, ZoomKeys } from './EditorToolbar'
@@ -103,7 +109,7 @@ const DOCKED_GAP = 6
 const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
 
-const STATUS_ROOM = { block: '--over-docked' }
+const STATUS_ROOM = { block: '--over-screen-footer' }
 
 export function ScoreEditor({
   target,
@@ -209,7 +215,7 @@ function EditorScreen({
   const music =
     viewed.shown !== 'sheet' ? (
       <div {...AREA_HOOK.on('sheet')} className="h-full min-h-0 overflow-y-auto overscroll-contain">
-        <EditorChordView view={viewed.shown} performance={viewed.performance} />
+        <EditorSongChartView view={viewed.shown} performance={viewed.performance} />
       </div>
     ) : editor.view.layout !== 'panorama' ? (
       <div
@@ -247,16 +253,13 @@ function EditorScreen({
               />
               {laptop ? null : (
                 <div className="-mx-gutter">
-                  <EditActions
-                    phone
-                    layout={<SheetLayoutKey className={cn(ACTION_BUTTON, PHONE_ACTION)} />}
-                  />
+                  <EditActions phone layout={<SheetLayoutKey className={PHONE_ACTION} />} />
                 </div>
               )}
             </div>
           ) : (
             <div {...AREA_HOOK.on('bar')} className="z-20">
-              <EditorBand
+              <EditorPlayerBar
                 played={played}
                 own={own !== undefined}
                 draft={draft}
@@ -266,7 +269,7 @@ function EditorScreen({
                 <EditActions
                   phone
                   inBar={sideways}
-                  layout={<SheetLayoutKey className={cn(ACTION_BUTTON, PHONE_ACTION)} />}
+                  layout={<SheetLayoutKey className={PHONE_ACTION} />}
                 />
               ) : chords ? (
                 <Toolbar
@@ -295,7 +298,7 @@ function EditorScreen({
                   <GridMenu />
                   <ToolSeparator />
                   <div className="min-w-0 px-1">{idle ? <CaretLine shown /> : null}</div>
-                  <ToolKey
+                  <ToolButton
                     label={t('editor:properties.label')}
                     tip={t('editor:properties.ofSelection')}
                     tipSide="top"
@@ -305,18 +308,18 @@ function EditorScreen({
                       if (open && !roomy) setNotationsOpen(false)
                       setSearch({ panel: open ? 'properties' : undefined })
                     }}
-                    className="h-10 shrink-0 gap-1.5 rounded-control border-0 bg-transparent px-2.5 text-sm font-semibold text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:bg-chosen aria-pressed:text-foreground [&_svg]:size-4.5"
+                    className="w-auto shrink-0 gap-1.5 px-2.5 text-sm font-semibold [&_svg]:size-4.5"
                   >
                     <SlidersHorizontal aria-hidden />
                     {t('editor:properties.label')}
-                  </ToolKey>
+                  </ToolButton>
                   <span className="flex-1" />
                   {idle ? (
                     <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                   ) : null}
                   <ToolSeparator />
                   <PointerTools hand={hand} onHand={setHand} />
-                  <SheetLayoutTools written />
+                  <SheetLayoutTools face="names" />
                   <ToolSeparator />
                   {zoom ? <ZoomKeys zoom={zoom} /> : null}
                 </Toolbar>
@@ -376,9 +379,9 @@ function EditorScreen({
                   </div>
                 </SheetToolsContext>
                 {editor.view.layout === 'page' || !laptop || rail ? null : (
-                  <SheetPill covered={{ bottom: below + GAP }}>
+                  <ScoreCornerTools covered={{ bottom: below + GAP }}>
                     <SheetLayoutTools />
-                  </SheetPill>
+                  </ScoreCornerTools>
                 )}
                 <div className="pointer-events-none absolute inset-0 z-30">
                   <GoToBar />

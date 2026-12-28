@@ -1,7 +1,7 @@
 import { useKeyName } from '@piano/ui/lib'
 import { UnitNote } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
-import { type FormEvent, type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type CollectionId } from '@/entities/library'
 import { editableSongs, TITLE_MAX, useSongsRepository } from '@/entities/piece'
@@ -15,10 +15,8 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
-import { Choice, Group, MakeSheet, NameField, Problem, Row, Stepper } from '@piano/ui'
-import { Spinner } from '@piano/ui/primitives/spinner'
+import { Choice, Group, Row, Stepper, AdaptiveDialog, TextField } from '@piano/ui'
 import { KeySignaturePicker } from '@piano/ui/music'
-import { Button } from '@piano/ui/primitives/button'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
@@ -66,7 +64,6 @@ export function NewSongSheet({
   collection?: string | undefined
 }) {
   const { t } = useTranslation('songs')
-  const newSongId = useId()
   const keyName = useKeyName()
   const songs = useSongsRepository()
   const library = useLibraryStoreApi()
@@ -112,43 +109,33 @@ export function NewSongSheet({
       )
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: false } })
   }
-  const submit = (event: FormEvent) => {
-    event.preventDefault()
-    if (!named || making) return
-    if (collection) void makeBuiltIn(collection)
-    else make()
-  }
   return (
-    <MakeSheet
+    <AdaptiveDialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('making.title')}
-      wide
-      footer={
-        <div className="flex flex-col gap-2">
-          <Button
-            type="submit"
-            form={newSongId}
-            size="lg"
-            className="w-full"
-            disabled={!named || making}
-          >
-            {making ? <Spinner data-icon="inline-start" /> : null}
-            {making ? t('making.making') : t('making.create')}
-          </Button>
-          {failed ? <Problem>{t('making.failed')}</Problem> : null}
-        </div>
-      }
+      size="large"
+      submit={{
+        label: t(making ? 'making.making' : 'making.create'),
+        disabled: !named,
+        busy: making,
+        error: failed ? t('making.failed') : null,
+        onSubmit: () => {
+          if (collection) void makeBuiltIn(collection)
+          else make()
+        },
+      }}
     >
-      <form id={newSongId} onSubmit={submit} className="grid gap-5 lg:grid-cols-2 lg:gap-8">
+      <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
-          <NameField
+          <TextField
+            holds="name"
             autoFocus
             label={t('making.name')}
             value={title}
             maxLength={TITLE_MAX}
             placeholder={t('making.namePlaceholder')}
-            onChange={(event) => setTitle(event.target.value)}
+            onChange={setTitle}
           />
           <Part label={t('making.staves')}>
             <Choice
@@ -226,7 +213,7 @@ export function NewSongSheet({
               onChange={setMeter}
               columns={6}
               className="gap-1"
-              tileClassName="flex h-15 flex-col items-center justify-center font-display text-[1.1875rem]/[0.95] font-bold"
+              tileClassName="flex h-15 flex-col items-center justify-center text-[1.1875rem]/[0.95] font-bold"
               tile={({ value: each }) => (
                 <>
                   <span>{each.split('/')[0]}</span>
@@ -236,7 +223,7 @@ export function NewSongSheet({
             />
           </Part>
         </div>
-      </form>
-    </MakeSheet>
+      </div>
+    </AdaptiveDialog>
   )
 }

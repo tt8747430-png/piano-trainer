@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barNumber, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
-import { PanelPopover } from '@piano/ui'
+import { Sheet, SheetContent } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 
 export function GoToBar() {
@@ -24,29 +24,30 @@ export function GoToBar() {
   return (
     <>
       <div ref={setAnchor} aria-hidden className="absolute top-0 left-1/2 size-0" />
-      <PanelPopover
-        title={t('goToBar.title')}
+      <Sheet
+        laptop="popover"
+        width="w-65"
+        anchor={anchor}
         open={view.goingTo}
         onOpenChange={view.setGoingTo}
-        anchor={anchor}
-        initialFocus={field}
-        className="w-65"
       >
-        <form onSubmit={go} className="flex items-center gap-3">
-          <Input
-            ref={field}
-            defaultValue={String(here)}
-            inputMode="numeric"
-            enterKeyHint="go"
-            aria-label={t('goToBar.bar')}
-            onFocus={(event) => event.currentTarget.select()}
-            className="h-12 w-24 rounded-control px-4 text-lg tabular-nums"
-          />
-          <span className="text-subhead text-muted-foreground tabular-nums">
-            {t('goToBar.of', { count: last })}
-          </span>
-        </form>
-      </PanelPopover>
+        <SheetContent title={t('goToBar.title')} initialFocus={() => field.current ?? true}>
+          <form onSubmit={go} className="flex items-center gap-3">
+            <Input
+              ref={field}
+              defaultValue={String(here)}
+              inputMode="numeric"
+              enterKeyHint="go"
+              aria-label={t('goToBar.bar')}
+              onFocus={(event) => event.currentTarget.select()}
+              className="h-12 w-24 rounded-control px-4 text-lg tabular-nums"
+            />
+            <span className="text-subhead text-muted-foreground tabular-nums">
+              {t('goToBar.of', { count: last })}
+            </span>
+          </form>
+        </SheetContent>
+      </Sheet>
     </>
   )
 }

@@ -1,13 +1,11 @@
 import { PAGE, paginate } from '@piano/ui/lib'
 import {
   endTextHeight,
-  hasCredits,
-  PageCredits,
+  ScoreCredits,
   pageHeadRoom,
-  SheetEndText,
-  SheetPage,
-  MovementHeading,
-  SheetTitle,
+  ScoreEndText,
+  ScorePaper,
+  ScoreTitle,
 } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import type { SheetHeader } from '@/entities/piece'
@@ -55,14 +53,18 @@ export function SheetPages({
     (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
   )
   const shown = (item: PageItem) =>
-    item.kind === 'system' ? drawSystem(item.system) : <SheetEndText text={item.text} />
+    item.kind === 'system' ? drawSystem(item.system) : <ScoreEndText text={item.text} />
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex((page) => page.items.length > 0)
-  const facts = headerFacts(typeof title === 'string' ? title : title.movement, credits)
+  const heading =
+    typeof title === 'string'
+      ? ({ title, place: 'page' } as const)
+      : ({ title: title.movement, place: 'movement' } as const)
+  const facts = headerFacts(heading.title, credits)
   return laid.map((page, at) => {
     const titled = titledPage(page, at === opening)
     return (
-      <SheetPage
+      <ScorePaper
         key={page.number}
         number={page.number}
         filled={at < laid.length - 1}
@@ -74,12 +76,8 @@ export function SheetPages({
             titled && index === 0 ? (
               <div className="flex flex-col" style={{ gap: between }}>
                 <div>
-                  {typeof title === 'string' ? (
-                    <SheetTitle title={title} place="page" />
-                  ) : (
-                    <MovementHeading name={title.movement} />
-                  )}
-                  {hasCredits(credits) ? <PageCredits credits={credits} /> : null}
+                  <ScoreTitle {...heading} />
+                  <ScoreCredits credits={credits} place="page" />
                 </div>
                 {shown(item)}
               </div>

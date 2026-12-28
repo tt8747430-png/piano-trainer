@@ -1,6 +1,5 @@
 import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { Settings } from 'lucide-react'
 import { type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
@@ -9,7 +8,7 @@ import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/pr
 import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
-import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@piano/ui'
+import { sayUndo, ScreenHeader, type EditAction, PageTitle, SettingsButton } from '@piano/ui'
 import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
@@ -65,14 +64,13 @@ export function LessonLayout({
         title={title}
         back={back}
         settings={
-          <RoundButton
+          <SettingsButton
             label={t('settings.open')}
-            icon={Settings}
             onClick={() => settingsWindow.onOpenChange(true)}
           />
         }
         edit={edit}
-        titleOnPage
+        titleStyle="on-page"
       />
       <LessonView
         key={lesson.id}
@@ -93,7 +91,7 @@ export function LessonLayout({
             >
               {place}
             </nav>
-            <PageName>{unbroken(title)}</PageName>
+            <PageTitle>{unbroken(title)}</PageTitle>
             {summary ? (
               <p className="text-lg/normal text-pretty text-muted-foreground">{summary}</p>
             ) : null}
