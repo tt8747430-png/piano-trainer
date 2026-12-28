@@ -11,7 +11,7 @@ type PageItem<System> =
   | { readonly kind: 'system'; readonly system: System }
   | { readonly kind: 'end'; readonly text: string }
 
-export interface PageBlock<System> {
+interface PageBlock<System> {
   readonly titled: boolean
   readonly system: System | undefined
   readonly end: string | undefined
