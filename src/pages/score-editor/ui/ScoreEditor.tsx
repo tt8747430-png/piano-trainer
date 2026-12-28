@@ -77,7 +77,8 @@ import {
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
-import { useScoreEditor, type EditorOpening } from '../model/use-score-editor'
+import type { EditorOpening } from '../model/use-editor-address'
+import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
 import {
