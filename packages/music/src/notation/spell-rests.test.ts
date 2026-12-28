@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { barTicks, TICKS_PER_BEAT, type Meter } from '@piano/music'
+import { beatsPerBar, TICKS_PER_BEAT, type Meter } from '@piano/music'
+import { writtenBar } from './beats'
 import { spellRests, voiceGrid } from './rhythm'
 
-const written = (meter: Meter, from: number, to: number, ticks = barTicks(meter)) => {
+const written = (meter: Meter, from: number, to: number, beats = beatsPerBar(meter)) => {
+  const bar = writtenBar([{ beats: 0 }, { beats }], 1, meter).beats
   const span = { start: from * TICKS_PER_BEAT, end: to * TICKS_PER_BEAT }
-  return spellRests(span, { meter, barTicks: ticks, grid: voiceGrid([], meter, ticks) })
+  return spellRests(span, { meter, bar, grid: voiceGrid([], meter, bar.ticks) })
     .map(({ duration }) => `${duration.value}${'.'.repeat(duration.dots)}`)
     .join(' ')
 }
@@ -43,6 +45,6 @@ describe('how a silence is written as rests', () => {
 
   it('shows each beat of an irregular or a short bar', () => {
     expect(written('5/4', 1, 5)).toBe('4 4 4 4')
-    expect(written('4/4', 0, 2, 3 * TICKS_PER_BEAT)).toBe('4 4')
+    expect(written('4/4', 0, 2, 3)).toBe('4 4')
   })
 })

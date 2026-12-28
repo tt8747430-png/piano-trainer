@@ -1,4 +1,113 @@
-import { meterBeats, meterOf, type Tick, type TimeSignature } from '@piano/music'
+import {
+  additiveMeter,
+  beatIsDotted,
+  beatsBefore,
+  beatsPerBar,
+  beatsToTicks,
+  feltBeats,
+  isSplitBar,
+  meterBeats,
+  meterOf,
+  TICKS_PER_BEAT,
+  timeSignature,
+  type CountedBar,
+  type Meter,
+  type Tick,
+  type TimeSignature,
+} from '@piano/music'
+import { ticksOf } from './values'
+
+export interface Beat {
+  readonly index: number
+  readonly start: Tick
+  readonly end: Tick
+}
+
+export interface BarBeats {
+  readonly ticks: Tick
+  readonly beats: readonly Beat[]
+  readonly pulses: readonly Beat[]
+}
+
+export interface BarInTime {
+  readonly time: TimeSignature
+  readonly ticks: Tick
+  readonly from?: Tick
+}
+
+export interface PlacedBar extends BarInTime {
+  readonly startTick: Tick
+}
+
+export const meterOfTime = (time: TimeSignature): Meter | undefined =>
+  (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
+
+export const lengthOf = ({ start, end }: Beat): Tick => end - start
+
+export const evenBeats = (beats: readonly Beat[]): boolean =>
+  beats.every((each) => lengthOf(each) === (beats[0] ? lengthOf(beats[0]) : 0))
+
+function laid(lengths: readonly Tick[], ticks: Tick): Beat[] {
+  const beats: Beat[] = []
+  for (let start = 0; start < ticks; start = beats.at(-1)?.end ?? ticks) {
+    const index = beats.length
+    beats.push({ index, start, end: start + (lengths[index % lengths.length] ?? TICKS_PER_BEAT) })
+  }
+  return beats
+}
+
+const pulsesIn = (beat: Tick): Tick[] =>
+  beat % TICKS_PER_BEAT === 0
+    ? Array.from({ length: beat / TICKS_PER_BEAT }, () => TICKS_PER_BEAT)
+    : [beat]
+
+export function beatsOf({ time, ticks: held, from = 0 }: BarInTime, meter: Meter): BarBeats {
+  const ticks = from + held
+  const own = meterOfTime(time)
+  const lengths =
+    !own || beatIsDotted(own) !== beatIsDotted(meter)
+      ? [TICKS_PER_BEAT]
+      : own === meter
+        ? feltBeats(own, time.grouping)
+        : meterBeats(own, time.grouping)
+  return { ticks, beats: laid(lengths, ticks), pulses: laid(lengths.flatMap(pulsesIn), ticks) }
+}
+
+interface GroupedBar extends CountedBar {
+  readonly grouping?: readonly number[] | undefined
+}
+
+export interface WrittenBar extends BarInTime {
+  readonly meter: Meter
+  readonly from: Tick
+  readonly irregular: boolean
+  readonly beats: BarBeats
+}
+
+export function writtenBar(
+  bars: readonly GroupedBar[],
+  index: number,
+  songMeter: Meter,
+  continued = false,
+): WrittenBar {
+  const { beats: held = 0, meter = songMeter, grouping, split, barline } = bars[index] ?? {}
+  const closes = barline === 'repeat' || beatsBefore(bars, 1, songMeter) > 0
+  const opens = !continued || index > 0 || (split === true && !closes)
+  const before = opens ? beatsBefore(bars, index, songMeter) : 0
+  const full = beatsPerBar(meter)
+  const whole = before > 0 || isSplitBar(bars, index, songMeter)
+  const bar = {
+    time: timeSignature(whole ? full : held, meter, grouping),
+    ticks: beatsToTicks(held),
+    from: beatsToTicks(before),
+  }
+  return { ...bar, meter, irregular: !whole && held !== full, beats: beatsOf(bar, meter) }
+}
+
+export const beatAt = (beats: readonly Beat[], tick: Tick): Beat | undefined =>
+  beats.find(({ start, end }) => start <= tick && tick < end)
+
+export const barStartOf = ({ startTick, from = 0 }: PlacedBar): Tick => startTick - from
 
 export interface BeatMark {
   readonly measure: number
@@ -6,30 +115,22 @@ export interface BeatMark {
   readonly end: Tick
 }
 
-export interface TickRange {
+interface TickRange {
   readonly from: Tick
   readonly to: Tick
 }
 
-interface Bar {
-  readonly startTick: Tick
-  readonly ticks: Tick
-  readonly time: TimeSignature
-}
-
-export function beatGrid(measures: readonly Bar[]): BeatMark[] {
+export function beatGrid(measures: readonly PlacedBar[], meter: Meter): BeatMark[] {
   return measures.flatMap((bar, measure) => {
-    const meter = meterOf(bar.time.count, bar.time.unit)
-    const lengths = meter ? meterBeats(meter) : [bar.ticks]
-    const end = bar.startTick + bar.ticks
-    const beats: BeatMark[] = []
-    let tick = bar.startTick
-    for (const length of lengths) {
-      if (tick >= end) break
-      beats.push({ measure, tick, end: Math.min(end, tick + length) })
-      tick += length
-    }
-    return beats
+    const barStart = barStartOf(bar)
+    const barEnd = bar.startTick + bar.ticks
+    return beatsOf(bar, meter)
+      .pulses.filter(({ end }) => barStart + end > bar.startTick)
+      .map(({ start, end }) => ({
+        measure,
+        tick: Math.max(bar.startTick, barStart + start),
+        end: Math.min(barEnd, barStart + end),
+      }))
   })
 }
 

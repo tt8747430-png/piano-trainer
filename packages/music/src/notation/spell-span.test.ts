@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT, type Meter } from '@piano/music'
+import { writtenBar } from './beats'
 import { spellSpan, syncopatesBar, voiceGrid } from './rhythm'
 
 const BEAT = TICKS_PER_BEAT
+const barOf = (meter: Meter, ticks: number) =>
+  writtenBar([{ beats: 0 }, { beats: ticks / BEAT }], 1, meter).beats
 const offBeat = { start: BEAT / 2, end: BEAT / 2 + BEAT }
 
 const written = (syncopations: 'simple' | 'atBeats', barTicks = 2 * BEAT, meter: Meter = '2/4') => {
   const grid = voiceGrid([{ start: 0, end: BEAT / 2 }, offBeat], meter, barTicks)
-  return spellSpan(offBeat, { meter, barTicks, grid, syncopations }).length
+  return spellSpan(offBeat, { meter, bar: barOf(meter, barTicks), grid, syncopations }).length
 }
 
 describe('how a span of time is written as note values', () => {
@@ -24,7 +27,8 @@ describe('how a span of time is written as note values', () => {
     const across = { start: BEAT + BEAT / 2, end: 2 * BEAT + BEAT / 2 }
     const grid = voiceGrid([across], '4/4', 4 * BEAT)
     expect(
-      spellSpan(across, { meter: '4/4', barTicks: 4 * BEAT, grid, syncopations: 'simple' }).length,
+      spellSpan(across, { meter: '4/4', bar: barOf('4/4', 4 * BEAT), grid, syncopations: 'simple' })
+        .length,
     ).toBe(2)
   })
 
@@ -36,7 +40,8 @@ describe('how a span of time is written as note values', () => {
       { start: 3 * BEAT, end: 3.5 * BEAT },
       { start: 3.5 * BEAT, end: 4 * BEAT },
     ]
-    const fills = (...spans: (typeof half)[]) => syncopatesBar(half, spans, '4/4', 4 * BEAT)
+    const fills = (...spans: (typeof half)[]) =>
+      syncopatesBar(half, spans, '4/4', barOf('4/4', 4 * BEAT))
     expect(fills(first, half, last)).toBe(true)
     expect(fills(first, half)).toBe(true)
     expect(fills(half)).toBe(false)
@@ -46,7 +51,7 @@ describe('how a span of time is written as note values', () => {
   it('absorbs a sliver shorter than any note value instead of failing', () => {
     const span = { start: 0, end: BEAT + 14 }
     const grid = voiceGrid([span], '4/4', 4 * BEAT)
-    const pieces = spellSpan(span, { meter: '4/4', barTicks: 4 * BEAT, grid })
+    const pieces = spellSpan(span, { meter: '4/4', bar: barOf('4/4', 4 * BEAT), grid })
     expect(pieces.map((piece) => piece.tick)).toEqual([0])
   })
 
@@ -64,7 +69,9 @@ describe('how a span of time is written as note values', () => {
     const grid = voiceGrid(spans, '4/4', barTicks)
     expect(grid.tupletAt(from + 2 * third)).toMatchObject({ start: from, end: barTicks })
     const [, triplet] = spans
-    const pieces = triplet ? spellSpan(triplet, { meter: '4/4', barTicks, grid }) : []
+    const pieces = triplet
+      ? spellSpan(triplet, { meter: '4/4', bar: barOf('4/4', barTicks), grid })
+      : []
     expect(pieces).toHaveLength(1)
   })
 })

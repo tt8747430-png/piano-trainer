@@ -13,7 +13,7 @@ import {
   beatsPerBar,
   beatsToTicks,
   C_MAJOR,
-  isCompound,
+  beatIsDotted,
   TICKS_PER_BEAT,
   writtenName,
   type Midi,
@@ -118,7 +118,7 @@ function lineText(
   notes: readonly (LineNote & { readonly marked: boolean })[],
   meter: NoteLineMeter,
 ): string | ExampleRefusal {
-  const perQuarter = isCompound(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
+  const perQuarter = beatIsDotted(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
   const sorted = [...notes].sort((a, b) => a.startTick - b.startTick)
   const tokens: string[] = []
   let running: Tick = 0

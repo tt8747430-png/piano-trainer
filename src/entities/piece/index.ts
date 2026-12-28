@@ -381,6 +381,7 @@ export {
 } from './model/draft'
 export {
   barAt,
+  barsInTime,
   barsOf,
   chordAt,
   chordPlacedAt,

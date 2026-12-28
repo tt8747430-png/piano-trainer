@@ -33,7 +33,7 @@ import {
   beatsToTicks,
   GM_PROGRAMS,
   isBassSound,
-  isCompound,
+  beatIsDotted,
   meterParts,
   TICKS_PER_BEAT,
   type BassSound,
@@ -314,7 +314,7 @@ interface BandNames {
 
 export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8Array<ArrayBuffer> {
   const { band, style } = arranged(plan, null)
-  const compound = isCompound(plan.sheet.meter)
+  const compound = beatIsDotted(plan.sheet.meter)
   const click = compound ? 1.5 : 1
   const fileTick = (tick: number) => Math.round((tick * MIDI_DIVISION * click) / TICKS_PER_BEAT)
   const end = fileTick(band.totalTicks)

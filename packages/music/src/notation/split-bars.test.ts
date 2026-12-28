@@ -42,3 +42,18 @@ it('writes each half of a bar split at a repeat in the meter, with its own notes
   )
   expect(notesIn.map((events) => events.length)).toEqual([1, 1, 2])
 })
+
+it('counts from the bar line back when a line of music opens on the second half', () => {
+  const opening = (bar: Partial<TimedMusic['bars'][number]>) =>
+    notate({
+      ...SPLIT,
+      continued: true,
+      bars: [
+        { startTick: 0, beats: 1.5, split: true, ...bar },
+        { startTick: 1.5 * BEAT, beats: 3 },
+      ],
+      notes: [],
+    }).measures[0]?.from
+  expect(opening({ repeatStart: true })).toBe(1.5 * BEAT)
+  expect(opening({ barline: 'repeat' })).toBeUndefined()
+})

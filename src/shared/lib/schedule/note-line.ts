@@ -1,6 +1,6 @@
 import {
   beatsPerBar,
-  isCompound,
+  beatIsDotted,
   parseNoteInOctave,
   TICKS_PER_BEAT,
   type Hand,
@@ -26,7 +26,7 @@ export function noteLine(
 ): TimedMusic {
   const tokens = text.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) throw new RangeError('A line of notes needs a note')
-  const ticksPerQuarter = isCompound(options.meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
+  const ticksPerQuarter = beatIsDotted(options.meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
   const notes: TimedNote[] = []
   let tick = 0
   let tied: TimedNote | undefined

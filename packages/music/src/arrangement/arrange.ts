@@ -14,7 +14,7 @@ import {
   chordBass,
   chordSymbol,
   groupTicks,
-  isCompound,
+  beatIsDotted,
   midi,
   pedalLine,
   PIANO,
@@ -422,8 +422,8 @@ const barMeterOf = (meter: Meter): BarMeter => {
   const groups = groupTicks(meter)
   return {
     beats: beatsPerBar(meter),
-    compound: isCompound(meter),
-    groups: groups.length > 1 && !isCompound(meter) ? groups : [barTicks(meter)],
+    compound: beatIsDotted(meter),
+    groups: groups.length > 1 && !beatIsDotted(meter) ? groups : [barTicks(meter)],
   }
 }
 

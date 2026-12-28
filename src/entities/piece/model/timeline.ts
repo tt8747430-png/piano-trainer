@@ -1,4 +1,4 @@
-import type { Chord, Key, Meter, Tick } from '@piano/music'
+import { TICKS_PER_BEAT, type Chord, type Key, type Meter, type Tick } from '@piano/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
 
 export interface PlacedBar {
@@ -82,6 +82,17 @@ export function forcesOf(draft: Draft): BarForce[] {
     if (keyChange) now = { ...now, key: keyChange }
     return now
   })
+}
+
+export function barsInTime(draft: Draft) {
+  const forces = forcesOf(draft)
+  return barsOf(draft).map(({ bar, index }) => ({
+    beats: bar.ticks / TICKS_PER_BEAT,
+    meter: forces[index]?.meter,
+    grouping: forces[index]?.grouping,
+    barline: bar.barline,
+    repeatStart: bar.repeatStart,
+  }))
 }
 
 export const barKey = (draft: Draft, index: number): Key => forcesOf(draft)[index]?.key ?? draft.key

@@ -2,6 +2,7 @@ import {
   HAND_IDS,
   isHandLayer,
   barMeter,
+  barsInTime,
   barsOf,
   forcesOf,
   fullLayout,
@@ -243,13 +244,7 @@ function systemPedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[]
 }
 
 function splitBarsOf(draft: Draft): (index: number) => boolean {
-  const forces = forcesOf(draft)
-  const counted = barsOf(draft).map(({ bar, index: at }) => ({
-    beats: bar.ticks / TICKS_PER_BEAT,
-    meter: forces[at]?.meter,
-    barline: bar.barline,
-    repeatStart: bar.repeatStart,
-  }))
+  const counted = barsInTime(draft)
   return (index) => isSplitBar(counted, index, draft.meter)
 }
 

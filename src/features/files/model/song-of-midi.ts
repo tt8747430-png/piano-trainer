@@ -13,7 +13,7 @@ import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-mi
 import {
   barTicks,
   harmonyIn,
-  isCompound,
+  beatIsDotted,
   inferMinor,
   keyOfNotes,
   keysOverTime,
@@ -153,7 +153,7 @@ export function songOfMidi(
   if (time && !meterOf(time.count, time.unit)) leave('timeSignatures')
   const [first, ...tempos] = file.tempos
   const quarters = first?.quarters ?? MIDI_TEMPO
-  const perBeat = isCompound(meter) ? 1.5 : 1
+  const perBeat = beatIsDotted(meter) ? 1.5 : 1
   const beats = quarters / perBeat
   const { sections: opened, last, unread, placeOf } = barMap(times, file.division, meter)
   leave('timeSignatures', unread)
@@ -270,7 +270,7 @@ export function songOfMidi(
     if (Math.abs(change.quarters - heard) <= 0.5) continue
     heard = change.quarters
     const at = tickOf(change.tick)
-    const mark = Math.round(change.quarters / (isCompound(meterAt(at)) ? 1.5 : 1))
+    const mark = Math.round(change.quarters / (beatIsDotted(meterAt(at)) ? 1.5 : 1))
     const bar = barStarts.findLastIndex((start) => start <= at)
     const into = at - (barStarts[bar] ?? 0)
     if (at > 0 && bar >= 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
@@ -366,7 +366,7 @@ const lengthOf = (start: BarStart): { barLength?: Tick } =>
   start.barLength === undefined ? {} : { barLength: start.barLength }
 
 const ticksPerQuarter = (meter: Meter): number =>
-  isCompound(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
+  beatIsDotted(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
 
 function barMap(
   times: readonly { readonly tick: number; readonly count: number; readonly unit: number }[],

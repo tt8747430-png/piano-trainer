@@ -43,7 +43,7 @@ import {
 } from '@/features/edit-score'
 import {
   BEAM_MARKS,
-  isCompound,
+  beatIsDotted,
   NOTEHEADS,
   QUARTER_ACCIDENTALS,
   MICROTONES,
@@ -710,7 +710,7 @@ export function TupletKey({ num }: { num: TupletCount }) {
 
 export function TupletsKey({ upright = false }: { upright?: boolean }) {
   const { t } = useTranslation('editor')
-  const compound = useEditorState((state) => isCompound(state.draft.meter))
+  const compound = useEditorState((state) => beatIsDotted(state.draft.meter))
   const on = useShown()?.tuplet !== undefined
   const label = t('palette.groups.tuplets')
   return (

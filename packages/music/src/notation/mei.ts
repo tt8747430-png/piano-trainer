@@ -72,7 +72,7 @@ import {
   type StaffId,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
-import { barStartOf, beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
+import { beamedStems, beamPlan, NOTATION_STYLE, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
 import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
@@ -1038,9 +1038,8 @@ class Writer {
   ): string {
     const { beams, tuplets } = beamPlan(
       events,
+      measure,
       this.score.meter,
-      measure.time,
-      barStartOf(measure, this.score.meter),
       this.options.style?.beams,
       this.options.style?.beamRests,
     )

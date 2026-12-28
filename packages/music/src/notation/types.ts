@@ -174,6 +174,7 @@ export interface Measure extends BarMarks {
   readonly tempo?: number
   readonly startTick: Tick
   readonly ticks: Tick
+  readonly from?: Tick
   readonly time: TimeSignature
   readonly irregular?: true
   readonly key?: Key

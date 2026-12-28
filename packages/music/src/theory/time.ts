@@ -54,9 +54,15 @@ export const meterOf = (count: number, unit: number): Meter | undefined => {
   return isMeter(text) ? text : undefined
 }
 
-export const isCompound = (meter: Meter): boolean => {
+export const beatIsDotted = (meter: Meter): boolean => {
   const { count, unit, parts } = meterParts(meter)
   return unit === 8 && count % 3 === 0 && parts === undefined
+}
+
+const isCompound = (meter: Meter): boolean => {
+  const { count, unit, parts } = meterParts(meter)
+  if (parts) return parts.every((part) => part === 3)
+  return count % 3 === 0 && (unit >= 8 || count > 3)
 }
 
 export function beatsPerBar(meter: Meter): number {
@@ -65,13 +71,13 @@ export function beatsPerBar(meter: Meter): number {
   if (unit === 2) return count * 2
   if (unit === 4) return count
   if (unit === 16) return count / 4
-  return isCompound(meter) ? count / 3 : count / 2
+  return beatIsDotted(meter) ? count / 3 : count / 2
 }
 
 export const barTicks = (meter: Meter): Tick => beatsToTicks(beatsPerBar(meter))
 
 export const eighthTicks = (meter: Meter): Tick =>
-  isCompound(meter) ? TICKS_PER_BEAT / 3 : TICKS_PER_BEAT / 2
+  beatIsDotted(meter) ? TICKS_PER_BEAT / 3 : TICKS_PER_BEAT / 2
 
 const EIGHTHS: Readonly<Record<number, readonly number[]>> = {
   1: [1],
@@ -100,13 +106,20 @@ const groupedBy = (meter: Meter, grouping: readonly number[] | undefined) =>
 export function meterBeats(meter: Meter, grouping?: readonly number[]): Tick[] {
   const { count, unit } = meterParts(meter)
   const grouped = groupedBy(meter, grouping)
-  if (grouped && unit >= 8) return grouped.map((each) => (each * 4 * TICKS_PER_BEAT) / unit)
+  if (grouped && unit >= 8) return grouped.map((each) => (each * 8 * eighthTicks(meter)) / unit)
   if (unit === 1) return Array.from({ length: count }, () => 4 * TICKS_PER_BEAT)
   if (unit === 2) return Array.from({ length: count }, () => 2 * TICKS_PER_BEAT)
   if (unit === 4) return Array.from({ length: count }, () => TICKS_PER_BEAT)
-  if (isCompound(meter)) return Array.from({ length: count / 3 }, () => TICKS_PER_BEAT)
+  if (beatIsDotted(meter)) return Array.from({ length: count / 3 }, () => TICKS_PER_BEAT)
   const short = unit === 16 ? TICKS_PER_BEAT / 4 : eighthTicks(meter)
   return (meterParts(meter).parts ?? shortGroups(count)).map((each) => each * short)
+}
+
+export function feltBeats(meter: Meter, grouping?: readonly number[]): Tick[] {
+  const { count, unit } = meterParts(meter)
+  return unit < 8 && isCompound(meter)
+    ? Array.from({ length: count / 3 }, () => (12 * TICKS_PER_BEAT) / unit)
+    : meterBeats(meter, grouping)
 }
 
 const GROUPS: Readonly<Record<number, readonly number[]>> = {
@@ -178,7 +191,7 @@ export const beatGrouping = (meter: Meter): number[] => {
   return meterBeats(meter).map((ticks) => ticks / short)
 }
 
-interface CountedBar {
+export interface CountedBar {
   readonly beats: number
   readonly meter?: Meter | undefined
   readonly barline?: string | undefined
@@ -257,16 +270,21 @@ export function readTempoEquation(text: string): TempoEquation | null {
 
 export const tempoEquationCode = ({ from, to }: TempoEquation): string => `${from}=${to}`
 
-export const beatUnit = (meter: Meter): TempoUnit => (isCompound(meter) ? '4.' : '4')
+export const beatUnit = (meter: Meter): TempoUnit => (beatIsDotted(meter) ? '4.' : '4')
 
-export const feltBeatUnit = (meter: Meter): TempoUnit =>
-  meterParts(meter).unit <= 2 ? '2' : beatUnit(meter)
+export function feltBeatUnit(meter: Meter): TempoUnit {
+  const { unit } = meterParts(meter)
+  if (unit <= 2) return '2'
+  if (!isCompound(meter)) return '4'
+  return unit === 4 ? '2.' : unit === 8 ? '4.' : '8.'
+}
 
 export function tempoUnitsFor(meter: Meter): TempoUnit[] {
-  if (isCompound(meter)) return ['4.', '8', '4', '8.', '2.']
-  if (meterParts(meter).unit <= 2) return ['2', '2.', '4']
-  if (meterParts(meter).unit === 8) return ['8', '8.', '4', '4.', '16']
-  if (meterParts(meter).unit === 16) return ['16', '8', '8.', '4']
+  const { unit } = meterParts(meter)
+  if (unit <= 2) return ['2', '2.', '4']
+  if (unit === 8) return isCompound(meter) ? ['4.', '8', '4', '8.', '2.'] : ['8', '8.', '4', '4.', '16']
+  if (unit === 16) return isCompound(meter) ? ['8.', '16', '8', '4'] : ['16', '8', '8.', '4']
+  if (isCompound(meter)) return ['2.', '4', '2', '4.', '8']
   return ['4', '4.', '8', '8.', '16']
 }
 

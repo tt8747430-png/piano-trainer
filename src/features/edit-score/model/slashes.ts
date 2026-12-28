@@ -1,5 +1,5 @@
 import {
-  isCompound,
+  beatIsDotted,
   keyScale,
   LETTERS,
   meterParts,
@@ -27,7 +27,7 @@ import type { EditorState } from './state'
 
 const beatTicks = (meter: Meter): Tick => {
   const unit = (TICKS_PER_BEAT * 4) / meterParts(meter).unit
-  return isCompound(meter) ? unit * 3 : unit
+  return beatIsDotted(meter) ? unit * 3 : unit
 }
 
 function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {

@@ -2,7 +2,7 @@ import {
   barTicks,
   beatUnit,
   eighthTicks,
-  isCompound,
+  beatIsDotted,
   meterSymbol,
   TICKS_PER_BEAT,
   type Meter,
@@ -23,7 +23,7 @@ import {
 } from '@/entities/piece'
 import { keptTempo, withTempo } from './settings'
 
-const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
+const sameKind = (a: Meter, b: Meter): boolean => beatIsDotted(a) === beatIsDotted(b)
 
 export function meterBar(draft: Draft, bar: number, meter: Meter): 'otherKind' | 'between' | null {
   if (sameKind(meter, draft.meter)) return null
@@ -32,7 +32,7 @@ export function meterBar(draft: Draft, bar: number, meter: Meter): 'otherKind' |
 }
 
 const kindFactor = (from: Meter, to: Meter): number =>
-  sameKind(from, to) ? 1 : isCompound(to) ? 2 / 3 : 3 / 2
+  sameKind(from, to) ? 1 : beatIsDotted(to) ? 2 / 3 : 3 / 2
 
 function rescaled(draft: Draft, meter: Meter): Draft | null {
   const factor = kindFactor(draft.meter, meter)

@@ -57,7 +57,6 @@ import {
   spanReaches,
 } from '@piano/music'
 import {
-  barStartOf,
   instrumentTransposition,
   writtenTransposition,
   beamedStems,
@@ -1063,9 +1062,8 @@ class PartWriter {
   ): string[] {
     const { beams, tuplets } = beamPlan(
       events,
+      measure,
       this.score.meter,
-      measure.time,
-      barStartOf(measure, this.score.meter),
       this.options.style?.beams,
     )
     const beamOf = (index: number) => {

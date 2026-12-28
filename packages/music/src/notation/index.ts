@@ -82,11 +82,10 @@ export {
   type HeadCredits,
 } from './mei'
 export {
-  barStartOf,
   BEAM_GROUPINGS,
   BEAM_RESTS,
   beamedStems,
-  beamGroupAt,
+  beamPlaceAt,
   beamPlan,
   NOTATION_STYLE,
   LYRICS_PLACES,
@@ -113,7 +112,7 @@ export {
   type BeamSlant,
   type SlurCurvature,
 } from './beams'
-export { beatGrid, snapRange, type BeatMark } from './beats'
+export { beatGrid, snapRange, writtenBar, type BeatMark, type WrittenBar } from './beats'
 export { noteIds } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
 export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-range'

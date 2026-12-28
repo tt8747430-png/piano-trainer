@@ -1,7 +1,7 @@
 import { handsOf, takeGrids, type HandSplit, type QuantisedNote } from '@/entities/take'
 import {
   barTicks,
-  isCompound,
+  beatIsDotted,
   pitchClass,
   spellInKey,
   TICKS_PER_BEAT,
@@ -16,7 +16,7 @@ const TRIPLET = { num: 3, numbase: 2 } as const
 const spelledInKey = (key: Midi, signature: Key) => spellInKey(pitchClass(key), signature)
 
 export const reviewGrids = (meter: Meter): readonly Duration[] =>
-  isCompound(meter)
+  beatIsDotted(meter)
     ? takeGrids(meter)
     : [
         { value: 4, dots: 0 },

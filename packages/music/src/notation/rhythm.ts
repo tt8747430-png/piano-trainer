@@ -1,12 +1,5 @@
-import {
-  barTicks as ticksPerBar,
-  isCompound,
-  meterBeats,
-  TICKS_PER_BEAT,
-  type Meter,
-  type NoteMarks,
-  type Tick,
-} from '@piano/music'
+import { beatIsDotted, TICKS_PER_BEAT, type Meter, type NoteMarks, type Tick } from '@piano/music'
+import { beatAt, evenBeats, lengthOf, type BarBeats, type Beat } from './beats'
 import type { Duration, Syncopations, Tuplet } from './types'
 import {
   NOTE_VALUES,
@@ -58,7 +51,7 @@ function fitOf(
 ): Fit | null {
   const length = window.end - window.start
   const fits: Fit[] = []
-  for (const num of COUNTS[isCompound(meter) ? 'compound' : 'simple']) {
+  for (const num of COUNTS[beatIsDotted(meter) ? 'compound' : 'simple']) {
     const tuplet = tupletOf(num, meter)
     if (!tuplet || !isPlainValue(length / tuplet.numbase, meter)) continue
     const unit = length / num
@@ -86,8 +79,8 @@ function inside(window: Span, boundaries: readonly Tick[]) {
   return { inner, pieces: marks.slice(1).map((mark, i) => mark - (marks[i] ?? 0)) }
 }
 
-function evenBeats(spans: readonly Span[], meter: Meter, barTicks: Tick): TupletSpan[] {
-  if (!isCompound(meter)) return []
+function duplets(spans: readonly Span[], meter: Meter, barTicks: Tick): TupletSpan[] {
+  if (!beatIsDotted(meter)) return []
   const boundaries = spans.flatMap(({ start, end }) => [start, end])
   const found: TupletSpan[] = []
   for (let start = 0; start + BEAT <= barTicks; start += BEAT) {
@@ -181,7 +174,7 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
   const marked = markedWindows(spans, meter, barTicks, boundaries)
   const tuplets: TupletSpan[] = [
     ...marked,
-    ...evenBeats(spans, meter, barTicks).filter((each) => !overlapping(marked, each)),
+    ...duplets(spans, meter, barTicks).filter((each) => !overlapping(marked, each)),
   ]
   const overlaps = (window: Span) => overlapping(tuplets, window)
   const crossed = (window: Span) =>
@@ -232,38 +225,81 @@ export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: 
   }
 }
 
-const beatOf = (tick: Tick) => Math.floor(tick / BEAT)
+const isSimple = (beat: Beat, meter: Meter) => isPlainValue(lengthOf(beat), meter)
 
-const simpleSyncopation = (at: Tick, length: Tick, duration: Duration, meter: Meter) =>
-  !isCompound(meter) &&
-  duration.dots === 0 &&
-  length === BEAT &&
-  at % BEAT === BEAT / 2 &&
-  Math.floor(at / (2 * BEAT)) === Math.floor((at + length - 1) / (2 * BEAT))
+function inPulseRun(pulse: Beat, { beats, pulses }: BarBeats): number {
+  const beat = beatAt(beats, pulse.start)
+  const from = beat && lengthOf(beat) > lengthOf(pulse) ? beat.start : 0
+  const others = pulses.slice(0, pulse.index).toReversed()
+  const broken = others.findIndex((each) => each.start < from || lengthOf(each) !== lengthOf(pulse))
+  return broken < 0 ? others.length : broken
+}
+
+function simpleSyncopation(
+  { start, end }: Span,
+  duration: Duration,
+  pulse: Beat,
+  bar: BarBeats,
+  meter: Meter,
+): boolean {
+  const next = bar.pulses[pulse.index + 1]
+  return (
+    duration.dots === 0 &&
+    isSimple(pulse, meter) &&
+    next !== undefined &&
+    lengthOf(next) === lengthOf(pulse) &&
+    end - start === lengthOf(pulse) &&
+    start - pulse.start === lengthOf(pulse) / 2 &&
+    inPulseRun(pulse, bar) % 2 === 0
+  )
+}
+
+const isQuadruple = (beats: readonly Beat[]) => beats.length === 4 && evenBeats(beats)
+
+const crossesMiddle = ({ start, end }: Span, beats: readonly Beat[]): boolean => {
+  const middle = beats[2]?.start ?? 0
+  return isQuadruple(beats) && start !== 0 && start < middle && end > middle
+}
+
+function crossesThrees({ start, end }: Span, { beats }: BarBeats, pulse: Beat): boolean {
+  const beat = beatAt(beats, start)
+  if (!beat || lengthOf(beat) !== 3 * lengthOf(pulse) || end <= beat.end) return false
+  return start !== beat.start || beats.every((each) => each.end !== end)
+}
+
+function crossesPulses(span: Span, dots: number, bar: BarBeats, pulse: Beat, meter: Meter) {
+  const crossed = bar.pulses.filter(({ start, end }) => start < span.end && span.start < end)
+  const last = crossed.at(-1) ?? pulse
+  const even = evenBeats(crossed)
+  if (span.end === last.end) return even || dots <= 1
+  return even && isSimple(pulse, meter) && span.end - last.start === lengthOf(last) / 2
+}
 
 function allowed(
   at: Tick,
   duration: Duration,
   {
     meter,
-    barTicks,
+    bar,
     end,
     syncopations,
-  }: { meter: Meter; barTicks: Tick; end: Tick; syncopations: Syncopations },
+  }: { meter: Meter; bar: BarBeats; end: Tick; syncopations: Syncopations },
 ): boolean {
-  const length = ticksOf(duration, meter)
-  if (at + length > end) return false
-  if (syncopations === 'simple' && simpleSyncopation(at, length, duration, meter)) return true
-  if (length >= BEAT) {
-    const endsAt = (at + length) % BEAT
-    const endsWell = endsAt === 0 || (!isCompound(meter) && endsAt === BEAT / 2)
-    const middle = barTicks / 2
-    const crossesMiddle = barTicks === 4 * BEAT && at !== 0 && at < middle && at + length > middle
-    return at % BEAT === 0 && endsWell && !crossesMiddle
+  const span = { start: at, end: at + ticksOf(duration, meter) }
+  const pulse = beatAt(bar.pulses, at)
+  if (span.end > end || !pulse) return false
+  if (syncopations === 'simple' && simpleSyncopation(span, duration, pulse, bar, meter)) return true
+  if (span.end <= pulse.end) {
+    const undotted = ticksOf({ ...duration, dots: 0 }, meter)
+    return (at - pulse.start) % (undotted / 2) === 0
   }
-  const beatStart = beatOf(at) * BEAT
-  const undotted = ticksOf({ ...duration, dots: 0 }, meter)
-  return at + length <= beatStart + BEAT && (at - beatStart) % (undotted / 2) === 0
+  return (
+    at === pulse.start &&
+    crossesPulses(span, duration.dots, bar, pulse, meter) &&
+    !crossesThrees(span, bar, pulse) &&
+    !crossesMiddle(span, bar.beats) &&
+    !crossesMiddle(span, bar.pulses)
+  )
 }
 
 function allowedIn(at: Tick, duration: Duration, window: TupletSpan, end: Tick, meter: Meter) {
@@ -281,13 +317,13 @@ export function spellSpan(
   span: Span,
   {
     meter,
-    barTicks,
+    bar,
     grid,
     forced = false,
     syncopations = 'atBeats',
   }: {
     meter: Meter
-    barTicks: Tick
+    bar: BarBeats
     grid: VoiceGrid
     forced?: boolean
     syncopations?: Syncopations
@@ -304,7 +340,7 @@ export function spellSpan(
       : valuesOf(meter).find((value) =>
           forced
             ? at + ticksOf(value, meter) <= end
-            : allowed(at, value, { meter, barTicks, end, syncopations }),
+            : allowed(at, value, { meter, bar, end, syncopations }),
         )
     if (!duration && end - at < finestValue(meter)) {
       at = end
@@ -321,69 +357,59 @@ export function syncopatesBar(
   span: Span,
   voice: readonly Span[],
   meter: Meter,
-  barTicks: Tick,
+  { ticks, beats, pulses }: BarBeats,
 ): boolean {
-  if (isCompound(meter) || barTicks !== 4 * BEAT) return false
-  if (span.start !== BEAT || span.end !== 3 * BEAT) return false
+  const [first, second, , last] = isQuadruple(beats) ? beats : isQuadruple(pulses) ? pulses : []
+  if (!first || !second || !last || !isSimple(first, meter)) return false
+  if (span.start !== second.start || span.end !== last.start) return false
   const others = voice.filter((each) => each.start !== span.start)
   return (
     others.length > 0 &&
     others.every(
-      ({ start, end }) => (start === 0 && end === BEAT) || (start === 3 * BEAT && end === barTicks),
+      ({ start, end }) =>
+        (start === 0 && end === first.end) || (start === last.start && end === ticks),
     )
   )
 }
 
-export function splitAtBeats(voice: readonly Span[], meter: Meter, barTicks: Tick): Span[] {
-  const grid = voiceGrid(voice, meter, barTicks)
+export function splitAtBeats(voice: readonly Span[], meter: Meter, bar: BarBeats): Span[] {
+  const grid = voiceGrid(voice, meter, bar.ticks)
   return voice.filter((span) => {
     const oneValue =
       span.start % finestValue(meter) === 0 &&
-      span.end <= barTicks &&
+      span.end <= bar.ticks &&
       grid.tupletAt(span.start) === null &&
       valuesOf(meter).some((value) => ticksOf(value, meter) === span.end - span.start)
     return (
       oneValue &&
-      !syncopatesBar(span, voice, meter, barTicks) &&
-      spellSpan(span, { meter, barTicks, grid, syncopations: 'simple' }).length > 1
+      !syncopatesBar(span, voice, meter, bar) &&
+      spellSpan(span, { meter, bar, grid, syncopations: 'simple' }).length > 1
     )
   })
 }
 
-interface Beat extends Span {
-  readonly index: number
-}
-
-function beatAt(at: Tick, beats: readonly Tick[]): Beat {
-  let start = 0
-  for (let index = 0; ; index += 1) {
-    const end = start + (beats[index % beats.length] ?? BEAT)
-    if (at < end) return { index, start, end }
-    start = end
-  }
-}
-
 function restFits(at: Tick, duration: Duration, beat: Beat, joined: number, meter: Meter) {
   const length = ticksOf(duration, meter)
-  const beatLength = beat.end - beat.start
+  const beatLength = lengthOf(beat)
   const from = at - beat.start
   if (length >= beatLength) {
     const count = length / beatLength
     return from === 0 && isPowerOfTwo(count) && count <= joined && beat.index % count === 0
   }
   if (at + length > beat.end) return false
-  const inThrees = !isPlainValue(beatLength, meter)
+  const inThrees = !isSimple(beat, meter)
   if (duration.dots > 0) return !inThrees && from === 0 && length < BEAT
   return from % length === 0 && (from === 0 || !inThrees || length <= beatLength / 3)
 }
 
+const joinedBeats = ({ ticks, beats }: BarBeats): number =>
+  evenBeats(beats) && isPowerOfTwo(beats.length) && beats.at(-1)?.end === ticks ? beats.length : 1
+
 export function spellRests(
   span: Span,
-  { meter, barTicks, grid }: { meter: Meter; barTicks: Tick; grid: VoiceGrid },
+  { meter, bar, grid }: { meter: Meter; bar: BarBeats; grid: VoiceGrid },
 ): SpelledPiece[] {
-  const beats = meterBeats(meter)
-  const even = beats.every((each) => each === beats[0]) && isPowerOfTwo(beats.length)
-  const joined = even && barTicks === ticksPerBar(meter) ? beats.length : 1
+  const joined = joinedBeats(bar)
   const values = valuesOf(meter).filter(({ dots }) => dots <= 1)
   const pieces: SpelledPiece[] = []
   let at = span.start
@@ -391,14 +417,14 @@ export function spellRests(
     const window = grid.tupletAt(at)
     const end = Math.min(span.end, window?.end ?? grid.nextTuplet(at) ?? span.end)
     if (window) {
-      pieces.push(...spellSpan({ start: at, end }, { meter, barTicks, grid }))
+      pieces.push(...spellSpan({ start: at, end }, { meter, bar, grid }))
       at = end
       continue
     }
-    const beat = beatAt(at, beats)
+    const beat = beatAt(bar.beats, at)
     const inside = values.filter((value) => at + ticksOf(value, meter) <= end)
     const duration =
-      inside.find((value) => restFits(at, value, beat, joined, meter)) ?? inside.at(-1)
+      inside.find((value) => beat && restFits(at, value, beat, joined, meter)) ?? inside.at(-1)
     if (!duration) break
     pieces.push({ tick: at, duration })
     at += ticksOf(duration, meter)

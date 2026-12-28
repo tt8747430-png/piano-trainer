@@ -6,7 +6,7 @@ import {
 } from '@piano/music/arrangement'
 import {
   GM_PROGRAMS,
-  isCompound,
+  beatIsDotted,
   keySignature,
   meterBeats,
   TICKS_PER_BEAT,
@@ -90,7 +90,7 @@ function partsOf(performance: Performance, names: PartNames): Part[] {
 }
 
 function writtenTime(beats: number, meter: Meter) {
-  const sixteenths = isCompound(meter) ? 6 : 4
+  const sixteenths = beatIsDotted(meter) ? 6 : 4
   return timeSignature(Math.max(1, Math.round(beats * sixteenths)) / sixteenths, meter)
 }
 
@@ -99,7 +99,7 @@ export function performanceMidi(
   options: PerformanceMidiOptions,
 ): Uint8Array<ArrayBuffer> {
   const tempo = checkedTempo(options.tempo)
-  const click = isCompound(performance.meter) ? 1.5 : 1
+  const click = beatIsDotted(performance.meter) ? 1.5 : 1
   const marked = performance.timing ?? performance.notes
   const steps = tempoSteps(marked, performance.bars[0]?.tempo)
   const first = tempo * (steps[0]?.factor ?? 1) * click

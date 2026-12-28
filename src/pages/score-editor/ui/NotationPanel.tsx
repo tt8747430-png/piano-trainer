@@ -17,7 +17,7 @@ import {
 } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
-import { isCompound } from '@piano/music'
+import { beatIsDotted } from '@piano/music'
 import { Choice, sayUndo } from '@piano/ui'
 import {
   AccompanimentRows,
@@ -47,7 +47,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
     methodCodes: false,
     tune: draft.staves.length > 0,
     key: true,
-    simpleTime: !isCompound(draft.meter),
+    simpleTime: !beatIsDotted(draft.meter),
   }
   const name = (scoped: AccompanyScope) =>
     scoped === 'bar'

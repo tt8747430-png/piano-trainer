@@ -1,7 +1,7 @@
 import {
   barTicks,
   beatsToTicks,
-  isCompound,
+  beatIsDotted,
   meterParts,
   midi,
   pitchClass,
@@ -109,7 +109,7 @@ function barSteps(meter: Meter): number {
 
 function stepTick(meter: Meter, k: number, swing: boolean): Tick | null {
   const step = barTicks(meter) / barSteps(meter)
-  if (!swing || isCompound(meter)) return Math.round(k * step)
+  if (!swing || beatIsDotted(meter)) return Math.round(k * step)
   const into = k % 4
   if (into === 3) return null
   return Math.floor(k / 4) * TICKS_PER_BEAT + Math.round((into * TICKS_PER_BEAT) / 3)

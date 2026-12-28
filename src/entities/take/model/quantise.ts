@@ -1,5 +1,5 @@
 import {
-  isCompound,
+  beatIsDotted,
   type Articulation,
   TICKS_PER_BEAT,
   type Meter,
@@ -25,7 +25,7 @@ const COMPOUND_GRIDS: Grids = [
 ]
 
 export const takeGrids = (meter: Meter): Grids =>
-  isCompound(meter) ? COMPOUND_GRIDS : SIMPLE_GRIDS
+  beatIsDotted(meter) ? COMPOUND_GRIDS : SIMPLE_GRIDS
 
 export interface QuantisedNote {
   readonly midi: Midi

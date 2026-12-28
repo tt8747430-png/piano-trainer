@@ -8,7 +8,7 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import type { Performance } from '@piano/music/arrangement'
-import { barTicks, isCompound, TICKS_PER_BEAT } from '@piano/music'
+import { barTicks, beatIsDotted, TICKS_PER_BEAT } from '@piano/music'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@piano/ui/lib'
@@ -58,7 +58,7 @@ export function useLiveTempo(
   const grid = {
     beatTicks: pointTicks,
     countBeats: Math.max(LEAST_COUNT, Math.round(bar / pointTicks)),
-    subdivision: isCompound(performance.meter) ? COMPOUND_SUBDIVISION : SIMPLE_SUBDIVISION,
+    subdivision: beatIsDotted(performance.meter) ? COMPOUND_SUBDIVISION : SIMPLE_SUBDIVISION,
     end,
   }
 

@@ -1,4 +1,5 @@
 import { drawnAs } from './drawn'
+import { writtenBar, type BarBeats } from './beats'
 import {
   type OtherVoice,
   clefsInForce,
@@ -6,14 +7,10 @@ import {
   type Clef,
   type ClefsInForce,
   barMarksOf,
-  beatsBefore,
-  isSplitBar,
-  beatsPerBar,
   beatsToTicks,
   opensOnPickup,
   midi,
   NOTE_VOICES,
-  timeSignature,
   voiceField,
   voiceOf,
   voiceStem,
@@ -79,6 +76,7 @@ interface Bar {
   readonly start: Tick
   readonly ticks: Tick
   readonly from: Tick
+  readonly beats: BarBeats
   readonly meter: Meter
   readonly key: Key
   readonly syncopations: Syncopations
@@ -172,7 +170,7 @@ function rests(
   return edges.slice(1).flatMap((end, i) =>
     spellRests(
       { start: edges[i] ?? span.start, end },
-      { meter: bar.meter, barTicks: bar.ticks, grid },
+      { meter: bar.meter, bar: bar.beats, grid },
     ).map((piece): RestEvent => {
       const tick = bar.start + piece.tick
       const marks = marked.find((rest) => rest.startTick === tick)?.marks
@@ -236,12 +234,12 @@ function writeVoice(
       { start, end },
       {
         meter: bar.meter,
-        barTicks: bar.ticks,
+        bar: bar.beats,
         grid,
         forced:
           chord.notes.some((n) => n.marks?.forced) ||
           (bar.syncopations === 'simple' &&
-            syncopatesBar({ start, end }, voice.chords, bar.meter, bar.ticks)),
+            syncopatesBar({ start, end }, voice.chords, bar.meter, bar.beats)),
         syncopations: bar.syncopations,
       },
     )
@@ -674,15 +672,17 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
   const clefs = clefsInForce(music.bars)
   const measures = music.bars.map((placed, index): Measure => {
     const shiftOf = (id: StaffId) => (isSingleStaff(id) ? shiftIn(staffPlace(id), index) : 0)
-    const meter = placed.meter ?? music.meter
-    const before = music.continued && index === 0 ? 0 : beatsBefore(music.bars, index, music.meter)
-    const split = before > 0 || isSplitBar(music.bars, index, music.meter)
-    const from = beatsToTicks(before)
-    const ticks = beatsToTicks(placed.beats)
+    const { meter, time, from, ticks, irregular, beats } = writtenBar(
+      music.bars,
+      index,
+      music.meter,
+      music.continued,
+    )
     const bar: Bar = {
       start: placed.startTick - from,
       ticks: from + ticks,
       from,
+      beats,
       meter,
       key: placed.key ?? music.key,
       syncopations: layout.syncopations ?? 'simple',
@@ -733,8 +733,9 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     return {
       startTick: placed.startTick,
       ticks,
-      time: timeSignature(split ? beatsPerBar(meter) : placed.beats, meter, placed.grouping),
-      ...(!split && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
+      ...(from > 0 ? { from } : {}),
+      time,
+      ...(irregular ? { irregular: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),
