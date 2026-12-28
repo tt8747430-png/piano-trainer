@@ -211,7 +211,7 @@ function GroupName({
       aria-expanded={fold.open}
       data-panel-open={fold.open ? '' : undefined}
       onClick={() => fold.toggle()}
-      className="group/fold flex min-h-11 items-center gap-2 rounded-control"
+      className="flex min-h-11 items-center gap-2 rounded-control"
     >
       {words}
       <FoldChevron />

@@ -1,9 +1,9 @@
 import { Camera, ImageUp, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BIO_MAX, HANDLE, NAME_MAX, type LearnerProfile } from '@/shared/api/profile'
 import { avatarOf, createVisitState, useOnline } from '@/shared/lib'
-import { cn } from '@piano/ui/lib'
+import { cn, useFileChooser } from '@piano/ui/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import {
   Avatar,
@@ -215,7 +215,6 @@ function PhotoSheet({
 }) {
   const { t } = useTranslation('account')
   const { save, uploadAvatar, removeAvatar } = useLearnerProfile()
-  const file = useRef<HTMLInputElement>(null)
   const done = (ok: boolean) => {
     if (!ok) return say(t('editProfile.photoFailed'))
     say(t('editProfile.saved'))
@@ -226,28 +225,17 @@ function PhotoSheet({
     if (!made) return done(false)
     done((await uploadAvatar(made)).ok)
   }
+  const file = useFileChooser({
+    accept: 'image/*',
+    onChoose: ([picture]) => void choose(picture),
+  })
   return (
     <Sheet laptop="popover" open={open} onOpenChange={onOpenChange}>
       <SheetContent title={t('editProfile.changePhoto')}>
         <div className="flex flex-col gap-5 pb-2">
-          <input
-            ref={file}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(event) => {
-              const picked = event.target.files?.[0]
-              event.target.value = ''
-              if (picked) void choose(picked)
-            }}
-          />
+          {file.input}
           <Group>
-            <Row
-              title={t('editProfile.upload')}
-              icon={ImageUp}
-              paint="sky"
-              onClick={() => file.current?.click()}
-            />
+            <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />
           </Group>
           <Group title={t('editProfile.pictures')}>
             <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6">

@@ -33,6 +33,11 @@ describe('the code shown under a component', () => {
     ],
     ['a flag alone', <Button disabled>Listen</Button>, ['<Button disabled>Listen</Button>']],
     [
+      'text on two lines',
+      <Button title={'one\ntwo'}>Listen</Button>,
+      ["<Button title={'one\\ntwo'}>Listen</Button>"],
+    ],
+    [
       'text that would break the markup',
       <Button>{'a < b'}</Button>,
       ["<Button>{'a < b'}</Button>"],

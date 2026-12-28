@@ -124,7 +124,7 @@ import {
   type Numeral,
 } from '@piano/music'
 import { useLiveVoice, useServices } from '@/shared/lib/services'
-import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
+import { modifierCaps, useFileChooser, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   ActionMenu,
   Group,
@@ -593,7 +593,6 @@ export function ChordPlayer({
       : null
   }, [dialog, shown.sections, meter, t])
 
-  const chartPicker = useRef<HTMLInputElement>(null)
   const progressionMaking = useProgressionMaking()
   const styleName = localText(style.name, locale)
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
@@ -735,7 +734,11 @@ export function ChordPlayer({
       onSelect: () => setLibrary(true),
     },
   ]
-  const pickChart = useLatestCallback(() => chartPicker.current?.click())
+  const chartPicker = useFileChooser({
+    accept: `${dotExtension(FILE_FORMATS.text)},${mediaType(FILE_FORMATS.text)}`,
+    onChoose: ([file]) => void importChart(file),
+  })
+  const pickChart = useLatestCallback(chartPicker.open)
   const fileActs: MenuItem[] = [
     {
       key: 'share',
@@ -1087,18 +1090,7 @@ export function ChordPlayer({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <input
-        ref={chartPicker}
-        type="file"
-        accept={`${dotExtension(FILE_FORMATS.text)},${mediaType(FILE_FORMATS.text)}`}
-        hidden
-        tabIndex={-1}
-        onChange={(event) => {
-          const [file] = event.target.files ?? []
-          event.target.value = ''
-          if (file) void importChart(file)
-        }}
-      />
+      {chartPicker.input}
       {laptop ? (
         <PlayerBar label={t('pages.chordPlayer')} form="laptop">
           <PlayerTitle

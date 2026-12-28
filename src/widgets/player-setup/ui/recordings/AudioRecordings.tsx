@@ -1,5 +1,5 @@
 import { AudioLines, Check, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   allRecordings,
@@ -20,6 +20,7 @@ import {
 } from '@/entities/recording'
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
+import { useFileChooser } from '@piano/ui/lib'
 import { Group, Row, say, sayUndo, AdaptiveDialog, TextField, ActionMenu } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
 
@@ -75,7 +76,6 @@ export function AudioRecordings({
   const { t } = useTranslation('player')
   const store = useRecordingsStoreApi()
   const song = useRecordings((state) => recordingsOfSong(state, songId))
-  const picker = useRef<HTMLInputElement>(null)
   const [reading, setReading] = useState(false)
   const [open, setOpen] = useState<{
     readonly kind: 'sync' | 'rename'
@@ -101,6 +101,13 @@ export function AudioRecordings({
     edit((now) => withRecording(now, recording))
     setOpen({ kind: 'sync', recording })
   }
+  const picker = useFileChooser({
+    accept: 'audio/*',
+    onChoose: ([file]) => {
+      setReading(true)
+      void add(file).finally(() => setReading(false))
+    },
+  })
   const remove = (recording: Recording) => {
     const before = song
     edit((now) => withoutRecording(now, recording.id))
@@ -154,23 +161,10 @@ export function AudioRecordings({
           lead={<Plus aria-hidden className="size-5" />}
           opens={false}
           disabled={reading}
-          onClick={() => picker.current?.click()}
+          onClick={picker.open}
         />
       </Group>
-      <input
-        ref={picker}
-        type="file"
-        accept="audio/*"
-        hidden
-        tabIndex={-1}
-        onChange={(event) => {
-          const [file] = event.target.files ?? []
-          event.target.value = ''
-          if (!file) return
-          setReading(true)
-          void add(file).finally(() => setReading(false))
-        }}
-      />
+      {picker.input}
       {open?.kind === 'sync' ? (
         <SyncDialog
           recording={open.recording}

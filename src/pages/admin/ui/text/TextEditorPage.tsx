@@ -1,6 +1,6 @@
 import { useParams } from '@tanstack/react-router'
 import { FileDown, FileUp, Save } from 'lucide-react'
-import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { compiledText, useTextEditor, type Outcome, type TextEditor } from '@/features/edit-text'
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/shared/api/content-sources'
 import { localText } from '@/shared/i18n'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
+import { LAPTOP, useFileChooser, useMediaQuery, useLocale } from '@piano/ui/lib'
 import {
   catalogCounts,
   problemOfRefusal,
@@ -198,7 +198,6 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       }),
     [],
   )
-  const file = useRef<HTMLInputElement>(null)
   const source = useDeferredValue(editor.source)
   const catalogs = editor.catalogs.ok ? editor.catalogs.value : editor.kept.catalogs
   const compiled = useMemo(() => compiledText(kind, source, catalogs), [kind, source, catalogs])
@@ -209,6 +208,17 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     return refused ? [refused] : []
   }, [source, compiled])
   const title = useTitle(kind, compiled)
+
+  const importPo = async (picked: File) => {
+    const outcome = editor.importPo('ru', await picked.text())
+    if (outcome.kind !== 'done') return say(t('texts.importFailed'))
+    setRevision((n) => n + 1)
+    say(t('texts.imported', { count: outcome.value }))
+  }
+  const file = useFileChooser({
+    accept: '.po,text/x-gettext-translation',
+    onChoose: ([picked]) => void importPo(picked),
+  })
 
   const back = <BackButton label={t('texts.back')} />
   if (editor.load.state !== 'ready') {
@@ -259,13 +269,6 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
     const name = `${fileTitle(id.replace(/\//g, '-'))}.ru`
     downloadFile(new TextEncoder().encode(editor.exportPo('ru')), name, FILE_FORMATS.po)
     say(t('texts.exported', { file: `${name}.${FILE_FORMATS.po.extension}` }))
-  }
-  const importPo = async (picked: File | undefined) => {
-    if (!picked) return
-    const outcome = editor.importPo('ru', await picked.text())
-    if (outcome.kind !== 'done') return say(t('texts.importFailed'))
-    setRevision((n) => n + 1)
-    say(t('texts.imported', { count: outcome.value }))
   }
   const left = editor.catalogs.ok ? catalogCounts(editor.catalogs.value.ru) : null
   const stayEnglish = left ? left.untranslated + left.fuzzy : 0
@@ -322,7 +325,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
                   key: 'import',
                   label: t('texts.importPo'),
                   icon: FileUp,
-                  onSelect: () => file.current?.click(),
+                  onSelect: file.open,
                 },
               ]}
             />
@@ -381,18 +384,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       ) : (
         preview
       )}
-      <input
-        ref={file}
-        type="file"
-        accept=".po,text/x-gettext-translation"
-        aria-hidden
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          void importPo(event.target.files?.[0])
-          event.target.value = ''
-        }}
-      />
+      {file.input}
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}

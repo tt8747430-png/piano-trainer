@@ -67,6 +67,17 @@ export function Fields() {
             <TextField label={t('words.notes')} rows={4} value={value} onChange={set} />
           )}
         </Live>
+        <Live start={'[A]\nAm | E7 | Am | E7 | C | G | Am E7 | Am'} title={t('shows.chordChart')}>
+          {(value, set) => (
+            <TextField
+              holds="chart"
+              label={t('words.chords')}
+              rows={4}
+              value={value}
+              onChange={set}
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="SearchField">
         <Live start="" wide>

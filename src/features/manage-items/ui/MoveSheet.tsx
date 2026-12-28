@@ -1,5 +1,5 @@
 import { ItemPicture } from '@piano/ui/music'
-import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
+import { Check, FolderPlus, Library } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -14,9 +14,18 @@ import {
   type LibraryLayout,
   type ShelvedPlaylist,
 } from '@/entities/library'
-import { cn, elementsIn, queryMatcher } from '@piano/ui/lib'
+import { elementsIn, queryMatcher } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { ReservedHeight, say, SearchField, Sheet, SheetContent, Button, Row } from '@piano/ui'
+import {
+  FoldChevron,
+  ReservedHeight,
+  say,
+  SearchField,
+  Sheet,
+  SheetContent,
+  Button,
+  Row,
+} from '@piano/ui'
 import type { Moving } from '../move-to'
 import { NewPlaylistSheet } from './NewPlaylistSheet'
 import { useLibraryActs } from './use-library-acts'
@@ -318,14 +327,7 @@ function PlaceRow({
             name: nameOf(toggle.playlist),
           })}
           onClick={toggle.onToggle}
-          icon={
-            <ChevronDown
-              className={cn(
-                'size-5 transition-transform duration-quick ease-out',
-                !toggle.open && '-rotate-90',
-              )}
-            />
-          }
+          icon={<FoldChevron />}
         />
       ) : null}
     </div>

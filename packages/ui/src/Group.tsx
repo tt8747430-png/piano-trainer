@@ -168,7 +168,7 @@ export function Group({
             data-slot="group-heading"
             className={cn('min-w-0 flex-1 large-text:flex-auto', HEADING[level])}
           >
-            <Collapsible.Trigger className="group/fold -mx-2 flex min-h-12 w-[calc(100%+--spacing(4))] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
+            <Collapsible.Trigger className="-mx-2 flex min-h-12 w-[calc(100%+--spacing(4))] items-center gap-2 rounded-control px-2 text-start focus-visible:-outline-offset-3">
               {value ? (
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
                   <span className="max-w-full grow">{title}</span>

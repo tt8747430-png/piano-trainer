@@ -28,6 +28,17 @@ const HOLDS = {
     input: 'text-lg md:text-lg',
     attributes: { autoComplete: 'off', autoCapitalize: 'words', enterKeyHint: 'done' },
   },
+  chart: {
+    box: 'h-12',
+    input: 'font-mono text-sm/[1.45] md:text-sm/[1.45]',
+    attributes: {
+      autoComplete: 'off',
+      autoCapitalize: 'off',
+      autoCorrect: 'off',
+      spellCheck: false,
+      wrap: 'off',
+    },
+  },
   symbols: {
     box: 'h-12',
     input: 'text-xl font-semibold md:text-xl',
@@ -77,10 +88,10 @@ export function TextField({
   onKeyDown?: (event: KeyboardEvent<TextBox>) => void
   className?: string
 } & (
-  | { rows: number; holds?: undefined; type?: undefined }
+  | { rows: number; holds?: 'text' | 'chart'; type?: undefined }
   | {
       rows?: undefined
-      holds?: keyof typeof HOLDS
+      holds?: Exclude<keyof typeof HOLDS, 'chart'>
       type?: 'text' | 'email' | 'password' | 'url'
     }
 ) &
@@ -130,11 +141,12 @@ export function TextField({
       {rows ? (
         <Textarea
           autoCapitalize="sentences"
+          {...look.attributes}
           {...shared}
           rows={rows}
           onChange={(event) => onChange(event.target.value)}
           style={{ minHeight: `calc(${rows}lh + 1.625rem)` }}
-          className="resize-y px-4 py-3 md:text-base"
+          className={cn('resize-y px-4 py-3', look.input)}
         />
       ) : (
         <InputGroup className={look.box}>

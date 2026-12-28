@@ -1,5 +1,5 @@
-import { useLocale } from '@piano/ui/lib'
-import { useRef, useState } from 'react'
+import { useFileChooser, useLocale } from '@piano/ui/lib'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   dateSaid,
@@ -33,7 +33,6 @@ export function BackupFields({
 }) {
   const { t } = useTranslation('settings')
   const locale = useLocale()
-  const file = useRef<HTMLInputElement>(null)
   const [found, setFound] = useState<Backup | null>(null)
   const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
@@ -46,12 +45,15 @@ export function BackupFields({
     )
     keepStorage()
   }
-  const open = async (chosen: File | undefined) => {
-    if (!chosen) return
+  const open = async (chosen: File) => {
     const opened = await openBackup(chosen)
     setFailed(opened.ok ? null : opened.problem)
     setFound(opened.ok ? opened.backup : null)
   }
+  const file = useFileChooser({
+    accept: `${mediaType(FILE_FORMATS.json)},${dotExtension(FILE_FORMATS.json)}`,
+    onChoose: ([chosen]) => void open(chosen),
+  })
   const restore = () => {
     if (!found) return
     if (!keepsSaves(storage)) {
@@ -74,19 +76,8 @@ export function BackupFields({
   return (
     <>
       <Row tone="link" title={t('backup.save')} onClick={save} />
-      <Row tone="link" title={t('backup.restore')} onClick={() => file.current?.click()} />
-      <input
-        ref={file}
-        type="file"
-        accept={`${mediaType(FILE_FORMATS.json)},${dotExtension(FILE_FORMATS.json)}`}
-        aria-hidden
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          void open(event.target.files?.[0])
-          event.target.value = ''
-        }}
-      />
+      <Row tone="link" title={t('backup.restore')} onClick={file.open} />
+      {file.input}
       {failed ? <FieldError className="px-4 py-3">{t(`backup.${failed}`)}</FieldError> : null}
       <ConfirmDialog
         open={found !== null}

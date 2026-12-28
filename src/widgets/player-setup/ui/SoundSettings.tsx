@@ -1,5 +1,5 @@
 import { MixerSlider, SoloIcon } from '@piano/ui/music'
-import { ChevronDown, Volume2, VolumeX } from 'lucide-react'
+import { Volume2, VolumeX } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAP_POINTS } from '@/entities/piece'
@@ -17,8 +17,7 @@ import {
   voiceTrack,
 } from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
-import { cn } from '@piano/ui/lib'
-import { Group, Picker, Row, Choice, Stepper, Button } from '@piano/ui'
+import { FoldChevron, Group, Picker, Row, Choice, Stepper, Button } from '@piano/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
@@ -320,7 +319,7 @@ function Channel({
         {staff ? (
           <Button
             tone="ghost"
-            icon={<ChevronDown className={cn('size-5', open && 'rotate-180')} />}
+            icon={<FoldChevron />}
             label={t('audio.more', { part: track.label })}
             aria-expanded={open}
             aria-controls={more}

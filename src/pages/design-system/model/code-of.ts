@@ -134,7 +134,8 @@ type Written = Readonly<Record<string, string>>
 
 const propsOf = (element: ReactElement): Props => (isRecord(element.props) ? element.props : {})
 const indented = (text: string) => text.replace(/^(?=.)/gm, '  ')
-const quoted = (text: string) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+const quoted = (text: string) =>
+  `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('\n', '\\n')}'`
 const isSeveral = (value: unknown) => isRecord(value) && Object.keys(value).length > 1
 
 const isNode = (value: unknown): value is ReactNode =>
@@ -283,7 +284,7 @@ function printer() {
   function propOf(name: string, value: unknown, written: string | undefined, room: number) {
     if (written !== undefined) return `${name}={${written}}`
     if (value === true) return name
-    if (typeof value === 'string' && !value.includes('"')) return `${name}="${value}"`
+    if (typeof value === 'string' && !/["\n]/.test(value)) return `${name}="${value}"`
     const code = valueOf(value, room, name.length + 3, name)
     return isValidElement(value) && code.includes('\n')
       ? `${name}={\n${indented(code)}\n}`

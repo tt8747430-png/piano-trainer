@@ -25,6 +25,8 @@ const PARTS: Readonly<Record<string, string>> = {
   ToolSeparator: 'shown inside Toolbar',
   RowFace: 'the face of a Row inside another control',
   CheckMark: 'shown inside Row and ItemTable',
+  FoldChevron: 'shown inside Group and ItemTable',
+  FieldLabel: 'shown inside TextField and LabelledControl',
   ShelfItem: 'shown inside Shelf',
   AppLogo: 'shown on Icons',
   FilterIcon: 'shown on Icons',

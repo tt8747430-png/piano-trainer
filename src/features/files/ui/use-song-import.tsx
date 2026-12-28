@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { PieceId, SharedSong } from '@/entities/piece'
 import { createVisitState } from '@/shared/lib'
-import { LAPTOP, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
+import { LAPTOP, useFileChooser, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
 import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
 import type { SongFileResult } from '../model/song-of-music-xml'
@@ -40,7 +40,6 @@ export function useFileImport(
   land: (song: SharedSong) => () => void,
 ): FileImport {
   const report = useReportError()
-  const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
   const [made, setMade] = useState<{ readonly open: () => void } | null>(null)
   const [pasting, setPasting] = usePasting(into, NOT_PASTING)
@@ -98,27 +97,15 @@ export function useFileImport(
     if (state.kind !== 'printed') return
     finish(state.name, songOfSources(state, state.concert))
   }
-  const pick = () => picker.current?.click()
+  const picker = useFileChooser({ accept: SONG_FILE_TYPES, several: true, onChoose: importFiles })
   const choose = () => setState({ kind: 'choosing' })
   const view = (
     <>
-      <input
-        ref={picker}
-        type="file"
-        multiple
-        accept={SONG_FILE_TYPES}
-        hidden
-        tabIndex={-1}
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])]
-          event.target.value = ''
-          importFiles(files)
-        }}
-      />
+      {picker.input}
       <ImportSheet
         into={into}
         state={state}
-        onChoose={pick}
+        onChoose={picker.open}
         onPaste={() => {
           setState({ kind: 'idle' })
           setPasting((now) => ({ ...now, open: true }))

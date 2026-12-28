@@ -10,7 +10,7 @@ import {
 } from '@piano/music/arrangement'
 import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
-import { AdaptiveDialog } from '@piano/ui'
+import { AdaptiveDialog, FieldLabel, TextField } from '@piano/ui'
 import {
   sectionHead,
   songOfPastedChart,
@@ -21,15 +21,6 @@ import {
 } from '../model/song-of-pasted-chart'
 
 const EMPTY_PLACE = String.fromCharCode(0xa0)
-
-function Label({ text, value }: { text: string; value?: string }) {
-  return (
-    <span className="mx-1 flex items-baseline justify-between gap-3">
-      <span className="text-sm font-semibold text-muted-foreground">{text}</span>
-      {value ? <span className="text-sm text-foreground">{value}</span> : null}
-    </span>
-  )
-}
 
 function Slot({
   slot,
@@ -165,14 +156,17 @@ export function PasteSheet({
   const fix = (slot: PastedSlot, typed: string) => onText(withSlotWritten(text, slot, typed))
   const preview: ReactNode = (
     <section aria-label={t('import.paste.preview')} className="flex min-w-0 flex-col gap-2">
-      <Label text={t('import.paste.preview')} {...(facts ? { value: facts } : {})} />
+      <div className="flex items-baseline justify-between gap-3">
+        <FieldLabel>{t('import.paste.preview')}</FieldLabel>
+        {facts ? <span className="text-sm text-foreground">{facts}</span> : null}
+      </div>
       {checks > 0 ? (
-        <p role="status" className="mx-1 flex items-center gap-2 text-sm font-semibold">
+        <p role="status" className="flex items-center gap-2 text-sm font-semibold">
           <span aria-hidden className="size-2 shrink-0 rounded-full bg-chosen-edge" />
           {t('import.paste.check', { count: checks })}
         </p>
       ) : null}
-      <div className="rounded-card bg-card px-4 pt-1 pb-4 text-base text-foreground ring-1 ring-border">
+      <div className="rounded-control border border-border bg-card px-4 pt-1 pb-4 text-base text-foreground">
         {chart.sections.length === 0 ? (
           <p className="pt-3 text-sm text-muted-foreground">{t('import.paste.empty')}</p>
         ) : (
@@ -192,21 +186,14 @@ export function PasteSheet({
     </section>
   )
   const area = (
-    <label className="flex min-w-0 flex-col gap-2">
-      <Label text={t('import.paste.chart')} />
-      <textarea
-        value={text}
-        rows={wide ? 20 : 9}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        wrap="off"
-        placeholder={t('import.paste.chartPlaceholder')}
-        onChange={(event) => onText(event.target.value)}
-        className="resize-y rounded-card bg-card px-4 py-3 font-mono text-sm/[1.45] text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground"
-      />
-    </label>
+    <TextField
+      label={t('import.paste.chart')}
+      holds="chart"
+      rows={wide ? 20 : 9}
+      value={text}
+      placeholder={t('import.paste.chartPlaceholder')}
+      onChange={onText}
+    />
   )
   return (
     <AdaptiveDialog
@@ -222,17 +209,15 @@ export function PasteSheet({
       }}
     >
       <div className={cn('flex flex-col gap-5', wide && 'pt-1')}>
-        <label className="flex flex-col gap-2">
-          <Label text={t('import.paste.name')} />
-          <input
-            value={title}
-            maxLength={TITLE_MAX}
-            placeholder={t('import.paste.namePlaceholder')}
-            enterKeyHint="next"
-            onChange={(event) => onName(event.target.value)}
-            className="h-13 rounded-card bg-card px-4 text-base text-foreground ring-1 ring-border outline-none placeholder:text-muted-foreground"
-          />
-        </label>
+        <TextField
+          label={t('import.paste.name')}
+          holds="name"
+          value={title}
+          maxLength={TITLE_MAX}
+          placeholder={t('import.paste.namePlaceholder')}
+          enterKeyHint="next"
+          onChange={onName}
+        />
         {wide ? (
           <div className="grid grid-cols-2 items-start gap-6">
             {area}

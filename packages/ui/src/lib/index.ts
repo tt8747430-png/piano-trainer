@@ -75,4 +75,5 @@ export { KeyLetters, NoteSpelling, useKeyLabel, useNoteSpelling } from './note-s
 export { UpContext, useUp } from './up'
 export { ReportErrorContext, useReportError } from './report-error'
 export { useCopy } from './use-copy'
+export { useFileChooser } from './use-file-chooser'
 export { unbroken } from './unbroken'

@@ -1,10 +1,9 @@
 import { usePitchName } from '@piano/ui/music'
-import { Clipboard, FileUp, Music } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { Clipboard, FileUp, Music, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO } from '@piano/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, Row, Stepper, AdaptiveDialog } from '@piano/ui'
+import { Group, Choice, IconTile, Row, Stepper, AdaptiveDialog } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
@@ -81,14 +80,16 @@ export function ImportSheet({
       {state.kind === 'choosing' ? (
         <div className="flex flex-col gap-4">
           <ImportTile
-            icon={<FileUp aria-hidden className="size-5" />}
+            icon={FileUp}
+            paint="sky"
             title={t('import.choose')}
             kinds={t('import.kinds')}
             more={t('import.movements')}
             onClick={onChoose}
           />
           <ImportTile
-            icon={<Clipboard aria-hidden className="size-5" />}
+            icon={Clipboard}
+            paint="yellow"
             title={t('import.paste.action')}
             kinds={t('import.paste.kinds')}
             onClick={onPaste}
@@ -156,12 +157,14 @@ export function ImportSheet({
 
 function ImportTile({
   icon,
+  paint,
   title,
   kinds,
   more,
   onClick,
 }: {
-  icon: ReactNode
+  icon: LucideIcon
+  paint: 'sky' | 'yellow'
   title: string
   kinds: string
   more?: string
@@ -171,11 +174,9 @@ function ImportTile({
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-center gap-2 rounded-control bg-card px-4 py-7 text-foreground ring-[1.5px] ring-border ring-inset transition-colors hover:bg-foreground/[0.03]"
+      className="flex flex-col items-center gap-2 rounded-card border border-border bg-card px-4 py-7 text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 active:bg-muted-strong"
     >
-      <span className="flex size-12 items-center justify-center rounded-control bg-muted">
-        {icon}
-      </span>
+      <IconTile icon={icon} paint={paint} size="large" />
       <span className="text-base font-semibold">{title}</span>
       <span className="text-sm text-muted-foreground">{kinds}</span>
       {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
