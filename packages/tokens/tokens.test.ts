@@ -187,6 +187,13 @@ describe.each(THEME_NAMES)('contrast, %s', (theme) => {
     expect(weak).toEqual([])
   })
 
+  it('gives every pressable colour a lower edge that shows', () => {
+    const flat = ['primary', 'play', 'destructive'].filter(
+      (face) => !(ratio(`${face}-lip`, face) >= 1.2),
+    )
+    expect(flat).toEqual([])
+  })
+
   it('keeps the edges and signs that carry meaning at 3 to 1', () => {
     const weak = SIGNS.flatMap((sign) =>
       ['card', 'background']

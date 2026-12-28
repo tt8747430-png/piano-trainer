@@ -183,7 +183,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
 - [ ] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests
 - [ ] [review-3-theory] Fixes from the same file: 1, 9 to 19, theory's and arrangement's duplicates and unused exports, the snapshot file replaced by tables, the empty test file, their tests
-- [ ] [review-3-tokens] Fixes from the same file: high-contrast button edge, `play-foreground`, window sizes, unread palette steps, success on muted-strong
+- [ ] [review-3-play] `play-foreground` always equals `ink`: merged into it once agent E's work is in (same lines of the same files)
 - [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
 - [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
