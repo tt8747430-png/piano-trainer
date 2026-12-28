@@ -1,8 +1,8 @@
+import { PageSection } from '@piano/ui'
+import { useCopy } from '@piano/ui/lib'
 import { tokens } from '@piano/tokens'
 import { useTranslation } from 'react-i18next'
 import { ROLES_BY_GROUP, SCALES } from '../../model/colours'
-import { Section } from '../Section'
-import { useCopy } from '../use-copy'
 
 const THEME = Object.entries(tokens.theme)
 const named = (start: string) =>
@@ -14,7 +14,7 @@ const LATIN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789'
 const CYRILLIC = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
 
 function Swatch({ name, value }: { name: string; value: string }) {
-  const { t } = useTranslation('design')
+  const { t } = useTranslation(['design', 'common'])
   const { state, copy } = useCopy(`var(--${name})`)
   return (
     <li className="min-w-0">
@@ -32,7 +32,7 @@ function Swatch({ name, value }: { name: string; value: string }) {
         <span className="flex w-full flex-col font-mono text-xs">
           <span className="truncate font-semibold">{name.slice(2)}</span>
           <span role="status" className="truncate text-muted-foreground">
-            {state === 'rest' ? value : t(state)}
+            {state === 'rest' ? value : t(`common:codeBlock.${state}`)}
           </span>
         </span>
       </button>
@@ -44,7 +44,7 @@ export function Colours() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Section id="palette" title={t('parts.palette')}>
+      <PageSection id="palette" title={t('parts.palette')}>
         <p className="-mt-4 text-muted-foreground">{t('paletteNote')}</p>
         {SCALES.map(({ family, shades }) => (
           <ul
@@ -57,8 +57,8 @@ export function Colours() {
             ))}
           </ul>
         ))}
-      </Section>
-      <Section id="roles" title={t('parts.roles')}>
+      </PageSection>
+      <PageSection id="roles" title={t('parts.roles')}>
         <p className="-mt-4 text-muted-foreground">{t('rolesNote')}</p>
         {ROLES_BY_GROUP.map(({ group, roles }) => (
           <div key={group} className="flex flex-col gap-2">
@@ -95,7 +95,7 @@ export function Colours() {
             </table>
           </div>
         ))}
-      </Section>
+      </PageSection>
     </>
   )
 }
@@ -104,7 +104,7 @@ export function Type() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Section id="sizes" title={t('parts.sizes')}>
+      <PageSection id="sizes" title={t('parts.sizes')}>
         <ul>
           {named('text-')
             .toSorted(([, a], [, b]) => Number.parseFloat(b) - Number.parseFloat(a))
@@ -126,8 +126,8 @@ export function Type() {
               </li>
             ))}
         </ul>
-      </Section>
-      <Section id="faces" title={t('parts.faces')}>
+      </PageSection>
+      <PageSection id="faces" title={t('parts.faces')}>
         {(['sans', 'display'] as const).map((face) => (
           <div
             key={face}
@@ -147,7 +147,7 @@ export function Type() {
             </div>
           </div>
         ))}
-      </Section>
+      </PageSection>
     </>
   )
 }
@@ -156,7 +156,7 @@ export function Shape() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Section id="corners" title={t('parts.corners')}>
+      <PageSection id="corners" title={t('parts.corners')}>
         <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
           {CORNERS.map(([name, value]) => (
             <li key={name} className="flex flex-col gap-3 font-mono text-footnote">
@@ -169,8 +169,8 @@ export function Shape() {
             </li>
           ))}
         </ul>
-      </Section>
-      <Section id="shadows" title={t('parts.shadows')}>
+      </PageSection>
+      <PageSection id="shadows" title={t('parts.shadows')}>
         <ul className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4">
           {SHADOWS.map((name) => (
             <li key={name} className="flex flex-col gap-6 font-mono text-footnote">
@@ -183,8 +183,8 @@ export function Shape() {
             </li>
           ))}
         </ul>
-      </Section>
-      <Section id="layers" title={t('parts.layers')}>
+      </PageSection>
+      <PageSection id="layers" title={t('parts.layers')}>
         <p className="-mt-4 text-muted-foreground">{t('layersNote')}</p>
         <ol className="flex flex-col ps-0">
           {named('z-index-')
@@ -200,7 +200,7 @@ export function Shape() {
               </li>
             ))}
         </ol>
-      </Section>
+      </PageSection>
     </>
   )
 }

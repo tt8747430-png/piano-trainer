@@ -1,8 +1,8 @@
+import { PageSection } from '@piano/ui'
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
 import { GROUPS, groupOf, type ComponentName } from '../model/pages'
 import { PageLink } from './PageLink'
-import { Section } from './Section'
 import { ShownComponent } from './ShownComponent'
 
 type Option = NonNullable<(typeof parts)[string]>['options'][number]
@@ -54,16 +54,16 @@ export function ComponentPage({ name }: { name: ComponentName }) {
   const group = groupOf(name)
   return (
     <>
-      <Section id="examples" title={t('parts.examples')}>
+      <PageSection id="examples" title={t('parts.examples')}>
         <ShownComponent name={name} />
-      </Section>
+      </PageSection>
       {part && part.options.length > 0 ? (
-        <Section id="options" title={t('parts.options')}>
+        <PageSection id="options" title={t('parts.options')}>
           <Options options={part.options} />
-        </Section>
+        </PageSection>
       ) : null}
       {group ? (
-        <Section id="related" title={t(`pages.${group}.title`)}>
+        <PageSection id="related" title={t(`pages.${group}.title`)}>
           <ul className="grid gap-x-8 sm:grid-cols-2">
             {GROUPS[group]
               .filter((other) => other !== name)
@@ -76,7 +76,7 @@ export function ComponentPage({ name }: { name: ComponentName }) {
                 </li>
               ))}
           </ul>
-        </Section>
+        </PageSection>
       ) : null}
     </>
   )

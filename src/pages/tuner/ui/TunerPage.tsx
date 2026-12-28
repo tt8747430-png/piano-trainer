@@ -1,8 +1,8 @@
+import { ToolPage } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { A4_RANGE, selectTuner, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTunerA4 } from '@/features/preferences'
 import { Group, Row, Stepper } from '@piano/ui'
-import { ToolPage } from '@/widgets/tool-page'
 import { TunerReadout } from '@/widgets/explorer'
 
 export function TunerPage() {

@@ -1,3 +1,4 @@
+import { PaletteGlyph, TupletGlyph } from '@piano/ui/music'
 import { type ReactNode, use, useMemo, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -64,7 +65,6 @@ import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { CommandKey, KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
-import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@piano/ui/smufl'
 
 const GLYPH = 'font-sans text-3xl leading-none'

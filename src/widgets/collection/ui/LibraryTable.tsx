@@ -1,7 +1,8 @@
+import { SortButton } from '@piano/ui'
 import { useRender } from '@base-ui/react/use-render'
 import { ChevronDown } from 'lucide-react'
 import { useFold } from '@/features/preferences'
-import { type CSSProperties, type ReactNode, type Ref } from 'react'
+import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { unbroken } from '@/shared/lib'
@@ -14,7 +15,6 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { LibraryTile } from './LibraryTile'
-import { SortButton } from './SortButton'
 import { spanOf } from './span-of'
 
 export interface TableColumns {

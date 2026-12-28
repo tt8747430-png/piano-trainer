@@ -1,3 +1,4 @@
+import { StaffAndPlay } from '@piano/ui/music'
 import { NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { ArrowUpRight } from 'lucide-react'
@@ -21,7 +22,6 @@ import {
   symbolsRow,
   progressionRow,
   RowStaff,
-  StaffAndPlay,
   RowPlay,
   ScaleExample,
   VoicingsExample,

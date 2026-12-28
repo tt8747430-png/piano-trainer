@@ -11,7 +11,6 @@ export { SongCardFace, SongRow } from './ui/SongRow'
 export { SongTable } from './ui/SongTable'
 
 export { SortableRows } from './ui/SortableRows'
-export { PlaceBar, PLACE_COLUMN } from './ui/PlaceBar'
 
 export { LibraryTile } from './ui/LibraryTile'
 export { PracticeLibrary } from './ui/PracticeLibrary'
@@ -36,7 +35,6 @@ export { EntryRow } from './ui/EntryRow'
 export { useEntryFace } from './ui/use-entry-face'
 
 export { usePracticeVisits } from './ui/use-practice-visits'
-export { GearButton, SettingsGear } from './ui/SettingsGear'
 export { PianoButton } from './ui/PianoButton'
 export { useAuthorName } from './model/use-author-name'
 export { SavesCount } from './ui/SavesCount'

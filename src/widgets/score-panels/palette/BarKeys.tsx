@@ -1,3 +1,4 @@
+import { LineIcon } from '@piano/ui'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -19,7 +20,6 @@ import { barsOf } from '@/entities/piece'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palette-keys'
 import { RecentTools } from './palette-form'
-import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@piano/music'
 import { Picker, Stepper } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
@@ -154,31 +154,31 @@ function BarKeys() {
       {EDIT_KEYS.map(barKey)}
       <BarLengthKey />
       <CommandKey command="score/trim-end">
-        <Drawn width={1.5}>
+        <LineIcon width={1.5}>
           <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
-        </Drawn>
+        </LineIcon>
       </CommandKey>
       {barKey('systemBreak')}
       <CommandKey command="score/remove-system-breaks">
-        <Drawn width={1.5}>
+        <LineIcon width={1.5}>
           <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
-        </Drawn>
+        </LineIcon>
       </CommandKey>
       <CommandKey command="score/frame-break">
-        <Drawn width={1.5}>
+        <LineIcon width={1.5}>
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
           <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
-        </Drawn>
+        </LineIcon>
       </CommandKey>
       <CommandKey command="score/movement">
-        <Drawn width={1.5}>
+        <LineIcon width={1.5}>
           <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
-        </Drawn>
+        </LineIcon>
       </CommandKey>
       <CommandKey command="score/uncounted">
-        <Drawn width={1.5}>
+        <LineIcon width={1.5}>
           <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
-        </Drawn>
+        </LineIcon>
       </CommandKey>
       <BarNumberKey />
       {barKey('newSection')}
@@ -236,9 +236,9 @@ function BarKeys() {
       </CommandKey>
       {OSSIA_KEYS.map(({ edit, path }) => (
         <CommandKey command={`score/ossia-${edit}`} key={edit}>
-          <Drawn width={1.5}>
+          <LineIcon width={1.5}>
             <path d={path} />
-          </Drawn>
+          </LineIcon>
         </CommandKey>
       ))}
     </>

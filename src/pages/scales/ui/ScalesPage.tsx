@@ -1,10 +1,11 @@
+import { GearButton } from '@piano/ui'
 import { BackButton, ScreenHeader } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
-import { GearButton, PianoButton } from '@/widgets/collection'
+import { PianoButton } from '@/widgets/collection'
 import { StepPanel } from '@/widgets/document'
 
 export function ScalesPage() {

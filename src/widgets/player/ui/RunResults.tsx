@@ -1,3 +1,5 @@
+import { RunHero } from '@piano/ui/music'
+import { StatTile } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useMemo, useRef, type ReactNode } from 'react'
@@ -8,10 +10,8 @@ import { Docked } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { mistakeBars } from '../model/mistakes'
 import { signedMs, timingLean } from '../model/timing-lean'
-import { RunHero } from './RunHero'
 import { RunRecord } from './RunRecord'
 import { RunStaff } from './RunStaff'
-import { StatTile } from './StatTile'
 
 const FASTER = 8
 const NO_CHORDS: PlayedRun['chords'] = []

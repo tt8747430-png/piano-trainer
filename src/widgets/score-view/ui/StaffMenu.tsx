@@ -13,7 +13,7 @@ import {
   useStaffHeads,
   useRemoveStaff,
 } from '@/features/edit-score'
-import { type Printed } from '../model/printed'
+import type { Printed } from '../model/printed'
 import { StaffNameField } from './StaffNameField'
 
 export function StaffMenu({

@@ -1,3 +1,4 @@
+import { CardList } from '@piano/ui'
 import { BackButton, ScreenHeader } from '@piano/ui'
 import { useParams } from '@tanstack/react-router'
 import { useId, useMemo } from 'react'
@@ -7,7 +8,6 @@ import { useProfileFigures } from '@/features/progress'
 import { cn } from '@piano/ui/lib'
 import { useDayName } from '../model/format'
 import { useBadgeStanding } from '../model/use-badge-standing'
-import { ProfileList } from './ProfileList'
 import { BadgeRow } from './BadgesPreview'
 import { BadgeMark } from './marks'
 
@@ -19,11 +19,11 @@ export function BadgesPage() {
     <div className="flex flex-col gap-2">
       <ScreenHeader column title={t('profile.badges.title')} back={<BackButton />} />
       <div className="page-column flex flex-col gap-7">
-        <ProfileList page>
+        <CardList page>
           {badges.map((badge) => (
             <BadgeRow key={badge.id} badge={badge} />
           ))}
-        </ProfileList>
+        </CardList>
       </div>
     </div>
   )

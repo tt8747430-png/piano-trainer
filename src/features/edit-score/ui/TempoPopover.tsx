@@ -1,3 +1,4 @@
+import { SignPicker } from '@piano/ui/music'
 import { UnitNote } from '@piano/ui/music'
 import { Plus, X } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
@@ -17,7 +18,6 @@ import { Button } from '@piano/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@piano/ui/music'
 import { tempoHere, tempoMarkedAt } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { SignPicker } from './SignPicker'
 import { useHearTempo } from './use-hear-tempo'
 
 function markRange(unit: TempoUnit, meter: Meter) {

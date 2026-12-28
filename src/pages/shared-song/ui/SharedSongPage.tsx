@@ -1,3 +1,4 @@
+import { SongPreviewSkeleton } from '@piano/ui/music'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -6,7 +7,7 @@ import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
 import { ButtonLink, Said, BackButton, ScreenHeader } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { SongPreview, SongPreviewSkeleton } from '@/widgets/score-view'
+import { SongPreview } from '@/widgets/score-view'
 
 type Reading =
   | { readonly kind: 'reading' }

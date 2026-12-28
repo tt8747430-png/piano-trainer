@@ -1,3 +1,4 @@
+import { FieldButton } from '@piano/ui'
 import { ChevronLeft, ChevronRight, Minus } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,6 @@ import { FINGERS, type Finger } from '@piano/music'
 import { useFieldText } from '../model/use-field-text'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
-import { FieldButton } from './FieldButton'
 import { useFieldDocked } from './field-docked'
 import { SheetField } from './SheetField'
 

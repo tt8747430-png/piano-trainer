@@ -1,3 +1,4 @@
+import { PropertyPickerRow } from '@piano/ui'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
@@ -5,7 +6,6 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { TextEditor } from './PropertyEditors'
-import { PropertyRow } from './PropertyPicker'
 
 await allLocalesReady()
 
@@ -17,7 +17,7 @@ function About() {
   const [about, setAbout] = useState('A slow waltz')
   return (
     <div className="pt-4">
-      <PropertyRow title="About" value={about} empty="None">
+      <PropertyPickerRow title="About" value={about} empty="None">
         {(tools) => (
           <TextEditor
             label="About"
@@ -28,7 +28,7 @@ function About() {
             onSave={setAbout}
           />
         )}
-      </PropertyRow>
+      </PropertyPickerRow>
     </div>
   )
 }

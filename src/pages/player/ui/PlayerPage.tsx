@@ -1,3 +1,4 @@
+import { PanelGroup } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { Highlighter } from 'lucide-react'
@@ -58,7 +59,6 @@ import {
   AudioRecordings,
   LayoutRows,
   MyPartRow,
-  PartRows,
   PartsFold,
   choosesPart,
   SongVersions,
@@ -347,7 +347,9 @@ function PiecePlayer({
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
         }
-        myPart={myPart ? <PartRows label={t('player:parts.mine')}>{myPart}</PartRows> : undefined}
+        myPart={
+          myPart ? <PanelGroup label={t('player:parts.mine')}>{myPart}</PanelGroup> : undefined
+        }
         parts={
           <PartsFold
             tracks={tracks}

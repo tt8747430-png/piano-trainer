@@ -1,3 +1,4 @@
+import { EditHandle } from '@piano/ui/music'
 import { Fragment, useState, type MouseEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -19,7 +20,6 @@ import { fieldOfMark } from '../model/field-of-mark'
 import { curveBand } from '../model/curve-band'
 import { attachmentBox } from '../model/field-place'
 import type { SystemBars } from '../model/system-music'
-import { DragHandle } from './DragHandle'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
 import { nearestMark, overlapsAny } from '../model/nearest-mark'
@@ -487,7 +487,7 @@ export function MarkTargets({
                   height: GRIP,
                 }}
               >
-                <DragHandle kind={curved(mark.kind) ? 'end' : 'edge'} />
+                <EditHandle kind={curved(mark.kind) ? 'end' : 'edge'} />
               </span>
             )
           })
@@ -510,7 +510,7 @@ export function MarkTargets({
             height: GRIP,
           }}
         >
-          <DragHandle kind="bend" />
+          <EditHandle kind="bend" />
         </span>
       ) : null
     const attached =

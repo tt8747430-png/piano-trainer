@@ -1,3 +1,4 @@
+import { CodeBlock, ControlRow, OptionPicker } from '@piano/ui'
 import { CatchBoundary } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { Children, cloneElement, useLayoutEffect, useRef, useState, type ReactElement } from 'react'
@@ -10,8 +11,7 @@ import { controlsOf, presetValue, type Value } from '../model/controls'
 import type { ComponentName } from '../model/pages'
 import { ADDED, HIDDEN, INNER, ONLY_WITH } from '../model/playable'
 import { changeTarget, targetProps } from '../model/target'
-import { Code } from './Code'
-import { ControlField, ControlRow, OneOf } from './Controls'
+import { ControlField } from './Controls'
 import { FORCED, statesShownBy, type ForcedState } from './forced-states'
 
 const REACHED = 'button, a[href], input, textarea, [role=slider], [tabindex="0"]'
@@ -144,7 +144,7 @@ export function Playground({
       <div className="sticky top-0 z-under-dock rounded-t-control border-b border-border bg-card">
         {states.length > 0 ? (
           <div className="flex min-h-13 items-center border-b border-hairline px-3">
-            <OneOf
+            <OptionPicker
               joined
               label={t('play.state')}
               value={forced}
@@ -203,7 +203,7 @@ export function Playground({
         </div>
       ) : null}
       <div className="overflow-hidden rounded-b-control border-t border-border">
-        <Code code={codeOf(shown, ...(mounted ? [mounted] : []))} />
+        <CodeBlock code={codeOf(shown, ...(mounted ? [mounted] : []))} />
       </div>
     </figure>
   )

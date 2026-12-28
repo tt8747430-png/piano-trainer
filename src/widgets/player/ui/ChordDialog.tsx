@@ -1,3 +1,4 @@
+import { SHEET_PICKER, SheetAct, SheetCard, SheetRow, SheetSection } from '@piano/ui'
 import { LeadSymbol, NotePicker } from '@piano/ui/music'
 import { Copy, Play, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -24,7 +25,6 @@ import {
 } from '@piano/music'
 import { Picker, Sheet, SheetContent, Stepper, TypedField } from '@piano/ui'
 import { likeliestChords } from '../model/key-chords'
-import { POP, SheetAct, SheetCard, SheetRow, SheetSection } from './sheet-parts'
 
 const BASS_ROLES = ['root', '3rd', '5th', '7th'] as const
 const QUALITIES: readonly ChordQuality[] = [
@@ -135,14 +135,14 @@ export function ChordDialog({
                     chord
                     label={t('chordPlayer.chord.root')}
                     bare
-                    className={cn(POP, 'min-w-18')}
+                    className={cn(SHEET_PICKER, 'min-w-18')}
                     value={chord.root}
                     onChange={(root) => take({ root, quality: chord.quality })}
                   />
                   <Picker
                     label={t('chordPlayer.chord.quality')}
                     look="bare"
-                    className={cn(POP, 'min-w-30')}
+                    className={cn(SHEET_PICKER, 'min-w-30')}
                     value={qualitySuffix(chord.quality)}
                     options={kinds.map((quality) => ({
                       value: qualitySuffix(quality),
@@ -165,7 +165,7 @@ export function ChordDialog({
                   <Picker
                     label={t('chordPlayer.chord.bass')}
                     look="bare"
-                    className={cn(POP, 'min-w-34')}
+                    className={cn(SHEET_PICKER, 'min-w-34')}
                     value={bassRole}
                     options={BASS_ROLES.flatMap((role) => {
                       const tone = tones.find((each) => each.role === role)

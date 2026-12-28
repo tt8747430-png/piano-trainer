@@ -1,3 +1,4 @@
+import { HandleShape } from '@piano/ui/music'
 import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
@@ -8,7 +9,6 @@ import type { StaffId } from '@piano/music/notation'
 import type { Head, ScoreLayout } from '@piano/ui/score'
 import type { SystemBars } from '../model/system-music'
 import { isTap, tapUnder } from '../model/tap-through'
-import { HandleShape } from './DragHandle'
 import { useScoreDrag } from '../model/use-score-drag'
 
 const REACH = 10

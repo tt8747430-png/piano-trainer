@@ -440,5 +440,12 @@
     "translator": "Translation: {{names}}",
     "tune": "Tune: {{names}}",
     "arranger": "Arranged by {{names}}"
-  }
+  },
+  "codeBlock": {
+    "label": "Code",
+    "copy": "Copy the code",
+    "copied": "Copied",
+    "failed": "Couldn’t copy"
+  },
+  "add": "Add"
 }

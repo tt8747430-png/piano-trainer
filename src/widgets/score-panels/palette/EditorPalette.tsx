@@ -1,3 +1,4 @@
+import { KeySignGlyph } from '@piano/ui/music'
 import { COARSE_REACH } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { ChevronUp, History, Keyboard, Palette, MessageSquare } from 'lucide-react'
@@ -19,7 +20,6 @@ import {
   CATEGORY_HOOK,
   CATEGORY_TAB_HOOK,
 } from '@/features/edit-score'
-import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'

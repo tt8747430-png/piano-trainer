@@ -1,3 +1,4 @@
+import { SheetSection } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   ARRANGER_NUMBERS,
@@ -9,7 +10,6 @@ import {
 } from '@piano/music/arrangement'
 import { Choice, Sheet, SheetContent } from '@piano/ui'
 import { ROMAN } from './marks-line'
-import { SheetSection } from './sheet-parts'
 
 type Pick<V extends string> = V | 'none'
 const orNone = <V extends string>(value: V | null): Pick<V> => value ?? 'none'

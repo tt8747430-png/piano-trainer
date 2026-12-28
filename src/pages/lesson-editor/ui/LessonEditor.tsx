@@ -1,3 +1,4 @@
+import { EditScreen } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import type { EditAction } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
@@ -7,13 +8,7 @@ import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import {
-  DraftScreen,
-  LocalScreen,
-  inBothLanguages,
-  LessonDocument,
-  OpenScore,
-} from '@/widgets/document'
+import { DraftScreen, inBothLanguages, LessonDocument, OpenScore } from '@/widgets/document'
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
@@ -54,9 +49,9 @@ function PersonalLessonEditor({
     },
   }
   return (
-    <LocalScreen heading={localText(lesson.title, locale)} back={back} edit={done}>
+    <EditScreen heading={localText(lesson.title, locale)} back={back} edit={done}>
       <LessonDocument locale={locale} initial={initial} onChange={saving.save} />
-    </LocalScreen>
+    </EditScreen>
   )
 }
 

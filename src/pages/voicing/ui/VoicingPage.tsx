@@ -1,3 +1,4 @@
+import { ToolPage } from '@piano/ui'
 import { usePlayKey } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronsRight } from 'lucide-react'
@@ -20,7 +21,6 @@ import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { Choice, FloatingPiece, NotFound } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { ToolPage } from '@/widgets/tool-page'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
 import type { VoicingView } from '../model/voicing-view'
 

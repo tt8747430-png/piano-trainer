@@ -1,3 +1,4 @@
+import { SwitchRow } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   selectPractice,
@@ -7,7 +8,6 @@ import {
 } from '@/entities/settings'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { SheetPart } from '../model/score-parts'
-import { PartRow } from './PartRows'
 
 function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
   const store = useSettingsStoreApi()
@@ -57,6 +57,6 @@ export function ViewPart({
   const { t } = useTranslation('music')
   const [on, turn] = usePart(part)
   return (
-    <PartRow label={label ?? t(`view.parts.${part}`)} on={on} reason={reason} onChange={turn} />
+    <SwitchRow label={label ?? t(`view.parts.${part}`)} on={on} reason={reason} onChange={turn} />
   )
 }

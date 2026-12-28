@@ -102,3 +102,19 @@ export {
   TimeSignatureWheels,
   type TimeSignatureValue,
 } from './pickers/time-signature-field'
+export { type HandleKind, HandleShape, EditHandle } from './EditHandle'
+export {
+  type AnswerVerdict,
+  STAFF_TOP,
+  STAFF_GAP,
+  STAFF_HEIGHT,
+  StaffLines,
+  AnswerHead,
+} from './AnswerHead'
+export { CoverTile } from './CoverTile'
+export { StaffAndPlay } from './StaffAndPlay'
+export { RunHero } from './RunHero'
+export { SignPicker, PickerActions } from './pickers/SignPicker'
+export { ProgressionField } from './ProgressionField'
+export { PaletteGlyph, TupletGlyph, OctaveLineGlyph, KeySignGlyph } from './PaletteGlyph'
+export { SongPreviewSkeleton } from './SongPreviewSkeleton'

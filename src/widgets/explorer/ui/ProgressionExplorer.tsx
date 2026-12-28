@@ -1,3 +1,4 @@
+import { ProgressionField } from '@piano/ui/music'
 import { KeyPicker } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -34,7 +35,6 @@ import {
   type ProgressionsView,
 } from '../model/progressions-view'
 import { ProgressionBetween } from './ProgressionBetween'
-import { ProgressionField } from './ProgressionField'
 import { ProgressionPractice } from './ProgressionPractice'
 import { ProgressionReading } from './ProgressionReading'
 import { ProgressionSongs } from './ProgressionSongs'

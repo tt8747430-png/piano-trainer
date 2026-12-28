@@ -1,3 +1,4 @@
+import { PickerActions, SignPicker } from '@piano/ui/music'
 import { Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,8 +7,6 @@ import {
   useEditorState,
   useScoreEditorContext,
   useSignatureFrom,
-  PickerActions,
-  SignPicker,
 } from '@/features/edit-score'
 import { barMeter, barsOf, forcesOf } from '@/entities/piece'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@piano/music'

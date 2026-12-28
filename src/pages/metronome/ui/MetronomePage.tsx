@@ -1,3 +1,4 @@
+import { ToolPage } from '@piano/ui'
 import { TempoSteps } from '@piano/ui/music'
 import { FloatingPiece } from '@piano/ui'
 import { Hand } from 'lucide-react'
@@ -7,7 +8,6 @@ import { useShortcuts } from '@piano/ui/lib'
 import { tempoWord, tempoWordText } from '@piano/music'
 import { BPM_RANGE } from '@/shared/lib/schedule'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
-import { ToolPage } from '@/widgets/tool-page'
 import { MetronomeSettings } from './MetronomeSettings'
 
 export function MetronomePage() {

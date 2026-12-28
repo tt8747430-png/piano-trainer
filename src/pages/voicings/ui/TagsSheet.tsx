@@ -1,3 +1,4 @@
+import { AddField } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   allTagged,
@@ -8,7 +9,6 @@ import {
 } from '@/entities/voicing-library'
 import { tagVoicings } from '@/features/manage-voicings'
 import { Group, MakeSheet, Row } from '@piano/ui'
-import { AddField } from './AddField'
 
 export function TagsSheet({
   ids,

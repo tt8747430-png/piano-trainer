@@ -1,82 +1,10 @@
-import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Choice, Stepper } from '@piano/ui'
+import { ControlRow, fitsInARow, OptionPicker, Stepper } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Switch } from '@piano/ui/primitives/switch'
 import type { Control, Value } from '../model/controls'
 
-const IN_A_ROW = 4
-const LETTERS = 20
 const MOST = 9999
-
-interface Named<V extends string | number> {
-  readonly value: V
-  readonly label: string
-}
-
-const fitsInARow = (options: readonly Named<string | number>[]) =>
-  options.length <= IN_A_ROW &&
-  options.reduce((sum, option) => sum + option.label.length, 0) <= LETTERS
-
-export function ControlRow({
-  label,
-  code = false,
-  whole = false,
-  children,
-}: {
-  label: string
-  code?: boolean
-  whole?: boolean
-  children: (id: string) => ReactNode
-}) {
-  const id = useId()
-  return (
-    <div
-      data-whole={whole ? '' : undefined}
-      className="flex min-h-12 items-center gap-x-4 py-1 data-whole:col-span-full max-sm:data-whole:flex-col max-sm:data-whole:items-start max-sm:data-whole:gap-1"
-    >
-      <label
-        htmlFor={id}
-        className={`w-24 shrink-0 wrap-anywhere text-footnote text-muted-foreground ${code ? 'font-mono' : ''}`}
-      >
-        {label}
-      </label>
-      {children(id)}
-    </div>
-  )
-}
-
-export function OneOf<V extends string | number>({
-  label,
-  value,
-  options,
-  joined = fitsInARow(options),
-  onChange,
-}: {
-  label: string
-  value: V
-  options: readonly Named<V>[]
-  joined?: boolean
-  onChange: (value: V) => void
-}) {
-  return joined ? (
-    <div>
-      <Choice size="dense" label={label} options={options} value={value} onChange={onChange} />
-    </div>
-  ) : (
-    <div className="min-w-0 flex-1">
-      <Choice
-        look="chips"
-        className="flex-wrap"
-        label={label}
-        options={options}
-        value={value}
-        onChange={onChange}
-      />
-    </div>
-  )
-}
-
 const UNSET = ''
 
 export function ControlField({
@@ -132,7 +60,7 @@ export function ControlField({
   return (
     <ControlRow code label={name} whole={!fitsInARow(options)}>
       {() => (
-        <OneOf
+        <OptionPicker
           label={name}
           value={control.value ?? UNSET}
           options={options}

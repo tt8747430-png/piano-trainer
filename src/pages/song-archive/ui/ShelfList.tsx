@@ -1,8 +1,10 @@
+import { CoverTile } from '@piano/ui/music'
+import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { SearchX, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CoverTile, usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
+import { usePlaylistName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
@@ -20,7 +22,7 @@ import {
   ScreenHeader,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
+import { useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
   readonly key: string

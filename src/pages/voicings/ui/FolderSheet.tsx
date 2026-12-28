@@ -1,3 +1,4 @@
+import { AddField } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import {
   collectionsByName,
@@ -9,7 +10,6 @@ import {
 import { useCollections } from '@/entities/library'
 import { unfileVoicings } from '@/features/manage-voicings'
 import { Group, MakeSheet, Row, say } from '@piano/ui'
-import { AddField } from './AddField'
 
 export function FolderSheet({
   voicings,

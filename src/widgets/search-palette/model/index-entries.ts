@@ -1,3 +1,4 @@
+import { typedSearch } from '@piano/music'
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/practice-pages'
 import { allExercises, type ExerciseId } from '@/entities/exercise'
 import type { SearchedPage, SettingEntry } from '@/features/find-settings'
@@ -19,7 +20,6 @@ import {
   type Locale,
   type LocalText,
 } from '@piano/ui/lib'
-import { typedSearch } from '@/shared/lib'
 import {
   CHORD_QUALITIES,
   chordsOfLine,

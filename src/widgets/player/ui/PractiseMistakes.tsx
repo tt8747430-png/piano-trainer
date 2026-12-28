@@ -1,7 +1,7 @@
+import { AnswerHead, STAFF_HEIGHT, StaffLines } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import type { Question } from '@/features/trainer'
 import { cn, useListFormat } from '@piano/ui/lib'
-import { AnswerHead, STAFF_HEIGHT, StaffLines } from './AnswerHead'
 import { useRoundWords } from './use-round-words'
 
 const DRAWN = 5

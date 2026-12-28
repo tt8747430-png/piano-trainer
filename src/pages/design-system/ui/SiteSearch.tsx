@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Component as ComponentIcon, Palette, Search } from 'lucide-react'
+import { Component as ComponentIcon, Palette } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ActionSearch, RoundButton, type SearchedAction } from '@piano/ui'
+import { ActionSearch, SearchTrigger, type SearchedAction } from '@piano/ui'
 import { comboKeys, keysSaid, useShortcuts, useShortcutsPlatform, type Combo } from '@piano/ui/lib'
 import { COMPONENTS, FOUNDATION_IDS, isFoundation, type DesignPageId } from '../model/pages'
 import { usePageTitle } from './use-page-title'
@@ -25,23 +25,11 @@ export function SiteSearch() {
   }))
   return (
     <>
-      <button
-        type="button"
+      <SearchTrigger
+        label={t('search.title')}
+        keys={keysSaid(comboKeys(SEARCH, mac), mac)}
         onClick={() => setOpen(true)}
-        className="hidden h-9 w-64 items-center gap-2 rounded-control border border-input bg-card px-3 text-sm text-muted-foreground hover:bg-muted lg:flex"
-      >
-        <Search aria-hidden className="size-4" />
-        <span className="flex-1 text-start">{t('search.title')}</span>
-        <kbd className="font-sans text-footnote">{keysSaid(comboKeys(SEARCH, mac), mac)}</kbd>
-      </button>
-      <div className="lg:hidden">
-        <RoundButton
-          label={t('search.title')}
-          icon={Search}
-          variant="ghost"
-          onClick={() => setOpen(true)}
-        />
-      </div>
+      />
       <ActionSearch
         open={open}
         onOpenChange={setOpen}

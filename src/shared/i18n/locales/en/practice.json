@@ -418,7 +418,6 @@
     "copied": "{{name}} copied",
     "newFolder": "New folder",
     "newTag": "New tag",
-    "add": "Add",
     "moved": "Moved to {{folder}}",
     "deleted": "{{name}} deleted",
     "deletedMany_one": "{{count}} voicing deleted",

@@ -1,3 +1,4 @@
+import { ExampleFrame } from '@piano/ui'
 import {
   Children,
   cloneElement,
@@ -11,12 +12,8 @@ import {
 import { codeOf } from '../model/code-of'
 import type { ComponentName } from '../model/pages'
 import { childrenOf, statesWith, targetProps } from '../model/target'
-import { Code } from './Code'
 import { Playground } from './Playground'
 import { ShownContext } from './shown'
-
-const STAGE =
-  'flex flex-wrap items-center justify-center gap-3 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch'
 
 const elementsOf = (children: ReactNode): readonly ReactElement[] =>
   Children.toArray(children).filter((each) => isValidElement(each))
@@ -33,26 +30,23 @@ function Stage({
   mounted?: ReactElement
 }) {
   const bare = use(ShownContext)?.bare ?? false
-  const layout = wide ? '' : undefined
   if (bare)
     return (
-      <div data-wide={layout} className={`${STAGE} data-wide:w-full`}>
+      <div
+        data-wide={wide ? '' : undefined}
+        className="flex flex-wrap items-center justify-center gap-3 data-wide:w-full data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch"
+      >
         {element}
       </div>
     )
-  const code = codeOf(...elementsOf(element), ...elementsOf(mounted))
   return (
-    <figure className="flex flex-col gap-3">
-      {title ? <figcaption className="font-semibold">{title}</figcaption> : null}
-      <div className="overflow-hidden rounded-control border border-border">
-        <div data-wide={layout} className={`${STAGE} min-h-36 bg-card px-4 py-10 lg:px-10`}>
-          {element}
-        </div>
-        <div className="border-t border-border bg-card">
-          <Code code={code} />
-        </div>
-      </div>
-    </figure>
+    <ExampleFrame
+      code={codeOf(...elementsOf(element), ...elementsOf(mounted))}
+      wide={wide}
+      {...(title ? { title } : {})}
+    >
+      {element}
+    </ExampleFrame>
   )
 }
 

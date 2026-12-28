@@ -9,7 +9,7 @@ import {
   KeyPicker,
 } from '@piano/ui/music'
 import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
-import { type ComponentProps, type ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import {

@@ -2,10 +2,6 @@
   "title": "Design system",
   "components": "Components",
   "onThisPage": "On this page",
-  "code": "Code",
-  "copy": "Copy the code",
-  "copied": "Copied",
-  "failed": "Couldn’t copy",
   "pages": {
     "buttons": {
       "title": "Buttons",

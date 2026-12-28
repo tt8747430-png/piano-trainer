@@ -12,7 +12,6 @@ export { SettingsExtrasContext, SettingsPanelContext, type SettingsExtras } from
 export { SettingsSheet } from './ui/SettingsSheet'
 export { AudioPanel } from './ui/AudioPanel'
 export { AudioRecordings } from './ui/recordings/AudioRecordings'
-export { PartRows } from './ui/PartRows'
 export { PartsFold } from './ui/PartsFold'
 export { LayoutRows } from './ui/LayoutRows'
 export { MyPartRow } from './ui/MyPartRow'

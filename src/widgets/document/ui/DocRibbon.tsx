@@ -1,3 +1,4 @@
+import { ToolButton } from '@piano/ui'
 import { Tabs } from '@base-ui/react/tabs'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
@@ -12,7 +13,6 @@ import { BlockTools } from './BlockTools'
 import { actOnBlock } from './commands'
 import { HistoryTools, MarkTools } from './MarkTools'
 import { insertActions, turnActions } from './menus'
-import { ToolButton } from './ToolButton'
 
 type RibbonTab = 'home' | 'insert'
 const RIBBON_TABS = ['home', 'insert'] as const satisfies readonly RibbonTab[]

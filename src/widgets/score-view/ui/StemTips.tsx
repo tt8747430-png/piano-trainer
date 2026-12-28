@@ -1,3 +1,4 @@
+import { EditHandle } from '@piano/ui/music'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/entities/piece'
@@ -6,7 +7,6 @@ import type { StemSide, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@piano/ui/score'
 import type { SystemBars } from '../model/system-music'
-import { DragHandle } from './DragHandle'
 import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
 import { useScoreDrag } from '../model/use-score-drag'
 
@@ -49,7 +49,7 @@ function StemTip({
       )}
       style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
     >
-      {chosen || over ? <DragHandle kind="stem" /> : null}
+      {chosen || over ? <EditHandle kind="stem" /> : null}
     </span>
   )
 }

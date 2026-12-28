@@ -6,7 +6,7 @@ import {
   type EditorStore,
   type SheetField,
 } from '@/features/edit-score'
-import { type Layer } from '@/entities/piece'
+import type { Layer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import type { SettingsStore } from '@/entities/settings'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'

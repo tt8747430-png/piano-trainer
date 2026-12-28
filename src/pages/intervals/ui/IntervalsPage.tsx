@@ -1,9 +1,10 @@
+import { SettingsGear } from '@piano/ui'
 import { BackButton, ScreenHeader } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { IntervalExplorer, type IntervalView } from '@/widgets/explorer'
-import { PianoButton, SettingsGear } from '@/widgets/collection'
+import { PianoButton } from '@/widgets/collection'
 import { IntervalSettings } from './IntervalSettings'
 
 export function IntervalsPage() {

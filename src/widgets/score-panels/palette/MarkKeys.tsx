@@ -1,7 +1,8 @@
+import { PaletteGlyph } from '@piano/ui/music'
+import { LineIcon } from '@piano/ui'
 import { BreathMarkIcon } from '@piano/ui/music'
 import { ArrowLeftRight, Minus, Plus, X } from 'lucide-react'
 import { FieldKey } from './FieldKey'
-import { PaletteGlyph } from './palette-glyph'
 import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -46,7 +47,6 @@ import { useNotesChosen } from './use-notes-chosen'
 import { CommandKey, KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { SpanFlagKey } from './NoteKeys'
 import { LineKeys } from './LineKeys'
-import { Drawn } from './Drawn'
 import { BarFermataKey } from './ScoreKeys'
 
 const MUSIC = 'font-music text-3xl leading-none'
@@ -207,26 +207,26 @@ const BREATH_KEYS: readonly { breath: Breath; sign: ReactNode }[] = [
   {
     breath: 'breath-tick',
     sign: (
-      <Drawn>
+      <LineIcon>
         <path d="M7 12.5l3.2 4L17.5 6" />
-      </Drawn>
+      </LineIcon>
     ),
   },
   {
     breath: 'breath-upbow',
     sign: (
-      <Drawn>
+      <LineIcon>
         <path d="M8 6l4 12 4-12" />
-      </Drawn>
+      </LineIcon>
     ),
   },
   {
     breath: 'breath-salzedo',
     sign: (
-      <Drawn>
+      <LineIcon>
         {DOT}
         <path d="M6 15.5a6 6 0 0 1 12 0" />
-      </Drawn>
+      </LineIcon>
     ),
   },
 ]
@@ -239,10 +239,10 @@ function FermataKeys() {
       mark={{ kind: 'articulation', articulation: fermata }}
       label={t(`marks.${fermata}`)}
     >
-      <Drawn>
+      <LineIcon>
         {DOT}
         <path d={path} />
-      </Drawn>
+      </LineIcon>
     </MarkKey>
   ))
 }
@@ -268,9 +268,9 @@ function CaesuraKeys() {
       mark={{ kind: 'articulation', articulation: caesura }}
       label={t(`marks.${caesura}`)}
     >
-      <Drawn>
+      <LineIcon>
         <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
-      </Drawn>
+      </LineIcon>
     </MarkKey>
   ))
 }
@@ -305,25 +305,25 @@ export function TechniqueKeys() {
   return (
     <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'upbow' }} label={t('marks.upbow')}>
-        <Drawn>
+        <LineIcon>
           <path d="M7 5l5 14 5-14" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'downbow' }} label={t('marks.downbow')}>
-        <Drawn>
+        <LineIcon>
           <path d="M6 6h12v3.5H6z" fill="currentColor" stroke="none" />
           <path d="M6.75 9v10M17.25 9v10" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'stopped' }} label={t('marks.stopped')}>
-        <Drawn>
+        <LineIcon>
           <path d="M12 6v12M6 12h12" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'open' }} label={t('marks.open')}>
-        <Drawn>
+        <LineIcon>
           <circle cx="12" cy="12" r="4" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
     </>
   )
@@ -334,28 +334,28 @@ export function JazzKeys() {
   return (
     <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'scoop' }} label={t('marks.scoop')}>
-        <Drawn>
+        <LineIcon>
           {JAZZ_HEAD}
           <path d="M2.5 21c3 0 5-2.5 6.3-6.5" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'plop' }} label={t('marks.plop')}>
-        <Drawn>
+        <LineIcon>
           {JAZZ_HEAD}
           <path d="M2.5 3c3 0 5 3 6.3 8" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'doit' }} label={t('marks.doit')}>
-        <Drawn>
+        <LineIcon>
           {JAZZ_HEAD}
           <path d="M17 11.3c2-.5 3.8-2.5 4.5-8" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'fall' }} label={t('marks.fall')}>
-        <Drawn>
+        <LineIcon>
           {JAZZ_HEAD}
           <path d="M17 14.3c2 .5 3.8 2.5 4.5 7.5" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
     </>
   )
@@ -371,7 +371,7 @@ export function TwoNoteTremoloKeys() {
       mark={{ kind: 'twoNoteTremolo', strokes }}
       label={t(`marks.twoNoteTremolo${strokes}`)}
     >
-      <Drawn>
+      <LineIcon>
         <ellipse cx="5" cy="19" rx="3" ry="2.2" transform="rotate(-20 5 19)" />
         <ellipse cx="17" cy="17" rx="3" ry="2.2" transform="rotate(-20 17 17)" />
         <path d="M7.8 18.5V4 M19.8 16.5V3" strokeWidth="1.5" />
@@ -382,7 +382,7 @@ export function TwoNoteTremoloKeys() {
             strokeWidth="2"
           />
         ))}
-      </Drawn>
+      </LineIcon>
     </MarkKey>
   ))
 }
@@ -402,7 +402,7 @@ export function OrnamentKeys() {
           mark={{ kind: 'ornament', ornament: `tremolo-${strokes}` }}
           label={t(`marks.tremolo${strokes}`)}
         >
-          <Drawn>
+          <LineIcon>
             {TREMOLO_HEAD}
             {Array.from({ length: strokes }, (_, i) => (
               <path
@@ -411,19 +411,19 @@ export function OrnamentKeys() {
                 strokeWidth="2"
               />
             ))}
-          </Drawn>
+          </LineIcon>
         </MarkKey>
       ))}
       <MarkKey mark={{ kind: 'ornament', ornament: 'buzz-roll' }} label={t('marks.buzzRoll')}>
-        <Drawn>
+        <LineIcon>
           {TREMOLO_HEAD}
           <path d="M9.2 7.5h6.2l-6.2 5.6h6.2" strokeWidth="1.6" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: true }} label={t('marks.arpeggio')}>
-        <Drawn>
+        <LineIcon>
           <path d="M12 2 C9 4 15 6 12 8 C9 10 15 12 12 14 C9 16 15 18 12 20 C9 21 12 22 12 22" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'up' }} label={t('marks.arpeggioUp')}>
         <PaletteGlyph smufl="arpeggiatoUp" />
@@ -432,29 +432,29 @@ export function OrnamentKeys() {
         <PaletteGlyph smufl="arpeggiatoDown" />
       </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'nonarp' }} label={t('marks.nonArpeggio')}>
-        <Drawn>
+        <LineIcon>
           <path d="M15 4 L10 4 L10 20 L15 20" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <LineKeys lines={['gliss']} />
       <MarkKey mark={{ kind: 'ornament', ornament: 'mordent' }} label={t('marks.mordent')}>
-        <Drawn>
+        <LineIcon>
           <path d={MORDENT} />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'long-mordent' }} label={t('marks.longMordent')}>
-        <Drawn>
+        <LineIcon>
           <path d={LONG_MORDENT} />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey
         mark={{ kind: 'ornament', ornament: 'lower-mordent' }}
         label={t('marks.lowerMordent')}
       >
-        <Drawn>
+        <LineIcon>
           <path d={MORDENT} />
           <path d="M12 4 L12 19" />
-        </Drawn>
+        </LineIcon>
       </MarkKey>
       <MarkKey mark={{ kind: 'ornament', ornament: 'turn' }} label={t('marks.turn')}>
         <span aria-hidden className={MUSIC}>

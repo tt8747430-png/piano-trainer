@@ -1,7 +1,7 @@
+import { FittedRow } from '@piano/ui'
 import type { ShownKeys } from '@piano/ui/music'
 import { useCallback, useState, type ComponentProps } from 'react'
 import { fillsLine, STAFF_TEMPO, type StaffLine } from '../model/staff-lines'
-import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
 
 interface Measured {

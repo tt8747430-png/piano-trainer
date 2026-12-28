@@ -1,3 +1,4 @@
+import { PlaceBar } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { Archive, CircleCheck, Palette, PencilLine, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -14,7 +15,6 @@ import {
   type EditAction,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 import { SelectAll } from './SelectAll'
 import { useLeavePlaylist } from '../model/use-leave-playlist'

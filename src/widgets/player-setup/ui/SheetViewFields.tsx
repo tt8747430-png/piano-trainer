@@ -1,9 +1,9 @@
+import { PanelGroup } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { Group } from '@piano/ui'
 import { EDITING_PARTS, HEARING_PARTS, SHEET_PARTS, type SheetPart } from '../model/score-parts'
 import { useEditingView } from '../model/layout-context'
 import { LetterKeys } from './LetterKeys'
-import { PartRows } from './PartRows'
 import { ViewPart } from './ViewPart'
 
 export function SheetViewFields({ parts = SHEET_PARTS }: { parts?: readonly SheetPart[] }) {
@@ -18,20 +18,20 @@ export function SheetViewFields({ parts = SHEET_PARTS }: { parts?: readonly Shee
   return (
     <>
       <Group title={t('views.onThePage')} tag="h4" surface="framed">
-        <PartRows>
+        <PanelGroup>
           {shown.map((part) => (
             <ViewPart key={part} part={part} />
           ))}
-        </PartRows>
+        </PanelGroup>
       </Group>
       {editing ? (
         <Group title={t('views.whileEditing')} tag="h4" surface="framed">
-          <PartRows>
+          <PanelGroup>
             {HEARING_PARTS.map((part) => (
               <ViewPart key={part} part={part} />
             ))}
             <LetterKeys />
-          </PartRows>
+          </PanelGroup>
         </Group>
       ) : null}
     </>

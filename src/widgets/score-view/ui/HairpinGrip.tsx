@@ -1,3 +1,4 @@
+import { HandleShape } from '@piano/ui/music'
 import { useLatestCallback, zoomOf } from '@piano/ui/lib'
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
@@ -6,7 +7,6 @@ import { staffLayer, type NoteLayer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@piano/ui/score'
 import type { SystemBars } from '../model/system-music'
-import { HandleShape } from './DragHandle'
 import { useScoreDrag } from '../model/use-score-drag'
 
 export type Wedge = 'cresc' | 'dim'

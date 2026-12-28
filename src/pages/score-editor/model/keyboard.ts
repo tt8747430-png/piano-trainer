@@ -7,7 +7,7 @@ import {
   type EditorKeys,
   type PageAct,
 } from '@/features/edit-score'
-import { type Layer } from '@/entities/piece'
+import type { Layer } from '@/entities/piece'
 import { LETTERS, type Letter } from '@piano/music'
 import { modHeld, type KeyPress } from '@piano/ui/lib'
 

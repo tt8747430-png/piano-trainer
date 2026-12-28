@@ -1,9 +1,9 @@
+import { CoverTile } from '@piano/ui/music'
 import { Check, ChevronDown, FolderPlus, Library } from 'lucide-react'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   childPlaylists,
-  CoverTile,
   placeIn,
   subtreeIds,
   usePlaylistName,

@@ -1,3 +1,4 @@
+import { FieldButton } from '@piano/ui'
 import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent } from 'react'
@@ -14,7 +15,6 @@ import {
 import { useFieldText } from '../model/use-field-text'
 import { typedStops } from '../model/typed-stops'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
-import { FieldButton } from './FieldButton'
 import { SheetField } from './SheetField'
 import { VerseDialog } from './VerseDialog'
 

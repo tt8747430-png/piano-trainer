@@ -1,9 +1,10 @@
+import { typedSearch } from '@piano/music'
 import { Link } from '@tanstack/react-router'
 import { readProgression, type LessonLink } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
 import { isDrill } from '@/features/trainer'
 import { keyParam, keyScale, note, noteParam, numeralsParam, parseChordSymbol } from '@piano/music'
-import { qualityParams, typedSearch } from '@/shared/lib'
+import { qualityParams } from '@/shared/lib'
 import { Row, TileMark } from '@piano/ui'
 import { linkTile } from '../model/link-tile'
 

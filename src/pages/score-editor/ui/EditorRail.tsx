@@ -1,3 +1,4 @@
+import { PanelGroup } from '@piano/ui'
 import { ViewIcon } from '@piano/ui/music'
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
@@ -49,7 +50,6 @@ import {
   SongVersions,
   EditingViewContext,
   LayoutRows,
-  PartRows,
   ViewPanel,
 } from '@/widgets/player-setup'
 import {
@@ -275,7 +275,7 @@ export function EditorView() {
         )}
         onPick={(music) => setScoreView(settings, { music })}
       />
-      <PartRows label={t('parts.title')}>
+      <PanelGroup label={t('parts.title')}>
         <LayoutRows
           music={draft}
           voices={voices}
@@ -283,7 +283,7 @@ export function EditorView() {
           beside={beside}
           onBeside={(next) => setSearch({ beside: next })}
         />
-      </PartRows>
+      </PanelGroup>
     </EditingViewContext>
   )
 }

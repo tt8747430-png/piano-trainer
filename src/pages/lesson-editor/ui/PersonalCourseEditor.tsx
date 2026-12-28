@@ -1,3 +1,5 @@
+import { CoverTile } from '@piano/ui/music'
+import { EditScreen } from '@piano/ui'
 import { type LocalText, useLocale, type Locale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
 import {
@@ -13,13 +15,11 @@ import { ChevronDown, Book } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
-import { CoverTile } from '@/entities/library'
 import type { Course, CourseEditing } from '@/entities/course'
 import { LookFields } from '@/features/manage-items'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { Button } from '@piano/ui/primitives/button'
-import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 
 const levelLessons = (locale: Locale) =>
@@ -182,7 +182,7 @@ export function PersonalCourseEditor({
     },
   }
   return (
-    <LocalScreen heading={localText(course.title, locale)} back={back} edit={done}>
+    <EditScreen heading={localText(course.title, locale)} back={back} edit={done}>
       <CourseParts
         locale={locale}
         title={value.title}
@@ -202,6 +202,6 @@ export function PersonalCourseEditor({
           </PropertyRow>
         </Properties>
       </CourseParts>
-    </LocalScreen>
+    </EditScreen>
   )
 }

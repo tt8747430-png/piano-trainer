@@ -6,7 +6,7 @@ import {
   type LassoHit,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { type Layer } from '@/entities/piece'
+import type { Layer } from '@/entities/piece'
 import { followPointer } from '@piano/ui/lib'
 import { lassoBox, type LassoPoint } from '../model/lasso-box'
 

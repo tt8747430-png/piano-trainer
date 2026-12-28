@@ -1,10 +1,10 @@
+import { ProgressionField } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
 import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@piano/music'
 import { NewSheet, SheetPart } from '@piano/ui'
-import { ProgressionField } from './ProgressionField'
 
 export interface KeepStart {
   readonly name: string

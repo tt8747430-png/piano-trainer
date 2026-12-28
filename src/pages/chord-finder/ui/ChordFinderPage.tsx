@@ -1,3 +1,4 @@
+import { SettingsGear, ToolPage } from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { KeyPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -11,8 +12,7 @@ import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { Group, Row, Sheet, SheetContent, FloatingPiece, FloatingPieceLink } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { PianoButton, SettingsGear } from '@/widgets/collection'
-import { ToolPage } from '@/widgets/tool-page'
+import { PianoButton } from '@/widgets/collection'
 import { scaleOverlay } from '../model/scale-overlay'
 import {
   ChordKeys,

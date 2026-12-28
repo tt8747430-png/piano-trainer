@@ -1,3 +1,4 @@
+import { FittedRow } from '@piano/ui'
 import { useElementSize, useNoteSpelling } from '@piano/ui/lib'
 import type { ShownKeys } from '@piano/ui/music'
 import { useMemo, useRef } from 'react'
@@ -10,7 +11,6 @@ import { PlayButton } from '@piano/ui'
 import { leadLine, LINE_TEMPO, writtenLine } from '../model/example-sounds'
 import { barsOf, lineNotes, rowsOf } from '../model/notes-example'
 import { useStaffPlayhead } from '../model/use-staff-playhead'
-import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
 
 const NOTE_ROOM = 34

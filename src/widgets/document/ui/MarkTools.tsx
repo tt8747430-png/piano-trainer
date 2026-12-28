@@ -1,3 +1,4 @@
+import { ToolButton } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
@@ -5,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { selectedBlock } from '../model/doc-blocks'
 import { DOC } from '../model/lesson-doc'
 import { LinkTool } from './LinkTool'
-import { ToolButton } from './ToolButton'
 
 const MARKED_BLOCKS: ReadonlySet<string> = new Set([
   DOC.paragraph,

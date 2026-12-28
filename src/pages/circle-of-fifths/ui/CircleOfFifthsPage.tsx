@@ -1,3 +1,4 @@
+import { ToolPage } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
 import { ScaleIcon } from '@piano/ui/music'
 import { FloatingPieceLink } from '@piano/ui'
@@ -21,7 +22,6 @@ import {
 } from '@piano/music'
 import { walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { ToolPage } from '@/widgets/tool-page'
 import { KeyWheel } from './KeyWheel'
 
 export interface CircleView {

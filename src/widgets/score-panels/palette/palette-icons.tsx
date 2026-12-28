@@ -1,4 +1,4 @@
-import { OctaveLineGlyph } from './palette-glyph'
+import { OctaveLineGlyph } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import type { BarEdit } from '@/features/edit-score'
 

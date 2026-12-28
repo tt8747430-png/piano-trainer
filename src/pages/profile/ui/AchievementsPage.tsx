@@ -1,3 +1,4 @@
+import { CardList } from '@piano/ui'
 import { BackButton, ScreenHeader } from '@piano/ui'
 import { useParams } from '@tanstack/react-router'
 import { useId } from 'react'
@@ -5,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { isMilestoneId, levelOf, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
 import { useDayName } from '../model/format'
-import { ProfileList } from './ProfileList'
 import { useMilestones } from '../model/use-milestones'
 import { MilestoneRow } from './AchievementsPreview'
 import { MilestoneMark } from './marks'
@@ -60,11 +60,11 @@ export function AchievementsPage() {
               {t('profile.achievements.milestonesSay')}
             </p>
           </div>
-          <ProfileList page>
+          <CardList page>
             {milestones.map((milestone) => (
               <MilestoneRow key={milestone.id} {...milestone} />
             ))}
-          </ProfileList>
+          </CardList>
         </section>
       </div>
     </div>

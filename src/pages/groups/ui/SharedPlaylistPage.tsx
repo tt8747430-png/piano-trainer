@@ -1,3 +1,4 @@
+import { PLACE_COLUMN, PlaceBar } from '@piano/ui'
 import { COVER_PAINTS } from '@piano/ui/music'
 import {
   ButtonLink,
@@ -18,7 +19,6 @@ import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage
 import { entryTitles, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/item-head'
-import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { cn, LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'

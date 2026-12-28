@@ -1,8 +1,8 @@
+import { SongPreviewSkeleton } from '@piano/ui/music'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Skeleton } from '@piano/ui'
-import { SongPreviewSkeleton } from '@/widgets/score-view'
 import { SavesCount, useAuthorName } from '@/widgets/collection'
 
 export function Byline({ entry }: { entry: PublicEntry }) {

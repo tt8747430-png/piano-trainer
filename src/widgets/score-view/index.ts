@@ -26,7 +26,6 @@ export { PatternRoll } from './ui/PatternRoll'
 export { PatternTile } from './ui/PatternTile'
 export { PieceFirstPage } from './ui/PieceFirstPage'
 export { SongPreview } from './ui/SongPreview'
-export { SongPreviewSkeleton } from './ui/SongPreviewSkeleton'
 export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'
 

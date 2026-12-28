@@ -1,3 +1,4 @@
+import { StaffAndPlay } from '@piano/ui/music'
 import { ChordButton, NO_KEYS, type ShownKeys } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo } from 'react'
@@ -16,7 +17,6 @@ import { voicingShown } from '../model/marks'
 import { satbShown, VOICES } from '../model/satb'
 import { staffLines } from '../model/staff-lines'
 import { StaffLines } from './StaffLines'
-import { StaffAndPlay } from './StaffAndPlay'
 import { ROW_TEMPO } from '../model/example-sounds'
 
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g

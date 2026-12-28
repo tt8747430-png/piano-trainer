@@ -29,8 +29,6 @@ export { RECALL_COMBO } from './ui/recall-combo'
 
 export { RunRecord } from './ui/RunRecord'
 export { AllPractice, RunResults } from './ui/RunResults'
-export { RunHero } from './ui/RunHero'
 export { RunStaff } from './ui/RunStaff'
-export { StatTile } from './ui/StatTile'
 export { PractiseMistakes } from './ui/PractiseMistakes'
 export { RunAnswers } from './ui/RunAnswers'

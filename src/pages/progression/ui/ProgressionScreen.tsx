@@ -1,3 +1,4 @@
+import { SettingsGear } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Trash2 } from 'lucide-react'
@@ -14,7 +15,7 @@ import { localText } from '@/shared/i18n'
 import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { MoreMenu, RoundButton, RoundLink, sayUndo, BackButton, ScreenHeader } from '@piano/ui'
-import { PianoButton, SettingsGear } from '@/widgets/collection'
+import { PianoButton } from '@/widgets/collection'
 import {
   KeepProgressionSheet,
   ProgressionExplorer,

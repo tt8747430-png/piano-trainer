@@ -1,3 +1,4 @@
+import { InitialMark } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
@@ -21,7 +22,6 @@ import {
 import { Button } from '@piano/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
-import { Face } from './Face'
 import { nameOf } from '../model/name-of'
 import { FailureLine, LoadedState } from './LoadedState'
 
@@ -105,7 +105,7 @@ export function GroupsTab() {
                     mark={
                       <span aria-hidden className="flex w-21 shrink-0">
                         {faces.map((account) => (
-                          <Face key={account.id} name={nameOf(account)} size="stack" />
+                          <InitialMark key={account.id} name={nameOf(account)} size="stack" />
                         ))}
                       </span>
                     }
@@ -163,7 +163,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                     key={account.id}
                     className="flex min-h-15 items-center gap-4 py-1.5 ps-4 pe-1"
                   >
-                    <Face name={nameOf(account)} size="row" />
+                    <InitialMark name={nameOf(account)} size="row" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-natural">
                       <span className="truncate">{nameOf(account)}</span>
                       <span className="truncate text-sm leading-natural text-muted-foreground">
