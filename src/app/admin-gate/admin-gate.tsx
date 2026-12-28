@@ -1,9 +1,8 @@
-import { notFound } from '@tanstack/react-router'
-import { lazy, type ComponentType, type JSX } from 'react'
+import { lazyRouteComponent, notFound } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { NotFoundPage } from '@/pages/not-found'
 import type { AuthGateway } from '@/shared/api/auth'
 import { useAccount } from '@/shared/lib/account'
-import { RoutePending } from '../RoutePending'
 
 export async function adminsOnly({
   context,
@@ -14,11 +13,11 @@ export async function adminsOnly({
   if (account?.role !== 'admin') throw notFound()
 }
 
-export function forAdmins(load: () => Promise<ComponentType>): () => JSX.Element {
-  const Page = lazy(async () => ({ default: await load() }))
-  return function AdminOnly() {
+export function forAdmins(load: () => Promise<() => ReactNode>) {
+  const Page = lazyRouteComponent(async () => ({ Shown: await load() }), 'Shown')
+  function AdminOnly() {
     const { account, ready } = useAccount()
-    if (!ready) return <RoutePending />
-    return account?.role === 'admin' ? <Page /> : <NotFoundPage way="learn" />
+    return ready && account?.role !== 'admin' ? <NotFoundPage way="learn" /> : <Page />
   }
+  return Object.assign(AdminOnly, { preload: Page.preload })
 }
