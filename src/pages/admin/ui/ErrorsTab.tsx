@@ -46,7 +46,7 @@ export function ErrorsTab() {
                   ) : null}
                 </summary>
                 {latest.stack ? (
-                  <pre className="mx-4 mb-3 overflow-x-auto rounded-thumb bg-muted p-3 text-xs leading-normal whitespace-pre">
+                  <pre className="mx-4 mb-3 overflow-x-auto rounded-inner bg-muted p-3 text-xs leading-normal whitespace-pre">
                     {latest.stack}
                   </pre>
                 ) : null}

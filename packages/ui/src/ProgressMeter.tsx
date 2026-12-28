@@ -2,7 +2,7 @@ import { Meter } from '@base-ui/react/meter'
 import { cn } from './lib/cn'
 
 const TONES = {
-  learned: 'bg-learned',
+  learned: 'bg-success',
   primary: 'bg-primary',
   ink: 'bg-foreground',
   soft: 'bg-muted-foreground',
@@ -35,11 +35,11 @@ export function ProgressBar({
     >
       <Meter.Track
         render={<span />}
-        className="block size-full overflow-hidden rounded-pill bg-muted"
+        className="block size-full overflow-hidden rounded-full bg-muted"
       >
         <Meter.Indicator
           render={<span />}
-          className={cn('block h-full rounded-pill', TONES[tone])}
+          className={cn('block h-full rounded-full', TONES[tone])}
         />
       </Meter.Track>
     </Meter.Root>

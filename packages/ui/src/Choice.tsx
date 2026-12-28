@@ -21,7 +21,6 @@ interface ChoiceBase<V extends OptionValue> {
   readonly setting?: string
   readonly info?: ReactNode
   readonly size?: 'row' | 'dense'
-  readonly tone?: 'ink' | 'honey'
   readonly scroll?: boolean
   readonly columns?: 2 | 3 | 4 | 6 | 7
   readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
@@ -52,32 +51,27 @@ const COLUMNS = {
   7: 'grid-cols-7',
 } as const
 
-const CHIP_TONES = {
-  ink: 'border-y-4 bg-muted px-4 text-sm text-foreground choice data-checked:bg-foreground! data-checked:text-card! aria-pressed:bg-foreground! aria-pressed:text-card!',
-  honey:
-    'gap-1 border-y-4 whitespace-nowrap bg-card px-4 text-footnote text-foreground line-in transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted data-checked:bg-chosen-honey data-checked:shadow-[inset_0_0_0_1px_var(--color-honey-ring)] data-[empty]:not-data-checked:opacity-45',
-} as const
-
 const SEGMENT = {
-  row: 'min-h-11 min-w-11 rounded-thumb px-3 narrow-phone:px-1 py-1 text-sm font-medium data-checked:font-semibold',
-  dense: 'min-h-10 min-w-10 rounded-thumb px-3 low-phone:px-1.5 text-footnote font-semibold',
+  row: 'min-h-11 min-w-11 rounded-inner px-3 narrow-phone:px-1 py-1 text-sm font-medium ',
+  dense: 'min-h-10 min-w-10 rounded-inner px-3 low-phone:px-1.5 text-footnote font-semibold',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {
   segmented:
-    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out data-checked:bg-chosen-segment data-checked:elevation-thumb',
+    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:not-data-checked:bg-muted-hover data-checked:bg-chosen data-checked:text-chosen-foreground data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)]',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-pill border-x-0 border-transparent bg-clip-padding font-semibold',
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-1.5 bg-card px-3.5 text-subhead font-medium text-foreground line-in choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-checked:shadow-[inset_0_0_0_2px_var(--chosen-edge)] data-[empty]:not-data-checked:opacity-45',
   tiles:
-    'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-foreground aria-checked:text-background aria-pressed:bg-foreground aria-pressed:text-background',
+    'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-chosen aria-checked:text-chosen-foreground aria-checked:ring-2 aria-checked:ring-chosen-edge aria-pressed:bg-chosen aria-pressed:text-chosen-foreground aria-pressed:ring-2 aria-pressed:ring-chosen-edge',
   cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
-  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-200 ease-out hover:bg-foreground/6',
-  icons: 'grid size-11 place-items-center rounded-pill text-muted-foreground choice [&_svg]:size-5',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-200 ease-out hover:bg-muted active:bg-pressed',
+  icons:
+    'grid size-11 place-items-center rounded-control text-muted-foreground choice [&_svg]:size-5',
 }
 
 const GROUP: Record<ChoiceLook, string> = {
-  segmented: 'grid w-full gap-0.5 bg-muted p-0.5',
-  chips: 'flex -my-1 gap-x-2 gap-y-0',
+  segmented: 'grid w-full gap-0.5 bg-muted p-1',
+  chips: 'flex gap-2',
   tiles: 'grid gap-2',
   cards: 'gap-2',
   rows: 'flex flex-col',
@@ -169,14 +163,16 @@ function Face<V extends OptionValue>({
         </span>
         {look === 'rows' ? (
           chosen ? (
-            <Check aria-hidden className="size-5.5 shrink-0" strokeWidth={2} />
+            <Check aria-hidden className="size-5.5 shrink-0 text-chosen-edge" strokeWidth={2.5} />
           ) : null
         ) : (
           <span
             aria-hidden
             className={cn(
-              'grid size-5.5 flex-none place-items-center rounded-pill',
-              chosen ? 'bg-honey-ring text-card' : 'shadow-[inset_0_0_0_2px_var(--color-border)]',
+              'grid size-5.5 flex-none place-items-center rounded-full',
+              chosen
+                ? 'bg-chosen-solid text-chosen-solid-foreground'
+                : 'shadow-[inset_0_0_0_2px_var(--color-border)]',
             )}
           >
             {chosen ? <Check className="size-3.5" strokeWidth={3} /> : null}
@@ -201,7 +197,6 @@ function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
     !(look === 'tiles' && props.bare) && ITEM[look],
     look === 'segmented' && SEGMENT[props.size ?? 'row'],
-    look === 'chips' && CHIP_TONES[props.tone ?? 'ink'],
     look === 'chips' &&
       !props.scroll &&
       'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
@@ -313,7 +308,7 @@ function Card<V extends OptionValue>({
       className={cn(
         'overflow-hidden rounded-card',
         chosen
-          ? 'bg-chosen-honey ring-2 ring-honey-ring [--color-hairline:color-mix(in_oklab,var(--color-honey-ring)_30%,transparent)]'
+          ? 'bg-chosen ring-2 ring-chosen-edge [--color-hairline:color-mix(in_oklab,var(--color-chosen-edge)_30%,transparent)]'
           : 'bg-card ring-1 ring-hairline',
       )}
     >

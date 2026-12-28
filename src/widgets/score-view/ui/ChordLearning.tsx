@@ -47,7 +47,7 @@ export function ChordLearning({
     <>
       <div className="flex flex-col items-center gap-2">
         <p className="flex min-h-7 items-center gap-2 text-lg font-semibold">
-          {learned ? <Check aria-hidden className="size-5 text-learned" /> : null}
+          {learned ? <Check aria-hidden className="size-5 text-success" /> : null}
           {line}
           {learned ? null : (
             <InfoTip name={line}>{t('chordSheet.learnInfo', { count: needed })}</InfoTip>
@@ -58,10 +58,10 @@ export function ChordLearning({
             {Array.from({ length: needed }, (_, i) => (
               <span
                 key={i}
-                className="grid size-3 place-items-center rounded-pill ring-2 ring-learned ring-inset"
+                className="grid size-3 place-items-center rounded-full ring-2 ring-success ring-inset"
               >
                 {i < shown ? (
-                  <span className="size-3 rounded-pill bg-learned animate-in duration-move ease-out zoom-in-95 motion-reduce:animate-none" />
+                  <span className="size-3 rounded-full bg-success animate-in duration-move ease-out zoom-in-95 motion-reduce:animate-none" />
                 ) : null}
               </span>
             ))}

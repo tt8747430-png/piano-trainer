@@ -389,10 +389,10 @@ export function Scores() {
       </Specimen>
       <Specimen name="OpeningCover">
         <Show title={t('shows.wide')} wide>
-          <OpeningCover bars={CHORD_BARS} paint="lilac" className="w-72 rounded-thumb" />
+          <OpeningCover bars={CHORD_BARS} paint="lilac" className="w-72 rounded-inner" />
         </Show>
         <Show title={t('shows.tile')}>
-          <OpeningCover bars={CHORD_BARS} paint="sand" tile className="size-20 rounded-thumb" />
+          <OpeningCover bars={CHORD_BARS} paint="sand" tile className="size-20 rounded-inner" />
         </Show>
       </Specimen>
       <Specimen name="LookFields">

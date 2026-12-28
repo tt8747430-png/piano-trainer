@@ -17,7 +17,7 @@ export function StorageFullNotice() {
     >
       <ButtonLink
         render={<Link to="/settings/storage" />}
-        className="bg-alert-foreground px-4 text-alert hover:brightness-110"
+        className="bg-destructive-text px-4 text-destructive-soft hover:brightness-110"
         onClick={() => setFull(false)}
       >
         {t('storageFull.settings')}

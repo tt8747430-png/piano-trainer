@@ -76,7 +76,7 @@ function HandButton({
         <span className="flex items-center gap-2 text-sm text-muted-foreground">
           {label}
           {changed ? (
-            <span className="rounded-pill bg-muted px-2 text-xs font-semibold text-foreground">
+            <span className="rounded-control bg-muted px-2 text-xs font-semibold text-foreground">
               {t('yourPart')}
             </span>
           ) : null}

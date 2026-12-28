@@ -41,7 +41,7 @@ export function SongPreview({ song }: { song: SharedSong }) {
         <Button
           variant="quiet"
           aria-pressed={playing}
-          className="shrink-0 rounded-pill"
+          className="shrink-0 rounded-control"
           onClick={() => playback.toggle('song', () => sounds)}
         >
           {playing ? (

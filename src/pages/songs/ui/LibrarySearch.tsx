@@ -104,7 +104,7 @@ export function SearchEverywhere({ query }: { query: string }) {
   const { t } = useTranslation('search')
   const palette = useSearchPalette()
   return (
-    <Button variant="soft" className="self-start" onClick={() => palette.open(query)}>
+    <Button variant="outline" className="self-start" onClick={() => palette.open(query)}>
       <Search aria-hidden />
       {t('everywhere')}
     </Button>

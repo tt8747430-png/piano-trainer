@@ -189,11 +189,11 @@ export function Blocks() {
       <Specimen name="TempoPopover">
         <Show>
           <ScoreEditorContext value={EDITOR}>
-            <TempoPopover trigger={<Button variant="soft">{t('words.tempo')}</Button>} />
+            <TempoPopover trigger={<Button variant="outline">{t('words.tempo')}</Button>} />
           </ScoreEditorContext>
           <ScoreEditorContext value={EDITOR}>
             <TempoChangePopover
-              trigger={<Button variant="soft">{t('words.tempoChange')}</Button>}
+              trigger={<Button variant="outline">{t('words.tempoChange')}</Button>}
             />
           </ScoreEditorContext>
         </Show>

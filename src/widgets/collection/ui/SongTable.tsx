@@ -105,7 +105,7 @@ function SongTableRow({
             aria-checked={select.chosen(entry.id)}
             aria-label={face.title}
             onClick={() => select.toggle(entry.id)}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 w-full min-w-0 items-center gap-3 rounded-control xl:gap-4 text-left text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner"
           >
             <CheckMark checked={select.chosen(entry.id)} />
             <PieceMark entry={entry} />
@@ -114,7 +114,7 @@ function SongTableRow({
         ) : (
           <PieceLink
             entry={entry}
-            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="after:absolute after:inset-0 flex min-h-10 pointer-coarse:min-h-11 min-w-0 items-center gap-3 rounded-control xl:gap-4 text-foreground [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner"
           >
             <PieceMark entry={entry} />
             <SongName title={face.title} credit={credit} />

@@ -90,7 +90,7 @@ export function HairpinGrip({
         title={t('hairpinGrip')}
         data-slot="hairpin-grip"
         onPointerDown={grab}
-        className="absolute z-40 cursor-crosshair touch-none rounded-pill"
+        className="absolute z-40 cursor-crosshair touch-none rounded-control"
         style={{ left: start - touch / 2, top: y - touch / 2, width: touch, height: touch }}
       />
     </>

@@ -53,7 +53,7 @@ export function VersionHistory({
     <button
       type="button"
       onClick={() => onRestore(chosen)}
-      className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
+      className="h-10 shrink-0 cursor-pointer rounded-control bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
     >
       {t('history.restore')}
     </button>
@@ -71,12 +71,12 @@ export function VersionHistory({
         aria-describedby={undefined}
         className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 pt-[env(safe-area-inset-top)] text-base text-foreground shadow-none sm:max-w-none"
       >
-        <header className="flex h-16 shrink-0 items-center gap-3 bg-band pr-4 pl-3 text-on-band">
+        <header className="flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-on-band pr-4 pl-3 text-subhead font-semibold text-band"
+            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-foreground pr-4 pl-3 text-subhead font-semibold text-inverse"
           >
             <X aria-hidden className="size-4.5" strokeWidth={2} />
             {laptop ? t('history.close') : t('history.title')}
@@ -119,7 +119,7 @@ export function VersionHistory({
                     onClick={() => setChosenAt(moment.at)}
                     className={cn(
                       'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-quick hover:duration-0 ease-out',
-                      on ? 'bg-chosen-honey' : 'hover:bg-muted',
+                      on ? 'bg-chosen' : 'hover:bg-muted',
                     )}
                   >
                     <span className="flex items-baseline gap-2">
@@ -134,7 +134,7 @@ export function VersionHistory({
                       {changes(moment).map((change) => (
                         <span
                           key={change}
-                          className="flex h-6 items-center rounded-pill bg-muted px-2 text-footnote tabular-nums"
+                          className="flex h-6 items-center rounded-control bg-muted px-2 text-footnote tabular-nums"
                         >
                           {change}
                         </span>

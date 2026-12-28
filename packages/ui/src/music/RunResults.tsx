@@ -41,14 +41,17 @@ function Mark({ step }: { step: RunStep }) {
     return (
       <span
         aria-label={t('profile.history.result.clean')}
-        className="font-bold text-on-paint-grass"
+        className="font-bold text-tint-green-text"
       >
         ✓
       </span>
     )
   return (
     <span
-      className={cn('font-semibold', step === 'slip' ? 'text-destructive' : 'text-on-paint-yellow')}
+      className={cn(
+        'font-semibold',
+        step === 'slip' ? 'text-destructive' : 'text-tint-yellow-text',
+      )}
     >
       {t(`profile.history.result.${step}`)}
     </span>
@@ -199,14 +202,14 @@ export function RunResults({
           {perfect ? null : (
             <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote leading-natural text-muted-foreground">
               <span>
-                <b className="text-on-paint-grass">✓</b> {t(`${r}.clean`)}
+                <b className="text-tint-green-text">✓</b> {t(`${r}.clean`)}
               </span>
               <span>
                 <b className="text-destructive">●</b> {t(`${r}.slip`)}
               </span>
               {jam ? null : (
                 <span>
-                  <b className="text-on-paint-yellow">●</b> {t(`${r}.pause`)}
+                  <b className="text-tint-yellow-text">●</b> {t(`${r}.pause`)}
                 </span>
               )}
             </p>
@@ -257,7 +260,7 @@ function RhythmLean({ offsetMs }: { offsetMs: number | null }) {
   const lean = timingLean(offsetMs)
   if (offsetMs === null || lean === null || lean === 'steady') return null
   return (
-    <p className="text-center text-lg leading-natural font-semibold text-on-paint-yellow">
+    <p className="text-center text-lg leading-natural font-semibold text-tint-yellow-text">
       {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
     </p>
   )

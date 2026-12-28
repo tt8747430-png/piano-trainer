@@ -119,7 +119,7 @@ export function TunerReadout({
         <p
           className={cn(
             'text-[1.125rem]/natural font-semibold',
-            pitch === null ? 'text-muted-foreground' : tuned ? 'text-learned' : 'text-attention',
+            pitch === null ? 'text-muted-foreground' : tuned ? 'text-success' : 'text-warning',
           )}
         >
           {pitch === null
@@ -157,7 +157,7 @@ export function TunerReadout({
         <path
           d="M149.5 36.4A134 134 0 0 1 170.5 36.4"
           fill="none"
-          className="stroke-paint-full-grass"
+          className="stroke-tint-green-solid"
           strokeWidth={22}
         />
         {TICKS.map((tick) => (
@@ -172,7 +172,7 @@ export function TunerReadout({
             strokeWidth={4}
             strokeLinecap="round"
             className={
-              pitch === null ? 'stroke-border' : tuned ? 'stroke-learned' : 'stroke-attention'
+              pitch === null ? 'stroke-border' : tuned ? 'stroke-success' : 'stroke-warning'
             }
           />
         </g>

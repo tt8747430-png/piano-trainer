@@ -110,7 +110,6 @@ export function PatternPage({
       <Choice
         look="chips"
         label={t('practice:library.placesLabel')}
-        tone="honey"
         value={places.includes(shown.place) ? shown.place : ALL}
         options={places.map((id) => ({ value: id, label: placeName(id) }))}
         onChange={(place) => onView({ place })}
@@ -134,7 +133,7 @@ export function PatternPage({
           aria-pressed={value === 'chart'}
           {...CHOSEN_HOOK.when(value === 'chart')}
           onClick={() => choose('chart')}
-          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen-honey aria-pressed:font-bold"
+          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:font-bold"
         >
           {t('player:fromChart')}
         </button>

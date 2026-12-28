@@ -58,7 +58,7 @@ function Beside({
           aria-label={t('parts.closeBeside')}
           title={t('parts.closeBeside')}
           onClick={() => layouts.onBeside(undefined)}
-          className="grid size-10 cursor-pointer place-items-center rounded-pill hover:bg-foreground/[0.06]"
+          className="grid size-10 cursor-pointer place-items-center rounded-control hover:bg-foreground/[0.06]"
         >
           <X aria-hidden className="size-5" />
         </button>

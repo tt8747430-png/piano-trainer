@@ -181,7 +181,7 @@ export function ChordBoxes({
         <span
           aria-hidden
           data-slot="chord-chosen"
-          className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
+          className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
           style={frameOf(
             chosenItem,
             chosenItem.x + (chosenMove?.x ?? 0) * half,
@@ -227,7 +227,7 @@ export function ChordBoxes({
           <span
             aria-hidden
             data-slot="chord-chosen"
-            className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
+            className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-ring"
             style={frameOf(
               guides.item,
               guides.left,

@@ -83,7 +83,7 @@ export function LookFields({
                 CHOICE,
                 covers
                   ? cn('size-13 rounded-card text-foreground [&_svg]:size-5', PAINT[each].fill)
-                  : cn('rounded-pill', PAINT[each].mark),
+                  : cn('rounded-full', PAINT[each].mark),
               )}
             >
               {covers ? <Library aria-hidden /> : null}

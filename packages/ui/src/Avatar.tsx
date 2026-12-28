@@ -37,11 +37,11 @@ export function Avatar({
       aria-hidden
       data-slot="avatar"
       className={cn(
-        'grid shrink-0 place-items-center overflow-hidden rounded-pill font-display leading-none font-semibold',
+        'grid shrink-0 place-items-center overflow-hidden rounded-full font-display leading-none font-semibold',
         builtIn
           ? cn(PAINT[builtIn.paint].fill, PAINT[builtIn.paint].ink)
           : initial
-            ? 'bg-paint-yellow text-on-paint-yellow'
+            ? 'bg-tint-yellow text-tint-yellow-text'
             : 'bg-muted text-muted-foreground',
         SIZE[size],
         className,

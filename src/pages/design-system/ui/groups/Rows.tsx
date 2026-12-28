@@ -81,7 +81,7 @@ export function Rows() {
             <Row
               as="static"
               title={t('words.countIn')}
-              control={<Button variant="soft">{t('words.listen')}</Button>}
+              control={<Button variant="outline">{t('words.listen')}</Button>}
             />
           </Group>
         </Show>

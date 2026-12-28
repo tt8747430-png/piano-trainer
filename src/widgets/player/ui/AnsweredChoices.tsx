@@ -6,7 +6,7 @@ import { ANSWERS_ROW } from './answers-row'
 type Mark = 'answer' | 'chosen' | 'other'
 
 const MARK: Record<Mark, string> = {
-  answer: 'border-learned text-foreground',
+  answer: 'border-success text-foreground',
   chosen: 'border-destructive text-destructive',
   other: 'border-input text-muted-foreground low-phone:hidden',
 }
@@ -31,12 +31,12 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-pill border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
+              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
               MARK[mark],
             )}
           >
             {mark === 'answer' ? (
-              <Check aria-hidden className="size-4 shrink-0 text-learned" />
+              <Check aria-hidden className="size-4 shrink-0 text-success" />
             ) : null}
             {mark === 'chosen' ? <X aria-hidden className="size-4 shrink-0" /> : null}
             <span className="min-w-0 wrap-break-word hyphens-long-words">{label}</span>

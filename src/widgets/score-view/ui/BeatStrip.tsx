@@ -94,12 +94,12 @@ export function BeatStrip({
                     data-looped={looped ? '' : undefined}
                     onClick={() => onBeat(ticks[cell] ?? 0)}
                     className={cn(
-                      'relative size-11 shrink-0 rounded-mark lg:size-13',
+                      'relative size-11 shrink-0 rounded-inner lg:size-13',
                       at === 0 && 'border-l-3 border-foreground',
                       now
                         ? 'bg-foreground text-background'
                         : looped
-                          ? 'bg-paint-yellow text-foreground'
+                          ? 'bg-tint-yellow text-foreground'
                           : 'bg-card text-foreground',
                     )}
                   >

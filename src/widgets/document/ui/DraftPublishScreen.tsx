@@ -147,7 +147,7 @@ export function DraftPublishScreen<T>({
             {published && removable ? (
               <Button
                 size="lg"
-                variant="soft"
+                variant="outline"
                 className="text-destructive"
                 disabled={busy}
                 onClick={() => setAsked('unpublish')}

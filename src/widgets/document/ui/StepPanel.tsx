@@ -22,7 +22,7 @@ export function StepPanel({ step }: { step: StepId }) {
           <Link
             to="/levels/$levelId"
             params={{ levelId: level.id }}
-            className="rounded-tile text-sm text-muted-foreground hover:text-foreground"
+            className="rounded-inner text-sm text-muted-foreground hover:text-foreground"
           >
             {t('stepLevel', { level: localText(level.title, locale) })}
           </Link>
@@ -30,7 +30,7 @@ export function StepPanel({ step }: { step: StepId }) {
         <h2 className="font-sans text-lg leading-snug font-bold">{stepTitle(placed).primary}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <LearnedButton step={step} className="rounded-pill" />
+        <LearnedButton step={step} className="rounded-control" />
         <ButtonLink variant="outline" render={<Link to="/check" search={{ of: step }} />}>
           {t('checkYourself')}
         </ButtonLink>

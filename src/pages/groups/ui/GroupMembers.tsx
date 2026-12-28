@@ -40,7 +40,7 @@ export function GroupMembers({
           <p role="alert" className="flex-1 text-muted-foreground">
             {t(read.reason === 'offline' ? 'groups.offline' : 'groups.membersFailed')}
           </p>
-          <Button variant="soft" onClick={reload}>
+          <Button variant="outline" onClick={reload}>
             {t('groups.retry')}
           </Button>
         </div>
@@ -52,7 +52,7 @@ export function GroupMembers({
               <li key={member.userId} className="flex min-h-16 items-center gap-3 px-4 py-2">
                 <span
                   aria-hidden
-                  className="grid size-10 shrink-0 place-items-center rounded-pill bg-paint-yellow font-display text-lg font-semibold text-on-paint-yellow"
+                  className="grid size-10 shrink-0 place-items-center rounded-control bg-tint-yellow font-display text-lg font-semibold text-tint-yellow-text"
                 >
                   {(Array.from(name)[0] ?? '?').toLocaleUpperCase()}
                 </span>
@@ -65,7 +65,7 @@ export function GroupMembers({
                   ) : null}
                 </span>
                 {member.owner ? (
-                  <span className="rounded-pill bg-muted px-2.5 py-0.5 text-sm text-muted-foreground">
+                  <span className="rounded-control bg-muted px-2.5 py-0.5 text-sm text-muted-foreground">
                     {t('groups.owner')}
                   </span>
                 ) : null}

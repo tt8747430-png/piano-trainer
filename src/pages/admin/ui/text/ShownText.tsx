@@ -22,7 +22,7 @@ export function ShownText({ text, shown }: { text: string; shown: ReadonlyMap<nu
       into().push(
         <span
           key={key}
-          className="mx-0.5 inline-flex h-6 items-center gap-1 rounded-pill bg-muted px-2 align-[1px] text-footnote font-semibold whitespace-nowrap"
+          className="mx-0.5 inline-flex h-6 items-center gap-1 rounded-control bg-muted px-2 align-[1px] text-footnote font-semibold whitespace-nowrap"
         >
           <span className="text-muted-foreground">{n}</span>
           {shown.get(Number(n)) ?? ''}
@@ -34,7 +34,7 @@ export function ShownText({ text, shown }: { text: string; shown: ReadonlyMap<nu
       const done = open.pop()
       if (done)
         into().push(
-          <span key={key} className="rounded-thumb bg-muted py-px ps-1 pe-1.5">
+          <span key={key} className="rounded-inner bg-muted py-px ps-1 pe-1.5">
             <span className="me-1 text-xs font-semibold text-muted-foreground">{done.n}</span>
             {done.nodes}
           </span>,

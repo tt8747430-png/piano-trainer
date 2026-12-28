@@ -83,7 +83,7 @@ export function BeatSquares({
         <p
           aria-hidden={!muted}
           className={cn(
-            'pointer-events-none absolute top-1/2 left-1/2 flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-pill bg-card px-3.5 text-sm font-semibold whitespace-nowrap text-foreground shadow-(--elevation-2) transition-opacity duration-quick ease-out',
+            'pointer-events-none absolute top-1/2 left-1/2 flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-control bg-card px-3.5 text-sm font-semibold whitespace-nowrap text-foreground shadow-(--elevation-menu) transition-opacity duration-quick ease-out',
             !muted && 'opacity-0',
           )}
         >

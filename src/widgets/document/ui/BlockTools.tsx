@@ -111,7 +111,7 @@ export function BlockTools({
         ? createPortal(
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 h-1 rounded-pill bg-primary"
+              className="pointer-events-none absolute inset-x-0 h-1 rounded-full bg-primary"
               style={{ top: dropAt.top }}
             />,
             frame.current,

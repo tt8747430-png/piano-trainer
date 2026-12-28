@@ -84,7 +84,7 @@ export function KeyStrip({
         height={HEIGHT - 1.5}
         fill="none"
         strokeWidth={1.5}
-        className="stroke-honey-ring"
+        className="stroke-chosen-edge"
       />
     </svg>
   )

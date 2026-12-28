@@ -46,10 +46,10 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={known ? Math.floor((kept / Math.max(1, known.total)) * 100) : undefined}
-          className="h-1.5 overflow-hidden rounded-pill bg-muted"
+          className="h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <span
-            className="block h-full origin-left rounded-pill bg-learned transition-transform duration-move ease-out"
+            className="block h-full origin-left rounded-control bg-success transition-transform duration-move ease-out"
             style={{
               transform: `scaleX(${known ? Math.min(1, kept / Math.max(1, known.total)) : 0})`,
             }}
@@ -60,7 +60,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
             role="status"
             className="flex max-w-full min-w-0 items-center gap-2 truncate large-text:whitespace-normal"
           >
-            {whole ? <CircleCheck aria-hidden className="size-4 shrink-0 text-learned" /> : null}
+            {whole ? <CircleCheck aria-hidden className="size-4 shrink-0 text-success" /> : null}
             {whole ? t('pianoSound.ready') : state}
           </p>
           {known ? (

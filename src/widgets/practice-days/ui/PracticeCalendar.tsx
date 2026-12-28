@@ -7,7 +7,7 @@ import { formatLocale, weekdayMark } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 const ARROW =
-  'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
+  'grid size-11 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
 
 export function PracticeCalendar({ title }: { title: string }) {
   const { t } = useTranslation('learn')
@@ -87,10 +87,10 @@ export function PracticeCalendar({ title }: { title: string }) {
                   {cell ? (
                     <span
                       className={cn(
-                        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-pill text-subhead tabular-nums',
-                        cell.practised && 'bg-practised-day',
-                        cell.rested && 'ring-2 ring-practised-day ring-inset',
-                        cell.today && 'ring-2 ring-played',
+                        'mx-auto grid aspect-square w-full max-w-13 place-items-center rounded-control text-subhead tabular-nums',
+                        cell.practised && 'bg-practice-soft',
+                        cell.rested && 'ring-2 ring-practice-soft ring-inset',
+                        cell.today && 'ring-2 ring-practice',
                         cell.day > today && 'text-muted-foreground',
                       )}
                     >

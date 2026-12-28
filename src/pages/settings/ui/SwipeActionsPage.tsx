@@ -92,7 +92,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
           <span key={action} className="grid w-16 shrink-0 place-items-center">
             <span
               className={cn(
-                'grid size-11 place-items-center rounded-pill elevation-1',
+                'grid size-11 place-items-center rounded-control elevation-menu',
                 paint.fill,
                 paint.ink,
               )}

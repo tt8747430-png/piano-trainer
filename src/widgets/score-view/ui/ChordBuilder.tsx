@@ -149,7 +149,7 @@ export function ChordBuilder({
                   aria-pressed={family === each}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => setFamily(each)}
-                  className="h-10 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="h-10 shrink-0 rounded-control px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   {t(`music:family.${each}`)}
                 </button>

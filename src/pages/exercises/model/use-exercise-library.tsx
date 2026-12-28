@@ -52,7 +52,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
       ...(exercised[exercise.id] === today
         ? {
             trailing: (
-              <span className="flex items-center gap-1 text-sm font-semibold text-learned">
+              <span className="flex items-center gap-1 text-sm font-semibold text-success">
                 <Check aria-hidden className="size-4" strokeWidth={3} />
                 {t('practice:exercisePage.doneToday')}
               </span>

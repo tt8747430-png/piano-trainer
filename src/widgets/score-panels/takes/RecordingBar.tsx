@@ -66,7 +66,7 @@ export function RecordingBar() {
       <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="size-3 shrink-0 rounded-pill bg-destructive motion-safe:animate-pulse"
+          className="size-3 shrink-0 rounded-full bg-destructive motion-safe:animate-pulse"
         />
         <p role="status" className="min-w-0 flex-1">
           <Status />

@@ -24,7 +24,7 @@ export function TempoSteps({
         aria-label={name}
         title={name}
         onClick={() => onStep(by)}
-        className="h-11 w-13 min-w-9 large-text:w-auto large-text:flex-1 shrink rounded-pill bg-muted text-subhead font-semibold tabular-nums transition-colors hover:bg-muted-foreground/15"
+        className="h-11 w-13 min-w-9 large-text:w-auto large-text:flex-1 shrink rounded-control bg-muted text-subhead font-semibold tabular-nums transition-colors hover:bg-muted-foreground/15"
       >
         {by < 0 ? `−${-by}` : `+${by}`}
       </button>

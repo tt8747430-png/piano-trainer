@@ -50,17 +50,19 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
 }
 
 const STRIPES = [
-  'p-brick',
-  'p-sand',
-  'p-honey',
-  'p-yellow',
-  'p-grass',
-  'p-teal',
-  'p-sky',
-  'p-lilac',
+  'p-red-500',
+  'p-orange-500',
+  'p-yellow-500',
+  'p-lime-500',
+  'p-green-500',
+  'p-teal-500',
+  'p-sky-500',
+  'p-blue-500',
+  'p-violet-500',
+  'p-pink-500',
 ] as const
 const CYRILLIC = 'Яя'
-const CORNERS = ['radius-mark', 'radius-control', 'radius-sheet', 'radius-pill'] as const
+const CORNERS = ['radius-inner', 'radius-control', 'radius-window', 'radius-full'] as const
 
 function FoundationFace({ page }: { page: FoundationId }) {
   if (page === 'colours')
@@ -153,7 +155,7 @@ export function Overview() {
                   <li key={name}>
                     <PageLink
                       page={name}
-                      className="flex min-h-11 items-center rounded-mark px-2 text-sm text-link hover:bg-muted lg:min-h-8"
+                      className="flex min-h-11 items-center rounded-inner px-2 text-sm text-link hover:bg-muted lg:min-h-8"
                     >
                       {name}
                     </PageLink>

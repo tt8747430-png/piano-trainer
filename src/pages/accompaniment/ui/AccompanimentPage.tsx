@@ -50,7 +50,7 @@ export function AccompanimentPage() {
               personal: {
                 empty: (
                   <ButtonLink
-                    variant="soft"
+                    variant="outline"
                     render={<Link to="/practice/accompaniment/patterns/new" />}
                   >
                     <Plus data-icon="inline-start" aria-hidden />

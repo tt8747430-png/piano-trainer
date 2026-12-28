@@ -27,8 +27,8 @@ export function RecordRow({ record }: { record: BandRecord }) {
         <span
           aria-hidden
           className={cn(
-            'size-3 shrink-0 bg-recording',
-            record.on ? 'rounded-[2px]' : 'rounded-pill',
+            'size-3 shrink-0 bg-destructive',
+            record.on ? 'rounded-[2px]' : 'rounded-control',
           )}
         />
         <span className="flex-1">{t(record.on ? 'band.stopRecording' : 'band.record')}</span>

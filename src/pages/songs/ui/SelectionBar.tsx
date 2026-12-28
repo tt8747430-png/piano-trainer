@@ -80,7 +80,7 @@ export function SelectionBar({
           role="group"
           aria-label={t('drag.zones')}
           data-takes-tab-bar=""
-          className="flex w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-card border border-border bg-raised p-1 elevation-float"
+          className="flex w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-card border border-border bg-popover p-1 "
         >
           {playlist && page.may('moveOut') ? (
             <DropZone
@@ -108,7 +108,7 @@ export function SelectionBar({
             side="top"
             align="end"
             aria-label={t('select.more')}
-            className="glass flex w-auto gap-2 rounded-pill px-2 py-2"
+            className="docked flex w-auto gap-2 rounded-control px-2 py-2"
           >
             {rest.map((action) => (
               <Fragment key={action}>{actions[action]}</Fragment>

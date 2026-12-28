@@ -42,20 +42,20 @@ const Corner = ({ radius }: { radius: number }) => {
 
 const FILL_SWATCH: Readonly<Record<StylePaint, string>> = {
   plain: 'bg-card',
-  sand: 'bg-paint-sand',
-  sky: 'bg-paint-sky',
-  grass: 'bg-paint-grass',
-  yellow: 'bg-paint-yellow',
-  lilac: 'bg-paint-lilac',
+  sand: 'bg-tint-orange',
+  sky: 'bg-tint-sky',
+  grass: 'bg-tint-green',
+  yellow: 'bg-tint-yellow',
+  lilac: 'bg-tint-violet',
 }
 
 const INK_SWATCH: Readonly<Record<StylePaint, string>> = {
   plain: 'bg-foreground text-background',
-  sand: 'bg-on-paint-sand text-background',
-  sky: 'bg-on-paint-sky text-background',
-  grass: 'bg-on-paint-grass text-background',
-  yellow: 'bg-on-paint-yellow text-background',
-  lilac: 'bg-on-paint-lilac text-background',
+  sand: 'bg-tint-orange-text text-background',
+  sky: 'bg-tint-sky-text text-background',
+  grass: 'bg-tint-green-text text-background',
+  yellow: 'bg-tint-yellow-text text-background',
+  lilac: 'bg-tint-violet-text text-background',
 }
 
 function StyledCard({
@@ -107,7 +107,7 @@ export function StyleEditor({
           {preview}
         </section>
       ) : (
-        <Pinned className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-hairline bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-sheet lg:border lg:p-5">
+        <Pinned className="h-[clamp(13rem,34dvh,21rem)] overflow-hidden border-b border-hairline bg-muted pt-3 lg:top-[calc(var(--screen-bar,0px)+1rem)] lg:mx-0 lg:h-[30rem] lg:rounded-window lg:border lg:p-5">
           <section aria-label={t('style.preview')} className="h-full">
             {preview}
           </section>
@@ -278,7 +278,7 @@ function ColourRow({
             title={t(`style.paints.${paint}`)}
             onClick={() => onChange(paint)}
             className={cn(
-              'grid size-11 place-items-center rounded-pill border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
+              'grid size-11 place-items-center rounded-control border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
               swatches[paint],
             )}
           >
@@ -286,7 +286,7 @@ function ColourRow({
           </button>
         ))}
         <label
-          className="relative grid size-11 cursor-pointer place-items-center overflow-hidden rounded-pill border border-border"
+          className="relative grid size-11 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
           title={t('style.custom')}
           style={custom ? { backgroundColor: value } : undefined}
         >
@@ -328,7 +328,7 @@ function RowsPicture({ layout }: { layout: (typeof STYLE_LAYOUTS)[number] }) {
       )}
     >
       {Array.from({ length: cells }, (_, cell) => (
-        <span key={cell} className="rounded-pill bg-current opacity-60" />
+        <span key={cell} className="rounded-control bg-current opacity-60" />
       ))}
     </span>
   )

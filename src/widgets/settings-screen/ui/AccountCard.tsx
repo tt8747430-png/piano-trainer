@@ -60,7 +60,7 @@ function AccountCardFace({
         className={cn(
           'flex items-center focus-visible:-outline-offset-3',
           plain
-            ? 'gap-3 rounded-thumb px-3 py-1.5 choice'
+            ? 'gap-3 rounded-inner px-3 py-1.5 choice'
             : 'min-h-19 gap-4 py-3 pr-3 pl-4 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted data-current:bg-muted',
         )}
       >
@@ -95,11 +95,13 @@ function AccountCardFace({
                 line.kind === 'failed'
                   ? 'text-destructive'
                   : synced
-                    ? 'text-on-paint-grass'
+                    ? 'text-tint-green-text'
                     : 'text-muted-foreground',
               )}
             >
-              {synced ? <span aria-hidden className="size-1.75 rounded-pill bg-current" /> : null}
+              {synced ? (
+                <span aria-hidden className="size-1.75 rounded-control bg-current" />
+              ) : null}
               {said}
             </span>
           ) : null}

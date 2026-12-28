@@ -67,7 +67,7 @@ export function Songs() {
         <Live start={false}>
           {(printing: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.print')}
               </Button>
               {printing ? (
@@ -88,7 +88,7 @@ export function Songs() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               {CHORD ? <ChordSheet open={open} onOpenChange={set} chord={CHORD} /> : null}

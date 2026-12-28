@@ -103,7 +103,7 @@ export function NextChordSheet({
                 <button
                   type="button"
                   onClick={() => setWay(way === 'diatonic' ? 'chromatic' : 'diatonic')}
-                  className="h-11 rounded-pill bg-muted px-4.5 text-subhead font-semibold text-foreground"
+                  className="h-11 rounded-control bg-muted px-4.5 text-subhead font-semibold text-foreground"
                 >
                   {way === 'diatonic' ? t('chords.next.toChromatic') : t('chords.next.toDiatonic')}
                 </button>

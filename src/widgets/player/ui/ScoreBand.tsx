@@ -108,7 +108,7 @@ function SteppedRow({
         title={name}
         disabled={by < 0 ? value <= min : value >= max}
         onClick={() => onChange(value + by * step)}
-        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
       >
         <Icon aria-hidden className="size-5" strokeWidth={2} />
       </button>
@@ -416,7 +416,7 @@ export function ScoreBand({
         render={
           <button
             type="button"
-            className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 focus-visible:-outline-offset-3 data-popup-open:bg-on-band/14"
+            className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
           />
         }
         trigger={
@@ -424,14 +424,14 @@ export function ScoreBand({
             <span className="flex min-w-0 flex-col">
               <span className="line-clamp-2 font-sans text-lg/5 font-semibold">{title}</span>
               {version ? (
-                <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
+                <span className="text-footnote/4 whitespace-nowrap text-inverse-muted">
                   {version}
                 </span>
               ) : null}
             </span>
             <ChevronDown
               aria-hidden
-              className="size-4 shrink-0 text-on-band-soft"
+              className="size-4 shrink-0 text-inverse-muted"
               strokeWidth={2}
             />
           </>

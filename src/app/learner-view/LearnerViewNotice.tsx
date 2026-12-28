@@ -9,10 +9,10 @@ export function LearnerViewNotice() {
   return (
     <div
       role="status"
-      className="pointer-events-auto flex items-center justify-between gap-3 self-center rounded-pill border border-border bg-raised py-1 pr-1 pl-4 elevation-2"
+      className="pointer-events-auto flex items-center justify-between gap-3 self-center rounded-control border border-border bg-popover py-1 pr-1 pl-4 elevation-menu"
     >
       <span className="font-medium">{t('learnerView.on')}</span>
-      <Button variant="soft" onClick={() => learner.set(false)}>
+      <Button variant="outline" onClick={() => learner.set(false)}>
         {t('learnerView.exit')}
       </Button>
     </div>

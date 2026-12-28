@@ -53,7 +53,7 @@ export function MakeSheet({
         showCloseButton={false}
         {...(initialFocus ? { initialFocus } : {})}
         className={cn(
-          'flex max-h-[86dvh] max-w-[calc(100vw-2rem)] flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-[calc(100vw-2rem)]',
+          'flex max-h-[86dvh] max-w-[calc(100vw-2rem)] flex-col gap-0 rounded-window bg-background p-0 text-base sm:max-w-[calc(100vw-2rem)]',
           wide ? 'w-220' : 'w-110',
         )}
       >

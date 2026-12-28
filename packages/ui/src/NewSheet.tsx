@@ -80,7 +80,7 @@ export function NewSheet({
             form={formId}
             size="lg"
             disabled={!able}
-            className="rounded-pill font-bold"
+            className="rounded-control font-bold"
           >
             {creating ? <Spinner data-icon="inline-start" /> : createIcon}
             {creating && creatingLabel ? creatingLabel : createLabel}

@@ -9,7 +9,7 @@ import { Toolbar, ToolbarItem } from '../Toolbar'
 import { STATUS_BAR_HOOK } from '../dom-hooks'
 
 const ROUND =
-  'relative grid h-11 w-11 min-w-6 shrink cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
+  'relative grid h-11 w-11 min-w-6 shrink cursor-pointer place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-loop'
 
 export function PhoneBand({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation('common')
@@ -120,7 +120,7 @@ export function PhoneTransport({
   return (
     <Toolbar
       label={t('transport')}
-      className="flex h-11.5 min-w-0 items-center rounded-pill px-px line-in"
+      className="flex h-11.5 min-w-0 items-center rounded-control px-px line-in"
     >
       <PhoneBandButton label={t('goToStart')} disabled={!canPlay} onClick={onStart}>
         <GoToStartGlyph className="size-5.5" />

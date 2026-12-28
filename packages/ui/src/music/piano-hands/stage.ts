@@ -97,8 +97,8 @@ const REST: Readonly<Record<KeyFill, string>> = {
 }
 const DOWN: Readonly<Record<KeyFill, string>> = {
   ...REST,
-  white: 'var(--key-down)',
-  black: 'var(--key-down)',
+  white: 'var(--key-played)',
+  black: 'var(--key-played)',
   rh: 'var(--hand-rh)',
   lh: 'var(--hand-lh)',
   staff: 'var(--hand-staff)',

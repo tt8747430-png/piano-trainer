@@ -3,10 +3,10 @@ import type { TapVerdict } from '@/features/playback'
 import { cn } from '@piano/ui/lib'
 
 const TINT: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'bg-paint-grass text-on-paint-grass',
-  close: 'bg-paint-grass text-on-paint-grass',
-  early: 'bg-paint-yellow text-on-paint-yellow',
-  late: 'bg-paint-yellow text-on-paint-yellow',
+  onTime: 'bg-tint-green text-tint-green-text',
+  close: 'bg-tint-green text-tint-green-text',
+  early: 'bg-tint-yellow text-tint-yellow-text',
+  late: 'bg-tint-yellow text-tint-yellow-text',
   missed: 'bg-muted',
 }
 

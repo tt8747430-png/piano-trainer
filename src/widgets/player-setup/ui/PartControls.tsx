@@ -37,7 +37,7 @@ export function PartToggle({
       aria-pressed={on}
       onClick={onPress}
       className={cn(
-        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill',
+        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-control',
         on === 'mixed'
           ? 'bg-chosen text-foreground'
           : on
@@ -95,7 +95,7 @@ export function PartTest({ id, part }: { id: StaffId; part: string }) {
       aria-label={label}
       title={label}
       onClick={test}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground hover:bg-muted"
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-foreground hover:bg-muted"
     >
       <Play aria-hidden className="size-[1.125rem]" strokeWidth={1.8} />
     </button>

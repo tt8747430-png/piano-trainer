@@ -34,18 +34,18 @@ function StatRows<K>({
           >
             {name(row)}
             {row.key === weakest ? (
-              <span className="flex h-6 shrink-0 items-center rounded-control bg-paint-yellow px-2 text-xs font-semibold text-on-paint-yellow">
+              <span className="flex h-6 shrink-0 items-center rounded-control bg-tint-yellow px-2 text-xs font-semibold text-tint-yellow-text">
                 {t('jam.result.weakest')}
               </span>
             ) : null}
             <span
               aria-hidden
-              className="h-1.5 w-16 shrink-0 overflow-hidden rounded-pill bg-muted large-text:hidden"
+              className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted large-text:hidden"
             >
               <span
                 className={cn(
                   'block h-full',
-                  row.right === row.count ? 'bg-on-paint-grass' : 'bg-on-paint-yellow',
+                  row.right === row.count ? 'bg-tint-green-text' : 'bg-tint-yellow-text',
                 )}
                 style={{ width: `${(100 * row.right) / row.count}%` }}
               />
@@ -99,8 +99,8 @@ export function JamResults({
     </div>
   )
   const legend = [
-    ['✓', 'text-on-paint-grass', 'onTime'],
-    ['●', 'text-on-paint-yellow', 'earlyOrLate'],
+    ['✓', 'text-tint-green-text', 'onTime'],
+    ['●', 'text-tint-yellow-text', 'earlyOrLate'],
     ['●', 'text-destructive', 'wrongNotes'],
     ...(setup.own ? ([['●', 'text-destructive', 'again']] as const) : []),
     ['●', 'text-muted-foreground', 'missed'],

@@ -64,7 +64,7 @@ function ShortcutsCard({
       <DialogContent
         showCloseButton={false}
         className={cn(
-          'top-30 flex -translate-y-0 flex-col gap-0 overflow-hidden bg-card p-0 text-base text-foreground shadow-[0_0_0_1px_var(--color-border),var(--elevation-2)] ring-0',
+          'top-30 flex -translate-y-0 flex-col gap-0 overflow-hidden bg-card p-0 text-base text-foreground shadow-[0_0_0_1px_var(--color-border),var(--elevation-menu)] ring-0',
           three ? 'sm:max-w-210' : 'sm:max-w-160',
         )}
       >
@@ -74,7 +74,7 @@ function ShortcutsCard({
           </DialogTitle>
           <DialogClose
             aria-label={t('close')}
-            className="grid size-11 place-items-center rounded-pill transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
+            className="grid size-11 place-items-center rounded-control transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
           >
             <X aria-hidden className="size-5" />
           </DialogClose>

@@ -103,12 +103,12 @@ export function TrainerRunResults({
           </FloatingActions>
         )}
         {missed.length > 0 ? (
-          <Button variant="soft" size="lg" onClick={onAgain}>
+          <Button variant="outline" size="lg" onClick={onAgain}>
             <RotateCcw data-icon="inline-start" aria-hidden />
             {t('summary.again')}
           </Button>
         ) : null}
-        <Button variant="soft" size="lg" onClick={onDone}>
+        <Button variant="outline" size="lg" onClick={onDone}>
           {t('done')}
         </Button>
       </div>

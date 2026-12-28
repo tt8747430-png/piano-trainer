@@ -969,11 +969,11 @@ export function ChordPlayer({
                 <span
                   className={cn(
                     'flex shrink-0 items-center gap-2 text-footnote font-semibold',
-                    hand.draft ? 'text-honey-ink' : 'text-muted-foreground',
+                    hand.draft ? 'text-link' : 'text-muted-foreground',
                   )}
                 >
                   {!hand.draft && online.live ? (
-                    <span aria-hidden className="size-2 shrink-0 rounded-pill bg-learned" />
+                    <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
                   ) : null}
                   {state}
                 </span>
@@ -1028,7 +1028,7 @@ export function ChordPlayer({
                 >
                   <span
                     aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-pill bg-muted"
+                    className="grid size-9 shrink-0 place-items-center rounded-control bg-muted"
                   >
                     <Plus className="size-5" strokeWidth={2.2} />
                   </span>
@@ -1089,7 +1089,7 @@ export function ChordPlayer({
         ) : heldChord ? (
           <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
         ) : heldSection ? (
-          <div className="flex min-h-14 items-center gap-3 card px-4 elevation-3">
+          <div className="flex min-h-14 items-center gap-3 card px-4 elevation-menu">
             <span className="font-semibold">{sectionKindName(heldSection.kind, locale)}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
               {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}
@@ -1132,16 +1132,16 @@ export function ChordPlayer({
               <button
                 type="button"
                 aria-label={t('chordPlayer.sheets.open', { name, state })}
-                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 focus-visible:-outline-offset-3 data-popup-open:bg-on-band/14"
+                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground hover:bg-inverse-foreground/10 focus-visible:-outline-offset-3 data-popup-open:bg-inverse-foreground/14"
               />
             }
             trigger={
               <>
                 <span className="flex min-w-0 flex-col">
                   <span className="line-clamp-2 font-sans text-lg/5 font-semibold">
-                    <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
+                    <NameRun name={name} chevron="ml-1 align-[-2px] text-inverse-muted" />
                   </span>{' '}
-                  <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
+                  <span className="text-footnote/4 whitespace-nowrap text-inverse-muted">
                     {state}
                   </span>
                 </span>

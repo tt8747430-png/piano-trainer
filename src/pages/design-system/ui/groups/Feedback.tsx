@@ -115,8 +115,8 @@ export function Feedback() {
       </Specimen>
       <Specimen name="StatusMark">
         <Show>
-          <StatusMark busy={false} tone="bg-learned" />
-          <StatusMark busy tone="bg-learned" />
+          <StatusMark busy={false} tone="bg-success" />
+          <StatusMark busy tone="bg-success" />
         </Show>
       </Specimen>
       <Specimen name="CheckMark">

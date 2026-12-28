@@ -92,10 +92,10 @@ export function WeekCard() {
                       'w-full rounded-t-[2px]',
                       day.minutes > 0
                         ? day.day === today
-                          ? 'bg-played'
-                          : 'bg-practised-day'
+                          ? 'bg-practice'
+                          : 'bg-practice-soft'
                         : day.practised
-                          ? 'h-1 bg-practised-day'
+                          ? 'h-1 bg-practice-soft'
                           : 'h-0.5 bg-muted',
                     )}
                     style={

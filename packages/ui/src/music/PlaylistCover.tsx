@@ -24,7 +24,7 @@ export function PlaylistCover({
     <span
       aria-hidden
       className={cn(
-        'relative block shrink-0 rounded-thumb',
+        'relative block shrink-0 rounded-inner',
         heart ? 'bg-destructive/15' : PAINT[paint].fill,
         className,
       )}
@@ -39,7 +39,7 @@ export function PlaylistCover({
             <IncipitStaff
               key={index}
               steps={steps}
-              className="h-auto w-full self-stretch rounded-mark"
+              className="h-auto w-full self-stretch rounded-inner"
             />
           ))}
         </span>
@@ -49,7 +49,7 @@ export function PlaylistCover({
         />
       )}
       {face ? (
-        <span className="absolute -right-1 -bottom-1 rounded-pill ring-2 ring-card">
+        <span className="absolute -right-1 -bottom-1 rounded-full ring-2 ring-card">
           <Avatar name={face} picture={null} size="feed" />
         </span>
       ) : null}

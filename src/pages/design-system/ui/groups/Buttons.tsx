@@ -31,7 +31,7 @@ export function Buttons() {
           <Button>{t('words.practise')}</Button>
           <Button variant="outline">{t('words.listen')}</Button>
           <Button variant="secondary">{t('words.open')}</Button>
-          <Button variant="soft">{t('words.edit')}</Button>
+          <Button variant="outline">{t('words.edit')}</Button>
           <Button variant="quiet">{t('words.skip')}</Button>
           <Button variant="ghost">{t('words.cancel')}</Button>
           <Button variant="link">{t('words.show')}</Button>

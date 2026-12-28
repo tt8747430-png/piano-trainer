@@ -16,7 +16,7 @@ export function UpdateRows() {
             status === 'ready'
               ? 'bg-primary'
               : status === 'current'
-                ? 'bg-learned'
+                ? 'bg-success'
                 : 'bg-muted-foreground'
           }
         />

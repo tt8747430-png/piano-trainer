@@ -30,7 +30,7 @@ const BODY: Record<GroupSurface, string> = {
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
   band: '-mx-3 flex flex-col rows-line',
   chips:
-    'flex flex-wrap gap-2 *:relative *:flex *:h-8 *:items-center *:rounded-pill *:bg-muted *:px-3 *:text-subhead *:font-semibold',
+    'flex flex-wrap gap-2 *:relative *:flex *:h-8 *:items-center *:rounded-control *:bg-muted *:px-3 *:text-subhead *:font-semibold',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {

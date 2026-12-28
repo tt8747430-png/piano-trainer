@@ -4,9 +4,9 @@ import { cn } from '@piano/ui/lib'
 import { jamSymbol } from '../model/jam-names'
 
 const MARK_INK: Readonly<Record<JamMark, string>> = {
-  onTime: 'font-bold text-on-paint-grass',
-  early: 'font-semibold text-on-paint-yellow',
-  late: 'font-semibold text-on-paint-yellow',
+  onTime: 'font-bold text-tint-green-text',
+  early: 'font-semibold text-tint-yellow-text',
+  late: 'font-semibold text-tint-yellow-text',
   wrong: 'font-semibold text-destructive',
   again: 'font-semibold text-destructive',
   missed: 'font-semibold text-muted-foreground',

@@ -14,7 +14,7 @@ import { Toolbar, ToolbarItem } from '../Toolbar'
 export const COARSE_REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
 const ROUND = cn(
-  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50',
+  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-control transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50',
   COARSE_REACH,
 )
 
@@ -23,7 +23,7 @@ export function Band({ label, children }: { label: string; children: ReactNode }
     <header
       data-band
       aria-label={label}
-      className="@container/band relative z-20 flex h-16 shrink-0 items-center gap-3 bg-band pr-4 pl-3 text-on-band"
+      className="@container/band relative z-20 flex h-16 shrink-0 items-center gap-3 bg-inverse pr-4 pl-3 text-inverse-foreground"
     >
       {children}
     </header>
@@ -64,7 +64,13 @@ export function BandClose() {
 
 export function BandButton({ open, className, ...props }: RoundProps & { open?: boolean }) {
   return (
-    <Round {...props} className={cn(open ? 'bg-on-band/14' : 'hover:bg-on-band/10', className)} />
+    <Round
+      {...props}
+      className={cn(
+        open ? 'bg-inverse-foreground/14' : 'hover:bg-inverse-foreground/10',
+        className,
+      )}
+    />
   )
 }
 
@@ -84,7 +90,7 @@ export function BandPill({
         title={label}
         {...props}
         className={cn(
-          'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band tabular-nums',
+          'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-control bg-inverse-foreground pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-inverse tabular-nums',
           COARSE_REACH,
           className,
         )}
@@ -178,7 +184,7 @@ export function BandTransport({
         tip={tip(t('goToStart'), keys.start)}
         disabled={!canPlay}
         onClick={onStart}
-        className="bg-on-band text-band"
+        className="bg-inverse-foreground text-inverse"
       >
         <GoToStartGlyph className="size-4.5" />
       </Round>
@@ -188,7 +194,7 @@ export function BandTransport({
           tip={tip(playLabel, keys.play)}
           disabled={!canPlay}
           onClick={onPlay}
-          className="bg-primary text-band"
+          className="bg-primary text-inverse"
         >
           <PlayGlyph playing={playing} resumes={resumes} className="size-5" />
         </Round>
@@ -198,7 +204,7 @@ export function BandTransport({
         label={metronomeLabel}
         aria-pressed={metronome}
         onClick={onMetronome}
-        className="bg-on-band text-band"
+        className="bg-inverse-foreground text-inverse"
       >
         <MetronomeIcon aria-hidden className="size-4.5" />
         {metronome ? null : (
@@ -214,7 +220,7 @@ export function BandTransport({
         aria-pressed={loop}
         disabled={!canPlay}
         onClick={onLoop}
-        className={cn('bg-on-band', loop ? 'text-bar-on' : 'text-band')}
+        className={cn('bg-inverse-foreground', loop ? 'text-loop' : 'text-inverse')}
       >
         <Repeat aria-hidden className="size-4.5" strokeWidth={2} />
       </Round>
@@ -237,9 +243,9 @@ export function BandOptions({
         aria-haspopup="dialog"
         {...props}
         className={cn(
-          'relative grid h-10 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-on-band pointer-coarse:w-11',
+          'relative grid h-10 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-inverse-foreground pointer-coarse:w-11',
           "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:content-['']",
-          open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
+          open ? 'bg-inverse-foreground/14' : 'hover:bg-inverse-foreground/10',
         )}
       >
         <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
@@ -267,7 +273,7 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
   return (
     <Tabs.List
       aria-label={label}
-      className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
+      className="flex h-10 shrink-0 items-center gap-0.5 rounded-control ring-[1.5px] ring-inverse-foreground/55 ring-inset"
     >
       {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
         <Tabs.Tab
@@ -277,9 +283,11 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
           disabled={reason !== undefined}
           onClick={onClick}
           className={cn(
-            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-control px-4 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
             COARSE_REACH,
-            chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
+            chosen
+              ? 'bg-inverse-foreground text-inverse'
+              : 'text-inverse-foreground not-aria-disabled:hover:bg-inverse-foreground/10',
           )}
         >
           <Icon aria-hidden className="size-4.5" strokeWidth={2} />

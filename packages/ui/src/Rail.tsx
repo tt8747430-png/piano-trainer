@@ -53,7 +53,7 @@ export function Rail({
 const RailOpen = createContext<string | null>(null)
 
 const RAIL_BUTTON =
-  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-rail-chosen'
+  'mx-1 flex h-15 min-h-11 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-foreground transition-colors duration-quick ease-out hover:bg-muted hover:duration-0 focus-visible:-outline-offset-3 data-active:bg-chosen'
 
 function RailFace({
   label,
@@ -120,10 +120,10 @@ const PANEL_PLACE = {
   left: 'line-e',
   right: 'order-3 line-s',
   bottom:
-    'absolute inset-x-0 bottom-0 left-rail z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--elevation-float)]',
+    'absolute inset-x-0 bottom-0 left-rail z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--none)]',
   max: 'absolute inset-y-0 right-0 left-rail z-30 bg-card',
   float:
-    'fixed z-30 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--elevation-float)]',
+    'fixed z-30 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--none)]',
 } as const
 
 const PANEL_BODY = {
@@ -136,7 +136,7 @@ const PANEL_BODY = {
 } as const
 
 const HEAD_BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted'
+  'grid size-11 cursor-pointer place-items-center rounded-control text-muted-foreground hover:bg-muted'
 
 function PanelModes({ win }: { win: PanelWindow }) {
   const { t } = useTranslation('common')

@@ -19,7 +19,7 @@ export function LibraryTile({
   picture: LibraryPicture
   small?: boolean
 }) {
-  const size = cn('large-text:hidden', small ? 'size-10 rounded-thumb' : 'size-11')
+  const size = cn('large-text:hidden', small ? 'size-10 rounded-inner' : 'size-11')
   if ('icon' in picture)
     return (
       <TileMark
@@ -31,7 +31,7 @@ export function LibraryTile({
     )
   if ('drawn' in picture)
     return small ? (
-      <span className="contents [&>[data-slot=row-tile]]:size-10 [&>[data-slot=row-tile]]:rounded-thumb">
+      <span className="contents [&>[data-slot=row-tile]]:size-10 [&>[data-slot=row-tile]]:rounded-inner">
         {picture.drawn}
       </span>
     ) : (
@@ -43,7 +43,7 @@ export function LibraryTile({
         data-slot="row-tile"
         aria-hidden
         className={cn(
-          'flex shrink-0 gap-0.5 overflow-hidden rounded-thumb bg-card px-1 py-2 ring-1 ring-border',
+          'flex shrink-0 gap-0.5 overflow-hidden rounded-inner bg-card px-1 py-2 ring-1 ring-border',
           size,
         )}
       >
@@ -51,7 +51,7 @@ export function LibraryTile({
           <span
             key={i}
             className={cn(
-              'min-w-0 flex-1 rounded-mark picture-edge',
+              'min-w-0 flex-1 rounded-inner picture-edge',
               PAINT[ROLE_PAINT[chordRole(numeral, picture.minor).role]].mark,
             )}
           />

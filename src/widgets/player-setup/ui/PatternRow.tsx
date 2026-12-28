@@ -36,7 +36,7 @@ export function PatternRow({
     <div
       className={cn(
         'flex min-h-15 items-center border-t border-hairline pr-0.5 transition-colors duration-quick hover:duration-0 ease-out',
-        chosen ? 'bg-chosen-honey' : 'bg-card has-[>button:first-child:enabled:hover]:bg-muted',
+        chosen ? 'bg-chosen' : 'bg-card has-[>button:first-child:enabled:hover]:bg-muted',
       )}
     >
       <button
@@ -63,7 +63,7 @@ export function PatternRow({
         aria-label={listen}
         title={listen}
         onClick={onListen}
-        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
+        className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
       >
         {playing ? (
           <Square aria-hidden strokeWidth={0} className="size-3 fill-current" />

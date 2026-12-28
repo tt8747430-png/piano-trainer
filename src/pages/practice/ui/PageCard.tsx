@@ -28,7 +28,7 @@ export function PageCard({
           <span
             aria-hidden
             className={cn(
-              'grid size-24 place-items-center overflow-hidden rounded-sheet',
+              'grid size-24 place-items-center overflow-hidden rounded-window',
               PAINT[tile.paint].fill,
               PAINT[tile.paint].ink,
             )}

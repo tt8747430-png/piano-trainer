@@ -94,7 +94,7 @@ function ProgressionSettings({
     <div className="flex flex-col gap-6">
       <ThingHead
         mark={
-          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb">
+          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-inner">
             <LibraryTile
               picture={{
                 chords: progressionNumerals(written, progressionMode(written, false)),

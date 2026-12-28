@@ -88,7 +88,7 @@ export function VersionsDialog({
                   <span className="text-sm text-muted-foreground">{t('original.latest')}</span>
                 ) : (
                   <Button
-                    variant="soft"
+                    variant="outline"
                     className="min-h-11"
                     disabled={busy}
                     onClick={() => onRestore(kept.version)}

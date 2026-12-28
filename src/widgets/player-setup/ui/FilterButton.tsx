@@ -23,7 +23,7 @@ export function FilterButton({
       className={cn(
         'relative grid size-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 [&_svg]:size-5',
         on
-          ? 'bg-chosen-honey shadow-[inset_0_0_0_1.5px_var(--color-honey-ring)]'
+          ? 'bg-chosen shadow-[inset_0_0_0_1.5px_var(--color-chosen-edge)]'
           : 'bg-card hover:bg-muted',
       )}
     >
@@ -31,7 +31,7 @@ export function FilterButton({
       {count > 0 ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute -top-1.25 -right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-pill bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums"
+          className="pointer-events-none absolute -top-1.25 -right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-control bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums"
         >
           {count}
         </span>

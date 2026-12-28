@@ -31,18 +31,18 @@ function Slider<Value extends number | readonly number[]>({
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-horizontal:min-h-7 pointer-coarse:data-horizontal:before:absolute pointer-coarse:data-horizontal:before:inset-x-0 pointer-coarse:data-horizontal:before:-top-1.5 pointer-coarse:data-horizontal:before:-bottom-2.5 pointer-coarse:data-horizontal:before:content-[''] data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-pill bg-border select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+          className="relative grow overflow-hidden rounded-full bg-muted-hover select-none data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
-            className="bg-foreground select-none data-horizontal:h-full data-vertical:w-full"
+            className="bg-chosen-solid select-none data-horizontal:h-full data-vertical:w-full"
           />
         </SliderPrimitive.Track>
         {Array.from({ length: values.length }, (_, index) => (
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            className="relative block size-7 shrink-0 rounded-pill border-0 bg-thumb elevation-thumb transition-[box-shadow] select-none after:absolute after:-inset-2 hover:elevation-1 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block shrink-0 rounded-inner border-2 border-chosen-solid bg-thumb transition-colors duration-quick select-none after:absolute after:-inset-x-3 after:-inset-y-2 hover:bg-chosen active:bg-chosen data-[orientation=horizontal]:h-7 data-[orientation=horizontal]:w-4 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-7 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>

@@ -26,7 +26,7 @@ export function TileMark({
         'grid shrink-0 place-items-center font-semibold large-text:hidden',
         large
           ? cn('size-11 rounded-control text-lg', PAINT[paint].fill, PAINT[paint].ink)
-          : cn('size-7.5 rounded-tile text-base text-white', PAINT[paint].tile),
+          : cn('size-7.5 rounded-inner text-base text-white', PAINT[paint].tile),
         className,
       )}
     >
@@ -45,7 +45,7 @@ export function PlayTile() {
   return (
     <span
       aria-hidden
-      className="grid size-9 flex-none place-items-center rounded-pill bg-muted text-foreground"
+      className="grid size-9 flex-none place-items-center rounded-control bg-muted text-foreground"
     >
       <Play className="size-3.5 fill-current" />
     </span>

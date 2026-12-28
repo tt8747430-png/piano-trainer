@@ -366,7 +366,7 @@ const CATEGORY_SIGN: Record<
   text: { sign: 'Aa', face: 'sans' },
 }
 
-const MARK = 'absolute inset-0 rounded-thumb bg-chosen-segment elevation-thumb'
+const MARK = 'absolute inset-0 rounded-inner bg-card elevation-thumb'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',
@@ -416,7 +416,7 @@ function CategoryStrip({
               title={name}
               aria-current={chosen}
               onClick={() => onChoose(category)}
-              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
+              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
             >
               {chosen && glide ? (
                 <motion.span
@@ -465,7 +465,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-bar-on"
+        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-loop"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -483,7 +483,7 @@ function OpenKey({ open, label, onPress }: { open: boolean; label: string; onPre
       title={label}
       aria-expanded={open}
       onClick={onPress}
-      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+      className="grid size-11 shrink-0 large-text:size-9 place-items-center rounded-control bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
     >
       <ChevronUp
         aria-hidden
@@ -527,7 +527,7 @@ export function PaletteSheet({
         className={
           docked
             ? 'flex min-h-0 flex-1 flex-col px-(--edge) [--edge:--spacing(4)]'
-            : 'flex max-h-[50dvh] large-text:max-h-[60dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-sheet border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] elevation-float [:has(>[data-area=keys])_&]:pb-3'
+            : 'flex max-h-[50dvh] large-text:max-h-[60dvh] min-h-0 shrink-0 flex-col overflow-clip rounded-t-window border-t border-hairline bg-card px-[max(var(--edge),env(safe-area-inset-left))] [--edge:--spacing(4)] sm:[--edge:--spacing(6)] pb-[max(--spacing(3),env(safe-area-inset-bottom))] [:has(>[data-area=keys])_&]:pb-3'
         }
       >
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
@@ -754,7 +754,7 @@ export function NotationsZone({
               onClick={() => setPopovers(Icon === Keyboard)}
               className={cn(
                 COARSE_REACH,
-                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-rail-chosen aria-pressed:text-foreground',
+                'relative grid cursor-pointer place-items-center text-muted-foreground transition-colors duration-quick ease-out hover:bg-muted hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-foreground',
               )}
             >
               <Icon aria-hidden className="size-5" />
@@ -810,7 +810,7 @@ export function NotationsZone({
                     className={cn(
                       ZONE_KEY,
                       STARTS_GROUP.includes(each) && 'line-t',
-                      'aria-selected:bg-rail-chosen',
+                      'aria-selected:bg-chosen',
                     )}
                   >
                     <span aria-hidden className={cn(FACE[face], ZONE_FACE)}>
@@ -885,7 +885,7 @@ function Grip({
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
-      <span className="h-1.5 w-9 rounded-pill bg-muted-foreground/30 transition-colors duration-quick hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
+      <span className="h-1.5 w-9 rounded-full bg-muted-foreground/30 transition-colors duration-quick hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
     </button>
   )
 }

@@ -25,18 +25,18 @@ function arc(fromDeg: number, toDeg: number, radius = R) {
 }
 
 const WORD: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'var(--on-paint-grass)',
-  close: 'var(--on-paint-grass)',
-  early: 'var(--on-paint-yellow)',
-  late: 'var(--on-paint-yellow)',
+  onTime: 'var(--tint-green-text)',
+  close: 'var(--tint-green-text)',
+  early: 'var(--tint-yellow-text)',
+  late: 'var(--tint-yellow-text)',
   missed: 'var(--muted-foreground)',
 }
 
 const INK: Readonly<Record<TapVerdict, string>> = {
-  onTime: 'var(--paint-full-grass)',
-  close: 'var(--paint-full-grass)',
-  early: 'var(--paint-full-yellow)',
-  late: 'var(--paint-full-yellow)',
+  onTime: 'var(--tint-green-solid)',
+  close: 'var(--tint-green-solid)',
+  early: 'var(--tint-yellow-solid)',
+  late: 'var(--tint-yellow-solid)',
   missed: 'var(--muted-foreground)',
 }
 
@@ -73,13 +73,13 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
         <path
           d={arc(-close, close)}
           fill="none"
-          stroke="var(--paint-tile-grass)"
+          stroke="var(--tint-green-strong)"
           strokeWidth={10}
         />
         <path
           d={arc(-onTime, onTime)}
           fill="none"
-          stroke="var(--paint-full-grass)"
+          stroke="var(--tint-green-solid)"
           strokeWidth={10}
         />
         {ticks.map((ms) => {

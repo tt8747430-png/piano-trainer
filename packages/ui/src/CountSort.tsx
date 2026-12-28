@@ -66,7 +66,7 @@ export function SortMenu<Sort extends string, Way extends string = never>({
           'flex min-h-11 items-center font-semibold whitespace-nowrap large-text:text-start large-text:whitespace-normal',
           look === 'text' && 'gap-2 rounded-control text-base text-link',
           look === 'icon' &&
-            'size-10 min-h-0 justify-center rounded-pill text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-11',
+            'size-10 min-h-0 justify-center rounded-control text-muted-foreground hover:bg-muted hover:text-foreground pointer-coarse:size-11',
         )}
       >
         {look === 'icon' ? null : current?.label}

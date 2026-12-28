@@ -46,7 +46,7 @@ export function LessonRow({
           aria-hidden
           className={cn(
             'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-subhead font-bold [&_svg]:size-5',
-            square ? 'rounded-thumb' : 'rounded-pill',
+            square ? 'rounded-inner' : 'rounded-full',
             done
               ? cn(PAINT.grass.fill, PAINT.grass.ink)
               : current
@@ -61,7 +61,7 @@ export function LessonRow({
           ) : square ? (
             mark
           ) : (
-            <span className="size-2 shrink-0 rounded-pill bg-border" />
+            <span className="size-2 shrink-0 rounded-full bg-border" />
           )}
         </span>
       </ProgressRing>
@@ -132,8 +132,8 @@ export function LessonStop({
     <li
       className={cn(
         'relative min-w-0 before:absolute before:top-0 before:start-5.25 before:h-1/2 before:w-0.5 after:absolute after:start-5.25 after:top-1/2 after:h-1/2 after:w-0.5 lg:before:hidden lg:after:hidden',
-        first ? 'before:hidden' : reached ? 'before:bg-paint-full-grass' : 'before:bg-border',
-        last ? 'after:hidden' : passed ? 'after:bg-paint-full-grass' : 'after:bg-border',
+        first ? 'before:hidden' : reached ? 'before:bg-tint-green-solid' : 'before:bg-border',
+        last ? 'after:hidden' : passed ? 'after:bg-tint-green-solid' : 'after:bg-border',
       )}
     >
       {children}

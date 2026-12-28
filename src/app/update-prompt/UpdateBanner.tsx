@@ -15,7 +15,7 @@ export function UpdateBanner({
   return (
     <div
       role="status"
-      className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-card bg-foreground py-1.5 ps-4 pe-1.5 text-subhead text-background shadow-(--elevation-3)"
+      className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-card bg-foreground py-1.5 ps-4 pe-1.5 text-subhead text-background shadow-(--elevation-menu)"
     >
       <p className="flex flex-1 items-center gap-2 font-semibold">
         {installing ? <Spinner className="size-5" /> : null}

@@ -38,7 +38,7 @@ export function FilterSheet({
         <span
           aria-hidden
           data-slot="filter-count"
-          className="pointer-events-none absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-pill bg-foreground px-1 text-xs font-semibold text-background tabular-nums"
+          className="pointer-events-none absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-xs font-semibold text-background tabular-nums"
         >
           {count}
         </span>
@@ -141,7 +141,7 @@ export function FilterFoot({
     <div className="flex flex-wrap gap-3">
       <Button
         size="lg"
-        variant="soft"
+        variant="outline"
         disabled={!on}
         onClick={onClear}
         className="flex-1 large-text:basis-full"

@@ -68,7 +68,7 @@ export function ProgressionsPage() {
         }}
         personal={{
           empty: (
-            <Button variant="soft" onClick={newPersonal}>
+            <Button variant="outline" onClick={newPersonal}>
               <Plus data-icon="inline-start" aria-hidden />
               {t('progressions.personal.new')}
             </Button>

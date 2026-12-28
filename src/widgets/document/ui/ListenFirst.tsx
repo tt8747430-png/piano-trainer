@@ -35,7 +35,7 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
             setHeard(true)
             playback.toggle('heard', () => heardSounds(block))
           }}
-          className="relative z-10 grid size-16 place-items-center rounded-pill bg-primary text-primary-foreground transition-transform duration-quick active:scale-95"
+          className="relative z-10 grid size-16 place-items-center rounded-control bg-primary text-primary-foreground transition-transform duration-quick active:scale-95"
         >
           {playing ? (
             <Square aria-hidden className="size-6 fill-current" />

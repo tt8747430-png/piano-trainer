@@ -78,7 +78,7 @@ export function ActionSearch({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent
         showCloseButton={false}
-        className="top-50 flex -translate-y-0 flex-col gap-0 overflow-hidden rounded-sheet bg-card p-0 text-base text-foreground shadow-[0_0_0_1px_var(--color-border),var(--elevation-2)] ring-0 sm:max-w-146"
+        className="top-50 flex -translate-y-0 flex-col gap-0 overflow-hidden rounded-window bg-card p-0 text-base text-foreground shadow-[0_0_0_1px_var(--color-border),var(--elevation-menu)] ring-0 sm:max-w-146"
       >
         <DialogTitle className="sr-only">{said.title}</DialogTitle>
         <DialogDescription className="sr-only">{said.title}</DialogDescription>
@@ -125,7 +125,7 @@ export function ActionSearch({
                       key={action.id}
                       value={action}
                       onClick={() => run(action)}
-                      className="flex min-h-12 shrink-0 cursor-default items-center gap-3 rounded-thumb px-3 text-left data-highlighted:bg-muted"
+                      className="flex min-h-12 shrink-0 cursor-default items-center gap-3 rounded-inner px-3 text-left data-highlighted:bg-muted"
                     >
                       <span className="grid size-6 shrink-0 place-items-center text-muted-foreground">
                         <action.icon aria-hidden className="size-5" />

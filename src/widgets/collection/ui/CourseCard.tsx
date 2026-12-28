@@ -25,7 +25,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
     >
       <span
         className={cn(
-          'grid size-11 shrink-0 place-items-center rounded-thumb text-foreground',
+          'grid size-11 shrink-0 place-items-center rounded-inner text-foreground',
           paint.fill,
           !complete && 'large-text:hidden',
           current && 'shadow-[0_0_0_2.5px_var(--color-primary)]',
@@ -33,7 +33,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
       >
         {complete ? (
           <>
-            <Check aria-hidden className="size-5 text-on-paint-grass" strokeWidth={2.6} />
+            <Check aria-hidden className="size-5 text-tint-green-text" strokeWidth={2.6} />
             <span className="sr-only">{t('course.done')}</span>
           </>
         ) : (

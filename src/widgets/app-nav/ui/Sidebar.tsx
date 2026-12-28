@@ -29,7 +29,7 @@ import { SidebarAccount } from './SidebarAccount'
 import { useExploring } from './use-exploring'
 
 const PLACE =
-  'choice flex rounded-thumb font-medium text-nav-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:text-nav-current-foreground'
+  'choice flex rounded-inner font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:text-chosen-foreground'
 const RAIL_PLACE = 'min-h-13 w-17 flex-col items-center justify-center gap-1 text-xs'
 
 const placeLook = (folded: boolean) =>
@@ -64,7 +64,7 @@ function PanelButton({
       title={tip}
       aria-expanded={expanded}
       onClick={onClick}
-      className="choice grid size-10 shrink-0 place-items-center rounded-thumb text-muted-foreground pointer-coarse:size-11 focus-visible:-outline-offset-3"
+      className="choice grid size-10 shrink-0 place-items-center rounded-inner text-muted-foreground pointer-coarse:size-11 focus-visible:-outline-offset-3"
     >
       <Icon aria-hidden className="size-5" />
     </button>
@@ -110,7 +110,7 @@ export function Sidebar({ folded, onToggle }: { folded: boolean; onToggle: () =>
       aria-label={t('nav.label')}
       data-slot="app-nav"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 flex flex-col overflow-y-auto overscroll-contain border-r border-border bg-card [--color-chosen:var(--color-nav-current)] print:hidden',
+        'fixed inset-y-0 left-0 z-30 flex flex-col overflow-y-auto overscroll-contain border-r border-border bg-card [--color-chosen:var(--color-chosen)] print:hidden',
         folded ? 'w-18 items-center' : 'w-68 px-4',
       )}
     >

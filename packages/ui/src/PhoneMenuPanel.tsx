@@ -29,7 +29,7 @@ export function PhoneMenuRow({
         'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-3 text-left',
         inCard
           ? 'px-4 text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
-          : 'rounded-thumb px-3 text-[1.0625rem] hover:bg-muted/60',
+          : 'rounded-inner px-3 text-[1.0625rem] hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-foreground',
       )}
     >
@@ -95,7 +95,7 @@ export function PhoneMenuPanel({
         align="end"
         sideOffset={4}
         aria-label={title}
-        className="max-h-[calc(var(--available-height)-3rem)] landscape-phone:max-h-(--available-height) w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-sheet px-2 py-3 text-base scroll-hint"
+        className="max-h-[calc(var(--available-height)-3rem)] landscape-phone:max-h-(--available-height) w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-window px-2 py-3 text-base scroll-hint"
       >
         <PopoverTitle className="px-3 pt-1 text-center font-sans text-lg/5.5 font-semibold">
           {title}

@@ -485,7 +485,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
       {working ? (
         <Toolbar
           label={name}
-          className="absolute right-3 bottom-[calc(100%+0.625rem)] z-10 flex items-center gap-0.5 rounded-control border border-border bg-raised p-0.5 elevation-2"
+          className="absolute right-3 bottom-[calc(100%+0.625rem)] z-10 flex items-center gap-0.5 rounded-control border border-border bg-popover p-0.5 elevation-menu"
         >
           {editable ? (
             <Button
@@ -539,7 +539,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
               />
               <span
                 aria-hidden
-                className="inline-flex h-10 w-fit items-center gap-2 rounded-pill border border-border px-4 text-sm font-medium"
+                className="inline-flex h-10 w-fit items-center gap-2 rounded-control border border-border px-4 text-sm font-medium"
               >
                 <KeysIcon className="size-4" />
                 {words('question.answer')}
@@ -587,7 +587,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
           id={panelId}
           role="group"
           aria-label={t('edit.doc.fields', { name })}
-          className="flex cursor-auto flex-col gap-4 rounded-control border border-border bg-raised p-4"
+          className="flex cursor-auto flex-col gap-4 rounded-control border border-border bg-popover p-4"
         >
           {examples.map((example) => (
             <ExampleLine

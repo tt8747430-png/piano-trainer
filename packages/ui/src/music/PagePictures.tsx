@@ -24,7 +24,7 @@ export const KeysPicture: TilePicture = ({ className }) => (
         width={4.6}
         height={20}
         rx={1}
-        className={i % 2 === 1 && i < 6 ? 'fill-paint-full-sand' : WHITE}
+        className={i % 2 === 1 && i < 6 ? 'fill-tint-orange-solid' : WHITE}
       />
     ))}
     {[0, 1, 3, 4, 5].map((i) => (
@@ -185,7 +185,12 @@ export const MetroPicture: TilePicture = ({ className }) => (
 export const NeedlePicture: TilePicture = ({ className }) => (
   <Frame className={className}>
     <path d="M9 30A14 14 0 0 1 35 30" fill="none" strokeWidth={1.4} className={LINE} />
-    <path d="M22 31 25 15" strokeWidth={2} strokeLinecap="round" className="stroke-(--p-copper)" />
+    <path
+      d="M22 31 25 15"
+      strokeWidth={2}
+      strokeLinecap="round"
+      className="stroke-(--p-orange-500)"
+    />
     <circle cx={22} cy={31} r={2} className={INK} />
   </Frame>
 )

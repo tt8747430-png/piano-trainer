@@ -31,7 +31,7 @@ export function AddField({ label, onAdd }: { label: string; onAdd: (name: string
         type="submit"
         variant="secondary"
         disabled={!typed}
-        className="h-12 rounded-pill px-5 font-bold"
+        className="h-12 rounded-control px-5 font-bold"
       >
         {t('add')}
       </Button>

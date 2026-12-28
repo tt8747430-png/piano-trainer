@@ -107,7 +107,7 @@ export function LoopGrip({
       <span
         aria-hidden
         className={cn(
-          'absolute inset-y-0 w-1 rounded-pill bg-bar-on',
+          'absolute inset-y-0 w-1 rounded-full bg-loop',
           end === 'start' ? 'left-1.5' : 'left-8.5',
         )}
       />

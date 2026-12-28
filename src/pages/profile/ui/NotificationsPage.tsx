@@ -214,7 +214,7 @@ function Group({
                     {!notice.read ? (
                       <span
                         aria-hidden
-                        className="mr-2 ml-auto size-2.5 shrink-0 rounded-pill bg-link"
+                        className="mr-2 ml-auto size-2.5 shrink-0 rounded-full bg-link"
                       />
                     ) : null}
                   </button>

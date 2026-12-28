@@ -49,7 +49,7 @@ export function ProfilePage() {
               {unread > 0 ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1.5 right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-pill bg-destructive px-1 text-xs leading-none font-bold text-destructive-foreground tabular-nums"
+                  className="pointer-events-none absolute top-1.5 right-1.25 grid h-4.5 min-w-4.5 place-items-center rounded-control bg-destructive px-1 text-xs leading-none font-bold text-destructive-foreground tabular-nums"
                 >
                   {unread > 99 ? '99+' : unread}
                 </span>
@@ -68,7 +68,7 @@ export function ProfilePage() {
               {updateReady ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute top-1 right-1 size-2.5 rounded-pill bg-destructive ring-2 ring-background"
+                  className="pointer-events-none absolute top-1 right-1 size-2.5 rounded-full bg-destructive ring-2 ring-background"
                 />
               ) : null}
             </span>
@@ -134,9 +134,9 @@ function Hero() {
             to="/settings/account/profile"
             aria-label={t('profile.editPhoto')}
             title={t('profile.editPhoto')}
-            className="group/cam absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-pill"
+            className="group/cam absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-control"
           >
-            <span className="grid size-7.5 place-items-center rounded-pill bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out group-hover/cam:bg-muted">
+            <span className="grid size-7.5 place-items-center rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out group-hover/cam:bg-muted">
               <Camera aria-hidden className="size-4" />
             </span>
           </Link>
@@ -148,8 +148,8 @@ function Hero() {
             <p role="status" className="sr-only">
               {t('profile.loading')}
             </p>
-            <Skeleton className="h-6 rounded-tile" />
-            <Skeleton className="h-3.5 w-1/2 rounded-pill" />
+            <Skeleton className="h-6 rounded-inner" />
+            <Skeleton className="h-3.5 w-1/2 rounded-full" />
           </div>
         ) : (
           <div className="flex min-w-0 flex-col gap-0.5">
@@ -198,7 +198,7 @@ function Tiles() {
             label={t('profile.tiles.streak')}
             value={run}
             icon={Flame}
-            tone={run > 0 ? 'fill-current text-played' : 'text-muted-foreground'}
+            tone={run > 0 ? 'fill-current text-practice' : 'text-muted-foreground'}
           />
         </Link>
       </li>

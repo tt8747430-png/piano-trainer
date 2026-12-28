@@ -53,7 +53,7 @@ export function TabBar({ keep }: { keep: boolean }) {
       data-away={away ? '' : undefined}
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
     >
-      <ul className="pointer-events-auto mx-auto flex h-16 max-w-md gap-0.5 rounded-pill p-1.5 glass landscape-phone:h-13 landscape-phone:w-110 landscape-phone:p-1">
+      <ul className="pointer-events-auto mx-auto flex h-16 max-w-md gap-0.5 rounded-control p-1.5 docked landscape-phone:h-13 landscape-phone:w-110 landscape-phone:p-1">
         {TABS.map(({ to, label, icon: Icon, also }) => (
           <li key={to} className="flex-1">
             <Link
@@ -63,7 +63,7 @@ export function TabBar({ keep }: { keep: boolean }) {
                 ? ({ 'data-status': 'active', 'aria-current': 'page' } as const)
                 : {})}
               state={OPEN_PLAINLY}
-              className="choice flex h-13 flex-col items-center justify-center gap-[3px] rounded-pill text-xs font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-bold large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5"
+              className="choice flex h-13 flex-col items-center justify-center gap-[3px] rounded-control text-xs font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-bold large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5"
             >
               <Icon className="grid size-[25px] shrink-0" />
               <span>{t(label)}</span>

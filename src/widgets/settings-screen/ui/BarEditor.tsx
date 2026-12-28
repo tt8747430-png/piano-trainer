@@ -42,8 +42,8 @@ function EditMark({
       <span
         aria-hidden
         className={cn(
-          'grid size-5.5 place-items-center rounded-pill text-white',
-          kind === 'remove' ? 'bg-destructive' : 'bg-switch-on',
+          'grid size-5.5 place-items-center rounded-full text-white',
+          kind === 'remove' ? 'bg-destructive' : 'bg-chosen-solid',
         )}
       >
         <Icon className="size-3.5" strokeWidth={3} />
@@ -67,7 +67,7 @@ function ActionFace({
       <span
         aria-hidden
         className={cn(
-          'grid size-9 flex-none place-items-center rounded-thumb bg-muted large-text:hidden',
+          'grid size-9 flex-none place-items-center rounded-inner bg-muted large-text:hidden',
           muted && 'opacity-50',
         )}
       >
@@ -106,7 +106,7 @@ function OnRow({
       style={style}
       className={cn(
         'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-hairline',
-        isDragging && 'z-10 elevation-float',
+        isDragging && 'z-10 ',
       )}
     >
       <EditMark
@@ -216,7 +216,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   const { t } = useTranslation('settings')
   return (
     <div role="img" aria-label={t('bars.previewToolbar')} className="flex py-2">
-      <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-pill bg-card px-2 layer-shadow">
+      <div className="flex h-17 min-w-0 flex-1 items-center gap-1 rounded-control bg-card px-2 layer-shadow">
         {bar.map((action) => {
           const Icon = BAR_ICONS[action]
           return (

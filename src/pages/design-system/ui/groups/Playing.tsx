@@ -109,7 +109,7 @@ export function Playing() {
               hands={shown.hands}
               onHands={(hands) => set({ ...shown, hands })}
               labels={{ value: LABELS, onChange: nothing }}
-              trigger={<Button variant="soft">{t('words.keyboard')}</Button>}
+              trigger={<Button variant="outline">{t('words.keyboard')}</Button>}
               midi={t('words.notConnected')}
             />
           )}

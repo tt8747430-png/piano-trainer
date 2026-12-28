@@ -70,7 +70,7 @@ export function RoleLegend() {
             <span
               aria-hidden
               className={cn(
-                'size-2.5 shrink-0 rounded-pill ring-1 ring-border',
+                'size-2.5 shrink-0 rounded-full ring-1 ring-border',
                 PAINT[ROLE_PAINT[role]].mark,
               )}
             />

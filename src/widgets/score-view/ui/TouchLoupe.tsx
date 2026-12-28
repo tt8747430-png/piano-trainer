@@ -59,7 +59,7 @@ export function TouchLoupe({ at }: { at: LoupeAt }) {
     <div
       aria-hidden
       data-slot="touch-loupe"
-      className="pointer-events-none fixed z-layer overflow-hidden rounded-pill bg-card layer-shadow"
+      className="pointer-events-none fixed z-layer overflow-hidden rounded-control bg-card layer-shadow"
       style={{ left, top, width: SIZE, height: SIZE }}
     >
       <div

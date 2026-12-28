@@ -204,7 +204,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'chords':
       return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
         <ChordRow chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
-          <StaffAndPlay play={<RowPlay variant="soft" />}>
+          <StaffAndPlay play={<RowPlay variant="outline" />}>
             <RowStaff />
           </StaffAndPlay>
         </ChordRow>
@@ -275,7 +275,10 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           <RowStaff />
           <RowRoles />
           <div className={cn('flex items-center gap-2', motion && 'flex-wrap')}>
-            <RowPlay variant="soft" {...(motion ? { label: t('music:harmony.playChain') } : {})} />
+            <RowPlay
+              variant="outline"
+              {...(motion ? { label: t('music:harmony.playChain') } : {})}
+            />
             <ButtonLink
               variant="outline"
               className="h-auto min-h-11 min-w-0 shrink px-4 py-1.5 whitespace-normal"

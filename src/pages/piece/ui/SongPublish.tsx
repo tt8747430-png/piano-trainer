@@ -28,7 +28,7 @@ export function SongPublish({
         title: item.title,
         meta: item.meta,
         mark: (
-          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb">
+          <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-inner">
             <PieceMark entry={piece} />
           </span>
         ),

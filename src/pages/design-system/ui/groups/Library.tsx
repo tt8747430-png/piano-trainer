@@ -145,7 +145,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <PlaylistSheet target={open ? NEW : null} onOpenChange={set} />
@@ -157,7 +157,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <MoveSheet moving={open ? MOVING : null} what={t('words.song')} onOpenChange={set} />
@@ -169,7 +169,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <DeletePlaylistAsk
@@ -194,7 +194,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <SharePlaylistSheet
@@ -210,7 +210,7 @@ export function Library() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <ReportDialog open={open} itemId="example" onOpenChange={set} />

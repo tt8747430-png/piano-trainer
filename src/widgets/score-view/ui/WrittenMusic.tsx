@@ -73,7 +73,7 @@ export function WrittenMusic({
   )
   if (layout === 'page') return <div className="h-full w-full">{sheet}</div>
   return (
-    <div className="overflow-hidden rounded-card bg-card px-4 pt-6 pb-8 text-card-foreground shadow-(--elevation-page) print:shadow-none">
+    <div className="overflow-hidden rounded-card bg-card px-4 pt-6 pb-8 text-card-foreground shadow-(--none) print:shadow-none">
       {sheet}
     </div>
   )

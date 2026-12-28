@@ -883,7 +883,7 @@ export function SystemOverlay({
         >
           <span
             aria-hidden
-            className="h-8 w-1 rounded-pill opacity-0 transition-opacity group-hover:opacity-100 bg-ring"
+            className="h-8 w-1 rounded-control opacity-0 transition-opacity group-hover:opacity-100 bg-ring"
           />
         </span>
       ) : null}
@@ -1124,7 +1124,7 @@ export function SystemOverlay({
               <span
                 aria-hidden
                 data-chosen={chosen || undefined}
-                className="pointer-events-none absolute z-20 grid place-items-center rounded-thumb bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
+                className="pointer-events-none absolute z-20 grid place-items-center rounded-inner bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
                 style={mark}
               >
                 <MessageSquare className="size-[70%]" />

@@ -42,7 +42,7 @@ export function DeletionGate() {
   const date = purgeAfter === null ? '' : dateSaid(purgeAfter, locale)
   return (
     <AlertDialog open={account !== null && purgeAfter !== null}>
-      <AlertDialogContent className="gap-3 rounded-sheet p-5">
+      <AlertDialogContent className="gap-3 rounded-window p-5">
         <AlertDialogHeader className="gap-3">
           <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>
           <AlertDialogDescription>{t('deletionGate.body', { date })}</AlertDialogDescription>

@@ -32,7 +32,7 @@ function Options({ options }: { options: readonly Option[] }) {
                 </span>
               ) : null}
             </th>
-            <td className="wrap-anywhere text-on-paint-sky">{type}</td>
+            <td className="wrap-anywhere text-tint-sky-text">{type}</td>
             <td className="text-muted-foreground max-md:empty:hidden md:whitespace-nowrap">
               {preset === undefined ? null : (
                 <>

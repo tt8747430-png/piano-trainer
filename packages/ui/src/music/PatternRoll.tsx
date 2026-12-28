@@ -59,7 +59,7 @@ export function PatternRoll({
           width={Math.max(x(note.duration) - 4, 3)}
           height={NOTE}
           rx={3}
-          fill={note.part === 'rh' ? 'var(--roll-upper)' : 'var(--roll-lower)'}
+          fill={note.part === 'rh' ? 'var(--hand-rh)' : 'var(--hand-lh)'}
         />
       ))}
     </svg>

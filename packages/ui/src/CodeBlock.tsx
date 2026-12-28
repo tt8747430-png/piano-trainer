@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { RoundButton } from './RoundButton'
 
 const PAINT: Readonly<Record<CodeKind, string>> = {
-  tag: 'text-on-paint-lilac',
-  text: 'text-on-paint-grass',
-  word: 'text-on-paint-sky',
+  tag: 'text-tint-violet-text',
+  text: 'text-tint-green-text',
+  word: 'text-tint-sky-text',
   plain: '',
 }
 

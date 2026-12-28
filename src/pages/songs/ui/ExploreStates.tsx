@@ -20,7 +20,7 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
       primary={!offline}
       action={
         offline ? (
-          <Button variant="soft" onClick={() => show({ view: 'library' })}>
+          <Button variant="outline" onClick={() => show({ view: 'library' })}>
             {t('explore.views.library')}
           </Button>
         ) : (
@@ -45,7 +45,7 @@ export function ExploreEmpty() {
 
 export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number }) {
   const { t } = useTranslation('songs')
-  const bar = 'rounded-pill bg-muted'
+  const bar = 'rounded-control bg-muted'
   return (
     <div aria-busy>
       <p role="status" className="sr-only">
@@ -58,7 +58,7 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
             {Array.from({ length: rows }, (_, i) => (
               <div key={i} className={`${EXPLORE_COLUMNS} h-15 border-b border-border`}>
                 <span className="flex items-center gap-4">
-                  <span className="size-10 shrink-0 rounded-thumb bg-muted" />
+                  <span className="size-10 shrink-0 rounded-inner bg-muted" />
                   <span className={`h-3.5 w-1/2 ${bar}`} />
                 </span>
                 <span className={`h-3.5 w-3/5 ${bar}`} />

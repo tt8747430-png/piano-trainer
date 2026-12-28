@@ -55,14 +55,14 @@ const LOOK = HighlightStyle.define([
     color: 'var(--color-muted-foreground)',
   },
   { tag: [tags.link, tags.url], color: 'var(--color-link)' },
-  { tag: tags.monospace, color: 'var(--color-learned)' },
+  { tag: tags.monospace, color: 'var(--color-success)' },
 ])
 
 const THEME = EditorView.theme({
   '&': { height: '100%', color: 'var(--color-foreground)', backgroundColor: 'transparent' },
   '&.cm-focused': { outline: 'none' },
   '.cm-scroller': {
-    fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+    fontFamily: "var(--font-mono)",
     fontSize: '0.875rem',
     lineHeight: '1.375rem',
   },
@@ -79,7 +79,7 @@ const THEME = EditorView.theme({
     backgroundColor: 'var(--color-chosen)',
   },
   '.cm-markdoc-tag': { color: 'var(--color-link)' },
-  '.cm-markdoc-value': { color: 'var(--color-learned)' },
+  '.cm-markdoc-value': { color: 'var(--color-success)' },
   '.cm-lintRange-error': {
     backgroundImage: 'none',
     textDecoration: 'underline wavy var(--color-destructive)',
@@ -94,7 +94,7 @@ const THEME = EditorView.theme({
     overflow: 'hidden',
   },
   '.cm-tooltip.cm-tooltip-autocomplete > ul': {
-    fontFamily: "ui-monospace, 'SF Mono', Menlo, monospace",
+    fontFamily: "var(--font-mono)",
     maxHeight: '15rem',
     padding: '0.25rem',
   },

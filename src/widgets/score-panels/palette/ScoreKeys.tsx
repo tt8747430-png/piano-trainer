@@ -187,7 +187,7 @@ function RehearsalKey() {
     <CommandKey command="score/rehearsal-mark">
       <span
         aria-hidden
-        className="grid size-6 place-items-center rounded-mark border-[1.5px] border-current font-sans text-footnote font-bold"
+        className="grid size-6 place-items-center rounded-inner border-[1.5px] border-current font-sans text-footnote font-bold"
       >
         A
       </span>
@@ -524,7 +524,7 @@ const CHARACTER_KEYS = {
 } as const
 
 const TEXT_FLAG_KEYS = {
-  textErase: { sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
+  textErase: { sign: 'A', face: 'rounded-inner bg-muted px-1 italic' },
   textBelow: { sign: 'A↓', face: '' },
 } as const
 
@@ -555,7 +555,7 @@ function TextBoxKey() {
     <CommandKey command="score/text-box">
       <span
         aria-hidden
-        className="grid h-6 place-items-center rounded-mark border-[1.5px] border-current px-1 font-display text-footnote italic"
+        className="grid h-6 place-items-center rounded-inner border-[1.5px] border-current px-1 font-display text-footnote italic"
       >
         Aa
       </span>

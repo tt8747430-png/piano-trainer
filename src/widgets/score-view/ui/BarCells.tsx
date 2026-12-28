@@ -43,21 +43,21 @@ export function BarCells({
           className={cn(
             'relative row-start-1',
             face === 'grid'
-              ? 'h-11 rounded-mark first:border-l-3 first:border-foreground sm:h-[66px]'
+              ? 'h-11 rounded-inner first:border-l-3 first:border-foreground sm:h-[66px]'
               : 'h-12 border-l border-hairline first:border-l-0 sm:h-14 landscape-phone:h-11',
             held !== null && heldBy(cells, beat) === held
               ? 'bg-foreground'
               : playing
                 ? 'bg-secondary'
                 : looped
-                  ? 'bg-paint-yellow'
+                  ? 'bg-tint-yellow'
                   : face === 'grid'
                     ? 'bg-card group-hover/bar:bg-muted'
                     : 'group-hover/bar:bg-muted/60',
           )}
         >
           {sounding === beat ? (
-            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-pill bg-background/70" />
+            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-background/70" />
           ) : null}
           {beat === 0 && face === 'chart' ? (
             <span className="absolute top-1 left-1 text-xs leading-none tabular-nums opacity-60">

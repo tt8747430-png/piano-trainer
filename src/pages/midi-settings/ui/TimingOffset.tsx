@@ -78,7 +78,7 @@ function Calibrator({
               {DOTS.map((dot) => (
                 <span
                   key={dot}
-                  className={cn('size-3 rounded-pill', dot < taps ? 'bg-foreground' : 'bg-border')}
+                  className={cn('size-3 rounded-full', dot < taps ? 'bg-foreground' : 'bg-border')}
                 />
               ))}
             </span>
@@ -93,12 +93,12 @@ function Calibrator({
       </div>
       {result?.wide ? (
         <p className="flex items-start gap-3 px-1 text-subhead/[1.45] text-pretty">
-          <TriangleAlert aria-hidden className="size-5 shrink-0 text-bar-on" />
+          <TriangleAlert aria-hidden className="size-5 shrink-0 text-loop" />
           {t('midiSettings.timing.wide')}
         </p>
       ) : null}
       {laptop ? (
-        <div className="mt-1 flex gap-2 *:h-11 *:rounded-pill *:px-4.5 *:text-subhead *:font-semibold">
+        <div className="mt-1 flex gap-2 *:h-11 *:rounded-control *:px-4.5 *:text-subhead *:font-semibold">
           <Button variant="ghost" onClick={calibrating.retry}>
             {retry}
           </Button>
@@ -156,7 +156,7 @@ export function TimingOffset() {
           <DialogContent
             showCloseButton={false}
             initialFocus={card}
-            className="flex w-100 max-w-[calc(100%-3rem)] flex-col gap-3 rounded-sheet bg-background p-5 text-base sm:max-w-[calc(100%-3rem)]"
+            className="flex w-100 max-w-[calc(100%-3rem)] flex-col gap-3 rounded-window bg-background p-5 text-base sm:max-w-[calc(100%-3rem)]"
           >
             <DialogTitle className="font-sans text-lg/5 font-semibold">{title}</DialogTitle>
             {open ? body : null}

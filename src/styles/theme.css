@@ -34,74 +34,87 @@
 @theme inline {
   --spacing-rail: calc(var(--spacing) * 23);
   --color-background: var(--background);
+  --color-hand-rh-ink: var(--hand-rh-ink);
+  --color-hand-lh-ink: var(--hand-lh-ink);
+  --color-hand-staff-ink: var(--hand-staff-ink);
+  --color-voice-1: var(--voice-1);
+  --color-voice-2: var(--voice-2);
+  --color-voice-3: var(--voice-3);
+  --color-voice-4: var(--voice-4);
+  --color-key-chord: var(--key-chord);
+  --color-control-off: var(--control-off);
+  --color-pressed: var(--pressed);
+  --color-play: var(--play);
+  --color-play-hover: var(--play-hover);
+  --color-play-foreground: var(--play-foreground);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-playhead: var(--playhead);
+  --color-correct: var(--correct);
+  --color-wrong: var(--wrong);
+  --color-off-beat: var(--off-beat);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-band: var(--band);
-  --color-on-band: var(--on-band);
-  --color-on-band-soft: var(--on-band-soft);
-  --color-on-band-ring: var(--on-band-ring);
-  --color-bar-on: var(--bar-on);
-  --color-rail-chosen: var(--rail-chosen);
-  --color-zone: var(--zone);
-  --color-card-foreground: var(--card-foreground);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-inverse-muted: var(--inverse-muted);
+  --color-loop: var(--loop);
   --color-chosen: var(--chosen);
-  --color-chosen-honey: var(--chosen-honey);
-  --color-switch-on: var(--switch-on);
-  --color-switch-knob: var(--switch-knob);
+  --color-section: var(--section);
+  --color-card-foreground: var(--card-foreground);
+  --color-chosen-solid: var(--chosen-solid);
+  --color-thumb: var(--thumb);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-selected: var(--selected);
-  --color-nav-foreground: var(--nav-foreground);
-  --color-nav-current-foreground: var(--nav-current-foreground);
-  --color-nav-current: var(--nav-current);
-  --color-selected-foreground: var(--selected-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary-hover: var(--secondary-hover);
+  --color-muted-hover: var(--muted-hover);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-chosen-foreground: var(--chosen-foreground);
+  --color-chosen-solid-foreground: var(--chosen-solid-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-heart: var(--heart);
   --color-heart-rest: var(--heart-rest);
-  --color-recording: var(--recording);
   --color-destructive-foreground: var(--destructive-foreground);
-  --color-alert: var(--alert);
-  --color-alert-foreground: var(--alert-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-destructive-text: var(--destructive-text);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-attention: var(--attention);
+  --color-warning: var(--warning);
   --color-link: var(--link);
-  --color-learned: var(--learned);
-  --color-learned-foreground: var(--learned-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
   --color-hairline: var(--hairline);
-  --color-paint-sand: var(--paint-sand);
-  --color-paint-yellow: var(--paint-yellow);
-  --color-paint-grass: var(--paint-grass);
-  --color-paint-sky: var(--paint-sky);
-  --color-paint-lilac: var(--paint-lilac);
-  --color-on-paint-sand: var(--on-paint-sand);
-  --color-on-paint-yellow: var(--on-paint-yellow);
-  --color-on-paint-grass: var(--on-paint-grass);
-  --color-on-paint-sky: var(--on-paint-sky);
-  --color-on-paint-lilac: var(--on-paint-lilac);
-  --color-paint-full-sand: var(--paint-full-sand);
-  --color-paint-full-yellow: var(--paint-full-yellow);
-  --color-paint-full-grass: var(--paint-full-grass);
-  --color-paint-full-sky: var(--paint-full-sky);
-  --color-paint-full-lilac: var(--paint-full-lilac);
-  --color-paint-tile-sand: var(--paint-tile-sand);
-  --color-paint-tile-yellow: var(--paint-tile-yellow);
-  --color-paint-tile-grass: var(--paint-tile-grass);
-  --color-paint-tile-sky: var(--paint-tile-sky);
-  --color-paint-tile-lilac: var(--paint-tile-lilac);
-  --color-thumb: var(--thumb);
-  --color-raised: var(--raised);
-  --color-chosen-segment: var(--chosen-segment);
-  --color-glass: var(--glass);
+  --color-tint-orange: var(--tint-orange);
+  --color-tint-yellow: var(--tint-yellow);
+  --color-tint-green: var(--tint-green);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-orange-text: var(--tint-orange-text);
+  --color-tint-yellow-text: var(--tint-yellow-text);
+  --color-tint-green-text: var(--tint-green-text);
+  --color-tint-sky-text: var(--tint-sky-text);
+  --color-tint-violet-text: var(--tint-violet-text);
+  --color-tint-orange-solid: var(--tint-orange-solid);
+  --color-tint-yellow-solid: var(--tint-yellow-solid);
+  --color-tint-green-solid: var(--tint-green-solid);
+  --color-tint-sky-solid: var(--tint-sky-solid);
+  --color-tint-violet-solid: var(--tint-violet-solid);
+  --color-tint-orange-strong: var(--tint-orange-strong);
+  --color-tint-yellow-strong: var(--tint-yellow-strong);
+  --color-tint-green-strong: var(--tint-green-strong);
+  --color-tint-sky-strong: var(--tint-sky-strong);
+  --color-tint-violet-strong: var(--tint-violet-strong);
 
   --color-hand-rh: var(--hand-rh);
   --color-hand-lh: var(--hand-lh);
@@ -109,24 +122,20 @@
   --color-hand-rh-wash: var(--hand-rh-wash);
   --color-hand-lh-wash: var(--hand-lh-wash);
   --color-hand-staff-wash: var(--hand-staff-wash);
-  --color-roll-upper: var(--roll-upper);
-  --color-roll-lower: var(--roll-lower);
 
   --color-key-white: var(--key-white);
   --color-key-black: var(--key-black);
-  --color-honey-ring: var(--honey-ring);
-  --color-honey-wash: var(--honey-wash);
-  --color-slip-0: var(--slip-0);
-  --color-slip-1: var(--slip-1);
-  --color-slip-2: var(--slip-2);
-  --color-slip-3: var(--slip-3);
-  --color-wheel-near: var(--wheel-near);
-  --color-wheel-relative: var(--wheel-relative);
-  --color-wheel-near-inner: var(--wheel-near-inner);
-  --color-honey-ink: var(--honey-ink);
-  --color-toast-action: var(--toast-action);
-  --color-played: var(--played);
-  --color-practised-day: var(--practised-day);
+  --color-chosen-edge: var(--chosen-edge);
+  --color-info-soft: var(--info-soft);
+  --color-mistakes-0: var(--mistakes-0);
+  --color-mistakes-1: var(--mistakes-1);
+  --color-mistakes-2: var(--mistakes-2);
+  --color-mistakes-3: var(--mistakes-3);
+  --color-key-related: var(--key-related);
+  --color-key-relative: var(--key-relative);
+  --color-inverse-link: var(--inverse-link);
+  --color-practice: var(--practice);
+  --color-practice-soft: var(--practice-soft);
   --color-medal-bronze: var(--medal-bronze);
   --color-medal-silver: var(--medal-silver);
   --color-medal-gold: var(--medal-gold);
@@ -136,12 +145,10 @@
   --color-key-shade: var(--key-shade);
   --color-on-key-white: var(--on-key-white);
   --color-on-key-black: var(--on-key-black);
-  --color-key-down: var(--key-down);
-  --color-on-key-down: var(--on-key-down);
+  --color-key-played: var(--key-played);
+  --color-on-role: var(--on-role);
   --color-key-tonic: var(--key-tonic);
-  --color-on-key-tonic: var(--on-key-tonic);
   --color-key-scale: var(--key-scale);
-  --color-on-key-scale: var(--on-key-scale);
   --color-key-focus: var(--key-focus);
   --color-key-focus-halo: var(--key-focus-halo);
 
@@ -152,7 +159,6 @@
   --color-role-9th: var(--role-9th);
   --color-role-11th: var(--role-11th);
   --color-role-13th: var(--role-13th);
-  --color-on-role: var(--on-role);
 }
 
 @layer base {
@@ -242,6 +248,7 @@
   h3 {
     font-family: var(--font-display);
     font-weight: 600;
+    letter-spacing: var(--tracking-title);
   }
   body {
     -webkit-tap-highlight-color: transparent;
@@ -330,6 +337,10 @@
   }
 }
 
+@utility duration-press {
+  --tw-duration: 100ms;
+  transition-duration: 100ms;
+}
 @utility duration-quick {
   --tw-duration: 150ms;
   transition-duration: 150ms;
@@ -337,6 +348,30 @@
 @utility duration-move {
   --tw-duration: 250ms;
   transition-duration: 250ms;
+}
+@utility pressable {
+  padding-bottom: 3px;
+  box-shadow: inset 0 -3px 0 var(--lip);
+  transition-property: color, background-color, border-color, box-shadow, translate;
+  transition-duration: 100ms;
+  transition-timing-function: var(--ease-out);
+  &:is(:active, [data-pressed]):not(:disabled, [data-disabled]) {
+    translate: 0 2px;
+    box-shadow: inset 0 -1px 0 var(--lip);
+    transition-duration: 0s;
+  }
+}
+@utility lip-primary {
+  --lip: var(--primary-lip);
+}
+@utility lip-secondary {
+  --lip: var(--secondary-lip);
+}
+@utility lip-outline {
+  --lip: var(--outline-lip);
+}
+@utility lip-destructive {
+  --lip: var(--destructive-lip);
 }
 @utility caps {
   font-family: var(--font-sans);
@@ -468,13 +503,13 @@
 }
 :root {
   --block-radius-0: 0px;
-  --block-radius-1: calc(var(--radius) - 6px);
+  --block-radius-1: 0.25rem;
   --block-radius-2: var(--radius-card);
-  --block-radius-3: calc(var(--radius) + 6px);
-  --block-radius-4: calc(var(--radius) + 12px);
+  --block-radius-3: var(--radius-window);
+  --block-radius-4: calc(var(--radius-window) + 6px);
   --block-shadow-0: none;
-  --block-shadow-1: var(--elevation-1);
-  --block-shadow-2: var(--elevation-2);
+  --block-shadow-1: var(--elevation-menu);
+  --block-shadow-2: var(--elevation-menu);
   --block-padding-compact: --spacing(2);
   --block-padding-normal: --spacing(4);
   --block-padding-roomy: --spacing(6);
@@ -519,6 +554,10 @@
     background-color: var(--color-muted);
     color: var(--color-foreground);
   }
+  &:active:not(:disabled, [data-disabled], [aria-disabled='true']) {
+    transition-duration: 0s;
+    background-color: var(--color-pressed);
+  }
   &:is(
     [aria-pressed='true'],
     [aria-checked='true'],
@@ -538,7 +577,7 @@
       [data-active]
     ):hover {
     background-color: var(--color-chosen);
-    color: var(--color-foreground);
+    color: var(--color-chosen-foreground);
   }
   &:is(
       [aria-pressed='true'],
@@ -550,7 +589,7 @@
       [data-active]
     )
     .text-muted-foreground {
-    color: var(--color-foreground);
+    color: var(--color-chosen-foreground);
   }
 }
 @utility px-gutter {
@@ -761,9 +800,6 @@
   box-shadow: 0 2px 3px var(--key-cast);
 }
 
-@utility elevation-float {
-  box-shadow: var(--elevation-float);
-}
 @utility elevation-thumb {
   box-shadow: var(--elevation-thumb);
 }
@@ -781,46 +817,25 @@
 @utility elevation-menu {
   box-shadow: var(--elevation-menu);
 }
-@utility elevation-1 {
-  box-shadow: var(--elevation-1);
-}
-@utility glass {
-  background-color: var(--glass);
-  backdrop-filter: blur(24px) saturate(1.8);
+@utility layer {
+  background-color: var(--popover);
   box-shadow:
     0 0 0 1px var(--border),
-    var(--elevation-float);
+    var(--elevation-menu);
 }
-@utility glass-menu {
-  background-color: var(--glass-menu);
-  backdrop-filter: blur(24px) saturate(1.8);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--elevation-float);
-}
-@utility glass-honey {
-  background-color: var(--glass-honey);
-  backdrop-filter: blur(24px) saturate(1.8);
-  box-shadow:
-    inset 0 1px 0 var(--glass-honey-lit),
-    0 0 0 1px rgb(176 122 42 / 0.28),
-    var(--elevation-float);
+@utility docked {
+  background-color: var(--card);
+  border: 1px solid var(--border);
 }
 @utility layer-shadow {
   box-shadow:
     0 0 0 1px var(--border),
-    var(--elevation-2);
+    var(--elevation-menu);
 }
 @utility window-shadow {
   box-shadow:
     0 0 0 1px var(--border),
     var(--elevation-window);
-}
-@utility elevation-2 {
-  box-shadow: var(--elevation-2);
-}
-@utility elevation-3 {
-  box-shadow: var(--elevation-3);
 }
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
@@ -899,8 +914,8 @@
 }
 @utility chord-fit {
   --fit: min(
-    calc(100cqi / ((var(--line, 2) + var(--raised, 0) * 0.6) * 0.9)),
-    calc((100cqi - var(--raised, 0) * 10.8px) / (var(--line, 2) * 0.9))
+    calc(100cqi / ((var(--line, 2) + var(--popover, 0) * 0.6) * 0.9)),
+    calc((100cqi - var(--popover, 0) * 10.8px) / (var(--line, 2) * 0.9))
   );
   font-size: min(21px, max(12px, var(--fit)));
   @variant lg {

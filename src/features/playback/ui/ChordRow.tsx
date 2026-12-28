@@ -277,7 +277,7 @@ export function RowPlay({
   menuLabel,
   menu,
 }: {
-  variant: 'pieces' | 'soft'
+  variant: 'pieces' | 'outline'
   label?: string
   practise?: { label: string; caption: string; render: ReactElement } | undefined
   menuLabel?: string
@@ -321,7 +321,7 @@ export function RowPlay({
     )
   if (label)
     return (
-      <Button variant="soft" onClick={playRow}>
+      <Button variant="outline" onClick={playRow}>
         <PlayLabel playing={playing === 'row'}>
           <Play aria-hidden data-icon="inline-start" className="fill-current" />
           {label}

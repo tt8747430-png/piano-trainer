@@ -43,7 +43,7 @@ export function CourseOverview({
         {progress.total > 0 ? (
           <div className="flex flex-col gap-2">
             {complete ? (
-              <p className="flex items-center gap-2 font-semibold text-learned">
+              <p className="flex items-center gap-2 font-semibold text-success">
                 <Check aria-hidden className="size-5" strokeWidth={3} />
                 {t('course.done')}
               </p>

@@ -19,7 +19,7 @@ export function SelectAct({
     <Button
       variant="ghost"
       className={cn(
-        'h-13 min-w-0 flex-auto flex-col gap-0.5 rounded-pill px-1 text-xs large-text:text-[3vw] font-semibold whitespace-nowrap',
+        'h-13 min-w-0 flex-auto flex-col gap-0.5 rounded-control px-1 text-xs large-text:text-[3vw] font-semibold whitespace-nowrap',
         destructive && 'text-destructive',
       )}
       {...props}
@@ -46,7 +46,7 @@ export function SelectDock({
       label={label}
       data-takes-tab-bar=""
       className={cn(
-        'glass flex h-17 items-center gap-2 rounded-pill px-2',
+        'docked flex h-17 items-center gap-2 rounded-control px-2',
         inSheet ? 'mx-auto w-full max-w-110' : 'w-[min(32.5rem,calc(100vw-2rem))]',
         className,
       )}

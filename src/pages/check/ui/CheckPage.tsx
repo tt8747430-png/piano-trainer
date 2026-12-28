@@ -54,7 +54,7 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
       )}
       {trainer.summary ? null : (
         <p className="mx-auto flex w-full max-w-190 gap-2 text-sm/[normal] font-semibold tabular-nums">
-          <span className="rounded-control bg-paint-grass px-3 py-1 text-on-paint-grass">
+          <span className="rounded-control bg-tint-green px-3 py-1 text-tint-green-text">
             {t('quiz:tally.right', { count: right })}
           </span>
           <span className="rounded-control bg-muted px-3 py-1 text-muted-foreground">

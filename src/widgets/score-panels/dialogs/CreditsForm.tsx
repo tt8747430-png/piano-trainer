@@ -102,7 +102,7 @@ function CreditsLayer() {
     <PhonePage open title={t('credits.title')} onBack={back}>
       {fields}
       <div className="flex justify-end">
-        <Button className="h-11 rounded-pill px-5 font-bold" onClick={save}>
+        <Button className="h-11 rounded-control px-5 font-bold" onClick={save}>
           {t('credits.save')}
         </Button>
       </div>

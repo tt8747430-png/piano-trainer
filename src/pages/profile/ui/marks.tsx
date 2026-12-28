@@ -18,7 +18,7 @@ const SIZE = {
 
 const TILE = {
   row: 'size-11 large-text:hidden rounded-control [&_svg]:size-5',
-  hero: 'size-22 rounded-sheet [&_svg]:size-10',
+  hero: 'size-22 rounded-window [&_svg]:size-10',
 } as const
 
 export function BadgeMark({
@@ -35,7 +35,7 @@ export function BadgeMark({
       aria-hidden
       data-tier={tier ?? undefined}
       className={cn(
-        'grid shrink-0 place-items-center rounded-pill',
+        'grid shrink-0 place-items-center rounded-control',
         SIZE[size],
         tier
           ? cn('text-white', MEDAL[tier])

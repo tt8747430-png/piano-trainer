@@ -61,7 +61,7 @@ export function RateStars({
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
         {average ? (
           <>
-            <Star aria-hidden className="size-4 fill-current text-attention" />
+            <Star aria-hidden className="size-4 fill-current text-warning" />
             <span className="font-semibold text-foreground">{average}</span>
             <span aria-hidden>·</span>
           </>
@@ -82,13 +82,13 @@ export function RateStars({
               key={stars}
               value={stars}
               aria-label={t('explore.stars', { count: stars })}
-              className="grid size-11 cursor-default place-items-center rounded-pill text-muted-foreground hover:bg-muted focus-visible:-outline-offset-3"
+              className="grid size-11 cursor-default place-items-center rounded-control text-muted-foreground hover:bg-muted focus-visible:-outline-offset-3"
             >
               <Star
                 aria-hidden
                 className={cn(
                   'size-6',
-                  mine !== null && stars <= mine && 'fill-current text-attention',
+                  mine !== null && stars <= mine && 'fill-current text-warning',
                 )}
               />
             </Radio.Root>

@@ -26,11 +26,11 @@ export function RunHero({
       <span
         aria-hidden
         className={cn(
-          'grid size-24 place-items-center rounded-pill landscape-phone:size-11 [&_svg]:size-11 landscape-phone:[&_svg]:size-5',
+          'grid size-24 place-items-center rounded-full landscape-phone:size-11 [&_svg]:size-11 landscape-phone:[&_svg]:size-5',
           verdict === 'perfect'
-            ? 'bg-paint-yellow text-on-paint-yellow'
+            ? 'bg-tint-yellow text-tint-yellow-text'
             : verdict === 'good'
-              ? 'bg-paint-grass text-on-paint-grass'
+              ? 'bg-tint-green text-tint-green-text'
               : 'bg-muted text-muted-foreground',
         )}
       >

@@ -20,13 +20,13 @@ export function PlayButton({
   const name = playing ? t('stop') : label
   return (
     <Button
-      variant="soft"
+      variant="outline"
       size="icon"
       aria-label={name}
       title={name}
       onClick={onClick}
       className={cn(
-        'shrink-0 rounded-pill border-transparent bg-muted hover:bg-(--hairline)',
+        'shrink-0 rounded-control border-transparent bg-muted hover:bg-(--hairline)',
         className,
       )}
     >

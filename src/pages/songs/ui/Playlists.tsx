@@ -96,7 +96,7 @@ function OrderedRow({ playlist, holds, className }: PlaylistRowProps) {
       style={style}
       className={cn('relative flex min-w-0', isDragging && 'z-10')}
     >
-      <div className={cn(className, 'bg-card hover:bg-card', isDragging && 'elevation-float')}>
+      <div className={cn(className, 'bg-card hover:bg-card', isDragging && '')}>
         <OwnFace
           playlist={playlist}
           holds={holds}
@@ -209,7 +209,7 @@ export function Playlists({
               <span
                 aria-hidden
                 className={cn(
-                  'grid shrink-0 place-items-center rounded-thumb',
+                  'grid shrink-0 place-items-center rounded-inner',
                   PAINT.sky.fill,
                   PAINT.sky.ink,
                   COVER,

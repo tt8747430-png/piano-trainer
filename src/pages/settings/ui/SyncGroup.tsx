@@ -7,8 +7,8 @@ import { Group, Row, StatusMark } from '@piano/ui'
 import { SyncNowRow } from './SyncNowRow'
 
 const DOT = {
-  idle: 'bg-learned',
-  syncing: 'bg-paint-tile-yellow',
+  idle: 'bg-success',
+  syncing: 'bg-tint-yellow-strong',
   failed: 'bg-destructive',
   offline: 'bg-muted-foreground',
 } as const

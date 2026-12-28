@@ -42,7 +42,7 @@ export function CoverTile({
       aria-hidden
       className={cn(
         'grid shrink-0 place-items-center overflow-hidden large-text:hidden',
-        large ? 'size-11 rounded-control' : 'size-7.5 rounded-tile',
+        large ? 'size-11 rounded-control' : 'size-7.5 rounded-inner',
         PAINT[paint].fill,
         className,
       )}

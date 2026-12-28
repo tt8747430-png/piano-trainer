@@ -99,7 +99,7 @@ export function VersionsPanel({
                   <button
                     type="button"
                     aria-label={t('versions.more', { name: row.name })}
-                    className="me-1 grid size-11 flex-none cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted"
+                    className="me-1 grid size-11 flex-none cursor-pointer place-items-center rounded-control text-muted-foreground hover:bg-muted"
                   />
                 }
                 actions={[

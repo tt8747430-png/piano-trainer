@@ -15,8 +15,8 @@ import { Button } from '@piano/ui/primitives/button'
 import { ShownText } from './ShownText'
 
 const STATE_INK = {
-  translated: 'text-learned',
-  fuzzy: 'text-attention',
+  translated: 'text-success',
+  fuzzy: 'text-warning',
   untranslated: 'text-destructive',
   obsolete: 'text-muted-foreground',
 } as const
@@ -133,7 +133,7 @@ export function TranslationRow({
                 ) : (
                   <ins
                     key={index}
-                    className="rounded-[0.25rem] bg-paint-grass px-0.5 font-semibold text-learned no-underline"
+                    className="rounded-[0.25rem] bg-tint-green px-0.5 font-semibold text-success no-underline"
                   >
                     <ShownText text={part.text} shown={segment.shown} />
                   </ins>
@@ -220,7 +220,7 @@ export function TranslationRow({
             ? open
               ? 'bg-background ring-[1.5px] ring-foreground ring-inset'
               : 'bg-background ring-1 ring-border ring-inset'
-            : 'bg-alert ring-[1.5px] ring-destructive ring-inset',
+            : 'bg-destructive-soft ring-[1.5px] ring-destructive ring-inset',
         )}
       />
       {fits ? null : (

@@ -47,14 +47,14 @@ export function ReadingItem({ label }: { label: string }) {
       </p>
       <div aria-hidden className="flex flex-col gap-4 lg:max-w-75">
         <div className="flex items-center gap-3">
-          <Skeleton className="size-11 rounded-pill" />
+          <Skeleton className="size-11 rounded-control" />
           <span className="flex flex-col gap-2">
-            <Skeleton className="h-3 w-16 rounded-pill" />
-            <Skeleton className="h-4 w-36 rounded-pill" />
+            <Skeleton className="h-3 w-16 rounded-full" />
+            <Skeleton className="h-4 w-36 rounded-full" />
           </span>
         </div>
-        <Skeleton className="h-4 w-44 rounded-pill" />
-        <Skeleton className="h-12 rounded-pill" />
+        <Skeleton className="h-4 w-44 rounded-full" />
+        <Skeleton className="h-12 rounded-control" />
       </div>
       <SongPreviewSkeleton />
     </div>
@@ -83,7 +83,7 @@ export function Facts({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="flex h-8 items-center rounded-pill bg-muted px-3 text-sm font-semibold"
+              className="flex h-8 items-center rounded-control bg-muted px-3 text-sm font-semibold"
             >
               {tag}
             </li>

@@ -28,7 +28,7 @@ function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace)
     if (!element) {
       element = layer.ownerDocument.createElement('span')
       element.className =
-        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-pill px-1.25 text-xs font-bold whitespace-nowrap text-primary-foreground shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--shade)_55%,transparent),var(--elevation-thumb)]'
+        'absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full px-1.25 text-xs font-bold whitespace-nowrap text-primary-foreground shadow-[0_0_0_1.5px_color-mix(in_oklab,var(--shade)_55%,transparent),var(--elevation-thumb)]'
       layer.append(element)
     }
     const [x, y] = place(tag.key, tag.black)
@@ -171,7 +171,7 @@ export function PianoHands({
           role="group"
           aria-label={t('pianoSheet.angle')}
           className={cn(
-            'absolute right-2 flex rounded-pill bg-black/55 p-0.5 ring-1 ring-white/25',
+            'absolute right-2 flex rounded-full bg-black/55 p-0.5 ring-1 ring-white/25',
             tags.length > 0 ? 'bottom-[calc(var(--keys-under,0px)+0.375rem)]' : 'top-1.5',
           )}
         >
@@ -181,7 +181,7 @@ export function PianoHands({
               type="button"
               aria-pressed={each === (input.angle ?? 'seat')}
               onClick={() => onAngle(each)}
-              className="relative h-7 rounded-pill px-3 font-sans text-footnote font-medium text-white/85 after:absolute after:inset-x-0 after:-inset-y-2 hover:text-white aria-pressed:bg-white aria-pressed:text-black"
+              className="relative h-7 rounded-full px-3 font-sans text-footnote font-medium text-white/85 after:absolute after:inset-x-0 after:-inset-y-2 hover:text-white aria-pressed:bg-white aria-pressed:text-black"
             >
               {t(`pianoSheet.angles.${each}`)}
             </button>

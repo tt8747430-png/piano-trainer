@@ -38,7 +38,7 @@ function LetterStrip({ letters }: { letters: readonly string[] }) {
           href={`#${letterId(letter)}`}
           aria-current={reading === letterId(letter) ? 'location' : undefined}
           className={cn(
-            'grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-pill font-display text-lg font-semibold',
+            'grid size-11 shrink-0 lg:size-10 lg:min-h-6 lg:shrink place-items-center rounded-control font-display text-lg font-semibold',
             reading === letterId(letter)
               ? 'bg-foreground text-background'
               : 'text-muted-foreground hover:bg-muted',

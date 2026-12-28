@@ -31,7 +31,12 @@ export function ChordSheet({
         title={t('music:chordSheet.title', { symbol: printedSymbol(chord.symbol) })}
         footer={
           <div className="flex gap-3">
-            <Button size="lg" variant="soft" className="flex-1" onClick={() => onOpenChange(false)}>
+            <Button
+              size="lg"
+              variant="outline"
+              className="flex-1"
+              onClick={() => onOpenChange(false)}
+            >
               {t('common:close')}
             </Button>
             <Button size="lg" className="flex-1" onClick={play}>

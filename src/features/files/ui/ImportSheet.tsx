@@ -76,7 +76,7 @@ export function ImportSheet({
             {into === 'song' ? t('import.open') : t('import.openVersion')}
           </Button>
         ) : state.kind === 'failed' ? (
-          <Button size="lg" variant="soft" className="w-full" onClick={onChoose}>
+          <Button size="lg" variant="outline" className="w-full" onClick={onChoose}>
             <FileUp data-icon="inline-start" aria-hidden />
             {t('import.again')}
           </Button>
@@ -120,7 +120,7 @@ export function ImportSheet({
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-paint-yellow text-foreground">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-yellow text-foreground">
               <Music aria-hidden className="size-6" />
             </span>
             <span className="min-w-0 text-lg font-bold text-balance break-words">
@@ -132,7 +132,7 @@ export function ImportSheet({
               {t('import.whole')}
             </p>
           ) : (
-            <div className="flex flex-col gap-2 rounded-card bg-paint-yellow px-4 py-3 text-subhead/[1.45]">
+            <div className="flex flex-col gap-2 rounded-card bg-tint-yellow px-4 py-3 text-subhead/[1.45]">
               <p className="font-bold">{t('import.leftOut')}</p>
               <ul className="flex flex-col gap-1">
                 {left.map((kind) => (
@@ -178,7 +178,9 @@ function ImportTile({
       onClick={onClick}
       className="flex flex-col items-center gap-2 rounded-control bg-card px-4 py-7 text-foreground ring-[1.5px] ring-border ring-inset transition-colors hover:bg-foreground/[0.03]"
     >
-      <span className="flex size-12 items-center justify-center rounded-pill bg-muted">{icon}</span>
+      <span className="flex size-12 items-center justify-center rounded-control bg-muted">
+        {icon}
+      </span>
       <span className="text-base font-bold">{title}</span>
       <span className="text-sm text-muted-foreground">{kinds}</span>
       {more ? <span className="text-sm text-pretty text-muted-foreground">{more}</span> : null}
@@ -201,7 +203,7 @@ function PrintedChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-paint-sky text-foreground">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-sky text-foreground">
           <Music aria-hidden className="size-6" />
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
@@ -249,7 +251,7 @@ function MidiChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-paint-sky text-foreground">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-tint-sky text-foreground">
           <Music aria-hidden className="size-6" />
         </span>
         <span className="min-w-0 text-lg font-bold text-balance break-words">{name}</span>

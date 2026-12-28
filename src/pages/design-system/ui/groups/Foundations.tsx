@@ -26,7 +26,7 @@ function Swatch({ name, value }: { name: string; value: string }) {
       >
         <span
           aria-hidden
-          className="h-14 w-full rounded-mark border border-foreground/10"
+          className="h-14 w-full rounded-inner border border-foreground/10"
           style={{ background: value }}
         />
         <span className="flex w-full flex-col font-mono text-xs">
@@ -81,7 +81,7 @@ export function Colours() {
                       <span className="flex items-center gap-3">
                         <span
                           aria-hidden
-                          className="size-7 shrink-0 rounded-mark border border-foreground/10"
+                          className="size-7 shrink-0 rounded-inner border border-foreground/10"
                           style={{ background: `var(--${role.name})` }}
                         />
                         {role.name}

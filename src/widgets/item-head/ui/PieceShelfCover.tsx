@@ -33,7 +33,7 @@ export function PieceShelfCover({ entry }: { entry: Entry }) {
     <svg
       aria-hidden
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      className="block w-full rounded-thumb bg-(--print-paper) text-(--print-ink) shadow-[0_0_0_1px_var(--color-border),0_6px_14px_-8px_color-mix(in_oklab,var(--shade)_25%,transparent)]"
+      className="block w-full rounded-inner bg-(--print-paper) text-(--print-ink) shadow-[0_0_0_1px_var(--color-border),0_6px_14px_-8px_color-mix(in_oklab,var(--shade)_25%,transparent)]"
     >
       <text
         x={WIDTH / 2}

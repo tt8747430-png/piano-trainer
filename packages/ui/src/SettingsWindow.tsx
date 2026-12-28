@@ -41,7 +41,7 @@ export function SettingsWindow({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-(--window-height) w-180 max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden rounded-sheet bg-card p-0 text-base text-foreground window-shadow sm:max-w-[calc(100vw-2rem)]"
+        className="flex h-(--window-height) w-180 max-w-[calc(100vw-2rem)] flex-col gap-0 overflow-hidden rounded-window bg-card p-0 text-base text-foreground window-shadow sm:max-w-[calc(100vw-2rem)]"
       >
         <WindowHeader title={title} back={back} closeLabel={t('close')} />
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-8 pt-5 pb-8">

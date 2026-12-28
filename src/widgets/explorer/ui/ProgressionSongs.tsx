@@ -47,7 +47,7 @@ export function ProgressionSongs({
         )}
       </Group>
       {songs.length > shown.length ? (
-        <Button variant="soft" className="self-start" onClick={() => setAll(true)}>
+        <Button variant="outline" className="self-start" onClick={() => setAll(true)}>
           {t('progressions.songs.all', { count: songs.length })}
         </Button>
       ) : null}

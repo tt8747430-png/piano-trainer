@@ -11,8 +11,8 @@ import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
 
 const TYPE_BADGE = {
-  original: 'bg-paint-sky text-on-paint-sky',
-  arrangement: 'bg-paint-lilac text-on-paint-lilac',
+  original: 'bg-tint-sky text-tint-sky-text',
+  arrangement: 'bg-tint-violet text-tint-violet-text',
 } as const
 
 export const EXPLORE_COLUMNS =
@@ -41,7 +41,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         aria-label={t('explore.report', { title: entry.title })}
         title={t('public.report')}
         onClick={() => setReporting(true)}
-        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
+        className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
       >
         <MoreHorizontal aria-hidden className="size-5" />
       </button>
@@ -67,7 +67,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           {link(
             'gap-3.5 rounded-control after:absolute after:inset-0',
             <>
-              <PublicCover entry={entry} tile cell className="w-10 shrink-0 rounded-thumb" />
+              <PublicCover entry={entry} tile cell className="w-10 shrink-0 rounded-inner" />
               <span className="line-clamp-2 text-subhead/[1.3] font-semibold wrap-break-word">
                 {unbroken(entry.title)}
               </span>
@@ -81,7 +81,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           {type ? (
             <span
               className={cn(
-                'inline-flex h-7 items-center rounded-tile px-2.5 text-footnote font-semibold',
+                'inline-flex h-7 items-center rounded-inner px-2.5 text-footnote font-semibold',
                 TYPE_BADGE[type],
               )}
             >

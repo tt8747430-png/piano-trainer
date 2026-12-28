@@ -42,7 +42,7 @@ export function MidiControl() {
       </p>
       {connection.kind === 'unsupported' || isMidiConnected(connection) ? null : (
         <Button
-          variant="soft"
+          variant="outline"
           onClick={() => turn(true)}
           disabled={connection.kind === 'connecting'}
           className="h-auto min-h-11 max-w-full self-start py-2 whitespace-normal"

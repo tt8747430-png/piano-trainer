@@ -45,7 +45,7 @@ const GLYPHS = { voice: Mic, piano: KeysIcon, staff: Music } as const
 
 const BRACKETED = '-my-1 ms-6 py-1 ps-2 shadow-[inset_2px_0_0_var(--color-foreground)]'
 
-const ROUND = 'grid shrink-0 cursor-pointer place-items-center rounded-pill transition-colors'
+const ROUND = 'grid shrink-0 cursor-pointer place-items-center rounded-control transition-colors'
 
 function RowName({
   name,
@@ -340,7 +340,7 @@ export function StaffList({
           type="button"
           onClick={onNew}
           className={cn(
-            'flex h-11 cursor-pointer items-center gap-2 self-start rounded-pill px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
+            'flex h-11 cursor-pointer items-center gap-2 self-start rounded-control px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
             laptop ? 'text-subhead' : 'text-base',
             alone ? null : 'ms-6',
           )}

@@ -36,7 +36,6 @@ export function PatternFilterPage({
       <Choice
         look="chips"
         label={t('practice:library.sortBy')}
-        tone="honey"
         className={GROUP_CHIPS}
         value={view.sort}
         options={PRACTICE_SORTS.map((sort) => ({ value: sort, label: sortName(sort) }))}
@@ -46,7 +45,6 @@ export function PatternFilterPage({
       <Choice<Stage | 'any'>
         look="chips"
         label={t('practice:library.table.level')}
-        tone="honey"
         className={GROUP_CHIPS}
         value={view.stage}
         options={[
@@ -61,7 +59,7 @@ export function PatternFilterPage({
       />
       <div className="flex gap-2 pt-2">
         <Button
-          variant="soft"
+          variant="outline"
           onClick={() => onView({ stage: 'any', sort: 'group' })}
           className="rounded-control border-transparent px-4 text-subhead"
         >

@@ -147,14 +147,14 @@ export function PublicSongPage() {
             action={
               reading.kind === 'failed' && reading.reason === 'offline' ? (
                 <ButtonLink
-                  variant="soft"
+                  variant="outline"
                   render={<Link to="/songs" search={{ view: 'library' }} />}
                 >
                   {t('explore.views.library')}
                 </ButtonLink>
               ) : (
                 <ButtonLink
-                  variant="soft"
+                  variant="outline"
                   render={<Link to="/songs" search={{ view: 'explore' }} />}
                 >
                   {t('common:nav.explore')}
@@ -203,7 +203,7 @@ export function PublicSongPage() {
     <>
       <Byline entry={entry} />
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span aria-hidden className="size-2 shrink-0 rounded-pill bg-learned" />
+        <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
         {owned ? t('explore.yours') : t('explore.notYours')}
       </p>
       <Button size="lg" onClick={owned ? open : add}>

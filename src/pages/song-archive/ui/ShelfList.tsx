@@ -117,7 +117,7 @@ function ShelfRow({
   const lead = cn(
     'flex min-w-0 flex-1 items-center rounded-control text-left text-foreground',
     laptop
-      ? 'gap-4 [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb'
+      ? 'gap-4 [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-inner'
       : 'min-h-12 gap-3 py-2 [&_[data-slot=row-tile]]:size-11 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-detail]:leading-natural **:data-[slot=row-title]:leading-natural',
   )
   const body =

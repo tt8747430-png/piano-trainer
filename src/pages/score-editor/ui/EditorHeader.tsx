@@ -26,8 +26,8 @@ export function EditorActions({ phone = false }: { phone?: boolean }) {
   return (
     <div className="flex items-center gap-2">
       {phone ? null : (
-        <div className="flex items-center rounded-pill glass">
-          <UndoKeys className={cn(ACTION_BUTTON, 'rounded-pill text-foreground')} />
+        <div className="flex items-center rounded-control docked">
+          <UndoKeys className={cn(ACTION_BUTTON, 'rounded-control text-foreground')} />
         </div>
       )}
       <Button
@@ -35,7 +35,7 @@ export function EditorActions({ phone = false }: { phone?: boolean }) {
         aria-label={play}
         title={t('shortcuts.withSpace', { action: play })}
         disabled={recording}
-        className="rounded-pill"
+        className="rounded-control"
         onClick={actions.togglePlay}
       >
         {meta.playing ? (

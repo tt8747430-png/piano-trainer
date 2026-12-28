@@ -188,13 +188,13 @@ export function ChordSheet({
                   aria-label={t('practice:chords.next.add')}
                   title={t('practice:chords.next.add')}
                   onClick={onAdd}
-                  className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-honey-ink focus-visible:rounded-pill"
+                  className="absolute flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-link focus-visible:rounded-control"
                   style={{
                     left: ADD_AT * unit,
                     top: middleOf(empty.staves),
                   }}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-pill border-[1.5px] border-dashed border-honey-ink/55 bg-card">
+                  <span className="flex size-9 items-center justify-center rounded-control border-[1.5px] border-dashed border-link/55 bg-card">
                     <Plus aria-hidden className="size-4.5" />
                   </span>
                 </button>
@@ -216,7 +216,7 @@ export function ChordSheet({
                   aria-label={t('practice:chords.next.change', { chord: name })}
                   title={t('practice:chords.next.change', { chord: name })}
                   onClick={() => onName(i)}
-                  className={`absolute top-0 flex h-11 items-center justify-center rounded-thumb font-display text-lg whitespace-nowrap focus-visible:-outline-offset-3 ${
+                  className={`absolute top-0 flex h-11 items-center justify-center rounded-inner font-display text-lg whitespace-nowrap focus-visible:-outline-offset-3 ${
                     i === at || !several
                       ? 'font-bold text-link'
                       : 'font-semibold text-muted-foreground'
@@ -231,7 +231,7 @@ export function ChordSheet({
                     aria-pressed={i === at}
                     aria-label={t(i === at ? 'sheet.play' : 'sheet.pick', { chord: name })}
                     onClick={() => onPick(i)}
-                    className="absolute inset-x-0 top-11 bottom-0 rounded-thumb focus-visible:-outline-offset-4"
+                    className="absolute inset-x-0 top-11 bottom-0 rounded-inner focus-visible:-outline-offset-4"
                   />
                 ) : null}
               </div>

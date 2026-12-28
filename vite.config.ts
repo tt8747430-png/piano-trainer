@@ -115,7 +115,7 @@ function staleCodeReload(): Plugin {
   }
 }
 
-const FIRST_PAINT_FONTS = [/instrument-sans-latin-wght-normal-[\w-]+\.woff2$/]
+const FIRST_PAINT_FONTS = [/geist-latin-wght-normal-[\w-]+\.woff2$/]
 
 function preloadFonts(): Plugin {
   return {

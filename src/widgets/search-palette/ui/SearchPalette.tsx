@@ -45,7 +45,7 @@ const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 const LESSON_TILE = (
   <span
     aria-hidden
-    className="grid size-11 shrink-0 place-items-center rounded-pill bg-card text-foreground ring-1 ring-border ring-inset"
+    className="grid size-11 shrink-0 place-items-center rounded-control bg-card text-foreground ring-1 ring-border ring-inset"
   >
     <Book className="size-5" />
   </span>
@@ -286,7 +286,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       <DialogContent
         showCloseButton={false}
         initialFocus={fieldRef}
-        className="top-24 flex h-[min(30.5rem,calc(100dvh-8rem))] -translate-y-0 flex-col overflow-hidden rounded-sheet bg-background p-4 shadow-[0_0_0_1px_var(--color-border),var(--elevation-2)] ring-0 sm:max-w-160"
+        className="top-24 flex h-[min(30.5rem,calc(100dvh-8rem))] -translate-y-0 flex-col overflow-hidden rounded-window bg-background p-4 shadow-[0_0_0_1px_var(--color-border),var(--elevation-menu)] ring-0 sm:max-w-160"
       >
         <DialogTitle className="sr-only">{t('title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('hint')}</DialogDescription>
@@ -305,7 +305,7 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="h-11 rounded-pill bg-muted px-4 text-subhead transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
+      className="h-11 rounded-control bg-muted px-4 text-subhead transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
     >
       {children}
     </button>
@@ -351,7 +351,7 @@ function PaletteSection({
                 ) : null}
               </span>
               {option.archived ? (
-                <span className="flex h-6 shrink-0 items-center rounded-pill bg-muted px-2 text-xs font-semibold text-muted-foreground">
+                <span className="flex h-6 shrink-0 items-center rounded-control bg-muted px-2 text-xs font-semibold text-muted-foreground">
                   {t('archived')}
                 </span>
               ) : null}

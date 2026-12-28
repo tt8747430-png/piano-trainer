@@ -38,7 +38,7 @@ export function ReportsTab() {
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>
                     {report.hidden ? (
-                      <span className="flex h-5.5 items-center rounded-pill bg-muted px-2 text-xs font-bold">
+                      <span className="flex h-5.5 items-center rounded-full bg-muted px-2 text-xs font-bold">
                         {t('reports.hidden')}
                       </span>
                     ) : null}

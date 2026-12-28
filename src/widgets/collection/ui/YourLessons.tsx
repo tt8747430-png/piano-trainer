@@ -17,7 +17,7 @@ function ItemTile({ learned }: { learned: boolean }) {
     <span aria-hidden className="grid size-11 shrink-0 place-items-center">
       <span
         className={cn(
-          'grid size-10 place-items-center rounded-pill [&_svg]:size-5',
+          'grid size-10 place-items-center rounded-control [&_svg]:size-5',
           learned
             ? cn(PAINT.grass.fill, PAINT.grass.ink)
             : 'bg-card text-foreground ring-1 ring-border ring-inset',

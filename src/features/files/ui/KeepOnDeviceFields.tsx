@@ -30,7 +30,7 @@ export function KeepOnDeviceFields({
             <Spinner />
             {t('storage.reading')}
           </p>
-          <span aria-hidden className="h-1.5 rounded-pill bg-muted" />
+          <span aria-hidden className="h-1.5 rounded-full bg-muted" />
           <p aria-hidden className="text-footnote">
             &nbsp;
           </p>
@@ -60,17 +60,17 @@ export function KeepOnDeviceFields({
           <p className="font-semibold tabular-nums">
             {t('storage.used', { size: megabytes(used, locale) })}
           </p>
-          <span aria-hidden className="flex h-1.5 overflow-hidden rounded-pill bg-muted">
-            <span className="h-full bg-paint-tile-sky" style={{ width: share(appAndSongs) }} />
-            <span className="h-full bg-learned" style={{ width: share(pianoPart) }} />
+          <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
+            <span className="h-full bg-tint-sky-strong" style={{ width: share(appAndSongs) }} />
+            <span className="h-full bg-success" style={{ width: share(pianoPart) }} />
           </span>
           <p className="flex flex-wrap gap-x-4 gap-y-1 text-footnote text-muted-foreground tabular-nums">
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 shrink-0 rounded-pill bg-paint-tile-sky" />
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-tint-sky-strong" />
               {t('storage.appAndSongs', { size: megabytes(appAndSongs, locale) })}
             </span>
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="size-2 shrink-0 rounded-pill bg-learned" />
+              <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
               {t('storage.piano', { size: megabytes(pianoPart, locale) })}
             </span>
           </p>

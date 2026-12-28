@@ -17,7 +17,7 @@ export function Notice({
   return (
     <div
       role="alert"
-      className="pointer-events-auto flex flex-col gap-2 rounded-menu bg-alert px-4 pt-4 pb-3 text-alert-foreground shadow-(--elevation-3)"
+      className="pointer-events-auto flex flex-col gap-2 rounded-menu bg-destructive-soft px-4 pt-4 pb-3 text-destructive-text shadow-(--elevation-menu)"
     >
       <p className="font-bold text-pretty">{line}</p>
       {detail === undefined ? null : <p className="text-sm/[1.4] text-pretty">{detail}</p>}
@@ -25,7 +25,7 @@ export function Notice({
         <Button
           variant="ghost"
           aria-label={t('notice.close')}
-          className="px-3 font-normal text-alert-foreground hover:bg-alert-foreground/10 hover:text-alert-foreground"
+          className="px-3 font-normal text-destructive-text hover:bg-destructive-text/10 hover:text-destructive-text"
           onClick={onClose}
         >
           {t('close')}

@@ -51,7 +51,7 @@ function AccountStage() {
   return (
     <section
       aria-label={t('stage.label')}
-      className="flex min-w-0 flex-col justify-between overflow-hidden bg-band text-on-band"
+      className="flex min-w-0 flex-col justify-between overflow-hidden bg-inverse text-inverse-foreground"
     >
       <div className="flex flex-1 flex-col justify-center gap-5 px-14">
         <AppIcon />
@@ -60,7 +60,7 @@ function AccountStage() {
         </p>
       </div>
       <div className="flex flex-col gap-3">
-        <p className="px-14 text-subhead text-on-band-soft">{t('stage.play')}</p>
+        <p className="px-14 text-subhead text-inverse-muted">{t('stage.play')}</p>
         <LiveKeyboard
           range={PLAYED}
           onKeyPress={() => undefined}

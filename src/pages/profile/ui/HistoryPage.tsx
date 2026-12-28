@@ -75,7 +75,7 @@ function MonthChart() {
                 title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
                   'relative min-w-0 flex-1 rounded-t-[2px]',
-                  day === today ? 'bg-played' : 'bg-practised-day',
+                  day === today ? 'bg-practice' : 'bg-practice-soft',
                 )}
                 style={{ height: `${(played / MINUTE / top) * 100}%` }}
               />

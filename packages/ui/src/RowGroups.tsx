@@ -121,7 +121,7 @@ function SortableRow({
       <span
         aria-hidden
         className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-pill font-semibold tabular-nums',
+          'grid size-10 shrink-0 place-items-center rounded-full font-semibold tabular-nums',
           row.paint ?? 'bg-muted text-muted-foreground',
           Icon && 'rounded-control',
         )}

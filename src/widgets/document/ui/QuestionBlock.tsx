@@ -86,7 +86,7 @@ export function QuestionBlock({
             size="icon"
             aria-pressed={hearing}
             aria-label={t('question.microphone.label')}
-            className="rounded-pill text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
+            className="rounded-control text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground"
             onClick={() => microphone.turn(!hearing)}
           >
             <Mic aria-hidden />
@@ -104,7 +104,7 @@ export function QuestionBlock({
         <p
           role="status"
           data-stage={state.stage}
-          className="flex-1 text-sm font-semibold text-muted-foreground large-text:basis-full data-[stage=right]:text-learned data-[stage=wrong]:text-destructive"
+          className="flex-1 text-sm font-semibold text-muted-foreground large-text:basis-full data-[stage=right]:text-success data-[stage=wrong]:text-destructive"
         >
           {line}
         </p>
@@ -124,7 +124,7 @@ export function QuestionBlock({
         {state.stage === 'right' || state.stage === 'answer' ? null : (
           <Button
             ref={show}
-            variant="soft"
+            variant="outline"
             className="border-transparent bg-muted px-4 text-subhead hover:bg-(--hairline)"
             onClick={() => {
               flushSync(() => dispatch({ type: 'reveal' }))

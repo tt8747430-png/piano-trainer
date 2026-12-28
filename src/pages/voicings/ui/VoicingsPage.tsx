@@ -214,7 +214,7 @@ export function VoicingsPage() {
             action={
               <>
                 <Button
-                  className="h-12.5 rounded-pill border-0 px-5 font-bold"
+                  className="h-12.5 rounded-control border-0 px-5 font-bold"
                   onClick={() => show({ sheet: 'new' })}
                 >
                   {t('voicings.empty.create')}

@@ -37,16 +37,16 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
             <li key={entry.id} className="w-33 flex-none snap-start">
               <PieceLink
                 entry={entry}
-                className="flex flex-col gap-2 rounded-thumb text-foreground focus-visible:outline-offset-2"
+                className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
               >
                 <PieceShelfCover entry={entry} />
                 <span className="line-clamp-2 text-subhead leading-tight font-semibold">
                   {unbroken(entryTitles(entry, locale).primary)}
                 </span>
                 {partway ? (
-                  <span aria-hidden className="block h-0.75 rounded-pill bg-muted">
+                  <span aria-hidden className="block h-0.75 rounded-control bg-muted">
                     <span
-                      className="block h-full rounded-pill bg-played"
+                      className="block h-full rounded-control bg-practice"
                       style={{ width: `${Math.round((play.at / play.bars) * 100)}%` }}
                     />
                   </span>

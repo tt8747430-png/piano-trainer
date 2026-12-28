@@ -330,7 +330,7 @@ function PlaceRow({
             name: nameOf(toggle.playlist),
           })}
           onClick={toggle.onToggle}
-          className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
+          className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
         >
           <ChevronDown
             aria-hidden

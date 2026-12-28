@@ -221,7 +221,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
                 ))}
               </ul>
               {!allUses && pieces.length > FOLDED ? (
-                <Button variant="soft" className="self-start" onClick={() => setAllUses(true)}>
+                <Button variant="outline" className="self-start" onClick={() => setAllUses(true)}>
                   {t('library.showAll', { count: pieces.length })}
                 </Button>
               ) : null}

@@ -32,7 +32,7 @@ export function FloatingBar({
       vertical={orientation === 'column'}
       className={cn(
         'flex items-center gap-2',
-        docked ? 'w-full justify-between' : 'glass rounded-pill',
+        docked ? 'w-full justify-between' : 'docked rounded-control',
         ORIENTATION[orientation],
         className,
       )}

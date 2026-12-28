@@ -128,8 +128,8 @@ const PRESS =
   'transition-[scale,box-shadow,background-color,filter] duration-quick ease-out active:scale-96'
 const IN_BAR =
   'in-bar:h-11 in-bar:w-auto in-bar:gap-2 in-bar:px-4 in-bar:text-base in-bar:shadow-none in-bar:active:scale-100 in-bar:[&_svg:not([class*=size-])]:size-5'
-const FAB = `size-14 rounded-pill elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS} ${IN_BAR}`
-const FAB_EXTENDED = `${IN_BAR} h-14 gap-2 rounded-pill px-5 pl-4 large-text:text-[5.5vw] elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
+const FAB = `size-14 rounded-control [&_svg:not([class*=size-])]:size-6 ${PRESS} ${IN_BAR}`
+const FAB_EXTENDED = `${IN_BAR} h-14 gap-2 rounded-control px-5 pl-4 large-text:text-[5.5vw] [&_svg:not([class*=size-])]:size-6 ${PRESS}`
 
 export function Fab({
   label,

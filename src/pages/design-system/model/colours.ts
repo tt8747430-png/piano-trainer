@@ -5,40 +5,13 @@ interface Shade {
   readonly value: string
 }
 
-const JOINED: Readonly<Record<string, string>> = {
-  white: 'paper',
-  line: 'paper',
-  bed: 'paper',
-  control: 'ink',
-  umber: 'ink',
-  black: 'ink',
-  night: 'dusk',
-  teal: 'sky',
-  ochre: 'honey',
-  ember: 'copper',
-  rust: 'copper',
-  crimson: 'brick',
-}
-
-function lightness(value: string): number {
-  const [red = 0, green = 0, blue = 0] = [1, 3, 5].map((at) =>
-    Number.parseInt(value.slice(at, at + 2), 16),
-  )
-  return 0.299 * red + 0.587 * green + 0.114 * blue
-}
-
-const familyOf = (name: string) => {
-  const family = name.split('-')[1] ?? name
-  return JOINED[family] ?? family
-}
-
 const SHADES = Object.entries(tokens.palette).map(([name, value]): Shade => ({ name, value }))
+
+const familyOf = (name: string) => name.split('-')[1] ?? name
 
 export const SCALES = [...new Set(SHADES.map(({ name }) => familyOf(name)))].map((family) => ({
   family,
-  shades: SHADES.filter(({ name }) => familyOf(name) === family).toSorted(
-    (a, b) => lightness(b.value) - lightness(a.value),
-  ),
+  shades: SHADES.filter(({ name }) => familyOf(name) === family),
 }))
 
 const NOT_COLOURS = /^(radius|elevation|window|shade-|mark-wash)/

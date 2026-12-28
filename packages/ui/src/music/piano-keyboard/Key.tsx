@@ -12,8 +12,8 @@ const LABEL_INK = 'text-on-role'
 const REST: Readonly<Record<KeyFill, string>> = {
   white: 'bg-key-white text-on-key-white',
   black: 'bg-key-black text-on-key-black',
-  lit: cn('bg-(--key-down)', LABEL_INK),
-  selected: cn('bg-(--key-down)', LABEL_INK),
+  lit: cn('bg-(--key-played)', LABEL_INK),
+  selected: cn('bg-(--key-played)', LABEL_INK),
   wrong: 'bg-destructive text-destructive-foreground',
   root: cn(ROLE_BG.root, LABEL_INK),
   '3rd': cn(ROLE_BG['3rd'], LABEL_INK),
@@ -25,14 +25,14 @@ const REST: Readonly<Record<KeyFill, string>> = {
   rh: cn('bg-hand-rh-wash', LABEL_INK),
   lh: cn('bg-hand-lh-wash outline-1 -outline-offset-1 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff-wash', LABEL_INK),
-  tonic: 'bg-key-tonic text-on-key-tonic',
-  scale: 'bg-key-scale text-on-key-scale',
+  tonic: 'bg-key-tonic text-on-role',
+  scale: 'bg-key-scale text-on-role',
 }
 
 const DOWN: Readonly<Record<KeyFill, string>> = {
   ...REST,
-  white: 'bg-key-down text-on-key-down',
-  black: 'bg-key-down text-on-key-down',
+  white: 'bg-key-played text-on-role',
+  black: 'bg-key-played text-on-role',
   rh: cn('bg-hand-rh', LABEL_INK),
   lh: cn('bg-hand-lh/50 outline-2 -outline-offset-2 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff', LABEL_INK),
@@ -110,7 +110,7 @@ function KeyButton({
       onFocus={() => onFocusKey(geometry.midi)}
       className={cn(
         'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition duration-quick ease-out outline-none hover:brightness-95',
-        black ? 'z-10 rounded-b-key-black' : 'rounded-b-key-white border-r border-key-bed',
+        black ? 'z-10 rounded-b-key' : 'rounded-b-key border-r border-key-bed',
         FACE[black ? 'black' : 'white'][look.down ? 'down' : 'rest'],
         (look.down ? DOWN : REST)[look.fill],
         look.down ? 'translate-y-0.5' : null,
@@ -134,7 +134,7 @@ function KeyButton({
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-1 bottom-2 hidden rounded-key-black border-2 border-key-focus-halo ring-2 ring-key-focus group-focus-visible:block',
+          'absolute inset-x-1 bottom-2 hidden rounded-key border-2 border-key-focus-halo ring-2 ring-key-focus group-focus-visible:block',
           black ? 'top-1' : null,
         )}
         style={black ? undefined : { top: `calc(${BLACK_HEIGHT}% + 0.25rem)` }}
@@ -145,7 +145,7 @@ function KeyButton({
         </span>
       ) : null}
       {look.letter ? (
-        <Glyph text={look.letter} className="relative key-cap rounded-key-black font-semibold" />
+        <Glyph text={look.letter} className="relative key-cap rounded-key font-semibold" />
       ) : null}
       {look.label ? (
         <span

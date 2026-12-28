@@ -92,7 +92,7 @@ function MoveSheet({
                   </span>
                 ) : null}
                 {place.id === current ? (
-                  <Check aria-hidden className="size-5 shrink-0 text-selected" />
+                  <Check aria-hidden className="size-5 shrink-0 text-chosen-solid" />
                 ) : null}
               </button>
             </li>

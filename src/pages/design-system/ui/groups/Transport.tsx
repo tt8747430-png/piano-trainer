@@ -41,7 +41,7 @@ export function Transport() {
       <Specimen name="BandTransport">
         <Live start={STOPPED} wide>
           {(now, set) => (
-            <div className="flex justify-center bg-band p-3">
+            <div className="flex justify-center bg-inverse p-3">
               <BandTransport
                 playing={now.playing}
                 playLabel={t('words.practise')}
@@ -61,7 +61,7 @@ export function Transport() {
       </Specimen>
       <Specimen name="HistoryPill">
         <Show wide>
-          <div className="flex justify-end bg-band p-3">
+          <div className="flex justify-end bg-inverse p-3">
             <HistoryPill when="14:32" onOpen={nothing} />
           </div>
         </Show>

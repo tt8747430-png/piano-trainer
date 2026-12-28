@@ -3,7 +3,7 @@ import { cn } from '../lib/cn'
 export type AnswerVerdict = 'right' | 'wrong' | 'shown'
 
 const TONE: Readonly<Record<AnswerVerdict, string>> = {
-  right: 'text-learned',
+  right: 'text-success',
   wrong: 'text-destructive',
   shown: 'text-muted-foreground',
 }

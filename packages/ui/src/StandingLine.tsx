@@ -15,11 +15,11 @@ export function StandingLine({ standing }: { standing: PublishStanding }) {
       <span
         aria-hidden
         className={cn(
-          'size-2.5 shrink-0 rounded-pill',
+          'size-2.5 shrink-0 rounded-full',
           standing === 'published'
             ? 'bg-link'
             : standing === 'changed'
-              ? 'bg-paint-sand'
+              ? 'bg-tint-orange'
               : 'bg-muted-foreground',
         )}
       />

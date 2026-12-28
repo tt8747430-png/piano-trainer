@@ -322,7 +322,7 @@ function Channel({
             aria-label={t('audio.more', { part: track.label })}
             title={t('audio.more', { part: track.label })}
             onClick={() => setOpen(!open)}
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground hover:bg-muted"
           >
             <ChevronDown aria-hidden className={cn('size-5', open && 'rotate-180')} />
           </button>

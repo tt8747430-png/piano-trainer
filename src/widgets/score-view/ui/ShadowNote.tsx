@@ -19,7 +19,7 @@ export function ShadowNote({ at: { ledgers, width, ...box } }: { at: Shadow }) {
           style={{ top, left: ((1 - LEDGER) * width) / 2, width: LEDGER * width }}
         />
       ))}
-      <span className="absolute inset-0 -rotate-20 rounded-pill bg-current" />
+      <span className="absolute inset-0 -rotate-20 rounded-control bg-current" />
     </span>
   )
 }

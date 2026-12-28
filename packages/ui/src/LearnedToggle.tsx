@@ -24,7 +24,7 @@ export function LearnedToggle({
         onPressedChange={onToggle}
         title={t('learned.done')}
         className={cn(
-          'glass max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:shadow-none max-lg:in-screen-bar:backdrop-filter-none h-11 min-w-11 gap-2 rounded-pill border-0 px-4 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-pressed:bg-paint-grass! aria-pressed:text-on-paint-grass!',
+          'docked max-lg:in-screen-bar:bg-transparent max-lg:in-screen-bar:shadow-none max-lg:in-screen-bar:backdrop-filter-none h-11 min-w-11 gap-2 rounded-control border-0 px-4 text-subhead large-text:text-[4.5vw] font-semibold text-foreground hover:brightness-97 aria-pressed:bg-tint-green! aria-pressed:text-tint-green-text!',
           !worded && 'max-sm:px-0',
         )}
       >
@@ -44,7 +44,7 @@ export function LearnedToggle({
     >
       <span
         aria-hidden
-        className="grid size-5 place-items-center rounded-pill border border-current group-aria-pressed/toggle:border-transparent group-aria-pressed/toggle:bg-learned group-aria-pressed/toggle:text-learned-foreground"
+        className="grid size-5 place-items-center rounded-full border border-current group-aria-pressed/toggle:border-transparent group-aria-pressed/toggle:bg-success group-aria-pressed/toggle:text-success-foreground"
       >
         <Check className="size-3.5" strokeWidth={3} />
       </span>

@@ -8,7 +8,7 @@ import { Button } from '@piano/ui/primitives/button'
 
 const GROUP = 4
 
-const SLIP_PAINT = ['bg-slip-0', 'bg-slip-1', 'bg-slip-2', 'bg-slip-3'] as const
+const SLIP_PAINT = ['bg-mistakes-0', 'bg-mistakes-1', 'bg-mistakes-2', 'bg-mistakes-3'] as const
 
 interface PassDone {
   readonly score: number
@@ -128,7 +128,7 @@ export function PlayedThrough({
                   className={cn(
                     'flex min-h-18 min-w-0 flex-col items-stretch gap-1 rounded-control p-2 text-left transition-colors duration-quick hover:duration-0 ease-out',
                     ringed
-                      ? 'bg-chosen-honey ring-2 ring-honey-ring'
+                      ? 'bg-chosen ring-2 ring-chosen-edge'
                       : 'bg-card ring-1 ring-hairline hover:bg-muted',
                   )}
                 >
@@ -138,7 +138,7 @@ export function PlayedThrough({
                       <span
                         key={k}
                         className={cn(
-                          'h-3 rounded-mark',
+                          'h-3 rounded-inner',
                           SLIP_PAINT[Math.min(count, SLIP_PAINT.length - 1)],
                         )}
                       />
@@ -168,10 +168,10 @@ export function PlayedThrough({
               </Button>
             ) : null}
             <div className="grid grid-cols-2 gap-2">
-              <Button size="lg" variant={weak ? 'soft' : 'default'} onClick={close(onAgain)}>
+              <Button size="lg" variant={weak ? 'outline' : 'default'} onClick={close(onAgain)}>
                 {t('done.again')}
               </Button>
-              <Button size="lg" variant="soft" onClick={close(onTryPlay)}>
+              <Button size="lg" variant="outline" onClick={close(onTryPlay)}>
                 {t('done.tryPlay')}
               </Button>
             </div>

@@ -31,7 +31,7 @@ export function FormDialog({
         showCloseButton={false}
         {...(finalFocus !== undefined && { finalFocus })}
         style={{ width }}
-        className="flex max-h-[86dvh] max-w-[calc(100%-3rem)] flex-col gap-3 overflow-y-auto rounded-sheet bg-background p-5 text-base sm:max-w-[calc(100%-3rem)]"
+        className="flex max-h-[86dvh] max-w-[calc(100%-3rem)] flex-col gap-3 overflow-y-auto rounded-window bg-background p-5 text-base sm:max-w-[calc(100%-3rem)]"
       >
         <DialogTitle className="font-sans text-lg/5 font-semibold">{title}</DialogTitle>
         <form
@@ -47,13 +47,16 @@ export function FormDialog({
               render={
                 <Button
                   variant="ghost"
-                  className="h-11 rounded-pill px-4.5 text-subhead font-semibold"
+                  className="h-11 rounded-control px-4.5 text-subhead font-semibold"
                 />
               }
             >
               {t('confirm.cancel')}
             </DialogClose>
-            <Button type="submit" className="h-11 rounded-pill px-4.5 text-subhead font-semibold">
+            <Button
+              type="submit"
+              className="h-11 rounded-control px-4.5 text-subhead font-semibold"
+            >
               {saveLabel}
             </Button>
           </div>

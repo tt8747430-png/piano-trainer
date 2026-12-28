@@ -29,7 +29,7 @@ export function ChordFace({
   names: ProgressionNames
 }) {
   return (
-    <span className="grid min-h-[60px] min-w-16 place-items-start rounded-tile bg-card px-2 pt-1 text-[21px] font-medium whitespace-nowrap text-foreground elevation-3">
+    <span className="grid min-h-[60px] min-w-16 place-items-start rounded-inner bg-card px-2 pt-1 text-[21px] font-medium whitespace-nowrap text-foreground elevation-menu">
       <LeadSymbol text={boxName(chord, musicKey, names)} />
     </span>
   )
@@ -194,13 +194,13 @@ export const ChordTile = memo(function ChordTile({
         title={t('chordPlayer.boxHint')}
         onClick={onTap}
         onKeyDown={onKeyDown}
-        style={{ '--line': letters.line, '--raised': letters.raised }}
+        style={{ '--line': letters.line, '--popover': letters.raised }}
         className={cn(
-          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-tile pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
+          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
           'hover:brightness-95',
-          lit || selected ? 'shadow-[0_0_0_2px_var(--color-honey-ring)]' : 'line-out',
+          lit || selected ? 'shadow-[0_0_0_2px_var(--color-chosen-edge)]' : 'line-out',
         )}
       >
         <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium text-foreground">
@@ -233,7 +233,7 @@ export const ChordTile = memo(function ChordTile({
             joinEnd ? '-right-0.5 pr-0.5' : '-right-1 pr-1',
           )}
         >
-          <span className="h-[55%] w-1 rounded-pill bg-foreground" />
+          <span className="h-[55%] w-1 rounded-full bg-foreground" />
         </span>
       ) : null}
       {wrong ? (

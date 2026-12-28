@@ -58,7 +58,7 @@ function Slot({
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur()
           }}
-          className="field-sizing-content h-9 min-w-12 rounded-control bg-paint-yellow px-2 font-mono text-sm font-bold text-foreground ring-[1.5px] ring-honey-ring ring-inset outline-offset-2"
+          className="field-sizing-content h-9 min-w-12 rounded-control bg-tint-yellow px-2 font-mono text-sm font-bold text-foreground ring-[1.5px] ring-chosen-edge ring-inset outline-offset-2"
         />
       </label>
     ) : symbol ? (
@@ -169,7 +169,7 @@ export function PasteSheet({
       <Label text={t('import.paste.preview')} {...(facts ? { value: facts } : {})} />
       {checks > 0 ? (
         <p role="status" className="mx-1 flex items-center gap-2 text-subhead font-semibold">
-          <span aria-hidden className="size-2 shrink-0 rounded-pill bg-honey-ring" />
+          <span aria-hidden className="size-2 shrink-0 rounded-full bg-chosen-edge" />
           {t('import.paste.check', { count: checks })}
         </p>
       ) : null}

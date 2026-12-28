@@ -78,7 +78,7 @@ export function Listbox({
             >
               <span className="flex min-w-0 flex-1 items-center gap-3">{option.content}</span>
               {option.selected ? (
-                <Check aria-hidden className="size-5 shrink-0 text-selected" />
+                <Check aria-hidden className="size-5 shrink-0 text-chosen-solid" />
               ) : null}
             </div>
           ))}

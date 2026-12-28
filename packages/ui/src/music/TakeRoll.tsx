@@ -81,7 +81,7 @@ function SplitHandle({
       style={{ top: `${top * 100}%` }}
     >
       <span className="h-0.5 w-full bg-destructive group-focus-visible:h-1" />
-      <span className="absolute left-2 flex h-6 items-center rounded-pill bg-destructive px-2 text-footnote font-semibold whitespace-nowrap text-destructive-foreground">
+      <span className="absolute left-2 flex h-6 items-center rounded-control bg-destructive px-2 text-footnote font-semibold whitespace-nowrap text-destructive-foreground">
         {t('review.splitAt', { key: name })}
       </span>
     </div>
@@ -129,7 +129,7 @@ export function TakeRoll({
   const msOf = (ticks: number) => (ticks / TICKS_PER_BEAT) * (60_000 / take.tempo)
   const x = (ms: number) => (ms / roll.length) * width
   const laneY = (key: number) => (highest - key) * LANE
-  const paint = (hand: Hand) => (hand === 'rh' ? 'fill-roll-upper' : 'fill-roll-lower')
+  const paint = (hand: Hand) => (hand === 'rh' ? 'fill-hand-rh' : 'fill-hand-lh')
   const playedHand = (key: Midi, at: number): Hand =>
     quantised
       ?.filter((note) => note.midi === key)
@@ -228,7 +228,7 @@ export function TakeRoll({
                     aria-label={t('roll.playFrom', { n: said(number) })}
                     data-kept={kept && isKept(bar) ? '' : undefined}
                     onClick={() => onPlayFrom(bar)}
-                    className="flex h-11 w-full items-center justify-center py-1.5 text-xs text-muted-foreground tabular-nums focus-visible:-outline-offset-3 data-kept:[&>span]:bg-paint-yellow"
+                    className="flex h-11 w-full items-center justify-center py-1.5 text-xs text-muted-foreground tabular-nums focus-visible:-outline-offset-3 data-kept:[&>span]:bg-tint-yellow"
                   >
                     <span className="flex size-full items-center justify-center rounded-control transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted">
                       {said(number)}

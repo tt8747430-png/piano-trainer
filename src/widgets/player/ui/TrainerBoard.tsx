@@ -33,7 +33,7 @@ import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
 const FOOT =
-  'h-12.5 min-w-0 rounded-pill px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
+  'h-12.5 min-w-0 rounded-control px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
 const QUIET = 'font-semibold text-foreground hover:bg-foreground/6 lg:-ms-4'
 const MAIN =
   'flex-1 font-bold disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100 lg:ms-auto lg:max-w-60'
@@ -313,7 +313,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                   verdictAtop &&
                     'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:me-14 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
                   result?.correct
-                    ? 'text-learned'
+                    ? 'text-success'
                     : result?.kind === 'shown'
                       ? 'text-foreground'
                       : 'text-destructive',

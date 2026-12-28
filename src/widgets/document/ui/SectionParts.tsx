@@ -23,7 +23,7 @@ export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle 
         aria-hidden
         className={cn(
           'text-xs font-bold tracking-caps uppercase',
-          style ? 'opacity-80' : 'text-honey-ink',
+          style ? 'opacity-80' : 'text-link',
         )}
       >
         {t('takeaway')}
@@ -39,7 +39,7 @@ export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle 
       className={
         style
           ? undefined
-          : 'max-w-[65ch] self-start rounded-control bg-honey-wash px-4 py-3 text-foreground'
+          : 'max-w-[65ch] self-start rounded-control bg-info-soft px-4 py-3 text-foreground'
       }
     >
       {style ? <StyledBlock style={style}>{words}</StyledBlock> : words}

@@ -51,7 +51,7 @@ export function LaterMovements({
     const name = movementName(casts, id, (n) => t('movement.untitled', { n }))
     return (
       <div key={id} className="flex flex-col items-center gap-8">
-        <Button variant="soft" size="lg" className="max-w-full" onClick={() => onOpen(id)}>
+        <Button variant="outline" size="lg" className="max-w-full" onClick={() => onOpen(id)}>
           <span className="truncate">{t('movement.open', { name })}</span>
           <ArrowRight data-icon="inline-end" aria-hidden />
         </Button>

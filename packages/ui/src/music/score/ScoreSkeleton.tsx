@@ -36,7 +36,7 @@ export function ScoreSkeleton({
         <StaffPlace key={at} height={each} scale={scale} count={staves} />
       ))}
       {bars ? (
-        <span className="absolute top-0 left-0 rounded-pill bg-card/90 px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+        <span className="absolute top-0 left-0 rounded-full bg-card/90 px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
           {t('sheet.barOf', { at: bars.at, of: bars.of })}
         </span>
       ) : null}

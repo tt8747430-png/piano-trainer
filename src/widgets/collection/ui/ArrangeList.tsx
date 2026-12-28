@@ -202,11 +202,11 @@ export function ArrangeList({
           {...(heldPlace ? { modifiers: [underPointer] } : {})}
         >
           {heldRow && held?.kind === 'row' ? (
-            <div className="elevation-3 rounded-card">
+            <div className="elevation-menu rounded-card">
               <EditRowFace item={heldRow} />
             </div>
           ) : heldPlace ? (
-            <div className="flex min-h-12 items-center card px-4 font-semibold elevation-3">
+            <div className="flex min-h-12 items-center card px-4 font-semibold elevation-menu">
               {heldPlace.name}
             </div>
           ) : null}

@@ -28,7 +28,7 @@ export function RouteError({ error, reload = openNewest }: RouteErrorProps) {
       title={online ? t('errors.title') : t('errors.offlineTitle')}
       line={online ? t('errors.failed') : t('errors.offline')}
     >
-      <Button variant="soft" onClick={back}>
+      <Button variant="outline" onClick={back}>
         {t('back')}
       </Button>
       <Button onClick={reload}>{online ? t('errors.reload') : t('errors.retry')}</Button>

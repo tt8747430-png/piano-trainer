@@ -90,7 +90,7 @@ export function Lessons() {
         <Live start={false}>
           {(open: boolean, set) => (
             <>
-              <Button variant="soft" onClick={() => set(true)}>
+              <Button variant="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
               <KeepProgressionSheet open={open} start={START} onKept={nothing} onOpenChange={set} />

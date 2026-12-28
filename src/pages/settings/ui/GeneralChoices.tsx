@@ -6,15 +6,15 @@ const SCREEN_RING =
   'ring-1 ring-border transition-shadow duration-quick ease-out group-data-checked/screen:ring-[2.5px] group-data-checked/screen:ring-foreground'
 
 const SCREEN = {
-  system: 'bg-linear-135 from-(--p-paper) from-50% to-(--p-dusk-950) to-50%',
-  light: 'bg-(--p-paper)',
-  dark: 'bg-(--p-dusk-950)',
+  system: 'bg-linear-135 from-(--p-ink-0) from-50% to-(--p-ink-950) to-50%',
+  light: 'bg-(--p-ink-0)',
+  dark: 'bg-(--p-ink-950)',
 } as const
 
 const CARD = {
-  system: 'bg-(--p-paper-card)',
-  light: 'bg-(--p-paper-card)',
-  dark: 'bg-(--p-dusk-800)',
+  system: 'bg-(--p-ink-0)',
+  light: 'bg-(--p-ink-0)',
+  dark: 'bg-(--p-ink-800)',
 } as const
 
 type Theme = keyof typeof SCREEN
@@ -56,11 +56,11 @@ export function AppearanceChoice({
               SCREEN[option.value],
             )}
           >
-            <span className="w-1/2 rounded-pill bg-(--p-bed) mx-2.5 mt-3 h-2" />
+            <span className="w-1/2 rounded-full bg-(--p-ink-300) mx-2.5 mt-3 h-2" />
             <span
               className={cn('flex-1 opacity-90 mx-2.5 mt-2 rounded-control', CARD[option.value])}
             />
-            <span className="rounded-pill bg-(--p-honey) mx-2.5 mt-2 mb-2.5 h-3.5" />
+            <span className="rounded-full bg-(--p-blue-500) mx-2.5 mt-2 mb-2.5 h-3.5" />
           </span>
           <span className="text-pretty large-text:text-[4vw]">{option.label}</span>
         </Radio.Root>

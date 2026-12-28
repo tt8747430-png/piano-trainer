@@ -95,7 +95,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
     <SettingsScreen
       title={t('editProfile.title')}
       actions={
-        <Button type="submit" form={FORM} variant="soft" disabled={!ready}>
+        <Button type="submit" form={FORM} variant="outline" disabled={!ready}>
           {saving ? <Spinner data-icon="inline-start" /> : null}
           {saving ? t('editProfile.saving') : t('editProfile.save')}
         </Button>
@@ -112,7 +112,12 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
       >
         <div className="flex flex-col items-center gap-3">
           <Avatar name={name || null} picture={profile.avatar} size="hero" />
-          <Button type="button" variant="soft" disabled={readOnly} onClick={() => setPhoto(true)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={readOnly}
+            onClick={() => setPhoto(true)}
+          >
             <Camera data-icon="inline-start" aria-hidden />
             {t('editProfile.changePhoto')}
           </Button>
@@ -254,7 +259,7 @@ function PhotoSheet({
                     <button
                       type="button"
                       aria-label={t(`editProfile.avatars.${id}`)}
-                      className="rounded-pill focus-visible:outline-offset-2"
+                      className="rounded-control focus-visible:outline-offset-2"
                       onClick={() => void save({ avatar: id }).then((result) => done(result.ok))}
                     >
                       <Avatar name={null} picture={id} size="row" />

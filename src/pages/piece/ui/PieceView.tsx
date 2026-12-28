@@ -85,7 +85,7 @@ export function PieceView({ piece }: { piece: Piece }) {
                 <ButtonLink
                   variant="ghost"
                   size="icon"
-                  className="shrink-0 glass text-foreground hover:bg-glass"
+                  className="shrink-0 docked text-foreground hover:bg-card"
                   aria-label={t('piece:editCredits')}
                   title={t('piece:editCredits')}
                   render={

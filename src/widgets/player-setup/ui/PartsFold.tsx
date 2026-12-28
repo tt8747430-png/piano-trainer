@@ -91,7 +91,7 @@ export function PartsFold({
                   last ? undefined : () => onStaves(withTrack(staves, part.id, { show: !on }))
                 }
                 className={cn(
-                  'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill hover:bg-muted',
+                  'grid size-11 shrink-0 cursor-pointer place-items-center rounded-control hover:bg-muted',
                   last
                     ? 'cursor-default text-muted-foreground/60 hover:bg-transparent'
                     : on

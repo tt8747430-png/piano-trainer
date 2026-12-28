@@ -34,10 +34,10 @@ const TILE =
   'h-12 min-w-12 shrink-0 rounded-control border-0 bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent hover:text-foreground focus-visible:-outline-offset-3 active:scale-100 landscape-phone:h-11 landscape-phone:min-w-11'
 
 const TOOLBAR_TILE =
-  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-chosen-segment aria-pressed:elevation-thumb aria-pressed:hover:bg-chosen-segment focus-visible:-outline-offset-3'
+  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:elevation-thumb aria-pressed:hover:bg-card focus-visible:-outline-offset-3'
 
 const BAR_TILE =
-  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-bar-on focus-visible:-outline-offset-3'
+  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-loop focus-visible:-outline-offset-3'
 
 const WRITTEN_TILE =
   'flex h-auto min-h-10 w-full items-center justify-start gap-2 rounded-none border-0 bg-transparent px-2 py-1 text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:hover:bg-muted focus-visible:-outline-offset-3 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'

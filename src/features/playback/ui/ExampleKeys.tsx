@@ -30,7 +30,7 @@ export function ExampleKeys({
   const to = midi(laptop ? high + beside : Math.max(high, low + PHONE_SPAN))
   const inView = within.length > 0 ? { from: midi(low), to: midi(high) } : undefined
   return (
-    <div className="overflow-hidden rounded-keys bg-key-black elevation-1">
+    <div className="overflow-hidden rounded-card bg-key-black elevation-menu">
       <LiveKeyboard
         range={{ from, to }}
         inView={inView}

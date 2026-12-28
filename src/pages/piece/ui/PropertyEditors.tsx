@@ -141,14 +141,14 @@ export function TagsEditor({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="flex h-11 items-center gap-0.5 rounded-pill bg-muted ps-3.5 text-base"
+              className="flex h-11 items-center gap-0.5 rounded-control bg-muted ps-3.5 text-base"
             >
               {tag}
               <button
                 type="button"
                 aria-label={t('piece:details.removeTag', { tag })}
                 onClick={() => onChange(tags.filter((kept) => kept !== tag))}
-                className="grid size-11 place-items-center rounded-pill transition-colors hover:bg-chosen focus-visible:-outline-offset-3"
+                className="grid size-11 place-items-center rounded-control transition-colors hover:bg-chosen focus-visible:-outline-offset-3"
               >
                 <X aria-hidden className="size-4" />
               </button>

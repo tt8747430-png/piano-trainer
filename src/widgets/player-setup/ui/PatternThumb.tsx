@@ -24,7 +24,7 @@ export function PatternThumb({ pattern }: { pattern: BookPattern }) {
       aria-hidden
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="none"
-      className="h-7.5 w-14 shrink-0 rounded-tile bg-card"
+      className="h-7.5 w-14 shrink-0 rounded-inner bg-card"
     >
       <path d={`M0 ${MIDDLE}H${WIDTH}`} className="stroke-hairline" />
       {(['rh', 'lh'] as const).map((hand) => (

@@ -46,7 +46,7 @@ function PopoverContent({
           <PopoverPrimitive.Popup
             data-slot="popover-content"
             className={cn(
-              'z-layer flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 rounded-menu bg-background p-4 text-sm text-popover-foreground layer-shadow outline-hidden duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
+              'z-layer flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 rounded-menu bg-popover p-4 text-sm text-popover-foreground layer-shadow outline-hidden duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.97] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.98]',
               className,
             )}
             {...props}
@@ -61,7 +61,7 @@ function PopoverTitle({ className, ...props }: PopoverPrimitive.Title.Props) {
   return (
     <PopoverPrimitive.Title
       data-slot="popover-title"
-      className={cn('font-medium', className)}
+      className={cn('text-base font-semibold', className)}
       {...props}
     />
   )

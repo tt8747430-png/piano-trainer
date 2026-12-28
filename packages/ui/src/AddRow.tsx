@@ -69,7 +69,10 @@ export function AddRow({
         className="flex min-h-14 w-full items-center gap-3 rounded-control px-4 text-left font-semibold text-link transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-pill bg-muted">
+        <span
+          aria-hidden
+          className="grid size-9 shrink-0 place-items-center rounded-control bg-muted"
+        >
           <Plus className="size-5" strokeWidth={2.2} />
         </span>
         {label}

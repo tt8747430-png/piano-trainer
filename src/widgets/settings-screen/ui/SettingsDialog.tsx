@@ -27,7 +27,7 @@ export function SettingsDialog({
         ref={popup}
         initialFocus={popup}
         showCloseButton={false}
-        className="flex h-(--window-height) w-[min(60rem,calc(100vw-10rem))] max-w-none flex-col gap-0 overflow-hidden rounded-sheet bg-card p-0 text-base text-foreground window-shadow sm:max-w-none"
+        className="flex h-(--window-height) w-[min(60rem,calc(100vw-10rem))] max-w-none flex-col gap-0 overflow-hidden rounded-window bg-card p-0 text-base text-foreground window-shadow sm:max-w-none"
       >
         <WindowHeader inset="app" title={t('title')} closeLabel={t('dialog.close')} />
         <div className="grid min-h-0 flex-1 grid-cols-[16.5rem_minmax(0,1fr)]">

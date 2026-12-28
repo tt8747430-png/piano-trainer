@@ -100,7 +100,7 @@ export function LayoutTabs({
               }}
               className={cn(
                 'relative flex h-11 items-center px-3 text-sm whitespace-nowrap lg:h-10',
-                'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-pill',
+                'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full',
                 ref === shown
                   ? 'font-semibold text-foreground after:bg-foreground'
                   : 'text-muted-foreground hover:text-foreground',

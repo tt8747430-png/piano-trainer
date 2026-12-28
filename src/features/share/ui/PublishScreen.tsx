@@ -136,7 +136,7 @@ function Published({
   return (
     <div className="flex w-full max-w-130 flex-col gap-4">
       <div className="flex items-center gap-3 card p-4">
-        <span aria-hidden className="size-2.5 shrink-0 rounded-pill bg-paint-tile-grass" />
+        <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-tint-green-strong" />
         <span className="flex-1 font-semibold">{t('public.inLibrary')}</span>
         <span className="text-sm text-muted-foreground">
           {publishing.saves > 0
@@ -277,7 +277,7 @@ function PublishForm({
               type="button"
               onClick={() => set({ tags: face.tags.filter((had) => had !== each) })}
               aria-label={t('public.tagRemove', { tag: each })}
-              className="flex h-11 items-center gap-2 rounded-pill border-y-4 border-transparent bg-foreground bg-clip-padding px-3 text-sm font-semibold text-background"
+              className="flex h-11 items-center gap-2 rounded-control border-y-4 border-transparent bg-foreground bg-clip-padding px-3 text-sm font-semibold text-background"
             >
               {each}
               <X aria-hidden className="size-3.5 opacity-70" />
@@ -307,7 +307,7 @@ function PublishForm({
                 type="button"
                 onClick={() => addTag(each)}
                 aria-label={t('public.tagAdd', { tag: each })}
-                className="flex h-11 items-center gap-1.5 rounded-pill border-y-4 border-transparent bg-muted bg-clip-padding px-3 text-sm font-semibold"
+                className="flex h-11 items-center gap-1.5 rounded-control border-y-4 border-transparent bg-muted bg-clip-padding px-3 text-sm font-semibold"
               >
                 <Plus aria-hidden className="size-3.5" />
                 {each}

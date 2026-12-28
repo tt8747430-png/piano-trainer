@@ -176,7 +176,7 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
           className={cn(
             'text-lg font-bold',
             verdict === 'right'
-              ? 'text-learned'
+              ? 'text-success'
               : verdict === 'wrong'
                 ? 'text-destructive'
                 : 'text-foreground',

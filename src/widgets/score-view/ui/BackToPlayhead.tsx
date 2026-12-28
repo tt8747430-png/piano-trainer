@@ -8,11 +8,7 @@ export function BackToPlayhead({ follow }: { follow: Follow }) {
   if (!follow.paused) return null
   return (
     <div className="pointer-events-none sticky bottom-[calc(var(--float-room,0px)+0.5rem)] z-10 flex justify-center">
-      <Button
-        variant="secondary"
-        className="pointer-events-auto elevation-float"
-        onClick={follow.resume}
-      >
+      <Button variant="secondary" className="pointer-events-auto " onClick={follow.resume}>
         <LocateFixed data-icon="inline-start" />
         {t('views.backToPlayhead')}
       </Button>

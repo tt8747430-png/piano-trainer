@@ -39,7 +39,7 @@ export function LyricRow({
       data-looped={looped ? '' : undefined}
       className={cn(
         'relative -mx-2 rounded-control px-2 py-1 transition-colors duration-quick hover:duration-0 ease-out',
-        looped && 'bg-paint-yellow',
+        looped && 'bg-tint-yellow',
         playing && 'font-bold',
       )}
     >

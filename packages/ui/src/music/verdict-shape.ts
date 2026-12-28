@@ -9,9 +9,9 @@ export const VERDICT_SHAPE: Readonly<Record<VerdictMark, string>> = {
 }
 
 export const VERDICT_INK: Readonly<Record<VerdictMark, string>> = {
-  right: 'var(--paint-full-grass)',
+  right: 'var(--tint-green-solid)',
   wrong: 'var(--destructive)',
-  early: 'var(--paint-full-yellow)',
-  late: 'var(--paint-full-yellow)',
+  early: 'var(--tint-yellow-solid)',
+  late: 'var(--tint-yellow-solid)',
   missed: 'var(--muted-foreground)',
 }

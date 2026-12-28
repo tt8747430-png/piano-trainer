@@ -8,9 +8,9 @@ const GRAB = 0.35
 
 export const MARK_CLASS = {
   band: 'rounded-control bg-ring/15',
-  line: 'w-0.5 rounded-pill bg-ring',
-  playhead: 'w-0.5 rounded-pill bg-key-down',
-  loop: 'rounded-mark bg-primary/38',
+  line: 'w-0.5 rounded-full bg-ring',
+  playhead: 'w-0.5 rounded-full bg-key-played',
+  loop: 'rounded-inner bg-primary/38',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS

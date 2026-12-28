@@ -50,7 +50,7 @@ export function RouteState({
       >
         <span
           aria-hidden
-          className="flex size-18 items-center justify-center rounded-card bg-paint-yellow text-foreground landscape-phone:size-12"
+          className="flex size-18 items-center justify-center rounded-card bg-tint-yellow text-foreground landscape-phone:size-12"
         >
           {glyph}
         </span>
@@ -72,7 +72,7 @@ export function RouteState({
         <p className="mt-1 max-w-[340px] landscape-phone:max-w-none text-subhead/[1.45] text-pretty text-muted-foreground">
           {line}
         </p>
-        <div className="mt-5 landscape-phone:mt-3 flex flex-wrap justify-center gap-2 *:h-12.5 *:rounded-pill *:px-5 *:text-base *:font-bold large-text:*:h-auto large-text:*:min-h-12.5 large-text:*:max-w-full large-text:*:py-2 large-text:*:whitespace-normal">
+        <div className="mt-5 landscape-phone:mt-3 flex flex-wrap justify-center gap-2 *:h-12.5 *:rounded-control *:px-5 *:text-base *:font-bold large-text:*:h-auto large-text:*:min-h-12.5 large-text:*:max-w-full large-text:*:py-2 large-text:*:whitespace-normal">
           {children}
         </div>
       </div>

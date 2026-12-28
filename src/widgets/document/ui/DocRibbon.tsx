@@ -42,7 +42,7 @@ function RibbonTiles({ actions }: { actions: readonly MenuAction[] }) {
           aria-pressed={checked}
           onMouseDown={(event) => event.preventDefault()}
           onClick={onSelect}
-          className="flex h-8 items-center gap-2 rounded-thumb px-2 text-start text-sm whitespace-nowrap transition-colors duration-quick hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground pointer-coarse:h-11"
+          className="flex h-8 items-center gap-2 rounded-inner px-2 text-start text-sm whitespace-nowrap transition-colors duration-quick hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground pointer-coarse:h-11"
         >
           {Icon ? <Icon aria-hidden className="size-4 shrink-0" /> : null}
           {label}
@@ -128,7 +128,7 @@ export function DocRibbon({
       value={tab}
       onValueChange={(next) => setTab(next === 'insert' ? 'insert' : 'home')}
       aria-label={t('edit.doc.toolbar')}
-      className="sticky top-16 z-20 mb-6 ml-[50%] flex w-[min(56rem,calc(100vw-20rem))] -translate-x-1/2 flex-col rounded-card border border-border bg-raised elevation-float"
+      className="sticky top-16 z-20 mb-6 ml-[50%] flex w-[min(56rem,calc(100vw-20rem))] -translate-x-1/2 flex-col rounded-card border border-border bg-popover "
     >
       <Tabs.List className="flex gap-1 px-3 pt-2">
         {RIBBON_TABS.map((each) => (
@@ -137,8 +137,8 @@ export function DocRibbon({
             value={each}
             onMouseDown={(event) => event.preventDefault()}
             className={cn(
-              'relative h-9 rounded-thumb px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-quick hover:text-foreground aria-selected:text-foreground pointer-coarse:h-11',
-              'after:absolute after:inset-x-4 after:bottom-0.5 after:h-0.5 after:rounded-pill after:bg-primary after:opacity-0 aria-selected:after:opacity-100',
+              'relative h-9 rounded-inner px-4 text-subhead font-semibold text-muted-foreground transition-colors duration-quick hover:text-foreground aria-selected:text-foreground pointer-coarse:h-11',
+              'after:absolute after:inset-x-4 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-primary after:opacity-0 aria-selected:after:opacity-100',
             )}
           >
             {t(`edit.doc.ribbon.${each}`)}

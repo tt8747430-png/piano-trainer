@@ -151,7 +151,7 @@ function Modes({ waiting }: { waiting?: string }) {
   const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
   return (
     <ModeScreen mode={mode}>
-      <div className="flex bg-band p-3">
+      <div className="flex bg-inverse p-3">
         <BandModes
           mode={mode}
           waiting={waiting}
