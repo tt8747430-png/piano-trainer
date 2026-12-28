@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, use, type ReactNode } from 'react'
 
 interface RouteShell {
   readonly tools: ReactNode
@@ -7,4 +7,4 @@ interface RouteShell {
 
 export const RouteShellContext = createContext<RouteShell | null>(null)
 
-export const useRouteShell = () => useContext(RouteShellContext)
+export const useRouteShell = () => use(RouteShellContext)
