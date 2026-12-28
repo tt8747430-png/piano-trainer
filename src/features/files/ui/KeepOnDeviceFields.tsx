@@ -27,7 +27,7 @@ export function KeepOnDeviceFields({
   const pianoPart = Math.min(piano, used)
   const parts = [
     { name: t('storage.appAndSongs'), bytes: used - pianoPart, colour: 'bg-primary' },
-    { name: t('storage.piano'), bytes: pianoPart, colour: 'bg-success' },
+    { name: t('storage.piano'), bytes: pianoPart, colour: 'bg-tint-violet-solid' },
   ]
   return (
     <Group
@@ -40,7 +40,7 @@ export function KeepOnDeviceFields({
           <p className="font-semibold tabular-nums">
             {known ? t('storage.used', { size: megabytes(used, locale) }) : t('storage.reading')}
           </p>
-          <span aria-hidden className="flex h-1.5 overflow-hidden rounded-full bg-muted">
+          <span aria-hidden className="flex h-2 overflow-hidden rounded-full bg-track">
             {parts.map(({ name, bytes, colour }) => (
               <span
                 key={name}

@@ -1,4 +1,4 @@
-import { Button } from '@piano/ui'
+import { Button, ProgressBar } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,18 +36,12 @@ function StatRows<K>({
                 {t('jam.result.weakest')}
               </span>
             ) : null}
-            <span
-              aria-hidden
-              className="h-1.5 w-16 shrink-0 overflow-hidden rounded-full bg-muted large-text:hidden"
-            >
-              <span
-                className={cn(
-                  'block h-full',
-                  row.right === row.count ? 'bg-tint-green-text' : 'bg-tint-yellow-text',
-                )}
-                style={{ width: `${(100 * row.right) / row.count}%` }}
-              />
-            </span>
+            <ProgressBar
+              done={row.right}
+              total={row.count}
+              tone={row.right === row.count ? 'learned' : 'soft'}
+              className="w-16 flex-none large-text:hidden"
+            />
             <span className="min-w-13 shrink-0 text-right text-sm text-muted-foreground tabular-nums">
               {t('jam.result.ofAll', { right: row.right, count: row.count })}
             </span>
