@@ -103,7 +103,7 @@ function SignOut() {
     if (yes) void auth.signOut()
   }
   return (
-    <Group tone="destructive" className="mt-0">
+    <Group>
       <Row
         tone="destructive"
         title={t('accountPage.signOut')}
@@ -142,7 +142,7 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     else send({ type: 'cancel' })
   }
   return (
-    <Group tone="destructive" className="mt-4">
+    <Group className="mt-4">
       <Row
         tone="destructive"
         title={t('accountPage.delete.button')}

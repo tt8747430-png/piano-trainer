@@ -145,7 +145,7 @@ export function SharedPlaylistPage() {
   const stopping = (
     <>
       {playlist.mine ? (
-        <Group tone="destructive" footnote={t('groups.stopBody', { group: groupName })}>
+        <Group className="mt-6" footnote={t('groups.stopBody', { group: groupName })}>
           <Row
             tone="destructive"
             title={t('groups.stopSharing')}

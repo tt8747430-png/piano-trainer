@@ -1,16 +1,9 @@
-import { ChevronRight } from 'lucide-react'
-import {
-  Fragment,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import { Collapsible } from '@base-ui/react/collapsible'
+import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { Chevron } from './Chevron'
 
 const LINK =
-  'flex min-h-11 scroll-my-16 items-center px-4 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:bg-chosen aria-[current=page]:font-semibold aria-[current=page]:text-chosen-foreground aria-[current=page]:shadow-[inset_3px_0_0_var(--chosen-edge)] focus-visible:-outline-offset-3 lg:min-h-9'
+  'flex min-h-11 scroll-my-16 items-center rounded-control px-3 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:chosen-look focus-visible:-outline-offset-3 lg:min-h-9'
 
 export interface SideNavPart<Id extends string> {
   readonly title?: string
@@ -34,7 +27,7 @@ export function SideNav<Id extends string>({
     nav.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' })
   }, [current])
   return (
-    <nav ref={nav} aria-label={label} className="flex flex-col py-4">
+    <nav ref={nav} aria-label={label} className="flex flex-col px-1 py-4">
       {parts.map((part) => {
         const holdsCurrent = part.items.some((item) => item.id === current)
         const links = part.items.map((item) => (
@@ -72,7 +65,6 @@ function FoldingPart({
   startsOpen: boolean
   children: ReactNode
 }) {
-  const id = useId()
   const [open, setOpen] = useState(startsOpen || holdsCurrent)
   const [heldCurrent, setHeldCurrent] = useState(holdsCurrent)
   if (heldCurrent !== holdsCurrent) {
@@ -80,28 +72,17 @@ function FoldingPart({
     if (holdsCurrent) setOpen(true)
   }
   return (
-    <div className="data-open:pb-3" data-open={open ? '' : undefined}>
-      <h2 className="font-sans">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={id}
-          onClick={() => setOpen(!open)}
-          className="group/part flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 text-start text-sm font-semibold reacts focus-visible:-outline-offset-3 lg:min-h-9"
-        >
+    <Collapsible.Root open={open} onOpenChange={setOpen} className="data-open:pb-3">
+      <h2>
+        <Collapsible.Trigger className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-3 text-start text-sm font-semibold reacts focus-visible:-outline-offset-3 lg:min-h-9">
           <span className="min-w-0 flex-1">{title}</span>
           <span aria-hidden className="text-sm font-normal text-muted-foreground tabular-nums">
             {count}
           </span>
-          <ChevronRight
-            aria-hidden
-            className="size-4 shrink-0 text-muted-foreground transition-transform duration-quick ease-out group-aria-expanded/part:rotate-90"
-          />
-        </button>
+          <Chevron opens="down" />
+        </Collapsible.Trigger>
       </h2>
-      <div id={id} hidden={!open}>
-        {children}
-      </div>
-    </div>
+      <Collapsible.Panel keepMounted>{children}</Collapsible.Panel>
+    </Collapsible.Root>
   )
 }

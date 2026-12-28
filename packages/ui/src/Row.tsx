@@ -100,7 +100,7 @@ export function RowFace({
       data-slot="row-title"
       className={cn(
         signed ? 'block' : 'line-clamp-2 large-text:line-clamp-4',
-        'text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
+        'text-pretty wrap-break-word hyphens-long-words',
         head ? 'text-xl' : compact ? 'text-sm' : 'text-base',
         place ? 'leading-tight' : 'leading-snug',
         detail || place || head ? 'font-semibold' : 'font-normal',
@@ -211,7 +211,6 @@ interface RowLinkKind extends RowFrame {
   as: 'link'
   render: useRender.RenderProp
   opens?: boolean
-  current?: boolean
   press?: HTMLAttributes<HTMLElement>
 }
 
@@ -266,8 +265,7 @@ const ROOM = {
   compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
-const PRESS =
-  'group/row reacts focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
+const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:bg-muted'
 
 function useRoom(size: RowSize) {
   const surface = useRowSurface()
@@ -458,14 +456,13 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
 }
 
 function LinkRow(props: RowText & RowTile & RowLinkKind & { room: string }) {
-  const { render, opens = true, current = false, press, setting, room, controls } = props
+  const { render, opens = true, press, setting, room, controls } = props
   return useRender({
     defaultTagName: 'a',
     render,
     props: mergeProps<'a'>(press ?? {}, {
       ...dataOf(setting, controls ? 'row-main' : 'row'),
       className: cn(room, PRESS),
-      'aria-current': current ? 'page' : undefined,
       children: <RowFace {...faceOf(props)} end={opens ? <RowChevron /> : undefined} />,
     }),
   })

@@ -12,6 +12,7 @@ export const ONLY_WITH: Readonly<
   Record<string, Readonly<Record<string, readonly [prop: string, value: unknown]>>>
 > = {
   Choice: { columns: ['look', 'tiles'] },
+  Slider: { labelHidden: ['layout', 'beside'] },
 }
 
 interface Range {

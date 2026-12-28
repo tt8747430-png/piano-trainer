@@ -116,6 +116,7 @@ import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/ar
 import {
   Checkbox,
   Choice,
+  Listbox,
   Picker,
   Group,
   Row,
@@ -147,8 +148,8 @@ function SongList({
   const { t } = useTranslation('editor')
   const { close } = useSheetDraft()
   return (
-    <Picker<string>
-      look="open"
+    <Listbox<string>
+      searched
       label={t('layout.copyFrom')}
       options={songs.map((song) => ({ value: song.id, label: song.title }))}
       value={null}
@@ -328,6 +329,7 @@ function NumberSlider({
       </div>
       <Slider
         layout="beside"
+        labelHidden
         label={label}
         min={range.min}
         max={range.max}
@@ -372,11 +374,11 @@ function TextPartRow({
           label={t('layout.textFont', { part: label })}
           value={style.font}
           options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
-          face={(font) => (
-            <span className="font-normal" style={{ fontFamily: fontFamily(font) }}>
-              {TEXT_FONT_NAMES[font]}
+          face={
+            <span className="font-normal" style={{ fontFamily: fontFamily(style.font) }}>
+              {TEXT_FONT_NAMES[style.font]}
             </span>
-          )}
+          }
           onChange={(font) => setPart({ font })}
           className="min-w-0 flex-1"
         />

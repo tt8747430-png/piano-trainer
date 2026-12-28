@@ -123,11 +123,6 @@ export function Rows() {
             </Group>
           )}
         </Live>
-        <Show wide title={t('kinds.danger')}>
-          <Group tone="destructive" title={t('kinds.danger')}>
-            <Row title={t('words.remove')} tone="destructive" onClick={nothing} />
-          </Group>
-        </Show>
         <Show wide title={t('shows.loading')}>
           <Group title={t('words.songs')} loading={t('words.songs')} />
         </Show>
@@ -404,15 +399,24 @@ export function Rows() {
           {(value, set) => (
             <Listbox
               label={t('words.level')}
-              groups={[
-                {
-                  options: (['easy', 'medium', 'hard'] as const).map((level) => ({
-                    key: level,
-                    selected: level === value,
-                    content: t(`words.${level}`),
-                    onChoose: () => set(level),
-                  })),
-                },
+              value={value}
+              onChange={set}
+              options={(['easy', 'medium', 'hard'] as const).map((level) => ({
+                value: level,
+                label: t(`words.${level}`),
+              }))}
+            />
+          )}
+        </Live>
+        <Live start="right" wide title={t('shows.withReason')}>
+          {(value, set) => (
+            <Listbox
+              label={t('words.hands')}
+              value={value}
+              onChange={set}
+              options={[
+                { value: 'right', label: t('hands.right') },
+                { value: 'left', label: t('hands.left'), reason: t('words.oneStaff') },
               ]}
             />
           )}

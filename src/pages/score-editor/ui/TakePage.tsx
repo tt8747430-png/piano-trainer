@@ -96,7 +96,7 @@ function TakeView({ take }: { take: Take }) {
             bars={facts?.bars ?? []}
             onChange={setKept}
           />
-          <Group tone="destructive">
+          <Group className="mt-6">
             <Row tone="destructive" title={t('recorder.delete')} onClick={remove} />
           </Group>
         </div>
