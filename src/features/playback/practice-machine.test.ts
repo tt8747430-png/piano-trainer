@@ -2,16 +2,23 @@ import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { midi } from '@piano/music'
 import { initialPractice, practiceReducer, tappedBy, type PracticeState } from './practice-machine'
-import { followsClock, PRACTICE_MODES, tapsRhythm, waitsForNotes } from './practice-mode'
+import {
+  followsClock,
+  followsPlayer,
+  PRACTICE_MODES,
+  tapsRhythm,
+  waitsForNotes,
+} from './practice-mode'
 
 const SONG = tappedLine('C4@0 D4@1 E4@2')
 
 describe('practice modes', () => {
-  it('has rhythm beside listen and wait; only wait waits, rhythm and listen follow the clock', () => {
-    expect(PRACTICE_MODES).toEqual(['listen', 'wait', 'rhythm'])
-    expect(PRACTICE_MODES.map(waitsForNotes)).toEqual([false, true, false])
-    expect(PRACTICE_MODES.map(followsClock)).toEqual([true, false, true])
-    expect(PRACTICE_MODES.map(tapsRhythm)).toEqual([false, false, true])
+  it('has one that waits for each note, one that follows the player and one that hears taps', () => {
+    expect(PRACTICE_MODES).toEqual(['listen', 'wait', 'follow', 'rhythm'])
+    expect(PRACTICE_MODES.map(waitsForNotes)).toEqual([false, true, false, false])
+    expect(PRACTICE_MODES.map(followsClock)).toEqual([true, false, true, true])
+    expect(PRACTICE_MODES.map(followsPlayer)).toEqual([false, false, true, false])
+    expect(PRACTICE_MODES.map(tapsRhythm)).toEqual([false, false, false, true])
   })
 })
 

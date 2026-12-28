@@ -453,6 +453,12 @@ export function PlayerLayout({
           pick: () => player.setMode('wait'),
         },
         {
+          value: 'follow',
+          label: t('playerBar.follow'),
+          chosen: view.mode === 'follow',
+          pick: () => player.setMode('follow'),
+        },
+        {
           value: 'rhythm',
           label: t('playerBar.rhythm'),
           chosen: view.mode === 'rhythm',

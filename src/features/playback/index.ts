@@ -7,6 +7,7 @@ export {
 } from './practice-machine'
 export {
   followsClock,
+  followsPlayer,
   PRACTICE_MODES,
   tapsRhythm,
   waitsForNotes,

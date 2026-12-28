@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-all] waiting for agents E and F; [n-rail] research meanwhile
-- Reached: lyrics spacing fixed
+- Item: [review-3] fixes
+- Reached: Follow me built; review 3's findings split
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (62%); Run five code reviews and fix the findings (0%)
+- Steps: Remove useless parts and leftovers (65%); Make one score and one written music (95%); Make one picker, one palette, one menu (80%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (80%); Renew states, shapes, shadows, layers (80%); Add Metronaut features, check on the phone (80%); Run five code reviews and fix the findings (8%)
 
 ## The owner's asks, verbatim (open)
 
@@ -178,17 +178,19 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [n-dotted] The dotted note in the palette and its small arrow, and every such split button elsewhere (my reading of "dotted notes traces"; asked in chat)
 - [ ] [n-props-site] PropertiesPanel does nothing on the design site: a working example with a chosen note
 - [ ] [n-blocks] PracticeCalendar, SettingsList, SettingsScreen, WaitModePrompt: each judged: a component, a part of a page, or merged
-- [ ] [n-piano] Piano made clear: its interface, dependencies, styles and colours; research features of other apps' keyboards; hands as their own choice (3D piano without hands, only the notes); what 2D shows for hands
 - [ ] [fc-all] Merges found in the count of every component (133 with a page): SongPlayerBar + PhoneSongPlayerBar + PlayerTitle + PlayerTransport into PlayerBar; LazyScoreView into ScoreView; PhoneScorePaper into ScorePaper; RunResults + RunLegend into RunSummary; KeysChecklist into KeyPicker; ActionSearch into SearchWindow; ColourChoice into Choice; PageFailure into StatusMessage; TempoForm + TempoStepper + TempoPopover into one; ControlRow into Field; NoteProgress into LessonRow
 - [ ] [review-1] Code review: `packages/ui`, the general parts (buttons, fields, menus, dialogs, panels); then fix what is real. All five start once agents D, E and F are merged
 - [ ] [review-2] Code review: `packages/ui` music parts and the engraved score; then fix
-- [ ] [review-3] Code review: `packages/music` and `packages/tokens`; then fix
+- [ ] [review-3-notation] Fixes from `.claude/loop/review-music.md`: 2 to 8, notation's duplicates, regexes over written XML, notation content to data, their tests
+- [ ] [review-3-theory] Fixes from the same file: 1, 9 to 19, theory's and arrangement's duplicates and unused exports, the snapshot file replaced by tables, the empty test file, their tests
+- [ ] [review-3-play] `play-foreground` always equals `ink`: merged into it once agent E's work is in (same lines of the same files)
+- [ ] [review-3-marks] NoteMarks' flags that exclude each other become unions: saved scores change shape, so a carry-forward step, and the live app must be able to read the old shape until the next release
+- [ ] [follow-more] Follow me: clicks and count-in, tried with a real keyboard, on the phone, with a loop, in an exercise's run and with the microphone
 - [ ] [review-4] Code review: the app's own components (widgets, features, pages); then fix
 - [ ] [review-5] Code review: the whole design system: its site, names, options, duplicates, leftovers; then fix
 - [ ] [review-fixes] Every real finding of the five reviews refactored properly. Uses, risk and size are no reason to leave one. Left only if shown to be wrong, with the proof; a fix that would take a feature away is asked first
 - [ ] [fc-menus] ActionMenu, Listbox and the rest of the Menus group judged: one menu
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
-- [ ] [met-follow] An accompaniment that follows the player's tempo (large, last)
 - [ ] [fc-practices] Every component's options checked: ones that say what an action means, that only pass through, that exclude each other, boolean piles, wrappers that do nothing; list first, then fixed family by family
       Found by the audit (each line checked in the code before it is changed):
   - Meaning inside a general part: left: ActionMenu `button="create"`, Row `plays`
@@ -207,9 +209,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   - Bugs: fixed and tested on 2026-12-28
   - Files: regionOf repeats scrollerOf
 - [ ] [fc-site-count] Look again at the design site’s list once A and C are merged: only real components
+- [ ] [piano-band] (my finding, after the piano merge) On the scale and chord finder pages the 3D piano has a dark band above the keys about as tall as the keys' own top half: look whether the camera can sit closer
+- [ ] [piano-left] (agent F's list) A 3D hand can cover a printed key name; in high contrast the ink on violet keys is 6.4:1, under 7:1; not looked at: quiz board, lesson examples in the app, voicing drill, pattern page, account screen, the 3D failure state
 - [ ] [player-repeats] (my finding, phone sweep 2026-12-28) With "Play repeats" on, the Player prints every repeat written out: no repeat signs, other bar numbers than the editor and the print. As Dorico, MuseScore and our editor do: the page keeps its repeat signs, only playback jumps back. Check Wait mode, loops, weak bars and the next-line preview with it. Starts once agents D and F are merged: same files. The editor already does it (`written-ticks.ts`)
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
-- [ ] [seat-above] (my finding, same sweep) On the phone the Seat/Above switch lies over the keys and the hand: look again once agent F's piano is merged
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 
 ## Parked

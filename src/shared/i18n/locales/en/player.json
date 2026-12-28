@@ -126,6 +126,9 @@
     "wait": {
       "name": "Wait mode"
     },
+    "follow": {
+      "name": "Follow me"
+    },
     "rhythm": {
       "name": "Rhythm"
     }
@@ -519,6 +522,7 @@
     "openRecording": "Open",
     "listen": "Listen",
     "wait": "Wait",
+    "follow": "Follow me",
     "speed": "Playback speed",
     "slower": "Slower",
     "faster": "Faster",
