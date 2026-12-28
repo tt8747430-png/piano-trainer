@@ -3,7 +3,7 @@ import { Repeat } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayback } from '@/shared/lib/services'
-import { type MenuItem, ActionBar, Button, PlayButton } from '@piano/ui'
+import { type MenuItem, Toolbar, Button, PlayButton } from '@piano/ui'
 import { type PatternSample } from '@/features/playback'
 
 export function PatternBar({
@@ -36,7 +36,7 @@ export function PatternBar({
   }
   usePlayKey(play)
   return (
-    <ActionBar label={t('practice:transport')}>
+    <Toolbar at="page" label={t('practice:transport')}>
       <Button icon={Repeat} pressed={looping} onClick={() => setLooping((was) => !was)}>
         {t('player:loop')}
       </Button>
@@ -46,6 +46,6 @@ export function PatternBar({
         onPlay={play}
         menu={menu}
       />
-    </ActionBar>
+    </Toolbar>
   )
 }

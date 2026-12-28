@@ -28,7 +28,7 @@ import {
   Sheet,
   SheetContent,
   Stepper,
-  ActionBar,
+  Toolbar,
   Button,
   PlayButton,
 } from '@piano/ui'
@@ -198,7 +198,7 @@ export function RunView({
       }
       bar={
         <>
-          <ActionBar label={t('practice:transport')}>
+          <Toolbar at="page" label={t('practice:transport')}>
             <Button
               label={t('practice:scales.tempoIs', {
                 tempo: t('music:bpm', { tempo: scale.tempo }),
@@ -251,7 +251,7 @@ export function RunView({
                 onSelect: () => onChange({ hands: each }),
               }))}
             />
-          </ActionBar>
+          </Toolbar>
           <Sheet laptop="popover" side="bottom" open={tempoOpen} onOpenChange={setTempoOpen}>
             <SheetContent title={t('practice:scales.tempo')}>
               <div className="flex justify-center">

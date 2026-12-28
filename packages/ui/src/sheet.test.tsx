@@ -50,7 +50,7 @@ function PageWithPanels() {
     </Sheet>
   )
   return (
-    <main className="pr-action-bar" style={{ height: 400 }}>
+    <main className="pr-page-toolbar" style={{ height: 400 }}>
       <button onClick={() => setShown('setup')}>Open setup</button>
       <button>Tap</button>
       <p data-testid="page">The page</p>

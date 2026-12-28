@@ -2,7 +2,7 @@ import { useFocusMode } from '@piano/ui/lib'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSidebar, useSettings } from '@/entities/settings'
-import { ActionBarHost, RouteShellContext, ScreenBarProvider } from '@piano/ui'
+import { PageToolbarHost, RouteShellContext, ScreenBarProvider } from '@piano/ui'
 import { TooltipProvider } from '@piano/ui/primitives/tooltip'
 import { AppNav, PhoneSearchButton } from '@/widgets/app-nav'
 import { usePracticeVisits } from '@/widgets/collection'
@@ -35,10 +35,10 @@ export function AppShell({ children }: { children: ReactNode }) {
             id={CONTENT_ID}
             tabIndex={-1}
             data-sidebar={shown}
-            className="group/main pt-safe pr-action-bar pb-foot-6 pl-(--gutter) outline-none print:p-0 landscape-phone:pb-foot-4 landscape-phone:pl-safe-left lg:pb-foot-12 lg:pl-sidebar lg:data-[sidebar=collapsed]:pl-sidebar-collapsed lg:data-[sidebar=focus]:pl-focus"
+            className="group/main pt-safe pr-page-toolbar pb-foot-6 pl-(--gutter) outline-none print:p-0 landscape-phone:pb-foot-4 landscape-phone:pl-safe-left lg:pb-foot-12 lg:pl-sidebar lg:data-[sidebar=collapsed]:pl-sidebar-collapsed lg:data-[sidebar=focus]:pl-focus"
           >
             <RouteShellContext value={routeShell}>
-              <ActionBarHost>{children}</ActionBarHost>
+              <PageToolbarHost>{children}</PageToolbarHost>
             </RouteShellContext>
           </main>
         </TooltipProvider>

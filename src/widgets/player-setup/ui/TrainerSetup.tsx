@@ -36,7 +36,7 @@ import {
   scaleKindsIn,
   type Midi,
 } from '@piano/music'
-import { Picker, Row, Choice, Group, Field, ActionBar, Button } from '@piano/ui'
+import { Picker, Row, Choice, Group, Field, Toolbar, Button } from '@piano/ui'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'
@@ -343,11 +343,11 @@ export function TrainerSetup({
 
       {footer}
 
-      <ActionBar label={t('quiz:setup.start')}>
+      <Toolbar at="page" label={t('quiz:setup.start')}>
         <Button tone="primary" icon={Play} onClick={onStart}>
           {t('quiz:setup.start')}
         </Button>
-      </ActionBar>
+      </Toolbar>
     </div>
   )
 }

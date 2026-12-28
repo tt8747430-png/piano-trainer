@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { useEmbeddedPage } from './lib/embedded-page'
-import { ActionBar } from './ActionBar'
+import { Toolbar } from './Toolbar'
 import { BackButton } from './BackButton'
 import { PlayButton } from './PlayButton'
 import { ScreenHeader } from './ScreenHeader'
@@ -102,7 +102,7 @@ export function ToolPage({
         </div>
       )}
       {play ? (
-        <ActionBar label={title}>
+        <Toolbar at="page" label={title}>
           {before}
           <PlayButton
             label={play.label}
@@ -112,7 +112,7 @@ export function ToolPage({
             onPlay={play.onToggle}
           />
           {after}
-        </ActionBar>
+        </Toolbar>
       ) : null}
     </div>
   )

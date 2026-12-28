@@ -9,7 +9,7 @@ import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 
 await allLocalesReady()
@@ -21,8 +21,8 @@ const nothing = () => undefined
 
 function Tool() {
   return (
-    <ActionBarHost>
-      <main className="px-gutter pr-action-bar">
+    <PageToolbarHost>
+      <main className="px-gutter pr-page-toolbar">
         <ToolPage
           title="Tool"
           play={{ label: 'Start', playing: false, onToggle: nothing }}
@@ -31,7 +31,7 @@ function Tool() {
           <div data-testid="beats" className="h-70 w-full" />
         </ToolPage>
       </main>
-    </ActionBarHost>
+    </PageToolbarHost>
   )
 }
 

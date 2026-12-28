@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { flipped } from '@/shared/lib'
 import { useMediaQuery, LAPTOP } from '@piano/ui/lib'
-import { sayUndo, BackButton, ScreenHeader, ActionBar, ActionBarHost, Button } from '@piano/ui'
+import { sayUndo, BackButton, ScreenHeader, Toolbar, PageToolbarHost, Button } from '@piano/ui'
 import { useScoreEditorContext, TAKES_PAGE } from '@/features/edit-score'
 import { TakeList } from './TakeList'
 import { RecordReview } from './RecordReview'
@@ -60,8 +60,8 @@ export function TakesPage() {
       data-sidebar="focus"
       className="group/main fixed inset-0 z-40 overflow-y-auto bg-background"
     >
-      <ActionBarHost>
-        <div className="flex flex-col gap-2 [--gutter:--spacing(4)] px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-action-bar lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">
+      <PageToolbarHost>
+        <div className="flex flex-col gap-2 [--gutter:--spacing(4)] px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-page-toolbar lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">
           <ScreenHeader
             title={title}
             back={
@@ -103,19 +103,19 @@ export function TakesPage() {
                 </section>
               ) : null}
               {selecting ? (
-                <ActionBar label={title} purpose="selection">
+                <Toolbar at="selection" label={title}>
                   <Button icon={Download} onClick={download}>
                     {t(chosen.length > 0 ? 'recorder.download' : 'recorder.downloadAll')}
                   </Button>
                   <Button icon={Trash2} tone="destructive" onClick={remove}>
                     {t(chosen.length > 0 ? 'recorder.delete' : 'recorder.deleteAll')}
                   </Button>
-                </ActionBar>
+                </Toolbar>
               ) : null}
             </div>
           )}
         </div>
-      </ActionBarHost>
+      </PageToolbarHost>
     </div>
   )
 }

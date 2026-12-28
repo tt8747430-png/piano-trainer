@@ -34,7 +34,7 @@ export function RoutePending() {
   return (
     <div
       data-slot="route-pending"
-      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-action-bar lg:[&:not(main_*)]:pl-sidebar"
+      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-page-toolbar lg:[&:not(main_*)]:pl-sidebar"
     >
       <div
         aria-hidden

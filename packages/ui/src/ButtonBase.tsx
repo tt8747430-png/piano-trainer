@@ -12,7 +12,7 @@ import {
 import {
   buttonFace,
   buttonShape,
-  inActionBar,
+  inPageToolbar,
   type ButtonSize,
   type ButtonTone,
 } from './button-look'
@@ -82,7 +82,7 @@ function lookOf(
   const large = size === 'large' || wide
   const leads = main || tone === 'primary'
   const face = buttonFace({ place, tone, fill, words, pressed, off })
-  const tip = label ?? (inActionBar(place) && typeof children === 'string' ? children : undefined)
+  const tip = label ?? (inPageToolbar(place) && typeof children === 'string' ? children : undefined)
   return {
     variant: face.variant,
     size: words ? (large ? 'lg' : 'default') : large ? 'icon-lg' : 'icon',
@@ -106,7 +106,7 @@ function Contents({
   main: boolean
 }) {
   const drawn = isValidElement(Icon)
-  const bar = inActionBar(place)
+  const bar = inPageToolbar(place)
   return (
     <>
       {drawn ? (

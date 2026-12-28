@@ -3,7 +3,7 @@ import { use, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuItem } from './ActionMenu'
 import { ButtonBase } from './ButtonBase'
-import { inActionBar, inPlayerBar, type ButtonSize } from './button-look'
+import { inPageToolbar, inPlayerBar, type ButtonSize } from './button-look'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
 import { cn } from './lib/cn'
 import { PLAY_LOOK } from './play-look'
@@ -92,7 +92,7 @@ export function PlayButton({
         {children}
       </ButtonBase>
     )
-  const words = labelled || inActionBar(place)
+  const words = labelled || inPageToolbar(place)
   const main = words || size === 'large' || inPlayerBar(place)
   const name = playing ? t(resumes ? 'pause' : 'stop') : label
   const look = {
@@ -112,7 +112,7 @@ export function PlayButton({
       <ButtonBase
         {...look}
         {...press}
-        className={cn('rounded-r-none', inActionBar(place) && 'w-auto flex-auto')}
+        className={cn('rounded-r-none', inPageToolbar(place) && 'w-auto flex-auto')}
       />
       <ActionMenu
         label={menu.label}

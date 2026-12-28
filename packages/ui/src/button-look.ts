@@ -8,7 +8,7 @@ export type ButtonSize = 'default' | 'large'
 
 const BAR_PLACES: ReadonlySet<ButtonPlace> = new Set(['header', 'foot', 'side'])
 
-export const inActionBar = (place: ButtonPlace) => BAR_PLACES.has(place)
+export const inPageToolbar = (place: ButtonPlace) => BAR_PLACES.has(place)
 export const inPlayerBar = (place: ButtonPlace) =>
   place === 'player-laptop' || place === 'player-phone'
 
@@ -88,7 +88,7 @@ export function buttonFace({
   off: boolean
 }) {
   const own = tone ?? (place === 'page' && words ? 'primary' : RESTING[place])
-  const shown = own === 'destructive' && inActionBar(place) ? 'destructive-ghost' : own
+  const shown = own === 'destructive' && inPageToolbar(place) ? 'destructive-ghost' : own
   const lip = fill !== undefined || ['primary', 'outline', 'destructive'].includes(shown)
   const room = lip && LIP_ROOM
   if (pressed)

@@ -52,9 +52,8 @@ export { FollowPlayheadContext, useCanvasReveal, useCanvasShift } from './canvas
 export { TempoStepper } from './TempoStepper'
 export { COARSE_REACH } from './coarse-reach'
 export { PlayerBar } from './PlayerBar'
-export { PlayerTitle } from './PlayerTitle'
 export { ModePanel, ModeScreen, PlayerModeTabs } from './PlayerModeTabs'
-export { PlayerTransport, type TransportKeys, type TransportPlayback } from './PlayerTransport'
+export type { TransportKeys, TransportPlayback } from './PlayerTransport'
 export type { ScoreMode } from './mode-tabs'
 export type { PlayerBarForm } from './player-bar-form'
 export {

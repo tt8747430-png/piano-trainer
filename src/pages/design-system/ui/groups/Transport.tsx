@@ -1,17 +1,9 @@
 import { Button } from '@piano/ui'
-import {
-  CountInBeat,
-  MixerSlider,
-  TempoStepper,
-  PlayerBar,
-  PlayerTitle,
-  PlayerTransport,
-} from '@piano/ui/music'
-import { Clock, Copy, Menu, Pencil, SlidersHorizontal, Volume2 } from 'lucide-react'
+import { CountInBeat, MixerSlider, TempoStepper, PlayerBar } from '@piano/ui/music'
+import { Clock, Copy, Menu, Pencil, Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
 
-const TEMPO = '96'
 const TIME = '14:32'
 const STOPPED = { playing: false, metronome: false, loop: false }
 
@@ -20,44 +12,27 @@ export function Transport() {
   return (
     <>
       <Specimen name="PlayerBar">
-        <Show wide title={t('shows.laptop')}>
-          <PlayerBar label={t('words.song')} form="laptop">
-            <span className="flex-1 truncate font-semibold">{t('words.song')}</span>
-            <Button label={t('words.tempo')}>{TEMPO}</Button>
-            <Button label={t('words.settings')} icon={SlidersHorizontal} pressed />
-            <Button label={t('words.saved')} icon={Clock}>
-              {TIME}
-            </Button>
-          </PlayerBar>
-        </Show>
-        <Show wide title={t('shows.phone')}>
-          <PlayerBar label={t('words.song')} form="phone">
-            <Button label={t('words.settings')} icon={SlidersHorizontal} className="ms-auto" />
-            <Button label={t('words.actions')} icon={Menu} />
-          </PlayerBar>
-        </Show>
-      </Specimen>
-      <Specimen name="PlayerTitle">
-        <Show wide>
-          <PlayerBar label={t('words.song')} form="laptop">
-            <PlayerTitle
-              title={t('words.song')}
-              detail={t('words.saved')}
-              menuLabel={t('words.actions')}
-              actions={[
-                { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: () => undefined },
-                { key: 'copy', label: t('words.duplicate'), icon: Copy, onSelect: () => undefined },
-              ]}
-            />
-          </PlayerBar>
-        </Show>
-      </Specimen>
-      <Specimen name="PlayerTransport">
-        <Live start={{ ...STOPPED, options: false }} wide>
+        <Live start={{ ...STOPPED, options: false }} wide title={t('shows.laptop')}>
           {(now, set) => (
-            <PlayerBar label={t('words.song')} form="laptop">
-              <PlayerTransport
-                playback={{
+            <PlayerBar
+              label={t('words.song')}
+              form="laptop"
+              song={{
+                title: t('words.song'),
+                detail: t('words.saved'),
+                menuLabel: t('words.actions'),
+                actions: [
+                  { key: 'edit', label: t('words.edit'), icon: Pencil, onSelect: () => undefined },
+                  {
+                    key: 'copy',
+                    label: t('words.duplicate'),
+                    icon: Copy,
+                    onSelect: () => undefined,
+                  },
+                ],
+              }}
+              transport={{
+                playback: {
                   playing: now.playing,
                   playLabel: t('words.practise'),
                   loop: now.loop,
@@ -65,29 +40,36 @@ export function Transport() {
                   onStart: () => set({ ...STOPPED, options: now.options }),
                   onPlay: () => set({ ...now, playing: !now.playing }),
                   onLoop: () => set({ ...now, loop: !now.loop }),
-                }}
-                metronome={{
+                },
+                metronome: {
                   on: now.metronome,
                   label: t('words.metronome'),
                   onToggle: () => set({ ...now, metronome: !now.metronome }),
-                }}
-                options={
+                },
+                options: (
                   <Button
                     icon={Volume2}
                     label={t('words.settings')}
                     pressed={now.options}
                     onClick={() => set({ ...now, options: !now.options })}
                   />
-                }
-              />
+                ),
+              }}
+            >
+              <span className="flex-1" />
+              <Button label={t('words.saved')} icon={Clock}>
+                {TIME}
+              </Button>
             </PlayerBar>
           )}
         </Live>
         <Live start={{ ...STOPPED, options: false }} wide title={t('shows.phone')}>
           {(now, set) => (
-            <PlayerBar label={t('words.song')} form="phone">
-              <PlayerTransport
-                playback={{
+            <PlayerBar
+              label={t('words.song')}
+              form="phone"
+              transport={{
+                playback: {
                   playing: now.playing,
                   playLabel: t('words.practise'),
                   loop: now.loop,
@@ -95,16 +77,18 @@ export function Transport() {
                   onStart: () => set({ ...STOPPED, options: now.options }),
                   onPlay: () => set({ ...now, playing: !now.playing }),
                   onLoop: () => set({ ...now, loop: !now.loop }),
-                }}
-                options={
+                },
+                options: (
                   <Button
                     icon={Volume2}
                     label={t('words.settings')}
                     pressed={now.options}
                     onClick={() => set({ ...now, options: !now.options })}
                   />
-                }
-              />
+                ),
+              }}
+            >
+              <Button label={t('words.actions')} icon={Menu} className="ms-auto" />
             </PlayerBar>
           )}
         </Live>

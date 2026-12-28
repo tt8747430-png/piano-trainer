@@ -18,7 +18,7 @@ import {
 } from '@/entities/piece'
 import { keepContent } from '@/shared/api/content'
 import { allLocalesReady } from '@/shared/i18n'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -84,9 +84,9 @@ async function opened(address: string) {
     <PiecesStoreProvider store={pieces}>
       <SongsProvider repository={composeSongs([catalogSongSource])}>
         <LibraryStoreProvider store={createLibraryStore()}>
-          <ActionBarHost>
+          <PageToolbarHost>
             <RouterProvider router={router} />
-          </ActionBarHost>
+          </PageToolbarHost>
         </LibraryStoreProvider>
       </SongsProvider>
     </PiecesStoreProvider>,

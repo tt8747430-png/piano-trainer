@@ -1,11 +1,4 @@
-import {
-  HiddenTitle,
-  CountInBeat,
-  PlayerBar,
-  PlayerTitle,
-  PlayerTransport,
-  type TransportPlayback,
-} from '@piano/ui/music'
+import { HiddenTitle, CountInBeat, PlayerBar, type TransportPlayback } from '@piano/ui/music'
 import {
   closestCenter,
   DndContext,
@@ -1092,17 +1085,19 @@ export function ChordPlayer({
     <div className="flex min-h-0 flex-1 flex-col">
       {chartPicker.input}
       {laptop ? (
-        <PlayerBar label={t('pages.chordPlayer')} form="laptop">
-          <PlayerTitle
-            title={name}
-            detail={state}
-            label={t('chordPlayer.sheets.open', { name, state })}
-            menuLabel={t('chordPlayer.sheets.menu')}
-            actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
-          />
-          <PlayerTransport
-            playback={{ ...transport, keys: { play: { key: ' ' } } }}
-            options={
+        <PlayerBar
+          label={t('pages.chordPlayer')}
+          form="laptop"
+          song={{
+            title: name,
+            detail: state,
+            label: t('chordPlayer.sheets.open', { name, state }),
+            menuLabel: t('chordPlayer.sheets.menu'),
+            actions: [...sheetActs, saveAsAct, ...fileActs, ...draftActs],
+          }}
+          transport={{
+            playback: { ...transport, keys: { play: { key: ' ' } } },
+            options: (
               <Sheet laptop="popover" width="w-80" align="start" {...pop('options')}>
                 <SheetTrigger
                   render={
@@ -1120,91 +1115,96 @@ export function ChordPlayer({
                   </div>
                 </SheetContent>
               </Sheet>
-            }
-            metronome={{
+            ),
+            metronome: {
               on: metronome,
               label: t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`),
               onToggle: toggleMetronome,
-            }}
-          >
-            <Sheet laptop="popover" width="w-80" align="start" {...pop('key')}>
-              <SheetTrigger
-                render={
-                  <Button
-                    label={t('common:pickedValue', {
-                      value: keyName(shown.key),
-                      label: t('chordPlayer.playback.key'),
-                    })}
-                    title={t('chordPlayer.playback.key')}
-                    aria-haspopup="dialog"
-                  >
-                    {keyName(shown.key)}
-                    <ChevronDown aria-hidden className="size-4" />
-                  </Button>
-                }
-              />
-              <SheetContent title={t('chordPlayer.playback.key')}>
-                <KeyBody hand={hand} />
-              </SheetContent>
-            </Sheet>
-            <Sheet laptop="popover" width="w-80" align="start" {...pop('tempo')}>
-              <SheetTrigger
-                render={
-                  <Button
-                    label={t('common:pickedValue', {
-                      value: t('chordPlayer.bpm', { count: tempo }),
-                      label: t('chordPlayer.tempo'),
-                    })}
-                    title={t('chordPlayer.tempo')}
-                    aria-haspopup="dialog"
-                  >
-                    {t('chordPlayer.bpm', { count: tempo })}
-                    <ChevronDown aria-hidden className="size-4" />
-                  </Button>
-                }
-              />
-              <SheetContent title={t('chordPlayer.tempo')}>
-                <TempoBody hand={hand} />
-              </SheetContent>
-            </Sheet>
-            <Sheet laptop="popover" width="w-80" align="start" {...pop('style')}>
-              <SheetTrigger
-                render={
-                  <Button
-                    label={t('common:pickedValue', {
-                      value: styleName,
-                      label: t('chordPlayer.style'),
-                    })}
-                    title={t('chordPlayer.style')}
-                    aria-haspopup="dialog"
-                  >
-                    {styleName}
-                    <ChevronDown aria-hidden className="size-4" />
-                  </Button>
-                }
-              />
-              <SheetContent title={t('chordPlayer.style')}>
-                <StyleRows
-                  book={book}
-                  value={style.id}
-                  onChoose={(chosen) => {
-                    setPopped(null)
-                    chooseStyle(chosen)
-                  }}
-                />
-              </SheetContent>
-            </Sheet>
-            <Sheet laptop="popover" width="w-90" align="start" {...pop('midi')}>
-              <SheetTrigger
-                render={
-                  <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
-                }
-              />
-              <SheetContent title={t('chordPlayer.settings.midi')}>
-                <MidiBody surface="band" />
-              </SheetContent>
-            </Sheet>
-          </PlayerTransport>
+            },
+            more: (
+              <>
+                {' '}
+                <Sheet laptop="popover" width="w-80" align="start" {...pop('key')}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        label={t('common:pickedValue', {
+                          value: keyName(shown.key),
+                          label: t('chordPlayer.playback.key'),
+                        })}
+                        title={t('chordPlayer.playback.key')}
+                        aria-haspopup="dialog"
+                      >
+                        {keyName(shown.key)}
+                        <ChevronDown aria-hidden className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <SheetContent title={t('chordPlayer.playback.key')}>
+                    <KeyBody hand={hand} />
+                  </SheetContent>
+                </Sheet>
+                <Sheet laptop="popover" width="w-80" align="start" {...pop('tempo')}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        label={t('common:pickedValue', {
+                          value: t('chordPlayer.bpm', { count: tempo }),
+                          label: t('chordPlayer.tempo'),
+                        })}
+                        title={t('chordPlayer.tempo')}
+                        aria-haspopup="dialog"
+                      >
+                        {t('chordPlayer.bpm', { count: tempo })}
+                        <ChevronDown aria-hidden className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <SheetContent title={t('chordPlayer.tempo')}>
+                    <TempoBody hand={hand} />
+                  </SheetContent>
+                </Sheet>
+                <Sheet laptop="popover" width="w-80" align="start" {...pop('style')}>
+                  <SheetTrigger
+                    render={
+                      <Button
+                        label={t('common:pickedValue', {
+                          value: styleName,
+                          label: t('chordPlayer.style'),
+                        })}
+                        title={t('chordPlayer.style')}
+                        aria-haspopup="dialog"
+                      >
+                        {styleName}
+                        <ChevronDown aria-hidden className="size-4" />
+                      </Button>
+                    }
+                  />
+                  <SheetContent title={t('chordPlayer.style')}>
+                    <StyleRows
+                      book={book}
+                      value={style.id}
+                      onChoose={(chosen) => {
+                        setPopped(null)
+                        chooseStyle(chosen)
+                      }}
+                    />
+                  </SheetContent>
+                </Sheet>
+                <Sheet laptop="popover" width="w-90" align="start" {...pop('midi')}>
+                  <SheetTrigger
+                    render={
+                      <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
+                    }
+                  />
+                  <SheetContent title={t('chordPlayer.settings.midi')}>
+                    <MidiBody surface="band" />
+                  </SheetContent>
+                </Sheet>
+              </>
+            ),
+          }}
+        >
           <span className="flex-1" />
           <Button
             icon={Undo2}
@@ -1220,10 +1220,12 @@ export function ChordPlayer({
           />
         </PlayerBar>
       ) : (
-        <PlayerBar label={t('pages.chordPlayer')} form="phone">
-          <PlayerTransport
-            playback={transport}
-            options={
+        <PlayerBar
+          label={t('pages.chordPlayer')}
+          form="phone"
+          transport={{
+            playback: transport,
+            options: (
               <Button
                 icon={Volume2}
                 label={t('common:playbackOptions')}
@@ -1231,8 +1233,9 @@ export function ChordPlayer({
                 aria-expanded={page === 'repeats'}
                 onClick={() => setPage('repeats')}
               />
-            }
-          />
+            ),
+          }}
+        >
           {arrangerInHeader ? (
             <div className="mx-2 min-w-0 flex-1">{arrangerStrip(phoneArranger, 'header')}</div>
           ) : null}

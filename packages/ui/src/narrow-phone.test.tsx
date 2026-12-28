@@ -13,8 +13,8 @@ import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import {
   Choice,
-  ActionBar,
-  ActionBarHost,
+  Toolbar,
+  PageToolbarHost,
   Row,
   ActionMenu,
   Button,
@@ -25,7 +25,6 @@ import {
   Stepper,
 } from '@piano/ui'
 import { PlayerBar } from './music/PlayerBar'
-import { PlayerTransport } from './music/PlayerTransport'
 import { Switch } from '@piano/ui/primitives/switch'
 import { FieldRow } from './music/pickers/TempoForm'
 import { TempoStepper } from './music/TempoStepper'
@@ -73,10 +72,12 @@ function outside(width: number): string[] {
 it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', async (width) => {
   await show(
     width,
-    <PlayerBar label="Song" form="phone">
-      <Button label="View" icon={Eye} />
-      <PlayerTransport
-        playback={{
+    <PlayerBar
+      label="Song"
+      form="phone"
+      before={<Button label="View" icon={Eye} />}
+      transport={{
+        playback: {
           playing: false,
           playLabel: 'Play',
           loop: false,
@@ -84,9 +85,10 @@ it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', asyn
           onStart: nothing,
           onPlay: nothing,
           onLoop: nothing,
-        }}
-        options={<Button label="Options" icon={Volume2} />}
-      />
+        },
+        options: <Button label="Options" icon={Volume2} />,
+      }}
+    >
       <Button label="Keys" icon={Piano} className="ms-auto" />
       <Button label="Menu" icon={Menu} />
     </PlayerBar>,
@@ -97,8 +99,8 @@ it.each(WIDTHS)('keeps every button of the top bar on a screen %i px wide', asyn
 it.each(WIDTHS)('keeps the action bar on a screen %i px wide', async (width) => {
   await show(
     width,
-    <ActionBarHost>
-      <ActionBar label="Playback">
+    <PageToolbarHost>
+      <Toolbar at="page" label="Playback">
         <Button label="Tempo" icon={<span>{72}</span>}>
           Уд/мин
         </Button>
@@ -111,8 +113,8 @@ it.each(WIDTHS)('keeps the action bar on a screen %i px wide', async (width) => 
         <Button label="Hands" icon={Piano}>
           Руки
         </Button>
-      </ActionBar>
-    </ActionBarHost>,
+      </Toolbar>
+    </PageToolbarHost>,
   )
   await expect.element(page.getByRole('toolbar')).toBeVisible()
   expect(outside(width)).toEqual([])
@@ -294,13 +296,13 @@ it('keeps five long choices apart when letters are twice as big', async () => {
 it('keeps a long action on the screen when letters are twice as big', async () => {
   await show(
     LETTERS_TWICE_AS_BIG,
-    <ActionBarHost>
-      <ActionBar label="Review">
+    <PageToolbarHost>
+      <Toolbar at="page" label="Review">
         <Button tone="primary" icon={Moon}>
           Review the missed ones
         </Button>
-      </ActionBar>
-    </ActionBarHost>,
+      </Toolbar>
+    </PageToolbarHost>,
   )
   await expect.element(page.getByRole('toolbar')).toBeVisible()
   expect(outside(LETTERS_TWICE_AS_BIG)).toEqual([])

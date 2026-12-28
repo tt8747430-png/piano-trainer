@@ -6,7 +6,7 @@ import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { note } from '@piano/music'
 import { ServicesProvider } from '@/shared/lib/services'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { symbolsRow } from '../model/chord-row'
 import {
@@ -99,7 +99,7 @@ describe('the steps between the chords of a row', () => {
         services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
       >
         <SettingsStoreProvider store={createSettingsStore()}>
-          <ActionBarHost>
+          <PageToolbarHost>
             <PlayableProgression
               chords={[
                 { ...dominant, role: { role: 'tension' } },
@@ -110,7 +110,7 @@ describe('the steps between the chords of a row', () => {
               <ProgressionFunctions />
               <ProgressionPlayButton variant="bar" menu={{ label: 'More', actions: [] }} />
             </PlayableProgression>
-          </ActionBarHost>
+          </PageToolbarHost>
         </SettingsStoreProvider>
       </ServicesProvider>,
     )

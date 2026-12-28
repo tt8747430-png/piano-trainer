@@ -5,7 +5,7 @@ import { PieceInversions } from '@/features/preferences'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
-import { BackButton, ScreenHeader, ActionBar, PageFailure, Button, PlayButton } from '@piano/ui'
+import { BackButton, ScreenHeader, Toolbar, PageFailure, Button, PlayButton } from '@piano/ui'
 import { sectionIndex } from '../model/song-progress'
 import { useSongLessons } from '../model/use-song-lessons'
 import { SectionCard } from './SectionCard'
@@ -32,7 +32,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         />
         <SectionLessonGroups piece={piece} performance={performance} lessons={lessons} />
       </div>
-      <ActionBar label={t('practise')}>
+      <Toolbar at="page" label={t('practise')}>
         <PlayButton
           label={t('practise')}
           render={
@@ -44,7 +44,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
             />
           }
         />
-      </ActionBar>
+      </Toolbar>
     </div>
   )
 }

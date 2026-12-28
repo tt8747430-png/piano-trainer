@@ -23,7 +23,7 @@ import {
 } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
-import { KeysIcon, type MenuItem, PlayButton, Row, ActionBar, Button } from '@piano/ui'
+import { KeysIcon, type MenuItem, PlayButton, Row, Toolbar, Button } from '@piano/ui'
 import type { RowChord } from '../model/chord-row'
 import { chordsMusic } from '../model/chords-music'
 import { BARS_A_LINE, STAFF_TEMPO, staffLines } from '../model/staff-lines'
@@ -270,7 +270,7 @@ export function ProgressionPlayButton({
   usePlayKey(playRow, variant === 'bar')
   if (variant === 'bar' && menu)
     return (
-      <ActionBar label={t('practice:transport')}>
+      <Toolbar at="page" label={t('practice:transport')}>
         <Button icon={Repeat} pressed={looping} onClick={toggleLoop}>
           {t('player:loop')}
         </Button>
@@ -285,7 +285,7 @@ export function ProgressionPlayButton({
             {practise.caption}
           </Button>
         ) : null}
-      </ActionBar>
+      </Toolbar>
     )
   if (label)
     return <PlayButton labelled label={label} playing={playing === 'row'} onPlay={playRow} />

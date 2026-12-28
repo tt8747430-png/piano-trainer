@@ -10,7 +10,7 @@ import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar, HANDS } from '@piano/music'
 import { chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
-import { ActionMenu, type MenuAction, sayUndo, ActionBar, Button, PlayButton } from '@piano/ui'
+import { ActionMenu, type MenuAction, sayUndo, Toolbar, Button, PlayButton } from '@piano/ui'
 import {
   addedChord,
   changedChord,
@@ -272,7 +272,7 @@ export function ChordExplorer({
         onRemove={removed}
       />
       {laptop ? null : (
-        <ActionBar label={t('practice:transport')}>
+        <Toolbar at="page" label={t('practice:transport')}>
           <ActionMenu
             label={t('practice:chords.voicing.label')}
             button={
@@ -307,7 +307,7 @@ export function ChordExplorer({
             align="end"
             actions={handWays}
           />
-        </ActionBar>
+        </Toolbar>
       )}
     </div>
   )

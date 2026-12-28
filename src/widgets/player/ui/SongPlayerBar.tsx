@@ -1,8 +1,6 @@
 import {
   PlayerBar,
   PlayerModeTabs,
-  PlayerTitle,
-  PlayerTransport,
   ViewIcon,
   type PlayerBarForm,
   type ScoreMode,
@@ -192,15 +190,20 @@ export function SongPlayerBar({
   if (phone)
     return (
       <>
-        <PlayerBar label={title} form="phone">
-          <Button
-            icon={ViewIcon}
-            label={t('rail.view')}
-            aria-haspopup="dialog"
-            aria-expanded={page === 'view'}
-            onClick={() => setPage('view')}
-          />
-          <PlayerTransport playback={transport} options={options} />
+        <PlayerBar
+          label={title}
+          form="phone"
+          before={
+            <Button
+              icon={ViewIcon}
+              label={t('rail.view')}
+              aria-haspopup="dialog"
+              aria-expanded={page === 'view'}
+              onClick={() => setPage('view')}
+            />
+          }
+          transport={{ playback: transport, options }}
+        >
           {keys}
           <SongMenu
             title={title}
@@ -241,25 +244,31 @@ export function SongPlayerBar({
       </>
     )
   return (
-    <PlayerBar label={title} form="laptop">
-      <PlayerTitle
-        title={title}
-        detail={version}
-        menuLabel={t('playerBar.menu', { name: title })}
-        actions={acts}
-      />
-      <PlayerTransport
-        playback={transport}
-        options={options}
-        metronome={{
+    <PlayerBar
+      label={title}
+      form="laptop"
+      song={{
+        title,
+        detail: version,
+        menuLabel: t('playerBar.menu', { name: title }),
+        actions: acts,
+      }}
+      transport={{
+        playback: transport,
+        options,
+        metronome: {
           on: playback.click,
           label: t('playerBar.metronome'),
           onToggle: () => playback.onClick(!playback.click),
-        }}
-      >
-        {transposing}
-        {midi}
-      </PlayerTransport>
+        },
+        more: (
+          <>
+            {transposing}
+            {midi}
+          </>
+        ),
+      }}
+    >
       {onEdit || mode === 'edit' ? (
         <PlayerModeTabs mode={mode} onPractice={onPractice} onEdit={onEdit} waiting={waiting} />
       ) : null}

@@ -9,7 +9,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { LessonView } from './LessonView'
 
@@ -23,7 +23,7 @@ const lesson = {
 
 function Reading() {
   return (
-    <ActionBarHost>
+    <PageToolbarHost>
       <main>
         <LessonView
           lesson={lesson}
@@ -38,7 +38,7 @@ function Reading() {
           }
         />
       </main>
-    </ActionBarHost>
+    </PageToolbarHost>
   )
 }
 

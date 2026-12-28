@@ -30,7 +30,7 @@ import {
   Stepper,
   BackButton,
   ScreenHeader,
-  ActionBar,
+  Toolbar,
   MarkButton,
   Button,
   PlayButton,
@@ -290,7 +290,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           </Group>
         </div>
       </div>
-      <ActionBar label={t('practice:transport')}>
+      <Toolbar at="page" label={t('practice:transport')}>
         {exercise.options.oneKey ? null : (
           <KeyPicker
             label={t('practice:exercisePage.key')}
@@ -338,7 +338,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         >
           {t('practice:exercisePage.listen')}
         </Button>
-      </ActionBar>
+      </Toolbar>
     </div>
   )
 }

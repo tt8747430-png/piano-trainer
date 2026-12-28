@@ -1,9 +1,11 @@
-import { useLayoutEffect, type ReactNode } from 'react'
+import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
 import { BackButton } from '../BackButton'
 import { ButtonPlaceContext } from '../button-place'
 import { STATUS_BAR_HOOK } from '../dom-hooks'
 import { useEmbeddedPage } from '../lib/embedded-page'
 import { PlayerBarFormContext, type PlayerBarForm } from './player-bar-form'
+import { PlayerTitle } from './PlayerTitle'
+import { PlayerTransport } from './PlayerTransport'
 
 function LaptopBar({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -49,17 +51,28 @@ const BARS = { laptop: LaptopBar, phone: PhoneBar } as const
 export function PlayerBar({
   label,
   form,
+  song,
+  before,
+  transport,
   children,
 }: {
   label: string
   form: PlayerBarForm
-  children: ReactNode
+  song?: ComponentProps<typeof PlayerTitle>
+  before?: ReactNode
+  transport?: ComponentProps<typeof PlayerTransport>
+  children?: ReactNode
 }) {
   const Bar = BARS[form]
   return (
     <PlayerBarFormContext value={form}>
       <ButtonPlaceContext value={PLACES[form]}>
-        <Bar label={label}>{children}</Bar>
+        <Bar label={label}>
+          {song ? <PlayerTitle {...song} /> : null}
+          {before}
+          {transport ? <PlayerTransport {...transport} /> : null}
+          {children}
+        </Bar>
       </ButtonPlaceContext>
     </PlayerBarFormContext>
   )

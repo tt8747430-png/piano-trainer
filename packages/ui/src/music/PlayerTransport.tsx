@@ -50,12 +50,12 @@ export function PlayerTransport({
   },
   metronome,
   options,
-  children,
+  more,
 }: {
   playback: TransportPlayback
   metronome?: { readonly on: boolean; readonly label: string; onToggle(): void }
   options: ReactNode
-  children?: ReactNode
+  more?: ReactNode
 }) {
   const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
@@ -96,7 +96,7 @@ export function PlayerTransport({
         onClick={onLoop}
       />
       {options}
-      {children}
+      {more}
     </Toolbar>
   )
 }

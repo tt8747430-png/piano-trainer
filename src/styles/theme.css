@@ -136,11 +136,11 @@
     }
   }
   :root {
-    --action-bar-foot: var(--action-bar-block, 0px);
-    --action-bar-right: 0px;
+    --page-toolbar-foot: var(--page-toolbar-block, 0px);
+    --page-toolbar-right: 0px;
     @variant landscape-phone {
-      --action-bar-foot: 0px;
-      --action-bar-right: var(--action-bar-inline, 0px);
+      --page-toolbar-foot: 0px;
+      --page-toolbar-right: var(--page-toolbar-inline, 0px);
     }
   }
   :root {
@@ -261,13 +261,13 @@
   [data-slot='screen-bar'] :focus-visible {
     scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
   }
-  html:has([data-slot='app-nav'], [data-slot='action-bar-host']) {
+  html:has([data-slot='app-nav'], [data-slot='page-toolbar-host']) {
     scroll-padding-bottom: calc(
-      var(--nav-bar) + var(--screen-footer, 0px) + var(--action-bar-foot)
+      var(--nav-bar) + var(--screen-footer, 0px) + var(--page-toolbar-foot)
     );
     @variant lg {
       scroll-padding-bottom: calc(
-        var(--screen-footer, 0px) + var(--action-bar-foot) + --spacing(5)
+        var(--screen-footer, 0px) + var(--page-toolbar-foot) + --spacing(5)
       );
     }
   }
@@ -519,12 +519,12 @@
 @utility pr-gutter-safe {
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
-@utility mr-beside-action-bar {
-  margin-right: min(0px, var(--action-bar-right) - var(--gutter));
+@utility mr-beside-page-toolbar {
+  margin-right: min(0px, var(--page-toolbar-right) - var(--gutter));
 }
-@utility pr-action-bar {
+@utility pr-page-toolbar {
   padding-right: calc(
-    max(var(--gutter), env(safe-area-inset-right)) + var(--action-bar-right) +
+    max(var(--gutter), env(safe-area-inset-right)) + var(--page-toolbar-right) +
       var(--side-panel, 0px)
   );
 }
@@ -578,9 +578,9 @@
   padding-bottom: max(--spacing(4), env(safe-area-inset-bottom));
 }
 :root[data-keyboard] {
-  --action-bar-foot: 0px;
+  --page-toolbar-foot: 0px;
 }
-:root[data-keyboard] [data-slot='action-bar-host'],
+:root[data-keyboard] [data-slot='page-toolbar-host'],
 :root[data-keyboard] [data-slot='toast-viewport'] {
   display: none;
 }
@@ -709,8 +709,8 @@
     display: none;
   }
 }
-@utility bottom-over-action-bar {
-  bottom: calc(var(--nav-bar) + var(--action-bar-foot));
+@utility bottom-over-page-toolbar {
+  bottom: calc(var(--nav-bar) + var(--page-toolbar-foot));
 }
 @utility bottom-over-screen-footer {
   bottom: calc(var(--nav-bar) + var(--screen-footer, 0px));
@@ -721,14 +721,14 @@
 @utility pb-foot-* {
   padding-bottom: calc(
     --spacing(--value(integer)) + var(--nav-bar) + var(--screen-footer, 0px) +
-      var(--action-bar-foot) + var(--kb-range, 0px)
+      var(--page-toolbar-foot) + var(--kb-range, 0px)
   );
 }
 @utility min-h-screen-free {
   --foot-pad: --spacing(6);
   --screen-free: calc(
     100dvh - max(--spacing(4), env(safe-area-inset-top)) - var(--foot-pad) - var(--nav-bar) -
-      var(--screen-footer, 0px) - var(--action-bar-foot)
+      var(--screen-footer, 0px) - var(--page-toolbar-foot)
   );
   min-height: var(--screen-free);
   @variant landscape-phone {
@@ -754,12 +754,12 @@
 @utility toast-foot {
   bottom: calc(
     --spacing(3) + var(--nav-bar) + var(--screen-footer, 0px) + var(--over-screen-footer, 0px) +
-      var(--action-bar-foot)
+      var(--page-toolbar-foot)
   );
   @variant lg {
     bottom: calc(
       --spacing(7) + var(--screen-footer, 0px) + var(--over-screen-footer, 0px) +
-        var(--action-bar-foot)
+        var(--page-toolbar-foot)
     );
   }
 }
@@ -815,13 +815,13 @@
 ::view-transition-new(root) {
   animation: none;
 }
-@utility vt-action-bar {
+@utility vt-page-toolbar {
   :root[data-morphing] & {
-    view-transition-name: action-bar;
+    view-transition-name: page-toolbar;
   }
 }
 ::view-transition-group(keys),
-::view-transition-group(action-bar) {
+::view-transition-group(page-toolbar) {
   animation-duration: var(--duration-move);
   animation-timing-function: var(--ease-out);
 }
@@ -836,8 +836,8 @@
   object-position: right bottom;
   mix-blend-mode: normal;
 }
-::view-transition-old(action-bar),
-::view-transition-new(action-bar) {
+::view-transition-old(page-toolbar),
+::view-transition-new(page-toolbar) {
   width: 100%;
   height: 100%;
   object-fit: none;

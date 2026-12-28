@@ -2,7 +2,7 @@ import { Circle, CircleCheck, Heart } from 'lucide-react'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ButtonBase } from './ButtonBase'
-import { inActionBar } from './button-look'
+import { inPageToolbar } from './button-look'
 import { ButtonPlaceContext } from './button-place'
 import { cn } from './lib/cn'
 
@@ -38,7 +38,7 @@ export function MarkButton({
   const name =
     label ??
     (mark === 'learned' ? t('learned.done') : t(on ? 'library.unfavourite' : 'library.favourite'))
-  const words = labelled || (mark === 'learned' && inActionBar(place))
+  const words = labelled || (mark === 'learned' && inPageToolbar(place))
   return (
     <ButtonBase
       {...(words ? { children: name } : { label: name })}

@@ -192,7 +192,7 @@ function ScreenPiano({
       {body}
     </ScreenFooter>
   ) : (
-    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-action-bar', className)}>
+    <div className={cn('vt-keys -mx-gutter landscape-phone:mr-beside-page-toolbar', className)}>
       {body}
     </div>
   )

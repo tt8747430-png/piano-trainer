@@ -9,7 +9,7 @@ const PARTS: Readonly<Record<string, string>> = {
   InlineText: 'a line of the score typed in place, in ScoreTitle and ScoreCredits',
   PianoKeyboard: 'the 2D keys of Piano',
   PianoHands: 'the 3D hands of Piano',
-  ActionBarHost: 'mounted once by the app, holds the page’s ActionBar',
+  PageToolbarHost: 'mounted once by the app, holds the page’s Toolbar',
   AskHost: 'mounted once by the app, shows what confirm() and askName() ask',
   ScreenFooter: 'keeps a keyboard or actions at the foot of a page',
   StickyBar: 'keeps its content on screen, draws nothing',

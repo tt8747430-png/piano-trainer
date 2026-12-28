@@ -8,7 +8,7 @@ import { Piano, intervalExample, writesInterval } from '@/features/playback'
 import { keysAround, noteFromParam, noteParam } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { usePlayback } from '@/shared/lib/services'
-import { ActionBar, Button, PlayButton } from '@piano/ui'
+import { Toolbar, Button, PlayButton } from '@piano/ui'
 import { ROW_INTERVALS, everyInterval, oneInterval, type RowInterval } from '../model/interval-rows'
 import { intervalMusic } from '../model/interval-music'
 import { INTERVAL_PLAY_WAYS, type IntervalView } from '../model/interval-view'
@@ -84,7 +84,7 @@ export function IntervalExplorer({
           }}
         />
       </div>
-      <ActionBar label={t('transport')}>
+      <Toolbar at="page" label={t('transport')}>
         <NotePicker
           label={t('intervals.from')}
           value={root}
@@ -123,7 +123,7 @@ export function IntervalExplorer({
         >
           {t('intervals.all')}
         </Button>
-      </ActionBar>
+      </Toolbar>
     </div>
   )
 }

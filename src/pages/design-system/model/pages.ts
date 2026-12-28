@@ -54,16 +54,9 @@ export const GROUPS = {
     'ItemPicture',
     'OpeningNotes',
   ],
-  transport: [
-    'PlayerBar',
-    'PlayerTitle',
-    'PlayerTransport',
-    'TempoStepper',
-    'MixerSlider',
-    'CountInBeat',
-  ],
+  transport: ['PlayerBar', 'TempoStepper', 'MixerSlider', 'CountInBeat'],
   signs: ['MusicSign', 'Icons'],
-  bars: ['ActionBar', 'Rail'],
+  bars: ['Rail'],
   pages: ['ScreenHeader', 'BackButton', 'PageSection', 'ToolPage', 'PageFailure'],
   blocks: [
     'AppNav',
@@ -170,7 +163,7 @@ const CHOICES = [
   ['Avatar', 'IconTile', 'ItemPicture'],
   ['Piano', 'KeyDiagram'],
   ['ScoreView', 'LazyScoreView'],
-  ['ActionBar', 'Toolbar', 'Ribbon', 'Rail'],
+  ['Toolbar', 'Ribbon', 'Rail'],
 ] as const satisfies readonly (readonly ComponentName[])[]
 
 type Chosen = (typeof CHOICES)[number][number]
@@ -184,7 +177,7 @@ export const choicesBeside = (component: ComponentName): readonly Chosen[] => [
 ]
 
 export const ALSO_CALLED: Partial<Record<ComponentName, string>> = {
-  ActionBar: 'footer toolbar dock',
+  Toolbar: 'footer toolbar dock',
   ActionMenu: 'dropdown context menu more',
   Dialog: 'modal popup window prompt alert confirm',
   Avatar: 'profile picture user',

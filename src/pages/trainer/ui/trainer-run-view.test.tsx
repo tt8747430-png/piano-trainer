@@ -13,7 +13,7 @@ import { checkPlan } from '@/features/trainer'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { ServicesProvider } from '@/shared/lib/services'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import '@/styles/index.css'
 import { TrainerRunView } from './TrainerRunView'
 
@@ -31,7 +31,7 @@ it('counts a review by the questions missed, not by the run before it', async ()
       >
         <SettingsStoreProvider store={createSettingsStore()}>
           <ProgressStoreProvider store={createProgressStore()}>
-            <ActionBarHost>
+            <PageToolbarHost>
               <TrainerRunView
                 asks={plan.asks}
                 rounds={10}
@@ -39,7 +39,7 @@ it('counts a review by the questions missed, not by the run before it', async ()
                 onEnded={() => undefined}
                 onDone={() => undefined}
               />
-            </ActionBarHost>
+            </PageToolbarHost>
           </ProgressStoreProvider>
         </SettingsStoreProvider>
       </ServicesProvider>

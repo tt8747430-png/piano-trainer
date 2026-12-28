@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-player-bar] One player bar
-- Reached: InfoTip, ChordDiagram, WeekKeys, handles and OptionPicture are gone; next: look at the editor's panels in Chrome, then merge the player bars
+- Item: [fc-bars] One bar with options
+- Reached: One SongPlayerBar committed; next: PlayBar, PlayerTransport, ActionBar, Toolbar, PlayerBar
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (40%); Fix cuts, focus rings and spacing (55%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -154,7 +154,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
-- [ ] [fc-bars] One bar with options, in place of PlayBar, PlayerTransport, ActionBar, Toolbar and the player bars (with fc-player-bar); the Ribbon laid out anew
+- [ ] [fc-bars] One bar with options, (ActionBar, PlayerTransport, PlayerTitle, PlayBar are gone, 2026-12-28); left: the Ribbon laid out anew
 - [ ] [fc-rail] The Rail laid out anew; the side panels have one fixed width and can't be resized
 - [ ] [fc-lists] ReorderableList's menu and Remove, and FilterSearch's window and chips, laid out anew
 - [ ] [fc-site] The design system's site: reloading shows a grey skeleton, then the logo, then the page; and it lists only real components

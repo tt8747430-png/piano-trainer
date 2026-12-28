@@ -20,7 +20,7 @@ import { Glossed, glossedTexts } from './glossary-words-context'
 import { StyledBlock } from './LessonBlock'
 import { RichText } from './RichText'
 import { QuestionBlock } from './QuestionBlock'
-import { Button, Row, Sheet, SheetContent, SheetTrigger, ActionBar } from '@piano/ui'
+import { Button, Row, Sheet, SheetContent, SheetTrigger, Toolbar } from '@piano/ui'
 
 const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
   localText(lesson.sections[at]?.heading ?? lesson.title, locale) || localText(lesson.title, locale)
@@ -105,7 +105,7 @@ function LessonBar({
   const [open, setOpen] = useState(false)
   const of = lesson.sections.length
   return (
-    <ActionBar label={t('lessonBar')}>
+    <Toolbar at="page" label={t('lessonBar')}>
       <Sheet laptop="popover" side="bottom" width="w-130" open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={
@@ -132,7 +132,7 @@ function LessonBar({
       >
         {onward.label}
       </Button>
-    </ActionBar>
+    </Toolbar>
   )
 }
 

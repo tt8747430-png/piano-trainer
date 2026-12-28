@@ -5,7 +5,7 @@ import { cn } from './lib/cn'
 import { SLOT_HOOK } from './lib/dom-hooks'
 import { setFocusMode, useFocusMode } from './lib/use-focus-mode'
 import { useScrolled } from './lib/use-scrolled'
-import { ActionBarContext } from './action-bar-context'
+import { PageToolbarContext } from './page-toolbar-context'
 import { InfoTip } from './InfoTip'
 import { Button } from './Button'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
@@ -50,7 +50,7 @@ export function ScreenHeader({
 }: ScreenHeaderProps) {
   const large = titleStyle === 'large'
   const { report } = useScreenBar()
-  const { placeHeader } = use(ActionBarContext)
+  const { placeHeader } = use(PageToolbarContext)
   const scrolled = useScrolled()
   const bar = useRef<HTMLElement>(null)
   const pageHeading = usePageHeading<HTMLHeadingElement>(title)
@@ -75,7 +75,7 @@ export function ScreenHeader({
       ref={bar}
       {...SLOT_HOOK.on('screen-bar')}
       className={cn(
-        'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--action-bar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
+        'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--page-toolbar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled && 'max-lg:border-border',
         back && 'lg:pt-0',
         back && column !== 'always' && 'lg:pl-11',

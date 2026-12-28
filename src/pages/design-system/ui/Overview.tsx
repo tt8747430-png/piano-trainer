@@ -44,7 +44,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   scores: ['LazyScoreView'],
   transport: ['MixerSlider'],
   signs: ['MusicSign', 'Icons'],
-  bars: ['ActionBar'],
+  bars: ['Rail'],
   pages: ['PageSection'],
   blocks: ['WaitModePrompt'],
   playing: ['Piano'],

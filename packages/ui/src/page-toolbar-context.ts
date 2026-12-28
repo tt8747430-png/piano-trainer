@@ -1,17 +1,17 @@
 import { createContext } from 'react'
 
-interface ActionBarSlots {
+interface PageToolbarSlots {
   readonly foot: HTMLElement | null
   readonly header: HTMLElement | null
   readonly placeHeader: (header: HTMLElement | null) => (() => void) | undefined
   readonly measureFoot: () => void
 }
 
-export const NO_ACTION_BAR_HOST: ActionBarSlots = {
+export const NO_PAGE_TOOLBAR_HOST: PageToolbarSlots = {
   foot: null,
   header: null,
   placeHeader: () => undefined,
   measureFoot: () => undefined,
 }
 
-export const ActionBarContext = createContext(NO_ACTION_BAR_HOST)
+export const PageToolbarContext = createContext(NO_PAGE_TOOLBAR_HOST)

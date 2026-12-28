@@ -10,7 +10,7 @@ import {
   type MenuAction,
   BackButton,
   ActionMenu,
-  ActionBar,
+  Toolbar,
   Button,
 } from '@piano/ui'
 import { useSearch } from '@tanstack/react-router'
@@ -313,7 +313,7 @@ export function ShelfList({
         </Group>
       )}
       {selecting && items.length > 0 ? (
-        <ActionBar label={t('select.actions')} purpose="selection">
+        <Toolbar at="selection" label={t('select.actions')}>
           <Button
             icon={Restore}
             disabled={target.length === 0}
@@ -334,7 +334,7 @@ export function ShelfList({
               {few ? loss.label : loss.allLabel}
             </Button>
           ) : null}
-        </ActionBar>
+        </Toolbar>
       ) : null}
     </div>
   )

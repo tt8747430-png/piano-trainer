@@ -3,7 +3,7 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import '@/styles/index.css'
-import { ActionBarHost } from '@piano/ui'
+import { PageToolbarHost } from '@piano/ui'
 import { RunTransport } from './RunTransport'
 
 await allLocalesReady()
@@ -18,9 +18,9 @@ it('stands in a column beside the staff on a phone turned on its side', async ()
   await i18n.changeLanguage('en')
   await page.viewport(844, 390)
   await render(
-    <ActionBarHost>
+    <PageToolbarHost>
       <div data-slot="screen-footer" />
-      <main className="pr-action-bar">
+      <main className="pr-page-toolbar">
         <p>Staff</p>
       </main>
       <RunTransport
@@ -30,7 +30,7 @@ it('stands in a column beside the staff on a phone turned on its side', async ()
         setupOpen={false}
         onSetupOpen={nothing}
       />
-    </ActionBarHost>,
+    </PageToolbarHost>,
   )
   await expect.element(page.getByRole('button', { name: 'Setup' })).toBeVisible()
   const play = boxOf('Play')
@@ -44,7 +44,7 @@ it('stays between the title and the keys where a browser leaves little height', 
   await i18n.changeLanguage('ru')
   await page.viewport(667, 325)
   const screen = await render(
-    <ActionBarHost>
+    <PageToolbarHost>
       <RunTransport
         playing={false}
         tempo={72}
@@ -52,7 +52,7 @@ it('stays between the title and the keys where a browser leaves little height', 
         setupOpen={false}
         onSetupOpen={nothing}
       />
-    </ActionBarHost>,
+    </PageToolbarHost>,
   )
   await expect.element(screen.getByRole('toolbar')).toBeVisible()
   const bar = screen.getByRole('toolbar').element()

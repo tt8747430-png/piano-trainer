@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
-import { ActionBar, ActionMenu, Button } from '@piano/ui'
+import { Toolbar, ActionMenu, Button } from '@piano/ui'
 import { DropZone, useCarrying } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -90,7 +90,7 @@ export function SelectionBar({
       ? page.layout.playlists.find((each) => each.id === playlist.parent)
       : undefined
     return (
-      <ActionBar label={t('drag.zones')} purpose="selection">
+      <Toolbar at="selection" label={t('drag.zones')}>
         {playlist && page.may('moveOut') ? (
           <DropZone
             zone="out"
@@ -101,11 +101,11 @@ export function SelectionBar({
           />
         ) : null}
         <DropZone zone="archive" label={t('drag.archive')} icon={Archive} />
-      </ActionBar>
+      </Toolbar>
     )
   }
   return (
-    <ActionBar label={t('select.actions')} purpose="selection">
+    <Toolbar at="selection" label={t('select.actions')}>
       {shown.map(({ name, run, label, icon, disabled, destructive }) => (
         <Button
           key={name}
@@ -128,6 +128,6 @@ export function SelectionBar({
           ...action,
         }))}
       />
-    </ActionBar>
+    </Toolbar>
   )
 }

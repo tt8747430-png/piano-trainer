@@ -27,8 +27,7 @@ export {
   type ScreenArea,
   CHOOSE_AT_HOOK,
 } from './dom-hooks'
-export { ActionBar } from './ActionBar'
-export { ActionBarHost } from './ActionBarHost'
+export { PageToolbarHost } from './PageToolbarHost'
 export { Group, type Fold } from './Group'
 export { ReservedHeight } from './ReservedHeight'
 export { HoverTips } from './HoverTips'

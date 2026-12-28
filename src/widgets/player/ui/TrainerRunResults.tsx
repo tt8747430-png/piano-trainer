@@ -3,7 +3,7 @@ import { RotateCcw, Target } from 'lucide-react'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary } from '@/features/trainer'
-import { Group, Row, ActionBar, Button } from '@piano/ui'
+import { Group, Row, Toolbar, Button } from '@piano/ui'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundWords } from './use-round-words'
@@ -96,11 +96,11 @@ export function TrainerRunResults({
             {main.label}
           </Button>
         ) : (
-          <ActionBar label={main.label}>
+          <Toolbar at="page" label={main.label}>
             <Button tone="primary" icon={main.icon} onClick={main.act}>
               {main.label}
             </Button>
-          </ActionBar>
+          </Toolbar>
         )}
         {missed.length > 0 ? (
           <Button tone="outline" size="large" icon={RotateCcw} onClick={onAgain}>

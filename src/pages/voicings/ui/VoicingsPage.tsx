@@ -34,7 +34,7 @@ import {
   ScreenHeader,
   StatusMessage,
   ActionMenu,
-  ActionBar,
+  Toolbar,
   Button,
 } from '@piano/ui'
 import { SAMPLE } from '../model/sample'
@@ -270,7 +270,7 @@ export function VoicingsPage() {
         )}
       </div>
       {none ? null : selectOn ? (
-        <ActionBar label={t('songs:select.actions')} purpose="selection">
+        <Toolbar at="selection" label={t('songs:select.actions')}>
           <Button
             icon={Folder}
             onClick={() => show({ sheet: 'folder', voicings: picked })}
@@ -293,7 +293,7 @@ export function VoicingsPage() {
           >
             {t('voicings.menu.delete')}
           </Button>
-        </ActionBar>
+        </Toolbar>
       ) : null}
       <VoicingSheet
         key={round}
