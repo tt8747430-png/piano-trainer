@@ -64,6 +64,7 @@ export {
   type CoverPicture,
 } from './cover-look'
 export { KEY_PLACES, KEY_SECTORS, placesApart } from './key-sectors'
+export { useWheelSectors } from './use-wheel-sectors'
 export { WHEEL_SIZE, wheelLabelAt, wheelSector } from './wheel-sector'
 export { ScoreSkeleton } from './score/ScoreSkeleton'
 export { FieldRow, TempoForm, type TempoValue } from './pickers/TempoForm'

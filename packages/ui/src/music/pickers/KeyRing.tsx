@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import { useKeyLabel } from '../../lib/note-spelling'
@@ -6,6 +6,7 @@ import { useKeyName } from '../../lib/use-key-name'
 import { keySignature, signatureKey, type Key } from '@piano/music'
 import { KEY_PLACES, KEY_SECTORS, placesApart } from '../key-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
+import { useWheelSectors } from '../use-wheel-sectors'
 import { OWN_TIP_HOOK } from '../../dom-hooks'
 import { KeyStaff } from '../short-staff'
 
@@ -26,6 +27,7 @@ export function KeyRing({
   const { t } = useTranslation('music')
   const name = useKeyName()
   const keyLabel = useKeyLabel()
+  const { sectorProps, ring } = useWheelSectors()
   const [looked, setLooked] = useState<number | null>(null)
   const chosen = value.open ? null : keySignature(value)
   const shown = looked ?? chosen ?? 0
@@ -45,14 +47,16 @@ export function KeyRing({
           return (
             <path
               key={count}
-              d={wheelSector((at - reach) / KEY_PLACES, (at + reach) / KEY_PLACES, BAND)}
-              role="button"
-              tabIndex={0}
-              aria-label={name(key)}
-              aria-pressed={count === chosen}
-              strokeWidth={1.2}
+              {...sectorProps({
+                d: wheelSector((at - reach) / KEY_PLACES, (at + reach) / KEY_PLACES, BAND),
+                name: name(key),
+                pressed: count === chosen,
+                onPress: () => onChoose(key),
+                onReach: () => setLooked(count),
+                onLeave: () => setLooked(null),
+              })}
               className={cn(
-                'cursor-pointer stroke-border outline-none transition-colors duration-quick ease-out hover:duration-0 focus-visible:stroke-ring focus-visible:stroke-[3]',
+                'cursor-pointer stroke-border outline-none transition-colors duration-quick ease-out hover:duration-0',
                 count === chosen
                   ? 'fill-primary'
                   : near(count)
@@ -62,19 +66,10 @@ export function KeyRing({
               onPointerEnter={(event) => {
                 if (event.pointerType === 'mouse') setLooked(count)
               }}
-              onFocus={(event) => {
-                if (event.currentTarget.matches(':focus-visible')) setLooked(count)
-              }}
-              onBlur={() => setLooked(null)}
-              onClick={() => onChoose(key)}
-              onKeyDown={(event: KeyboardEvent) => {
-                if (event.key !== 'Enter' && event.key !== ' ') return
-                event.preventDefault()
-                onChoose(key)
-              }}
             />
           )
         })}
+        {ring}
       </svg>
       {KEY_SECTORS.map(({ count, at, shared }) => {
         const key = signatureKey(count, value.minor)

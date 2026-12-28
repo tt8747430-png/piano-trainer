@@ -2,12 +2,12 @@ import {
   KEY_PLACES,
   KEY_SECTORS,
   placesApart,
+  useWheelSectors,
   WHEEL_SIZE,
   wheelLabelAt,
   wheelSector,
 } from '@piano/ui/music'
 import type { ReactNode } from 'react'
-import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useKeyLabel, useKeyName } from '@piano/ui/lib'
 import { keySignature, signatureKey, type CircleRing, type Key } from '@piano/music'
@@ -38,6 +38,7 @@ export function KeyWheel({
   const { t } = useTranslation('common')
   const name = useKeyName()
   const keyLabel = useKeyLabel()
+  const { sectorProps, ring: focusRing } = useWheelSectors()
   const chosen = keySignature(value)
   const ring: CircleRing = value.minor ? 'minor' : 'major'
   const fill = (count: number, at: CircleRing) => {
@@ -67,26 +68,17 @@ export function KeyWheel({
             return (
               <path
                 key={`${at}${count}`}
-                d={wheelSector(
-                  (place - reach) / KEY_PLACES,
-                  (place + reach) / KEY_PLACES,
-                  BAND[at],
-                )}
-                role="button"
-                tabIndex={0}
-                aria-label={name(key)}
-                aria-pressed={on}
-                strokeWidth={1.2}
-                className={cn(
-                  'cursor-pointer stroke-border outline-none focus-visible:stroke-ring focus-visible:stroke-[3]',
-                  fill(count, at),
-                )}
-                onClick={() => onChoose(key)}
-                onKeyDown={(event: KeyboardEvent) => {
-                  if (event.key !== 'Enter' && event.key !== ' ') return
-                  event.preventDefault()
-                  onChoose(key)
-                }}
+                {...sectorProps({
+                  d: wheelSector(
+                    (place - reach) / KEY_PLACES,
+                    (place + reach) / KEY_PLACES,
+                    BAND[at],
+                  ),
+                  name: name(key),
+                  pressed: on,
+                  onPress: () => onChoose(key),
+                })}
+                className={cn('cursor-pointer stroke-border outline-none', fill(count, at))}
               />
             )
           }),
@@ -98,6 +90,7 @@ export function KeyWheel({
           strokeWidth={1.2}
           className="fill-background stroke-border"
         />
+        {focusRing}
       </svg>
       {RINGS.flatMap((at) =>
         KEY_SECTORS.map(({ count, at: place, shared }) => {
