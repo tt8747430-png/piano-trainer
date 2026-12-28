@@ -47,7 +47,6 @@ export const GROUPS = {
     'ScoreCredits',
     'RunSummary',
     'RunResults',
-    'RunLegend',
     'PatternRoll',
     'TakeRoll',
     'CoverFields',

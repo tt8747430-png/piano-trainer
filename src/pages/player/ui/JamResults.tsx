@@ -1,5 +1,5 @@
 import { Badge, Button, Group, ProgressBar } from '@piano/ui'
-import { RunLegend, RunSummary } from '@piano/ui/music'
+import { RunSummary } from '@piano/ui/music'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName } from '@/shared/i18n'
@@ -109,6 +109,7 @@ export function JamResults({
       record={{ best, attempt }}
       actions={acts}
       foot={<AllPractice />}
+      legend={legend.map(([mark, word]) => ({ mark, word: t(`jam.result.${word}`) }))}
     >
       <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-5')}>
         <StatRows
@@ -137,9 +138,6 @@ export function JamResults({
       </div>
       <Group surface="bare" title={t('jam.result.jam')}>
         <JamTiles bars={bars} columns={laptop ? 8 : 4} label={t('jam.result.jam')} grows={false} />
-        <RunLegend
-          entries={legend.map(([mark, word]) => ({ mark, word: t(`jam.result.${word}`) }))}
-        />
       </Group>
     </RunSummary>
   )

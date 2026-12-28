@@ -6,7 +6,6 @@ import {
   LazyScoreView,
   PageCanvas,
   PhoneScorePaper,
-  RunLegend,
   RunSummary,
   ScoreSkeleton,
   ScoreCredits,
@@ -250,18 +249,12 @@ export function Scores() {
               { figure: '60%', sub: '10 / 16', label: t('shows.accuracy') },
               { figure: '96', label: t('words.tempo') },
             ]}
-            record={{ best: 88, attempt: 5 }}
-          />
-        </Show>
-      </Specimen>
-      <Specimen name="RunLegend">
-        <Show>
-          <RunLegend
-            entries={[
+            legend={[
               { mark: 'right', word: t('words.clean') },
               { mark: 'wrong', word: t('words.slip') },
               { mark: 'unsure', word: t('words.pause') },
             ]}
+            record={{ best: 88, attempt: 5 }}
           />
         </Show>
       </Specimen>

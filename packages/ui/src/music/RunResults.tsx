@@ -1,5 +1,4 @@
 import { Group } from '../Group'
-import { RunLegend } from './RunLegend'
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
@@ -166,6 +165,15 @@ export function RunResults({
       record={{ best, attempt }}
       actions={acts}
       foot={profile}
+      legend={
+        perfect || chords.length === 0
+          ? undefined
+          : [
+              { mark: 'right', word: t(`${r}.clean`) },
+              { mark: 'wrong', word: t(`${r}.slip`) },
+              ...(jam ? [] : [{ mark: 'unsure', word: t(`${r}.pause`) } as const]),
+            ]
+      }
     >
       {run.rhythm ? <RhythmLean offsetMs={run.rhythm.offsetMs} /> : null}
       {chords.length > 0 ? (
@@ -183,15 +191,6 @@ export function RunResults({
               />
             ))}
           </div>
-          {perfect ? null : (
-            <RunLegend
-              entries={[
-                { mark: 'right', word: t(`${r}.clean`) },
-                { mark: 'wrong', word: t(`${r}.slip`) },
-                ...(jam ? [] : [{ mark: 'unsure', word: t(`${r}.pause`) } as const]),
-              ]}
-            />
-          )}
         </Group>
       ) : null}
     </RunSummary>

@@ -213,7 +213,6 @@
     "PublishedVersionsDialog": "The published versions of a page, each with a button to bring it back.",
     "SongChordList": "Every chord of a song once, the sounding one marked.",
     "RunResults": "RunSummary for a song: its score, the weakest bars and what to practise next.",
-    "RunLegend": "What the marks on a finished run mean, one word each.",
     "TakeRoll": "A recording drawn as notes over its bars, with the point where the hands divide.",
     "Piano": "The piano: it sounds when pressed and lights the keys being played, in 2D or with 3D hands.",
     "PianoSettings": "Shows the piano in 2D, in 3D or not at all, and names its keys.",

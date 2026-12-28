@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [fc-parts]
-- Reached: ToolButton and Tipped gone; next PageFailure, ToolPage, ScoreMark, OpeningNotes, ScoreTitle, RunSummary
-- Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (75%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (75%); Check in Chrome, commit and push (0%)
+- Reached: ToolButton, Tipped, PageFailure, ToolPage gone; next RunSummary, OpeningNotes, ScoreMark, ScoreTitle, ScreenHeader
+- Checklist: Finish the whole component plan
+- Steps: Merge buttons, dialogs, panels, keyboards (100%); Remove useless parts, finish the review (50%); Make one score and one written music (0%); Make one picker, one palette, one menu (0%); Rework sidebar, search, tempo, Wait mode (0%); Clean up explorers and the design site (0%); Renew states, shapes, shadows, layers (0%); Add Metronaut features, check on the phone (0%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-28) "Why does it take so long? Can you use more agents or something like that, or other things to improve the speed, and proper models and effort and so on? Check how the superpowers work. Superpowers, orchestration and other things." → parallel agents by files, checks once per merge
 
 - (2026-12-28) "Don't you have this, what's it called, report progress percentage, and make proper reporting of the whole plan?" → a checklist of the whole plan
 

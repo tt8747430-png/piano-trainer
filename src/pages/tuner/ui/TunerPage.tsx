@@ -12,7 +12,7 @@ export function TunerPage() {
   return (
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={t('practice:pages.tuner')} back />
-      <div className="mx-auto -mb-4.5 flex w-full flex-1 flex-col items-center gap-4 pt-2 text-center lg:mb-0 lg:max-w-190 lg:gap-6 lg:pb-8">
+      <div className="mx-auto -mb-4.5 flex w-full flex-1 flex-col items-center gap-4 pt-2 text-center lg:mb-0 lg:max-w-130 lg:gap-6 lg:pb-8">
         <div className="mt-4 mb-3 flex w-full flex-1 flex-col lg:mb-2">
           <TunerReadout />
         </div>

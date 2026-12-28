@@ -79,9 +79,8 @@ export function ScreenHeader({
       className={cn(
         'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--page-toolbar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled && 'max-lg:border-border',
-        back && 'lg:pt-0',
         back && column !== 'always' && 'lg:pl-11',
-        column === 'of-page' && 'lg:mx-0 lg:px-0 lg:pt-0',
+        column === 'of-page' && 'lg:mx-0 lg:px-0',
       )}
     >
       <div

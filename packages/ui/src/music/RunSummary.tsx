@@ -75,6 +75,30 @@ function Heading({ title, accuracy, line }: { title: string; accuracy: number; l
   )
 }
 
+const MARKS = {
+  right: { sign: '✓', ink: 'text-tint-green-text' },
+  unsure: { sign: '●', ink: 'text-tint-yellow-text' },
+  wrong: { sign: '●', ink: 'text-destructive' },
+  missed: { sign: '●', ink: 'text-muted-foreground' },
+} as const
+
+export interface RunMark {
+  readonly mark: keyof typeof MARKS
+  readonly word: string
+}
+
+function Legend({ entries }: { entries: readonly RunMark[] }) {
+  return (
+    <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm leading-natural text-muted-foreground">
+      {entries.map(({ mark, word }) => (
+        <span key={word}>
+          <b className={MARKS[mark].ink}>{MARKS[mark].sign}</b> {word}
+        </span>
+      ))}
+    </p>
+  )
+}
+
 function useBestSaid(accuracy: number, { best, attempt }: RunBest): string | null {
   const { t } = useTranslation('account')
   const r = 'profile.history.result'
@@ -99,6 +123,7 @@ export function RunSummary({
   record = NO_RECORD,
   actions,
   foot,
+  legend,
   children,
 }: {
   title: string
@@ -108,6 +133,7 @@ export function RunSummary({
   record?: RunBest
   actions?: ReactNode
   foot?: ReactNode
+  legend?: readonly RunMark[] | undefined
   children?: ReactNode
 }) {
   const laptop = useMediaQuery(LAPTOP)
@@ -141,6 +167,7 @@ export function RunSummary({
         ))}
       </dl>
       {children}
+      {legend ? <Legend entries={legend} /> : null}
       {laptop ? (
         <div className="mx-auto flex w-full max-w-100 flex-col gap-4">
           {actions}
