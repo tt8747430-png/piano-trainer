@@ -3,12 +3,14 @@ import { Link, useParams } from '@tanstack/react-router'
 import { ArrowLeft, ArrowRight, Menu, Moon, Sun } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { IconButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
+import { CodeBlock, IconButton, Sheet, SheetContent, BackButton, usePageHeading } from '@piano/ui'
 import { DARK_SCHEME, useMediaQuery } from '@piano/ui/lib'
 import { resolveTheme, selectTheme, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
 import { useReadingSection } from '@/shared/lib'
+import { importLineOf } from '../model/code-of'
 import {
+  groupOf,
   isDesignPage,
   isFoundation,
   neighbours,
@@ -76,6 +78,8 @@ function OnThisPage({ page }: { page: DesignPageId }) {
   )
 }
 
+const TRAIL_LINK =
+  'flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline lg:min-h-8'
 const NEXT_LINK = 'flex min-h-20 flex-col justify-center px-4 hover:bg-muted lg:px-12'
 
 function Neighbours({ page }: { page: DesignPageId }) {
@@ -113,14 +117,38 @@ function Neighbours({ page }: { page: DesignPageId }) {
   )
 }
 
+function Trail({ page }: { page: DesignPageId }) {
+  const { t } = useTranslation('design')
+  const group = isFoundation(page) ? null : groupOf(page)
+  const at = group ?? 'foundations'
+  return (
+    <nav aria-label={t('trail')}>
+      <ol className="-mx-2 flex flex-wrap items-center text-sm text-muted-foreground">
+        <li>
+          <Link to="/docs/design-system" className={TRAIL_LINK}>
+            {t('overview')}
+          </Link>
+        </li>
+        <li className="flex items-center before:content-['/'/'']">
+          <Link to="/docs/design-system" hash={at} className={TRAIL_LINK}>
+            {group ? t(`pages.${group}.title`) : t('foundations')}
+          </Link>
+        </li>
+      </ol>
+    </nav>
+  )
+}
+
 function Article({ page }: { page: DesignPageId }) {
   const { t } = useTranslation('design')
   const titleOf = usePageTitle()
   const heading = usePageHeading<HTMLHeadingElement>(titleOf(page))
   const Foundation = isFoundation(page) ? FOUNDATION_PAGES[page] : null
+  const importLine = isFoundation(page) ? undefined : importLineOf(page)
   return (
     <article className="mx-auto flex max-w-5xl flex-col border-border pb-20 2xl:border-x">
-      <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-14">
+      <header className="flex flex-col gap-3 px-4 pt-4 pb-8 lg:px-12 lg:pt-8 lg:pb-12">
+        <Trail page={page} />
         <h1
           {...heading}
           className="font-sans text-4xl font-semibold tracking-title wrap-anywhere outline-none"
@@ -130,6 +158,11 @@ function Article({ page }: { page: DesignPageId }) {
         <p className="max-w-prose text-lg text-pretty text-muted-foreground">
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
         </p>
+        {importLine ? (
+          <div className="mt-3 rounded-control border border-border bg-background">
+            <CodeBlock code={importLine} />
+          </div>
+        ) : null}
       </header>
       {Foundation ? <Foundation /> : null}
       {isFoundation(page) ? null : <ComponentPage name={page} />}
@@ -137,6 +170,8 @@ function Article({ page }: { page: DesignPageId }) {
     </article>
   )
 }
+
+const MARK = ['blue', 'yellow', 'green', 'red'] as const
 
 export function DesignSystemPage() {
   const { t } = useTranslation('design')
@@ -147,8 +182,20 @@ export function DesignSystemPage() {
     <div className="flex min-h-0 flex-1 flex-col bg-card">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2">
         <BackButton />
-        <Link to="/docs/design-system" className="min-w-0 flex-1 truncate font-semibold">
-          {t('title')}
+        <Link
+          to="/docs/design-system"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 font-semibold"
+        >
+          <span aria-hidden className="flex h-6 shrink-0 gap-px overflow-hidden rounded-inner">
+            {MARK.map((family) => (
+              <span
+                key={family}
+                className="w-1.5"
+                style={{ background: `var(--p-${family}-500)` }}
+              />
+            ))}
+          </span>
+          <span className="truncate">{t('title')}</span>
         </Link>
         <SiteSearch />
         <ThemeSwitch />
@@ -173,7 +220,7 @@ export function DesignSystemPage() {
         <div className="hidden overflow-y-auto border-e border-border lg:block">
           <SiteNav page={page} />
         </div>
-        <div key={page} className="min-w-0 overflow-y-auto">
+        <div key={page} className="relative min-w-0 overflow-y-auto">
           <StandIns>{page ? <Article page={page} /> : <Overview />}</StandIns>
         </div>
         {page ? <OnThisPage key={`sections-${page}`} page={page} /> : null}

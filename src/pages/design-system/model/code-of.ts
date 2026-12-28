@@ -103,6 +103,13 @@ function sourceOf(type: unknown): Source | undefined {
     : undefined
 }
 
+const HOMES = new Map([...SOURCES.values()].map(({ name, from }) => [name, from]))
+
+export function importLineOf(name: string): string | undefined {
+  const from = HOMES.get(name)
+  return from === undefined ? undefined : importOf([name], from)
+}
+
 export function nameOf(type: unknown): string {
   if (type === Fragment) return ''
   return typeof type === 'string' ? type : (sourceOf(type)?.name ?? 'Component')

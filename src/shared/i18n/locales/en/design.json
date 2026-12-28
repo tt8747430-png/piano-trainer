@@ -322,7 +322,7 @@
     "ScreenKeyboard": "The keyboard at the foot of a screen, showing the notes in hand.",
     "ExampleKeyboard": "A few keys showing one chord or scale; press them to hear it.",
     "LiveHands": "Two hands on a 3D keyboard, playing the notes as they sound.",
-    "PianoSheet": "Shows or hides the keyboard and the hands, and names the keys.",
+    "KeyboardSettings": "Shows or hides the keyboard and the hands, and names the keys.",
     "MidiSettingsRows": "Settings for a connected MIDI keyboard.",
     "ConnectMidiPiano": "Connects a MIDI keyboard and says whether it is connected.",
     "TappableStaff": "Written music that sounds from the bar you press.",
@@ -760,5 +760,6 @@
       "write": "120 BPM",
       "avoid": "120BPM"
     }
-  }
+  },
+  "trail": "Breadcrumbs"
 }

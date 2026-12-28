@@ -1,5 +1,7 @@
 import { usePageHeading } from '@piano/ui'
+import { useLocation } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { tokens } from '@piano/tokens'
 import { cn } from '@piano/ui/lib'
@@ -138,6 +140,10 @@ function FoundationFace({ page }: { page: FoundationId }) {
 export function Overview() {
   const { t } = useTranslation('design')
   const heading = usePageHeading<HTMLHeadingElement>(t('title'))
+  const asked = useLocation({ select: ({ hash }) => hash })
+  useEffect(() => {
+    if (asked) document.getElementById(asked)?.scrollIntoView()
+  }, [asked])
   return (
     <>
       <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-16 lg:pb-12">
@@ -172,7 +178,10 @@ export function Overview() {
           </li>
         ))}
       </ul>
-      <h2 className="border-t border-border px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12">
+      <h2
+        id="foundations"
+        className="scroll-mt-4 border-t border-border px-4 pt-12 pb-4 font-sans text-2xl font-semibold tracking-title lg:px-12"
+      >
         {t('foundations')}
       </h2>
       <div className="grid gap-px border-y border-border bg-border md:grid-cols-2 xl:grid-cols-4">
@@ -195,7 +204,7 @@ export function Overview() {
       </h2>
       <div className="grid gap-px border-y border-border bg-border md:grid-cols-2 xl:grid-cols-3">
         {GROUP_IDS.map((group) => (
-          <section key={group} className="flex min-w-0 flex-col bg-card">
+          <section key={group} id={group} className="flex min-w-0 scroll-mt-4 flex-col bg-card">
             <div className="flex h-52 flex-wrap content-center items-center justify-center gap-4 overflow-hidden border-b border-border bg-background px-4 lg:px-12">
               {FACES[group].map((name) => (
                 <ShownComponent key={name} name={name} bare />

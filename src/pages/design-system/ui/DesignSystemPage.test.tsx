@@ -101,3 +101,15 @@ it('keeps a switch and the component it drives in step', async () => {
   await stage.getByRole('button').click()
   await expect.element(pressed).toBeChecked()
 })
+
+it('opens the group a component belongs to from its page', async () => {
+  await open('/Stepper')
+  await page
+    .getByRole('navigation', { name: 'Breadcrumbs' })
+    .getByRole('link', { name: 'Choices and values' })
+    .click()
+  await expect
+    .element(page.getByRole('heading', { level: 3, name: 'Choices and values' }))
+    .toBeInViewport()
+  expect(document.documentElement.scrollHeight).toBe(window.innerHeight)
+})
