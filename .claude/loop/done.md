@@ -806,3 +806,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-icon] The app icon (launch screen, sign-in, home screen, browser tab) is the old brown and gold drawing: redrawn in the new flat colours, every size and place (done 2026-12-28)
 - [x] [ds-windows] Windows, confirmations, the filter panel, the songs table's sticky head and the recordings page: each opened and looked at, day and night, phone and laptop (done 2026-12-28)
 - [x] (2026-12-28) [ds-site-again] The design-system site walked again from the start after today's changes: every page, day and night, phone and laptop, its words and its examples — done: 845accbc4, 4142fb32e
+- [x] [ds-site-rest] The design site's remaining details: the note toolbar spilling out of its bar, internal names in ScoreMark's `slot` and MusicSign's list, then whole pages (options, related) in Russian (2026-12-28)

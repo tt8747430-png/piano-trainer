@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-site-rest] The design site's remaining details
-- Reached: ds-site-again closed (4142fb32e); starting with NoteInputKeys
-- Checklist: Finish the design site's details
-- Steps: Fix the toolbar that spills over (0%); Tidy the internal option lists (0%); Look at full pages in Russian (0%); Fix what they show (0%); Commit and push (0%)
+- Item: [ds-site-phone-night] The design site at phone size by night, then in real Chrome
+- Reached: ds-site-rest closed (f7ff7619b); phone night sweep running
+- Checklist: Check the design site by night and in Chrome
+- Steps: Photograph every page on a phone at night (0%); Fix what the pictures show (0%); Try the site in real Chrome (0%); Fix what the clicks show (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-site-rest] The design site's remaining details: the note toolbar spilling out of its bar, internal names in ScoreMark's `slot` and MusicSign's list, then whole pages (options, related) in Russian
+- [ ] [ds-site-phone-night] The design site at phone size by night, every page, then its menu, search, controls and pop-ups tried in the owner's Chrome
 
 ## Parked
 
