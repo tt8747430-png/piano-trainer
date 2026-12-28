@@ -51,9 +51,9 @@ export function TabBar({ keep }: { keep: boolean }) {
       aria-label={t('nav.label')}
       data-slot="app-nav"
       data-away={away ? '' : undefined}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 h-(--nav-bar) border-t border-border bg-card px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
     >
-      <ul className="pointer-events-auto mx-auto flex h-16 max-w-md gap-0.5 rounded-control p-1.5 docked landscape-phone:h-13 landscape-phone:w-110 landscape-phone:p-1">
+      <ul className="mx-auto flex h-full max-w-md items-center gap-0.5 landscape-phone:w-110">
         {TABS.map(({ to, label, icon: Icon, also }) => (
           <li key={to} className="flex-1">
             <Link

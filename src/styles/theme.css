@@ -127,10 +127,9 @@
     }
   }
   :root {
-    --tab-bar-foot: max(--spacing(3), calc(env(safe-area-inset-bottom) - --spacing(1)));
+    --tab-bar-foot: max(0px, calc(env(safe-area-inset-bottom) - --spacing(2)));
     --nav-bar: calc(--spacing(16) + var(--tab-bar-foot));
     @variant landscape-phone {
-      --tab-bar-foot: --spacing(6);
       --nav-bar: calc(--spacing(13) + var(--tab-bar-foot));
     }
     @variant lg {
