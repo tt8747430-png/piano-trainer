@@ -123,7 +123,7 @@ export function ChordsOverLyrics({
       {stripShown || pinned ? (
         <div
           ref={strip}
-          className="sticky top-0 z-20 -mx-gutter bg-background py-2 landscape-phone:[--gutter:0px]"
+          className="sticky top-0 z-score-zone -mx-gutter bg-background py-2 landscape-phone:[--gutter:0px]"
         >
           {stripShown ? (
             <BeatStrip

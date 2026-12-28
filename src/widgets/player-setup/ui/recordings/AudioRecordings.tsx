@@ -111,7 +111,7 @@ export function AudioRecordings({
   const remove = (recording: Recording) => {
     const before = song
     edit((now) => withoutRecording(now, recording.id))
-    sayUndo(t('audio.recordings.deleted'), () => edit(() => before))
+    sayUndo(t('audio.recordings.deleted'), () => edit(() => before), store.subscribe)
   }
   return (
     <>

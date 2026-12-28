@@ -365,7 +365,7 @@ export function SignTile({
         {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
         onClick={onClick}
         size="tile"
-        className={cn('focus-visible:z-10', tile ?? cn(TILE, WIDE), 'text-foreground/80')}
+        className={cn('focus-visible:z-raised', tile ?? cn(TILE, WIDE), 'text-foreground/80')}
         {...props}
       >
         <span aria-hidden className="flex h-9 shrink-0 justify-center">

@@ -58,7 +58,7 @@ export function MetronomePage() {
           <span
             key={`${metronome.bar ?? 0}.${metronome.beat}`}
             aria-hidden
-            className="beat-flash pointer-events-none fixed inset-0 z-40 bg-play/25"
+            className="beat-flash pointer-events-none fixed inset-0 z-cover bg-play/25"
           />
         ) : null}
         <BeatSquares

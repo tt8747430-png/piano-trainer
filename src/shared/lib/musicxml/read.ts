@@ -121,6 +121,7 @@ import {
   ORNAMENT_OF,
   TECHNICAL_OF,
   TENTHS_PER_HALF_SPACE,
+  typeWholes,
 } from './tables'
 import {
   childAt,
@@ -255,12 +256,9 @@ export class NotAScoreError extends Error {
 
 const STEPS: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
-const TYPE_VALUES: Readonly<Record<string, string>> = {
-  whole: '1',
-  half: '2',
-  quarter: '4',
-  eighth: '8',
-  '16th': '16',
+const beatValue = (type: string) => {
+  const wholes = typeWholes.get(type)
+  return wholes === undefined ? '' : `${1 / wholes}`
 }
 
 const slurSide = (attrs: Readonly<Record<string, string>>): CurveSide | undefined =>
@@ -532,7 +530,7 @@ function clefOf(element: XmlElement): Clef | undefined {
 }
 
 function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
-  const value = TYPE_VALUES[textAt(metronome, 'beat-unit') ?? '']
+  const value = beatValue(textAt(metronome, 'beat-unit') ?? '')
   if (!value) return undefined
   const unit = `${value}${childOf(metronome, 'beat-unit-dot') ? '.' : ''}`
   return isTempoUnit(unit) ? unit : undefined
@@ -542,7 +540,7 @@ function equationOf(metronome: XmlElement): TempoEquation | null {
   const units: string[] = []
   for (const child of metronome.children) {
     if (typeof child === 'string') continue
-    if (child.name === 'beat-unit') units.push(`${TYPE_VALUES[textOf(child).trim()] ?? ''}`)
+    if (child.name === 'beat-unit') units.push(beatValue(textOf(child).trim()))
     else if (child.name === 'beat-unit-dot' && units.length > 0) units.push(`${units.pop() ?? ''}.`)
   }
   const [from, to, ...rest] = units
@@ -1732,23 +1730,6 @@ type NoteRead =
       slurs: SlurFlag[]
     }
 
-const TYPE_QUARTERS: Readonly<Record<string, number>> = {
-  maxima: 32,
-  long: 16,
-  breve: 8,
-  whole: 4,
-  half: 2,
-  quarter: 1,
-  eighth: 1 / 2,
-  '16th': 1 / 4,
-  '32nd': 1 / 8,
-  '64th': 1 / 16,
-  '128th': 1 / 32,
-  '256th': 1 / 64,
-  '512th': 1 / 128,
-  '1024th': 1 / 256,
-}
-
 const ROUNDING_IN_A_QUARTER = 64
 
 function noteTicks(
@@ -1757,13 +1738,13 @@ function noteTicks(
   quarter: number,
 ): number {
   const given = toTicks(numberAt(note, 'duration') ?? 0)
-  const base = TYPE_QUARTERS[textAt(note, 'type') ?? '']
+  const base = typeWholes.get(textAt(note, 'type') ?? '')
   if (base === undefined) return given
   const dots = childrenOf(note, 'dot').length
   const modification = childOf(note, 'time-modification')
   const actual = (modification && numberAt(modification, 'actual-notes')) || 1
   const normal = (modification && numberAt(modification, 'normal-notes')) || 1
-  const written = base * (2 - 1 / 2 ** dots) * (normal / actual) * quarter
+  const written = 4 * base * (2 - 1 / 2 ** dots) * (normal / actual) * quarter
   return Math.abs(written - given) <= toTicks(1) ? written : given
 }
 
@@ -1772,9 +1753,8 @@ function ratioOf(note: XmlElement, meter: Meter): TupletRatio | undefined {
   const num = modification && numberAt(modification, 'actual-notes')
   const numbase = modification && numberAt(modification, 'normal-notes')
   const type = (modification && textAt(modification, 'normal-type')) ?? textAt(note, 'type') ?? ''
-  const quarters = TYPE_QUARTERS[type]
-  const unit =
-    quarters === undefined ? undefined : NOTE_VALUES.find((value) => value * quarters === 4)
+  const wholes = typeWholes.get(type)
+  const unit = wholes === undefined ? undefined : NOTE_VALUES.find((value) => value * wholes === 1)
   if (num === undefined || numbase === undefined || unit === undefined) return undefined
   if (!isTupletRatio(num, numbase) || isUsualTuplet({ num, numbase }, meter)) return undefined
   return { num, numbase, unit }

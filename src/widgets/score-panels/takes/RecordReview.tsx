@@ -13,6 +13,7 @@ import {
   useScoreEditorContext,
   TAKES_PAGE,
   useStaffHeads,
+  useUndoableEdit,
 } from '@/features/edit-score'
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
@@ -37,7 +38,8 @@ const NOTATE_SWITCHES = [
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
   const { audio } = useServices()
-  const { store, takes, actions } = useScoreEditorContext()
+  const { store, takes } = useScoreEditorContext()
+  const undoable = useUndoableEdit()
   const key = useEditorState((state) => state.draft.key)
   const pickup = useEditorState((state) => draftPickup(state.draft))
   const fromBar = useEditorState((state) =>
@@ -173,28 +175,28 @@ export function RecordReview({ take }: { take: Take }) {
           title={t('recorder.writeFrom', { n: fromBar })}
           onClick={() => {
             if (!grid) return
-            const { draft: before, voice } = store.getState()
-            const written = takes.write(take, {
-              into,
-              split: handSplit,
-              grid,
-              notate: notateChoice,
-              overdub,
-            })
-            if (!written) return
-            const { draft } = store.getState()
-            const from = barNumber(draft, written.first)
-            const to = barNumber(draft, written.last)
-            const said = {
-              count: from === to ? 1 : 2,
-              bars: from === to ? `${from}` : `${from}–${to}`,
-              voice: overdubVoice(voice),
-            }
-            sayUndo(t(overdub ? 'review.writtenVoice' : 'review.written', said), () => {
-              const { past } = store.getState()
-              const at = past.findLastIndex((snapshot) => snapshot.draft === before)
-              if (at >= 0) actions.dispatch({ type: 'undoTo', steps: past.length - at })
-            })
+            const { voice } = store.getState()
+            undoable(
+              () =>
+                takes.write(take, {
+                  into,
+                  split: handSplit,
+                  grid,
+                  notate: notateChoice,
+                  overdub,
+                }),
+              (written) => {
+                if (!written) return ''
+                const { draft } = store.getState()
+                const from = barNumber(draft, written.first)
+                const to = barNumber(draft, written.last)
+                return t(overdub ? 'review.writtenVoice' : 'review.written', {
+                  count: from === to ? 1 : 2,
+                  bars: from === to ? `${from}` : `${from}–${to}`,
+                  voice: overdubVoice(voice),
+                })
+              },
+            )
           }}
         >
           {t('review.save')}

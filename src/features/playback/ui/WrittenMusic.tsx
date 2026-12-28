@@ -117,7 +117,7 @@ function BarButton({
       aria-pressed={pressed}
       onClick={onPlay}
       className={cn(
-        "absolute z-20 flex items-start reacts rounded-control px-1 aria-pressed:text-link pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px)] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
+        "absolute z-score-zone flex items-start reacts rounded-control px-1 aria-pressed:text-link pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px)] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
         bar.symbol
           ? 'font-score text-sm font-semibold text-foreground'
           : 'text-xs font-semibold text-muted-foreground tabular-nums',
@@ -151,7 +151,7 @@ function VoiceLetters({ heads, voices }: { heads: readonly Edges[]; voices: read
     <span
       key={voice}
       aria-hidden
-      className="pointer-events-none absolute z-10 text-xs leading-none font-semibold text-muted-foreground"
+      className="pointer-events-none absolute z-raised text-xs leading-none font-semibold text-muted-foreground"
       style={{ left: head.right + 3, top: tops[voice] }}
     >
       {voices[voice]}
@@ -322,7 +322,7 @@ export function WrittenMusic({
                 if (event.pointerType === 'mouse') setOver(column.tick)
               }}
               onPointerLeave={() => setOver(null)}
-              className="group absolute z-20 focus-visible:outline-none"
+              className="group absolute z-score-zone focus-visible:outline-none"
               style={{
                 left: column.left,
                 width: column.width,

@@ -1,4 +1,4 @@
-import { Button } from '@piano/ui'
+import { Button, Field } from '@piano/ui'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -70,7 +70,7 @@ export function TranslationRow({
   const { t } = useTranslation('admin')
   const contextName = useContextName()
   const locale = useLocale()
-  const field = useRef<HTMLTextAreaElement>(null)
+  const field = useRef<HTMLInputElement | HTMLTextAreaElement>(null)
   const [text, setText] = useState(entry.tgt)
   const [caret, setCaret] = useState<{ from: number; to: number } | null>(null)
   const fits = fitsPlaceholders(segment.src, text)
@@ -99,7 +99,6 @@ export function TranslationRow({
       : state === 'fuzzy'
         ? t('texts.fuzzy')
         : t('texts.untranslated')
-  const errorId = `refused-${segment.hash}`
 
   const english = (
     <div className="flex min-w-0 flex-col gap-1.5">
@@ -198,33 +197,24 @@ export function TranslationRow({
 
   const russian = (
     <div className="flex min-w-0 flex-col gap-2">
-      <textarea
-        ref={field}
+      <Field
+        ref={(node) => {
+          field.current = node
+        }}
+        label={t('texts.fieldLabel', { text: segment.src.slice(0, 40) })}
+        labelHidden
         value={text}
         rows={2}
         lang="ru"
-        aria-label={t('texts.fieldLabel', { text: segment.src.slice(0, 40) })}
-        aria-invalid={!fits}
-        aria-describedby={fits ? undefined : errorId}
         placeholder={t('texts.field')}
         onFocus={onOpen}
-        onChange={(event) => put(event.target.value)}
-        className={cn(
-          'field-sizing-content min-h-12 w-full resize-none rounded-control px-3 py-3 text-base/normal text-foreground outline-none placeholder:text-muted-foreground',
+        onChange={put}
+        error={
           fits
-            ? open
-              ? 'bg-background ring-[1.5px] ring-foreground ring-inset'
-              : 'bg-background ring-1 ring-border ring-inset'
-            : 'bg-destructive-soft ring-[1.5px] ring-destructive ring-inset',
-        )}
+            ? undefined
+            : t('texts.marksRefused', { marks: marks.map(({ n }) => n).join(t('texts.and')) })
+        }
       />
-      {fits ? null : (
-        <span id={errorId} role="alert" className="text-sm text-destructive">
-          {t('texts.marksRefused', {
-            marks: marks.map(({ n }) => n).join(t('texts.and')),
-          })}
-        </span>
-      )}
       {helpers}
     </div>
   )

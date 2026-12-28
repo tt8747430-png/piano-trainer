@@ -14,11 +14,12 @@ import {
   type AccompanyScope,
   useEditorState,
   useScoreEditorContext,
+  useUndoableEdit,
 } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { beatIsDotted } from '@piano/music'
-import { Choice, sayUndo } from '@piano/ui'
+import { Choice } from '@piano/ui'
 import {
   AccompanimentRows,
   AccompanimentSettings,
@@ -29,6 +30,7 @@ import {
 export function NotationPanel({ title }: { title: string }) {
   const { t } = useTranslation(['editor', 'player'])
   const { actions } = useScoreEditorContext()
+  const undoable = useUndoableEdit()
   const patterns = usePatternsRepository()
   const locale = useLocale()
   const draft = useEditorState((state) => state.draft)
@@ -65,17 +67,16 @@ export function NotationPanel({ title }: { title: string }) {
     }
     setChoice(next)
     const { from, to } = scopeSpan(draft, index, scope)
-    actions.dispatch({ type: 'accompany', from, to, choice: next, patterns })
     const pattern =
       next.pattern === 'chart'
         ? t('player:fromChart')
         : localText(requirePattern(patterns, next.pattern).name, locale)
-    sayUndo(
+    undoable(
+      () => actions.dispatch({ type: 'accompany', from, to, choice: next, patterns }),
       t('accompany.written', {
         pattern,
         where: scope === 'song' ? t('accompany.wholeSong') : name(scope).toLowerCase(),
       }),
-      () => actions.dispatch({ type: 'undo' }),
     )
   }
   return (

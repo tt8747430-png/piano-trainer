@@ -277,7 +277,7 @@ function EditorScreen({
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <Tabs.Root value="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
-            <div {...AREA_HOOK.on('bar')} className="z-20">
+            <div {...AREA_HOOK.on('bar')} className="z-dock">
               <ScoreBar
                 lead={<EditorLead />}
                 middle={done}
@@ -290,7 +290,7 @@ function EditorScreen({
               )}
             </div>
           ) : (
-            <div {...AREA_HOOK.on('bar')} className="z-20">
+            <div {...AREA_HOOK.on('bar')} className="z-dock">
               <EditorPlayerBar
                 played={played}
                 own={own !== undefined}
@@ -406,7 +406,7 @@ function EditorScreen({
                     <SheetLayoutTools />
                   </ScoreCornerTools>
                 )}
-                <div className="pointer-events-none absolute inset-0 z-30">
+                <div className="pointer-events-none absolute inset-0 z-bar">
                   <GoToBar />
                   {editor.view.dialog === 'transformScale' ? (
                     <TransformScaleDialog onClose={() => editor.view.setDialog(null)} />

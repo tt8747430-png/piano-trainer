@@ -16,7 +16,7 @@ import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangem
 import { KEYBOARD_SOUNDS, pitchClassOf } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import { Group, Choice, Field, Listbox, Row, sayUndo, Slider, Stepper } from '@piano/ui'
-import type { ChordTrackInHand } from '../model/use-chord-track'
+import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
 
 const STEP = 5
 
@@ -149,7 +149,7 @@ export function ChartBody({
         onChange={(meter: SheetMeter) => {
           if (meter === hand.sheet.meter) return
           hand.edit((sheet) => relayMeter(sheet, meter))
-          sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
+          sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo, watchChordTracks)
         }}
       />
       <Choice

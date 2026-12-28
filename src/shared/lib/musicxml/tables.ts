@@ -15,6 +15,29 @@ export const TENTHS_PER_HALF_SPACE = 5
 
 export const DAMPER_PERCENT = 100
 
+export const NOTE_TYPES: readonly (readonly [name: string, wholes: number])[] = [
+  ['maxima', 8],
+  ['long', 4],
+  ['breve', 2],
+  ['whole', 1],
+  ['half', 1 / 2],
+  ['quarter', 1 / 4],
+  ['eighth', 1 / 8],
+  ['16th', 1 / 16],
+  ['32nd', 1 / 32],
+  ['64th', 1 / 64],
+  ['128th', 1 / 128],
+  ['256th', 1 / 256],
+  ['512th', 1 / 512],
+  ['1024th', 1 / 1024],
+]
+
+export const typeWholes: ReadonlyMap<string, number> = new Map(NOTE_TYPES)
+
+export const typeOfValue: ReadonlyMap<number, string> = new Map(
+  NOTE_TYPES.map(([name, wholes]) => [1 / wholes, name]),
+)
+
 function inverse<K extends string>(
   keys: readonly K[],
   table: Readonly<Partial<Record<K, string>>>,

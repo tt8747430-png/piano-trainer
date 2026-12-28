@@ -96,6 +96,7 @@ import {
   ORNAMENT_XML,
   TECHNICAL_XML,
   TENTHS_PER_HALF_SPACE,
+  typeOfValue,
 } from './tables'
 import { tag, text } from './xml'
 
@@ -203,23 +204,11 @@ function defaultsOf(page: MusicXmlOptions['page'], concert: boolean): string {
   )
 }
 
-const TYPES: Readonly<Record<number, string>> = {
-  0.5: 'breve',
-  1: 'whole',
-  2: 'half',
-  4: 'quarter',
-  8: 'eighth',
-  16: '16th',
-  32: '32nd',
-  64: '64th',
-  128: '128th',
-}
-
 const jumpSound = (jump: Jump): Record<string, string> =>
   jump.startsWith('dc') ? { dacapo: 'yes' } : { dalsegno: 'segno' }
 
 const beatUnitXml = (unit: TempoUnit) =>
-  text('beat-unit', TYPES[Number.parseInt(unit, 10)] ?? 'quarter') +
+  text('beat-unit', typeOfValue.get(Number.parseInt(unit, 10)) ?? 'quarter') +
   (unit.endsWith('.') ? '<beat-unit-dot/>' : '')
 
 function clefXml(clef: Clef, number?: number): string {
@@ -1086,7 +1075,7 @@ class PartWriter {
       const unit = NOTE_VALUES.find(
         (value) => ticksOf({ value, dots: 0 }, this.score.meter) * ratio.numbase === whole,
       )
-      return unit === undefined ? undefined : TYPES[unit]
+      return unit === undefined ? undefined : typeOfValue.get(unit)
     }
     const out: string[] = []
     const harmonies = chords ? [...measure.chords] : []
@@ -1174,7 +1163,7 @@ class PartWriter {
     const tied = voices.get(voice) ?? new Set<number>()
     voices.set(voice, tied)
     const carried = opening ? (this.ending.get(voice) ?? new Set<number>()) : new Set<number>()
-    const type = TYPES[event.duration.value] ?? 'quarter'
+    const type = typeOfValue.get(event.duration.value) ?? 'quarter'
     const dots = '<dot/>'.repeat(event.duration.dots)
     const tupletIn = event.duration.tuplet
     const usual = tupletIn === undefined || isUsualTuplet(tupletIn, this.score.meter)

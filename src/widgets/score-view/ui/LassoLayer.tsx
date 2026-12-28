@@ -62,7 +62,7 @@ export function LassoLayer() {
     <div
       data-slot="lasso-layer"
       onPointerDown={down}
-      className="absolute inset-0 z-30 cursor-crosshair touch-none"
+      className="absolute inset-0 z-score-target cursor-crosshair touch-none"
     >
       {box ? (
         <div

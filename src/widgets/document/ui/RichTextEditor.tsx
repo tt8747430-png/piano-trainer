@@ -217,7 +217,7 @@ function ToolbarDock({
       <div
         data-slot="keyboard-bar"
         style={{ top }}
-        className="fixed inset-x-0 z-40 -translate-y-full border-t border-border bg-popover px-1 py-1 pr-[max(0.25rem,env(safe-area-inset-right))] pl-[max(0.25rem,env(safe-area-inset-left))]"
+        className="fixed inset-x-0 z-cover -translate-y-full border-t border-border bg-popover px-1 py-1 pr-[max(0.25rem,env(safe-area-inset-right))] pl-[max(0.25rem,env(safe-area-inset-left))]"
       >
         {children}
       </div>
@@ -225,7 +225,7 @@ function ToolbarDock({
   return (
     <div
       className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-bar)+0.5rem)] z-30 flex justify-center px-2',
+        'pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-bar)+0.5rem)] z-bar flex justify-center px-2',
         'lg:bottom-6 lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
       )}
     >

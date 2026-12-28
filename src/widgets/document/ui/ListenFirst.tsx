@@ -34,7 +34,7 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
             setHeard(true)
             playback.toggle('heard', () => heardSounds(block))
           }}
-          className="relative z-10"
+          className="relative z-raised"
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">

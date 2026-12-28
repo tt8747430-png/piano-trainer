@@ -413,3 +413,16 @@ describe('tuplets and accidentals through MuseScore', () => {
     expect(again.notes).toEqual(first.notes)
   })
 })
+
+it('keeps a 128th note as long as MuseScore wrote it', () => {
+  const short = MUSESCORE_3.replace(
+    '<durationType>quarter</durationType>',
+    '<durationType>128th</durationType>',
+  )
+  const durations = (source: string) =>
+    [...mscxToMusicXml(source).matchAll(/<duration>(\d+)<\/duration>/g)].map((each) =>
+      Number(each[1]),
+    )
+  const divisions = Number(/<divisions>(\d+)</.exec(mscxToMusicXml(short))?.[1])
+  expect(durations(short)[0]).toBe(divisions / 32)
+})

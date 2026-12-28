@@ -6,7 +6,7 @@ export function ChosenFrame({ style }: { style: CSSProperties }) {
     <span
       aria-hidden
       data-slot="chosen-frame"
-      className="pointer-events-none absolute z-20 rounded-inner ring-[1.5px] ring-chosen-edge"
+      className="pointer-events-none absolute z-score-zone rounded-inner ring-[1.5px] ring-chosen-edge"
       style={style}
     />
   )
@@ -18,7 +18,7 @@ export function GuideLine({ along, style }: { along: 'row' | 'column'; style: CS
       aria-hidden
       data-slot="drag-guide"
       className={cn(
-        'pointer-events-none absolute z-20 border-dashed border-chosen-edge',
+        'pointer-events-none absolute z-score-zone border-dashed border-chosen-edge',
         along === 'row' ? 'inset-x-0 border-t' : 'border-l',
       )}
       style={style}

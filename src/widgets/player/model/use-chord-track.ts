@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
+import type { WatchChanges } from '@piano/ui'
 import {
   chordTrackOf,
   chordTrackOfSong,
@@ -29,6 +30,10 @@ interface History {
 const histories = new Map<string, History>()
 const listeners = new Set<() => void>()
 const changed = () => listeners.forEach((listener) => listener())
+export const watchChordTracks: WatchChanges = (listener) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
 const historyOf = (id: string): History => {
   const kept = histories.get(id)
   if (kept) return kept

@@ -7,7 +7,7 @@ export function BackToPlayhead({ follow }: { follow: Follow }) {
   const { t } = useTranslation('player')
   if (!follow.paused) return null
   return (
-    <div className="pointer-events-none sticky bottom-[calc(var(--float-room,0px)+0.5rem)] z-10 flex justify-center">
+    <div className="pointer-events-none sticky bottom-[calc(var(--float-room,0px)+0.5rem)] z-raised flex justify-center">
       <Button
         tone="quiet"
         icon={LocateFixed}

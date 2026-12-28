@@ -8,23 +8,21 @@ import { Piano, useHeldKeys } from '@/features/playback'
 import { recordPlayedRun, useAnswerRecord } from '@/features/progress'
 import { LAPTOP, useMediaQuery, WIDE, useUp, useKeyName } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import { chordSkill, midi, pitchClass, spellChord, type KeyRange, type Midi } from '@piano/music'
+import { chordSkill, pitchClass, spellChord, type Midi } from '@piano/music'
 import { useShortcuts } from '@piano/ui/lib'
-import { Sheet, ScreenHeader, Button } from '@piano/ui'
+import { ScreenHeader } from '@piano/ui'
 import { PLAYER_KEYS } from '@/widgets/player'
 import { jamSetupOf, type JamSearch } from '../model/jam-search'
 import { jamRun } from '../model/jam-run'
 import { playedKey } from '../model/run-music'
-import { useRunKeysPx } from '../model/use-run-keys-px'
+import { useRunKeys } from '../model/use-run-keys'
 import { JamCard } from './JamCard'
 import { JamResults } from './JamResults'
 import { JamFields } from './JamSetup'
 import { JamTiles } from './JamTiles'
 import { RunStatus } from './RunStatus'
-import { RunTransport } from './RunTransport'
+import { RunControls } from './RunControls'
 
-const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
-const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
 const PHONE_TRAIL = 4
 const LAPTOP_TRAIL = 8
 
@@ -35,7 +33,7 @@ export function JamPlayerPage() {
   const close = useUp()
   const keyName = useKeyName()
   const laptop = useMediaQuery(LAPTOP)
-  const { keysPx } = useRunKeysPx()
+  const { range, keysPx } = useRunKeys()
   const wide = useMediaQuery(WIDE)
   const location = useLocation()
   const store = useProgressStoreApi()
@@ -127,37 +125,22 @@ export function JamPlayerPage() {
         place="dock"
         keys={[...held]}
         marks={marks}
-        range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
+        range={range}
         height={keysPx}
         onKeyPress={(key) => jam.press(key, null)}
         typing="keys"
         className="lg:line-t"
       />
-      <RunTransport
+      <RunControls
         playing={playing}
         tempo={setup.tempo}
-        onPlay={toggle}
+        onStart={start}
+        onStop={jam.stop}
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
-      />
-      <Sheet
-        laptop="side"
-        open={setupOpen}
-        onOpenChange={setSetupOpen}
-        title={t('player:setup')}
-        dismiss="close"
-        footer={
-          laptop ? null : (
-            <Button className="w-full" onClick={start} size="large">
-              {t('player:run.start')}
-            </Button>
-          )
-        }
       >
-        <div className="flex flex-col gap-6">
-          <JamFields setup={setup} onChange={change} />
-        </div>
-      </Sheet>
+        <JamFields setup={setup} onChange={change} />
+      </RunControls>
     </div>
   )
 }

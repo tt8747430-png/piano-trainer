@@ -58,7 +58,7 @@ export function TakesPage() {
       role="region"
       aria-label={title}
       data-sidebar="focus"
-      className="group/main fixed inset-0 z-40 overflow-y-auto bg-background"
+      className="group/main fixed inset-0 z-cover overflow-y-auto bg-background"
     >
       <PageToolbarHost>
         <div className="flex flex-col gap-2 [--gutter:--spacing(4)] px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-page-toolbar lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">

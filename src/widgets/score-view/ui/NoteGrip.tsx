@@ -44,7 +44,7 @@ export function NoteGrip({
     <>
       <div
         {...grip}
-        className="absolute z-30 cursor-move touch-none active:cursor-grabbing rounded-control"
+        className="absolute z-score-target cursor-move touch-none active:cursor-grabbing rounded-control"
         style={{
           left: xAtTick(layout, caret) - REACH.before,
           width: REACH.before + REACH.after,
@@ -56,7 +56,7 @@ export function NoteGrip({
         <div
           key={head.id}
           {...grip}
-          className="absolute z-40 cursor-move touch-none active:cursor-grabbing rounded-control"
+          className="absolute z-score-grip cursor-move touch-none active:cursor-grabbing rounded-control"
           style={{
             left: head.left - around,
             width: head.right - head.left + 2 * around,

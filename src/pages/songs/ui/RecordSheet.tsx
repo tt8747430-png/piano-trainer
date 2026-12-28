@@ -1,4 +1,3 @@
-import { MusicSign } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +26,8 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@piano/music'
-import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
+import { Group, Choice, Row, Dialog } from '@piano/ui'
+import { TempoRow } from './TempoRow'
 
 export function RecordSheet({
   open,
@@ -104,27 +104,7 @@ export function RecordSheet({
           <MidiSettings />
         )}
         <Group>
-          <Row
-            as="static"
-            title={t('making.tempo')}
-            control={
-              <Stepper
-                label={t('making.tempo')}
-                value={tempo}
-                min={30}
-                max={240}
-                step={4}
-                format={(bpm) => (
-                  <>
-                    <MusicSign sign={{ note: '4' }} /> = {bpm}
-                  </>
-                )}
-                onChange={setTempo}
-                decrease={t('making.slower')}
-                increase={t('making.faster')}
-              />
-            }
-          />
+          <TempoRow value={tempo} unit="4" onChange={setTempo} />
           <Row
             as="switch"
             title={t('recording.click')}

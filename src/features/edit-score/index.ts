@@ -302,6 +302,7 @@ export {
   noteDropTarget,
 } from './model/note-drop'
 export { useRemoveStaff } from './model/use-remove-staff'
+export { useUndoableEdit } from './model/use-undoable-edit'
 export { TempoChangePopover, TempoPopover } from './ui/TempoPopover'
 export { tempoHere } from './model/caret-marks'
 export { useClefAt } from './model/use-clef-at'

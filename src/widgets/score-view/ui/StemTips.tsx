@@ -44,7 +44,7 @@ function StemTip({
       onPointerEnter={(event) => setOver(event.pointerType !== 'touch')}
       onPointerLeave={() => setOver(false)}
       className={cn(
-        'group/handle absolute z-40 grid cursor-crosshair place-items-center',
+        'group/handle absolute z-score-grip grid cursor-crosshair place-items-center',
         chosen && 'touch-none',
       )}
       style={{ left: at.x - TIP / 2, top: at.y - TIP / 2, width: TIP, height: TIP }}
@@ -262,7 +262,10 @@ export function StemTips({
             title={t('beamFlip')}
             data-slot="beam-grip"
             onPointerDown={grabBeam(key, columns)}
-            className={cn('absolute z-30 cursor-ns-resize', columns.some(isChosen) && 'touch-none')}
+            className={cn(
+              'absolute z-score-target cursor-ns-resize',
+              columns.some(isChosen) && 'touch-none',
+            )}
             style={{
               left: first.tip.x,
               top: top - BAND - (first.tip.up ? 0 : 2 * half) + shown,
@@ -302,7 +305,7 @@ export function StemTips({
       {hint ? (
         <span
           role="status"
-          className="pointer-events-none absolute z-40 w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-control bg-foreground px-2.5 py-1.5 text-sm leading-snug text-background"
+          className="pointer-events-none absolute z-score-grip w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-control bg-foreground px-2.5 py-1.5 text-sm leading-snug text-background"
           style={{ left: hint.x, top: hint.y - TIP }}
         >
           {hint.line}
@@ -311,7 +314,7 @@ export function StemTips({
       {pen ? (
         <svg
           aria-hidden
-          className="pointer-events-none absolute inset-0 z-40 overflow-visible"
+          className="pointer-events-none absolute inset-0 z-score-grip overflow-visible"
           width="100%"
           height="100%"
         >

@@ -174,7 +174,7 @@ function SortableRow({
       className={cn(
         'flex items-center gap-1',
         row.group !== undefined && BRACKETED,
-        isDragging && 'relative z-10',
+        isDragging && 'relative z-raised',
       )}
     >
       {alone ? null : (

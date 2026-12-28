@@ -34,7 +34,7 @@ export function CircledNotes({
     <div
       aria-hidden
       data-slot="circled-notes"
-      className="pointer-events-none absolute inset-0 z-10"
+      className="pointer-events-none absolute inset-0 z-raised"
     >
       {rings.map(({ key, box }) => (
         <span key={key} className="absolute rounded-full border-2 border-link" style={box} />

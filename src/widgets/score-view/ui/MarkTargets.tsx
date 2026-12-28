@@ -107,7 +107,7 @@ function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
     <svg
       aria-hidden
       data-slot="attachment-line"
-      className="pointer-events-none absolute z-20 overflow-visible text-chosen-edge"
+      className="pointer-events-none absolute z-score-zone overflow-visible text-chosen-edge"
       style={{ left, top, width: Math.abs(x2 - x1) + 2, height: Math.abs(y2 - y1) + 2 }}
     >
       <line
@@ -450,7 +450,10 @@ export function MarkTargets({
         band={mark.arc ? curveBand(mark.arc, box, reach) : undefined}
         drags={chosen || overlapsAny(area, held)}
         aria-pressed={chosen}
-        className={cn(!curved(mark.kind) && 'z-50', (text || curved(mark.kind)) && 'reacts-not')}
+        className={cn(
+          !curved(mark.kind) && 'z-score-mark',
+          (text || curved(mark.kind)) && 'reacts-not',
+        )}
         data-slot="mark-target"
         onPointerDown={(event) => down(under(event))(event)}
         onClick={(event) => event.stopPropagation()}
@@ -473,7 +476,7 @@ export function MarkTargets({
                 onPointerDown={grab(mark, end)}
                 onClick={(event) => event.stopPropagation()}
                 className={cn(
-                  'group/handle absolute z-60 grid touch-none place-items-center active:cursor-grabbing',
+                  'group/handle absolute z-score-handle grid touch-none place-items-center active:cursor-grabbing',
                   mark.kind === 'slur'
                     ? 'cursor-move'
                     : curved(mark.kind)
@@ -501,7 +504,7 @@ export function MarkTargets({
           data-slot="mark-arch"
           onPointerDown={bend(mark)}
           onClick={(event) => event.stopPropagation()}
-          className="group/handle absolute z-60 grid cursor-move touch-none place-items-center active:cursor-grabbing"
+          className="group/handle absolute z-score-handle grid cursor-move touch-none place-items-center active:cursor-grabbing"
           style={{
             left: middleOf(mark).x - GRIP / 2,
             top: middleOf(mark).y - GRIP / 2,

@@ -96,7 +96,7 @@ export function AnnotateBar({
     </Popover>
   )
   return (
-    <div ref={barRef} className="z-20 mx-auto w-fit max-w-[calc(100%-1rem)] shrink-0 py-2">
+    <div ref={barRef} className="z-dock mx-auto w-fit max-w-[calc(100%-1rem)] shrink-0 py-2">
       <Toolbar
         label={t('annotate.bar')}
         className="card flex flex-wrap items-center justify-center gap-1 p-1 "

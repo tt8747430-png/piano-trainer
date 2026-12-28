@@ -841,6 +841,14 @@
     "z-index-layer": "Menus, dialogs, sheets.",
     "z-index-bar": "The bar at the top of a screen.",
     "z-index-dock": "The bar at the bottom of a screen.",
+    "z-index-over-layer": "The piano keys while a sheet is open over them.",
+    "z-index-cover": "What covers the page and leaves menus free: a full-screen panel, notices.",
+    "z-index-score-handle": "On the score: the handles of the chosen mark.",
+    "z-index-score-mark": "On the score: a mark you can choose.",
+    "z-index-score-grip": "On the score: what you drag.",
+    "z-index-score-target": "On the score: notes, rests and chords you can choose.",
+    "z-index-score-zone": "On the score: bars, guides and the chosen place.",
+    "z-index-raised": "What lies above its neighbours: a dragged row, a title that stays.",
     "z-index-under-dock": "What slides out from behind the bottom bar."
   },
   "looks": {

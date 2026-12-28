@@ -36,7 +36,7 @@ export function LoopWeakBars({
           : t('sheet.loopWeakBars', { first: number(zone.first), last: number(zone.last) })
       }
       onClick={() => onLoop(zone)}
-      className="absolute z-10 grid size-11 -translate-x-full -translate-y-full place-items-end pb-1"
+      className="absolute z-raised grid size-11 -translate-x-full -translate-y-full place-items-end pb-1"
       style={{ left: box.left + box.width, top: box.top }}
     >
       <span className="grid size-6 place-items-center rounded-inner bg-destructive text-destructive-foreground reacts">

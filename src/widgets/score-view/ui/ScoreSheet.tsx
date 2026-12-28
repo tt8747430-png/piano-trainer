@@ -304,7 +304,7 @@ export function ScoreSheet({
                 item.kind === 'title' ? (
                   <div
                     key="title"
-                    className="pointer-events-none relative z-10 [&_span]:pointer-events-auto"
+                    className="pointer-events-none relative z-raised [&_span]:pointer-events-auto"
                   >
                     <EditorHead place="page" />
                   </div>

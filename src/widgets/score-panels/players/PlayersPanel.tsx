@@ -37,20 +37,12 @@ import {
   instrumentNamed,
   type ScoreInstrument,
   useRemoveStaff,
+  useUndoableEdit,
 } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
-import {
-  Group,
-  type MenuAction,
-  type MenuItem,
-  RailPanel,
-  Row,
-  sayUndo,
-  Dialog,
-  useInRail,
-} from '@piano/ui'
+import { Group, type MenuAction, type MenuItem, RailPanel, Row, Dialog, useInRail } from '@piano/ui'
 import { StaffList, type StaffGroupHead, type StaffRow } from './StaffList'
 import { useEditorStaves } from './use-editor-staves'
 import { MovementsList } from './MovementsList'
@@ -68,7 +60,7 @@ export function PlayersPanel() {
   const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
   const inRail = useInRail()
-  const { actions, store } = useScoreEditorContext()
+  const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const merges = useMemo(() => closedScore(draft) !== draft, [draft])
   const opens = useMemo(() => openedScore(draft) !== draft, [draft])
@@ -81,6 +73,7 @@ export function PlayersPanel() {
   const remove = useRemoveStaff()
   const tracks: TrackId[] = players.flatMap((player) => playerStaves(player))
   const playingAll = allPlay(staves, tracks)
+  const undoable = useUndoableEdit()
   const castTo = (cast: CastEdit) => actions.dispatch({ type: 'cast', cast })
   const instrumentName = (instrument: ScoreInstrument) =>
     instrument === 'piano'
@@ -112,11 +105,7 @@ export function PlayersPanel() {
         ? [t('instruments.staves', { count: playerStaves(player).length })]
         : []),
     ].join(' · ')
-  const undone = (message: string, cast: CastEdit) => {
-    const was = { players: playersOf(draft), groups: groupsOf(draft) }
-    castTo(cast)
-    sayUndo(message, () => castTo(was))
-  }
+  const undone = (message: string, cast: CastEdit) => undoable(() => castTo(cast), message)
   const instrumentItems = (player: Player): MenuAction[] => {
     const [only, more] = playerStaves(player)
     if (only !== undefined && more === undefined && isSingleStaff(only)) {
@@ -218,14 +207,15 @@ export function PlayersPanel() {
       remove({ piano: name })
       return
     }
-    const before = store.getState().draft
-    actions.dispatch({ type: 'removeStaff', place: Math.min(...places), count: places.length })
-    if (store.getState().draft === before) return
-    sayUndo(t('instruments.deleted', { staff: name }), () => {
-      const { past } = store.getState()
-      const at = past.findLastIndex((snapshot) => snapshot.draft === before)
-      if (at >= 0) actions.dispatch({ type: 'undoTo', steps: past.length - at })
-    })
+    undoable(
+      () =>
+        actions.dispatch({
+          type: 'removeStaff',
+          place: Math.min(...places),
+          count: places.length,
+        }),
+      t('instruments.deleted', { staff: name }),
+    )
   }
   const lastStaff = draft.leadSheet && players.length === 1
   const rows: StaffRow[] = players.map((player, at) => {

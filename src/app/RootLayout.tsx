@@ -30,7 +30,7 @@ function Notices({ children }: { children: ReactNode }) {
     <div
       ref={setNotices}
       data-slot="notices"
-      className="pointer-events-none toast-column toast-foot z-40 flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-move *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
+      className="pointer-events-none toast-column toast-foot z-cover flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-move *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
     >
       {children}
     </div>

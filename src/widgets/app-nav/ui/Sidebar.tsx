@@ -83,7 +83,7 @@ export function Sidebar({
       aria-label={t('nav.label')}
       data-slot="app-nav"
       className={cn(
-        'fixed inset-y-0 left-0 z-30 border-r border-border bg-card print:hidden',
+        'fixed inset-y-0 left-0 z-bar border-r border-border bg-card print:hidden',
         folded ? 'w-18' : 'w-(--panel-sidebar)',
       )}
     >

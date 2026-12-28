@@ -1,5 +1,5 @@
 import { useKeyName } from '@piano/ui/lib'
-import { MusicPicker, MusicSign, type WrittenTime } from '@piano/ui/music'
+import { MusicPicker, type WrittenTime } from '@piano/ui/music'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key } from '@piano/music'
 import { Choice, Group, Row, Stepper, Dialog, Field } from '@piano/ui'
+import { TempoRow } from './TempoRow'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
@@ -129,27 +130,7 @@ export function NewSongSheet({
             />
           </Group>
           <Group>
-            <Row
-              as="static"
-              title={t('making.tempo')}
-              control={
-                <Stepper
-                  label={t('making.tempo')}
-                  value={tempo}
-                  min={30}
-                  max={240}
-                  step={4}
-                  format={(bpm) => (
-                    <>
-                      <MusicSign sign={{ note: beatUnit(meter) }} /> = {bpm}
-                    </>
-                  )}
-                  onChange={setTempo}
-                  decrease={t('making.slower')}
-                  increase={t('making.faster')}
-                />
-              }
-            />
+            <TempoRow value={tempo} unit={beatUnit(meter)} onChange={setTempo} />
             <MusicPicker
               picks="time"
               look="row"

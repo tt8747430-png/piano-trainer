@@ -44,7 +44,7 @@ function ColourKey({
       onKeyUp={release}
       onBlur={release}
       className={cn(
-        'group relative flex h-56 flex-1 touch-manipulation items-end justify-center overflow-hidden rounded-b-control pb-8 text-sm font-semibold transition-transform duration-press ease-out select-none focus-visible:z-20 active:translate-y-1 lg:h-72',
+        'group relative flex h-56 flex-1 touch-manipulation items-end justify-center overflow-hidden rounded-b-control pb-8 text-sm font-semibold transition-transform duration-press ease-out select-none focus-visible:z-score-zone active:translate-y-1 lg:h-72',
         INK_ON[family],
       )}
       style={{ background: `var(--p-${family}-500)` }}
@@ -84,7 +84,7 @@ export function ColourKeyboard() {
           <span
             key={at}
             aria-hidden
-            className="pointer-events-none absolute top-0 z-10 h-32 w-[6%] -translate-x-1/2 overflow-hidden rounded-b-control bg-(--p-ink-950) lg:h-44"
+            className="pointer-events-none absolute top-0 z-raised h-32 w-[6%] -translate-x-1/2 overflow-hidden rounded-b-control bg-(--p-ink-950) lg:h-44"
             style={{ left: `${(at + 1) * 10}%` }}
           >
             <span className="absolute inset-x-0 bottom-0 h-3 bg-(--p-ink-700)" />

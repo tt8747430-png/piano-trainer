@@ -768,7 +768,7 @@ export function SystemOverlay({
         <div
           aria-hidden
           data-slot="cross-to"
-          className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-chosen-edge/10"
+          className="pointer-events-none absolute inset-x-0 z-score-zone rounded-control bg-chosen-edge/10"
           style={{
             top: layout.staves[crossTo].top - spaceOf(layout),
             height:
@@ -792,7 +792,7 @@ export function SystemOverlay({
           title={t('printed.systemEnd')}
           data-slot="line-end"
           className={cn(
-            'group absolute z-30 grid cursor-ew-resize place-items-center',
+            'group absolute z-score-target grid cursor-ew-resize place-items-center',
             caret !== null && 'touch-none',
           )}
           style={{
@@ -843,7 +843,7 @@ export function SystemOverlay({
               data-slot="staff-gap"
               {...GRIP_HOOK.on()}
               title={t('sheet.staffGap')}
-              className="absolute z-30 cursor-row-resize"
+              className="absolute z-score-target cursor-row-resize"
               style={{ left: 0, width: layout.width, top, height: GAP_GRIP }}
               {...gapGrip}
             />
@@ -900,7 +900,10 @@ export function SystemOverlay({
                 data-slot="ending-end"
                 onPointerDown={stretchEnding({ from: bar, x: sign.right })}
                 onClick={(event) => event.stopPropagation()}
-                className={cn('absolute z-40 cursor-ew-resize', chosenBar(bar) && 'touch-none')}
+                className={cn(
+                  'absolute z-score-grip cursor-ew-resize',
+                  chosenBar(bar) && 'touch-none',
+                )}
                 style={{
                   left: sign.right - least / 2,
                   top: sign.top - BAR_MARK_REACH,
@@ -1072,7 +1075,7 @@ export function SystemOverlay({
               <span
                 aria-hidden
                 data-chosen={chosen || undefined}
-                className="pointer-events-none absolute z-20 grid place-items-center rounded-inner bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
+                className="pointer-events-none absolute z-score-zone grid place-items-center rounded-inner bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
                 style={mark}
               >
                 <MessageSquare className="size-[70%]" />
@@ -1190,7 +1193,7 @@ export function SystemOverlay({
             onMouseMove={hover(index)}
             onMouseLeave={hide}
             {...chosenBy}
-            className="absolute bottom-0 z-20 cursor-text outline-none"
+            className="absolute bottom-0 z-score-zone cursor-text outline-none"
             style={{ left: measure.x, width: measure.width, top: -row }}
           />
         )

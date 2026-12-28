@@ -5,9 +5,9 @@ import { progressionStyles, type CatalogProgression } from '@/entities/progressi
 import { useProgressionDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
-import { cn, useLocale, type Locale } from '@piano/ui/lib'
+import { useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, Group, Field, Button, StatusMessage, type WayBack } from '@piano/ui'
+import { Choice, Group, Field, Button, type WayBack } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -40,7 +40,6 @@ function ProgressionDocument({
   const unread = (line: string) => line.trim() !== '' && !parseNumerals(line)
   const major = progression.major ?? ''
   const minor = progression.minor ?? ''
-  const wrong = unread(major) || unread(minor)
   return (
     <div className="flex flex-col gap-6">
       <Field
@@ -76,55 +75,31 @@ function ProgressionDocument({
         }))}
         onChange={(style) => change({ ...progression, style })}
       />
-      <Group title={t('progressions.edit.lines')} info={t('progressions.edit.linesInfo')}>
-        <LineRow
-          label={t('progressions.edit.major')}
-          value={major}
-          wrong={unread(major)}
-          onChange={(line) => setLines(line, minor)}
-        />
-        <LineRow
-          label={t('progressions.edit.minor')}
-          value={minor}
-          wrong={unread(minor)}
-          onChange={(line) => setLines(major, line)}
-        />
+      <Group
+        surface="bare"
+        title={t('progressions.edit.lines')}
+        info={t('progressions.edit.linesInfo')}
+      >
+        <div className="flex flex-col gap-4">
+          <Field
+            holds="code"
+            enterKeyHint="done"
+            label={t('progressions.edit.major')}
+            value={major}
+            error={unread(major) ? t('progressions.unread') : undefined}
+            onChange={(line) => setLines(line, minor)}
+          />
+          <Field
+            holds="code"
+            enterKeyHint="done"
+            label={t('progressions.edit.minor')}
+            value={minor}
+            error={unread(minor) ? t('progressions.unread') : undefined}
+            onChange={(line) => setLines(major, line)}
+          />
+        </div>
       </Group>
-      {wrong ? (
-        <StatusMessage look="line" className="-mt-4 mx-4" title={t('progressions.unread')} />
-      ) : null}
     </div>
-  )
-}
-
-function LineRow({
-  label,
-  value,
-  wrong,
-  onChange,
-}: {
-  label: string
-  value: string
-  wrong: boolean
-  onChange: (line: string) => void
-}) {
-  return (
-    <label className="flex min-h-12 items-center gap-3 rounded-control ps-4 pe-4 text-base has-[input:focus]:bg-muted">
-      <span className="shrink-0">{label}</span>
-      <input
-        value={value}
-        aria-invalid={wrong || undefined}
-        autoCapitalize="off"
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint="done"
-        onChange={(event) => onChange(event.target.value)}
-        className={cn(
-          'min-w-0 flex-1 bg-transparent text-end text-base focus-visible:outline-none',
-          wrong && 'text-destructive',
-        )}
-      />
-    </label>
   )
 }
 

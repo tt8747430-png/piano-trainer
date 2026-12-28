@@ -75,7 +75,7 @@ function Tab({
       className={cn(
         'group/tab relative flex shrink-0 items-center rounded-t-control',
         shown ? 'bg-background' : 'reacts',
-        isDragging && 'z-10 bg-background layer',
+        isDragging && 'z-raised bg-background layer',
       )}
       {...listeners}
     >

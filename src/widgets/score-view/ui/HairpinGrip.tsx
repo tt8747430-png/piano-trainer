@@ -69,7 +69,7 @@ export function HairpinGrip({
     <>
       <svg
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-40 overflow-visible text-chosen-edge"
+        className="pointer-events-none absolute inset-0 z-score-grip overflow-visible text-chosen-edge"
         width="100%"
         height="100%"
       >
@@ -90,7 +90,7 @@ export function HairpinGrip({
         title={t('hairpinGrip')}
         data-slot="hairpin-grip"
         onPointerDown={grab}
-        className="absolute z-40 cursor-crosshair touch-none rounded-control"
+        className="absolute z-score-grip cursor-crosshair touch-none rounded-control"
         style={{ left: start - touch / 2, top: y - touch / 2, width: touch, height: touch }}
       />
     </>

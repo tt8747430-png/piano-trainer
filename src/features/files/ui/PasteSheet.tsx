@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TITLE_MAX, useSectionHeading } from '@/entities/piece'
 import {
@@ -34,23 +34,22 @@ function Slot({
   onFix: (slot: PastedSlot, typed: string) => void
 }) {
   const { t } = useTranslation('songs')
+  const [typed, setTyped] = useState(slot.written)
   const head =
     slot.chord === null && slot.at ? (
-      <label className="inline-flex py-1">
-        <input
-          aria-label={t('import.paste.checkLabel')}
-          defaultValue={slot.written}
-          autoCapitalize="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="done"
-          onBlur={(event) => onFix(slot, event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-          className="field-sizing-content h-9 min-w-12 rounded-control bg-tint-yellow px-2 font-mono text-sm font-semibold text-foreground ring-[1.5px] ring-chosen-edge ring-inset outline-offset-2"
-        />
-      </label>
+      <Field
+        holds="code"
+        label={t('import.paste.checkLabel')}
+        labelHidden
+        value={typed}
+        enterKeyHint="done"
+        onChange={setTyped}
+        onBlur={() => onFix(slot, typed)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') event.currentTarget.blur()
+        }}
+        className="w-28 py-1"
+      />
     ) : symbol ? (
       <span className="inline-flex h-[1.3125rem] items-center rounded-inner bg-muted px-[0.4375rem] text-sm leading-none font-semibold whitespace-nowrap">
         {printedSymbol(symbol)}

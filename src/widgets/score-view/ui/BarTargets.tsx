@@ -75,7 +75,7 @@ export function BarTargets({
         aria-label={names[index]}
         aria-current={bar === current ? 'step' : undefined}
         {...choice(bar, { x: measure.x, y: 0 })}
-        className="absolute inset-y-0 z-20 cursor-pointer outline-none"
+        className="absolute inset-y-0 z-score-zone cursor-pointer outline-none"
         style={{ left: measure.x, width: measure.width }}
       />
     )

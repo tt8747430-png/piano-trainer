@@ -136,7 +136,14 @@ export function removeBlockWithUndo(editor: Editor, index: number, t: TFunction<
   const node = editor.state.doc.maybeChild(index)
   const name = node ? nodeName(node, t) : ''
   if (!actOnBlock(editor, index, 'remove')) return
-  sayUndo(t('edit.doc.removed', { name }), () => editor.commands.undo())
+  sayUndo(
+    t('edit.doc.removed', { name }),
+    () => editor.commands.undo(),
+    (changed) => {
+      editor.on('update', changed)
+      return () => editor.off('update', changed)
+    },
+  )
 }
 
 export function blockActions(editor: Editor, index: number, t: TFunction<'learn'>): MenuAction[] {

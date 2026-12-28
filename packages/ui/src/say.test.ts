@@ -19,6 +19,42 @@ describe('sayUndo', () => {
     expect(undo).toHaveBeenCalledOnce()
   })
 
+  it('leaves once what it would undo has changed again', () => {
+    const add = vi.spyOn(toast, 'add')
+    const close = vi.spyOn(toast, 'close')
+    let change = () => {}
+    const stop = vi.fn()
+    sayUndo('Deleted', vi.fn(), (changed) => {
+      change = changed
+      return stop
+    })
+    const shown: unknown = add.mock.results.at(-1)?.value
+    close.mockClear()
+    change()
+    expect(close).toHaveBeenCalledExactlyOnceWith(shown)
+    expect(stop).toHaveBeenCalledOnce()
+  })
+
+  it('does not take its own undo for another change', () => {
+    const add = vi.spyOn(toast, 'add')
+    let change = () => {}
+    const stop = vi.fn(() => {
+      change = () => {}
+    })
+    const undo = vi.fn(() => change())
+    sayUndo('Deleted', undo, (changed) => {
+      change = changed
+      return stop
+    })
+    const [shown] = add.mock.calls.at(-1) ?? []
+    const close = vi.spyOn(toast, 'close')
+    const onClick = shown?.actionProps?.onClick
+    if (onClick) Reflect.apply(onClick, undefined, [])
+    expect(undo).toHaveBeenCalledOnce()
+    expect(stop).toHaveBeenCalledOnce()
+    expect(close).toHaveBeenCalledOnce()
+  })
+
   it('says nothing when nothing was removed', () => {
     const add = vi.spyOn(toast, 'add')
     sayUndo('Deleted', null)

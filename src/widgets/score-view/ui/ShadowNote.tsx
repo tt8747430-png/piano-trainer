@@ -8,7 +8,7 @@ export function ShadowNote({ at: { ledgers, width, ...box } }: { at: Shadow }) {
     <span
       aria-hidden
       data-slot="shadow-note"
-      className="pointer-events-none absolute z-10 text-foreground/30"
+      className="pointer-events-none absolute z-raised text-foreground/30"
       style={{ ...box, width }}
     >
       {ledgers.map((top) => (

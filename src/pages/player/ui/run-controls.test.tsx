@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import '@/styles/index.css'
 import { PageToolbarHost } from '@piano/ui'
-import { RunTransport } from './RunTransport'
+import { RunControls } from './RunControls'
 
 await allLocalesReady()
 
@@ -23,13 +23,16 @@ it('stands in a column beside the staff on a phone turned on its side', async ()
       <main className="pr-page-toolbar">
         <p>Staff</p>
       </main>
-      <RunTransport
+      <RunControls
         playing={false}
         tempo={72}
-        onPlay={nothing}
+        onStart={nothing}
+        onStop={nothing}
         setupOpen={false}
         onSetupOpen={nothing}
-      />
+      >
+        <p>Tempo</p>
+      </RunControls>
     </PageToolbarHost>,
   )
   await expect.element(page.getByRole('button', { name: 'Setup' })).toBeVisible()
@@ -45,13 +48,16 @@ it('stays between the title and the keys where a browser leaves little height', 
   await page.viewport(667, 325)
   const screen = await render(
     <PageToolbarHost>
-      <RunTransport
+      <RunControls
         playing={false}
         tempo={72}
-        onPlay={nothing}
+        onStart={nothing}
+        onStop={nothing}
         setupOpen={false}
         onSetupOpen={nothing}
-      />
+      >
+        <p>Tempo</p>
+      </RunControls>
     </PageToolbarHost>,
   )
   await expect.element(screen.getByRole('toolbar')).toBeVisible()

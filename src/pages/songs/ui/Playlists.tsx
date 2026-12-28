@@ -52,7 +52,7 @@ function OrderedPlaylist(own: OwnPlaylist) {
     <li
       ref={setNodeRef}
       style={style}
-      className={cn('relative min-w-0 bg-card', isDragging && 'z-10')}
+      className={cn('relative min-w-0 bg-card', isDragging && 'z-raised')}
     >
       <Row
         as="static"

@@ -1,7 +1,7 @@
 import { subtitleOf } from './credits'
 import { parseChordSymbol, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
-import { APP_FIELD } from './tables'
+import { APP_FIELD, NOTE_TYPES } from './tables'
 import {
   childAt,
   childOf,
@@ -36,18 +36,10 @@ const readFrac = (value: string | undefined): Frac | undefined => {
   return match ? frac(Number(match[1]), Number(match[2])) : undefined
 }
 
-const VALUES: readonly (readonly [string, string, Frac])[] = [
-  ['long', 'long', frac(4)],
-  ['breve', 'breve', frac(2)],
-  ['whole', 'whole', frac(1)],
-  ['half', 'half', frac(1, 2)],
-  ['quarter', 'quarter', frac(1, 4)],
-  ['eighth', 'eighth', frac(1, 8)],
-  ['16th', '16th', frac(1, 16)],
-  ['32nd', '32nd', frac(1, 32)],
-  ['64th', '64th', frac(1, 64)],
-]
-const valueLength = (type: string) => VALUES.find(([name]) => name === type)?.[2]
+const VALUES: readonly (readonly [string, Frac])[] = NOTE_TYPES.filter(
+  ([name]) => name !== 'maxima',
+).map(([name, wholes]) => [name, wholes < 1 ? frac(1, 1 / wholes) : frac(wholes)])
+const valueLength = (type: string) => VALUES.find(([name]) => name === type)?.[1]
 const dotted = (length: Frac, dots: number) => {
   let total = length
   let add_ = length
@@ -1322,10 +1314,10 @@ function tempoMscx(kinds: readonly XmlElement[], sound: XmlElement | undefined):
   )
 }
 
-const typeName = (type: string) => VALUES.find(([, xml]) => xml === type)?.[0]
+const typeName = (type: string) => VALUES.find(([name]) => name === type)?.[0]
 
 function valueOf(length: Frac): { type: string; dots: number } | undefined {
-  for (const [name, , value] of VALUES)
+  for (const [name, value] of VALUES)
     for (let dots = 0; dots <= 3; dots += 1) {
       const total = dotted(value, dots)
       if (total.n === length.n && total.d === length.d) return { type: name, dots }
@@ -2186,10 +2178,10 @@ function hiddenRests(marks: readonly { at: Frac; xml: string }[], length: Frac):
     let left = sub(cuts[index + 1] ?? length, from)
 
     while (less(ZERO, left)) {
-      const value = VALUES.find(([, , size]) => !less(left, size))
+      const value = VALUES.find(([, size]) => !less(left, size))
       if (!value) break
       out.push(tag('Rest', {}, text('visible', 0), text('durationType', value[0])))
-      left = sub(left, value[2])
+      left = sub(left, value[1])
     }
   })
 

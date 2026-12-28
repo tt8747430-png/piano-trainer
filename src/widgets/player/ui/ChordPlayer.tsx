@@ -115,7 +115,7 @@ import {
   type Chord,
   type Numeral,
 } from '@piano/music'
-import { useLiveVoice, useServices } from '@/shared/lib/services'
+import { useServices } from '@/shared/lib/services'
 import { modifierCaps, useFileChooser, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
 import {
   ActionMenu,
@@ -147,7 +147,8 @@ import {
 import { sheetLayout } from '../model/sheet-columns'
 import { dropMove, landsOn, readDragId, sectionDragId } from '../model/sheet-dnd'
 import { useArrangerPlay } from '../model/use-arranger-play'
-import type { ChordTrackInHand } from '../model/use-chord-track'
+import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
+import { useHeardChord } from '../model/use-heard-chord'
 import { useOnlineSheet } from '../model/use-online-sheet'
 import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
@@ -235,7 +236,6 @@ const RAIL: readonly {
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
 const FOOT = { block: '--screen-footer' }
 const OVER = { block: '--over-screen-footer' }
-const HEARD_MS = 750
 
 export function ChordPlayer({
   hand,
@@ -359,16 +359,11 @@ export function ChordPlayer({
   const shownKeys = litKeys(shownChord?.chord)
   const sounds = lit !== null
   const shownSounding = useMemo(() => new Set(sounds ? shownKeys.keys : []), [sounds, shownKeys])
-  const voice = useLiveVoice()
+  const sound = useHeardChord()
   const hear = (chord: Chord) => {
-    if (playing) return
-    const { keys } = litKeys(chord)
-    const [first] = keys
-    if (first === undefined) return
-    voice.down(first, keys)
-    window.setTimeout(() => voice.up(first), HEARD_MS)
+    if (!playing) sound(litKeys(chord).keys)
   }
-  const undoable = (message: string) => sayUndo(message, hand.undo)
+  const undoable = (message: string) => sayUndo(message, hand.undo, watchChordTracks)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
     const box = document.querySelector(tileAt(place))?.getBoundingClientRect()
@@ -996,7 +991,7 @@ export function ChordPlayer({
               </div>
             ) : null}
             {arrangerFloats && dialog === null && tagged === null ? (
-              <div className="relative z-30 h-0 shrink-0">
+              <div className="relative z-bar h-0 shrink-0">
                 <div ref={setOver} className="absolute inset-x-4 bottom-2">
                   {arrangerStrip('full', 'phone')}
                 </div>
@@ -1014,7 +1009,10 @@ export function ChordPlayer({
             ) : null}
             {keysShown ? (
               <div
-                className={cn('shrink-0 overflow-hidden line-t', standsOnKeys && 'relative z-60')}
+                className={cn(
+                  'shrink-0 overflow-hidden line-t',
+                  standsOnKeys && 'relative z-over-layer',
+                )}
               >
                 <Piano
                   place="panel"

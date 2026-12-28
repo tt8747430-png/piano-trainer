@@ -1,4 +1,5 @@
 export { cn } from './cn'
+export { MENU_ROW } from './menu-look'
 export { dataHook, type DataHook } from './data-hook'
 export { BAR_HOOK, GRIP_HOOK, POINTER_HOOK, SLOT_HOOK } from './dom-hooks'
 export { closestOf, elementIn, elementsIn } from './elements'

@@ -88,7 +88,7 @@ export function AccidGrips({
             {moving ? (
               <span
                 aria-hidden
-                className="pointer-events-none absolute z-40 rounded-control border border-dashed border-chosen-edge"
+                className="pointer-events-none absolute z-score-grip rounded-control border border-dashed border-chosen-edge"
                 style={{
                   left: accid.left + moving.dx - 2,
                   top: accid.top + moving.dy - 2,
@@ -102,7 +102,7 @@ export function AccidGrips({
               title={t('accidOff')}
               data-slot="accid-grip"
               onPointerDown={grab(head)}
-              className="absolute z-40 cursor-grab touch-none rounded-control active:cursor-grabbing"
+              className="absolute z-score-grip cursor-grab touch-none rounded-control active:cursor-grabbing"
               style={{
                 left,
                 top: (accid.top + accid.bottom) / 2 - Math.max(height, touch) / 2,

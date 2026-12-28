@@ -3,7 +3,7 @@ import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useEveryLocale } from '@/shared/i18n'
-import { keepFocus, cn, matchesQuery, type Locale } from '@piano/ui/lib'
+import { keepFocus, cn, matchesQuery, MENU_ROW, type Locale } from '@piano/ui/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions } from './menus'
 
@@ -95,6 +95,7 @@ export function SlashMenu({
     }
     field.setAttribute('aria-controls', id)
     field.setAttribute('aria-activedescendant', activeId)
+    document.getElementById(activeId)?.scrollIntoView({ block: 'nearest' })
   }, [editor, id, activeId])
   if (!shown || !frame.current) return null
   const box = frame.current.getBoundingClientRect()
@@ -119,14 +120,11 @@ export function SlashMenu({
               type="button"
               role="option"
               aria-selected={at === chosen}
-              className={cn(
-                'flex min-h-11 items-center gap-3 rounded-control px-3 text-left text-sm reacts',
-                at === chosen && 'bg-muted',
-              )}
+              className={cn(MENU_ROW, at === chosen && 'bg-muted')}
               onMouseDown={keepFocus}
               onClick={action.onSelect}
             >
-              {Icon ? <Icon aria-hidden className="size-4 text-muted-foreground" /> : null}
+              {Icon ? <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" /> : null}
               {action.label}
             </button>
           )

@@ -7,18 +7,8 @@ import { Piano } from '@/features/playback'
 import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { midi, type KeyRange, type Midi } from '@piano/music'
-import {
-  ScreenFooter,
-  Group,
-  Row,
-  Choice,
-  Sheet,
-  Stepper,
-  ScreenHeader,
-  Button,
-  Badge,
-} from '@piano/ui'
+import { type Midi } from '@piano/music'
+import { ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
 import {
   usePlayerShortcuts,
   WaitModePrompt,
@@ -34,12 +24,10 @@ import { rhythmResult } from '../model/rhythm-result'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
 import { RunChords } from './RunChords'
-import { useRunKeysPx } from '../model/use-run-keys-px'
+import { useRunKeys } from '../model/use-run-keys'
 import { RunStatus } from './RunStatus'
-import { RunTransport } from './RunTransport'
+import { RunControls } from './RunControls'
 
-const PHONE_KEYS: KeyRange = { from: midi(53), to: midi(79) }
-const LAPTOP_KEYS: KeyRange = { from: midi(36), to: midi(96) }
 const TEMPO_STEP = 4
 const SHOWN = 8
 
@@ -72,7 +60,7 @@ export function RunLayout({
 }) {
   const { t } = useTranslation(['player', 'music', 'common'])
   const laptop = useMediaQuery(LAPTOP)
-  const { keysPx, tapPadPx } = useRunKeysPx()
+  const { range, keysPx, tapPadPx } = useRunKeys()
   const wide = useMediaQuery(WIDE)
   const low = useMediaQuery(LOW_PHONE)
   const { practice } = player
@@ -229,75 +217,56 @@ export function RunLayout({
           onKeyPress={player.tapKey}
           typing="keys"
           wrong={player.wrong}
-          range={laptop ? LAPTOP_KEYS : PHONE_KEYS}
+          range={range}
           height={keysPx}
           className="lg:line-t"
         />
       )}
-      <RunTransport
+      <RunControls
         playing={playing}
         tempo={player.tempo}
-        onPlay={() => {
-          if (!wide) setSetupOpen(false)
-          if (playing) practice.stop()
-          else practice.play()
-        }}
+        onStart={start}
+        onStop={practice.stop}
         setupOpen={setupOpen}
         onSetupOpen={setSetupOpen}
-      />
-      <CountInBeat count={practice.counting} />
-      <Sheet
-        laptop="side"
-        open={setupOpen}
-        onOpenChange={setSetupOpen}
-        title={t('player:setup')}
-        dismiss="close"
-        footer={
-          laptop ? null : (
-            <Button className="w-full" onClick={start} size="large">
-              {t('player:run.start')}
-            </Button>
-          )
-        }
       >
-        <div className="flex flex-col gap-6">
-          <Choice
-            field
-            label={t('player:pace.title')}
-            value={view.mode}
-            options={[
-              { value: 'listen', label: t('player:practiceSheet.play') },
-              { value: 'wait', label: t('player:playerBar.wait') },
-              { value: 'follow', label: t('player:playerBar.follow') },
-              { value: 'rhythm', label: t('player:modes.rhythm.name') },
-            ]}
-            onChange={(mode) =>
-              mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
+        <Choice
+          field
+          label={t('player:pace.title')}
+          value={view.mode}
+          options={[
+            { value: 'listen', label: t('player:practiceSheet.play') },
+            { value: 'wait', label: t('player:playerBar.wait') },
+            { value: 'follow', label: t('player:playerBar.follow') },
+            { value: 'rhythm', label: t('player:modes.rhythm.name') },
+          ]}
+          onChange={(mode) =>
+            mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
+          }
+        />
+        {setup}
+        <Group>
+          <Row
+            as="static"
+            title={t('player:run.tempo')}
+            info={tempoInfo}
+            control={
+              <Stepper
+                label={t('player:run.tempo')}
+                value={player.tempo}
+                min={TEMPO_RANGE.min}
+                max={TEMPO_RANGE.max}
+                step={TEMPO_STEP}
+                format={(tempo) => t('music:bpm', { tempo })}
+                onChange={player.setTempo}
+                decrease={t('player:run.slower')}
+                increase={t('player:run.faster')}
+              />
             }
           />
-          {setup}
-          <Group>
-            <Row
-              as="static"
-              title={t('player:run.tempo')}
-              info={tempoInfo}
-              control={
-                <Stepper
-                  label={t('player:run.tempo')}
-                  value={player.tempo}
-                  min={TEMPO_RANGE.min}
-                  max={TEMPO_RANGE.max}
-                  step={TEMPO_STEP}
-                  format={(tempo) => t('music:bpm', { tempo })}
-                  onChange={player.setTempo}
-                  decrease={t('player:run.slower')}
-                  increase={t('player:run.faster')}
-                />
-              }
-            />
-          </Group>
-        </div>
-      </Sheet>
+        </Group>
+      </RunControls>
+      <CountInBeat count={practice.counting} />
     </div>
   )
 }

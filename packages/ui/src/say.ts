@@ -6,15 +6,23 @@ const TOAST_WITH_ACTION_MS = 10_000
 
 export const UNDO = 'undo'
 
+export type WatchChanges = (changed: () => void) => () => void
+
 export function say(
   line: string,
   action?: { label: string; onClick: () => void },
   type = 'said',
+  changes?: WatchChanges,
 ): void {
   const after = waiting
   waiting = undefined
   said += 1
   if (!after) toast.close()
+  let stopWatching: (() => void) | undefined
+  const settle = () => {
+    stopWatching?.()
+    stopWatching = undefined
+  }
   const id = toast.add({
     ...(after ? { id: after } : {}),
     title: line,
@@ -25,6 +33,7 @@ export function say(
       ? {
           children: action.label,
           onClick: () => {
+            settle()
             const before = said
             acting = id
             action.onClick()
@@ -33,6 +42,11 @@ export function say(
           },
         }
       : undefined,
+    onClose: settle,
+  })
+  stopWatching = changes?.(() => {
+    settle()
+    toast.close(id)
   })
 }
 
@@ -63,6 +77,10 @@ let waiting: string | undefined
 let acting: string | undefined
 let said = 0
 
-export function sayUndo(line: string, undo: (() => void) | null | undefined): void {
-  if (undo) say(line, { label: getI18n().t('common:undo'), onClick: undo }, UNDO)
+export function sayUndo(
+  line: string,
+  undo: (() => void) | null | undefined,
+  changes?: WatchChanges,
+): void {
+  if (undo) say(line, { label: getI18n().t('common:undo'), onClick: undo }, UNDO, changes)
 }

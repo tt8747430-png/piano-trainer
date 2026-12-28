@@ -51,7 +51,7 @@ export function TabBar({ keep }: { keep: boolean }) {
       aria-label={t('nav.label')}
       data-slot="app-nav"
       data-away={away ? '' : undefined}
-      className="fixed inset-x-0 bottom-0 z-30 h-(--nav-bar) border-t border-border bg-card px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
+      className="fixed inset-x-0 bottom-0 z-bar h-(--nav-bar) border-t border-border bg-card px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
     >
       <ul className="mx-auto flex h-full max-w-md items-center gap-0.5 landscape-phone:w-110">
         {TABS.map(({ to, label, icon: Icon, also }) => (

@@ -229,7 +229,7 @@ export const ChordTile = memo(function ChordTile({
           onMouseDown={(event) => event.stopPropagation()}
           onTouchStart={(event) => event.stopPropagation()}
           className={cn(
-            'absolute inset-y-0 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-end',
+            'absolute inset-y-0 z-raised flex w-6 cursor-ew-resize touch-none items-center justify-end',
             joinEnd ? '-right-0.5 pr-0.5' : '-right-1 pr-1',
           )}
         >
@@ -241,7 +241,7 @@ export const ChordTile = memo(function ChordTile({
           tone="ghost"
           label={wrong}
           onClick={() => acts.open({ section, index: wrongAt })}
-          className="absolute -top-5 -right-5 z-10 reacts-not"
+          className="absolute -top-5 -right-5 z-raised reacts-not"
           icon={
             <svg viewBox="0 0 24 24" className="size-3.5" aria-hidden>
               <circle cx="12" cy="12" r="11" className="fill-destructive" />

@@ -25,7 +25,7 @@ export function ScoreTarget({
       title={name}
       {...button}
       className={cn(
-        'absolute z-30 cursor-pointer rounded-control reacts',
+        'absolute z-score-target cursor-pointer rounded-control reacts',
         drags && 'touch-none',
         ring && 'group outline-none focus-visible:outline-none',
         className,

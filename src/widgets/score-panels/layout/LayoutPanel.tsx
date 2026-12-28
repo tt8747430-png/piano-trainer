@@ -54,6 +54,7 @@ import {
   useEditorState,
   useScoreEditorContext,
   type EditSearch,
+  useUndoableEdit,
 } from '@/features/edit-score'
 import { cn, useLocale, useListFormat } from '@piano/ui/lib'
 import { flipped } from '@/shared/lib'
@@ -407,6 +408,7 @@ function CustomFields({
 }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
+  const undoable = useUndoableEdit()
   const locale = useLocale()
   const name = staffNamesOf([custom], locale)[0] ?? ''
   const [text, setText] = useState<string | null>(null)
@@ -430,8 +432,10 @@ function CustomFields({
       },
     })
   const remove = () => {
-    actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id: custom.id } })
-    sayUndo(t('layout.custom.deleted', { name }), () => actions.dispatch({ type: 'undo' }))
+    undoable(
+      () => actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id: custom.id } }),
+      t('layout.custom.deleted', { name }),
+    )
   }
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
@@ -691,7 +695,8 @@ export function LayoutPanel() {
         onChange={(value) => setRule({ [measure]: value })}
       />
     ))
-  const { actions } = useScoreEditorContext()
+  const { actions, store } = useScoreEditorContext()
+  const undoable = useUndoableEdit()
   const draft = useEditorState((state) => state.draft)
   const { layout: shownTab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const tab: LayoutRef = /^(part|custom):/.test(shownTab) ? shownTab : 'score'
@@ -716,20 +721,22 @@ export function LayoutPanel() {
   const studentCopy = () => {
     const id = newCustomId(draft.layouts)
     const name = newCustomName(draft.layouts, t('layout.studentCopy'))
-    actions.dispatch({
-      type: 'customLayout',
-      edit: {
-        kind: 'add',
-        name,
-        players: shown.players.map((player) => player.id),
-        format: { ...format, answers: 'hidden' },
+    undoable(
+      () => {
+        actions.dispatch({
+          type: 'customLayout',
+          edit: {
+            kind: 'add',
+            name,
+            players: shown.players.map((player) => player.id),
+            format: { ...format, answers: 'hidden' },
+          },
+        })
+        setOf(`custom:${id}`)
       },
-    })
-    setOf(`custom:${id}`)
-    sayUndo(t('layout.studentCopyMade', { name }), () => {
-      actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id } })
-      setOf(ref)
-    })
+      t('layout.studentCopyMade', { name }),
+      () => setOf(ref),
+    )
   }
   const layout = {
     ...shown.full,
@@ -785,27 +792,21 @@ export function LayoutPanel() {
   const heard = fullPlayback(draft.playback)
   const current = JSON.stringify({ format: shared, notation: draft.notation ?? {} })
   const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== current)
+  const takeStyle = (taken: LayoutFormat, notation: NotationRules, said: string) =>
+    undoable(() => {
+      const before = store.getState().draft
+      actions.dispatch({ type: 'layout', layout: taken })
+      const joins = store.getState().draft !== before
+      actions.dispatch({ type: 'notation', notation, joins })
+    }, said)
   const copyFrom = (id: string) => {
     const song = songs.find((each) => each.id === id)
     if (!song) return
-    const was = { format: format ?? {}, notation: draft.notation }
     const style = houseStyleOf(song)
-    actions.dispatch({ type: 'layout', layout: style.format })
-    actions.dispatch({ type: 'notation', notation: style.notation, joins: true })
-    sayUndo(t('layout.copiedFrom', { title: song.title }), () => {
-      actions.dispatch({ type: 'layout', layout: was.format })
-      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
-    })
+    takeStyle(style.format, style.notation, t('layout.copiedFrom', { title: song.title }))
   }
-  const reset = () => {
-    const was = { format: format ?? {}, notation: draft.notation }
-    actions.dispatch({ type: 'layout', layout: newLayout?.format ?? {} })
-    actions.dispatch({ type: 'notation', notation: newLayout?.notation ?? {}, joins: true })
-    sayUndo(t('layout.resetDone'), () => {
-      actions.dispatch({ type: 'layout', layout: was.format })
-      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
-    })
-  }
+  const reset = () =>
+    takeStyle(newLayout?.format ?? {}, newLayout?.notation ?? {}, t('layout.resetDone'))
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (
     <Group
