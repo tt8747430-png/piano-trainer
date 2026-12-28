@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [creative-ui] Screens that still look like a default UI
-- Reached: Explore covers and Profile (week keys, badge signs) done; Learn's Levels next
-- Checklist: Give Learn's levels their own idea
-- Steps: See the levels everywhere they are drawn (0%); Draw each level by the music it teaches (0%); Try it in Chrome, commit and push (0%)
+- Reached: Main screens done and pushed (courses, Explore, Profile, levels); second-level screens being looked at
+- Checklist: Check the second-level screens
+- Steps: See every second-level screen, both sizes (0%); Pick the plainest and draw their idea (0%); Build them in the shared components (0%); Try them in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
