@@ -37,7 +37,7 @@ function useWritingClose(at: string, write: () => void): () => void {
   }
 }
 
-export function TextField({ anchor }: { anchor: HTMLElement | null }) {
+export function Field({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state)?.text ?? '')

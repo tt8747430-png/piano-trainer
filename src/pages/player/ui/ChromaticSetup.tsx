@@ -10,7 +10,7 @@ import {
   qualitySuffix,
   type ChordQuality,
 } from '@piano/music'
-import { Picker, Choice, LabelledControl } from '@piano/ui'
+import { Picker, Choice, Field } from '@piano/ui'
 import { PatternCard, AccompanimentSettings } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
@@ -45,15 +45,15 @@ export function ChromaticSetup({
           if (checked) onChange({ chords: [checked, ...others] })
         }}
       />
-      <LabelledControl label={t('player:root')}>
+      <Field label={t('player:root')}>
         <NotePicker
           look="open"
           label={t('player:root')}
           value={choice.root}
           onChange={(root) => onChange({ root: noteParam(root) })}
         />
-      </LabelledControl>
-      <LabelledControl label={t('player:direction')}>
+      </Field>
+      <Field label={t('player:direction')}>
         <Choice
           label={t('player:direction')}
           value={choice.direction}
@@ -63,7 +63,7 @@ export function ChromaticSetup({
           }))}
           onChange={(direction) => onChange({ direction })}
         />
-      </LabelledControl>
+      </Field>
     </>
   )
 }

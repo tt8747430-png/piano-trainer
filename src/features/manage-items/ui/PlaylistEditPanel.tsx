@@ -1,6 +1,6 @@
 import { CoverFields } from '@piano/ui/music'
 import type { CoverLook } from '@piano/ui/music'
-import { TextField } from '@piano/ui'
+import { Field } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { PLAYLIST_NAME_MAX } from '@/entities/library'
 
@@ -30,7 +30,7 @@ export function PlaylistEditPanel({
       }}
       className="flex flex-col gap-6 card p-4"
     >
-      <TextField
+      <Field
         holds="name"
         label={t('playlist.name')}
         value={value.name}

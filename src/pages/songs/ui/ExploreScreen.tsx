@@ -1,4 +1,4 @@
-import { ScreenHeader, Choice, FilteredSearch, filterOf, SearchField, BackButton } from '@piano/ui'
+import { ScreenHeader, Choice, FilteredSearch, filterOf, SearchBox, BackButton } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
@@ -14,7 +14,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   const songs = home.kind !== 'people'
   const feed = useExploreFeed(home)
   const search = (
-    <SearchField
+    <SearchBox
       value={home.q}
       onChange={(q) => show({ q })}
       label={t('explore.search')}

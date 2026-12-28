@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
-import { TextField } from './TextField'
+import { Field } from './Field'
 
 function LongText({ onSubmit }: { onSubmit: () => void }) {
   const [value, setValue] = useState('')
@@ -13,7 +13,7 @@ function LongText({ onSubmit }: { onSubmit: () => void }) {
         onSubmit()
       }}
     >
-      <TextField label="Comment" rows={4} value={value} onChange={setValue} />
+      <Field label="Comment" rows={4} value={value} onChange={setValue} />
     </form>
   )
 }

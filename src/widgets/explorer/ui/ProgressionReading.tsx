@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useScaleKindName } from '@/shared/i18n'
 import { CHURCH_MODES, type ChurchMode } from '@piano/music'
-import { Picker, LabelledControl } from '@piano/ui'
+import { Picker, Field } from '@piano/ui'
 import type { ProgressionsView } from '../model/progressions-view'
 
 type ModeChoice = 'key' | ChurchMode
@@ -18,7 +18,7 @@ export function ProgressionReading({
   const nameScale = useScaleKindName()
   const modeName = (mode: ModeChoice) => (mode === 'key' ? t('music:key.mode') : nameScale(mode))
   return (
-    <LabelledControl
+    <Field
       label={t('practice:progressions.mode.label')}
       info={t('practice:progressions.mode.info')}
     >
@@ -29,6 +29,6 @@ export function ProgressionReading({
         options={MODE_CHOICES.map((mode) => ({ value: mode, label: modeName(mode) }))}
         look="bare"
       />
-    </LabelledControl>
+    </Field>
   )
 }

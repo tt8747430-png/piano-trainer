@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Choice, BackButton, ScreenHeader, TextField, LabelledControl, Button } from '@piano/ui'
+import { Choice, BackButton, ScreenHeader, Field, Button } from '@piano/ui'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 const rollNotes = (sample: PatternSample): readonly RollNote[] =>
@@ -51,7 +51,7 @@ export function PatternEditor({
       >
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-10">
           <div className="flex flex-col gap-4">
-            <TextField
+            <Field
               holds="name"
               label={t('practice:patterns.editor.name')}
               value={draft.name}
@@ -76,7 +76,7 @@ export function PatternEditor({
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
-          <LabelledControl label={t('practice:patterns.rightHand')}>
+          <Field label={t('practice:patterns.rightHand')}>
             <div className="flex flex-col gap-3">
               {figureBook().rh.groups.map((group) => (
                 <FigureGroup
@@ -91,8 +91,8 @@ export function PatternEditor({
                 />
               ))}
             </div>
-          </LabelledControl>
-          <LabelledControl label={t('practice:patterns.leftHand')}>
+          </Field>
+          <Field label={t('practice:patterns.leftHand')}>
             <div className="flex flex-col gap-3">
               {figureBook().lh.groups.map((group) => (
                 <FigureGroup
@@ -107,7 +107,7 @@ export function PatternEditor({
                 />
               ))}
             </div>
-          </LabelledControl>
+          </Field>
         </div>
         <div className="lg:hidden">{acts}</div>
       </form>

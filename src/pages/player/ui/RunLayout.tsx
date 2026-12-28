@@ -17,7 +17,7 @@ import {
   SheetContent,
   Stepper,
   ScreenHeader,
-  LabelledControl,
+  Field,
   Button,
   BackButton,
   Badge,
@@ -263,7 +263,7 @@ export function RunLayout({
           }
         >
           <div className="flex flex-col gap-6">
-            <LabelledControl label={t('player:pace.title')}>
+            <Field label={t('player:pace.title')}>
               <Choice
                 label={t('player:pace.title')}
                 value={view.mode}
@@ -276,7 +276,7 @@ export function RunLayout({
                   mode === 'listen' ? player.listenAt(player.tempo) : player.setMode(mode)
                 }
               />
-            </LabelledControl>
+            </Field>
             {setup}
             <Group>
               <Row

@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { TextField, Button } from '@piano/ui'
+import { Field, Button } from '@piano/ui'
 import { emailProblem, passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
@@ -56,21 +56,21 @@ export function SignUpPage() {
       <SocialButtons online={online} onProblem={setProblem} />
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <>
-          <TextField
+          <Field
             label={t('name')}
             autoComplete="name"
             value={name}
             onChange={setName}
             error={invalid.name ? t('invalid.name') : undefined}
           />
-          <TextField
+          <Field
             label={t('email')}
             type="email"
             value={email}
             onChange={setEmail}
             error={invalid.email ? t('invalid.email') : undefined}
           />
-          <TextField
+          <Field
             label={t('password')}
             info={t('signUp.passwordInfo')}
             type="password"

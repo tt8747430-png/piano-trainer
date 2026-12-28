@@ -48,7 +48,7 @@ function placeholderOf(type: string, parent: string, current: boolean, words: Wo
   }
 }
 
-export function LessonDocument({
+export function LessonTextEditor({
   initial,
   locale,
   onChange,
@@ -60,7 +60,7 @@ export function LessonDocument({
   const { t } = useTranslation('learn')
   const base = useRef(initial)
   return (
-    <BlocksDocument
+    <TextEditorFrame
       content={lessonToDoc(initial, locale)}
       locale={locale}
       label={t('edit.doc.label')}
@@ -73,7 +73,7 @@ export function LessonDocument({
   )
 }
 
-export function AboutTextEditor({
+export function RichTextEditor({
   initial,
   locale,
   label,
@@ -85,7 +85,7 @@ export function AboutTextEditor({
   onChange: (about: About) => void
 }) {
   return (
-    <BlocksDocument
+    <TextEditorFrame
       about
       content={aboutToDoc(initial, locale)}
       locale={locale}
@@ -102,7 +102,7 @@ const UNDER_THE_RIBBON = {
   scrollMargin: { top: 260, bottom: 80, left: 0, right: 0 },
 }
 
-function BlocksDocument({
+function TextEditorFrame({
   content,
   locale,
   label,

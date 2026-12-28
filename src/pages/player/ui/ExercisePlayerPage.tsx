@@ -13,7 +13,7 @@ import { printedChord } from '@piano/music'
 import { exercisePatch, type ExerciseChange, type ExerciseSearch } from '../model/exercise-search'
 import { keyPlace, nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { Choice, LabelledControl, Button } from '@piano/ui'
+import { Choice, Field, Button } from '@piano/ui'
 import { PlayerSettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import { PlayableScore, type SheetViewChoice } from '@/widgets/score-view'
@@ -151,17 +151,17 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               onChange={changeSetup}
             />
           ) : (
-            <LabelledControl label={tp('exercisePage.hands')}>
+            <Field label={tp('exercisePage.hands')}>
               <Choice
                 options={paintedHands}
                 label={tp('exercisePage.hands')}
                 value={view.hands}
                 onChange={player.setHands}
               />
-            </LabelledControl>
+            </Field>
           )}
           {exercise.options.oneKey ? null : (
-            <LabelledControl label={tp('exercisePage.order')}>
+            <Field label={tp('exercisePage.order')}>
               <Choice
                 label={tp('exercisePage.order')}
                 value={search.order ?? 'fifths'}
@@ -174,7 +174,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   setSearch({ order: each === 'chromatic' ? each : undefined })
                 }}
               />
-            </LabelledControl>
+            </Field>
           )}
         </>
       }

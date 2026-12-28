@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { courseById } from '@/entities/course'
 import type { Compiled } from '@/features/edit-text'
 import { InLocale, localText } from '@/shared/i18n'
-import { AboutView, LessonSections } from '@/widgets/document'
+import { RichText, LessonSections } from '@/widgets/document'
 
 function Said({ text }: { text: LocalText | undefined }) {
   const locale = useLocale()
@@ -13,7 +13,6 @@ function Said({ text }: { text: LocalText | undefined }) {
 }
 
 function Body({ compiled }: { compiled: Compiled }) {
-  const { t } = useTranslation('admin')
   const locale = useLocale()
   switch (compiled.kind) {
     case 'lesson':
@@ -23,7 +22,7 @@ function Body({ compiled }: { compiled: Compiled }) {
         <>
           <Said text={compiled.value.line} />
           <Said text={compiled.value.summary} />
-          <AboutView about={compiled.value.about} label={t('texts.preview')} />
+          <RichText sections={compiled.value.about ?? []} />
         </>
       )
     case 'journey':
@@ -46,7 +45,7 @@ function Body({ compiled }: { compiled: Compiled }) {
               return <li key={id}>{course ? localText(course.title, locale) : id}</li>
             })}
           </ol>
-          <AboutView about={compiled.value.about} label={t('texts.preview')} />
+          <RichText sections={compiled.value.about ?? []} />
         </>
       )
   }

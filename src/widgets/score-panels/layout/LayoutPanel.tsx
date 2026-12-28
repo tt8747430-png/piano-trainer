@@ -118,9 +118,8 @@ import {
   type ChordPrint,
   type NoteVoice,
 } from '@piano/music'
-import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { fullPlayback, PLAYBACK_MEASURES, PLAYBACK_RANGE } from '@piano/music/arrangement'
-import { Choice, Picker, Group, Row, sayUndo, Stepper, Button, TextField } from '@piano/ui'
+import { Checkbox, Choice, Picker, Group, Row, sayUndo, Stepper, Button, Field } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
@@ -457,7 +456,7 @@ function CustomFields({
   }
   return (
     <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
-      <TextField
+      <Field
         label={t('layout.custom.name')}
         value={text ?? name}
         maxLength={60}

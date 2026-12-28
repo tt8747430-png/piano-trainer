@@ -5,12 +5,12 @@ import {
   ConfirmDialog,
   AdaptiveDialog,
   Row,
-  SearchField,
+  SearchBox,
   Sheet,
   PublishedVersionsDialog,
   type VersionsFound,
   NameDialog,
-  TextField,
+  Field,
   Group,
   Button,
 } from '@piano/ui'
@@ -110,7 +110,7 @@ export function Dialogs() {
                 title={t('words.rename')}
                 submit={{ label: t('words.save'), onSubmit: () => set({ ...now, open: false }) }}
               >
-                <TextField
+                <Field
                   label={t('words.title')}
                   value={now.name}
                   onChange={(name) => set({ ...now, name })}
@@ -150,7 +150,7 @@ export function Dialogs() {
                 title={t('words.settings')}
                 nav={{
                   label: t('words.settings'),
-                  content: <SearchField label={t('words.search')} value="" onChange={nothing} />,
+                  content: <SearchBox label={t('words.search')} value="" onChange={nothing} />,
                 }}
               >
                 <p>{t('words.countInHelp')}</p>

@@ -10,13 +10,13 @@ import {
   type FlowId,
 } from '@/entities/piece'
 import { type MovementEdit, useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { Group, Row, type MenuAction, ActionMenu, TextField } from '@piano/ui'
+import { Group, Row, type MenuAction, ActionMenu, Field } from '@piano/ui'
 
 function TitleField({ title, onDone }: { title: string; onDone: (title: string | null) => void }) {
   const { t } = useTranslation('editor')
   const [text, setText] = useState(title)
   return (
-    <TextField
+    <Field
       autoFocus
       label={t('movements.name')}
       labelHidden

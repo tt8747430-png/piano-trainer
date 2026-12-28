@@ -27,7 +27,7 @@ import {
   Row,
   say,
   sayUndo,
-  SearchField,
+  SearchBox,
   useSelectMode,
   type MenuAction,
   BackButton,
@@ -110,7 +110,7 @@ export function VoicingsPage() {
     say(t('voicings.added', { name }))
   }
   const search = (
-    <SearchField value={view.q} onChange={(q) => setView({ q })} label={t('voicings.search')} />
+    <SearchBox value={view.q} onChange={(q) => setView({ q })} label={t('voicings.search')} />
   )
   const rename = (voicing: SavedVoicing) =>
     askName({

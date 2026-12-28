@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [fc-music] One written music with options
-- Reached: keyboards done; next the look-alike staffs
+- Item: [ds-textfield] One text field, one focus ring
+- Reached: double border fixed with a test; four field look-alikes folded in; typecheck running
 - Checklist: Have far fewer components
 - Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (45%); Merge player bars and pages (0%); Fix cuts, focus rings and spacing (0%); Refactor search, focus mode, properties (0%); Check in Chrome, commit and push (0%)
 
@@ -79,7 +79,32 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Also, the display sounds here also doesn't. It's also very badly described, and I don't like why these things and this explanation also. Connect by Bluetooth: the order and the layout are also very bad. I don't like this. This one also looks very bad. I don't quite like this. This one also looks very bad with this wrap text, and then this pen changes bindings and all touch things. Okay.
 
 - 2026-12-28, 15:25 (sent while the loop ran, naming two screenshots, 02.57.32 and 02.57.25), verbatim:
+
   > Hi,Hi, so I don't quite like this component called Pika and all other components that have such behavior. Picker component is called picker. So I don't like this. So when I click on it, we get a popover that is bigger and wider than the component itself and has very strange spacing, and I don't quite like it. So I don't quite like also the stepper component and its buttons, like this bars minus and bars plus component. I don't quite like it, and why its tooltip says this. I don't like the styles of this component. Research how other components are done and improve it also.And also improve the states. I don't quite like it. Don't we have too many, or duplicates, or something like that? We improve this, fix, research more how it's done correctly and properly. Screenshot 2026-12-28 at 02.57.32.png Screenshot 2026-12-28 at 02.57.25.png And also here some more explanations on how to write things. For more information, load the Material Design system and guidelines and look directly at the images and at the text also. and improve also the shapes and also the shadows and layers. Make proper layers, proper shadows, proper control, proper corners and other things we need to improve them also. and then there is something wrong with this text fill component, and when it's focused it's also very wrong. It has some double borders, and one of them is like square corner, and then why do we have a separate inline text and then another localized text, label control, share rights checkbox and other components?
+
+- 2026-12-28, 15:32, verbatim:
+
+  > And check other components for things such as duplicates, similar things, or other things that are not needed.
+
+- 2026-12-28, 15:40, verbatim:
+
+  > And also, what is this about view and about text editor? Why is it called so, and other components like this? Fix this also. Merge, refactor, and so on.
+
+- 2026-12-28, verbatim (answered in chat; TextField is built on Field):
+  > But why do we still have a text field and a separate field component?
+- 2026-12-28, verbatim (answered in chat):
+  > Why, even after compaction, do you have 200,000 context tokens?
+- 2026-12-28, verbatim (about Field and TextField: one Field, TextField goes):
+  > Can't we make just one component?
+- 2026-12-28, verbatim (the same: one Field; SearchField checked against it):
+  > But why do we need this separate text field component? Is it really needed? Or do we merge all the field components into the text field?
+- 2026-12-28, verbatim (answered in chat; the definition is in the spec and on the Field page):
+  > What would you define as a field component? Make a proper definition.
+- 2026-12-28, verbatim (answered again in chat, shorter):
+  > But you didn't answer my question.
+- 2026-12-28, verbatim (answered in chat: by design, Field is the frame around one control; the site's group is now "Fields"):
+  > But why a text field can contain text, a pick, a stepper, or switch? Doesn't these are separate components? I don't understand.
+  > Or is it so wanted? So by design? Or should we refactor this?
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
@@ -99,11 +124,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [ds-textfield] TextField focused shows two borders, one with square corners: a failing test first, then one ring; InlineText, LocalizedTextArea, LabelledControl, ShareRightsCheckbox and AddNameForm fold into TextField, Checkbox and Row
 - [ ] [ds-picker] Picker's list is as wide as its button, with even spacing; the same for every part that opens a list
 - [ ] [ds-stepper] Stepper redrawn after Material, Apple, Geist and Spectrum; its buttons' tooltips go ("Bars minus")
 - [ ] [ds-states] One set of states for every control, fewer of them, after Material's states pages (text and pictures)
 - [ ] [ds-depth] Shapes, shadows and layers made anew after Material's elevation and shape pages: fewer steps, each with one job
+- [ ] [fc-all] Every component on the site checked for a double, a look-alike or no need: each one kept with its reason, merged or deleted; a table of the result in the spec
 - [ ] [fc-corners] Corners that are cut: a chosen cell in a rounded grid (Clefs, Lengths) keeps square corners; KeyDiagram's black keys run over its frame; the Grid's yellow beat runs over the barline
 - [ ] [fc-music] One written music with options, engraved and spaced as in the Player and the editor, in place of WrittenMusic, SongPreview, PieceFirstPage, PlayableScore, TappableStaff, NotesExample, PlayableProgression and ChordStaff; a pressed note without blue
 - [ ] [fc-covers] PieceCover: better spacing, fewer sizes, real opening bars

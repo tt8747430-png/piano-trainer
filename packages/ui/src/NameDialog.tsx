@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { AdaptiveDialog } from './AdaptiveDialog'
 import type { ButtonIcon } from './Button'
-import { TextField } from './TextField'
+import { Field } from './Field'
 
 export function NameDialog({
   open,
@@ -53,7 +53,7 @@ export function NameDialog({
         error,
       }}
     >
-      <TextField
+      <Field
         holds="name"
         id={nameId}
         label={nameLabel}

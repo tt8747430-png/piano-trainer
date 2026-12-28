@@ -7,7 +7,7 @@ import { type About } from '@/entities/lesson'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keyParam, note } from '@piano/music'
-import { AboutView, LearningStepHeader, AboutTextEditor } from '@/widgets/document'
+import { RichText, LearningStepHeader, RichTextEditor } from '@/widgets/document'
 import { SaveProgressionSheet, ProgressionPractice } from '@/widgets/explorer'
 import { Live, Show, Specimen } from '../Specimen'
 
@@ -58,12 +58,7 @@ function Writing() {
   const about = useExampleAbout()
   return (
     <Show wide>
-      <AboutTextEditor
-        initial={about}
-        locale={locale}
-        label={t('words.about')}
-        onChange={nothing}
-      />
+      <RichTextEditor initial={about} locale={locale} label={t('words.about')} onChange={nothing} />
     </Show>
   )
 }
@@ -73,12 +68,12 @@ export function Lessons() {
   const about = useExampleAbout()
   return (
     <>
-      <Specimen name="AboutView">
+      <Specimen name="RichText">
         <Show wide>
-          <AboutView about={about} label={t('words.lessonOne')} />
+          <RichText sections={about} />
         </Show>
       </Specimen>
-      <Specimen name="AboutTextEditor">
+      <Specimen name="RichTextEditor">
         <Writing />
       </Specimen>
       <Specimen name="LearningStepHeader">

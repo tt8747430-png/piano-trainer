@@ -21,7 +21,7 @@ import {
 import { deviceRecording, keepRecordingFile, waveformOf } from '@/shared/api/audio'
 import type { Recording } from '@/shared/lib/schedule'
 import { useFileChooser } from '@piano/ui/lib'
-import { Group, Row, say, sayUndo, AdaptiveDialog, TextField, ActionMenu } from '@piano/ui'
+import { Group, Row, say, sayUndo, AdaptiveDialog, Field, ActionMenu } from '@piano/ui'
 import { SyncDialog } from './SyncDialog'
 
 const nameOfFile = (file: File): string =>
@@ -53,7 +53,7 @@ function RenameDialog({
         },
       }}
     >
-      <TextField
+      <Field
         label={t('audio.recordings.name')}
         value={typed}
         onChange={setTyped}

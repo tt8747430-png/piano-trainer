@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createVisitState, useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { Group, Row, say, TextField, Button } from '@piano/ui'
+import { Group, Row, say, Field, Button } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -54,7 +54,7 @@ function EmailForm() {
             }
           />
         </Group>
-        <TextField
+        <Field
           label={t('account:editProfile.newEmail')}
           type="email"
           value={email}

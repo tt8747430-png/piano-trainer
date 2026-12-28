@@ -21,7 +21,7 @@ import {
   FoldChevron,
   ReservedHeight,
   say,
-  SearchField,
+  SearchBox,
   Sheet,
   SheetContent,
   Button,
@@ -209,7 +209,7 @@ function MovePicker({
   return (
     <div className="flex flex-col gap-3" onKeyDown={stepRows}>
       {filtering ? (
-        <SearchField
+        <SearchBox
           value={query}
           onChange={setQuery}
           label={t('move.find')}

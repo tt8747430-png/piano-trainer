@@ -5,7 +5,7 @@ import { entryTitles, pieceKey, useRepertoire, type Entry } from '@/entities/pie
 import { songLinkData, type SharedEntry } from '@/features/share'
 import { LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { keyShown, parseKey } from '@piano/music'
-import { Group, Row, type RowAction, SearchField, StatusMessage } from '@piano/ui'
+import { Group, Row, type RowAction, SearchBox, StatusMessage } from '@piano/ui'
 import { SongTable } from '@/widgets/collection'
 
 const SEARCHED_FROM = 10
@@ -41,7 +41,7 @@ export function SharedSongs({
     )
   return (
     <div className="flex flex-col gap-4">
-      <SearchField
+      <SearchBox
         value={query}
         onChange={onQuery}
         label={t('playlist.search')}

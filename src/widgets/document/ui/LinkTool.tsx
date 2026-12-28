@@ -4,7 +4,7 @@ import { Link2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSafeHref } from '@/shared/lib/inline-markup'
-import { Button, RibbonTool, TextField } from '@piano/ui'
+import { Button, RibbonTool, Field } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 export function LinkTool({
@@ -57,7 +57,7 @@ export function LinkTool({
       />
       <PopoverContent aria-label={t('edit.doc.link')} className="w-80 max-w-[calc(100vw-2rem)] p-3">
         <form onSubmit={submit} className="flex flex-col gap-2">
-          <TextField
+          <Field
             autoFocus
             labelHidden
             label={t('edit.doc.linkTo')}

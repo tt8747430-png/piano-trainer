@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { TextField, Button } from '@piano/ui'
+import { Field, Button } from '@piano/ui'
 import { emailProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
@@ -33,7 +33,7 @@ export function ForgotPasswordPage() {
           <OfflineLine online={online} />
           <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
             <>
-              <TextField
+              <Field
                 label={t('email')}
                 type="email"
                 value={email}

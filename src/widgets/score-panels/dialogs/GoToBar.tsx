@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barNumber, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
-import { Sheet, TextField } from '@piano/ui'
+import { Sheet, Field } from '@piano/ui'
 
 export function GoToBar() {
   const { t } = useTranslation('editor')
@@ -38,7 +38,7 @@ export function GoToBar() {
         initialFocus={() => field.current ?? true}
       >
         <form onSubmit={go} className="flex items-center gap-3">
-          <TextField
+          <Field
             ref={(node) => {
               field.current = node
             }}

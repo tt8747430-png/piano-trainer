@@ -44,7 +44,7 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@piano/music'
-import { Choice, Group, Picker, Row, SearchField, Button } from '@piano/ui'
+import { Choice, Group, Picker, Row, SearchBox, Button } from '@piano/ui'
 
 type PropertyGroup =
   | 'common'
@@ -582,7 +582,7 @@ export function PropertiesPanel() {
       <SelectionCard />
       {searchable ? (
         <div className="flex flex-col gap-2">
-          <SearchField value={query} onChange={setQuery} label={t('properties.search')} />
+          <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
           <Choice
             size="dense"
             label={t('properties.show')}

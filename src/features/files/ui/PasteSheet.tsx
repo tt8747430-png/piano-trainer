@@ -10,7 +10,7 @@ import {
 } from '@piano/music/arrangement'
 import { cn, useKeyName } from '@piano/ui/lib'
 import { printedSymbol, transposedKey, pitchClass } from '@piano/music'
-import { AdaptiveDialog, FieldLabel, TextField } from '@piano/ui'
+import { AdaptiveDialog, Field } from '@piano/ui'
 import {
   sectionHead,
   songOfPastedChart,
@@ -157,7 +157,7 @@ export function PasteSheet({
   const preview: ReactNode = (
     <section aria-label={t('import.paste.preview')} className="flex min-w-0 flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <FieldLabel>{t('import.paste.preview')}</FieldLabel>
+        <span className="text-sm font-medium">{t('import.paste.preview')}</span>
         {facts ? <span className="text-sm text-foreground">{facts}</span> : null}
       </div>
       {checks > 0 ? (
@@ -186,7 +186,7 @@ export function PasteSheet({
     </section>
   )
   const area = (
-    <TextField
+    <Field
       label={t('import.paste.chart')}
       holds="chart"
       rows={wide ? 20 : 9}
@@ -209,7 +209,7 @@ export function PasteSheet({
       }}
     >
       <div className={cn('flex flex-col gap-5', wide && 'pt-1')}>
-        <TextField
+        <Field
           label={t('import.paste.name')}
           holds="name"
           value={title}

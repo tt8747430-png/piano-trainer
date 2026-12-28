@@ -16,7 +16,7 @@ import {
   FieldError,
   BackButton,
   ScreenHeader,
-  TextField,
+  Field,
   ActionMenu,
 } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
@@ -143,7 +143,7 @@ function GroupView({
               }}
               className="card p-4"
             >
-              <TextField
+              <Field
                 holds="name"
                 label={t('groups.rename')}
                 value={editing}

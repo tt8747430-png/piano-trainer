@@ -5,7 +5,7 @@ import { useScaleNameAfterRoot } from '@/shared/i18n'
 import { type ScaleOf, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@piano/music'
-import { AdaptiveDialog, LabelledControl, Picker } from '@piano/ui'
+import { AdaptiveDialog, Field, Picker } from '@piano/ui'
 
 const KINDS = SCALE_KINDS.filter((kind) => kind !== 'chromatic')
 
@@ -24,7 +24,7 @@ function ScaleRow({
   const { t } = useTranslation(['editor', 'music'])
   const nameScaleAfterRoot = useScaleNameAfterRoot()
   return (
-    <LabelledControl label={label}>
+    <Field label={label}>
       <div className="flex gap-2">
         <NotePicker
           look="bare"
@@ -41,7 +41,7 @@ function ScaleRow({
           className="min-w-0 flex-1"
         />
       </div>
-    </LabelledControl>
+    </Field>
   )
 }
 

@@ -11,7 +11,7 @@ import {
 } from '@/entities/voicing-library'
 import { useCollections } from '@/entities/library'
 import { tagVoicings, unfileVoicings } from '@/features/manage-voicings'
-import { AdaptiveDialog, AddNameForm, Group, Row, say } from '@piano/ui'
+import { AdaptiveDialog, askName, Group, Row, say } from '@piano/ui'
 
 interface Place {
   readonly key: string
@@ -29,11 +29,23 @@ export function SortIntoSheet({
   voicings: readonly SavedVoicing[]
   onClose: () => void
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   const folders = useFolders(voicings, onClose)
   const tags = useTags(voicings)
   const { places, onAdd } = by === 'folder' ? folders : tags
   const title = t(by === 'folder' ? 'voicings.menu.move' : 'voicings.menu.tags')
+  const newOne = t(by === 'folder' ? 'voicings.newFolder' : 'voicings.newTag')
+  const askNew = () =>
+    askName({
+      title: newOne,
+      label: t('voicings.capture.name'),
+      action: t('common:add'),
+      maxLength: 40,
+      save: (name) => {
+        onAdd(name)
+        return null
+      },
+    })
   return (
     <AdaptiveDialog
       open={voicings.length > 0}
@@ -43,24 +55,21 @@ export function SortIntoSheet({
       title={title}
       dismiss="done"
     >
-      {places.length > 0 ? (
-        <Group list label={title}>
-          {places.map((place) => (
-            <li key={place.key}>
-              <Row
-                as="check"
-                title={place.name}
-                checked={place.holds}
-                onCheckedChange={place.onPick}
-              />
-            </li>
-          ))}
-        </Group>
-      ) : null}
-      <AddNameForm
-        label={t(by === 'folder' ? 'voicings.newFolder' : 'voicings.newTag')}
-        onAdd={onAdd}
-      />
+      <Group list label={title}>
+        {places.map((place) => (
+          <li key={place.key}>
+            <Row
+              as="check"
+              title={place.name}
+              checked={place.holds}
+              onCheckedChange={place.onPick}
+            />
+          </li>
+        ))}
+        <li>
+          <Row tone="link" title={newOne} onClick={askNew} />
+        </li>
+      </Group>
     </AdaptiveDialog>
   )
 }

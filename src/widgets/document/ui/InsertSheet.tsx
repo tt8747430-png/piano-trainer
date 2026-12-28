@@ -9,7 +9,7 @@ import {
   Group,
   ReservedHeight,
   Row,
-  SearchField,
+  SearchBox,
   Sheet,
   SheetContent,
   type MenuAction,
@@ -62,7 +62,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
         >
           <div className="flex flex-col gap-4">
             <div ref={search}>
-              <SearchField label={t('edit.doc.insertSearch')} value={query} onChange={setQuery} />
+              <SearchBox label={t('edit.doc.insertSearch')} value={query} onChange={setQuery} />
             </div>
             <ReservedHeight held={query.trim() !== ''} className="flex flex-col gap-4">
               {groups.length === 0 ? (

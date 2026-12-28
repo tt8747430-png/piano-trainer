@@ -1,4 +1,4 @@
-import { Avatar, StatusMessage, Choice, confirm, Group, SearchField, Button } from '@piano/ui'
+import { Avatar, StatusMessage, Choice, confirm, Group, SearchBox, Button } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Users } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -47,7 +47,7 @@ export function AccountsTab() {
   }
   return (
     <div className="flex flex-col gap-3">
-      <SearchField value={query} onChange={setQuery} label={t('accounts.search')} />
+      <SearchBox value={query} onChange={setQuery} label={t('accounts.search')} />
       {problem ? <FailureLine reason={problem} /> : null}
       <LoadedState loaded={loaded} reload={reload}>
         {(accounts) =>

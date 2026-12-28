@@ -14,14 +14,13 @@ import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
+import { sectionId } from '../model/section-id'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
-import { LessonBlock, StyledBlock } from './LessonBlock'
-import { SectionHeading, Takeaway } from './SectionParts'
+import { StyledBlock } from './LessonBlock'
+import { RichText } from './RichText'
 import { QuestionBlock } from './QuestionBlock'
 import { Button, Row, Sheet, SheetContent, SheetTrigger, ActionBar } from '@piano/ui'
-
-const sectionId = (index: number) => `section-${index + 1}`
 
 const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
   localText(lesson.sections[at]?.heading ?? lesson.title, locale) || localText(lesson.title, locale)
@@ -151,48 +150,32 @@ export function LessonSections({
   listening: number
   onDone?: (question: string) => void
 }) {
-  const locale = useLocale()
   const answers = useMemo(() => questionAnswers(lesson), [lesson])
   return (
-    <>
-      {lesson.sections.map((section, s) => (
-        <section
-          key={sectionId(s)}
-          id={sectionId(s)}
-          className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
-        >
-          {localText(section.heading, locale) ? (
-            <SectionHeading text={section.heading} style={section.style} />
-          ) : null}
-          {section.blocks.map((block, b) => {
-            const id = `${s}.${b}`
-            if (block.kind !== 'question') return <LessonBlock key={id} block={block} />
-            const answer = answers.get(id)
-            if (!answer) throw new RangeError(`A lesson's question at ${id} has no answer`)
-            const asked = (
-              <QuestionBlock
-                key={id}
-                ask={block.ask}
-                said={block.answer}
-                answer={answer}
-                listening={s === listening}
-                onDone={() => onDone?.(id)}
-              />
-            )
-            return block.style ? (
-              <StyledBlock key={id} style={block.style}>
-                {asked}
-              </StyledBlock>
-            ) : (
-              asked
-            )
-          })}
-          {section.takeaway ? (
-            <Takeaway text={section.takeaway} style={section.takeawayStyle} />
-          ) : null}
-        </section>
-      ))}
-    </>
+    <RichText
+      sections={lesson.sections}
+      question={(block, id, section) => {
+        const answer = answers.get(id)
+        if (!answer) throw new RangeError(`A lesson's question at ${id} has no answer`)
+        const asked = (
+          <QuestionBlock
+            key={id}
+            ask={block.ask}
+            said={block.answer}
+            answer={answer}
+            listening={section === listening}
+            onDone={() => onDone?.(id)}
+          />
+        )
+        return block.style ? (
+          <StyledBlock key={id} style={block.style}>
+            {asked}
+          </StyledBlock>
+        ) : (
+          asked
+        )
+      }}
+    />
   )
 }
 

@@ -12,7 +12,7 @@ import {
 import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import type { LocalText } from '@piano/ui/lib'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@piano/music'
-import { Button, Choice, Group, Picker, Row, Stepper, TextField } from '@piano/ui'
+import { Button, Choice, Group, Picker, Row, Stepper, Field } from '@piano/ui'
 import { blockExampleProblem, blockExamples, withBlockExample } from '../model/block-examples'
 import { canBeHeard } from '../model/listen-sounds'
 import { withTableSize, TABLE_COLUMNS, TABLE_ROWS, tableColumns } from '../model/table-size'
@@ -32,7 +32,7 @@ function ExampleLine({
   const [typed, setTyped] = useState(example.text)
   const problem = blockExampleProblem(block, example)
   return (
-    <TextField
+    <Field
       label={t(`edit.example.${example.kind}`)}
       info={t(`edit.example.${example.kind}Info`)}
       value={typed}
@@ -65,7 +65,7 @@ function WordsField({
 }) {
   const locale = use(DocLocale)
   return (
-    <TextField
+    <Field
       label={label}
       lang={locale}
       value={value[locale]}
@@ -267,7 +267,7 @@ function ImageFields({
   const wrong = block.src !== '' && imageSource(block.src) === null
   return (
     <>
-      <TextField
+      <Field
         type="url"
         inputMode="url"
         label={t('edit.doc.imageSrc')}

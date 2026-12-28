@@ -16,7 +16,7 @@ import {
   type MenuAction,
   type MenuItem,
   Button,
-  TextField,
+  Field,
 } from '@piano/ui'
 
 type StaffGlyph = 'voice' | 'piano' | 'staff'
@@ -75,7 +75,7 @@ function RowName({
     onDone()
   }
   return (
-    <TextField
+    <Field
       autoFocus
       label={t('instruments.name')}
       labelHidden

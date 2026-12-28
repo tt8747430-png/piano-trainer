@@ -7,7 +7,7 @@ import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@piano/music'
-import { Button, Picker, InfoTip, Row, TextField } from '@piano/ui'
+import { Button, Picker, InfoTip, Row, Field } from '@piano/ui'
 import type { HeardBlock } from '../model/listen-sounds'
 
 type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
@@ -63,7 +63,7 @@ export function VoicingsFields({
       <ol className="flex flex-col gap-2">
         {block.voicings.map((voicing, i) => (
           <li key={i} className="flex items-center gap-2">
-            <TextField
+            <Field
               labelHidden
               label={t('edit.doc.voicingSymbol', { n: i + 1 })}
               value={voicing.symbol}
@@ -72,7 +72,7 @@ export function VoicingsFields({
               className="w-24 shrink-0"
               onChange={(symbol) => set(i, { symbol })}
             />
-            <TextField
+            <Field
               labelHidden
               label={t('edit.doc.voicingHands', { n: i + 1 })}
               value={voicing.hands}
@@ -201,7 +201,7 @@ export function LinkFields({
           onChange={(lesson) => go({ ...target, lesson })}
         />
       ) : target.opens === 'chords' ? (
-        <TextField
+        <Field
           labelHidden
           label={t('learn:edit.doc.chord')}
           value={target.chord}
@@ -236,7 +236,7 @@ export function LinkFields({
         />
       ) : target.opens === 'progressions' ? (
         <>
-          <TextField
+          <Field
             labelHidden
             label={t('learn:edit.doc.numerals')}
             value={target.numerals}

@@ -4,7 +4,7 @@ import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { Group, FieldError, Row, say, TextField, Button } from '@piano/ui'
+import { Group, FieldError, Row, say, Field, Button } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -59,7 +59,7 @@ function PasswordForm() {
           if (ready) void submit()
         }}
       >
-        <TextField
+        <Field
           label={t('changePassword.current')}
           type="password"
           autoComplete="current-password"
@@ -70,7 +70,7 @@ function PasswordForm() {
             setProblem(null)
           }}
         />
-        <TextField
+        <Field
           label={t('changePassword.next')}
           type="password"
           autoComplete="new-password"
@@ -78,7 +78,7 @@ function PasswordForm() {
           error={short ? t('changePassword.short') : undefined}
           onChange={setNext}
         />
-        <TextField
+        <Field
           label={t('changePassword.confirm')}
           type="password"
           autoComplete="new-password"

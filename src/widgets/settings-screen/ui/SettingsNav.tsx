@@ -7,7 +7,7 @@ import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { cn } from '@piano/ui/lib'
 import { hasTouch } from '@/shared/lib'
-import { SearchField } from '@piano/ui'
+import { SearchBox } from '@piano/ui'
 import type { SettingsPlace } from '../model/sections'
 import { AccountCard } from './AccountCard'
 import { AdminNav, AdminNavLink } from './AdminEntries'
@@ -71,7 +71,7 @@ export function SettingsNav({
   const wanted = query.trim()
   return (
     <>
-      <SearchField
+      <SearchBox
         label={t('dialog.searchLabel')}
         hint={t('dialog.search')}
         value={query}

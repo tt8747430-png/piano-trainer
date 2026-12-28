@@ -5,7 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { AdaptiveDialog, Button, Choice, TextField } from '@piano/ui'
+import { AdaptiveDialog, Button, Choice, Field } from '@piano/ui'
 
 const REASONS = [
   'not-theirs',
@@ -78,7 +78,7 @@ export function ReportDialog({
             options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}
             onChange={setReason}
           />
-          <TextField
+          <Field
             rows={3}
             label={t('public.note')}
             value={note}

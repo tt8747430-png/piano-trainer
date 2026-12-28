@@ -7,7 +7,7 @@ import { useFixedT, localText } from '@/shared/i18n'
 import { parseNumerals } from '@piano/music'
 import { cn, useLocale, type Locale } from '@piano/ui/lib'
 import { useSettingsWindow } from '@/shared/lib'
-import { Choice, Group, FieldError, TextField, LabelledControl, Button } from '@piano/ui'
+import { Choice, Group, FieldError, Field, Button } from '@piano/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -43,7 +43,7 @@ function ProgressionDocument({
   const wrong = unread(major) || unread(minor)
   return (
     <div className="flex flex-col gap-6">
-      <TextField
+      <Field
         holds="name"
         label={t('progressions.edit.name')}
         value={progression.name[locale]}
@@ -53,7 +53,7 @@ function ProgressionDocument({
           change({ ...progression, name: { ...progression.name, [locale]: value } })
         }
       />
-      <TextField
+      <Field
         label={t('progressions.edit.character')}
         value={progression.character[locale]}
         placeholder={words('progressions.edit.character')}
@@ -65,7 +65,7 @@ function ProgressionDocument({
           })
         }
       />
-      <LabelledControl label={t('progressions.edit.style')}>
+      <Field label={t('progressions.edit.style')}>
         <Choice
           look="chips"
           label={t('progressions.edit.style')}
@@ -76,7 +76,7 @@ function ProgressionDocument({
           }))}
           onChange={(style) => change({ ...progression, style })}
         />
-      </LabelledControl>
+      </Field>
       <Group title={t('progressions.edit.lines')} info={t('progressions.edit.linesInfo')}>
         <LineRow
           label={t('progressions.edit.major')}

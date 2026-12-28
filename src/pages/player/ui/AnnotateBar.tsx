@@ -4,7 +4,7 @@ import { useRef, useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, TextField, Toolbar, ToolSeparator, Button } from '@piano/ui'
+import { Choice, Field, Toolbar, ToolSeparator, Button } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
@@ -68,7 +68,7 @@ export function AnnotateBar({
               setText('')
             }}
           >
-            <TextField
+            <Field
               ref={(field) => {
                 textRef.current = field
               }}

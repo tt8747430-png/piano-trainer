@@ -9,7 +9,7 @@ import {
   Group,
   Row,
   ReservedHeight,
-  SearchField,
+  SearchBox,
   StatusMessage,
   AdaptiveDialog,
   Button,
@@ -110,7 +110,7 @@ function SongsToAdd({
     )
   return (
     <div className="flex flex-col gap-3">
-      <SearchField surface="sheet" value={query} onChange={setQuery} label={t('all.search')} />
+      <SearchBox surface="sheet" value={query} onChange={setQuery} label={t('all.search')} />
       <ReservedHeight held={q.trim() !== ''}>
         {songs.length > 0 ? (
           <Group list>

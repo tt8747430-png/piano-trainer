@@ -14,7 +14,7 @@ import {
   say,
   Sheet,
   SheetContent,
-  TextField,
+  Field,
   Button,
 } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
@@ -126,7 +126,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             </p>
           ) : null}
         </div>
-        <TextField
+        <Field
           label={t('editProfile.name')}
           autoComplete="name"
           value={name}
@@ -135,7 +135,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           onChange={setName}
         />
         <div className="flex flex-col gap-1">
-          <TextField
+          <Field
             label={t('editProfile.username')}
             autoComplete="username"
             autoCapitalize="none"
@@ -160,7 +160,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
-          <TextField
+          <Field
             label={t('editProfile.bio')}
             value={bio}
             maxLength={BIO_MAX}

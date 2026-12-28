@@ -4,8 +4,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PlaylistShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { Picker, Group, FieldError, Sheet, SheetContent, StatusMessage, Button } from '@piano/ui'
-import { Checkbox } from '@piano/ui/primitives/checkbox'
+import {
+  Checkbox,
+  Picker,
+  Group,
+  FieldError,
+  Sheet,
+  SheetContent,
+  StatusMessage,
+  Button,
+} from '@piano/ui'
 import { useGroupsData } from '../model/use-groups-data'
 
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>

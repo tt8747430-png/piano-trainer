@@ -4,7 +4,7 @@ import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pa
 import { localText } from '@/shared/i18n'
 import type { Figure } from '@piano/music/arrangement'
 import { cn, useLocale } from '@piano/ui/lib'
-import { Group, LabelledControl, Button, Row } from '@piano/ui'
+import { Group, Field, Button, Row } from '@piano/ui'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
 import { useSetup, type SetupPage } from './setup-context'
@@ -77,7 +77,7 @@ export function PatternCard() {
   return (
     <Group surface="bare" title={t('accompaniment')}>
       <section aria-label={t('pattern')}>
-        <LabelledControl label={t('pattern')} info={t('patternAbout')}>
+        <Field label={t('pattern')} info={t('patternAbout')}>
           <Group>
             <Row
               {...SETUP_PAGE_HOOK.on('pattern')}
@@ -121,7 +121,7 @@ export function PatternCard() {
               {t('backToPattern')}
             </Button>
           ) : null}
-        </LabelledControl>
+        </Field>
       </section>
       <InversionField />
     </Group>

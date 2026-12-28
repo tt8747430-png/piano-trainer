@@ -6,7 +6,7 @@ import { selectTheme, useSettings } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { Group, Row, SearchField } from '@piano/ui'
+import { Group, Row, SearchBox } from '@piano/ui'
 import { settingsGroupsFor, type SettingsPageEntry } from '@/features/find-settings'
 import { AccountCard } from './AccountCard'
 import { AdminRow } from './AdminEntries'
@@ -26,7 +26,7 @@ export function SettingsList() {
     return undefined
   }
   const search = (
-    <SearchField
+    <SearchBox
       label={t('dialog.searchLabel')}
       hint={t('dialog.search')}
       value={query}

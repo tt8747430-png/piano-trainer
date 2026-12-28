@@ -7,7 +7,7 @@ import {
   useSaidHeader,
   type HeaderField,
 } from '@/entities/piece'
-import { AdaptiveDialog, TextField } from '@piano/ui'
+import { AdaptiveDialog, Field } from '@piano/ui'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'opus', 'arranger', 'copyright'] as const
@@ -56,7 +56,7 @@ function CreditsLayer() {
           ? t('credits.endText')
           : t(`scoreSettings.names.${name}`)
     return (
-      <TextField
+      <Field
         label={label}
         placeholder={name === 'endText' ? t('credits.endTextHint') : undefined}
         value={typed[name]}

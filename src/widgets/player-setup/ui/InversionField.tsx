@@ -1,4 +1,4 @@
-import { Choice, LabelledControl } from '@piano/ui'
+import { Choice, Field } from '@piano/ui'
 import { KeyDiagram, useInversionOptions } from '@piano/ui/music'
 import { fitInversion, isInversion, midi, type KeyRange, type Midi } from '@piano/music'
 import { useTranslation } from 'react-i18next'
@@ -46,7 +46,7 @@ export function InversionField() {
   const inversions = useInversionOptions(NOTES)
   return (
     <>
-      <LabelledControl
+      <Field
         label={t('music:position.first')}
         info={follows ? <PositionsAbout /> : t('player:inversion.own')}
       >
@@ -60,11 +60,8 @@ export function InversionField() {
               onFigures({ inversion: inversion === 0 ? undefined : inversion })
           }}
         />
-      </LabelledControl>
-      <LabelledControl
-        label={t('music:position.voicing.label')}
-        info={t('music:position.voicing.info')}
-      >
+      </Field>
+      <Field label={t('music:position.voicing.label')} info={t('music:position.voicing.info')}>
         <Choice
           label={t('music:position.voicing.label')}
           value={figures.nearest ? 'led' : 'block'}
@@ -75,7 +72,7 @@ export function InversionField() {
           }))}
           onChange={(voicing) => onFigures({ nearest: voicing === 'led' ? undefined : false })}
         />
-      </LabelledControl>
+      </Field>
     </>
   )
 }

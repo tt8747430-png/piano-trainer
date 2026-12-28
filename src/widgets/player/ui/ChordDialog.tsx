@@ -3,7 +3,7 @@ import {
   Sheet,
   SheetContent,
   Stepper,
-  TextField,
+  Field,
   Group,
   Row,
   Button,
@@ -120,7 +120,7 @@ export function ChordDialog({
         >
           <div className="flex flex-col gap-4 lg:gap-3">
             {typed !== null ? (
-              <TextField
+              <Field
                 holds="symbols"
                 ref={(node) => {
                   field.current = node

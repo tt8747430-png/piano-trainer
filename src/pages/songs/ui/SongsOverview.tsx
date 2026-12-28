@@ -5,7 +5,7 @@ import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useHeldWhile, useMediaQuery } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
-import { Group, Row, SearchField, ScreenHeader } from '@piano/ui'
+import { Group, Row, SearchBox, ScreenHeader } from '@piano/ui'
 import type { SongsHome } from '../model/explore-view'
 import { NO_FILTER } from '../model/songs-filter'
 import { useLibraryPage, usePending } from '../model/use-library-page'
@@ -62,7 +62,7 @@ function SongsPhone({
   useKeepSharesCurrent(groups.data, groups.reload)
   const empty = !query && page.view.playlists.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (
-    <SearchField
+    <SearchBox
       value={q}
       onChange={(next) => show({ q: next })}
       label={t('all.search')}

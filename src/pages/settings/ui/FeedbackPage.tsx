@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { FEEDBACK_MAX, useSendFeedback } from '@/shared/lib/error-reports'
-import { Button, say, TextField } from '@piano/ui'
+import { Button, say, Field } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useFeedbackDraft } from '../model/feedback-draft'
 
@@ -29,7 +29,7 @@ export function FeedbackPage() {
           if (online && !sending && text.trim() !== '') void send()
         }}
       >
-        <TextField
+        <Field
           rows={7}
           label={t('report.label')}
           value={text}

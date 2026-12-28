@@ -1,4 +1,4 @@
-import { AdaptiveDialog, TextField } from '@piano/ui'
+import { AdaptiveDialog, Field } from '@piano/ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { caretLine, verseText, useEditorState, useScoreEditorContext } from '@/features/edit-score'
@@ -27,7 +27,7 @@ export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => 
       }}
     >
       <p className="text-sm text-pretty text-muted-foreground">{t('lyrics.wholeVerseHint')}</p>
-      <TextField
+      <Field
         label={t('lyrics.wholeVerse', { n: verse + 1 })}
         labelHidden
         value={text}

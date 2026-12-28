@@ -16,7 +16,7 @@ import { formatPercent, useLocale } from '@piano/ui/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@piano/music/arrangement'
 import { KEYBOARD_SOUNDS, pitchClassOf, tempoWord, tempoWordText } from '@piano/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import { Group, Choice, LabelledControl, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
+import { Group, Choice, Field, Listbox, Row, sayUndo, Stepper } from '@piano/ui'
 import { Slider, SliderLabel } from '@piano/ui/primitives/slider'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 
@@ -82,7 +82,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           )
         })}
       </Group>
-      <LabelledControl label={t('chordPlayer.settings.keyboard')}>
+      <Field label={t('chordPlayer.settings.keyboard')}>
         <Choice
           look="rows"
           label={t('chordPlayer.settings.keyboard')}
@@ -93,8 +93,8 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           }))}
           onChange={(sound) => hand.setBand({ sound })}
         />
-      </LabelledControl>
-      <LabelledControl label={t('chordPlayer.settings.volume')}>
+      </Field>
+      <Field label={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
             label={t('chordPlayer.settings.master')}
@@ -112,8 +112,8 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
               />
             ))}
         </div>
-      </LabelledControl>
-      <LabelledControl label={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
+      </Field>
+      <Field label={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
         <Choice
           label={t('chordPlayer.settings.voicing')}
           value={prefs.voicing}
@@ -123,7 +123,7 @@ export function AudioBody({ hand, style }: { hand: ChordTrackInHand; style: Styl
           }))}
           onChange={(voicing) => setChordPlayer(settingsStore, { voicing })}
         />
-      </LabelledControl>
+      </Field>
     </div>
   )
 }
@@ -142,7 +142,7 @@ export function ChartBody({
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
-      <LabelledControl label={t('chordPlayer.settings.showAs')}>
+      <Field label={t('chordPlayer.settings.showAs')}>
         <Choice
           label={t('chordPlayer.settings.showAs')}
           value={show}
@@ -152,8 +152,8 @@ export function ChartBody({
           }))}
           onChange={onShow}
         />
-      </LabelledControl>
-      <LabelledControl label={t('chordPlayer.settings.time')}>
+      </Field>
+      <Field label={t('chordPlayer.settings.time')}>
         <Choice
           label={t('chordPlayer.settings.time')}
           value={hand.sheet.meter}
@@ -164,8 +164,8 @@ export function ChartBody({
             sayUndo(t('chordPlayer.settings.relaid', { meter }), hand.undo)
           }}
         />
-      </LabelledControl>
-      <LabelledControl label={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
+      </Field>
+      <Field label={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
         <Choice
           label={t('chordPlayer.settings.writtenAs')}
           value={prefs.names}
@@ -175,7 +175,7 @@ export function ChartBody({
           }))}
           onChange={(names) => setChordPlayer(settingsStore, { names })}
         />
-      </LabelledControl>
+      </Field>
     </div>
   )
 }

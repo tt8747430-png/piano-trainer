@@ -7,7 +7,7 @@ import {
   ReorderableList,
   type AddGroup,
   type ReorderableRow,
-  LocalizedTextArea,
+  Field,
 } from '@piano/ui'
 
 export function CourseParts({
@@ -42,20 +42,21 @@ export function CourseParts({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <LocalizedTextArea
-          size="title"
+        <Field
+          bare="title"
           label={t('edit.kinds.title')}
-          value={title}
-          locale={locale}
           placeholder={words('edit.doc.courseTitle')}
-          onChange={onTitle}
+          lang={locale}
+          value={title[locale]}
+          onChange={(typed) => onTitle({ ...title, [locale]: typed })}
         />
-        <LocalizedTextArea
+        <Field
+          bare="text"
           label={t('edit.kinds.summary')}
-          value={summary}
-          locale={locale}
           placeholder={summaryPlaceholder}
-          onChange={onSummary}
+          lang={locale}
+          value={summary[locale]}
+          onChange={(typed) => onSummary({ ...summary, [locale]: typed })}
         />
       </div>
       {children}

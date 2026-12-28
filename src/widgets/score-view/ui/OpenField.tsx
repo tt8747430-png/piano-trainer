@@ -17,7 +17,7 @@ import {
   TimeField,
   TupletField,
 } from './TypedFields'
-import { DynamicField, FiguresField, TextField } from './WordsFields'
+import { DynamicField, FiguresField, Field } from './WordsFields'
 
 export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
   const { view } = useScoreEditorContext()
@@ -30,7 +30,7 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
     case 'fingering':
       return <FingeringField anchor={anchor} />
     case 'text':
-      return <TextField anchor={anchor} />
+      return <Field anchor={anchor} />
     case 'figures':
       return <FiguresField anchor={anchor} />
     case 'dynamic':

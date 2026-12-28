@@ -10,7 +10,7 @@ import {
   type ScoreCreditLines,
 } from './score-credits'
 import type { TitlePlace } from './ScoreTitle'
-import { InlineText } from '../InlineText'
+import { InlineText } from './InlineText'
 import { useHeadMove } from './use-head-move'
 import {
   printedPart,

@@ -15,7 +15,7 @@ import {
 } from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { beatUnit, C_MAJOR, keySignature, type Key, type Meter } from '@piano/music'
-import { Choice, Group, Row, Stepper, AdaptiveDialog, TextField } from '@piano/ui'
+import { Choice, Group, Row, Stepper, AdaptiveDialog, Field } from '@piano/ui'
 
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
@@ -115,7 +115,7 @@ export function NewSongSheet({
     >
       <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
         <div className="flex min-w-0 flex-col gap-5">
-          <TextField
+          <Field
             holds="name"
             autoFocus
             label={t('making.name')}

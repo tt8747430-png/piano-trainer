@@ -13,24 +13,26 @@ import {
   type LearnEdit,
 } from '@/widgets/collection'
 
-const AboutView = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.AboutView })),
+const RichText = lazy(() =>
+  import('@/widgets/document').then((module) => ({ default: module.RichText })),
 )
 
-const AboutTextEditor = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.AboutTextEditor })),
+const RichTextEditor = lazy(() =>
+  import('@/widgets/document').then((module) => ({ default: module.RichTextEditor })),
 )
 
 const aboutView = (about: About, label: string) => (
   <Suspense fallback={null}>
-    <AboutView about={about} label={label} />
+    <section aria-label={label} className="flex flex-col gap-6">
+      <RichText sections={about} />
+    </section>
   </Suspense>
 )
 
 function AboutEditor(editing: AboutEditing) {
   return (
     <Suspense fallback={null}>
-      <AboutTextEditor {...editing} />
+      <RichTextEditor {...editing} />
     </Suspense>
   )
 }

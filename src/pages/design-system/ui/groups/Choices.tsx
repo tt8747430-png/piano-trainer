@@ -1,7 +1,15 @@
 import { cn } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { Choice, ColourChoice, PAINT, PAINTS, type Paint, Picker, Stepper } from '@piano/ui'
-import { Checkbox } from '@piano/ui/primitives/checkbox'
+import {
+  Checkbox,
+  Choice,
+  ColourChoice,
+  PAINT,
+  PAINTS,
+  type Paint,
+  Picker,
+  Stepper,
+} from '@piano/ui'
 import { Slider } from '@piano/ui/primitives/slider'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'

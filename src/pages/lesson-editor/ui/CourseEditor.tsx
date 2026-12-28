@@ -15,8 +15,8 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText } from '@/shared/i18n'
-import { Picker, type EditAction, Group, LocalizedTextArea, Row } from '@piano/ui'
-import { AboutTextEditor, DraftScreen } from '@/widgets/document'
+import { Picker, type EditAction, Group, Field, Row } from '@piano/ui'
+import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
 
@@ -82,12 +82,15 @@ function CourseDocument({
     >
       <Group label={t('learn:edit.doc.properties')}>
         <Row as="static" title={t('learn:edit.course.line')}>
-          <LocalizedTextArea
+          <Field
+            bare="text"
             label={t('learn:edit.course.line')}
-            value={record.line ?? course.line}
-            locale={locale}
             placeholder={words('edit.course.linePlaceholder')}
-            onChange={(line) => change({ ...record, line })}
+            lang={locale}
+            value={(record.line ?? course.line)[locale]}
+            onChange={(typed) =>
+              change({ ...record, line: { ...(record.line ?? course.line), [locale]: typed } })
+            }
           />
         </Row>
         <Row
@@ -140,7 +143,7 @@ function CourseDocument({
         />
       </Group>
       <Group level="section" surface="bare" title={t('learn:course.about')}>
-        <AboutTextEditor
+        <RichTextEditor
           initial={record.about ?? []}
           locale={locale}
           label={t('learn:course.about')}

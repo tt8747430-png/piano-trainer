@@ -3,7 +3,7 @@ import { ActiveFilterChips } from './ActiveFilterChips'
 import { FilterSheet } from './FilterSheet'
 import { HiddenByFilters } from './HiddenByFilters'
 import type { SearchFilter } from './search-filter'
-import { SearchField } from './SearchField'
+import { SearchBox } from './SearchBox'
 
 export function FilteredSearch({
   at,
@@ -33,7 +33,7 @@ export function FilteredSearch({
     <div className="flex items-center gap-2">
       {search ? (
         <div className={at === 'bar' ? 'w-48 @5xl/head:w-72' : 'min-w-0 flex-1'}>
-          <SearchField {...search} />
+          <SearchBox {...search} />
         </div>
       ) : null}
       {filters.length > 0 ? (

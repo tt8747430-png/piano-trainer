@@ -9,7 +9,7 @@ import { Listbox } from './Listbox'
 import { optionName, type Option, type OptionValue } from './option'
 import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
-import { SearchField } from './SearchField'
+import { SearchBox } from './SearchBox'
 import { Sheet, SheetContent, SheetTrigger } from './Sheet'
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
@@ -318,7 +318,7 @@ function OptionsInPlace<V extends OptionValue>(props: OpenList<V>) {
   if (!searched) return list
   return (
     <div className="flex flex-col gap-3">
-      <SearchField label={t('nav.search')} value={query} onChange={setQuery} surface="sheet" />
+      <SearchBox label={t('nav.search')} value={query} onChange={setQuery} surface="sheet" />
       {found.every((group) => group.options.length === 0) ? (
         <p role="status" className="px-3 py-2 text-sm text-muted-foreground">
           {t('picker.none', { query: query.trim() })}

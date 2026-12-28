@@ -27,7 +27,7 @@ import {
   type Midi,
   type PitchClass,
 } from '@piano/music'
-import { confirm, say, NameDialog, LabelledControl } from '@piano/ui'
+import { confirm, say, NameDialog, Field } from '@piano/ui'
 import { NoteTiles } from './NoteTiles'
 
 interface Draft {
@@ -117,7 +117,7 @@ export function VoicingSheet({
         />
       </div>
       <NoteTiles shape={shape} />
-      <LabelledControl label={t('voicings.capture.root')}>
+      <Field label={t('voicings.capture.root')}>
         <NotePicker
           look="open"
           naming="chord"
@@ -125,7 +125,7 @@ export function VoicingSheet({
           value={shapeRoot(shape)}
           onChange={(next) => change({ root: pitchClassOf(next) })}
         />
-      </LabelledControl>
+      </Field>
     </NameDialog>
   )
 }

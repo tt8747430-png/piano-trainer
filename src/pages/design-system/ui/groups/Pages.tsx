@@ -3,7 +3,7 @@ import {
   PageSection,
   PageFailure,
   ScreenHeader,
-  SearchField,
+  SearchBox,
   ToolPage,
   Button,
 } from '@piano/ui'
@@ -36,7 +36,7 @@ export function Pages() {
         <Show wide title={t('shows.withSearch')}>
           <ScreenHeader
             title={t('words.songs')}
-            search={<SearchField label={t('words.search')} value="" onChange={nothing} />}
+            search={<SearchBox label={t('words.search')} value="" onChange={nothing} />}
           />
         </Show>
         <Live start={false} wide title={t('shows.editAndDone')}>

@@ -12,7 +12,7 @@ import {
   ActionMenu,
   Button,
   Skeleton,
-  TextField,
+  Field,
 } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
@@ -149,7 +149,7 @@ export function SwitchesTab() {
         submitLabel={t('switches.create')}
         onSubmit={create}
       >
-        <TextField
+        <Field
           label={t('switches.key')}
           value={key}
           autoCapitalize="none"

@@ -4,7 +4,7 @@ import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { LessonDocument } from './LessonDocument'
+import { LessonTextEditor } from './RichTextEditor'
 
 await allLocalesReady()
 
@@ -29,7 +29,7 @@ function choose(word: string) {
 
 const opened = async () => {
   const onChange = vi.fn<(lesson: Lesson) => void>()
-  await render(<LessonDocument initial={LESSON} locale="en" onChange={onChange} />)
+  await render(<LessonTextEditor initial={LESSON} locale="en" onChange={onChange} />)
   await page.getByText(TEXT).click()
   return () => onChange.mock.lastCall?.[0].sections[0]?.blocks[0]
 }

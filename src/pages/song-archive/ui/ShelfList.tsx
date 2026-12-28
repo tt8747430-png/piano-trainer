@@ -5,7 +5,7 @@ import {
   Group,
   ItemTable,
   Row,
-  SearchField,
+  SearchBox,
   useSelectMode,
   type MenuAction,
   BackButton,
@@ -248,7 +248,7 @@ export function ShelfList({
     )
   const field =
     items.length === 0 ? null : (
-      <SearchField
+      <SearchBox
         value={query}
         onChange={(q) => show({ q })}
         label={search}

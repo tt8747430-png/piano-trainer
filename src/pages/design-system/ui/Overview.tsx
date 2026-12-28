@@ -30,7 +30,7 @@ const MEANING_FAMILY = {
 const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   buttons: ['Button', 'PlayButton', 'MarkButton'],
   choices: ['Switch', 'Stepper', 'Picker'],
-  fields: ['SearchField'],
+  fields: ['SearchBox'],
   rows: ['Group'],
   menus: ['ActionMenu'],
   dialogs: ['ConfirmDialog'],

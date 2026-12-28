@@ -10,7 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from './primitives/alert-dialog'
-import { TextField } from './TextField'
+import { Field } from './Field'
 import { handOnFocus, screenTitle } from './hand-on-focus'
 import { useClearsToast } from './use-clears-toast'
 
@@ -73,7 +73,7 @@ export function ConfirmDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         {typed === undefined ? null : (
-          <TextField
+          <Field
             ref={(node) => {
               field.current = node
             }}

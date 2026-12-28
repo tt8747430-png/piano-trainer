@@ -1,9 +1,9 @@
 export { LessonSections, LessonView, type UpLink } from './ui/LessonView'
 
-export { AboutView } from './ui/AboutView'
+export { RichText } from './ui/RichText'
 
 export { inBothLanguages } from './model/lesson-doc'
-export { AboutTextEditor, LessonDocument } from './ui/LessonDocument'
+export { RichTextEditor, LessonTextEditor } from './ui/RichTextEditor'
 export { OpenScore } from './ui/open-score'
 export { DraftScreen } from './ui/DraftScreen'
 export { DraftPublishScreen } from './ui/DraftPublishScreen'

@@ -25,10 +25,10 @@ import {
   AdaptiveDialog,
   Picker,
   Stepper,
+  Checkbox,
 } from '@piano/ui'
 import { ModePanel, ModeScreen, PlayerModeTabs } from './music/PlayerModeTabs'
 import { OctaveGrid } from './music/pickers/OctaveGrid'
-import { Checkbox } from '@piano/ui/primitives/checkbox'
 import { Switch } from '@piano/ui/primitives/switch'
 import { TooltipProvider } from '@piano/ui/primitives/tooltip'
 import { MixerSlider } from './music/MixerSlider'

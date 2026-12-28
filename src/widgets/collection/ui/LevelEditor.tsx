@@ -23,7 +23,7 @@ import {
   AddItemButton,
   ReorderableList,
   type RowOrder,
-  LocalizedTextArea,
+  Field,
   StatusMessage,
 } from '@piano/ui'
 import { rowKey, withOrder } from '../model/journey-order'
@@ -56,13 +56,13 @@ function ChapterHead({
         <span className="text-sm font-medium text-muted-foreground">
           {t('edit.journey.chapterN', { n: at + 1 })}
         </span>
-        <LocalizedTextArea
-          size="heading"
+        <Field
+          bare="heading"
           label={t('edit.journey.chapterName')}
-          value={chapter.title}
-          locale={locale}
           placeholder={words('edit.doc.chapterName')}
-          onChange={onRename}
+          lang={locale}
+          value={chapter.title[locale]}
+          onChange={(typed) => onRename({ ...chapter.title, [locale]: typed })}
         />
       </div>
       <ActionMenu
@@ -138,20 +138,23 @@ function LevelDocument({
     <LessonsFrame
       about={
         <>
-          <LocalizedTextArea
-            size="title"
+          <Field
+            bare="title"
             label={t('edit.kinds.title')}
-            value={journey.title}
-            locale={locale}
             placeholder={words('edit.doc.journeyTitle')}
-            onChange={(title) => change({ ...journey, title })}
+            lang={locale}
+            value={journey.title[locale]}
+            onChange={(typed) =>
+              change({ ...journey, title: { ...journey.title, [locale]: typed } })
+            }
           />
-          <LocalizedTextArea
+          <Field
+            bare="text"
             label={t('edit.journey.goal')}
-            value={journey.goal}
-            locale={locale}
             placeholder={words('edit.doc.journeyGoal')}
-            onChange={(goal) => change({ ...journey, goal })}
+            lang={locale}
+            value={journey.goal[locale]}
+            onChange={(typed) => change({ ...journey, goal: { ...journey.goal, [locale]: typed } })}
           />
         </>
       }

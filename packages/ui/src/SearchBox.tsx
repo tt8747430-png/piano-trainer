@@ -16,7 +16,7 @@ const SURFACES = {
   sidebar: 'h-10 rounded-inner bg-muted dark:bg-muted [&_input]:text-sm [&_svg]:size-4.5',
 } as const
 
-export function SearchField({
+export function SearchBox({
   value,
   onChange,
   label,

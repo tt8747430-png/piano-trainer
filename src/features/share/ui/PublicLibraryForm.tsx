@@ -23,9 +23,9 @@ import {
   say,
   Sheet,
   SheetContent,
-  ShareRightsCheckbox,
+  Checkbox,
   Button,
-  TextField,
+  Field,
 } from '@piano/ui'
 import { itemPaint } from '../model/item-paint'
 import {
@@ -221,14 +221,14 @@ function PublishForm({
           className="flex-none"
         />
       </div>
-      <TextField
+      <Field
         label={t('public.titleField')}
         value={face.title}
         maxLength={120}
         onChange={(title) => set({ title })}
       />
       {song ? (
-        <TextField
+        <Field
           label={t('public.composer')}
           value={face.composer}
           maxLength={TAG_MAX * 4}
@@ -258,7 +258,7 @@ function PublishForm({
               <X aria-hidden />
             </Button>
           ))}
-          <TextField
+          <Field
             label={t('public.addTag')}
             labelHidden
             value={tag}
@@ -292,7 +292,7 @@ function PublishForm({
         ) : null}
       </Group>
       <div className="flex flex-col gap-2">
-        <TextField
+        <Field
           label={t('public.description')}
           value={face.description}
           maxLength={DESCRIPTION_MAX}
@@ -358,10 +358,18 @@ function PublishForm({
           </span>
         </div>
       </Group>
-      <ShareRightsCheckbox
+      <Checkbox
+        className="px-1"
         checked={rights}
-        onChange={setRights}
-        terms={<Link to="/legal/terms" />}
+        onCheckedChange={setRights}
+        label={
+          <>
+            {t('public.rights')}{' '}
+            <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
+              {t('public.terms')}
+            </Link>
+          </>
+        }
       />
       <Button wide disabled={!ready} waiting={publishing.busy} onClick={() => void publish()}>
         {t('public.publishConfirm')}

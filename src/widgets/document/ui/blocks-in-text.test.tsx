@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { LessonDocument } from './LessonDocument'
+import { LessonTextEditor } from './RichTextEditor'
 
 await allLocalesReady()
 
@@ -25,7 +25,7 @@ const LESSON: Lesson = {
 
 it('changes the block chosen in the text from its settings, without moving the text', async () => {
   const changed = vi.fn<(lesson: Lesson) => void>()
-  await render(<LessonDocument initial={LESSON} locale="en" onChange={changed} />)
+  await render(<LessonTextEditor initial={LESSON} locale="en" onChange={changed} />)
   const field = page.getByRole('textbox', { name: 'Question' })
   await field.click()
   const top = field.element().getBoundingClientRect().top
@@ -59,7 +59,7 @@ it('leaves the chords of a progression in their row', async () => {
 })
 
 it('chooses the block that is clicked, beside its words too', async () => {
-  await render(<LessonDocument initial={LESSON} locale="en" onChange={() => undefined} />)
+  await render(<LessonTextEditor initial={LESSON} locale="en" onChange={() => undefined} />)
   const question = page.getByRole('textbox', { name: 'Question' })
   const block = question.element().closest('[data-example]')
   if (!block) throw new Error('The question has no block')

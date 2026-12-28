@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAKE_NAME_MAX, useTakesStoreApi, type Take } from '@/entities/take'
 import { renameTake } from '@/features/manage-items'
-import { TextField } from '@piano/ui'
+import { Field } from '@piano/ui'
 import { useTakeMade } from './use-take-title'
 
 export function TakeNameField({ take }: { take: Take }) {
@@ -11,7 +11,7 @@ export function TakeNameField({ take }: { take: Take }) {
   const made = useTakeMade(take)
   const [name, setName] = useState(take.name ?? '')
   return (
-    <TextField
+    <Field
       holds="name"
       label={t('take.name')}
       value={name}

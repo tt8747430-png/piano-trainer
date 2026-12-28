@@ -8,7 +8,7 @@ import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import { DraftScreen, inBothLanguages, LessonDocument, OpenScore } from '@/widgets/document'
+import { DraftScreen, inBothLanguages, LessonTextEditor, OpenScore } from '@/widgets/document'
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
@@ -56,7 +56,7 @@ function PersonalLessonEditor({
         titleStyle="on-page"
         edit={done}
       />
-      <LessonDocument locale={locale} initial={initial} onChange={saving.save} />
+      <LessonTextEditor locale={locale} initial={initial} onChange={saving.save} />
     </div>
   )
 }
@@ -108,7 +108,7 @@ function DraftLessonEditor({
         const last = written.current?.opened === draft.opened ? written.current.lesson : initial
         return (
           <OpenScore value={openScore}>
-            <LessonDocument key={locale} locale={locale} initial={last} onChange={save} />
+            <LessonTextEditor key={locale} locale={locale} initial={last} onChange={save} />
           </OpenScore>
         )
       }}

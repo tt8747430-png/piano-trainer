@@ -7,7 +7,7 @@ import { cn } from './lib/cn'
 import { Group } from './Group'
 import { optionName, type Option, type OptionValue } from './option'
 import { useRowSurface } from './row-surface'
-import { LabelledControl } from './LabelledControl'
+import { Field } from './Field'
 import { ToolbarItem } from './primitives/toolbar'
 
 type ChoiceLook = 'segments' | 'chips' | 'tiles' | 'cards' | 'rows'
@@ -400,13 +400,8 @@ export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
       </FoldedField>
     )
   return (
-    <LabelledControl
-      label={props.label}
-      info={props.info}
-      layout={props.field}
-      setting={props.setting}
-    >
+    <Field label={props.label} info={props.info} layout={props.field} setting={props.setting}>
       {choice}
-    </LabelledControl>
+    </Field>
   )
 }

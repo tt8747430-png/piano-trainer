@@ -9,8 +9,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
-import { FieldLabel } from './FieldLabel'
 import { FieldError } from './FieldError'
+import { InfoTip } from './InfoTip'
 import {
   InputGroup,
   InputGroupAddon,
@@ -18,8 +18,78 @@ import {
   InputGroupInput,
 } from './primitives/input-group'
 import { Textarea } from './primitives/textarea'
+import { useRowSurface } from './row-surface'
 
-type TextBox = HTMLInputElement | HTMLTextAreaElement
+const LAYOUTS = {
+  under: 'flex flex-col gap-2',
+  beside:
+    'flex flex-wrap items-center justify-between gap-x-3 gap-y-2 *:not-first:w-auto *:not-first:max-w-full',
+} as const
+
+interface LabelledControlProps {
+  label: string
+  info?: ReactNode
+  layout?: keyof typeof LAYOUTS
+  setting?: string | undefined
+  className?: string
+  children: ReactNode
+}
+
+function LabelledControl({
+  label,
+  labelHidden = false,
+  id,
+  info,
+  note,
+  error,
+  layout = 'under',
+  inset,
+  setting,
+  className,
+  children,
+}: LabelledControlProps & {
+  labelHidden?: boolean
+  id?: string
+  note?: string | undefined
+  error?: string | undefined
+  inset?: boolean
+}) {
+  const inRows = useRowSurface() !== 'page'
+  const look = inRows ? 'text-base text-foreground' : 'text-sm font-medium text-foreground'
+  return (
+    <div
+      data-slot="field"
+      data-setting={setting}
+      className={cn('min-w-0', LAYOUTS[layout], (inset ?? inRows) && 'py-3 ps-4 pe-3', className)}
+    >
+      {labelHidden ? null : (
+        <span className="flex min-w-0 items-center gap-2">
+          {id === undefined ? (
+            <span aria-hidden className={look}>
+              {label}
+            </span>
+          ) : (
+            <label htmlFor={id} className={look}>
+              {label}
+            </label>
+          )}
+          {info ? <InfoTip name={label}>{info}</InfoTip> : null}
+        </span>
+      )}
+      {children}
+      {note ? (
+        <p id={id && `${id}-note`} className="text-sm text-muted-foreground">
+          {note}
+        </p>
+      ) : null}
+      {error === undefined ? null : (
+        <FieldError {...(id ? { id: `${id}-error` } : {})}>{error}</FieldError>
+      )}
+    </div>
+  )
+}
+
+type TextElement = HTMLInputElement | HTMLTextAreaElement
 
 const HOLDS = {
   text: { box: 'h-12', input: 'text-base md:text-base', attributes: {} },
@@ -62,6 +132,12 @@ const HOLDS = {
   },
 } as const
 
+const BARE = {
+  title: 'subject-title',
+  heading: 'text-lg font-semibold',
+  text: 'text-base/normal text-muted-foreground',
+} as const
+
 const EMAIL = {
   autoComplete: 'email',
   autoCapitalize: 'off',
@@ -69,34 +145,21 @@ const EMAIL = {
   spellCheck: false,
 } as const
 
-export function TextField({
-  label,
-  labelHidden = false,
-  value,
-  onChange,
-  holds = 'text',
-  type = 'text',
-  rows,
-  info,
-  note,
-  error,
-  ref,
-  className,
-  'aria-invalid': invalid,
-  ...given
-}: {
+type TextBoxProps = {
   label: string
   labelHidden?: boolean
   value: string
   onChange: (value: string) => void
+  bare?: keyof typeof BARE
   info?: ReactNode
   note?: string | undefined
   error?: string | undefined
-  ref?: (node: TextBox | null) => void
-  onFocus?: (event: FocusEvent<TextBox>) => void
-  onBlur?: (event: FocusEvent<TextBox>) => void
-  onKeyDown?: (event: KeyboardEvent<TextBox>) => void
+  ref?: (node: TextElement | null) => void
+  onFocus?: (event: FocusEvent<TextElement>) => void
+  onBlur?: (event: FocusEvent<TextElement>) => void
+  onKeyDown?: (event: KeyboardEvent<TextElement>) => void
   className?: string
+  children?: never
 } & (
   | { rows: number; holds?: 'text' | 'chart'; type?: undefined }
   | {
@@ -122,7 +185,25 @@ export function TextField({
     | 'spellCheck'
     | 'disabled'
     | 'aria-invalid'
-  >) {
+  >
+
+function TextBox({
+  label,
+  labelHidden = false,
+  value,
+  onChange,
+  holds = 'text',
+  type = 'text',
+  rows,
+  bare,
+  info,
+  note,
+  error,
+  ref,
+  className,
+  'aria-invalid': invalid,
+  ...given
+}: TextBoxProps) {
   const { t } = useTranslation('common')
   const own = useId()
   const id = given.id ?? own
@@ -142,13 +223,34 @@ export function TextField({
     'aria-invalid': error === undefined ? invalid : true,
     'aria-describedby': said,
   }
+  if (bare)
+    return (
+      <textarea
+        {...shared}
+        aria-label={label}
+        aria-invalid={value.trim() === '' || undefined}
+        autoComplete="off"
+        data-1p-ignore
+        rows={1}
+        onChange={(event) => onChange(event.target.value.replace(/\n/g, ' '))}
+        className={cn(
+          '-mx-2 -my-1 w-[calc(100%+--spacing(4))] resize-none rounded-control bg-transparent px-2 py-1 caret-primary field-sizing-content pointer-coarse:min-h-11 placeholder:text-muted-foreground not-focus:hover:bg-muted/60',
+          BARE[bare],
+          className,
+        )}
+      />
+    )
   return (
-    <div data-slot="text-field" className={cn('flex min-w-0 flex-col gap-2', className)}>
-      {labelHidden ? null : (
-        <FieldLabel htmlFor={id} info={info}>
-          {label}
-        </FieldLabel>
-      )}
+    <LabelledControl
+      label={label}
+      labelHidden={labelHidden}
+      id={id}
+      info={info}
+      note={note}
+      error={error}
+      inset={false}
+      {...(className ? { className } : {})}
+    >
       {rows ? (
         <Textarea
           autoCapitalize="sentences"
@@ -190,12 +292,10 @@ export function TextField({
           ) : null}
         </InputGroup>
       )}
-      {note ? (
-        <p id={`${id}-note`} className="text-sm text-muted-foreground">
-          {note}
-        </p>
-      ) : null}
-      {error === undefined ? null : <FieldError id={`${id}-error`}>{error}</FieldError>}
-    </div>
+    </LabelledControl>
   )
+}
+
+export function Field(props: TextBoxProps | LabelledControlProps) {
+  return 'value' in props ? <TextBox {...props} /> : <LabelledControl {...props} />
 }

@@ -10,7 +10,7 @@ import {
   IconTile,
   PAINT,
   ScreenHeader,
-  SearchField,
+  SearchBox,
   StatusMessage,
   type Paint,
 } from '@piano/ui'
@@ -77,7 +77,7 @@ export function GlossaryPage() {
   return (
     <div className="flex flex-col gap-4 pb-24">
       <ScreenHeader title={t('glossary.title')} titleStyle="large" back={<BackButton />} />
-      <SearchField
+      <SearchBox
         label={t('glossary.searchLabel')}
         hint={t('glossary.search')}
         value={query}

@@ -2,7 +2,7 @@ import { Plus, Tag, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
-import { Button, Picker, Row, TextField, useSheetDraft } from '@piano/ui'
+import { Button, Picker, Row, Field, useSheetDraft } from '@piano/ui'
 
 export function TextEditor({
   label,
@@ -37,7 +37,7 @@ export function TextEditor({
       }}
       className="flex flex-col gap-4"
     >
-      <TextField
+      <Field
         {...(multiline ? { rows: 6 } : { holds: 'name' })}
         ref={field}
         label={label}
@@ -137,7 +137,7 @@ export function TagsEditor({
           if (created) add(created)
         }}
       >
-        <TextField
+        <Field
           holds="name"
           ref={(node) => {
             input.current = node

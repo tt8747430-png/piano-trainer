@@ -18,7 +18,7 @@ import {
   Row,
   say,
   PublishedVersionsDialog,
-  ShareRightsCheckbox,
+  Checkbox,
   StatusMessage,
   StatusDot,
 } from '@piano/ui'
@@ -141,10 +141,18 @@ export function DraftPublishScreen<T>({
             </Group>
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
-            <ShareRightsCheckbox
+            <Checkbox
+              className="px-1"
               checked={rights}
-              onChange={setRights}
-              terms={<Link to="/legal/terms" />}
+              onCheckedChange={setRights}
+              label={
+                <>
+                  {t('songs:public.rights')}{' '}
+                  <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
+                    {t('songs:public.terms')}
+                  </Link>
+                </>
+              }
             />
             <Button
               size="large"

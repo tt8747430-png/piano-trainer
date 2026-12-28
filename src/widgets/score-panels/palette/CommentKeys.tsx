@@ -28,7 +28,7 @@ import {
   staffLayer,
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
-import { AdaptiveDialog, Listbox, say, TextField } from '@piano/ui'
+import { AdaptiveDialog, Listbox, say, Field } from '@piano/ui'
 import { RecentTools } from './palette-form'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
@@ -206,7 +206,7 @@ function CommentLayer() {
       submit={{ label: t('comments.save'), onSubmit: save }}
       finalFocus={returnTo}
     >
-      <TextField
+      <Field
         label={t('comments.text')}
         placeholder={t('comments.hint')}
         value={text}
