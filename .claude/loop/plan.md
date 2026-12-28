@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-layers] Menus, sheets and dialogs
-- Reached: leftovers done (96 loads swept, only dev-server font swaps move); opening the layers
-- Checklist: Check every menu, sheet and dialog
-- Steps: Open each one, phone and laptop (0%); List what looks off (0%); Fix it in the shared components (0%); Try them in Chrome, commit and push (0%)
+- Item: [ds-ru-contrast] Russian and high contrast
+- Reached: layers done; Russian next
+- Checklist: Check Russian and high contrast
+- Steps: See the screens in Russian, both sizes (0%); See the screens in high contrast (0%); Fix what breaks in the shared components (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-layers] Every menu, sheet, dialog and popover opened on the new design system, phone and laptop, day and night: what looks off is fixed in the shared component
+- [ ] [ds-ru-contrast] The new design system in Russian and in high contrast, phone and laptop: cut or crowded words and lost edges are fixed in the shared component
 
 ## Parked
 
