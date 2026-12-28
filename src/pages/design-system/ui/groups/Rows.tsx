@@ -354,7 +354,7 @@ export function Rows() {
       </Specimen>
       <Specimen name="LessonRow">
         <Show wide>
-          <LessonPath across={4}>
+          <LessonPath>
             <LessonPathStep reached passed first last={false}>
               <LessonRow
                 render={<a href="#LessonRow" />}

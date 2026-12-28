@@ -22,8 +22,8 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
   const numberOf = (lessonId: string) =>
     course.lessons.findIndex((each) => each.id === lessonId) + 1
   return (
-    <Group level="section" surface="bare" title={t('course.lessons')}>
-      <LessonPath across={4}>
+    <Group title={t('course.lessons')}>
+      <LessonPath>
         {course.lessons.map((lesson, i) => {
           const step = courseLessonStep(course, lesson.id)
           const done = isLearned(learned, step)

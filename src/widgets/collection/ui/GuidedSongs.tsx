@@ -30,7 +30,7 @@ export function GuidedSongs({ course }: { course: Course }) {
   if (songs.length === 0) return null
   return (
     <section id={COURSE_SONGS} className="scroll-mt-20">
-      <Group list level="section" surface="columns" title={t('course.songs')}>
+      <Group list title={t('course.songs')}>
         {songs.map((piece) => (
           <GuidedSong key={piece.id} entry={piece} />
         ))}

@@ -64,9 +64,7 @@ export function LessonRow({
           </span>
         ) : null}
       </span>
-      <span className="lg:group-data-[across=4]/path:hidden">
-        <OpensPageChevron />
-      </span>
+      <OpensPageChevron />
     </>
   )
   return useRender({
@@ -80,20 +78,8 @@ export function LessonRow({
   })
 }
 
-export function LessonPath({ across, children }: { across: 1 | 4; children: ReactNode }) {
-  return (
-    <ol
-      data-across={across}
-      className={cn(
-        'group/path flex flex-col',
-        across === 1
-          ? 'p-1'
-          : '-mx-3 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(19rem,25%),1fr))]',
-      )}
-    >
-      {children}
-    </ol>
-  )
+export function LessonPath({ children }: { children: ReactNode }) {
+  return <ol className="flex flex-col p-1">{children}</ol>
 }
 
 export function LessonPathStep({
@@ -112,7 +98,7 @@ export function LessonPathStep({
   return (
     <li
       className={cn(
-        'relative min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-1 before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-1 after:h-[calc(50%-1.375rem)] after:w-0.5 lg:group-data-[across=4]/path:before:hidden lg:group-data-[across=4]/path:after:hidden',
+        'relative min-w-0 before:pointer-events-none before:absolute before:top-0 before:start-8.25 before:z-1 before:h-[calc(50%-1.375rem)] before:w-0.5 after:pointer-events-none after:absolute after:start-8.25 after:bottom-0 after:z-1 after:h-[calc(50%-1.375rem)] after:w-0.5',
         first ? 'before:hidden' : reached ? 'before:bg-tint-green-solid' : 'before:bg-border',
         last ? 'after:hidden' : passed ? 'after:bg-tint-green-solid' : 'after:bg-border',
       )}

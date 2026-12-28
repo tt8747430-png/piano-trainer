@@ -837,3 +837,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [history-marks] Version history records only changed notes and chords (`edit-score/model/moments.ts`: `none` counts nothing else), so an edit of moves, slurs, dynamics or text leaves no moment and "Current" shows the older score (done 2026-12-28; every kind of edit makes a version, with its bars)
 - (2026-12-28) "i dont like how the tooltips appear when hovering the note and it turns blue" (done 2026-12-28)
 - [x] [sweep-1228] Seen in a fresh look: the Chords staff drawn as if chosen (blue rings, blue name); Learn's fourth level alone on a second row; stray corner lines over a song's score preview (done 2026-12-28)
+- [x] [course-start] The course page's Start stretches the full width on the laptop; the level page's doesn't: one layout for both (done 2026-12-28)

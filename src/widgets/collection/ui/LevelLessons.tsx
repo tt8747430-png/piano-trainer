@@ -31,7 +31,7 @@ import {
 } from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
-import { LevelFrame } from './LevelFrame'
+import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
 
 const ICON = {
@@ -141,7 +141,7 @@ function ChapterGroup({
         </span>
       }
     >
-      <LessonPath across={1}>
+      <LessonPath>
         {chapter.steps.map((step) => {
           const stepId = stepIdOf(step)
           return (
@@ -192,7 +192,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
     }
   }
   return (
-    <LevelFrame
+    <LessonsFrame
       about={
         <>
           <p aria-hidden className="subject-title">
@@ -235,6 +235,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           />
         ))}
       </div>
-    </LevelFrame>
+    </LessonsFrame>
   )
 }

@@ -27,7 +27,7 @@ import {
   StatusMessage,
 } from '@piano/ui'
 import { rowKey, withOrder } from '../model/journey-order'
-import { LevelFrame } from './LevelFrame'
+import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
 
 function ChapterHead({
@@ -135,7 +135,7 @@ function LevelDocument({
     })
   }
   return (
-    <LevelFrame
+    <LessonsFrame
       about={
         <>
           <LocalizedTextArea
@@ -212,7 +212,7 @@ function LevelDocument({
           }}
         />
       </div>
-    </LevelFrame>
+    </LessonsFrame>
   )
 }
 
