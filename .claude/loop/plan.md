@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [ds-states] Loading, empty, error and offline states
-- Reached: chosen look done; photographing skeletons and empty states
-- Checklist: Check loading and empty states
-- Steps: See every skeleton beside its page (0%); See empty, error and offline states (0%); Fix what looks off (0%); Commit and push (0%)
+- Item: [ds-icon] The app icon in the new flat colours
+- Reached: states done; reading how the icon files are made
+- Checklist: Redraw the app icon
+- Steps: Find every place the icon shows (0%); Draw the new icon (0%); Make every size (0%); See it on the launch screen and tab (0%); Commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -33,7 +33,7 @@ None open.
 
 ## Queue (open)
 
-- [ ] [ds-states] Loading, empty, error and offline states on the new design system: every page's skeleton and empty state seen, day and night, phone and laptop
+- [ ] [ds-icon] The app icon (launch screen, sign-in, home screen, browser tab) is the old brown and gold drawing: redrawn in the new flat colours, every size and place
 
 ## Parked
 

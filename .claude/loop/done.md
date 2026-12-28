@@ -802,3 +802,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [ds-tabbar] The phone tab bar floats over the page with content showing under it: checked against the spec, and docked if no ruling keeps it (done 2026-12-28)
 - [x] [ds-watch] The watch list on the new design system: recordings and song selection bars, toasts over the docked bars, the Search window, the chord player sideways, the circle of fifths, the Player's bar at 320 to 360 px (done 2026-12-28)
 - [x] [ds-one-chosen] Every chosen, current or pressed thing uses the one shared chosen look (the glossary's letter is black, others may differ) (done 2026-12-28)
+- [x] [ds-states] Loading, empty, error and offline states on the new design system: every page's skeleton and empty state seen, day and night, phone and laptop (done 2026-12-28)
