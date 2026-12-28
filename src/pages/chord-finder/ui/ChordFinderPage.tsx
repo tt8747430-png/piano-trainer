@@ -1,4 +1,13 @@
-import { ToolPage, Group, Row, Sheet, SheetContent, Button } from '@piano/ui'
+import {
+  Button,
+  Group,
+  PlayButton,
+  Row,
+  ScreenHeader,
+  Sheet,
+  SheetContent,
+  Toolbar,
+} from '@piano/ui'
 import { useKeyName, useListFormat } from '@piano/ui/lib'
 import { KeyPicker, usePlayKey } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -72,71 +81,88 @@ export function ChordFinderPage() {
     holding.length > 0 ||
     scales.length > 0
   return (
-    <ToolPage
-      title={t('practice:pages.chordFinder')}
-      start
-      column={880}
-      actions={<PianoButton screen="playing" />}
-      settings={
-        <Sheet
-          laptop="side"
-          title={t('practice:chordFinder.settings')}
-          button={<Button icon={Settings} label={t('practice:chordFinder.settings')} />}
-        >
-          <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
-        </Sheet>
-      }
-      keys={
-        <Piano
-          place="page"
-          className="mt-2"
-          least={FINDER_KEYS}
-          screen="playing"
-          keys={keys}
-          marks={
-            new Map([
-              ...(finder.scale ? scaleOverlay(finder.musicKey) : []),
-              ...(reading ? readingMarks(reading, keys) : []),
-            ])
-          }
-          selected={finder.tapped}
-          onKeyPress={finder.tap}
-        />
-      }
-      play={
-        keys.length > 0
-          ? { label: t('music:play'), playing: playback.playing === 'chord', onToggle: play }
-          : undefined
-      }
-      before={
-        keys.length > 0 ? (
-          <Button icon={Eraser} onClick={finder.clear} label={t('practice:chordFinder.clear')}>
-            {t('practice:chordFinder.clearShort')}
-          </Button>
-        ) : undefined
-      }
-      after={
-        reading && opensInChords ? (
-          <Button
-            icon={Music2}
-            render={
-              <Link
-                to="/practice/chords"
-                search={{
-                  root: noteParam(reading.chord.root),
-                  ...partsParams(reading.parts),
-                  ...(reading.inversion ? { inversion: reading.inversion } : {}),
-                }}
-              />
-            }
-            label={t('practice:chordFinder.open')}
-          >
-            {t('practice:chordFinder.openShort')}
-          </Button>
-        ) : undefined
-      }
-      side={
-        rows ? (
+    <div className="flex min-h-screen-free flex-col">
+      <ScreenHeader
+        title={t('practice:pages.chordFinder')}
+        back
+        settings={
+          <>
+            <Sheet
+              laptop="side"
+              title={t('practice:chordFinder.settings')}
+              button={<Button icon={Settings} label={t('practice:chordFinder.settings')} />}
+            >
+              <ChordFinderSettings canForget={finder.canForget} onForget={finder.forget} />
+            </Sheet>
+            <PianoButton screen="playing" />
+          </>
+        }
+      />
+      <Piano
+        place="page"
+        className="mt-2"
+        least={FINDER_KEYS}
+        screen="playing"
+        keys={keys}
+        marks={
+          new Map([
+            ...(finder.scale ? scaleOverlay(finder.musicKey) : []),
+            ...(reading ? readingMarks(reading, keys) : []),
+          ])
+        }
+        selected={finder.tapped}
+        onKeyPress={finder.tap}
+      />
+      <div className="mx-auto flex w-full flex-1 flex-col gap-4 pt-4 pb-8 lg:max-w-220">
+        <div aria-live="polite" className="flex flex-col gap-3">
+          <FoundChordName
+            finding={finding}
+            keys={keys}
+            reading={finder.reading}
+            slash={finder.slash}
+            keysFolded={folded}
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              tone="quiet"
+              onClick={() => microphone.turn(!listens)}
+              pressed={listens}
+              icon={Mic}
+            >
+              {t(`practice:chordFinder.${listens ? 'listening' : 'listen'}`)}
+            </Button>
+            <KeyPicker
+              className="self-start"
+              label={
+                numeral
+                  ? t('practice:chordFinder.numeralPicker', { numeral })
+                  : t('practice:chordFinder.spelledIn')
+              }
+              value={keyFromParam(view.key)}
+              onChange={(key) => change({ key: keyParam(key) })}
+            />
+          </div>
+          {listening.kind === 'off' ? null : (
+            <p role="status" className="text-sm text-pretty text-muted-foreground">
+              {listening.kind === 'refused'
+                ? t(`common:microphone.${listening.problem}`)
+                : t('practice:chordFinder.listeningHow')}
+            </p>
+          )}
+        </div>
+        {finding.kind === 'empty' ? (
+          <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
+            {TRY.map(([name, chord]) => (
+              <li key={name} className="max-w-full">
+                <Button tone="quiet" wraps onClick={() => change({ keys: chord })}>
+                  {t(`practice:chordFinder.try.${name}`)}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {reading ? <ChordNotes found={reading} keys={keys} /> : null}
+        {rows ? (
           <Group>
             {finding.kind === 'chord' ? (
               <ChordReadings
@@ -164,57 +190,8 @@ export function ChordFinderPage() {
               />
             ) : null}
           </Group>
-        ) : null
-      }
-    >
-      <div aria-live="polite" className="flex flex-col gap-3">
-        <FoundChordName
-          finding={finding}
-          keys={keys}
-          reading={finder.reading}
-          slash={finder.slash}
-          keysFolded={folded}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            tone="quiet"
-            onClick={() => microphone.turn(!listens)}
-            pressed={listens}
-            icon={Mic}
-          >
-            {t(`practice:chordFinder.${listens ? 'listening' : 'listen'}`)}
-          </Button>
-          <KeyPicker
-            className="self-start"
-            label={
-              numeral
-                ? t('practice:chordFinder.numeralPicker', { numeral })
-                : t('practice:chordFinder.spelledIn')
-            }
-            value={keyFromParam(view.key)}
-            onChange={(key) => change({ key: keyParam(key) })}
-          />
-        </div>
-        {listening.kind === 'off' ? null : (
-          <p role="status" className="text-sm text-pretty text-muted-foreground">
-            {listening.kind === 'refused'
-              ? t(`common:microphone.${listening.problem}`)
-              : t('practice:chordFinder.listeningHow')}
-          </p>
-        )}
+        ) : null}
       </div>
-      {finding.kind === 'empty' ? (
-        <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
-          {TRY.map(([name, chord]) => (
-            <li key={name} className="max-w-full">
-              <Button tone="quiet" wraps onClick={() => change({ keys: chord })}>
-                {t(`practice:chordFinder.try.${name}`)}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      {reading ? <ChordNotes found={reading} keys={keys} /> : null}
       {reading ? (
         <Sheet laptop="popover" open={keysOpen} onOpenChange={setKeysOpen}>
           <SheetContent title={t('practice:chordFinder.inKeys')}>
@@ -227,6 +204,36 @@ export function ChordFinderPage() {
           <FinderScales scales={scales} />
         </SheetContent>
       </Sheet>
-    </ToolPage>
+      {keys.length > 0 ? (
+        <Toolbar at="page" label={t('practice:pages.chordFinder')}>
+          <Button icon={Eraser} onClick={finder.clear} label={t('practice:chordFinder.clear')}>
+            {t('practice:chordFinder.clearShort')}
+          </Button>
+          <PlayButton
+            label={t('music:play')}
+            playing={playback.playing === 'chord'}
+            onPlay={play}
+          />
+          {reading && opensInChords ? (
+            <Button
+              icon={Music2}
+              render={
+                <Link
+                  to="/practice/chords"
+                  search={{
+                    root: noteParam(reading.chord.root),
+                    ...partsParams(reading.parts),
+                    ...(reading.inversion ? { inversion: reading.inversion } : {}),
+                  }}
+                />
+              }
+              label={t('practice:chordFinder.open')}
+            >
+              {t('practice:chordFinder.openShort')}
+            </Button>
+          ) : null}
+        </Toolbar>
+      ) : null}
+    </div>
   )
 }

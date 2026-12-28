@@ -57,7 +57,7 @@ export const GROUPS = {
   transport: ['PlayerBar', 'TempoStepper', 'MixerSlider', 'CountInBeat'],
   signs: ['MusicSign', 'Icons'],
   bars: ['Rail'],
-  pages: ['ScreenHeader', 'PageSection', 'ToolPage'],
+  pages: ['ScreenHeader', 'PageSection'],
   blocks: [
     'AppNav',
     'SongPlayerBar',

@@ -1,4 +1,4 @@
-import { PageSection, ScreenHeader, SearchBox, ToolPage, Button } from '@piano/ui'
+import { PageSection, ScreenHeader, SearchBox, Button } from '@piano/ui'
 import { Plus, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Live, Show, Specimen } from '../Specimen'
@@ -46,18 +46,6 @@ export function Pages() {
             <p>{t('words.countInHelp')}</p>
           </PageSection>
         </Show>
-      </Specimen>
-      <Specimen name="ToolPage">
-        <Live start={false} wide>
-          {(playing, set) => (
-            <ToolPage
-              title={t('words.metronome')}
-              play={{ label: t('words.start'), playing, onToggle: () => set(!playing) }}
-            >
-              <p>{t('words.countInHelp')}</p>
-            </ToolPage>
-          )}
-        </Live>
       </Specimen>
     </>
   )

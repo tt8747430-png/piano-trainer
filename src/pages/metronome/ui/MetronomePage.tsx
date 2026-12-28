@@ -1,4 +1,4 @@
-import { ToolPage, Button } from '@piano/ui'
+import { Button, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { TempoStepper } from '@piano/ui/music'
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -44,55 +44,57 @@ export function MetronomePage() {
     },
   ])
   return (
-    <ToolPage
-      title={name}
-      play={{
-        label: t('practice:metronome.start'),
-        playing: metronome.playing,
-        onToggle: metronome.toggle,
-      }}
-      before={
+    <div className="flex min-h-screen-free flex-col">
+      <ScreenHeader title={name} back />
+      <div className="mx-auto flex w-full flex-1 flex-col items-center gap-4 pt-2 pb-8 text-center lg:max-w-190 lg:pt-4">
+        <TempoStepper
+          bpm={metronome.tempoNow}
+          mark={tempoWordText(tempoWord(metronome.tempoNow))}
+          onStep={metronome.nudge}
+        />
+        <div
+          className="my-1 flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums"
+          data-setting="metronome.bpm"
+        >
+          <span aria-hidden>{BPM_RANGE.min}</span>
+          <Slider
+            value={metronome.tempoNow}
+            min={BPM_RANGE.min}
+            max={BPM_RANGE.max}
+            onValueChange={(bpm) => metronome.setBpm(bpm)}
+            className="min-w-24 flex-1"
+          >
+            <SliderLabel className="sr-only">{t('practice:metronome.slider')}</SliderLabel>
+          </Slider>
+          <span aria-hidden>{BPM_RANGE.max}</span>
+        </div>
+        {metronome.flash && metronome.playing && metronome.beat !== null ? (
+          <span
+            key={`${metronome.bar ?? 0}.${metronome.beat}`}
+            aria-hidden
+            className="beat-flash pointer-events-none fixed inset-0 z-40 bg-play/25"
+          />
+        ) : null}
+        <BeatSquares
+          levels={metronome.beatLevels}
+          sounding={metronome.beat}
+          muted={metronome.muted}
+          onTap={metronome.tapBeat}
+        />
+        <div className="w-full text-start lg:mt-2">
+          <MetronomeSettings metronome={metronome} />
+        </div>
+      </div>
+      <Toolbar at="page" label={name}>
         <Button icon={Hand} onClick={metronome.tap} label={t('practice:metronome.tap')}>
           {t('practice:metronome.tapShort')}
         </Button>
-      }
-      column={760}
-      side={<MetronomeSettings metronome={metronome} />}
-    >
-      <TempoStepper
-        bpm={metronome.tempoNow}
-        mark={tempoWordText(tempoWord(metronome.tempoNow))}
-        onStep={metronome.nudge}
-      />
-      <div
-        className="my-1 flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums"
-        data-setting="metronome.bpm"
-      >
-        <span aria-hidden>{BPM_RANGE.min}</span>
-        <Slider
-          value={metronome.tempoNow}
-          min={BPM_RANGE.min}
-          max={BPM_RANGE.max}
-          onValueChange={(bpm) => metronome.setBpm(bpm)}
-          className="min-w-24 flex-1"
-        >
-          <SliderLabel className="sr-only">{t('practice:metronome.slider')}</SliderLabel>
-        </Slider>
-        <span aria-hidden>{BPM_RANGE.max}</span>
-      </div>
-      {metronome.flash && metronome.playing && metronome.beat !== null ? (
-        <span
-          key={`${metronome.bar ?? 0}.${metronome.beat}`}
-          aria-hidden
-          className="beat-flash pointer-events-none fixed inset-0 z-40 bg-play/25"
+        <PlayButton
+          label={t('practice:metronome.start')}
+          playing={metronome.playing}
+          onPlay={metronome.toggle}
         />
-      ) : null}
-      <BeatSquares
-        levels={metronome.beatLevels}
-        sounding={metronome.beat}
-        muted={metronome.muted}
-        onTap={metronome.tapBeat}
-      />
-    </ToolPage>
+      </Toolbar>
+    </div>
   )
 }

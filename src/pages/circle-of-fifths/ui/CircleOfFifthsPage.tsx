@@ -1,4 +1,4 @@
-import { ToolPage, Button } from '@piano/ui'
+import { Button, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
 import { ScaleIcon } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
@@ -59,20 +59,39 @@ export function CircleOfFifthsPage() {
         : t('practice:tools.circle.flats', { count: -count })
   const chords = keyChords(key)
   return (
-    <ToolPage
-      title={title}
-      play={{
-        label: t('practice:tools.circle.playAll'),
-        playing: playback.playing === WALK,
-        onToggle: () =>
-          playback.toggle(WALK, () =>
-            walkSounds(
-              chords.map((chord) => chord.keys),
-              { arpeggio: false, tempo: WALK_TEMPO },
-            ),
-          ),
-      }}
-      after={
+    <div className="flex min-h-screen-free flex-col">
+      <ScreenHeader title={title} back />
+      <div className="mx-auto -mb-1.5 flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-4 pt-6 text-center lg:mb-1 lg:pt-2">
+        <KeyWheel
+          label={t('practice:tools.circle.label')}
+          value={key}
+          onChoose={(chosen) => change({ key: keyParam(chosen) })}
+        >
+          <h2
+            aria-live="polite"
+            className="max-w-[27cqw] text-2xl large-text:text-[7cqw] leading-[1.05] font-semibold tracking-title text-balance landscape-phone:text-xl lg:text-4xl/[1.05]"
+          >
+            {name(key)}
+          </h2>
+          <p className="max-w-[30cqw] text-sm leading-tight text-balance text-muted-foreground narrow-phone:text-xs large-text:text-[4cqw] landscape-phone:text-xs">
+            {signature}
+          </p>
+        </KeyWheel>
+        <p className="sr-only">{t('practice:tools.circle.majors')}</p>
+      </div>
+      <Toolbar at="page" label={title}>
+        <PlayButton
+          label={t('practice:tools.circle.playAll')}
+          playing={playback.playing === WALK}
+          onPlay={() =>
+            playback.toggle(WALK, () =>
+              walkSounds(
+                chords.map((chord) => chord.keys),
+                { arpeggio: false, tempo: WALK_TEMPO },
+              ),
+            )
+          }
+        />
         <Button
           icon={ScaleIcon}
           render={
@@ -88,24 +107,7 @@ export function CircleOfFifthsPage() {
         >
           {t('practice:tools.circle.openShort')}
         </Button>
-      }
-    >
-      <KeyWheel
-        label={t('practice:tools.circle.label')}
-        value={key}
-        onChoose={(chosen) => change({ key: keyParam(chosen) })}
-      >
-        <h2
-          aria-live="polite"
-          className="max-w-[27cqw] text-2xl large-text:text-[7cqw] leading-[1.05] font-semibold tracking-title text-balance landscape-phone:text-xl lg:text-4xl/[1.05]"
-        >
-          {name(key)}
-        </h2>
-        <p className="max-w-[30cqw] text-sm leading-tight text-balance text-muted-foreground narrow-phone:text-xs large-text:text-[4cqw] landscape-phone:text-xs">
-          {signature}
-        </p>
-      </KeyWheel>
-      <p className="sr-only">{t('practice:tools.circle.majors')}</p>
-    </ToolPage>
+      </Toolbar>
+    </div>
   )
 }

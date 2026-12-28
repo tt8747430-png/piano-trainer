@@ -173,7 +173,6 @@
     "Rail": "The panels beside a score, one open at a time, with search and shortcuts at the foot.",
     "ScreenHeader": "A page’s title, with the way back, its tools and how much it holds.",
     "PageSection": "A titled part of a long page that links can lead to.",
-    "ToolPage": "The layout of a practice tool, such as the metronome.",
     "CodeBlock": "Code with a button to copy it.",
     "ExampleFrame": "An example above its code.",
     "ControlRow": "A label with its control at the end of the row.",

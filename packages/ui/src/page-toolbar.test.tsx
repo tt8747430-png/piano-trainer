@@ -1,47 +1,61 @@
-import { Repeat } from 'lucide-react'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
+import { PageToolbarHost, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import '@/styles/index.css'
-import { Toolbar } from './Toolbar'
-import { PageToolbarHost } from './PageToolbarHost'
-import { Button } from './Button'
-import { PlayButton } from './PlayButton'
-import { ScreenHeader } from './ScreenHeader'
 
 await allLocalesReady()
 
-const nothing = () => undefined
 const { innerWidth, innerHeight } = window
 afterEach(() => page.viewport(innerWidth, innerHeight))
 
-const show = (at: 'page' | 'selection') =>
-  render(
+const nothing = () => undefined
+
+function Tool() {
+  return (
     <PageToolbarHost>
-      <ScreenHeader title="Metronome" />
-      <Toolbar at={at} label="Playback">
-        <Button icon={Repeat}>Loop</Button>
-        <PlayButton label="Start" playing={false} onPlay={nothing} />
-      </Toolbar>
-    </PageToolbarHost>,
+      <main className="px-gutter pr-page-toolbar">
+        <ScreenHeader title="Tool" back />
+        <div data-testid="beats" className="h-70 w-full" />
+        <Toolbar at="page" label="Tool">
+          <PlayButton label="Start" playing={false} onPlay={nothing} />
+        </Toolbar>
+      </main>
+    </PageToolbarHost>
   )
+}
 
-it('is docked to the bottom edge of a phone, as wide as the screen', async () => {
-  await page.viewport(390, 844)
-  await show('page')
-  await expect.element(page.getByRole('button', { name: 'Start' })).toBeVisible()
-  const bar = document.querySelector('[data-slot=page-toolbar-host]')?.getBoundingClientRect()
-  expect([bar?.left, bar?.right, bar?.bottom]).toEqual([0, 390, 844])
-})
-
-it.each([
-  ['page', true],
-  ['selection', false],
-] as const)('puts the actions of a %s in the heading on a laptop: %s', async (at, inside) => {
-  await page.viewport(1280, 800)
-  await show(at)
+it('keeps the tool clear of its Start button on a phone turned on its side', async () => {
+  await page.viewport(844, 390)
+  const router = createRouter({
+    routeTree: createRootRoute({ component: Tool }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(<RouterProvider router={router} />)
   const start = page.getByRole('button', { name: 'Start' })
   await expect.element(start).toBeVisible()
-  expect(document.querySelector('header')?.contains(start.element())).toBe(inside)
+  const gap = () =>
+    start.element().getBoundingClientRect().left -
+    page.getByTestId('beats').element().getBoundingClientRect().right
+  await expect.poll(gap).toBeGreaterThanOrEqual(0)
+  expect(gap()).toBeLessThan(40)
+})
+
+it('puts Start in the page’s bar on a laptop, off the page', async () => {
+  await page.viewport(1280, 720)
+  const router = createRouter({
+    routeTree: createRootRoute({ component: Tool }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(<RouterProvider router={router} />)
+  const start = page.getByRole('button', { name: 'Start' })
+  await expect.element(start).toBeVisible()
+  expect(start.element().closest('header')).not.toBeNull()
 })

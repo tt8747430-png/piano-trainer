@@ -1,4 +1,4 @@
-import { ToolPage, Choice, StatusMessage, Button } from '@piano/ui'
+import { Button, Choice, PlayButton, ScreenHeader, StatusMessage, Toolbar } from '@piano/ui'
 import { usePlayKey } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronsRight } from 'lucide-react'
@@ -90,93 +90,90 @@ function Drill({
           )?.note ?? shapeRoot(shape),
         )
   return (
-    <ToolPage
-      title={voicing.name}
-      start
-      column={880}
-      keys={
-        <Piano
-          place="page"
-          className="mt-2"
-          least={DRILL_KEYS}
-          screen="playing"
-          keys={keys}
-          marks={shape ? shapeMarks(shape) : new Map()}
-          wrong={wrong === null ? undefined : new Set([wrong])}
-          onKeyPress={drill.play}
-        />
-      }
-      play={
-        drill.done
-          ? undefined
-          : { label: t('music:play'), playing: playback.playing === 'shape', onToggle: play }
-      }
-      before={
-        drill.done ? undefined : (
+    <div className="flex min-h-screen-free flex-col">
+      <ScreenHeader title={voicing.name} back />
+      <Piano
+        place="page"
+        className="mt-2"
+        least={DRILL_KEYS}
+        screen="playing"
+        keys={keys}
+        marks={shape ? shapeMarks(shape) : new Map()}
+        wrong={wrong === null ? undefined : new Set([wrong])}
+        onKeyPress={drill.play}
+      />
+      <div className="mx-auto flex w-full flex-1 flex-col gap-4 pt-4 pb-8 lg:max-w-220">
+        <div aria-live="polite" className="flex flex-col gap-1">
+          <h2 className="text-5xl font-semibold tracking-title">
+            {drill.done || !shape ? t('voicings.drill.done') : words.chord(shape)}
+          </h2>
+          <p className="ms-0.5 text-sm leading-natural text-muted-foreground">
+            {drill.done
+              ? t('voicings.drill.doneLine', { count: drill.firstTry, time: clock(drill.seconds) })
+              : t('voicings.drill.keyOf', { name: voicing.name, at: drill.at + 1 })}
+          </p>
+        </div>
+        {drill.done ? null : (
+          <p
+            role="status"
+            className={cn(
+              'font-semibold',
+              wrong === null ? 'text-muted-foreground' : 'text-destructive',
+            )}
+          >
+            {wrong === null
+              ? t('voicings.drill.play')
+              : t('voicings.drill.wrong', { note: wrongName })}
+          </p>
+        )}
+        <ol aria-label={t('voicings.drill.keys')} className="grid grid-cols-12 gap-1">
+          {drill.shapes.map((each, index) => (
+            <li
+              key={index}
+              className={cn(
+                'flex h-9 items-center justify-center rounded-control text-sm whitespace-nowrap',
+                TILE[drill.states[index] ?? 'todo'],
+              )}
+            >
+              {printedNote(shapeRoot(each))}
+            </li>
+          ))}
+        </ol>
+        {drill.done ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={onAgain}>{t('voicings.drill.again')}</Button>
+            <Link
+              to="/practice/chords/voicings"
+              className="inline-flex min-h-11 items-center px-2 font-semibold text-link"
+            >
+              {t('voicings.drill.back')}
+            </Link>
+          </div>
+        ) : null}
+        <div className="lg:w-90">
+          <Choice<DrillWay>
+            label={t('voicings.drill.ways')}
+            value={way}
+            options={DRILL_WAYS.map((each) => ({
+              value: each,
+              label: t(`voicings.drill.${each}`),
+            }))}
+            onChange={(next) => setView({ way: next })}
+          />
+        </div>
+      </div>
+      {drill.done ? null : (
+        <Toolbar at="page" label={voicing.name}>
           <Button icon={ChevronsRight} onClick={drill.skip} label={t('voicings.drill.skip')}>
             {t('voicings.drill.skipShort')}
           </Button>
-        )
-      }
-    >
-      <div aria-live="polite" className="flex flex-col gap-1">
-        <h2 className="text-5xl font-semibold tracking-title">
-          {drill.done || !shape ? t('voicings.drill.done') : words.chord(shape)}
-        </h2>
-        <p className="ms-0.5 text-sm leading-natural text-muted-foreground">
-          {drill.done
-            ? t('voicings.drill.doneLine', { count: drill.firstTry, time: clock(drill.seconds) })
-            : t('voicings.drill.keyOf', { name: voicing.name, at: drill.at + 1 })}
-        </p>
-      </div>
-      {drill.done ? null : (
-        <p
-          role="status"
-          className={cn(
-            'font-semibold',
-            wrong === null ? 'text-muted-foreground' : 'text-destructive',
-          )}
-        >
-          {wrong === null
-            ? t('voicings.drill.play')
-            : t('voicings.drill.wrong', { note: wrongName })}
-        </p>
+          <PlayButton
+            label={t('music:play')}
+            playing={playback.playing === 'shape'}
+            onPlay={play}
+          />
+        </Toolbar>
       )}
-      <ol aria-label={t('voicings.drill.keys')} className="grid grid-cols-12 gap-1">
-        {drill.shapes.map((each, index) => (
-          <li
-            key={index}
-            className={cn(
-              'flex h-9 items-center justify-center rounded-control text-sm whitespace-nowrap',
-              TILE[drill.states[index] ?? 'todo'],
-            )}
-          >
-            {printedNote(shapeRoot(each))}
-          </li>
-        ))}
-      </ol>
-      {drill.done ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={onAgain}>{t('voicings.drill.again')}</Button>
-          <Link
-            to="/practice/chords/voicings"
-            className="inline-flex min-h-11 items-center px-2 font-semibold text-link"
-          >
-            {t('voicings.drill.back')}
-          </Link>
-        </div>
-      ) : null}
-      <div className="lg:w-90">
-        <Choice<DrillWay>
-          label={t('voicings.drill.ways')}
-          value={way}
-          options={DRILL_WAYS.map((each) => ({
-            value: each,
-            label: t(`voicings.drill.${each}`),
-          }))}
-          onChange={(next) => setView({ way: next })}
-        />
-      </div>
-    </ToolPage>
+    </div>
   )
 }

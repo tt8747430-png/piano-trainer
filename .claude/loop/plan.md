@@ -10,11 +10,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: [fc-parts]
-- Reached: the Ribbon is one line whose groups fold into menus; next fc-parts
+- Reached: ToolButton and Tipped gone; next PageFailure, ToolPage, ScoreMark, OpeningNotes, ScoreTitle, RunSummary
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (75%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (70%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (75%); Fix cuts, focus rings and spacing (100%); Refactor search, focus mode, properties (75%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-28) "Don't you have this, what's it called, report progress percentage, and make proper reporting of the whole plan?" → a checklist of the whole plan
+
+- (2026-12-28) "Hi, report your progress." (answered in chat)
 
 - (2026-12-28) "and also run code reviews on these components and the whole UI package, and make proper code review, proper refactoring, and proper no backward compatibility or legacy components or legacy code or some other things, leftovers and so on." → [fc-review]
 
