@@ -36,7 +36,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 label={`${symbol} ${placed.numeral}`}
                 playing={playing}
                 onPlay={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
-                className="gap-2 p-3"
+                className="gap-2 p-3 pt-5"
               >
                 <KeyDiagram keys={keys} marks="filled" sounding={playing} className="sm:w-full" />
                 <span aria-hidden className="flex flex-col items-center">

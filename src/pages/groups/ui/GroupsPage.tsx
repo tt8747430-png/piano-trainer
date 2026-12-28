@@ -54,7 +54,7 @@ export function GroupsPage() {
           ) : null
         }
       />
-      <div className="flex max-w-220 flex-col gap-2 lg:gap-6">
+      <div className="mx-auto flex w-full max-w-220 flex-col gap-2 lg:gap-6">
         {data.kind === 'loading' ? (
           <Group loading={t('groups.loading')} />
         ) : data.kind !== 'ready' ? (

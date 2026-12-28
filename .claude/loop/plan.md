@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [sweep-1228c] A fresh look, third part
+- Item: [sweep-1228d] A fresh look on the phone
 - Reached: picturing the screens
-- Checklist: Look over six practice screens
-- Steps: Picture the six screens (0%); Fix what is wrong (0%); Check in Chrome, commit and push (0%)
+- Checklist: Look over the phone screens
+- Steps: Picture eight phone screens (0%); Fix what is wrong (0%); Check, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -56,7 +56,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [sweep-1228c] A fresh look, third part: Intervals, Scales, Hanon, Check, Groups, Achievements
+- [ ] [sweep-1228d] A fresh look on the phone: Learn, Songs, a song, Practice, Chords, the Player, the editor, Settings
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 
 ## Parked

@@ -60,7 +60,7 @@ export function KeyDiagram({
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
       data-slot="key-diagram"
       viewBox={`0 0 ${width} ${height}`}
-      className={cn('block h-auto', filled ? 'w-26 shrink-0' : 'w-full', className)}
+      className={cn('block size-auto', filled ? 'w-26 shrink-0' : 'w-full', className)}
     >
       <defs>
         <clipPath id={clip}>

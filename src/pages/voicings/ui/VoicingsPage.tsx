@@ -184,7 +184,7 @@ export function VoicingsPage() {
           )
         }
       />
-      <div className="mt-2 flex flex-col gap-4 lg:mt-6 lg:max-w-220">
+      <div className="mt-2 flex flex-col gap-4 lg:mx-auto lg:mt-6 lg:w-full lg:max-w-220">
         {none ? null : (
           <>
             <div className="lg:max-w-105">{search}</div>
