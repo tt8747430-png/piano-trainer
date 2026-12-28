@@ -8,4 +8,6 @@ export const selectHiddenPanels = (state: ViewsState): readonly string[] => stat
 
 export const selectPanelWindow = (state: ViewsState) => state.panelWindow
 
+export const selectPropertiesPlace = (state: ViewsState) => state.propertiesPlace
+
 export const selectRecentSearches = (state: ViewsState): readonly string[] => state.searchRecent

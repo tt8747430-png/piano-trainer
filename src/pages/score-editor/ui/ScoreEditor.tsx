@@ -9,7 +9,9 @@ import {
   SheetToolsContext,
 } from '@piano/ui/music'
 import { SlidersHorizontal } from 'lucide-react'
-import { useSearch } from '@tanstack/react-router'
+import { useRouter, useSearch } from '@tanstack/react-router'
+import { useStore } from 'zustand'
+import { selectPropertiesPlace } from '@/entities/views'
 import { use, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -70,6 +72,7 @@ import {
   PaletteSheet,
   NotesZone,
   PropertiesPanel,
+  PropertiesZone,
   RecordingBar,
   TakesPage,
 } from '@/widgets/score-panels'
@@ -151,7 +154,11 @@ function EditorScreen({
   const lowWindow = useMediaQuery(LOW_WINDOW)
   const roomy = useMediaQuery(ROOMY)
   const twoPanels = useMediaQuery(TWO_PANELS)
-  const { panel: shownPanel, layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
+  const {
+    panel: shownPanel,
+    properties,
+    layout = 'score',
+  }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'none'
   const rail = laptop && !done
@@ -165,6 +172,15 @@ function EditorScreen({
     if (open) hide(['notations'], false)
     if (open && !roomy) setSearch({ panel: undefined })
   }
+  const { views } = useRouter().options.context
+  const place = useStore(views, selectPropertiesPlace)
+  const propertiesZone = properties ? (
+    <PropertiesZone
+      place={place}
+      onPlace={(next) => views.setState({ propertiesPlace: next })}
+      onClose={() => setSearch({ properties: undefined })}
+    />
+  ) : null
   const [exporting, setExporting] = useState(false)
   const [statusBar, setStatusBar] = useState<HTMLDivElement | null>(null)
   useRootSize(statusBar, STATUS_ROOM)
@@ -299,12 +315,8 @@ function EditorScreen({
                     label={t('editor:properties.label')}
                     tip={t('editor:properties.ofSelection')}
                     tipSide="top"
-                    pressed={shownPanel === 'properties'}
-                    onClick={() => {
-                      const open = shownPanel !== 'properties'
-                      if (open && !roomy) setNotationsOpen(false)
-                      setSearch({ panel: open ? 'properties' : undefined })
-                    }}
+                    pressed={properties === true}
+                    onClick={() => setSearch({ properties: properties ? undefined : true })}
                     size="words"
                   >
                     <SlidersHorizontal aria-hidden />
@@ -354,6 +366,7 @@ function EditorScreen({
               </aside>
             ) : null}
             {rail ? <NotesZone /> : null}
+            {rail && place === 'left' ? propertiesZone : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext
@@ -400,14 +413,14 @@ function EditorScreen({
                   </div>
                 </div>
               </div>
+              {rail && place === 'bottom' ? propertiesZone : null}
               {rail ? (
-                <>
-                  <EditorKeyboard edge="inside" />
-                </>
+                <EditorKeyboard edge="inside" />
               ) : panel ? (
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
+            {rail && place === 'right' ? propertiesZone : null}
             {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : (
               <PaletteSheet
@@ -429,9 +442,9 @@ function EditorScreen({
       <CommentDialog />
       {rail ? null : (
         <Sheet
-          open={shownPanel === 'properties'}
+          open={properties === true}
           onOpenChange={(open) => {
-            if (!open) setSearch({ panel: undefined })
+            if (!open) setSearch({ properties: undefined })
           }}
         >
           <SheetContent title={t('editor:properties.label')}>

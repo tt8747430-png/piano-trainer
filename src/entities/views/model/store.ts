@@ -1,7 +1,7 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { VIEWS_STEPS } from './steps'
-import { panelWindowOf, type PanelWindow } from './panels'
+import { panelWindowOf, PROPERTIES_PLACES, type PanelWindow, type PropertiesPlace } from './panels'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
@@ -13,6 +13,7 @@ export interface ViewsState {
   readonly panelSizes: Readonly<Record<string, number>>
   readonly hiddenPanels: readonly string[]
   readonly panelWindow: PanelWindow | null
+  readonly propertiesPlace: PropertiesPlace
 }
 
 export const MOST_RECENT_SEARCHES = 8
@@ -24,7 +25,14 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
     {
       key: VIEWS_STORAGE_KEY,
       version: VIEWS_VERSION,
-      initial: { views: {}, searchRecent: [], panelSizes: {}, hiddenPanels: [], panelWindow: null },
+      initial: {
+        views: {},
+        searchRecent: [],
+        panelSizes: {},
+        hiddenPanels: [],
+        panelWindow: null,
+        propertiesPlace: 'bottom',
+      },
       read: sanitize,
       steps: VIEWS_STEPS,
       recover: { discardedBelow: 2, merge: mergeViews },
@@ -45,6 +53,7 @@ function mergeViews(recovered: ViewsState, current: ViewsState): ViewsState {
     panelSizes: { ...recovered.panelSizes, ...current.panelSizes },
     hiddenPanels: current.hiddenPanels,
     panelWindow: current.panelWindow ?? recovered.panelWindow,
+    propertiesPlace: current.propertiesPlace,
   }
 }
 
@@ -55,6 +64,7 @@ function sanitize(persisted: unknown): ViewsState {
     panelSizes,
     hiddenPanels,
     panelWindow,
+    propertiesPlace,
   } = savedObject<ViewsState>(persisted)
   return {
     views: latestViews(
@@ -77,5 +87,7 @@ function sanitize(persisted: unknown): ViewsState {
       ? hiddenPanels.filter((panel): panel is string => typeof panel === 'string')
       : [],
     panelWindow: panelWindowOf(panelWindow),
+    propertiesPlace:
+      PROPERTIES_PLACES.find((place) => place === propertiesPlace) ?? PROPERTIES_PLACES[0],
   }
 }

@@ -57,20 +57,19 @@ export function SelectionCard() {
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
   const layer = mark?.layer ?? state.layer
   return (
-    <div
-      data-slot="selection-card"
-      className="flex items-center gap-3 rounded-card bg-link/10 p-2 pr-3 text-foreground ring-1 ring-link/40"
-    >
+    <div data-slot="selection-card" className="flex min-w-0 flex-1 basis-40 items-center gap-3">
       <span
         aria-hidden
-        className="grid size-14 shrink-0 place-items-center rounded-control bg-link text-3xl leading-none text-background"
+        className="grid size-11 shrink-0 place-items-center rounded-control bg-primary text-2xl leading-none text-primary-foreground"
       >
         {mark ? <MarkSign kind={mark.kind} /> : value ? VALUE_GLYPHS[value.value] : <Music2 />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-lg font-semibold">{title}</span>
-        {!mark && value ? <span className="text-sm">{valueWord(value)}</span> : null}
-        <span className="text-sm text-pretty text-muted-foreground tabular-nums">
+        <span className="truncate text-base font-semibold">
+          {title}
+          {!mark && value ? `, ${valueWord(value)}` : null}
+        </span>
+        <span className="truncate text-sm text-muted-foreground tabular-nums">
           {layerName(layer)} · {t('printed.placeAt', { ...barBeatOf(draft, tick) })}
         </span>
       </span>

@@ -104,7 +104,7 @@ export function RowFace({
       className={cn(
         signed ? 'block' : 'line-clamp-2 large-text:line-clamp-4',
         'text-pretty wrap-break-word hyphens-long-words group-data-current/row:font-semibold',
-        head ? 'text-xl' : 'text-base',
+        head ? 'text-xl' : compact ? 'text-sm' : 'text-base',
         place ? 'leading-tight' : 'leading-snug',
         detail || place || head ? 'font-semibold' : 'font-normal',
         tone === 'link' && 'text-link',

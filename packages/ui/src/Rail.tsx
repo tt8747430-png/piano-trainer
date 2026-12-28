@@ -19,7 +19,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from './primitives/dropdown-menu'
-import { PANEL_MODES, RailPanelWindow, type PanelMode, type PanelWindow } from './rail-panel'
+import { PANEL_MODES, RailPanelWindow, type PanelMode } from './rail-panel'
 
 export function Rail({
   id,
@@ -83,6 +83,8 @@ const MODE_LABEL = {
   max: 'maximisePanel',
 } as const
 
+const labelOf = (mode: PanelMode) => MODE_LABEL[mode]
+
 const PANEL_PLACE = {
   left: 'relative line-e',
   right: 'relative order-3 line-s',
@@ -102,7 +104,15 @@ const PANEL_BODY = {
     'block columns-[340px] gap-x-8 overflow-x-auto overflow-y-hidden [column-fill:auto] [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
 } as const
 
-function PanelModes({ win }: { win: PanelWindow }) {
+export function PanelPlaceMenu<Place extends PanelMode>({
+  places,
+  value,
+  onPlace,
+}: {
+  places: readonly Place[]
+  value: Place
+  onPlace(place: Place): void
+}) {
   const { t } = useTranslation('common')
   return (
     <DropdownMenu>
@@ -110,13 +120,10 @@ function PanelModes({ win }: { win: PanelWindow }) {
         render={<Button tone="ghost" icon={EllipsisVertical} label={t('viewMode')} />}
       />
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuRadioGroup
-          value={win.mode}
-          onValueChange={(next: PanelMode) => win.onMode(next)}
-        >
-          {PANEL_MODES.map((each) => (
+        <DropdownMenuRadioGroup value={value} onValueChange={(next: Place) => onPlace(next)}>
+          {places.map((each) => (
             <DropdownMenuRadioItem key={each} value={each} closeOnClick className="min-h-11">
-              {t(MODE_LABEL[each])}
+              {t(labelOf(each))}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -211,7 +218,7 @@ export function RailPanel({
         {back ? <Button {...wayBack} /> : null}
         <h2 className="part-title flex-1 truncate">{title}</h2>
         {acts}
-        {win ? <PanelModes win={win} /> : null}
+        {win ? <PanelPlaceMenu places={PANEL_MODES} value={win.mode} onPlace={win.onMode} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />
       </header>
       <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>

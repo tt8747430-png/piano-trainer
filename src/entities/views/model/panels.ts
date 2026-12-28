@@ -1,6 +1,9 @@
 import { PANEL_MODES, type PanelMode } from '@piano/ui'
 import { isRecord } from '@/shared/lib'
 
+export const PROPERTIES_PLACES = ['bottom', 'left', 'right'] as const
+export type PropertiesPlace = (typeof PROPERTIES_PLACES)[number]
+
 export interface PanelWindow {
   readonly mode: PanelMode
   readonly at: { readonly right: number; readonly top: number }

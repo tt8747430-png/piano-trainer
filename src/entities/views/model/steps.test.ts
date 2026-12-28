@@ -74,6 +74,7 @@ describe('the views store’s steps', () => {
       panelSizes: {},
       hiddenPanels: [],
       panelWindow: null,
+      propertiesPlace: 'bottom',
     })
   })
 
@@ -159,6 +160,7 @@ it('carries a save from before panels could be hidden, and reads only a real pla
     panelSizes: { rail: 420 },
     hiddenPanels: [],
     panelWindow: null,
+    propertiesPlace: 'bottom',
   })
   const at = { right: 40, top: 160 }
   const read = (hiddenPanels: unknown, panelWindow: unknown) => {

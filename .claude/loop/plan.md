@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [metronaut] The next line shown before the page turns
-- Reached: page turn built after Metronaut's video, next: try in Chrome, phone, commit
+- Item: [props-rail] Properties: its look and its place
+- Reached: panels can be hidden (committed); reading Dorico's and MuseScore's Properties
 - Checklist: Have far fewer components
-- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (10%); Check in Chrome, commit and push (0%)
+- Steps: Read the recording and list every point (100%); Count the look-alikes in the code (100%); Merge dialogs (100%); Merge keyboards and staffs (50%); Merge player bars and pages (60%); Fix cuts, focus rings and spacing (85%); Refactor search, focus mode, properties (40%); Check in Chrome, commit and push (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -174,7 +174,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [fc-parts] Parts that do nothing alone leave the component list and fold into what uses them: ScoreMark, ToolButton, BackButton, ScoreTitle, OpeningNotes, RunSummary, DeleteGroup, ItemActionRows, ToolPage, PageFailure, ScreenHeader (each one checked: folded, kept with a reason, or deleted); a playlist page’s header sits 14 px higher than the Songs page’s
 - [ ] [fc-score] One Score, in place of ScoreView, LazyScoreView, ScorePaper, PhoneScorePaper, PageCanvas and ScoreTitle; ScoreCredits shows only the credits, never the title
 - [ ] [fc-pickers] One picker in the look of KeyPicker (which the owner likes, and which is improved), in place of NotePicker and the other pickers
-- [ ] [props-rail] Properties: its look, and its place among the other choices of the rail; research Dorico, MuseScore, Figma first
 - [ ] [metronaut] Metronaut's score features researched (preview of the next part first), written into example-data/research, and the good ones queued one by one
   - Built 2026-12-28: the next line shown at the top before the page turns (Player, laptop and phone; exercises).
   - Left: the same in the editor's playback; a sideways phone that holds one line; a choice between turning and

@@ -22,7 +22,6 @@ import {
   PanelsTopLeft,
   Piano,
   Redo2,
-  SlidersHorizontal,
   Undo2,
   Volume2,
   type LucideIcon,
@@ -33,13 +32,7 @@ import { recordedMovement } from '@/entities/recording'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { printedBars, useLiveTempo, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
-import {
-  useSectionKeys,
-  useEditorStaves,
-  PlayersPanel,
-  LayoutPanel,
-  PropertiesPanel,
-} from '@/widgets/score-panels'
+import { useSectionKeys, useEditorStaves, PlayersPanel, LayoutPanel } from '@/widgets/score-panels'
 import { NotationPanel } from './NotationPanel'
 import { useShortcuts } from '@piano/ui/lib'
 import { elementIn, SLOT_HOOK } from '@piano/ui/lib'
@@ -75,7 +68,6 @@ const PLACES: readonly {
   { panel: 'view', icon: ViewIcon },
   { panel: 'notation', icon: Music },
   { panel: 'instruments', icon: Piano },
-  { panel: 'properties', icon: SlidersHorizontal },
   { panel: 'layout', icon: PanelsTopLeft },
   { panel: 'audio', icon: Volume2 },
 ]
@@ -171,10 +163,6 @@ export function EditorRail({
               <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
             ) : panel === 'instruments' ? (
               <PlayersPanel onFold={fold} />
-            ) : panel === 'properties' ? (
-              <RailPanel title={t('rail.properties')} onFold={fold}>
-                <PropertiesPanel />
-              </RailPanel>
             ) : panel === 'layout' ? (
               <RailPanel title={t('rail.layout')} onFold={fold}>
                 <LayoutPanel />

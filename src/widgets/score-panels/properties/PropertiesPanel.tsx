@@ -1,5 +1,4 @@
-import { MousePointerClick } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -45,6 +44,7 @@ import {
   TRILL_ACCIDENTALS,
 } from '@piano/music'
 import { Choice, Group, Picker, Row, SearchBox, Button } from '@piano/ui'
+import { SelectionCard } from './SelectionCard'
 
 type PropertyGroup =
   | 'common'
@@ -78,7 +78,6 @@ interface PropertyLine {
   readonly shown?: boolean
   readonly acts?: readonly { readonly label: string; readonly act: EditorAction }[]
 }
-import { SelectionCard } from './SelectionCard'
 
 const PANEL_FLAGS = [
   'cue',
@@ -272,7 +271,7 @@ const read = (state: EditorState) => {
 
 const SEARCH_FROM = 8
 
-export function PropertiesPanel() {
+export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   const { t, i18n } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
@@ -570,69 +569,82 @@ export function PropertiesPanel() {
   const shown = listed.filter(
     queryMatcher(listed, (row) => [row.label, t(`properties.groups.${row.group}`)], asked),
   )
-  if (!now.chosen)
-    return (
-      <div className="flex flex-col items-center gap-3 px-4 pt-16 text-center text-muted-foreground">
-        <MousePointerClick aria-hidden className="size-8" strokeWidth={1.5} />
-        <p className="text-base text-pretty">{t('properties.none')}</p>
-      </div>
-    )
   return (
-    <div className="flex flex-col gap-5">
-      <SelectionCard />
-      {searchable ? (
-        <div className="flex flex-col gap-2">
-          <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
-          <Choice
-            size="dense"
-            label={t('properties.show')}
-            value={activeOnly ? 'active' : 'all'}
-            options={[
-              { value: 'all', label: t('properties.all') },
-              { value: 'active', label: t('properties.active') },
-            ]}
-            onChange={(value) => setActiveOnly(value === 'active')}
-          />
+    <div className="@container">
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-card pb-3">
+        {now.chosen ? (
+          <SelectionCard />
+        ) : (
+          <p className="min-w-0 flex-1 basis-40 text-base text-pretty text-muted-foreground">
+            {t('properties.none')}
+          </p>
+        )}
+        {acts ? <span className="flex shrink-0 @xl:order-last">{acts}</span> : null}
+        {now.chosen && searchable ? (
+          <>
+            <div className="basis-full @xl:basis-52">
+              <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
+            </div>
+            <div className="basis-full @xl:basis-auto">
+              <Choice
+                size="dense"
+                label={t('properties.show')}
+                value={activeOnly ? 'active' : 'all'}
+                options={[
+                  { value: 'all', label: t('properties.all') },
+                  { value: 'active', label: t('properties.active') },
+                ]}
+                onChange={(value) => setActiveOnly(value === 'active')}
+              />
+            </div>
+          </>
+        ) : null}
+        {now.chosen && now.marked && now.nudgeable ? (
+          <div className="basis-full @xl:basis-auto">
+            <Choice
+              size="dense"
+              label={t('properties.scope')}
+              value={now.scope}
+              options={[
+                { value: 'local', label: t('properties.local') },
+                { value: 'global', label: t('properties.global') },
+              ]}
+              onChange={(value) =>
+                actions.dispatch({
+                  type: 'moveScope',
+                  scope: value === 'local' ? 'local' : 'global',
+                })
+              }
+            />
+          </div>
+        ) : null}
+      </header>
+      {now.chosen ? (
+        <div className="flex flex-col gap-4 @xl:block @xl:columns-[15rem] @xl:gap-4 @xl:*:mb-4 @xl:*:break-inside-avoid">
+          {shown.length === 0 ? (
+            <p className="px-1 text-base text-muted-foreground">
+              {t(activeOnly && !asked ? 'properties.noneActive' : 'properties.noneFound')}
+            </p>
+          ) : null}
+          {GROUPS.map((group) => {
+            const own = shown.filter((row) => row.group === group)
+            if (own.length === 0) return null
+            return (
+              <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
+                <Group surface="panel">
+                  {own.map((row) => (
+                    <ScoreProperty
+                      key={row.id}
+                      row={row}
+                      onAct={actions.dispatch}
+                      onClear={() => actions.dispatch(row.clear)}
+                    />
+                  ))}
+                </Group>
+              </Group>
+            )
+          })}
         </div>
-      ) : null}
-      {shown.length === 0 ? (
-        <p className="px-1 text-base text-muted-foreground">
-          {t(activeOnly && !asked ? 'properties.noneActive' : 'properties.noneFound')}
-        </p>
-      ) : null}
-      {GROUPS.map((group) => {
-        const own = shown.filter((row) => row.group === group)
-        if (own.length === 0) return null
-        return (
-          <Group key={group} surface="bare" title={t(`properties.groups.${group}`)}>
-            <Group surface="panel">
-              {own.map((row) => (
-                <ScoreProperty
-                  key={row.id}
-                  row={row}
-                  onAct={actions.dispatch}
-                  onClear={() => actions.dispatch(row.clear)}
-                />
-              ))}
-            </Group>
-          </Group>
-        )
-      })}
-      {now.marked && now.nudgeable ? (
-        <Group surface="bare" title={t('properties.scope')}>
-          <Choice
-            size="dense"
-            label={t('properties.scope')}
-            value={now.scope}
-            options={[
-              { value: 'local', label: t('properties.local') },
-              { value: 'global', label: t('properties.global') },
-            ]}
-            onChange={(value) =>
-              actions.dispatch({ type: 'moveScope', scope: value === 'local' ? 'local' : 'global' })
-            }
-          />
-        </Group>
       ) : null}
     </div>
   )
