@@ -19,7 +19,7 @@ export interface ArrangerPanel {
 
 const NO_TAKE: ArrangerTake = { start: [], presses: [] }
 
-interface ArrangerPlay {
+export interface ArrangerPlay {
   readonly playing: boolean
   readonly lit: BoxPlace | null
   readonly beat: number | null

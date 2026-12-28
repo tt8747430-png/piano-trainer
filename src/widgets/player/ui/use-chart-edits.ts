@@ -1,0 +1,172 @@
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { say, sayUndo } from '@piano/ui'
+import { elementIn, useLatestCallback, useLocale } from '@piano/ui/lib'
+import {
+  NO_CHORD_ENTRY,
+  printedChord,
+  readChordEntry,
+  rootsInCapitals,
+  type Chord,
+} from '@piano/music'
+import {
+  duplicateSection,
+  insertChord,
+  moveChordAcross,
+  removeChord,
+  removeSection,
+  resizeChord,
+  sectionChords,
+  sectionKindName,
+  setChord,
+  withSection,
+  type SheetSection,
+} from '@piano/music/arrangement'
+import { chordAt, nextPlace } from '../model/chart-places'
+import type { BoxPlace } from '../model/engine'
+import { litKeys } from '../model/lit-keys'
+import type { ArrangerPlay } from '../model/use-arranger-play'
+import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
+import { useHeardChord } from '../model/use-heard-chord'
+import type { TileActs } from './ChordTile'
+import { tileAt } from './dom-hooks'
+
+export interface ChartActs extends TileActs {
+  add(section: number, typed?: string): void
+}
+
+interface OpenChord {
+  readonly place: BoxPlace
+  readonly aside: 'start' | 'end'
+  readonly typed?: string
+}
+
+export type ChartEdits = ReturnType<typeof useChartEdits>
+
+function typedChord(typed: string, previous: Chord | undefined): Chord | null {
+  const entry = readChordEntry(rootsInCapitals(typed), previous)
+  return entry === NO_CHORD_ENTRY ? null : entry
+}
+
+export function useChartEdits(hand: ChordTrackInHand, band: ArrangerPlay) {
+  const { t } = useTranslation('practice')
+  const locale = useLocale()
+  const { shown } = hand
+  const { playing, lit } = band
+  const meter = shown.meter
+  const [opened, setOpened] = useState<OpenChord | null>(null)
+  const [picked, setPicked] = useState<BoxPlace | null>(null)
+  const [added, setAdded] = useState<BoxPlace | null>(null)
+  if (playing && lit && (lit.section !== picked?.section || lit.index !== picked.index))
+    setPicked(lit)
+
+  const inSection = (section: number, change: (each: SheetSection) => SheetSection) =>
+    hand.editShown((sheet) => withSection(sheet, section, change))
+  const sound = useHeardChord()
+  const hear = (chord: Chord) => {
+    if (!playing) sound(litKeys(chord).keys)
+  }
+  const undoable = (message: string) => sayUndo(message, hand.undo, watchChordTracks)
+  const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
+    setPicked(place)
+    const box = document.querySelector(tileAt(place))?.getBoundingClientRect()
+    const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
+    setOpened(typed === undefined ? { place, aside } : { place, aside, typed })
+    const held = shown.sections[place.section]
+    const now = held ? sectionChords(held)[place.index]?.chord : undefined
+    const read = typed === undefined ? null : typedChord(typed, now)
+    if (read) {
+      if (!now || printedChord(now) !== printedChord(read))
+        inSection(place.section, (each) => setChord(each, place.index, read))
+      hear(read)
+    }
+  })
+  const removeAt = useLatestCallback((place: BoxPlace) => {
+    const gone = chordAt(shown, place)
+    if (!gone) return
+    inSection(place.section, (section) => removeChord(section, place.index))
+    setOpened(null)
+    setPicked(null)
+    undoable(t('chordPlayer.deleted', { chord: printedChord(gone.chord) }))
+  })
+  const resizeAt = useLatestCallback((place: BoxPlace, beats: number) =>
+    inSection(place.section, (section) => resizeChord(section, place.index, beats)),
+  )
+  const addTo = useLatestCallback((section: number, typed?: string) => {
+    const held = shown.sections[section]
+    const chords = held ? sectionChords(held) : []
+    const read = typed === undefined ? null : typedChord(typed, chords.at(-1)?.chord)
+    const last = read ??
+      chords.at(-1)?.chord ?? {
+        root: shown.key.tonic,
+        quality: shown.key.minor ? 'min' : 'maj',
+      }
+    inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
+    setPicked({ section, index: chords.length })
+  })
+  const playAt = useLatestCallback((place: BoxPlace) => {
+    if (playing) return band.toggle()
+    setPicked(place)
+    band.toggle(place)
+  })
+  const moveBy = useLatestCallback((place: BoxPlace, step: -1 | 1) => {
+    const to = nextPlace(shown, place, step)
+    if (!to) return
+    hand.editShown((sheet) => moveChordAcross(sheet, place, to))
+    setPicked(to)
+    requestAnimationFrame(() => elementIn(document, tileAt(to), HTMLElement)?.focus())
+  })
+  const acts = useMemo<ChartActs>(
+    () => ({
+      open: openAt,
+      select: setPicked,
+      remove: removeAt,
+      resize: resizeAt,
+      play: playAt,
+      move: moveBy,
+      add: addTo,
+    }),
+    [openAt, setPicked, removeAt, resizeAt, playAt, moveBy, addTo],
+  )
+  const changeSection = useLatestCallback(
+    (index: number, change: Partial<Pick<SheetSection, 'kind' | 'repeats' | 'variation'>>) =>
+      inSection(index, (each) => ({ ...each, ...change })),
+  )
+  const addKeyChord = (chord: Chord) => {
+    if (picked && chordAt(shown, picked)) {
+      inSection(picked.section, (each) => setChord(each, picked.index, chord))
+      return
+    }
+    const last = shown.sections.length - 1
+    const section = shown.sections[last]
+    if (!section) return
+    setAdded({ section: last, index: sectionChords(section).length })
+    inSection(last, (each) => insertChord(each, sectionChords(each).length, chord, meter))
+  }
+  const duplicateAt = useLatestCallback((index: number) => {
+    hand.edit((sheet) => duplicateSection(sheet, index))
+    say(t('chordPlayer.sectionDuplicated'))
+  })
+  const deleteSection = useLatestCallback((index: number) => {
+    const section = shown.sections[index]
+    if (!section) return
+    hand.edit((sheet) => removeSection(sheet, index))
+    undoable(t('chordPlayer.sectionDeleted', { name: sectionKindName(section.kind, locale) }))
+  })
+
+  return {
+    picked,
+    added,
+    opened,
+    pick: setPicked,
+    close: () => setOpened(null),
+    acts,
+    inSection,
+    changeSection,
+    duplicateSection: duplicateAt,
+    deleteSection,
+    addKeyChord,
+    hear,
+    undoable,
+  }
+}

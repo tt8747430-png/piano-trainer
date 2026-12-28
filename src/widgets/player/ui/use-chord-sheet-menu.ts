@@ -49,6 +49,8 @@ function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
   return numerals.length > 0 && known.length === numerals.length ? known : null
 }
 
+export type ChordSheetMenu = ReturnType<typeof useChordSheetMenu>
+
 export function useChordSheetMenu({
   hand,
   sheetId,

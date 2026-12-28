@@ -4,20 +4,20 @@ import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@piano/music/arrangement'
 import { cn } from '@piano/ui/lib'
 import { Toolbar, Button, PlayButton } from '@piano/ui'
+import type { ArrangerAt } from '../model/arranger-at'
 import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
 
 export type ArrangerSize = 'full' | 'compact' | 'minimized'
 
-type ArrangerPlace = 'panel' | 'dock' | 'phone' | 'header'
-
 const OVER_SCORE = 'rounded-card bg-card line-out'
 
-const SURFACE: Readonly<Record<ArrangerPlace, string>> = {
+const SURFACE: Readonly<Record<ArrangerAt, string>> = {
   panel: 'card',
   dock: OVER_SCORE,
   phone: OVER_SCORE,
+  float: OVER_SCORE,
   header: 'rounded-card bg-card',
 }
 
@@ -86,17 +86,16 @@ export function ArrangerStrip({
   device,
   size,
   place,
-  wide = false,
   onSize,
 }: {
   panel: ArrangerPanel
   device: string
   size: ArrangerSize
-  place: ArrangerPlace
-  wide?: boolean
+  place: ArrangerAt
   onSize(size: ArrangerSize): void
 }) {
   const { t } = useTranslation(['practice', 'common', 'music'])
+  const wide = place === 'dock' || place === 'float'
   const section = panel.section
   const main = section === null ? null : mainOf(section)
   const status = panel.status
