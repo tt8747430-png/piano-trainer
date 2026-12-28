@@ -1,5 +1,5 @@
 import { useRender } from '@base-ui/react/use-render'
-import { Check, Book } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
@@ -7,7 +7,9 @@ import { unbroken } from './lib/unbroken'
 import { OpensPageChevron } from './OpensPageChevron'
 import { Badge } from './Badge'
 import { PAINT } from './paint'
-import { ProgressRing } from './ProgressRing'
+import { NoteProgress } from './NoteProgress'
+
+const MOST_BEFORE_LEARNED = 0.9
 
 export function LessonRow({
   render,
@@ -39,30 +41,22 @@ export function LessonRow({
       : named
   const face = (
     <>
-      <ProgressRing share={done || current ? 0 : share} className={PAINT.grass.ink}>
+      {square ? (
         <span
           aria-hidden
           className={cn(
-            'relative z-1 grid size-11 shrink-0 place-items-center font-sans text-sm font-semibold [&_svg]:size-5',
-            square ? 'rounded-inner' : 'rounded-full',
-            done
-              ? cn(PAINT.grass.fill, PAINT.grass.ink)
-              : current
-                ? 'bg-card text-foreground ring-[2.5px] ring-primary'
-                : 'bg-card text-muted-foreground ring-1 ring-border',
+            'relative z-1 grid size-11 shrink-0 place-items-center rounded-control text-ink picture-edge [&_svg]:size-5',
+            done ? PAINT.grass.full : PAINT.lilac.full,
+            current && 'ring-[2.5px] ring-primary ring-offset-2 ring-offset-background',
           )}
         >
-          {done ? (
-            <Check strokeWidth={2.6} />
-          ) : current && !square ? (
-            <Book />
-          ) : square ? (
-            mark
-          ) : (
-            <span className="size-2 shrink-0 rounded-full bg-border" />
-          )}
+          {done ? <Check strokeWidth={2.6} /> : mark}
         </span>
-      </ProgressRing>
+      ) : (
+        <span className="relative z-1 flex shrink-0">
+          <NoteProgress share={done ? 1 : Math.min(share, MOST_BEFORE_LEARNED)} current={current} />
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-initial">
         <span className="text-base/snug font-semibold text-pretty hyphens-long-words wrap-break-word">
           <span className="sr-only">{spoken}</span>

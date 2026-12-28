@@ -2,11 +2,10 @@ import { Bookmark, Music, Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   Avatar,
-  KeysIcon,
   Notice,
   FieldError,
   ProgressBar,
-  ProgressRing,
+  NoteProgress,
   LevelMark,
   say,
   sayUndo,
@@ -113,11 +112,12 @@ export function Feedback() {
           />
         </Show>
       </Specimen>
-      <Specimen name="ProgressRing">
+      <Specimen name="NoteProgress">
         <Show>
-          <ProgressRing share={0.6}>
-            <KeysIcon aria-hidden className="size-5" />
-          </ProgressRing>
+          <NoteProgress share={0} />
+          <NoteProgress share={0} current />
+          <NoteProgress share={0.6} />
+          <NoteProgress share={1} />
         </Show>
       </Specimen>
       <Specimen name="LevelMark">

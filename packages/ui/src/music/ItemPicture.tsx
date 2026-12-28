@@ -44,6 +44,8 @@ export type ItemPictureSize = keyof typeof SIZE
 
 const FILL_TEXT = 'text-[max(1rem,20cqi)]'
 const MOSAIC = 4
+const FUNCTIONS_A_ROW = 4
+const MOST_FUNCTION_ROWS = 3
 const OPENING_SPACES = { wide: 17, tile: 9 } as const
 
 function fillOf(picture: ItemPictureOf): string | undefined {
@@ -65,14 +67,15 @@ function fillOf(picture: ItemPictureOf): string | undefined {
 }
 
 function FunctionBars({ chords, minor }: { chords: readonly Numeral[]; minor: boolean }) {
+  const rows = Math.min(MOST_FUNCTION_ROWS, Math.ceil(chords.length / FUNCTIONS_A_ROW))
   return (
-    <span className="flex h-3/5 w-4/5 gap-1">
-      {chords.map((numeral, i) => (
+    <span className="grid size-4/5 auto-rows-fr grid-cols-4 gap-0.5">
+      {chords.slice(0, rows * FUNCTIONS_A_ROW).map((numeral, i) => (
         <span
           key={i}
           className={cn(
-            'min-w-0 flex-1 rounded-inner picture-edge',
-            PAINT[ROLE_PAINT[chordRole(numeral, minor).role]].mark,
+            'min-w-0 rounded-[2px] picture-edge',
+            PAINT[ROLE_PAINT[chordRole(numeral, minor).role]].full,
           )}
         />
       ))}

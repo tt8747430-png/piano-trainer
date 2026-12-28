@@ -77,11 +77,7 @@ export const ACCOUNT_LINK =
 
 export function ProblemLine({ problem }: { problem: AuthProblem | null }) {
   const { t } = useTranslation('account')
-  return (
-    <FieldError className="empty:hidden">
-      {problem === null ? '' : t(`problem.${problem}`)}
-    </FieldError>
-  )
+  return <FieldError>{problem === null ? null : t(`problem.${problem}`)}</FieldError>
 }
 
 export function OfflineLine({ online }: { online: boolean }) {
