@@ -160,7 +160,7 @@ export function Blocks() {
         <Live start wide>
           {(open: boolean, set) => (
             <ScoreEditorContext value={EDITOR}>
-              <div className="flex h-140 justify-end">
+              <div className="flex h-140 justify-end-safe">
                 <NotationsZone open={open} onOpen={set} />
               </div>
             </ScoreEditorContext>
