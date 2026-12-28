@@ -841,7 +841,8 @@
     "z-index-layer": "Menus, dialogs, sheets.",
     "z-index-bar": "The bar at the top of a screen.",
     "z-index-dock": "The bar at the bottom of a screen.",
-    "z-index-under-dock": "What slides out from behind the bottom bar."
+    "z-index-under-dock": "What slides out from behind the bottom bar.",
+    "z-index-raised": "A part that stands over its neighbours, as a black key over the white ones."
   },
   "looks": {
     "segments": "Segments",

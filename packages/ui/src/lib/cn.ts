@@ -9,7 +9,7 @@ export const cn = createCn({
         },
       ],
       duration: [{ duration: ['press', 'quick', 'move'] }],
-      z: [{ z: ['under-dock', 'dock', 'bar', 'layer', 'toast'] }],
+      z: [{ z: ['raised', 'under-dock', 'dock', 'bar', 'layer', 'toast'] }],
       leading: [{ leading: ['natural'] }],
       shadow: ['line-t', 'line-b', 'line-s', 'line-e', 'line-in', 'line-out'],
       'chosen-look': ['chosen-look'],

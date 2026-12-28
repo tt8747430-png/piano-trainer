@@ -291,6 +291,7 @@
   --leading-5: 1.25rem;
   --leading-6: 1.5rem;
   --leading-7: 1.75rem;
+  --z-index-raised: 1;
   --z-index-under-dock: 19;
   --z-index-dock: 20;
   --z-index-bar: 30;
