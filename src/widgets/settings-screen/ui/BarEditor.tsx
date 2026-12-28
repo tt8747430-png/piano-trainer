@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -14,7 +15,7 @@ import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import { BAR_ICONS, BAR_PAINTS } from '../model/bar-icons'
 import { barWord } from '../model/bar-words'
-import { Button, Group, IconTile, placeIn, Row, useDragWords } from '@piano/ui'
+import { Button, Group, placeIn, Row, useDragWords } from '@piano/ui'
 
 function EditMark({
   kind,
@@ -66,10 +67,9 @@ function ActionFace({
 }) {
   return (
     <>
-      <IconTile
-        icon={BAR_ICONS[action]}
-        paint={BAR_PAINTS[action]}
-        size="medium"
+      <ItemPicture
+        picture={{ kind: 'icon', icon: BAR_ICONS[action], paint: BAR_PAINTS[action] }}
+        size="row"
         className={muted ? 'opacity-50' : undefined}
       />
       <span

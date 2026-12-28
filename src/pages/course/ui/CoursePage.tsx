@@ -12,7 +12,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { ScreenHeader, Button } from '@piano/ui'
 import {
   CourseAbout,
-  CourseBanner,
+  CoursePicture,
   CourseLessonLink,
   CourseLessons,
   LessonsFrame,
@@ -113,7 +113,13 @@ function CourseScreen({ course }: { course: Course }) {
       <LessonsFrame
         about={
           <CourseAbout
-            cover={<CourseBanner course={course} />}
+            cover={
+              <CoursePicture
+                course={course}
+                size="wide"
+                className="aspect-auto h-33 rounded-card py-4"
+              />
+            }
             title={title}
             summary={localText(course.summary, locale)}
             facts={[

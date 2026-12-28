@@ -10,21 +10,7 @@ const LINES: SheetViewChoice = {
   hidden: [],
 }
 
-const NO_LOOP = () => undefined
-
-const sheetMusic = (shown: ChordSheetMusic) => (
-  <PlayableScore
-    view={LINES}
-    title=""
-    loop={null}
-    fingers={false}
-    names={false}
-    positions={false}
-    muted={undefined}
-    onLoopChange={NO_LOOP}
-    {...shown}
-  />
-)
+const sheetMusic = (shown: ChordSheetMusic) => <PlayableScore view={LINES} title="" {...shown} />
 
 const songPrint = (printed: ChordSheetPrint) => <SongPrint view="grid" {...printed} />
 

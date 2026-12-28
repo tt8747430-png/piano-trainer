@@ -18,7 +18,6 @@ import { type EditSearch, useEditorState, useScoreEditorContext } from '@/featur
 
 const NO_HEADINGS: readonly string[] = []
 const PART_VIEW = { chordSymbols: true, lyrics: true, hidden: [] } as const
-const still = () => {}
 
 const EDITED_OPEN = { condense: false } as const
 
@@ -105,13 +104,7 @@ export function EditorLayouts({
             headings={NO_HEADINGS}
             current={0}
             cursor={false}
-            loop={null}
-            fingers={false}
-            names={false}
-            positions={false}
-            muted={undefined}
             onJump={editBar}
-            onLoopChange={still}
           />
         </div>
       )}

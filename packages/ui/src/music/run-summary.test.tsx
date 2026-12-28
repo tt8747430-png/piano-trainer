@@ -1,7 +1,11 @@
 import { expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { RunSummary, type RunBest } from './RunSummary'
+import type { ComponentProps } from 'react'
+import type { RunFrame } from './RunFrame'
+import { RunSummary } from './RunSummary'
+
+type RunBest = NonNullable<ComponentProps<typeof RunFrame>['record']>
 
 const report = (accuracy: number, record: RunBest) => (
   <RunSummary

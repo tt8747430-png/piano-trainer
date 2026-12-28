@@ -1,17 +1,11 @@
 import {
-  hasCredits,
-  LINES_HEAD,
-  PageCanvas,
-  PageTurn,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
   ScorePaper,
-  ScoreCredits,
-  ScoreTitle,
+  ScoreText,
   type VerdictMark,
 } from '@piano/ui/music'
 import { useRef, useMemo, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
@@ -42,7 +36,8 @@ import { labelRow, scoreHeight, SPACE_PX, type Picked } from '@piano/ui/score'
 import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { ELSEWHERE, SheetSystem } from './SheetSystem'
-import { SYSTEM_GAP, systemGap } from '../model/system-gap'
+import { ScoreHead } from './ScoreHead'
+import { systemGap } from '../model/system-gap'
 import { SheetPages } from './SheetPages'
 import type { SystemNames } from './use-system-names'
 
@@ -140,7 +135,6 @@ export function SheetSystems({
   selected: { readonly from: Tick; readonly to: Tick } | undefined
   playheadShown: boolean
 }) {
-  const { t } = useTranslation('music')
   const box = useRef<HTMLElement>(null)
   const { width, height } = useElementSize(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
@@ -177,16 +171,19 @@ export function SheetSystems({
   }).slice(0, shown)
 
   const playingBar = performance.beatGroups[current]?.bar
-  const onLine = (each: ScoreSystem) =>
-    playingBar !== undefined &&
-    playingBar >= each.first &&
-    playingBar < each.first + each.score.measures.length
-  const drawSystem = (each: ScoreSystem) => {
-    const here = onLine(each)
+  const holds = (each: ScoreSystem | undefined, bar: number | undefined) =>
+    each !== undefined &&
+    bar !== undefined &&
+    bar >= each.first &&
+    bar < each.first + each.score.measures.length
+  const drawSystem = (each: ScoreSystem, at: number) => {
+    const here = holds(each, playingBar)
+    const soon = here || holds(systems[at - 1], playingBar) || holds(each, loop?.first)
     return (
       <SheetSystem
         key={each.first}
         system={each}
+        draw={soon ? 'now' : 'near'}
         labels={labels}
         height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
@@ -220,88 +217,45 @@ export function SheetSystems({
     )
   }
 
+  const closing = credits?.endText ? <ScoreText look="closing" text={credits.endText} /> : null
+
   if (reflowed)
     return (
-      <section
-        ref={box}
-        aria-label={t('sheet.label')}
-        className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
-      >
-        <PageTurn view={box}>
-          <ScorePaper
-            form="phone"
-            label={t('sheet.page', { n: 1, of: 1 })}
-            foot={credits?.copyright}
-          >
-            <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
-              <div>
-                <ScoreTitle title={title} credits={credits} place="phone" />
-                <ScoreCredits credits={credits} place="phone" />
-              </div>
-              {systems.map(drawSystem)}
-              {credits?.endText ? <ScoreCredits place="end" text={credits.endText} /> : null}
-              {after}
-            </div>
-          </ScorePaper>
-        </PageTurn>
-      </section>
+      <ScorePaper form="phone" view={box} className="-mx-gutter" foot={credits?.copyright}>
+        <ScoreHead title={title} credits={credits} place="phone" />
+        {systems.map(drawSystem)}
+        {closing}
+        {after}
+      </ScorePaper>
     )
 
   if (!pages)
     return (
-      <section
-        ref={box}
-        aria-label={t('sheet.label')}
-        data-slot="score-lines"
-        className="-mr-4 -ml-3 flex h-full scroll-pb-(--float-room) flex-col overflow-x-hidden overflow-y-auto overscroll-contain pr-4 pl-3"
-        style={{
-          gap: SYSTEM_GAP,
-          minHeight: systems.length > 0 || shown !== undefined ? undefined : '100dvh',
-        }}
-      >
-        <PageTurn view={box}>
-          {title || hasCredits(credits) ? (
-            <div className={LINES_HEAD}>
-              <ScoreTitle title={title} credits={credits} place="lines" />
-              <ScoreCredits credits={credits} place="lines" />
-            </div>
-          ) : null}
-          {systems.map(drawSystem)}
-          {credits?.endText ? (
-            <div className={LINES_HEAD}>
-              <ScoreCredits place="end" text={credits.endText} />
-            </div>
-          ) : null}
-          {after}
-          <div
-            aria-hidden
-            className="h-(--float-room) shrink-0"
-            style={{ marginTop: -SYSTEM_GAP }}
-          />
-        </PageTurn>
-      </section>
+      <ScorePaper form="lines" view={box} loading={systems.length === 0 && shown === undefined}>
+        <ScoreHead title={title} credits={credits} place="lines" />
+        {systems.map(drawSystem)}
+        {closing}
+        {after}
+      </ScorePaper>
     )
 
   return (
-    <PageCanvas column={PAGE.width}>
-      <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
-        <SheetPages
-          systems={systems}
-          height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
-          title={title}
-          credits={credits}
-          pages={layout?.pages}
-          between={systemGap(layout)}
-          dividers={{
-            sides: fullLayout(layout).systemDividers,
-            space: scale * SPACE_PX,
-            braced: staves.length > 1,
-          }}
-          styles={[layout?.styles]}
-          system={drawSystem}
-        />
-        {after}
-      </section>
-    </PageCanvas>
+    <SheetPages
+      form="pages"
+      systems={systems}
+      height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
+      title={title}
+      credits={credits}
+      pages={layout?.pages}
+      between={systemGap(layout)}
+      dividers={{
+        sides: fullLayout(layout).systemDividers,
+        space: scale * SPACE_PX,
+        braced: staves.length > 1,
+      }}
+      styles={[layout?.styles]}
+      system={(each) => drawSystem(each, systems.indexOf(each))}
+      after={after}
+    />
   )
 }

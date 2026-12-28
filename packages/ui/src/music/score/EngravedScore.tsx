@@ -8,6 +8,9 @@ import { useSameWhileEqual } from '../../use-same-while-equal'
 import { CrispLines } from './CrispLines'
 import { drawnStaves } from './drawn-staves'
 import type { ScoreLayout } from './layout'
+import { Playhead, type ScorePlayhead } from './Playhead'
+import { ScoreMarks } from './ScoreMarks'
+import type { ScoreMark } from './selection'
 import { scoreHeight } from './size'
 import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
 import { drawScore } from './verovio/draw'
@@ -27,7 +30,7 @@ type Engraving =
   | { readonly status: 'ready'; readonly layout: ScoreLayout }
   | { readonly status: 'error' }
 
-export function ScoreView({
+export function EngravedScore({
   score,
   scale,
   fingers,
@@ -45,8 +48,12 @@ export function ScoreView({
   labelRow,
   labelSize = 1,
   bars,
+  marks,
+  playhead,
   children,
 }: {
+  marks?: ((layout: ScoreLayout) => readonly ScoreMark[]) | undefined
+  playhead?: ScorePlayhead | undefined
   gap?: number | undefined
   labelRow?: number | undefined
   labelSize?: number | undefined
@@ -264,7 +271,13 @@ export function ScoreView({
           {t('sheet.error')}
         </p>
       ) : null}
-      {engraving.status === 'ready' && children ? children(engraving.layout) : null}
+      {engraving.status === 'ready' ? (
+        <>
+          {marks ? <ScoreMarks marks={marks(engraving.layout)} /> : null}
+          {playhead ? <Playhead layout={engraving.layout} {...playhead} /> : null}
+          {children?.(engraving.layout)}
+        </>
+      ) : null}
     </div>
   )
 }

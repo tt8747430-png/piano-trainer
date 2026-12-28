@@ -153,13 +153,7 @@ export function PlayerSettings() {
                       performance={PLAYED}
                       headings={[]}
                       current={0}
-                      loop={null}
-                      fingers={false}
-                      names={false}
-                      positions={false}
-                      muted={undefined}
                       onJump={nothing}
-                      onLoopChange={nothing}
                       {...(layout ? { layout } : {})}
                       laidOut={laidOut}
                     />

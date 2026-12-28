@@ -55,8 +55,3 @@ export function turnedTo(
     bottom: mark.bottom,
   }
 }
-
-export function followScroll(x: number, view: { left: number; width: number }): number | null {
-  if (x >= view.left + view.width / 4 && x <= view.left + (view.width * 3) / 4) return null
-  return Math.max(0, x - view.width / 4)
-}

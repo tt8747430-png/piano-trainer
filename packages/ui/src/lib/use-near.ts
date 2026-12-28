@@ -1,20 +1,30 @@
 import { useEffect, useState, type RefObject } from 'react'
+import { SLOT_HOOK } from './dom-hooks'
 
 const NEAR = '200px'
 
-export function useNear(place: RefObject<HTMLElement | null>, known = false): boolean {
-  const [near, setNear] = useState(known)
+export function useNear(
+  place: RefObject<HTMLElement | null>,
+  known = false,
+  ahead = NEAR,
+): boolean {
+  const [seen, setSeen] = useState(known)
+  if (known && !seen) setSeen(true)
   useEffect(() => {
     const element = place.current
-    if (near || !element) return
+    if (seen || !element) return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) setNear(true)
+        if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
       },
-      { rootMargin: NEAR },
+      {
+        root: element.closest(SLOT_HOOK.is('page-canvas')),
+        rootMargin: ahead,
+        scrollMargin: ahead,
+      },
     )
     observer.observe(element)
     return () => observer.disconnect()
-  }, [near, place])
-  return near
+  }, [seen, place, ahead])
+  return seen
 }

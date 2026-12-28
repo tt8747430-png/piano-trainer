@@ -16,7 +16,7 @@ export function PieceCover({
   className,
 }: {
   entry: Entry
-  size: Exclude<ItemPictureSize, 'fill'>
+  size: ItemPictureSize
   className?: string
 }) {
   const locale = useLocale()

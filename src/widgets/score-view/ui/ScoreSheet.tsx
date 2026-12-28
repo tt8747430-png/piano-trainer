@@ -8,19 +8,17 @@ import {
 } from '@piano/ui/lib'
 import { useSameWhileEqual } from '@piano/ui'
 import {
-  PageCanvas,
   endTextHeight,
   pageHeadRoom,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
   ScorePaper,
-  type TitlePlace,
-  ScoreCredits,
+  ScoreText,
+  type PrintedPage,
 } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import type { SheetPlayhead } from '../model/use-heard-playhead'
-import { useMemo, useRef, useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Fragment, useMemo, useRef, useState } from 'react'
 import {
   fullLayout,
   staffScale,
@@ -49,7 +47,8 @@ import { createSystemSheets, untimed, type SystemSheet } from '../model/system-s
 import { systemMusic, oneSystem } from '../model/system-music'
 import type { EditPrinted } from '../model/printed'
 import { lineOfBar } from '../model/next-line'
-import { SYSTEM_GAP, systemGap } from '../model/system-gap'
+import { EditorHead } from './EditorHead'
+import { systemGap } from '../model/system-gap'
 import type { SheetMarks } from './MarkTargets'
 import { EditSheetSystem } from './EditSheetSystem'
 import { useHeadings } from './use-headings'
@@ -108,9 +107,8 @@ export function ScoreSheet({
   hidden = NO_STAVES,
   cues,
   view = 'page',
-  title: heading,
+  title,
   covered,
-  onDesk = true,
   field = null,
   marks,
   ...gestures
@@ -118,7 +116,6 @@ export function ScoreSheet({
   marks?: SheetMarks | undefined
   field?: SheetField | null
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
-  onDesk?: boolean
   draft: Draft
   caret: Tick | null
   playhead?: SheetPlayhead | null
@@ -136,9 +133,8 @@ export function ScoreSheet({
   hidden?: readonly StaffId[]
   cues?: readonly NamedCue[] | undefined
   view?: PhoneSheetView
-  title: (place: TitlePlace) => ReactNode
+  title: string
 }) {
-  const { t } = useTranslation(['editor', 'music'])
   const [sheetsOf] = useState(createSystemSheets)
   const across = view === 'panorama'
   const pages = view === 'page'
@@ -213,11 +209,12 @@ export function ScoreSheet({
     return at === null ? null : lineOfBar(barAt(draft, at).index)
   }
 
+  const holds = (sheet: SystemSheet | undefined) =>
+    playhead !== null && sheet?.system.bars.some((placed) => placed.index === playBar) === true
   const drawSystem = (sheet: SystemSheet, scale?: number, print = false) => {
     const holdsCaret =
       caret !== null && sheet.system.bars.some((placed) => placed.index === caretBar)
-    const playsHere =
-      playhead !== null && sheet.system.bars.some((placed) => placed.index === playBar)
+    const playsHere = holds(sheet)
     return (
       <EditSheetSystem
         {...gestures}
@@ -227,6 +224,7 @@ export function ScoreSheet({
         caret={holdsCaret ? caret - sheet.system.start : null}
         field={holdsCaret ? field : null}
         playhead={playsHere ? playhead : null}
+        draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
         nextLine={playsHere ? () => lineAfter(sheet.system) : undefined}
         chordNote={chordNote}
         grace={grace}
@@ -249,26 +247,16 @@ export function ScoreSheet({
     )
   }
 
+  const closing = endText ? <ScoreText look="closing" text={endText} /> : null
+
   if (reflowed)
     return (
       <LayerNames value={layerName}>
-        <section
-          ref={desk}
-          aria-label={t('sheet.label')}
-          className="h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
-        >
-          <ScorePaper
-            form="phone"
-            label={t('music:sheet.page', { n: 1, of: 1 })}
-            foot={draft.header?.copyright}
-          >
-            <div className="flex flex-col" style={{ gap: SYSTEM_GAP }}>
-              {heading('phone')}
-              {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet, sized)) : null}
-              {endText ? <ScoreCredits place="end" text={endText} /> : null}
-            </div>
-          </ScorePaper>
-        </section>
+        <ScorePaper form="phone" view={desk} foot={draft.header?.copyright}>
+          <EditorHead place="phone" />
+          {deskWidth > 0 ? sheets.map((sheet) => drawSystem(sheet, sized)) : null}
+          {closing}
+        </ScorePaper>
       </LayerNames>
     )
 
@@ -298,95 +286,64 @@ export function ScoreSheet({
     const laid = laidPages(dealt, draft.layouts.score?.pages)
     const opening = laid.findIndex((page) => page.items.length > 0)
     const facts = headerFacts(draft.title ?? '', sheetHeader(draft, header))
+    const printed = laid.map((page, at): PrintedPage => {
+      const titled = titledPage(page, at === opening)
+      const shown = page.items.filter((item) => item.kind !== 'title' || titled)
+      return {
+        number: page.number,
+        filled:
+          at < laid.length - 1 &&
+          justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room),
+        frames: pageFrames(page, titled, facts, [draft.styles, draft.layouts.score?.styles]),
+        blocks: blocksOf(shown).map((block) => ({
+          key: block.map(itemKey).join(' '),
+          system: block.some((item) => item.kind === 'system'),
+          content: (
+            <div className="flex flex-col" style={{ gap: between * scale }}>
+              {block.map((item) =>
+                item.kind === 'title' ? (
+                  <div
+                    key="title"
+                    className="pointer-events-none relative z-10 [&_span]:pointer-events-auto"
+                  >
+                    <EditorHead place="page" />
+                  </div>
+                ) : item.kind === 'end' ? (
+                  <Fragment key="end">{closing}</Fragment>
+                ) : (
+                  drawSystem(item.sheet, scale, true)
+                ),
+              )}
+            </div>
+          ),
+        })),
+      }
+    })
     return (
       <LayerNames value={layerName}>
-        <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>
-          <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
-            {laid.map((page, at) => {
-              const titled = titledPage(page, at === opening)
-              const shown = page.items.filter((item) => item.kind !== 'title' || titled)
-              return (
-                <ScorePaper
-                  key={page.number}
-                  number={page.number}
-                  label={t('music:sheet.page', { n: page.number, of: laid.length })}
-                  filled={
-                    at < laid.length - 1 &&
-                    justifiedPage(shown.reduce((sum, item) => sum + heightOf(item), 0) / room)
-                  }
-                  frames={pageFrames(page, titled, facts, [
-                    draft.styles,
-                    draft.layouts.score?.styles,
-                  ])}
-                  gap={between * scale}
-                  dividers={{
-                    sides: fullLayout(draft.layouts.score).systemDividers,
-                    space: scale * SPACE_PX,
-                    braced: drawn.length > 1,
-                  }}
-                  blocks={blocksOf(shown).map((block) => ({
-                    key: block.map(itemKey).join(' '),
-                    system: block.some((item) => item.kind === 'system'),
-                    content: (
-                      <div className="flex flex-col" style={{ gap: between * scale }}>
-                        {block.map((item) =>
-                          item.kind === 'title' ? (
-                            <div
-                              key="title"
-                              className="pointer-events-none relative z-10 [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_span]:pointer-events-auto [&_textarea]:pointer-events-auto"
-                            >
-                              {heading('page')}
-                            </div>
-                          ) : item.kind === 'end' ? (
-                            <ScoreCredits place="end" key="end" text={item.text} />
-                          ) : (
-                            drawSystem(item.sheet, scale, true)
-                          ),
-                        )}
-                      </div>
-                    ),
-                  }))}
-                />
-              )
-            })}
-          </section>
-        </PageCanvas>
+        <ScorePaper
+          form="pages"
+          pages={printed}
+          gap={between * scale}
+          dividers={{
+            sides: fullLayout(draft.layouts.score).systemDividers,
+            space: scale * SPACE_PX,
+            braced: drawn.length > 1,
+          }}
+          covered={covered}
+          leastZoom={leastZoom}
+        />
       </LayerNames>
     )
   }
 
-  if (!onDesk)
-    return (
-      <LayerNames value={layerName}>
-        <section aria-label={t('sheet.label')} className="flex w-max flex-col">
-          {sheets.map((sheet) => drawSystem(sheet, sized, true))}
-        </section>
-      </LayerNames>
-    )
-
   return (
     <LayerNames value={layerName}>
-      <PageCanvas covered={covered} leastZoom={leastZoom}>
-        <section aria-label={t('sheet.label')}>
-          <ScorePaper
-            number={1}
-            label={t('music:sheet.page', { n: 1, of: 1 })}
-            filled={false}
-            form="panorama"
-            gap={between * sized}
-            blocks={[
-              {
-                key: 'across',
-                content: (
-                  <div className="flex flex-col" style={{ gap: between * sized }}>
-                    {sheets.map((sheet) => drawSystem(sheet, sized, true))}
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </section>
-      </PageCanvas>
+      <ScorePaper form="panorama" title={title} covered={covered} leastZoom={leastZoom}>
+        <div className="flex flex-col" style={{ gap: between * sized }}>
+          {sheets.map((sheet) => drawSystem(sheet, sized, true))}
+        </div>
+      </ScorePaper>
     </LayerNames>
   )
 }

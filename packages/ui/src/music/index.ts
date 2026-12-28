@@ -2,7 +2,7 @@ export { CountInBeat } from './CountInBeat'
 export { INVERSION_NAMES } from './inversion-names'
 export { usePositionName } from './use-position-name'
 export { KeyDiagram, type DrawnChord } from './KeyDiagram'
-export { LazyScoreView } from './LazyScoreView'
+export { ScoreView } from './ScoreView'
 export { StickyClefMargin } from './StickyClefMargin'
 export { PAGE_TILES, type Tile } from './page-tiles'
 export { ScaleIcon } from './icons/ScaleIcon'
@@ -36,17 +36,36 @@ export { ScoreCornerTools } from './ScoreCornerTools'
 export { SheetToolsContext } from './sheet-tools'
 export { CanvasHand, CanvasScale, CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 export { MixerSlider } from './MixerSlider'
-export { PageCanvas } from './PageCanvas'
 export type { Dividers } from './SystemDividers'
-export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, ScorePaper } from './ScorePaper'
-export { LINES_HEAD, HiddenTitle, ScoreTitle, type CreditEdit, type TitlePlace } from './ScoreTitle'
-export { ScoreCredits } from './ScoreCredits'
+export {
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  ScorePaper,
+  SYSTEM_GAP,
+  type PrintedPage,
+} from './ScorePaper'
+export { HiddenTitle } from './HiddenTitle'
+export { ScoreText, type ScoreTextSize } from './ScoreText'
 export { PageStyles, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { usePitchName } from './use-pitch-name'
-export { printedPart, useCreditLinePartsOf, useCreditSidesOf } from './use-credit-line'
-export { endTextHeight, hasCredits, pageHeadRoom, type ScoreCreditLines } from './score-credits'
-export { PageTurn } from './PageTurn'
+export {
+  printedPart,
+  useCreditLinePartsOf,
+  useCreditPartsOf,
+  useCreditSidesOf,
+  type CreditField,
+  type CreditPart,
+} from './use-credit-line'
+export {
+  CREDITS_GAP,
+  endTextHeight,
+  hasCredits,
+  PAGE_HEAD_GAP,
+  pageHeadRoom,
+  PHONE_HEAD_GAP,
+  type ScoreCreditLines,
+} from './score-credits'
 export { PageFollowContext } from './page-turn'
 export { FollowPlayheadContext, useCanvasReveal, useCanvasShift } from './canvas-reveal'
 export { COARSE_REACH } from '../lib/coarse-reach'
@@ -74,15 +93,13 @@ export { PickerLayoutContext } from './pickers/picker-layout'
 export { type AnswerVerdict, STAFF_HEIGHT, StaffLines, AnswerNotehead } from './AnswerNotehead'
 export { ProgressionField } from './ProgressionField'
 export { RunSummary } from './RunSummary'
-export { OpeningNotes } from './OpeningNotes'
 export { prepareOpening, warmOpenings } from './opening-pictures'
 export { ItemPicture, type ItemPictureOf, type ItemPictureSize } from './ItemPicture'
 export { COVER_PICTURE_ICONS } from './cover-pictures'
-export { CoverFields } from './CoverFields'
-export { PatternRoll, type RollNote } from './PatternRoll'
+export { useCoverColours } from './use-cover-colours'
 export { RunStaff } from './RunStaff'
 export { SongChordList } from './SongChordList'
-export { RunResults, type RunShown } from './RunResults'
+export type { RunShown } from './SongRun'
 export { signedMs } from './timing-lean'
-export { TakeRoll } from './TakeRoll'
-export { InlineText } from './InlineText'
+export { NoteRoll } from './NoteRoll'
+export { takeRoll, type Roll } from './note-roll'

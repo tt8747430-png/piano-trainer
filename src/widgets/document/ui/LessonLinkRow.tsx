@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { typedSearch } from '@piano/music'
 import { Link } from '@tanstack/react-router'
 import { readProgression, type LessonLink } from '@/entities/lesson'
@@ -5,11 +6,11 @@ import { pieceById } from '@/entities/piece'
 import { isDrill } from '@/features/trainer'
 import { keyParam, keyScale, note, noteParam, numeralsParam, parseChordSymbol } from '@piano/music'
 import { qualityParams } from '@/shared/lib'
-import { Row, IconTile } from '@piano/ui'
+import { Row } from '@piano/ui'
 import { linkTile } from '../model/link-tile'
 
 function LinkTile({ target }: { target: LessonLink }) {
-  return <IconTile size="large" {...linkTile(target)} />
+  return <ItemPicture picture={{ kind: 'icon', ...linkTile(target) }} size="row" />
 }
 
 export function LessonLinkRow({ title, target }: { title: string; target: LessonLink }) {

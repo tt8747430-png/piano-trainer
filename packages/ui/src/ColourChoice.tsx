@@ -1,13 +1,8 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check, type LucideIcon } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from './lib/cn'
-
-const SIZES = {
-  default: 'size-11 rounded-control',
-  large: 'size-13 rounded-card',
-} as const
 
 interface ColourOption<Value extends string> {
   readonly value: Value
@@ -19,16 +14,12 @@ export function ColourChoice<Value extends string>({
   label,
   value,
   colours,
-  size = 'default',
-  icon: Icon,
   onChange,
   children,
 }: {
   label: string
   value: Value | null
   colours: readonly ColourOption<Value>[]
-  size?: keyof typeof SIZES
-  icon?: LucideIcon
   onChange: (value: Value) => void
   children?: ReactNode
 }) {
@@ -49,16 +40,11 @@ export function ColourChoice<Value extends string>({
             aria-label={colour.label}
             title={colour.label}
             className={cn(
-              'group/colour grid cursor-pointer place-items-center border border-border text-foreground transition-[border-color] duration-quick ease-out hover:border-input data-checked:border-3 data-checked:border-foreground [&_svg]:size-5',
-              SIZES[size],
+              'group/colour grid size-11 rounded-control cursor-pointer place-items-center border border-border text-foreground transition-[border-color] duration-quick ease-out hover:border-input data-checked:border-3 data-checked:border-foreground [&_svg]:size-5',
               colour.swatch,
             )}
           >
-            {Icon ? (
-              <Icon aria-hidden />
-            ) : (
-              <Check aria-hidden className="invisible group-data-checked/colour:visible" />
-            )}
+            <Check aria-hidden className="invisible group-data-checked/colour:visible" />
           </Radio.Root>
         ))}
       </RadioGroup>

@@ -35,9 +35,8 @@ export { MusicFontShown, NotationStyleShown } from './notation-style'
 export { useChordLift } from './chord-lift'
 export { LabelRow, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord } from './row-chords'
-export { Playhead } from './Playhead'
+export type { ScorePlayhead } from './Playhead'
 export { marginOf, turnedTo } from './playhead-place'
-export { ScoreView } from './ScoreView'
 export type { PageSetup } from './verovio/toolkit'
 export { pageGraphics } from './verovio/draw'
 export { scoreHeight, SPACE_PX, VERSE } from './size'
@@ -51,8 +50,9 @@ export {
   spaceOf,
   type BandBox,
   type Picked,
+  type MarkBox,
+  type ScoreMark,
   type Span,
 } from './selection'
-export { ScoreMark } from './ScoreMark'
 export { useStaffLabels } from './use-staff-labels'
 export { useSheetChoice, type SheetPoint } from './use-sheet-choice'

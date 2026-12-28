@@ -21,8 +21,8 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { PAGE_TILES } from '@piano/ui/music'
-import { Group, IconTile, Row, say, sayUndo, Dialog } from '@piano/ui'
+import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
+import { Group, Row, say, sayUndo, Dialog } from '@piano/ui'
 import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 
@@ -180,7 +180,7 @@ function LessonSettings({
         <Row
           as="static"
           size="head"
-          lead={<IconTile {...PAGE_TILES.lesson} size="head" />}
+          lead={<ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.lesson }} size="card" />}
           title={title}
           detail={placeLine}
         />

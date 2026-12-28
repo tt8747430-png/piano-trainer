@@ -86,9 +86,9 @@ function SortableRow({
         <Button label={t('edit.doc.drag', { title: row.title })} {...grip} />
       </span>
       {row.icon ? (
-        <IconTile size="medium" icon={row.icon} paint={row.paint ?? 'plain'} />
+        <IconTile size="row" icon={row.icon} paint={row.paint ?? 'plain'} />
       ) : (
-        <IconTile size="medium" numeral={number} paint={row.paint ?? 'plain'} />
+        <IconTile size="row" numeral={number} paint={row.paint ?? 'plain'} />
       )}
       <RowName title={row.title} detail={row.detail} link={row.link} />
       {onRemove ? (

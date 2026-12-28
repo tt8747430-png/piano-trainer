@@ -10,7 +10,7 @@ import { sungPlace } from '../model/sung-place'
 import { BeatStrip } from './BeatStrip'
 import { ChordDiagramStrip } from './ChordDiagramStrip'
 import { SungLines } from './SungLines'
-import { ViewTitle } from './ViewTitle'
+import { ScoreHead } from './ScoreHead'
 import { AREA_HOOK } from '@piano/ui'
 
 export function ChordDiagrams({
@@ -48,7 +48,7 @@ export function ChordDiagrams({
       aria-label={t('views.diagrams')}
       className="diagrams-view -mx-gutter h-full overflow-x-hidden overflow-y-auto px-gutter pb-(--float-room) landscape-phone:mx-0 landscape-phone:px-0"
     >
-      <ViewTitle title={title} credits={onSide ? undefined : credits} />
+      <ScoreHead place="lines" title={title} credits={onSide ? undefined : credits} />
       <ChordDiagramStrip performance={performance} at={span.played.from} onGo={onGo} />
       {strip ? (
         <div {...AREA_HOOK.on('strip')} className="-mx-gutter landscape-phone:[--gutter:0px]">

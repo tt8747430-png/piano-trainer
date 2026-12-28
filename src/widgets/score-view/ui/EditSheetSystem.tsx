@@ -1,12 +1,14 @@
-import { LazyScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
+import { ScoreView, StickyClefMargin, useCanvasReveal } from '@piano/ui/music'
 import type { SheetGestures } from '../model/gestures'
 import { FIRST_BAR_HOOK } from '../model/dom-hooks'
 import type { SheetPlayhead } from '../model/use-heard-playhead'
-import { memo, useEffect, useRef } from 'react'
+import { memo, use, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/entities/piece'
 import { markIdsAt, pedalId, beatGrid, type StaffId, type StaffLabels } from '@piano/music/notation'
 import type { Midi, Tick } from '@piano/music'
 import { SLOT_HOOK, useElementSize } from '@piano/ui/lib'
+import { CaretShown } from '../model/caret-shown'
+import { editorMarks } from '../model/editor-marks'
 import type { SystemSheet } from '../model/system-sheets'
 import { labelRow, labelScale } from '@piano/ui/score'
 import type { SheetField } from '@/features/edit-score'
@@ -28,6 +30,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   caret,
   playhead,
   nextLine,
+  draw,
   chordNote,
   grace,
   selection,
@@ -60,6 +63,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
   caret: Tick | null
   playhead: SheetPlayhead | null
   nextLine: (() => HTMLElement | null) | undefined
+  draw: 'near' | 'now'
   chordNote: Midi | null
   grace: boolean
   selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
@@ -108,6 +112,12 @@ export const EditSheetSystem = memo(function EditSheetLine({
         : caret === null
           ? undefined
           : { staff, from: caret, to: caret + 1, midi: chordNote ?? undefined, grace })
+  const onChord =
+    layer === 'chords' &&
+    chordSymbols &&
+    sheet.music.chords.some((chord) => chord.startTick === caret)
+  const caretDrawn =
+    use(CaretShown) && !selection && !onChord && field?.kind !== 'chord' && !marks?.chosen.length
   const held = useRef<boolean | null>(null)
   const reveal = useCanvasReveal()
   useEffect(() => {
@@ -131,7 +141,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
       style={{ paddingTop: row + RING_ROOM }}
     >
       {across ? <StickyClefMargin system={ref} /> : null}
-      <LazyScoreView
+      <ScoreView
         scale={scale}
         fingers={fingers}
         names={names}
@@ -148,6 +158,30 @@ export const EditSheetSystem = memo(function EditSheetLine({
         bars={
           barsInAll > 0 ? { at: (sheet.system.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
         }
+        draw={draw}
+        marks={(layout) =>
+          editorMarks(layout, {
+            start: sheet.system.start,
+            layer,
+            row,
+            beats: beatGrid(sheet.score.measures),
+            selection,
+            caret: caretDrawn ? caret : null,
+          })
+        }
+        playhead={
+          playhead
+            ? {
+                tick: playhead.tick - sheet.system.start,
+                clock: () => {
+                  const at = playhead.clock()
+                  return at === null ? null : at - sheet.system.start
+                },
+                playing: playhead.after !== null,
+                nextLine,
+              }
+            : undefined
+        }
       >
         {(layout) => (
           <NotesFirst layout={layout}>
@@ -159,10 +193,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
               layer={layer}
               caret={caret}
               chordNote={chordNote}
-              playhead={playhead}
-              nextLine={nextLine}
               selection={selection}
-              beats={beatGrid(sheet.score.measures)}
               chordSymbols={chordSymbols}
               row={row}
               labels={labelScale(scale, print)}
@@ -174,7 +205,7 @@ export const EditSheetSystem = memo(function EditSheetLine({
             />
           </NotesFirst>
         )}
-      </LazyScoreView>
+      </ScoreView>
     </div>
   )
 })

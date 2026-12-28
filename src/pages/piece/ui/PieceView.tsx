@@ -19,7 +19,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@piano/music'
 import { FavouriteButton, Button } from '@piano/ui'
-import { SongPreview } from '@/widgets/score-view'
+import { SongOpening } from '@/widgets/score-view'
 import { useSongLessons } from '../model/use-song-lessons'
 import { PieceAbout, ScaleLink } from './PieceAbout'
 import { PieceByline } from './PieceByline'
@@ -73,8 +73,7 @@ export function PieceView({ piece }: { piece: Piece }) {
           aria-label={t('piece:song')}
           className="flex min-w-0 flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8"
         >
-          <SongPreview
-            shows="opening"
+          <SongOpening
             song={{
               title: entryTitles(piece, locale).primary,
               music: isDegreePiece(piece) ? asChartPiece(piece) : piece,

@@ -1,5 +1,5 @@
 import { OWN_TIP_HOOK, PlayButton } from '@piano/ui'
-import { LazyScoreView, type ShownKeys } from '@piano/ui/music'
+import { ScoreView, type ShownKeys } from '@piano/ui/music'
 import type { ScoreLayout } from '@piano/ui/score'
 import {
   useEffectEvent,
@@ -379,7 +379,7 @@ export function WrittenMusic({
       >
         {lines.map((line) => (
           <div key={line.from} style={{ paddingTop: rooms[line.from] ?? (named ? band : 0) }}>
-            <LazyScoreView
+            <ScoreView
               score={line.score}
               timeBefore={line.timeBefore}
               next={line.next}
@@ -390,7 +390,7 @@ export function WrittenMusic({
               fingers={shows === 'fingers'}
             >
               {(layout) => drawOver(line, layout)}
-            </LazyScoreView>
+            </ScoreView>
           </div>
         ))}
       </div>

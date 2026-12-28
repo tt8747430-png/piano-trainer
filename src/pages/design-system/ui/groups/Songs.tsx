@@ -1,13 +1,11 @@
 import { Button } from '@piano/ui'
 import { chordSummary } from '@/features/playback'
-import { CHART, PERFORMANCE, SONG } from '../../model/example-song'
+import { CHART, PERFORMANCE } from '../../model/example-song'
 import { useTranslation } from 'react-i18next'
-import { PieceCover } from '@/entities/library'
-import { ChordDetailsSheet, SongChartView, SongPreview, SongPrint } from '@/widgets/score-view'
+import { ChordDetailsSheet, SongChartView, SongPreview } from '@/widgets/score-view'
 import { written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 
-const ENTRY = written(SONG, 'song')
 const MUSIC = written(CHART, 'music')
 const PLAYED = written(PERFORMANCE, 'performance')
 const AT: { beatGroup: number; loop: { first: number; last: number } | null } = {
@@ -24,19 +22,9 @@ export function Songs() {
   const { t } = useTranslation('design')
   return (
     <>
-      <Specimen name="PieceCover">
-        <Show title={t('shows.sizes')}>
-          <PieceCover entry={ENTRY} size="row" />
-          <PieceCover entry={ENTRY} size="card" />
-          <PieceCover entry={ENTRY} size="wide" className="w-64" />
-        </Show>
-      </Specimen>
       <Specimen name="SongPreview">
         <Show wide>
           <SongPreview song={{ title: t('words.ode'), music: MUSIC }} />
-        </Show>
-        <Show title={t('shows.songOpening')} wide>
-          <SongPreview shows="opening" song={{ title: t('words.ode'), music: MUSIC }} />
         </Show>
       </Specimen>
       <Specimen name="SongChartView">
@@ -65,27 +53,6 @@ export function Songs() {
             )}
           </Live>
         ))}
-      </Specimen>
-      <Specimen name="SongPrint">
-        <Live start={false}>
-          {(printing: boolean, set) => (
-            <>
-              <Button tone="outline" onClick={() => set(true)}>
-                {t('words.print')}
-              </Button>
-              {printing ? (
-                <SongPrint
-                  view="grid"
-                  title={t('words.ode')}
-                  performance={PLAYED}
-                  headings={[]}
-                  tempo={CHART.tempo}
-                  onDone={() => set(false)}
-                />
-              ) : null}
-            </>
-          )}
-        </Live>
       </Specimen>
       <Specimen name="ChordDetailsSheet">
         <Live start={LEARNING}>

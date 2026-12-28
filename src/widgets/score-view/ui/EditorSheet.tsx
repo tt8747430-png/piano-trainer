@@ -1,4 +1,3 @@
-import { HiddenTitle, type TitlePlace } from '@piano/ui/music'
 import { HiddenMarksShown, NoteRangesShown } from '@piano/ui/score'
 import { selectPractice, selectScoreView, useSettings } from '@/entities/settings'
 import {
@@ -71,9 +70,7 @@ import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
 import { ScoreMenu } from './ScoreMenu'
 import { ScoreLayoutShown } from './ScoreLayoutShown'
-import { TitleField } from './TitleField'
 
-const titleAt = (place: TitlePlace) => <TitleField place={place} />
 const editPrinted: EditPrinted = (printed, trigger) => (
   <PrintedEdit printed={printed} trigger={trigger} />
 )
@@ -515,9 +512,6 @@ export function EditorSheet({
           <AddOnDragShown value={addOnDrag && writes}>
             <CaretShown value={caretShown}>
               <SheetCommentsShown value={sheetComments}>
-                {view.layout === 'panorama' && meta.title ? (
-                  <HiddenTitle title={meta.title} />
-                ) : null}
                 <ScoreMenu>
                   <ScoreSheet
                     touchRoom={addOnDrag}
@@ -542,7 +536,7 @@ export function EditorSheet({
                     view={view.layout}
                     hidden={view.hidden}
                     cues={view.cues}
-                    title={titleAt}
+                    title={meta.title}
                     covered={covered}
                     onWrite={writes ? onWrite : undefined}
                     onDrag={onDrag}

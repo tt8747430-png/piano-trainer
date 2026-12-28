@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react'
 import { cn } from '../../lib/cn'
 import { SLOT_HOOK } from '../../lib/dom-hooks'
 import { keepInSight, scrollerOf } from '../../lib/keep-in-sight'
@@ -7,8 +7,7 @@ import type { Tick } from '@piano/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
 import { usePageTurn } from '../page-turn'
-import { followScroll, marginOf, playheadSpan, playheadX, turnedTo } from './playhead-place'
-import { MARK_CLASS } from './selection'
+import { marginOf, playheadSpan, playheadX, turnedTo } from './playhead-place'
 import { soundingHeads } from './sounding'
 
 const firstSystem = (line: Element): boolean =>
@@ -16,25 +15,24 @@ const firstSystem = (line: Element): boolean =>
 
 const AHEAD = 1 / 4
 
+export interface ScorePlayhead {
+  readonly tick: Tick
+  readonly clock?: (() => Tick | null) | null | undefined
+  readonly hidden?: boolean
+  readonly lights?: boolean
+  readonly playing?: boolean
+  readonly nextLine?: (() => HTMLElement | null) | undefined
+}
+
 export function Playhead({
   layout,
   tick,
   clock,
-  scroller,
   hidden = false,
   lights = false,
   playing = false,
   nextLine,
-}: {
-  layout: ScoreLayout
-  tick: Tick
-  clock?: (() => Tick | null) | null | undefined
-  scroller?: RefObject<HTMLElement | null> | undefined
-  hidden?: boolean
-  lights?: boolean
-  playing?: boolean
-  nextLine?: (() => HTMLElement | null) | undefined
-}) {
+}: ScorePlayhead & { layout: ScoreLayout }) {
   const line = useRef<HTMLDivElement>(null)
   const first = layout.measures[0]
   const last = layout.measures.at(-1)
@@ -120,16 +118,6 @@ export function Playhead({
   }, [playing, turner])
   const x = playheadX(layout, tick)
   useEffect(() => {
-    const view = scroller?.current
-    const box = line.current?.parentElement
-    if (!follow || !view || !box || view.scrollWidth <= view.clientWidth) return
-    const left = followScroll(box.offsetLeft + x, {
-      left: view.scrollLeft,
-      width: view.clientWidth,
-    })
-    if (left !== null) view.scrollTo({ left, behavior: motion })
-  }, [follow, scroller, x, motion])
-  useEffect(() => {
     const element = line.current
     const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))
     const shown = element?.closest(SLOT_HOOK.is('sheet-system'))
@@ -149,8 +137,7 @@ export function Playhead({
       aria-hidden
       data-slot="playhead"
       className={cn(
-        'pointer-events-none absolute left-0 z-0',
-        MARK_CLASS.playhead,
+        'pointer-events-none absolute left-0 z-0 w-0.5 rounded-full bg-key-played',
         !moving && 'transition-[translate] duration-quick ease-out motion-reduce:transition-none',
         hidden && 'invisible',
       )}

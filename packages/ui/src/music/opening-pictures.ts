@@ -21,7 +21,7 @@ const device = keptPictures(
 
 const facts = new WeakMap<Score, Map<string, string>>()
 const addresses = new Map<string, string>()
-const making = new Map<string, Promise<string>>()
+const making = new Map<string, Promise<void>>()
 
 function factsKept(score: Score, shown: OpeningShown, aspect: number): string {
   const own = facts.get(score) ?? new Map<string, string>()
