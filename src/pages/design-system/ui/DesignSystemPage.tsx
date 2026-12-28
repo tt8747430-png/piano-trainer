@@ -186,7 +186,10 @@ export function DesignSystemPage() {
           to="/docs/design-system"
           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 font-semibold"
         >
-          <span aria-hidden className="flex h-6 shrink-0 gap-px overflow-hidden rounded-inner">
+          <span
+            aria-hidden
+            className="flex h-6 shrink-0 gap-px overflow-hidden rounded-inner max-sm:hidden"
+          >
             {MARK.map((family) => (
               <span
                 key={family}

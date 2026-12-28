@@ -15,7 +15,7 @@ export function ControlRow({
   return (
     <div
       data-whole={whole ? '' : undefined}
-      className="flex min-h-12 items-center gap-x-4 py-1 data-whole:col-span-full max-sm:data-whole:flex-col max-sm:data-whole:items-start max-sm:data-whole:gap-1"
+      className="flex min-h-12 items-center gap-x-4 gap-y-1 py-1 max-sm:flex-wrap data-whole:col-span-full max-sm:data-whole:flex-col max-sm:data-whole:items-start max-sm:data-whole:gap-1"
     >
       <label
         htmlFor={id}

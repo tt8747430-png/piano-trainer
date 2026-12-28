@@ -4,9 +4,16 @@ import { tokens } from '@piano/tokens'
 import { useTranslation } from 'react-i18next'
 import { FAMILIES, ROLES_BY_GROUP, SCALES, type rampOf } from '../../model/colours'
 
+const LINE_HEIGHT = '--line-height'
 const THEME = Object.entries(tokens.theme)
 const named = (start: string) =>
   THEME.filter(([name]) => name.startsWith(start) && !name.includes('--'))
+const LINE_HEIGHTS = new Map(
+  THEME.filter(([name]) => name.endsWith(LINE_HEIGHT)).map(([name, value]) => [
+    name.slice(0, -LINE_HEIGHT.length),
+    value,
+  ]),
+)
 const SHADOWS = Object.keys(tokens.day).filter((name) => name.startsWith('elevation-'))
 const CORNERS = named('radius-').filter(([, value]) => !value.startsWith('var(--radius-'))
 const ROOT_PX = 16
@@ -151,8 +158,8 @@ export function Type() {
                   <span className="tabular-nums">{`${Number.parseFloat(value) * ROOT_PX} px`}</span>
                 </span>
                 <span
-                  className="min-w-0 truncate font-semibold tracking-title"
-                  style={{ fontSize: value }}
+                  className="min-w-0 font-semibold tracking-title text-balance"
+                  style={{ fontSize: value, lineHeight: LINE_HEIGHTS.get(name) }}
                 >
                   {t('typeSample')}
                 </span>
