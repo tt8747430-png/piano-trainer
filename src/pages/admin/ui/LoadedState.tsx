@@ -22,14 +22,23 @@ const FAILED = {
 export function LoadedState<T>({
   loaded,
   reload,
+  skeleton,
   children,
 }: {
   loaded: Loaded<T>
   reload: () => void
+  skeleton?: ReactNode
   children: (value: T) => ReactNode
 }) {
   const { t } = useTranslation('admin')
-  if (loaded.kind === 'loading') return <Group loading={t('loading')} />
+  if (loaded.kind === 'loading')
+    return skeleton ? (
+      <div role="status" aria-label={t('loading')} className="contents">
+        {skeleton}
+      </div>
+    ) : (
+      <Group loading={t('loading')} />
+    )
   if (loaded.kind === 'failed')
     return (
       <StatusMessage

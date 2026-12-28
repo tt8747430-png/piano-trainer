@@ -4,7 +4,16 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
 import { useAdmin } from '@/shared/lib/admin'
-import { Group, Choice, StatusMessage, NameDialog, ActionMenu, Button, TextField } from '@piano/ui'
+import {
+  Group,
+  Choice,
+  StatusMessage,
+  NameDialog,
+  ActionMenu,
+  Button,
+  Skeleton,
+  TextField,
+} from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
@@ -24,6 +33,29 @@ const slug = (words: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 41)
+
+const FEATURE = 'flex flex-col gap-3 py-3 ps-4 pe-3'
+const FEATURE_NAMES = 'flex min-w-0 flex-col gap-0.5 leading-natural'
+
+function SwitchesSkeleton() {
+  return (
+    <Group>
+      {[0, 1, 2].map((feature) => (
+        <div key={feature} aria-hidden className={FEATURE}>
+          <div className={FEATURE_NAMES}>
+            <span className="flex min-h-[1lh] items-center">
+              <Skeleton className="h-4 w-40 rounded-full" />
+            </span>
+            <span className="flex min-h-[1lh] items-center text-sm">
+              <Skeleton className="h-3.5 w-28 rounded-full" />
+            </span>
+          </div>
+          <Skeleton className="h-13 rounded-control lg:h-11" />
+        </div>
+      ))}
+    </Group>
+  )
+}
 
 export function SwitchesTab() {
   const { t } = useTranslation('admin')
@@ -66,7 +98,7 @@ export function SwitchesTab() {
       }
     >
       {problem ? <FailureLine reason={problem} /> : null}
-      <LoadedState loaded={loaded} reload={reload}>
+      <LoadedState loaded={loaded} reload={reload} skeleton={<SwitchesSkeleton />}>
         {({ switches, groups }) =>
           switches.length === 0 ? (
             <StatusMessage
@@ -81,8 +113,8 @@ export function SwitchesTab() {
           ) : (
             <Group>
               {switches.map((feature) => (
-                <div key={feature.key} className="flex flex-col gap-3 py-3 ps-4 pe-3">
-                  <div className="flex min-w-0 flex-col gap-0.5 leading-natural">
+                <div key={feature.key} className={FEATURE}>
+                  <div className={FEATURE_NAMES}>
                     <span className="truncate font-semibold">{feature.label}</span>
                     <span className="truncate font-mono text-sm text-muted-foreground">
                       {feature.key}

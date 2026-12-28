@@ -24,6 +24,7 @@ import {
   say,
   BackButton,
   ScreenHeader,
+  Skeleton,
   StatusMessage,
   ActionMenu,
   Button,
@@ -213,10 +214,10 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   if (editor.load.state !== 'ready') {
     const failed = editor.load.state === 'failed' ? editor.load : null
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4 lg:h-[calc(100dvh-var(--spacing)*16)]">
         <ScreenHeader title={t('sections.texts')} back={back} />
         {failed === null ? (
-          <StatusMessage kind="loading" title={t('loading')} />
+          <TextSkeleton label={t('loading')} />
         ) : failed.code === SOURCE_TABLES_MISSING ? (
           <NotSetUp onAgain={editor.retry} />
         ) : failed.code === 'unreadable' ? (
@@ -405,6 +406,29 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         destructive={false}
         onConfirm={() => void publish()}
       />
+    </div>
+  )
+}
+
+const SOURCE_LINES = ['w-2/5', 'w-full', 'w-11/12', 'w-4/5', 'w-1/3', 'w-full', 'w-3/4'] as const
+
+function TextSkeleton({ label }: { label: string }) {
+  const lines = (
+    <div className="flex flex-col gap-4 card p-4 lg:h-full">
+      {SOURCE_LINES.map((width, line) => (
+        <Skeleton key={line} className={`h-4 rounded-full ${width}`} />
+      ))}
+    </div>
+  )
+  return (
+    <div role="status" aria-label={label} className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
+      <Skeleton className="h-3.5 w-32 rounded-full lg:ms-10" />
+      <Skeleton className="h-13 rounded-control lg:hidden" />
+      <Skeleton className="h-13 rounded-control lg:hidden" />
+      <div className="lg:-ms-4 lg:-me-7 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-6 lg:pb-7">
+        {lines}
+        <div className="max-lg:hidden">{lines}</div>
+      </div>
     </div>
   )
 }
