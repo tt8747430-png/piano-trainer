@@ -97,7 +97,7 @@ export function PickerCell({
       aria-pressed={pressed}
       aria-disabled={wait !== null || undefined}
       onClick={wait === null ? onClick : undefined}
-      className="grid min-h-13 min-w-11 place-items-center bg-card px-1 text-foreground/75 choice aria-pressed:shadow-[inset_0_0_0_2px_var(--chosen-edge)]! focus-visible:z-10 focus-visible:-outline-offset-3 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
+      className="grid min-h-13 min-w-11 place-items-center bg-card px-1 text-foreground/75 choice aria-pressed:chosen-look! focus-visible:z-10 focus-visible:-outline-offset-3 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
     >
       {children}
     </button>
