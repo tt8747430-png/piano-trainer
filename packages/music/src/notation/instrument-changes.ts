@@ -17,7 +17,7 @@ export interface ChangeLabel {
   readonly kind: ChangeLabelKind
 }
 
-export interface Switched {
+interface Switched {
   readonly music: TimedMusic
   readonly absorbed: ReadonlySet<number>
   readonly labels: readonly ChangeLabel[]
@@ -229,7 +229,7 @@ export function switchedMusic(music: TimedMusic, players: readonly SwitchingPlay
   return { music: now, absorbed, labels, transpositions }
 }
 
-export interface Divided {
+interface Divided {
   readonly blank: ReadonlyMap<number, readonly SingleStaff[]>
   readonly labels: readonly ChangeLabel[]
   readonly any: boolean

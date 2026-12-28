@@ -291,7 +291,7 @@ export function beamPlan(
   }
 }
 
-export interface BeamPlace {
+interface BeamPlace {
   readonly group: number
   readonly pulse: number
 }

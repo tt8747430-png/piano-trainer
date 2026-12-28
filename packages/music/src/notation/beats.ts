@@ -15,7 +15,6 @@ import {
   type Tick,
   type TimeSignature,
 } from '@piano/music'
-import { ticksOf } from './values'
 
 export interface Beat {
   readonly index: number
@@ -29,7 +28,7 @@ export interface BarBeats {
   readonly pulses: readonly Beat[]
 }
 
-export interface BarInTime {
+interface BarInTime {
   readonly time: TimeSignature
   readonly ticks: Tick
   readonly from?: Tick

@@ -20,7 +20,7 @@ interface TupletSpan extends Span {
   readonly tuplet: Tuplet
 }
 
-export interface MarkedSpan extends Span {
+interface MarkedSpan extends Span {
   readonly notes?: readonly { readonly marks?: NoteMarks; readonly tiedFrom?: boolean }[]
 }
 
@@ -308,7 +308,7 @@ function allowedIn(at: Tick, duration: Duration, window: TupletSpan, end: Tick, 
   return at + length <= end && (at - window.start) % (undotted / 2) === 0
 }
 
-export interface SpelledPiece {
+interface SpelledPiece {
   readonly tick: Tick
   readonly duration: Duration
 }

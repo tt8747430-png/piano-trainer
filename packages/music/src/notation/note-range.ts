@@ -8,7 +8,7 @@ export interface NoteRange {
 
 export type NoteRanges = Readonly<Partial<Record<StaffId, NoteRange>>>
 
-export type RangeReach = 'comfortable' | 'professional' | 'beyond'
+type RangeReach = 'comfortable' | 'professional' | 'beyond'
 
 const within = (key: Midi, [low, high]: readonly [number, number]) => key >= low && key <= high
 

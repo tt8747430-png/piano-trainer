@@ -24,7 +24,6 @@ export {
   singleStaff,
   staffPlace,
   type DividedStaff,
-  type DivisiWords,
   type Duration,
   type Measure,
   type SwitchingPlayer,
@@ -64,7 +63,6 @@ export {
   layerNumber,
   markId,
   markIdsAt,
-  spanKindId,
   noteId,
   pedalId,
   verseId,
@@ -180,7 +178,6 @@ export {
   TEXT_SIZINGS,
   textFamily,
   textScale,
-  textSegments,
   wholeRun,
   withParagraphChange,
   type CharacterFlag,
@@ -193,7 +190,6 @@ export {
   type TextFont,
   type TextLook,
   type TextPart,
-  type TextSizing,
   type TextStyles,
 } from './text-styles'
 export {
