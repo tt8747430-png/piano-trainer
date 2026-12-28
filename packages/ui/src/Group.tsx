@@ -21,9 +21,9 @@ export type GroupAction =
   | { readonly label: string; readonly render: ReactElement; readonly onClick?: undefined }
 
 const HEADING = {
-  section: 'font-sans text-xl leading-6 font-semibold',
+  section: 'section-title',
   list: 'section-label',
-  row: 'font-sans text-base font-normal',
+  row: 'text-base font-normal',
 } as const
 
 const BODY: Record<GroupSurface, string> = {
@@ -123,7 +123,7 @@ export function Group({
   )
   const extras =
     count === undefined ? null : (
-      <span className="font-sans text-base font-normal text-muted-foreground">{count}</span>
+      <span className="text-base font-normal text-muted-foreground">{count}</span>
     )
   const foot = footnote ? (
     <p data-slot="group-foot" className="px-4 text-sm text-muted-foreground">
@@ -173,7 +173,7 @@ export function Group({
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
                   <span className="max-w-full grow">{title}</span>
                   {extras}
-                  <span className="max-w-full truncate font-sans text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
+                  <span className="max-w-full truncate text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
                     {value}
                   </span>
                 </span>

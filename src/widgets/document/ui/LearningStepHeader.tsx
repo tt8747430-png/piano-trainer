@@ -27,9 +27,7 @@ export function LearningStepHeader({ step }: { step: StepId }) {
             {t('stepLevel', { level: localText(level.title, locale) })}
           </Link>
         ) : null}
-        <h2 className="font-sans text-lg leading-snug font-semibold">
-          {stepTitle(placed).primary}
-        </h2>
+        <h2 className="part-title">{stepTitle(placed).primary}</h2>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <LearnedButton step={step} />

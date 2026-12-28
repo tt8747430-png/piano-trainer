@@ -112,7 +112,7 @@ export const SheetSection = memo(function SheetSection({
     >
       <div className="flex items-start gap-2">
         <div className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-2">
-          <h2 className="flex max-w-full min-w-0 font-sans sm:min-w-40">
+          <h2 className="flex max-w-full min-w-0 sm:min-w-40">
             <ActionMenu
               label={t('chordPlayer.section')}
               button={

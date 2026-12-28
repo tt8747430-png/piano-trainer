@@ -56,7 +56,7 @@ function Title({ compiled }: { compiled: Compiled }) {
   const { t } = useTranslation('admin')
   const locale = useLocale()
   return (
-    <h2 className="font-sans text-3xl font-semibold tracking-title text-balance">
+    <h2 className="text-3xl font-semibold tracking-title text-balance">
       {compiled.kind === 'catalog'
         ? t('drafts.kinds.catalog')
         : localText(compiled.value.title, locale)}
@@ -89,9 +89,7 @@ export function TextPreview({
       aria-label={russian ? t('texts.previewRu') : t('texts.preview')}
       className="flex min-w-0 flex-col gap-4 rounded-card bg-card px-5 pt-5 pb-7 ring-1 ring-border lg:px-6"
     >
-      <h2 className="font-sans text-sm font-semibold text-muted-foreground ">
-        {russian ? t('texts.previewRu') : t('texts.preview')}
-      </h2>
+      <h2 className="section-label">{russian ? t('texts.previewRu') : t('texts.preview')}</h2>
       {russian ? (
         <Suspense fallback={null}>
           <InLocale locale="ru">{shown}</InLocale>

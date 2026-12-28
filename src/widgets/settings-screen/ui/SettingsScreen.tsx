@@ -47,9 +47,7 @@ export function SettingsScreen({
               }
             />
           ) : null}
-          <h2 className="min-w-0 flex-1 font-sans text-xl leading-tight font-semibold text-balance">
-            {title}
-          </h2>
+          <h2 className="section-title min-w-0 flex-1">{title}</h2>
           {actions}
         </div>
         {lead}
@@ -70,9 +68,7 @@ export function SettingsScreen({
         {lead === undefined ? null : (
           <>
             {lead}
-            <h1 className="font-sans text-3xl/tight font-semibold tracking-title text-balance">
-              {title}
-            </h1>
+            <h1 className="text-3xl/tight font-semibold tracking-title text-balance">{title}</h1>
           </>
         )}
         <div className="flex min-w-0 flex-col gap-6 pb-8">{children}</div>

@@ -831,3 +831,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - (2026-12-28) "cleanup the mac and its reseources and ram adn processes" (done 2026-12-28)
 - [x] [ds-signed-in] The design system site and the parts never seen on screen, looked at signed in as the admin (done 2026-12-28)
 - [x] [ds-skeleton-looks] Loading shapes styled by hand in some 40 ways: a few named shapes of `Skeleton`, then the same check for `Toolbar` and `PlayButton` (done 2026-12-28; five named corners, sizes stay with the screen; Toolbar and PlayButton only carry layout)
+- [x] [ds-headings-rest] The last headings styled by hand (level, shelf and course editors, score panels, sheets): a Group's heading or one named look (done 2026-12-28; `section-title` and `part-title`)

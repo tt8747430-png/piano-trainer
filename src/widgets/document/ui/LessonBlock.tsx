@@ -146,11 +146,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
         </p>
       )
     case 'subheading':
-      return (
-        <h3 className="mt-2 font-sans text-lg/[normal] font-semibold text-balance">
-          {localText(block.text, locale)}
-        </h3>
-      )
+      return <h3 className="part-title mt-2">{localText(block.text, locale)}</h3>
     case 'bullets':
       return (
         <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground">

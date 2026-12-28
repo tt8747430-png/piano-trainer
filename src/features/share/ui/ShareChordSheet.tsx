@@ -80,9 +80,7 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
         <div className="flex flex-col gap-6">
           {theirs ? null : (
             <section aria-label={t('chordPlayer.online.people')} className="flex flex-col gap-2">
-              <h3 className="font-sans text-sm/[normal] font-semibold">
-                {t('chordPlayer.online.people')}
-              </h3>
+              <h3 className="text-sm/[normal] font-semibold">{t('chordPlayer.online.people')}</h3>
               <Choice<Access>
                 label={t('chordPlayer.online.people')}
                 value={access}

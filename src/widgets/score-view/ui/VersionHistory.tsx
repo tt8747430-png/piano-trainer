@@ -77,7 +77,7 @@ export function VersionHistory({
           >
             {laptop ? t('history.close') : t('history.title')}
           </Button>
-          <DialogTitle className="ml-1 truncate font-sans text-lg/5 font-semibold">
+          <DialogTitle className="ml-1 truncate text-lg/5 font-semibold">
             {chosen ? said(chosen.at) : t('history.title')}
           </DialogTitle>
           <span className="flex-1" />
@@ -93,7 +93,7 @@ export function VersionHistory({
             aria-label={t('history.title')}
             className={cn('flex flex-col bg-card', laptop ? 'w-88 shrink-0 line-s' : 'flex-1')}
           >
-            <h2 className="flex h-16 shrink-0 items-center px-4 font-sans text-lg font-semibold line-b">
+            <h2 className="part-title flex h-16 shrink-0 items-center px-4 line-b">
               {t('history.title')}
             </h2>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">

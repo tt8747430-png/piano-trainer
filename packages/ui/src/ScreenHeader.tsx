@@ -100,7 +100,7 @@ export function ScreenHeader({
           <h1
             {...pageHeading}
             className={cn(
-              'min-w-0 origin-left font-sans outline-none transition-[scale] duration-quick ease-out',
+              'min-w-0 origin-left outline-none transition-[scale] duration-quick ease-out',
               scrolled && large && !back && 'max-lg:scale-65',
               large
                 ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'

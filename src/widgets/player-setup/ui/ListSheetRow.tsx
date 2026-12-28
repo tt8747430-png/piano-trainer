@@ -101,7 +101,7 @@ export function ListSheetRow({
             return (
               <section key={group.label ?? index} aria-label={name} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3 px-1">
-                  <h3 className="font-sans text-sm font-semibold text-muted-foreground tabular-nums">
+                  <h3 className="section-label tabular-nums">
                     {t('choice.groupCount', { group: name, count, total: group.options.length })}
                   </h3>
                   <Button

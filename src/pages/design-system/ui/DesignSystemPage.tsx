@@ -63,7 +63,7 @@ function OnThisPage({ page }: { page: DesignPageId }) {
       aria-label={t('onThisPage')}
       className="hidden overflow-y-auto border-s border-border py-8 xl:block"
     >
-      <h2 className="px-4 pb-2 font-sans text-sm font-semibold">{t('onThisPage')}</h2>
+      <h2 className="px-4 pb-2 text-sm font-semibold">{t('onThisPage')}</h2>
       {sections.map((name) => (
         <a
           key={name}
@@ -154,7 +154,7 @@ function Article({ page }: { page: DesignPageId }) {
         <Trail page={page} />
         <h1
           {...heading}
-          className="font-sans text-4xl font-semibold tracking-title wrap-anywhere outline-none"
+          className="text-4xl font-semibold tracking-title wrap-anywhere outline-none"
         >
           {titleOf(page)
             .split(WORD_START)

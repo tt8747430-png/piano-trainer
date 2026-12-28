@@ -1404,9 +1404,7 @@ export function LayoutPanel() {
               ] as const
             ).map(([group, parts]) => (
               <fieldset key={group} className="flex flex-col gap-2">
-                <legend className="mb-1 text-sm font-semibold text-muted-foreground">
-                  {t(`layout.textGroups.${group}`)}
-                </legend>
+                <legend className="section-label mb-1">{t(`layout.textGroups.${group}`)}</legend>
                 {parts.map((part) => (
                   <TextPartRow
                     key={part}

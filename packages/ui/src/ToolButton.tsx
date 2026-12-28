@@ -14,7 +14,7 @@ const SIZES = {
 } as const
 
 const NAME =
-  'flex min-w-0 flex-1 flex-col justify-self-start text-left font-sans text-sm/tight font-normal text-pretty wrap-break-word hyphens-auto whitespace-normal not-italic'
+  'flex min-w-0 flex-1 flex-col justify-self-start text-left text-sm/tight font-normal text-pretty wrap-break-word hyphens-auto whitespace-normal not-italic'
 
 export function ToolButton({
   label,

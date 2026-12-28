@@ -947,7 +947,7 @@ export function ChordPlayer({
                       aria-label={t('chordPlayer.sheets.open', { name, state })}
                       className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
                     >
-                      <span className="line-clamp-2 large-text:line-clamp-3 font-sans text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
+                      <span className="line-clamp-2 large-text:line-clamp-3 text-2xl/7 font-semibold text-balance large-text:text-[7vw]/tight">
                         <NameRun name={name} />
                       </span>
                     </button>

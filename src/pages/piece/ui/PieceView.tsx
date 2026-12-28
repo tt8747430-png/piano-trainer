@@ -79,7 +79,7 @@ export function PieceView({ piece }: { piece: Piece }) {
               <div className="flex items-center gap-2">
                 <p
                   aria-hidden
-                  className="min-w-0 font-sans text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[7.5vw]/[1.15]"
+                  className="min-w-0 text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[7.5vw]/[1.15]"
                 >
                   {unbroken(entryTitles(piece, locale).primary)}
                 </p>

@@ -195,7 +195,7 @@ export function RailPanel({
         )}
       >
         {back}
-        <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
+        <h2 className="part-title flex-1 truncate">{title}</h2>
         {acts}
         {win ? <PanelModes win={win} /> : null}
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={onFold} />

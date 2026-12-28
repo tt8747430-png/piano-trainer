@@ -43,7 +43,7 @@ export function StreakPage() {
         <section className="flex items-center gap-4 py-1 large-text:flex-col large-text:items-start">
           <IconTile icon={Flame} paint={run > 0 ? 'sand' : 'plain'} size="head" />
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="font-sans text-3xl/tight font-semibold tracking-title">
+            <span className="text-3xl/tight font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}
             </span>
             <span className="text-sm/snug text-pretty text-muted-foreground">{line}</span>

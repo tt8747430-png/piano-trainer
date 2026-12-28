@@ -58,7 +58,7 @@ function ShelvesDocument({
   return (
     <>
       <section aria-labelledby={coursesAboutId} className="flex flex-col gap-2">
-        <h2 id={coursesAboutId} className="px-3 font-sans text-xl font-semibold">
+        <h2 id={coursesAboutId} className="section-title px-3">
           {t('coursesAbout')}
         </h2>
         <AboutEditor

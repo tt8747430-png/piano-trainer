@@ -65,7 +65,7 @@ export function NotesExample({
           playing={playback.playing === 'line'}
           onPlay={() => playback.toggle('line', () => runSounds(line, LINE_TEMPO))}
         />
-        <figcaption className="text-lg font-semibold text-balance [word-spacing:0.2em]">
+        <figcaption className="part-title [word-spacing:0.2em]">
           {played.map(spell).join(' ')}
         </figcaption>
       </div>

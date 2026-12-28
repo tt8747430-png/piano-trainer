@@ -193,9 +193,7 @@ function SortableGroup({
           ) : null}
           <div className={cn('min-w-0 flex-1', !sorts && 'ps-3')}>
             {group.title ? (
-              <h2 className="flex min-h-11 items-center font-sans text-lg font-semibold">
-                {group.title}
-              </h2>
+              <h2 className="part-title flex min-h-11 items-center">{group.title}</h2>
             ) : null}
             {group.head}
           </div>

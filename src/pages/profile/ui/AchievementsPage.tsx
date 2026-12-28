@@ -66,7 +66,7 @@ export function AchievementsPage() {
                 )}
               >
                 <dt className="text-sm leading-natural font-medium text-pretty">{label}</dt>
-                <dd className="font-sans text-3xl leading-natural font-semibold text-balance tabular-nums">
+                <dd className="text-3xl leading-natural font-semibold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>
@@ -105,7 +105,7 @@ export function AchievementPage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark id={achievementId} earned={day !== null} size="hero" />
-          <p className="font-sans text-2xl/tight font-semibold text-balance">{name}</p>
+          <p className="text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {day
               ? t('profile.achievements.earned', { date: dayName(day) })

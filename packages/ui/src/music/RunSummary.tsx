@@ -66,7 +66,7 @@ function Heading({ title, accuracy, line }: { title: string; accuracy: number; l
       <h1
         ref={heading}
         tabIndex={-1}
-        className="mt-2 font-sans text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
+        className="mt-2 text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
       >
         {title}
       </h1>

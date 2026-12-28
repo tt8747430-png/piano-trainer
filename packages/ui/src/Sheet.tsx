@@ -344,9 +344,7 @@ export function SheetContent({
         <div className="flex min-w-0 items-center gap-2">
           {back}
           <div className="flex min-w-0 flex-col gap-1">
-            <h2 className="text-lg/tight font-semibold tracking-title text-balance break-words">
-              {heading ?? title}
-            </h2>
+            <h2 className="part-title break-words">{heading ?? title}</h2>
             {description ? (
               <div className="text-sm leading-snug text-pretty break-words text-muted-foreground">
                 {description}

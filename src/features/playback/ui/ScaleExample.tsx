@@ -24,7 +24,7 @@ export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind 
           playing={playback.playing === 'run'}
           onPlay={() => playback.toggle('run', () => runSounds(example.music, RUN_TEMPO))}
         />
-        <figcaption id={captionId} className="font-sans text-lg font-semibold">
+        <figcaption id={captionId} className="part-title">
           {scaleName(tonic, kind)}
         </figcaption>
       </div>

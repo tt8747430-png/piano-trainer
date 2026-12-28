@@ -49,7 +49,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
               id={sectionId(key)}
               className="flex scroll-mt-4 flex-col gap-2 lg:mb-6 lg:break-inside-avoid"
             >
-              <h2 className="font-sans text-xl leading-natural font-semibold">{heading}</h2>
+              <h2 className="section-title">{heading}</h2>
               <p className="max-w-[65ch] text-pretty leading-[1.55]">{text}</p>
             </section>
           ))}
