@@ -21,6 +21,7 @@ import {
   barMeter,
   barsOf,
   rebarred,
+  retimed,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
 import { barsSpan } from './timeline'
@@ -528,7 +529,9 @@ export function unrollRepeats(draft: Draft): Draft {
     ...withEveryStaff(
       withSlots(
         rebarred(
-          draft,
+          retimed(draft, (tick) =>
+            moved([{ startTick: tick }], (item) => item).map(({ startTick }) => startTick),
+          ),
           unrolled.map((each) => [each.written]),
         ),
         unrolled.map((each) => each.slot),

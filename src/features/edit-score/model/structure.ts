@@ -1,6 +1,8 @@
 import { timeMoved } from './spans'
 import type { Tick } from '@piano/music'
 import {
+  resectioned,
+  retimed,
   withEveryStaff,
   type Draft,
   type DraftBar,
@@ -42,10 +44,11 @@ function sectionsOf(slots: readonly Slot[]): DraftSection[] {
   return sections
 }
 
-export const withSlots = (draft: Draft, slots: readonly Slot[]): Draft => ({
-  ...draft,
-  sections: sectionsOf(slots),
-})
+export function withSlots(draft: Draft, slots: readonly Slot[]): Draft {
+  const sections = sectionsOf(slots)
+  const held = sections.map(({ mark }) => draft.sections.findIndex((was) => was.mark === mark))
+  return { ...resectioned(draft, held), sections }
+}
 
 function spliceNotes(
   notes: readonly DraftNote[],
@@ -60,16 +63,15 @@ function spliceNotes(
   })
 }
 
-export const spliceAll = (draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft => ({
-  ...timeMoved(
-    withEveryStaff(draft, (notes) => spliceNotes(notes, at, removed, inserted)),
-    (tick) => (tick >= at + removed ? tick + inserted - removed : tick > at ? null : tick),
-  ),
-  pedal: draft.pedal.flatMap((event) =>
-    event.tick >= at + removed
-      ? [{ ...event, tick: event.tick + inserted - removed }]
-      : event.tick >= at && event.tick < at + removed
-        ? []
-        : [event],
-  ),
-})
+export function spliceAll(draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft {
+  const later = (tick: Tick) => tick >= at + removed
+  const shifted = (tick: Tick) => tick + inserted - removed
+  const starts = (tick: Tick) => (later(tick) ? [shifted(tick)] : tick >= at ? [] : [tick])
+  return {
+    ...timeMoved(
+      withEveryStaff(retimed(draft, starts), (notes) => spliceNotes(notes, at, removed, inserted)),
+      (tick) => (later(tick) ? shifted(tick) : tick > at ? null : tick),
+    ),
+    pedal: draft.pedal.flatMap((event) => starts(event.tick).map((tick) => ({ ...event, tick }))),
+  }
+}

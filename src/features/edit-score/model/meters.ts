@@ -15,6 +15,7 @@ import {
   barsOf,
   forcesOf,
   isGrouping,
+  retimed,
   tempoUpTo,
   withEveryStaff,
   type Draft,
@@ -49,7 +50,7 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
   const timed = withTempo(draft, tempo, tempoTo)
   const next = withEveryStaff(
     {
-      ...timed,
+      ...retimed(timed, (tick) => [Math.round(tick * factor)]),
       tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
       sections: draft.sections.map((section) => ({
         ...section,

@@ -137,7 +137,7 @@ export {
   type ChoirVoice,
 } from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
-export { rebarred } from './model/rebar'
+export { rebarred, resectioned, retimed } from './model/rebar'
 export { restaffed } from './model/restaff'
 export { pianoReduction } from './model/piano-reduction'
 export { noteStaff, soundOfInstrument, staffSounds } from './model/staff-sounds'

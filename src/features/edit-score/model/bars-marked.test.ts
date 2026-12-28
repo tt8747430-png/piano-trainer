@@ -1,16 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type Draft, type DivisiChange } from '@/entities/piece'
+import { TICKS_PER_BEAT } from '@piano/music'
 import { singleStaff } from '@piano/music/notation'
-import { deleteBars, insertBar, insertBarBefore, joinBars, splitBar, unrollRepeats } from './bars'
+import {
+  deleteBars,
+  insertBar,
+  insertBarBefore,
+  joinBars,
+  removeTime,
+  splitBar,
+  unrollRepeats,
+} from './bars'
 import { divide } from './instruments'
 
-const song = (line: string): Draft => {
+const song = (...lines: string[]): Draft => {
   const draft = readDraft({
     key: 'C',
     meter: '4/4',
     tempo: 80,
     pattern: 'r1',
-    lines: [line],
+    lines,
     staves: [
       { name: 'Alto', clef: 'treble', notes: '' },
       { name: 'Tenor', clef: 'treble', notes: '' },
@@ -82,5 +91,57 @@ describe('a divided staff', () => {
 
   it('keeps its other staff when the divided bars go', () => {
     expect(divided(deleteBars(split, { from: 1, to: 2 }))).toEqual([{ bar: 1, parts: 1 }])
+  })
+})
+
+describe('marks moved by hand in one layout', () => {
+  const BAR = 4 * TICKS_PER_BEAT
+  const by = { x: 1, y: 2 }
+  const moved = (refs: readonly string[], ...lines: string[]): Draft => ({
+    ...song(...(lines.length > 0 ? lines : [LINE])),
+    layouts: {
+      parts: { tenor: { moves: Object.fromEntries(refs.map((ref) => [ref, { symbol: by }])) } },
+    },
+  })
+  const places = (draft: Draft) => Object.keys(draft.layouts.parts?.tenor?.moves ?? {}).sort()
+  const all = [`chord@${2 * BAR}`, `staff0@${2 * BAR}`, `pedal@${2 * BAR}`, 'bar@2', 'verse@1']
+  const at = (bar: number) =>
+    [
+      `chord@${bar * BAR}`,
+      `staff0@${bar * BAR}`,
+      `pedal@${bar * BAR}`,
+      `bar@${bar}`,
+      'verse@1',
+    ].sort()
+
+  it('keep to their music when bars come in or go before them', () => {
+    expect(places(insertBar(moved(all), 0))).toEqual(at(3))
+    expect(places(insertBarBefore(moved(all), 0))).toEqual(at(3))
+    expect(places(deleteBars(moved(all), { from: 0, to: 0 }))).toEqual(at(1))
+  })
+
+  it('stay when bars come in or go after them, and go with their own bar', () => {
+    expect(places(insertBar(moved(all), 2))).toEqual(at(2))
+    expect(places(deleteBars(moved(all), { from: 2, to: 2 }))).toEqual(['verse@1'])
+  })
+
+  it('follow time taken out, bars joined and bars split', () => {
+    const chord = [`chord@${2 * BAR}`]
+    expect(places(removeTime(moved(chord), { from: 0, to: TICKS_PER_BEAT }))).toEqual([
+      `chord@${2 * BAR - TICKS_PER_BEAT}`,
+    ])
+    expect(places(joinBars(moved(all), { from: 0, to: 1 }))).toContain('bar@1')
+    expect(places(splitBar(moved(['bar@2']), TICKS_PER_BEAT))).toEqual(['bar@3'])
+  })
+
+  it('stand at each playing when the repeats are written out', () => {
+    expect(
+      places(unrollRepeats(moved([`chord@${BAR}`, 'bar@1'], '{verse} |: C F :| G C'))),
+    ).toEqual(['bar@1', 'bar@3', `chord@${3 * BAR}`, `chord@${BAR}`])
+  })
+
+  it('a section’s name follows its section', () => {
+    const draft = moved(['section@1'], '{verse} C F', '{chorus} G C')
+    expect(places(deleteBars(draft, { from: 0, to: 1 }))).toEqual(['section@0'])
   })
 })
