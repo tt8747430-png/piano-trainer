@@ -49,7 +49,7 @@ import {
 import { staffPlace } from '@piano/music/notation'
 import { insertBar } from './bars'
 import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
-import { ratiosCarried, remarked, withNoteMark } from './note-marks'
+import { beatMarks, ratiosCarried, remarked, withNoteMark } from './note-marks'
 import type { GraceKind, InsertScope, TickSpan } from './state'
 
 interface Written {
@@ -285,6 +285,23 @@ export const clearedIn = (
 export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): DraftNote[] =>
   clearedIn(notesOf(draft, layer), { from: at, to }, !isHandLayer(layer))
 
+function cleared(draft: Draft, layer: NoteLayer, at: Tick, end: Tick) {
+  const restHere = (rest: Draft['rests'][number]) => rest.layer === layer && rest.startTick === at
+  const marks = beatMarks(
+    [
+      ...notesOf(draft, layer).filter((n) => n.startTick === at),
+      ...draft.rests.filter(restHere),
+    ].map((each) => each.marks),
+  )
+  const without = withNotes(draft, layer, clearUnder(draft, layer, at, end))
+  return {
+    draft: draft.rests.some(restHere)
+      ? { ...without, rests: without.rests.filter((rest) => !restHere(rest)) }
+      : without,
+    marks,
+  }
+}
+
 export function writeNotes(
   draft: Draft,
   layer: NoteLayer,
@@ -295,12 +312,14 @@ export function writeNotes(
   const grown = reaching(draft, at + ticks - 1)
   const end = Math.min(at + ticks, totalTicks(grown))
   const played = [...new Set(keys)]
-  const written: DraftNote[] = played.map((key) => ({
+  const { draft: room, marks } = cleared(grown, layer, at, end)
+  const written: DraftNote[] = played.map((key, place) => ({
     ...spelledIn(grown, key, at),
     startTick: at,
     durationTicks: end - at,
+    ...(marks && place === 0 ? { marks } : {}),
   }))
-  return { draft: withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written]), end }
+  return { draft: withNotes(room, layer, [...notesOf(room, layer), ...written]), end }
 }
 
 export const insertNotes = (
@@ -315,7 +334,9 @@ export const insertNotes = (
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
   if (at >= totalTicks(draft)) return { draft, end: at }
   const end = Math.min(at + ticks, totalTicks(draft))
-  return { draft: withNotes(draft, layer, clearUnder(draft, layer, at, end)), end }
+  const { draft: room, marks } = cleared(draft, layer, at, end)
+  const rest = { layer, startTick: at, durationTicks: end - at }
+  return { draft: marks ? { ...room, rests: [...room.rests, { ...rest, marks }] } : room, end }
 }
 
 export const notesAt = (draft: Draft, layer: NoteLayer, at: Tick): DraftNote[] =>

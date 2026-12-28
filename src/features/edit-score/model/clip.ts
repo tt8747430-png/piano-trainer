@@ -18,6 +18,7 @@ import {
   type Tick,
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
+import { DYNAMIC_MARKS, WORD_MARKS } from './note-marks'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { withOssia } from './ossia'
@@ -39,28 +40,10 @@ export interface NotesClip {
 }
 
 const LEFT_OUT_MARKS: Readonly<Record<MarkFilter, readonly (keyof NoteMarks)[]>> = {
-  dynamics: [
-    'dynamic',
-    'dynamicQualifier',
-    'dynamicWords',
-    'dynamicEditorial',
-    'dynamicLinked',
-    'dynamicVoice',
-  ],
+  dynamics: DYNAMIC_MARKS,
   slurs: [],
   articulations: ['articulations', 'articSide'],
-  words: [
-    'text',
-    'textStyle',
-    'textRuns',
-    'textBox',
-    'textErase',
-    'textBelow',
-    'textSystem',
-    'expression',
-    'tempoQualifier',
-    'tempoEquation',
-  ],
+  words: WORD_MARKS,
   pedal: [],
 }
 

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@piano/music'
+import { midi, TICKS_PER_BEAT } from '@piano/music'
 import { hideRest, markNotes } from './marks'
+import { writeNotes, writeRest } from './notes'
 import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {
@@ -27,6 +28,19 @@ describe('marks on a rest', () => {
     expect(writeDraft(both).staves?.[0]?.notes).toBe('C5/2 r/2[ferm,p] | E5/4')
     const off = markNotes(both, 'staff0', REST, { kind: 'dynamic', dynamic: 'p' })
     expect(writeDraft(off).staves?.[0]?.notes).toBe('C5/2 r/2[ferm] | E5/4')
+  })
+
+  it('stays with the beat as a note or a rest is written over its note', () => {
+    const draft = readDraft({
+      ...MUSIC,
+      staves: [{ notes: 'C5/2[ferm,p,dolce] D5/2 | E5/4' }],
+    })
+    const note = writeNotes(draft, 'staff0', 0, [midi(76)], TICKS_PER_BEAT * 2).draft
+    expect(writeDraft(note).staves?.[0]?.notes).toBe('E5/2[p,dolce] D5/2 | E5/4')
+    const rest = writeRest(note, 'staff0', 0, TICKS_PER_BEAT * 2).draft
+    expect(writeDraft(rest).staves?.[0]?.notes).toBe('r/2[p,dolce] D5/2 | E5/4')
+    const again = writeNotes(rest, 'staff0', 0, [midi(76)], TICKS_PER_BEAT * 2).draft
+    expect(writeDraft(again)).toEqual(writeDraft(note))
   })
 
   it('leaves a sounding note’s place alone', () => {

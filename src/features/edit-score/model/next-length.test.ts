@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, type PieceMusic } from '@/entities/piece'
-import { TICKS_PER_BEAT } from '@piano/music'
+import { midi, TICKS_PER_BEAT } from '@piano/music'
 import { chosenNotes, shownValue } from './chosen'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState } from './state'
@@ -45,6 +45,21 @@ describe('the length chosen for the next note, with the caret on a note', () => 
   it('gives way to the note’s own length once the caret moves', () => {
     const state = after(EIGHTH, { type: 'place', tick: 2 * TICKS_PER_BEAT, layer: 'staff0' })
     expect(shownValue(state)?.value).toBe(4)
+  })
+
+  it('is the one a typed note gets, and it stays while more are typed', () => {
+    const eighths = initialEditor(
+      readDraft({ ...MUSIC, staves: [{ notes: 'C5/0.5 D5/0.5 E5/1 F5/1 G5/1' }] }),
+    )
+    const typed = [64, 65, 67].reduce<EditorState>(
+      (state, key, index) => reduce(state, { type: 'key', key: midi(key), time: index * 1000 }),
+      { ...eighths, layer: 'staff0', caret: 0 },
+    )
+    expect(typed.draft.staves?.[0]?.notes.slice(0, 3).map((note) => note.durationTicks)).toEqual([
+      TICKS_PER_BEAT / 2,
+      TICKS_PER_BEAT / 2,
+      TICKS_PER_BEAT / 2,
+    ])
   })
 
   it('still changes the note itself on touch', () => {

@@ -2,6 +2,37 @@ import { voiceOf, type Meter, type NoteMarks, type TupletRatio } from '@piano/mu
 import { ratioWindow } from '@piano/music/notation'
 import { type DraftNote } from '@/entities/piece'
 
+export const DYNAMIC_MARKS = [
+  'dynamic',
+  'dynamicQualifier',
+  'dynamicWords',
+  'dynamicEditorial',
+  'dynamicLinked',
+  'dynamicVoice',
+] as const satisfies readonly (keyof NoteMarks)[]
+
+export const WORD_MARKS = [
+  'text',
+  'textStyle',
+  'textRuns',
+  'textBox',
+  'textErase',
+  'textBelow',
+  'textSystem',
+  'expression',
+  'tempoQualifier',
+  'tempoEquation',
+] as const satisfies readonly (keyof NoteMarks)[]
+
+const OF_THE_BEAT = new Set<string>([...DYNAMIC_MARKS, ...WORD_MARKS, 'swing'])
+
+export function beatMarks(all: readonly (NoteMarks | undefined)[]): NoteMarks | undefined {
+  const kept = all.flatMap((marks) =>
+    Object.entries(marks ?? {}).filter(([kind]) => OF_THE_BEAT.has(kind)),
+  )
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined
+}
+
 export type WritableMarks = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
 export function remarked(n: DraftNote, change: (marks: WritableMarks) => void): DraftNote {

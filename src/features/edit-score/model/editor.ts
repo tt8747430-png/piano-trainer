@@ -785,6 +785,16 @@ const voiced = (state: EditorState, action: Keyed): EditorState =>
     ? editedInVoice(state, action, (alone) => reduced(alone, action))
     : reduced(state, action)
 
+const enteringAsShown = (state: EditorState): EditorState => {
+  const enters =
+    state.caretShown &&
+    state.selection === null &&
+    state.layer !== 'chords' &&
+    !isEntering(state) &&
+    chosenNotes(state).length > 0
+  return enters ? entering({ ...state, value: shownValue(state) ?? state.value }) : state
+}
+
 const stillEntering = (state: EditorState, next: EditorState): EditorState =>
   isEntering(state) ? entering(next) : next
 
@@ -947,7 +957,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'move':
       return moveCaret(state, action.by, action.direction, action.extend ?? false)
     case 'advance':
-      return state.caretShown ? placeCaret(state, caret + stepOf(state), layer, false) : state
+      return state.caretShown
+        ? placeCaret(state, caret + stepOf(enteringAsShown(state)), layer, false)
+        : state
     case 'endTuplet':
       return state.value.tuplet
         ? { ...state, value: { value: state.value.value, dots: 0 }, struck: null }
@@ -1033,7 +1045,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (!state.caretShown) return state
       return state.pitchFirst && layer !== 'chords'
         ? keyWaiting(state, action.key, action.time, action.together)
-        : played(state, action.key, action.time, action.together)
+        : played(enteringAsShown(state), action.key, action.time, action.together)
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {
@@ -1045,13 +1057,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         })
       }
       if (!state.caretShown) return state
-      const room = state.insert
-        ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope)
-        : draft
-      const result = writeRest(room, layer, caret, stepOf(state))
+      const enters = enteringAsShown(state)
+      const ticks = stepOf(enters)
+      const room = state.insert ? makeRoom(draft, layer, caret, ticks, state.insertScope) : draft
+      const result = writeRest(room, layer, caret, ticks)
       return stillEntering(
-        state,
-        commit(state, result.draft, {
+        enters,
+        commit(enters, result.draft, {
           caret: state.caretLocked ? caret : result.end,
           struck: null,
         }),
