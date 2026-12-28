@@ -14,11 +14,10 @@ import {
 } from '@/entities/progress'
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
-import { ProgressMeter, WideLink } from '@piano/ui'
+import { ProgressMeter, WideLink, LessonLine, LessonRow, LessonStop } from '@piano/ui'
 import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { useStepTitle } from '@/entities/course'
-import { LessonLine, LessonRow, LessonStop } from './LessonRow'
 
 const ICON = {
   chords: KeyboardMusic,

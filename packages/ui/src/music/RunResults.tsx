@@ -1,19 +1,35 @@
-import { RunHero, RunRecord, RunStaff } from '@piano/ui/music'
-import { StatTile } from '@piano/ui'
-import { Link } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PlayedRhythm, PlayedRun, RunStep } from '@/entities/progress'
-import { cn, LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
-import { Docked } from '@piano/ui'
-import { Button } from '@piano/ui/primitives/button'
-import { mistakeBars } from '../model/mistakes'
-import { signedMs, timingLean } from '../model/timing-lean'
+import type { StaffStep } from '@piano/music'
+import { Docked } from '../Docked'
+import { cn, LAPTOP, useElementSize, useMediaQuery } from '../lib'
+import { Button } from '../primitives/button'
+import { StatTile } from '../StatTile'
+import { mistakeBars, type RunStep } from './mistake-bars'
+import { RunHero } from './RunHero'
+import { RunRecord } from './RunRecord'
+import { RunStaff } from './RunStaff'
+import { signedMs, timingLean } from './timing-lean'
+
+export interface RunRhythm {
+  readonly notes: number
+  readonly hit: number
+  readonly missed: number
+  readonly extra: number
+  readonly offsetMs: number | null
+}
+
+export interface RunShown {
+  readonly title: string
+  readonly tempo: number
+  readonly accuracy: number
+  readonly steps: readonly RunStep[]
+  readonly chords: readonly (readonly StaffStep[])[]
+  readonly rhythm?: RunRhythm
+}
 
 const FASTER = 8
-const NO_CHORDS: PlayedRun['chords'] = []
-const JAM_KEY = 'play:jam:'
+const NO_CHORDS: RunShown['chords'] = []
 const CLEF_WIDTH = 34
 const STAFF_SCALE = 0.8
 const CHORD_WIDTH = { phone: 76, laptop: 116 } as const
@@ -41,6 +57,7 @@ function Mark({ step }: { step: RunStep }) {
 
 export function RunResults({
   run,
+  jam = false,
   best,
   attempt,
   onMistakes,
@@ -48,7 +65,8 @@ export function RunResults({
   done,
   profile,
 }: {
-  run: PlayedRun
+  run: RunShown
+  jam?: boolean
   best: number | null
   attempt: number
   onMistakes: (bars: { first: number; last: number }) => void
@@ -62,7 +80,6 @@ export function RunResults({
   const right = run.steps.filter((step) => step !== 'slip').length
   const pauses = run.steps.filter((step) => step === 'pause').length
   const perfect = run.accuracy === 100
-  const jam = run.key.startsWith(JAM_KEY)
   const mistakes = jam ? null : mistakeBars(run.steps)
   const chords = run.chords.length === bars ? run.chords : NO_CHORDS
   const size = laptop ? 'laptop' : 'phone'
@@ -211,7 +228,7 @@ export function RunResults({
   )
 }
 
-function RhythmTiles({ rhythm, accuracy }: { rhythm: PlayedRhythm; accuracy: number }) {
+function RhythmTiles({ rhythm, accuracy }: { rhythm: RunRhythm; accuracy: number }) {
   const { t } = useTranslation(['account', 'player'])
   const r = 'profile.history.result'
   return (
@@ -243,18 +260,5 @@ function RhythmLean({ offsetMs }: { offsetMs: number | null }) {
     <p className="text-center text-lg leading-natural font-semibold text-on-paint-yellow">
       {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
     </p>
-  )
-}
-
-export function AllPractice() {
-  const { t } = useTranslation('account')
-  return (
-    <Link
-      to="/profile/history"
-      className="flex min-h-11 items-center gap-1 rounded-control text-center text-subhead font-semibold text-link"
-    >
-      {t('profile.history.result.allPractice')}
-      <ChevronRight aria-hidden className="size-4" />
-    </Link>
   )
 }

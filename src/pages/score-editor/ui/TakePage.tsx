@@ -1,3 +1,5 @@
+import { TakeRoll } from '@piano/ui/music'
+import { useServices } from '@/shared/lib/services'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter } from '@tanstack/react-router'
 import { Download } from 'lucide-react'
@@ -18,7 +20,6 @@ import {
   ScreenHeader,
 } from '@piano/ui'
 import {
-  TakeRoll,
   wholeTake,
   type KeptBars,
   useTakePlay,
@@ -34,6 +35,7 @@ import { monthDaySaid } from '@/shared/lib'
 function TakeView({ take }: { take: Take }) {
   const { t } = useTranslation(['editor', 'music'])
   const locale = useLocale()
+  const { audio } = useServices()
   const song = useSongTitle(take.pieceId)
   const played = useRepertoire().piece(take.pieceId)
   const facts = played ? factsOf(played) : null
@@ -87,6 +89,7 @@ function TakeView({ take }: { take: Take }) {
           kept={kept}
           pickup={pickup}
           playing={play.playing}
+          now={() => audio.now()}
           onPlayFrom={(bar) => play.playFrom(take, bar)}
           bars
           className="h-30 lg:h-55"

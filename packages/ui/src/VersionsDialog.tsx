@@ -1,8 +1,5 @@
-import { useLocale } from '@piano/ui/lib'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { KeptVersion } from '@/shared/api/content-editing'
-import type { NetResult } from '@/shared/api/network'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,10 +8,19 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@piano/ui/primitives/alert-dialog'
-import { Button } from '@piano/ui/primitives/button'
-import { Group, Problem } from '@piano/ui'
-import { momentSaid } from '@/shared/lib'
+} from './primitives/alert-dialog'
+import { Button } from './primitives/button'
+import { Group } from './Group'
+import { Problem } from './Problem'
+
+interface KeptVersion {
+  readonly version: string
+  readonly publishedAt: string
+}
+
+export type VersionsFound =
+  | { readonly ok: true; readonly value: readonly KeptVersion[] }
+  | { readonly ok: false; readonly reason: string }
 
 type Listed =
   | { readonly state: 'loading' }
@@ -27,17 +33,18 @@ export function VersionsDialog({
   title,
   busy,
   versions,
+  dateSaid,
   onRestore,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
   busy: boolean
-  versions: () => Promise<NetResult<readonly KeptVersion[]>>
+  versions: () => Promise<VersionsFound>
+  dateSaid: (publishedAt: string) => string
   onRestore: (version: string) => void
 }) {
   const { t } = useTranslation('editor')
-  const locale = useLocale()
   const [listed, setListed] = useState<Listed>({ state: 'loading' })
   useEffect(() => {
     if (!open) return
@@ -75,7 +82,7 @@ export function VersionsDialog({
             {listed.versions.map((kept, index) => (
               <li key={kept.version} className="flex min-h-14 items-center gap-3 py-1.5">
                 <span className="min-w-0 flex-1 text-sm">
-                  {t('original.publishedOn', { date: momentSaid(kept.publishedAt, locale) })}
+                  {t('original.publishedOn', { date: dateSaid(kept.publishedAt) })}
                 </span>
                 {index === 0 ? (
                   <span className="text-sm text-muted-foreground">{t('original.latest')}</span>

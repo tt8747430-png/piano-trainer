@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import type { ShownKeys } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
@@ -7,7 +7,6 @@ import { catalogPatterns, requirePattern, type PatternId } from '@/entities/patt
 import { entryTitles, type Piece } from '@/entities/piece'
 
 import { localText } from '@/shared/i18n'
-import { unbroken } from '@/shared/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { ButtonLink, PlayButton } from '@piano/ui'
 import { patternOpening } from '../model/pattern-example'

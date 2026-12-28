@@ -338,7 +338,17 @@
     "LibraryTile": "The small picture at the start of a library row: chords, an icon or a word.",
     "RunStaff": "The chords of a run, one to a bar.",
     "MistakesButton": "Starts a round made of the recent mistakes.",
-    "PatternRoll": "An accompaniment pattern as bars of colour, one lane for each hand."
+    "PatternRoll": "An accompaniment pattern as bars of colour, one lane for each hand.",
+    "LessonRow": "One lesson on a course’s line: learned, up next or still ahead.",
+    "NextMark": "Marks the lesson to open next.",
+    "StandingLine": "Whether a page is published, and whether it has changed since.",
+    "CopyLinkField": "A page’s address, with a button to copy it.",
+    "RightsCheck": "Confirms the right to share the music, with a link to the terms.",
+    "VersionsDialog": "The published versions of a page, each with a button to bring it back.",
+    "ChordDiagram": "A chord on a short keyboard, with its bass ringed when it isn’t in the chord.",
+    "ChordSummary": "Every chord of a song once, the sounding one marked.",
+    "RunResults": "What a run through the song came to, with what to practise next.",
+    "TakeRoll": "A recording drawn as notes over its bars, with the point where the hands divide."
   },
   "hands": {
     "both": "Both hands",
@@ -418,7 +428,10 @@
     "bass": "Bass clef",
     "bagatelle": "Bagatelle in A minor",
     "pan": "Pan",
-    "saves": "24 saves"
+    "saves": "24 saves",
+    "lessonOne": "Finding middle C",
+    "lessonTwo": "The right hand alone",
+    "lessonThree": "Both hands together"
   },
   "foundations": "Foundations",
   "light": "Light theme",
@@ -474,7 +487,10 @@
     "tile": "Tile",
     "chords": "Chords",
     "text": "Text",
-    "picture": "Icon"
+    "picture": "Icon",
+    "published": "Published",
+    "changed": "Changed since",
+    "unpublished": "Not published"
   },
   "paletteNote": "Select a colour to copy it.",
   "rolesNote": "What each colour is for, by day and by night. Use a role in a screen, never a palette colour.",

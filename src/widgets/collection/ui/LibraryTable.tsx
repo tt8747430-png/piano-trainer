@@ -5,8 +5,7 @@ import { ChevronDown } from 'lucide-react'
 import { useFold } from '@/features/preferences'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
-import { unbroken } from '@/shared/lib'
+import { cn, unbroken } from '@piano/ui/lib'
 import { HeartToggle, menuOf, MoreMenu } from '@piano/ui'
 import {
   type LibraryItem,

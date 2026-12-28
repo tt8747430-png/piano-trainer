@@ -1,4 +1,4 @@
-import type { RunStep } from '@/entities/progress'
+export type RunStep = 'clean' | 'slip' | 'pause'
 
 export function mistakeBars(steps: readonly RunStep[]): { first: number; last: number } | null {
   const slips = steps.flatMap((step, bar) => (step === 'slip' ? [bar] : []))

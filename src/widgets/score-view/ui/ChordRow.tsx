@@ -1,8 +1,8 @@
-import { KeyDiagram, LeadSymbol } from '@piano/ui/music'
+import { KeyDiagram, LeadSymbol, ChordDiagram } from '@piano/ui/music'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
-import { DIAGRAM_KEYS, diagramChord } from '@/features/playback'
+import { diagramChord } from '@/features/playback'
 import {
   cn,
   elementIn,
@@ -12,9 +12,8 @@ import {
   useElementSize,
 } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
-import { printedSymbol, type Tick } from '@piano/music'
+import { printedSymbol, type Tick, DIAGRAM_KEYS } from '@piano/music'
 import { AREA_HOOK } from '@piano/ui'
-import { ChordDiagram } from './ChordDiagram'
 import { chordEvents, eventAt } from '../model/chord-events'
 
 const SETTLE = 140

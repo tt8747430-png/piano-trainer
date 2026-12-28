@@ -1,4 +1,4 @@
-import { useKeyName, useLocale } from '@piano/ui/lib'
+import { useKeyName, useLocale, unbroken } from '@piano/ui/lib'
 import { FilePenLine, GraduationCap, Music, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +12,7 @@ import {
 } from '@/entities/piece'
 import { selectIsLearned, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
-import { sentenceStart, unbroken } from '@/shared/lib'
+import { sentenceStart } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
 import { type Paint, LearnedBadge } from '@piano/ui'
 

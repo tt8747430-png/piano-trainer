@@ -17,7 +17,7 @@ export { ChordView } from './ui/ChordView'
 export { shownView, viewNeeds, type ViewNeeds } from './model/view-needs'
 
 export { ChordSheet } from './ui/ChordSheet'
-export { ChordSummary } from './ui/ChordSummary'
+export { SongChords } from './ui/SongChords'
 
 export { PatternPieces } from './ui/PatternPieces'
 export { PatternStaff } from './ui/PatternStaff'

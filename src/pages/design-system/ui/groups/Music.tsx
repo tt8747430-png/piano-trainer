@@ -1,10 +1,25 @@
-import { ChordButton, ChordText, KeyDiagram, MiniKeys, PianoKeyboard } from '@piano/ui/music'
+import {
+  ChordButton,
+  ChordText,
+  KeyDiagram,
+  MiniKeys,
+  PianoKeyboard,
+  ChordDiagram,
+  type DrawnChord,
+} from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { midi } from '@piano/music'
+import { midi, note } from '@piano/music'
 import { Live, Show, Specimen } from '../Specimen'
 
 const CHORD = [60, 64, 67, 71].map(midi)
 const RANGE = { from: midi(60), to: midi(83) }
+
+const C_CHORD: DrawnChord = {
+  symbol: 'C',
+  keys: [midi(60), midi(64), midi(67)],
+  ring: null,
+  notes: [note('C'), note('E'), note('G')],
+}
 
 export function Music() {
   const { t } = useTranslation('design')
@@ -20,6 +35,11 @@ export function Music() {
           <div className="w-72">
             <KeyDiagram keys={CHORD} range={RANGE} label={t('words.chord')} />
           </div>
+        </Show>
+      </Specimen>
+      <Specimen name="ChordDiagram">
+        <Show>
+          <ChordDiagram chord={C_CHORD} />
         </Show>
       </Specimen>
       <Specimen name="MiniKeys">

@@ -1,4 +1,4 @@
-import { PlayLabel } from '@piano/ui/music'
+import { PlayLabel, ChordDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
@@ -7,7 +7,6 @@ import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { Sheet, SheetContent } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
-import { ChordDiagram } from './ChordDiagram'
 import { ChordLearning, type ChordLearn } from './ChordLearning'
 import { DiagramInversionField } from './DiagramInversionField'
 

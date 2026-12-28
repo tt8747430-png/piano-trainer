@@ -5,9 +5,8 @@ import { type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
 import { cn, useLocale } from '@piano/ui/lib'
-import { OpensMark, PAINT } from '@piano/ui'
+import { OpensMark, PAINT, NextMark } from '@piano/ui'
 import { courseProgress, isComplete } from '@/features/progress'
-import { NextMark } from './NextMark'
 import { useCourseLine } from './use-course-line'
 
 export function CourseCard({ course, current }: { course: Course; current: boolean }) {

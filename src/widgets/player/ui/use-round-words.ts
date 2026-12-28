@@ -22,7 +22,7 @@ import {
   type SpelledNote,
   writtenOctave,
 } from '@piano/music'
-import { unbroken, wholeName } from '../model/whole-name'
+import { onOneLine, wholeName } from '../model/whole-name'
 
 const STEPS = ['1', '2', '3', '4'] as const
 const PLACES = [
@@ -53,7 +53,7 @@ export function useRoundWords() {
   const nameScaleOn = useScaleName()
   const nameKey = useKeyName()
   const scaleName = (...on: Parameters<typeof nameScaleOn>) => wholeName(nameScaleOn(...on))
-  const keyName = (key: Key) => unbroken(nameKey(key))
+  const keyName = (key: Key) => onOneLine(nameKey(key))
   const nameTonic = useTonicName()
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
@@ -81,7 +81,7 @@ export function useRoundWords() {
           const { cadence, key, at } = question.cadence
           const words = {
             cadence: t(`quiz:cadence.${cadence}`),
-            key: unbroken(keyName(key)),
+            key: onOneLine(keyName(key)),
           }
           const chord =
             at === 0
@@ -121,24 +121,24 @@ export function useRoundWords() {
         return t('quiz:prompt.readNote')
       case 'key-signature':
         return question.ask === 'count'
-          ? t('quiz:prompt.signatureCount', { key: unbroken(keyName(question.key)) })
+          ? t('quiz:prompt.signatureCount', { key: onOneLine(keyName(question.key)) })
           : question.key.minor
             ? t('quiz:prompt.signatureMinor')
             : t('quiz:prompt.signatureMajor')
       case 'key-degrees':
-        return t('quiz:prompt.keyDegrees', { key: unbroken(keyName(question.key)) })
+        return t('quiz:prompt.keyDegrees', { key: onOneLine(keyName(question.key)) })
       case 'chord-role':
-        return t('quiz:prompt.chordRole', { key: unbroken(keyName(question.key)) })
+        return t('quiz:prompt.chordRole', { key: onOneLine(keyName(question.key)) })
       case 'name-progression':
-        return t('quiz:prompt.nameProgression', { key: unbroken(keyName(question.key)) })
+        return t('quiz:prompt.nameProgression', { key: onOneLine(keyName(question.key)) })
       case 'name-cadence':
         return question.heard
-          ? t('quiz:prompt.hearCadence', { key: unbroken(keyName(question.key)) })
-          : t('quiz:prompt.nameCadence', { key: unbroken(keyName(question.key)) })
+          ? t('quiz:prompt.hearCadence', { key: onOneLine(keyName(question.key)) })
+          : t('quiz:prompt.nameCadence', { key: onOneLine(keyName(question.key)) })
       case 'cadence-card':
         return question.show === 'name'
           ? answer(question)
-          : t('quiz:prompt.nameCadence', { key: unbroken(keyName(question.key)) })
+          : t('quiz:prompt.nameCadence', { key: onOneLine(keyName(question.key)) })
     }
   }
 
@@ -173,12 +173,12 @@ export function useRoundWords() {
       case 'cadence-card':
         return t('quiz:prompt.cadenceCard', {
           cadence: t(`quiz:cadence.${question.cadence}`),
-          key: unbroken(keyName(question.key)),
-          numerals: unbroken(cadenceNumerals(question.voicing)),
+          key: onOneLine(keyName(question.key)),
+          numerals: onOneLine(cadenceNumerals(question.voicing)),
         })
       case 'build-chord':
         if (question.cadence)
-          return `${printedSymbol(question.symbol)} · ${unbroken(cadenceNumerals(question.cadence.voicing))}`
+          return `${printedSymbol(question.symbol)} · ${onOneLine(cadenceNumerals(question.cadence.voicing))}`
         return `${printedSymbol(question.symbol)} · ${nameQuality(question.quality)}`
       case 'name-chord':
       case 'chord-card':
@@ -192,7 +192,7 @@ export function useRoundWords() {
         return keyName(question.key)
       case 'key-signature':
         return t('quiz:prompt.signatureOf', {
-          key: unbroken(keyName(question.key)),
+          key: onOneLine(keyName(question.key)),
           signature: signatureSaid(question.key),
         })
       case 'chord-role':
@@ -230,7 +230,7 @@ export function useRoundWords() {
       case 'name-progression':
         return progressionLine(question.line)
       case 'name-cadence':
-        return `${t(`quiz:cadence.${question.cadence}`)} · ${unbroken(cadenceNumerals(question.voicing))}`
+        return `${t(`quiz:cadence.${question.cadence}`)} · ${onOneLine(cadenceNumerals(question.voicing))}`
       default:
         return answer(question)
     }
@@ -312,7 +312,7 @@ export function useRoundWords() {
       case 'progression':
         return t('quiz:why.progression', {
           key: key(),
-          numerals: unbroken(text('numerals')),
+          numerals: onOneLine(text('numerals')),
           chords: text('chords'),
         })
       case 'cadence':

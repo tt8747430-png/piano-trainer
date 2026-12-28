@@ -9,10 +9,15 @@ import {
   TypedField,
   AddField,
   DocText,
+  CopyLinkField,
+  RightsCheck,
 } from '@piano/ui'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { Live, Show, Specimen } from '../Specimen'
+
+const ADDRESS = 'https://piano-trainer.example/songs/public/fur-elise'
+const nothing = () => undefined
 
 export function Fields() {
   const { t } = useTranslation('design')
@@ -95,6 +100,18 @@ export function Fields() {
         <Show wide>
           <AddField label={t('words.newPlaylist')} onAdd={() => undefined} />
         </Show>
+      </Specimen>
+      <Specimen name="CopyLinkField">
+        <Show wide>
+          <CopyLinkField url={ADDRESS} onCopy={nothing} />
+        </Show>
+      </Specimen>
+      <Specimen name="RightsCheck">
+        <Live start={false} wide>
+          {(checked, set) => (
+            <RightsCheck checked={checked} onChange={set} terms={<a href="#RightsCheck" />} />
+          )}
+        </Live>
       </Specimen>
     </>
   )

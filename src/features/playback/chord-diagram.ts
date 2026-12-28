@@ -1,6 +1,8 @@
+import { type DrawnChord } from '@piano/ui/music'
 import type { ChosenInversions } from '@/entities/diagram-inversion'
 import type { Performance, PerformedChord } from '@piano/music/arrangement'
 import {
+  DIAGRAM_KEYS,
   isInversion,
   lowestFirst,
   midi,
@@ -10,13 +12,10 @@ import {
   TWO_HANDS_FROM_TONES,
   type Inversion,
   type Key,
-  type KeyRange,
   type Midi,
   type PitchClass,
   type SpelledNote,
 } from '@piano/music'
-
-export const DIAGRAM_KEYS: KeyRange = { from: midi(53), to: midi(71) }
 
 const FOLD_FROM = DIAGRAM_KEYS.from
 
@@ -35,12 +34,8 @@ type DiagramInversions =
       readonly notes: number
     }
 
-export interface DiagramChord {
+export interface DiagramChord extends DrawnChord {
   readonly chord: number
-  readonly symbol: string
-  readonly keys: readonly Midi[]
-  readonly ring: Midi | null
-  readonly notes: readonly SpelledNote[]
   readonly pitchClasses: readonly PitchClass[]
   readonly inversions: DiagramInversions
 }

@@ -26,6 +26,8 @@ import {
   LearnedBadge,
   LineIcon,
   SavesCount,
+  NextMark,
+  StandingLine,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Kbd } from '@piano/ui/primitives/kbd'
@@ -166,6 +168,22 @@ export function Feedback() {
       <Specimen name="LearnedBadge">
         <Show>
           <LearnedBadge label={t('words.learned')} />
+        </Show>
+      </Specimen>
+      <Specimen name="NextMark">
+        <Show>
+          <NextMark />
+        </Show>
+      </Specimen>
+      <Specimen name="StandingLine">
+        <Show title={t('shows.published')}>
+          <StandingLine standing="published" />
+        </Show>
+        <Show title={t('shows.changed')}>
+          <StandingLine standing="changed" />
+        </Show>
+        <Show title={t('shows.unpublished')}>
+          <StandingLine standing="unpublished" />
         </Show>
       </Specimen>
       <Specimen name="SavesCount">

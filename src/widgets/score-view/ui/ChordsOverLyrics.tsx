@@ -1,3 +1,4 @@
+import { ChordSummary } from '@piano/ui/music'
 import type { SheetHeader } from '@/entities/piece'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,6 @@ import {
 import { cn, keepInSight, useScrollMotion } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import type { Tick } from '@piano/music'
-import { ChordSummary } from './ChordSummary'
 import { loopedBars } from '../model/beat-span'
 import { footRoom, inSight, systemScroll } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'

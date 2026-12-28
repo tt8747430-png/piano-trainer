@@ -1,6 +1,6 @@
 import { Bell, Inbox, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { Group, LoadingRows, Row, Said } from '@piano/ui'
+import { Group, LoadingRows, Row, Said, LessonLine, LessonRow, LessonStop } from '@piano/ui'
 import { Live, Show, Specimen } from '../Specimen'
 
 export function Rows() {
@@ -48,6 +48,37 @@ export function Rows() {
             </Group>
           )}
         </Live>
+      </Specimen>
+      <Specimen name="LessonRow">
+        <Show wide>
+          <LessonLine across={3}>
+            <LessonStop reached passed first last={false}>
+              <LessonRow
+                render={<a href="#LessonRow" />}
+                title={t('words.lessonOne')}
+                done
+                share={1}
+              />
+            </LessonStop>
+            <LessonStop reached passed={false} first={false} last={false}>
+              <LessonRow
+                render={<a href="#LessonRow" />}
+                title={t('words.lessonTwo')}
+                done={false}
+                share={0.4}
+                current
+              />
+            </LessonStop>
+            <LessonStop reached={false} passed={false} first={false} last>
+              <LessonRow
+                render={<a href="#LessonRow" />}
+                title={t('words.lessonThree')}
+                done={false}
+                share={0}
+              />
+            </LessonStop>
+          </LessonLine>
+        </Show>
       </Specimen>
       <Specimen name="LoadingRows">
         <Show wide>

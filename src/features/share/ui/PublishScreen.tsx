@@ -25,6 +25,7 @@ import {
   Sheet,
   SheetContent,
   ThingHead,
+  RightsCheck,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -38,7 +39,6 @@ import {
   type PublishFace,
   type usePublish,
 } from '../model/use-publish'
-import { RightsCheck } from './PublishParts'
 import { PublishSaid } from './PublishSaid'
 
 export interface PublishPreview extends Pick<PublicEntry, 'kind' | 'title' | 'meta'> {
@@ -397,7 +397,7 @@ function PublishForm({
           </span>
         </div>
       </section>
-      <RightsCheck checked={rights} onChange={setRights} />
+      <RightsCheck checked={rights} onChange={setRights} terms={<Link to="/legal/terms" />} />
       <Button size="lg" className="w-full" disabled={!ready} onClick={() => void publish()}>
         {t('public.publishConfirm')}
       </Button>

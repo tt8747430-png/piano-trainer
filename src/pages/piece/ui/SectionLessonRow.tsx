@@ -13,7 +13,7 @@ const OPENS = {
   pattern: { mode: 'listen', keys: true },
 } as const
 
-export function LessonRow({
+export function SectionLessonRow({
   pieceId,
   lesson,
   title,

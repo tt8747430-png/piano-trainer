@@ -7,16 +7,16 @@ import { GROUPS, neighbours } from './pages'
 
 const PARTS: Readonly<Record<string, string>> = {
   Confirmer: 'mounted once by the app, asks through ConfirmDialog',
-  ControlsPanel: 'the tabs inside the Player’s bar',
+  ControlsPanel: 'wraps the panel of a tab, draws nothing',
   DialogField: 'shown inside FormDialog',
-  Docked: 'places the keyboard at the foot of a page',
+  Docked: 'keeps a keyboard or actions at the foot of a page',
   FilterChoice: 'shown inside FilterSheet',
   FilterFoot: 'shown inside FilterSheet',
   FilterGroup: 'shown inside FilterSheet',
   FloatingActions: 'places a Fab on the screen',
   FloatingContext: 'context',
   FloatingHost: 'places a Fab on the screen',
-  Glyph: 'draws a music sign, shown inside the score tools',
+  Glyph: 'prints a sign that screen readers and search skip',
   HeldHeight: 'keeps a height, draws nothing',
   HoverTips: 'mounted once by the app, shows every hover name',
   KeysWait: 'context',
@@ -27,6 +27,8 @@ const PARTS: Readonly<Record<string, string>> = {
   RailPanelWidth: 'context',
   RailPanelWindow: 'context',
   RowFace: 'shown inside Row',
+  LessonLine: 'shown around LessonRow',
+  LessonStop: 'shown around LessonRow',
   SelectAct: 'shown inside SelectDock',
   SheetTrigger: 'shown inside Sheet',
   ToolbarItem: 'shown inside Toolbar',
@@ -89,6 +91,9 @@ it('shows every component of the kit', () => {
     /^[A-Z][a-z]/.test(name),
   )
   expect(components.filter((name) => !shown.has(name) && !(name in PARTS))).toEqual([])
+  expect(
+    Object.keys(PARTS).filter((name) => !components.includes(name) || shown.has(name)),
+  ).toEqual([])
 })
 
 it.each([

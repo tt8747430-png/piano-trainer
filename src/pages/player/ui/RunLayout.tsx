@@ -1,4 +1,4 @@
-import { CountInBeat, type KeyMark, nameMark } from '@piano/ui/music'
+import { CountInBeat, type KeyMark, nameMark, RunResults } from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
@@ -28,7 +28,6 @@ import {
   type PracticeView,
   AllPractice,
   RhythmMeter,
-  RunResults,
   TapPad,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'

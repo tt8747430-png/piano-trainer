@@ -1,9 +1,11 @@
+import { Link } from '@tanstack/react-router'
+import { useLocale } from '@piano/ui/lib'
+import { momentSaid, copyText } from '@/shared/lib'
 import { openingOf } from '@/features/edit-score'
 import { History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { VersionsDialog, type ContentDraft, type Unreadable } from '@/features/edit-score'
-import { CopyLinkField, RightsCheck, StandingLine } from '@/features/share'
+import { type ContentDraft, type Unreadable } from '@/features/edit-score'
 import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
@@ -17,6 +19,10 @@ import {
   say,
   NotOpen,
   OpeningState,
+  VersionsDialog,
+  CopyLinkField,
+  RightsCheck,
+  StandingLine,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
@@ -42,7 +48,8 @@ export function DraftPublishScreen<T>({
   unreadable: string
   removable?: boolean
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'songs'])
+  const locale = useLocale()
   const { account } = useAccount()
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
@@ -103,7 +110,14 @@ export function DraftPublishScreen<T>({
           </Group>
           {published ? (
             <Group surface="bare" title={t('publishPage.link')} className="gap-3">
-              <CopyLinkField url={`${window.location.origin}${path}`} />
+              <CopyLinkField
+                url={`${window.location.origin}${path}`}
+                onCopy={() =>
+                  void copyText(`${window.location.origin}${path}`).then((copied) =>
+                    say(t(copied ? 'songs:public.linkCopied' : 'songs:public.linkNotCopied')),
+                  )
+                }
+              />
               <ButtonLink variant="outline" size="lg" render={view}>
                 {t('publishPage.view')}
               </ButtonLink>
@@ -122,7 +136,7 @@ export function DraftPublishScreen<T>({
             </Group>
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
-            <RightsCheck checked={rights} onChange={setRights} />
+            <RightsCheck checked={rights} onChange={setRights} terms={<Link to="/legal/terms" />} />
             <Button
               size="lg"
               disabled={busy || !rights || (published === true && !draft.drafted)}
@@ -150,6 +164,7 @@ export function DraftPublishScreen<T>({
         title={title}
         busy={busy}
         versions={draft.versions}
+        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) => {
           setAsked(null)
           setRestoring(version)

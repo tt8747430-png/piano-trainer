@@ -1,3 +1,4 @@
+import { written } from '../../model/code-of'
 import { useTranslation } from 'react-i18next'
 import {
   ConfirmDialog,
@@ -8,9 +9,20 @@ import {
   Sheet,
   SheetContent,
   SheetPart,
+  VersionsDialog,
+  type VersionsFound,
 } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { Live, Specimen } from '../Specimen'
+
+const KEPT: VersionsFound = {
+  ok: true,
+  value: [
+    { version: '3', publishedAt: '12.12.2026' },
+    { version: '2', publishedAt: '04.11.2026' },
+  ],
+}
+const keptVersions = written(() => Promise.resolve(KEPT), '() => Promise.resolve(kept)')
 
 export function Dialogs() {
   const { t } = useTranslation('design')
@@ -103,6 +115,24 @@ export function Dialogs() {
                 body={t('words.deleteBody')}
                 action={t('words.delete')}
                 onConfirm={() => set(false)}
+              />
+            </>
+          )}
+        </Live>
+      </Specimen>
+      <Specimen name="VersionsDialog">
+        <Live start={false}>
+          {(open, set) => (
+            <>
+              {opener(set)}
+              <VersionsDialog
+                open={open}
+                onOpenChange={set}
+                title={t('words.song')}
+                busy={false}
+                versions={keptVersions}
+                dateSaid={(at) => at}
+                onRestore={() => set(false)}
               />
             </>
           )}

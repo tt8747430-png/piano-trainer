@@ -1,9 +1,10 @@
+import { useLocale } from '@piano/ui/lib'
+import { momentSaid } from '@/shared/lib'
 import { useTranslation } from 'react-i18next'
 import type { NetResult } from '@/shared/api/network'
-import { ConfirmDialog, say } from '@piano/ui'
+import { ConfirmDialog, say, VersionsDialog } from '@piano/ui'
 import type { ContentDraft, Unreadable } from '../model/use-content-draft'
 import type { DraftAsk } from '../model/use-draft-ask'
-import { VersionsDialog } from './VersionsDialog'
 
 export type DraftActing = Pick<
   ContentDraft,
@@ -24,6 +25,7 @@ export function DraftDialogs({
   onReset: () => void
 }) {
   const { t } = useTranslation('editor')
+  const locale = useLocale()
   const { asked, setAsked, busy, setBusy } = ask
   const run = async (
     act: () => Promise<NetResult<unknown> | Unreadable>,
@@ -78,6 +80,7 @@ export function DraftDialogs({
         title={title}
         busy={busy}
         versions={draft.versions}
+        dateSaid={(at) => momentSaid(at, locale)}
         onRestore={(version) =>
           void run(() => draft.restore(version), t('original.restored'), onReset)
         }

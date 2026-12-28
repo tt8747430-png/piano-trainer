@@ -1,3 +1,4 @@
+import { LessonLine, LessonRow, LessonStop } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
@@ -9,7 +10,6 @@ import type { StepId } from '@/entities/step'
 import { localText } from '@/shared/i18n'
 import { lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
-import { LessonLine, LessonRow, LessonStop } from './LessonRow'
 
 export function CourseLessons({ course, next }: { course: Course; next: StepId | undefined }) {
   const { t } = useTranslation('learn')

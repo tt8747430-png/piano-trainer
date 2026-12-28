@@ -13,6 +13,8 @@ import {
   RoleLegend,
   RoleTile,
   RoleTiles,
+  ChordSummary,
+  type DrawnChord,
 } from '@piano/ui/music'
 import { Button } from '@piano/ui/primitives/button'
 import type { ComponentProps } from 'react'
@@ -50,6 +52,34 @@ const HOME = { inversion: 0, nearest: true }
 const TYPED = { progression: LINE, musicKey: { tonic: note('C'), minor: false } }
 
 const SILENT = ''
+
+const SOUNDING = 'C'
+const SONG_CHORDS: readonly DrawnChord[] = [
+  {
+    symbol: 'C',
+    keys: [midi(60), midi(64), midi(67)],
+    ring: null,
+    notes: [note('C'), note('E'), note('G')],
+  },
+  {
+    symbol: 'Am',
+    keys: [midi(57), midi(60), midi(64)],
+    ring: null,
+    notes: [note('A'), note('C'), note('E')],
+  },
+  {
+    symbol: 'F',
+    keys: [midi(53), midi(57), midi(60)],
+    ring: null,
+    notes: [note('F'), note('A'), note('C')],
+  },
+  {
+    symbol: 'G',
+    keys: [midi(55), midi(59), midi(62)],
+    ring: null,
+    notes: [note('G'), note('B'), note('D')],
+  },
+]
 
 export function Chords() {
   const { t } = useTranslation('design')
@@ -107,6 +137,13 @@ export function Chords() {
             <LeadSymbol text={t('words.chord')} />
           </p>
         </Show>
+      </Specimen>
+      <Specimen name="ChordSummary">
+        <Live start={SOUNDING} wide>
+          {(sounding, set) => (
+            <ChordSummary chords={SONG_CHORDS} sounding={sounding} onChord={set} />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="RoleTiles">
         <Live start={SILENT} wide>

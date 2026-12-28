@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
@@ -6,7 +6,6 @@ import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { printedBarNumber, barsCounted } from '@piano/music'
 import { Group, HeadingAction } from '@piano/ui'
-import { unbroken } from '@/shared/lib'
 import { PieceShelfCover } from '@/widgets/item-head'
 
 const SHOWN = 8

@@ -1,5 +1,12 @@
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { CountInBeat, ModePanel, ModeScreen, ViewIcon, HistoryPill } from '@piano/ui/music'
+import {
+  CountInBeat,
+  ModePanel,
+  ModeScreen,
+  ViewIcon,
+  HistoryPill,
+  RunResults,
+} from '@piano/ui/music'
 import {
   AudioWaveform,
   ArrowUpDown,
@@ -51,7 +58,6 @@ import {
   WaitLine,
   PlayedThrough,
   RhythmMeter,
-  RunResults,
   TapPad,
   speedTempo,
   type PracticePlayer,

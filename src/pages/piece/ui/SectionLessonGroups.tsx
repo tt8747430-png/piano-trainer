@@ -6,7 +6,7 @@ import { printedSymbol } from '@piano/music'
 import { Group } from '@piano/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { ChordLessons } from './ChordLessons'
-import { LessonRow } from './LessonRow'
+import { SectionLessonRow } from './SectionLessonRow'
 
 export function SectionLessonGroups({
   piece,
@@ -27,7 +27,7 @@ export function SectionLessonGroups({
         {sequences.length > 0 ? (
           <Group title={t('learnSection.inTime')} info={t('learnSection.inTimeInfo')}>
             {sequences.map((sequence) => (
-              <LessonRow
+              <SectionLessonRow
                 key={sequence.key}
                 pieceId={piece.id}
                 lesson={sequence}
@@ -41,7 +41,7 @@ export function SectionLessonGroups({
         {oneAtATime.length > 0 ? (
           <Group title={t('learnSection.oneChange')} info={t('learnSection.oneChangeInfo')}>
             {oneAtATime.map((change) => (
-              <LessonRow
+              <SectionLessonRow
                 key={`${change.from} ${change.to}`}
                 pieceId={piece.id}
                 lesson={change}
@@ -59,7 +59,7 @@ export function SectionLessonGroups({
             info={t('learnSection.patternInfo')}
           >
             {patterns.map((pattern) => (
-              <LessonRow
+              <SectionLessonRow
                 key={pattern.pattern}
                 pieceId={piece.id}
                 lesson={pattern}

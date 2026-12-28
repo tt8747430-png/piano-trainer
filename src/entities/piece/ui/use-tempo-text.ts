@@ -1,4 +1,4 @@
-import { unbroken } from '@/shared/lib'
+import { unbroken } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,

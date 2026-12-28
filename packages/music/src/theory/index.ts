@@ -47,6 +47,7 @@ export {
 } from './time'
 export {
   MIDDLE_C,
+  DIAGRAM_KEYS,
   MIDDLE_OCTAVES,
   PIANO,
   WHITE_KEYS,

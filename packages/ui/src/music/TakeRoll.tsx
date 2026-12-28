@@ -1,8 +1,6 @@
-import { usePitchName } from '@piano/ui/music'
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { HandedNote, Take } from '@/entities/take'
-import { cn } from '@piano/ui/lib'
+import { cn } from '../lib/cn'
 import {
   printedBarNumber,
   MIDDLE_C,
@@ -12,8 +10,16 @@ import {
   type Hand,
   type Midi,
 } from '@piano/music'
-import { barIndexAt, rollOf } from './roll'
 import { RollPlayhead } from './RollPlayhead'
+import { barIndexAt, rollOf, type RolledTake } from './take-roll'
+import { usePitchName } from './use-pitch-name'
+
+export interface HandedNote {
+  readonly midi: Midi
+  readonly startTick: number
+  readonly durationTicks: number
+  readonly hand: Hand
+}
 
 const BAR = 100
 const LANE = 8
@@ -87,6 +93,7 @@ export function TakeRoll({
   pickup,
   kept,
   playing,
+  now,
   onPlayFrom,
   quantised,
   played = true,
@@ -94,10 +101,11 @@ export function TakeRoll({
   bars = false,
   className,
 }: {
-  take: Take
+  take: RolledTake
   pickup: boolean
   kept?: { readonly first: number; readonly last: number } | undefined
   playing: { readonly at: number; readonly fromMs: number } | null
+  now: () => number
   onPlayFrom: (bar: number) => void
   quantised?: readonly HandedNote[] | undefined
   played?: boolean
@@ -199,7 +207,7 @@ export function TakeRoll({
                 />
               ))}
             </svg>
-            {playing ? <RollPlayhead playing={playing} length={roll.length} /> : null}
+            {playing ? <RollPlayhead playing={playing} length={roll.length} now={now} /> : null}
             {split ? (
               <SplitHandle
                 split={split}

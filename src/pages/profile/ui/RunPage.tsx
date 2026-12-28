@@ -1,4 +1,4 @@
-import { RunHero } from '@piano/ui/music'
+import { RunHero, RunResults } from '@piano/ui/music'
 import { StatTile } from '@piano/ui'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useMemo, type ReactNode } from 'react'
@@ -17,9 +17,11 @@ import { clockSaid } from '@/shared/lib'
 import { TABLET, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { ButtonLink, Docked, Group, BackButton, ScreenHeader } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
-import { PractiseMistakes, RunAnswers, RunResults } from '@/widgets/player'
+import { PractiseMistakes, RunAnswers } from '@/widgets/player'
 import { replayHref } from '../model/replay'
 import { useHistoryDay } from '../model/runs'
+
+const JAM_KEY = 'play:jam:'
 
 function Retry({ run }: { run: QuizRun }) {
   const { t } = useTranslation('account')
@@ -111,6 +113,7 @@ function PlayedResult({ run }: { run: PlayedRun }) {
   return (
     <RunResults
       run={run}
+      jam={run.key.startsWith(JAM_KEY)}
       best={record ? record.best : null}
       attempt={Math.max(1, (record?.runs ?? 1) - later)}
       onMistakes={(bars) => again({ bars })}

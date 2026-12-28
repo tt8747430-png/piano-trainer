@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
+import { cn } from './lib/cn'
 
 export function NextMark({ size }: { size?: 'row' }) {
   const { t } = useTranslation('learn')

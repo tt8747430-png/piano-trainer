@@ -34,6 +34,9 @@ import {
   MistakesButton,
   PatternRoll,
   type RollNote,
+  RunResults,
+  type RunShown,
+  TakeRoll,
 } from '@piano/ui/music'
 import { Playhead, ScoreMark, ScoreView, type ScoreLayout } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
@@ -87,6 +90,27 @@ const ROLL: readonly RollNote[] = [
     part: 'lh' as const,
   })),
 ]
+
+const RUN: RunShown = {
+  title: 'Für Elise',
+  tempo: 72,
+  accuracy: 75,
+  steps: ['clean', 'slip', 'pause', 'clean'],
+  chords: [...RUN_CHORDS, ...RUN_CHORDS],
+}
+const SPLIT = midi(60)
+const TAKE: ComponentProps<typeof TakeRoll>['take'] = {
+  notes: [64, 67, 72, 67, 48, 55].map((key, at) => ({
+    midi: midi(key),
+    at: (at % 4) * 1000,
+    held: 900,
+  })),
+  bars: [0, 2000, 4000],
+  length: 4000,
+  fromBar: 1,
+  tempo: 60,
+}
+const CLOCK = written(() => 0, '() => audio.currentTime')
 
 export function Scores() {
   const { t } = useTranslation('design')
@@ -261,6 +285,11 @@ export function Scores() {
           <RunHero accuracy={94} title={t('words.song')} />
         </Show>
       </Specimen>
+      <Specimen name="RunResults">
+        <Show wide>
+          <RunResults run={RUN} best={88} attempt={3} onMistakes={nothing} onRetry={nothing} />
+        </Show>
+      </Specimen>
       <Specimen name="RunRecord">
         <Show title={t('shows.newBest')} wide>
           <RunRecord accuracy={94} best={88} attempt={3} />
@@ -283,6 +312,22 @@ export function Scores() {
         <Show wide>
           <PatternRoll notes={ROLL} meter="4/4" bars={1} label={t('words.hands')} />
         </Show>
+      </Specimen>
+      <Specimen name="TakeRoll">
+        <Live start={SPLIT} wide>
+          {(split, set) => (
+            <TakeRoll
+              take={TAKE}
+              pickup={false}
+              playing={null}
+              now={CLOCK}
+              onPlayFrom={nothing}
+              bars
+              split={{ key: split, onChange: set }}
+              className="h-40"
+            />
+          )}
+        </Live>
       </Specimen>
       <Specimen name="CoverTile">
         <Show>

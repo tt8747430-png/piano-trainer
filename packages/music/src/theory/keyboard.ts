@@ -57,6 +57,8 @@ export const WHITE_KEYS: readonly Midi[] = Array.from({ length: 88 }, (_, at) =>
   midi(21 + at),
 ).filter((key) => !isBlackKey(key))
 
+export const DIAGRAM_KEYS: KeyRange = { from: midi(53), to: midi(71) }
+
 export const MIDDLE_OCTAVES: KeyRange = { from: MIDDLE_C, to: midi(83) }
 
 export function rangeOf(keys: readonly Midi[]): KeyRange | undefined {

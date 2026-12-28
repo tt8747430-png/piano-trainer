@@ -1,5 +1,12 @@
-import type { Take } from '@/entities/take'
 import { midi, type Midi } from '@piano/music'
+
+export interface RolledTake {
+  readonly notes: readonly RollNote[]
+  readonly bars: readonly number[]
+  readonly length: number
+  readonly fromBar: number
+  readonly tempo: number
+}
 
 interface RollNote {
   readonly midi: Midi
@@ -16,7 +23,7 @@ interface Roll {
 
 const NO_NOTES = { lowest: 60, highest: 72 }
 
-export function rollOf(take: Take): Roll {
+export function rollOf(take: RolledTake): Roll {
   const keys = take.notes.map((note) => note.midi)
   const { lowest, highest } =
     keys.length === 0 ? NO_NOTES : { lowest: Math.min(...keys) - 1, highest: Math.max(...keys) + 1 }

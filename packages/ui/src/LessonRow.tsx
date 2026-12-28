@@ -2,10 +2,12 @@ import { useRender } from '@base-ui/react/use-render'
 import { Check, Book } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
-import { unbroken } from '@/shared/lib'
-import { OpensMark, PAINT, ProgressRing } from '@piano/ui'
+import { cn } from './lib/cn'
+import { unbroken } from './lib/unbroken'
+import { OpensMark } from './NavMarks'
 import { NextMark } from './NextMark'
+import { PAINT } from './paint'
+import { ProgressRing } from './ProgressRing'
 
 export function LessonRow({
   render,

@@ -1,15 +1,21 @@
-import { useNoteSpelling } from '@piano/ui/lib'
-import { KeyDiagram } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { DIAGRAM_KEYS, type DiagramChord } from '@/features/playback'
-import { printedSymbol } from '@piano/music'
+import { DIAGRAM_KEYS, printedSymbol, type Midi, type SpelledNote } from '@piano/music'
+import { useNoteSpelling } from '../lib'
+import { KeyDiagram } from './KeyDiagram'
+
+export interface DrawnChord {
+  readonly symbol: string
+  readonly keys: readonly Midi[]
+  readonly ring: Midi | null
+  readonly notes: readonly SpelledNote[]
+}
 
 export function ChordDiagram({
   chord,
   muted = false,
   className,
 }: {
-  chord: DiagramChord
+  chord: DrawnChord
   muted?: boolean
   className?: string
 }) {

@@ -4,7 +4,7 @@ import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import type { Performance } from '@piano/music/arrangement'
 import { Group } from '@piano/ui'
-import { ChordSummary } from '@/widgets/score-view'
+import { SongChords } from '@/widgets/score-view'
 
 export function PieceChords({
   performance,
@@ -19,7 +19,7 @@ export function PieceChords({
   if (chords.length === 0) return null
   return (
     <Group level="section" surface="bare" title={t('chordSummary')}>
-      <ChordSummary chords={chords} />
+      <SongChords chords={chords} />
       {children}
     </Group>
   )

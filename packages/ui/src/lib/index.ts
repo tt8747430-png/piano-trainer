@@ -117,3 +117,4 @@ export { ReportErrorContext, useReportError, type ReportError } from './report-e
 export { useFitZoom } from './use-fit-zoom'
 export { type CopyState, useCopy } from './use-copy'
 export { type CodeKind, codeParts } from './code-parts'
+export { unbroken } from './unbroken'

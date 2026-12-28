@@ -1,3 +1,5 @@
+import { TakeRoll } from '@piano/ui/music'
+import { useServices } from '@/shared/lib/services'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
@@ -18,7 +20,6 @@ import { notate, singleStaff } from '@piano/music/notation'
 import { Picker, Group, Labelled, Row, sayUndo, Choice } from '@piano/ui'
 import { Button } from '@piano/ui/primitives/button'
 import { ScoreView } from '@piano/ui/score'
-import { TakeRoll } from './TakeRoll'
 import { gridKey, reviewGrids, reviewMusic } from './review'
 import { useTakePlay } from './use-take-play'
 import { TakeName } from './TakeName'
@@ -37,6 +38,7 @@ const NOTATE_SWITCHES = [
 
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
+  const { audio } = useServices()
   const { store, takes, actions } = useScoreEditorContext()
   const key = useEditorState((state) => state.draft.key)
   const pickup = useEditorState((state) => draftPickup(state.draft))
@@ -100,6 +102,7 @@ export function RecordReview({ take }: { take: Take }) {
           take={take}
           pickup={pickup}
           playing={play.playing}
+          now={() => audio.now()}
           onPlayFrom={(bar) => play.playFrom(take, bar)}
           quantised={handed}
           played={played}
