@@ -152,6 +152,7 @@ export function PaletteKey({
   recentName,
   className,
   span,
+  corner,
   children,
   onClick,
   ...props
@@ -159,6 +160,7 @@ export function PaletteKey({
   command?: CommandId | undefined
   recentName?: string
   span?: 'wide'
+  corner?: ReactNode
 }) {
   const settings = useSettingsStoreApi()
   const recent = use(RecentTools)
@@ -170,33 +172,45 @@ export function PaletteKey({
   const name = recentName ?? command
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
+  const order = recent === null ? undefined : { order: place }
+  const key = (
+    <ToolButton
+      label={label}
+      data-span={span}
+      tip={tip}
+      tipSide={tipSide}
+      wording={wording}
+      size={wording !== undefined || form === 'grid' ? 'palette' : 'bar'}
+      className={cn(
+        tile ?? (form === 'grid' ? TILE : BAR_TILE),
+        span === 'wide' && !tile && WIDE,
+        corner && 'w-full rounded-none pe-6',
+        className,
+      )}
+      style={corner ? undefined : order}
+      onClick={
+        onClick &&
+        ((event) => {
+          onClick(event)
+          if (name !== undefined && recent === null) notePaletteToolUsed(settings, name)
+        })
+      }
+      {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
+      {...props}
+    >
+      {children}
+    </ToolButton>
+  )
   return (
     <>
-      <ToolButton
-        label={label}
-        data-span={span}
-        tip={tip}
-        tipSide={tipSide}
-        wording={wording}
-        size={wording !== undefined || form === 'grid' ? 'palette' : 'bar'}
-        className={cn(
-          tile ?? (form === 'grid' ? TILE : BAR_TILE),
-          span === 'wide' && !tile && WIDE,
-          className,
-        )}
-        style={recent === null ? undefined : { order: place }}
-        onClick={
-          onClick &&
-          ((event) => {
-            onClick(event)
-            if (name !== undefined && recent === null) notePaletteToolUsed(settings, name)
-          })
-        }
-        {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
-        {...props}
-      >
-        {children}
-      </ToolButton>
+      {corner ? (
+        <span data-span={span} style={order} className="relative grid">
+          {key}
+          {corner}
+        </span>
+      ) : (
+        key
+      )}
       {drag.ghost}
     </>
   )

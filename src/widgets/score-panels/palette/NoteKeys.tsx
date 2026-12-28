@@ -1,10 +1,11 @@
 import { MusicSign } from '@piano/ui/music'
-import { type ReactNode, use, useMemo, useRef, useState } from 'react'
+import { type ReactNode, use, useMemo, useState } from 'react'
 import {
   ArrowDown,
   ArrowLeftRight,
   ArrowUp,
   ArrowUpDown,
+  ChevronDown,
   RotateCw,
   Replace,
   Shuffle,
@@ -58,6 +59,7 @@ import {
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuTrigger,
 } from '@piano/ui/primitives/dropdown-menu'
 import { VALUE_GLYPHS, VALUE_WORDS } from '@/features/edit-score'
 import { ToolbarHere } from './palette-form'
@@ -299,8 +301,8 @@ function CornerKey<K extends string>({
   onChoose: (key: K) => void
   children: ReactNode
 }) {
+  const { t } = useTranslation('editor')
   const [open, setOpen] = useState(false)
-  const key = useRef<Element | null>(null)
   const { state, reason, run } = useCommand(command)
   const disabled = !state.enabled
   const press = useLongPress({
@@ -309,57 +311,52 @@ function CornerKey<K extends string>({
     },
     onTap: () => run(hasFinePointer() ? 'pointer' : 'touch'),
   })
-  const openFrom = (event: { readonly currentTarget: Element; preventDefault: () => void }) => {
-    event.preventDefault()
-    if (disabled) return
-    key.current = event.currentTarget
-    setOpen(true)
-  }
+  const choices = t('toolbox.choices', { name: label })
   return (
-    <>
-      <PaletteKey
-        label={label}
-        command={command}
-        {...(state.checked === undefined ? {} : { pressed: state.checked })}
-        disabled={disabled}
-        reason={disabled ? reason : undefined}
-        onClick={press.onClick}
-        onPointerDown={(event) => {
-          key.current = event.currentTarget
-          press.onPointerDown(event)
-        }}
-        onPointerMove={press.onPointerMove}
-        onPointerUp={press.onPointerUp}
-        onPointerLeave={press.onPointerLeave}
-        onPointerCancel={press.onPointerCancel}
-        onContextMenu={openFrom}
-        onKeyDown={(event) => {
-          if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return
-          event.stopPropagation()
-          openFrom(event)
-        }}
-      >
-        {children}
-        <svg aria-hidden viewBox="0 0 6 6" className="absolute end-1 bottom-1 size-1.5!">
-          <path d="M6 0V6H0Z" fill="currentColor" />
-        </svg>
-      </PaletteKey>
-      <DropdownMenu open={open && !disabled} onOpenChange={setOpen} modal={false}>
-        <DropdownMenuContent anchor={key} side="right" align="start" className="w-auto min-w-48">
-          <DropdownMenuRadioGroup
-            aria-label={label}
-            value={chosen}
-            onValueChange={(value: K) => onChoose(value)}
-          >
-            {options.map((option) => (
-              <DropdownMenuRadioItem key={option.key} value={option.key}>
-                {option.label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </>
+    <PaletteKey
+      label={label}
+      command={command}
+      {...(state.checked === undefined ? {} : { pressed: state.checked })}
+      disabled={disabled}
+      reason={disabled ? reason : undefined}
+      {...press}
+      onContextMenu={(event) => {
+        event.preventDefault()
+        if (!disabled) setOpen(true)
+      }}
+      corner={
+        <DropdownMenu open={open && !disabled} onOpenChange={setOpen} modal={false}>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label={choices}
+                title={choices}
+                disabled={disabled}
+                className="absolute inset-y-0 end-0 grid h-auto! w-6! place-items-center shadow-none! text-muted-foreground transition-colors duration-quick ease-out hover:bg-foreground/8 hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:bg-foreground/8 aria-expanded:text-foreground"
+              >
+                <ChevronDown aria-hidden className="size-3.5" strokeWidth={2.5} />
+              </button>
+            }
+          />
+          <DropdownMenuContent side="right" align="start" className="w-auto min-w-48">
+            <DropdownMenuRadioGroup
+              aria-label={label}
+              value={chosen}
+              onValueChange={(value: K) => onChoose(value)}
+            >
+              {options.map((option) => (
+                <DropdownMenuRadioItem key={option.key} value={option.key} closeOnClick>
+                  {option.label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      }
+    >
+      {children}
+    </PaletteKey>
   )
 }
 
@@ -641,6 +638,7 @@ export function DotKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const dotting = useEditorState((state) => state.dotting)
+  const value = useShown()?.value ?? 4
   return (
     <CornerKey
       command="score/dot"
@@ -658,7 +656,7 @@ export function DotKey() {
       }}
     >
       <span aria-hidden data-slot="note-value" className={GLYPH}>
-        {VALUE_GLYPHS[4]}
+        {VALUE_GLYPHS[value]}
         {'.'.repeat(dotting)}
       </span>
     </CornerKey>
