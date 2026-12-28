@@ -24,6 +24,7 @@ import {
   tappedBy,
   tapsRhythm,
   useRhythmKeys,
+  followsPlayer,
   waitsForNotes,
   usePractice,
   type BarRange,
@@ -187,11 +188,13 @@ export function usePracticePlayer(
   })
   const { state, press, tap } = practice
   const waiting = waitsForNotes(state.mode)
+  const follows = followsPlayer(state.mode)
+  const answers = waiting || follows
   const rhythm = tapsRhythm(state.mode)
   const received = waiting ? state.received : undefined
   const hands = useMemo(
-    () => (waiting ? practisedHands(practisedHand) : audibleHands(practisedHand)),
-    [waiting, practisedHand],
+    () => (answers ? practisedHands(practisedHand) : audibleHands(practisedHand)),
+    [answers, practisedHand],
   )
   const range = useMemo(() => songRange(performance, keysShown), [performance, keysShown])
   const marks = useMemo(
@@ -208,7 +211,7 @@ export function usePracticePlayer(
   )
   const { connection } = useMidiConnection()
   const microphone = useMicrophoneNotes(
-    (waiting || rhythm) && !isMidiConnected(connection),
+    (answers || rhythm) && !isMidiConnected(connection),
     (key) =>
       rhythm
         ? tap(globalThis.performance.now() - MICROPHONE_LAG_MS, null)
@@ -217,10 +220,10 @@ export function usePracticePlayer(
   const tapKey = useCallback(
     (key: Midi, typed = false) => {
       const device = typed ? COMPUTER_KEYBOARD : null
-      if (waiting) press(key, device)
+      if (answers) press(key, device)
       else if (rhythm) tap(globalThis.performance.now(), device)
     },
-    [waiting, rhythm, press, tap],
+    [answers, rhythm, press, tap],
   )
   useRhythmKeys(rhythm && state.playing, (pageTime) => tap(pageTime, COMPUTER_KEYBOARD))
   const run = practice.rhythm

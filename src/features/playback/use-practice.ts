@@ -33,11 +33,19 @@ import {
   backTarget,
   initialPractice,
   practiceReducer,
+  practisedBy,
   tappedBy,
   type PracticeEvent,
   type PracticeState,
 } from './practice-machine'
-import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
+import { startFollowing } from './follow-transport'
+import {
+  followsClock,
+  followsPlayer,
+  tapsRhythm,
+  waitsForNotes,
+  type PracticeMode,
+} from './practice-mode'
 import {
   rhythmOnsets,
   rhythmOver,
@@ -175,7 +183,8 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
       : undefined
   const upStep = up?.step
   const upUntil = up?.until
-  const clocked = followsClock(state.mode) && state.playing
+  const following = followsPlayer(state.mode) && state.playing
+  const clocked = followsClock(state.mode) && state.playing && !following
 
   const run = useRef<{ readonly tempo: number; readonly sounding: number | null } | null>(null)
   const transport = useRef<Transport | null>(null)
@@ -288,6 +297,55 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     passRequest,
   ])
 
+  const followed = useRef<ReturnType<typeof startFollowing> | null>(null)
+  const alongside = useEffectEvent(() =>
+    heardIn(
+      accompanyAll.current
+        ? state.mine
+          ? audibleHands('both')
+          : accompanyingHands(state.hands)
+        : { rh: false, lh: false, staff: accompanyingHands(state.hands).staff },
+      mixed.current,
+    ),
+  )
+  const followFrom = useEffectEvent(() => ({
+    from: state.performance.beatGroups[state.beatGroup]?.tick ?? passage.from,
+    practised: practisedBy(state),
+    again: state.loop !== null,
+  }))
+  useEffect(() => {
+    if (!following) return
+    const started = startFollowing(
+      audio,
+      state.performance,
+      { tempo, passage, gain, pan, heard: () => alongside(), ...followFrom() },
+      {
+        reach: (beatGroup) => dispatch({ type: 'reach', beatGroup }),
+        tempo: setPassTempo,
+        end: () => ended(),
+      },
+    )
+    followed.current = started
+    transport.current = started
+    return () => {
+      started.stop()
+      followed.current = null
+      if (transport.current === started) transport.current = null
+      setPassTempo(null)
+    }
+  }, [
+    audio,
+    following,
+    state.performance,
+    state.hands,
+    state.mine,
+    passage,
+    tempo,
+    gain,
+    pan,
+    passRequest,
+  ])
+
   const waiting = waitsForNotes(state.mode) && state.playing
   const answered = state.outcome === 'correct'
   const rest = state.outcome === 'waiting' && state.expected.length === 0
@@ -352,7 +410,9 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
       midi?.onNote((event) => {
         if (!event.on) return
         tapAt(event.time, event.device)
-        playedAt.current = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
+        const at = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
+        playedAt.current = at
+        followed.current?.note(event.midi, at)
         dispatch({ type: 'noteOn', midi: event.midi })
       }),
     [midi, audio, tapAt],
@@ -400,8 +460,9 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     back: () => move({ type: 'back' }),
     jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
     press: (key: Midi, device: string | null) => {
-      playedAt.current =
-        device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
+      const at = device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
+      playedAt.current = at
+      followed.current?.note(key, at)
       dispatch({ type: 'noteOn', midi: key })
     },
     tap: tapAt,
@@ -413,8 +474,8 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   return {
     state,
     backBar: began > 0 ? (state.performance.beatGroups[began]?.bar ?? null) : null,
-    passTempo: clocked ? passTempo : null,
-    clock: clocked ? clock : null,
+    passTempo: clocked || following ? passTempo : null,
+    clock: clocked || following ? clock : null,
     counting: clocked ? counting : null,
     rhythm: rhythm ? rhythmRun : null,
     ...actions,

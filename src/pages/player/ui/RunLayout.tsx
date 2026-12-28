@@ -268,6 +268,7 @@ export function RunLayout({
                 options={[
                   { value: 'listen', label: t('player:practiceSheet.play') },
                   { value: 'wait', label: t('player:playerBar.wait') },
+                  { value: 'follow', label: t('player:playerBar.follow') },
                   { value: 'rhythm', label: t('player:modes.rhythm.name') },
                 ]}
                 onChange={(mode) =>

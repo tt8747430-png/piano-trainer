@@ -63,7 +63,10 @@ export function accompanyingHands(hands: Hands): Audible {
 
 type Practised = Pick<PracticeState, 'hands' | 'mine'>
 
-function practisedBy({ hands, mine }: Practised): (note: Performance['notes'][number]) => boolean {
+export function practisedBy({
+  hands,
+  mine,
+}: Practised): (note: Performance['notes'][number]) => boolean {
   if (mine) return (note) => mine.includes(noteStaff(note))
   const practised = practisedHands(hands)
   return (note) => practised[note.hand]

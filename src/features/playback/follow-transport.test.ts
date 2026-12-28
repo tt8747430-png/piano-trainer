@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { midi } from '@piano/music'
+import { tappedLine } from '@/shared/lib/exercise/testing'
+import type { Sound } from '@/shared/lib/schedule'
+import { startFollowing } from './follow-transport'
+
+const SONG = tappedLine('C3@0/lh C5@0/rh D3@1/lh E3@2/lh D5@2/rh F3@3/lh')
+
+let played: { key: number; at: number }[] = []
+const audio = {
+  now: () => Date.now() / 1000,
+  play: (sounds: readonly Sound[], at = 0) => {
+    for (const sound of sounds) if (sound.kind === 'note') played.push({ key: sound.midi, at })
+    return { from: at, until: at }
+  },
+  stop: () => undefined,
+}
+const on = { reach: vi.fn(), tempo: vi.fn(), end: vi.fn() }
+
+const begin = (again = false) =>
+  startFollowing(
+    audio,
+    SONG,
+    {
+      tempo: 60,
+      practised: (note) => note.hand === 'rh',
+      heard: () => ({ rh: false, lh: true, staff: true }),
+      passage: { from: 0, to: SONG.totalTicks },
+      from: 0,
+      again,
+    },
+    on,
+  )
+const keys = () => played.map(({ key }) => key)
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: 0 })
+  played = []
+  vi.clearAllMocks()
+})
+afterEach(() => void vi.useRealTimers())
+
+it('is silent until the player begins, then plays with them', () => {
+  const following = begin()
+  vi.advanceTimersByTime(5000)
+  expect(keys()).toEqual([])
+  following.note(midi(72), 5)
+  expect(keys()).toEqual([48])
+  vi.advanceTimersByTime(1100)
+  expect(keys()).toEqual([48, 50])
+  expect(played[1]?.at).toBeCloseTo(6)
+})
+
+it('waits where the player has a note, and ends after the last bar', () => {
+  const following = begin()
+  following.note(midi(72), 0)
+  vi.advanceTimersByTime(8000)
+  expect(keys()).toEqual([48, 50])
+  following.note(midi(74), 8)
+  expect(keys()).toEqual([48, 50, 52])
+  vi.advanceTimersByTime(6000)
+  expect(keys()).toEqual([48, 50, 52, 53])
+  expect(on.end).toHaveBeenCalledOnce()
+})
+
+it('leaves out what the player jumped over', () => {
+  const following = begin()
+  following.note(midi(72), 0)
+  vi.advanceTimersByTime(400)
+  following.note(midi(74), 0.4)
+  expect(keys()).toEqual([48, 52])
+})
+
+it('begins a loop again and waits for its first note', () => {
+  const following = begin(true)
+  following.note(midi(72), 0)
+  vi.advanceTimersByTime(2000)
+  following.note(midi(74), 2)
+  vi.advanceTimersByTime(8000)
+  expect(on.end).not.toHaveBeenCalled()
+  expect(keys()).toEqual([48, 50, 52, 53])
+  following.note(midi(72), 10)
+  expect(keys()).toEqual([48, 50, 52, 53, 48])
+})
