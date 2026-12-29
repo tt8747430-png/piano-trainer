@@ -294,6 +294,15 @@ export function printedBarNumber(
   return Math.max(number, 1)
 }
 
+export const numberFromPickup = (
+  bars: readonly BarMarks[],
+  index: number,
+  pickup: boolean,
+): number =>
+  pickup && index === 0 && bars[0]?.numberFrom === undefined
+    ? 0
+    : printedBarNumber(bars, index, pickup)
+
 export const shownBarNumber = (
   bars: readonly BarMarks[],
   index: number,

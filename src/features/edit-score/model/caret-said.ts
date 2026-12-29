@@ -1,3 +1,4 @@
+import { barNumber } from './bar-marks'
 import { draftPickup } from './bars'
 import { notesAt, notesOf } from './notes'
 import { valueOf } from './values'
@@ -13,8 +14,6 @@ import {
 } from '@/entities/piece'
 import {
   barTicks,
-  shownBarNumber,
-  type BarMarks,
   nameChords,
   printedChord,
   printedSymbol,
@@ -71,28 +70,19 @@ export function caretSaid({
   return { ...place, ...said }
 }
 
-const numberFromPickup = (bars: readonly BarMarks[], index: number, pickup: boolean): number =>
-  shownBarNumber(bars, index, pickup) ?? 0
-
 export function barBeatOf(draft: EditorState['draft'], tick: Tick): Place {
   const { index, start, bar } = barAt(draft, tick)
   const pickup = draftPickup(draft)
   const from = pickup && index === 0 ? start + bar.ticks - barTicks(meterAt(draft, tick)) : start
   return {
-    bar: numberFromPickup(
-      barsOf(draft).map((placed) => placed.bar),
-      index,
-      pickup,
-    ),
+    bar: barNumber(draft, index),
     beat: beatOf(tick - from),
   }
 }
 
 export function printedBarStart(draft: EditorState['draft'], printed: number): Tick | null {
   const bars = barsOf(draft)
-  const marks = bars.map((placed) => placed.bar)
-  const pickup = draftPickup(draft)
-  return bars.find((_, index) => numberFromPickup(marks, index, pickup) === printed)?.start ?? null
+  return bars.find((_, index) => barNumber(draft, index) === printed)?.start ?? null
 }
 
 function placeSaid(

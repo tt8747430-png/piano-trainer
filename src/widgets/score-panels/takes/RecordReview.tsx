@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
 import {
   barNumber,
-  draftPickup,
   overdubVoice,
   type TakeInto,
   useLayerName,
@@ -41,7 +40,7 @@ export function RecordReview({ take }: { take: Take }) {
   const { store, takes } = useScoreEditorContext()
   const undoable = useUndoableEdit()
   const key = useEditorState((state) => state.draft.key)
-  const pickup = useEditorState((state) => draftPickup(state.draft))
+  const draft = useEditorState((state) => state.draft)
   const fromBar = useEditorState((state) =>
     barNumber(state.draft, barAt(state.draft, state.caret).index),
   )
@@ -96,7 +95,7 @@ export function RecordReview({ take }: { take: Take }) {
         <div className="card px-3 py-2">
           <NoteRoll
             roll={takeRoll(take, { quantised: handed, played, split })}
-            pickup={pickup}
+            barNumber={(index) => barNumber(draft, index)}
             playback={{
               playing: play.playing,
               now: () => audio.now(),
@@ -188,9 +187,9 @@ export function RecordReview({ take }: { take: Take }) {
                 }),
               (written) => {
                 if (!written) return ''
-                const { draft } = store.getState()
-                const from = barNumber(draft, written.first)
-                const to = barNumber(draft, written.last)
+                const edited = store.getState().draft
+                const from = barNumber(edited, written.first)
+                const to = barNumber(edited, written.last)
                 return t(overdub ? 'review.writtenVoice' : 'review.written', {
                   count: from === to ? 1 : 2,
                   bars: from === to ? `${from}` : `${from}–${to}`,

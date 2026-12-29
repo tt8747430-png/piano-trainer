@@ -68,7 +68,7 @@ export function TakeRow({
     />
   )
   return (
-    <li className={cn('flex items-center ps-3', onPick && 'card')}>
+    <li className={cn('flex items-center ps-3', onPick && 'card', current && 'chosen-look')}>
       <PlayButton label={t('recorder.play')} playing={playing} onPlay={onPlay} />
       <div className="min-w-0 flex-1">
         {onPick ? (
@@ -77,6 +77,7 @@ export function TakeRow({
             title={title}
             detail={detail}
             current={current === true}
+            className="aria-[current=true]:bg-transparent"
             onClick={onPick}
             controls={menu}
           />

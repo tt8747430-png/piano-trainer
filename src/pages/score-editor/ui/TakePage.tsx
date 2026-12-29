@@ -1,3 +1,4 @@
+import { numberFromPickup } from '@piano/music'
 import { NoteRoll, takeRoll } from '@piano/ui/music'
 import { useServices } from '@/shared/lib/services'
 import { useUp, useLocale } from '@piano/ui/lib'
@@ -29,7 +30,8 @@ function TakeView({ take }: { take: Take }) {
   const song = useSongTitle(take.pieceId)
   const played = useRepertoire().piece(take.pieceId)
   const facts = played ? factsOf(played) : null
-  const pickup = facts?.pickup ?? false
+  const barNumber = (index: number) =>
+    numberFromPickup(facts?.bars ?? [], index, facts?.pickup ?? false)
   const play = useTakePlay()
   const title = useTakeTitle(take)
   const download = useTakeDownload(take)
@@ -53,7 +55,7 @@ function TakeView({ take }: { take: Take }) {
         back
         tools={<Button label={t('recorder.download')} icon={Download} onClick={download} />}
       />
-      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-[73.75rem] lg:px-[calc(3.5rem-var(--gutter))]">
+      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-220 lg:px-[calc(3.5rem-var(--gutter))]">
         <TakeNameField take={take} />
         <div className="flex items-center gap-3">
           <PlayButton
@@ -78,7 +80,7 @@ function TakeView({ take }: { take: Take }) {
           <NoteRoll
             roll={takeRoll(take)}
             kept={kept}
-            pickup={pickup}
+            barNumber={barNumber}
             playback={{
               playing: play.playing,
               now: () => audio.now(),
@@ -88,14 +90,8 @@ function TakeView({ take }: { take: Take }) {
             className="h-30 lg:h-55"
           />
         </div>
-        <div className="flex w-full flex-col lg:max-w-140">
-          <KeepBars
-            take={take}
-            kept={kept}
-            pickup={pickup}
-            bars={facts?.bars ?? []}
-            onChange={setKept}
-          />
+        <div className="flex w-full flex-col">
+          <KeepBars take={take} kept={kept} barNumber={barNumber} onChange={setKept} />
           <Group className="mt-6">
             <Row tone="destructive" title={t('recorder.delete')} onClick={remove} />
           </Group>

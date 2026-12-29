@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../lib/cn'
 import { useStepDrag } from '../lib/use-step-drag'
-import { printedBarNumber, midi, PIANO, type Midi } from '@piano/music'
+import { midi, PIANO, type Midi } from '@piano/music'
 import { RollPlayhead } from './RollPlayhead'
 import { barIndexAt, lanesOf, type Roll } from './note-roll'
 import { usePitchName } from './use-pitch-name'
@@ -80,7 +80,7 @@ export function NoteRoll({
   beats = 1,
   playback,
   kept,
-  pickup = false,
+  barNumber = (index) => index + 1,
   split,
   numbered = false,
   className,
@@ -90,7 +90,7 @@ export function NoteRoll({
   beats?: number
   playback?: RollPlayback
   kept?: { readonly first: number; readonly last: number } | undefined
-  pickup?: boolean
+  barNumber?: (index: number) => number
   split?: { readonly key: Midi; readonly onChange: (key: Midi) => void } | undefined
   numbered?: boolean
   className?: string
@@ -104,7 +104,6 @@ export function NoteRoll({
   const height = laneCount * LANE
   const x = (ms: number) => (ms / length) * width
   const laneY = (key: number) => (lanes.highest - key) * LANE
-  const said = (number: number) => printedBarNumber([], number - 1, pickup)
   const playing = playback?.playing ?? null
   const playingBar = playing ? bars[barIndexAt(roll, playing.fromMs)]?.number : undefined
   const barButtons = (from: RollPlayback) => (
@@ -116,7 +115,7 @@ export function NoteRoll({
         <li key={at} className="min-w-0">
           <button
             type="button"
-            aria-label={t('noteRoll.playFrom', { n: said(number) })}
+            aria-label={t('noteRoll.playFrom', { n: barNumber(number - 1) })}
             data-kept={kept && bar >= kept.first && bar <= kept.last ? '' : undefined}
             onClick={() => from.onPlayFrom(bar)}
             className={
@@ -127,7 +126,7 @@ export function NoteRoll({
           >
             {numbered ? (
               <span className="flex size-full items-center justify-center rounded-control reacts">
-                {said(number)}
+                {barNumber(number - 1)}
               </span>
             ) : null}
           </button>
@@ -204,7 +203,7 @@ export function NoteRoll({
         <p role="status" className="text-sm/4 text-muted-foreground tabular-nums">
           {playingBar === undefined
             ? t('noteRoll.notes', { count: notes.length })
-            : t('noteRoll.playingFrom', { n: said(playingBar) })}
+            : t('noteRoll.playingFrom', { n: barNumber(playingBar - 1) })}
         </p>
       ) : null}
     </div>

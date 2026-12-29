@@ -508,6 +508,7 @@ export {
   endingOfNumbers,
   endingToken,
   sameEnding,
+  numberFromPickup,
   printedBarNumber,
   shownBarNumber,
   JUMPS,

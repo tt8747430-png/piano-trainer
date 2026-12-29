@@ -1,21 +1,18 @@
 import { useTranslation } from 'react-i18next'
 import { takeWrittenBar, useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-items'
-import { printedBarNumber, type BarMarks } from '@piano/music'
 import { confirm, Group, Row, Stepper } from '@piano/ui'
 import { wholeTake, type KeptBars } from './kept-bars'
 
 export function KeepBars({
   take,
   kept,
-  pickup,
-  bars,
+  barNumber,
   onChange,
 }: {
   take: Take
   kept: KeptBars
-  pickup: boolean
-  bars: readonly BarMarks[]
+  barNumber: (index: number) => number
   onChange: (kept: KeptBars) => void
 }) {
   const { t } = useTranslation('editor')
@@ -30,7 +27,7 @@ export function KeepBars({
     if (yes) keep()
   }
   const whole = wholeTake(take)
-  const said = (k: number) => printedBarNumber(bars, takeWrittenBar(take, k), pickup)
+  const said = (k: number) => barNumber(takeWrittenBar(take, k))
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {
     keepTakeBars(store, take.id, kept.first, kept.last)

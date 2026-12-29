@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import type { Draft } from '@/entities/piece'
 import { barTicks, C_MAJOR, midi, note, noteSpeller, pitchNamer } from '@piano/music'
+import { barNumber } from './bar-marks'
 import { barBeatOf, caretSaid, printedBarStart } from './caret-said'
 
 const BAR = barTicks('3/4')
@@ -32,6 +33,7 @@ it('counts a pickup as bar 0, so bar 1 is the first full bar', () => {
   expect(barBeatOf(PICKUP, QUARTER)).toEqual({ bar: 1, beat: '1' })
   expect(printedBarStart(PICKUP, 0)).toBe(0)
   expect(printedBarStart(PICKUP, 1)).toBe(QUARTER)
+  expect([0, 1, 2].map((index) => barNumber(PICKUP, index))).toEqual([0, 1, 2])
 })
 
 it('names the note at the caret as the learner chose to name notes', () => {

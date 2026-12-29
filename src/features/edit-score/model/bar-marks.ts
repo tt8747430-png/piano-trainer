@@ -2,7 +2,7 @@ import {
   sameEnding,
   BAR_NUMBERS,
   JUMPS,
-  printedBarNumber,
+  numberFromPickup,
   withoutBarMarks,
   type BarMarks,
   type Barline,
@@ -92,7 +92,7 @@ function withMark<K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMar
 }
 
 export const barNumber = (draft: Draft, index: number): number =>
-  printedBarNumber(
+  numberFromPickup(
     barsOf(draft).map((placed) => placed.bar),
     index,
     draftPickup(draft),
