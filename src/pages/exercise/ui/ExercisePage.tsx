@@ -21,7 +21,7 @@ import { Piano, WrittenMusic, arrangeExercise, PianoButton } from '@/features/pl
 import { localText } from '@/shared/i18n'
 import { START_PLAYING, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
-import { keysAround, midiOf, noteParam, type Hand } from '@piano/music'
+import { keysAround, midiOf, noteParam } from '@piano/music'
 import { openingOf } from '@piano/music/notation'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import {
@@ -67,7 +67,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     () => arrangeExercise(exercise.drill, choice),
     [exercise.drill, choice],
   )
-  const shownHand: Hand = hands === 'lh' ? 'lh' : 'rh'
   const shown = useMemo(
     () =>
       firstPosition(
@@ -85,11 +84,11 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           ...performance,
           plain: true,
           timeHidden: true,
-          notes: performance.notes.filter(({ hand }) => hand === shownHand),
+          notes: performance.notes.filter(({ hand }) => hands === 'both' || hand === hands),
         },
         OPENING_BARS,
       ),
-    [performance, shownHand],
+    [performance, hands],
   )
   const shownBars = Math.min(OPENING_BARS, performance.bars.length)
   const group = exerciseGroupName(exercise.group, locale)
