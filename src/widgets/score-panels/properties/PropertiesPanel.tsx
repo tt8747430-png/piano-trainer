@@ -39,10 +39,10 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             {t('properties.none')}
           </p>
         )}
-        {acts ? <span className="flex shrink-0 @xl:order-last">{acts}</span> : null}
+        {acts ? <span className="flex shrink-0 @3xl:order-last">{acts}</span> : null}
         {chosen && searchable ? (
-          <>
-            <div className="basis-full @xl:basis-52">
+          <div className="flex basis-full flex-wrap items-center gap-2 @3xl:basis-auto">
+            <div className="grow basis-52">
               <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
             </div>
             <div className="basis-full @xl:basis-auto">
@@ -56,10 +56,10 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
                 onChange={(value) => setActiveOnly(value === 'active')}
               />
             </div>
-          </>
+          </div>
         ) : null}
         {nudgeable(mark) ? (
-          <div className="basis-full @xl:basis-auto">
+          <div className="basis-full @3xl:basis-auto">
             <Choice
               label={t('properties.scope')}
               value={state.moveScope}
