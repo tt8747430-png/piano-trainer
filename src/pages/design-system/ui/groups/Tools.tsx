@@ -11,31 +11,32 @@ import {
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, PlayButton, Ribbon, TileGrid, Toolbar, ToolSeparator } from '@piano/ui'
+import { MusicSign } from '@piano/ui/music'
 import { Live, Show, Specimen } from '../Specimen'
 
 const nothing = () => undefined
 const BAR = { playing: false, loop: true }
 const TEMPO = '96'
 const LEVELS = ['easy', 'medium', 'hard', 'expert'] as const
-const NOTE_SIGNS = ['♩', '♪', '♫', '♬', '♭', '♮', '♯'] as const
+const LENGTHS = ['2', '4', '8', '2.', '4.', '8.'] as const
 
 export function Tools() {
-  const { t } = useTranslation('design')
+  const { t } = useTranslation(['design', 'music'])
   return (
     <>
       <Specimen name="TileGrid">
-        <Live start={0}>
+        <Live start="4">
           {(chosen, set) => (
-            <TileGrid label={t('words.length')} className="w-56 grid-cols-4">
-              {NOTE_SIGNS.map((sign, index) => (
+            <TileGrid label={t('words.length')} className="w-42 grid-cols-3">
+              {LENGTHS.map((length) => (
                 <Button
-                  key={sign}
+                  key={length}
                   tone="ghost"
-                  pressed={chosen === index}
-                  onClick={() => set(index)}
-                >
-                  {sign}
-                </Button>
+                  icon={<MusicSign em={30} sign={{ note: length }} />}
+                  label={t(`music:tempoPicker.units.${length}`)}
+                  pressed={chosen === length}
+                  onClick={() => set(length)}
+                />
               ))}
             </TileGrid>
           )}
