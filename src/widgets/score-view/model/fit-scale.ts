@@ -1,4 +1,5 @@
 export const FINGERS = 36
+export const LEDGERS = 16
 const SHEET_SCALE = { min: 0.4, max: 1.6 } as const
 const FULL_WIDTH = 760
 const PHONE_SCALE = 0.62

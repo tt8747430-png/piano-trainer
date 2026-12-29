@@ -12,7 +12,7 @@ import {
 import { staffScale, staffGapOf, pageFormat } from '@/entities/piece'
 import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
-import { FINGERS, systemFit, widthScale } from '../model/fit-scale'
+import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
 import { usePlayedSheet, type PlayheadAt, type SheetMusic } from '../model/played-sheet'
 import { scoreSystems, type ScoreSystem } from '../model/score-systems'
 import { SheetSystem } from './SheetSystem'
@@ -79,7 +79,7 @@ export function SheetSystems({
   const across = widthScale(seen) * staffScale(layout)
   const fitted = onSide
     ? systemFit({
-        room: height - (fingers ? FINGERS : 0),
+        room: height - LEDGERS - (fingers ? FINGERS : 0),
         natural: scoreHeight(score, staves, gap),
         labels,
         most: across,
