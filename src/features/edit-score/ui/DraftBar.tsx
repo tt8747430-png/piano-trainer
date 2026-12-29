@@ -149,11 +149,7 @@ export function DraftHistoryRows({
   return (
     <>
       <Group title={t('original.draft')}>
-        <Row
-          as="static"
-          title={t('publishPage.status')}
-          control={<span className="text-muted-foreground">{status}</span>}
-        />
+        <Row as="static" title={t('publishPage.status')} value={status} />
         <Row opens title={t('original.versions')} onClick={showVersions} />
       </Group>
       {draft.drafted ? (

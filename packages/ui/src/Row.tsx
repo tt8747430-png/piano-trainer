@@ -173,7 +173,7 @@ export function RowFace({
           <span
             data-slot="row-value"
             className={cn(
-              'ms-auto line-clamp-2 text-end text-muted-foreground large-text:order-last large-text:basis-full large-text:text-start',
+              'ms-auto line-clamp-2 text-end text-muted-foreground tabular-nums large-text:order-last large-text:basis-full large-text:text-start',
               LONG_WORD.test(value) ? 'min-w-0 hyphens-long-words wrap-anywhere' : 'min-w-min',
             )}
           >
@@ -267,15 +267,23 @@ const ROOM = {
   compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
+const VALUE_LAST = {
+  row: 'has-[>[data-slot=row-value]:last-child]:pe-4',
+  place: 'has-[>[data-slot=row-value]:last-child]:pe-4',
+  head: '',
+  compact: 'has-[>[data-slot=row-value]:last-child]:pe-3',
+} as const
+
 const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:chosen-row'
 
-function useRoom(size: RowSize) {
+function useRoom(size: RowSize, controls: boolean) {
   const surface = useRowSurface()
   const compact = useCompactRows()
   return {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
+      !controls && surface !== 'columns' && VALUE_LAST[compact ? 'compact' : size],
       surface === 'columns' && 'lg:px-0 lg:has-data-[slot=row-detail]:items-start',
       surface === 'page' ? 'rounded-card' : 'rounded-none',
     ),
@@ -317,7 +325,7 @@ function Frame({
 
 export function Row(props: RowProps) {
   const size = props.size ?? 'row'
-  const { room, flush, tall } = useRoom(size)
+  const { room, flush, tall } = useRoom(size, Boolean(props.controls))
   const main = props.controls ? cn(room, 'flex-1 pe-0', 'self-stretch') : room
   return (
     <Frame swipe={props.swipe} controls={props.controls} flush={flush} tall={tall}>

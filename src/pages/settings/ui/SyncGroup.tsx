@@ -40,11 +40,7 @@ export function SyncGroup() {
           detail={when !== null && state === 'idle' ? when : undefined}
         />
       </div>
-      <Row
-        as="static"
-        title={t('sync.pending')}
-        control={<span className="text-muted-foreground tabular-nums">{status.waiting}</span>}
-      />
+      <Row as="static" title={t('sync.pending')} value={String(status.waiting)} />
       <SyncNowRow />
     </Group>
   )

@@ -92,9 +92,7 @@ function EditorialAccess() {
       <Row
         as="static"
         title={t('accountPage.role')}
-        control={
-          <span className="text-muted-foreground">{t(`accountPage.roles.${learner.role}`)}</span>
-        }
+        value={t(`accountPage.roles.${learner.role}`)}
       />
       <Row
         as="switch"

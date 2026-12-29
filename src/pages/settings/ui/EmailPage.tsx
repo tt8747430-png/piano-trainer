@@ -44,15 +44,7 @@ function EmailForm() {
         }}
       >
         <Group>
-          <Row
-            as="static"
-            title={t('accountPage.emailPage.current')}
-            control={
-              <span className="min-w-0 truncate text-end text-muted-foreground">
-                {account?.email}
-              </span>
-            }
-          />
+          <Row as="static" title={t('accountPage.emailPage.current')} value={account?.email} />
         </Group>
         <Field
           label={t('account:editProfile.newEmail')}

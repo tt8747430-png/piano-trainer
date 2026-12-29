@@ -58,30 +58,18 @@ export function StreakPage() {
           <Row
             as="static"
             title={t('profile.streakPage.longest')}
-            control={
-              <span className="text-muted-foreground">
-                {t('profile.achievements.days', { count: record.bestStreak })}
-              </span>
-            }
+            value={t('profile.achievements.days', { count: record.bestStreak })}
           />
           <Row
             as="static"
             title={t('profile.streakPage.month')}
-            control={
-              <span className="text-muted-foreground">
-                {t('profile.achievements.days', { count: thisMonth })}
-              </span>
-            }
+            value={t('profile.achievements.days', { count: thisMonth })}
           />
           <Row
             as="static"
             title={t('profile.streakPage.rests')}
             info={t('profile.streakPage.restsInfo')}
-            control={
-              <span className="text-muted-foreground tabular-nums">
-                {t('profile.streakPage.restsOf', { count: rests, max: RESTS_KEPT })}
-              </span>
-            }
+            value={t('profile.streakPage.restsOf', { count: rests, max: RESTS_KEPT })}
           />
         </Group>
       </div>
