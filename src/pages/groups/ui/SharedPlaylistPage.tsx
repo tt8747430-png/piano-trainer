@@ -62,7 +62,7 @@ export function SharedPlaylistPage() {
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
         <ScreenHeader title={t('groups.sharedWithMe')} back />
-        <div className="mx-auto flex w-full max-w-220 flex-col gap-6">
+        <div className="flex flex-col gap-6">
           {data.kind === 'ready' ? (
             <StatusMessage kind="missing" title={t('groups.notFound')} />
           ) : data.kind === 'guest' ? (
