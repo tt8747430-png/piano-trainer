@@ -37,6 +37,7 @@ export function ScoreView({
       systems={1}
       staves={drawn.length}
       height={scoreHeight(props.score, drawn, props.gap)}
+      width={props.fill}
       scale={scale}
       bars={props.bars}
     />

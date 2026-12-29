@@ -13,6 +13,7 @@ export function ScoreSkeleton({
   staves,
   scale = 1,
   height,
+  width,
   bars,
   place,
 }: {
@@ -21,6 +22,7 @@ export function ScoreSkeleton({
   staves: number
   scale?: number
   height?: number | undefined
+  width?: number | undefined
   bars?: SkeletonBars | undefined
 }) {
   const { t } = useTranslation('music')
@@ -29,7 +31,7 @@ export function ScoreSkeleton({
     <div
       ref={place}
       data-slot="score-skeleton"
-      style={{ height: Math.max(1, systems) * each * scale }}
+      style={{ height: Math.max(1, systems) * each * scale, width }}
       className="relative flex flex-col"
     >
       {Array.from({ length: Math.max(1, systems) }, (_, at) => (
