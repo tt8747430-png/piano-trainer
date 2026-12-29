@@ -66,7 +66,7 @@ const ITEM: Record<ChoiceLook, string> = {
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
   swatches:
     'group/swatch grid size-12 forced-color-adjust-none place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
-  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:bg-chosen data-checked:text-chosen-foreground',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:chosen-row',
 }
 
 const GROUP: Record<ChoiceLook, string> = {

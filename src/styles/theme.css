@@ -456,7 +456,7 @@
     color: var(--color-chosen-foreground);
   }
 }
-@utility current-row {
+@utility chosen-row {
   @apply bg-chosen text-chosen-foreground;
   & .text-muted-foreground {
     color: var(--color-chosen-foreground);

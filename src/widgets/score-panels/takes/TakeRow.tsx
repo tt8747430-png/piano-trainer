@@ -68,7 +68,7 @@ export function TakeRow({
     />
   )
   return (
-    <li className={cn('flex items-center ps-3', onPick && 'card', current && 'current-row')}>
+    <li className={cn('flex items-center ps-3', onPick && 'card', current && 'chosen-row')}>
       <PlayButton label={t('recorder.play')} playing={playing} onPlay={onPlay} />
       <div className="min-w-0 flex-1">
         {onPick ? (

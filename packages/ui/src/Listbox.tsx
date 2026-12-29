@@ -144,10 +144,7 @@ export function Listbox<V extends OptionValue>(props: ListboxProps<V>) {
                   event.preventDefault()
                   choose(option)
                 }}
-                className={cn(
-                  MENU_ROW,
-                  'aria-selected:bg-chosen aria-selected:text-chosen-foreground aria-disabled:opacity-100',
-                )}
+                className={cn(MENU_ROW, 'aria-selected:chosen-row aria-disabled:opacity-100')}
               >
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={cn(MENU_ROW_FACE, reason !== undefined && 'opacity-50')}>

@@ -172,7 +172,7 @@ function DropdownMenuRadioItem({ className, children, ...props }: MenuPrimitive.
   return (
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
-      className={cn(ROW, 'aria-checked:bg-chosen aria-checked:text-chosen-foreground', className)}
+      className={cn(ROW, 'aria-checked:chosen-row', className)}
       {...props}
     >
       <span className={MENU_ROW_FACE}>{children}</span>

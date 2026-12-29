@@ -267,7 +267,7 @@ const ROOM = {
   compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
-const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:current-row'
+const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:chosen-row'
 
 function useRoom(size: RowSize) {
   const surface = useRowSurface()
