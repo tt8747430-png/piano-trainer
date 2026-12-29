@@ -121,8 +121,9 @@ export function NewSongSheet({
               options={STAVES.map(({ id }) => ({ value: id, label: t(`making.stavesOf.${id}`) }))}
               onChange={setStavesId}
               columns={3}
+              className="narrow-phone:grid-cols-1"
               tile={({ value: id }) => (
-                <span className="flex min-h-16 flex-col items-start justify-center gap-1 px-3 py-2 text-start text-sm">
+                <span className="flex min-h-16 narrow-phone:min-h-0 flex-col items-start justify-center gap-1 px-3 py-2 text-start text-sm">
                   <span className="font-semibold">{t(`making.stavesOf.${id}`)}</span>
                   <span className="text-muted-foreground">{t(`making.stavesLine.${id}`)}</span>
                 </span>
