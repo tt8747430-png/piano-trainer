@@ -58,3 +58,12 @@ it('sets a filter from the chip’s own list', async () => {
   await page.getByRole('menuitemradio', { name: 'Any key' }).click()
   await expect.element(page.getByRole('button', { name: 'Key: Any key' })).toBeVisible()
 })
+
+it('leaves out a filter that has nothing to choose from', async () => {
+  const level = { id: 'level', title: 'Level', any: 'any', onChange: () => {} }
+  const any = { value: 'any', label: 'Any level' }
+  const { container } = await render(
+    <FilterRow filters={[filterOf({ ...level, value: 'any', options: [any] })]} />,
+  )
+  expect(container.textContent).toBe('')
+})

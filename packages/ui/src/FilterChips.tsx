@@ -8,13 +8,14 @@ import type { SearchFilter } from './search-filter'
 
 export function FilterChips({ filters }: { filters: readonly SearchFilter[] }) {
   const { t } = useTranslation('common')
-  if (filters.length === 0) return null
+  const useful = filters.filter(({ on, options }) => on || options.length > 1)
+  if (useful.length === 0) return null
   return (
     <ul
       aria-label={t('library.filters.title')}
       className="flex gap-2 max-lg:not-only:-mx-gutter max-lg:not-only:-my-1.25 max-lg:not-only:overflow-x-auto max-lg:not-only:px-gutter max-lg:not-only:py-1.25 max-lg:not-only:scrollbar-none lg:flex-wrap"
     >
-      {filters.map((filter) => (
+      {useful.map((filter) => (
         <li key={filter.id} className="flex min-w-0 shrink-0">
           <FilterChip filter={filter} />
         </li>
