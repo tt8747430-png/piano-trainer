@@ -24,6 +24,7 @@ interface ItemTableGroup<Item> {
   readonly fold?: Fold
   readonly action?: ReactNode
   readonly rows: readonly Item[]
+  readonly empty?: string
 }
 
 export interface TableSorting<By extends string = string> {
@@ -150,6 +151,16 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
                 ) : null}
               </tr>
             )}
+            {group.empty && group.rows.length === 0 && group.fold?.open !== false ? (
+              <tr>
+                <td
+                  colSpan={columns.length + (rowActions ? 1 : 0)}
+                  className="px-3 py-2 text-sm text-muted-foreground"
+                >
+                  {group.empty}
+                </td>
+              </tr>
+            ) : null}
             {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
               <tr key={item.id} className="relative line-b reacts">
                 {columns.map((column, at) =>

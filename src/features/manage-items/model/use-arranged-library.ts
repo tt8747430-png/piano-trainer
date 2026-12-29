@@ -80,6 +80,7 @@ export function useArrangedLibrary({
   const store = usePracticeLibraryStoreApi()
   const naming = useNamePlaces(kind)
   const arranged = useLibraryArrangement({ kind, items, groups })
+  const folders = new Set<string>(usePracticeShelf(kind).collections.map(({ id }) => id))
   const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const rows = arranged.items.map((item): LibraryItem => {
     const setHidden = (hidden: boolean) => {
@@ -159,7 +160,11 @@ export function useArrangedLibrary({
       ],
     }
   })
-  return { places: arranged.places, groups: arranged.groups, items: rows }
+  return {
+    places: arranged.places,
+    groups: arranged.groups.map((group) => ({ ...group, keptEmpty: folders.has(group.id) })),
+    items: rows,
+  }
 }
 
 export function useMoveItem(kind: LibraryKind) {

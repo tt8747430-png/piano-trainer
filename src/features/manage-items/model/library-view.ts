@@ -38,6 +38,7 @@ export type KeyMode = (typeof KEY_MODES)[number]
 export interface LibraryGroup {
   readonly id: string
   readonly name: string
+  readonly keptEmpty?: boolean
 }
 
 interface LibrarySection {
@@ -192,12 +193,17 @@ export function libraryShown(
   for (const item of shown) runs.get(sectionOf(item).id)?.items.push(item)
   const byBook = [...runs.values()]
     .filter((run) => run.items.length > 0)
-    .toSorted(
-      (a, b) =>
-        (order.get(a.items[0]?.group ?? '') ?? places.length) -
-          (order.get(b.items[0]?.group ?? '') ?? places.length) || a.at - b.at,
-    )
+    .toSorted((a, b) => a.at - b.at)
     .map(({ section, items: rows }) => ({ ...section, items: rows }))
+  const empty: ShownSection[] =
+    place === ALL && !filtering
+      ? groups.flatMap(({ id, name, keptEmpty }) =>
+          keptEmpty && !shown.some((item) => item.group === id) ? [{ id, name, items: [] }] : [],
+        )
+      : []
+  const sectionAt = ({ id, items: [first] }: ShownSection) =>
+    order.get(first?.group ?? id) ?? places.length
+  const byPlace = [...byBook, ...empty].toSorted((a, b) => sectionAt(a) - sectionAt(b))
   const favourites = shown.filter((item) => item.favourite)
   const lately = byRecent(shown.filter(used)).slice(0, RECENT_LEADING)
   const leading: ShownSection[] =
@@ -214,7 +220,7 @@ export function libraryShown(
       ? shown.length > 0
         ? [{ id: place, name: names[place], items: shown }]
         : []
-      : [...leading, ...byBook]
+      : [...leading, ...byPlace]
   const stages = [...new Set(scoped.flatMap((item) => (item.stage ? [item.stage] : [])))].toSorted(
     (a, b) => stageRank(a) - stageRank(b),
   )

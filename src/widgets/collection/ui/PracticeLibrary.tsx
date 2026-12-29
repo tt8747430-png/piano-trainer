@@ -55,21 +55,25 @@ function Section({
       count={section.items.length}
       fold={fold}
     >
-      <Group
-        list
-        {...(folded
-          ? {
-              more: {
-                label: t('library.showAll', { count: section.items.length }),
-                onClick: () => setOpen(true),
-              },
-            }
-          : {})}
-      >
-        {(folded ? section.items.slice(0, FOLDED) : section.items).map((item) => (
-          <LibraryRow key={item.id} item={item} />
-        ))}
-      </Group>
+      {section.items.length === 0 ? (
+        <p className="px-3 text-sm text-muted-foreground">{t('library.edit.emptyPlace')}</p>
+      ) : (
+        <Group
+          list
+          {...(folded
+            ? {
+                more: {
+                  label: t('library.showAll', { count: section.items.length }),
+                  onClick: () => setOpen(true),
+                },
+              }
+            : {})}
+        >
+          {(folded ? section.items.slice(0, FOLDED) : section.items).map((item) => (
+            <LibraryRow key={item.id} item={item} />
+          ))}
+        </Group>
+      )}
     </Group>
   )
 }

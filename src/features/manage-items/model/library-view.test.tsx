@@ -54,3 +54,15 @@ it('offers the hidden ones as a place while there are any, and while they are op
   expect(choices(hidden, ALL)).toEqual(['all', 'favourites', 'hidden'])
   expect(choices(ITEMS, 'hidden')).toEqual(['all', 'favourites', 'hidden'])
 })
+
+it('keeps an empty folder of the learner’s own in its place, except in a narrowed list', () => {
+  const groups = [
+    { id: 'mine', name: 'Mine', keptEmpty: true },
+    { id: 'genres', name: 'Genres' },
+    { id: 'bare', name: 'Bare' },
+  ]
+  const sections = (view: Partial<PracticeLibraryView>) =>
+    libraryShown(ITEMS, { ...VIEW, ...view }, { ...OPTIONS, groups }).sections.map(({ id }) => id)
+  expect(sections({})).toEqual(['mine', 'genres'])
+  expect(sections({ q: 'funk' })).toEqual(['genres'])
+})

@@ -113,6 +113,7 @@ export function PracticeTable({
             count: section.items.length,
             fold: { open: !folded, toggle: () => setSectionFolded(store, id, !folded) },
             rows: section.items,
+            empty: t('practice:library.edit.emptyPlace'),
           }
         })}
         nameOf={(item) => item.name}
