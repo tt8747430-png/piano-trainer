@@ -134,19 +134,14 @@ function Drill({
             { figure: clock(drill.seconds), label: t('voicings.drill.time') },
           ]}
           actions={
-            <div className="flex gap-3">
-              <Button size="large" className="flex-1" onClick={onAgain}>
+            <>
+              <Button size="large" onClick={onAgain}>
                 {t('music:run.retry')}
               </Button>
-              <Button
-                tone="quiet"
-                size="large"
-                className="flex-1"
-                render={<Link to="/practice/chords/voicings" />}
-              >
+              <Button tone="quiet" size="large" render={<Link to="/practice/chords/voicings" />}>
                 {t('common:done')}
               </Button>
-            </div>
+            </>
           }
         >
           {order}

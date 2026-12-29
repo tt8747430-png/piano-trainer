@@ -9,6 +9,9 @@ import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from './verdict-shape'
 
 const GOOD_RUN = 80
 
+const ACTIONS =
+  'flex flex-wrap gap-3 *:min-w-0 *:flex-1 *:first:basis-full landscape-phone:flex-nowrap landscape-phone:*:first:basis-0 lg:flex-nowrap lg:justify-center lg:*:min-w-40 lg:*:flex-none lg:*:first:basis-auto'
+
 const VERDICTS = {
   perfect: { icon: Star, paint: 'yellow' },
   good: { icon: Check, paint: 'grass' },
@@ -185,10 +188,12 @@ export function RunSummary({
       {closing}
       {!actions ? null : laptop ? (
         <div className="sticky bottom-0 z-dock -mx-1 border-t border-border bg-background px-1 py-4">
-          <div className="mx-auto w-fit max-w-full min-w-100">{actions}</div>
+          <div className={ACTIONS}>{actions}</div>
         </div>
       ) : (
-        <ScreenFooter className="pt-3 pb-4">{actions}</ScreenFooter>
+        <ScreenFooter className="pt-3 pb-4">
+          <div className={ACTIONS}>{actions}</div>
+        </ScreenFooter>
       )}
     </div>
   )

@@ -34,7 +34,7 @@ const trainerAt = ({ trainerId, level, drill }: RunPlace) =>
 function RetryRun({ place }: { place: RunPlace }) {
   const { t } = useTranslation('music')
   return (
-    <Button className="w-full" render={<Link {...trainerAt(place)} />} size="large">
+    <Button render={<Link {...trainerAt(place)} />} size="large">
       {t('run.retry')}
     </Button>
   )

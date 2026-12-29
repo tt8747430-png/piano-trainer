@@ -68,14 +68,14 @@ export function JamResults({
   const tally = jamTally(bars)
   const r = 'music:run'
   const acts = (
-    <div className="grid gap-2 landscape-phone:grid-cols-2">
+    <>
       <Button onClick={onRetry} size="large">
         {t(`${r}.retry`)}
       </Button>
       <Button tone="quiet" onClick={done} size="large">
         {t(`${r}.done`)}
       </Button>
-    </div>
+    </>
   )
   return (
     <RunSummary

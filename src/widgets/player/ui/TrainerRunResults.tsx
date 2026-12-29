@@ -71,26 +71,19 @@ export function TrainerRunResults({
       accuracy={cards ? undefined : summary.accuracy}
       figures={figures}
       actions={
-        <div className="flex flex-col gap-3 lg:flex-row lg:*:min-w-50 lg:*:flex-1 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1">
+        <>
           {reviews ? (
             <Button size="large" onClick={reviews}>
               {t('mistakes.practise')}
             </Button>
           ) : null}
-          <div className="flex gap-3">
-            <Button
-              tone={reviews ? 'quiet' : 'primary'}
-              size="large"
-              className="flex-1"
-              onClick={onAgain}
-            >
-              {t('music:run.retry')}
-            </Button>
-            <Button tone="quiet" size="large" className="flex-1" onClick={onDone}>
-              {t('done')}
-            </Button>
-          </div>
-        </div>
+          <Button tone={reviews ? 'quiet' : 'primary'} size="large" onClick={onAgain}>
+            {t('music:run.retry')}
+          </Button>
+          <Button tone="quiet" size="large" onClick={onDone}>
+            {t('done')}
+          </Button>
+        </>
       }
     >
       {children ?? (cards || missed.length === 0 ? null : <MissedRounds missed={missed} />)}

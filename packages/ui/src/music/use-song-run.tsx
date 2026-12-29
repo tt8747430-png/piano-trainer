@@ -96,53 +96,33 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       ['pause', 'pause'],
       ['unplayed', 'unplayed'],
     ] as const
-    const listen = onListen ? (
-      <Button tone="quiet" size="large" className="flex-1" onClick={onListen}>
-        {t(`${r}.listen`)}
-      </Button>
-    ) : null
     const acts = (
-      <div className="grid gap-2 landscape-phone:flex landscape-phone:*:flex-1">
+      <>
         {mistakes ? (
-          <>
-            <Button size="large" onClick={() => onMistakes(mistakes)}>
-              {t(`${r}.mistakes`)}
-            </Button>
-            <div className="flex gap-2 landscape-phone:flex-2">
-              <Button
-                tone="quiet"
-                size="large"
-                className="flex-1"
-                onClick={() => onRetry(run.tempo)}
-              >
-                {t(`${r}.retry`)}
-              </Button>
-              {listen}
-              {done ? (
-                <Button tone="quiet" size="large" className="flex-1" onClick={done}>
-                  {t(`${r}.done`)}
-                </Button>
-              ) : null}
-            </div>
-          </>
-        ) : (
-          <>
-            <Button size="large" onClick={() => onRetry(perfect ? run.tempo + FASTER : run.tempo)}>
-              {perfect ? t(`${r}.retryAt`, { tempo: run.tempo + FASTER }) : t(`${r}.retry`)}
-            </Button>
-            {listen || done ? (
-              <div className="flex gap-2 landscape-phone:flex-2">
-                {listen}
-                {done ? (
-                  <Button tone="quiet" size="large" className="flex-1" onClick={done}>
-                    {t(`${r}.done`)}
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
-          </>
-        )}
-      </div>
+          <Button size="large" onClick={() => onMistakes(mistakes)}>
+            {t(`${r}.mistakes`)}
+          </Button>
+        ) : null}
+        <Button
+          tone={mistakes ? 'quiet' : 'primary'}
+          size="large"
+          onClick={() => onRetry(!mistakes && perfect ? run.tempo + FASTER : run.tempo)}
+        >
+          {!mistakes && perfect
+            ? t(`${r}.retryAt`, { tempo: run.tempo + FASTER })
+            : t(`${r}.retry`)}
+        </Button>
+        {onListen ? (
+          <Button tone="quiet" size="large" onClick={onListen}>
+            {t(`${r}.listen`)}
+          </Button>
+        ) : null}
+        {done ? (
+          <Button tone="quiet" size="large" onClick={done}>
+            {t(`${r}.done`)}
+          </Button>
+        ) : null}
+      </>
     )
     const offsetMs = run.rhythm?.offsetMs ?? null
     const lean = timingLean(offsetMs)
