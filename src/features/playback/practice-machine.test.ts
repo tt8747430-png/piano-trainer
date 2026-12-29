@@ -42,6 +42,18 @@ describe('going back', () => {
   })
 })
 
+describe('the practice machine in Follow me', () => {
+  const ready = initialPractice(SONG, 'follow', 'both')
+
+  it('begins with the first note played, and with no other', () => {
+    expect(practiceReducer(ready, { type: 'noteOn', midi: midi(60) })).toMatchObject({
+      playing: true,
+      beatGroup: 0,
+    })
+    expect(practiceReducer(ready, { type: 'noteOn', midi: midi(62) })).toBe(ready)
+  })
+})
+
 describe('the practice machine in rhythm mode', () => {
   const playing = practiceReducer(initialPractice(SONG, 'rhythm', 'both'), { type: 'play' })
 

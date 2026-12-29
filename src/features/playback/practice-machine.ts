@@ -5,7 +5,13 @@ import type { Midi, Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { audibleHands, type Audible } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
-import { followsClock, tapsRhythm, waitsForNotes, type PracticeMode } from './practice-mode'
+import {
+  followsClock,
+  followsPlayer,
+  tapsRhythm,
+  waitsForNotes,
+  type PracticeMode,
+} from './practice-mode'
 import { writtenBarOf } from './written-bar'
 
 type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
@@ -248,7 +254,14 @@ function accompaniedAt(performance: Performance, beatGroup: number, by: Practise
   })
 }
 
+export const beginsFollowing = (state: PracticeState, key: Midi): boolean =>
+  followsPlayer(state.mode) &&
+  state.outcome !== 'finished' &&
+  expectedAt(state.performance, state.beatGroup, state).includes(key)
+
 function noteOn(given: PracticeState, key: Midi): PracticeState {
+  if (!given.playing && beginsFollowing(given, key))
+    return { ...given, playing: true, startedAt: given.beatGroup }
   if (!waitsForNotes(given.mode) || given.outcome === 'finished') return given
   if (!given.playing && !given.expected.includes(key)) return given
   const state = given.playing ? given : { ...given, playing: true, startedAt: given.beatGroup }

@@ -31,6 +31,7 @@ import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
 import {
   accompanyingHands,
   backTarget,
+  beginsFollowing,
   initialPractice,
   practiceReducer,
   practisedBy,
@@ -367,6 +368,15 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
   ])
 
   const followed = useRef<ReturnType<typeof startFollowing> | null>(null)
+  const beginning = useRef<{ readonly key: Midi; readonly at: number }[]>([])
+  const begins = useRef((key: Midi) => beginsFollowing(state, key))
+  useLayoutEffect(() => {
+    begins.current = (key) => beginsFollowing(state, key)
+  }, [state])
+  const followNote = useCallback((key: Midi, at: number) => {
+    if (followed.current) followed.current.note(key, at)
+    else if (begins.current(key)) beginning.current.push({ key, at })
+  }, [])
   const alongside = useEffectEvent(() =>
     heardIn(
       accompanyAll.current
@@ -405,6 +415,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       },
     )
     followed.current = started
+    for (const { key, at } of beginning.current.splice(0)) started.note(key, at)
     transport.current = started
     return () => {
       started.stop()
@@ -491,10 +502,10 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
         tapAt(event.time, event.device)
         const at = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
         playedAt.current = at
-        followed.current?.note(event.midi, at)
+        followNote(event.midi, at)
         dispatch({ type: 'noteOn', midi: event.midi })
       }),
-    [midi, audio, tapAt],
+    [midi, audio, tapAt, followNote],
   )
 
   const src = recording?.recording.src
@@ -541,7 +552,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     press: (key: Midi, device: string | null) => {
       const at = device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
       playedAt.current = at
-      followed.current?.note(key, at)
+      followNote(key, at)
       dispatch({ type: 'noteOn', midi: key })
     },
     tap: tapAt,
