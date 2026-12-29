@@ -269,6 +269,7 @@ export type ArrangedItem<T extends CatalogItem> = T & {
   readonly keptName: string
   readonly renamed: boolean
   readonly hidden: boolean
+  readonly hiddenPlace: ArrangedPlace | null
 }
 
 export function arrangedItems<T extends CatalogItem>(
@@ -277,11 +278,11 @@ export function arrangedItems<T extends CatalogItem>(
   { arrangement, collections }: PracticeShelf,
 ): ArrangedItem<T>[] {
   const known = new Set(places.map((place) => place.id))
-  const hiddenPlaces = new Set(places.filter((place) => place.hidden).map((place) => place.id))
   const arranged = items.map((item): ArrangedItem<T> => {
     const moved = collectionHolding(collections, item.id)?.id ?? arrangement.placed[item.id]
     const group = moved !== undefined && known.has(moved) ? moved : item.group
     const name = arrangement.itemNames[item.id]
+    const hiddenPlace = places.find((place) => place.hidden && place.id === group) ?? null
     return {
       ...item,
       group,
@@ -289,7 +290,8 @@ export function arrangedItems<T extends CatalogItem>(
       keptName: item.name,
       name: name ?? item.name,
       renamed: name !== undefined,
-      hidden: arrangement.hiddenItems.includes(item.id) || hiddenPlaces.has(group),
+      hidden: arrangement.hiddenItems.includes(item.id),
+      hiddenPlace,
     }
   })
   const catalogAt = new Map(items.map((item, at) => [item.id, at]))

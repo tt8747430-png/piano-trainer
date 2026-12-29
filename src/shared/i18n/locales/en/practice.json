@@ -590,6 +590,7 @@
       "move": "Move to…",
       "hide": "Hide",
       "show": "Show",
+      "showNamed": "Show “{{name}}”",
       "restore": "Restore original name",
       "renameTitle": "Rename",
       "newFolder": "New folder",

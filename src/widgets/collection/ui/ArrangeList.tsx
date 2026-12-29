@@ -81,8 +81,9 @@ export function ArrangeList({
   const sensors = useDragSensors({ lands })
   const list = useRef<HTMLDivElement>(null)
   const staysPut = useStaysPut()
-  const rowsOf = (place: string) =>
-    items.filter((item) => item.group === place).map((item) => item.id)
+  const itemsOf = (place: string) =>
+    items.filter(({ group, hiddenPlace }) => group === place || hiddenPlace?.id === place)
+  const rowsOf = (place: string) => itemsOf(place).map((item) => item.id)
   const letGo = (id: unknown) => {
     const dropped = readArrangeId(id)
     const place =
@@ -109,7 +110,7 @@ export function ArrangeList({
       : undefined
   }, lands)
   const placeList = places.map((place) => {
-    const rows = items.filter((item) => item.group === place.id)
+    const rows = itemsOf(place.id)
     return (
       <SortablePlace
         key={place.id}

@@ -6,6 +6,7 @@ import {
   moveItem,
   renameItem,
   setItemHidden,
+  setPlaceHidden,
   shelve,
   usePracticeLibraryStoreApi,
   usePracticeShelf,
@@ -32,6 +33,7 @@ interface ArrangedLibraryView {
 export interface PlacedItem extends LibraryItem {
   readonly home: string
   readonly renamed: boolean
+  readonly hiddenPlace: ArrangedPlace | null
 }
 
 export function useLibraryArrangement({
@@ -50,10 +52,10 @@ export function useLibraryArrangement({
   const shelf = usePracticeShelf(kind)
   const places = arrangedPlaces(groups, shelf)
   const rows = arrangedItems(items, places, shelf).map((item): PlacedItem => {
-    const hiddenHere = item.hide ? item.hide.hidden : item.hidden
+    const hidden = item.hiddenPlace !== null || (item.hide ? item.hide.hidden : item.hidden)
     return {
       ...item,
-      group: hiddenHere || item.home === HIDDEN ? HIDDEN : item.group,
+      group: hidden || item.home === HIDDEN ? HIDDEN : item.group,
     }
   })
   return {
@@ -90,6 +92,13 @@ export function useArrangedLibrary({
         item.hide ? item.hide.toggle() : change((each) => setItemHidden(each, item.id, !hidden)),
       )
     }
+    const showPlace = ({ id, name }: ArrangedPlace) => {
+      change((each) => setPlaceHidden(each, id, false))
+      sayUndo(t('library.edit.shown', { name }), () =>
+        change((each) => setPlaceHidden(each, id, true)),
+      )
+    }
+    const { hiddenPlace } = item
     return {
       ...item,
       actions: [
@@ -117,11 +126,13 @@ export function useArrangedLibrary({
         item.group === HIDDEN
           ? {
               key: 'show',
-              label: t('library.edit.show'),
+              label: hiddenPlace
+                ? t('library.edit.showNamed', { name: hiddenPlace.name })
+                : t('library.edit.show'),
               icon: Eye,
               paint: 'grass' as const,
               group: 'arrange',
-              onSelect: () => setHidden(false),
+              onSelect: () => (hiddenPlace ? showPlace(hiddenPlace) : setHidden(false)),
             }
           : {
               key: 'hide',
