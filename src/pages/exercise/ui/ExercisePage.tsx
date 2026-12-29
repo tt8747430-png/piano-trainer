@@ -119,7 +119,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      <ScreenHeader title={t('practice:exercisePage.title')} back settings={<PianoButton />} />
+      <ScreenHeader
+        title={t('practice:exercisePage.title')}
+        titleStyle="on-page-phone"
+        back
+        settings={<PianoButton />}
+      />
       <Piano
         {...shown}
         place="page"

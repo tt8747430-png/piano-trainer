@@ -153,6 +153,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
     <div className="flex flex-col gap-4">
       <ScreenHeader
         title={t('patterns.title')}
+        titleStyle="on-page-phone"
         back
         settings={<PianoButton hands={hasFingers(shown.marks)} />}
         more={<ActionMenu actions={more.actions} />}
