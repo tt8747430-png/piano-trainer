@@ -13,6 +13,10 @@ import { soundingHeads } from './sounding'
 const firstSystem = (line: Element): boolean =>
   line.parentElement?.querySelector(SLOT_HOOK.is('sheet-system')) === line
 
+const fitsUnderTitle = (line: Element, box: Element): boolean =>
+  line.getBoundingClientRect().bottom - box.getBoundingClientRect().top + box.scrollTop <=
+  box.clientHeight
+
 const AHEAD = 1 / 4
 
 export interface ScorePlayhead {
@@ -96,7 +100,8 @@ export function Playhead({
     if (playing && shown instanceof HTMLElement && turner?.open(shown)) return
     const box = scrollerOf(shown)
     if (reveal) reveal(shown)
-    else if (firstSystem(shown)) box?.scrollTo({ top: 0, behavior: motion })
+    else if (box && firstSystem(shown) && fitsUnderTitle(shown, box))
+      box.scrollTo({ top: 0, behavior: motion })
     else {
       const tall = box !== null && shown.clientHeight > box.clientHeight
       shown.scrollIntoView({ block: tall ? 'end' : 'nearest', behavior: motion })

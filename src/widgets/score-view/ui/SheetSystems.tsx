@@ -77,21 +77,18 @@ export function SheetSystems({
   const gap = staffGapOf(layout, chordSymbols)
   const seen = reflowed ? width - PHONE_PAGE_INSET : width
   const across = widthScale(seen) * staffScale(layout)
-  const scale = reflowed
-    ? across
-    : pages
-      ? PRINT_SCALE * staffScale(layout)
-      : onSide
-        ? systemFit({
-            room: height - (fingers ? FINGERS : 0),
-            natural: scoreHeight(score, staves, gap),
-            labels,
-            most: across,
-          })
-        : across
+  const fitted = onSide
+    ? systemFit({
+        room: height - (fingers ? FINGERS : 0),
+        natural: scoreHeight(score, staves, gap),
+        labels,
+        most: across,
+      })
+    : across
+  const scale = pages ? PRINT_SCALE * staffScale(layout) : fitted
   const inner = reflowed ? seen : pages ? pageRoom(pageFormat(layout)).width : width
   const room = inner > 0 ? inner / scale - systemLead(score) : Infinity
-  const most = reflowed ? PHONE_PAGE_MOST : undefined
+  const most = reflowed && !onSide ? PHONE_PAGE_MOST : undefined
   const systems = useSystems({
     score,
     performance,
