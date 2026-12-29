@@ -254,7 +254,6 @@ function QualifierKeys({
         onChange(next)
         if (chosen) actions.dispatch({ type: 'mark', mark: dynamicFace(chosen, next).mark })
       }}
-      className="text-foreground"
     >
       <span aria-hidden className={`${SERIF_SIGN} text-sm italic`}>
         {QUALIFIER_TEXT[qualifier]}

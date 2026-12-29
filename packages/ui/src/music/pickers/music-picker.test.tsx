@@ -166,4 +166,9 @@ describe('the tiles of a score palette', () => {
     await button('Atonal (open key)').click()
     expect(onChange).toHaveBeenCalledExactlyOnceWith(OPEN_KEY)
   })
+
+  it('show the key with no sharps or flats as chosen', async () => {
+    await render(<MusicPicker picks="key" look="palette" value={C_MAJOR} onChange={() => {}} />)
+    await expect.element(button('C major / A minor')).toHaveAttribute('aria-pressed', 'true')
+  })
 })

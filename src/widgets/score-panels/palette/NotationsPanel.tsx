@@ -29,7 +29,7 @@ import { KeyAccidentalKeys } from './AccidentalKeys'
 import { PaletteAt } from './PaletteAt'
 import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'
-import { CommandKeys, KeyGrid, PaletteSection } from './palette-keys'
+import { CommandKeys, KeyGroup, PaletteSection } from './palette-keys'
 import { CategorySign } from './CategorySign'
 import { CategoryColumns, TypedTools } from './palette-tools'
 import { useCategoryWait } from './use-category-wait'
@@ -161,13 +161,13 @@ export function NotationsPanel({
                       <TypedTools category={category} />
                     </ToolsPaused>
                     {category === 'clef' ? (
-                      <KeyGrid label={t('palette.octaveLines')}>
+                      <KeyGroup fold="clef/octaves" title={t('palette.octaveLines')}>
                         <CommandKeys commands={OCTAVE_LINES} />
-                      </KeyGrid>
+                      </KeyGroup>
                     ) : category === 'key' ? (
-                      <KeyGrid label={t('scoreMenu.accidentals')}>
+                      <KeyGroup fold="key/accidentals" title={t('scoreMenu.accidentals')}>
                         <KeyAccidentalKeys />
-                      </KeyGrid>
+                      </KeyGroup>
                     ) : null}
                   </PaletteSection>
                 </PaletteAt>
