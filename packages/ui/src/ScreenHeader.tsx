@@ -85,7 +85,7 @@ export function ScreenHeader({
     >
       <div
         className={cn(
-          'group/head @container/head flex min-h-15 items-center lg:min-h-14 large-text:has-[[data-slot=head-actions]>:nth-child(2)]:flex-wrap',
+          'group/head @container/head flex min-h-15 items-center lg:min-h-14 large-text:has-[[data-slot=head-actions]]:flex-wrap',
           large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-2 py-1 sm:gap-2'),
           column === 'until-laptop' && 'page-column lg:mx-0 lg:max-w-none',
         )}
@@ -102,7 +102,7 @@ export function ScreenHeader({
             search && 'lg:basis-auto',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
             back &&
-              'large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:order-last large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:basis-full',
+              'large-text:group-has-[[data-slot=head-actions]]/head:order-last large-text:group-has-[[data-slot=head-actions]]/head:basis-full large-text:group-has-[[data-slot=head-actions]]/head:ms-0',
           )}
         >
           <h1
@@ -112,9 +112,8 @@ export function ScreenHeader({
               scrolled && large && !back && 'max-lg:scale-65',
               large
                 ? 'line-clamp-2 large-text:line-clamp-3 text-3xl small-phone:text-2xl narrow-phone:text-xl large-text:text-[7.5vw] lg:text-3xl font-semibold tracking-title text-balance wrap-break-word hyphens-long-words'
-                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:text-[5.5vw] narrow-phone:hyphens-auto lg:text-3xl lg:font-semibold lg:tracking-title',
+                : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:line-clamp-3 large-text:text-[7.5vw] narrow-phone:hyphens-auto lg:text-3xl lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
-              large && back && 'large-text:text-[4.7vw]',
               titleStyle !== 'on-page' &&
                 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-sm group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
               titleStyle === 'on-page' && 'sr-only',
