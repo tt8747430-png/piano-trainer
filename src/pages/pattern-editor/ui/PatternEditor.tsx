@@ -4,7 +4,7 @@ import { type PatternSample } from '@/features/playback'
 import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
-import { useLocale } from '@piano/ui/lib'
+import { unbroken, useLocale } from '@piano/ui/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { Button, Choice, Field, Group, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { X } from 'lucide-react'
@@ -90,7 +90,7 @@ export function PatternEditor({
                   value={draft.rh}
                   options={group.figures.map((figure) => ({
                     value: figure,
-                    label: localText(figureBook().rh.get(figure).name, locale),
+                    label: unbroken(localText(figureBook().rh.get(figure).name, locale)),
                   }))}
                   onChange={(rh) => change({ rh })}
                 />
@@ -106,7 +106,7 @@ export function PatternEditor({
                   value={draft.lh}
                   options={group.figures.map((figure) => ({
                     value: figure,
-                    label: localText(figureBook().lh.get(figure).name, locale),
+                    label: unbroken(localText(figureBook().lh.get(figure).name, locale)),
                   }))}
                   onChange={(lh) => change({ lh })}
                 />

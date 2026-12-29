@@ -45,6 +45,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
       value={home.q}
       onChange={(q) => show({ q })}
       label={t('explore.search')}
+      hint={t('common:nav.search')}
       screen={t('common:nav.explore')}
       filter={sortsBeside ? sort : undefined}
     />

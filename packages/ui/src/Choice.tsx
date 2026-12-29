@@ -61,7 +61,7 @@ const ITEM: Record<ChoiceLook, string> = {
   segments:
     'inline-flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-inner px-3 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground reacts narrow-phone:px-1 data-checked:chosen-look',
   chips:
-    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 text-sm font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:not-aria-pressed:opacity-45',
+    'inline-flex min-h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 py-1 text-start text-sm leading-tight font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:not-aria-pressed:opacity-45',
   tiles:
     'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
   swatches:
@@ -158,7 +158,7 @@ function Face<V extends OptionValue>({
       return (
         <>
           {option.icon}
-          <span className="truncate">{option.face ?? option.label}</span>
+          <span className="min-w-0 text-pretty wrap-break-word">{option.face ?? option.label}</span>
           {option.count === undefined ? null : (
             <>
               {' '}
@@ -211,8 +211,6 @@ function itemClass<V extends OptionValue>(
   return cn(
     'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
     ITEM[look],
-    look === 'chips' &&
-      'large-text:h-auto large-text:min-h-11 large-text:py-1 large-text:text-start large-text:whitespace-normal large-text:[&>.truncate]:whitespace-normal',
     look === 'tiles' &&
       !tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',

@@ -47,3 +47,21 @@ it('gives each choice its own row with large text when one is too long for half 
   await page.viewport(was.width, was.height)
   expect(fits).toEqual([true, true, true, true])
 })
+
+it('wraps a chip that is longer than its row, so no word is lost', async () => {
+  const label = 'Walking bass 1–3–5, one step to the next chord, then an octave up'
+  const { getByRole } = await render(
+    <div style={{ width: 240 }}>
+      <Choice
+        look="chips"
+        label="Left hand"
+        value={null}
+        options={[{ value: 'walk', label }]}
+        onChange={() => undefined}
+      />
+    </div>,
+  )
+  const words = getByRole('radio', { name: label }).element().querySelector('span')
+  expect(words?.scrollWidth).toBeLessThanOrEqual(words?.clientWidth ?? 0)
+  expect(words?.clientHeight).toBeGreaterThan(24)
+})
