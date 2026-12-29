@@ -207,7 +207,7 @@ export function LabelRow({
             data-slot="bar-number"
             onPointerDown={onGrab ? (event) => onGrab({ ref, part: LABEL }, event) : undefined}
             className={cn(
-              'absolute font-score leading-none text-foreground italic',
+              'absolute font-score leading-none text-ground-ink italic',
               frame !== 'none' &&
                 'grid -translate-x-[0.25em] place-items-center border border-current px-[0.25em] py-[0.12em]',
               frame === 'circle' && 'aspect-square rounded-full',
@@ -241,7 +241,7 @@ export function LabelRow({
             onPointerDown={
               onGrab && ref ? (event) => onGrab({ ref, part: LABEL }, event) : undefined
             }
-            className="absolute top-0 overflow-x-clip text-ellipsis whitespace-nowrap font-score text-xs text-foreground has-focus-visible:overflow-visible"
+            className="absolute top-0 overflow-x-clip text-ellipsis whitespace-nowrap font-score text-xs text-ground-ink has-focus-visible:overflow-visible"
             style={{
               left,
               maxWidth: Math.max(0, until - left - LABEL_INSET_PX),

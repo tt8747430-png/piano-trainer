@@ -126,7 +126,7 @@ function BarButton({
       className={cn(
         "absolute z-score-zone flex items-start reacts rounded-control px-1 aria-pressed:text-link pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:top-[calc(100%-44px)] pointer-coarse:before:bottom-0 pointer-coarse:before:content-['']",
         bar.symbol
-          ? 'font-score text-sm font-semibold text-foreground'
+          ? 'font-score text-sm font-semibold text-ground-ink'
           : 'text-xs font-semibold text-muted-foreground tabular-nums',
       )}
       style={box}

@@ -5,6 +5,7 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger } from '@/shared/api/midi'
 import { C_MAJOR } from '@piano/music'
+import { voicingsMusic } from '@/shared/lib/schedule'
 import { ServicesProvider } from '@/shared/lib/services'
 import '@/styles/index.css'
 import { writtenLine } from '../model/example-sounds'
@@ -59,4 +60,26 @@ it('keeps the ink of a note that is pressed, with the spot behind it while it so
   expect(container.querySelectorAll('[data-lit]').length).toBe(1)
   const colours = [...container.querySelectorAll('g.note')].map((n) => getComputedStyle(n).color)
   expect(new Set(colours).size).toBe(1)
+})
+
+it('writes the chord names in the ink of the block they stand in', async () => {
+  const music = voicingsMusic([{ symbol: 'G7', hands: 'G2 | D4 F4 B4' }], C_MAJOR)
+  const { container } = await render(
+    <ServicesProvider
+      services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+    >
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <div style={{ width: 500, '--ground-ink': 'rgb(250, 250, 250)' }}>
+          <WrittenMusic music={music} tempo={72} />
+        </div>
+      </SettingsStoreProvider>
+    </ServicesProvider>,
+  )
+  const ink = () => {
+    const name = [...container.querySelectorAll('button')].find((each) =>
+      each.textContent.includes('G7'),
+    )
+    return name ? getComputedStyle(name).color : null
+  }
+  await expect.poll(ink, { timeout: 8000 }).toBe('rgb(250, 250, 250)')
 })
