@@ -105,14 +105,6 @@ export function PlayableScore({
   })
   const jump = useLatestCallback(onJump)
   const changeLoop = useLatestCallback(onLoopChange)
-  const selected = useMemo(() => {
-    const first = loop ? performance.bars[loop.first] : undefined
-    if (!loop || !first) return undefined
-    return {
-      from: first.startTick,
-      to: performance.bars[loop.last + 1]?.startTick ?? performance.totalTicks,
-    }
-  }, [loop, performance])
   const heads = useMemo(
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),
     [score, verdicts],
@@ -136,7 +128,6 @@ export function PlayableScore({
       verdicts: heads,
       annotations,
       loop,
-      selected,
       washed,
       weak,
       onJump: jump,
@@ -160,7 +151,6 @@ export function PlayableScore({
       heads,
       annotations,
       loop,
-      selected,
       washed,
       weak,
       jump,

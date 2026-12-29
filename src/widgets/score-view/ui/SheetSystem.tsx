@@ -53,7 +53,6 @@ export const SheetSystem = memo(function SheetLine({
         fill={fill}
         gap={gap}
         labelRow={labels}
-        selected={sheet.selected}
         marks={(layout) => sheetMarks(layout, system.first, { loop, washed, weak })}
         playhead={at && sheetPlayhead(performance, line, loop, at)}
       >

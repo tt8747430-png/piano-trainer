@@ -51,7 +51,6 @@ export interface PlayedSheet {
   readonly verdicts: ReadonlyMap<string, VerdictMark> | undefined
   readonly annotations: readonly ScoreAnnotation[] | undefined
   readonly loop: BarRange | null
-  readonly selected: { readonly from: Tick; readonly to: Tick } | undefined
   readonly washed: readonly number[] | undefined
   readonly weak: readonly BarRange[] | undefined
   readonly onJump: (beatGroup: number) => void

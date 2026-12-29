@@ -43,7 +43,6 @@ export function SheetAcross({
           muted={sheet.muted}
           staves={sheet.staves}
           labels={sheet.systemNames.first}
-          selected={sheet.selected}
           gap={staffGapOf(layout, chordSymbols) * PANORAMA_STAFF_SPACE}
           labelRow={row}
           labelSize={labelScale(scale)}
