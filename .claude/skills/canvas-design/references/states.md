@@ -7,7 +7,7 @@ A good UI is not a single frame; it is a system of states that change over time,
 ## On our canvas
 
 - **The app's own rules for states:** loading, empty, error and offline on every screen (`piano-way`); a loss that
-  can be undone happens at once with Undo in its toast, one that cannot asks through `ConfirmDialog`; an action
+  can be undone happens at once with Undo in its toast, one that cannot asks through `confirm` (`packages/ui/src/ask.ts`); an action
   waits on the network only when the server must answer for it to be right. The app is offline-first, so
   "no connection" is a normal state, not an error.
 - **States that are this product's own:** sound still loading or failed to load; a MIDI keyboard not connected,
@@ -69,7 +69,7 @@ Component variants, state names, trigger conditions, fallback behavior, copy req
 - **Loading** is not just a spinner. Skeleton when structure matters, spinner when only activity matters, progress when duration matters. Decide between inline busy, full-screen blocker, and deferred reveal.
 - **Empty** states need intent. First-time empty, filtered-to-empty, nothing-exists-yet, and no-permission are different situations needing different copy and next steps. One generic empty state confuses all four audiences.
 - **Errors** should explain what happened, whether the user can fix it, and what to do next. Prefer specific messages over generic failure text.
-- **Disabled** controls must communicate *why* when it isn't obvious: a dead-looking control with no explanation reads as a bug. Sometimes the right fix is a guidance state instead of a disabled one.
+- **Disabled** controls must communicate _why_ when it isn't obvious: a dead-looking control with no explanation reads as a bug. Sometimes the right fix is a guidance state instead of a disabled one.
 - **Success** should clearly confirm the outcome, especially for irreversible or high-stakes actions.
 - **Partial data** happens constantly (some rows loaded, one image failed, optional fields missing) and should not look broken.
 - **Production gremlins** to test: long names and emails, decimals, zero, empty arrays, exactly one item, thousands of items, duplicates, unexpected punctuation.
@@ -97,6 +97,5 @@ Every interactive state needs keyboard access and visible focus. Loading and suc
 - Hide the reason for disabled controls when it matters
 - Leave transitions undefined, or forget partial and stale data
 - Stop at visuals without behavior
-
 
 Expand the UI until it tells the truth about the product. The polished frame is only the cover; the real skill is designing the chapters, the footnotes, and the odd page where the printer jammed.

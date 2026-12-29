@@ -42,7 +42,7 @@ what cannot be removed), active user (teach in place with empty states and ⓘ).
 ## One thing, one icon, one word
 
 - One glyph per object or act across the app, the canvas and both sizes. Lucide only, one stroke weight; the app's
-  own glyphs (`packages/ui/src/icons`) only where Lucide has none.
+  own glyphs (`packages/ui/src/icons.ts`) only where Lucide has none.
 - Before choosing an icon, grep what that thing already wears (`grep -rn "<Name>" src --include=*.tsx`) and reuse it;
   a change of icon changes it on every screen in the same commit.
 - Same object, same word on every screen (Settings, never Options here and Preferences there).
