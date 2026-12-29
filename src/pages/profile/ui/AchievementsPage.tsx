@@ -105,14 +105,13 @@ export function AchievementPage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark id={achievementId} earned={day !== null} size="hero" />
-          <p className="text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {day
               ? t('profile.achievements.earned', { date: dayName(day) })
               : t('profile.achievements.notEarned')}
           </p>
         </section>
-        <Group title={t('profile.achievements.how')}>
+        <Group level="section" title={t('profile.achievements.how')}>
           <p className="p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>
         </Group>
       </div>

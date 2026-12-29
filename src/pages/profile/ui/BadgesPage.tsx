@@ -48,14 +48,13 @@ export function BadgePage() {
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <BadgeMark id={id} tier={badge.tier} size="hero" />
-          <p className="text-2xl/tight font-semibold text-balance">{name}</p>
           <p className="text-sm text-muted-foreground">
             {badge.tier
               ? `${t(`profile.badges.tiers.${badge.tier}`)} · ${t('profile.badges.tierOf', { tier: badge.earned })}`
               : `${t('profile.badges.notStarted')} · ${standing(badge)}`}
           </p>
         </section>
-        <Group title={t('profile.badges.how')}>
+        <Group level="section" title={t('profile.badges.how')}>
           <p className="p-4 text-pretty">{t(`profile.badges.ways.${id}`)}</p>
         </Group>
         <Group
