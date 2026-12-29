@@ -103,7 +103,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         <>
           <PublicCover entry={entry} size="card" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="line-clamp-2 large-text:line-clamp-4 text-base leading-tight font-semibold text-pretty wrap-break-word hyphens-long-words">
+            <span className="line-clamp-2 narrow-phone:line-clamp-4 text-base leading-tight font-semibold text-pretty wrap-break-word hyphens-long-words">
               {entry.title}
             </span>
             <span className="truncate text-sm text-muted-foreground large-text:whitespace-normal">

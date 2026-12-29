@@ -41,11 +41,9 @@ function SongName({ entry }: { entry: Entry }) {
 function SongCredit({ entry }: { entry: Entry }) {
   const { composer, keyIs } = useEntryFace(entry, FACTS)
   return (
-    <span className="flex min-w-0">
-      {composer ? <span className="truncate">{composer}</span> : null}
-      {keyIs ? (
-        <span className="shrink-0 whitespace-pre">{composer ? ` · ${keyIs}` : keyIs}</span>
-      ) : null}
+    <span className="line-clamp-2 min-w-0 wrap-break-word">
+      {composer ? `${composer}${keyIs ? ' · ' : ''}` : null}
+      {keyIs ? <span className="whitespace-nowrap">{keyIs}</span> : null}
     </span>
   )
 }

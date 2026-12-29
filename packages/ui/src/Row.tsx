@@ -99,7 +99,7 @@ export function RowFace({
     <span
       data-slot="row-title"
       className={cn(
-        signed ? 'block' : 'line-clamp-2 large-text:line-clamp-4',
+        signed ? 'block' : 'line-clamp-2 narrow-phone:line-clamp-4',
         'text-pretty wrap-break-word hyphens-long-words',
         head ? 'text-xl' : compact ? 'text-sm' : 'text-base',
         place ? 'leading-tight' : 'leading-snug',
