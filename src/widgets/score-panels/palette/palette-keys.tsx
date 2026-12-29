@@ -352,24 +352,14 @@ export function TermKey({
   )
 }
 
-export function Printed({
-  text,
-  music = false,
-  upright = false,
-}: {
-  text: string
-  music?: boolean
-  upright?: boolean
-}) {
+export function Printed({ text, upright = false }: { text: string; upright?: boolean }) {
   return (
     <span
       className={cn(
         'text-center',
-        music
-          ? 'font-music text-3xl leading-none'
-          : upright
-            ? 'font-score text-lg leading-tight font-bold'
-            : 'font-score text-sm leading-tight font-semibold italic',
+        upright
+          ? 'font-score text-lg leading-tight font-bold'
+          : 'font-score text-sm leading-tight font-semibold italic',
       )}
     >
       {text}

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { MusicSign } from '@piano/ui/music'
+import type { SmuflName } from '@piano/ui/smufl'
 import { StrokeIcon } from '../StrokeIcon'
 import { FilledIcon } from './face-parts'
 
@@ -10,7 +12,6 @@ export interface KeyFace {
 }
 
 export const SERIF_SIGN = 'font-score text-lg font-bold leading-none'
-export const MUSIC_SIGN = 'font-music text-3xl leading-none'
 export const PRINTED_SIGN = `${SERIF_SIGN} italic`
 export const NOTE_GLYPH = 'font-sans text-3xl leading-none'
 
@@ -22,6 +23,10 @@ export const signed = (sign: ReactNode, className: string): KeyFace => ({
       {sign}
     </span>
   ),
+})
+
+export const engraved = (sign: SmuflName | readonly SmuflName[], em = 40): KeyFace => ({
+  picture: <MusicSign sign={sign} em={em} />,
 })
 
 export const iconed = (Icon: LucideIcon): KeyFace => ({

@@ -1,3 +1,4 @@
+import { SmuflPath } from './smufl/SmuflSign'
 import { VERDICT_INK, type VerdictMark } from './verdict-shape'
 
 export type AnswerVerdict = Extract<VerdictMark, 'right' | 'wrong' | 'missed'>
@@ -6,7 +7,15 @@ const STAFF_TOP = 16
 const STAFF_GAP = 8
 export const STAFF_HEIGHT = 82
 
-export function StaffLines({ width, bar = false }: { width: number; bar?: boolean }) {
+export function StaffLines({
+  width,
+  bar = false,
+  clef = false,
+}: {
+  width: number
+  bar?: boolean
+  clef?: boolean
+}) {
   return (
     <>
       {[0, 1, 2, 3, 4].map((line) => (
@@ -18,6 +27,9 @@ export function StaffLines({ width, bar = false }: { width: number; bar?: boolea
           opacity={0.5}
         />
       ))}
+      {clef ? (
+        <SmuflPath name="gClef" x={4} y={STAFF_TOP + 3 * STAFF_GAP} space={STAFF_GAP} />
+      ) : null}
       {bar ? (
         <path
           d={`M${width - 0.6} ${STAFF_TOP}V${STAFF_TOP + 4 * STAFF_GAP}`}

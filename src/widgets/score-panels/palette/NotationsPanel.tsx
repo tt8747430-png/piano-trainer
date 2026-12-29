@@ -1,4 +1,4 @@
-import { GroupsHeaded } from '@piano/ui/music'
+import { GroupsHeaded, MusicSign } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, Palette, PanelRightClose } from 'lucide-react'
 import {
@@ -9,7 +9,7 @@ import {
   NOTATION_CATEGORIES,
   type PaletteCategory,
 } from '@/features/edit-score'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteCategory, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
@@ -35,14 +35,14 @@ import { CategoryColumns, TypedTools } from './palette-tools'
 import { useCategoryWait } from './use-category-wait'
 
 const POPOVERS = [
-  { field: 'clef', sign: '𝄞', face: 'music' },
+  { field: 'clef', sign: <MusicSign sign="gClef" em={15} />, face: 'glyph' },
   { field: 'key', sign: '♯♯', face: 'sans' },
   { field: 'time', sign: '4/4', face: 'serif' },
   { field: 'tempo', sign: '♩=', face: 'sans' },
   { field: 'dynamic', sign: 'ppp', face: 'term' },
   { field: 'ornaments', sign: 'tr', face: 'term' },
   { field: 'techniques', sign: 'pizz.', face: 'term' },
-  { field: 'holds', sign: '𝄐', face: 'music' },
+  { field: 'holds', sign: <MusicSign sign="fermataAbove" />, face: 'glyph' },
   { field: 'bars', sign: '+|', face: 'serif' },
   { field: 'repeats', sign: 'D.C.', face: 'serif' },
   { field: 'text', sign: 'Aa', face: 'sans' },
@@ -52,7 +52,7 @@ const POPOVERS = [
   { field: 'figures', sign: '⁶₄', face: 'serif' },
 ] as const satisfies readonly {
   field: SheetField['kind']
-  sign: string
+  sign: ReactNode
   face: keyof typeof SIGN_FACE
 }[]
 
@@ -62,7 +62,7 @@ function NotationFieldKey({
   face,
 }: {
   field: (typeof POPOVERS)[number]['field']
-  sign: string
+  sign: ReactNode
   face: keyof typeof SIGN_FACE
 }) {
   const { t } = useTranslation('editor')

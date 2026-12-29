@@ -1,3 +1,4 @@
+import { MusicSign } from '@piano/ui/music'
 import type { CSSProperties } from 'react'
 import { BAR_HOOK, cn } from '@piano/ui/lib'
 import { NO_REPEATS, type BarRepeats } from '../model/bar-road'
@@ -7,8 +8,6 @@ import { beatColumns } from './beat-columns'
 import { CellChords } from './CellChords'
 import { RepeatSign } from './RepeatSign'
 import { useBarWords } from './use-bar-words'
-
-const REST = '\u{1D13D}'
 
 const NO_NOTES: readonly string[] = []
 
@@ -98,7 +97,9 @@ export function BarButton({
             ))}
             <span className="@container pointer-events-none absolute inset-x-0 top-0 bottom-3 flex items-center ps-2 sm:ps-3">
               {rest && from === 0 ? (
-                <span className="font-music text-2xl leading-none">{REST}</span>
+                <span className="size-6">
+                  <MusicSign sign="restQuarter" em={24} cell={24} />
+                </span>
               ) : (
                 <CellChords symbols={chords} face="grid" />
               )}

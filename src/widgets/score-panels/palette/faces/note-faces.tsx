@@ -6,6 +6,7 @@ import type { NoteValue, TupletCount } from '@piano/music/notation'
 import { FilledIcon, Head, SmallSign, Stroke } from './face-parts'
 import {
   ACCIDENTAL_EM,
+  engraved,
   filled,
   iconed,
   NOTE_GLYPH,
@@ -24,9 +25,7 @@ const valued = (value: NoteValue): KeyFace => ({
   ),
 })
 
-const accidental = (sign: SmuflName): KeyFace => ({
-  picture: <MusicSign sign={[sign]} em={ACCIDENTAL_EM} />,
-})
+const accidental = (sign: SmuflName): KeyFace => engraved(sign, ACCIDENTAL_EM)
 
 const tuplet = (num: TupletCount): KeyFace => ({ picture: <MusicSign sign={{ tuplet: num }} /> })
 
@@ -53,11 +52,11 @@ export const NOTE_FACES = {
   'score/value-sixtyFourth': valued(64),
   'score/value-hundredTwentyEighth': valued(128),
   'score/dot': { picture: <DottedValue /> },
-  'score/rest-input': signed('𝄽', NOTE_GLYPH),
+  'score/rest-input': engraved('restQuarter', 34),
   'score/tie': stroked('M3 10 C8 16 16 16 21 10'),
   'score/scissors': iconed(Scissors),
   'score/grace': { picture: <GraceSign /> },
-  'score/repeat': signed('𝄎', NOTE_GLYPH),
+  'score/repeat': engraved('repeat1Bar', 34),
   'score/tuplet-2': tuplet(2),
   'score/tuplet-3': tuplet(3),
   'score/tuplet-4': tuplet(4),

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { MusicSign } from '@piano/ui/music'
 import type { SmuflName } from '@piano/ui/smufl'
-import type { SwingStrength, SwingUnit } from '@piano/music'
+import type { SwingStrength, SwingUnit, TempoUnit } from '@piano/music'
 import { shownValue, useEditorState, VALUE_GLYPHS, type GraceKind } from '@/features/edit-score'
 import { NOTE_GLYPH } from './key-face'
 
@@ -49,15 +49,15 @@ export function StrengthSign({ strength }: { strength: SwingStrength }) {
   )
 }
 
-const SWING_PAIRS: Readonly<Record<SwingUnit, string>> = {
-  eighths: '𝅘𝅥𝅮𝅘𝅥𝅮',
-  sixteenths: '𝅘𝅥𝅯𝅘𝅥𝅯',
-}
+const SWING_NOTES = { eighths: '8', sixteenths: '16' } as const satisfies Readonly<
+  Record<SwingUnit, TempoUnit>
+>
 
 export function SwingSign({ unit }: { unit: SwingUnit }) {
   return (
-    <span aria-hidden className="font-music text-lg leading-none">
-      {SWING_PAIRS[unit]}
+    <span aria-hidden className="text-lg leading-none">
+      <MusicSign sign={{ note: SWING_NOTES[unit] }} />
+      <MusicSign sign={{ note: SWING_NOTES[unit] }} />
     </span>
   )
 }

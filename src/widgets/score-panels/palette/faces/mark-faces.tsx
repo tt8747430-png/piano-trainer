@@ -22,7 +22,7 @@ import {
 import { StrokeIcon } from '../StrokeIcon'
 import {
   iconed,
-  MUSIC_SIGN,
+  engraved,
   PRINTED_SIGN,
   SERIF_SIGN,
   signed,
@@ -92,8 +92,10 @@ export const ARTICULATION_FACES = {
   'score/field-fingering': signed('1', SERIF_SIGN),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
+const PEDAL_EM = 30
+
 export const TECHNIQUE_FACES = {
-  'score/pedal': signed('𝆮', MUSIC_SIGN),
+  'score/pedal': engraved('keyboardPedalPed', PEDAL_EM),
   'score/field-techniques': signed('ped…', PRINTED_SIGN),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
@@ -265,18 +267,6 @@ export const ARPEGGIO_MARKS: readonly MarkFace[] = [
 ]
 
 const MORDENT = 'M3 15 L7 9 L10 14 L14 8 L17 13 L21 7'
-const TURN = '𝆗'
-const DELAYED_TURN = '\u2669\u{1D197}'
-
-const inverted = (turn: string, bar: string): KeyFace =>
-  signed(
-    <>
-      {turn}
-      <span className={bar} />
-    </>,
-    `${MUSIC_SIGN} relative`,
-  )
-
 export const TURN_MARKS: readonly MarkFace[] = [
   ornamented('mordent', (t) => t('marks.mordent'), stroked(MORDENT)),
   ornamented(
@@ -285,27 +275,21 @@ export const TURN_MARKS: readonly MarkFace[] = [
     stroked('M1 15 L4 10 L7 14 L10 9 L13 13 L16 8 L19 12 L23 7'),
   ),
   ornamented('lower-mordent', (t) => t('marks.lowerMordent'), stroked(`${MORDENT} M12 4 L12 19`)),
-  ornamented('turn', (t) => t('marks.turn'), signed(TURN, MUSIC_SIGN)),
+  ornamented('turn', (t) => t('marks.turn'), engraved('ornamentTurn')),
+  ornamented('inverted-turn', (t) => t('marks.invertedTurn'), engraved('ornamentTurnInverted')),
   ornamented(
-    'inverted-turn',
-    (t) => t('marks.invertedTurn'),
-    inverted(TURN, 'absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current'),
+    'delayed-turn',
+    (t) => t('marks.delayedTurn'),
+    engraved(['metNoteQuarterUp', 'ornamentTurn'], 28),
   ),
-  ornamented('delayed-turn', (t) => t('marks.delayedTurn'), signed(DELAYED_TURN, MUSIC_SIGN)),
   ornamented(
     'delayed-inverted-turn',
     (t) => t('marks.delayedInvertedTurn'),
-    inverted(DELAYED_TURN, 'absolute inset-y-1 right-1/4 w-px bg-current'),
+    engraved(['metNoteQuarterUp', 'ornamentTurnInverted'], 28),
   ),
-  ornamented('slashed-turn', (t) => t('marks.slashedTurn'), {
-    picture: <MusicSign sign="ornamentTurnSlash" em={40} />,
-  }),
-  ornamented('haydn', (t) => t('marks.haydn'), {
-    picture: <MusicSign sign="ornamentHaydn" em={40} />,
-  }),
-  ornamented('schleifer', (t) => t('marks.schleifer'), {
-    picture: <MusicSign sign="ornamentSchleifer" em={40} />,
-  }),
+  ornamented('slashed-turn', (t) => t('marks.slashedTurn'), engraved('ornamentTurnSlash')),
+  ornamented('haydn', (t) => t('marks.haydn'), engraved('ornamentHaydn')),
+  ornamented('schleifer', (t) => t('marks.schleifer'), engraved('ornamentSchleifer')),
 ]
 
 const depth = (level: 0.25 | 0.5 | 0.75 | 'full', sign: string): MarkFace => ({
@@ -318,12 +302,12 @@ export const PEDAL_MARKS: readonly MarkFace[] = [
   {
     mark: { kind: 'pedal', pedal: 'change' },
     label: (t) => t('marks.pedalChange'),
-    ...signed('𝆯𝆮', MUSIC_SIGN),
+    ...engraved(['keyboardPedalUp', 'keyboardPedalPed'], 26),
   },
   {
     mark: { kind: 'pedal', pedal: 'up' },
     label: (t) => t('marks.pedalUp'),
-    ...signed('𝆯', MUSIC_SIGN),
+    ...engraved('keyboardPedalUp', PEDAL_EM),
   },
   depth(0.25, '¼'),
   depth(0.5, '½'),
@@ -334,7 +318,12 @@ export const PEDAL_MARKS: readonly MarkFace[] = [
 export const STRAIGHT_MARK: MarkFace = {
   mark: { kind: 'swing', swing: 'straight' },
   label: (t) => t('words.straight'),
-  ...signed('𝅘𝅥𝅮=𝅘𝅥𝅮', 'font-music text-lg leading-none'),
+  ...signed(
+    <>
+      <MusicSign sign={{ note: '8' }} />=<MusicSign sign={{ note: '8' }} />
+    </>,
+    'text-lg leading-none',
+  ),
 }
 
 export const SWING_WORDS = {

@@ -64,8 +64,8 @@ function Cell({
       {...spoken(label)}
       data-slot={slot}
       viewBox={`0 0 ${size} ${size}`}
-      width={size}
-      height={size}
+      width={`${size / 16}rem`}
+      height={`${size / 16}rem`}
       className="size-full max-h-11 max-w-11 shrink-0 overflow-visible"
     >
       {children}

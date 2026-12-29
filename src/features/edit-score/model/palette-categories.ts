@@ -73,9 +73,6 @@ export function categoryWait(
   return null
 }
 
-export const JUMP_SIGNS = {
-  segno: '\u{1D10B}',
-} as const satisfies Partial<Readonly<Record<BarMarkChoice, string>>>
 export const JUMP_WORDS = {
   toCoda: 'To Coda',
   fine: 'Fine',

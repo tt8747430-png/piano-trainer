@@ -238,7 +238,6 @@ export {
   PALETTE_CATEGORIES,
   type PaletteCategory,
   isJumpWords,
-  JUMP_SIGNS,
   JUMP_WORDS,
 } from './model/palette-categories'
 export { CATEGORY_HOOK, CATEGORY_TAB_HOOK, DOCKED_FIELD_HOOK } from './model/dom-hooks'

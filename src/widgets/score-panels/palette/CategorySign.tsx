@@ -4,6 +4,7 @@ import { MessageSquare } from 'lucide-react'
 import { type PaletteCategory } from '@/features/edit-score'
 import { type ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
+import { StrokeIcon } from './StrokeIcon'
 import { SIGN_FACE } from './palette-place'
 
 function BowSigns() {
@@ -26,6 +27,16 @@ function KeyOnStaff() {
   )
 }
 
+function Barlines({ d, thick, dots = false }: { d: string; thick?: string; dots?: boolean }) {
+  return (
+    <StrokeIcon width={1.25}>
+      <path d={d} />
+      {thick ? <path d={thick} strokeWidth="3" strokeLinecap="butt" /> : null}
+      {dots ? <path d="M15 10 h0 M15 14 h0" strokeWidth="2.5" /> : null}
+    </StrokeIcon>
+  )
+}
+
 const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
   { sign: ReactNode; face: keyof typeof SIGN_FACE }
@@ -35,7 +46,7 @@ const CATEGORY_SIGN: Record<
   articulations: { sign: '>', face: 'serif' },
   ornaments: { sign: <MusicSign sign="ornamentTrill" />, face: 'glyph' },
   dynamics: { sign: <MusicSign sign="dynamicForte" />, face: 'glyph' },
-  bars: { sign: '\u{1D101}', face: 'music' },
+  bars: { sign: <Barlines d="M9.75 5 V19 M14.25 5 V19" />, face: 'glyph' },
   tempo: {
     sign: (
       <span className="font-score text-lg">
@@ -47,7 +58,7 @@ const CATEGORY_SIGN: Record<
   clef: { sign: <MusicSign sign="gClef" em={15} />, face: 'glyph' },
   key: { sign: <KeyOnStaff />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },
-  repeats: { sign: '\u{1D106}', face: 'music' },
+  repeats: { sign: <Barlines d="M10.5 5 V19" thick="M6.5 5 V19" dots />, face: 'glyph' },
   holds: { sign: <MusicSign sign="fermataAbove" />, face: 'glyph' },
   techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },

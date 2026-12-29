@@ -234,8 +234,8 @@ function TempoEquationKeys() {
             actions.dispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
           }
         >
-          <span aria-hidden className="font-music text-xl leading-none">
-            {said}
+          <span aria-hidden className="text-xl leading-none">
+            <MusicSign sign={{ note: from }} /> = <MusicSign sign={{ note: to }} />
           </span>
         </PaletteKey>
       </KeyGrid>

@@ -31,7 +31,6 @@ export function useKeyTip(label: string, command?: CommandId): string {
 }
 
 export const SIGN_FACE = {
-  music: 'font-music text-[1.375rem]',
   term: 'font-score text-lg font-bold italic',
   serif: 'font-score text-lg font-bold',
   sans: 'font-sans text-sm font-semibold',

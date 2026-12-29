@@ -77,10 +77,7 @@ function AnswerStrip({
         aria-hidden
         className="block shrink-0"
       >
-        <StaffLines width={CLEF} />
-        <text x={2} y={54} className="font-music" fontSize={40} fill="currentColor">
-          𝄞
-        </text>
+        <StaffLines width={CLEF} clef />
       </svg>
       {answers.map((answer, index) => {
         const chosen = index === at

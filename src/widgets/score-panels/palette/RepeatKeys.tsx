@@ -7,12 +7,11 @@ import {
   type BarMarkChoice,
   useScoreEditorContext,
   isJumpWords,
-  JUMP_SIGNS,
   JUMP_WORDS,
   useClefAt,
 } from '@/features/edit-score'
 import { PassKeys } from './PassKeys'
-import { CommandKey, KeyGrid, PaletteKey, Printed, TermKey } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey, TermKey } from './palette-keys'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 
@@ -31,13 +30,9 @@ export function RepeatKeys() {
       />
     ) : (
       <PaletteKey key={choice} label={t(`barline.${choice}`)} onClick={mark(choice)}>
-        {choice === 'coda' ? (
-          <span aria-hidden className="size-7">
-            <MusicSign sign="coda" />
-          </span>
-        ) : (
-          <Printed text={JUMP_SIGNS.segno} music />
-        )}
+        <span aria-hidden className="size-7">
+          <MusicSign sign={choice === 'coda' ? 'coda' : 'segno'} em={28} />
+        </span>
       </PaletteKey>
     )
   const words = JUMP_CHOICES.filter(isJumpWords)

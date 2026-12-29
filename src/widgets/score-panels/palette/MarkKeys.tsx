@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
+import { MusicSign } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,7 +11,6 @@ import {
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { cn } from '@piano/ui/lib'
 import {
   COMBINED,
   FORCES,
@@ -27,7 +27,8 @@ import {
   type DynamicQualifier,
   type SwingUnit,
 } from '@piano/music'
-import { MUSIC_SIGN, SERIF_SIGN } from './faces/key-face'
+import { StrokeIcon } from './StrokeIcon'
+import { SERIF_SIGN } from './faces/key-face'
 import { SwingSign } from './faces/live-signs'
 import {
   ARPEGGIO_MARKS,
@@ -54,7 +55,6 @@ import {
   KeyGrid,
   KeyGroup,
   PaletteKey,
-  Printed,
   PopoverKey,
   type Remembered,
 } from './palette-keys'
@@ -176,10 +176,23 @@ function MergePedalsKey() {
       reason={can ? undefined : t('reason.noPedalGap')}
       onClick={() => actions.dispatch({ type: 'mergePedals' })}
     >
-      <span aria-hidden className={cn(MUSIC_SIGN, 'large-text:text-xs')}>
-        𝆮⌒𝆮
-      </span>
+      <PedalPair joined />
     </PaletteKey>
+  )
+}
+
+function PedalPair({ joined = false }: { joined?: boolean }) {
+  const pedal = <MusicSign sign="keyboardPedalPed" em={26} cell={28} />
+  return (
+    <span aria-hidden className="flex h-7 items-center gap-1 *:h-full *:w-auto">
+      {pedal}
+      {joined ? (
+        <StrokeIcon width={1.5}>
+          <path d="M3 15 C8 8 16 8 21 15" />
+        </StrokeIcon>
+      ) : null}
+      {pedal}
+    </span>
   )
 }
 
@@ -199,9 +212,7 @@ function SplitPedalsKey() {
       reason={can ? undefined : t('reason.noPedalHeld')}
       onClick={() => actions.dispatch({ type: 'splitPedals' })}
     >
-      <span aria-hidden className={MUSIC_SIGN}>
-        𝆮 𝆮
-      </span>
+      <PedalPair />
     </PaletteKey>
   )
 }
@@ -373,7 +384,7 @@ function BarFermataKey() {
     >
       <span aria-hidden className="relative flex h-7 w-6 items-end justify-center">
         <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
-        <Printed text="𝄐" music />
+        <MusicSign sign="fermataAbove" em={34} />
       </span>
     </PaletteKey>
   )
