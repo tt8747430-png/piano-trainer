@@ -832,10 +832,7 @@ class Writer {
   measure(measure: Measure, index: number, resting = 0): () => string {
     this.index = index
     const next = index + Math.max(resting, 1)
-    const after =
-      next < (this.options.bars?.to ?? this.score.measures.length)
-        ? this.score.measures[next]
-        : this.options.next
+    const after = next < this.barsEnd ? this.score.measures[next] : this.options.next
     const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
     const sign: BarSign | null =
       resting > 1
@@ -880,6 +877,7 @@ class Writer {
       return over ? `<ossia>${over}${written}</ossia>` : written
     })
     this.carryTies()
+    if (index + Math.max(resting, 1) >= this.barsEnd) this.tiesToNextLine(measure, controls)
     const top = this.number(this.staves[0] ?? 'treble')
     const end = 1 + measure.ticks / unitTicks
     if (this.options.chordSymbols)
@@ -1081,6 +1079,25 @@ class Writer {
     }
   }
 
+  private get firstBar() {
+    return this.options.bars?.from ?? 0
+  }
+
+  private get barsEnd() {
+    return this.options.bars?.to ?? this.score.measures.length
+  }
+
+  private tiesToNextLine(measure: Measure, controls: string[]) {
+    const end = this.stamp(measure.startTick + measure.ticks)
+    for (const [staff, open] of this.carried)
+      for (const [midi, from] of open) {
+        const side = this.tieSides.get(from)
+        this.controlsOf(this.tieStarts.get(from), controls).push(
+          `<tie xml:id="${from}-tie${midi}-out" staff="${this.number(staff)}" startid="#${from}" tstamp2="0m+${end}"${side ? ` curvedir="${side}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}/>`,
+        )
+      }
+  }
+
   private rest(event: RestEvent, layer: Layer, controls: string[], wholeBar = false): string {
     const { staff, n } = layer
     this.tied.get(layer.key)?.clear()
@@ -1149,9 +1166,9 @@ class Writer {
         this.controlsOf(this.tieStarts.get(from), controls).push(
           `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
-      else if (marks?.tieIn)
+      else if (marks?.tieIn || (written.continues && this.index === this.firstBar))
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${headId}"${marks.tieSide ? ` curvedir="${marks.tieSide}"` : ''}/>`,
+          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${headId}"${side ? ` curvedir="${side}"` : ''}/>`,
         )
       if (written.tie) {
         tied.set(written.midi, headId)

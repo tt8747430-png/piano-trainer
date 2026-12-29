@@ -667,7 +667,12 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       n.hand === 'staff' && n.lyrics && written.includes(staffOf(n)) ? [n.lyrics] : [],
     ),
   )
-  let tiedOn = new Set<string>()
+  const opens = music.bars[0]?.startTick ?? 0
+  let tiedOn = new Set(
+    music.continued
+      ? notes.filter((n) => n.startTick < opens).map((n) => heldKey(staffOf(n), n.midi))
+      : [],
+  )
   let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
   const measures = music.bars.map((placed, index): Measure => {
