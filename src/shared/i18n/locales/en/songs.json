@@ -134,7 +134,6 @@
     "groupGone": "This group no longer exists, or you are no longer a member."
   },
   "library": {
-    "label": "Library",
     "showAll": "Show all {{count}}",
     "home": "Library",
     "practise": "Practise",

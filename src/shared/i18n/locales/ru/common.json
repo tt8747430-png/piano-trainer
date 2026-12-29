@@ -63,7 +63,6 @@
     "favourite": "Добавить в избранное",
     "unfavourite": "Убрать из избранного",
     "moreOf": "Ещё: {{name}}",
-    "sort": "Порядок",
     "clearFilters": "Сбросить фильтры",
     "filtered": "Показано: {{shown}} из {{total}}",
     "filters": {
@@ -407,9 +406,6 @@
       "night": "Ночь",
       "custom": "Свой"
     },
-    "preview": "Предпросмотр",
-    "card": "Карточка",
-    "colours": "Цвета",
     "radius": "Скругление углов",
     "radii": {
       "square": "Прямые",
@@ -451,18 +447,6 @@
       },
       "roomy": {
         "label": "Просторные"
-      }
-    },
-    "layout": "Вид",
-    "layouts": {
-      "list": {
-        "label": "Список"
-      },
-      "card": {
-        "label": "Карточки"
-      },
-      "grid": {
-        "label": "Сетка"
       }
     },
     "reset": "Сбросить"

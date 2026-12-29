@@ -77,9 +77,7 @@
     "inCourse": "In a course",
     "noCourse": "No course",
     "inCourses": "In courses",
-    "noCourses": "None",
-    "delete": "Delete",
-    "more": "More for {{title}}"
+    "noCourses": "None"
   },
   "course": {
     "lessons": "Lessons",
@@ -233,8 +231,6 @@
       "journeyGoal": "What a learner can do at its end",
       "chapterName": "Chapter name",
       "version": "Version {{n}}",
-      "versionCaptioned": "Version {{n}}: caption",
-      "versionNamed": "Version {{n}}: name",
       "versionName": "Name",
       "versionCaption": "Caption",
       "versionCaptionHint": "Its shape, in a few words",
@@ -262,7 +258,6 @@
         "music": "Music",
         "learner": "Ask and link"
       },
-      "voicing": "Voicing {{n}}",
       "voicingHands": "Voicing {{n}}: keys, left hand | right hand",
       "voicingSymbol": "Voicing {{n}}: chord",
       "hands": "Keys: left hand | right hand",

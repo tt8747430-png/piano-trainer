@@ -17,8 +17,6 @@
     "onThePage": "On the page",
     "whileEditing": "While editing",
     "backToPlayhead": "Back to the music",
-    "pick": "Choose a view",
-    "done": "Done",
     "short": {
       "sheet": "Sheet",
       "grid": "Grid",
@@ -26,11 +24,9 @@
       "lyrics": "Lyrics"
     },
     "label": "Show the music as",
-    "sheet": "Sheet music",
     "lyrics": "Chords over lyrics",
     "diagrams": "Diagrams",
     "grid": "Grid",
-    "shown": "View: {{view}}",
     "beatStrip": "Beat strip",
     "lyricsLine": "Lyrics line",
     "chordDiagrams": "Chord diagrams",

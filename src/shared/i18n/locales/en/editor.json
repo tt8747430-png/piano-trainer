@@ -418,7 +418,6 @@
     "none": "No key signature"
   },
   "picker": {
-    "cancel": "Cancel",
     "apply": "Apply"
   },
   "movements": {
@@ -1258,8 +1257,7 @@
   "flip": "Flip",
   "hide": "Hide",
   "answer": {
-    "mark": "Mark as answer",
-    "key": "Answer"
+    "mark": "Mark as answer"
   },
   "moveMark": {
     "up": "Move up",

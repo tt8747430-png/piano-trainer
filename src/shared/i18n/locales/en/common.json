@@ -58,7 +58,6 @@
     "favourite": "Add to Favourites",
     "unfavourite": "Remove from Favourites",
     "moreOf": "More for {{name}}",
-    "sort": "Sort",
     "clearFilters": "Clear filters",
     "filtered": "{{shown}} of {{total}} shown",
     "filters": {
@@ -405,9 +404,6 @@
       "night": "Night",
       "custom": "Custom"
     },
-    "preview": "Preview",
-    "card": "Card",
-    "colours": "Colours",
     "radius": "Corner radius",
     "radii": {
       "square": "Square",
@@ -449,18 +445,6 @@
       },
       "roomy": {
         "label": "Spacious"
-      }
-    },
-    "layout": "Layout",
-    "layouts": {
-      "list": {
-        "label": "List"
-      },
-      "card": {
-        "label": "Cards"
-      },
-      "grid": {
-        "label": "Grid"
       }
     },
     "reset": "Reset to default"

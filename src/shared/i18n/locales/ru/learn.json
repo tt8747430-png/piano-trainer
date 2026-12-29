@@ -85,9 +85,7 @@
     "inCourse": "В курсе",
     "noCourse": "Без курса",
     "inCourses": "В курсах",
-    "noCourses": "Нет",
-    "delete": "Удалить",
-    "more": "Ещё: {{title}}"
+    "noCourses": "Нет"
   },
   "course": {
     "lessons": "Уроки",
@@ -251,8 +249,6 @@
       "journeyGoal": "Что ученик умеет в конце",
       "chapterName": "Название главы",
       "version": "Вариант {{n}}",
-      "versionCaptioned": "Вариант {{n}}: подпись",
-      "versionNamed": "Вариант {{n}}: название",
       "versionName": "Название",
       "versionCaption": "Подпись",
       "versionCaptionHint": "Его форма в нескольких словах",
@@ -280,7 +276,6 @@
         "music": "Музыка",
         "learner": "Вопрос и ссылка"
       },
-      "voicing": "Расположение {{n}}",
       "voicingHands": "Расположение {{n}}: клавиши, левая рука | правая",
       "voicingSymbol": "Расположение {{n}}: аккорд",
       "hands": "Клавиши: левая рука | правая",
