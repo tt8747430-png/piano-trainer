@@ -985,3 +985,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] (2026-12-29) Large text (1.5 times) on the phone looked at: Learn, Songs, the player, Chords, Settings: right.
 - [x] (2026-12-29) Large text on the phone, denser screens: the editor, Metronome, Tuner without a microphone, the chord player, Sign in: right.
 - [x] [sideways-tools] (2026-12-29) Phone held sideways looked at: Metronome, the chord player, Songs, Chords, the player: right. In the editor Undo, Redo, Copy, Cut, Paste and Delete lay under the dark bar and could not be seen: now above it, in its colours, and the row scrolls on a small phone. On an upright phone the same tools are ink, not grey, so an unavailable one is told apart.
+- [x] (2026-12-29) Laptop looked at: the editor's Versions panel, the Intervals trainer's setup, a pattern's page: right.
+- [x] [drill-foot] (2026-12-29) Interval drill tried on both sizes (Name it, Play it, a wrong answer, Show answer) and the chord drill’s first question: staff, keys and answers agree; a lone "Show answer" stood at the left, now centred.
