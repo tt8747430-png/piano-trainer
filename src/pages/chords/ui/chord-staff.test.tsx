@@ -198,5 +198,8 @@ it('keeps a note on ledger lines clear of the chord name', async () => {
     )
     return name && heads.length > 0 ? Math.min(...heads) - name.bottom : null
   }
+  const height = () => page.getByRole('region').element().getBoundingClientRect().height
+  const waiting = height()
   await expect.poll(clearance, { timeout: 8000 }).toBeGreaterThanOrEqual(0)
+  expect(Math.abs(height() - waiting)).toBeLessThanOrEqual(5)
 })

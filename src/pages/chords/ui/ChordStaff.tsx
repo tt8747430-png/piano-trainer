@@ -2,7 +2,16 @@ import { ScoreView } from '@piano/ui/music'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { printedSymbol, type ChordFingers, type Hand, type PlacedChord } from '@piano/music'
+import {
+  HOME_CLEF,
+  letterIndex,
+  printedSymbol,
+  topLineStep,
+  writtenOctave,
+  type ChordFingers,
+  type Hand,
+  type PlacedChord,
+} from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
 import { Button, OWN_TIP_HOOK } from '@piano/ui'
@@ -24,6 +33,8 @@ const ADD_ROOM = 46
 const END_ROOM = 20
 const VEROVIO_FOOT = 6
 const VEROVIO_HEAD = 12
+const VEROVIO_LINE = 29.5
+const HALF_SPACE = 5
 const NAMES_ROW = 40
 
 interface EmptyBar {
@@ -75,10 +86,8 @@ export function ChordStaff({
   const laptop = useMediaQuery(LAPTOP)
   const section = useRef<HTMLElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const music = useRef<HTMLDivElement>(null)
   const [across, setAcross] = useState(0)
   const [longestName, setLongestName] = useState(0)
-  const [rise, setRise] = useState(0)
   const [marks, setMarks] = useState<readonly HeadMark[]>([])
   const [bars, setBars] = useState<readonly BarPlace[]>([])
   const [empty, setEmpty] = useState<EmptyBar | null>(null)
@@ -112,7 +121,6 @@ export function ChordStaff({
         const numbered = [...rh, ...lh].some((finger) => finger !== undefined)
         centred(measure, CLEF * unit, numbered ? NUMBER_ROOM : 0)
       })
-      setRise(risen(music.current, VEROVIO_HEAD * unit))
       setEmpty(emptyBar(staff, measures[measures.length - 1]))
       setBars(measures.map((measure) => barPlace(staff, measure)))
       setMarks(
@@ -163,11 +171,11 @@ export function ChordStaff({
           style={{
             width: width + (before + end) * unit,
             paddingInline: `${before * unit}px ${end * unit}px`,
-            paddingTop: NAMES_ROW + rise - VEROVIO_HEAD * unit,
+            paddingTop: NAMES_ROW + (ledgerRoom(chords) - VEROVIO_HEAD) * unit,
           }}
         >
           {across > 0 ? (
-            <div ref={music} style={{ marginBottom: -VEROVIO_FOOT * unit }}>
+            <div style={{ marginBottom: -VEROVIO_FOOT * unit }}>
               <ScoreView score={score} scale={unit} fill={engraved} />
             </div>
           ) : null}
@@ -275,12 +283,16 @@ export function ChordStaff({
   )
 }
 
-function risen(music: HTMLElement | null, headroom: number): number {
-  if (!music) return 0
-  const { top } = music.getBoundingClientRect()
-  const heads = elementsIn(music, 'g.note .notehead', SVGGElement)
-  const highest = Math.min(...heads.map((head) => head.getBoundingClientRect().top - top))
-  return Math.max(0, Math.ceil(headroom - highest))
+function ledgerRoom(chords: readonly SheetChord[]): number {
+  const hand = chords.some(({ placed }) => placed.rh.length > 0) ? 'rh' : 'lh'
+  const steps = chords.flatMap(({ placed }) =>
+    placed[hand].map(
+      ({ midi, tone }) => 7 * writtenOctave(midi, tone.note) + letterIndex(tone.note.letter),
+    ),
+  )
+  const above = Math.max(...steps) - topLineStep(HOME_CLEF[hand])
+  const headTop = Math.max(0, VEROVIO_LINE - HALF_SPACE * (above + 1))
+  return Math.max(0, VEROVIO_HEAD - headTop)
 }
 
 function centred(measure: SVGGElement, clef: number, numberRoom: number): void {
