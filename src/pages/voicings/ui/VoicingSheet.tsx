@@ -72,6 +72,11 @@ export function VoicingSheet({
   const root = chosenRoot ?? (keys.length > 0 ? likelyRoot(keys) : pitchClass(0))
   const shape = { keys, root }
   const name = typed ?? (canKeep(keys) ? words.suggest(shape) : '')
+  const missing = !canKeep(keys)
+    ? t('voicings.capture.keysFirst')
+    : name.trim() === ''
+      ? t('voicings.capture.nameFirst')
+      : undefined
   const save = () => {
     const made = { ...shape, name }
     if (editing) saveVoicingShape(store, editing.id, made)
@@ -102,7 +107,7 @@ export function VoicingSheet({
       submit={{
         label: t('voicings.capture.save'),
         onSubmit: create,
-        disabled: name.trim() === '' || !canKeep(keys),
+        reason: missing,
       }}
     >
       <Field
