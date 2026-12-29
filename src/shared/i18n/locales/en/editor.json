@@ -1508,6 +1508,7 @@
     "first": "First bar",
     "last": "Last bar",
     "keepIt": "Keep bars {{first}}–{{last}}",
+    "allKept": "The recording has only these bars.",
     "keeping": {
       "title": "Keep bars {{first}}–{{last}}?",
       "body": "All other bars will be permanently deleted.",

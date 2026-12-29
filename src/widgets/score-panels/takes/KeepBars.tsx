@@ -74,7 +74,9 @@ export function KeepBars({
       <Row
         tone="link"
         title={t('take.keepIt', numbered)}
-        disabled={kept.first === whole.first && kept.last === whole.last}
+        reason={
+          kept.first === whole.first && kept.last === whole.last ? t('take.allKept') : undefined
+        }
         onClick={() => void askToKeep()}
       />
     </Group>
