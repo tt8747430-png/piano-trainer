@@ -1,5 +1,12 @@
 import { Settings } from 'lucide-react'
-import { Piano, PianoButton, RUN_TEMPO, ScaleChordGrid, WrittenMusic } from '@/features/playback'
+import {
+  Piano,
+  PianoButton,
+  RUN_TEMPO,
+  ScaleChordGrid,
+  useStruckTick,
+  WrittenMusic,
+} from '@/features/playback'
 import {
   ActionMenu,
   Button,
@@ -89,6 +96,7 @@ export function ScalesPage() {
   const playback = usePlayback<'up-down'>()
   const play = () => playback.toggle('up-down', () => runSounds(run.music, scale.tempo))
   usePlayKey(play)
+  const sounding = useStruckTick(written, playback.playing !== null)
   const [tempoOpen, setTempoOpen] = useState(false)
   const standard = hasStandardFingering(kind)
   const keyName = useKeyName()
@@ -138,6 +146,7 @@ export function ScalesPage() {
               tempo={RUN_TEMPO}
               shows="fingers"
               muted={MUTED[hands]}
+              sounding={sounding}
             />
             {standard ? null : (
               <p className="text-center text-sm text-muted-foreground">

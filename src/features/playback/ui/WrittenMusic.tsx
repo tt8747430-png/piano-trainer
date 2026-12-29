@@ -176,6 +176,7 @@ export function WrittenMusic({
   captions,
   voices,
   muted,
+  sounding: heardAt = null,
   keysAt,
   onShow,
 }: {
@@ -188,6 +189,7 @@ export function WrittenMusic({
   captions?: readonly (string | undefined)[] | undefined
   voices?: readonly string[] | undefined
   muted?: StaffId | undefined
+  sounding?: Tick | null
   keysAt?: (bar: number) => ShownKeys | undefined
   onShow?: (shown: ShownKeys) => void
 }) {
@@ -228,7 +230,7 @@ export function WrittenMusic({
     tempo,
     playingBar?.from,
   )
-  const sounding = kind === 'note' ? Number(at) : reached
+  const sounding = kind === 'note' ? Number(at) : (reached ?? heardAt)
   const lit = [...new Set([sounding, over])].filter((tick) => tick !== null)
   const step = (event: KeyboardEvent<HTMLButtonElement>) => {
     const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0

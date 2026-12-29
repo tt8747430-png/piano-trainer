@@ -4,11 +4,8 @@ import { bothHands, type HandKeys, voiceLead, type RowPosition } from '@piano/mu
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import type { RowChord } from '../model/chord-row'
-import { ROW_TEMPO } from '../model/example-sounds'
+import { ROW_TEMPO, rowOnsets } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
-
-const onsetsOf = (count: number): number[] =>
-  Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
 
 export interface ProgressionPlayback {
   readonly chords: readonly RowChord[]
@@ -44,7 +41,7 @@ export function useProgression({
       ),
     [chords, inversion, nearest],
   )
-  const onsets = useMemo(() => onsetsOf(voiced.length), [voiced.length])
+  const onsets = useMemo(() => rowOnsets(voiced.length), [voiced.length])
   const walking = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)
   const [looping, setLooping] = useState(false)
   const [chosen, setChosen] = useState(0)

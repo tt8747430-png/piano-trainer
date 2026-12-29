@@ -1,10 +1,10 @@
 import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordsMusic, ROW_TEMPO, STAFF_TEMPO, WrittenMusic } from '@/features/playback'
+import { chordsMusic, ROW_TEMPO, rowOnsets, STAFF_TEMPO, WrittenMusic } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, splitHands, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
-import { usePlayback } from '@/shared/lib/services'
+import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
@@ -35,6 +35,8 @@ export function ChordExamples({
       })),
     )
   }, [symbols, examples])
+  const onsets = useMemo(() => rowOnsets(examples.length), [examples.length])
+  const reached = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)
   if (music) {
     const keys = examples.map((example) => example.keys)
     return (
@@ -50,6 +52,7 @@ export function ChordExamples({
         <WrittenMusic
           music={music}
           tempo={STAFF_TEMPO}
+          sounding={reached === null ? null : (music.bars[reached]?.startTick ?? null)}
           keysAt={(bar) => examples[bar]}
           onShow={onShow}
         />

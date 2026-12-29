@@ -22,6 +22,9 @@ import { intervalExample } from './interval-example'
 import { scaleExample } from './scale-example'
 
 export const ROW_TEMPO = 84
+
+export const rowOnsets = (count: number): number[] =>
+  Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
 export const LINE_TEMPO = 72
 export const STAFF_TEMPO = 120
 export const RUN_TEMPO = 96

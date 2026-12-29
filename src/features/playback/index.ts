@@ -86,6 +86,7 @@ export {
   LINE_TEMPO,
   lineSounds,
   ROW_TEMPO,
+  rowOnsets,
   rowSounds,
   RUN_TEMPO,
   scaleSounds,
@@ -101,6 +102,7 @@ export { ScaleChordGrid } from './ui/ScaleChordGrid'
 export { voicedUnder } from './model/under-melody'
 export { chordsMusic } from './model/chords-music'
 export { WrittenMusic } from './ui/WrittenMusic'
+export { useStruckTick } from './model/use-struck-tick'
 export { useFoldKeys } from './model/use-fold-keys'
 export { useLaptopKeysPx } from './ui/use-laptop-keys-px'
 export { TypingSwitch } from './ui/TypingSwitch'

@@ -11,7 +11,7 @@ import { WrittenMusic } from './WrittenMusic'
 const NO_KEYS: HandKeys = { lh: [], rh: [] }
 
 export function ProgressionStaff({
-  progression: { chords, voiced, onShow },
+  progression: { chords, voiced, playing, sounding, onShow },
   musicKey,
   size = 'example',
 }: {
@@ -39,6 +39,9 @@ export function ProgressionStaff({
       size={size}
       label={t('rowChords')}
       shows={size === 'subject' ? 'notes' : 'names'}
+      sounding={
+        playing === null || sounding === null ? null : (music.bars[sounding]?.startTick ?? null)
+      }
       captions={chords.map(({ caption }) => caption)}
       keysAt={(place) => {
         const chord = chords[place]?.chord

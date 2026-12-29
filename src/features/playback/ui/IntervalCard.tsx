@@ -13,6 +13,7 @@ import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
 import { ArrowDown, ArrowUp, Layers, type LucideIcon } from 'lucide-react'
 import { intervalExample, tonesText } from '../model/interval-example'
+import { useStruckTick } from '../model/use-struck-tick'
 import { WrittenMusic } from './WrittenMusic'
 
 const WAY_ICON: Readonly<Record<IntervalWay, LucideIcon>> = {
@@ -36,6 +37,7 @@ export function IntervalCard({
   const titleId = useId()
   const playback = usePlayback<IntervalWay>()
   const example = useMemo(() => intervalExample(noteFromParam(root), name), [root, name])
+  const sounding = useStruckTick(example.music, playback.playing !== null)
   const interval = INTERVALS[name]
   const size = [
     t('intervalCard.semitones', { n: interval.semitones }),
@@ -67,7 +69,12 @@ export function IntervalCard({
       </p>
       <div className="mt-auto flex items-end gap-2">
         <div className="min-w-0 flex-1">
-          <WrittenMusic music={example.music} tempo={NOTE_TEMPO} onShow={onShow} />
+          <WrittenMusic
+            music={example.music}
+            tempo={NOTE_TEMPO}
+            sounding={sounding}
+            onShow={onShow}
+          />
         </div>
         <div className="flex shrink-0 gap-1.5 pb-2">
           {INTERVAL_WAYS.map((way) => (
