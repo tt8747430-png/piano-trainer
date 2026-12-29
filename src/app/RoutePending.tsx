@@ -14,6 +14,7 @@ export type PendingShape =
   | 'learn'
   | 'explore'
   | 'practice'
+  | 'courses'
   | 'trainer'
   | 'song'
   | 'course'
@@ -35,7 +36,7 @@ const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['song', 'course', 'level', 
 
 const CHIPS = ['w-14', 'w-26', 'w-23', 'w-26', 'w-23', 'w-22'] as const
 
-const PRACTICE_GROUPS = [5, 2] as const
+const GROUPS = { practice: [5, 2], courses: [4, 2, 6] } as const
 
 const FLAT_KEYS = 'h-37.5 max-h-(--keys-most) lg:h-45'
 
@@ -79,8 +80,8 @@ export function RoutePending() {
         <LearnShape />
       ) : shape === 'explore' ? (
         <ExploreShape />
-      ) : shape === 'practice' ? (
-        <PracticeShape />
+      ) : shape === 'practice' || shape === 'courses' ? (
+        <GroupsShape of={shape} />
       ) : shape === 'library' || shape === 'terms' ? (
         <LibraryShape terms={shape === 'terms'} />
       ) : shape === 'course' || shape === 'level' ? (
@@ -362,17 +363,31 @@ function ExploreShape() {
   )
 }
 
-function PracticeShape() {
+function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
   return (
-    <div className="flex flex-col gap-6 max-lg:-mt-1.5">
-      {PRACTICE_GROUPS.map((parts, group) => (
+    <div
+      className={cn('flex flex-col gap-6 max-lg:-mt-1.5', of === 'courses' && 'lg:gap-10 lg:pt-2')}
+    >
+      {GROUPS[of].map((parts, group) => (
         <div key={group} className="flex flex-col gap-2">
           <div className="flex h-12 items-center">
             <Skeleton shape="control" className="h-5 w-24" />
           </div>
-          {laptop ? (
+          {laptop && of === 'courses' ? (
+            <div className="grid grid-cols-2 gap-x-6">
+              {Array.from({ length: parts }, (_, course) => (
+                <div key={course} className="flex h-16 items-center gap-3">
+                  <Skeleton shape="tile" className="size-11 shrink-0" />
+                  <div className="flex flex-1 flex-col gap-2">
+                    <Skeleton className="h-3.5 w-2/5" />
+                    <Skeleton className="h-3 w-3/5" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : laptop ? (
             <div className="grid grid-cols-5 gap-3">
               {Array.from({ length: parts }, (_, part) => (
                 <Skeleton key={part} shape="card" className="h-50" />

@@ -34,12 +34,14 @@ const coursesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses',
   ...learnEditSearch,
+  staticData: { pending: 'courses' },
   component: lazyRouteComponent(homeScreens, 'CoursesPage'),
 })
 const searchRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/search',
   ...querySearch,
+  staticData: { pending: 'learn' },
   component: lazyRouteComponent(searchScreens, 'SearchPage'),
 })
 async function findLesson({ lessons }: RouterContext, lessonId: string): Promise<void> {
