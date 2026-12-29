@@ -32,7 +32,14 @@ const accidentals = (...sign: readonly SmuflName[]): KeyFace => ({
 const octave = (line: OctaveLine): KeyFace =>
   signed(<MusicSign sign={{ octave: line }} />, 'size-7')
 
-const scaled = (sign: string): KeyFace => signed(sign, 'font-score text-lg leading-none')
+const scaled = (by: string): KeyFace =>
+  signed(
+    <>
+      <MusicSign sign={{ note: '4' }} />
+      {by}
+    </>,
+    'font-score text-lg leading-none',
+  )
 
 const moved = (up: boolean, by: ReactNode, arrow = 'size-4'): KeyFace => {
   const Arrow = up ? ArrowUp : ArrowDown
@@ -192,8 +199,8 @@ export const PITCH_FACES = {
   'score/rotate-left': iconed(RotateCw),
   'score/transform-scale': iconed(Shuffle),
   'score/map-pitches': iconed(Replace),
-  'score/halve': scaled('♩÷2'),
-  'score/double': scaled('♩×2'),
+  'score/halve': scaled('÷2'),
+  'score/double': scaled('×2'),
   'score/explode': iconed(Split),
   'score/implode': iconed(Merge),
   'score/notehead-normal': headed(<Head cx={9} cy={18} />),

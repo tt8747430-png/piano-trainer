@@ -1,4 +1,4 @@
-import { GroupsHeaded, MusicSign } from '@piano/ui/music'
+import { GroupsHeaded } from '@piano/ui/music'
 import { Tabs } from '@base-ui/react/tabs'
 import { Keyboard, Palette, PanelRightClose } from 'lucide-react'
 import {
@@ -9,7 +9,7 @@ import {
   NOTATION_CATEGORIES,
   type PaletteCategory,
 } from '@/features/edit-score'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteCategory, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory } from '@/features/preferences'
@@ -35,36 +35,28 @@ import { CategoryColumns, TypedTools } from './palette-tools'
 import { useCategoryWait } from './use-category-wait'
 
 const POPOVERS = [
-  { field: 'clef', sign: <MusicSign sign="gClef" em={15} />, face: 'glyph' },
-  { field: 'key', sign: '♯♯', face: 'sans' },
-  { field: 'time', sign: '4/4', face: 'serif' },
-  { field: 'tempo', sign: '♩=', face: 'sans' },
+  { field: 'clef' },
+  { field: 'key' },
+  { field: 'time' },
+  { field: 'tempo' },
   { field: 'dynamic', sign: 'ppp', face: 'term' },
   { field: 'ornaments', sign: 'tr', face: 'term' },
   { field: 'techniques', sign: 'pizz.', face: 'term' },
-  { field: 'holds', sign: <MusicSign sign="fermataAbove" />, face: 'glyph' },
+  { field: 'holds' },
   { field: 'bars', sign: '+|', face: 'serif' },
   { field: 'repeats', sign: 'D.C.', face: 'serif' },
-  { field: 'text', sign: 'Aa', face: 'sans' },
+  { field: 'text' },
   { field: 'lyrics', sign: 'la', face: 'term' },
   { field: 'chord', sign: 'C⁷', face: 'serif' },
   { field: 'fingering', sign: '1', face: 'sans' },
   { field: 'figures', sign: '⁶₄', face: 'serif' },
-] as const satisfies readonly {
-  field: SheetField['kind']
-  sign: ReactNode
-  face: keyof typeof SIGN_FACE
-}[]
+] as const satisfies readonly (
+  | { field: SheetField['kind'] & PaletteCategory }
+  | { field: SheetField['kind']; sign: string; face: keyof typeof SIGN_FACE }
+)[]
 
-function NotationFieldKey({
-  field,
-  sign,
-  face,
-}: {
-  field: (typeof POPOVERS)[number]['field']
-  sign: ReactNode
-  face: keyof typeof SIGN_FACE
-}) {
+function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
+  const { field } = popover
   const { t } = useTranslation('editor')
   const { label: name, state, reason, run } = useCommand(`score/field-${field}`)
   const why = state.enabled ? undefined : reason
@@ -80,9 +72,13 @@ function NotationFieldKey({
           'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40',
         )}
       >
-        <span aria-hidden className={cn(SIGN_FACE[face], ZONE_FACE)}>
-          {sign}
-        </span>
+        {'sign' in popover ? (
+          <span aria-hidden className={cn(SIGN_FACE[popover.face], ZONE_FACE)}>
+            {popover.sign}
+          </span>
+        ) : (
+          <CategorySign category={popover.field} className={ZONE_FACE} />
+        )}
         <span aria-hidden className={ZONE_NAME}>
           {t(`palette.short.${field === 'dynamic' ? 'dynamics' : field}`)}
         </span>
@@ -217,8 +213,8 @@ export function NotationsPanel({
               label={t('palette.popovers')}
               className="min-h-0 flex-1 overflow-y-auto scrollbar-none"
             >
-              {POPOVERS.map(({ field, sign, face }) => (
-                <NotationFieldKey key={field} field={field} sign={sign} face={face} />
+              {POPOVERS.map((popover) => (
+                <NotationFieldKey key={popover.field} popover={popover} />
               ))}
               <ToolbarItem>
                 <button

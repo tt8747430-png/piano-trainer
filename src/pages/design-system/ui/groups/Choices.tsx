@@ -1,10 +1,8 @@
-import { cn } from '@piano/ui/lib'
+import { cn, formatPercent, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { Checkbox, Choice, PAINT, PAINTS, type Paint, Picker, Slider, Stepper } from '@piano/ui'
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
-
-import { formatPercent, useLocale } from '@piano/ui/lib'
 
 const HANDS = ['both', 'right', 'left'] as const
 type Hands = (typeof HANDS)[number]
