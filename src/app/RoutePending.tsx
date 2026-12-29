@@ -259,14 +259,15 @@ function DocsShape() {
 function RunShape() {
   return (
     <>
-      <div className="flex flex-col gap-12 pt-15 lg:pt-12">
+      <div className="flex flex-col gap-12 pt-15 lg:pt-12 xl:mr-88">
         <Skeleton shape="tile" className="h-30 w-full lg:h-45" />
         <Skeleton shape="tile" className="h-30 w-full lg:h-45" />
       </div>
       <Skeleton
         shape="square"
-        className="fixed inset-x-0 bottom-0 h-28 lg:left-sidebar lg:h-42.5 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
+        className="fixed inset-x-0 bottom-0 h-28 lg:h-42.5 lg:short-window:h-30 xl:right-88 lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0"
       />
+      <div className="fixed inset-y-0 right-0 w-88 bg-card line-s max-xl:hidden" />
     </>
   )
 }
