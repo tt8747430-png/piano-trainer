@@ -40,7 +40,16 @@ const open = async (side: 'left' | 'right' | 'top', kept?: number) => {
   })
   const onFold = vi.fn()
   await render(
-    <PanelMemoryContext value={{ hidden: [], hide: () => undefined, sizeOf: () => size, remember }}>
+    <PanelMemoryContext
+      value={{
+        hidden: [],
+        hide: () => undefined,
+        sizeOf: () => size,
+        remember,
+        windowOf: () => undefined,
+        place: () => undefined,
+      }}
+    >
       <Shown side={side} folds={onFold} />
     </PanelMemoryContext>,
   )

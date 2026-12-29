@@ -84,6 +84,12 @@ export const panelsHiddenKept = (saved: unknown): unknown =>
 export const layoutTabsKept = (saved: unknown): unknown =>
   isRecord(saved) ? { ...saved, layoutTabs: {} } : saved
 
+export const panelWindowsKept = (saved: unknown): unknown => {
+  if (!isRecord(saved)) return saved
+  const { panelWindow, ...rest } = saved
+  return { ...rest, panelWindows: panelWindow ? { rail: panelWindow } : {} }
+}
+
 export const VIEWS_STEPS = {
   1: practicePathsMoved,
   2: personalIdsPerKind,
@@ -91,4 +97,5 @@ export const VIEWS_STEPS = {
   4: panelSizesKept,
   5: panelsHiddenKept,
   6: layoutTabsKept,
+  7: panelWindowsKept,
 } as const

@@ -4,6 +4,8 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { PanelMemoryContext } from './panel-memory'
+import type { PanelPlace } from './rail-panel'
 import { Sheet } from './Sheet'
 
 await allLocalesReady()
@@ -228,13 +230,65 @@ it('gives a side panel its room before the page first measures itself', async ()
   try {
     const screen = await render(<PageBesidePanel open onRoom={onRoom} />)
     await expect.element(page.getByText('Tempo')).toBeVisible()
-    expect(rooms[0]).toBe('22rem')
+    expect(rooms[0]).toBe('var(--panel-side, 352px)')
     const panel = page.getByRole('dialog', { name: 'Setup' }).element()
     expect(panel.getBoundingClientRect().width).toBe(352)
     await screen.rerender(<PageBesidePanel open={false} onRoom={onRoom} />)
     await expect
       .poll(() => document.documentElement.style.getPropertyValue('--side-panel'))
       .toBe('')
+  } finally {
+    await page.viewport(size.width, size.height)
+  }
+})
+
+function SidePanelKept() {
+  const [sizes, setSizes] = useState<Record<string, number>>({})
+  const [places, setPlaces] = useState<Record<string, PanelPlace>>({})
+  return (
+    <PanelMemoryContext
+      value={{
+        hidden: [],
+        hide: () => undefined,
+        sizeOf: (panel) => sizes[panel],
+        remember: (panel, size) => setSizes({ ...sizes, [panel]: size }),
+        windowOf: (panel) => places[panel],
+        place: (panel, place) => setPlaces({ ...places, [panel]: place }),
+      }}
+    >
+      <Sheet laptop="side" open onOpenChange={() => {}} title="Setup">
+        <p>Tempo</p>
+      </Sheet>
+    </PanelMemoryContext>
+  )
+}
+
+it('lets a side panel be widened, floated, moved and docked again', async () => {
+  const size = { width: window.innerWidth, height: window.innerHeight }
+  await page.viewport(1300, 800)
+  try {
+    await render(<SidePanelKept />)
+    const panel = page.getByRole('dialog', { name: 'Setup' })
+    await expect.element(panel).toBeVisible()
+    const box = () => panel.element().getBoundingClientRect()
+    const room = () => document.documentElement.style.getPropertyValue('--side-panel')
+    const edge = page.getByRole('separator', { name: 'Panel width' })
+    edge.element().focus()
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+    await expect.poll(() => box().width).toBe(384)
+    expect(box().right).toBe(1300)
+
+    await page.getByRole('button', { name: 'Float' }).click()
+    await expect.poll(() => [box().right, box().top, room()]).toEqual([1268, 88, ''])
+    await userEvent.dragAndDrop(page.getByRole('heading', { name: 'Setup' }), document.body, {
+      targetPosition: { x: 400, y: 300 },
+    })
+    await expect.poll(() => box().right).toBeLessThan(1100)
+    await expect.element(panel).toBeVisible()
+
+    await page.getByRole('button', { name: 'Dock right' }).click()
+    await expect.poll(() => [box().right, box().height]).toEqual([1300, 800])
+    expect(room()).not.toBe('')
   } finally {
     await page.viewport(size.width, size.height)
   }

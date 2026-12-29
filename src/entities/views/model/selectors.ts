@@ -11,7 +11,7 @@ const NO_TABS: readonly string[] = []
 export const selectLayoutTabs = (state: ViewsState, song: string): readonly string[] =>
   state.layoutTabs[song] ?? NO_TABS
 
-export const selectPanelWindow = (state: ViewsState) => state.panelWindow
+export const selectPanelWindows = (state: ViewsState) => state.panelWindows
 
 export const selectPropertiesPlace = (state: ViewsState) => state.propertiesPlace
 

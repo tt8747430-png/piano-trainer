@@ -10,7 +10,7 @@ export { NOTES_PANEL, PROPERTIES_PLACES, withHidden, type PropertiesPlace } from
 export {
   selectHiddenPanels,
   selectLayoutTabs,
-  selectPanelWindow,
+  selectPanelWindows,
   selectPropertiesPlace,
   selectRecentSearches,
   selectView,

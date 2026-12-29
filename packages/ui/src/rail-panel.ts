@@ -4,9 +4,12 @@ export const PANEL_MODES = ['left', 'right', 'bottom', 'float', 'max'] as const
 
 export type PanelMode = (typeof PANEL_MODES)[number]
 
-export interface PanelWindow {
+export interface PanelPlace {
   readonly mode: PanelMode
   readonly at: { readonly right: number; readonly top: number }
+}
+
+export interface PanelWindow extends PanelPlace {
   onMode(mode: PanelMode): void
   onMove(at: { readonly right: number; readonly top: number }): void
 }

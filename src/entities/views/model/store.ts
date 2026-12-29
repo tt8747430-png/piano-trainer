@@ -1,19 +1,19 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { VIEWS_STEPS } from './steps'
-import { panelWindowOf, PROPERTIES_PLACES, type PanelWindow, type PropertiesPlace } from './panels'
+import { panelWindowsOf, PROPERTIES_PLACES, type PanelWindow, type PropertiesPlace } from './panels'
 import { layoutTabsOf, type LayoutTabs } from './layout-tabs'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
-export const VIEWS_VERSION = 7
+export const VIEWS_VERSION = 8
 
 export interface ViewsState {
   readonly views: Views
   readonly searchRecent: readonly string[]
   readonly panelSizes: Readonly<Record<string, number>>
   readonly hiddenPanels: readonly string[]
-  readonly panelWindow: PanelWindow | null
+  readonly panelWindows: Readonly<Record<string, PanelWindow>>
   readonly propertiesPlace: PropertiesPlace
   readonly layoutTabs: LayoutTabs
 }
@@ -32,7 +32,7 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
         searchRecent: [],
         panelSizes: {},
         hiddenPanels: [],
-        panelWindow: null,
+        panelWindows: {},
         propertiesPlace: 'bottom',
         layoutTabs: {},
       },
@@ -55,7 +55,7 @@ function mergeViews(recovered: ViewsState, current: ViewsState): ViewsState {
     ),
     panelSizes: { ...recovered.panelSizes, ...current.panelSizes },
     hiddenPanels: current.hiddenPanels,
-    panelWindow: current.panelWindow ?? recovered.panelWindow,
+    panelWindows: { ...recovered.panelWindows, ...current.panelWindows },
     propertiesPlace: current.propertiesPlace,
     layoutTabs: layoutTabsOf({ ...recovered.layoutTabs, ...current.layoutTabs }),
   }
@@ -67,7 +67,7 @@ function sanitize(persisted: unknown): ViewsState {
     searchRecent,
     panelSizes,
     hiddenPanels,
-    panelWindow,
+    panelWindows,
     propertiesPlace,
     layoutTabs,
   } = savedObject<ViewsState>(persisted)
@@ -91,7 +91,7 @@ function sanitize(persisted: unknown): ViewsState {
     hiddenPanels: Array.isArray(hiddenPanels)
       ? hiddenPanels.filter((panel): panel is string => typeof panel === 'string')
       : [],
-    panelWindow: panelWindowOf(panelWindow),
+    panelWindows: panelWindowsOf(panelWindows),
     propertiesPlace:
       PROPERTIES_PLACES.find((place) => place === propertiesPlace) ?? PROPERTIES_PLACES[0],
     layoutTabs: layoutTabsOf(layoutTabs),

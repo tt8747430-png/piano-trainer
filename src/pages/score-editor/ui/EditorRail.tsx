@@ -3,15 +3,13 @@ import {
   Rail,
   RailPanel,
   usePanelHidden,
-  type PanelWindow,
+  usePanelWindow,
   type SearchedItem,
   Group,
   ViewIcon,
 } from '@piano/ui'
 import { useMemo } from 'react'
-import { useStore } from 'zustand'
-import { selectPanelWindow } from '@/entities/views'
-import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
@@ -130,13 +128,7 @@ export function EditorRail({
     ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
-  const { views } = useRouter().options.context
-  const place = useStore(views, selectPanelWindow) ?? DOCKED
-  const win: PanelWindow = {
-    ...place,
-    onMode: (mode) => views.setState({ panelWindow: { ...place, mode } }),
-    onMove: (at) => views.setState({ panelWindow: { ...place, at } }),
-  }
+  const win = usePanelWindow('rail', DOCKED)
   return (
     <Rail
       id="score-settings"

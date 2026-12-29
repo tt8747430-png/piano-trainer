@@ -9,7 +9,7 @@ export interface PanelWindow {
   readonly at: { readonly right: number; readonly top: number }
 }
 
-export function panelWindowOf(saved: unknown): PanelWindow | null {
+function panelWindowOf(saved: unknown): PanelWindow | null {
   if (!isRecord(saved) || !isRecord(saved.at)) return null
   const mode = PANEL_MODES.find((each) => each === saved.mode)
   const { right, top } = saved.at
@@ -17,6 +17,14 @@ export function panelWindowOf(saved: unknown): PanelWindow | null {
     ? { mode, at: { right, top } }
     : null
 }
+
+export const panelWindowsOf = (saved: unknown): Readonly<Record<string, PanelWindow>> =>
+  Object.fromEntries(
+    Object.entries(isRecord(saved) ? saved : {}).flatMap(([panel, each]) => {
+      const window = panelWindowOf(each)
+      return window ? [[panel, window]] : []
+    }),
+  )
 
 export const withHidden = (
   hidden: readonly string[],

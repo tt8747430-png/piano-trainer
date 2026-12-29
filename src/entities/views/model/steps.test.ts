@@ -4,6 +4,7 @@ import { createViewsStore, VIEWS_STORAGE_KEY, VIEWS_VERSION } from './store'
 import { withHidden } from './panels'
 import {
   panelSizesKept,
+  panelWindowsKept,
   panelsHiddenKept,
   layoutTabsKept,
   personalIdsPerKind,
@@ -74,7 +75,7 @@ describe('the views store’s steps', () => {
       searchRecent: [],
       panelSizes: {},
       hiddenPanels: [],
-      panelWindow: null,
+      panelWindows: {},
       propertiesPlace: 'bottom',
       layoutTabs: {},
     })
@@ -167,11 +168,14 @@ it('carries a save from before panels could be hidden, and reads only a real pla
   const at = { right: 40, top: 160 }
   const read = (hiddenPanels: unknown, panelWindow: unknown) => {
     const state = opened(savedAt(6, { hiddenPanels, panelWindow })).getState()
-    return [state.hiddenPanels, state.panelWindow]
+    return [state.hiddenPanels, state.panelWindows]
   }
-  expect(read(['notes', 3], { mode: 'float', at })).toEqual([['notes'], { mode: 'float', at }])
-  expect(read('notes', { mode: 'sideways', at })).toEqual([[], null])
-  expect(read([], { mode: 'float', at: { right: 'far' } })).toEqual([[], null])
+  expect(read(['notes', 3], { mode: 'float', at })).toEqual([
+    ['notes'],
+    { rail: { mode: 'float', at } },
+  ])
+  expect(read('notes', { mode: 'sideways', at })).toEqual([[], {}])
+  expect(read([], { mode: 'float', at: { right: 'far' } })).toEqual([[], {}])
 })
 
 it('hides and shows panels without naming one twice', () => {
@@ -183,4 +187,13 @@ it('carries a save from before a song kept its open layouts, and reads only list
   expect(layoutTabsKept({ views: {} })).toEqual({ views: {}, layoutTabs: {} })
   const saved = savedAt(7, { layoutTabs: { ave: ['score', 4, 'part:s'], hymn: 'score' } })
   expect(opened(saved).getState().layoutTabs).toEqual({ ave: ['score', 'part:s'] })
+})
+
+it('carries a save from when only the rail had a place', () => {
+  const rail = { mode: 'right', at: { right: 40, top: 160 } }
+  expect(panelWindowsKept({ views: {}, panelWindow: rail })).toEqual({
+    views: {},
+    panelWindows: { rail },
+  })
+  expect(panelWindowsKept({ panelWindow: null })).toEqual({ panelWindows: {} })
 })

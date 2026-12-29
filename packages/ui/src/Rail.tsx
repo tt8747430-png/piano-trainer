@@ -10,14 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import {
-  use,
-  useRef,
-  useState,
-  type ComponentProps,
-  type PointerEvent,
-  type ReactNode,
-} from 'react'
+import { use, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { PanelEdge } from './PanelEdge'
 import { Ground } from './Ground'
 import { HiddenPanel } from './HiddenPanel'
@@ -25,12 +18,11 @@ import { RAIL_PANEL, usePanelHidden } from './panel-memory'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { elementsIn } from './lib/elements'
-import { followPointer } from './lib/follow-pointer'
 import { Button } from './Button'
 import { RailTools, type RailSearch } from './RailTools'
 import { ActionMenu } from './ActionMenu'
 import { TabPanel } from './TabPanel'
-import { useWindowSize } from './lib/use-window-size'
+import { useFloatingPanel } from './use-floating-panel'
 import { useFocusKept } from './use-focus-kept'
 import { InRail, PANEL_MODES, type PanelMode, type PanelWindow } from './rail-panel'
 
@@ -180,19 +172,6 @@ export function PanelPlaceMenu<Place extends PanelMode>({
   )
 }
 
-const FLOAT_EDGE = 8
-const FLOAT_FOOT = FLOAT_EDGE * 3
-const HEADER = 56
-const FLOAT_SHOWN = { width: 120, height: HEADER + FLOAT_FOOT + 2 } as const
-
-const insideWindow = (
-  at: PanelWindow['at'],
-  { width, height }: { width: number; height: number },
-): PanelWindow['at'] => ({
-  right: Math.max(FLOAT_EDGE, Math.min(width - FLOAT_SHOWN.width, at.right)),
-  top: Math.max(FLOAT_EDGE, Math.min(height - FLOAT_SHOWN.height, at.top)),
-})
-
 const EDGES = {
   left: [{ ...RAIL_PANEL, side: 'right' }],
   right: [{ ...RAIL_PANEL, side: 'left' }],
@@ -220,40 +199,18 @@ export function RailPanel({
   const rail = use(InRail)
   const win = rail?.win ?? null
   const mode = win?.mode ?? 'left'
-  const size = useWindowSize()
-  const at = win && mode === 'float' ? insideWindow(win.at, size) : null
+  const { style, drag } = useFloatingPanel(win)
+  const floats = style !== undefined
   const side = mode === 'left' || mode === 'right'
-  const moving = useRef(false)
-  const drag = (event: PointerEvent<HTMLElement>) => {
-    if (!win || !at || event.button !== 0 || moving.current) return
-    if (event.target instanceof Element && event.target.closest('button')) return
-    event.preventDefault()
-    const x = event.clientX
-    const y = event.clientY
-    moving.current = true
-    followPointer(
-      event,
-      (moved) =>
-        win.onMove(
-          insideWindow(
-            { right: at.right - (moved.clientX - x), top: at.top + (moved.clientY - y) },
-            size,
-          ),
-        ),
-      () => {
-        moving.current = false
-      },
-    )
-  }
   return (
     <TabPanel
       value={rail?.value ?? null}
       render={<section />}
-      style={at ? { ...at, maxHeight: `calc(100dvh - ${at.top + FLOAT_FOOT}px)` } : undefined}
+      style={style}
       data-mode={mode}
       className={cn(
         'flex min-h-0 shrink-0 flex-col',
-        side || at ? 'w-(--panel-rail)' : null,
+        side || floats ? 'w-(--panel-rail)' : null,
         PANEL_PLACE[mode],
         mode === 'bottom' || mode === 'max'
           ? (rail?.hidden ? RAIL_HIDDEN : BESIDE_RAIL)[mode]
@@ -265,7 +222,7 @@ export function RailPanel({
         className={cn(
           'flex h-14 shrink-0 items-center gap-1 pr-2 line-b',
           back ? 'pl-2' : 'pl-4',
-          at && 'cursor-grab touch-none active:cursor-grabbing',
+          floats && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
         {back ? <Button {...wayBack} /> : null}
@@ -275,7 +232,7 @@ export function RailPanel({
         <Button tone="ghost" icon={X} label={t('hidePanel')} onClick={() => rail?.fold(true)} />
       </header>
       <div className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-6">
-        <div className={side || at ? STACKED : IN_COLUMNS}>
+        <div className={side || floats ? STACKED : IN_COLUMNS}>
           <Ground is="panel">{children}</Ground>
         </div>
       </div>

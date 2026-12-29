@@ -42,6 +42,8 @@ it('leaves a named strip when hidden, which brings it back', async () => {
           hide: (panels, next) => setHidden(next ? panels : []),
           sizeOf: () => undefined,
           remember: () => undefined,
+          windowOf: () => undefined,
+          place: () => undefined,
         }}
       >
         <Rail
@@ -72,6 +74,8 @@ function Folding({ mode = 'left' }: { mode?: PanelMode }) {
         hide: (panels, next) => setHidden(next ? panels : []),
         sizeOf: () => undefined,
         remember: () => undefined,
+        windowOf: () => undefined,
+        place: () => undefined,
       }}
     >
       <Rail

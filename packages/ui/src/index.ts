@@ -45,6 +45,7 @@ export { ProgressBar } from './ProgressBar'
 export { PanelEdge } from './PanelEdge'
 export {
   PanelMemoryContext,
+  usePanelWindow,
   RAIL_PANEL,
   usePanelHidden,
   usePanelRoom,

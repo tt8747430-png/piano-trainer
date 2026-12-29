@@ -1,7 +1,7 @@
 import { useWayBack, type WayBack } from './use-way-back'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
-import { X } from 'lucide-react'
+import { PanelRight, PictureInPicture2, X } from 'lucide-react'
 import { createContext, use, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
@@ -14,6 +14,10 @@ import { justPressed, type Anchor } from './pressed-anchor'
 import { heldAcross } from './held-anchor'
 import { Button } from './Button'
 import { Ground } from './Ground'
+import { PanelEdge } from './PanelEdge'
+import { SIDE_PANEL, usePanelRoom, usePanelWindow } from './panel-memory'
+import type { PanelWindow } from './rail-panel'
+import { useFloatingPanel } from './use-floating-panel'
 import {
   Drawer,
   DrawerClose,
@@ -34,13 +38,20 @@ import { useSidePanelRoom } from './use-side-panel-room'
 
 const POPOVER_GAP = 8
 
-const SIDE_PANEL =
-  'text-base duration-move data-[swipe-direction=right]:rounded-l-none data-[swipe-axis=x]:sm:[--drawer-content-width:22rem] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)] max-xl:shadow-(--shadow-window)'
+const DOCKED = { mode: 'right', at: { right: 32, top: 88 } } as const
+
+const BESIDE =
+  'text-base duration-move *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--panel-side,22rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
+const BESIDE_IN = {
+  docked: 'data-[swipe-direction=right]:rounded-l-none max-xl:shadow-(--shadow-window)',
+  float:
+    'layer data-[swipe-axis=x]:bottom-auto data-[swipe-direction=right]:rounded-window after:hidden',
+} as const
 
 const BOTTOM_SHEET =
   'page-column rounded-t-window *:data-[slot=drawer-content]:flex-auto pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'
 
-const BesideContext = createContext(false)
+const BesideContext = createContext<PanelWindow | null>(null)
 
 interface PopoverPlace {
   readonly width?: string | undefined
@@ -247,9 +258,12 @@ function SheetFrame({
   useClearsToast(shown)
   const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
+  const win = usePanelWindow(SIDE_PANEL.panel, DOCKED)
+  const sideWidth = usePanelRoom(SIDE_PANEL)
+  const docked = win.mode !== 'float'
   const [stands, setStands] = useState(shown)
   if (shown && !stands) setStands(true)
-  useSidePanelRoom(panel && wide && stands)
+  useSidePanelRoom(panel && wide && docked && stands, sideWidth)
   const change = (next: boolean, event: Event, reason = '') => {
     if (next && opens === 'double-press' && pressesOf(event) === 1) return
     if (!next && reason === 'trigger-press' && pressesOf(event) === 2) return
@@ -310,13 +324,13 @@ function SheetFrame({
         const left =
           details.reason === 'focus-out' ||
           (details.reason === 'outside-press' && onControl(details.event))
-        if ((held && !next) || (panel && wide && left)) return details.cancel()
+        if ((held && !next) || (panel && (wide || !docked) && left)) return details.cancel()
         change(next, details.event, details.reason)
       }}
     >
       <PoppedContext value={null}>
         <StandByContext value={null}>
-          <BesideContext value={panel}>
+          <BesideContext value={panel ? win : null}>
             <DrawerPrimitive.VirtualKeyboardProvider>
               {content}
             </DrawerPrimitive.VirtualKeyboardProvider>
@@ -342,7 +356,9 @@ function SheetContent({
 }: SheetContentProps) {
   const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
-  const beside = use(BesideContext)
+  const win = use(BesideContext)
+  const beside = win !== null
+  const { style: floating, drag } = useFloatingPanel(win)
   const firstField = use(FirstFocus)
   const head = useRef<HTMLDivElement>(null)
   const fieldOrSheet = () => {
@@ -398,9 +414,10 @@ function SheetContent({
     <DrawerContent
       ref={beside ? undefined : holdTallest}
       initialFocus={fieldOrSheet}
-      style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
+      style={beside ? floating : foot === undefined ? undefined : { '--sheet-foot': foot }}
+      {...(floating ? { 'data-base-ui-swipe-ignore': '' } : {})}
       className={cn(
-        beside ? SIDE_PANEL : BOTTOM_SHEET,
+        beside ? [BESIDE, BESIDE_IN[floating ? 'float' : 'docked']] : BOTTOM_SHEET,
         !beside &&
           'min-h-(--held-height,0px) transition-[transform,height,min-height,opacity] data-nested-drawer-open:min-h-0',
         !beside &&
@@ -415,12 +432,13 @@ function SheetContent({
     >
       <DrawerHeader
         ref={head}
+        onPointerDown={beside ? drag : undefined}
         className={cn(
           SHEET_HEAD,
           'items-start px-4 pt-3 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
           beside &&
-            'min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 py-2 pr-2 text-start line-b',
-          beside && back && 'pl-2',
+            'min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-start line-b',
+          floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
         {back ? (
@@ -448,18 +466,18 @@ function SheetContent({
             </DrawerDescription>
           ) : null}
         </div>
-        {beside ? (
-          <DrawerClose
-            render={
-              <Button
-                tone="ghost"
-                icon={X}
-                label={t('close')}
-                disabled={held}
-                className="col-start-3 row-start-1"
-              />
-            }
-          />
+        {win ? (
+          <div className="col-start-3 row-start-1 flex">
+            <Button
+              tone="ghost"
+              icon={floating ? PanelRight : PictureInPicture2}
+              label={t(floating ? 'dockRight' : 'floatPanel')}
+              onClick={() => win.onMode(floating ? 'right' : 'float')}
+            />
+            <DrawerClose
+              render={<Button tone="ghost" icon={X} label={t('close')} disabled={held} />}
+            />
+          </div>
         ) : (
           <DrawerClose
             render={
@@ -485,6 +503,7 @@ function SheetContent({
           {footer}
         </DrawerFooter>
       ) : null}
+      {beside ? <PanelEdge {...SIDE_PANEL} side="left" label={t('resize.width')} /> : null}
     </DrawerContent>
   )
 }
