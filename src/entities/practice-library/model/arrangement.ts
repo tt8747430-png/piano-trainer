@@ -132,6 +132,31 @@ export const withoutFolder = (shelf: PracticeShelf, id: CollectionId): PracticeS
   collections: shelf.collections.filter((each) => each.id !== id),
 })
 
+export function withFolderAgain(
+  shelf: PracticeShelf,
+  was: PracticeShelf,
+  id: CollectionId,
+): PracticeShelf {
+  const at = was.collections.findIndex((each) => each.id === id)
+  const folder = was.collections[at]
+  if (!folder || isFolder(shelf, id)) return shelf
+  const { order, hiddenPlaces } = was.arrangement
+  const back = arranged(shelf, (arrangement) => ({
+    ...arrangement,
+    order: order.includes(id)
+      ? arrangement.order.toSpliced(order.indexOf(id), 0, id)
+      : arrangement.order,
+    hiddenPlaces: hiddenPlaces.includes(id)
+      ? [...arrangement.hiddenPlaces, id]
+      : arrangement.hiddenPlaces,
+  }))
+  return holdItems(
+    { ...back, collections: back.collections.toSpliced(at, 0, { ...folder, items: [] }) },
+    id,
+    folder.items,
+  )
+}
+
 export const holdItems = (
   shelf: PracticeShelf,
   id: CollectionId,

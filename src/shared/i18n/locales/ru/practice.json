@@ -620,11 +620,8 @@
       "placeMenu": "{{name}}: ещё",
       "hiddenPlace": "Скрыто",
       "emptyPlace": "Здесь пока ничего нет.",
-      "deleteFolder": {
-        "title": "Удалить папку «{{name}}»?",
-        "body": "Её содержимое вернётся на исходные места.",
-        "action": "Удалить папку"
-      }
+      "deleteFolder": "Удалить папку",
+      "folderDeleted": "Папка «{{name}}» удалена"
     },
     "sortManual": "Вручную",
     "sortBy": "Сортировка",

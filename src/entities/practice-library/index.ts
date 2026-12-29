@@ -17,6 +17,7 @@ export {
   renamePlace,
   setItemHidden,
   setPlaceHidden,
+  withFolderAgain,
   type ArrangedLibrary,
   type ArrangedPlace,
   type PracticeShelf,

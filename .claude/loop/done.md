@@ -1503,3 +1503,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [trash-walked] (2026-12-29) Trash menu, its question before deleting for good, Cancel and Restore tried: sound. Songs walked: making, filling, ordering, archiving, deleting.
 - [x] [hidden-again] (2026-12-29) A hidden exercise, progression or pattern could be found only by typing the address once its Undo message was gone. The library has a Hidden chip while anything is hidden. Test failed first; hidden, found and shown again in the browser.
 - [x] [empty-filter] (2026-12-29) A filter with nothing to choose from fell apart into a bare word (Level in an empty list). It is left out, in every list. Test failed first; filter row 3 pass, types 0.
+- [x] [folder-undo] (2026-12-29) Deleting a practice folder asked first though nothing is lost; it goes at once with Undo, which puts it back in its place with what it held. Test for the way back; tried in the browser.

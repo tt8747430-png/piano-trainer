@@ -608,11 +608,8 @@
       "placeMenu": "{{name}}: more",
       "hiddenPlace": "Hidden",
       "emptyPlace": "Nothing here yet.",
-      "deleteFolder": {
-        "title": "Delete the folder “{{name}}”?",
-        "body": "Everything in it returns to its original place.",
-        "action": "Delete folder"
-      }
+      "deleteFolder": "Delete folder",
+      "folderDeleted": "Folder “{{name}}” deleted"
     },
     "sortManual": "Manual",
     "sortBy": "Sort by",

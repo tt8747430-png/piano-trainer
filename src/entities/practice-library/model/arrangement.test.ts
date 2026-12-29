@@ -6,9 +6,12 @@ import {
   holdItems,
   moveItem,
   orderItems,
+  orderPlaces,
   renameFolder,
   renamePlace,
+  setPlaceHidden,
   withFolder,
+  withFolderAgain,
   withoutFolder,
   type PracticeShelf,
 } from './arrangement'
@@ -99,5 +102,13 @@ describe('a practice library’s folders and places', () => {
       ['hanon-2', 'warm-up'],
       ['c-major', 'scales'],
     ])
+  })
+
+  it('puts a deleted folder back where it was, hidden or not, with what it held', () => {
+    const two = withFolder(mornings, 'folder-2', 'Evenings')
+    const held = moveItem(two, 'hanon-2', 'folder-1', 'warm-up')
+    const was = setPlaceHidden(orderPlaces(held, ['folder-1', 'scales']), 'folder-1', true)
+    expect(withFolderAgain(withoutFolder(was, 'folder-1'), was, 'folder-1')).toEqual(was)
+    expect(withFolderAgain(withoutFolder(held, 'folder-1'), held, 'folder-1')).toEqual(held)
   })
 })

@@ -1,9 +1,15 @@
 import { Eye, EyeOff, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCollectionEditing } from '@/entities/library'
-import { setPlaceHidden, type ArrangedPlace, type PracticeShelf } from '@/entities/practice-library'
+import {
+  setPlaceHidden,
+  usePracticeShelf,
+  withFolderAgain,
+  type ArrangedPlace,
+  type PracticeShelf,
+} from '@/entities/practice-library'
 import { useNamePlaces, type LibraryKind } from '@/features/manage-items'
-import { ActionMenu, confirm } from '@piano/ui'
+import { ActionMenu, sayUndo } from '@piano/ui'
 
 export function PlaceMenu({
   kind,
@@ -17,14 +23,12 @@ export function PlaceMenu({
   const { t } = useTranslation('practice')
   const editing = useCollectionEditing(kind, place.id)
   const naming = useNamePlaces(kind)
-  const askDelete = async (remove: (id: string) => boolean) => {
-    const yes = await confirm({
-      title: t('library.edit.deleteFolder.title', { name: place.name }),
-      body: t('library.edit.deleteFolder.body'),
-      action: t('library.edit.deleteFolder.action'),
-      destructive: true,
-    })
-    if (yes) remove(place.id)
+  const shelf = usePracticeShelf(kind)
+  const removeWith = (remove: (id: string) => boolean) => {
+    remove(place.id)
+    sayUndo(t('library.edit.folderDeleted', { name: place.name }), () =>
+      change((each) => withFolderAgain(each, shelf, place.id)),
+    )
   }
   return (
     <ActionMenu
@@ -53,10 +57,10 @@ export function PlaceMenu({
           ? [
               {
                 key: 'delete',
-                label: t('library.edit.deleteFolder.action'),
+                label: t('library.edit.deleteFolder'),
                 icon: Trash2,
                 destructive: true,
-                onSelect: () => void askDelete(editing.remove),
+                onSelect: () => removeWith(editing.remove),
               },
             ]
           : []),
