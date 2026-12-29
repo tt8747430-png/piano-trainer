@@ -359,20 +359,16 @@ export function PageCanvas({
     if (event.pointerType === 'touch' && !hand && !caught.current) {
       if (!(pressed instanceof Element) || !event.currentTarget.contains(pressed)) return
       if (keepsFinger(pressed, event.currentTarget)) pointers.current.delete(event.pointerId)
-      else if (!pressed.closest(SLOT_HOOK.is('sheet-pill')))
-        pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      else pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
       return
     }
     if (!(hand || caught.current) || event.button !== 0) return
-    const target = event.target
-    if (target instanceof Element && target.closest(SLOT_HOOK.is('sheet-pill'))) return
     event.stopPropagation()
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
     if (event.pointerType === 'touch' || !(target instanceof Element)) return
-    if (target.closest(SLOT_HOOK.is('sheet-pill'))) return
     if (event.button !== 0 || target.closest(GRIP_HOOK.any)) return
     if (event.pointerType === 'mouse' && target.closest(CHOOSE_AT_HOOK.any)) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })

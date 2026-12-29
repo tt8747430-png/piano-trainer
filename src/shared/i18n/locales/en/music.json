@@ -247,13 +247,7 @@
       "label": "Layout",
       "page": "Page",
       "reflow": "Lines",
-      "panorama": "Panorama",
-      "describe": {
-        "page": "A4 pages, as the score prints.",
-        "reflow": "As many bars to a line as can be read on this screen.",
-        "panorama": "One continuous system that scrolls sideways."
-      },
-      "described": "{{layout}}: {{description}}"
+      "panorama": "Panorama"
     },
     "loading": "Loading the score",
     "barOf": "Bar {{at}} of {{of}}",

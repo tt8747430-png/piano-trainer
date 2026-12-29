@@ -7,7 +7,6 @@ type HookedSlot =
   | 'song-print'
   | 'system-divider'
   | 'page-canvas'
-  | 'sheet-pill'
   | 'score'
   | 'caret'
   | 'caret-place'
