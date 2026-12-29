@@ -17,6 +17,7 @@ it('keeps a typed or stepped tempo between its ends', async () => {
   const number = page.getByRole('textbox', { name: 'Tempo' })
   await number.fill('295')
   await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByRole('slider')).toHaveValue('295')
   await page.getByRole('button', { name: 'Faster by 10' }).click()
   await expect.element(number).toHaveValue('300')
   await expect

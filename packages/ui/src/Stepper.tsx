@@ -129,7 +129,7 @@ function NumberStepper({
   more,
 }: Named<NumberSteps>) {
   const said = useId()
-  const { field } = useTypedNumber({ value, min, max, step, onChange })
+  const { field, input } = useTypedNumber({ value, min, max, step, onChange })
   return (
     <NumberField.Root {...field}>
       <NumberField.Group aria-label={label} className={TRACK}>
@@ -143,10 +143,7 @@ function NumberStepper({
           <NumberField.Input
             aria-label={label}
             aria-describedby={format ? said : undefined}
-            enterKeyHint="done"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') event.currentTarget.blur()
-            }}
+            {...input}
             className={cn(
               VALUE,
               'h-9 w-16 min-w-0 bg-transparent px-0 outline-none',

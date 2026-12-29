@@ -1,9 +1,16 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import type { NumberField } from '@base-ui/react/number-field'
 import { useLocale } from './lib/use-locale'
 
 const LARGE_STEP = 10
 const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
+
+const KEPT_BY_ENTER = {
+  enterKeyHint: 'done',
+  onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter') event.currentTarget.blur()
+  },
+} as const
 
 const decimalsOf = (step: number): number => String(step).split('.')[1]?.length ?? 0
 
@@ -57,5 +64,5 @@ export function useTypedNumber({
       if (typed.current) keep(next)
     },
   }
-  return { field, keep }
+  return { field, input: KEPT_BY_ENTER, keep }
 }

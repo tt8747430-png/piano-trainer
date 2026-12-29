@@ -25,24 +25,21 @@ export function NumberInput({
   onChange: (value: number) => void
 }) {
   const { t } = useTranslation('common')
-  const { field } = useTypedNumber({ value, min, max, step, onlySteps: true, onChange })
+  const { field, input } = useTypedNumber({ value, min, max, step, onlySteps: true, onChange })
   const decimalSign = (1.5).toLocaleString(field.locale).charAt(1)
-  const readEitherSign = ({ currentTarget: input }: ChangeEvent<HTMLInputElement>) => {
-    const { value: typed, selectionEnd: caret } = input
+  const readEitherSign = ({ currentTarget: box }: ChangeEvent<HTMLInputElement>) => {
+    const { value: typed, selectionEnd: caret } = box
     const read = typed.replace(EITHER_DECIMAL_SIGN, decimalSign)
     if (read === typed) return
-    input.value = read
-    input.setSelectionRange(caret, caret)
+    box.value = read
+    box.setSelectionRange(caret, caret)
   }
   return (
     <NumberField.Root {...field} className={cn(unit && 'flex items-center gap-2')}>
       <NumberField.Input
         aria-label={unit ? t('withUnit', { label, unit }) : label}
-        enterKeyHint="done"
+        {...input}
         onChange={readEitherSign}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') event.currentTarget.blur()
-        }}
         render={
           <Input
             className={cn(

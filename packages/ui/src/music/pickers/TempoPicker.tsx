@@ -207,7 +207,7 @@ function Mark({
   onChange: (mark: number) => void
 }) {
   const { t } = useTranslation('music')
-  const { field, keep } = useTypedNumber({ value: mark, min: low, max: high, onChange })
+  const { field, input, keep } = useTypedNumber({ value: mark, min: low, max: high, onChange })
   const step = (by: number) => (
     <Button
       key={by}
@@ -231,7 +231,7 @@ function Mark({
         {STEPS.slice(0, 2).map(step)}
         <NumberField.Input
           aria-label={t('tempoPicker.tempo')}
-          enterKeyHint="done"
+          {...input}
           className={cn(
             'w-[2em] min-w-0 rounded-control bg-transparent text-center font-semibold tracking-figures tabular-nums reacts large-text:order-first large-text:basis-full',
             size === 'large'
