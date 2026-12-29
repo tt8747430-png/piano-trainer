@@ -40,7 +40,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                 className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
               >
                 <PieceCover entry={entry} size="wide" />
-                <span className="line-clamp-2 text-sm leading-tight font-semibold">
+                <span className="line-clamp-3 text-sm leading-tight font-semibold wrap-break-word">
                   {unbroken(entryTitles(entry, locale).primary)}
                 </span>
                 {partway ? (

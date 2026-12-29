@@ -1047,3 +1047,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [untried-shell] (2026-12-29) Folded sidebar, Explore and its People, hide all panels: right.
 - [x] [palette-lines] (2026-12-29) Comments in the palette began with a stray line and an empty strip; gone. The place to insert bars was cut off ("End of the so…"); its label is shorter and every choice fits. Show the panels, the dotted key and adding a comment: right.
 - [x] [cut-words] (2026-12-29) Measured cut-off words on 26 screens, English and Russian, 320 to 1300 wide: two places. A row title on the narrowest phone now takes up to four lines; the composer and key in the Songs table wrap instead of being cut.
+- [x] [cut-words-2] (2026-12-29) Fifteen more screens measured in Russian. Fixed: song cards on the phone shelves (title three lines, author two), a row note on the narrowest phone, and the two-line label in a lesson foot.

@@ -21,8 +21,10 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
       className="flex flex-col gap-1.5 rounded-inner text-foreground focus-visible:outline-offset-2"
     >
       <PublicCover entry={entry} size="wide" />
-      <span className="line-clamp-2 text-sm leading-tight font-semibold">{entry.title}</span>
-      <span className="truncate text-sm text-muted-foreground">{author}</span>
+      <span className="line-clamp-3 text-sm leading-tight font-semibold wrap-break-word">
+        {entry.title}
+      </span>
+      <span className="line-clamp-2 text-sm leading-tight text-muted-foreground">{author}</span>
     </Link>
   )
 }

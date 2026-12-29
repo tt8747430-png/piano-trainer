@@ -155,7 +155,7 @@ export function RowFace({
               data-slot="row-detail"
               className={cn(
                 'text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground large-text:line-clamp-6',
-                place ? 'mt-1 line-clamp-5' : 'line-clamp-2',
+                place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
               {detail}
