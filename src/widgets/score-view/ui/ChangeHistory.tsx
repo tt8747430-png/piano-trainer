@@ -29,7 +29,7 @@ function useChanges(): (moment: Moment) => string[] {
   }
 }
 
-export function VersionHistory({
+export function ChangeHistory({
   open,
   onOpenChange,
   title,
@@ -76,23 +76,26 @@ export function VersionHistory({
             title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
             onClick={() => onOpenChange(false)}
           >
-            {laptop ? t('history.close') : t('history.title')}
+            {laptop ? t('history.close') : t('common:close')}
           </Button>
           <DialogTitle className="ml-1 truncate text-lg/5 font-semibold">
             {chosen ? said(chosen.at) : t('history.title')}
           </DialogTitle>
           <span className="flex-1" />
-          {laptop ? restore : null}
+          {restore}
         </header>
-        <div className="flex min-h-0 flex-1">
-          {laptop && chosen?.music ? (
-            <main className="min-w-0 flex-1 overflow-hidden bg-muted">
+        <div className="flex min-h-0 flex-1 max-lg:flex-col">
+          {chosen?.music ? (
+            <main className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted">
               <OldPage title={title} music={chosen.music} changed={chosen.bars} />
             </main>
           ) : null}
           <aside
             aria-label={t('history.title')}
-            className={cn('flex flex-col bg-card', laptop ? 'w-88 shrink-0 line-s' : 'flex-1')}
+            className={cn(
+              'flex shrink-0 flex-col bg-card',
+              laptop ? 'w-88 line-s' : 'max-h-2/5 pb-[env(safe-area-inset-bottom)] line-t',
+            )}
           >
             <h2 className="part-title flex h-16 shrink-0 items-center px-4 line-b">
               {t('history.title')}
@@ -125,11 +128,6 @@ export function VersionHistory({
                 }))}
               />
             </div>
-            {!laptop && restore ? (
-              <div className="flex shrink-0 justify-center px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                {restore}
-              </div>
-            ) : null}
           </aside>
         </div>
       </DialogContent>

@@ -540,11 +540,11 @@
     "backToBar": "Back to bar {{bar}}"
   },
   "history": {
-    "title": "Version history",
+    "title": "Change history",
     "saved": "Saved {{when}}",
-    "open": "Version history: saved {{when}}",
-    "close": "Close version history",
-    "restore": "Restore this version",
+    "open": "Change history: saved {{when}}",
+    "close": "Close change history",
+    "restore": "Restore",
     "current": "Current",
     "moments": "Saved moments",
     "today": "Today at {{time}}",
@@ -556,7 +556,7 @@
     "changed": "Edited",
     "created": "Created",
     "restored": "Restored {{when}}",
-    "said": "Restored the version of {{when}}"
+    "said": "Restored the song as it was {{when}}"
   },
   "practiceSheet": {
     "play": "Play"

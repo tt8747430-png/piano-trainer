@@ -10,7 +10,7 @@ import {
 import { restoreMoment } from '@/features/edit-score'
 import { sayUndo } from '@piano/ui'
 import { useMomentSaid } from '../model/use-moment-said'
-import { VersionHistory } from './VersionHistory'
+import { ChangeHistory } from './ChangeHistory'
 
 export interface SongHistory {
   readonly when: string
@@ -32,7 +32,7 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
     when: said(newest.at, true),
     open: () => setShown(true),
     layer: (
-      <VersionHistory
+      <ChangeHistory
         open={shown}
         onOpenChange={setShown}
         title={title}
