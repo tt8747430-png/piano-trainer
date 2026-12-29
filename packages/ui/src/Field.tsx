@@ -137,7 +137,7 @@ const HOLDS = {
 const BARE = {
   title: 'subject-title',
   heading: 'text-lg font-semibold',
-  text: 'text-base/normal text-muted-foreground',
+  text: 'text-base/normal text-muted-foreground pointer-coarse:-my-2.5 pointer-coarse:py-2.5',
 } as const
 
 const EMAIL = {
