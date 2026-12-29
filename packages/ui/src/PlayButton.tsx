@@ -109,7 +109,11 @@ export function PlayButton({
         {...look}
         {...off}
         onClick={onPlay}
-        className={cn('rounded-r-none', inPageToolbar(place) && 'w-auto flex-auto')}
+        className={cn(
+          'rounded-r-none',
+          inPageToolbar(place) && 'w-auto flex-auto',
+          place === 'foot' && 'large-text:[[role=group]:nth-child(2):last-child>&]:text-[5.5vw]',
+        )}
       />
       <ActionMenu
         label={menu.label}

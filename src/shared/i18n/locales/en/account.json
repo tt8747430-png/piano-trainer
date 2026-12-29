@@ -103,8 +103,8 @@
       "bestAccuracy": "Best accuracy",
       "daysPractised": "Days practised",
       "percent": "{{percent}}%",
-      "days_one": "{{count}} day",
-      "days_other": "{{count}} days"
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
     },
     "workOn": {
       "title": "Work on",

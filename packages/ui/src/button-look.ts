@@ -160,7 +160,7 @@ export function buttonShape({
       )
     case 'foot':
       return main
-        ? 'h-14 min-w-0 flex-[2_1_auto] gap-2 narrow-phone:gap-1 px-3 narrow-phone:px-1 text-lg small-phone:text-base narrow-phone:text-sm large-text:text-[4.25vw] large-text:only:text-[7vw] large-text:[&_svg]:hidden'
+        ? 'h-14 min-w-0 flex-[2_1_auto] gap-2 narrow-phone:gap-1 px-3 narrow-phone:px-1 text-lg small-phone:text-base narrow-phone:text-sm large-text:text-[4.25vw] large-text:nth-2:last:text-[5.5vw] large-text:nth-2:last:leading-tight large-text:nth-2:last:whitespace-normal large-text:only:text-[7vw] large-text:[&_svg]:hidden'
         : cn(
             STACKED,
             'h-auto min-h-14 w-auto max-w-32 min-w-16 small-phone:min-w-14 flex-[1_0_auto]',

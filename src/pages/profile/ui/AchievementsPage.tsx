@@ -66,7 +66,7 @@ export function AchievementsPage() {
                 )}
               >
                 <dt className="text-sm leading-natural font-medium text-pretty">{label}</dt>
-                <dd className="text-3xl leading-natural font-semibold text-balance tabular-nums">
+                <dd className="text-3xl large-text:text-[8vw] leading-natural font-semibold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>

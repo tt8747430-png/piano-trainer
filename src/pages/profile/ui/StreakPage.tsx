@@ -47,7 +47,7 @@ export function StreakPage() {
             size="card"
           />
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="text-3xl/tight font-semibold tracking-title">
+            <span className="text-3xl/tight large-text:text-[9.5vw] font-semibold tracking-title">
               {t('profile.streakPage.days', { count: run })}
             </span>
             <span className="text-sm/snug text-pretty text-muted-foreground">{line}</span>

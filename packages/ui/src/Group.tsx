@@ -235,12 +235,18 @@ export function Group({
             inset && 'px-4',
           )}
         >
-          <Heading id={headingId} data-slot="group-heading" className={HEADING[level]}>
+          <Heading
+            id={headingId}
+            data-slot="group-heading"
+            className={cn(HEADING[level], !tip && 'large-text:grow')}
+          >
             {title}
             {count === undefined ? null : <> {extras}</>}
           </Heading>
           {tip}
-          {action ? <span className="ms-auto">{action}</span> : null}
+          {action ? (
+            <span className={cn('ms-auto', !tip && 'large-text:ms-0')}>{action}</span>
+          ) : null}
         </div>
       ) : null}
       {body}
