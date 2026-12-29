@@ -73,7 +73,7 @@ function exercises(load) {
 }
 
 const progressions = (load) =>
-  load.progressions.libraryProgressions().map((each) => ({
+  load.progressions.catalogProgressionItems().map((each) => ({
     style: each.style,
     id: each.id,
     name: each.name.en,
@@ -100,8 +100,8 @@ export async function run(vite, args) {
     progressions: await module('/src/entities/progression-library/index.ts'),
     document: await module('/src/entities/document/index.ts'),
     playback: await module('/src/features/playback/index.ts'),
-    music: (await module('/src/shared/i18n/locales/en/music.ts')).music,
-    practice: (await module('/src/shared/i18n/locales/en/practice.ts')).practice,
+    music: (await module('/src/shared/i18n/locales/en/music.json')).default,
+    practice: (await module('/src/shared/i18n/locales/en/practice.json')).default,
   }
   const files = {
     'accompaniment.json': accompaniment(load),
