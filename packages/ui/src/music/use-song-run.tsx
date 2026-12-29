@@ -87,9 +87,15 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const mistakes = jam ? null : mistakeBars(steps)
     const chords = run.chords.length === steps.length ? run.chords : NO_CHORDS
     const drawn =
-      chords.length === 0 && strip
+      strip && chords.length === 0
         ? playedGroups(steps, strip.pickup).flatMap((group) => group.steps)
-        : steps
+        : []
+    const signs = [
+      ['clean', 'clean'],
+      ['slip', run.rhythm ? 'missed' : 'slip'],
+      ['pause', 'pause'],
+      ['unplayed', 'unplayed'],
+    ] as const
     const listen = onListen ? (
       <Button tone="quiet" size="large" className="flex-1" onClick={onListen}>
         {t(`${r}.listen`)}
@@ -186,16 +192,11 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       actions: acts,
       foot,
       legend:
-        (perfect && pauses === 0) || (chords.length === 0 && !strip)
+        drawn.length === 0 || (perfect && pauses === 0)
           ? undefined
-          : [
-              { mark: STEP_VERDICT.clean, word: t(`${r}.clean`) },
-              { mark: STEP_VERDICT.slip, word: t(run.rhythm ? `${r}.missed` : `${r}.slip`) },
-              ...(jam || run.rhythm ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
-              ...(drawn.includes('unplayed')
-                ? [{ mark: STEP_VERDICT.unplayed, word: t(`${r}.unplayed`) }]
-                : []),
-            ],
+          : signs
+              .filter(([step]) => drawn.includes(step))
+              .map(([step, word]) => ({ mark: STEP_VERDICT[step], word: t(`${r}.${word}`) })),
       children: (
         <>
           {offsetMs === null || lean === null || lean === 'steady' ? null : (
