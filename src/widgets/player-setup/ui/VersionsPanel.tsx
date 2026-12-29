@@ -75,7 +75,6 @@ export function VersionsPanel({
   const rowLook = cn(ROW, laptop ? 'text-sm' : 'text-base')
   return (
     <>
-      <p className="text-sm text-muted-foreground">{t('versions.about')}</p>
       <RadioGroup
         aria-label={t('rail.versions')}
         value={current}
@@ -141,7 +140,7 @@ export function VersionsPanel({
           )
         })}
       </RadioGroup>
-      <Group className="mt-2">
+      <Group className="mt-2" footnote={rows.length === 1 ? t('versions.about') : undefined}>
         <Row icon={Plus} title={t('versions.new')} onClick={onNew} />
         <Row icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
       </Group>
