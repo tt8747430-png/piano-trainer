@@ -26,7 +26,7 @@ import { PieceByline } from './PieceByline'
 import { PieceChords } from './PieceChords'
 import { PieceHeader } from './PieceHeader'
 import { PieceProgressions } from './PieceProgressions'
-import { SectionRows } from './SectionRows'
+import { SongSections } from './SongSections'
 import { SongDetails } from './SongDetails'
 import { SongMore } from './SongMore'
 import { SongSettingsWindow } from './SongSettingsWindow'
@@ -111,7 +111,7 @@ export function PieceView({ piece }: { piece: Piece }) {
           <PieceProgressions piece={piece} />
         </PieceChords>
         {sections.length > 1 ? (
-          <SectionRows
+          <SongSections
             piece={piece}
             headings={headings}
             sections={sections}

@@ -78,5 +78,5 @@ export function LayoutMeasures({ of }: { of: readonly EngravingMeasure[] }) {
 }
 
 export function SectionRows({ children }: { children: ReactNode }) {
-  return <div className="-ms-4 -me-3 flex flex-col rows-line">{children}</div>
+  return <div className="-mx-4 flex flex-col rows-line *:pe-4">{children}</div>
 }

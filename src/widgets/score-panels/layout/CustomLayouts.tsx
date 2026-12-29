@@ -6,7 +6,6 @@ import { useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
 import { Button, Field, Group, Row } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { useLayoutEdit } from './layout-edit'
-import { SectionRows } from './LayoutSection'
 import { useScoreLayouts } from './use-score-layouts'
 
 export function NewLayoutRows() {
@@ -30,15 +29,11 @@ export function NewLayoutRows() {
   return (
     <Group label={t('layout.layouts.label')}>
       <Row
-        lead={<Plus aria-hidden className="size-4" />}
+        icon={Plus}
         title={t('layout.custom.add')}
         onClick={() => add({ name: t('layout.custom.new') })}
       />
-      <Row
-        lead={<GraduationCap aria-hidden className="size-4" />}
-        title={t('layout.studentCopy')}
-        onClick={addStudentCopy}
-      />
+      <Row icon={GraduationCap} title={t('layout.studentCopy')} onClick={addStudentCopy} />
     </Group>
   )
 }
@@ -85,18 +80,16 @@ export function CustomLayoutFields({ custom }: { custom: CustomLayout }) {
           if (event.key === 'Enter') keep()
         }}
       />
-      <Group tag="h3" surface="bare" title={t('layout.custom.players')}>
-        <SectionRows>
-          {everyPlayer.map((player) => (
-            <Row
-              as="switch"
-              key={player.id}
-              title={nameOf(player.id)}
-              checked={custom.players.includes(player.id)}
-              onCheckedChange={(on) => choose(player.id, on)}
-            />
-          ))}
-        </SectionRows>
+      <Group tag="h3" title={t('layout.custom.players')}>
+        {everyPlayer.map((player) => (
+          <Row
+            as="switch"
+            key={player.id}
+            title={nameOf(player.id)}
+            checked={custom.players.includes(player.id)}
+            onCheckedChange={(on) => choose(player.id, on)}
+          />
+        ))}
       </Group>
       <Button tone="destructive-ghost" className="-ms-4 self-start" onClick={remove}>
         {t('layout.custom.delete')}

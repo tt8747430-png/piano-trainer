@@ -5,7 +5,7 @@ import { Group, Row } from '@piano/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { SectionLink } from './SectionLink'
 
-export function SectionRows({
+export function SongSections({
   piece,
   headings,
   sections,
