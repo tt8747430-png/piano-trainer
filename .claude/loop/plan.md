@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: screens not looked at yet
-- Reached: note-drag closed; the queue holds only the owner's questions; next: NextChordSheet, EntryMode, UpdateBanner, the running trainer's timer, the ribbon's folded menu
+- Item: Follow me: the awaited keys after a pause
+- Reached: Notice has a news kind, ribbon folded example done; next: awaited keys light after a pause in Follow me, then whether the phone's flat piano scrolls to the lowest note
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (95%); Renew states, shapes, shadows, layers (88%); Add Metronaut features, check on the phone (84%); Run five code reviews and fix the findings (100%)
+- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (96%); Renew states, shapes, shadows, layers (88%); Add Metronaut features, check on the phone (84%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
 
