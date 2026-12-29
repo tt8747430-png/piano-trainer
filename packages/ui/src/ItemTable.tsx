@@ -87,6 +87,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
   sorting,
   selection,
   rowActions,
+  headAction,
 }: {
   label: string
   columns: readonly ItemColumn<Item, By>[]
@@ -99,6 +100,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
     readonly toggle: (id: Item['id']) => void
   }
   rowActions?: (item: Item) => ReactNode
+  headAction?: ReactNode
 }) {
   const { t } = useTranslation('common')
   const shown = (column: ItemColumn<Item, By>) => {
@@ -120,8 +122,13 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
               />
             ))}
             {rowActions ? (
-              <th scope="col" className={cn(HEAD, 'w-28')}>
+              <th scope="col" className={cn(HEAD, 'w-28 px-0')}>
                 <span className="sr-only">{t('more')}</span>
+                {headAction ? (
+                  <ButtonPlaceContext value="row">
+                    <span className="flex justify-end">{headAction}</span>
+                  </ButtonPlaceContext>
+                ) : null}
               </th>
             ) : null}
           </tr>

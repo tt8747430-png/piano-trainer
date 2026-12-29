@@ -77,59 +77,57 @@ export function SongTable({
   const locale = useLocale()
   const nameOf = (entry: Entry) => unbroken(entryTitles(entry, locale).primary)
   return (
-    <div className="relative">
-      {sorting?.menu ? <div className="absolute end-0 top-0">{sorting.menu}</div> : null}
-      <ItemTable<Entry, LibrarySort>
-        label={label}
-        columns={[
-          {
-            id: 'title',
-            label: t('songs:table.title'),
-            sort: 'title',
-            cell: (entry) => <SongName entry={entry} />,
-          },
-          {
-            id: 'composer',
-            label: t('songs:table.composerKey'),
-            sort: 'composer',
-            wideOnly: true,
-            cell: (entry) => <SongCredit entry={entry} />,
-          },
-          {
-            id: 'progress',
-            label: t('songs:table.progress'),
-            width: 'w-36',
-            cell: (entry) => <SongProgress entry={entry} />,
-          },
-          {
-            id: 'played',
-            label: t('songs:sort.playedColumn'),
-            width: 'w-40',
-            sort: 'played',
-            cell: (entry) => <SongPlayed entry={entry} />,
-          },
-        ]}
-        groups={[{ id: 'songs', rows: entries }]}
-        nameOf={nameOf}
-        rowLink={(entry) => <PieceLink entry={entry} />}
-        {...(sorting
-          ? {
-              sorting: {
-                by: sorting.sort,
-                direction: sorting.direction,
-                onSort: (by, direction) =>
-                  by === sorting.sort ? sorting.onDirection(direction) : sorting.onSort(by),
-              },
-            }
-          : {})}
-        {...(select ? { selection: { has: select.chosen, toggle: select.toggle } } : {})}
-        rowActions={(entry) => (
-          <ActionMenu
-            label={t('common:library.moreOf', { name: nameOf(entry) })}
-            actions={actionsOf(entry)}
-          />
-        )}
-      />
-    </div>
+    <ItemTable<Entry, LibrarySort>
+      label={label}
+      columns={[
+        {
+          id: 'title',
+          label: t('songs:table.title'),
+          sort: 'title',
+          cell: (entry) => <SongName entry={entry} />,
+        },
+        {
+          id: 'composer',
+          label: t('songs:table.composerKey'),
+          sort: 'composer',
+          wideOnly: true,
+          cell: (entry) => <SongCredit entry={entry} />,
+        },
+        {
+          id: 'progress',
+          label: t('songs:table.progress'),
+          width: 'w-36',
+          cell: (entry) => <SongProgress entry={entry} />,
+        },
+        {
+          id: 'played',
+          label: t('songs:sort.playedColumn'),
+          width: 'w-40',
+          sort: 'played',
+          cell: (entry) => <SongPlayed entry={entry} />,
+        },
+      ]}
+      groups={[{ id: 'songs', rows: entries }]}
+      nameOf={nameOf}
+      rowLink={(entry) => <PieceLink entry={entry} />}
+      {...(sorting
+        ? {
+            sorting: {
+              by: sorting.sort,
+              direction: sorting.direction,
+              onSort: (by, direction) =>
+                by === sorting.sort ? sorting.onDirection(direction) : sorting.onSort(by),
+            },
+          }
+        : {})}
+      {...(select ? { selection: { has: select.chosen, toggle: select.toggle } } : {})}
+      rowActions={(entry) => (
+        <ActionMenu
+          label={t('common:library.moreOf', { name: nameOf(entry) })}
+          actions={actionsOf(entry)}
+        />
+      )}
+      headAction={sorting?.menu}
+    />
   )
 }
