@@ -24,12 +24,14 @@ export function ListenField({
   const { t } = useTranslation('learn')
   const { listen: _listen, ...shown } = block
   return (
-    <Row
-      as="switch"
-      title={t('listen.title')}
-      checked={block.listen === true}
-      onCheckedChange={(on) => onChange(on ? { ...block, listen: true } : shown)}
-    />
+    <Group>
+      <Row
+        as="switch"
+        title={t('listen.title')}
+        checked={block.listen === true}
+        onCheckedChange={(on) => onChange(on ? { ...block, listen: true } : shown)}
+      />
+    </Group>
   )
 }
 
@@ -54,12 +56,14 @@ export function VoicingsFields({
         value={block.key ?? C_MAJOR}
         onChange={(key) => onChange({ ...block, key })}
       />
-      <Row
-        as="switch"
-        title={t('edit.doc.satb')}
-        checked={block.satb === true}
-        onCheckedChange={(on) => onChange(on ? { ...block, satb: true } : unnamed)}
-      />
+      <Group>
+        <Row
+          as="switch"
+          title={t('edit.doc.satb')}
+          checked={block.satb === true}
+          onCheckedChange={(on) => onChange(on ? { ...block, satb: true } : unnamed)}
+        />
+      </Group>
       <Group surface="bare" tag="h3" title={t('edit.doc.hands')} info={t('edit.doc.handsInfo')}>
         <ol className="flex flex-col gap-2">
           {block.voicings.map((voicing, i) => (
