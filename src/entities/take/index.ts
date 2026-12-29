@@ -28,7 +28,7 @@ export {
 export { selectRoomLeft, selectTake, selectTakesOf } from './model/selectors'
 export { TakesStoreProvider, useTakes, useTakesStoreApi } from './model/context'
 export { takeSoundsFrom } from './model/sounds'
-export { keepBars, takeBarCount, takeBarStart } from './model/bars'
+export { keepBars, takeBarCount, takeBarStart, takeWrittenBar, writtenBars } from './model/bars'
 export {
   quantise,
   quantisePedal,

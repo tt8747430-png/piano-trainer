@@ -1,8 +1,15 @@
+import type { Performance } from '@piano/music/arrangement'
 import { LONGEST_TAKE_MS, type Take } from './types'
 
 export const takeBarCount = (take: Pick<Take, 'bars'>): number => Math.max(1, take.bars.length - 1)
 
 export const takeBarStart = (take: Pick<Take, 'bars'>, bar: number): number => take.bars[bar] ?? 0
+
+export const takeWrittenBar = (take: Pick<Take, 'fromBar' | 'written'>, bar: number): number =>
+  take.written?.[bar] ?? take.fromBar - 1 + bar
+
+export const writtenBars = (bars: Performance['bars'], from: number, count: number): number[] =>
+  bars.slice(from, from + count).map((bar, at) => bar.written ?? from + at)
 
 export function keepBars(take: Take, first: number, last: number): Take {
   const count = takeBarCount(take)
@@ -31,5 +38,6 @@ export function keepBars(take: Take, first: number, last: number): Take {
     length: end - start,
     bars: take.bars.slice(first, last + 2).map((at) => at - start),
     fromBar: take.fromBar + first,
+    ...(take.written ? { written: take.written.slice(first, last + 1) } : {}),
   }
 }

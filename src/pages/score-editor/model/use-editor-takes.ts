@@ -10,6 +10,8 @@ import {
 } from '@/entities/settings'
 import {
   feedbackOf,
+  takeBarCount,
+  writtenBars,
   quantise,
   quantisePedal,
   selectRoomLeft,
@@ -86,16 +88,18 @@ export function useEditorTakes(
     const songGone = target.kind === 'song' && !songs.item(pieceId)
     let saved: TakeId | null = null
     if (!nothingPlayed && !songGone) {
+      const performance = arrangeDraft(store.getState().draft)
       const take = {
         pieceId,
         made: Date.now(),
         tempo: plan.tempo,
         meter: plan.meter,
         fromBar: plan.from + 1,
+        written: writtenBars(performance.bars, plan.from, takeBarCount(played)),
         ...played,
       }
       saved = saveTake(takes, take)
-      const { percent } = feedbackOf(arrangeDraft(store.getState().draft), { id: saved, ...take })
+      const { percent } = feedbackOf(performance, { id: saved, ...take })
       recordTakeAccuracy(progress, percent)
     }
     if (ending === 'stopped')

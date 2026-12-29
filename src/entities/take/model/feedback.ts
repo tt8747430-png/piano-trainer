@@ -2,6 +2,7 @@ import type { Performance } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
 import { staffOf, type StaffId } from '@piano/music/notation'
 import type { Take, TakeNote } from './types'
+import { takeBarCount } from './bars'
 
 type Played = Pick<Performance, 'notes' | 'bars'>
 
@@ -36,20 +37,39 @@ interface Due {
   readonly at: number
 }
 
+function barsRecorded(bars: Played['bars'], take: Take): number[] {
+  const { written } = take
+  if (!written) return Array.from({ length: takeBarCount(take) }, (_, at) => take.fromBar - 1 + at)
+  let last = -1
+  return written.map((printed) => {
+    const is = (index: number) => (bars[index]?.written ?? index) === printed
+    const later = bars.findIndex((_, index) => index > last && is(index))
+    last = later < 0 ? bars.findIndex((_, index) => is(index)) : later
+    return last
+  })
+}
+
 function dueNotes(performance: Played, take: Take, staves?: readonly StaffId[]): Due[] {
-  const first = take.fromBar - 1
-  const due: Due[] = []
-  for (const note of performance.notes) {
-    if (note.silent) continue
-    if (staves ? !staves.includes(staffOf(note)) : note.hand === 'staff') continue
-    const index = performance.bars.findLastIndex((bar) => bar.startTick <= note.startTick)
-    const bar = performance.bars[index]
-    const from = take.bars[index - first]
-    const to = take.bars[index - first + 1]
-    if (!bar || from === undefined || to === undefined) continue
-    const share = (note.startTick - bar.startTick) / (bar.beats * TICKS_PER_BEAT)
-    due.push({ tick: note.startTick, midi: note.midi, at: from + share * (to - from) })
+  const barOf = (note: Played['notes'][number]) =>
+    performance.bars.findLastIndex((bar) => bar.startTick <= note.startTick)
+  const asked = performance.notes.filter(
+    (note) => !note.silent && (staves ? staves.includes(staffOf(note)) : note.hand !== 'staff'),
+  )
+  const inBars = new Map<number, Played['notes'][number][]>()
+  for (const note of asked) {
+    const index = barOf(note)
+    inBars.set(index, [...(inBars.get(index) ?? []), note])
   }
+  const due = barsRecorded(performance.bars, take).flatMap((index, at): Due[] => {
+    const bar = performance.bars[index]
+    const from = take.bars[at]
+    const to = take.bars[at + 1]
+    if (!bar || from === undefined || to === undefined) return []
+    return (inBars.get(index) ?? []).map((note) => {
+      const share = (note.startTick - bar.startTick) / (bar.beats * TICKS_PER_BEAT)
+      return { tick: note.startTick, midi: note.midi, at: from + share * (to - from) }
+    })
+  })
   return due.sort((a, b) => a.at - b.at || a.midi - b.midi)
 }
 

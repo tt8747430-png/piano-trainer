@@ -85,6 +85,14 @@ describe('the takes store’s steps', () => {
     expect(read.takes[0]?.staves).toEqual(['staff1'])
   })
 
+  it('reads a version-5 take unchanged, and keeps the printed bars a take was recorded over', () => {
+    const state = opened(savedAt(5, { takes: [VERSION_2_TAKE], nextTake: 3 })).getState()
+    expect(state.takes[0]).not.toHaveProperty('written')
+    const written = [2, 3, 2]
+    const saved = { takes: [{ ...VERSION_2_TAKE, written }], nextTake: 3 }
+    expect(opened(savedAt(TAKES_VERSION, saved)).getState().takes[0]?.written).toEqual(written)
+  })
+
   it('reads a version-2 save forward, its free recordings set aside', () => {
     const storage = savedAt(2, {
       takes: [VERSION_2_TAKE],

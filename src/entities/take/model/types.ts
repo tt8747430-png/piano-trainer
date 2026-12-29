@@ -42,6 +42,7 @@ export interface Take extends Played {
   readonly tempo: number
   readonly meter: Meter
   readonly fromBar: number
+  readonly written?: readonly number[]
   readonly staves?: readonly StaffId[]
 }
 

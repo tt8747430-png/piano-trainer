@@ -40,4 +40,5 @@ export const TAKES_STEPS = {
   2: unchangedSave,
   3: unchangedSave,
   4: personalSongIds,
+  5: unchangedSave,
 } as const

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useTakesStoreApi, type Take } from '@/entities/take'
+import { takeWrittenBar, useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-items'
 import { printedBarNumber, type BarMarks } from '@piano/music'
 import { confirm, Group, Row, Stepper } from '@piano/ui'
@@ -30,7 +30,7 @@ export function KeepBars({
     if (yes) keep()
   }
   const whole = wholeTake(take)
-  const said = (k: number) => printedBarNumber(bars, take.fromBar - 1 + k, pickup)
+  const said = (k: number) => printedBarNumber(bars, takeWrittenBar(take, k), pickup)
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {
     keepTakeBars(store, take.id, kept.first, kept.last)
@@ -67,7 +67,7 @@ export function KeepBars({
             value={row.value}
             values={heard}
             onChange={row.set}
-            format={(bar) => printedBarNumber(bars, take.fromBar + bar - 1, pickup)}
+            format={said}
           />
         </div>
       ))}

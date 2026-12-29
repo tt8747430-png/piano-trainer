@@ -9,7 +9,13 @@ import {
   useSettingsStoreApi,
   type RecorderCountIn,
 } from '@/entities/settings'
-import { feedbackOf, selectRoomLeft, useTakesStoreApi } from '@/entities/take'
+import {
+  feedbackOf,
+  selectRoomLeft,
+  takeBarCount,
+  useTakesStoreApi,
+  writtenBars,
+} from '@/entities/take'
 import { isMidiConnected, useMidiConnection } from '@/features/playback'
 import { saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
@@ -45,6 +51,7 @@ export function usePlayerRecording(
       tempo: plan.tempo,
       meter: plan.meter,
       fromBar: plan.from + 1,
+      written: writtenBars(performance.bars, plan.from, takeBarCount(played)),
       ...played,
       ...(mine ? { staves: mine } : {}),
     }

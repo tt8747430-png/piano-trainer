@@ -19,6 +19,7 @@ interface PlayedTake {
   readonly bars: readonly number[]
   readonly length: number
   readonly fromBar: number
+  readonly written?: readonly number[]
   readonly tempo: number
 }
 
@@ -63,7 +64,9 @@ export function takeRoll(
   }
   return {
     length: take.bars.at(-1) ?? take.length,
-    bars: take.bars.slice(0, -1).map((at, i) => ({ at, number: take.fromBar + i })),
+    bars: take.bars
+      .slice(0, -1)
+      .map((at, i) => ({ at, number: (take.written?.[i] ?? take.fromBar - 1 + i) + 1 })),
     notes: [
       ...(played
         ? take.notes.map(({ midi: key, at, held }) => ({

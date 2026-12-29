@@ -18,7 +18,7 @@ import {
 import { TAKES_STEPS } from './steps'
 
 export const TAKES_STORAGE_KEY = 'pt-takes'
-export const TAKES_VERSION = 5
+export const TAKES_VERSION = 6
 
 export interface TakesState {
   readonly takes: readonly Take[]
@@ -129,6 +129,12 @@ function barsOf(saved: unknown, length: number): number[] | null {
   return rising && closing != null && closing >= length ? lines.filter((at) => at !== null) : null
 }
 
+function writtenOf(saved: unknown): { written?: readonly number[] } {
+  if (!Array.isArray(saved) || saved.length === 0) return {}
+  const written = saved.filter((each) => Number.isInteger(each) && each >= 0)
+  return written.length === saved.length ? { written } : {}
+}
+
 function takeOf(saved: unknown): Take | null {
   if (!isRecord(saved)) return null
   const { id, pieceId, fromBar, name, made, tempo, meter, length, notes, pedals, staves } = saved
@@ -166,6 +172,7 @@ function takeOf(saved: unknown): Take | null {
     pedals: kept(pedals, (each) => pressOf(each, lasting)),
     bars,
     fromBar: barOf(fromBar),
+    ...writtenOf(saved.written),
     ...stavesOf(staves),
   }
 }
