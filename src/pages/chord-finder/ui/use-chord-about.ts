@@ -1,4 +1,4 @@
-import { useListFormat, useTonicName, useNoteSpelling } from '@piano/ui/lib'
+import { useListFormat, useNoteName } from '@piano/ui/lib'
 import { INVERSION_NAMES } from '@piano/ui/music'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,8 +36,7 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
   const { t } = useTranslation(['music', 'practice'])
   const nameQuality = useQualityName()
   const nameVoicing = useVoicingName()
-  const nameTonic = useTonicName()
-  const spell = useNoteSpelling()
+  const nameNote = useNoteName()
   const list = useListFormat()
   return useCallback(
     (found, { keys, slash }) => {
@@ -51,13 +50,13 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
           ? t(`music:inversionName.${word}`)
           : slash
             ? null
-            : t('practice:chordFinder.bass', { note: spell(found.bass) })
+            : t('practice:chordFinder.bass', { note: nameNote(found.bass) })
       const voicing = keys ? voicingKind(keys, found) : undefined
       const altered = alteredSymbol(found)
       const { root, quality } = found.chord
       const named = quality
         ? t('practice:chordFinder.named', {
-            root: nameTonic(root),
+            root: nameNote(root),
             quality: nameQuality(quality),
           })
         : undefined
@@ -73,7 +72,7 @@ export function useChordAbout(): (found: FoundChord, telling: Telling) => string
         ...(altered ? [t('practice:chordFinder.altered', { symbol: printedSymbol(altered) })] : []),
       ]
     },
-    [t, list, nameQuality, nameVoicing, nameTonic, spell],
+    [t, list, nameQuality, nameVoicing, nameNote],
   )
 }
 

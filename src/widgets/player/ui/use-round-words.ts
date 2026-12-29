@@ -1,4 +1,4 @@
-import { useKeyName, useNoteSpelling, useTonicName } from '@piano/ui/lib'
+import { useKeyName, useNoteSpelling, useNoteName } from '@piano/ui/lib'
 import { INVERSION_NAMES, useOctaveShift } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
@@ -54,7 +54,7 @@ export function useRoundWords() {
   const nameKey = useKeyName()
   const scaleName = (...on: Parameters<typeof nameScaleOn>) => wholeName(nameScaleOn(...on))
   const keyName = (key: Key) => onOneLine(nameKey(key))
-  const nameTonic = useTonicName()
+  const nameNote = useNoteName()
   const shift = useOctaveShift()
   const spell = useNoteSpelling()
   const pitchName = (key: Midi, note: SpelledNote) =>
@@ -113,7 +113,7 @@ export function useRoundWords() {
       case 'build-interval':
         return t('quiz:prompt.buildInterval', {
           interval: t(`music:interval.${question.interval}.name`).toLowerCase(),
-          note: spell(question.lowNote),
+          note: nameNote(question.lowNote),
         })
       case 'name-scale':
         return t('quiz:prompt.nameScale')
@@ -204,8 +204,8 @@ export function useRoundWords() {
       case 'interval-card':
         return t('quiz:intervalAnswer', {
           interval: t(`music:interval.${question.interval}.name`),
-          low: spell(question.lowNote),
-          high: spell(question.highNote),
+          low: nameNote(question.lowNote),
+          high: nameNote(question.highNote),
         })
     }
   }
@@ -241,7 +241,11 @@ export function useRoundWords() {
     const text = (name: string) => String(values[name] ?? '')
     const count = Number(values.count ?? 0)
     const root = parseNoteName(text('root'))
-    const rootName = root ? nameTonic(root) : text('root')
+    const noteNamed = (name: string) => {
+      const read = parseNoteName(text(name))
+      return read ? nameNote(read) : text(name)
+    }
+    const rootName = noteNamed('root')
     const chord = {
       notes: text('notes'),
       formula: text('formula'),
@@ -258,7 +262,7 @@ export function useRoundWords() {
       case 'inversion':
         return t('quiz:why.inversion', {
           ...chord,
-          bass: text('bass'),
+          bass: noteNamed('bass'),
           position: t(
             `music:inversionName.${INVERSION_NAMES[Number(values.position ?? 0)] ?? 'root'}`,
           ).toLowerCase(),
@@ -266,8 +270,8 @@ export function useRoundWords() {
       case 'interval':
         return t('quiz:why.interval', {
           count,
-          low: text('low'),
-          high: text('high'),
+          low: noteNamed('low'),
+          high: noteNamed('high'),
           number: text('number'),
           interval: t(`music:interval.${idOf(REFERENCE_INTERVALS, text('interval'), 'r')}.name`),
         })

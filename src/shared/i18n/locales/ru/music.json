@@ -110,6 +110,8 @@
     "minor": "{{tonic}} минор",
     "tonicSharp": "{{letter}}-диез",
     "tonicFlat": "{{letter}}-бемоль",
+    "tonicDoubleSharp": "{{letter}}-дубль-диез",
+    "tonicDoubleFlat": "{{letter}}-дубль-бемоль",
     "mode": "Мажор или минор",
     "majorMode": "Мажор",
     "minorMode": "Минор",

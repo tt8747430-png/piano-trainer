@@ -128,6 +128,8 @@ a term changes here first, then everywhere it is used.
 - Address the learner as «вы», lowercase, with plural verbs: «Выберите», «Сыграйте».
 - Play: «Играть» alone, or from a place on («Играть отсюда»); «Сыграть …» for one named thing heard once («Сыграть гамму»,
   «Сыграть такт 3»).
+- A note inside a sentence is a lowercase word («от си-бемоль»), never «Си♭». Two notes stand with a dash («до – ми»),
+  never «от до до ми»: «до» is also the word "to".
 - Progress words in first person plural: «Сохраняем…», «Записываем аудио…», never «Записываю».
 - Errors: «Не удалось …» plus what to do; never «Не получилось», «Что-то пошло не так».
 - «ёлочки» «…» for names and quotes, the em dash —, a non-breaking space where the layout needs it.

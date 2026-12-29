@@ -19,7 +19,7 @@ import {
   type Question,
   type TrainerRun,
 } from '@/features/trainer'
-import { cn, LAPTOP, useMediaQuery, useNoteSpelling } from '@piano/ui/lib'
+import { cn, LAPTOP, useMediaQuery, useNoteName, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, type Tone } from '@piano/music'
 import { Button, PlayButton } from '@piano/ui'
@@ -79,7 +79,7 @@ export function TrainerBoard({
   const laptopKeysPx = useLaptopKeysPx()
   const { t } = useTranslation(['quiz', 'common', 'music'])
   const words = useRoundWords()
-  const spell = useNoteSpelling()
+  const nameNote = useNoteName()
   const { question, selected, result } = trainer.round
   const round = roundRange(asks, question, laptop ? KEYS.laptop : KEYS.phone)
   const prompt = useRef<HTMLHeadingElement>(null)
@@ -178,7 +178,7 @@ export function TrainerBoard({
           : result.kind === 'keys' && result.wrongBass && question.mode === 'build-chord'
             ? t('quiz:wrongBass', {
                 answer: answerSaid,
-                bass: spell(question.tones[question.inversion ?? 0]?.note ?? question.root),
+                bass: nameNote(question.tones[question.inversion ?? 0]?.note ?? question.root),
               })
             : t('quiz:itWas', { answer: answerSaid })
   const heading = card && result ? words.answer(question) : words.prompt(question)

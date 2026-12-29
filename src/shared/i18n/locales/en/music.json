@@ -110,6 +110,8 @@
     "minor": "{{tonic}} minor",
     "tonicSharp": "{{letter}}-sharp",
     "tonicFlat": "{{letter}}-flat",
+    "tonicDoubleSharp": "{{letter}}-double-sharp",
+    "tonicDoubleFlat": "{{letter}}-double-flat",
     "mode": "Major or minor",
     "majorMode": "Major",
     "minorMode": "Minor",

@@ -62,23 +62,20 @@ function chordWhy(
   return bass
     ? {
         key: 'inversion' as const,
-        values: { ...values, position: inversion ?? 0, bass: spell(bass.note) },
+        values: { ...values, position: inversion ?? 0, bass: printedNote(bass.note) },
       }
     : { key: 'chord' as const, values }
 }
 
-function intervalWhy(
-  question: Extract<Question, { interval: unknown; low: Midi }>,
-  spell: NoteSpeller,
-): LocalizedWhy {
+function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi }>): LocalizedWhy {
   const { steps } = INTERVALS[question.interval]
   const semitones = question.high - question.low
   const number = steps + 1 + (semitones >= 12 ? 7 : 0)
   return {
     key: 'interval',
     values: {
-      low: spell(question.lowNote),
-      high: spell(question.highNote),
+      low: printedNote(question.lowNote),
+      high: printedNote(question.highNote),
       number,
       count: semitones,
       interval: question.interval,
@@ -150,7 +147,7 @@ export function whyAnswer(
     case 'name-interval':
     case 'build-interval':
     case 'interval-card':
-      return intervalWhy(question, spell)
+      return intervalWhy(question)
     case 'build-scale':
       return scaleWhy(question.root, question.kind, spell)
     case 'name-scale':

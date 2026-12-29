@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { printedNote, sameKey, type Key, type Meter, type SpelledNote } from '@piano/music'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useKeyName } from '../../lib/use-key-name'
-import { useTonicName } from '../../lib/use-tonic-name'
+import { useNoteName } from '../../lib/use-note-name'
 import { Picker } from '../../Picker'
 import { Row } from '../../Row'
 import { KeyRing } from './KeyRing'
@@ -122,14 +122,10 @@ function NotePicker({
   ...frame
 }: Frame & NotePick) {
   const spell = useNoteSpelling()
-  const nameTonic = useTonicName()
+  const nameNote = useNoteName()
   const nameOf = naming === 'chord' ? printedNote : spell
   return (
-    <Framed
-      label={label}
-      frame={frame}
-      face={naming === 'tonic' ? nameTonic(value) : nameOf(value)}
-    >
+    <Framed label={label} frame={frame} face={naming === 'tonic' ? nameNote(value) : nameOf(value)}>
       {(close, fills) => (
         <NoteRing
           label={label}
