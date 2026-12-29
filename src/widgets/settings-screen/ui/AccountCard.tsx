@@ -73,13 +73,25 @@ function AccountCardFace({
     </span>
   )
   const guest = learner === 'guest'
+  const unknown = learner === 'unknown'
   const identity = typeof learner === 'string' ? null : learner
   const waiting = (width: string, tall: boolean, room: ReactNode = null) => (
-    <span className="grid text-sm *:[grid-area:1/1]">
-      <span className={cn('flex items-center', tall ? 'h-7' : 'h-5')}>
+    <span className={cn('grid *:[grid-area:1/1]', tall ? 'text-lg' : 'text-sm')}>
+      <span className="flex h-lh items-center">
         <Skeleton className={cn('h-3', width)} />
       </span>
       {room}
+    </span>
+  )
+  const why = (
+    <span
+      aria-hidden={unknown || undefined}
+      className={cn(
+        'line-clamp-2 text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground narrow-phone:line-clamp-4',
+        unknown && 'invisible',
+      )}
+    >
+      {t('account.why')}
     </span>
   )
   return (
@@ -120,11 +132,9 @@ function AccountCardFace({
               {account.email}
             </span>
           ) : guest ? (
-            <span className="line-clamp-2 text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground narrow-phone:line-clamp-4">
-              {t('account.why')}
-            </span>
+            why
           ) : (
-            waiting('w-4/5', false)
+            waiting('w-4/5', false, unknown ? why : null)
           )}
           {account ? (
             <span
@@ -147,7 +157,7 @@ function AccountCardFace({
           ) : guest ? null : (
             <>
               <span className="sr-only">{t('common:loading')}</span>
-              {waiting('w-1/2', false, syncedRoom)}
+              {unknown ? null : waiting('w-1/2', false, syncedRoom)}
             </>
           )}
         </span>
