@@ -275,6 +275,9 @@
     --tint-green-text: var(--p-green-800);
     --tint-sky-text: var(--p-sky-800);
     --tint-violet-solid: var(--p-violet-300);
+    --role-9th: var(--p-violet-300);
+    --hand-lh: var(--p-violet-300);
+    --hand-lh-wash: color-mix(in oklab, var(--p-violet-300) var(--mark-wash), var(--key-white));
   }
   @media screen {
     [data-theme='dark'] {
@@ -292,6 +295,9 @@
       --success: var(--p-green-300);
       --warning: var(--p-orange-200);
       --tint-violet-solid: var(--p-violet-300);
+      --role-9th: var(--p-violet-300);
+      --hand-lh: var(--p-violet-300);
+      --hand-lh-wash: color-mix(in oklab, var(--p-violet-300) var(--mark-wash), var(--key-white));
     }
   }
 }

@@ -171,7 +171,7 @@ describe.each(THEME_NAMES)('contrast, %s', (theme) => {
     expect(weak).toEqual([])
   })
 
-  it('keeps the names on coloured piano keys at 4.5 to 1', () => {
+  it(`keeps the names on coloured piano keys at ${least} to 1`, () => {
     const share = Number.parseInt(paintOf('var(--mark-wash)', theme), 10) / 100
     const part = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
     const washed = (over: string, under: string) =>
@@ -182,7 +182,7 @@ describe.each(THEME_NAMES)('contrast, %s', (theme) => {
     const weak = KEY_COLOURS.flatMap((name) => {
       const full = paintOf(`var(--${name})`, theme)
       const fills = [full, washed(full, paintOf('var(--key-white)', theme))]
-      return fills.some((fill) => !(contrast(paintOf('var(--ink)', theme), fill) >= 4.5))
+      return fills.some((fill) => !(contrast(paintOf('var(--ink)', theme), fill) >= least))
         ? [name]
         : []
     })
