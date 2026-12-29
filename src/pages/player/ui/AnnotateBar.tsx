@@ -6,6 +6,7 @@ import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/ent
 import { FINGERS } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { Field, Picker, Toolbar, ToolSeparator, Button, BreathMarkIcon } from '@piano/ui'
+import { useShortcuts } from '@piano/ui/lib'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
@@ -45,6 +46,9 @@ export function AnnotateBar({
   const [text, setText] = useState('')
   const [open, setOpen] = useState<AnnotationKind | null>(null)
   const textRef = useRef<HTMLElement>(null)
+  useShortcuts(t('annotate.bar'), [
+    { label: t('annotate.done'), combo: { key: 'Escape' }, run: onDone },
+  ])
   const reason = onNote ? undefined : t('annotate.noNote')
   const mark = (made: Annotation) => {
     onMark(made)
