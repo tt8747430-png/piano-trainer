@@ -1,5 +1,6 @@
 const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d|Anh\.)/giu
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
+const ONE_LETTER_WORD = /(?<=(?<![\p{L}\p{N}.-])[авикосуя]) (?=[\p{L}\p{N}«])/giu
 const JOINED = '\u2060$&\u2060'
 
 export const withCountsJoined = (text: string): string =>
@@ -8,6 +9,7 @@ export const withCountsJoined = (text: string): string =>
 export const unbroken = (text: string): string =>
   withCountsJoined(text)
     .replace(/ (?=[–—] )/g, '\u00a0')
+    .replace(ONE_LETTER_WORD, '\u00a0')
     .replace(/(?<=(?<!\p{L})\p{Lu}\.) (?=\p{Lu})/gu, '\u00a0')
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
     .replace(CATALOGUE, '\u00a0')

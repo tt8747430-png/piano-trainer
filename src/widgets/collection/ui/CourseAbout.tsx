@@ -26,7 +26,7 @@ export function CourseAbout({
     <>
       <div className="mb-2">{cover}</div>
       <p aria-hidden className="subject-title">
-        {title}
+        {unbroken(title)}
       </p>
       {summary ? (
         <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">

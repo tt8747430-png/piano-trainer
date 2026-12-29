@@ -14,7 +14,7 @@ describe('text kept from breaking badly', () => {
 
   it('keeps a note name and its accidental together', () => {
     expect(unbroken('фа-диез, си-бемоль и C-sharp')).toBe(
-      'фа\u2060-\u2060диез, си\u2060-\u2060бемоль и C\u2060-\u2060sharp',
+      'фа\u2060-\u2060диез, си\u2060-\u2060бемоль и\u00a0C\u2060-\u2060sharp',
     )
   })
 
@@ -33,7 +33,13 @@ describe('text kept from breaking badly', () => {
   })
 
   it('keeps initials with the surname', () => {
-    expect(unbroken('у Н. В. Бобровой')).toBe('у Н.\u00a0В.\u00a0Бобровой')
+    expect(unbroken('у Н. В. Бобровой')).toBe('у\u00a0Н.\u00a0В.\u00a0Бобровой')
+  })
+
+  it('keeps a one-letter Russian word with the next', () => {
+    expect(unbroken('Знакомство с фортепиано')).toBe('Знакомство с\u00a0фортепиано')
+    expect(unbroken('В лесу и в поле')).toBe('В\u00a0лесу и\u00a0в\u00a0поле')
+    expect(unbroken('песни на лето')).toBe('песни на лето')
   })
 
   it('keeps a catalogue number with its mark', () => {
