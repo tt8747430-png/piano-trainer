@@ -139,6 +139,16 @@ it('goes back to where it was with Escape', async () => {
   expect(panel.remember).not.toHaveBeenCalled()
 })
 
+it('goes back to where it was when the drag is broken off', async () => {
+  const panel = await open('right', 400)
+  panel.point('pointerdown', 0)
+  panel.point('pointermove', 80)
+  await expect.poll(panel.size).toBe('480px')
+  panel.point('pointercancel', 80)
+  await expect.poll(panel.size).toBe('400px')
+  expect(panel.remember).not.toHaveBeenCalled()
+})
+
 it('follows only the finger that took it', async () => {
   const panel = await open('right', 400)
   panel.point('pointerdown', 0)

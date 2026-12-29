@@ -142,7 +142,7 @@ export function PanelEdge({
         show({ panel, size: now })
         fold(false)
       },
-      () => stop(true),
+      (end) => stop(end.type !== 'pointercancel'),
     )
     window.addEventListener(
       'keydown',
