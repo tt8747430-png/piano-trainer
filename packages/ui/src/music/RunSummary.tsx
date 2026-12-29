@@ -50,7 +50,17 @@ function Figure({ figure, unit, sub, label }: RunFigure) {
   )
 }
 
-function Heading({ title, accuracy, line }: { title: string; accuracy: number; line?: string }) {
+function Heading({
+  title,
+  accuracy = GOOD_RUN,
+  line,
+  tag: Title,
+}: {
+  title: string
+  accuracy: number | undefined
+  line?: string
+  tag: 'h1' | 'h2'
+}) {
   const verdict = accuracy === 100 ? 'perfect' : accuracy >= GOOD_RUN ? 'good' : 'practice'
   const heading = useRef<HTMLHeadingElement>(null)
   const embedded = useEmbeddedPage()
@@ -64,13 +74,13 @@ function Heading({ title, accuracy, line }: { title: string; accuracy: number; l
         size="card"
         className="landscape-phone:size-11 landscape-phone:rounded-control"
       />
-      <h1
+      <Title
         ref={heading}
         tabIndex={-1}
         className="mt-2 text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
       >
         {title}
-      </h1>
+      </Title>
       {line ? <p className="text-muted-foreground tabular-nums">{line}</p> : null}
     </div>
   )
@@ -96,10 +106,11 @@ function Legend({ entries }: { entries: readonly LegendEntry[] }) {
   )
 }
 
-function useBestSaid(accuracy: number, { best, attempt }: RunBest): string | null {
+function useBestSaid(accuracy: number | undefined, { best, attempt }: RunBest): string | null {
   const { t } = useTranslation('music')
   const r = 'run'
   const before = best ?? 0
+  if (accuracy === undefined) return null
   if (attempt === undefined) {
     if (before === 0) return null
     return accuracy === before ? t(`${r}.newBest`) : t(`${r}.best`, { percent: before })
@@ -114,6 +125,7 @@ const NO_RECORD: RunBest = { best: null }
 
 export function RunSummary({
   title,
+  tag = 'h1',
   accuracy,
   line,
   figures,
@@ -124,7 +136,8 @@ export function RunSummary({
   children,
 }: {
   title: string
-  accuracy: number
+  tag?: 'h1' | 'h2'
+  accuracy: number | undefined
   line?: string
   figures: readonly RunFigure[]
   record?: RunBest
@@ -151,7 +164,7 @@ export function RunSummary({
         laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-4 pt-2 pb-screen-footer-8',
       )}
     >
-      <Heading title={title} accuracy={accuracy} {...(line ? { line } : {})} />
+      <Heading title={title} tag={tag} accuracy={accuracy} {...(line ? { line } : {})} />
       <dl
         className={cn(
           'grid narrow-phone:grid-cols-1',
@@ -173,7 +186,7 @@ export function RunSummary({
       ) : (
         <>
           {closing}
-          {actions ? <ScreenFooter className="pt-3 pb-0">{actions}</ScreenFooter> : null}
+          {actions ? <ScreenFooter className="pt-3 pb-4">{actions}</ScreenFooter> : null}
         </>
       )}
     </div>

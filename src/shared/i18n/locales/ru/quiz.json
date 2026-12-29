@@ -168,7 +168,6 @@
     "averageTime": "Среднее время",
     "seconds": "{{seconds}} с",
     "bestStreak": "Лучшая серия",
-    "noneMissed": "Без ошибок",
     "again": "Ещё раз",
     "cards": "Карточек",
     "review": "Что повторить",
@@ -314,7 +313,6 @@
     }
   },
   "checkTitle": "Проверка: {{title, midSentence}}",
-  "progress": "Вопрос {{n}} из {{total}}",
   "score": "{{correct}} из {{total}}",
   "marked": "«{{title}}» отмечено как выученное.",
   "chordsFirst_one": "Сначала отработайте {{count}} аккорд, затем проверьте снова.",
@@ -322,7 +320,6 @@
   "chordsFirst_many": "Сначала отработайте {{count}} аккордов, затем проверьте снова.",
   "chordsFirst_other": "Сначала отработайте {{count}} аккорда, затем проверьте снова.",
   "scaleFirst": "Сначала отработайте гамму, затем проверьте снова.",
-  "again": "Ещё раз",
   "openChords": "Открыть в аккордах",
   "openScales": "Открыть в гаммах",
   "hint": "Подсказка",
@@ -352,14 +349,14 @@
       "bass": "басовом"
     },
     "place": {
-      "line_ordinal_other": "на {{count}}-\u2060й линейке, считая снизу",
-      "space_ordinal_other": "в {{count}}-\u2060м промежутке, считая снизу",
+      "line_ordinal_other": "на {{count}}-⁠й линейке, считая снизу",
+      "space_ordinal_other": "в {{count}}-⁠м промежутке, считая снизу",
       "under": "сразу под нотным станом",
       "over": "сразу над нотным станом",
-      "ledgerBelow_ordinal_other": "на {{count}}-\u2060й добавочной линейке снизу",
-      "byLedgerBelow_ordinal_other": "под {{count}}-\u2060й добавочной линейкой снизу",
-      "ledgerAbove_ordinal_other": "на {{count}}-\u2060й добавочной линейке сверху",
-      "byLedgerAbove_ordinal_other": "над {{count}}-\u2060й добавочной линейкой сверху"
+      "ledgerBelow_ordinal_other": "на {{count}}-⁠й добавочной линейке снизу",
+      "byLedgerBelow_ordinal_other": "под {{count}}-⁠й добавочной линейкой снизу",
+      "ledgerAbove_ordinal_other": "на {{count}}-⁠й добавочной линейке сверху",
+      "byLedgerAbove_ordinal_other": "над {{count}}-⁠й добавочной линейкой сверху"
     },
     "sharps_one": "{{key}}: {{count}} диез — {{notes}}",
     "sharps_few": "{{key}}: {{count}} диеза, по порядку — {{notes}}",
@@ -371,7 +368,7 @@
     "flats_other": "{{key}}: {{count}} бемолей, по порядку — {{notes}}",
     "noSignature": "{{key}}: ни диезов, ни бемолей",
     "degrees": "{{key}}, ступени с I по VII: {{notes}}",
-    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-\u2060й ступени, {{root, midSentence}}: {{notes}}",
+    "role": "{{key}}: {{numeral}} — аккорд на {{degree}}-⁠й ступени, {{root, midSentence}}: {{notes}}",
     "progression": "{{key}}: {{numerals}} — это {{chords}}",
     "cadence": {
       "authentic": "{{numerals}}: доминанта разрешается в тонику",

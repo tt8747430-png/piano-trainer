@@ -6,10 +6,10 @@ import { selectAnswers, selectIsLearned, useProgressStoreApi } from '@/entities/
 import { useAnswerRecord } from '@/features/progress'
 import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useShortcuts, useUp } from '@piano/ui/lib'
-import { Badge, ProgressBar, ScreenHeader } from '@piano/ui'
+import { ScreenHeader } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
-import { TrainerBoard } from '@/widgets/player'
-import { CheckResult } from './CheckResult'
+import { TrainerBoard, TrainerRunResults } from '@/widgets/player'
+import { CheckGaps } from './CheckGaps'
 
 function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
   const { t } = useTranslation(['quiz', 'common'])
@@ -24,9 +24,6 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
   useShortcuts(t('quiz:shortcuts.group'), [
     { label: t('quiz:shortcuts.close'), combo: { key: 'Escape' }, run: close },
   ])
-  const answered = trainer.run.answered.length
-  const right = trainer.run.answered.filter((round) => round.correct).length
-  const progress = t('quiz:progress', { n: trainer.number, total: plan.length })
 
   return (
     <div className="board-screen flex min-h-screen-free flex-col gap-3 lg:gap-4">
@@ -34,34 +31,10 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
         title={t('quiz:checkTitle', { title })}
         back={{ close: true, onClick: close }}
       />
-      {trainer.summary ? null : (
-        <div className="mx-auto -mt-2 flex w-full max-w-190 items-center gap-3">
-          <ProgressBar done={answered} total={plan.length} label={progress} said={progress} />
-          <span
-            aria-hidden
-            className="shrink-0 text-sm/[normal] text-muted-foreground tabular-nums"
-          >
-            {progress}
-          </span>
-        </div>
-      )}
-      {trainer.summary ? null : (
-        <p className="mx-auto flex w-full max-w-190 gap-2">
-          <Badge size="medium" tone="green">
-            {t('quiz:tally.right', { count: right })}
-          </Badge>
-          <Badge size="medium">{t('quiz:tally.wrong', { count: answered - right })}</Badge>
-        </p>
-      )}
       {trainer.summary ? (
-        <CheckResult
-          plan={plan}
-          correct={right}
-          title={title}
-          newlyLearned={!learnedBefore}
-          onAgain={again}
-          onDone={close}
-        />
+        <TrainerRunResults summary={trainer.summary} onAgain={again} onDone={close}>
+          <CheckGaps plan={plan} title={title} newlyLearned={!learnedBefore} />
+        </TrainerRunResults>
       ) : (
         <TrainerBoard trainer={trainer} asks={plan.asks} />
       )}

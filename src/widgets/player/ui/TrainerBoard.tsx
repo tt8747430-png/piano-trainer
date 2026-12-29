@@ -1,6 +1,6 @@
 import type { KeyMarks } from '@piano/ui/music'
 import { Volume2 } from 'lucide-react'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Piano, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
@@ -28,6 +28,7 @@ import { ANSWERS_ROW } from './answers-row'
 import { DegreeSlots } from './DegreeSlots'
 import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
+import { TrainerProgress } from './TrainerProgress'
 import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
@@ -61,7 +62,17 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
   )
 }
 
-export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Asks }) {
+export function TrainerBoard({
+  trainer,
+  asks,
+  onStop,
+  timer,
+}: {
+  trainer: TrainerRun
+  asks: Asks
+  onStop?: () => void
+  timer?: ReactNode
+}) {
   useWakeLock()
   const laptop = useMediaQuery(LAPTOP)
   const laptopKeysPx = useLaptopKeysPx()
@@ -180,203 +191,209 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
   const answers = choices !== null && choices !== undefined && isChoice(question)
   const verdictAtop = staffed && answers && result !== null
   return (
-    <section
-      ref={board}
-      data-slot="trainer-board"
-      className={cn(
-        'flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2 low-phone:gap-y-1',
-        isChoice(question) && 'low-phone:[--keys-most:3.25rem]',
-      )}
-    >
-      <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
-        <div
-          className={cn(
-            'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 low-phone:gap-1 landscape-phone:py-0',
-            staffed &&
-              'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
-          )}
-        >
+    <div className="flex min-h-0 flex-1 flex-col gap-4 landscape-phone:gap-2 short-window:gap-2">
+      <TrainerProgress trainer={trainer} onStop={onStop} timer={timer} />
+      <section
+        ref={board}
+        data-slot="trainer-board"
+        className={cn(
+          'flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2 low-phone:gap-y-1',
+          isChoice(question) && 'low-phone:[--keys-most:3.25rem]',
+        )}
+      >
+        <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
           <div
             className={cn(
-              'flex items-start gap-3 landscape-phone:items-center',
-              staffed && 'landscape-phone:col-start-2 landscape-phone:row-start-1',
+              'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 low-phone:gap-1 landscape-phone:py-0',
+              staffed &&
+                'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
             )}
           >
-            {hears || seenFirst ? (
-              <span
-                aria-hidden
-                className={cn(
-                  'size-11 shrink-0 narrow-phone:hidden large-text:hidden',
-                  staffed && 'landscape-phone:hidden',
-                )}
-              />
-            ) : null}
-            <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
-              <h2
-                ref={prompt}
-                tabIndex={-1}
-                className={cn(
-                  'text-balance wrap-break-word outline-none landscape-phone:hyphens-none',
-                  question.mode === 'build-scale'
-                    ? 'large-text:hyphens-long-words'
-                    : 'hyphens-long-words',
-                  verdictAtop && 'landscape-phone:opacity-0',
-                  building
-                    ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                    : 'text-2xl narrow-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
-                )}
-              >
-                {heading}
-              </h2>
-              {building ? (
-                <div className={cn(result && 'invisible')} aria-hidden={result ? true : undefined}>
-                  <ChordHint key={trainer.number} tones={building.tones} />
-                </div>
-              ) : null}
-            </div>
-            {hears ? (
-              <PlayButton
-                label={t('quiz:playAgain')}
-                playing={trainer.hearing}
-                onPlay={trainer.hear}
-                icon={Volume2}
-              />
-            ) : seenFirst ? (
-              <span
-                aria-hidden
-                className="size-11 shrink-0 narrow-phone:hidden large-text:hidden"
-              />
-            ) : null}
-          </div>
-
-          {staffed ? (
             <div
               className={cn(
-                'grid landscape-phone:col-start-1 landscape-phone:row-start-1 landscape-phone:self-center',
-                answers ? 'landscape-phone:row-span-2' : 'landscape-phone:row-span-3',
+                'flex items-start gap-3 landscape-phone:items-center',
+                staffed && 'landscape-phone:col-start-2 landscape-phone:row-start-1',
               )}
             >
-              <RoundStaff
-                question={question}
-                told={result !== null}
-                hidden={!result && hides(question, 'staff')}
-                onTurn={card && !result ? trainer.reveal : undefined}
-              />
-            </div>
-          ) : null}
-          {question.mode === 'key-degrees' ? (
-            <DegreeSlots question={question} played={selected} answered={result !== null} />
-          ) : null}
-
-          {choices && isChoice(question) ? (
-            result?.kind === 'choice' || result?.kind === 'shown' ? (
-              <AnsweredChoices
-                choices={choices}
-                answer={choiceAnswer(question)}
-                chosen={result.kind === 'choice' ? result.chosen : null}
-              />
-            ) : (
-              <div role="group" aria-label={t('quiz:answers')} className={ANSWERS_ROW}>
-                {choices.map(({ value, label }) => (
-                  <Button
-                    key={value}
-                    tone="outline"
-                    wide
-                    className="wrap-break-word hyphens-long-words narrow-phone:px-1.5 narrow-phone:text-sm"
-                    onClick={() => trainer.choose(value)}
+              {hears || seenFirst ? (
+                <span
+                  aria-hidden
+                  className={cn(
+                    'size-11 shrink-0 narrow-phone:hidden large-text:hidden',
+                    staffed && 'landscape-phone:hidden',
+                  )}
+                />
+              ) : null}
+              <div className="flex min-w-0 flex-1 flex-col items-center gap-2 text-center">
+                <h2
+                  ref={prompt}
+                  tabIndex={-1}
+                  className={cn(
+                    'text-balance wrap-break-word outline-none landscape-phone:hyphens-none',
+                    question.mode === 'build-scale'
+                      ? 'large-text:hyphens-long-words'
+                      : 'hyphens-long-words',
+                    verdictAtop && 'landscape-phone:opacity-0',
+                    building
+                      ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
+                      : 'text-2xl narrow-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
+                  )}
+                >
+                  {heading}
+                </h2>
+                {building ? (
+                  <div
+                    className={cn(result && 'invisible')}
+                    aria-hidden={result ? true : undefined}
                   >
-                    {label}
-                  </Button>
-                ))}
+                    <ChordHint key={trainer.number} tones={building.tones} />
+                  </div>
+                ) : null}
               </div>
-            )
-          ) : null}
+              {hears ? (
+                <PlayButton
+                  label={t('quiz:playAgain')}
+                  playing={trainer.hearing}
+                  onPlay={trainer.hear}
+                  icon={Volume2}
+                />
+              ) : seenFirst ? (
+                <span
+                  aria-hidden
+                  className="size-11 shrink-0 narrow-phone:hidden large-text:hidden"
+                />
+              ) : null}
+            </div>
 
-          <div
-            aria-live="polite"
-            className={cn(
-              'flex min-h-29 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
-              verdictAtop && 'landscape-phone:contents',
-            )}
-          >
-            {verdict ? (
-              <p
+            {staffed ? (
+              <div
                 className={cn(
-                  'flex min-h-11 items-center text-center text-lg font-semibold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
-                  verdictAtop &&
-                    'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:me-14 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
-                  result?.correct
-                    ? 'text-success'
-                    : result?.kind === 'shown'
-                      ? 'text-foreground'
-                      : 'text-destructive',
+                  'grid landscape-phone:col-start-1 landscape-phone:row-start-1 landscape-phone:self-center',
+                  answers ? 'landscape-phone:row-span-2' : 'landscape-phone:row-span-3',
                 )}
               >
-                {verdict}
-              </p>
+                <RoundStaff
+                  question={question}
+                  told={result !== null}
+                  hidden={!result && hides(question, 'staff')}
+                  onTurn={card && !result ? trainer.reveal : undefined}
+                />
+              </div>
             ) : null}
-            {result && !builds && question.mode !== 'key-degrees' ? (
-              <p
-                className={cn(
-                  'text-balance text-muted-foreground landscape-phone:text-sm',
-                  verdictAtop && 'landscape-phone:col-span-2',
-                )}
-              >
-                {words.why(question)}
-              </p>
+            {question.mode === 'key-degrees' ? (
+              <DegreeSlots question={question} played={selected} answered={result !== null} />
             ) : null}
+
+            {choices && isChoice(question) ? (
+              result?.kind === 'choice' || result?.kind === 'shown' ? (
+                <AnsweredChoices
+                  choices={choices}
+                  answer={choiceAnswer(question)}
+                  chosen={result.kind === 'choice' ? result.chosen : null}
+                />
+              ) : (
+                <div role="group" aria-label={t('quiz:answers')} className={ANSWERS_ROW}>
+                  {choices.map(({ value, label }) => (
+                    <Button
+                      key={value}
+                      tone="outline"
+                      wide
+                      className="wrap-break-word hyphens-long-words narrow-phone:px-1.5 narrow-phone:text-sm"
+                      onClick={() => trainer.choose(value)}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              )
+            ) : null}
+
+            <div
+              aria-live="polite"
+              className={cn(
+                'flex min-h-29 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+                verdictAtop && 'landscape-phone:contents',
+              )}
+            >
+              {verdict ? (
+                <p
+                  className={cn(
+                    'flex min-h-11 items-center text-center text-lg font-semibold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
+                    verdictAtop &&
+                      'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:me-14 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
+                    result?.correct
+                      ? 'text-success'
+                      : result?.kind === 'shown'
+                        ? 'text-foreground'
+                        : 'text-destructive',
+                  )}
+                >
+                  {verdict}
+                </p>
+              ) : null}
+              {result && !builds && question.mode !== 'key-degrees' ? (
+                <p
+                  className={cn(
+                    'text-balance text-muted-foreground landscape-phone:text-sm',
+                    verdictAtop && 'landscape-phone:col-span-2',
+                  )}
+                >
+                  {words.why(question)}
+                </p>
+              ) : null}
+            </div>
           </div>
         </div>
-      </div>
 
-      {choosing && selected.length === 0 ? (
-        <span id={checkHint} className="sr-only">
-          {t('quiz:checkHint')}
-        </span>
-      ) : null}
+        {choosing && selected.length === 0 ? (
+          <span id={checkHint} className="sr-only">
+            {t('quiz:checkHint')}
+          </span>
+        ) : null}
 
-      <div className="mt-auto flex flex-col gap-3 short-window:gap-2 lg:flex-col-reverse landscape-phone:contents">
-        <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
-          <Piano
-            range={round}
-            keys={result ? targetKeys(question) : undefined}
-            height={laptopKeysPx}
-            selected={
-              choosing || (pressing && question.mode === 'key-degrees')
-                ? new Set(selected)
-                : undefined
-            }
-            marks={marks}
-            wrong={checked?.wrong}
-            onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
-            namesKeys={!choosesKeys(question) && !pressesKeys(question)}
-            sounding={heard && result === null ? NO_SOUND : undefined}
-            typing={card ? 'keys' : 'keys-and-pedal'}
-          />
+        <div className="mt-auto flex flex-col gap-3 short-window:gap-2 lg:flex-col-reverse landscape-phone:contents">
+          <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
+            <Piano
+              range={round}
+              keys={result ? targetKeys(question) : undefined}
+              height={laptopKeysPx}
+              selected={
+                choosing || (pressing && question.mode === 'key-degrees')
+                  ? new Set(selected)
+                  : undefined
+              }
+              marks={marks}
+              wrong={checked?.wrong}
+              onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
+              namesKeys={!choosesKeys(question) && !pressesKeys(question)}
+              sounding={heard && result === null ? NO_SOUND : undefined}
+              typing={card ? 'keys' : 'keys-and-pedal'}
+            />
+          </div>
+          <div className="mx-auto flex min-h-12.5 w-full max-w-190 justify-center gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
+            {choosing && selected.length > 0 ? (
+              <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
+                {t('quiz:clear')}
+              </Button>
+            ) : !result && !card && !isChoice(question) ? (
+              <Button tone="ghost" className={cn(FOOT, choosing && QUIET)} onClick={trainer.reveal}>
+                {t('quiz:showAnswer')}
+              </Button>
+            ) : null}
+            {action === null && !choosing ? null : (
+              <Button
+                ref={primary}
+                className={cn(FOOT, MAIN, !builds && 'lg:me-auto')}
+                disabled={action === null}
+                aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
+                onClick={action ?? undefined}
+              >
+                {primaryLabel}
+              </Button>
+            )}
+          </div>
         </div>
-        <div className="mx-auto flex min-h-12.5 w-full max-w-190 justify-center gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
-          {choosing && selected.length > 0 ? (
-            <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
-              {t('quiz:clear')}
-            </Button>
-          ) : !result && !card && !isChoice(question) ? (
-            <Button tone="ghost" className={cn(FOOT, choosing && QUIET)} onClick={trainer.reveal}>
-              {t('quiz:showAnswer')}
-            </Button>
-          ) : null}
-          {action === null && !choosing ? null : (
-            <Button
-              ref={primary}
-              className={cn(FOOT, MAIN, !builds && 'lg:me-auto')}
-              disabled={action === null}
-              aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}
-              onClick={action ?? undefined}
-            >
-              {primaryLabel}
-            </Button>
-          )}
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   )
 }

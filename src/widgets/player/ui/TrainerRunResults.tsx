@@ -1,116 +1,107 @@
-import { cn, LAPTOP, useMediaQuery, formatDecimal, formatPercent, useLocale } from '@piano/ui/lib'
-import { RotateCcw, Target } from 'lucide-react'
-import { useEffect, useId, useRef } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { RunSummary } from '@/features/trainer'
-import { Group, Row, Toolbar, Button } from '@piano/ui'
+import type { RunSummary as TrainerSummary } from '@/features/trainer'
+import { Button, Group, Row } from '@piano/ui'
+import { formatDecimal, formatPercent, useLocale } from '@piano/ui/lib'
+import { RunSummary } from '@piano/ui/music'
+import { RotateCcw, Target } from 'lucide-react'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundWords } from './use-round-words'
+
+function MissedRounds({ missed }: { missed: TrainerSummary['missed'] }) {
+  const { t } = useTranslation('quiz')
+  const words = useRoundWords()
+  const toReview = missed.filter(
+    (question, i) =>
+      missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,
+  )
+  return (
+    <Group title={t('summary.review')} list>
+      {toReview.map((question, i) => {
+        const page = reviewPage(question)
+        return (
+          <li key={i}>
+            {page ? (
+              <Row
+                as="link"
+                title={words.answer(question)}
+                detail={t(`summary.opens.${page}`)}
+                render={<ReviewLink question={question} />}
+              />
+            ) : (
+              <p className="px-4 py-3">{words.answer(question)}</p>
+            )}
+          </li>
+        )
+      })}
+    </Group>
+  )
+}
 
 export function TrainerRunResults({
   summary,
   onAgain,
   onReview,
   onDone,
+  children,
 }: {
-  summary: RunSummary
+  summary: TrainerSummary
   onAgain: () => void
-  onReview: () => void
+  onReview?: () => void
   onDone: () => void
+  children?: ReactNode
 }) {
   const { t } = useTranslation('quiz')
-  const laptop = useMediaQuery(LAPTOP)
-  const runResultsId = useId()
-  const words = useRoundWords()
   const locale = useLocale()
-  const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => title.current?.focus(), [])
+  const { answered, missed, cards } = summary
   const time = {
-    term: t('summary.averageTime'),
-    value: t('summary.seconds', { seconds: formatDecimal(locale, summary.averageMs / 1000) }),
+    figure: t('summary.seconds', { seconds: formatDecimal(locale, summary.averageMs / 1000) }),
+    label: t('summary.averageTime'),
   }
-  const facts = summary.cards
-    ? [{ term: t('summary.cards'), value: String(summary.answered) }, time]
+  const figures = cards
+    ? [{ figure: String(answered), label: t('summary.cards') }, time]
     : [
-        { term: t('summary.right'), value: formatPercent(locale, summary.accuracy) },
+        {
+          figure: formatPercent(locale, summary.accuracy),
+          sub: t('score', { correct: answered - missed.length, total: answered }),
+          label: t('summary.right'),
+        },
         time,
-        { term: t('summary.bestStreak'), value: String(summary.bestStreak) },
+        { figure: String(summary.bestStreak), label: t('summary.bestStreak') },
       ]
-  const missed = summary.cards ? [] : summary.missed
-  const toReview = missed.filter(
-    (question, i) =>
-      missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,
-  )
-  const main =
-    missed.length > 0
-      ? { label: t('summary.reviewMissed'), icon: Target, act: onReview }
-      : { label: t('summary.again'), icon: RotateCcw, act: onAgain }
+  const reviews = !cards && missed.length > 0 ? onReview : undefined
   return (
-    <section aria-labelledby={runResultsId} className="flex flex-col gap-6">
-      <h2 id={runResultsId} ref={title} tabIndex={-1} className="text-4xl outline-none">
-        {t('summary.title')}
-      </h2>
-      <dl
-        className={cn(
-          'grid gap-3 large-text:grid-cols-1',
-          summary.cards ? 'grid-cols-2' : 'grid-cols-3',
-        )}
-      >
-        {facts.map(({ term, value }) => (
-          <div
-            key={term}
-            className="card flex flex-col gap-1 p-4 large-text:flex-row large-text:items-baseline large-text:justify-between"
-          >
-            <dt className="text-sm text-muted-foreground">{term}</dt>
-            <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      {summary.cards ? null : missed.length === 0 ? (
-        <p className="text-muted-foreground">{t('summary.noneMissed')}</p>
-      ) : (
-        <Group title={t('summary.review')} list>
-          {toReview.map((question, i) => {
-            const page = reviewPage(question)
-            return (
-              <li key={i}>
-                {page ? (
-                  <Row
-                    as="link"
-                    title={words.answer(question)}
-                    detail={t(`summary.opens.${page}`)}
-                    render={<ReviewLink question={question} />}
-                  />
-                ) : (
-                  <p className="px-4 py-3">{words.answer(question)}</p>
-                )}
-              </li>
-            )
-          })}
-        </Group>
-      )}
-      <div className="flex flex-wrap gap-3">
-        {laptop ? (
-          <Button size="large" icon={main.icon} onClick={main.act}>
-            {main.label}
-          </Button>
-        ) : (
-          <Toolbar at="page" label={main.label}>
-            <Button tone="primary" icon={main.icon} onClick={main.act}>
-              {main.label}
+    <RunSummary
+      title={t('summary.title')}
+      tag="h2"
+      accuracy={cards ? undefined : summary.accuracy}
+      figures={figures}
+      actions={
+        <div className="flex flex-col gap-3">
+          {reviews ? (
+            <Button size="large" icon={Target} onClick={reviews}>
+              {t('summary.reviewMissed')}
             </Button>
-          </Toolbar>
-        )}
-        {missed.length > 0 ? (
-          <Button tone="outline" size="large" icon={RotateCcw} onClick={onAgain}>
-            {t('summary.again')}
-          </Button>
-        ) : null}
-        <Button tone="outline" size="large" onClick={onDone}>
-          {t('done')}
-        </Button>
-      </div>
-    </section>
+          ) : null}
+          <div className="flex gap-3">
+            <Button tone="quiet" size="large" className="flex-1" onClick={onDone}>
+              {t('done')}
+            </Button>
+            <Button
+              tone={reviews ? 'quiet' : 'primary'}
+              size="large"
+              icon={RotateCcw}
+              className="flex-1"
+              onClick={onAgain}
+            >
+              {t('summary.again')}
+            </Button>
+          </div>
+        </div>
+      }
+    >
+      {children ?? (cards || missed.length === 0 ? null : <MissedRounds missed={missed} />)}
+    </RunSummary>
   )
 }
