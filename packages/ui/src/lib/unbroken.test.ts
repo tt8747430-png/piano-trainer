@@ -46,6 +46,12 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('Sonata 14 in C')).toBe('Sonata 14 in C')
   })
 
+  it('keeps a number with its unit of time', () => {
+    expect(unbroken('Урок · Изменено 4 дня назад')).toBe('Урок\u00a0· Изменено 4\u00a0дня назад')
+    expect(unbroken('Edited 12 hours ago')).toBe('Edited 12\u00a0hours ago')
+    expect(unbroken('Lesson 4 daydreams')).toBe('Lesson 4 daydreams')
+  })
+
   it('keeps a dot between two details with the first', () => {
     expect(unbroken('0:10 · 92 BPM')).toBe('0:10\u00a0· 92\u00a0BPM')
   })

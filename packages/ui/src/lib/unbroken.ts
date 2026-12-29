@@ -3,6 +3,8 @@ const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\
 const SHORT_WORD =
   /(?<=(?<![\p{L}\p{N}.-])(?:[авикосуя]|[вдкнс]о|за|из|на|не|ни|об|от|по)) (?=[\p{L}\p{N}«])/giu
 const ABBREVIATION = /(?<=(?<!\p{L})[а-яё]\.) (?=[а-яё]\.)/giu
+const TIME =
+  /(?<=\d) (?=(?:(?:second|minute|hour|day|week|month|year)s?|секунд[аыу]?|минут[аыу]?|час(?:а|ов)?|день|дня|дней|недел[юиья]|месяц(?:а|ев)?|года?|лет)(?!\p{L}))/giu
 const NOTE_ROW = /(?<=(?<!\p{L})[A-H][♯♭]?) (?=[A-H][♯♭]?(?!\p{L}))/gu
 const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
 const KEY_NAME_RU =
@@ -18,6 +20,7 @@ export const shortWordsJoined = (text: string): string =>
 export const unbroken = (text: string): string =>
   shortWordsJoined(detailJoined(text))
     .replace(/ (?=[–—] )/g, '\u00a0')
+    .replace(TIME, '\u00a0')
     .replace(NOTE_ROW, '\u00a0')
     .replace(KEY_NAME_EN, '\u00a0')
     .replace(KEY_NAME_RU, '\u00a0')
