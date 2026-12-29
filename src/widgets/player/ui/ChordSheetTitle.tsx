@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ActionMenu } from '@piano/ui'
+import { ActionMenu, StatusDot } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import type { ChordSheetMenu } from './use-chord-sheet-menu'
 
@@ -41,9 +41,7 @@ export function ChordSheetTitle({
           draft ? 'text-link' : 'text-muted-foreground',
         )}
       >
-        {!draft && live ? (
-          <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
-        ) : null}
+        {!draft && live ? <StatusDot state="good" /> : null}
         {state}
       </span>
     </div>

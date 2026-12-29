@@ -17,7 +17,7 @@ import { dateSaid } from '@/shared/lib'
 import { useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
+import { ScreenHeader, StatusMessage, Button, StatusDot } from '@piano/ui'
 import { SongPreview } from '@/widgets/score-view'
 import { ReportDialog, useAuthorName } from '@/widgets/collection'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
@@ -206,7 +206,7 @@ export function PublicSongPage() {
     <>
       <Byline entry={entry} />
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <span aria-hidden className="size-2 shrink-0 rounded-full bg-success" />
+        <StatusDot state="good" />
         {owned ? t('explore.yours') : t('explore.notYours')}
       </p>
       <Button icon={owned ? FolderOpen : Plus} onClick={owned ? open : add} size="large">

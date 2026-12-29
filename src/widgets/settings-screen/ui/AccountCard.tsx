@@ -5,7 +5,7 @@ import { formatLocale, cn, useLocale } from '@piano/ui/lib'
 import { useNow, useOnline } from '@/shared/lib'
 import { type LearnerIdentity, useAccount, useLearnerIdentity, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
-import { Avatar, Chevron, Skeleton } from '@piano/ui'
+import { Avatar, Chevron, Skeleton, StatusDot } from '@piano/ui'
 
 export function AccountCard({
   current = false,
@@ -110,7 +110,7 @@ function AccountCardFace({
               <span
                 data-slot="sync-line"
                 className={cn(
-                  'flex items-center gap-1 text-sm',
+                  'flex items-start gap-1 text-sm [&>[aria-hidden]]:h-lh',
                   line.kind === 'failed'
                     ? 'text-destructive'
                     : synced
@@ -118,9 +118,7 @@ function AccountCardFace({
                       : 'text-muted-foreground',
                 )}
               >
-                {synced ? (
-                  <span aria-hidden className="size-1.75 rounded-control bg-current" />
-                ) : null}
+                {synced ? <StatusDot state="good" /> : null}
                 {said}
               </span>
             ) : null}

@@ -24,6 +24,7 @@ import {
   Checkbox,
   Button,
   Field,
+  StatusDot,
 } from '@piano/ui'
 import {
   DESCRIPTION_MIN,
@@ -110,7 +111,7 @@ function Published({
   return (
     <div className="flex w-full max-w-130 flex-col gap-4">
       <div className="flex items-center gap-3 card p-4">
-        <span aria-hidden className="size-2.5 shrink-0 rounded-full bg-success" />
+        <StatusDot state="good" />
         <span className="flex-1 font-semibold">{t('public.inLibrary')}</span>
         <span className="text-sm text-muted-foreground">
           {publishing.saves > 0
