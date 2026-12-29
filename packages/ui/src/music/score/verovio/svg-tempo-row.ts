@@ -1,7 +1,10 @@
 import { numbers, staffSpace } from './svg-glyphs'
 import { lettersIn } from './svg-letters'
+import { shiftsApart } from '../tempos-apart'
 
 const OVER_CHORDS = 0.75
+const APART = 1.5
+const OPENING = 'g.reh[id^="cl-"]'
 
 const baselineOf = (tempo: Element): number | undefined =>
   numbers(tempo.querySelector('text')?.getAttribute('y') ?? null)[0]
@@ -38,18 +41,32 @@ export function raiseTemposOverChords(svg: SVGSVGElement, family: string) {
     const chordTops = [...system.querySelectorAll('g.harm[id^="harm-"]')].flatMap(
       (mark) => lettersOf(mark)?.top ?? [],
     )
-    const tempos = [...system.querySelectorAll('g.tempo')].flatMap((tempo) => {
-      const baseline = baselineOf(tempo)
-      const words = lettersOf(tempo)
+    const tempos = [...system.querySelectorAll('g.tempo')]
+    if (tempos.length === 0) continue
+    const openings = [...system.querySelectorAll(OPENING)]
+    const row = [...openings, ...tempos].flatMap((mark) => {
+      const baseline = baselineOf(mark)
+      const words = lettersOf(mark)
       if (baseline === undefined || !words) return []
-      const [, down = 0] = numbers(tempo.getAttribute('transform'))
-      return [{ tempo, baseline, hangs: words.bottom - down - baseline }]
+      const [, down = 0] = numbers(mark.getAttribute('transform'))
+      return [{ mark, baseline, hangs: words.bottom - down - baseline }]
     })
-    const hangs = Math.max(0, ...tempos.map((each) => each.hangs))
+    const hangs = Math.max(0, ...row.map((each) => each.hangs))
     const line = Math.min(
-      ...tempos.map(({ baseline }) => baseline),
+      ...row.map(({ baseline }) => baseline),
       ...chordTops.map((top) => top - room - hangs),
     )
-    for (const { tempo, baseline } of tempos) raise(tempo, baseline - line)
+    for (const { mark, baseline } of row) raise(mark, baseline - line)
+    const placed = (marks: readonly Element[]) =>
+      marks.flatMap((mark) => {
+        const box = lettersOf(mark)
+        return box ? [{ ...box, id: mark.id }] : []
+      })
+    const shifts = shiftsApart(placed(openings), placed(tempos), staffSpace(svg) * APART)
+    for (const tempo of tempos) {
+      const [right = 0, down = 0] = numbers(tempo.getAttribute('transform'))
+      const by = shifts[tempo.id]
+      if (by !== undefined) tempo.setAttribute('transform', `translate(${right + by}, ${down})`)
+    }
   }
 }

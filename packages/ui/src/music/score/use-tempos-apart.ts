@@ -2,40 +2,12 @@ import { useEffect, useLayoutEffect, useState, type RefObject } from 'react'
 import { barMarkId } from '@piano/music/notation'
 import { elementsIn } from '../../lib/elements'
 import type { Extent, ScoreLayout } from './layout'
+import { shiftsApart, type Shifts } from './tempos-apart'
 import { unitsPerPx } from './verovio/svg-tempo-row'
 
 const APART_PX = 8
 
-interface Placed extends Extent {
-  readonly id: string
-}
-
-type Shifts = Readonly<Record<string, number>>
-
 const NONE: Shifts = {}
-
-const besides = (one: Extent, other: Extent) => one.top < other.bottom && one.bottom > other.top
-
-export function shiftsApart(
-  headings: readonly Extent[],
-  tempos: readonly Placed[],
-  gap: number,
-): Shifts {
-  const shifts: Record<string, number> = {}
-  const stood = [...headings]
-  for (const tempo of [...tempos].sort((one, other) => one.left - other.left)) {
-    const from = Math.max(
-      tempo.left,
-      ...stood
-        .filter((before) => before.left <= tempo.left + gap && besides(before, tempo))
-        .map((before) => before.right + gap),
-    )
-    const by = from - tempo.left
-    if (by > 0) shifts[tempo.id] = Math.round(by)
-    stood.push({ ...tempo, right: tempo.right + by })
-  }
-  return shifts
-}
 
 const shifted = <Mark extends Extent>(mark: Mark, by: number | undefined): Mark =>
   by === undefined ? mark : { ...mark, left: mark.left + by, right: mark.right + by }

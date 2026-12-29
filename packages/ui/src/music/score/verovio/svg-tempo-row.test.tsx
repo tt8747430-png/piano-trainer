@@ -47,4 +47,26 @@ describe('a tempo change over the chord symbols, as Dorico places it', () => {
     expect(risen).toBeLessThan(0)
     expect(numbers(tempo?.getAttribute('transform') ?? null)).toEqual([90, risen - 180])
   })
+
+  it('stands on the line of the opening tempo, each mark after the one before', async () => {
+    const heading =
+      '<reh xml:id="cl-0-heading-0" staff="1" tstamp="0" place="above"><rend halign="left"><rend fontweight="bold">Part A</rend> Lento</rend></reh>'
+    const second = '<tempo staff="1" tstamp="1.5" place="above">Tranquillo</tempo>'
+    const { element } = await drawn(`${CHORD}${heading}${second}`)
+    const lettersOf = lettersIn(element, FAMILY)
+    const row = [...element.querySelectorAll('g.reh, g.tempo')]
+      .flatMap((mark) => {
+        const [, down = 0] = numbers(mark.getAttribute('transform'))
+        const [baseline = 0] = numbers(mark.querySelector('text')?.getAttribute('y') ?? null)
+        const box = lettersOf?.(mark)
+        return box ? [{ ...box, line: baseline + down }] : []
+      })
+      .sort((one, other) => one.left - other.left)
+    expect(row).toHaveLength(3)
+    expect(
+      Math.max(...row.map(({ line }) => line)) - Math.min(...row.map(({ line }) => line)),
+    ).toBeLessThan(2)
+    for (const [at, mark] of row.slice(1).entries())
+      expect(mark.left).toBeGreaterThan(row[at]?.right ?? 0)
+  })
 })
