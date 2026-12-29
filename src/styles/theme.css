@@ -456,6 +456,12 @@
     color: var(--color-chosen-foreground);
   }
 }
+@utility current-row {
+  @apply bg-chosen text-chosen-foreground;
+  & .text-muted-foreground {
+    color: var(--color-chosen-foreground);
+  }
+}
 @property --reaction {
   syntax: '<color>';
   inherits: false;

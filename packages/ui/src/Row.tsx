@@ -267,7 +267,7 @@ const ROOM = {
   compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
 } as const
 
-const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:bg-muted'
+const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:current-row'
 
 function useRoom(size: RowSize) {
   const surface = useRowSurface()
@@ -295,7 +295,7 @@ function Frame({
     <div
       data-slot="row-frame"
       className={cn(
-        'flex min-w-0 items-center gap-1 pe-1 reacts-with-main *:data-[slot=row-main]:reacts-not',
+        'flex min-w-0 items-center gap-1 pe-1 reacts-with-main *:data-[slot=row-main]:reacts-not has-[>[aria-current=true]]:bg-chosen',
         tall,
         flush ? 'rounded-none' : 'rounded-card',
       )}

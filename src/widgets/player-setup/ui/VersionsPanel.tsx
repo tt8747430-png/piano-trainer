@@ -91,7 +91,7 @@ export function VersionsPanel({
               key={row.id}
               className={cn(
                 'flex items-center first:rounded-t-card last:rounded-b-card',
-                on && 'bg-chosen text-chosen-foreground',
+                on && 'current-row',
                 place > 0 && 'line-t',
               )}
             >
