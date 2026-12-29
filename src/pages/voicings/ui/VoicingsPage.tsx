@@ -288,7 +288,7 @@ export function VoicingsPage() {
             icon={Trash2}
             onClick={deletePicked}
             disabled={picked.length === 0}
-            tone="destructive"
+            tone="destructive-ghost"
           >
             {t('voicings.menu.delete')}
           </Button>

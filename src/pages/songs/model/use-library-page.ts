@@ -31,7 +31,6 @@ import {
 import { selectLearned, selectPractised, useProgress } from '@/entities/progress'
 import {
   orderPlaylists,
-  orderSongs,
   setSort,
   setSortDirection,
   useLibraryActs,
@@ -287,7 +286,6 @@ export function useLibraryPage(
     setDirection: (next: SortDirection) => setSortDirection(store, next),
     orderPlaylists: (order: CollectionId[]) => orderPlaylists(store, catalog(), order),
     moveOne: (moving: Moving, what: string) => setPending({ kind: 'move', moving, what }),
-    orderSongs: (order: PieceId[]) => orderSongs(store, catalog(), playlist?.id ?? null, order),
     select: {
       on: selecting,
       chosen,

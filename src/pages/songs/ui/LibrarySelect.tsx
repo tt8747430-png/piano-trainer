@@ -123,7 +123,6 @@ export function LibrarySelect({
                   label={group.heading ?? t('title')}
                   ids={group.entries.map((entry) => entry.id)}
                   nameOf={songName}
-                  onMove={page.orderSongs}
                   row={(id) => {
                     const entry = entries.get(id)
                     return entry ? (

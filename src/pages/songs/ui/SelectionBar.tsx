@@ -112,7 +112,7 @@ export function SelectionBar({
           icon={icon}
           disabled={disabled}
           onClick={run}
-          {...(destructive ? { tone: 'destructive' } : {})}
+          {...(destructive ? { tone: 'destructive-ghost' } : {})}
         >
           {label}
         </Button>

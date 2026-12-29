@@ -16,11 +16,11 @@ export function SortableRows<Id extends string>({
   label: string
   ids: readonly Id[]
   nameOf: (id: Id) => string
-  onMove: (order: Id[]) => void
+  onMove?: (order: Id[]) => void
   row: (id: Id) => ReactNode
   inHand: (id: Id) => ReactNode
 }) {
-  const list = useSortableList({ ids, onDrop: onMove })
+  const list = useSortableList({ ids, onDrop: (order) => (onMove ? onMove(order) : false) })
   const { join } = useLibraryDnd()
   const own = (id: string) => list.items.find((item) => item === id)
   const latest = useRef<SortedList | null>(null)

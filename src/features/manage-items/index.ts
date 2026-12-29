@@ -3,7 +3,7 @@ export { songCollectionSource } from './song-collections'
 export { setSongDetails } from './set-song-details'
 
 export { moveTo, type Moving } from './move-to'
-export { orderPlaylists, orderSongs } from './order'
+export { orderPlaylists } from './order'
 
 export { setSongLook } from './set-song-look'
 export { setSort, setSortDirection } from './set-sort'
