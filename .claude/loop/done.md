@@ -1485,3 +1485,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [small-phone-look] (2026-12-29) Groups, a progression, a pattern and search seen at 360 in Russian: sound. Nothing changed.
 - [x] [detail-short-opener] (2026-12-29) A detail opened by a word of two letters broke right after it on narrow phones («· Вы / поделились»); that word now stays with the next in every row and title. Test failed first; 37 pass, types 0. Group page, feedback, account and shared playlist seen at 360: otherwise sound.
 - [x] [wrapped-control-gap] (2026-12-29) A stepper or picker that wraps under its row name touched it; 4 px between them now, on narrow phones and at large text. One-line rows unchanged. Looks only: no test run; seen on seven settings and practice pages.
+- [x] [design-site-look] (2026-12-29) Row, Dialog and ScreenHeader pages seen at laptop size after today changes: sound.
+- [x] [unused-code-check] (2026-12-29) Import rules: none broken (3607 modules). Unused code: only ScoreBar, EditorHeader and use-chart-playback, all three the owner to delete.
