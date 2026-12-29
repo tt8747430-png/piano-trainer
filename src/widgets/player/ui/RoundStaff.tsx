@@ -49,6 +49,9 @@ function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: T
           meter: '4/4',
           bars: [{ startTick: 0, beats: 4 }],
           notes: [],
+          rests: [
+            { hand: 'rh', startTick: 0, durationTicks: WHOLE_BAR, marks: { hidden: ['rest'] } },
+          ],
           chords: [],
         },
       }
