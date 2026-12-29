@@ -795,9 +795,9 @@
     calc(100cqi / ((var(--line, 2) + var(--raised, 0) * 0.6) * 0.9)),
     calc((100cqi - var(--raised, 0) * 10.8px) / (var(--line, 2) * 0.9))
   );
-  font-size: min(21px, max(12px, var(--fit)));
+  font-size: min(1.3125rem, max(12px, var(--fit)));
   @variant lg {
-    font-size: min(30px, max(12px, var(--fit)));
+    font-size: min(1.875rem, max(12px, var(--fit)));
   }
 }
 @utility toast-column {
