@@ -31,7 +31,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   )
   return (
     <div className="@container">
-      <header className="sticky top-0 z-raised flex flex-wrap items-center gap-2 bg-card pt-2 pb-3">
+      <header className="sticky top-0 z-raised flex flex-wrap items-center gap-2 bg-(--ground,var(--background)) pt-2 pb-3">
         {chosen ? (
           <SelectionCard />
         ) : (
