@@ -105,6 +105,7 @@ export function SheetSystems({
     bar !== undefined &&
     bar >= each.first &&
     bar < each.first + each.score.measures.length
+  const planned = (each: ScoreSystem) => scoreHeight(each.score, staves, gap) * scale
   const drawSystem = (each: ScoreSystem, index: number) => {
     const here = holds(each, playingBar)
     const soon = here || holds(systems[index - 1], playingBar) || holds(each, loop?.first)
@@ -116,7 +117,7 @@ export function SheetSystems({
         draw={soon ? 'now' : 'near'}
         labels={labels}
         labelSize={labelScale(1, pages)}
-        height={scoreHeight(each.score, staves, gap) * scale}
+        height={planned(each)}
         scale={scale}
         fill={inner > 0 ? inner : undefined}
         stretchLastPast={stretchLastPast(layout)}
@@ -151,7 +152,8 @@ export function SheetSystems({
     <SheetPages
       systems={systems}
       keyOf={(each) => String(each.first)}
-      height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
+      height={planned}
+      row={labels}
       scale={scale}
       braced={staves.length > 1}
       title={title}

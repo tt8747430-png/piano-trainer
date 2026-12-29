@@ -39,7 +39,7 @@ export const SheetSystem = memo(function SheetLine({
       {...SLOT_HOOK.on('sheet-system')}
       {...FIRST_BAR_HOOK.on(system.first)}
       className="relative shrink-0 scroll-my-4 drawn-in-sight landscape-phone:scroll-my-0"
-      style={{ paddingTop: labels, minHeight: labels + height }}
+      style={{ paddingTop: labels, containIntrinsicBlockSize: `auto ${height}px` }}
     >
       <ScoreView
         draw={draw}
