@@ -572,16 +572,52 @@
 @utility bg-inverse {
   --ground: var(--inverse);
 }
+@property --fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-start-in {
+  to {
+    --fade-start: 3rem;
+  }
+}
+@keyframes fade-end-out {
+  from {
+    --fade-end: 3rem;
+  }
+}
 @utility scroll-edges-x {
-  background:
-    linear-gradient(to right, var(--ground, var(--background)) 50%, transparent) left / 2rem 100%
-      no-repeat local,
-    linear-gradient(to left, var(--ground, var(--background)) 50%, transparent) right / 2rem 100%
-      no-repeat local,
-    linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left 1px
-      center / 1rem calc(100% - 2px) no-repeat scroll,
-    linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right 1px
-      center / 1rem calc(100% - 2px) no-repeat scroll;
+  scroll-padding-inline: 3rem;
+  @supports (animation-timeline: scroll()) {
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    animation:
+      fade-start-in linear both,
+      fade-end-out linear both;
+    animation-timeline: scroll(self inline);
+    animation-range:
+      0 3rem,
+      calc(100% - 3rem) 100%;
+  }
+  @supports not (animation-timeline: scroll()) {
+    background:
+      linear-gradient(to right, var(--ground, var(--background)) 50%, transparent) left / 2rem 100%
+        no-repeat local,
+      linear-gradient(to left, var(--ground, var(--background)) 50%, transparent) right / 2rem 100%
+        no-repeat local,
+      linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left 1px
+        center / 1rem calc(100% - 2px) no-repeat scroll,
+      linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right 1px
+        center / 1rem calc(100% - 2px) no-repeat scroll;
+  }
 }
 @utility scroll-edges-inverse {
   --ground: var(--inverse);
