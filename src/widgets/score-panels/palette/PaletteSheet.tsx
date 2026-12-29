@@ -97,39 +97,41 @@ function CategoryStrip({
     box.scrollTo({ left, behavior: motionOf })
   }, [current, motionOf])
   return (
-    <Toolbar
-      label={t('palette.categories')}
-      render={<motion.div ref={strip} layoutScroll />}
-      className="min-w-0 flex-1 items-stretch overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
-    >
-      {categories.map((category) => {
-        const name = t(`palette.category.${category}`)
-        const chosen = current === category
-        return (
-          <ToolbarItem key={category}>
-            <button
-              {...CATEGORY_TAB_HOOK.on(category)}
-              type="button"
-              title={name}
-              aria-current={chosen}
-              onClick={() => onChoose(category)}
-              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground reacts select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
-            >
-              {chosen && glide ? (
-                <motion.span
-                  layoutId="palette-category-mark"
-                  transition={{ duration: SLIDE, ease: EASE }}
-                  className={MARK}
-                />
-              ) : null}
-              {chosen && !glide ? <span className={MARK} /> : null}
-              <CategorySign category={category} className="relative" />
-              <span className="sr-only">{name}</span>
-            </button>
-          </ToolbarItem>
-        )
-      })}
-    </Toolbar>
+    <div className="flex min-w-0 flex-1 rounded-control bg-muted p-0.5 [--ground:var(--muted)]">
+      <Toolbar
+        label={t('palette.categories')}
+        render={<motion.div ref={strip} layoutScroll />}
+        className="min-w-0 flex-1 scroll-edges-x items-stretch overflow-x-auto rounded-inner scrollbar-none"
+      >
+        {categories.map((category) => {
+          const name = t(`palette.category.${category}`)
+          const chosen = current === category
+          return (
+            <ToolbarItem key={category}>
+              <button
+                {...CATEGORY_TAB_HOOK.on(category)}
+                type="button"
+                title={name}
+                aria-current={chosen}
+                onClick={() => onChoose(category)}
+                className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground reacts select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
+              >
+                {chosen && glide ? (
+                  <motion.span
+                    layoutId="palette-category-mark"
+                    transition={{ duration: SLIDE, ease: EASE }}
+                    className={MARK}
+                  />
+                ) : null}
+                {chosen && !glide ? <span className={MARK} /> : null}
+                <CategorySign category={category} className="relative" />
+                <span className="sr-only">{name}</span>
+              </button>
+            </ToolbarItem>
+          )
+        })}
+      </Toolbar>
+    </div>
   )
 }
 
@@ -154,7 +156,9 @@ function NoteInputRow({
     const pressed = elementIn(strip, '[aria-pressed=true]:has([data-slot=note-value])', HTMLElement)
     if (!strip || !pressed) return
     const [room, key] = [strip.getBoundingClientRect(), pressed.getBoundingClientRect()]
-    strip.scrollLeft += Math.min(0, key.left - room.left) + Math.max(0, key.right - room.right)
+    strip.scrollLeft +=
+      Math.min(0, key.left - key.width - room.left) +
+      Math.max(0, key.right + key.width - room.right)
   }, [value])
   return (
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
