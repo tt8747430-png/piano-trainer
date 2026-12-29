@@ -57,6 +57,18 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('что-то новое, она поёт')).toBe('что-то новое, она поёт')
   })
 
+  it('keeps the name of a key together', () => {
+    expect(unbroken('например фа минор или Си-бемоль мажор')).toBe(
+      'например фа\u00a0минор или Си\u2060-\u2060бемоль\u00a0мажор',
+    )
+    expect(unbroken('such as F minor, B♭ major or E-flat major')).toBe(
+      'such as F\u00a0minor, B♭\u00a0major or E\u2060-\u2060flat\u00a0major',
+    )
+    expect(unbroken('соль минорного лада, a major chord')).toBe(
+      'соль минорного лада, a major chord',
+    )
+  })
+
   it('lets a long email break before its host, never inside a word', () => {
     expect(unbroken('clara.schumann@example.test')).toBe('clara.schumann\u200b@example.test')
     expect(unbroken('write @ once')).toBe('write @ once')
@@ -64,7 +76,7 @@ describe('text kept from breaking badly', () => {
 
   it('keeps a catalogue number with its mark', () => {
     expect(unbroken('Менуэт фа мажор, BWV Anh. 113')).toBe(
-      'Менуэт фа мажор, BWV\u00a0Anh.\u00a0113',
+      'Менуэт фа\u00a0мажор, BWV\u00a0Anh.\u00a0113',
     )
     expect(unbroken('Exercise, Op. 821 No. 12')).toBe('Exercise, Op.\u00a0821 No.\u00a012')
     expect(unbroken('Этюд, соч. 840 № 5')).toBe('Этюд, соч.\u00a0840 №\u00a05')

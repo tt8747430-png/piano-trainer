@@ -2,6 +2,9 @@ const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const SHORT_WORD =
   /(?<=(?<![\p{L}\p{N}.-])(?:[авикосуя]|[вдкнс]о|за|из|на|не|ни|об|от|по)) (?=[\p{L}\p{N}«])/giu
+const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
+const KEY_NAME_RU =
+  /(?<=(?<!\p{L})(?:до|ре|ми|фа|соль|ля|си)(?:-(?:диез|бемоль))?) (?=(?:мажор|минор)(?!\p{L}))/giu
 const JOINED = '\u2060$&\u2060'
 
 export const detailJoined = (text: string): string =>
@@ -11,6 +14,8 @@ export const unbroken = (text: string): string =>
   detailJoined(text)
     .replace(/ (?=[–—] )/g, '\u00a0')
     .replace(SHORT_WORD, '\u00a0')
+    .replace(KEY_NAME_EN, '\u00a0')
+    .replace(KEY_NAME_RU, '\u00a0')
     .replace(/(?<=\S)(?=@\S)/g, '\u200b')
     .replace(/(?<=(?<!\p{L})\p{Lu}\.) (?=\p{Lu})/gu, '\u00a0')
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
