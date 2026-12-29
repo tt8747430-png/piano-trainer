@@ -1,5 +1,5 @@
 import { MusicPicker } from '@piano/ui/music'
-import { Minus, Plus, Volume2 } from 'lucide-react'
+import { Volume2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   FINAL_GAP,
@@ -21,7 +21,7 @@ import {
   useLocale,
   useShortcutsPlatform,
 } from '@piano/ui/lib'
-import { Button, Choice, Group, Picker, Row, Stepper, useRowSurface } from '@piano/ui'
+import { Choice, Group, Picker, Row, Stepper, useRowSurface } from '@piano/ui'
 import { chosenOf, pickOf, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
 import { ChoiceRow } from './ChoiceRow'
 
@@ -34,17 +34,7 @@ export interface PlayerBarTranspose {
   onBy(by: number, chosen?: SpelledNote): void
 }
 
-function SteppedRow({
-  label,
-  value,
-  min,
-  max,
-  step = 1,
-  format,
-  onChange,
-  decrease,
-  increase,
-}: {
+function SteppedRow(steps: {
   label: string
   value: number
   min: number
@@ -55,58 +45,15 @@ function SteppedRow({
   decrease: string
   increase: string
 }) {
-  const phone = useRowSurface() === 'card'
-  if (phone)
-    return (
-      <Row
-        as="static"
-        title={label}
-        control={
-          <Stepper
-            label={label}
-            value={value}
-            min={min}
-            max={max}
-            step={step}
-            format={format}
-            onChange={onChange}
-            decrease={decrease}
-            increase={increase}
-          />
-        }
-      />
-    )
-  const stepButton = (by: -1 | 1) => {
-    return (
-      <Button
-        label={by < 0 ? decrease : increase}
-        icon={by < 0 ? Minus : Plus}
-        disabled={by < 0 ? value <= min : value >= max}
-        onClick={() => onChange(value + by * step)}
-      />
-    )
-  }
-  return (
-    <Row
-      as="static"
-      title={label}
-      control={
-        <span className="flex shrink-0 items-center gap-1">
-          {stepButton(-1)}
-          <span className="min-w-11 text-center tabular-nums">{format(value)}</span>
-          {stepButton(1)}
-        </span>
-      }
-    />
-  )
+  return <Row as="static" title={steps.label} control={<Stepper {...steps} />} />
 }
 
-function SpeedRow({ playback, label }: { playback: PlayerBarPlayback; label?: string }) {
+function SpeedRow({ playback }: { playback: PlayerBarPlayback }) {
   const { t } = useTranslation('player')
   const locale = useLocale()
   return (
     <SteppedRow
-      label={label ?? t('playerBar.speed')}
+      label={t('playerBar.speed')}
       value={Math.round(playback.speed * 10) / 10}
       min={SPEED.min}
       max={SPEED.max}

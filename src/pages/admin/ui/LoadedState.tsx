@@ -6,11 +6,7 @@ import type { Loaded } from '@/shared/lib'
 
 export function FailureLine({ reason }: { reason: NetFailure }) {
   const { t } = useTranslation('admin')
-  return (
-    <p role="alert">
-      {t(reason === 'offline' ? 'offline' : reason === 'refused' ? 'refused' : 'failed')}
-    </p>
-  )
+  return <StatusMessage look="line" title={t(reason)} />
 }
 
 const FAILED = {

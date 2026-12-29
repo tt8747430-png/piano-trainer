@@ -293,7 +293,7 @@ describe('the answer buttons', () => {
     const keysTop = async (result: Parameters<typeof board>[1]) => {
       await board(building, result)
       const section = elementIn(document, '[data-slot="trainer-board"]', HTMLElement)
-      section?.style.setProperty('height', '230px')
+      section?.style.setProperty('flex', '0 0 230px')
       const top = page.getByRole('button', { name: 'C4' }).element().getBoundingClientRect().top
       await cleanup()
       return top
@@ -301,6 +301,26 @@ describe('the answer buttons', () => {
     try {
       const before = await keysTop(null)
       expect(await keysTop({ kind: 'shown', correct: false })).toBe(before)
+    } finally {
+      await page.viewport(size.width, size.height)
+    }
+  })
+
+  it('stand in one row on a phone turned on its side, before and after the answer', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(874, 402)
+    const rowsOf = async (result: Parameters<typeof board>[1]) => {
+      await board(signature('G', '1♯'), result)
+      const answers = elementIn(document, '[aria-label="Answers"]', HTMLElement)
+      const rows = new Set(
+        [...(answers?.children ?? [])].map((each) => each.getBoundingClientRect().top),
+      )
+      await cleanup()
+      return rows.size
+    }
+    try {
+      expect(await rowsOf(null)).toBe(1)
+      expect(await rowsOf({ kind: 'choice', chosen: '1♯', correct: true })).toBe(1)
     } finally {
       await page.viewport(size.width, size.height)
     }
