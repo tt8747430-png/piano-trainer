@@ -387,11 +387,7 @@
   },
   "run": {
     "perfect": "Без единой ошибки",
-    "correct": "Верно {{right}} из {{count}}",
     "accuracy": "Точность",
-    "streak": "Подряд",
-    "pace": "На ответ",
-    "seconds": "{{s}} с",
     "best": "Личный рекорд {{percent}} %",
     "newBest": "Ваш личный рекорд",
     "retry": "Ещё раз",

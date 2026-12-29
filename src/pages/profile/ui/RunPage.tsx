@@ -16,7 +16,7 @@ import { clockSaid } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { Group, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
-import { PractiseMistakes, RunAnswers } from '@/widgets/player'
+import { PractiseMistakes, RunAnswers, useRoundFigures } from '@/widgets/player'
 import { replayHref } from '../model/replay'
 import { useHistoryDay } from '../model/runs'
 
@@ -125,7 +125,7 @@ function QuizResult({
   header: (at: string) => ReactNode
 }) {
   const { t } = useTranslation(['account', 'music'])
-  const locale = useLocale()
+  const rounds = useRoundFigures()
   const record = useProgress((state) => (run ? selectTrainerRecord(run.key)(state) : undefined))
   const name = useRunName()(run?.key ?? '')
   if (!run || name === null)
@@ -137,33 +137,20 @@ function QuizResult({
         </Group>
       </div>
     )
-  const right = Math.round((run.accuracy / 100) * run.answered)
   return (
     <div className="flex flex-col">
       {header(run.at)}
       <RunSummary
         title={name}
         accuracy={run.accuracy}
-        line={
-          run.accuracy === 100
-            ? t('music:run.perfect')
-            : t('music:run.correct', { right, count: run.answered })
-        }
-        figures={[
-          {
-            figure: t('music:run.percent', { percent: run.accuracy }),
-            label: t('music:run.accuracy'),
-          },
-          { figure: String(run.streak), label: t('music:run.streak') },
-          {
-            figure: t('music:run.seconds', {
-              s: new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(
-                run.averageMs / 1000,
-              ),
-            }),
-            label: t('music:run.pace'),
-          },
-        ]}
+        line={run.accuracy === 100 ? t('music:run.perfect') : undefined}
+        figures={rounds.ofAnswers({
+          accuracy: run.accuracy,
+          right: Math.round((run.accuracy / 100) * run.answered),
+          answered: run.answered,
+          averageMs: run.averageMs,
+          streak: run.streak,
+        })}
         record={{ best: record?.best ?? null }}
         actions={<QuizActions run={run} />}
       >

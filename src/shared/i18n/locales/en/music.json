@@ -383,11 +383,7 @@
   },
   "run": {
     "perfect": "A perfect run",
-    "correct": "{{right}} of {{count}} correct",
     "accuracy": "Accuracy",
-    "streak": "In a row",
-    "pace": "Per answer",
-    "seconds": "{{s}} s",
     "best": "Personal best {{percent}}%",
     "newBest": "Your personal best",
     "retry": "Retry",

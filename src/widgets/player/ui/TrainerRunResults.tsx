@@ -2,11 +2,11 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary as TrainerSummary } from '@/features/trainer'
 import { Button, Group, Row } from '@piano/ui'
-import { formatDecimal, formatPercent, useLocale } from '@piano/ui/lib'
 import { RunSummary } from '@piano/ui/music'
 import { RotateCcw, Target } from 'lucide-react'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
+import { useRoundFigures } from './use-round-figures'
 import { useRoundWords } from './use-round-words'
 
 function MissedRounds({ missed }: { missed: TrainerSummary['missed'] }) {
@@ -53,23 +53,17 @@ export function TrainerRunResults({
   children?: ReactNode
 }) {
   const { t } = useTranslation('quiz')
-  const locale = useLocale()
+  const rounds = useRoundFigures()
   const { answered, missed, cards } = summary
-  const time = {
-    figure: t('summary.seconds', { seconds: formatDecimal(locale, summary.averageMs / 1000) }),
-    label: t('summary.averageTime'),
-  }
   const figures = cards
-    ? [{ figure: String(answered), label: t('summary.cards') }, time]
-    : [
-        {
-          figure: formatPercent(locale, summary.accuracy),
-          sub: t('score', { correct: answered - missed.length, total: answered }),
-          label: t('summary.right'),
-        },
-        time,
-        { figure: String(summary.bestStreak), label: t('summary.bestStreak') },
-      ]
+    ? rounds.ofCards(answered, summary.averageMs)
+    : rounds.ofAnswers({
+        accuracy: summary.accuracy,
+        right: answered - missed.length,
+        answered,
+        averageMs: summary.averageMs,
+        streak: summary.bestStreak,
+      })
   const reviews = !cards && missed.length > 0 ? onReview : undefined
   return (
     <RunSummary
