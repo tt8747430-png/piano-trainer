@@ -1,11 +1,11 @@
 import { Button } from '@piano/ui'
 import { SourceLine } from './SourceLine'
 import { Link } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
 import { localText, useScaleName } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { cn, useElementSize, useLocale } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@piano/music'
 
@@ -22,19 +22,33 @@ export function PieceCredits({ entry }: { entry: Entry }) {
 }
 
 export function PieceAbout({ entry }: { entry: Entry }) {
-  const { t } = useTranslation('piece')
   const locale = useLocale()
+  return entry.note ? <FoldedText text={localText(entry.note, locale)} /> : null
+}
+
+function FoldedText({ text }: { text: string }) {
+  const { t } = useTranslation('piece')
   const [open, setOpen] = useOpened('about', false)
-  if (!entry.note) return null
-  const text = localText(entry.note, locale)
+  const paragraph = useRef<HTMLParagraphElement>(null)
+  const { width } = useElementSize(paragraph)
+  const [cut, setCut] = useState(false)
+  useLayoutEffect(() => {
+    const shown = paragraph.current
+    if (shown) setCut(shown.scrollHeight > shown.clientHeight)
+  }, [text, width, open])
   return (
     <div className="-mt-2 flex max-w-prose flex-col items-start gap-1 print:hidden">
-      <p className={cn('text-pretty text-muted-foreground', !open && 'line-clamp-2')}>{text}</p>
-      {open ? null : (
+      <p
+        ref={paragraph}
+        className={cn('text-pretty text-muted-foreground', !open && 'line-clamp-2')}
+      >
+        {text}
+      </p>
+      {cut ? (
         <Button tone="link" onClick={() => setOpen(true)}>
           {t('aboutMore')}
         </Button>
-      )}
+      ) : null}
     </div>
   )
 }
