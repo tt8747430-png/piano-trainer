@@ -174,7 +174,13 @@ export {
   type LayoutWords,
   type ResolvedLayout,
 } from './model/song-layouts'
-export { movedTab, openTabs, shownAfterClosing, withTab } from './model/layout-tabs'
+export {
+  layoutStillThere,
+  movedTab,
+  openTabs,
+  shownAfterClosing,
+  withTab,
+} from './model/layout-tabs'
 export { PIECE_TEMPO, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
 export {
   catalogSongSource,

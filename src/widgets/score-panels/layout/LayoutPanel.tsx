@@ -1,8 +1,5 @@
-import { useState } from 'react'
-import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useLayoutGroups, type LayoutRef } from '@/entities/piece'
-import type { EditSearch } from '@/features/edit-score'
+import { useLayoutGroups } from '@/entities/piece'
 import { Group, Picker } from '@piano/ui'
 import { CustomLayoutFields, NewLayoutRows } from './CustomLayouts'
 import { LinesSection, MarkPlacementSection, PlaybackSection } from './EngravingSections'
@@ -10,6 +7,7 @@ import { HouseStyle } from './HouseStyle'
 import { LayoutEditContext, useLayoutEditOf } from './layout-edit'
 import { ChoiceSection } from './LayoutSection'
 import { BarsSection, PagesSection, StaffNamesSection, StavesSection } from './PageSections'
+import { useScoreLayouts } from './use-score-layouts'
 import { ChordsSection, LyricsSection, TextSection } from './TextSections'
 import {
   CondensingSection,
@@ -19,22 +17,10 @@ import {
   VoicesShownSection,
 } from './VoiceSections'
 
-function useShownRef() {
-  const { layout: shownTab = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
-  const tab: LayoutRef = /^(part|custom):/.test(shownTab) ? shownTab : 'score'
-  const [followed, setFollowed] = useState(tab)
-  const [of, setOf] = useState<LayoutRef>(tab)
-  if (followed !== tab) {
-    setFollowed(tab)
-    setOf(tab)
-  }
-  return [of, setOf] as const
-}
-
 export function LayoutPanel() {
   const { t } = useTranslation('editor')
-  const [of, setOf] = useShownRef()
-  const edit = useLayoutEditOf(of)
+  const { shown, open } = useScoreLayouts()
+  const edit = useLayoutEditOf(shown)
   const { custom, draft, kind, players, ref } = edit
   const groups = useLayoutGroups(draft)
   return (
@@ -44,9 +30,9 @@ export function LayoutPanel() {
         label={t('layout.layouts.label')}
         value={ref}
         groups={groups}
-        onChange={setOf}
+        onChange={open}
       />
-      <NewLayoutRows onShow={setOf} />
+      <NewLayoutRows />
       {custom ? <CustomLayoutFields custom={custom} /> : null}
       <Group title={t('layout.sets.page')}>
         <PagesSection />

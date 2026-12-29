@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { movedTab, openTabs, shownAfterClosing, withTab } from './layout-tabs'
+import { layoutStillThere, movedTab, openTabs, shownAfterClosing, withTab } from './layout-tabs'
 import type { LayoutRef } from './song-layouts'
 
 const REFS: readonly LayoutRef[] = ['score', 'closed', 'part:s', 'part:a']
@@ -32,4 +32,11 @@ it('moves a tab to a place among the others', () => {
     'closed',
   ])
   expect(movedTab(['score', 'closed'], 'score', 1)).toEqual(['closed', 'score'])
+})
+
+it('falls back to the full score when the shown layout was deleted', () => {
+  const layouts = { custom: [{ id: 'c1', name: 'Student copy', players: [] }] }
+  expect(layoutStillThere(layouts, 'custom:c1')).toBe('custom:c1')
+  expect(layoutStillThere(layouts, 'custom:c2')).toBe('score')
+  expect(layoutStillThere(undefined, 'part:piano')).toBe('part:piano')
 })

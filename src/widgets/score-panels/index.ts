@@ -1,6 +1,7 @@
 export { useEditorStaves, useStavesFollowDraft } from './players/use-editor-staves'
 export { PlayersPanel } from './players/PlayersPanel'
 export { LayoutPanel } from './layout/LayoutPanel'
+export { useScoreLayouts } from './layout/use-score-layouts'
 export { PropertiesZone } from './properties/PropertiesZone'
 export { PropertiesPanel } from './properties/PropertiesPanel'
 export { useSectionKeys } from './palette/use-section-keys'

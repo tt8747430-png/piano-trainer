@@ -2,7 +2,9 @@ import { X } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  openTabs,
   playersOf,
+  viewRefs,
   useViewGroups,
   type LaidOut,
   type LayoutFormat,
@@ -87,9 +89,10 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   const main = useLaidOut(layouts.music, layouts.main)
   const { beside, music, voices } = layouts
   const mainSheet = layouts.galley ?? sheet(main.format, main.laidOut)
-  const kept = (layouts.tabs?.saved.length ?? 0) > 1
-  const tabs =
-    kept || layouts.main !== 'score' || playersOf(music).length > 1 ? layouts.tabs : undefined
+  const several =
+    playersOf(music).length > 1 ||
+    openTabs(layouts.tabs?.saved ?? [], viewRefs(music, voices), layouts.main).length > 1
+  const tabs = several ? layouts.tabs : undefined
   if (!tabs && !(beside && laptop)) return mainSheet
   return (
     <div ref={room} className="flex h-full min-h-0">

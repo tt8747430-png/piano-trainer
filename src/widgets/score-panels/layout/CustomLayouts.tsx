@@ -1,50 +1,30 @@
 import { useState } from 'react'
 import { GraduationCap, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  newCustomId,
-  newCustomName,
-  staffNamesOf,
-  type CustomLayout,
-  type LayoutRef,
-} from '@/entities/piece'
+import { newCustomName, staffNamesOf, type CustomLayout } from '@/entities/piece'
 import { useScoreEditorContext, useUndoableEdit } from '@/features/edit-score'
 import { Button, Field, Group, Row } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 import { useLayoutEdit } from './layout-edit'
 import { SectionRows } from './LayoutSection'
+import { useScoreLayouts } from './use-score-layouts'
 
-export function NewLayoutRows({ onShow }: { onShow: (layout: LayoutRef) => void }) {
+export function NewLayoutRows() {
   const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
   const undoable = useUndoableEdit()
   const { draft, ref, format, players } = useLayoutEdit()
-  const { layouts } = draft
-  const made: LayoutRef = `custom:${newCustomId(layouts)}`
-  const addEmpty = () => {
-    actions.dispatch({
-      type: 'customLayout',
-      edit: { kind: 'add', name: newCustomName(layouts, t('layout.custom.new')) },
-    })
-    onShow(made)
-  }
+  const { show, add } = useScoreLayouts()
   const addStudentCopy = () => {
-    const name = newCustomName(layouts, t('layout.studentCopy'))
+    const name = newCustomName(draft.layouts, t('layout.studentCopy'))
     undoable(
-      () => {
-        actions.dispatch({
-          type: 'customLayout',
-          edit: {
-            kind: 'add',
-            name,
-            players: players.map((player) => player.id),
-            format: { ...format, answers: 'hidden' },
-          },
-        })
-        onShow(made)
-      },
+      () =>
+        add({
+          name,
+          players: players.map((player) => player.id),
+          format: { ...format, answers: 'hidden' },
+        }),
       t('layout.studentCopyMade', { name }),
-      () => onShow(ref),
+      () => show(ref),
     )
   }
   return (
@@ -52,7 +32,7 @@ export function NewLayoutRows({ onShow }: { onShow: (layout: LayoutRef) => void 
       <Row
         lead={<Plus aria-hidden className="size-4" />}
         title={t('layout.custom.add')}
-        onClick={addEmpty}
+        onClick={() => add({ name: t('layout.custom.new') })}
       />
       <Row
         lead={<GraduationCap aria-hidden className="size-4" />}

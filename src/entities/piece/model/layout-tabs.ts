@@ -1,4 +1,5 @@
 import type { LayoutRef } from './song-layouts'
+import type { SongLayouts } from './types'
 
 export function openTabs(
   saved: readonly string[],
@@ -9,6 +10,11 @@ export function openTabs(
   const open = kept.length > 0 ? kept : refs.slice(0, 1)
   return open.includes(shown) ? open : [...open, shown]
 }
+
+export const layoutStillThere = (layouts: SongLayouts | undefined, ref: LayoutRef): LayoutRef =>
+  ref.startsWith('custom:') && !layouts?.custom?.some(({ id }) => ref === `custom:${id}`)
+    ? 'score'
+    : ref
 
 export const withTab = (
   saved: readonly string[],
