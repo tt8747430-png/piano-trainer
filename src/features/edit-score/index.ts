@@ -137,7 +137,6 @@ export {
 } from './song-versions'
 export type { Along } from './model/recorder'
 export { useRecorder } from './use-recorder'
-export { RecordingChoices } from './ui/RecordingChoices'
 export { tuneFrom } from './model/tune'
 export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
 export {

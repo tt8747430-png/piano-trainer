@@ -50,7 +50,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
   const rhythmFigures = (rhythm: RunRhythm, accuracy: number): readonly RunFigure[] => [
     {
       figure: t('run.percent', { percent: accuracy }),
-      sub: t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes }),
+      sub: t(`${r}.ofAll`, { right: rhythm.hit, count: rhythm.notes + rhythm.extra }),
       label: t(`${r}.accuracy`),
     },
     {

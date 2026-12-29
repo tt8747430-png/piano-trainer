@@ -131,19 +131,6 @@ export function useEditorTakes(
     show(null)
     start(settings.getState().recorder.countIn)
   }
-  const recount = useEffectEvent((bars: RecorderCountIn) => {
-    if (recorder.stage !== 'waiting' || bars === 0) return
-    recorder.stop()
-    start(bars)
-  })
-  useEffect(
-    () =>
-      settings.subscribe((now, before) => {
-        if (now.recorder.countIn !== before.recorder.countIn) recount(now.recorder.countIn)
-      }),
-    [settings],
-  )
-
   const write = (
     take: Take,
     { into, split, grid, notate, overdub }: WriteChoice,

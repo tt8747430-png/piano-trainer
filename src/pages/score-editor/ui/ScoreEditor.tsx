@@ -142,7 +142,7 @@ function EditorScreen({
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const [docked, setDocked] = useState<HTMLDivElement | null>(null)
   const typing = !panel && editor.view.field !== null
-  const { sheet, foot, covered } = useSheetCovered(typing ? docked : null)
+  const { sheet, covered } = useSheetCovered(typing ? docked : null)
   const viewed = useEditorMusicView()
   const following = useSettings((state) => selectScoreView(state).followPlayhead)
   const chords = viewed.shown !== 'sheet'
@@ -255,8 +255,9 @@ function EditorScreen({
                     <SheetLayoutTools />
                   </ScoreCornerTools>
                 )}
-                <OverTheSheet foot={foot} />
+                <OverTheSheet />
               </div>
+              {editor.takes.stage === 'idle' ? null : <RecordingBar />}
               {propertiesAt === 'bottom' ? propertiesZone : null}
               {rail ? (
                 <EditorKeyboard edge="inside" />
@@ -272,7 +273,7 @@ function EditorScreen({
                 onOpen={panels.notations.setOpen}
               />
             ) : null}
-            {panel || typing || chords ? null : (
+            {panel || typing || chords || !idle ? null : (
               <Palette
                 place="foot"
                 open={!folded}
@@ -319,8 +320,8 @@ function KeyboardAnchor({ ref }: { ref: Ref<HTMLDivElement> }) {
   )
 }
 
-function OverTheSheet({ foot }: { foot: Ref<HTMLDivElement> }) {
-  const { view, takes } = useScoreEditorContext()
+function OverTheSheet() {
+  const { view } = useScoreEditorContext()
   const close = () => view.setDialog(null)
   return (
     <div className="pointer-events-none absolute inset-0 z-bar">
@@ -331,13 +332,6 @@ function OverTheSheet({ foot }: { foot: Ref<HTMLDivElement> }) {
         <div className="pointer-events-auto w-full max-w-md">
           <UnsavedNotice />
         </div>
-      </div>
-      <div ref={foot} className="absolute inset-x-0 bottom-0 flex justify-center px-1">
-        {takes.stage === 'idle' ? null : (
-          <div className="pointer-events-auto w-full min-w-0 pb-2 landscape-phone:pb-1">
-            <RecordingBar />
-          </div>
-        )}
       </div>
     </div>
   )
