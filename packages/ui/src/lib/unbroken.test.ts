@@ -28,8 +28,14 @@ describe('text kept from breaking badly', () => {
   })
 
   it('keeps a count with what it counts', () => {
-    expect(unbroken('2 участника · 12 плейлистов')).toBe('2\u00a0участника · 12\u00a0плейлистов')
+    expect(unbroken('2 участника · 12 плейлистов')).toBe(
+      '2\u00a0участника\u00a0· 12\u00a0плейлистов',
+    )
     expect(unbroken('Sonata 14 in C')).toBe('Sonata 14 in C')
+  })
+
+  it('keeps a dot between two details with the first', () => {
+    expect(unbroken('0:10 · 92 BPM')).toBe('0:10\u00a0· 92\u00a0BPM')
   })
 
   it('keeps initials with the surname', () => {

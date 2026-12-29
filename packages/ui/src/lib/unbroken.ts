@@ -3,11 +3,11 @@ const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\
 const ONE_LETTER_WORD = /(?<=(?<![\p{L}\p{N}.-])[авикосуя]) (?=[\p{L}\p{N}«])/giu
 const JOINED = '\u2060$&\u2060'
 
-export const withCountsJoined = (text: string): string =>
-  text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0')
+export const detailJoined = (text: string): string =>
+  text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0').replace(/ (?=· )/g, '\u00a0')
 
 export const unbroken = (text: string): string =>
-  withCountsJoined(text)
+  detailJoined(text)
     .replace(/ (?=[–—] )/g, '\u00a0')
     .replace(ONE_LETTER_WORD, '\u00a0')
     .replace(/(?<=\S)(?=@\S)/g, '\u200b')
