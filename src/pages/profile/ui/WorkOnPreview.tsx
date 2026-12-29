@@ -103,7 +103,7 @@ export function WorkOnPreview() {
     >
       {groups.length === 0 ? (
         <Group>
-          <p className="px-4 pt-4 pb-2 text-sm/[1.45] text-pretty text-muted-foreground">
+          <p className="px-4 py-3 text-sm/[1.45] text-pretty text-muted-foreground">
             {t('profile.workOn.none', { after: WEAK_AFTER })}
           </p>
           <Row

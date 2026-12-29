@@ -104,7 +104,7 @@ function Hero() {
   const learner = useShownLearner()
   const guest = learner === 'guest'
   const name = typeof learner === 'string' ? null : learner.name
-  const waiting = !guest && (name === null || !account || state.kind === 'loading')
+  const waiting = !account || state.kind === 'loading'
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
     <section
@@ -126,20 +126,27 @@ function Hero() {
           </Link>
         ) : null}
       </div>
-      {!guest ? (
+      {learner === 'unknown' ? (
+        <div aria-busy className="grid min-w-0 flex-1 *:[grid-area:1/1]">
+          <div className="flex flex-col gap-3 pt-1">
+            <p role="status" className="sr-only">
+              {t('profile.loading')}
+            </p>
+            <Skeleton className="h-6 w-48 max-w-full" />
+            <Skeleton className="h-3 w-3/5" />
+          </div>
+          <GuestWelcome className="invisible" />
+        </div>
+      ) : name !== null ? (
         <div aria-busy={waiting} className="flex min-w-0 flex-col gap-0.5">
           {waiting ? (
             <p role="status" className="sr-only">
               {t('profile.loading')}
             </p>
           ) : null}
-          {name === null ? (
-            <Skeleton className="my-1.5 h-6 w-48 max-w-full" />
-          ) : (
-            <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
-              {unbroken(name)}
-            </p>
-          )}
+          <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
+            {unbroken(name)}
+          </p>
           {year ? (
             <p className="text-sm text-muted-foreground">
               {profile?.handle
@@ -151,15 +158,20 @@ function Hero() {
           ) : null}
         </div>
       ) : (
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-          <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>
-          <p className="text-sm/[1.4] text-pretty text-muted-foreground">
-            {t('profile.guestKept')}
-          </p>
-          <Button render={<Link to="/account/sign-in" />}>{t('profile.signIn')}</Button>
-        </div>
+        <GuestWelcome />
       )}
     </section>
+  )
+}
+
+function GuestWelcome({ className }: { className?: string }) {
+  const { t } = useTranslation('account')
+  return (
+    <div className={cn('flex min-w-0 flex-1 flex-col items-start gap-2', className)}>
+      <p className="text-2xl leading-tight font-semibold text-balance">{t('profile.guest')}</p>
+      <p className="text-sm/[1.4] text-pretty text-muted-foreground">{t('profile.guestKept')}</p>
+      <Button render={<Link to="/account/sign-in" />}>{t('profile.signIn')}</Button>
+    </div>
   )
 }
 
