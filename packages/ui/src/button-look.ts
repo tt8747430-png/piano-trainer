@@ -167,7 +167,7 @@ export function buttonShape({
           )
     case 'side':
       return main
-        ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 text-xs whitespace-normal'
+        ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 py-1.5 text-xs leading-tight whitespace-normal'
         : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1 px-0.5')
     case 'tile':
       return cn(
