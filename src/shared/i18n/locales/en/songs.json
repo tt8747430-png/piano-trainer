@@ -204,8 +204,6 @@
     "more": "More for {{name}}",
     "archive": "Archive playlist",
     "delete": "Delete playlist",
-    "rename": "Rename",
-    "colour": "Colour",
     "emptyTitle": "Nothing in this playlist yet",
     "emptyDescription": "The songs you put in this playlist show here.",
     "addSongs": "Add songs from your library",

@@ -75,10 +75,13 @@ export function LibraryScreen({
     playlist !== null && permits('renamePlaylist', { editable: playlistEditing !== undefined })
   const [draft, setDraft] = useState<PlaylistEdit | null>(null)
   const editing: PlaylistEdit | null =
-    playlist && renames && inEdit ? (draft ?? { name: '', look: playlist.look }) : null
+    playlist && renames && inEdit
+      ? (draft ?? { name: nameOf(playlist), look: playlist.look })
+      : null
   const done = () => {
     if (playlist && editing && playlistEditing) {
-      if (editing.name.trim()) playlistEditing.rename(playlist.id, editing.name)
+      const name = editing.name.trim()
+      if (name && name !== nameOf(playlist)) playlistEditing.rename(playlist.id, name)
       playlistEditing.setLook(playlist.id, editing.look)
     }
     setDraft(null)

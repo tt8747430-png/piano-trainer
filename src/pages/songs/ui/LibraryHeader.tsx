@@ -7,7 +7,7 @@ import {
   Button,
 } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, CircleCheck, Palette, PencilLine, Trash2, Users } from 'lucide-react'
+import { Archive, CircleCheck, PencilLine, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
@@ -136,15 +136,9 @@ export function LibraryHeader({
   const actions: (MenuAction | false)[] = [
     ...selecting,
     edit !== undefined && {
-      key: 'rename',
-      label: t('playlist.rename'),
+      key: 'edit',
+      label: t('playlist.edit'),
       icon: PencilLine,
-      onSelect: edit.onEdit,
-    },
-    edit !== undefined && {
-      key: 'colour',
-      label: t('playlist.colour'),
-      icon: Palette,
       onSelect: edit.onEdit,
     },
     { key: 'share', label: t('groups.share'), icon: Users, onSelect: () => setSharing(true) },
@@ -152,7 +146,6 @@ export function LibraryHeader({
       key: 'archive',
       label: t('playlist.archive'),
       icon: Archive,
-      destructive: true,
       onSelect: () => {
         page.acts.archivePlaylist(playlist)
         void leave()
