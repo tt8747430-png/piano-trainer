@@ -1,4 +1,5 @@
 import { isRecord, sameValue } from '@/shared/lib'
+import { editsOnMusic, type PieceEdit } from './catalog-versions'
 import {
   changesBetween,
   changesOf,
@@ -6,7 +7,9 @@ import {
   checkedChanges,
   musicPrintsOf,
 } from './music-changes'
-import type { MusicChanges } from './types'
+import { selectVersion, selectVersionSource } from './selectors'
+import type { MusicChanges, MusicPrints } from './types'
+import { versionChanges } from './version-changes'
 
 type Body = Readonly<Record<string, unknown>>
 
@@ -45,15 +48,20 @@ function lostMusic(id: string, sides: Sides): MusicChanges | null {
     : checkedChanges(byId(sides.merged.songs)[id], music)
 }
 
-function lostEdit(id: string, sides: Sides): MusicChanges | null {
+function lostEdit(id: string, sides: Sides): PieceEdit | null {
   const editOf = (side: Body) => bodyOf(side.versions)[id]
   const lost = lostSide(editOf, sides)
   const changes = lost && changesOf(editOf(lost))
   if (!lost || !changes) return null
-  const now = musicPrintsOf(bodyOf(bodyOf(bodyOf(sides.merged.songVersions)[id]).madeOn).original)
   const madeOn = musicPrintsOf(bodyOf(lost.versionsMadeOn)[id])
-  return madeOn && now ? changesRenumbered(changes, madeOn, now) : changes
+  const source = selectVersionSource({ songs: [] }, id, 'original')
+  const edit = editsOnMusic({ changes, ...(madeOn ? { madeOn } : {}) }, source)
+  const music = source && selectVersion({ versions: { [id]: edit.changes } }, id)
+  return music ? { ...edit, changes: versionChanges(source, music) } : edit
 }
+
+const onPrints = ({ changes, madeOn }: PieceEdit, prints: MusicPrints | null): MusicChanges =>
+  madeOn && prints ? changesRenumbered(changes, madeOn, prints) : changes
 
 interface Versions {
   readonly list: readonly Body[]
@@ -101,27 +109,28 @@ export function bothKept(sides: Sides, name: string): { data: Body; kept: number
   ])
   for (const id of ids) {
     const together = versionsTogether(id, sides)
-    const changes = lostMusic(id, sides) ?? lostEdit(id, sides)
-    if (changes) kept += 1
-    const versions = changes ? added(together, { name, params: {}, changes }) : together
+    const music = lostMusic(id, sides)
+    const edit: PieceEdit | null = music ? { changes: music } : lostEdit(id, sides)
     const was = bodyOf(songVersions[id])
-    if (sameValue(versions, versionsOf(songVersions[id]))) continue
     const madeOn = bodyOf(was.madeOn)
-    const prints = lostPrints(id, sides)
+    if (edit) kept += 1
+    const versions = edit
+      ? added(together, {
+          name,
+          params: {},
+          changes: onPrints(edit, musicPrintsOf(madeOn.original)),
+        })
+      : together
+    if (sameValue(versions, versionsOf(songVersions[id]))) continue
     songVersions[id] = {
       opens: 'original',
       names: {},
       ...was,
       ...versions,
-      ...(changes && prints && !madeOn.original ? { madeOn: { ...madeOn, original: prints } } : {}),
+      ...(edit?.madeOn && !madeOn.original ? { madeOn: { ...madeOn, original: edit.madeOn } } : {}),
     }
   }
   return kept === 0 && sameValue(songVersions, bodyOf(sides.merged.songVersions))
     ? { data: sides.merged, kept }
     : { data: { ...sides.merged, songVersions }, kept }
-}
-
-const lostPrints = (id: string, sides: Sides): unknown => {
-  const lost = lostSide((side) => bodyOf(side.versions)[id], sides)
-  return lost ? bodyOf(lost.versionsMadeOn)[id] : undefined
 }

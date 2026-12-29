@@ -140,7 +140,10 @@ export function VersionsPanel({
           )
         })}
       </RadioGroup>
-      <Group className="mt-2" footnote={rows.length === 1 ? t('versions.about') : undefined}>
+      <Group
+        className="mt-2"
+        footnote={rows.length === 1 && !rows[0]?.edited ? t('versions.about') : undefined}
+      >
         <Row icon={Plus} title={t('versions.new')} onClick={onNew} />
         <Row icon={FileUp} title={t('versions.importFile')} onClick={onImport} />
       </Group>

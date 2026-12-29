@@ -43,12 +43,6 @@
   "yourVersion": "Your version",
   "music": "Music",
   "reset": "Reset to the original",
-  "resetting": {
-    "title": "Reset {{title}}?",
-    "says": "Your chords, staves and written-out parts will be removed, and the song will revert to the published version.",
-    "confirm": "Reset",
-    "cancel": "Cancel"
-  },
   "delete": "Delete",
   "share": "Share",
   "shareCopied": "Link copied",

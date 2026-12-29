@@ -1,6 +1,18 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it } from 'vitest'
+import { keepContent } from '@/shared/api/content'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { isRecord } from '@/shared/lib'
 import { bothKept } from './both-kept'
+import { isDegreePiece } from './types'
+import { readDraft } from './draft'
 import { changesApplied, changesOf } from './music-changes'
+import {
+  catalogChanges,
+  pieceById,
+  selectVersion,
+  selectVersionMusic,
+  writtenOriginal,
+} from './selectors'
 
 const song = (notes: string, more = {}) => ({
   id: 'song-1',
@@ -56,4 +68,32 @@ it('keeps the versions both devices made, each with a number of its own', () => 
     { id: 'v1', name: 'Slow', params: {} },
     { id: 'v2', name: 'Loud', params: {} },
   ])
+})
+
+afterEach(() => keepContent([]))
+
+it('reads the kept copy of a catalog song as the edit read, in a song with an upbeat', () => {
+  const house = SNAPSHOT_FIXTURE.find((row) => row.kind === 'piece' && row.id === 'house')
+  if (!house || !isRecord(house.body)) throw new Error('The fixture has the house')
+  const staves = [{ notes: 'G4/1 | C4/4 | D4/4 | E4/3' }]
+  const lines = ['{verse} C@1 C G C@3 |.']
+  keepContent([{ ...house, body: { ...house.body, lines, staves } }])
+  const piece = pieceById('house')
+  if (!piece || isDegreePiece(piece)) throw new Error('The house is a song')
+  const original = writtenOriginal(piece)
+  const edit = (notes: string) => {
+    const changes = catalogChanges('house', { ...original, staves: [{ notes }] })
+    if (!changes) throw new Error('No changes')
+    return { versions: { house: changes } }
+  }
+  const mine = edit('G4/1 | C4/4 | D4/4 | G4/3')
+  const theirs = edit('G4/1 | A4/4 | D4/4 | E4/3')
+  const { data } = bothKept({ merged: mine, mine, theirs, base: {} }, NAME)
+  const versions = { list: versionsIn(data, 'house'), opens: 'original', next: 2, names: {} }
+  const [kept, was] = [
+    selectVersionMusic({ songs: [], songVersions: { house: versions } }, 'house', 'v1'),
+    selectVersion(theirs, 'house'),
+  ]
+  if (!kept || !was) throw new Error('Unreadable')
+  expect(readDraft(kept)).toEqual(readDraft(was))
 })

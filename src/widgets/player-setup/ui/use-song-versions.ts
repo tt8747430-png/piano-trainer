@@ -13,6 +13,7 @@ import {
   publishedVersionId,
   publishedVersionsOf,
   selectSongVersions,
+  selectVersion,
   selectVersionMusic,
   selectVersionSource,
   usePieces,
@@ -58,6 +59,7 @@ export function useSongVersions(piece: Piece) {
   const levels = levelsOf(useRepertoire().piece(piece.id) ?? piece)
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
   const songs = usePieces((state) => state.songs)
+  const yourEdit = usePieces((state) => selectVersion(state, piece.id))
   const held = { songs, songVersions: { [piece.id]: versions } }
   const differ = (sub: string, source: PieceMusic | undefined, music: PieceMusic | undefined) => {
     const changed = barsDiffering(source, music)
@@ -89,12 +91,11 @@ export function useSongVersions(piece: Piece) {
     ...levels.map((level) => ({
       id: level,
       name: versions.names[level] ?? t(`version.level.${level}`),
-      sub:
-        level !== 'original'
-          ? t(`version.plays.${level}`)
-          : isLeadSheet(piece)
-            ? t('versions.lead')
-            : t('versions.asWritten'),
+      ...(level !== 'original'
+        ? { sub: t(`version.plays.${level}`) }
+        : yourEdit
+          ? { ...differ(t('versions.edited'), original, yourEdit), edited: true }
+          : { sub: isLeadSheet(piece) ? t('versions.lead') : t('versions.asWritten') }),
       builtIn: true,
     })),
     ...harmoniesOf(piece).map((harmony) => {

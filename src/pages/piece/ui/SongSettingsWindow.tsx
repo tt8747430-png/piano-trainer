@@ -31,7 +31,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { confirm, Group, Row, Dialog } from '@piano/ui'
+import { Dialog, Group, Row, sayUndo } from '@piano/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -45,7 +45,7 @@ export function SongSettingsWindow({
   page,
   onPage,
 }: { piece: Piece } & SettingsWindowState) {
-  const { t } = useTranslation(['piece', 'songs', 'editor', 'common'])
+  const { t } = useTranslation(['piece', 'songs', 'editor', 'player', 'common'])
   const { account } = useAccount()
   const editing = useSongEditing(piece.id)
   const songs = useSongsRepository()
@@ -71,14 +71,9 @@ export function SongSettingsWindow({
     )
     void navigate({ to: '/songs', replace: true }).then(() => acts.trash([id]))
   }
-  const reset = async (id: PieceId) => {
-    const yes = await confirm({
-      title: t('resetting.title', { title }),
-      body: t('resetting.says'),
-      action: t('resetting.confirm'),
-      cancel: t('resetting.cancel'),
-    })
-    if (yes) resetVersion(pieces, id)
+  const reset = (id: PieceId) => {
+    const undo = resetVersion(pieces, id)
+    if (undo) sayUndo(t('player:versions.restored', { name: title }), undo)
   }
   const inLibrary = piece.kind !== 'study'
   const place = placeIn(layout, piece.id)
@@ -208,7 +203,7 @@ export function SongSettingsWindow({
                 tone="destructive"
                 title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                 onClick={() =>
-                  removable.kind === 'song' ? trash(removable.id) : void reset(removable.id)
+                  removable.kind === 'song' ? trash(removable.id) : reset(removable.id)
                 }
               />
             </Group>

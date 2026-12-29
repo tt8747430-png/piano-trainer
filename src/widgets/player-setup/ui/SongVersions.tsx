@@ -12,6 +12,7 @@ import {
   addSongVersion,
   deleteSongVersion,
   renameSongVersion,
+  resetVersion,
   setDefaultSongVersion,
 } from '@/features/edit-score'
 import { useFileImport } from '@/features/files'
@@ -88,7 +89,10 @@ export function SongVersions({
         }}
         onRestore={(id) => {
           const name = nameOf(id)
-          const undo = deleteSongVersion(pieces, piece.id, id)
+          const undo =
+            id === 'original'
+              ? resetVersion(pieces, piece.id)
+              : deleteSongVersion(pieces, piece.id, id)
           if (undo) sayUndo(t('versions.restored', { name }), undo)
         }}
         onDelete={(id) => {
