@@ -978,3 +978,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] (2026-12-29) The owner: "report your progress". Answered in chat: about 95 % of the whole plan, a table per step, what is finished, in work and not checked, and the two open questions.
 - [x] [record-strip] (2026-12-29) The record bar floated over the staves being recorded; now one row between the score and the keyboard, on laptop and phone; count-in moved beside Record (in the bar it was off as soon as the count began). The Rhythm accuracy line counts extra taps ("4 of 17"). Takes list and review seen on both sizes with a pretend MIDI keyboard.
 - [x] [record-playhead] (2026-12-29) The score showed no place while recording; a red playhead now runs in time, as Dorico does. Seen on laptop and phone with a pretend MIDI keyboard; turning to the next page while recording not tried.
+- [x] (2026-12-29) A take's own page seen on phone and laptop: right.
