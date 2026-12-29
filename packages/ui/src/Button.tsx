@@ -168,7 +168,9 @@ function PressFace({
       aria-label={label}
       aria-pressed={pressed}
       aria-busy={waiting || undefined}
-      {...(reason ? { 'aria-describedby': reasonId, ...WHY_OFF_HOOK.on() } : {})}
+      {...(reason
+        ? { 'aria-describedby': reasonId, 'aria-disabled': true, ...WHY_OFF_HOOK.on() }
+        : {})}
       title={why ?? title ?? look.tip}
       disabled={off || waiting}
       focusableWhenDisabled={Boolean(reason) || waiting}

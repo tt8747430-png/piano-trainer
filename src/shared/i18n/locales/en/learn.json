@@ -281,6 +281,8 @@
       "chord": "Chord symbol",
       "numerals": "Roman numerals",
       "settings": "Settings and style",
+      "markWhere": "Works in text, lists and notes.",
+      "linkWords": "Select the words to link first.",
       "blockFirst": "Choose a block in the text first.",
       "noBlock": "Choose a block in the text to change its settings and style."
     },

@@ -11,7 +11,7 @@ const SITE = /^[^\s/:]+\.[^\s/:.]{2,}([/?#]\S*)?$/
 
 const hrefOf = (typed: string): string => (SITE.test(typed) ? `https://${typed}` : typed)
 
-export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+export function LinkTool({ editor, reason }: { editor: Editor; reason: string | undefined }) {
   const { t } = useTranslation('learn')
   const [open, setOpen] = useState(false)
   const [typed, setTyped] = useState('')
@@ -35,10 +35,11 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
     editor.chain().focus().extendMarkRange('link').setLink({ href: to }).run()
     setOpen(false)
   }
+  const why = reason ?? (empty && href === '' ? t('edit.doc.linkWords') : undefined)
   const tool = {
     label: t('edit.doc.link'),
     pressed: href !== '',
-    disabled: disabled || (empty && href === ''),
+    ...(why ? { reason: why } : {}),
   }
   return (
     <Popover open={open} onOpenChange={change}>

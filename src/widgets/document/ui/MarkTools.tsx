@@ -3,7 +3,6 @@ import { Button } from '@piano/ui'
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { Bold, Italic, Redo2, Undo2 } from 'lucide-react'
-import type {} from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectedBlock } from '../model/doc-blocks'
 import { DOC } from '../model/lesson-doc'
@@ -39,6 +38,7 @@ function useMarks(editor: Editor) {
 export function MarkTools({ editor }: { editor: Editor }) {
   const { t } = useTranslation('learn')
   const { bold, italic, canMark, toggleBold, toggleItalic } = useMarks(editor)
+  const reason = canMark ? undefined : t('edit.doc.markWhere')
   return (
     <>
       <Button
@@ -46,7 +46,7 @@ export function MarkTools({ editor }: { editor: Editor }) {
         icon={Bold}
         label={t('edit.doc.bold')}
         pressed={bold}
-        disabled={!canMark}
+        {...(reason ? { reason } : {})}
         onClick={() => toggleBold()}
         onMouseDown={keepFocus}
       />
@@ -55,11 +55,11 @@ export function MarkTools({ editor }: { editor: Editor }) {
         icon={Italic}
         label={t('edit.doc.italic')}
         pressed={italic}
-        disabled={!canMark}
+        {...(reason ? { reason } : {})}
         onClick={() => toggleItalic()}
         onMouseDown={keepFocus}
       />
-      <LinkTool editor={editor} disabled={!canMark} />
+      <LinkTool editor={editor} reason={reason} />
     </>
   )
 }

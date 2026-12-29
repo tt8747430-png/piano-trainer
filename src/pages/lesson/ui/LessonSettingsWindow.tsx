@@ -14,7 +14,6 @@ import {
   type LessonEditing,
 } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import {} from '@/entities/course'
 import { DraftHistoryRows, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { useRenameItem } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'

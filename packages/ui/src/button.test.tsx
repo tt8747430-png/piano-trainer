@@ -135,3 +135,18 @@ it('says why on both halves of a Play with a menu', async () => {
   await page.getByRole('button', { name: 'Play as' }).click({ force: true })
   await expect.element(page.getByRole('menu')).not.toBeInTheDocument()
 })
+
+it('is off for a screen reader too when it opens a popover from a toolbar', async () => {
+  await render(
+    <Toolbar label="Tools">
+      <Popover>
+        <PopoverTrigger
+          render={<Button icon={Repeat} label="Link" reason="Select the words first." />}
+        />
+        <PopoverContent>Address</PopoverContent>
+      </Popover>
+    </Toolbar>,
+  )
+  const link = page.getByRole('button', { name: 'Link' })
+  await expect.element(link).toHaveAttribute('aria-disabled', 'true')
+})
