@@ -100,7 +100,7 @@
     "signatureMinor": "У какой минорной тональности эти знаки?",
     "keyDegrees": "Сыграйте ступени: {{key, midSentence}}",
     "chordRole": "{{key}}: какой это аккорд?",
-    "nameProgression": "{{key}}: что это за последовательность?",
+    "nameProgression": "{{key}}: какие аккорды звучат?",
     "cadenceCard": "{{cadence}} каденция, {{key, midSentence}}: {{numerals}}",
     "nameCadence": "{{key}}: что это за каденция?",
     "hearCadence": "{{key}}: какую каденцию вы слышите?",
