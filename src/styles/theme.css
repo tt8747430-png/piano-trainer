@@ -702,7 +702,7 @@
 
 @utility layer {
   border-radius: var(--radius-card);
-  background-color: var(--popover);
+  @apply bg-popover;
   color: var(--foreground);
   box-shadow:
     0 0 0 1px var(--border),
@@ -710,14 +710,14 @@
 }
 @utility window {
   border-radius: var(--radius-window);
-  background-color: var(--popover);
+  @apply bg-popover;
   color: var(--foreground);
   box-shadow:
     0 0 0 1px var(--border),
     var(--shadow-window);
 }
 @utility docked {
-  background-color: var(--card);
+  @apply bg-card;
   border: 1px solid var(--border);
 }
 .beat-flash {
