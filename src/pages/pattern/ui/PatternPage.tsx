@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Play, CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -169,7 +169,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
         <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <h2 className="subject-title">{name}</h2>
+              <h2 className="subject-title">{unbroken(name)}</h2>
               <FavouriteButton {...favourites.of(pattern.id)} />
             </div>
             <p className="ms-0.5 text-sm/[normal] text-muted-foreground">

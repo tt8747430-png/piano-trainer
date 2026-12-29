@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react'
+import { unbroken } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProgressBar } from '@piano/ui'
@@ -28,7 +29,9 @@ export function CourseAbout({
         {title}
       </p>
       {summary ? (
-        <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">{summary}</p>
+        <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
+          {unbroken(summary)}
+        </p>
       ) : null}
       <p className="text-sm text-muted-foreground">{facts.join(' · ')}</p>
       {complete ? (

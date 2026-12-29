@@ -1198,3 +1198,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fresh-look-9] (2026-12-29) Ten of the score editor's panels opened in Russian on the laptop; nothing to change.
 - [x] [dot-check] (2026-12-29) The shared status dot looked at in the chord sheet title, a grey line and the public library row, drawn on their own: right, and the title keeps its baseline. The text editor's problem list was not looked at.
 - [x] [unbroken-rows] (2026-12-29) Figure patterns such as «3–5–8–5–3» no longer break after a dash on the phone: the library row, the arrange list and the pattern row now use the same helper as the laptop tables.
+- [x] [unbroken-titles] (2026-12-29) The same for the titles of a pattern's and a progression's own page and a course's summary. Types and lint only; not looked at.
