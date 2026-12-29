@@ -59,21 +59,17 @@ function EmailForm() {
           type="email"
           value={email}
           readOnly={!online}
+          note={online ? undefined : t('account:editProfile.offline')}
           onChange={(value) => {
             setEmail(value)
             setSent(false)
           }}
         />
-        {online ? null : (
-          <p role="status" className="px-4 text-sm text-muted-foreground">
-            {t('account:editProfile.offline')}
-          </p>
-        )}
         <Button type="submit" className="mt-2" disabled={!ready} size="large">
           {t('accountPage.emailPage.send')}
         </Button>
         {sent ? (
-          <p role="status" className="px-4 text-sm text-muted-foreground">
+          <p role="status" className="text-sm text-muted-foreground">
             {t('accountPage.emailPage.sent')}
           </p>
         ) : null}

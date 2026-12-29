@@ -13,7 +13,7 @@ import { pieceKey, readSharedSong, useSongsRepository, type SharedSong } from '@
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText } from '@/shared/i18n'
-import { dateSaid } from '@/shared/lib'
+import { dateSaid, useOnline } from '@/shared/lib'
 import { useKeyName, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
@@ -32,6 +32,7 @@ type Reading =
 
 function useItem(itemId: string) {
   const library = usePublicLibrary()
+  const online = useOnline()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -39,10 +40,12 @@ function useItem(itemId: string) {
     void library.item(itemId).then((result) => {
       if (!current) return
       if (!result.ok)
-        return setReading(
+        return setReading((now) =>
           result.reason === 'refused'
             ? { kind: 'gone' }
-            : { kind: 'failed', reason: result.reason },
+            : 'entry' in now && now.entry.id === itemId
+              ? now
+              : { kind: 'failed', reason: result.reason },
         )
       const found = result.value
       if (!found) return setReading({ kind: 'gone' })
@@ -58,7 +61,7 @@ function useItem(itemId: string) {
     return () => {
       current = false
     }
-  }, [library, itemId, attempt])
+  }, [library, itemId, attempt, online])
   const retry = () => {
     setReading({ kind: 'reading' })
     setAttempt((count) => count + 1)
