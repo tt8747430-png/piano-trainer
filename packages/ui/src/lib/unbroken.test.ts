@@ -56,6 +56,11 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('0:10 · 92 BPM')).toBe('0:10\u00a0· 92\u00a0BPM')
   })
 
+  it('keeps a word of two letters that opens a detail with the next', () => {
+    expect(unbroken('1 песня · Вы поделились')).toBe('1\u00a0песня\u00a0· Вы\u00a0поделились')
+    expect(unbroken('3 songs · By Ann')).toBe('3\u00a0songs\u00a0· By\u00a0Ann')
+  })
+
   it('keeps initials with the surname', () => {
     expect(unbroken('у Н. В. Бобровой')).toBe('у\u00a0Н.\u00a0В.\u00a0Бобровой')
   })

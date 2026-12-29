@@ -14,7 +14,10 @@ const KEY_NAME_RU =
 const JOINED = '\u2060$&\u2060'
 
 const detailJoined = (text: string): string =>
-  text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0').replace(/ (?=· )/g, '\u00a0')
+  text
+    .replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0')
+    .replace(/ (?=· )/g, '\u00a0')
+    .replace(/(?<=· \p{L}{1,2}) (?=\p{L})/gu, '\u00a0')
 
 export const shortWordsJoined = (text: string): string =>
   text.replace(SHORT_WORD, '\u00a0').replace(ABBREVIATION, '\u00a0')
