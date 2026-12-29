@@ -45,6 +45,7 @@ import { voicingSearch, voicingsSearch } from './voicing-search'
 const practiceRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice',
+  staticData: { pending: 'practice' },
   component: lazyRouteComponent(practiceScreens, 'PracticePage'),
 })
 const exercisesRoute = createRoute({
@@ -73,7 +74,7 @@ const trainerRoute = createRoute({
   path: '/practice/trainer/$trainerId',
   notFoundComponent: notFoundIn('practice'),
   ...trainerSearch,
-  staticData: { remembered: true },
+  staticData: { pending: 'trainer', remembered: true },
   beforeLoad: async (context) => {
     const { isTrainerId, ownTrainerView, trainerOf } = await practiceScreens()
     const { trainerId } = context.params

@@ -10,6 +10,9 @@ export type PendingShape =
   | 'terms'
   | 'songs'
   | 'all-songs'
+  | 'explore'
+  | 'practice'
+  | 'trainer'
   | 'song'
   | 'course'
   | 'level'
@@ -30,22 +33,26 @@ const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['song', 'course', 'level', 
 
 const CHIPS = ['w-14', 'w-26', 'w-23', 'w-26', 'w-23', 'w-22'] as const
 
+const PRACTICE_GROUPS = [5, 2] as const
+
 const FLAT_KEYS = 'h-37.5 max-h-(--keys-most) lg:h-45'
 
 const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
 export function RoutePending() {
   const { t } = useTranslation('common')
-  const { shape, inner } = useRouterState({
+  const laptop = useMediaQuery(LAPTOP)
+  const { shape, opening } = useRouterState({
     select: ({ matches, location }) => ({
       shape:
         'view' in location.search && location.search.view === 'explore'
-          ? 'rows'
+          ? 'explore'
           : (matches.at(-1)?.staticData.pending ?? 'rows'),
-      inner: !OPENING_PAGES.includes(location.pathname),
+      opening: OPENING_PAGES.includes(location.pathname),
     }),
     structuralSharing: true,
   })
+  const inner = shape === 'explore' ? !laptop : !opening
   if (shape === 'player' || shape === 'chart') return <PlayerShape sheet={shape === 'player'} />
   if (shape === 'docs') return <DocsShape />
   return (
@@ -66,6 +73,10 @@ export function RoutePending() {
         <Group loading={t('loading')} loadingRows={5} />
       ) : shape === 'songs' || shape === 'all-songs' ? (
         <SongsShape all={shape === 'all-songs'} />
+      ) : shape === 'explore' ? (
+        <ExploreShape />
+      ) : shape === 'practice' ? (
+        <PracticeShape />
       ) : shape === 'library' || shape === 'terms' ? (
         <LibraryShape terms={shape === 'terms'} />
       ) : shape === 'course' || shape === 'level' ? (
@@ -78,6 +89,8 @@ export function RoutePending() {
             <SongShape />
           ) : shape === 'tempo' ? (
             <TempoShape />
+          ) : shape === 'trainer' ? (
+            <TrainerShape />
           ) : shape === 'run' ? (
             <RunShape />
           ) : shape === 'keys' || shape === 'high-keys' ? (
@@ -265,6 +278,74 @@ function SongsShape({ all }: { all: boolean }) {
         <Skeleton shape="control" className="h-5 w-24" />
       </div>
       <Group loading={t('loading')} loadingRows={5} />
+    </div>
+  )
+}
+
+function ExploreShape() {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  return (
+    <div className="flex flex-col gap-4 max-lg:-mt-1.5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
+        <div className="flex gap-2 lg:hidden">
+          <Skeleton shape="control" className="h-11 flex-1" />
+          <Skeleton shape="control" className="h-11 w-25" />
+        </div>
+        <Skeleton shape="control" className="h-13 w-full lg:w-55" />
+        <div className="flex gap-2 overflow-hidden">
+          {CHIPS.map((width, chip) => (
+            <Skeleton key={chip} shape="control" className={`h-11 shrink-0 ${width}`} />
+          ))}
+        </div>
+      </div>
+      <Group
+        surface={laptop ? 'bare' : undefined}
+        className="lg:mt-10"
+        loading={t('loading')}
+        loadingRows={4}
+      />
+    </div>
+  )
+}
+
+function PracticeShape() {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  return (
+    <div className="flex flex-col gap-6 max-lg:-mt-1.5">
+      {PRACTICE_GROUPS.map((parts, group) => (
+        <div key={group} className="flex flex-col gap-2">
+          <div className="flex h-12 items-center">
+            <Skeleton shape="control" className="h-5 w-24" />
+          </div>
+          {laptop ? (
+            <div className="grid grid-cols-5 gap-3">
+              {Array.from({ length: parts }, (_, part) => (
+                <Skeleton key={part} shape="card" className="h-50" />
+              ))}
+            </div>
+          ) : (
+            <Group loading={t('loading')} loadingRows={parts} />
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TrainerShape() {
+  return (
+    <div className="flex flex-col pt-2.5 lg:max-w-168 lg:pt-2">
+      <Skeleton shape="control" className="h-14.5 w-full" />
+      <div className="flex h-14 items-end px-4 pb-3">
+        <Skeleton className="h-3.5 w-14" />
+      </div>
+      <Skeleton shape="card" className="h-69 w-full lg:h-53" />
+      <div className="flex h-14 items-end px-4 pb-3">
+        <Skeleton className="h-3.5 w-14" />
+      </div>
+      <Skeleton shape="card" className="h-27 w-full" />
     </div>
   )
 }
