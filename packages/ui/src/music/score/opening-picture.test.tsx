@@ -89,3 +89,9 @@ it('a wide picture keeps a slur whose notes are all shown', async () => {
   const wide = await drawn(written(CROTCHETS, 1), 'bars', 5)
   expect(wide.querySelectorAll('g.slur')).toHaveLength(1)
 })
+
+it('a small picture of music with no notes shows its staff as large as any other', async () => {
+  const empty = await drawn(written([]), 'notes')
+  const played = await drawn(written(CROTCHETS), 'notes')
+  expect(empty.viewBox.baseVal.width).toBeLessThanOrEqual(played.viewBox.baseVal.width)
+})

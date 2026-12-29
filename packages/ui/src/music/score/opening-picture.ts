@@ -159,18 +159,14 @@ function part(name: string, attributes: Readonly<Record<string, string | number>
   return element
 }
 
-function musicBox(
-  svg: SVGSVGElement,
-  { width, staffTop, staffBottom }: ScoreLayout,
-  space: number,
-) {
+function musicBox(svg: SVGSVGElement, { staffTop, staffBottom }: ScoreLayout, space: number) {
   const drawn = [...svg.querySelectorAll('g.layer, g.staff ~ g:not(.barLine)')].map((group) =>
     boxOf(group, space),
   )
   const box = union(drawn)
   const inPx = box
     ? placedIn(svg).inPx(box)
-    : { left: 0, right: width, top: staffTop, bottom: staffBottom }
+    : { left: 0, right: 0, top: staffTop, bottom: staffBottom }
   return {
     ...inPx,
     top: Math.min(inPx.top, staffTop),
