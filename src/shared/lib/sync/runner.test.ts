@@ -119,3 +119,61 @@ describe('the first sync of a browser that already holds saves', () => {
     expect(pushed.at(-1)?.data).toEqual({ ...expected, _version: 1 })
   })
 })
+
+describe('things two devices made under one old number', () => {
+  const tables = {
+    pieces: { songs: [{ id: 'song-5', title: 'Waltz', added: '2026-12-01' }] },
+    practice_library: { progressions: [{ id: 'progression-1', line: 'I-V' }] },
+    progress: { songs: { 'song-5': { times: 9 } } },
+  }
+  const here = {
+    pieces: {
+      songs: [
+        { id: 'song-5', title: 'Hymn', added: '2026-12-02' },
+        { id: 'song-6', title: 'March', added: '2026-12-02' },
+      ],
+    },
+    practice_library: { progressions: [{ id: 'progression-1', line: 'ii-V' }] },
+    progress: { songs: { 'song-5': { times: 2 } } },
+  }
+  const saves = [
+    { table: 'pieces', key: 'pt-pieces' },
+    { table: 'practice_library', key: 'pt-practice' },
+    { table: 'progress', key: 'pt-progress' },
+  ] as const
+
+  it('all stay, and what belongs to each follows it', async () => {
+    const held = new Map<string, SyncDocument>(
+      Object.entries(tables).map(([table, data]) => [
+        table,
+        { ...ROW, data: { ...data, _version: 1 } },
+      ]),
+    )
+    const cloud: CloudSync = {
+      fetch: (table) => Promise.resolve({ ok: true, value: held.get(table) ?? null }),
+      push: (table, document) => {
+        held.set(table, document)
+        return Promise.resolve({ ok: true, value: null })
+      },
+    }
+    const storage = createMemoryStorage()
+    const runner = createSyncRunner({ cloud, saves, storage, announce: () => undefined })
+    for (const { table, key } of saves)
+      runner.storage.setItem(key, JSON.stringify({ state: here[table], version: 1 }))
+    expect(await runner.syncNow()).toBe('synced')
+    const state = (key: string) => JSON.parse(storage.getItem(key) ?? 'null').state
+    const songs: { id: string; title: string }[] = state('pt-pieces').songs
+    expect(songs.map(({ title }) => title).sort()).toEqual(['Hymn', 'March', 'Waltz'])
+    const idOf = (title: string) => songs.find((song) => song.title === title)?.id ?? ''
+    expect([idOf('Waltz'), idOf('March')]).toEqual(['song-5', 'song-6'])
+    expect(state('pt-progress').songs).toEqual({
+      'song-5': { times: 9 },
+      [idOf('Hymn')]: { times: 2 },
+    })
+    const lines = state('pt-practice').progressions.map((each: { line: string }) => each.line)
+    expect(lines.sort()).toEqual(['I-V', 'ii-V'])
+    expect(held.get('pieces')?.data.songs).toEqual(songs)
+    expect(await runner.syncNow()).toBe('synced')
+    expect(state('pt-pieces').songs).toEqual(songs)
+  })
+})

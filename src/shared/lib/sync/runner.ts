@@ -6,6 +6,7 @@ import { isRecord } from '../saved'
 import { carriedForward, saveNow, type SaveSteps } from '../saved-store'
 import { accountSaves, type Entered } from './account-saves'
 import { mergeDocuments, type SyncDocument } from './merge'
+import { numbersApart, renumbered } from './numbers-apart'
 
 export interface SyncedSave {
   readonly table: DocumentTableName
@@ -191,7 +192,21 @@ export function createSyncRunner({
     if (storage.getItem(aside) === null) storage.setItem(aside, JSON.stringify({ state, version }))
   }
 
-  async function syncSave({ table, key, steps = {}, keepBoth }: SyncedSave): Promise<SyncOutcome> {
+  const renumberHere = (numbers: ReadonlyMap<string, string>) => {
+    saveNow()
+    for (const key of [...saves.map((save) => save.key), ...deviceSaves]) {
+      const was = storage.getItem(key)
+      const save = saveOf(was)
+      if (!save) continue
+      const json = JSON.stringify({ ...save, state: renumbered(save.state, numbers) })
+      if (json === was) continue
+      watched.setItem(key, json)
+      announce(key)
+    }
+  }
+
+  async function syncSave(save: SyncedSave): Promise<SyncOutcome> {
+    const { table, key, steps = {}, keepBoth } = save
     const entry = entryOf(table)
     const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
@@ -219,6 +234,13 @@ export function createSyncRunner({
         record(table, { base: theirs, changedAt: null })
       }
       return 'synced'
+    }
+    if (theirs && changedThere && versionOf(theirs) === versionOf(mine)) {
+      const numbers = numbersApart(mine.data, theirs.data, (known ?? EMPTY).data)
+      if (numbers.size > 0) {
+        renumberHere(numbers)
+        return syncSave(save)
+      }
     }
     const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) => {
       if (versionOf(other) !== versionOf(target)) return target

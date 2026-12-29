@@ -311,12 +311,15 @@ function keepBothEdits(sides: MergedSides) {
 }
 
 const SYNCED_SAVES: readonly SyncedSave[] = [
-  { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
-  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS },
   { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS, keepBoth: keepBothEdits },
   { table: 'patterns', key: PATTERNS_STORAGE_KEY, steps: PERSONAL_PATTERNS_STEPS },
   { table: 'takes', key: TAKES_STORAGE_KEY, steps: TAKES_STEPS },
+  { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY, steps: PRACTICE_LIBRARY_STEPS },
+  { table: 'personal_library', key: PERSONAL_STORAGE_KEY, steps: PERSONAL_STEPS },
+  { table: 'voicings', key: VOICINGS_STORAGE_KEY, steps: VOICINGS_STEPS },
   { table: 'library', key: LIBRARY_STORAGE_KEY, steps: LIBRARY_STEPS },
+  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS },
+  { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
   { table: 'views', key: VIEWS_STORAGE_KEY, steps: VIEWS_STEPS },
   {
     table: 'diagram_inversions',
@@ -324,9 +327,6 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     steps: DIAGRAM_INVERSIONS_STEPS,
   },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
-  { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY, steps: PRACTICE_LIBRARY_STEPS },
-  { table: 'personal_library', key: PERSONAL_STORAGE_KEY, steps: PERSONAL_STEPS },
-  { table: 'voicings', key: VOICINGS_STORAGE_KEY, steps: VOICINGS_STEPS },
 ]
 
 const DEVICE_SAVES = [HISTORY_STORAGE_KEY, RECORDINGS_STORAGE_KEY]
