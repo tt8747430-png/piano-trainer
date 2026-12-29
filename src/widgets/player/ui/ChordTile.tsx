@@ -3,7 +3,7 @@ import { ChordSymbol, symbolLetters } from '@piano/ui/music'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, followPointer, motionReduced, useSortableItem, keepInSight } from '@piano/ui/lib'
+import { cn, followDrag, motionReduced, useSortableItem, keepInSight } from '@piano/ui/lib'
 import { CHORD_BEATS } from '@piano/music/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@piano/music'
 import { boxName } from '../model/box-name'
@@ -145,9 +145,8 @@ export const ChordTile = memo(function ChordTile({
     if (!box) return
     const perBeat = box.width / Math.max(1, Math.min(beats, columns))
     const from = event.clientX
-    event.currentTarget.setPointerCapture(event.pointerId)
     let next = beats
-    followPointer(
+    followDrag(
       event,
       (moved) => {
         next = Math.min(
@@ -157,9 +156,9 @@ export const ChordTile = memo(function ChordTile({
         setStretch(next)
       },
       () => {
-        setStretch(null)
         if (next !== beats) acts.resize(place, next)
       },
+      () => setStretch(null),
     )
   }
   const letters = symbolLetters(name)

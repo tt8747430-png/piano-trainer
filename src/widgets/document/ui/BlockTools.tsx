@@ -1,11 +1,10 @@
-import { keepFocus } from '@piano/ui/lib'
+import { followDrag, keepFocus } from '@piano/ui/lib'
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection } from '@tiptap/pm/state'
 import { useEditorState } from '@tiptap/react'
 import { Ellipsis, GripVertical, SlidersHorizontal } from 'lucide-react'
 import {
-  useRef,
   useState,
   type DragEvent,
   type PointerEvent as ReactPointerEvent,
@@ -80,42 +79,34 @@ export function BlockGrip({
   named?: boolean
 }) {
   const { t } = useTranslation('learn')
-  const touch = useRef<{ y: number; moving: boolean } | null>(null)
   const [dropAt, setDropAt] = useState<{ index: number; top: number } | null>(null)
   const { node, index } = useChosenBlock(editor)
   const fingerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse') return
-    touch.current = { y: event.clientY, moving: false }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-  const fingerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const start = touch.current
-    const box = frame.current
-    if (!start || !box) return
-    if (!start.moving && Math.abs(event.clientY - start.y) < DRAG_SLOP_PX) return
-    start.moving = true
-    const over = blockAtY(editor, event.clientY)
-    if (over !== null) setDropAt({ index: over, top: dropTop(editor, box, over) })
-  }
-  const fingerUp = () => {
-    const start = touch.current
-    touch.current = null
-    if (!start?.moving) return
-    const tr = dropAt ? moveBlockTo(editor.state, index, dropAt.index) : null
-    if (tr) editor.view.dispatch(closeHistory(tr))
-    setDropAt(null)
+    const from = event.clientY
+    let over: number | null = null
+    let moving = false
+    followDrag(
+      event,
+      ({ clientY }) => {
+        const box = frame.current
+        moving ||= Math.abs(clientY - from) >= DRAG_SLOP_PX
+        if (!box || !moving) return
+        over = blockAtY(editor, clientY) ?? over
+        if (over !== null) setDropAt({ index: over, top: dropTop(editor, box, over) })
+      },
+      () => {
+        const tr = over === null ? null : moveBlockTo(editor.state, index, over)
+        if (tr) editor.view.dispatch(closeHistory(tr))
+      },
+      () => setDropAt(null),
+    )
   }
   const grip = {
     draggable: node !== null,
     disabled: node === null,
     className: 'shrink-0 cursor-grab touch-none active:cursor-grabbing',
     onPointerDown: fingerDown,
-    onPointerMove: fingerMove,
-    onPointerUp: fingerUp,
-    onPointerCancel: () => {
-      touch.current = null
-      setDropAt(null)
-    },
     onDragStart: (event: DragEvent) => startDrag(editor, index, event),
     onDragEnd: () => endDrag(editor),
   }

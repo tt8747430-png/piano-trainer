@@ -12,7 +12,7 @@ import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteRecent, useSettings } from '@/entities/settings'
-import { cn, elementIn, useScrollMotion } from '@piano/ui/lib'
+import { cn, elementIn, followDrag, swallowClick, useScrollMotion } from '@piano/ui/lib'
 import { Button, Chevron, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
@@ -292,8 +292,6 @@ function Grip({
   label: string
   onFold: (folded: boolean) => void
 }) {
-  const start = useRef<number | null>(null)
-  const moved = useRef(false)
   const [dragging, setDragging] = useState(false)
   return (
     <button
@@ -304,31 +302,20 @@ function Grip({
       data-slot="palette-grip"
       data-dragging={dragging || undefined}
       onPointerDown={(event) => {
-        start.current = event.clientY
-        moved.current = false
+        const from = event.clientY
         setDragging(true)
-        event.currentTarget.setPointerCapture(event.pointerId)
+        followDrag(
+          event,
+          () => undefined,
+          ({ clientY }) => {
+            swallowClick()
+            const next = gripRelease(clientY - from, folded)
+            if (next !== null) onFold(next)
+          },
+          () => setDragging(false),
+        )
       }}
-      onPointerUp={(event) => {
-        const from = start.current
-        start.current = null
-        setDragging(false)
-        if (from === null) return
-        const next = gripRelease(event.clientY - from, folded)
-        if (next !== null) {
-          moved.current = true
-          onFold(next)
-        }
-      }}
-      onPointerCancel={() => {
-        start.current = null
-        setDragging(false)
-      }}
-      onClick={() => {
-        const dragged = moved.current
-        moved.current = false
-        if (!dragged) onFold(!folded)
-      }}
+      onClick={() => onFold(!folded)}
       className={cn(
         'relative -mt-1 flex landscape-phone:hidden h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-control reacts select-none data-dragging:cursor-grabbing',
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
