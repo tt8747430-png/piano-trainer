@@ -454,11 +454,11 @@
 [data-block-style] .text-muted-foreground {
   color: color-mix(in oklab, var(--block-text) 72%, var(--block-surface));
 }
-[data-block-style] :is(.card, .bg-muted) {
+[data-block-style] :is(.card, .bg-card, .bg-muted) {
   color: var(--foreground);
   --ground-ink: var(--foreground);
 }
-[data-block-style] :is(.card, .bg-muted) .text-muted-foreground {
+[data-block-style] :is(.card, .bg-card, .bg-muted) .text-muted-foreground {
   color: var(--color-muted-foreground);
 }
 [data-card-look] tbody tr {
