@@ -23,6 +23,7 @@ export {
   useContinueStep,
   continueVerb,
   openCourseStep,
+  openJourneyStep,
   reviewStep,
   trackProgress,
 } from './continue-step'

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { allJourneys } from '@/entities/lesson'
-import { continueStep, continueVerb } from './continue-step'
+import { continueStep, continueVerb, openJourneyStep } from './continue-step'
 
 vi.mock('virtual:content-snapshot', async () => {
   const { default: fixture } = await import('@/shared/api/content/testing/snapshot')
@@ -78,5 +78,14 @@ describe('the step Learn continues with', () => {
   it('says Start for a lesson nobody has begun', () => {
     const next = continueStep({}, {})
     expect(next && continueVerb(next, {})).toBe('startTrack')
+  })
+
+  it('opens a level at the lesson begun, until one of its steps is learned', () => {
+    const [foundations] = allJourneys()
+    const read = { 'chords:tri': [0] }
+    expect(foundations && openJourneyStep(foundations, {}, {})).toBe('lesson:first-sounds')
+    expect(foundations && openJourneyStep(foundations, {}, read)).toBe('chords:tri')
+    const learned = { 'chords:tri': '2026-12-01T10:00:00Z' }
+    expect(foundations && openJourneyStep(foundations, learned, read)).toBe('lesson:first-sounds')
   })
 })

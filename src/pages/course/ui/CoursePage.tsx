@@ -28,7 +28,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
   const progress = courseProgress(course, learned)
-  const open = openCourseStep(course, learned)
+  const open = openCourseStep(course, learned, read)
   const id = open ?? courseStepIds(course)[0]
   const step = id ? stepOf(id) : undefined
   const lesson =
@@ -78,8 +78,9 @@ function CourseScreen({ course }: { course: Course }) {
   const navigate = useNavigate()
   const courseId = course.id
   const editable = useCourseEditing(courseId) !== undefined
+  const read = useProgress(selectRead)
   const progress = courseProgress(course, learned)
-  const next = openCourseStep(course, learned)
+  const next = openCourseStep(course, learned, read)
   const title = localText(course.title, locale)
   return (
     <div className="flex flex-col pb-8">

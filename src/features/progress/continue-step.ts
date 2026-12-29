@@ -14,16 +14,37 @@ type Found = { readonly id: StepId; readonly step: Step } & (
 
 export type ContinueStep = Found & { readonly begun: boolean }
 
-function openInJourney(journey: Journey, learned: Learned): Found | undefined {
-  const step = journeySteps(journey).find((each) => !isLearned(learned, stepIdOf(each)))
-  return step ? { id: stepIdOf(step), step, journey } : undefined
+export const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
+
+const begunIds = (read: Read): readonly StepId[] =>
+  Object.keys(read)
+    .filter(isStepId)
+    .filter((id) => isBegun(read, id))
+
+function openAmong(ids: readonly StepId[], learned: Learned, read: Read): StepId | undefined {
+  const open = ids.filter((id) => !isLearned(learned, id))
+  const begun =
+    open.length === ids.length ? begunIds(read).findLast((id) => ids.includes(id)) : undefined
+  return begun ?? open[0]
 }
 
-export const openCourseStep = (course: Course, learned: Learned): StepId | undefined =>
-  courseStepIds(course).find((each) => !isLearned(learned, each))
+export const openJourneyStep = (
+  journey: Journey,
+  learned: Learned,
+  read: Read,
+): StepId | undefined => openAmong(journeySteps(journey).map(stepIdOf), learned, read)
 
-function openInCourse(course: Course, learned: Learned): Found | undefined {
-  const id = openCourseStep(course, learned)
+export const openCourseStep = (course: Course, learned: Learned, read: Read): StepId | undefined =>
+  openAmong(courseStepIds(course), learned, read)
+
+function openInJourney(journey: Journey, learned: Learned, read: Read): Found | undefined {
+  const id = openJourneyStep(journey, learned, read)
+  const step = id === undefined ? undefined : stepOf(id)
+  return id && step ? { id, step, journey } : undefined
+}
+
+function openInCourse(course: Course, learned: Learned, read: Read): Found | undefined {
+  const id = openCourseStep(course, learned, read)
   const step = id === undefined ? undefined : stepOf(id)
   return id && step ? { id, step, course } : undefined
 }
@@ -38,8 +59,6 @@ function journeysFrom(level: Journey | undefined): readonly Journey[] {
   return [...journeys.slice(at), ...journeys.slice(0, at)]
 }
 
-export const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
-
 function placed(id: StepId): Found | undefined {
   const step = stepOf(id)
   if (!step) return undefined
@@ -50,9 +69,7 @@ function placed(id: StepId): Found | undefined {
 }
 
 const begunLast = (read: Read): Found | undefined =>
-  Object.keys(read)
-    .filter(isStepId)
-    .filter((id) => isBegun(read, id))
+  begunIds(read)
     .flatMap((id) => placed(id) ?? [])
     .at(-1)
 
@@ -63,14 +80,14 @@ function openStep(learned: Learned, read: Read): Found | null {
   const begun = latest ? undefined : begunLast(read)
   if (begun) return begun
   const course = latest && courseOf(latest.id)
-  const inCourse = course && openInCourse(course, learned)
+  const inCourse = course && openInCourse(course, learned, read)
   if (inCourse) return inCourse
   for (const journey of journeysFrom(latest && levelOfStep(latest.id))) {
-    const open = openInJourney(journey, learned)
+    const open = openInJourney(journey, learned, read)
     if (open) return open
   }
   for (const course of allCourses()) {
-    const open = openInCourse(course, learned)
+    const open = openInCourse(course, learned, read)
     if (open) return open
   }
   return null
