@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
-import { mistakeBars, shownSteps, STEP_VERDICT, type RunStep } from './mistake-bars'
+import { playedGroups, mistakeBars, shownSteps, STEP_VERDICT, type RunStep } from './mistake-bars'
 import { RunBars } from './RunBars'
 import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
@@ -86,6 +86,10 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     const perfect = run.accuracy === 100
     const mistakes = jam ? null : mistakeBars(steps)
     const chords = run.chords.length === steps.length ? run.chords : NO_CHORDS
+    const drawn =
+      chords.length === 0 && strip
+        ? playedGroups(steps, strip.pickup).flatMap((group) => group.steps)
+        : steps
     const listen = onListen ? (
       <Button tone="quiet" size="large" className="flex-1" onClick={onListen}>
         {t(`${r}.listen`)}
@@ -186,7 +190,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               { mark: STEP_VERDICT.clean, word: t(`${r}.clean`) },
               { mark: STEP_VERDICT.slip, word: t(run.rhythm ? `${r}.missed` : `${r}.slip`) },
               ...(jam || run.rhythm ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
-              ...(bars < steps.length
+              ...(drawn.includes('unplayed')
                 ? [{ mark: STEP_VERDICT.unplayed, word: t(`${r}.unplayed`) }]
                 : []),
             ],

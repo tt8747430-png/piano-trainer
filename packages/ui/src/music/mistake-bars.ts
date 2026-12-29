@@ -21,3 +21,19 @@ export function mistakeBars(steps: readonly ShownStep[]): { first: number; last:
   const last = slips.at(-1)
   return first === undefined || last === undefined ? null : { first, last }
 }
+
+const GROUP = 4
+
+export interface RunBarGroup {
+  readonly first: number
+  readonly steps: readonly ShownStep[]
+}
+
+export function playedGroups(steps: readonly ShownStep[], pickup: boolean): readonly RunBarGroup[] {
+  const lead = pickup ? 1 : 0
+  const count = Math.max(1, Math.ceil((steps.length - lead) / GROUP))
+  return Array.from({ length: count }, (_, i): RunBarGroup => {
+    const first = i === 0 ? 0 : i * GROUP + lead
+    return { first, steps: steps.slice(first, (i + 1) * GROUP + lead) }
+  }).filter((group) => group.steps.some((step) => step !== 'unplayed'))
+}
