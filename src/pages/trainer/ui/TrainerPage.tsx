@@ -68,6 +68,7 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
   return (
     <div className="board-screen flex flex-col gap-6 landscape-phone:gap-0">
       <ScreenHeader
+        column={running ? undefined : 'at-every-size'}
         title={title}
         info={running ? undefined : how}
         back={running ? { close: true, onClick: close } : true}

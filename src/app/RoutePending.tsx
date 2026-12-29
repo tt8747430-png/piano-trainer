@@ -67,7 +67,7 @@ export function RoutePending() {
       data-slot="route-pending"
       className={cn(
         'shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-page-toolbar lg:[&:not(main_*)]:pl-sidebar',
-        shape === 'column' && 'page-column',
+        (shape === 'column' || shape === 'trainer') && 'page-column',
       )}
     >
       <div
@@ -527,7 +527,7 @@ function TrainerShape() {
     select: ({ location }) => drillsOf(location.pathname.split('/').at(-1) ?? '').length > 0,
   })
   return (
-    <div className={cn('flex flex-col lg:max-w-168', drilled && 'pt-2.5 lg:pt-2')}>
+    <div className={cn('flex flex-col', drilled && 'pt-2.5 lg:pt-2')}>
       {drilled ? <Skeleton shape="control" className="h-14.5 w-full" /> : null}
       <div className={cn('flex items-end px-4 pb-3', drilled ? 'h-14' : 'h-10.5 lg:h-10')}>
         <Skeleton className="h-3.5 w-14" />

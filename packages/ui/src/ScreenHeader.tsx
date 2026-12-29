@@ -34,7 +34,7 @@ export interface ScreenHeaderProps {
   count?: string | undefined
   search?: ReactNode
   titleStyle?: 'bar' | 'large' | 'on-page' | 'on-page-phone'
-  column?: 'until-laptop' | 'at-every-size' | 'of-page'
+  column?: 'until-laptop' | 'at-every-size' | 'of-page' | undefined
 }
 
 export function ScreenHeader({
