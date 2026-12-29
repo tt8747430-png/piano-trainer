@@ -1044,3 +1044,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [names-meaning] (2026-12-29) With names on, a palette key whose sign is already a word showed it twice ("Largo Largo"); it now shows what the word means and its tempo. A note and its number no longer break over two lines. All groups with names on, in Russian: right.
 - [x] [title-typing] (2026-12-29) A long title typed on the score wraps to two lines and the music moves down: right.
 - [x] [playlist-edit] (2026-12-29) Editing a playlist opened with an empty name box; it now holds the name, and a name left alone is not saved. In the playlist page menu, Rename and Colour opened the same panel: one entry now, "Edit playlist", as on its row; Archive there is no longer red, as nothing is lost.
+- [x] [untried-shell] (2026-12-29) Folded sidebar, Explore and its People, hide all panels: right.
+- [x] [palette-lines] (2026-12-29) Comments in the palette began with a stray line and an empty strip; gone. The place to insert bars was cut off ("End of the so…"); its label is shorter and every choice fits. Show the panels, the dotted key and adding a comment: right.

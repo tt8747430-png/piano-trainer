@@ -1405,7 +1405,7 @@
     "add": "Add"
   },
   "bars": {
-    "insertWhere": "Where to insert",
+    "insertWhere": "Place",
     "insertAt": {
       "end": "End of the song",
       "start": "Start of the song",

@@ -424,7 +424,7 @@ export function FoldingPaletteGroup({
     <PaletteFold
       fold={fold}
       title={title}
-      edge="-mx-4 mt-1 [[data-slot=group]+&]:-mt-2"
+      edge="-mx-4 mt-1 first:-mt-3 first:border-t-0 [[data-slot=group]+&]:-mt-2"
       inset="px-4"
     >
       {children}
