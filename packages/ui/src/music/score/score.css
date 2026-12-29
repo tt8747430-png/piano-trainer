@@ -69,6 +69,9 @@
 [data-slot='score'] g.note-name.open text {
   fill: currentColor;
 }
+:is([data-slot='score'], [data-slot='score-page']) svg.definition-scale {
+  font-family: var(--font-score);
+}
 [data-slot='score'] g.label text {
   fill: currentColor;
 }
