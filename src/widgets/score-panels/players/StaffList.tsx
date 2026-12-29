@@ -62,7 +62,7 @@ function RowName({
   const [text, setText] = useState(name)
   if (!renaming || !onRename)
     return (
-      <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))]">
+      <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))] @max-[19rem]/player:basis-[calc(100%-(--spacing(10)))]">
         <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">
           {name}
         </span>
@@ -111,7 +111,7 @@ function RowCard({
     <>
       <div
         className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0',
+          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0 @max-[19rem]/player:flex-wrap @max-[19rem]/player:justify-end @max-[19rem]/player:gap-y-0 @max-[19rem]/player:pt-2',
           laptop ? 'ps-3 pe-1 text-sm' : 'ps-4 pe-1.5 text-base',
         )}
       >
@@ -172,7 +172,7 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'flex items-center gap-1',
+        '@container/player flex items-center gap-1',
         row.group !== undefined && BRACKETED,
         isDragging && 'relative z-raised',
       )}
@@ -272,7 +272,10 @@ export function StaffList({
                 <Fragment key={row.key}>
                   {head ? <GroupHead group={head} /> : null}
                   <li
-                    className={cn('flex items-center gap-1', row.group !== undefined && BRACKETED)}
+                    className={cn(
+                      '@container/player flex items-center gap-1',
+                      row.group !== undefined && BRACKETED,
+                    )}
                   >
                     {alone ? null : <span aria-hidden className="w-5 shrink-0" />}
                     {card(row)}
