@@ -87,6 +87,20 @@ describe('readPastedChart', () => {
     ])
   })
 
+  it.each([
+    ['a letter late in a one-syllable word', 'C     G', 'I am here', ['I am', 'here']],
+    ['before a last consonant', 'C       G', 'one long year', ['one long', 'year']],
+    ['a letter late in a longer word', 'C   G', 'morning', ['mor', 'ning']],
+    ['between two syllables', 'C  G', 'morning', ['mor', 'ning']],
+    ['before a silent e', 'C      G', 'coming home', ['coming', 'home']],
+    ['before a silent e and a comma', 'C        G', 'coming home, now', ['coming', 'home, now']],
+    ['a letter late in a Russian word', 'C     G', 'Я пою тебе', ['Я пою', 'тебе']],
+    ['both on one syllable', 'C  G', 'year', ['yea', 'r']],
+  ])('moves a chord to its syllable: %s', (_, chords, words, sung) => {
+    const chart = readPastedChart(`${chords}\n${words}`)
+    expect(chart.sections[0]?.lines[0]?.slots.map((slot) => slot.words)).toEqual(sung)
+  })
+
   it('splits a word a chord stands inside with a hyphen', () => {
     const split = readPastedChart('G       C\nAmazing grace')
     expect(split.sections[0]?.lines[0]?.slots.map((slot) => [slot.words, slot.hyphen])).toEqual([
@@ -95,8 +109,8 @@ describe('readPastedChart', () => {
     ])
     const inside = readPastedChart('G   C\nAmazing grace')
     expect(inside.sections[0]?.lines[0]?.slots.map((slot) => [slot.words, slot.hyphen])).toEqual([
-      ['Amaz', true],
-      ['ing grace', false],
+      ['Ama', true],
+      ['zing grace', false],
     ])
   })
 

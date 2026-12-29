@@ -71,10 +71,40 @@ const cut = (lyric: string, from: number, to: number) => {
   return { words: words.trim(), hyphen }
 }
 
+const VOWEL = /[aeiouyäöüàâéèêëíìîïóòôúùûăâаеёиоуыэюяіїє]/i
+const SILENT_END = /^[^aeiouyäöü]+es?[^\p{L}]*$/iu
+
+const sings = (letters: string): boolean => VOWEL.test(letters)
+
+function opensSyllable(word: string, at: number): boolean {
+  const [before = '', first = '', second = ''] = [word.slice(0, at), word[at], word[at + 1]]
+  return sings(before) && !sings(first) && sings(second)
+}
+
+function syllableAt(lyric: string, column: number): number {
+  const before = /\S*$/.exec(lyric.slice(0, column))?.[0] ?? ''
+  const after = /^\S*/.exec(lyric.slice(column))?.[0] ?? ''
+  if (before === '' || after === '') return column
+  const start = column - before.length
+  const word = before + after
+  const starts = Array.from(word, (_, at) => at).filter(
+    (at) => at === 0 || (opensSyllable(word, at) && !SILENT_END.test(word.slice(at))),
+  )
+  const near = starts.reduce((best, at) =>
+    Math.abs(at - before.length) <= Math.abs(best - before.length) ? at : best,
+  )
+  return start + near
+}
+
 function laid(chords: readonly Token[], lyric: string, line: number): PastedSlot[] {
+  const starts = chords.reduce<number[]>((found, { column }, index) => {
+    const sung = index === 0 ? 0 : syllableAt(lyric, column)
+    return [...found, index > 0 && sung <= (found.at(-1) ?? 0) ? column : sung]
+  }, [])
   return chords.map((token, index) => {
-    const next = chords[index + 1]?.column ?? Math.max(lyric.length, token.column)
-    const { words, hyphen } = cut(lyric, index === 0 ? 0 : token.column, next)
+    const from = starts[index] ?? token.column
+    const next = starts[index + 1] ?? Math.max(lyric.length, token.column)
+    const { words, hyphen } = cut(lyric, from, next)
     return {
       written: token.text,
       chord: readSymbol(token.text),

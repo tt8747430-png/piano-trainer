@@ -1055,3 +1055,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [credits-form] (2026-12-29) Credits form tried with a subtitle and an arranger on laptop and phone: the page shows them right.
 - [x] [props-head] (2026-12-29) At the side, the head of Properties cut off the beat; it now takes two lines.
 - [x] [title-export] (2026-12-29) In an exported PDF, SVG or image, a title page put its title at the very top with "Music: …"; it now stands where the screen and print show it, with the bare names, in Russian too. Test added.
+- [x] [exports-tried] (2026-12-29) 2-up, booklet, image and graphics exports of Arabesque: right.
+- [x] [paste-syllables] (2026-12-29) A pasted chart cut words where a chord stood a letter off ("h-ere", "yea-r"); a chord now goes to its nearest syllable, in English and Russian. Tests added.
