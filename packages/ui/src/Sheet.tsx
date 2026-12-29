@@ -9,7 +9,6 @@ import { closestOf } from './lib/elements'
 import { scrollerOf } from './lib/keep-in-sight'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
-import { useRootSize } from './lib/use-root-size'
 import { LayerFloor } from './lib/safe-area'
 import { justPressed, type Anchor } from './pressed-anchor'
 import { Button } from './Button'
@@ -30,6 +29,7 @@ import { createSheetDrafts, SheetDraftContext } from './sheet-draft'
 import { useClearsToast } from './use-clears-toast'
 import { useOneSidePanel } from './use-one-side-panel'
 import { usePageScroll } from './use-page-scroll'
+import { useSidePanelRoom } from './use-side-panel-room'
 
 const POPOVER_GAP = 8
 
@@ -40,8 +40,6 @@ const BOTTOM_SHEET =
   'page-column rounded-t-window *:data-[slot=drawer-content]:flex-auto pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)] data-[swipe-axis=y]:[--drawer-content-max-height:calc(var(--app-height,100dvh)*0.86)]'
 
 const BesideContext = createContext(false)
-
-const PAGE_ROOM = { inline: '--side-panel' }
 
 interface PopoverPlace {
   readonly width?: string | undefined
@@ -241,6 +239,9 @@ function SheetFrame({
   useClearsToast(shown)
   const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
+  const [stands, setStands] = useState(shown)
+  if (shown && !stands) setStands(true)
+  useSidePanelRoom(panel && wide && stands)
   const change = (next: boolean, event: Event, reason = '') => {
     if (next && opens === 'double-press' && pressesOf(event) === 1) return
     if (!next && reason === 'trigger-press' && pressesOf(event) === 2) return
@@ -284,6 +285,9 @@ function SheetFrame({
       swipeDirection={panel ? 'right' : 'down'}
       modal={!panel}
       open={shown}
+      onOpenChangeComplete={(open) => {
+        if (!open) setStands(false)
+      }}
       onOpenChange={(next, details) => {
         const left =
           details.reason === 'focus-out' ||
@@ -329,9 +333,6 @@ function SheetContent({
       ? (closestOf(head.current, '[data-slot=drawer-popup]', HTMLElement) ?? true)
       : field
   }
-  const wide = useMediaQuery(WIDE)
-  const [panel, setPanel] = useState<HTMLDivElement | null>(null)
-  useRootSize(wide ? panel : null, PAGE_ROOM)
   const popped = use(PoppedContext)
   const floor = use(LayerFloor)
   const pageScroll = usePageScroll(back ? title : null, popped ? holdTallestPopped : undefined)
@@ -377,7 +378,7 @@ function SheetContent({
     )
   return (
     <DrawerContent
-      ref={beside ? setPanel : holdTallest}
+      ref={beside ? undefined : holdTallest}
       initialFocus={fieldOrSheet}
       style={foot === undefined || beside ? undefined : { '--sheet-foot': foot }}
       className={cn(

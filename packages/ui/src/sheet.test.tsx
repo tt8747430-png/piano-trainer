@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -208,3 +208,34 @@ it.each(['side', 'popover', 'bottom'] as const)(
       expect(opened).toBe({ side: 'right', popover: null, bottom: 'down' }[laptop])
     }),
 )
+
+function PageBesidePanel({ open, onRoom }: { open: boolean; onRoom: (room: string) => void }) {
+  useLayoutEffect(() => {
+    onRoom(document.documentElement.style.getPropertyValue('--side-panel'))
+  })
+  return (
+    <Sheet laptop="side" open={open} onOpenChange={() => {}} title="Setup">
+      <p>Tempo</p>
+    </Sheet>
+  )
+}
+
+it('gives a side panel its room before the page first measures itself', async () => {
+  const size = { width: window.innerWidth, height: window.innerHeight }
+  await page.viewport(1300, 800)
+  const rooms: string[] = []
+  const onRoom = (room: string) => rooms.push(room)
+  try {
+    const screen = await render(<PageBesidePanel open onRoom={onRoom} />)
+    await expect.element(page.getByText('Tempo')).toBeVisible()
+    expect(rooms[0]).toBe('22rem')
+    const panel = page.getByRole('dialog', { name: 'Setup' }).element()
+    expect(panel.getBoundingClientRect().width).toBe(352)
+    await screen.rerender(<PageBesidePanel open={false} onRoom={onRoom} />)
+    await expect
+      .poll(() => document.documentElement.style.getPropertyValue('--side-panel'))
+      .toBe('')
+  } finally {
+    await page.viewport(size.width, size.height)
+  }
+})
