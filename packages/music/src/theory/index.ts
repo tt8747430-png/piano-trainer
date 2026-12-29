@@ -319,8 +319,12 @@ export {
   type Hands,
 } from './fingering'
 export {
+  bothHands,
   chordFingering,
   handFingers,
+  type HandKeys,
+  handsFingering,
+  splitHands,
   type KeyFinger,
   handsReach,
   placedFingering,

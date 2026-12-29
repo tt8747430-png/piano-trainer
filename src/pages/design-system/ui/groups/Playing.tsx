@@ -57,7 +57,7 @@ const LINE = chordsMusic(
   progressionRow(parseNumerals(NUMERALS) ?? [], C_MAJOR, 'triads').map(({ chord }, place) => ({
     chord,
     symbol: chordSymbol(chord),
-    keys: KEYS[place]?.map(midi) ?? [],
+    hands: { lh: [], rh: KEYS[place]?.map(midi) ?? [] },
   })),
   { key: C_MAJOR },
 )
@@ -72,7 +72,7 @@ const music = chordsMusic(
   row.map(({ chord }, place) => ({
     chord,
     symbol: chordSymbol(chord),
-    keys: keys[place]?.map(midi) ?? [],
+    hands: { lh: [], rh: keys[place]?.map(midi) ?? [] },
   })),
   { key },
 )`,

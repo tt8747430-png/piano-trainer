@@ -8,7 +8,12 @@ import {
   type ShownKeys,
 } from '@piano/ui/music'
 import {
+  bothHands,
   chordFingering,
+  handsFingering,
+  splitHands,
+  type HandKeys,
+  type KeyFinger,
   pitchClass,
   readChordSymbol,
   spellChord,
@@ -33,7 +38,10 @@ export function notesShown({ notes }: TimedMusic): ShownKeys {
 
 export function withFingers(marks: KeyMarks): KeyMarks {
   const asked = [...marks].flatMap(([key, { state }]) => (state ? [] : [key]))
-  const fingers = chordFingering(asked)
+  return fingered(marks, chordFingering(asked))
+}
+
+function fingered(marks: KeyMarks, fingers: ReadonlyMap<Midi, KeyFinger>): KeyMarks {
   return new Map(
     [...marks].map(([key, mark]) => {
       const finger = fingers.get(key)
@@ -70,7 +78,8 @@ export const scaleShown = (
   ),
 })
 
-export function voicedShown(chord: Chord, keys: readonly Midi[]): ShownKeys {
+export function voicedShown(chord: Chord, hands: HandKeys): ShownKeys {
+  const keys = bothHands(hands)
   const tones = spellChord(chord.root, chord.quality)
   const marks = new Map<Midi, KeyMark>()
   for (const key of keys) {
@@ -78,7 +87,7 @@ export function voicedShown(chord: Chord, keys: readonly Midi[]): ShownKeys {
     if (tone) marks.set(key, nameMark(tone))
     else if (chord.bass) marks.set(key, { tone: 'scale', note: chord.bass })
   }
-  return { keys, marks: withFingers(marks) }
+  return { keys, marks: fingered(marks, handsFingering(hands)) }
 }
 
 export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
@@ -86,18 +95,16 @@ export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
   const chord = readChordSymbol(voicing.symbol)
   return {
     keys,
-    marks: chord ? new Map([...marks, ...voicedShown(chord, keys).marks]) : marks,
+    marks: chord ? new Map([...marks, ...voicedShown(chord, splitHands(keys)).marks]) : marks,
   }
 }
 
 export function firstChordShown(chords: readonly RowChord[], position?: RowPosition): ShownKeys {
   const first = chords[0]
   if (!first) return NONE_SHOWN
-  return voicedShown(
-    first.chord,
-    voiceLead(
-      chords.map(({ chord }) => chord),
-      position,
-    )[0] ?? [],
+  const [hands] = voiceLead(
+    chords.map(({ chord }) => chord),
+    position,
   )
+  return hands ? voicedShown(first.chord, hands) : NONE_SHOWN
 }

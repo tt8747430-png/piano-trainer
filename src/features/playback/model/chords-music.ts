@@ -1,12 +1,12 @@
 import {
   isWrittenKey,
-  MIDDLE_C,
   note,
   pitchClass,
   plainSpelling,
   spellChord,
   TICKS_PER_BEAT,
   type Chord,
+  type HandKeys,
   type Key,
   type Midi,
   type SpelledNote,
@@ -14,6 +14,7 @@ import {
 import type { TimedMusic, TimedNote } from '@piano/music/notation'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
+const HANDS = ['lh', 'rh'] as const
 const NO_KEY: Key = { tonic: note('C'), minor: false }
 
 function spelledIn(chord: Chord, key: Midi): SpelledNote {
@@ -29,7 +30,7 @@ export function chordsMusic(
   chords: readonly {
     readonly chord: Chord
     readonly symbol: string
-    readonly keys: readonly Midi[]
+    readonly hands: HandKeys
   }[],
   { symbols = true, key = NO_KEY }: { readonly symbols?: boolean; readonly key?: Key } = {},
 ): TimedMusic {
@@ -38,14 +39,16 @@ export function chordsMusic(
     meter: '4/4',
     bars: chords.map((_, i) => ({ startTick: i * WHOLE_BAR, beats: 4 })),
     chords: symbols ? chords.map(({ symbol }, i) => ({ startTick: i * WHOLE_BAR, symbol })) : [],
-    notes: chords.flatMap(({ chord, keys }, i) =>
-      keys.map((played): TimedNote => ({
-        midi: played,
-        spelled: spelledIn(chord, played),
-        hand: played < MIDDLE_C ? 'lh' : 'rh',
-        startTick: i * WHOLE_BAR,
-        durationTicks: WHOLE_BAR,
-      })),
+    notes: chords.flatMap(({ chord, hands }, i) =>
+      HANDS.flatMap((hand) =>
+        hands[hand].map((played): TimedNote => ({
+          midi: played,
+          spelled: spelledIn(chord, played),
+          hand,
+          startTick: i * WHOLE_BAR,
+          durationTicks: WHOLE_BAR,
+        })),
+      ),
     ),
   }
 }

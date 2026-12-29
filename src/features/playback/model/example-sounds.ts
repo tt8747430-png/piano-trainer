@@ -1,4 +1,5 @@
 import {
+  bothHands,
   noteFromParam,
   voiceLead,
   type Key,
@@ -50,7 +51,10 @@ export const scaleSounds = (root: NoteParam, kind: ScaleKind): NoteSound[] =>
   runSounds(scaleExample(noteFromParam(root), kind).music, RUN_TEMPO)
 
 export const rowSounds = (chords: readonly RowChord[]): NoteSound[] =>
-  walkSounds(voiceLead(chords.map(({ chord }) => chord)), { arpeggio: false, tempo: ROW_TEMPO })
+  walkSounds(voiceLead(chords.map(({ chord }) => chord)).map(bothHands), {
+    arpeggio: false,
+    tempo: ROW_TEMPO,
+  })
 
 export function intervalHeard(root: NoteParam, name: ReferenceInterval): NoteSound[] {
   const { low, high } = intervalExample(noteFromParam(root), name)

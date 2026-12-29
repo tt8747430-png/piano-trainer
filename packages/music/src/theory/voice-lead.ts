@@ -1,8 +1,9 @@
 import { spellChord, type Chord } from './chord'
 import { MOST_INVERSIONS } from './inversion'
+import type { HandKeys } from './chord-fingering'
 import { closeFrom } from './place'
 import { pitchClassOf } from './note'
-import { midi, type Midi } from './pitch'
+import { midi } from './pitch'
 
 const BASS_FROM = 48
 
@@ -114,7 +115,7 @@ function lowerChord(chord: Chord, bass: number, under: number): number[] {
     .filter((key) => key < under)
 }
 
-export function voiceLead(chords: readonly Chord[], position?: RowPosition): Midi[][] {
+export function voiceLead(chords: readonly Chord[], position?: RowPosition): HandKeys[] {
   let before: Voicing | null = null
   return chords.map((chord) => {
     const choices = choicesFor(chord, before === null, position)
@@ -131,6 +132,6 @@ export function voiceLead(chords: readonly Chord[], position?: RowPosition): Mid
     if (!best) throw new RangeError(`No hand plays ${chord.root.letter} ${chord.quality}`)
     before = best
     const lower = lowerChord(chord, best.bass, Math.min(...best.hand))
-    return [best.bass, ...lower, ...best.hand].map(midi)
+    return { lh: [best.bass, ...lower].map(midi), rh: best.hand.map(midi) }
   })
 }

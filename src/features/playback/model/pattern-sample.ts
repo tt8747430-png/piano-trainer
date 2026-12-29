@@ -2,7 +2,7 @@ import { unmarked, type ShownKeys } from '@piano/ui/music'
 import { accompanimentOptions, type BookPattern, type Patterns } from '@/entities/pattern'
 import { pieceById, wholeBar, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@piano/music/arrangement'
-import { C_MAJOR, note } from '@piano/music'
+import { C_MAJOR, note, splitHands } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'
 import { voicedShown } from './marks'
@@ -69,6 +69,6 @@ export function patternSample(
     toTick: to,
   })
   const keys = [...new Set(music.notes.map((n) => n.midi))].sort((a, b) => a - b)
-  const shown = tunePiece ? unmarked(keys) : voicedShown(C_CHORD, keys)
+  const shown = tunePiece ? unmarked(keys) : voicedShown(C_CHORD, splitHands(keys))
   return { music, sounds, shown, piece: tunePiece ?? null }
 }

@@ -2,7 +2,7 @@ import { type ShownKeys, unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordsMusic, ROW_TEMPO, STAFF_TEMPO, WrittenMusic } from '@/features/playback'
-import { parseChordSymbol, printedSymbol, type SpelledNote } from '@piano/music'
+import { parseChordSymbol, printedSymbol, splitHands, type SpelledNote } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
@@ -31,7 +31,7 @@ export function ChordExamples({
       symbols.map((symbol, place) => ({
         chord: parseChordSymbol(symbol),
         symbol,
-        keys: examples[place]?.keys ?? [],
+        hands: splitHands(examples[place]?.keys ?? []),
       })),
     )
   }, [symbols, examples])

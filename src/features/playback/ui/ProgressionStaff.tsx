@@ -1,13 +1,14 @@
-import { unmarked } from '@piano/ui/music'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordSymbol, type Key } from '@piano/music'
+import { chordSymbol, type HandKeys, type Key } from '@piano/music'
 import { chordsMusic } from '../model/chords-music'
 import type { MusicSize } from '../model/music-lines'
 import { STAFF_TEMPO } from '../model/example-sounds'
 import { voicedShown } from '../model/marks'
 import type { ProgressionPlayback } from './use-progression'
 import { WrittenMusic } from './WrittenMusic'
+
+const NO_KEYS: HandKeys = { lh: [], rh: [] }
 
 export function ProgressionStaff({
   progression: { chords, voiced, onShow },
@@ -25,7 +26,7 @@ export function ProgressionStaff({
         chords.map(({ chord, symbol = chordSymbol(chord) }, place) => ({
           chord,
           symbol,
-          keys: voiced[place] ?? [],
+          hands: voiced[place] ?? NO_KEYS,
         })),
         musicKey ? { key: musicKey } : {},
       ),
@@ -41,8 +42,8 @@ export function ProgressionStaff({
       captions={chords.map(({ caption }) => caption)}
       keysAt={(place) => {
         const chord = chords[place]?.chord
-        const keys = voiced[place] ?? []
-        return chord ? voicedShown(chord, keys) : unmarked(keys)
+        const hands = voiced[place]
+        return chord && hands ? voicedShown(chord, hands) : undefined
       }}
       onShow={onShow}
     />

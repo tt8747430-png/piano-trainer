@@ -26,7 +26,7 @@ type HandReach =
       readonly move: readonly Midi[]
     }
 
-export function handsReach(keys: Readonly<Record<Hand, readonly Midi[]>>): HandReach {
+export function handsReach(keys: HandKeys): HandReach {
   for (const hand of ['rh', 'lh'] as const) {
     const own = [...keys[hand]].sort((a, b) => a - b)
     if (fits(own)) continue
@@ -107,19 +107,27 @@ const fingersOf = (keys: readonly Midi[], hand: Hand): (readonly [Midi, KeyFinge
   })
 }
 
-export function chordFingering(keys: readonly Midi[]): ReadonlyMap<Midi, KeyFinger> {
+export type HandKeys = Readonly<Record<Hand, readonly Midi[]>>
+
+export const bothHands = ({ lh, rh }: HandKeys): Midi[] => [...lh, ...rh]
+
+export function splitHands(keys: readonly Midi[]): HandKeys {
   const own = [...new Set(keys)].sort((a, b) => a - b)
-  if (fits(own)) return new Map(fingersOf(own, (own.at(-1) ?? MIDDLE_C) < MIDDLE_C ? 'lh' : 'rh'))
-  const splits = own
+  if (fits(own))
+    return (own.at(-1) ?? MIDDLE_C) < MIDDLE_C ? { lh: own, rh: [] } : { lh: [], rh: own }
+  const [widest] = own
     .slice(1)
     .map((key, i) => ({ at: i + 1, gap: key - (own[i] ?? key) }))
     .filter(({ at }) => fits(own.slice(0, at)) && fits(own.slice(at)))
     .toSorted((a, b) => b.gap - a.gap)
-  const [widest] = splits
-  return widest
-    ? new Map([
-        ...fingersOf(own.slice(0, widest.at), 'lh'),
-        ...fingersOf(own.slice(widest.at), 'rh'),
-      ])
-    : new Map()
+  const at = widest?.at ?? own.filter((key) => key < MIDDLE_C).length
+  return { lh: own.slice(0, at), rh: own.slice(at) }
 }
+
+export const handsFingering = (hands: HandKeys): ReadonlyMap<Midi, KeyFinger> =>
+  new Map(
+    handsReach(hands).fits ? [...fingersOf(hands.lh, 'lh'), ...fingersOf(hands.rh, 'rh')] : [],
+  )
+
+export const chordFingering = (keys: readonly Midi[]): ReadonlyMap<Midi, KeyFinger> =>
+  handsFingering(splitHands(keys))

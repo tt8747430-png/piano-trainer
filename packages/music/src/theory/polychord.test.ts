@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import { transposeChord } from '@piano/music/arrangement'
 import { chordSymbol } from './chord'
 import { parseChordSymbol, printedChord, readChordSymbol } from './chord-symbol'
+import { bothHands } from './chord-fingering'
 import { note } from './note'
 import { voiceLead } from './voice-lead'
 
@@ -24,8 +25,9 @@ it('moves both chords when the song changes key', () => {
 })
 
 it('plays the lower chord below and the upper chord above it', () => {
-  const [keys = []] = voiceLead([parseChordSymbol('D/C7')])
-  expect(keys.slice(0, 3).map((key) => key % 12)).toEqual([0, 4, 10])
-  expect(new Set(keys.slice(3).map((key) => key % 12))).toEqual(new Set([2, 6, 9]))
+  const [hands = { lh: [], rh: [] }] = voiceLead([parseChordSymbol('D/C7')])
+  expect(hands.lh.map((key) => key % 12)).toEqual([0, 4, 10])
+  expect(new Set(hands.rh.map((key) => key % 12))).toEqual(new Set([2, 6, 9]))
+  const keys = bothHands(hands)
   expect(keys.toSorted((a, b) => a - b)).toEqual(keys)
 })

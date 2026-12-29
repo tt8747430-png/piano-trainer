@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { type ShownKeys, unmarked } from '@piano/ui/music'
-import { voiceLead, type Midi, type RowPosition } from '@piano/music'
+import { type ShownKeys } from '@piano/ui/music'
+import { bothHands, type HandKeys, voiceLead, type RowPosition } from '@piano/music'
 import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import type { RowChord } from '../model/chord-row'
@@ -12,7 +12,7 @@ const onsetsOf = (count: number): number[] =>
 
 export interface ProgressionPlayback {
   readonly chords: readonly RowChord[]
-  readonly voiced: readonly (readonly Midi[])[]
+  readonly voiced: readonly HandKeys[]
   readonly playing: 'row' | number | null
   readonly sounding: number | null
   readonly looping: boolean
@@ -49,19 +49,19 @@ export function useProgression({
   const [looping, setLooping] = useState(false)
   const [chosen, setChosen] = useState(0)
   const ended = useRef({ row: false, stopped: false })
-  const rowSounds = () => walkSounds(voiced, { arpeggio: false, tempo: ROW_TEMPO })
+  const rowSounds = () => walkSounds(voiced.map(bothHands), { arpeggio: false, tempo: ROW_TEMPO })
   const { playing, start } = playback
   useEffect(() => {
     const was = ended.current
     if (playing === 'row') was.row = true
     else if (playing === null && was.row && looping && !was.stopped)
-      start('row', walkSounds(voiced, { arpeggio: false, tempo: ROW_TEMPO }))
+      start('row', walkSounds(voiced.map(bothHands), { arpeggio: false, tempo: ROW_TEMPO }))
     else was.row = false
   }, [playing, looping, start, voiced])
   const showChord = useEffectEvent((place: number) => {
     const chord = chords[place]?.chord
-    const keys = voiced[place] ?? []
-    onShow(chord ? voicedShown(chord, keys) : unmarked(keys))
+    const hands = voiced[place]
+    if (chord && hands) onShow(voicedShown(chord, hands))
   })
   useEffect(() => {
     if (walking !== null) showChord(walking)
@@ -84,9 +84,10 @@ export function useProgression({
     onPlayChord: (place) => {
       setChosen(place)
       const chord = chords[place]?.chord
-      const keys = voiced[place] ?? []
-      onShow(chord ? voicedShown(chord, keys) : unmarked(keys))
-      playback.toggle(place, () => chordSounds(keys, { arpeggio: false }))
+      const hands = voiced[place]
+      if (!chord || !hands) return
+      onShow(voicedShown(chord, hands))
+      playback.toggle(place, () => chordSounds(bothHands(hands), { arpeggio: false }))
     },
   }
 }
