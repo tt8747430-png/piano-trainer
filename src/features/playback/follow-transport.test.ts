@@ -71,6 +71,19 @@ it('waits where the player has a note, and ends after the last bar', () => {
   expect(on.end).toHaveBeenCalledOnce()
 })
 
+it('goes to the note it waits for, once its beat has come', () => {
+  const following = begin(true)
+  following.note(midi(72), 0)
+  vi.advanceTimersByTime(1900)
+  expect(on.reach).toHaveBeenLastCalledWith(1)
+  vi.advanceTimersByTime(5000)
+  expect(on.reach).toHaveBeenLastCalledWith(2)
+  expect(on.reach).toHaveBeenCalledTimes(3)
+  following.note(midi(74), 7)
+  vi.advanceTimersByTime(8000)
+  expect(on.reach).toHaveBeenLastCalledWith(0)
+})
+
 it('leaves out what the player jumped over', () => {
   const following = begin()
   following.note(midi(72), 0)

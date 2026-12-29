@@ -60,6 +60,13 @@ export function startFollowing(
   let follower = followerAt(onsetsFrom(from), tempo, { tick: from, time: audio.now() })
   let left = waitingAt(from)
   let sounding = tempo
+  let shown: number | undefined
+
+  const reach = (index: number) => {
+    if (index === shown) return
+    shown = index
+    on.reach(index)
+  }
 
   const playDue = () => {
     const now = audio.now()
@@ -82,7 +89,9 @@ export function startFollowing(
       audio.play(sounds, Math.max(now, soundsAt(follower, tick)), gain, pan)
     }
     const last = due.at(-1)
-    if (last) on.reach(last.index)
+    const awaited = reached >= next ? groups.find(({ tick }) => tick === next) : undefined
+    const at = awaited ?? last
+    if (at) reach(at.index)
   }
 
   const follow = () => {
