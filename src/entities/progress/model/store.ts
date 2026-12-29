@@ -53,7 +53,7 @@ export const createProgressStore = (saving?: SavingOptions): ProgressStore =>
       key: PROGRESS_STORAGE_KEY,
       version: PROGRESS_VERSION,
       initial: EMPTY_PROGRESS,
-      read: sanitize,
+      read: readProgress,
       steps: PROGRESS_STEPS,
       recover: { discardedBelow: 13, merge: mergeProgress },
     },
@@ -81,7 +81,7 @@ function mergeProgress(recovered: ProgressState, current: ProgressState): Progre
       ] as const
     ).map((field) => [field, { ...recovered[field], ...current[field] }]),
   )
-  return sanitize({
+  return readProgress({
     ...records,
     days: [...new Set([...recovered.days, ...current.days])].sort(),
     bestTake: Math.max(recovered.bestTake, current.bestTake),
@@ -161,7 +161,7 @@ function trainerRecord(value: unknown): TrainerRecord | undefined {
   return { runs, last, best, bestStreak }
 }
 
-function sanitize(persisted: unknown): ProgressState {
+export function readProgress(persisted: unknown): ProgressState {
   const saved = savedObject<ProgressState>(persisted)
   const lessons = keptLessons(kept<LessonKey, string>(saved.lessons, isLessonKey, dateOrNothing))
   return {

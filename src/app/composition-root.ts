@@ -88,6 +88,7 @@ import {
 import {
   createProgressStore,
   PROGRESS_STORAGE_KEY,
+  progressTogether,
   type ProgressStore,
   PROGRESS_STEPS,
 } from '@/entities/progress'
@@ -338,7 +339,13 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     steps: LIBRARY_STEPS,
     joinedFields: ['collections', 'placements', 'playlistOrder', 'home', 'favourites'],
   },
-  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS, joinedFields: ['days'] },
+  {
+    table: 'progress',
+    key: PROGRESS_STORAGE_KEY,
+    steps: PROGRESS_STEPS,
+    joinedFields: ['days'],
+    keepBoth: progressTogether,
+  },
   { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
   { table: 'views', key: VIEWS_STORAGE_KEY, steps: VIEWS_STEPS },
   {

@@ -1,0 +1,88 @@
+import { sameValue } from '@/shared/lib'
+import type { MergedSides } from '@/shared/lib/sync'
+import { HANDS } from '@piano/music'
+import { latestEvidence } from './mastery'
+import type { SongPlay } from './songs'
+import { readProgress } from './store'
+import type { Answer, ProgressState } from './types'
+
+const DAY_SECONDS = 86_400
+
+type Kept<V> = Readonly<Partial<Record<string, V>>>
+
+const union = (one: readonly number[], other: readonly number[]): number[] =>
+  [...new Set([...one, ...other])].sort((a, b) => a - b)
+
+const bestOfBoth = (one: SongPlay['best'], other: SongPlay['best']): SongPlay['best'] =>
+  Object.fromEntries(
+    HANDS.flatMap((hands) => {
+      const scores = [one[hands], other[hands]].filter((score) => score !== undefined)
+      return scores.length > 0 ? [[hands, Math.max(...scores)]] : []
+    }),
+  )
+
+function answersOfBoth(one: readonly Answer[], other: readonly Answer[]): readonly Answer[] {
+  const known = new Set(one.map(({ at }) => at))
+  return latestEvidence(
+    [...one, ...other.filter(({ at }) => !known.has(at))].toSorted((a, b) =>
+      a.at.localeCompare(b.at),
+    ),
+  )
+}
+
+export function progressTogether(sides: MergedSides): MergedSides['merged'] {
+  const [merged, mine, theirs, base] = [
+    readProgress(sides.merged),
+    readProgress(sides.mine),
+    readProgress(sides.theirs),
+    readProgress(sides.base),
+  ]
+  const met = Object.keys(sides.base).length > 0
+  const total = (one: number, other: number, before = 0): number =>
+    met ? before + Math.max(0, one - before) + Math.max(0, other - before) : Math.max(one, other)
+  const both = <V>(
+    field: (state: ProgressState) => Kept<V>,
+    join: (one: V, other: V, before: V | undefined, kept: V) => V,
+  ) =>
+    Object.fromEntries(
+      Object.entries(field(merged)).flatMap(([key, kept]) => {
+        if (kept === undefined) return []
+        const [one, other] = [field(mine)[key], field(theirs)[key]]
+        const differ = one !== undefined && other !== undefined && !sameValue(one, other)
+        return [[key, differ ? join(one, other, field(base)[key], kept) : kept] as const]
+      }),
+    )
+  const joined: Partial<ProgressState> = {
+    seconds: both(
+      (state) => state.seconds,
+      (one, other, before) => Math.min(DAY_SECONDS, total(one, other, before)),
+    ),
+    holds: both(
+      (state) => state.holds,
+      (one, other) => Math.max(one, other),
+    ),
+    read: both((state) => state.read, union),
+    answers: both((state) => state.answers, answersOfBoth),
+    trainers: both(
+      (state) => state.trainers,
+      (one, other, before, kept) => ({
+        runs: total(one.runs, other.runs, before?.runs),
+        last: kept.last,
+        best: Math.max(one.best, other.best),
+        bestStreak: Math.max(one.bestStreak, other.bestStreak),
+      }),
+    ),
+    songs: both(
+      (state) => state.songs,
+      (one, other, before) => ({
+        ...(Date.parse(one.last) >= Date.parse(other.last) ? one : other),
+        played: union(one.played, other.played),
+        times: total(one.times, other.times, before?.times),
+        seconds: total(one.seconds, other.seconds, before?.seconds),
+        best: bestOfBoth(one.best, other.best),
+      }),
+    ),
+    bestTake: Math.max(mine.bestTake, theirs.bestTake),
+  }
+  return { ...sides.merged, ...joined }
+}

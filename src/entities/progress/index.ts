@@ -52,6 +52,7 @@ export {
   PROGRESS_VERSION,
   type ProgressStore,
 } from './model/store'
+export { progressTogether } from './model/together'
 export {
   selectAllAnswers,
   selectAnswers,
