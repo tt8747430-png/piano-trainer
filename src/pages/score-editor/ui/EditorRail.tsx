@@ -46,6 +46,7 @@ import {
   type CommandId,
   commandKeysSaid,
   useCommandLabel,
+  useCommandSearch,
   useEditorKeys,
   useEditorState,
   useMovementKey,
@@ -117,6 +118,7 @@ export function EditorRail({
   ])
   const labelOf = useCommandLabel()
   const editorKeys = useEditorKeys()
+  const commandsNow = useCommandSearch()
   const edits: SearchedItem[] = RAIL_EDITS.map(({ command, icon }) => ({
     id: command,
     label: labelOf(command),
@@ -149,7 +151,12 @@ export function EditorRail({
       }))}
       value={panel === 'none' ? null : panel}
       onValue={(next) => onPanel(next ?? 'none')}
-      search={{ actions: acts, onShortcuts: openShortcuts, slash: false }}
+      search={{
+        actions: acts,
+        ...(recording ? {} : { more: commandsNow }),
+        onShortcuts: openShortcuts,
+        slash: false,
+      }}
       win={win}
       panel={
         panel === 'versions' && piece ? (

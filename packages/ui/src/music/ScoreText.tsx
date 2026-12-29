@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '../lib/cn'
 import { usePageHeading } from '../use-page-heading'
+import { HiddenTitle } from './HiddenTitle'
 import { usePageText } from './page-text'
 
 function TypedInPlace({
@@ -153,6 +154,15 @@ export function ScoreText({
       <h2 className={className} style={style}>
         {written}
       </h2>
+    )
+  if (onCommit)
+    return (
+      <>
+        <HiddenTitle title={text} />
+        <p className={className} style={style}>
+          {written}
+        </p>
+      </>
     )
   return (
     <PieceTitle title={text} className={className} style={style}>

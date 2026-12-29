@@ -20,6 +20,7 @@ const SearchWindow = lazy(() =>
 
 interface OwnSearch {
   readonly actions: readonly SearchedItem[]
+  readonly more?: () => readonly SearchedItem[]
   readonly slash?: boolean
 }
 
@@ -66,17 +67,34 @@ function SearchTool({ onSearch }: AppSearch) {
   )
 }
 
-function SearchOfActions({ actions, slash = true }: OwnSearch) {
+function SearchOfActions({ actions, more, slash = true }: OwnSearch) {
   const { t } = useTranslation('common')
   const [searching, setSearching] = useState(false)
   const [used, setUsed] = useState(false)
+  const [found, setFound] = useState<readonly SearchedItem[]>([])
   const mac = useShortcutsPlatform()
   const search = () => {
     setUsed(true)
+    setFound(more?.() ?? [])
     setSearching(true)
   }
   const runnable = useRunnableShortcuts()
-  const named = new Set([...actions.map((action) => action.label), t('nav.search')])
+  const pressed = new Set(runnable.map((shortcut) => shortcut.label))
+  const first = new Set(actions.map((action) => action.id))
+  const all = [
+    ...actions,
+    ...found
+      .filter(({ id }) => !first.has(id))
+      .map((item) => ({
+        ...item,
+        onlyTyped: !pressed.has(item.label) && !pressed.has(item.alsoCalled ?? ''),
+      })),
+  ]
+  const named = new Set([
+    ...actions.map((action) => action.label),
+    ...found.flatMap(({ label, alsoCalled }) => [label, alsoCalled]),
+    t('nav.search'),
+  ])
   const shortcuts: SearchedItem[] = runnable
     .filter((shortcut) => !named.has(shortcut.label))
     .map((shortcut, index) => ({
@@ -101,7 +119,7 @@ function SearchOfActions({ actions, slash = true }: OwnSearch) {
             title={t('actionSearch.title')}
             placeholder={t('actionSearch.placeholder')}
             groups={[
-              { title: t('actionSearch.actions'), items: actions },
+              { title: t('actionSearch.actions'), items: all },
               { title: t('actionSearch.shortcuts'), items: shortcuts },
             ]}
             empty={(query) => (

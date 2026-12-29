@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [editor-search-all] (found 2026-12-29) The editor's action search finds only undo, redo, copy, paste, Layout and what has a shortcut: "Map pitches" says "No action called". Every command is to be found, as in Dorico's jump bar; one that can't run now says why.
 - [x] 2026-12-28 [review-1-b] merged: Listbox/Picker, menus, SearchBox + FilterRow, button places, tokens (990174425)
 - [x] 2026-12-28 [review-2-a] merged: PianoKeyboard one interface, one pointer hook, wheel and tempo limits (b49fe3fbe)
 - [x] [owner-files] Open every example score from the owner's Downloads (3 MXL, 13 MSCZ) and compare it with its file (Done 2026-12-27.)

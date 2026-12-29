@@ -28,6 +28,8 @@ export interface SearchedItem {
   readonly note?: string | undefined
   readonly keys?: string | undefined
   readonly alsoCalled?: string | undefined
+  readonly reason?: string | undefined
+  readonly onlyTyped?: boolean
   readonly run: () => void
 }
 
@@ -42,6 +44,7 @@ interface RecentSearches {
 }
 
 function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGroup {
+  if (query === '') return { title, items: items.filter((item) => !item.onlyTyped) }
   const named = items.filter(({ label }) => matchesQuery([label], query))
   const told = items.filter(
     (item) =>
@@ -226,8 +229,9 @@ function SearchContent({
                     <Autocomplete.Item
                       key={item.id}
                       value={item}
+                      disabled={Boolean(item.reason)}
                       onClick={() => onChoose(item)}
-                      className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 reacts lg:min-h-11 lg:py-1"
+                      className="group/found flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-3 py-2 reacts data-disabled:cursor-default lg:min-h-11 lg:py-1"
                     >
                       <Found item={item} />
                     </Autocomplete.Item>
@@ -247,6 +251,7 @@ function SearchContent({
 
 function Found({ item }: { item: SearchedItem }) {
   const { icon: Icon } = item
+  const beside = item.reason ?? item.detail
   return (
     <>
       {item.picture ? (
@@ -258,14 +263,14 @@ function Found({ item }: { item: SearchedItem }) {
         />
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
-        <span className="line-clamp-2 text-base/snug font-medium text-pretty lg:flex-1 large-text:line-clamp-5 large-text:hyphens-long-words">
+        <span className="line-clamp-2 text-base/snug font-medium text-pretty lg:flex-1 large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground">
           {item.label}
         </span>
-        {item.detail ? (
+        {beside ? (
           <>
             {' '}
             <span className="line-clamp-1 text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:block lg:max-w-1/2 lg:truncate lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words">
-              {item.detail}
+              {beside}
             </span>
           </>
         ) : null}

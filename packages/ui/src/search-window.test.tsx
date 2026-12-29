@@ -57,3 +57,35 @@ it('says what was not found', async () => {
   await page.getByRole('combobox').fill('harp')
   await expect.element(page.getByText('No harp')).toBeVisible()
 })
+
+it('offers what is only for typing once something is typed, and says why an action is off', async () => {
+  const run = vi.fn()
+  await render(
+    <SearchWindow
+      open
+      onOpenChange={nothing}
+      title="Search"
+      placeholder="Search for an action"
+      groups={[
+        {
+          title: 'Actions',
+          items: [
+            { id: 'undo', label: 'Undo', run: nothing },
+            { id: 'map', label: 'Map pitches', reason: 'Select a note.', onlyTyped: true, run },
+          ],
+        },
+      ]}
+      empty={() => null}
+    />,
+  )
+  const offered = () =>
+    page
+      .getByRole('option')
+      .elements()
+      .map((each) => each.textContent)
+  await expect.poll(offered).toEqual(['Undo'])
+  await page.getByRole('combobox').fill('map')
+  await expect.poll(offered).toEqual(['Map pitches Select a note.'])
+  await userEvent.keyboard('{Enter}')
+  expect(run).not.toHaveBeenCalled()
+})
