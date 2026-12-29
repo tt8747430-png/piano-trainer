@@ -268,6 +268,8 @@ export function useRoundWords() {
           ).toLowerCase(),
         })
       case 'interval':
+        if (question.mode === 'interval-card')
+          return t('quiz:why.intervalSpan', { count, number: text('number') })
         return t('quiz:why.interval', {
           count,
           low: noteNamed('low'),

@@ -329,6 +329,8 @@
     "inversion": "{{notes}} is the {{quality}} on {{root}}; in {{position}}, {{bass}} is lowest",
     "interval_one": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitone",
     "interval_other": "{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitones",
+    "intervalSpan_one": "Spans {{number}} letter names and {{count}} semitone",
+    "intervalSpan_other": "Spans {{number}} letter names and {{count}} semitones",
     "scale": "{{scale}}: {{notes}}, in steps {{steps}}",
     "step": {
       "1": "S",

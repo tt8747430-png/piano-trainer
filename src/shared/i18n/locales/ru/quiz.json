@@ -335,6 +335,10 @@
     "interval_few": "{{interval}} вверх: {{low, midSentence}} – {{high, midSentence}}; ступеней: {{number}}, полутонов: {{count}}",
     "interval_many": "{{interval}} вверх: {{low, midSentence}} – {{high, midSentence}}; ступеней: {{number}}, полутонов: {{count}}",
     "interval_other": "{{interval}} вверх: {{low, midSentence}} – {{high, midSentence}}; ступеней: {{number}}, полутонов: {{count}}",
+    "intervalSpan_one": "Ступеней: {{number}}, полутонов: {{count}}",
+    "intervalSpan_few": "Ступеней: {{number}}, полутонов: {{count}}",
+    "intervalSpan_many": "Ступеней: {{number}}, полутонов: {{count}}",
+    "intervalSpan_other": "Ступеней: {{number}}, полутонов: {{count}}",
     "scale": "{{scale}}: {{notes}}, строение {{steps}}",
     "step": {
       "1": "П",
