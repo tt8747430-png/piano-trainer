@@ -8,6 +8,7 @@ export type PendingShape =
   | 'rows'
   | 'song'
   | 'course'
+  | 'level'
   | 'tempo'
   | 'text'
   | 'lesson'
@@ -19,6 +20,8 @@ export type PendingShape =
   | 'docs'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
+
+const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['course', 'level', 'lesson']
 
 const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
@@ -40,24 +43,23 @@ export function RoutePending() {
     >
       <div
         aria-hidden
-        className={cn(
-          'flex min-h-15 items-center lg:min-h-14',
-          inner && '-ms-1 gap-2 lg:gap-0 lg:in-[main]:-mt-4',
-        )}
+        className={cn('flex min-h-15 items-center lg:min-h-14', inner && '-ms-1 gap-2 lg:gap-0')}
       >
         {inner ? <Skeleton shape="control" className="m-1 size-9 shrink-0" /> : null}
-        <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
+        {TITLED_ON_THE_PAGE.includes(shape) ? null : (
+          <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
+        )}
       </div>
       {shape === 'rows' ? (
         <Group loading={t('loading')} loadingRows={5} />
+      ) : shape === 'course' || shape === 'level' ? (
+        <LessonsShape cover={shape === 'course'} />
       ) : (
         <div role="status" aria-label={t('loading')}>
           {shape === 'text' || shape === 'lesson' ? (
             <TextShape column={shape === 'lesson'} />
           ) : shape === 'song' ? (
             <SongShape />
-          ) : shape === 'course' ? (
-            <CourseShape />
           ) : shape === 'tempo' ? (
             <TempoShape />
           ) : shape === 'run' ? (
@@ -185,26 +187,20 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
   )
 }
 
-function CourseShape() {
+function LessonsShape({ cover }: { cover: boolean }) {
+  const { t } = useTranslation('common')
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[22.5rem_minmax(0,1fr)] lg:gap-10">
-        <Skeleton shape="card" className="h-33 w-full lg:h-64" />
-        <div className="flex flex-col gap-4">
-          <Skeleton shape="control" className="h-9 w-3/5" />
-          {TEXT.slice(0, 3).map((width) => (
-            <Skeleton key={width} className={`h-4 ${width}`} />
-          ))}
-          <Skeleton shape="control" className="mt-auto h-12 w-full" />
-        </div>
-      </div>
-      <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
-        {TEXT.map((_, row) => (
-          <div key={row} className="flex items-center gap-4">
-            <Skeleton className="size-11 shrink-0" />
-            <Skeleton className="h-4 w-1/2" />
-          </div>
+    <div className="-mt-3 grid gap-8 lg:-mt-2 xl:grid-cols-[20rem_minmax(0,1fr)] xl:items-start xl:gap-12">
+      <div className="flex flex-col gap-2">
+        {cover ? <Skeleton shape="card" className="mb-2 h-33 w-full" /> : null}
+        <Skeleton shape="control" className="my-1 h-8 w-3/5" />
+        {TEXT.slice(0, 3).map((width) => (
+          <Skeleton key={width} className={`my-1 h-4 ${width}`} />
         ))}
+        <Skeleton shape="control" className="mt-6 h-11 w-3/4" />
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">
+        <Group loading={t('loading')} loadingRows={5} />
       </div>
     </div>
   )

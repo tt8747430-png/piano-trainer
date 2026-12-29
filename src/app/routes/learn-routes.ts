@@ -26,6 +26,7 @@ const levelRoute = createRoute({
     const { journeyById } = await learnScreens()
     if (!journeyById(params.levelId)) throw notFound()
   },
+  staticData: { pending: 'level' },
   component: lazyRouteComponent(homeScreens, 'LevelPage'),
 })
 const coursesRoute = createRoute({
