@@ -82,7 +82,7 @@ export function PlayableScore({
     sheet.laidOut,
   )
   const { current, playing, ahead, clock } = at ?? NOT_PLAYED
-  const shown = at !== undefined && (playing || current > 0)
+  const shown = at !== undefined && (at.shown === true || playing || current > 0)
   const played = useMemo(
     (): PlayheadAt => ({ current, playing, ahead, clock, shown }),
     [current, playing, ahead, clock, shown],

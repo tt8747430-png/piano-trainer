@@ -26,11 +26,12 @@ import {
   withTab,
   flowOf,
   focusPiece,
+  noteStaff,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/manage-items'
 import { firstPlayedBar, stavesParam, useScoreTracks, voicesByStaff } from '@/features/playback'
 import { PieceInversions, useLayoutTabs } from '@/features/preferences'
-import { PIANO_STAVES, singleStaff, type StaffId } from '@piano/music/notation'
+import { isStaffId, type StaffId } from '@piano/music/notation'
 import { useSetSearch, useShallowStable } from '@/shared/lib'
 import { noteParam, transposition } from '@piano/music'
 import {
@@ -90,10 +91,6 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const annotations = usePieces((state) => state.annotations[movementKey]) ?? NO_MARKS
   const [annotating, setAnnotating] = useState(false)
   const [chosenStaff, setChosenStaff] = useState<StaffId | null>(null)
-  const markedStaves: readonly StaffId[] = piano
-    ? PIANO_STAVES
-    : (performance.staves ?? []).map((_, place) => singleStaff(place))
-  const markedStaff = markedStaves.find((staff) => staff === chosenStaff) ?? markedStaves[0]
   const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
@@ -104,6 +101,17 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     recording: played !== undefined,
     voices,
   })
+  const markedAt = performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0
+  const markedStaves = tracks.flatMap(({ id, label, drawn }) =>
+    drawn && isStaffId(id) ? [{ value: id, label }] : [],
+  )
+  const noteStarts = (staff: StaffId) =>
+    performance.notes.some((note) => note.startTick === markedAt && noteStaff(note) === staff)
+  const markedStaff = (
+    markedStaves.find(({ value }) => value === chosenStaff) ??
+    markedStaves.find(({ value }) => noteStarts(value)) ??
+    markedStaves[0]
+  )?.value
   const bar = useBarSteps(performance, player.practice, search.bar, () =>
     setSearch({ bar: undefined }),
   )
@@ -254,6 +262,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         }}
         marked={{
           annotations,
+          annotating,
           onStaff: setChosenStaff,
           changedBars: changedShown ? version.changedBars : undefined,
           weak,
@@ -261,7 +270,8 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         annotating={
           annotating && markedStaff ? (
             <AnnotateBar
-              at={performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0}
+              at={markedAt}
+              onNote={noteStarts(markedStaff)}
               staves={markedStaves}
               staff={markedStaff}
               onStaff={setChosenStaff}

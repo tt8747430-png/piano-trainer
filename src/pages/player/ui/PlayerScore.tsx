@@ -18,6 +18,7 @@ import { useShownMusic } from '../model/use-shown-music'
 
 export interface MarkedScore {
   readonly annotations: readonly ScoreAnnotation[]
+  readonly annotating: boolean
   readonly onStaff: (staff: StaffId) => void
   readonly changedBars: readonly number[] | undefined
   readonly weak: readonly BarRange[]
@@ -35,7 +36,7 @@ function useSheetView({ hidden, fingers, names, positions }: PracticePlayer) {
 export function PlayerScore({
   song: { title, performance, headings, staves, piano, score },
   player,
-  marked: { annotations, onStaff, changedBars, weak },
+  marked: { annotations, annotating, onStaff, changedBars, weak },
   after,
 }: {
   song: PrintedSong
@@ -91,7 +92,13 @@ export function PlayerScore({
               performance: player.performance,
               headings,
             }}
-            at={{ current: beatGroup, ahead: practice.ahead, clock: practice.clock, playing }}
+            at={{
+              current: beatGroup,
+              ahead: practice.ahead,
+              clock: practice.clock,
+              playing,
+              shown: annotating,
+            }}
             after={after?.(view)}
             loop={player.loop}
             washed={washed}
@@ -99,7 +106,7 @@ export function PlayerScore({
             muted={player.muted}
             onJump={practice.jumpToBeatGroup}
             onLoopChange={player.setLoop}
-            annotations={view.annotations ? annotations : undefined}
+            annotations={view.annotations || annotating ? annotations : undefined}
             onStaff={onStaff}
             verdicts={player.verdicts}
           />

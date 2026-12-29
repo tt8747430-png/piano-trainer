@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import { FINGERS } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
-import { Choice, Field, Toolbar, ToolSeparator, Button, BreathMarkIcon } from '@piano/ui'
+import { Field, Picker, Toolbar, ToolSeparator, Button, BreathMarkIcon } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
@@ -22,6 +22,7 @@ const FACE: Readonly<Record<AnnotationKind, ReactElement>> = {
 
 export function AnnotateBar({
   at,
+  onNote,
   staves,
   staff,
   onStaff,
@@ -30,7 +31,8 @@ export function AnnotateBar({
   onDone,
 }: {
   at: number
-  staves: readonly StaffId[]
+  onNote: boolean
+  staves: readonly { readonly value: StaffId; readonly label: string }[]
   staff: StaffId
   onStaff: (staff: StaffId) => void
   onMark: (mark: Annotation) => void
@@ -40,80 +42,69 @@ export function AnnotateBar({
   const { t } = useTranslation('player')
   const [text, setText] = useState('')
   const [open, setOpen] = useState<AnnotationKind | null>(null)
-  const barRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLElement>(null)
+  const reason = onNote ? undefined : t('annotate.noNote')
   const mark = (made: Annotation) => {
     onMark(made)
     setOpen(null)
   }
-  const chooser = (kind: 'text' | 'fingering' | 'dynamic') => (
-    <Popover open={open === kind} onOpenChange={(next) => setOpen(next ? kind : null)}>
-      <PopoverTrigger
-        render={<Button tone="ghost" label={t(`annotate.kind.${kind}`)} icon={FACE[kind]} />}
-      />
-      <PopoverContent
-        anchor={barRef}
-        sideOffset={8}
-        aria-label={t(`annotate.kind.${kind}`)}
-        {...(kind === 'text' ? { initialFocus: textRef } : {})}
-        className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
-      >
-        {kind === 'text' ? (
-          <form
-            className="flex gap-2"
-            onSubmit={(event) => {
-              event.preventDefault()
-              const value = text.trim()
-              if (value) mark({ at, staff, kind: 'text', value })
-              setText('')
-            }}
-          >
-            <Field
-              ref={(field) => {
-                textRef.current = field
+  const chooser = (kind: 'text' | 'fingering' | 'dynamic') =>
+    reason ? (
+      <Button tone="ghost" label={t(`annotate.kind.${kind}`)} icon={FACE[kind]} reason={reason} />
+    ) : (
+      <Popover open={open === kind} onOpenChange={(next) => setOpen(next ? kind : null)}>
+        <PopoverTrigger
+          render={<Button tone="ghost" label={t(`annotate.kind.${kind}`)} icon={FACE[kind]} />}
+        />
+        <PopoverContent
+          align="start"
+          aria-label={t(`annotate.kind.${kind}`)}
+          {...(kind === 'text' ? { initialFocus: textRef } : {})}
+          className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
+        >
+          {kind === 'text' ? (
+            <form
+              className="flex gap-2"
+              onSubmit={(event) => {
+                event.preventDefault()
+                const value = text.trim()
+                if (value) mark({ at, staff, kind: 'text', value })
+                setText('')
               }}
-              label={t('annotate.kind.text')}
-              labelHidden
-              value={text}
-              maxLength={ANNOTATION_TEXT_MAX}
-              onChange={setText}
-            />
-            <Button type="submit">{t('annotate.add')}</Button>
-          </form>
-        ) : (
-          <div className="flex gap-1">
-            {(kind === 'fingering'
-              ? FINGERS.map((value): Choice => [value, { at, staff, kind, value }])
-              : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
-            ).map(([value, made]) => (
-              <Button tone="outline" key={value} className="min-w-11" onClick={() => mark(made)}>
-                {value}
-              </Button>
-            ))}
-          </div>
-        )}
-      </PopoverContent>
-    </Popover>
-  )
+            >
+              <Field
+                ref={(field) => {
+                  textRef.current = field
+                }}
+                label={t('annotate.kind.text')}
+                labelHidden
+                value={text}
+                maxLength={ANNOTATION_TEXT_MAX}
+                onChange={setText}
+              />
+              <Button type="submit">{t('annotate.add')}</Button>
+            </form>
+          ) : (
+            <div className="flex gap-1">
+              {(kind === 'fingering'
+                ? FINGERS.map((value): Choice => [value, { at, staff, kind, value }])
+                : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
+              ).map(([value, made]) => (
+                <Button tone="outline" key={value} className="min-w-11" onClick={() => mark(made)}>
+                  {value}
+                </Button>
+              ))}
+            </div>
+          )}
+        </PopoverContent>
+      </Popover>
+    )
   return (
-    <div ref={barRef} className="z-dock mx-auto w-fit max-w-[calc(100%-1rem)] shrink-0 py-2">
-      <Toolbar
-        label={t('annotate.bar')}
-        className="card flex flex-wrap items-center justify-center gap-1 p-1 "
-      >
-        {staves.length > 1 ? (
-          <div className="w-max">
-            <Choice
-              label={t('annotate.staff')}
-              value={staff}
-              options={staves.map((value, place) => ({
-                value,
-                label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
-              }))}
-              onChange={onStaff}
-            />
-          </div>
-        ) : null}
+    <Toolbar
+      label={t('annotate.bar')}
+      className="shrink-0 flex-wrap justify-between gap-1 bg-background line-b px-2 py-1"
+    >
+      <div className="flex items-center gap-1">
         {chooser('text')}
         {chooser('fingering')}
         {chooser('dynamic')}
@@ -124,6 +115,7 @@ export function AnnotateBar({
             onClick={() => mark({ at, staff, kind })}
             label={t(`annotate.kind.${kind}`)}
             icon={FACE[kind]}
+            reason={reason}
           />
         ))}
         <ToolSeparator />
@@ -133,10 +125,21 @@ export function AnnotateBar({
           label={t('annotate.clear')}
           icon={Eraser}
         />
-        <Button tone="ghost" onClick={onDone} icon={Check}>
+      </div>
+      <div className="flex grow items-center justify-between gap-2 sm:grow-0">
+        {staves.length > 1 ? (
+          <Picker
+            look="bare"
+            label={t('annotate.staff')}
+            value={staff}
+            options={staves}
+            onChange={onStaff}
+          />
+        ) : null}
+        <Button tone="ghost" onClick={onDone} icon={Check} className="ms-auto">
           {t('annotate.done')}
         </Button>
-      </Toolbar>
-    </div>
+      </div>
+    </Toolbar>
   )
 }

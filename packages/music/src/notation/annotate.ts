@@ -48,6 +48,9 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
   }
 }
 
+const startsAt = (event: ScoreEvent, tick: number): boolean =>
+  event.kind === 'notes' && event.tick === tick
+
 export function annotate(score: Score, marks: readonly ScoreAnnotation[]): Score {
   if (marks.length === 0) return score
   const measures = score.measures.map((measure): Measure => {
@@ -60,20 +63,18 @@ export function annotate(score: Score, marks: readonly ScoreAnnotation[]): Score
       const voices = staves[staff]
       const own = here.filter((mark) => mark.staff === staff)
       if (!voices || own.length === 0) continue
-      staves[staff] = voices.map((voice, index) =>
-        index > 0
-          ? voice
-          : {
-              ...voice,
-              events: voice.events.map((event): ScoreEvent =>
-                event.kind === 'notes'
-                  ? own
-                      .filter((mark) => mark.at === event.tick)
-                      .reduce((done, mark) => marked(done, mark), event)
-                  : event,
-              ),
-            },
-      )
+      const voiceOf = (mark: ScoreAnnotation) =>
+        voices.findIndex((voice) => voice.events.some((event) => startsAt(event, mark.at)))
+      staves[staff] = voices.map((voice, index) => ({
+        ...voice,
+        events: voice.events.map((event): ScoreEvent =>
+          event.kind === 'notes'
+            ? own
+                .filter((mark) => startsAt(event, mark.at) && voiceOf(mark) === index)
+                .reduce((done, mark) => marked(done, mark), event)
+            : event,
+        ),
+      }))
     }
     return { ...measure, staves }
   })
