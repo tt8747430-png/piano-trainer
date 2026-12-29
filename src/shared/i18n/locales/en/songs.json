@@ -328,7 +328,8 @@
     "name": "Recording",
     "click": "Click",
     "countIn": "Count-in",
-    "start": "Start recording"
+    "start": "Start recording",
+    "connectFirst": "Connect a MIDI keyboard first."
   },
   "making": {
     "title": "New song",

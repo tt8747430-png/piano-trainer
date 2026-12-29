@@ -86,7 +86,7 @@ export function RecordSheet({
       submit={{
         label: t('recording.start'),
         icon: <span aria-hidden className="size-3.5 rounded-full bg-destructive" />,
-        disabled: !connected,
+        reason: connected ? undefined : t('recording.connectFirst'),
         onSubmit: start,
       }}
     >

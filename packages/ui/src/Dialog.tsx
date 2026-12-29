@@ -26,6 +26,7 @@ interface DialogSubmit {
   readonly onSubmit: () => void
   readonly icon?: ButtonIcon | undefined
   readonly disabled?: boolean
+  readonly reason?: string | undefined
   readonly busy?: boolean
   readonly error?: string | null | undefined
 }
@@ -49,7 +50,7 @@ type DialogProps = {
 
 function useSubmitForm(submit: DialogSubmit | undefined) {
   const id = useId()
-  const able = submit !== undefined && submit.disabled !== true && submit.busy !== true
+  const able = submit !== undefined && !submit.disabled && !submit.reason && !submit.busy
   const form = {
     id,
     noValidate: true,
@@ -77,6 +78,7 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
           {...(submit.icon ? { icon: submit.icon } : {})}
           waiting={submit.busy === true}
           disabled={submit.disabled === true}
+          {...(submit.reason ? { reason: submit.reason } : {})}
           className={className}
         >
           {submit.label}
