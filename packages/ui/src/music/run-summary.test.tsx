@@ -26,6 +26,8 @@ it.each<[number, RunBest, string]>([
   [90, { best: 80, attempt: 2 }, 'New personal best · Attempt 2'],
   [80, { best: 80, attempt: 3 }, 'Personal best 80% · Attempt 3'],
   [70, { best: 80, attempt: 4 }, 'Personal best 80% · Attempt 4'],
+  [100, { best: 80, attempt: 5, part: true }, 'Personal best 80% · Attempt 5'],
+  [100, { best: 0, attempt: 1, part: true }, 'Attempt 1'],
   [0, { best: null, attempt: 1 }, 'Attempt 1'],
   [0, { best: 0, attempt: 2 }, 'Attempt 2'],
   [80, { best: 80 }, 'Your personal best'],

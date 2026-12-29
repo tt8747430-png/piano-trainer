@@ -6,7 +6,7 @@ import type { PracticePlayer, PracticeView } from '@/widgets/player'
 import type { StaffStep } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import { rhythmResult } from './rhythm-result'
-import { playedKey, playedSteps } from './run-music'
+import { playedKey, playedSteps, unplayedBars } from './run-music'
 
 interface ShownRun {
   readonly run: PlayedRun
@@ -35,23 +35,23 @@ export function usePlayedRun({
   chords?: readonly (readonly StaffStep[])[]
 }): PlayedRunRecord {
   const { tempo, practice } = player
-  const pass = practice.state.passes
+  const { passes: pass, hands } = practice.state
   const tapped =
     view.mode === 'rhythm' && practice.state.outcome === 'finished' ? practice.rhythm : null
   const waited = player.feedback?.kind === 'finished' ? player.feedback : null
   const played = useMemo(() => {
-    if (tapped) return { title, tempo, chords: [], ...rhythmResult(performance, tapped) }
+    if (tapped) return { title, tempo, chords: [], ...rhythmResult(performance, tapped, hands) }
     if (waited === null) return null
     const steps = playedSteps(waited.bars, waited.slips, waited.pauses)
     return {
       title,
       tempo,
       steps,
-      unplayed: steps.flatMap((_, bar) => (waited.played[bar] ? [] : [bar])),
+      unplayed: unplayedBars(performance, hands, (bar) => waited.played[bar] !== undefined),
       chords: chords.length === steps.length ? chords : [],
       accuracy: waited.score,
     }
-  }, [tapped, waited, title, tempo, performance, chords])
+  }, [tapped, waited, title, tempo, performance, chords, hands])
   const store = useProgressStoreApi()
   const location = useLocation()
   const key = playedKey(location.pathname, location.searchStr)

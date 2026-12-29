@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { ANSWERS_KEPT, ANSWERS_KEPT_PER_RUN, keptAnswers, missedAnswers } from './answers'
-import { withRun } from './changes'
+import { withPlayedRun, withRun } from './changes'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
 import {
   EMPTY_PROGRESS,
@@ -142,12 +142,36 @@ describe('missedAnswers', () => {
   })
 })
 
+describe('a played run’s best', () => {
+  const RUN = { title: 'Song', href: '/play/song', tempo: 80, steps: [], chords: [], accuracy: 100 }
+
+  it.each([
+    ['the whole song', undefined, 100],
+    ['a few of its bars', [0, 1], 0],
+  ])('after %s', (_, unplayed, best) => {
+    const run = unplayed ? { ...RUN, unplayed } : RUN
+    const { trainers } = withPlayedRun(EMPTY_PROGRESS, 'play:song:1', run, new Date())
+    expect(trainers['play:song:1']).toMatchObject({ runs: 1, last: 100, best })
+  })
+})
+
 describe('a trainer’s best', () => {
   const ran = (whole: boolean, accuracy: number, before = EMPTY_PROGRESS) =>
     withRun(before, 'intervals:1', { ...RESULT, whole, accuracy }, new Date())
 
   it('is raised by a whole run', () => {
     expect(ran(true, 80, ran(true, 60)).trainers['intervals:1']?.best).toBe(80)
+  })
+
+  it('is read back as it was, though the last run ended early with more right', () => {
+    const storage = createMemoryStorage()
+    const { trainers } = ran(false, 100, ran(true, 60))
+    storage.setItem(
+      PROGRESS_STORAGE_KEY,
+      JSON.stringify({ state: { trainers }, version: PROGRESS_VERSION }),
+    )
+    const store = createProgressStore({ storage, otherTabs: new EventTarget() })
+    expect(store.getState().trainers['intervals:1']?.best).toBe(60)
   })
 
   it('is left alone by a review or a run ended early, which still count as runs', () => {

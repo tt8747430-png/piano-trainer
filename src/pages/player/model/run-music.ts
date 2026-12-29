@@ -9,6 +9,7 @@ import {
   type Midi,
   type SpelledNote,
 } from '@piano/music'
+import { practisedHands } from '@/features/playback'
 import type { PracticeView } from '@/widgets/player'
 
 interface RunKey {
@@ -80,6 +81,26 @@ export function playedKey(pathname: string, search: string): HistoryKey {
     .toLowerCase()
     .replaceAll(/[^a-z0-9-]+/g, '-')
   return `play:${run || 'run'}:${hashOf(search)}`
+}
+
+export function unplayedBars(
+  performance: Performance,
+  hands: PracticeView['hands'],
+  played: (bar: number) => boolean,
+): readonly number[] {
+  const practised = practisedHands(hands)
+  const sounding = new Set(
+    performance.beatGroups
+      .filter(({ notes }) =>
+        notes.some((index) => {
+          const note = performance.notes[index]
+          return note !== undefined && practised[note.hand]
+        }),
+      )
+      .map(({ bar }) => bar),
+  )
+  const left = performance.bars.flatMap((_, bar) => (played(bar) ? [] : [bar]))
+  return left.some((bar) => sounding.has(bar)) ? left : []
 }
 
 export function playedSteps(

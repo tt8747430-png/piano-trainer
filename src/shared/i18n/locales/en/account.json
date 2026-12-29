@@ -96,7 +96,7 @@
         "first-recording": "Make a recording in the score editor.",
         "first-published": "Publish a song of your own to the Public library.",
         "first-midi": "Play a MIDI keyboard for a minute.",
-        "perfect-take": "Play a song in Wait mode, or a practice run, with no wrong notes."
+        "perfect-take": "Play a whole song in Wait mode, or a whole practice run, with no wrong notes."
       },
       "level": "Level",
       "longestStreak": "Longest streak",

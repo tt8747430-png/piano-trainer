@@ -81,7 +81,7 @@ export function withPlayedRun(
       [key]: {
         runs: (before?.runs ?? 0) + 1,
         last: run.accuracy,
-        best: Math.max(before?.best ?? 0, run.accuracy),
+        best: Math.max(before?.best ?? 0, run.unplayed?.length ? 0 : run.accuracy),
         bestStreak: before?.bestStreak ?? 0,
       },
     },

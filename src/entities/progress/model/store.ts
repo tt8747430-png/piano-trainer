@@ -158,7 +158,7 @@ function trainerRecord(value: unknown): TrainerRecord | undefined {
   const { runs, last, best, bestStreak } = savedObject<TrainerRecord>(value)
   if (!isCount(runs) || runs < 1 || !isPercent(last) || !isPercent(best) || !isCount(bestStreak))
     return undefined
-  return { runs, last, best: Math.max(best, last), bestStreak }
+  return { runs, last, best, bestStreak }
 }
 
 function sanitize(persisted: unknown): ProgressState {

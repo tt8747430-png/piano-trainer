@@ -176,7 +176,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       title: run.title,
       accuracy: run.accuracy,
       figures,
-      record: { best, attempt },
+      record: { best, attempt, part: bars < steps.length },
       actions: acts,
       foot,
       legend:

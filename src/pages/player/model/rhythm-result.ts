@@ -1,6 +1,8 @@
 import type { PlayedRhythm, RunStep } from '@/entities/progress'
 import type { RhythmRun, TapVerdict } from '@/features/playback'
+import type { PracticeView } from '@/widgets/player'
 import type { Performance } from '@piano/music/arrangement'
+import { unplayedBars } from './run-music'
 
 const HIT: ReadonlySet<TapVerdict> = new Set(['onTime', 'close'])
 
@@ -11,7 +13,11 @@ export interface RhythmResult {
   readonly rhythm: PlayedRhythm
 }
 
-export function rhythmResult(performance: Performance, run: RhythmRun): RhythmResult {
+export function rhythmResult(
+  performance: Performance,
+  run: RhythmRun,
+  hands: PracticeView['hands'],
+): RhythmResult {
   const steps = performance.bars.map((): RunStep => 'clean')
   const { judgement } = run
   const tapped = new Set(run.onsets.map(({ beatGroup }) => performance.beatGroups[beatGroup]?.bar))
@@ -23,7 +29,7 @@ export function rhythmResult(performance: Performance, run: RhythmRun): RhythmRe
   const hit = judgement.onsets.filter((each) => HIT.has(each.verdict)).length
   return {
     steps,
-    unplayed: performance.bars.flatMap((_, bar) => (tapped.has(bar) ? [] : [bar])),
+    unplayed: unplayedBars(performance, hands, (bar) => tapped.has(bar)),
     accuracy: judgement.accuracy,
     rhythm: {
       notes: judgement.onsets.length,

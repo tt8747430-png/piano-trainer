@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { shownHand, runPlace } from './run-music'
+import { runPlace, shownHand, unplayedBars } from './run-music'
 
 describe('the place in a run', () => {
   it('counts chords when every key holds a single chord', () => {
@@ -30,5 +30,17 @@ describe('the hand a chord run waits for', () => {
 
   it('stays both hands when the right hand has nothing to play', () => {
     expect(shownHand(tappedLine('C3@0/lh'), { mode: 'wait', hands: 'both' }).hands).toBe('both')
+  })
+})
+
+describe('the bars left out of a run', () => {
+  const restsFirst = tappedLine('C3@0/lh C4@4 D4@8')
+
+  it('are none when every bar with notes for the hand was played', () => {
+    expect(unplayedBars(restsFirst, 'rh', (bar) => bar > 0)).toEqual([])
+  })
+
+  it('are the ones not reached, a bar of rests among them', () => {
+    expect(unplayedBars(restsFirst, 'rh', (bar) => bar === 2)).toEqual([0, 1])
   })
 })

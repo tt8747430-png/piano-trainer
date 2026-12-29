@@ -25,6 +25,7 @@ export interface RunFigure {
 interface RunBest {
   readonly best: number | null
   readonly attempt?: number
+  readonly part?: boolean
 }
 
 function Figure({ figure, unit, sub, label }: RunFigure) {
@@ -106,7 +107,10 @@ function Legend({ entries }: { entries: readonly LegendEntry[] }) {
   )
 }
 
-function useBestSaid(accuracy: number | undefined, { best, attempt }: RunBest): string | null {
+function useBestSaid(
+  accuracy: number | undefined,
+  { best, attempt, part = false }: RunBest,
+): string | null {
   const { t } = useTranslation('music')
   const r = 'run'
   const before = best ?? 0
@@ -115,7 +119,7 @@ function useBestSaid(accuracy: number | undefined, { best, attempt }: RunBest): 
     if (before === 0) return null
     return accuracy === before ? t(`${r}.newBest`) : t(`${r}.best`, { percent: before })
   }
-  if (accuracy > before) return t(`${r}.newBestAt`, { attempt })
+  if (accuracy > before && !part) return t(`${r}.newBestAt`, { attempt })
   return before > 0
     ? t(`${r}.bestAt`, { percent: before, attempt })
     : t(`${r}.attempt`, { attempt })
