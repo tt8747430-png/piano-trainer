@@ -1,11 +1,11 @@
 import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { FilePen } from 'lucide-react'
-import { use } from 'react'
+import { use, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Group, Sheet } from '@piano/ui'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import type { LessonBlock } from '@/entities/lesson'
+import { LAPTOP, useElementSize, useMediaQuery } from '@piano/ui/lib'
+import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, inStyle } from '../model/carried'
 import { blockStart, fixedBlocks, selectedBlock } from '../model/doc-blocks'
@@ -30,6 +30,21 @@ function notesBefore(editor: Editor, index: number): number {
   return count
 }
 
+const TALLEST_SAMPLE = 272
+
+function WholeBlock({ block }: { block: LessonBlock }) {
+  const drawn = useRef<HTMLDivElement>(null)
+  const { height } = useElementSize(drawn)
+  const scale = height > TALLEST_SAMPLE ? TALLEST_SAMPLE / height : 1
+  return (
+    <div inert style={{ height: height * scale }}>
+      <div ref={drawn} className="origin-top" style={{ scale }}>
+        <DrawnBlock block={block} />
+      </div>
+    </div>
+  )
+}
+
 function StyleSample({
   block,
   text,
@@ -41,10 +56,8 @@ function StyleSample({
 }) {
   const locale = use(DocLocale)
   if (block && block.kind !== 'question')
-    return (
-      <div inert className="-m-4 max-h-68 overflow-hidden p-4">
-        <DrawnBlock block={inStyle(block, style)} />
-      </div>
+    return block.kind === 'image' && imageSource(block.src) === null ? null : (
+      <WholeBlock block={inStyle(block, style)} />
     )
   return (
     <StyledBlock style={style}>

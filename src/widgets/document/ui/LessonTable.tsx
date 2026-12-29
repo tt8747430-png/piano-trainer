@@ -2,7 +2,8 @@ import type { LocalText } from '@piano/ui/lib'
 import { useId } from 'react'
 import { LessonText } from './LessonText'
 
-const CELL = 'px-3 py-2.5 text-start align-top text-pretty first:ps-4 last:pe-4'
+const CELL =
+  'px-3 py-2.5 text-start align-top text-pretty first:ps-4 last:pe-4 empty:h-[calc(1lh+--spacing(5))]'
 
 export function LessonTable({ rows }: { rows: readonly (readonly LocalText[])[] }) {
   const place = useId()
