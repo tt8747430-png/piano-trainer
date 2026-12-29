@@ -1,4 +1,4 @@
-import { useParams } from '@tanstack/react-router'
+import { useBlocker, useParams } from '@tanstack/react-router'
 import { FileDown, FileUp, Save } from 'lucide-react'
 import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -177,6 +177,20 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const { t } = useTranslation('admin')
   const wide = useMediaQuery(LAPTOP)
   const editor = useTextEditor(kind, id)
+  useBlocker({
+    disabled: !editor.dirty,
+    enableBeforeUnload: editor.dirty,
+    shouldBlockFn: async ({ current, next }) => {
+      if (current.pathname === next.pathname) return false
+      const leaves = await confirm({
+        title: t('texts.leaveTitle'),
+        body: t('texts.leaveBody'),
+        action: t('texts.leave'),
+        cancel: t('texts.stay'),
+      })
+      return !leaves
+    },
+  })
   const said = useSaid()
   const [language, setLanguage] = useState<Language>('en')
   const [view, setView] = useState<View>('write')
