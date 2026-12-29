@@ -148,7 +148,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       return <h3 className="part-title mt-2">{localText(block.text, locale)}</h3>
     case 'bullets':
       return (
-        <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground">
+        <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground in-data-block-style:marker:text-current/70">
           {block.bullets.map((bullet) => (
             <li key={bullet.en}>
               <LessonText text={bullet} />
@@ -164,7 +164,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           {block.steps.map((step) => (
             <li
               key={step.en}
-              className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground before:tabular-nums before:content-[counter(step)'.']"
+              className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground in-data-block-style:before:text-current/70 before:tabular-nums before:content-[counter(step)'.']"
             >
               <span>
                 <LessonText text={step} />
