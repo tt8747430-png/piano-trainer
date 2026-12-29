@@ -159,14 +159,6 @@ export function Sidebar({
         </ul>
         <div className="min-h-6 flex-1" />
         <div className={cn('flex shrink-0 flex-col gap-1 pb-4', folded && 'items-center')}>
-          <button
-            type="button"
-            title={t('nav.focusTip')}
-            onClick={() => setFocusMode(true)}
-            className={look}
-          >
-            <PlaceFace icon={Maximize} label={t('nav.focus')} />
-          </button>
           {account || !ready ? null : (
             <Link
               to="/profile"
@@ -178,6 +170,14 @@ export function Sidebar({
               <PlaceFace icon={UserRound} label={t('nav.profile')} />
             </Link>
           )}
+          <button
+            type="button"
+            title={t('nav.focusTip')}
+            onClick={() => setFocusMode(true)}
+            className={look}
+          >
+            <PlaceFace icon={Maximize} label={t('nav.focus')} />
+          </button>
           <Link
             to="/settings"
             title={keyHint(t('nav.settings'), SETTINGS_KEY, mac)}
@@ -187,7 +187,9 @@ export function Sidebar({
           >
             <PlaceFace icon={Settings} label={t('nav.settings')} />
           </Link>
-          <SidebarAccount collapsed={folded} />
+          <div className={cn('flex min-h-13 items-center', !folded && '*:w-full')}>
+            <SidebarAccount collapsed={folded} />
+          </div>
         </div>
       </div>
       <PanelEdge
