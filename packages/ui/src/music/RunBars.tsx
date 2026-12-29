@@ -1,3 +1,4 @@
+import { Repeat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { printedBarNumber } from '@piano/music'
 import { playedGroups, STEP_VERDICT, type ShownStep } from './mistake-bars'
@@ -22,7 +23,7 @@ export function RunBars({
     <div
       role="group"
       aria-label={t('run.bars')}
-      className="grid grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))] gap-2"
+      className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-2"
     >
       {playedGroups(steps, pickup).map((group) => {
         const end = group.first + group.steps.length - 1
@@ -42,7 +43,10 @@ export function RunBars({
             onClick={() => onLoop({ first: group.first, last: end })}
             className="reacts flex min-h-15 flex-col justify-center gap-1 card px-3 py-2 text-start"
           >
-            <span className="text-sm font-semibold tabular-nums">{bars}</span>
+            <span className="flex items-center justify-between gap-2 text-sm font-semibold tabular-nums">
+              {t(first === last ? 'run.oneBar' : 'run.barsNamed', { bars })}
+              <Repeat aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            </span>
             <span
               aria-hidden
               className="grid auto-cols-[1rem] grid-flow-col gap-1 text-center leading-none font-semibold"

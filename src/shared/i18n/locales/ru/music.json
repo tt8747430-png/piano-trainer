@@ -416,6 +416,8 @@
     "listen": "Слушать",
     "bars": "Такты",
     "barRange": "{{first}}–{{last}}",
+    "oneBar": "Такт {{bars}}",
+    "barsNamed": "Такты {{bars}}",
     "loopBars": "Повторять такты {{bars}}",
     "barsSaid": "Повторять такты {{bars}}. С ошибками: {{slips}}, с задержками: {{pauses}}",
     "scoreTempo": "Темп партитуры",

@@ -408,6 +408,8 @@
     "listen": "Listen",
     "bars": "Bars",
     "barRange": "{{first}}–{{last}}",
+    "oneBar": "Bar {{bars}}",
+    "barsNamed": "Bars {{bars}}",
     "loopBars": "Loop bars {{bars}}",
     "barsSaid": "Loop bars {{bars}}. With wrong notes: {{slips}}, paused: {{pauses}}",
     "scoreTempo": "The score’s tempo",

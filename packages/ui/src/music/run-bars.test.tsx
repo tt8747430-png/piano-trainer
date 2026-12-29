@@ -29,5 +29,5 @@ it('leaves out four bars that were not played, and marks a single one as neither
   await render(<RunBars steps={steps} pickup={false} onLoop={vi.fn()} />)
   const [only, more] = page.getByRole('button').elements()
   expect(more).toBeUndefined()
-  expect(only?.textContent).toBe('5–6–✓')
+  expect(only?.textContent).toBe('Bars 5–6–✓')
 })
