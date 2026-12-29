@@ -5,16 +5,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
 import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
-import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
+import type { SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
 
 export function GroupShared({
-  group,
   shared,
   onChanged,
 }: {
-  group: LearnerGroup
   shared: readonly SharedPlaylist[]
   onChanged: () => void
 }) {
@@ -37,7 +35,7 @@ export function GroupShared({
             detail={[
               t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
               t('playlist.songCount', { count: playlist.songs.length }),
-              sharer(playlist, group.name),
+              sharer(playlist),
             ].join(' · ')}
             render={
               <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />

@@ -121,7 +121,7 @@ export function SharedPlaylistPage() {
         className="size-24 lg:size-40"
       />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-pretty">{sharer(playlist, groupName)}</p>
+        <p className="text-pretty">{[sharer(playlist), groupName].filter(Boolean).join(' · ')}</p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
           {playlist.canEdit ? (
             <PencilLine aria-hidden className="size-4" />

@@ -120,11 +120,11 @@ export function GroupsPage() {
                     title={playlist.name}
                     detail={[
                       t('playlist.songCount', { count: playlist.songs.length }),
-                      sharer(
-                        playlist,
-                        data.groups.find((each) => each.id === playlist.groupId)?.name ?? '',
-                      ),
-                    ].join(' · ')}
+                      sharer(playlist),
+                      data.groups.find((each) => each.id === playlist.groupId)?.name,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     render={
                       <Link
                         to="/songs/shared-playlists/$sharedId"

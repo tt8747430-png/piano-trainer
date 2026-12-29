@@ -82,7 +82,16 @@ export function JoinGroupPage() {
           {t('groups.loading')}
         </p>
       ) : shown.kind === 'gone' ? (
-        <StatusMessage kind="missing" title={t('groups.joinGone')} />
+        <StatusMessage
+          kind="missing"
+          title={t('groups.joinGone')}
+          description={t('groups.joinGoneLine')}
+          action={
+            <Button render={<Link to="/songs/groups" />} size="large">
+              {t('groups.yourGroups')}
+            </Button>
+          }
+        />
       ) : shown.kind === 'failed' ? (
         <StatusMessage
           kind={shown.offline ? 'offline' : 'failed'}

@@ -154,7 +154,7 @@ function GroupView({
           <InviteCard group={group} onSaid={setSaid} onChanged={after} />
         </div>
         <div className="flex flex-col gap-6">
-          <GroupShared group={group} shared={shared} onChanged={onChanged} />
+          <GroupShared shared={shared} onChanged={onChanged} />
           <GroupMembers key={round} group={group} onAsk={(member) => void remove(member)} />
         </div>
       </div>
