@@ -1,6 +1,7 @@
 import { ArrowUpDown, Cable, History, Menu, type LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ExportRows } from '@/features/files'
 import { useMidiSummary } from '@/features/playback'
 import { Button, Dialog, Group, Row, Sheet, type MenuItem } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
@@ -158,18 +159,7 @@ export function SongMenu({
       >
         {shown ? shown.page : null}
         {page === EXPORT && exports && 'items' in exports ? (
-          <Group label={t('songs:export.title')}>
-            {exports.items.map((item) => (
-              <Row
-                key={item.key}
-                title={item.label}
-                onClick={() => {
-                  setPage(null)
-                  item.onSelect()
-                }}
-              />
-            ))}
-          </Group>
+          <ExportRows items={exports.items} onDone={() => setPage(null)} />
         ) : null}
       </Dialog>
     </>

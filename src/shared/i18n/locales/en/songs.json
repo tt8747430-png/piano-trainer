@@ -529,7 +529,6 @@
     "mscz": "MuseScore (.mscz)",
     "midi": "MIDI (.mid)",
     "lyrics": "Lyrics (.txt)",
-    "midiAligned": "MIDI, time aligned",
     "audio": "Audio (.wav)",
     "audioClick": "Audio with click (.wav)",
     "makingAudio": "Making the audio…",

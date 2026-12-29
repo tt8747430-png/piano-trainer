@@ -4,10 +4,11 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style, StyleBook } from '@/entities/pattern'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
+import { ExportRows } from '@/features/files'
 import { MidiSettings, PianoBarButton } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery, useKeyName, useLocale } from '@piano/ui/lib'
-import { Group, Row, Sheet, Button } from '@piano/ui'
+import { Sheet, Button } from '@piano/ui'
 import type { ChordTrackInHand } from '../model/use-chord-track'
 import type { ChordShow } from '../model/view'
 import {
@@ -240,20 +241,7 @@ export function ChordPlayerBar({
               <FollowRow />
             </>
           ),
-          export: (
-            <Group label={t('chordPlayer.exportMenu.label')}>
-              {menu.exports.map(({ key, label, onSelect }) => (
-                <Row
-                  key={key}
-                  title={label}
-                  onClick={() => {
-                    setPage(null)
-                    onSelect()
-                  }}
-                />
-              ))}
-            </Group>
-          ),
+          export: <ExportRows items={menu.exports} onDone={() => setPage(null)} />,
         }}
       />
     </PlayerBar>

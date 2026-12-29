@@ -143,10 +143,10 @@ export function useChordSheetMenu({
       FILE_FORMATS.text,
     )
   const exports: MenuAction[] = [
-    { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
-    { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
+    { key: 'midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
+    { key: 'chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
     {
-      key: 'export-audio',
+      key: 'audio',
       label: t('chordPlayer.exportMenu.audio'),
       onSelect: () => void exportAudio(),
     },

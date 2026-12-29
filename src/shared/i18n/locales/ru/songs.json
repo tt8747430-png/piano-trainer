@@ -555,7 +555,6 @@
     "mscz": "MuseScore (.mscz)",
     "midi": "MIDI (.mid)",
     "lyrics": "Текст песни (.txt)",
-    "midiAligned": "MIDI по записи",
     "audio": "Аудио (.wav)",
     "audioClick": "Аудио с метрономом (.wav)",
     "makingAudio": "Записываем аудио…",
