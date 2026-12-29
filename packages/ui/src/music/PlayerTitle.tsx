@@ -24,7 +24,9 @@ export function PlayerTitle({
           className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground reacts focus-visible:-outline-offset-3"
         >
           <span className="flex min-w-0 flex-col">
-            <span className="line-clamp-2 text-lg/5 font-semibold">{title}</span>
+            <span className="line-clamp-2 text-lg/5 font-semibold @max-6xl/bar:text-base/5">
+              {title}
+            </span>
             {detail ? (
               <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{detail}</span>
             ) : null}

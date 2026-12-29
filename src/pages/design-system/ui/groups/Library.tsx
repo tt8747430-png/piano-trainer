@@ -241,15 +241,12 @@ export function Library() {
         </Show>
       </Specimen>
       <Specimen name="DraftStatus">
-        <Show title={t('shows.icon')}>
+        <Show>
+          <DraftStatus draft={{ drafted: false, saved: 'saved' }} />
           <DraftStatus draft={{ drafted: true, saved: 'saved' }} />
           <DraftStatus draft={{ drafted: true, saved: 'saving' }} />
           <DraftStatus draft={{ drafted: true, saved: 'offline' }} />
-        </Show>
-        <Show title={t('shows.text')}>
-          <DraftStatus look="text" draft={{ drafted: false, saved: 'saved' }} />
-          <DraftStatus look="text" draft={{ drafted: true, saved: 'saved' }} />
-          <DraftStatus look="text" draft={{ drafted: true, saved: 'failed' }} />
+          <DraftStatus draft={{ drafted: true, saved: 'failed' }} />
         </Show>
       </Specimen>
       <Specimen name="DraftScreen">

@@ -18,25 +18,16 @@ function statusKey(draft: DraftState) {
 
 export function DraftStatus({
   draft,
-  look = 'icon',
   compact = true,
   className,
 }: {
   draft: DraftState
-  look?: 'icon' | 'text'
   compact?: boolean
   className?: string
 }) {
   const { t } = useTranslation('editor')
-  const key = statusKey(draft)
   const unsaved = draft.saved === 'offline' || draft.saved === 'failed'
-  if (look === 'text')
-    return (
-      <span role="status" className={cn(unsaved && 'text-destructive-text', className)}>
-        {t(key)}
-      </span>
-    )
-  const said = t(key)
+  const said = t(statusKey(draft))
   const Icon = unsaved
     ? CloudOff
     : draft.saved === 'saving'
@@ -45,11 +36,11 @@ export function DraftStatus({
         ? CloudCheck
         : Check
   return (
-    <p
+    <span
       role="status"
       title={said}
       className={cn(
-        'flex min-w-0 shrink items-center gap-1.5 text-sm text-muted-foreground',
+        'inline-flex min-w-0 shrink items-center gap-1.5 text-sm text-muted-foreground',
         unsaved && 'text-destructive-text',
         className,
       )}
@@ -59,7 +50,7 @@ export function DraftStatus({
         className={cn('size-4 shrink-0', draft.saved === 'saving' && 'motion-safe:animate-spin')}
       />
       <span className={cn('truncate', compact && 'max-sm:sr-only')}>{said}</span>
-    </p>
+    </span>
   )
 }
 

@@ -98,7 +98,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
       key={draft.opened}
       target={target}
       opening={opening}
-      draft={{ status: <DraftStatus look="text" draft={draft} />, acts, versions }}
+      draft={{ status: <DraftStatus compact={false} draft={draft} />, acts, versions }}
     />
   )
 }

@@ -271,7 +271,7 @@ export function SongPlayerBar({
       ) : null}
       <span className="flex-1" />
       {draftStatus ? (
-        <span className="min-w-0 truncate px-2 text-sm text-inverse-muted [--destructive-text:var(--inverse-foreground)]">
+        <span className="flex min-w-0 px-2 [--destructive-text:var(--inverse-foreground)] [--muted-foreground:var(--inverse-muted)] @max-6xl/bar:shrink-0 @max-6xl/bar:[&_svg+span]:sr-only">
           {draftStatus}
         </span>
       ) : null}
