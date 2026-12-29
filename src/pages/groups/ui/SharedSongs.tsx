@@ -1,12 +1,12 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, pieceKey, useRepertoire, type Entry } from '@/entities/piece'
-import { songLinkData, type SharedEntry } from '@/features/share'
+import { entryTitles, useRepertoire, type Entry, type SharedSong } from '@/entities/piece'
+import { pieceOfShared, songLinkData, type SharedEntry } from '@/features/share'
 import { LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { keyShown, parseKey } from '@piano/music'
 import { Group, Row, type RowAction, SearchBox, StatusMessage } from '@piano/ui'
-import { SongTable } from '@/widgets/collection'
+import { SongRow, SongTable, useEntryFace } from '@/widgets/collection'
+import { PieceCover } from '@/entities/library'
 
 const SEARCHED_FROM = 10
 
@@ -55,9 +55,7 @@ export function SharedSongs({
 
 function SongRows({ label, entries, actionsOf }: SongsShown) {
   const { t } = useTranslation('songs')
-  const locale = useLocale()
   const repertoire = useRepertoire()
-  const navigate = useNavigate()
   const laptop = useMediaQuery(LAPTOP)
   const pieces = entries.flatMap((entry) => {
     const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
@@ -66,37 +64,34 @@ function SongRows({ label, entries, actionsOf }: SongsShown) {
   if (laptop && entries.every((entry) => entry.kind === 'built-in'))
     return <SongTable label={label} entries={pieces} actionsOf={actionsOf} sorting={null} />
   return (
-    <Group title={t('playlist.songCount', { count: entries.length })}>
+    <Group list title={t('playlist.songCount', { count: entries.length })}>
       {entries.map((entry, index) => {
-        if (entry.kind === 'built-in') {
-          const piece = repertoire.entry(entry.id)
-          if (!piece) return null
-          const titles = entryTitles(piece, locale)
-          return (
-            <Row
-              key={`${entry.id}-${index}`}
-              as="link"
-              title={titles.primary}
-              detail={titles.secondary || undefined}
-              value={keyShown(pieceKey(piece), locale)}
-              render={<Link to="/songs/$pieceId" params={{ pieceId: piece.id }} />}
-            />
-          )
-        }
-        const key = parseKey(entry.song.music.key)
-        return (
-          <Row
-            key={`own-${index}`}
-            title={entry.song.title}
-            value={key ? keyShown(key, locale) : undefined}
-            onClick={() =>
-              void songLinkData(entry.song).then((song) => {
-                if (song) void navigate({ to: '/songs/shared', search: { song } })
-              })
-            }
-          />
-        )
+        if (entry.kind === 'own') return <OwnSongRow key={`own-${index}`} song={entry.song} />
+        const piece = repertoire.entry(entry.id)
+        return piece ? (
+          <SongRow key={`${entry.id}-${index}`} entry={piece} actions={actionsOf(piece)} />
+        ) : null
       })}
     </Group>
+  )
+}
+
+function OwnSongRow({ song }: { song: SharedSong }) {
+  const navigate = useNavigate()
+  const piece = pieceOfShared(song)
+  const { face } = useEntryFace(piece)
+  return (
+    <li className="min-w-0">
+      <Row
+        {...face}
+        size="place"
+        lead={<PieceCover entry={piece} size="card" />}
+        onClick={() =>
+          void songLinkData(song).then((data) => {
+            if (data) void navigate({ to: '/songs/shared', search: { song: data } })
+          })
+        }
+      />
+    </li>
   )
 }

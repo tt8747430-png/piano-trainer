@@ -42,13 +42,13 @@ export function SongRow({
 }: {
   entry: Entry
   actions: readonly RowAction[]
-  onSelect: () => void
+  onSelect?: () => void
 }) {
   const { t } = useTranslation('common')
   const leading = useSettings((state) => barOf(state.bars, 'swipe.songs.leading'))
   const trailing = useSettings((state) => barOf(state.bars, 'swipe.songs.trailing'))
   const face = useSongFace(entry)
-  const press = useLongPress({ onLongPress: onSelect })
+  const press = useLongPress({ onLongPress: () => onSelect?.() })
   return (
     <li className="min-w-0">
       <Row
@@ -56,7 +56,7 @@ export function SongRow({
         {...face}
         opens={false}
         render={<PieceLink entry={entry} />}
-        press={press}
+        press={onSelect ? press : undefined}
         swipe={{ leading: swipeOf(actions, leading), trailing: swipeOf(actions, trailing) }}
         controls={
           <ActionMenu label={t('library.moreOf', { name: face.title })} actions={actions} />

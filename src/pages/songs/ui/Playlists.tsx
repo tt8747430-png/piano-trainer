@@ -1,16 +1,14 @@
-import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
+import { ItemPicture } from '@piano/ui/music'
 import { Group, Row, type RowFaceProps, Button } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
 import { useRepertoire, type Piece, type PieceId, incipitOf, isPiece } from '@/entities/piece'
-import { readSharedEntries, useGroupsData } from '@/features/share'
-import { cn, useSortableItem, isOneOf } from '@piano/ui/lib'
+import { SharedPlaylistCover, useGroupsData } from '@/features/share'
+import { cn, useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
-
-const isCoverPaint = isOneOf(COVER_PAINTS)
 
 function useFirstSongs(ids: readonly PieceId[]): Piece[] {
   const repertoire = useRepertoire()
@@ -86,7 +84,6 @@ export function Playlists({
   ordered?: readonly string[] | undefined
 }) {
   const { t } = useTranslation('songs')
-  const repertoire = useRepertoire()
   const favourites = useLibrary((state) => state.favourites)
   const favouritesLine = useHoldsLine({ playlists: 0, songs: favourites.length })
   const { data } = useGroupsData()
@@ -116,40 +113,24 @@ export function Playlists({
           <PlaylistLink key={id} look={look} playlist={each.playlist} holds={each} />
         )
       })}
-      {shared.map((playlist) => {
-        const songs = readSharedEntries(playlist.songs).flatMap((entry) => {
-          const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-          return found && isPiece(found) ? [found] : []
-        })
-        return (
-          <li key={playlist.id} className="min-w-0">
-            <Row
-              as="link"
-              size="place"
-              opens={opens}
-              title={playlist.name}
-              detail={t('shared.byLine', {
-                name: playlist.ownerName,
-                songs: t('playlist.songCount', { count: playlist.songs.length }),
-              })}
-              lead={
-                <ItemPicture
-                  size="card"
-                  picture={{
-                    kind: 'pages',
-                    paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
-                    openings: songs.map(incipitOf),
-                    owner: playlist.ownerName,
-                  }}
-                />
-              }
-              render={
-                <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />
-              }
-            />
-          </li>
-        )
-      })}
+      {shared.map((playlist) => (
+        <li key={playlist.id} className="min-w-0">
+          <Row
+            as="link"
+            size="place"
+            opens={opens}
+            title={playlist.name}
+            detail={t('shared.byLine', {
+              name: playlist.ownerName,
+              songs: t('playlist.songCount', { count: playlist.songs.length }),
+            })}
+            lead={<SharedPlaylistCover playlist={playlist} size="card" />}
+            render={
+              <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />
+            }
+          />
+        </li>
+      ))}
       {data.kind === 'loading' ? (
         <li key="loading" className="min-w-0 items-center">
           <Group surface="bare" loading={t('groups.loading')} loadingRows={1} />

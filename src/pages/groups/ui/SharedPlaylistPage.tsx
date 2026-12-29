@@ -8,35 +8,24 @@ import {
   Skeleton,
   Button,
 } from '@piano/ui'
-import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
-import {
-  entryTitles,
-  useRepertoire,
-  type Entry,
-  type PieceId,
-  incipitOf,
-  isPiece,
-} from '@/entities/piece'
-import { readSharedEntries, useGroupsData } from '@/features/share'
-import { LAPTOP, useMediaQuery, isOneOf, useLocale } from '@piano/ui/lib'
+import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
+import { readSharedEntries, SharedPlaylistCover, useGroupsData } from '@/features/share'
+import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { useSharer } from '../model/use-sharer'
 import { GroupsState } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
 
-const isCoverPaint = isOneOf(COVER_PAINTS)
-
 export function SharedPlaylistPage() {
   const { t } = useTranslation('songs')
   const sharer = useSharer()
   const locale = useLocale()
-  const repertoire = useRepertoire()
   const navigate = useNavigate()
   const port = useGroups()
   const { sharedId } = useParams({ from: '/shell/songs/shared-playlists/$sharedId' })
@@ -73,7 +62,7 @@ export function SharedPlaylistPage() {
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
         <ScreenHeader title={t('groups.sharedWithMe')} back />
-        <div className="mx-auto flex w-full max-w-220 flex-col gap-2 lg:gap-6">
+        <div className="mx-auto flex w-full max-w-220 flex-col gap-6">
           {data.kind === 'ready' ? (
             <StatusMessage kind="missing" title={t('groups.notFound')} />
           ) : data.kind === 'guest' ? (
@@ -132,19 +121,7 @@ export function SharedPlaylistPage() {
   ]
   const head = (
     <div className="flex items-center gap-4">
-      <ItemPicture
-        size="card"
-        picture={{
-          kind: 'pages',
-          paint: isCoverPaint(playlist.paint) ? playlist.paint : 'grass',
-          openings: entries.flatMap((entry) => {
-            const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
-            return found && isPiece(found) ? [incipitOf(found)] : []
-          }),
-          owner: playlist.mine ? undefined : playlist.ownerName,
-        }}
-        className="size-24 lg:size-40"
-      />
+      <SharedPlaylistCover playlist={playlist} size="card" className="size-24 lg:size-40" />
       <div className="flex min-w-0 flex-col gap-1">
         <p className="text-pretty">{[sharer(playlist), groupName].filter(Boolean).join(' · ')}</p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -180,6 +157,13 @@ export function SharedPlaylistPage() {
       ) : null}
     </>
   )
+  const adder = (
+    <MoveSheet
+      moving={adding ? { songs: [adding.id], playlists: [] } : null}
+      what={adding?.title ?? ''}
+      onOpenChange={(open) => (open ? undefined : setAdding(null))}
+    />
+  )
   return laptop ? (
     <div className="flex flex-col gap-6 pb-8">
       <ScreenHeader
@@ -191,11 +175,7 @@ export function SharedPlaylistPage() {
       {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
       {songs}
       {stopping}
-      <MoveSheet
-        moving={adding ? { songs: [adding.id], playlists: [] } : null}
-        what={adding?.title ?? ''}
-        onOpenChange={(open) => (open ? undefined : setAdding(null))}
-      />
+      {adder}
     </div>
   ) : (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-8">
@@ -204,6 +184,7 @@ export function SharedPlaylistPage() {
       {failed ? <StatusMessage look="line" title={t('groups.failed')} /> : null}
       {songs}
       {stopping}
+      {adder}
     </div>
   )
 }

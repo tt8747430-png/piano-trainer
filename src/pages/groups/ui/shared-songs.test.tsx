@@ -16,6 +16,8 @@ import {
   songMusic,
   SongsProvider,
 } from '@/entities/piece'
+import { createLibraryStore, LibraryStoreProvider } from '@/entities/library'
+import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
@@ -52,7 +54,11 @@ async function shown(entries: readonly SharedEntry[]) {
     <SettingsStoreProvider store={createSettingsStore()}>
       <PiecesStoreProvider store={createPiecesStore()}>
         <SongsProvider repository={songs}>
-          <RouterProvider router={router} />
+          <LibraryStoreProvider store={createLibraryStore()}>
+            <ProgressStoreProvider store={createProgressStore()}>
+              <RouterProvider router={router} />
+            </ProgressStoreProvider>
+          </LibraryStoreProvider>
         </SongsProvider>
       </PiecesStoreProvider>
     </SettingsStoreProvider>,

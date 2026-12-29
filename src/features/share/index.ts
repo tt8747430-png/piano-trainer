@@ -12,6 +12,8 @@ export { useGroupsData, type GroupsData } from './model/use-groups-data'
 export { useKeepSharesCurrent } from './model/use-keep-shares-current'
 export { SharePlaylistSheet } from './ui/SharePlaylistSheet'
 export { groupTile } from './ui/group-tile'
+export { SharedPlaylistCover } from './ui/SharedPlaylistCover'
+export { pieceOfShared } from './model/shared-piece'
 export {
   openLink,
   saveOnline,

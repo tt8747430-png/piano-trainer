@@ -4,7 +4,7 @@ import { FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
-import { groupTile, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
+import { SharedPlaylistCover, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet } from '@piano/ui'
 import { useSharer } from '../model/use-sharer'
@@ -30,7 +30,7 @@ export function GroupShared({
           <Row
             key={playlist.id}
             as="link"
-            {...groupTile(playlist)}
+            lead={<SharedPlaylistCover playlist={playlist} size="row" />}
             title={playlist.name}
             detail={[
               t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),

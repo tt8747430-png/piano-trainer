@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, inviteCodeOf, useGroupsData } from '@/features/share'
+import { groupTile, inviteCodeOf, SharedPlaylistCover, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -116,7 +116,7 @@ export function GroupsPage() {
                   <Row
                     key={playlist.id}
                     as="link"
-                    {...groupTile(playlist)}
+                    lead={<SharedPlaylistCover playlist={playlist} size="row" />}
                     title={playlist.name}
                     detail={[
                       t('playlist.songCount', { count: playlist.songs.length }),
