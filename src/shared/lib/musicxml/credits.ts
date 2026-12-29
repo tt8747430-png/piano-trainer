@@ -5,7 +5,22 @@ const PLACEHOLDERS: ReadonlySet<string> = new Set(['subtitle', 'untertitel', 'п
 const typeOf = (credit: XmlElement): string =>
   textOf(childOf(credit, 'credit-type')).trim().toLowerCase()
 
-const oneLine = (words: string): string => words.replace(/\s+/g, ' ').trim()
+export const oneLine = (words: string): string => words.replace(/\s+/g, ' ').trim()
+
+const ARRANGED_BY =
+  /^(?:arr\.|arr(?:anged|angement)? by|arrangement:|переложение|перел\.|аранжировка|аранж\.|обработка|обр\.)[\s:]*(?=\S)/i
+
+const BARE_COPYRIGHT = /^(?:copyright|©|\(c\)|\s)*$/i
+
+export function musicBy(credit: string | undefined): { composer?: string; arranger?: string } {
+  const lines = (credit ?? '').split('\n').map(oneLine).filter(Boolean)
+  const composer = lines.filter((line) => !ARRANGED_BY.test(line)).join(', ')
+  const arranger = lines.find((line) => ARRANGED_BY.test(line))?.replace(ARRANGED_BY, '')
+  return { ...(composer ? { composer } : {}), ...(arranger ? { arranger } : {}) }
+}
+
+export const copyrightOf = (rights: string | undefined): string | undefined =>
+  rights === undefined || BARE_COPYRIGHT.test(rights) ? undefined : rights
 
 export function creditOf(root: XmlElement, type: 'title' | 'subtitle'): string | undefined {
   const credits = childrenOf(root, 'credit').filter(

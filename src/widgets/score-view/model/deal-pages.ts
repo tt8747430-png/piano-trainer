@@ -67,7 +67,10 @@ export function dealPages<System extends { readonly score: Score }>({
     spaceOf,
     room.height + gap,
     (item) => item.kind === 'title',
-    (item) => item.kind === 'system' && item.system.score.measures[0]?.frameBreak === true,
+    (item) =>
+      item.kind === 'system' &&
+      item.system !== systems[0] &&
+      item.system.score.measures[0]?.frameBreak === true,
   )
   const laid = laidPages(dealt, pages)
   const opening = laid.findIndex(({ items }) => items.length > 0)

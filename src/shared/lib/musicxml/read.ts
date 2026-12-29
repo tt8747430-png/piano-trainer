@@ -1,5 +1,5 @@
 import { bracedPairs } from './braced-parts'
-import { creditOf, subtitleOf } from './credits'
+import { copyrightOf, creditOf, musicBy, oneLine, subtitleOf } from './credits'
 import { namedTransposition } from './named-transposition'
 import {
   tempoTermOf,
@@ -1280,16 +1280,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       .trim()
     return named && !namesOnlyRoles(named) ? named : undefined
   }
-  const composer = creator('composer')
+  const { composer, arranger: arrangedBy } = musicBy(creator('composer'))
   const opus = textAt(root, 'work', 'work-number')?.trim()
   const lyricist = creator('lyricist')
-  const arranger = creator('arranger')
+  const arranger = creator('arranger') ?? arrangedBy
   const translator = creator('translator')
   const identified = (name: string) => {
     const found = childAt(childAt(root, 'identification') ?? root, name)
     return found ? textOf(found).trim() || undefined : undefined
   }
-  const rights = identified('rights')
+  const rights = copyrightOf(identified('rights'))
   const sourceLine = identified('source')
 
   const firstBarEnd = (starts[0] ?? 0) + (lengths[0] ?? 0)
@@ -1306,7 +1306,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       if (bar?.key && !bar.key.minor && !bar.key.mode && keySignature(bar.key) === plainMajor)
         bar.key = signatureKey(plainMajor, true)
   return {
-    ...(title ? { title: title.trim() } : {}),
+    ...(title ? { title: oneLine(title) } : {}),
     ...(movement ? { movement } : {}),
     ...(subtitle ? { subtitle } : {}),
     ...(composer ? { composer } : {}),
