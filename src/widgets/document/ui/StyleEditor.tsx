@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import {
   BLOCK_PRESETS,
+  DEFAULT_STYLE,
   presetOf,
   STYLE_PADDINGS,
   STYLE_PAINTS,
@@ -40,7 +41,7 @@ const Corner = ({ radius }: { radius: number }) => {
 }
 
 const FILL_SWATCH: Readonly<Record<StylePaint, string>> = {
-  plain: 'bg-card',
+  plain: 'border border-border bg-card',
   sand: 'bg-tint-orange',
   sky: 'bg-tint-sky',
   grass: 'bg-tint-green',
@@ -57,19 +58,21 @@ const INK_SWATCH: Readonly<Record<StylePaint, string>> = {
   lilac: 'bg-tint-violet-text text-background',
 }
 
-function StyledCard({
-  style,
-  className,
-  children,
-}: {
-  style: BlockStyle
-  className?: string
-  children: ReactNode
-}) {
-  return (
-    <div data-card-look="" style={styleVars(style)} className="contents">
-      <div className={cn('card', className)}>{children}</div>
-    </div>
+function Sample({ style }: { style: BlockStyle | null }) {
+  const letters = (
+    <span
+      aria-hidden
+      className={cn('grid h-11 w-16 place-items-center text-lg font-semibold', style && 'card')}
+    >
+      Aa
+    </span>
+  )
+  return style ? (
+    <span data-card-look="" style={styleVars(style)} className="contents">
+      {letters}
+    </span>
+  ) : (
+    letters
   )
 }
 
@@ -77,19 +80,19 @@ export function StyleEditor({
   value,
   onChange,
 }: {
-  value: BlockStyle
-  onChange: (style: BlockStyle) => void
+  value: BlockStyle | null
+  onChange: (style: BlockStyle | null) => void
 }) {
   const { t } = useTranslation('common')
   const set = <K extends keyof BlockStyle>(key: K, next: BlockStyle[K]) =>
-    onChange({ ...value, [key]: next })
+    onChange({ ...(value ?? DEFAULT_STYLE), [key]: next })
   return (
     <div className="flex min-w-0 flex-col gap-5">
       <PresetStrip value={value} onChange={onChange} />
       <StyleChoice title={t('style.padding')}>
         <Choice
           label={t('style.padding')}
-          value={value.padding}
+          value={value?.padding ?? null}
           options={STYLE_PADDINGS.map((padding) => ({
             value: padding,
             label: t(`style.paddings.${padding}.label`),
@@ -101,7 +104,7 @@ export function StyleEditor({
         <Choice
           look="segments"
           label={t('style.radius')}
-          value={value.radius}
+          value={value?.radius ?? null}
           options={RADII.map((radius) => ({
             value: radius,
             label: '',
@@ -114,7 +117,7 @@ export function StyleEditor({
       <StyleChoice title={t('style.border')}>
         <Choice
           label={t('style.border')}
-          value={value.border}
+          value={value?.border ?? null}
           options={STEPS.map((border) => ({
             value: border,
             label: t(`style.borders.${BORDER_NAMES[border]}`),
@@ -125,7 +128,7 @@ export function StyleEditor({
       <StyleChoice title={t('style.shadow')}>
         <Choice
           label={t('style.shadow')}
-          value={value.shadow}
+          value={value?.shadow ?? null}
           options={STEPS.map((shadow) => ({
             value: shadow,
             label: t(`style.shadows.${SHADOW_NAMES[shadow]}`),
@@ -135,13 +138,13 @@ export function StyleEditor({
       </StyleChoice>
       <ColourRow
         label={t('style.surface')}
-        value={value.surface}
+        value={value?.surface ?? null}
         swatches={FILL_SWATCH}
         onChange={(surface) => set('surface', surface)}
       />
       <ColourRow
         label={t('style.text')}
-        value={value.text}
+        value={value?.text ?? null}
         swatches={INK_SWATCH}
         onChange={(text) => set('text', text)}
       />
@@ -153,34 +156,35 @@ function PresetStrip({
   value,
   onChange,
 }: {
-  value: BlockStyle
-  onChange: (style: BlockStyle) => void
+  value: BlockStyle | null
+  onChange: (style: BlockStyle | null) => void
 }) {
   const { t } = useTranslation('common')
-  const chosen = presetOf(value)
+  const chosen: BlockPreset | 'none' | 'custom' = value ? (presetOf(value) ?? 'custom') : 'none'
+  const offered = ['none' as const, ...PRESETS]
   return (
     <StyleChoice title={t('style.presets')}>
       <Choice
         look="tiles"
         label={t('style.presets')}
-        value={chosen ?? 'custom'}
-        options={(chosen === null ? [...PRESETS, 'custom' as const] : PRESETS).map((preset) => ({
+        value={chosen}
+        options={(chosen === 'custom' ? [...offered, chosen] : offered).map((preset) => ({
           value: preset,
           label: t(`style.preset.${preset}`),
         }))}
         onChange={(preset) => {
-          if (preset !== 'custom') onChange(BLOCK_PRESETS[preset])
+          if (preset === 'none') onChange(null)
+          else if (preset !== 'custom') onChange(BLOCK_PRESETS[preset])
         }}
         className="grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]"
         tile={({ value: preset, label }) => (
           <span className="flex flex-col items-center gap-2 p-2 text-sm">
             <span className="grid h-16 w-full place-items-center rounded-inner bg-muted">
-              <StyledCard
-                style={preset === 'custom' ? value : BLOCK_PRESETS[preset]}
-                className="grid h-11 w-16 place-items-center text-lg font-semibold"
-              >
-                <span aria-hidden>Aa</span>
-              </StyledCard>
+              <Sample
+                style={
+                  preset === 'none' ? null : preset === 'custom' ? value : BLOCK_PRESETS[preset]
+                }
+              />
             </span>
             {label}
           </span>
@@ -199,18 +203,19 @@ function ColourRow({
   onChange,
 }: {
   label: string
-  value: BlockStyle['surface']
+  value: BlockStyle['surface'] | null
   swatches: Readonly<Record<StylePaint, string>>
   onChange: (value: BlockStyle['surface']) => void
 }) {
   const { t } = useTranslation('common')
-  const custom = value.startsWith('#')
+  const custom = value?.startsWith('#') ? value : null
   return (
     <div className="flex flex-col gap-2">
       <h3 className="text-sm font-semibold">{label}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Choice
           look="swatches"
+          className="contents"
           label={label}
           value={STYLE_PAINTS.find((paint) => paint === value) ?? null}
           options={STYLE_PAINTS.map((paint) => ({
@@ -223,7 +228,7 @@ function ColourRow({
         <label
           className="relative grid size-12 cursor-pointer place-items-center overflow-hidden rounded-control border border-border"
           title={t('style.custom')}
-          style={custom ? { backgroundColor: value } : undefined}
+          style={custom ? { backgroundColor: custom } : undefined}
         >
           <span
             aria-hidden
@@ -238,7 +243,7 @@ function ColourRow({
           <input
             type="color"
             aria-label={t('labelled', { label, value: t('style.custom') })}
-            value={custom ? value : '#888888'}
+            value={custom ?? '#888888'}
             onChange={(event) => {
               const colour = event.target.value
               if (isHex(colour)) onChange(colour)

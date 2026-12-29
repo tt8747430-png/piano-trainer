@@ -12,7 +12,7 @@ export function SectionHeading({ text, style }: { text: LocalText; style?: Block
       {localText(text, locale)}
     </h2>
   )
-  return style ? <StyledBlock style={style}>{heading}</StyledBlock> : heading
+  return <StyledBlock style={style}>{heading}</StyledBlock>
 }
 
 export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle }) {
@@ -36,7 +36,7 @@ export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle 
           : 'max-w-[65ch] self-start rounded-control bg-tint-sky px-4 py-3 text-foreground'
       }
     >
-      {style ? <StyledBlock style={style}>{words}</StyledBlock> : words}
+      <StyledBlock style={style}>{words}</StyledBlock>
     </aside>
   )
 }

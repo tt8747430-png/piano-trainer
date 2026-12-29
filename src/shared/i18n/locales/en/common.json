@@ -397,6 +397,7 @@
   "style": {
     "presets": "Presets",
     "preset": {
+      "none": "No style",
       "plain": "Plain",
       "soft": "Soft",
       "bold": "Bold",
@@ -446,8 +447,7 @@
       "roomy": {
         "label": "Spacious"
       }
-    },
-    "reset": "Reset to default"
+    }
   },
   "scoreCredits": {
     "words": "Words: {{names}}",

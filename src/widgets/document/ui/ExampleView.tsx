@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { useFixedT } from '@/shared/i18n'
 import { cn, type LocalText } from '@piano/ui/lib'
-import type { BlockStyle } from '@/shared/lib/style'
 import { Button, KeysIcon, Chevron } from '@piano/ui'
 import { Textarea } from '@piano/ui/primitives/textarea'
 import { blockReads } from '../model/block-examples'
@@ -26,9 +25,6 @@ class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { fa
     return this.state.failed ? this.props.fallback : this.props.children
   }
 }
-
-const InStyle = ({ style, children }: { style: BlockStyle | null; children: ReactNode }) =>
-  style ? <StyledBlock style={style}>{children}</StyledBlock> : children
 
 function WordsLine({
   label,
@@ -96,7 +92,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
       )}
     >
       {block.kind === 'question' || block.kind === 'link' ? (
-        <InStyle style={style}>
+        <StyledBlock style={style}>
           {block.kind === 'question' ? (
             <div className="flex flex-col gap-2 text-base">
               <WordsLine
@@ -129,7 +125,7 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
               </div>
             </div>
           )}
-        </InStyle>
+        </StyledBlock>
       ) : block.kind === 'table' ? (
         <TableFields block={block} onChange={change} />
       ) : blockReads(block) ? (

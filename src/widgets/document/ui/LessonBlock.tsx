@@ -101,7 +101,14 @@ function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
   )
 }
 
-export function StyledBlock({ style, children }: { style: BlockStyle; children: ReactNode }) {
+export function StyledBlock({
+  style,
+  children,
+}: {
+  style: BlockStyle | null | undefined
+  children: ReactNode
+}) {
+  if (!style) return children
   return (
     <div {...BLOCK_STYLE_HOOK.on()} style={styleVars(style)}>
       {children}
@@ -123,7 +130,7 @@ export function LessonBlock(props: { block: Exclude<Block, { kind: 'question' }>
   const { block } = props
   const example = <BlockBody {...props} />
   const body = isHeardFirst(block) ? <ListenFirst block={block}>{example}</ListenFirst> : example
-  return props.block.style ? <StyledBlock style={props.block.style}>{body}</StyledBlock> : body
+  return <StyledBlock style={props.block.style}>{body}</StyledBlock>
 }
 
 function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {

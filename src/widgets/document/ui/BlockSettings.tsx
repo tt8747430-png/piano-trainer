@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, Group, Sheet } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { LessonBlock } from '@/entities/lesson'
-import { DEFAULT_STYLE, sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
+import { sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf } from '../model/carried'
 import { blockStart, fixedBlocks, selectedBlock } from '../model/doc-blocks'
 import { BlockFields } from './BlockFields'
@@ -49,7 +49,7 @@ export function BlockSettings({
     },
   })
   const saved: unknown = node?.attrs['style']
-  const style = saved ? sanitiseStyle(saved) : DEFAULT_STYLE
+  const style = saved ? sanitiseStyle(saved) : null
   const setStyle = (next: BlockStyle | null) => setAttribute(editor, index, 'style', next)
   const block = node?.isAtom ? carriedBlockOf(node.attrs['block']) : null
   const name = node ? nodeName(node, t) : t('learn:edit.doc.block')
@@ -75,19 +75,7 @@ export function BlockSettings({
               ) : null}
             </div>
           ) : null}
-          <Group
-            surface="bare"
-            title={t('learn:edit.doc.style')}
-            {...(saved
-              ? {
-                  action: (
-                    <Button tone="link" onClick={() => setStyle(null)}>
-                      {t('common:style.reset')}
-                    </Button>
-                  ),
-                }
-              : {})}
-          >
+          <Group surface="bare" title={t('learn:edit.doc.style')}>
             <div className="flex flex-col gap-5">
               {laptop ? null : (
                 <StyledBlock style={style}>
