@@ -109,15 +109,17 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             <span className="truncate text-sm text-muted-foreground large-text:whitespace-normal">
               {what}
             </span>
-            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground large-text:flex-wrap">
+            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
               <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
-              <span className="min-w-0 truncate large-text:flex-1 large-text:whitespace-normal">
+              <span className="min-w-0 truncate narrow-phone:flex-1 narrow-phone:whitespace-normal large-text:flex-1 large-text:whitespace-normal">
                 {author}
               </span>
-              <span aria-hidden className="large-text:hidden">
+              <span aria-hidden className="narrow-phone:hidden large-text:hidden">
                 ·
               </span>
-              <span className="contents large-text:block large-text:basis-full">{saves}</span>
+              <span className="contents narrow-phone:block narrow-phone:basis-full large-text:block large-text:basis-full">
+                {saves}
+              </span>
             </span>
           </span>
         </>,
