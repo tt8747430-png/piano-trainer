@@ -57,7 +57,7 @@ const designSystemRoute = createRoute({
 const designSystemPageRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/docs/design-system/$page',
-  staticData: { edgeToEdge: true, pending: 'docs' },
+  staticData: { edgeToEdge: true, pending: 'docs-page' },
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ context, params }) => {
     await adminsOnly({ context })

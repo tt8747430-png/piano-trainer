@@ -31,6 +31,7 @@ export type PendingShape =
   | 'keys'
   | 'high-keys'
   | 'docs'
+  | 'docs-page'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
@@ -59,7 +60,7 @@ export function RoutePending() {
   })
   const inner = shape === 'explore' ? !laptop : !opening
   if (shape === 'player' || shape === 'chart') return <PlayerShape sheet={shape === 'player'} />
-  if (shape === 'docs') return <DocsShape />
+  if (shape === 'docs' || shape === 'docs-page') return <DocsShape page={shape === 'docs-page'} />
   return (
     <div
       data-slot="route-pending"
@@ -231,7 +232,7 @@ function ChordSheetShape() {
   )
 }
 
-function DocsShape() {
+function DocsShape({ page }: { page: boolean }) {
   const { t } = useTranslation('common')
   return (
     <div
@@ -240,18 +241,50 @@ function DocsShape() {
       aria-label={t('loading')}
       className="shown-late flex min-h-0 flex-1 flex-col bg-card"
     >
-      <div className="h-14 shrink-0 border-b border-border" />
-      <div className="grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="hidden flex-col gap-5 border-e border-border p-4 lg:flex">
-          {TEXT.map((width, line) => (
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-2">
+        <Skeleton shape="control" className="m-1 size-9 shrink-0" />
+        <Skeleton shape="control" className="h-5 w-32" />
+      </div>
+      <div
+        className={cn(
+          'grid min-h-0 flex-1 lg:grid-cols-[15rem_minmax(0,1fr)]',
+          page && 'xl:grid-cols-[15rem_minmax(0,1fr)_14rem]',
+        )}
+      >
+        <div className="hidden flex-col gap-5 border-e border-border px-4 py-6 lg:flex">
+          {[...TEXT, ...TEXT].map((width, line) => (
             <Skeleton key={line} className={`h-4 ${width}`} />
           ))}
         </div>
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 pt-16 lg:px-12 lg:pt-20">
-          <Skeleton shape="control" className="h-10 w-2/5" />
-          <Skeleton className="h-5 w-3/5" />
-          <Skeleton shape="card" className="mt-6 h-60 w-full" />
+        <div className="mx-auto w-full max-w-5xl overflow-hidden border-border 2xl:border-x">
+          <div
+            className={cn(
+              'flex flex-col gap-3 px-4 pb-8 lg:px-12 lg:pb-12',
+              page ? 'border-b border-border pt-4 lg:pt-8' : 'pt-8 lg:pt-16',
+            )}
+          >
+            {page ? (
+              <div className="flex h-11 items-center lg:h-8">
+                <Skeleton className="h-4 w-32" />
+              </div>
+            ) : null}
+            <Skeleton shape="control" className="h-10 w-2/5" />
+            <Skeleton className="h-5 w-full max-w-prose" />
+            <Skeleton className="h-5 w-3/5" />
+            {page ? <Skeleton shape="card" className="mt-3 h-14 w-full" /> : null}
+          </div>
+          <div className={cn('px-4 lg:px-12', page && 'pt-12')}>
+            {page ? <Skeleton shape="control" className="mb-6 h-8 w-36" /> : null}
+            <Skeleton shape="card" className="h-90 w-full" />
+          </div>
         </div>
+        {page ? (
+          <div className="hidden flex-col gap-5 border-s border-border px-4 py-9 xl:flex">
+            {TEXT.map((width, line) => (
+              <Skeleton key={line} className={`h-4 ${width}`} />
+            ))}
+          </div>
+        ) : null}
       </div>
     </div>
   )
