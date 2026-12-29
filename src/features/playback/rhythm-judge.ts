@@ -53,10 +53,11 @@ export function judgeTaps(onsets: readonly number[], taps: readonly number[]): R
   })
   const hit = judged.filter((each) => each.verdict === 'onTime' || each.verdict === 'close')
   const offsets = judged.flatMap((each) => (each.offset === null ? [] : [each.offset]))
+  const extra = sorted.length - used.size
   return {
     onsets: judged,
-    extra: sorted.length - used.size,
-    accuracy: onsets.length === 0 ? 100 : Math.round((hit.length / onsets.length) * 100),
+    extra,
+    accuracy: onsets.length === 0 ? 100 : Math.round((hit.length / (onsets.length + extra)) * 100),
     meanOffset:
       offsets.length === 0 ? null : offsets.reduce((sum, each) => sum + each, 0) / offsets.length,
   }

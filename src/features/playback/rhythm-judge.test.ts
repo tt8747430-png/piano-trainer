@@ -25,8 +25,13 @@ describe('judgeTaps', () => {
     expect(verdicts([1, 1.2], [1.12])).toEqual(['missed', 'close'])
   })
 
+  it('takes extra taps off the accuracy, so tapping without a stop is no perfect run', () => {
+    expect(judgeTaps([1, 2], [1, 1.5, 2, 2.5]).accuracy).toBe(50)
+    expect(judgeTaps([1, 2], [1, 2]).accuracy).toBe(100)
+  })
+
   it('scores on time and close as right, and says whether the learner rushes or drags', () => {
-    const judged = judgeTaps([1, 2, 3, 4], [0.95, 1.94, 2.96, 3.5])
+    const judged = judgeTaps([1, 2, 3, 4], [0.95, 1.94, 2.96])
     expect(judged.accuracy).toBe(75)
     expect(judged.meanOffset).toBeLessThan(0)
   })
