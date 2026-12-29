@@ -169,7 +169,7 @@ function Article({ page }: { page: DesignPageId }) {
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}
         </p>
         {importLine ? (
-          <div className="mt-3 overflow-hidden rounded-control border border-border bg-card">
+          <div className="mt-3 overflow-clip card">
             <CodeBlock code={importLine} />
           </div>
         ) : null}

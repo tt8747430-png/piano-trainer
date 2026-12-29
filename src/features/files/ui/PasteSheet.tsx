@@ -165,7 +165,7 @@ export function PasteSheet({
           {t('import.paste.check', { count: checks })}
         </p>
       ) : null}
-      <div className="rounded-control border border-border bg-card px-4 pt-1 pb-4 text-base text-foreground">
+      <div className="card px-4 pt-1 pb-4 text-base text-foreground">
         {chart.sections.length === 0 ? (
           <p className="pt-3 text-sm text-muted-foreground">{t('import.paste.empty')}</p>
         ) : (

@@ -129,7 +129,7 @@ export function Playground({
   )
 
   return (
-    <figure className="@container flex flex-col rounded-card border border-border bg-card">
+    <figure className="@container flex flex-col card">
       <div>
         <div className="sticky top-0 z-under-dock rounded-t-card border-b border-border bg-card">
           {states.length > 0 ? (

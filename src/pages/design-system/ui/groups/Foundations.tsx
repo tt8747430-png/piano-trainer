@@ -255,7 +255,7 @@ export function Shape() {
             .map(([name, value], at) => (
               <li
                 key={name}
-                className="relative flex min-h-16 items-center justify-between gap-4 rounded-control border border-border bg-card px-4 font-mono text-sm not-first:-mt-1"
+                className="relative flex min-h-16 items-center justify-between gap-4 card px-4 font-mono text-sm not-first:-mt-1"
                 style={{ marginInline: `${at * 1.25}rem`, zIndex: -at }}
               >
                 <span className="flex min-w-0 flex-col">
