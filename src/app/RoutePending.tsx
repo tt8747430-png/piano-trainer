@@ -144,8 +144,31 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
             </div>
             {folded ? null : <Skeleton shape="square" className="h-33 shrink-0 lg:h-52" />}
           </div>
-        ) : null}
+        ) : (
+          <ChordSheetShape />
+        )}
       </div>
+    </div>
+  )
+}
+
+function ChordSheetShape() {
+  const keysShown = useRouterState({
+    select: ({ location }) => !('keys' in location.search && location.search.keys === 'off'),
+  })
+  return (
+    <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 pt-2.5 lg:px-10">
+        <Skeleton shape="control" className="mb-2 h-8 w-48 lg:hidden" />
+        <div className="flex gap-2">
+          <Skeleton shape="control" className="h-11 w-20 lg:w-40" />
+          <Skeleton shape="control" className="h-11 w-15" />
+          <Skeleton shape="control" className="h-11 w-28" />
+        </div>
+        <Skeleton shape="control" className="h-16 w-46 lg:h-19" />
+        <Skeleton shape="card" className="mt-2 h-12 w-full" />
+      </div>
+      {keysShown ? <Skeleton shape="square" className="h-28 shrink-0 lg:h-42.5" /> : null}
     </div>
   )
 }
