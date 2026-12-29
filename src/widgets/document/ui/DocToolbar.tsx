@@ -22,7 +22,7 @@ export function DocToolbar({
   return (
     <Toolbar label={t('edit.doc.toolbar')} className="gap-0.5">
       <InsertSheet editor={editor} locale={locale} />
-      <div className="flex min-w-0 items-center scroll-edges-x gap-0.5 overflow-x-auto overscroll-x-contain ps-1 [--edges-ground:var(--background)]">
+      <div className="flex min-w-0 items-center scroll-edges-x gap-0.5 overflow-x-auto overscroll-x-contain ps-1">
         <MarkTools editor={editor} />
         <BlockTools editor={editor} frame={frame} onSettings={onSettings} />
         <HistoryTools editor={editor} />

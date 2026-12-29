@@ -557,11 +557,26 @@
     scroll-margin-block: calc(-1 * var(--head-room, 0px)) var(--head-room, 0px);
   }
 }
+@utility bg-background {
+  --ground: var(--background);
+}
+@utility bg-card {
+  --ground: var(--card);
+}
+@utility bg-popover {
+  --ground: var(--popover);
+}
+@utility bg-muted {
+  --ground: var(--muted);
+}
+@utility bg-inverse {
+  --ground: var(--inverse);
+}
 @utility scroll-edges-x {
   background:
-    linear-gradient(to right, var(--edges-ground, var(--card)) 50%, transparent) left / 2rem 100%
+    linear-gradient(to right, var(--ground, var(--background)) 50%, transparent) left / 2rem 100%
       no-repeat local,
-    linear-gradient(to left, var(--edges-ground, var(--card)) 50%, transparent) right / 2rem 100%
+    linear-gradient(to left, var(--ground, var(--background)) 50%, transparent) right / 2rem 100%
       no-repeat local,
     linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left / 1rem 100%
       no-repeat scroll,
@@ -569,7 +584,7 @@
       no-repeat scroll;
 }
 @utility scroll-edges-inverse {
-  --edges-ground: var(--inverse);
+  --ground: var(--inverse);
   --edges-shade: color-mix(in oklab, var(--inverse-foreground) 35%, transparent);
 }
 @utility scroll-edges-y {

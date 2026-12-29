@@ -42,7 +42,7 @@ export function EditorToolbar({
   return (
     <Toolbar
       label={t('editActions')}
-      className="h-14 min-w-0 shrink-0 scroll-edges-x [--edges-ground:var(--background)] gap-2 overflow-x-auto px-6 line-b scrollbar-none"
+      className="h-14 min-w-0 shrink-0 scroll-edges-x gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
       <span className="flex-1" />
       <EditActions />
