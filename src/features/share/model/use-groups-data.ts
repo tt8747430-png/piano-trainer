@@ -3,7 +3,7 @@ import type { LearnerGroup, SharedPlaylist } from '@/shared/api/groups'
 import type { NetFailure } from '@/shared/api/network'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { createVisitMemory } from '@/shared/lib'
+import { createVisitMemory, useOnline } from '@/shared/lib'
 
 export type GroupsData =
   | { readonly kind: 'guest' }
@@ -20,6 +20,7 @@ const VISITS = createVisitMemory<GroupsData>()
 export function useGroupsData(): { data: GroupsData; reload: () => void } {
   const port = useGroups()
   const { account, ready } = useAccount()
+  const online = useOnline()
   const [held, setData] = useState<GroupsData>(() => VISITS.read(port, '') ?? { kind: 'loading' })
   const [round, setRound] = useState(0)
   useEffect(() => {
@@ -27,9 +28,12 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
     let current = true
     void Promise.all([port.groups(), port.shared()]).then(([groups, shared]) => {
       if (!current) return
-      if (!groups.ok) setData({ kind: 'failed', reason: groups.reason })
-      else if (!shared.ok) setData({ kind: 'failed', reason: shared.reason })
-      else {
+      const failed = groups.ok ? (shared.ok ? null : shared.reason) : groups.reason
+      if (failed)
+        setData((now) =>
+          failed === 'offline' && now.kind === 'ready' ? now : { kind: 'failed', reason: failed },
+        )
+      if (groups.ok && shared.ok) {
         const read: GroupsData = { kind: 'ready', groups: groups.value, shared: shared.value }
         VISITS.keep(port, '', read)
         setData(read)
@@ -38,7 +42,7 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
     return () => {
       current = false
     }
-  }, [port, account, round])
+  }, [port, account, round, online])
   const reload = useCallback(() => setRound((was) => was + 1), [])
   return { data: !ready ? { kind: 'loading' } : account ? held : { kind: 'guest' }, reload }
 }

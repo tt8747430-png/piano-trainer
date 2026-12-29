@@ -21,6 +21,10 @@ const noGroups: GroupsPort = {
   writeSongs: refused,
 }
 
-export const NoGroups = ({ children }: { children: ReactNode }) => (
-  <GroupsProvider groups={noGroups}>{children}</GroupsProvider>
-)
+export const NoGroups = ({
+  answers,
+  children,
+}: {
+  answers?: Partial<GroupsPort>
+  children: ReactNode
+}) => <GroupsProvider groups={{ ...noGroups, ...answers }}>{children}</GroupsProvider>
