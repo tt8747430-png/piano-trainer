@@ -164,7 +164,7 @@ export function Group({
       {info}
     </InfoTip>
   ) : null
-  const root = cn('flex flex-col', ROOT[level], className)
+  const root = cn('flex flex-col', ROOT[level], level === 'row' && !fold && 'gap-2', className)
   if (fold) {
     return (
       <Collapsible.Root
