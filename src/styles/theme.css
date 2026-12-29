@@ -409,10 +409,10 @@
   @apply shadow-[0_0_0_1px_var(--color-border)];
 }
 @utility rows-line {
-  :where(& > :not(:last-child)) {
+  :where(& > :has(~ :not([hidden]))) {
     position: relative;
   }
-  :where(& > :not(:last-child))::after {
+  :where(& > :has(~ :not([hidden])))::after {
     content: '';
     position: absolute;
     inset-inline: 0;
