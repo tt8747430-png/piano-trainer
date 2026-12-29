@@ -191,7 +191,7 @@
     "filters": "Показать",
     "all": "Все",
     "untranslated": "Без перевода",
-    "fuzzy": "Неточные",
+    "fuzzy": "Неточно",
     "translated": "Переведено",
     "contexts": {
       "title": "Название",
