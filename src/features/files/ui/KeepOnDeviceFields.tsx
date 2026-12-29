@@ -1,15 +1,8 @@
-import { cn, useLocale } from '@piano/ui/lib'
+import { cn, formatMegabytes, useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { DeviceStorage } from '@/shared/api/device-storage'
 import { Group, Row } from '@piano/ui'
 import { useDeviceStorage } from '../model/use-device-storage'
-
-const megabytes = (bytes: number, locale: string) =>
-  new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: 1,
-  }).format(bytes === 0 ? 0 : Math.max(0.1, bytes / 1_000_000))
 
 export function KeepOnDeviceFields({
   storage,
@@ -38,7 +31,9 @@ export function KeepOnDeviceFields({
       {known?.used === null ? null : (
         <div aria-busy={known === null} className="flex flex-col gap-2 p-4">
           <p className="font-semibold tabular-nums">
-            {known ? t('storage.used', { size: megabytes(used, locale) }) : t('storage.reading')}
+            {known
+              ? t('storage.used', { size: formatMegabytes(locale, used) })
+              : t('storage.reading')}
           </p>
           <span
             aria-hidden
@@ -61,7 +56,7 @@ export function KeepOnDeviceFields({
                 />
                 <dt className="min-w-0 flex-1">{name}</dt>
                 <dd className="shrink-0 whitespace-nowrap tabular-nums">
-                  {known ? megabytes(bytes, locale) : '–'}
+                  {known ? formatMegabytes(locale, bytes) : '–'}
                 </dd>
               </div>
             ))}

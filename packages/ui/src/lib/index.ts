@@ -70,7 +70,7 @@ export {
   type SheetLayout,
   type SheetView,
 } from './sheet-views'
-export { formatDecimal, formatPercent } from './format-number'
+export { formatDecimal, formatMegabytes, formatPercent } from './format-number'
 export { useListFormat } from './format-list'
 export { isLocale, LOCALES, type Locale, type LocalText } from './locale'
 export { formatLocale } from './format-locale'

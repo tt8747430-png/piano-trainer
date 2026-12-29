@@ -1,16 +1,9 @@
-import { useLocale } from '@piano/ui/lib'
+import { formatMegabytes, useLocale } from '@piano/ui/lib'
 import { CircleCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { confirm, Group, Row } from '@piano/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
-
-const megabytes = (bytes: number, locale: string) =>
-  new Intl.NumberFormat(locale, {
-    style: 'unit',
-    unit: 'megabyte',
-    maximumFractionDigits: 1,
-  }).format(bytes / 1_000_000)
 
 export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   const { t } = useTranslation(['settings', 'common', 'player'])
@@ -68,8 +61,8 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
             <span className="shrink-0 whitespace-nowrap tabular-nums">
               {downloading === null
                 ? t('pianoSound.kept', {
-                    kept: megabytes(kept, locale),
-                    total: megabytes(known.total, locale),
+                    kept: formatMegabytes(locale, kept),
+                    total: formatMegabytes(locale, known.total),
                   })
                 : percent(downloading)}
             </span>
