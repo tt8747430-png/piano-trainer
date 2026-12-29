@@ -445,7 +445,7 @@ export function Rows() {
         <Show wide>
           <StatusMessage
             title={t('words.empty')}
-            description={t('words.titleNote')}
+            description={t('words.emptyNote')}
             action={<Button size="large">{t('words.add')}</Button>}
           />
         </Show>
