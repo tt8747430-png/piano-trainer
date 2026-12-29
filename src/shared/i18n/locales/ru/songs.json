@@ -34,7 +34,7 @@
     "oldestFirst": "Сначала давние"
   },
   "continue": {
-    "bar": "Такт {{bar}} из {{total}}"
+    "bar": "Такт {{bar}} из {{total}}"
   },
   "row": {
     "notStarted": "Не начата",
@@ -125,7 +125,7 @@
     "joinLinkWrong": "Это не ссылка-приглашение Piano Trainer.",
     "sharedWithMe": "Доступно мне",
     "yourGroups": "Ваши группы",
-    "sharedBy": "От {{name}}",
+    "sharedBy": "От {{name}}",
     "sharedByMember": "От участника группы",
     "yours": "Вы поделились",
     "viewOnly": "Только просмотр",
@@ -428,7 +428,7 @@
     "signIn": "Войти",
     "yours": "Ваша песня",
     "findable": "Насколько легко её найти",
-    "findableCount": "{{filled}} из {{of}}",
+    "findableCount": "{{filled}} из {{of}}",
     "titleField": "Название",
     "composer": "Композитор",
     "type": "Тип",
@@ -458,7 +458,7 @@
     "descriptionLeft_few": "Ещё {{count}} знака",
     "descriptionLeft_many": "Ещё {{count}} знаков",
     "descriptionLeft_other": "Ещё {{count}} знака",
-    "descriptionCount": "{{count}} из {{max}}",
+    "descriptionCount": "{{count}} из {{max}}",
     "preview": "Как это увидят другие",
     "rights": "Я подтверждаю, что название и композитор указаны верно и что у меня есть права делиться цифровыми и изменёнными версиями этой музыки.",
     "terms": "Действуют Условия использования.",
@@ -645,7 +645,7 @@
       "checkLabel": "Проверить аккорд",
       "capo": "{{key}} · каподастр {{n}}",
       "create": "Создать песню",
-      "writtenFor": "Записано для каподастра на {{n}}-м ладу",
+      "writtenFor": "Записано для каподастра на {{n}}-м ладу",
       "tuning": "Строй: {{tuning}}"
     },
     "printed": {

@@ -75,8 +75,8 @@
     "clearRange": "Убрать диапазон",
     "usual": "Обычные обозначения темпа",
     "tempo": "Темп",
-    "slowerBy": "Медленнее на {{step}}",
-    "fasterBy": "Быстрее на {{step}}",
+    "slowerBy": "Медленнее на {{step}}",
+    "fasterBy": "Быстрее на {{step}}",
     "units": {
       "2": "Половинная",
       "4": "Четверть",
@@ -235,7 +235,7 @@
   },
   "sheet": {
     "label": "Ноты",
-    "page": "Страница {{n}} из {{of}}",
+    "page": "Страница {{n}} из {{of}}",
     "play": "Сыграть {{chord}}",
     "pick": "Показать и сыграть {{chord}}",
     "follow": {
@@ -250,7 +250,7 @@
       "panorama": "Панорама"
     },
     "loading": "Загрузка нот",
-    "barOf": "Такт {{at}} из {{of}}",
+    "barOf": "Такт {{at}} из {{of}}",
     "error": "Ноты не удаётся показать.",
     "bar": "Такт {{n}}",
     "barChords": "Такт {{n}}: {{chords}}",
@@ -358,7 +358,7 @@
     "learnInfo_few": "Чтобы выучить аккорд, возьмите его {{count}} раза, каждый раз отпуская все клавиши. Долгое удержание засчитывается один раз.",
     "learnInfo_many": "Чтобы выучить аккорд, возьмите его {{count}} раз, каждый раз отпуская все клавиши. Долгое удержание засчитывается один раз.",
     "learnInfo_other": "Чтобы выучить аккорд, возьмите его {{count}} раза, каждый раз отпуская все клавиши. Долгое удержание засчитывается один раз.",
-    "held": "{{held}} из {{needed}}",
+    "held": "{{held}} из {{needed}}",
     "learned": "Выучен",
     "inversionInfo": "Все схемы этого аккорда в этих нотах показаны в выбранном обращении. Звучание не меняется.",
     "offKeys": "Не помещается на показанных клавишах",
@@ -389,15 +389,15 @@
     "mistakes": "Отработать ошибки",
     "done": "Готово",
     "pauses": "Паузы",
-    "ofAll": "{{right}} из {{count}}",
-    "ofChords_one": "из {{count}} аккорда",
-    "ofChords_few": "из {{count}} аккордов",
-    "ofChords_many": "из {{count}} аккордов",
-    "ofChords_other": "из {{count}} аккорда",
-    "ofBars_one": "из {{count}} такта",
-    "ofBars_few": "из {{count}} тактов",
-    "ofBars_many": "из {{count}} тактов",
-    "ofBars_other": "из {{count}} такта",
+    "ofAll": "{{right}} из {{count}}",
+    "ofChords_one": "из {{count}} аккорда",
+    "ofChords_few": "из {{count}} аккордов",
+    "ofChords_many": "из {{count}} аккордов",
+    "ofChords_other": "из {{count}} аккорда",
+    "ofBars_one": "из {{count}} такта",
+    "ofBars_few": "из {{count}} тактов",
+    "ofBars_many": "из {{count}} тактов",
+    "ofBars_other": "из {{count}} такта",
     "tempo": "Темп",
     "inWait": "В режиме ожидания",
     "run": "Как прошло",
@@ -420,17 +420,17 @@
     "barsSaid": "Повторять такты {{bars}}. С ошибками: {{slips}}, с задержками: {{pauses}}",
     "scoreTempo": "Темп партитуры",
     "scoreTempoIs": "В нотах: {{tempo}}",
-    "mistakesIn_one": "Ошибки в {{count}} такте",
-    "mistakesIn_few": "Ошибки в {{count}} тактах",
-    "mistakesIn_many": "Ошибки в {{count}} тактах",
-    "mistakesIn_other": "Ошибки в {{count}} такта",
+    "mistakesIn_one": "Ошибки в {{count}} такте",
+    "mistakesIn_few": "Ошибки в {{count}} тактах",
+    "mistakesIn_many": "Ошибки в {{count}} тактах",
+    "mistakesIn_other": "Ошибки в {{count}} такта",
     "noMistakes": "Без ошибок"
   },
   "rhythm": {
     "ms": "мс",
     "lean": {
-      "rush": "Вы спешите: в среднем на {{ms}} мс раньше",
-      "drag": "Вы тянете: в среднем на {{ms}} мс позже"
+      "rush": "Вы спешите: в среднем на {{ms}} мс раньше",
+      "drag": "Вы тянете: в среднем на {{ms}} мс позже"
     }
   },
   "piano3d": {

@@ -187,7 +187,7 @@
     "problems": {
       "attribute-missing-required": "Тегу нужен атрибут {{name}}: добавьте {{name}}=\"…\"",
       "attribute-invalid": "Тег не принимает {{name}} здесь",
-      "attribute-type-invalid": "У {{name}} недопустимое значение",
+      "attribute-type-invalid": "У {{name}} недопустимое значение",
       "tag-undefined": "Неизвестный тег {{name}}",
       "tag-placement": "Этот тег здесь недопустим",
       "missing-closing": "Тег не закрыт"
@@ -250,10 +250,10 @@
     "times_few": "{{count}} раза",
     "times_many": "{{count}} раз",
     "times_other": "{{count}} раза",
-    "screens_one": "на {{count}} экране",
-    "screens_few": "на {{count}} экранах",
-    "screens_many": "на {{count}} экранах",
-    "screens_other": "на {{count}} экрана",
+    "screens_one": "на {{count}} экране",
+    "screens_few": "на {{count}} экранах",
+    "screens_many": "на {{count}} экранах",
+    "screens_other": "на {{count}} экрана",
     "none": "Ошибок нет",
     "where": "{{date}} · {{path}} · сборка {{build}}",
     "stack": "Трассировка стека"

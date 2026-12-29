@@ -74,4 +74,9 @@ describe('the locales', () => {
   it('keep a Russian dash on the line of the word before it', () => {
     expect([...ru].filter(([, text]) => / [–—] /.test(text)).map(([key]) => key)).toEqual([])
   })
+
+  it('keep a short Russian preposition on the line of the value after it', () => {
+    const parted = /(?<!\p{L})(из|от|на|до|по|за|[вскуо]) \{\{/iu
+    expect([...ru].filter(([, text]) => parted.test(text)).map(([key]) => key)).toEqual([])
+  })
 })

@@ -46,7 +46,7 @@
   "goToBar": {
     "title": "Перейти к такту",
     "bar": "Такт",
-    "of": "из {{count}}"
+    "of": "из {{count}}"
   },
   "dock": "Воспроизведение и запись",
   "tools": "Инструменты нот",
@@ -542,10 +542,10 @@
     "studentCopy": "Копия для ученика",
     "studentCopyMade": "{{name}}: готово, ответы скрыты",
     "allVoices": "Все голоса",
-    "someVoices_one": "Скрыты голоса на {{count}} нотном стане",
-    "someVoices_few": "Скрыты голоса на {{count}} нотных станах",
-    "someVoices_many": "Скрыты голоса на {{count}} нотных станах",
-    "someVoices_other": "Скрыты голоса на {{count}} нотного стана",
+    "someVoices_one": "Скрыты голоса на {{count}} нотном стане",
+    "someVoices_few": "Скрыты голоса на {{count}} нотных станах",
+    "someVoices_many": "Скрыты голоса на {{count}} нотных станах",
+    "someVoices_other": "Скрыты голоса на {{count}} нотного стана",
     "staffVoices": "{{staff}}: показанные голоса",
     "staffPart": "{{player}}, нотный стан {{n}}",
     "voiceShown": "Голос {{n}}",
@@ -986,7 +986,7 @@
     "staffGap": "Перетащите, чтобы изменить расстояние между нотными станами"
   },
   "caret": {
-    "page": "Страница {{n}} из {{of}}",
+    "page": "Страница {{n}} из {{of}}",
     "at": "Такт {{bar}}, доля {{beat}} · {{what}}",
     "notes": "Такт {{bar}}, доля {{beat}} · {{what}} {{value}}",
     "held": "Такт {{bar}}, доля {{beat}} · {{what}} звучит",
@@ -1010,8 +1010,8 @@
     "doubleDotted": "{{value}} с двумя точками",
     "tripleDotted": "{{value}} с тремя точками",
     "quadrupleDotted": "{{value}} с четырьмя точками",
-    "tuplet": "{{value}} в {{tuplet}}",
-    "ratioTuplet": "{{value}} в {{tuplet}} {{num}}:{{numbase}}",
+    "tuplet": "{{value}} в {{tuplet}}",
+    "ratioTuplet": "{{value}} в {{tuplet}} {{num}}:{{numbase}}",
     "tuplets": {
       "duplet": "дуоли",
       "triplet": "триоли",
@@ -1874,7 +1874,7 @@
   },
   "divisi": {
     "menu": "Divisi",
-    "divide": "Разделить на {{count}}",
+    "divide": "Разделить на {{count}}",
     "unison": "Унисон"
   },
   "entry": {
