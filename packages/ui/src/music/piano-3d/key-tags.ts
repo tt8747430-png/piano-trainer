@@ -23,6 +23,8 @@ const APART = 3
 const EDGE = 4
 const HIGHEST = 26
 const ROW = 21
+const LETTERS_PX = 12
+const TEXT_PX = 16
 const WHITE = 'var(--key-white)'
 
 export const keyTags = (keys: readonly PianoKey[], focused: Midi | null): readonly KeyTag[] =>
@@ -70,11 +72,20 @@ export function arrangeTags(
   return spans.map((span) => placed.get(span) ?? { x: span.x, raised: false })
 }
 
+const grown = (spans: readonly TagSpan[], scale: number): readonly TagSpan[] =>
+  spans.map(({ x, w }) => ({ x, w: w * scale }))
+
+export function tagScale(spans: readonly TagSpan[], largest: number): number {
+  const placed = arrangeTags(grown(spans, largest))
+  return spans.every(({ x }, at) => placed[at]?.x === x) ? largest : 1
+}
+
 export function tagBottoms(
   tags: readonly { readonly y: number; readonly raised: boolean }[],
+  scale = 1,
 ): readonly number[] {
   const least = tags.some(({ raised }) => raised) ? HIGHEST + ROW : HIGHEST
-  return tags.map(({ y, raised }) => Math.max(least, y) - (raised ? ROW : 0))
+  return tags.map(({ y, raised }) => Math.max(least * scale, y) - (raised ? ROW * scale : 0))
 }
 
 export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace) {
@@ -91,11 +102,17 @@ export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: Ke
       w: Math.max(LEAST, tag.text.length * PER_LETTER + PADDING),
     }
   })
-  const arranged = arrangeTags(placed)
+  const textScale = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / TEXT_PX
+  const scale = tagScale(placed, textScale)
+  const spans = grown(placed, scale)
+  const arranged = arrangeTags(spans)
   const bottoms = tagBottoms(
     placed.map(({ y }, at) => ({ y, raised: arranged[at]?.raised ?? false })),
+    scale,
   )
-  placed.forEach(({ element, w }, at) => {
+  layer.style.fontSize = `${LETTERS_PX * scale}px`
+  placed.forEach(({ element }, at) => {
+    const w = spans[at]?.w ?? 0
     const x = arranged[at]?.x ?? 0
     element.style.left = `${x.toFixed(1)}px`
     element.style.top = `${(bottoms[at] ?? 0).toFixed(1)}px`

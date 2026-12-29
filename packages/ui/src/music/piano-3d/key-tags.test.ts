@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { arrangeTags, tagBottoms } from './key-tags'
+import { arrangeTags, tagBottoms, tagScale } from './key-tags'
 
 const row = (gap: number, widths: readonly number[]) =>
   widths.map((w, at) => ({ x: 20 + at * gap, w }))
@@ -43,4 +43,9 @@ it('keeps a raised name on a low keyboard by moving both rows down', () => {
   expect(upper).toBeGreaterThanOrEqual(26)
   expect(lower - upper).toBe(21)
   expect(tagBottoms([{ y: 30, raised: false }])).toEqual([30])
+})
+
+it('lets names grow with the text only while each stays over its own key', () => {
+  expect(tagScale(row(60, [26, 26, 26]), 1.5)).toBe(1.5)
+  expect(tagScale(row(18, SOLFEGE), 1.5)).toBe(1)
 })

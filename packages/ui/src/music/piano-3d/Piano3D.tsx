@@ -184,7 +184,7 @@ export function Piano3D({
             key={key}
             text={text}
             className={cn(
-              'invisible absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 px-1 text-xs font-semibold whitespace-nowrap',
+              'invisible absolute flex h-[1.8333em] min-w-[1.8333em] -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 px-[0.3333em] font-semibold whitespace-nowrap',
               faint && 'opacity-40',
               shown &&
                 'outline-3 outline-offset-2 outline-(--key-white) in-data-pointer:outline-transparent',
