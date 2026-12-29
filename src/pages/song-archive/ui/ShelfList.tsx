@@ -274,7 +274,7 @@ export function ShelfList({
         <ScreenHeader
           title={heading}
           back={back ?? true}
-          count={selecting ? undefined : count}
+          count={selecting || items.length === 0 ? undefined : count}
           tools={selectButton}
           search={field}
         />

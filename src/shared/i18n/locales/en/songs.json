@@ -303,12 +303,11 @@
       "confirm": "Empty Trash"
     },
     "deletingOne": {
-      "title": "Delete “{{title}}” permanently?",
-      "body": "The song and its recordings will be permanently deleted.",
-      "confirm": "Delete permanently"
+      "title": "Delete “{{title}}”?",
+      "body": "The song and its recordings will be permanently deleted."
     },
     "deletingMany": {
-      "title": "Delete {{count}} songs permanently?",
+      "title": "Delete {{count}} songs?",
       "body": "The songs and their recordings will be permanently deleted."
     },
     "cancel": "Cancel",

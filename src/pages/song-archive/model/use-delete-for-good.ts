@@ -14,7 +14,7 @@ import { confirm, say } from '@piano/ui'
 import { useLocale } from '@piano/ui/lib'
 
 export function useDeleteForGood() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
   const library = useLibraryStoreApi()
   const songs = useSongsRepository()
@@ -44,7 +44,7 @@ export function useDeleteForGood() {
           ? t('trash.deletingOne.title', { title: entryTitles(entry, locale).primary })
           : t('trash.deletingMany.title', { count: ids.length }),
         body: entry ? t('trash.deletingOne.body') : t('trash.deletingMany.body'),
-        action: t('trash.deletingOne.confirm'),
+        action: t('common:item.delete'),
         cancel: t('trash.cancel'),
       })
       if (yes) remove(ids)
