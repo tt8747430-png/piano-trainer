@@ -7,6 +7,10 @@ import { isSafeHref } from '@/shared/lib/inline-markup'
 import { Button, Field } from '@piano/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 
+const SITE = /^[^\s/:]+\.[^\s/:.]{2,}([/?#]\S*)?$/
+
+const hrefOf = (typed: string): string => (SITE.test(typed) ? `https://${typed}` : typed)
+
 export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   const { t } = useTranslation('learn')
   const [open, setOpen] = useState(false)
@@ -26,7 +30,7 @@ export function LinkTool({ editor, disabled }: { editor: Editor; disabled: boole
   }
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const to = typed.trim()
+    const to = hrefOf(typed.trim())
     if (!isSafeHref(to)) return setWrong(true)
     editor.chain().focus().extendMarkRange('link').setLink({ href: to }).run()
     setOpen(false)

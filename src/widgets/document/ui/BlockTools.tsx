@@ -5,6 +5,7 @@ import { NodeSelection } from '@tiptap/pm/state'
 import { useEditorState } from '@tiptap/react'
 import { Ellipsis, GripVertical, SlidersHorizontal } from 'lucide-react'
 import {
+  useRef,
   useState,
   type DragEvent,
   type PointerEvent as ReactPointerEvent,
@@ -17,16 +18,38 @@ import { blockStart, fixedBlocks, moveBlockTo, selectedBlock } from '../model/do
 import { nodeName } from './block-names'
 import { blockActions } from './menus'
 
-function blockAtY(editor: Editor, y: number): number | null {
+function blockBox(editor: Editor, index: number): DOMRect | null {
+  const dom = editor.view.nodeDOM(blockStart(editor.state.doc, index))
+  const box = dom instanceof HTMLElement ? dom.getBoundingClientRect() : null
+  return box && box.height > 0 ? box : null
+}
+
+interface Landing {
+  gap: number
+  top: number
+}
+
+function landingAt(
+  editor: Editor,
+  frame: HTMLElement,
+  { clientX, clientY }: { clientX: number; clientY: number },
+): Landing | null {
+  if (!frame.contains(document.elementFromPoint(clientX, clientY))) return null
   const { doc } = editor.state
+  const from = frame.getBoundingClientRect().top
+  let landing: Landing | null = null
   for (let index = fixedBlocks(doc); index < doc.childCount; index++) {
-    const dom = editor.view.nodeDOM(blockStart(doc, index))
-    if (!(dom instanceof HTMLElement)) continue
-    const box = dom.getBoundingClientRect()
-    if (box.height === 0) continue
-    if (y >= box.top - 8 && y <= box.bottom + 8) return index
+    const box = blockBox(editor, index)
+    if (!box) continue
+    if (clientY < box.top + box.height / 2) return { gap: index, top: box.top - from - 4 }
+    landing = { gap: index + 1, top: box.bottom - from }
   }
-  return null
+  return landing
+}
+
+function land(editor: Editor, from: number, { gap }: Landing): void {
+  const tr = moveBlockTo(editor.state, from, gap > from ? gap - 1 : gap)
+  if (tr) editor.view.dispatch(closeHistory(tr))
 }
 
 function selectBlock(editor: Editor, index: number): void {
@@ -35,25 +58,32 @@ function selectBlock(editor: Editor, index: number): void {
   view.dispatch(view.state.tr.setSelection(NodeSelection.create(view.state.doc, at)))
 }
 
-function startDrag(editor: Editor, index: number, event: DragEvent): void {
-  selectBlock(editor, index)
-  const { view } = editor
-  const at = blockStart(view.state.doc, index)
-  view.dragging = { slice: view.state.selection.content(), move: true }
-  const dom = view.nodeDOM(at)
-  if (dom instanceof HTMLElement) event.dataTransfer.setDragImage(dom, 0, 0)
-  event.dataTransfer.effectAllowed = 'move'
-  event.dataTransfer.setData('text/plain', view.state.doc.child(index).textContent)
-}
-
-function endDrag(editor: Editor): void {
-  editor.view.dragging = null
-}
-
-function dropTop(editor: Editor, frame: HTMLElement, index: number): number {
-  const dom = editor.view.nodeDOM(blockStart(editor.state.doc, index))
-  const top = frame.getBoundingClientRect().top
-  return dom instanceof HTMLElement ? dom.getBoundingClientRect().top - top - 4 : 0
+function followBlock(
+  editor: Editor,
+  frame: HTMLElement,
+  index: number,
+  show: (landing: Landing | null) => void,
+): () => void {
+  const following = new AbortController()
+  const { signal } = following
+  let landing: Landing | null = null
+  const over = (event: globalThis.DragEvent) => {
+    landing = landingAt(editor, frame, event)
+    show(landing)
+    if (!landing) return
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  const drop = (event: globalThis.DragEvent) => {
+    if (!landing) return
+    event.preventDefault()
+    event.stopPropagation()
+    land(editor, index, landing)
+    editor.view.focus()
+  }
+  document.addEventListener('dragover', over, { capture: true, signal })
+  document.addEventListener('drop', drop, { capture: true, signal })
+  return () => following.abort()
 }
 
 const DRAG_SLOP_PX = 8
@@ -79,45 +109,58 @@ export function BlockGrip({
   named?: boolean
 }) {
   const { t } = useTranslation('learn')
-  const [dropAt, setDropAt] = useState<{ index: number; top: number } | null>(null)
+  const [landing, setLanding] = useState<Landing | null>(null)
+  const stopFollowing = useRef<(() => void) | null>(null)
   const { node, index } = useChosenBlock(editor)
   const fingerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType === 'mouse') return
     const from = event.clientY
-    let over: number | null = null
+    let at: Landing | null = null
     let moving = false
     followDrag(
       event,
-      ({ clientY }) => {
-        const box = frame.current
-        moving ||= Math.abs(clientY - from) >= DRAG_SLOP_PX
-        if (!box || !moving) return
-        over = blockAtY(editor, clientY) ?? over
-        if (over !== null) setDropAt({ index: over, top: dropTop(editor, box, over) })
+      (move) => {
+        moving ||= Math.abs(move.clientY - from) >= DRAG_SLOP_PX
+        if (!frame.current || !moving) return
+        at = landingAt(editor, frame.current, move)
+        setLanding(at)
       },
       () => {
-        const tr = over === null ? null : moveBlockTo(editor.state, index, over)
-        if (tr) editor.view.dispatch(closeHistory(tr))
+        if (at) land(editor, index, at)
       },
-      () => setDropAt(null),
+      () => setLanding(null),
     )
+  }
+  const mouseStart = (event: DragEvent) => {
+    if (!frame.current) return
+    selectBlock(editor, index)
+    const dom = editor.view.nodeDOM(blockStart(editor.state.doc, index))
+    if (dom instanceof HTMLElement) event.dataTransfer.setDragImage(dom, 0, 0)
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData('text/plain', editor.state.doc.child(index).textContent)
+    stopFollowing.current = followBlock(editor, frame.current, index, setLanding)
+  }
+  const mouseEnd = () => {
+    stopFollowing.current?.()
+    stopFollowing.current = null
+    setLanding(null)
   }
   const grip = {
     draggable: node !== null,
     disabled: node === null,
     className: 'shrink-0 cursor-grab touch-none active:cursor-grabbing',
     onPointerDown: fingerDown,
-    onDragStart: (event: DragEvent) => startDrag(editor, index, event),
-    onDragEnd: () => endDrag(editor),
+    onDragStart: mouseStart,
+    onDragEnd: mouseEnd,
   }
   return (
     <>
-      {dropAt && frame.current
+      {landing && frame.current
         ? createPortal(
             <div
               aria-hidden
               className="pointer-events-none absolute inset-x-0 h-1 rounded-full bg-primary"
-              style={{ top: dropAt.top }}
+              style={{ top: landing.top }}
             />,
             frame.current,
           )
