@@ -47,3 +47,26 @@ it('says once whether the password shows', async () => {
     .element(page.getByRole('button', { name: 'Hide password' }))
     .not.toHaveAttribute('aria-pressed')
 })
+
+it('opens a text of several lines with the caret after its words', async () => {
+  const screen = await render(
+    <Field label="Words" rows={4} value="Hot cross" onChange={() => {}} />,
+  )
+  const box = screen.getByRole('textbox', { name: 'Words' })
+  box.element().focus()
+  await expect.element(box).toHaveFocus()
+  expect(box.element()).toHaveProperty('selectionStart', 9)
+})
+
+it('leaves the caret in place when the first letter is deleted', async () => {
+  function Words() {
+    const [words, setWords] = useState('Hot cross')
+    return <Field label="Words" rows={4} value={words} onChange={setWords} />
+  }
+  const screen = await render(<Words />)
+  const box = screen.getByRole('textbox', { name: 'Words' })
+  await userEvent.click(box)
+  await userEvent.keyboard('{Control>}a{/Control}{ArrowLeft}{Delete}')
+  await expect.element(box).toHaveValue('ot cross')
+  expect(box.element()).toHaveProperty('selectionStart', 0)
+})

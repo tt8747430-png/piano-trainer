@@ -6,6 +6,8 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
+  useRef,
+  useLayoutEffect,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
@@ -221,6 +223,11 @@ function TextBox({
   const own = useId()
   const id = given.id ?? own
   const [shown, setShown] = useState(false)
+  const area = useRef<HTMLTextAreaElement | null>(null)
+  useLayoutEffect(() => {
+    const opened = area.current
+    opened?.setSelectionRange(opened.value.length, opened.value.length)
+  }, [])
   const password = type === 'password'
   const look = HOLDS[holds]
   const said =
@@ -285,6 +292,10 @@ function TextBox({
           autoCapitalize="sentences"
           {...look.attributes}
           {...shared}
+          ref={(node) => {
+            area.current = node
+            ref?.(node)
+          }}
           rows={rows}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={(event) => {
