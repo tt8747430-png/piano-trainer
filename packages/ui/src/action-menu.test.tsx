@@ -160,3 +160,19 @@ it('keeps the menu of a lone action whose value has to be read', async () => {
   await page.getByRole('button', { name: 'More' }).click()
   await expect.element(page.getByRole('menuitem', { name: 'Sort by Title' })).toBeVisible()
 })
+
+it('keeps red for the loss itself, never for the button that opens it', async () => {
+  const remove = { key: 'remove', label: 'Remove', destructive: true, onSelect: () => undefined }
+  await render(
+    <>
+      <ActionMenu
+        label="More for Ann"
+        actions={[{ key: 'rename', label: 'Rename', onSelect: () => undefined }, remove]}
+      />
+      <ActionMenu label="More for Ben" actions={[remove]} />
+    </>,
+  )
+  const colourOf = (name: string) =>
+    getComputedStyle(page.getByRole('button', { name }).element()).color
+  expect(colourOf('More for Ben')).toBe(colourOf('More for Ann'))
+})

@@ -2,7 +2,13 @@ import { Link } from '@tanstack/react-router'
 import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
+import {
+  authProblem,
+  useAccount,
+  useLearnerIdentity,
+  useLearnerProfile,
+  useLearnerView,
+} from '@/shared/lib/account'
 import { Avatar, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
@@ -54,7 +60,8 @@ function AccountHead() {
   const { account } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
-  const name = profile?.name || account?.name || account?.email || ''
+  const learner = useLearnerIdentity()
+  const name = learner?.name ?? ''
   return (
     <Row
       as="static"

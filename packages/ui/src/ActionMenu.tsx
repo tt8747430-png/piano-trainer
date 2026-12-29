@@ -130,11 +130,12 @@ function MoreMenu({
   const inRow = use(ButtonPlaceContext) === 'row'
   const name = label ?? t('more')
   const only = onlyAction(menu.actions)
-  const look = { tone: toneOf(only, tone), className, ...(inRow ? rowFocus : {}) }
+  const look = { tone, className, ...(inRow ? rowFocus : {}) }
   if (only?.icon)
     return (
       <Button
         {...look}
+        tone={toneOf(only, tone)}
         label={only.label}
         icon={only.icon}
         disabled={only.disabled}

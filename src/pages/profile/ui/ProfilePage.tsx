@@ -6,7 +6,7 @@ import { useNotifications } from '@/entities/notification'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
 import { cn } from '@piano/ui/lib'
-import { useAccount, useLearnerProfile } from '@/shared/lib/account'
+import { useAccount, useLearnerIdentity, useLearnerProfile } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { Avatar, Skeleton, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
@@ -19,11 +19,8 @@ import { WorkOnPreview } from './WorkOnPreview'
 
 export function ProfilePage() {
   const { t } = useTranslation(['account', 'common', 'settings'])
-  const { account } = useAccount()
-  const { state } = useLearnerProfile()
   const updateReady = useAppUpdate().status === 'ready'
   const unread = useNotifications((held) => held.notices.filter((notice) => !notice.read).length)
-  const name = state.kind === 'ready' && state.profile.name ? state.profile.name : account?.name
   const bell =
     unread > 0
       ? t('profile.notifications.unread', { count: unread })
@@ -32,7 +29,7 @@ export function ProfilePage() {
   return (
     <div className="flex flex-col gap-2 lg:gap-4">
       <ScreenHeader
-        title={account ? name || account.email : t('profile.title')}
+        title={t('profile.title')}
         titleStyle="large"
         tools={
           <div className="flex items-center gap-2">
@@ -104,7 +101,7 @@ function Hero() {
   const { account, ready } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
-  const name = profile?.name || account?.name || account?.email || null
+  const name = useLearnerIdentity()?.name ?? null
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
     <section

@@ -3,7 +3,7 @@ import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { useAccount, useLearnerProfile } from '@/shared/lib/account'
+import { useAccount, useLearnerIdentity } from '@/shared/lib/account'
 import { Avatar, Button, confirm, Skeleton } from '@piano/ui'
 import {
   DropdownMenu,
@@ -44,7 +44,7 @@ function AccountPending({ collapsed }: { collapsed: boolean }) {
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation(['common', 'settings'])
   const { account, auth, ready } = useAccount()
-  const { state } = useLearnerProfile()
+  const learner = useLearnerIdentity()
   const askToSignOut = async () => {
     const yes = await confirm({
       title: t('settings:accountPage.signOutTitle'),
@@ -56,9 +56,8 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   }
   const pathname = useLocation().pathname
   if (!ready) return <AccountPending collapsed={collapsed} />
-  if (!account) return <SignIn collapsed={collapsed} />
-  const picture = state.kind === 'ready' ? state.profile.avatar : null
-  const name = account.name || account.email
+  if (!account || !learner) return <SignIn collapsed={collapsed} />
+  const { name, picture } = learner
   const current = ACCOUNT_PLACES.some((place) => isAtOrUnder(pathname, place))
   return (
     <>

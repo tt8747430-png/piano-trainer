@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Account } from '@/shared/api/auth'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
 import { useNow, useOnline } from '@/shared/lib'
-import { useAccount, useSync } from '@/shared/lib/account'
+import { type LearnerIdentity, useAccount, useLearnerIdentity, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
 import { Avatar, Chevron, Skeleton } from '@piano/ui'
 
@@ -15,23 +15,33 @@ export function AccountCard({
   plain?: boolean
 }) {
   const { account, ready } = useAccount()
+  const learner = useLearnerIdentity()
   const { status } = useSync()
   const online = useOnline()
   const now = useNow()
   const line = syncLine(online ? status : { ...status, state: 'offline' }, now)
   return (
-    <AccountCardFace account={account} ready={ready} line={line} current={current} plain={plain} />
+    <AccountCardFace
+      account={account}
+      learner={learner}
+      ready={ready}
+      line={line}
+      current={current}
+      plain={plain}
+    />
   )
 }
 
 function AccountCardFace({
   account,
+  learner,
   ready,
   line,
   current = false,
   plain = false,
 }: {
   account: Account | null
+  learner: LearnerIdentity | null
   ready: boolean
   line: SyncLine
   current?: boolean
@@ -69,7 +79,8 @@ function AccountCardFace({
         )}
       >
         <Avatar
-          name={account ? account.name || account.email : null}
+          name={learner?.name ?? null}
+          picture={learner?.picture ?? null}
           size={plain ? 'medium' : 'large'}
           className="large-text:hidden"
         />
@@ -82,7 +93,7 @@ function AccountCardFace({
                 !account && ready && !plain && 'text-link',
               )}
             >
-              {account ? account.name || account.email : t('account.signIn')}
+              {learner ? learner.name : t('account.signIn')}
             </span>
             <span
               title={account?.email}
