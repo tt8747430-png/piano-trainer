@@ -43,7 +43,7 @@ export function GroupPage() {
 }
 
 const COLUMNS =
-  'flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-12'
+  'flex flex-col gap-7 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-x-12'
 
 function GroupLoading() {
   const { t } = useTranslation('songs')

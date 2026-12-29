@@ -44,7 +44,7 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
         {t('explore.loading')}
       </p>
       {head ? (
-        <div aria-hidden className="border-t border-border">
+        <div aria-hidden className="@container/explore border-t border-border">
           {head}
           <div className="motion-safe:animate-pulse">
             {Array.from({ length: rows }, (_, i) => (

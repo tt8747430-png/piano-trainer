@@ -14,7 +14,7 @@ import { ReportDialog } from './ReportDialog'
 const TYPE_TONE = { original: 'sky', arrangement: 'violet' } as const
 
 export const EXPLORE_COLUMNS =
-  'grid grid-cols-[minmax(12.5rem,2.2fr)_minmax(0,1.2fr)_7rem_minmax(9rem,1.2fr)_3.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
+  'grid grid-cols-[minmax(10rem,2fr)_minmax(8rem,1.2fr)_minmax(8rem,1.2fr)_5.5rem_2.75rem] @max-4xl/explore:[&>:nth-child(3)]:hidden @4xl/explore:grid-cols-[minmax(12.5rem,2.2fr)_minmax(0,1.2fr)_7rem_minmax(9rem,1.2fr)_5.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
 
 export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; table?: boolean }) {
   const { t } = useTranslation('songs')

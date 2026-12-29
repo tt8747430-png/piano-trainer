@@ -61,7 +61,11 @@ export function ExploreResults({
       ) : entries.length === 0 ? (
         <ExploreEmpty />
       ) : laptop ? (
-        <div role="table" aria-label={t('common:nav.explore')} className="border-t border-border">
+        <div
+          role="table"
+          aria-label={t('common:nav.explore')}
+          className="@container/explore border-t border-border"
+        >
           {head}
           {entries.map((entry) => (
             <ExploreFeedCard key={entry.id} entry={entry} table />
