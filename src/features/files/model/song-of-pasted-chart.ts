@@ -2,6 +2,7 @@ import { defaultPattern } from '@/entities/pattern'
 import {
   changeTokens,
   keyText,
+  PIECE_TEMPO,
   readSharedSong,
   savedHeader,
   songTitle,
@@ -21,6 +22,7 @@ import {
 import {
   chordSymbol,
   hasMinorThird,
+  isMeter,
   keyRegions,
   keysOfChords,
   parseKey,
@@ -43,6 +45,12 @@ export function sectionHead(name: string | null): SectionMark {
 }
 
 const MOST_SIGNED_REPEATS = 9
+const USUAL_TEMPO = 80
+
+function tempoOf(chart: Pick<PastedChart, 'tempo'>): number {
+  const given = Number.parseInt(chart.tempo ?? '', 10)
+  return given >= PIECE_TEMPO.min && given <= PIECE_TEMPO.max ? given : USUAL_TEMPO
+}
 
 export function soundingShift(chart: Pick<PastedChart, 'capo' | 'tuning'>): number {
   const capo = Number.parseInt(chart.capo ?? '', 10)
@@ -165,8 +173,8 @@ export function songOfPastedChart(
   const song = readSharedSong({
     title: name,
     key: keyText(key),
-    meter: '4/4',
-    tempo: 80,
+    meter: isMeter(chart.time) ? chart.time : '4/4',
+    tempo: tempoOf(chart),
     pattern: defaultPattern('song'),
     lines: sections.flatMap((section) => section ?? []),
     ...(header ? { header } : {}),

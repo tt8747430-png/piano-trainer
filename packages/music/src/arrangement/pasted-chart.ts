@@ -25,7 +25,7 @@ export interface PastedSection {
   readonly lines: readonly PastedLine[]
 }
 
-const CHART_DIRECTIVES = ['title', 'artist', 'key', 'capo', 'tuning'] as const
+const CHART_DIRECTIVES = ['title', 'artist', 'key', 'capo', 'tuning', 'time', 'tempo'] as const
 type Directive = (typeof CHART_DIRECTIVES)[number]
 const isDirective = (name: string | undefined): name is Directive =>
   CHART_DIRECTIVES.some((each) => each === name)

@@ -53,6 +53,15 @@ describe('songOfPastedChart', () => {
     expect(made('G  C  G  G7  C  G  D\nla la la la la la la').song.music.key).toBe('G')
   })
 
+  it.each([
+    ['{time: 3/4}\n{tempo: 96}\n[C]La', '3/4', 96],
+    ['time: 6/8\ntempo: 72 bpm\nC\nla', '6/8', 72],
+    ['{time: slow}\n{tempo: 9000}\n[C]La', '4/4', 80],
+    ['[C]La', '4/4', 80],
+  ])('%j is in %s at %d', (text, meter, tempo) => {
+    expect(made(text).song.music).toMatchObject({ meter, tempo })
+  })
+
   it('marks the key change where a chart moves to a new key', () => {
     const { song } = made('C  F  G  C  D  A7  D  G  D\nla la la la la la la la la')
     expect(song.music.key).toBe('C')
