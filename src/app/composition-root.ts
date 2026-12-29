@@ -312,13 +312,28 @@ function keepBothEdits(sides: MergedSides) {
 
 const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS, keepBoth: keepBothEdits },
-  { table: 'patterns', key: PATTERNS_STORAGE_KEY, steps: PERSONAL_PATTERNS_STEPS },
+  {
+    table: 'patterns',
+    key: PATTERNS_STORAGE_KEY,
+    steps: PERSONAL_PATTERNS_STEPS,
+    idLists: ['favourites', 'hidden'],
+  },
   { table: 'takes', key: TAKES_STORAGE_KEY, steps: TAKES_STEPS },
-  { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY, steps: PRACTICE_LIBRARY_STEPS },
+  {
+    table: 'practice_library',
+    key: PRACTICE_LIBRARY_STORAGE_KEY,
+    steps: PRACTICE_LIBRARY_STEPS,
+    idLists: ['favourites', 'recent'],
+  },
   { table: 'personal_library', key: PERSONAL_STORAGE_KEY, steps: PERSONAL_STEPS },
   { table: 'voicings', key: VOICINGS_STORAGE_KEY, steps: VOICINGS_STEPS },
-  { table: 'library', key: LIBRARY_STORAGE_KEY, steps: LIBRARY_STEPS },
-  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS },
+  {
+    table: 'library',
+    key: LIBRARY_STORAGE_KEY,
+    steps: LIBRARY_STEPS,
+    idLists: ['playlistOrder', 'home', 'favourites'],
+  },
+  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS, idLists: ['days'] },
   { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
   { table: 'views', key: VIEWS_STORAGE_KEY, steps: VIEWS_STEPS },
   {

@@ -14,6 +14,7 @@ export function mergeDocuments(
   mine: SyncDocument,
   theirs: SyncDocument,
   base: SyncDocument,
+  idLists: readonly string[] = [],
 ): SyncDocument {
   const updatedAt = mine.updatedAt >= theirs.updatedAt ? mine.updatedAt : theirs.updatedAt
   const changed = (side: SyncDocument) => !sameValue(side.data, base.data)
@@ -27,7 +28,11 @@ export function mergeDocuments(
     const mineChanged = !sameValue(mine.data[key], base.data[key])
     const theirsChanged = !sameValue(theirs.data[key], base.data[key])
     const rule =
-      mineChanged && theirsChanged ? itemRule(mine.data[key], theirs.data[key]) : undefined
+      mineChanged && theirsChanged
+        ? idLists.includes(key)
+          ? idsTogether
+          : itemRule(mine.data[key], theirs.data[key])
+        : undefined
     if (rule) {
       data[key] = rule(newer.data[key], older.data[key], base.data[key])
       continue
@@ -70,6 +75,22 @@ const hasIds = (value: unknown): boolean =>
   Array.isArray(value) &&
   value.length > 0 &&
   value.every((item) => isRecord(item) && typeof item.id === 'string')
+
+const listOf = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [])
+
+function idsTogether(newer: unknown, older: unknown, base: unknown): unknown {
+  if (isRecord(newer) && isRecord(older)) {
+    const known = recordOf(base)
+    const kinds = new Set([...Object.keys(newer), ...Object.keys(older)])
+    return Object.fromEntries(
+      [...kinds].map((kind) => [kind, idsTogether(newer[kind], older[kind], known[kind])]),
+    )
+  }
+  const [n, o, b] = [newer, older, base].map((each) => new Set(listOf(each)))
+  return [...new Set([...listOf(newer), ...listOf(older)])].filter(
+    (id) => (n?.has(id) && o?.has(id)) || !b?.has(id),
+  )
+}
 
 function itemRule(mine: unknown, theirs: unknown): MergeRule | undefined {
   if (isRecord(mine) && isRecord(theirs)) return byKey
