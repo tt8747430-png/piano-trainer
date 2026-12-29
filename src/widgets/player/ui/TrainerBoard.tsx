@@ -319,7 +319,10 @@ export function TrainerBoard({
               aria-live="polite"
               className={cn(
                 card ? 'min-h-14' : 'min-h-29',
-                'flex scroll-mb-48 lg:scroll-mb-0 landscape-phone:scroll-mb-0 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+                'flex scroll-mb-48 lg:scroll-mb-0 landscape-phone:scroll-mb-0 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+                staffed && answers
+                  ? 'landscape-phone:min-h-[clamp(0rem,100dvh-21rem,1.25rem)]'
+                  : 'landscape-phone:min-h-[clamp(1.25rem,100dvh-19.5rem,2.75rem)]',
                 verdictAtop && 'landscape-phone:contents',
               )}
             >

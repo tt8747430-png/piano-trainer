@@ -306,6 +306,29 @@ describe('the answer buttons', () => {
     }
   })
 
+  it('stay where they were on a phone turned on its side when one is chosen', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(667, 375)
+    const placesOf = async (result: Parameters<typeof board>[1]) => {
+      const { container } = await board(signature('G', '1♯'), result)
+      container.style.cssText = 'display: flex; flex-direction: column; height: 300px'
+      const answers = elementIn(document, '[aria-label="Answers"]', HTMLElement)
+      const places = [...(answers?.children ?? [])].map((each) => {
+        const { left, top, width } = each.getBoundingClientRect()
+        return [left, top, width].map(Math.round)
+      })
+      await cleanup()
+      return places
+    }
+    try {
+      const before = await placesOf(null)
+      expect(before).toHaveLength(4)
+      expect(await placesOf({ kind: 'choice', chosen: '2♯', correct: false })).toEqual(before)
+    } finally {
+      await page.viewport(size.width, size.height)
+    }
+  })
+
   it('stand in one row on a phone turned on its side, before and after the answer', async () => {
     const size = { width: window.innerWidth, height: window.innerHeight }
     await page.viewport(874, 402)
