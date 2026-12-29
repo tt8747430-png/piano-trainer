@@ -378,7 +378,7 @@
     "savesNone": "Not saved yet",
     "offline": "You’re offline. The Public library needs a connection.",
     "failed": "The Public library didn’t load. Try again in a moment.",
-    "gone": "This song is no longer in the Public library.",
+    "gone": "This song is no longer in the Public library",
     "rightHand": "Right hand",
     "leftHand": "Left hand",
     "report": "Report",
