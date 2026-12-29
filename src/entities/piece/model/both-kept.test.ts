@@ -70,6 +70,30 @@ it('keeps the versions both devices made, each with a number of its own', () => 
   ])
 })
 
+it('keeps two different songs that two devices gave one number, each with its own versions', () => {
+  const device = (title: string, notes: string, added: string) => ({
+    songs: [song(notes, { title, added })],
+    songVersions: {
+      'song-1': {
+        list: [{ id: 'v1', name: `${title}, slow`, params: {} }],
+        opens: 'original',
+        next: 2,
+        names: {},
+      },
+    },
+  })
+  const mine = device('Waltz', 'C4/4', '2026-12-01T10:00:00.000Z')
+  const theirs = device('Hymn', 'G4/4', '2026-12-02T10:00:00.000Z')
+  const { data, kept } = bothKept({ merged: mine, mine, theirs, base: {} }, NAME)
+  expect(kept).toBe(0)
+  const songs: { id: string; title: string }[] = JSON.parse(JSON.stringify(data.songs))
+  expect(songs.map(({ title }) => title)).toEqual(['Waltz', 'Hymn'])
+  expect(new Set(songs.map(({ id }) => id)).size).toBe(2)
+  expect(
+    songs.map(({ id }) => versionsIn(data, id).map((each: { name: string }) => each.name)),
+  ).toEqual([['Waltz, slow'], ['Hymn, slow']])
+})
+
 afterEach(() => keepContent([]))
 
 it('reads the kept copy of a catalog song as the edit read, in a song with an upbeat', () => {

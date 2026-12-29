@@ -1,4 +1,4 @@
-import { isRecord, sameValue } from '@/shared/lib'
+import { freshNumber, isRecord, sameValue } from '@/shared/lib'
 import { editsOnMusic, type PieceEdit } from './catalog-versions'
 import {
   changesBetween,
@@ -7,6 +7,7 @@ import {
   checkedChanges,
   musicPrintsOf,
 } from './music-changes'
+import { personalSongId } from './personal/song'
 import { selectVersion, selectVersionSource } from './selectors'
 import type { MusicChanges, MusicPrints } from './types'
 import { versionChanges } from './version-changes'
@@ -99,15 +100,63 @@ function versionsTogether(id: string, sides: Sides): Versions {
   }, start)
 }
 
-export function bothKept(sides: Sides, name: string): { data: Body; kept: number } {
-  const songVersions: Record<string, unknown> = { ...bodyOf(sides.merged.songVersions) }
+const KEPT_BY_SONG = [
+  'songVersions',
+  'annotations',
+  'recordingOffsets',
+  'comments',
+  'liveTempo',
+] as const
+
+interface SongsApart {
+  readonly merged: Body
+  readonly apart: ReadonlySet<string>
+}
+
+function songsApart(sides: Sides): SongsApart {
+  const [mine, theirs, base] = [sides.mine, sides.theirs, sides.base].map(({ songs }) =>
+    byId(songs),
+  )
+  const added: Body[] = []
+  const apart = new Set<string>()
+  const kept: Record<string, Record<string, unknown>> = {}
+  for (const song of listOf(sides.merged.songs)) {
+    const id = String(song.id)
+    const [here, there] = [mine?.[id], theirs?.[id]]
+    if (base?.[id] || !here || !there || here.added === there.added) continue
+    const [won, lost] = sameValue(song, here)
+      ? [sides.mine, sides.theirs]
+      : [sides.theirs, sides.mine]
+    const own = personalSongId(freshNumber())
+    apart.add(id)
+    added.push({ ...(lost === sides.mine ? here : there), id: own })
+    for (const field of KEPT_BY_SONG) {
+      const { [id]: _mixed, ...rest } = kept[field] ?? bodyOf(sides.merged[field])
+      const [wonKept, lostKept] = [bodyOf(won[field])[id], bodyOf(lost[field])[id]]
+      if (wonKept === undefined && lostKept === undefined) continue
+      kept[field] = {
+        ...rest,
+        ...(wonKept === undefined ? {} : { [id]: wonKept }),
+        ...(lostKept === undefined ? {} : { [own]: lostKept }),
+      }
+    }
+  }
+  const songs = [...listOf(sides.merged.songs), ...added]
+  return { merged: apart.size === 0 ? sides.merged : { ...sides.merged, ...kept, songs }, apart }
+}
+
+export function bothKept(met: Sides, name: string): { data: Body; kept: number } {
+  const { merged, apart } = songsApart(met)
+  const sides = { ...met, merged }
+  const songVersions: Record<string, unknown> = { ...bodyOf(merged.songVersions) }
   let kept = 0
   const ids = new Set([
-    ...Object.keys(byId(sides.merged.songs)),
-    ...Object.keys(bodyOf(sides.merged.versions)),
+    ...Object.keys(byId(merged.songs)),
+    ...Object.keys(bodyOf(merged.versions)),
     ...Object.keys(songVersions),
   ])
   for (const id of ids) {
+    if (apart.has(id)) continue
     const together = versionsTogether(id, sides)
     const music = lostMusic(id, sides)
     const edit: PieceEdit | null = music ? { changes: music } : lostEdit(id, sides)
@@ -130,7 +179,7 @@ export function bothKept(sides: Sides, name: string): { data: Body; kept: number
       ...(edit?.madeOn && !madeOn.original ? { madeOn: { ...madeOn, original: edit.madeOn } } : {}),
     }
   }
-  return kept === 0 && sameValue(songVersions, bodyOf(sides.merged.songVersions))
-    ? { data: sides.merged, kept }
-    : { data: { ...sides.merged, songVersions }, kept }
+  return kept === 0 && sameValue(songVersions, bodyOf(merged.songVersions))
+    ? { data: merged, kept }
+    : { data: { ...merged, songVersions }, kept }
 }
