@@ -1,4 +1,3 @@
-import { ItemPicture } from '@piano/ui/music'
 import {
   StatusMessage,
   ScreenHeader,
@@ -22,6 +21,7 @@ import {
   type ShelvedEntry,
   type ShelvedPlaylist,
   PieceCover,
+  PlaylistCover,
 } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
@@ -47,7 +47,7 @@ function SongPicture({ id }: { id: Entry['id'] }) {
 
 function ShelfPicture({ entry }: { entry: ShelvedEntry }) {
   return entry.kind === 'playlist' ? (
-    <ItemPicture picture={{ kind: 'pages', paint: entry.playlist.look.paint }} size="row" />
+    <PlaylistCover playlist={entry.playlist} size="row" />
   ) : (
     <SongPicture id={entry.id} />
   )

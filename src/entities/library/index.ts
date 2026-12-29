@@ -72,4 +72,5 @@ export {
   type SongGenre,
 } from './model/song-details'
 export { PieceCover } from './ui/PieceCover'
+export { PlaylistCover } from './ui/PlaylistCover'
 export { LIBRARY_STEPS } from './model/steps'

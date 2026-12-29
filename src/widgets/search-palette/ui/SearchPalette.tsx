@@ -20,7 +20,7 @@ import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
 import { continuePlace, continueStep, continueVerb } from '@/features/progress'
-import { PieceCover } from '@/entities/library'
+import { PieceCover, PlaylistCover } from '@/entities/library'
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 
@@ -35,7 +35,7 @@ function pictureOf(target: IndexTarget): ReactNode {
     case 'piece':
       return <PieceCover entry={target.entry} size="row" />
     case 'playlist':
-      return <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.playlist }} size="row" />
+      return <PlaylistCover playlist={target.playlist} size="row" />
     case 'lesson':
     case 'course-lesson':
       return LESSON_TILE

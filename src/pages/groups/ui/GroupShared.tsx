@@ -1,9 +1,14 @@
-import { COVER_PICTURE_ICONS } from '@piano/ui/music'
+import { ItemPicture } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
 import { FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
+import {
+  PlaylistCover,
+  usePlaylistName,
+  useLibraryLayout,
+  type ShelvedPlaylist,
+} from '@/entities/library'
 import { SharedPlaylistCover, SharePlaylistSheet, usePlaylistShare } from '@/features/share'
 import type { SharedPlaylist } from '@/shared/api/groups'
 import { Group, Row, Sheet } from '@piano/ui'
@@ -44,8 +49,9 @@ export function GroupShared({
         ))
       )}
       <Row
-        icon={FolderPlus}
-        paint="grass"
+        lead={
+          <ItemPicture picture={{ kind: 'icon', icon: FolderPlus, paint: 'grass' }} size="row" />
+        }
         title={t('groups.sharePlaylist')}
         onClick={() => setChoosing(true)}
       />
@@ -98,8 +104,7 @@ function ChoosePlaylistSheet({
           {playlists.map((playlist) => (
             <Row
               key={playlist.id}
-              icon={COVER_PICTURE_ICONS[playlist.look.picture]}
-              paint={playlist.look.paint}
+              lead={<PlaylistCover playlist={playlist} size="row" />}
               title={nameOf(playlist)}
               detail={t('playlist.songCount', { count: playlist.items.length })}
               onClick={() => onChoose(playlist)}

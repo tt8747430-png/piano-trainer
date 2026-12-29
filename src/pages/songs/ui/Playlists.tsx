@@ -3,22 +3,16 @@ import { Group, Row, type RowFaceProps, Button } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { usePlaylistName, useLibrary, type ShelvedPlaylist } from '@/entities/library'
-import { useRepertoire, type Piece, type PieceId, incipitOf, isPiece } from '@/entities/piece'
+import {
+  PlaylistCover,
+  usePlaylistName,
+  useLibrary,
+  type ShelvedPlaylist,
+} from '@/entities/library'
 import { SharedPlaylistCover, useGroupsData } from '@/features/share'
 import { cn, useSortableItem } from '@piano/ui/lib'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
-
-function useFirstSongs(ids: readonly PieceId[]): Piece[] {
-  const repertoire = useRepertoire()
-  return ids
-    .flatMap((id) => {
-      const entry = repertoire.entry(id)
-      return entry && isPiece(entry) ? [entry] : []
-    })
-    .slice(0, 4)
-}
 
 type Look = 'rows' | 'grid'
 
@@ -29,14 +23,11 @@ interface OwnPlaylist {
 
 function useOwnFace({ playlist, holds }: OwnPlaylist) {
   const nameOf = usePlaylistName()
-  const openings = useFirstSongs(playlist.items).map(incipitOf)
   return {
     size: 'place' as const,
     title: nameOf(playlist),
     detail: useHoldsLine(holds),
-    lead: (
-      <ItemPicture size="card" picture={{ kind: 'pages', paint: playlist.look.paint, openings }} />
-    ),
+    lead: <PlaylistCover playlist={playlist} size="card" />,
   } satisfies RowFaceProps
 }
 

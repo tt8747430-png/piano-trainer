@@ -33,7 +33,7 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
       return {
         link: opens({
           to: '/songs/playlists/$playlistId',
-          params: { playlistId: target.playlist },
+          params: { playlistId: target.playlist.id },
         }),
         tile: PAGE_TILES.playlist,
       }

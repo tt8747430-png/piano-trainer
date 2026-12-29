@@ -97,9 +97,8 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         names,
         pieces: repertoire.songs,
         playlists: library.playlists.map((playlist) => ({
-          id: playlist.id,
+          playlist,
           name: playlistName(playlist),
-          count: playlist.items.length,
         })),
         archived: new Set(
           library.archive.flatMap((entry) =>

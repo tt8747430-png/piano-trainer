@@ -16,6 +16,7 @@ const REASONS: Readonly<Record<string, string>> = {
   LearnedButton: 'FavouriteButton with the learner’s progress',
   PublicCover: 'ItemPicture with the chords of a public song',
   PieceCover: 'ItemPicture with a song’s own cover or first notes',
+  PlaylistCover: 'ItemPicture with the first notes of a playlist’s songs',
   SharedPlaylistCover: 'ItemPicture with the first notes of a shared playlist’s songs',
   SongRow: 'Row filled from a song, with its menu',
   SongPrint: 'only on paper: what the printer gets of a song',

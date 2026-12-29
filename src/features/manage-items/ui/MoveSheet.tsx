@@ -6,6 +6,7 @@ import {
   childPlaylists,
   placeIn,
   subtreeIds,
+  PlaylistCover,
   usePlaylistName,
   useLibraryLayout,
   useCollections,
@@ -161,9 +162,7 @@ function MovePicker({
         <li key={playlist.id}>
           <PlaceRow
             depth={depth}
-            tile={
-              <ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />
-            }
+            tile={<PlaylistCover playlist={playlist} size="row" />}
             name={nameOf(playlist)}
             here={here === playlist.id}
             barred={barredWhy(playlist)}
@@ -183,7 +182,7 @@ function MovePicker({
     <li key={playlist.id}>
       <PlaceRow
         depth={0}
-        tile={<ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />}
+        tile={<PlaylistCover playlist={playlist} size="row" />}
         name={nameOf(playlist)}
         here={here === playlist.id}
         barred={barredWhy(playlist)}

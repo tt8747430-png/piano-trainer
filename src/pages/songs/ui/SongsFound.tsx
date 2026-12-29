@@ -3,8 +3,7 @@ import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { Button, Group, Row, StatusMessage } from '@piano/ui'
-import { ItemPicture } from '@piano/ui/music'
-import { usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
+import { PlaylistCover, usePlaylistName, type ShelvedPlaylist } from '@/entities/library'
 import { useHoldsLine, type PlaylistHolds } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import type { LibraryPage } from '../model/use-library-page'
@@ -21,7 +20,7 @@ function FoundPlaylist({ playlist, holds }: { playlist: ShelvedPlaylist; holds: 
       size="place"
       title={nameOf(playlist)}
       detail={useHoldsLine(holds)}
-      lead={<ItemPicture picture={{ kind: 'pages', paint: playlist.look.paint }} size="row" />}
+      lead={<PlaylistCover playlist={playlist} size="row" />}
       render={<Link to="/songs/playlists/$playlistId" params={{ playlistId: playlist.id }} />}
     />
   )

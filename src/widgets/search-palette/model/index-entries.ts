@@ -6,7 +6,7 @@ import type { TrainerId } from '@/features/trainer'
 import type { Course } from '@/entities/course'
 import type { DocumentSection } from '@/entities/document'
 import { lessonPlace } from '@/entities/lesson'
-import type { CollectionId } from '@/entities/library'
+import type { ShelvedPlaylist } from '@/entities/library'
 import type { Lesson } from '@/entities/lesson'
 import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
@@ -82,7 +82,7 @@ type SearchedInterval = (typeof SEARCHED_INTERVALS)[number]
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }
   | { readonly opens: 'piece'; readonly entry: Entry; readonly archived: boolean }
-  | { readonly opens: 'playlist'; readonly playlist: CollectionId }
+  | { readonly opens: 'playlist'; readonly playlist: ShelvedPlaylist }
   | { readonly opens: 'lesson'; readonly lesson: string }
   | { readonly opens: 'course'; readonly course: string }
   | { readonly opens: 'course-lesson'; readonly course: string; readonly lesson: string }
@@ -131,11 +131,7 @@ export interface IndexSources {
   readonly locale: Locale
   readonly names: IndexNames
   readonly pieces: readonly Entry[]
-  readonly playlists: readonly {
-    readonly id: CollectionId
-    readonly name: string
-    readonly count: number
-  }[]
+  readonly playlists: readonly { readonly playlist: ShelvedPlaylist; readonly name: string }[]
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
   readonly progressions: readonly Progression[]
@@ -211,13 +207,13 @@ export function indexEntries({
         target: { opens: 'piece', entry, archived: archived.has(entry.id) },
       }
     }),
-    ...playlists.map((playlist): IndexEntry => ({
+    ...playlists.map(({ playlist, name }): IndexEntry => ({
       id: `playlists:${playlist.id}`,
       kind: 'playlists',
-      title: playlist.name,
-      detail: names.songCount(playlist.count),
+      title: name,
+      detail: names.songCount(playlist.items.length),
       words: [],
-      target: { opens: 'playlist', playlist: playlist.id },
+      target: { opens: 'playlist', playlist },
     })),
     ...lessons.map((lesson): IndexEntry => {
       const place = lessonPlace(lesson.id)
