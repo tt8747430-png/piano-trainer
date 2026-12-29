@@ -990,7 +990,6 @@
       },
       "volume": "Volume",
       "master": "Master",
-      "midi": "MIDI",
       "showAs": "Show as",
       "shows": {
         "chords": "Chord grid",

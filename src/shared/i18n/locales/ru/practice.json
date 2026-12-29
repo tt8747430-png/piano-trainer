@@ -1019,7 +1019,6 @@
       },
       "volume": "Громкость",
       "master": "Общая",
-      "midi": "MIDI",
       "showAs": "Показать как",
       "shows": {
         "chords": "Сетка",

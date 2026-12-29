@@ -38,7 +38,7 @@ export function PhoneMenu({
     tempo: t('chordPlayer.tempo'),
     repeats: t('common:playbackOptions'),
     chart: t('chordPlayer.rail.chart'),
-    midi: t('chordPlayer.settings.midi'),
+    midi: t('common:midi.label'),
     export: t('chordPlayer.exportMenu.label'),
   }
   const open = page !== null && page !== 'repeats'
@@ -97,7 +97,7 @@ export function PhoneMenu({
               <Row
                 opens
                 icon={Cable}
-                title={t('chordPlayer.settings.midi')}
+                title={t('common:midi.label')}
                 value={midi}
                 onClick={go('midi')}
               />

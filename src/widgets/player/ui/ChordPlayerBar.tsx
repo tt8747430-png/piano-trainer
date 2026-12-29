@@ -161,7 +161,7 @@ export function ChordPlayerBar({
                 width="w-90"
                 align="start"
                 {...pop('midi')}
-                title={t('chordPlayer.settings.midi')}
+                title={t('common:midi.label')}
                 button={
                   <Button icon={Cable} label={t('common:midi.label')} aria-haspopup="dialog" />
                 }
