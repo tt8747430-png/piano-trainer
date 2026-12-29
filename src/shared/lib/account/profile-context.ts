@@ -1,5 +1,6 @@
 import { createContext, use } from 'react'
 import type { NetResult } from '@/shared/api/network'
+import type { LastIdentity } from './last-identity'
 import type { LearnerProfile, ProfilePatch, ProfilePort } from '@/shared/api/profile'
 
 export type ProfileState =
@@ -10,6 +11,7 @@ export type ProfileState =
 
 export interface ProfileContext {
   readonly state: ProfileState
+  readonly last: LastIdentity | null
   readonly port: ProfilePort
   readonly retry: () => void
   readonly save: (patch: ProfilePatch) => Promise<NetResult<LearnerProfile>>

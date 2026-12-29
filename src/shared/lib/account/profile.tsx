@@ -4,9 +4,10 @@ import type { NetResult } from '@/shared/api/network'
 import { ProfileContextOf, type ProfileContext, type ProfileState } from './profile-context'
 import { useOnline } from '../use-online'
 import { useAccountContext } from './context'
+import { forgetIdentity, keepIdentity, lastIdentity } from './last-identity'
 
 export function ProfileProvider({ port, children }: { port: ProfilePort; children: ReactNode }) {
-  const { account } = useAccountContext()
+  const { account, ready } = useAccountContext()
   const online = useOnline()
   const id = account?.id ?? null
   const [held, setHeld] = useState<{ id: string; state: ProfileState } | null>(null)
@@ -32,6 +33,11 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
     () => (!id ? { kind: 'guest' } : held?.id === id ? held.state : { kind: 'loading' }),
     [id, held],
   )
+  const last = useMemo(() => (id ? lastIdentity(id) : null), [id])
+  useEffect(() => {
+    if (id && state.kind === 'ready') keepIdentity(id, state.profile)
+    else if (ready && !id) forgetIdentity()
+  }, [id, ready, state])
   const kept = useCallback(
     async (asked: Promise<NetResult<LearnerProfile>>) => {
       const result = await asked
@@ -43,6 +49,7 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
   const value = useMemo<ProfileContext>(
     () => ({
       state,
+      last,
       port,
       retry: () => {
         setHeld(null)
@@ -52,7 +59,7 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
       uploadAvatar: (picture) => kept(port.uploadAvatar(picture)),
       removeAvatar: () => kept(port.removeAvatar()),
     }),
-    [state, port, kept],
+    [state, last, port, kept],
   )
   return <ProfileContextOf value={value}>{children}</ProfileContextOf>
 }

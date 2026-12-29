@@ -9,9 +9,9 @@ export interface LearnerIdentity {
 
 export function useLearnerIdentity(): LearnerIdentity | null {
   const { account } = useAccount()
-  const { state } = useLearnerProfile()
+  const { state, last } = useLearnerProfile()
   if (!account) return null
-  const profile = state.kind === 'ready' ? state.profile : null
+  const profile = state.kind === 'ready' ? state.profile : last
   return {
     name: profile?.name || account.name || account.email,
     picture: profile?.avatar ?? null,
