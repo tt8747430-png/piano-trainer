@@ -98,7 +98,7 @@ export function RecordReview({ take }: { take: Take }) {
             />
           </div>
         </div>
-        <div className="card px-3 py-2">
+        <div className="card p-3">
           <NoteRoll
             roll={takeRoll(take, { quantised: handed, played, split })}
             barNumber={(index) => barNumber(draft, index)}
