@@ -9,7 +9,7 @@ const LONG_LINE = 10
 
 const lineClass = (line: string) =>
   cn(
-    'text-5xl/[1.05] large-text:text-[8.5vw]/[1.05] font-semibold whitespace-nowrap lg:text-[4rem]/[1.05]',
+    'text-5xl/[1.05] low-phone:text-4xl/[1.05] large-text:text-[8.5vw]/[1.05] font-semibold whitespace-nowrap lg:text-[4rem]/[1.05]',
     line.length > LONG_LINE && 'max-sm:text-[min(3rem,8vw)]/[1.05]',
   )
 
@@ -34,7 +34,7 @@ export function JamCard({
     <section
       aria-label={t('jam.nextChord')}
       aria-live="polite"
-      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-35 low-phone:h-28 landscape-phone:gap-1 low-phone:gap-0.5 landscape-phone:py-2 low-phone:py-1 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
+      className="flex h-58 large-text:h-auto large-text:min-h-58 flex-col items-center justify-center gap-2 card px-4 py-6 text-center landscape-phone:h-30 low-phone:h-28 landscape-phone:gap-0 low-phone:gap-0.5 landscape-phone:py-0.5 low-phone:py-1 lg:h-75 short-window:h-44 short-window:gap-1 short-window:py-3"
     >
       <span className="text-sm font-semibold text-muted-foreground">
         {first ? t('jam.ready') : t('jam.next')}
@@ -68,7 +68,7 @@ export function JamCard({
       <span
         role="img"
         aria-label={t('jam.beat', { beat })}
-        className={cn('mt-2 low-phone:mt-1 flex gap-3', ready && 'invisible')}
+        className={cn('mt-2 landscape-phone:mt-1 flex gap-3', ready && 'invisible')}
       >
         {BEATS.map((each) => (
           <span
