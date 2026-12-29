@@ -150,17 +150,23 @@ export function Playlists({
           </li>
         )
       })}
-      <li className="min-w-0">
-        <Row
-          as="link"
-          size="place"
-          opens={opens}
-          title={t('groups.title')}
-          detail={groups || t('groups.guestTitle')}
-          lead={<ItemPicture picture={{ kind: 'icon', icon: Users, paint: 'sky' }} size="card" />}
-          render={<Link to="/songs/groups" />}
-        />
-      </li>
+      {data.kind === 'loading' ? (
+        <li key="loading" className="min-w-0 items-center">
+          <Group surface="bare" loading={t('groups.loading')} loadingRows={1} />
+        </li>
+      ) : (
+        <li key="groups" className="min-w-0">
+          <Row
+            as="link"
+            size="place"
+            opens={opens}
+            title={t('groups.title')}
+            detail={groups || t('groups.guestTitle')}
+            lead={<ItemPicture picture={{ kind: 'icon', icon: Users, paint: 'sky' }} size="card" />}
+            render={<Link to="/songs/groups" />}
+          />
+        </li>
+      )}
     </>
   )
   return look === 'grid' ? (

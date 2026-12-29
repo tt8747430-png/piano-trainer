@@ -25,13 +25,15 @@ import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
 import { songCollectionSource } from '@/features/manage-items'
 import { allLocalesReady } from '@/shared/i18n'
 import { NoGroups } from '@/shared/lib/groups/testing/no-groups'
+import type { GroupsPort } from '@/shared/api/groups'
+import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { SignedOut } from '@/shared/lib/account/testing/signed-out'
 import '@/styles/index.css'
 import { PlaylistShelf } from './PlaylistShelf'
 
 await allLocalesReady()
 
-const opened = async () => {
+const opened = async (Account = SignedOut, answers: Partial<GroupsPort> = {}) => {
   const library = createLibraryStore()
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
@@ -46,8 +48,8 @@ const opened = async () => {
     history: createMemoryHistory({ initialEntries: ['/'] }),
   })
   await render(
-    <SignedOut>
-      <NoGroups>
+    <Account>
+      <NoGroups answers={answers}>
         <ProgressStoreProvider store={createProgressStore()}>
           <PiecesStoreProvider store={pieces}>
             <SongsProvider repository={songs}>
@@ -68,7 +70,7 @@ const opened = async () => {
           </PiecesStoreProvider>
         </ProgressStoreProvider>
       </NoGroups>
-    </SignedOut>,
+    </Account>,
   )
   return () => library.getState().collections.map(({ name }) => name)
 }
@@ -101,4 +103,39 @@ it('keeps every row where it stands when Edit is pressed', async () => {
   await page.getByRole('button', { name: 'Edit' }).click()
   await expect.element(page.getByRole('button', { name: 'Move Mixed' })).toBeVisible()
   expect(places()).toEqual(before)
+})
+
+it('shows Groups only once the playlists shared before it are known', async () => {
+  type Shared = Awaited<ReturnType<GroupsPort['shared']>>
+  let answer: (shared: Shared) => void = () => undefined
+  const shared = new Promise<Shared>((resolve) => {
+    answer = resolve
+  })
+  await opened(SignedIn, {
+    groups: () => Promise.resolve({ ok: true, value: [] }),
+    shared: () => shared,
+  })
+  await expect.element(page.getByText('Mixed', { exact: true })).toBeVisible()
+  await expect.element(page.getByRole('status', { name: 'Loading groups…' })).toBeVisible()
+  expect(page.getByText('Groups', { exact: true }).elements()).toHaveLength(0)
+  answer({
+    ok: true,
+    value: [
+      {
+        id: 'hymns',
+        playlistKey: 'hymns',
+        picture: 'music',
+        groupId: 'choir',
+        name: 'Hymns',
+        paint: 'sky',
+        songs: [],
+        canEdit: false,
+        mine: false,
+        ownerName: 'Clara',
+        updatedAt: '2026-12-01T00:00:00Z',
+      },
+    ],
+  })
+  await expect.element(page.getByText('Groups', { exact: true })).toBeVisible()
+  await expect.element(page.getByText('Hymns', { exact: true })).toBeVisible()
 })
