@@ -28,6 +28,7 @@ import {
   type SwingUnit,
 } from '@piano/music'
 import { MUSIC_SIGN, SERIF_SIGN } from './faces/key-face'
+import { SwingSign } from './faces/live-signs'
 import {
   ARPEGGIO_MARKS,
   BOWING_MARKS,
@@ -39,6 +40,7 @@ import {
   markId,
   PEDAL_MARKS,
   STRAIGHT_MARK,
+  SWING_WORDS,
   swingFace,
   TREMOLO_MARKS,
   TURN_MARKS,
@@ -131,19 +133,6 @@ export function OrnamentKeys() {
   )
 }
 
-const PAIRS: Readonly<Record<SwingUnit, string>> = {
-  eighths: '𝅘𝅥𝅮𝅘𝅥𝅮',
-  sixteenths: '𝅘𝅥𝅯𝅘𝅥𝅯',
-}
-
-function SwingGlyph({ unit }: { unit: SwingUnit }) {
-  return (
-    <span aria-hidden className="font-music text-lg leading-none">
-      {PAIRS[unit]}
-    </span>
-  )
-}
-
 function SwingUnitKey({ unit }: { unit: SwingUnit }) {
   const { t } = useTranslation('editor')
   const on = useEditorState((state) => {
@@ -153,9 +142,9 @@ function SwingUnitKey({ unit }: { unit: SwingUnit }) {
       notes.every((n) => n.marks?.swing && swingOf(n.marks.swing)?.unit === unit)
     )
   })
-  const label = t(unit === 'eighths' ? 'words.swingEighths' : 'words.swingSixteenths')
+  const label = t(SWING_WORDS[unit])
   return (
-    <PopoverKey label={label} pressed={on} span="wide" face={<SwingGlyph unit={unit} />}>
+    <PopoverKey label={label} pressed={on} span="wide" face={<SwingSign unit={unit} />}>
       <KeyGrid label={label} fit>
         {SWING_STRENGTHS.map((strength) => (
           <MarkKey key={strength} face={swingFace(unit, strength)} />

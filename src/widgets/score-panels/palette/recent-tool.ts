@@ -1,4 +1,4 @@
-import { DYNAMICS } from '@piano/music'
+import { DYNAMIC_QUALIFIERS, DYNAMICS, SWING_STRENGTHS, SWING_UNITS } from '@piano/music'
 import type { PaletteCategory } from '@/features/edit-score'
 import { categoryOf, isPaletteCommand, type PaletteCommand } from './faces/command-faces'
 import {
@@ -12,6 +12,7 @@ import {
   markId,
   PEDAL_MARKS,
   STRAIGHT_MARK,
+  swingFaceAlone,
   TREMOLO_MARKS,
   TURN_MARKS,
   TWO_NOTE_TREMOLOS,
@@ -33,10 +34,23 @@ const MARKS_IN: readonly (readonly [PaletteCategory, readonly MarkFace[]])[] = [
       ...TWO_NOTE_TREMOLOS,
     ],
   ],
-  ['dynamics', DYNAMICS.map((dynamic) => dynamicFace(dynamic))],
+  [
+    'dynamics',
+    [null, ...DYNAMIC_QUALIFIERS].flatMap((qualifier) =>
+      DYNAMICS.map((dynamic) => dynamicFace(dynamic, qualifier)),
+    ),
+  ],
   ['holds', [...FERMATA_MARKS, ...BREATH_MARKS, ...CAESURA_MARKS]],
   ['techniques', [...PEDAL_MARKS, ...BOWING_MARKS]],
-  ['bars', [STRAIGHT_MARK]],
+  [
+    'bars',
+    [
+      STRAIGHT_MARK,
+      ...SWING_UNITS.flatMap((unit) =>
+        SWING_STRENGTHS.map((strength) => swingFaceAlone(unit, strength)),
+      ),
+    ],
+  ],
 ]
 
 const MARK_TOOLS: ReadonlyMap<string, RecentTool> = new Map(

@@ -1184,7 +1184,8 @@
     "pedalDown": "Pedal down",
     "pedalChange": "Pedal change",
     "pedalUp": "Pedal up",
-    "pedalLevel": "Change pedal level: {{level}}"
+    "pedalLevel": "Change pedal level: {{level}}",
+    "qualified": "{{dynamic}}, {{qualifier}}"
   },
   "tuplets": {
     "duplet": "Duplet",
@@ -1291,7 +1292,8 @@
       "heavy": "Heavy",
       "twoToOne": "2:1",
       "threeToOne": "3:1"
-    }
+    },
+    "of": "{{swing}}: {{strength}}"
   },
   "playOnPass": {
     "label": "Play on pass",

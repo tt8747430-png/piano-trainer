@@ -1192,7 +1192,8 @@
     "pedalDown": "Нажать педаль",
     "pedalChange": "Смена педали",
     "pedalUp": "Снять педаль",
-    "pedalLevel": "Глубина педали: {{level}}"
+    "pedalLevel": "Глубина педали: {{level}}",
+    "qualified": "{{dynamic}}, {{qualifier}}"
   },
   "tuplets": {
     "duplet": "Дуоль",
@@ -1303,7 +1304,8 @@
       "heavy": "Тяжёлый",
       "twoToOne": "2:1",
       "threeToOne": "3:1"
-    }
+    },
+    "of": "{{swing}}: {{strength}}"
   },
   "playOnPass": {
     "label": "Играть при повторе",

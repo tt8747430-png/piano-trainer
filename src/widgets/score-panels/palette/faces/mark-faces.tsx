@@ -7,6 +7,7 @@ import type { CommandId, MarkChoice } from '@/features/edit-score'
 import {
   isPaired,
   pairedLevels,
+  QUALIFIER_TEXT,
   swingMark,
   TREMOLO_STROKES,
   type Arpeggio,
@@ -29,7 +30,7 @@ import {
   stroked,
   type KeyFace,
 } from './key-face'
-import { StrengthSign } from './live-signs'
+import { StrengthSign, SwingSign } from './live-signs'
 
 type EditorWords = TFunction<'editor'>
 
@@ -336,11 +337,30 @@ export const STRAIGHT_MARK: MarkFace = {
   ...signed('𝅘𝅥𝅮=𝅘𝅥𝅮', 'font-music text-lg leading-none'),
 }
 
+export const SWING_WORDS = {
+  eighths: 'words.swingEighths',
+  sixteenths: 'words.swingSixteenths',
+} as const satisfies Record<SwingUnit, string>
+
 export const swingFace = (unit: SwingUnit, strength: SwingStrength): MarkFace => ({
   mark: { kind: 'swing', swing: swingMark(unit, strength) },
-  label: (t) => t(`swing.${strength}`),
+  label: (t) =>
+    t('swing.of', { swing: t(SWING_WORDS[unit]), strength: t(`swing.short.${strength}`) }),
   picture: <StrengthSign strength={strength} />,
 })
+
+export const swingFaceAlone = (unit: SwingUnit, strength: SwingStrength): MarkFace => {
+  const face = swingFace(unit, strength)
+  return {
+    ...face,
+    picture: (
+      <span className="flex flex-col items-center">
+        <SwingSign unit={unit} />
+        {face.picture}
+      </span>
+    ),
+  }
+}
 
 function dynamicName(t: EditorWords, dynamic: Dynamic): string {
   if (dynamic === 'fp' || dynamic === 'pf' || !isPaired(dynamic)) return t(`marks.${dynamic}`)
@@ -355,6 +375,19 @@ export const dynamicFace = (
   qualifier: DynamicQualifier | null = null,
 ): MarkFace => ({
   mark: { kind: 'dynamic', dynamic, ...(qualifier && { qualifier }) },
-  label: (t) => dynamicName(t, dynamic),
-  ...signed(dynamic, PRINTED_SIGN),
+  label: (t) =>
+    qualifier
+      ? t('marks.qualified', {
+          dynamic: dynamicName(t, dynamic),
+          qualifier: QUALIFIER_TEXT[qualifier],
+        })
+      : dynamicName(t, dynamic),
+  picture: (
+    <span aria-hidden className="flex flex-col items-center leading-none">
+      {qualifier ? (
+        <span className={`${SERIF_SIGN} text-sm italic`}>{QUALIFIER_TEXT[qualifier]}</span>
+      ) : null}
+      {signed(dynamic, PRINTED_SIGN).picture}
+    </span>
+  ),
 })

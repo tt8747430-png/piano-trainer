@@ -7,15 +7,16 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createEditorStore, ScoreEditorContext, stillEditor } from '@/features/edit-score'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { markId, swingFace } from './faces/mark-faces'
 import { RecentKeys } from './RecentKeys'
 
 await allLocalesReady()
 
 const SAVED = ['score/tie', 'dynamic:mf', 'a-tool-of-old', 'score/bold', 'score/value-half']
 
-async function drawn(layer: 'rh' | 'chords') {
+async function drawn(layer: 'rh' | 'chords', paletteRecent = SAVED) {
   const settings = createSettingsStore()
-  settings.setState({ paletteRecent: SAVED })
+  settings.setState({ paletteRecent })
   const store = createEditorStore(
     readDraft({
       key: 'C',
@@ -49,6 +50,12 @@ const names = () =>
 it('draws the saved tools alone, in their order, and skips an unknown one', async () => {
   await drawn('rh')
   expect(names()).toEqual(['Tie', 'Mezzo-forte', 'Bold text', 'Half note'])
+})
+
+it('tells a qualified dynamic from a plain one, and one swing from another', async () => {
+  const swing = markId(swingFace('sixteenths', 'light').mark)
+  await drawn('rh', ['dynamic:f', 'dynamic:f:poco', swing])
+  expect(names()).toEqual(['Forte', 'Forte, poco', 'Swing sixteenths: Light'])
 })
 
 it('runs the pressed tool and leaves the row as it was', async () => {
