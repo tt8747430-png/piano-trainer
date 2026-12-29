@@ -431,6 +431,7 @@
     "descriptionCount": "{{count}} of {{max}}",
     "preview": "As others will see it",
     "rights": "I confirm that the title and composer are correct and that I have the rights to share digital and modified versions of this music.",
+    "rightsNoComposer": "I confirm that the title is correct and that I have the rights to share digital and modified versions of this music.",
     "terms": "The Terms of Use apply.",
     "unpublishTitle": "Unpublish it?",
     "unpublishBody": "It leaves the Public library at once. Learners who saved a copy keep theirs. You can publish it again later.",

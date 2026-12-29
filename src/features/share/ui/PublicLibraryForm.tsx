@@ -354,7 +354,7 @@ function PublishForm({
         onCheckedChange={setRights}
         label={
           <>
-            {t('public.rights')}{' '}
+            {t(song ? 'public.rights' : 'public.rightsNoComposer')}{' '}
             <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
               {t('public.terms')}
             </Link>
