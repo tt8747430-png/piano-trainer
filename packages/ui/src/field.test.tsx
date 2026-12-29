@@ -80,3 +80,32 @@ it('says a required field is empty only once it has been left', async () => {
   await expect.element(box).toHaveAttribute('aria-invalid', 'true')
   await expect.element(page.getByText('This can’t be empty.')).toBeVisible()
 })
+
+it('waits with a problem until the field is left, then shows it until it is right', async () => {
+  function Numbers() {
+    const [value, setValue] = useState('')
+    return (
+      <Field
+        label="Numerals"
+        value={value}
+        problem={value === '' || value === 'V' ? undefined : 'Not a numeral.'}
+        onChange={setValue}
+      />
+    )
+  }
+  await render(<Numbers />)
+  const field = page.getByRole('textbox', { name: 'Numerals' })
+  const said = page.getByText('Not a numeral.')
+  await field.click()
+  await userEvent.keyboard('b')
+  await expect.element(said).not.toBeInTheDocument()
+  await userEvent.keyboard('{Enter}')
+  await expect.element(said).toBeVisible()
+  await field.fill('V')
+  await expect.element(said).not.toBeInTheDocument()
+  await userEvent.keyboard('x')
+  await userEvent.tab()
+  await expect.element(said).toBeVisible()
+  await field.click()
+  await expect.element(said).toBeVisible()
+})

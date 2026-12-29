@@ -37,7 +37,7 @@ function ExampleLine({
       info={t(`edit.example.${example.kind}Info`)}
       value={typed}
       holds="code"
-      error={
+      problem={
         problem === null
           ? undefined
           : problem === ''
@@ -290,7 +290,7 @@ function ImageFields({
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        error={wrong ? t('edit.doc.imageSrcWrong') : undefined}
+        problem={wrong ? t('edit.doc.imageSrcWrong') : undefined}
         onChange={(src) => onChange({ ...block, src: src.trim() })}
       />
       <WordsField

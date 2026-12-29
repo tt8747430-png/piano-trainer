@@ -164,6 +164,7 @@ type TextBoxProps = {
       info?: undefined
       note?: undefined
       error?: undefined
+      problem?: undefined
       required?: undefined
       rows?: undefined
       holds?: undefined
@@ -175,6 +176,7 @@ type TextBoxProps = {
       info?: ReactNode
       note?: string | undefined
       error?: string | undefined
+      problem?: string | undefined
       required?: boolean
     } & (
       | { rows?: number | undefined; holds?: 'text' | 'chart'; type?: undefined }
@@ -215,6 +217,7 @@ function TextBox({
   info,
   note,
   error: wrong,
+  problem,
   required = false,
   ref,
   className,
@@ -225,8 +228,10 @@ function TextBox({
   const id = given.id ?? own
   const [shown, setShown] = useState(false)
   const [left, setLeft] = useState(false)
+  const [typing, setTyping] = useState(false)
   const empty = required && value.trim() === ''
-  const error = wrong ?? (empty && left ? t('field.empty') : undefined)
+  const settled = typing ? undefined : problem
+  const error = wrong ?? settled ?? (empty && left ? t('field.empty') : undefined)
   const area = useRef<HTMLTextAreaElement | null>(null)
   useLayoutEffect(() => {
     const opened = area.current
@@ -246,8 +251,17 @@ function TextBox({
     ...(labelHidden ? { 'aria-label': label } : {}),
     'aria-required': required || undefined,
     'aria-invalid': error === undefined ? undefined : true,
+    onFocus: (event: FocusEvent<TextElement>) => {
+      setTyping(problem === undefined)
+      given.onFocus?.(event)
+    },
+    onKeyDown: (event: KeyboardEvent<TextElement>) => {
+      if (event.key === 'Enter') setTyping(false)
+      given.onKeyDown?.(event)
+    },
     onBlur: (event: FocusEvent<TextElement>) => {
       setLeft(true)
+      setTyping(false)
       given.onBlur?.(event)
     },
     'aria-describedby': said,

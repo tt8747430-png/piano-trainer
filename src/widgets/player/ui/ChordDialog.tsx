@@ -121,7 +121,7 @@ export function ChordDialog({
               }}
               label={t('chordPlayer.chord.symbol')}
               value={typed}
-              error={
+              problem={
                 read || typed.trim() === '' ? undefined : t('chordPlayer.unread', { text: typed })
               }
               onChange={(text) => {

@@ -145,7 +145,8 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             value={handle}
             maxLength={24}
             readOnly={readOnly}
-            error={check === 'invalid' || check === 'taken' ? t(`editProfile.${check}`) : undefined}
+            error={check === 'taken' ? t('editProfile.taken') : undefined}
+            problem={check === 'invalid' ? t('editProfile.invalid') : undefined}
             onChange={(value) => setHandle(value.toLowerCase().replace(/^@/, ''))}
           />
           {check === 'available' || check === 'checking' ? (

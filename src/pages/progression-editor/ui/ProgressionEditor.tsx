@@ -86,7 +86,7 @@ function ProgressionDocument({
             enterKeyHint="done"
             label={t('progressions.edit.major')}
             value={major}
-            error={unread(major) ? t('music:progression.unread') : undefined}
+            problem={unread(major) ? t('music:progression.unread') : undefined}
             onChange={(line) => setLines(line, minor)}
           />
           <Field
@@ -94,7 +94,7 @@ function ProgressionDocument({
             enterKeyHint="done"
             label={t('progressions.edit.minor')}
             value={minor}
-            error={unread(minor) ? t('music:progression.unread') : undefined}
+            problem={unread(minor) ? t('music:progression.unread') : undefined}
             onChange={(line) => setLines(major, line)}
           />
         </div>

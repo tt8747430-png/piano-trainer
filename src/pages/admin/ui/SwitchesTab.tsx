@@ -160,7 +160,7 @@ export function SwitchesTab() {
           value={key}
           autoCapitalize="none"
           spellCheck={false}
-          error={key !== '' && !KEY.test(key) ? t('switches.invalidKey') : undefined}
+          problem={key !== '' && !KEY.test(key) ? t('switches.invalidKey') : undefined}
           onChange={setTypedKey}
         />
       </Dialog>

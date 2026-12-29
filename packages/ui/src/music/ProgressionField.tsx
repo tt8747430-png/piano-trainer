@@ -45,7 +45,7 @@ export function ProgressionField({
         holds="symbols"
         label={t('progression.field')}
         value={text}
-        error={
+        problem={
           text.trim() !== '' && readProgression(text, from) === null
             ? t('progression.unread')
             : undefined
