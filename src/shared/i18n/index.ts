@@ -5,6 +5,7 @@ import common from './locales/en/common.json'
 import { isLocale, LOCALES, type Locale, type LocalText } from '@piano/ui/lib'
 import { inEveryLocale } from './local-text'
 import { midSentence } from './mid-sentence'
+import { withShortWordsJoined } from './short-words'
 
 export const NAMESPACES = [
   'common',
@@ -38,7 +39,8 @@ const fromSources: BackendModule = {
       return
     }
     load().then(
-      (module) => done(null, module.default),
+      (module) =>
+        done(null, locale === 'ru' ? withShortWordsJoined(module.default) : module.default),
       (thrown: unknown) =>
         done(thrown instanceof Error ? thrown : new Error(String(thrown)), false),
     )

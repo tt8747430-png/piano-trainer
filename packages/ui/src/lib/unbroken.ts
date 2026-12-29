@@ -10,10 +10,11 @@ const JOINED = '\u2060$&\u2060'
 export const detailJoined = (text: string): string =>
   text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0').replace(/ (?=· )/g, '\u00a0')
 
+export const shortWordsJoined = (text: string): string => text.replace(SHORT_WORD, '\u00a0')
+
 export const unbroken = (text: string): string =>
-  detailJoined(text)
+  shortWordsJoined(detailJoined(text))
     .replace(/ (?=[–—] )/g, '\u00a0')
-    .replace(SHORT_WORD, '\u00a0')
     .replace(KEY_NAME_EN, '\u00a0')
     .replace(KEY_NAME_RU, '\u00a0')
     .replace(/(?<=\S)(?=@\S)/g, '\u200b')

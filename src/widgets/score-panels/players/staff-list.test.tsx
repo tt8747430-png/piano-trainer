@@ -146,7 +146,7 @@ describe('StaffList', () => {
     await press('[ArrowDown]')
     await press('[Enter]')
 
-    await expect.poll(announced).toBe('Voice: теперь на месте 2 из\u00a03.')
+    await expect.poll(announced).toBe('Voice: теперь на\u00a0месте 2 из\u00a03.')
     expect(saved).toEqual([['violin', 'voice', 'cello']])
   })
 })

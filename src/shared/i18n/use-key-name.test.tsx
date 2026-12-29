@@ -37,7 +37,7 @@ const said = async (locale: Locale, of: Key) => {
 
 it('names a key in Russian by its syllable, small inside a sentence', async () => {
   expect(await said('ru', { tonic: note('B', -1), minor: false })).toBe(
-    'Си-бемоль мажор | Си-бемоль натуральный минор | Сыграть в тональности си-бемоль мажор',
+    'Си-бемоль мажор | Си-бемоль натуральный минор | Сыграть в\u00a0тональности си-бемоль мажор',
   )
   expect(await said('ru', { tonic: note('F', 1), minor: true })).toContain('Фа-диез минор')
 })
