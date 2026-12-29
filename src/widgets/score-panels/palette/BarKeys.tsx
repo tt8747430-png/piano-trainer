@@ -19,7 +19,7 @@ import {
   CommandKey,
   CommandKeys,
   FoldingPaletteGroup,
-  KeyGrid,
+  KeyGroup,
   PaletteKey,
   PopoverKey,
 } from './palette-keys'
@@ -84,17 +84,13 @@ export function BarSections() {
       <FoldingPaletteGroup fold="measures/insert" title={insertBars}>
         <InsertBarsForm />
       </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="measures/rest" title={barRest}>
-        <KeyGrid label={barRest}>
-          <CommandKey command="score/bar-rest" />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="measures/tools" title={bars}>
-        <KeyGrid label={bars}>
-          <BarKeys />
-          <SwingKeys />
-        </KeyGrid>
-      </FoldingPaletteGroup>
+      <KeyGroup fold="measures/rest" title={barRest}>
+        <CommandKey command="score/bar-rest" />
+      </KeyGroup>
+      <KeyGroup fold="measures/tools" title={bars}>
+        <BarKeys />
+        <SwingKeys />
+      </KeyGroup>
     </>
   )
 }

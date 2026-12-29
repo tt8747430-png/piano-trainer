@@ -325,39 +325,6 @@ export function PopoverKey({
   )
 }
 
-export function SignTile({
-  label,
-  command,
-  children,
-  onClick,
-  ...props
-}: Omit<SignKeyProps, 'tip' | 'size' | 'className'> & {
-  command?: CommandId | undefined
-}) {
-  const tip = useKeyTip(label, command)
-  const drag = useTileDrag(children)
-  const { tile } = useWritten()
-  return (
-    <>
-      <SignKey
-        label={label}
-        tip={tip}
-        data-span="wide"
-        {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
-        onClick={onClick}
-        size="tile"
-        className={cn('focus-visible:z-raised', tile ?? cn(TILE, WIDE), 'text-foreground/80')}
-        {...props}
-      >
-        <span aria-hidden className="flex h-9 shrink-0 justify-center">
-          {children}
-        </span>
-      </SignKey>
-      {drag.ghost}
-    </>
-  )
-}
-
 export function TermKey({
   label,
   term,
@@ -429,6 +396,22 @@ export function FoldingPaletteGroup({
     >
       {children}
     </PaletteFold>
+  )
+}
+
+export function KeyGroup({
+  fold,
+  title,
+  children,
+}: {
+  fold: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <FoldingPaletteGroup fold={fold} title={title}>
+      <KeyGrid label={title}>{children}</KeyGrid>
+    </FoldingPaletteGroup>
   )
 }
 

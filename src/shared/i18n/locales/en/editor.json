@@ -1080,6 +1080,7 @@
     "non-tanto": "Non tanto, not so much"
   },
   "pair": {
+    "label": "Build a pair",
     "firstLouder": "First louder than {{level}}",
     "firstSofter": "First softer than {{level}}",
     "secondLouder": "Second louder than {{level}}",

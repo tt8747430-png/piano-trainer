@@ -1,9 +1,9 @@
-import { SlidersHorizontal } from 'lucide-react'
+import { Hand, SlidersHorizontal } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { SheetLayoutTools } from '@/widgets/player-setup'
-import { GridMenu, PointerTools } from '@/widgets/score-panels'
+import { GridMenu } from '@/widgets/score-panels'
 import { ScoreClock, CaretLine } from '@/widgets/score-view'
 import { Button, Toolbar, ToolSeparator, useFocusKept } from '@piano/ui'
 import { useRootSize } from '@piano/ui/lib'
@@ -58,7 +58,13 @@ export function EditorStatusBar({
         {sheet ? (
           <>
             <ToolSeparator />
-            <PointerTools hand={hand} onHand={onHand} />
+            <Button
+              tone="ghost"
+              icon={Hand}
+              label={t('status.hand')}
+              pressed={hand}
+              onClick={() => onHand(!hand)}
+            />
             <SheetLayoutTools face="names" />
           </>
         ) : null}

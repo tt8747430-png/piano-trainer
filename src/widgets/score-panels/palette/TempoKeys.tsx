@@ -28,7 +28,7 @@ import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
 import { useNotesChosen } from './use-notes-chosen'
 import { SERIF_SIGN } from './faces/key-face'
-import { KeyGrid, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
+import { KeyGrid, KeyGroup, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
 import { ExpressionKeys } from './TextKeys'
 
 const tempoMark = (unit: TempoUnit, bpm: number | string): string =>
@@ -135,38 +135,32 @@ export function TempoKeys() {
   ] as const
   return (
     <>
-      <FoldingPaletteGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
-        <PaletteAt columns={4}>
-          <KeyGrid label={t('palette.groups.tapTempo')}>
-            <TapTempoKeys />
-          </KeyGrid>
-        </PaletteAt>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
-        <KeyGrid label={t('palette.groups.absoluteTempo')}>
-          <ToolsPaused value={waits}>
-            <TempoChangePopover
-              trigger={
-                <PaletteKey label={t('tempo.change')} span="wide">
-                  <span aria-hidden className="text-sm font-semibold tabular-nums">
-                    <MusicSign sign={{ note: unit }} /> = {mark}
-                  </span>
-                </PaletteKey>
-              }
-            />
-          </ToolsPaused>
+      <PaletteAt columns={4}>
+        <KeyGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
+          <TapTempoKeys />
+        </KeyGroup>
+      </PaletteAt>
+      <KeyGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
+        <ToolsPaused value={waits}>
+          <TempoChangePopover
+            trigger={
+              <PaletteKey label={t('tempo.change')} span="wide">
+                <span aria-hidden className="text-sm font-semibold tabular-nums">
+                  <MusicSign sign={{ note: unit }} /> = {mark}
+                </span>
+              </PaletteKey>
+            }
+          />
           <TempoWordKeys />
-        </KeyGrid>
-      </FoldingPaletteGroup>
+        </ToolsPaused>
+      </KeyGroup>
       {sections.map(([fold, title, expressions]) => (
-        <FoldingPaletteGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
-          <KeyGrid label={t(`palette.groups.${title}`)}>
-            <ToolsPaused value={waits}>
-              {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
-              <ExpressionKeys expressions={expressions} />
-            </ToolsPaused>
-          </KeyGrid>
-        </FoldingPaletteGroup>
+        <KeyGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
+          <ToolsPaused value={waits}>
+            {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
+            <ExpressionKeys expressions={expressions} />
+          </ToolsPaused>
+        </KeyGroup>
       ))}
       <FoldingPaletteGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
         <ToolsPaused value={waits}>
@@ -275,22 +269,16 @@ function TempoQualifierKeys() {
 }
 
 function TempoWordKeys() {
-  const { t } = useTranslation('editor')
   const locale = useLocale()
   const { actions } = useScoreEditorContext()
-  const chosen = useNotesChosen()
   const unit = useEditorState((state) => beatUnit(meterAt(state.draft, chosenTick(state))))
-  return (
-    <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-      {TEMPO_TERMS.map((term) => (
-        <TermKey
-          key={term.id}
-          label={term.text}
-          term={term.text}
-          meaning={`${localText(term.meaning, locale)} · ${tempoMark(unit, term.bpm)}`}
-          onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
-        />
-      ))}
-    </ToolsPaused>
-  )
+  return TEMPO_TERMS.map((term) => (
+    <TermKey
+      key={term.id}
+      label={term.text}
+      term={term.text}
+      meaning={`${localText(term.meaning, locale)} · ${tempoMark(unit, term.bpm)}`}
+      onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
+    />
+  ))
 }

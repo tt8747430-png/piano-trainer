@@ -52,12 +52,15 @@ import {
   CommandKeys,
   FoldingPaletteGroup,
   KeyGrid,
+  KeyGroup,
   PaletteKey,
   Printed,
   PopoverKey,
   type Remembered,
 } from './palette-keys'
+import { PaletteAt } from './PaletteAt'
 import { useNotesChosen } from './use-notes-chosen'
+import { VelocityField } from './VelocityField'
 
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
   const { t } = useTranslation('editor')
@@ -86,22 +89,16 @@ export function HoldKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
-      <FoldingPaletteGroup fold="holds/fermatas" title={t('palette.groups.fermatas')}>
-        <KeyGrid label={t('palette.groups.fermatas')}>
-          <MarkKeys faces={FERMATA_MARKS} />
-          <BarFermataKey />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="holds/breaths" title={t('palette.groups.breathMarks')}>
-        <KeyGrid label={t('palette.groups.breathMarks')}>
-          <MarkKeys faces={BREATH_MARKS} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="holds/caesuras" title={t('palette.groups.caesuras')}>
-        <KeyGrid label={t('palette.groups.caesuras')}>
-          <MarkKeys faces={CAESURA_MARKS} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
+      <KeyGroup fold="holds/fermatas" title={t('palette.groups.fermatas')}>
+        <MarkKeys faces={FERMATA_MARKS} />
+        <BarFermataKey />
+      </KeyGroup>
+      <KeyGroup fold="holds/breaths" title={t('palette.groups.breathMarks')}>
+        <MarkKeys faces={BREATH_MARKS} />
+      </KeyGroup>
+      <KeyGroup fold="holds/caesuras" title={t('palette.groups.caesuras')}>
+        <MarkKeys faces={CAESURA_MARKS} />
+      </KeyGroup>
     </>
   )
 }
@@ -209,10 +206,14 @@ function SplitPedalsKey() {
   )
 }
 
-const QUALIFIER_ROWS = [
-  ['subito', 'possibile'],
-  ['poco', 'molto', 'piu', 'meno'],
-] as const satisfies readonly (readonly DynamicQualifier[])[]
+const QUALIFIERS = [
+  'subito',
+  'possibile',
+  'poco',
+  'molto',
+  'piu',
+  'meno',
+] as const satisfies readonly DynamicQualifier[]
 
 function useChosenDynamic(): Dynamic | null {
   return useEditorState((state) => {
@@ -223,18 +224,16 @@ function useChosenDynamic(): Dynamic | null {
 }
 
 function QualifierKeys({
-  qualifiers,
   value,
   onChange,
 }: {
-  qualifiers: readonly DynamicQualifier[]
   value: DynamicQualifier | null
   onChange: (next: DynamicQualifier | null) => void
 }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useChosenDynamic()
-  return qualifiers.map((qualifier) => (
+  return QUALIFIERS.map((qualifier) => (
     <PaletteKey
       key={qualifier}
       label={t(`dynamicQualifier.${qualifier}`)}
@@ -264,34 +263,28 @@ function stepped(level: Level, louder: boolean): Level {
   return next ?? level
 }
 
-function LevelStepper({
+function StepKey({
   level,
-  onChange,
+  louder,
   place,
+  onChange,
 }: {
   level: Level
-  onChange: (level: Level) => void
+  louder: boolean
   place: 'first' | 'second'
+  onChange: (level: Level) => void
 }) {
   const { t } = useTranslation('editor')
-  const name = t(`marks.${level}`)
+  const next = stepped(level, louder)
+  const Sign = louder ? Plus : Minus
   return (
-    <div className="flex flex-col gap-1">
-      <PaletteKey
-        label={t(`pair.${place}Louder`, { level: name })}
-        reason={stepped(level, true) === level ? t('pair.loudest') : undefined}
-        onClick={() => onChange(stepped(level, true))}
-      >
-        <Plus aria-hidden className="size-4" />
-      </PaletteKey>
-      <PaletteKey
-        label={t(`pair.${place}Softer`, { level: name })}
-        reason={stepped(level, false) === level ? t('pair.softest') : undefined}
-        onClick={() => onChange(stepped(level, false))}
-      >
-        <Minus aria-hidden className="size-4" />
-      </PaletteKey>
-    </div>
+    <PaletteKey
+      label={t(`pair.${place}${louder ? 'Louder' : 'Softer'}`, { level: t(`marks.${level}`) })}
+      reason={next === level ? t(louder ? 'pair.loudest' : 'pair.softest') : undefined}
+      onClick={() => onChange(next)}
+    >
+      <Sign aria-hidden className="size-4" />
+    </PaletteKey>
   )
 }
 
@@ -301,10 +294,12 @@ function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
   const [second, setSecond] = useState<Level>('p')
   const pair = pairOf(first, second)
   return (
-    <div className="flex items-center justify-center gap-2">
-      <LevelStepper level={first} onChange={setFirst} place="first" />
-      <div className="flex flex-col items-center gap-1">
-        {pair ? <MarkKey face={dynamicFace(pair, qualifier)} /> : null}
+    <PaletteAt columns={3}>
+      <KeyGrid label={t('pair.label')}>
+        <StepKey level={first} louder place="first" onChange={setFirst} />
+        {pair ? <MarkKey face={dynamicFace(pair, qualifier)} /> : <span />}
+        <StepKey level={second} louder place="second" onChange={setSecond} />
+        <StepKey level={first} louder={false} place="first" onChange={setFirst} />
         <PaletteKey
           label={t('pair.swap')}
           onClick={() => {
@@ -314,9 +309,9 @@ function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
         >
           <ArrowLeftRight aria-hidden className="size-4" />
         </PaletteKey>
-      </div>
-      <LevelStepper level={second} onChange={setSecond} place="second" />
-    </div>
+        <StepKey level={second} louder={false} place="second" onChange={setSecond} />
+      </KeyGrid>
+    </PaletteAt>
   )
 }
 
@@ -331,46 +326,38 @@ export function DynamicKeys() {
     <>
       <FoldingPaletteGroup fold="dynamics/immediate" title={immediate}>
         <KeyGrid label={t('palette.groups.qualifiers')} fit>
-          {QUALIFIER_ROWS.map((row) => (
-            <QualifierKeys
-              key={row.join()}
-              qualifiers={row}
-              value={qualifier}
-              onChange={setQualifier}
-            />
-          ))}
+          <QualifierKeys value={qualifier} onChange={setQualifier} />
         </KeyGrid>
         <KeyGrid label={immediate}>
           <MarkKeys faces={LEVELS.map((dynamic) => dynamicFace(dynamic, qualifier))} />
         </KeyGrid>
       </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="dynamics/gradual" title={gradual}>
-        <KeyGrid label={gradual}>
-          <CommandKeys
-            commands={[
-              'score/line-cresc',
-              'score/line-dim',
-              'score/line-messa',
-              'score/line-messaDown',
-              'score/span-flag-words',
-              'score/span-flag-poco',
-              'score/span-flag-molto',
-              'score/span-flag-pocoAPoco',
-              'score/span-flag-niente',
-            ]}
-          />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="dynamics/force" title={force}>
-        <KeyGrid label={force}>
-          <MarkKeys faces={FORCES.map((dynamic) => dynamicFace(dynamic, qualifier))} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
+      <KeyGroup fold="dynamics/gradual" title={gradual}>
+        <CommandKeys
+          commands={[
+            'score/line-cresc',
+            'score/line-dim',
+            'score/line-messa',
+            'score/line-messaDown',
+            'score/span-flag-words',
+            'score/span-flag-poco',
+            'score/span-flag-molto',
+            'score/span-flag-pocoAPoco',
+            'score/span-flag-niente',
+          ]}
+        />
+      </KeyGroup>
+      <KeyGroup fold="dynamics/force" title={force}>
+        <MarkKeys faces={FORCES.map((dynamic) => dynamicFace(dynamic, qualifier))} />
+      </KeyGroup>
       <FoldingPaletteGroup fold="dynamics/combined" title={combined}>
         <PairBuilder qualifier={qualifier} />
         <KeyGrid label={combined}>
           <MarkKeys faces={COMBINED.map((dynamic) => dynamicFace(dynamic, qualifier))} />
         </KeyGrid>
+      </FoldingPaletteGroup>
+      <FoldingPaletteGroup fold="dynamics/velocity" title={t('velocity.label')}>
+        <VelocityField />
       </FoldingPaletteGroup>
     </>
   )

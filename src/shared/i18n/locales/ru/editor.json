@@ -1088,6 +1088,7 @@
     "non-tanto": "Non tanto, не столь"
   },
   "pair": {
+    "label": "Составить из двух оттенков",
     "firstLouder": "Первый громче, чем {{level}}",
     "firstSofter": "Первый тише, чем {{level}}",
     "secondLouder": "Второй громче, чем {{level}}",

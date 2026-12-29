@@ -16,7 +16,7 @@ import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
 import { SMUFL, type SmuflName } from '@piano/ui/smufl'
 import { useNotesChosen } from './use-notes-chosen'
-import { CommandKeys, KeyGrid, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
+import { CommandKeys, KeyGrid, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
   (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
@@ -57,16 +57,12 @@ export function SymbolKeys() {
   const chosen = useNotesChosen()
   return (
     <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-      <FoldingPaletteGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
-        <KeyGrid>
-          <ExpressionKeys expressions={expressionsIn('conductor')} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
-      <FoldingPaletteGroup fold="comments/function" title={t('palette.groups.function')}>
-        <KeyGrid>
-          <ExpressionKeys expressions={expressionsIn('function')} />
-        </KeyGrid>
-      </FoldingPaletteGroup>
+      <KeyGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
+        <ExpressionKeys expressions={expressionsIn('conductor')} />
+      </KeyGroup>
+      <KeyGroup fold="comments/function" title={t('palette.groups.function')}>
+        <ExpressionKeys expressions={expressionsIn('function')} />
+      </KeyGroup>
     </ToolsPaused>
   )
 }

@@ -1,21 +1,19 @@
-import { Button, Slider } from '@piano/ui'
 import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
-  chosenVelocity,
   passesLimited,
   playedOnPass,
-  spellNotes,
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
-import { NOTE_VELOCITY, PLAY_PASSES, type PlayPass } from '@piano/music'
+import { PLAY_PASSES, type PlayPass } from '@piano/music'
 import { KeyGrid, PaletteKey, PopoverKey } from './palette-keys'
+import { useNotesToSpell } from './use-notes-chosen'
 
 function PassKey({ pass }: { pass: PlayPass }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const chosen = useNotesToSpell()
   const plays = useEditorState(playedOnPass(pass))
   return (
     <PaletteKey
@@ -31,38 +29,6 @@ function PassKey({ pass }: { pass: PlayPass }) {
   )
 }
 
-const STAFF_VELOCITY = 64
-
-function VelocityField() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const velocity = useEditorState(chosenVelocity)
-  if (!chosen) return null
-  return (
-    <div className="flex flex-col gap-1 pt-3">
-      <Slider
-        layout="beside"
-        label={t('velocity.label')}
-        end={velocity ?? t('velocity.usual')}
-        min={NOTE_VELOCITY.min}
-        max={NOTE_VELOCITY.max}
-        value={velocity ?? STAFF_VELOCITY}
-        onChange={(value) => actions.dispatch({ type: 'velocity', velocity: value, joins: true })}
-      />
-      {velocity === null ? null : (
-        <Button
-          tone="ghost"
-          className="-ms-3 self-start"
-          onClick={() => actions.dispatch({ type: 'velocity', velocity: null })}
-        >
-          {t('velocity.reset')}
-        </Button>
-      )}
-    </div>
-  )
-}
-
 export function PassKeys() {
   const { t } = useTranslation('editor')
   const limited = useEditorState(passesLimited)
@@ -74,7 +40,6 @@ export function PassKeys() {
           <PassKey key={pass} pass={pass} />
         ))}
       </KeyGrid>
-      <VelocityField />
     </PopoverKey>
   )
 }

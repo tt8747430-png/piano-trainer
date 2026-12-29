@@ -12,7 +12,7 @@ import {
   useClefAt,
 } from '@/features/edit-score'
 import { PassKeys } from './PassKeys'
-import { CommandKey, KeyGrid, PaletteKey, Printed, SignTile, TermKey } from './palette-keys'
+import { CommandKey, KeyGrid, PaletteKey, Printed, TermKey } from './palette-keys'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 
@@ -45,14 +45,17 @@ export function RepeatKeys() {
   return (
     <KeyGrid>
       {BARLINE_CHOICES.map((choice) => (
-        <SignTile
+        <PaletteKey
           key={choice}
+          span="wide"
           label={t(`barline.${choice}`)}
           command={commandFor({ type: 'barMarks', choice })}
           onClick={mark(choice)}
         >
-          <BarlinePicture choice={choice} />
-        </SignTile>
+          <span aria-hidden className="flex h-9 shrink-0 justify-center">
+            <BarlinePicture choice={choice} />
+          </span>
+        </PaletteKey>
       ))}
       {signs.map(key)}
       {words.map(key)}

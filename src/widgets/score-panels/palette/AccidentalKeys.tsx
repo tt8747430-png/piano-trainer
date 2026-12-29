@@ -1,10 +1,13 @@
+import type { ReactNode } from 'react'
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import type { DraftNote } from '@/entities/piece'
 import {
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
+  type EditorAction,
   type NaturalSign,
   spellNotes,
   useEditorState,
@@ -19,6 +22,7 @@ import {
 import type { SmuflName } from '@piano/ui/smufl'
 import { ACCIDENTAL_EM } from './faces/key-face'
 import { CommandKeys, PaletteKey } from './palette-keys'
+import { useNotesToSpell } from './use-notes-chosen'
 
 const QUARTER_PATHS: Readonly<Record<QuarterAccidental, string>> = {
   'quarter-sharp': 'M12 4v16M8 10.5l8-2M8 15.5l8-2',
@@ -36,54 +40,6 @@ const NATURAL_SIGNS = [
   drawn: readonly SmuflName[]
 }[]
 
-function NaturalSignKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  const carried = useEditorState(
-    useShallow((state) => {
-      const notes = spellNotes(state)
-      return NATURAL_SIGNS.map(({ sign }) => carriesNaturalSign(notes, sign))
-    }),
-  )
-  return NATURAL_SIGNS.map(({ sign, label, drawn }, i) => (
-    <PaletteKey
-      key={label}
-      label={t(`accidentals.${label}`)}
-      pressed={carried[i] ?? false}
-      reason={spelt ? undefined : t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'naturalSign', sign })}
-    >
-      <MusicSign sign={drawn} em={ACCIDENTAL_EM} />
-    </PaletteKey>
-  ))
-}
-
-function QuarterToneKeys() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  const carried = useEditorState(
-    useShallow((state) => {
-      const notes = spellNotes(state)
-      return QUARTER_ACCIDENTALS.map((kind) => carriesQuarterTone(notes, kind))
-    }),
-  )
-  return QUARTER_ACCIDENTALS.map((kind, i) => (
-    <PaletteKey
-      key={kind}
-      label={t(`accidentals.${kind}`)}
-      pressed={carried[i] ?? false}
-      reason={spelt ? undefined : t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'quarterTone', accidental: kind })}
-    >
-      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
-        <path d={QUARTER_PATHS[kind]} stroke="currentColor" strokeWidth="1.8" />
-      </svg>
-    </PaletteKey>
-  ))
-}
-
 const MICROTONE_GLYPHS: Readonly<Record<Microtone, SmuflName>> = {
   'koma-sharp': 'accidentalKomaSharp',
   'bakiye-sharp': 'accidentalBakiyeSharp',
@@ -97,30 +53,50 @@ const MICROTONE_GLYPHS: Readonly<Record<Microtone, SmuflName>> = {
   koron: 'accidentalKoron',
 }
 
-function MicrotoneKeys() {
+interface AccidentalFace {
+  readonly name: QuarterAccidental | Microtone | (typeof NATURAL_SIGNS)[number]['label']
+  readonly picture: ReactNode
+  readonly action: EditorAction
+  readonly carriedBy: (notes: readonly DraftNote[]) => boolean
+}
+
+const NATURAL_FACES: readonly AccidentalFace[] = NATURAL_SIGNS.map(({ sign, label, drawn }) => ({
+  name: label,
+  picture: <MusicSign sign={drawn} em={ACCIDENTAL_EM} />,
+  action: { type: 'naturalSign', sign },
+  carriedBy: (notes) => carriesNaturalSign(notes, sign),
+}))
+
+const QUARTER_FACES: readonly AccidentalFace[] = QUARTER_ACCIDENTALS.map((accidental) => ({
+  name: accidental,
+  picture: (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
+      <path d={QUARTER_PATHS[accidental]} stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  ),
+  action: { type: 'quarterTone', accidental },
+  carriedBy: (notes) => carriesQuarterTone(notes, accidental),
+}))
+
+const MICROTONE_FACES: readonly AccidentalFace[] = MICROTONES.map((accidental) => ({
+  name: accidental,
+  picture: <MusicSign sign={MICROTONE_GLYPHS[accidental]} em={ACCIDENTAL_EM} />,
+  action: { type: 'microtone', accidental },
+  carriedBy: (notes) => carriesMicrotone(notes, accidental),
+}))
+
+const FACES = [...NATURAL_FACES, ...QUARTER_FACES, ...MICROTONE_FACES]
+
+export function KeyAccidentalKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  const toSpell = useNotesToSpell()
   const carried = useEditorState(
     useShallow((state) => {
       const notes = spellNotes(state)
-      return MICROTONES.map((kind) => carriesMicrotone(notes, kind))
+      return FACES.map(({ carriedBy }) => carriedBy(notes))
     }),
   )
-  return MICROTONES.map((kind, i) => (
-    <PaletteKey
-      key={kind}
-      label={t(`accidentals.${kind}`)}
-      pressed={carried[i] ?? false}
-      reason={spelt ? undefined : t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'microtone', accidental: kind })}
-    >
-      <MusicSign sign={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
-    </PaletteKey>
-  ))
-}
-
-export function KeyAccidentalKeys() {
   return (
     <>
       <CommandKeys
@@ -131,9 +107,17 @@ export function KeyAccidentalKeys() {
           'score/accidental-tripleSharp',
         ]}
       />
-      <NaturalSignKeys />
-      <QuarterToneKeys />
-      <MicrotoneKeys />
+      {FACES.map(({ name, picture, action }, i) => (
+        <PaletteKey
+          key={name}
+          label={t(`accidentals.${name}`)}
+          pressed={carried[i] ?? false}
+          reason={toSpell ? undefined : t('reason.chooseNote')}
+          onClick={() => actions.dispatch(action)}
+        >
+          {picture}
+        </PaletteKey>
+      ))}
     </>
   )
 }
