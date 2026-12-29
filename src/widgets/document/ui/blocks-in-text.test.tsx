@@ -1,9 +1,19 @@
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  RouterProvider,
+} from '@tanstack/react-router'
 import { ChordFunctionTiles } from '@piano/ui/music'
 import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { blankLesson, type Lesson } from '@/entities/lesson'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { createWebAudioOutput } from '@/shared/api/audio'
+import { createWebArranger } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
+import { ServicesProvider } from '@/shared/lib/services'
 import '@/styles/index.css'
 import { LessonTextEditor } from './RichTextEditor'
 
@@ -67,4 +77,47 @@ it('chooses the block that is clicked, beside its words too', async () => {
   await userEvent.click(block, { position: { x: 2, y: block.getBoundingClientRect().height - 2 } })
   await expect.element(page.getByRole('button', { name: 'Settings and style' })).toBeEnabled()
   expect(block.hasAttribute('data-chosen')).toBe(true)
+})
+
+const named = (en: string, ru: string, symbols: readonly string[]) => ({
+  label: { en, ru },
+  caption: { en: `${en} chords`, ru: `${ru} аккорды` },
+  example: { kind: 'chords' as const, symbols: [...symbols] },
+})
+
+it('opens the settings of a block with versions, not of the text above it', async () => {
+  const lesson: Lesson = {
+    ...LESSON,
+    sections: [
+      {
+        heading: { en: 'First', ru: 'Первый' },
+        blocks: [
+          { kind: 'text', text: { en: 'Listen', ru: 'Послушайте' } },
+          {
+            kind: 'variants',
+            variants: [named('Major', 'Мажорные', ['C']), named('Minor', 'Минорные', ['Am'])],
+          },
+        ],
+      },
+    ],
+  }
+  const router = createRouter({
+    routeTree: createRootRoute({
+      component: () => <LessonTextEditor initial={lesson} locale="en" onChange={() => undefined} />,
+    }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(
+    <ServicesProvider
+      services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+    >
+      <SettingsStoreProvider store={createSettingsStore()}>
+        <RouterProvider router={router} />
+      </SettingsStoreProvider>
+    </ServicesProvider>,
+  )
+  await page.getByText('Listen').click()
+  await page.getByText('Major chords').click()
+  await page.getByRole('button', { name: 'Settings and style' }).click()
+  await expect.element(page.getByRole('dialog')).toHaveAccessibleName('Versions')
 })

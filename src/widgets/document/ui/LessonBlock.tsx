@@ -91,7 +91,7 @@ function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
     <div className="flex flex-col gap-3">
       {choice}
       <LessonBlock key={chosen} block={variant.example} />
-      <p aria-live="polite" className="flex flex-col text-base">
+      <p role="status" className="flex flex-col text-base">
         <span className="font-semibold">{localText(variant.caption, locale)}</span>
         {variant.text ? (
           <span className="text-muted-foreground">{localText(variant.text, locale)}</span>
