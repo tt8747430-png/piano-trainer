@@ -64,7 +64,6 @@ export function RunLayout({
   const low = useMediaQuery(LOW_PHONE)
   const { practice } = player
   const playing = practice.state.playing
-  usePlayerShortcuts(player, view, onClose)
   const asked = useLocation({ select: (location) => location.state.starts === true })
   const [starts] = useState(asked && navigator.userActivation?.hasBeenActive !== false)
   const [setupOpen, setSetupOpen] = useState(wide || (!laptop && !starts))
@@ -112,6 +111,7 @@ export function RunLayout({
     performance,
     ...(music === undefined ? { chords: allNotes } : {}),
   })
+  usePlayerShortcuts(player, view, onClose, result ? onClose : null)
   const songRun = useSongRun()
   const waits = view.mode === 'wait'
   const start = () => {

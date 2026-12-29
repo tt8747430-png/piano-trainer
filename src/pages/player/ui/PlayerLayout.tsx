@@ -110,7 +110,6 @@ export function PlayerLayout({
   useEffect(() => {
     if (!twoHands && chosenHands !== 'both') setHands('both')
   }, [twoHands, chosenHands, setHands])
-  usePlayerShortcuts(player, view, onClose)
   const [printing, setPrinting] = useState(false)
   const print = () => setPrinting(true)
   useShortcuts(t('shortcuts.group'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
@@ -170,6 +169,7 @@ export function PlayerLayout({
   const rhythm = view.mode === 'rhythm'
   const prompting = player.feedback !== null || (view.mode === 'wait' && playing)
   const played = usePlayedRun({ title, view, player, performance })
+  usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
   const listensNext = useRef(false)

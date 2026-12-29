@@ -8,10 +8,25 @@ import type { PracticePlayer } from './use-practice-player'
 
 const HALF = 0.5
 
+type Practice = PracticePlayer['practice']
+
+type ShortcutPlayer = Pick<
+  PracticePlayer,
+  'ownTempo' | 'shownTempo' | 'loop' | 'listenAt' | 'setLoop' | 'toggleLoop' | 'reachLoop'
+> & {
+  readonly practice: Pick<
+    Practice,
+    'play' | 'stop' | 'prev' | 'next' | 'back' | 'jumpToBeatGroup'
+  > & {
+    readonly state: Pick<Practice['state'], 'playing' | 'beatGroup'>
+  }
+}
+
 export function usePlayerShortcuts(
-  player: PracticePlayer,
-  view: PracticeView,
+  player: ShortcutPlayer,
+  view: Pick<PracticeView, 'mode'>,
   onClose: () => void,
+  leaveResult: (() => void) | null,
 ): void {
   const { t } = useTranslation('player')
   const { practice } = player
@@ -34,7 +49,7 @@ export function usePlayerShortcuts(
     repeat: true,
     run: () => player.listenAt(stepTempo(player.shownTempo, player.ownTempo, by)),
   })
-  useShortcuts(t('shortcuts.group'), [
+  const whilePlaying: readonly Shortcut[] = [
     {
       label: t('shortcuts.playStop'),
       combo: PLAYER_KEYS.play,
@@ -78,5 +93,11 @@ export function usePlayerShortcuts(
       combo: PLAYER_KEYS.close,
       run: () => (player.loop ? player.setLoop(null) : onClose()),
     },
-  ])
+  ]
+  useShortcuts(
+    t('shortcuts.group'),
+    leaveResult
+      ? [{ label: t('shortcuts.close'), combo: PLAYER_KEYS.close, run: leaveResult }]
+      : whilePlaying,
+  )
 }
