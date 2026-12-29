@@ -45,6 +45,7 @@ import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
 import { useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from '../model/editor-draft'
+import { useBarPlayback } from '../model/use-bar-playback'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { PlayersPanel, LayoutPanel, PropertiesPanel } from '@/widgets/score-panels'
@@ -69,7 +70,7 @@ export function EditorPlayerBar({
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const laptop = useMediaQuery(LAPTOP)
   const { account } = useAccount()
-  const { actions, meta, store, takes, transport, view } = useScoreEditorContext()
+  const { actions, meta, store, takes, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
   const version = useVersionName(meta.id, meta.ver)
   const { record, recall } = useRecordTake()
@@ -184,20 +185,7 @@ export function EditorPlayerBar({
       onSelect: act.onSelect,
     })),
   ]
-  const playback = {
-    playing: meta.playing,
-    resumes: false,
-    onStart: actions.goToStart,
-    onPlay: actions.togglePlay,
-    speed: transport.speed,
-    onSpeed: transport.setSpeed,
-    click: transport.click,
-    onClick: transport.setClick,
-    loop: transport.looping,
-    loopLabel: t(transport.looping ? 'playerBar.stopLoop' : 'playerBar.loop'),
-    onLoop: transport.toggleLoop,
-    keys: { start: { key: 'Home' }, play: { key: ' ' } },
-  }
+  const playback = useBarPlayback()
   const transpose = {
     by,
     landing: draftKey,

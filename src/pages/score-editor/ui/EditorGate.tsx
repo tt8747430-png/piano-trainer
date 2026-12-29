@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react'
-import { SCORE_SCREEN, ScoreBar } from '@/widgets/player'
-import { AREA_HOOK, Button, useWayBack } from '@piano/ui'
+import { useTranslation } from 'react-i18next'
+import { SCORE_SCREEN } from '@/widgets/player'
+import { AREA_HOOK } from '@piano/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { PlayerBar } from '@piano/ui/music'
 
 export function EditorGate({ children }: { children: ReactNode }) {
-  const wayOut = useWayBack({ close: true })
+  const { t } = useTranslation('editor')
+  const laptop = useMediaQuery(LAPTOP)
   return (
     <div className={SCORE_SCREEN}>
-      <ScoreBar lead={<Button {...wayOut} />} actions={null} />
-      <main {...AREA_HOOK.on('work')} className="flex flex-col justify-center pb-15">
+      <PlayerBar label={t('tools')} form={laptop ? 'laptop' : 'phone'} />
+      <main {...AREA_HOOK.on('work')} className="flex flex-col justify-center px-4 pb-15">
         {children}
       </main>
     </div>

@@ -33,5 +33,5 @@ it('has a way out for someone who cannot edit lessons', async () => {
     </SignedOut>,
   )
   await expect.element(page.getByText('Only editors can change this')).toBeVisible()
-  await expect.element(page.getByRole('button', { name: 'Close' })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: /^(Close|Back)$/ })).toBeVisible()
 })

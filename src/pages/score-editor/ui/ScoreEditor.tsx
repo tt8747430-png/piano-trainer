@@ -20,9 +20,9 @@ import {
 } from '@/features/edit-score'
 import { SongExportSheet } from '@/features/files'
 import { setPaletteFolded } from '@/features/preferences'
-import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
+import { PlayerArea, SCORE_FOOT, SCORE_SCREEN } from '@/widgets/player'
 import { useKeyboardTop } from '@/shared/lib'
-import { SheetLayoutKey, SheetLayoutTools } from '@/widgets/player-setup'
+import { SheetLayoutKey } from '@/widgets/player-setup'
 import {
   CommentDialog,
   CreditsForm,
@@ -45,14 +45,7 @@ import {
 } from '@/widgets/score-view'
 import { AREA_HOOK, ButtonPlaceContext, Sheet, Toolbar } from '@piano/ui'
 import { cn, LANDSCAPE_PHONE, LAPTOP, LARGE_TEXT, LOW_WINDOW, useMediaQuery } from '@piano/ui/lib'
-import {
-  CanvasHand,
-  CanvasZoomHost,
-  FollowPlayheadContext,
-  ScoreCornerTools,
-  SheetToolsContext,
-  type CanvasZoom,
-} from '@piano/ui/music'
+import { CanvasHand, CanvasZoomHost, FollowPlayheadContext, type CanvasZoom } from '@piano/ui/music'
 import type { EditorDraft } from '../model/editor-draft'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
 import type { EditorOpening } from '../model/use-editor-address'
@@ -62,7 +55,6 @@ import { useAnswerRecord } from '../model/use-record-take'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useSheetCovered } from '../model/use-sheet-covered'
 import { EditedSheet } from './EditedSheet'
-import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { EditorLayouts } from './EditorLayouts'
 import { EditorPlayerBar } from './EditorPlayerBar'
@@ -78,12 +70,12 @@ export function ScoreEditor({
   target,
   opening,
   draft,
-  done,
+  bar,
 }: {
   target: EditorTarget
   opening?: EditorOpening
   draft?: EditorDraft
-  done?: ReactNode
+  bar?: ReactNode
 }) {
   const panels = useOpenPanels()
   const editor = useScoreEditor(target, () => panels.notations.setOpen(true), opening)
@@ -93,20 +85,20 @@ export function ScoreEditor({
   const played = own ?? repertoire.piece(editor.meta.id)
   return (
     <ScoreEditorContext value={editor}>
-      <EditorScreen draft={draft} done={done} own={own} played={played} panels={panels} />
+      <EditorScreen draft={draft} bar={bar} own={own} played={played} panels={panels} />
     </ScoreEditorContext>
   )
 }
 
 function EditorScreen({
   draft,
-  done,
+  bar,
   own,
   played,
   panels,
 }: {
   draft?: EditorDraft | undefined
-  done?: ReactNode
+  bar?: ReactNode
   own: Piece | undefined
   played: Piece | undefined
   panels: OpenPanels
@@ -121,9 +113,8 @@ function EditorScreen({
   const largeText = useMediaQuery(LARGE_TEXT)
   const lowWindow = useMediaQuery(LOW_WINDOW)
   const { layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
-  const rail = laptop && !done
   const { properties } = panels
-  const propertiesAt = rail && properties.open ? properties.place : null
+  const propertiesAt = laptop && properties.open ? properties.place : null
   const propertiesZone = (
     <PropertiesZone
       place={properties.place}
@@ -150,41 +141,28 @@ function EditorScreen({
   const chords = viewed.shown !== 'sheet'
   return (
     <>
-      <CanvasZoomHost value={laptop && !done ? setZoom : null}>
+      <CanvasZoomHost value={laptop ? setZoom : null}>
         <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
-          {done ? (
-            <div {...AREA_HOOK.on('bar')} className="z-dock">
-              <ScoreBar
-                lead={<EditorLead />}
-                middle={done}
-                actions={<EditorActions phone={!laptop} />}
-              />
-              {laptop ? null : (
-                <div className="-mx-gutter">
-                  <PhoneEditBar place="row" />
-                </div>
-              )}
-            </div>
-          ) : (
-            <div {...AREA_HOOK.on('bar')} className="z-dock">
+          <div {...AREA_HOOK.on('bar')} className="z-dock">
+            {bar ?? (
               <EditorPlayerBar
                 played={played}
                 own={own !== undefined}
                 draft={draft}
                 onPrint={() => setPrinting(true)}
               />
-              {!laptop ? (
-                <PhoneEditBar place={sideways ? 'inBar' : 'row'} />
-              ) : (
-                <EditorToolbar
-                  onExport={played ? () => setExporting(true) : undefined}
-                  onPrint={() => setPrinting(true)}
-                />
-              )}
-            </div>
-          )}
+            )}
+            {laptop ? (
+              <EditorToolbar
+                onExport={played ? () => setExporting(true) : undefined}
+                onPrint={() => setPrinting(true)}
+              />
+            ) : (
+              <PhoneEditBar place={sideways ? 'inBar' : 'row'} />
+            )}
+          </div>
           <PlayerArea area="status">
-            {rail ? (
+            {laptop ? (
               <EditorStatusBar
                 sheet={!chords}
                 performance={viewed.performance}
@@ -200,14 +178,14 @@ function EditorScreen({
           <div
             {...AREA_HOOK.on('work')}
             className={
-              rail
+              laptop
                 ? 'relative flex min-h-0 -mx-gutter has-data-[mode=bottom]:pb-(--panel-rail-foot)'
                 : panel && !chords
                   ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'
             }
           >
-            {rail ? (
+            {laptop ? (
               <EditorRail piece={played} panel={panels.rail.open} onPanel={panels.rail.setOpen} />
             ) : panel && !chords ? (
               <aside
@@ -216,54 +194,40 @@ function EditorScreen({
                 <Palette place="side" open={!folded} onOpen={(open) => fold(!open)} />
               </aside>
             ) : null}
-            {rail ? <Palette place="left" /> : null}
+            {laptop ? <Palette place="left" /> : null}
             {propertiesAt === 'left' ? propertiesZone : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
-                <SheetToolsContext
-                  value={
-                    laptop && !rail && editor.view.layout === 'page' ? <SheetLayoutTools /> : null
-                  }
-                >
-                  <div className="min-h-0 flex-1">
-                    <FollowPlayheadContext value={following}>
-                      {viewed.shown !== 'sheet' ? (
-                        <div
-                          {...AREA_HOOK.on('sheet')}
-                          className="h-full min-h-0 overflow-y-auto overscroll-contain"
-                        >
-                          <EditorSongChartView
-                            view={viewed.shown}
-                            performance={viewed.performance}
-                          />
-                        </div>
-                      ) : (
-                        <EditorLayouts performance={viewed.performance}>
-                          <CanvasHand value={hand}>
-                            <EditedSheet ref={sheet} covered={covered} onAnchor={setAnchor} />
-                          </CanvasHand>
-                        </EditorLayouts>
-                      )}
-                    </FollowPlayheadContext>
-                  </div>
-                </SheetToolsContext>
-                {editor.view.layout === 'page' || !laptop || rail ? null : (
-                  <ScoreCornerTools covered={{ bottom: covered }}>
-                    <SheetLayoutTools />
-                  </ScoreCornerTools>
-                )}
+                <div className="min-h-0 flex-1">
+                  <FollowPlayheadContext value={following}>
+                    {viewed.shown !== 'sheet' ? (
+                      <div
+                        {...AREA_HOOK.on('sheet')}
+                        className="h-full min-h-0 overflow-y-auto overscroll-contain"
+                      >
+                        <EditorSongChartView view={viewed.shown} performance={viewed.performance} />
+                      </div>
+                    ) : (
+                      <EditorLayouts performance={viewed.performance}>
+                        <CanvasHand value={hand}>
+                          <EditedSheet ref={sheet} covered={covered} onAnchor={setAnchor} />
+                        </CanvasHand>
+                      </EditorLayouts>
+                    )}
+                  </FollowPlayheadContext>
+                </div>
                 <OverTheSheet />
               </div>
               {editor.takes.stage === 'idle' ? null : <RecordingBar />}
               {propertiesAt === 'bottom' ? propertiesZone : null}
-              {rail ? (
+              {laptop ? (
                 <EditorKeyboard edge="inside" />
               ) : panel ? (
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
             {propertiesAt === 'right' ? propertiesZone : null}
-            {rail ? (
+            {laptop ? (
               <Palette
                 place="right"
                 open={panels.notations.open}
@@ -289,7 +253,7 @@ function EditorScreen({
       <TakesPage />
       <CreditsForm />
       <CommentDialog />
-      {rail ? null : (
+      {laptop ? null : (
         <Sheet
           open={properties.open}
           onOpenChange={(open) => (open ? null : properties.setOpen(false))}

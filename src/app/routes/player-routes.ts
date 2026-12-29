@@ -98,7 +98,7 @@ const exerciseRoute = createRoute({
 const exampleEditRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/lessons/$lessonId/example',
-  staticData: { pending: 'score' },
+  staticData: { pending: 'player' },
   notFoundComponent: notFoundIn('learn'),
   ...exampleSearch,
   beforeLoad: async ({ params, context }) => {

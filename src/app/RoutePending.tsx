@@ -132,6 +132,7 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
     select: ({ location }) => {
       const [, area, , ...deeper] = location.pathname.split('/')
       if (area === 'practice') return area
+      if (area === 'lessons') return 'edit'
       return deeper.length === 0 && (area === 'play' || area === 'edit') ? area : null
     },
   })

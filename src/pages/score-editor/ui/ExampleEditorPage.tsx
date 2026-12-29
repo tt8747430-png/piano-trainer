@@ -8,7 +8,7 @@ import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
 import { useLessonDraft, exampleTarget } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say, StatusMessage, Button } from '@piano/ui'
+import { say, StatusMessage } from '@piano/ui'
 import {
   exampleBlock,
   exampleMusic,
@@ -18,6 +18,7 @@ import {
   type NotesBlock,
 } from '../model/example-music'
 import { EditorGate } from './EditorGate'
+import { ExampleBar } from './ExampleBar'
 import { ScoreEditor } from './ScoreEditor'
 
 export function ExampleEditorPage() {
@@ -93,7 +94,6 @@ function ExampleScore({
 }) {
   const { t } = useTranslation('editor')
   const locale = useLocale()
-  const { t: tc } = useTranslation('common')
   const [target] = useState(() => {
     let latest = opened
     let refused: ExampleRefusal | null = null
@@ -115,14 +115,5 @@ function ExampleScore({
       back,
     )
   })
-  return (
-    <ScoreEditor
-      target={target}
-      done={
-        <Button tone="ghost" onClick={back}>
-          {tc('editMode.done')}
-        </Button>
-      }
-    />
-  )
+  return <ScoreEditor target={target} bar={<ExampleBar />} />
 }

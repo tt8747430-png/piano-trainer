@@ -65,7 +65,7 @@ export function EditorStatusBar({
               pressed={hand}
               onClick={() => onHand(!hand)}
             />
-            <SheetLayoutTools face="names" />
+            <SheetLayoutTools />
           </>
         ) : null}
         {zoom ? (

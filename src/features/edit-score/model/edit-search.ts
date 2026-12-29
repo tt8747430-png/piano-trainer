@@ -24,7 +24,7 @@ export interface EditSearch {
   readonly ver?: string
 }
 
-export interface ExampleSearch {
+export interface ExampleSearch extends Pick<EditSearch, 'panel' | 'properties'> {
   readonly n: number
   readonly course?: string
 }

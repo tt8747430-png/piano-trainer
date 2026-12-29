@@ -10,7 +10,7 @@ const ICONS: Readonly<Record<PhoneSheetView, LucideIcon>> = {
   panorama: GalleryHorizontalEnd,
 }
 
-export function SheetLayoutTools({ face = 'icons' }: { face?: 'icons' | 'names' }) {
+export function SheetLayoutTools() {
   const { t } = useTranslation('music')
   const { layout, views, onLayout } = useSheetLayout()
   return (
@@ -19,20 +19,7 @@ export function SheetLayoutTools({ face = 'icons' }: { face?: 'icons' | 'names' 
       label={t('sheet.layout.label')}
       setting="scoreView.layout"
       value={layout}
-      options={views.map((each) => {
-        const Icon = ICONS[each]
-        const label = t(`sheet.layout.${each}`)
-        if (face === 'names') return { value: each, label }
-        return {
-          value: each,
-          label,
-          detail: t('sheet.layout.described', {
-            layout: label,
-            description: t(`sheet.layout.describe.${each}`),
-          }),
-          face: <Icon aria-hidden className="size-5" />,
-        }
-      })}
+      options={views.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
       onChange={onLayout}
     />
   )

@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: the small things seen and not yet changed
-- Reached: run-wait done; comparing the legal pages and a lesson example while waiting
+- Reached: example-editor done; next: read the diff once more, then the recordings page with data
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (100%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (99%); Renew states, shapes, shadows, layers (99%); Add Metronaut features, check on the phone (99%); Run five code reviews and fix the findings (100%)
 
@@ -180,3 +180,4 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Postponed on the owner's word (2026-12-18): the other 153 choir songs and the alto "O noapte sfântă".
 - Ruled out for now: falling notes, mode guides, Harmonise a melody note, a Verovio fork, our own engraver, share-alike sources.
 - Small leftovers found when the old plans were removed (2026-12-27): a shared playlist still writes a personal song as `kind: 'own'` (needs a migration, `content-model.md`); `LOWER_TAILS` and `onRaisedDegree` in `src/shared/lib/music/numerals.ts` are still written by hand; the old canvas kit has colours typed into its boards and private names shared between modules (goes with the old look); the choir score builder's refactor (its README). What the score editor, lessons and practice still lack is under "Not built yet" in their specs.
+- [ ] [old-bar-files] The owner's to delete: `src/widgets/player/ui/ScoreBar.tsx` and `src/pages/score-editor/ui/EditorHeader.tsx` have no users since 2026-12-29; the safety check refused their removal. With them go the `score-bar` utility in `theme.css`, the `score-bar` button place and the export in `src/widgets/player/index.ts`.

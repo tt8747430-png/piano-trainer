@@ -32,9 +32,7 @@ import { useLatestCallback } from '../lib/use-latest-callback'
 import { useShortcuts } from '../lib/shortcuts/use-shortcuts'
 import { PinContext, RevealContext, type Revealed, ShiftContext } from './canvas-reveal'
 import { PageTurn } from './PageTurn'
-import { ScoreCornerTools } from './ScoreCornerTools'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
-import { SheetToolsContext } from './sheet-tools'
 import { CHOOSE_AT_HOOK } from '../lib/dom-hooks'
 
 const RING_REACH = 5
@@ -82,7 +80,6 @@ export function PageCanvas({
   const [zoom, setZoom] = useState(1)
   const [fitted, setFitted] = useState(1)
   const moved = useRef(false)
-  const tools = use(SheetToolsContext)
   const host = use(CanvasZoomHost)
 
   const settle = useRef(0)
@@ -470,7 +467,6 @@ export function PageCanvas({
           </RevealContext>
         </div>
       </PageTurn>
-      {tools ? <ScoreCornerTools covered={covered}>{tools}</ScoreCornerTools> : null}
     </div>
   )
 }

@@ -8,8 +8,14 @@ import { PlayerBarFormContext, type PlayerBarForm } from './player-bar-form'
 import { PlayerTitle } from './PlayerTitle'
 import { PlayerTransport } from './PlayerTransport'
 
-function LaptopBar({ label, children }: { label: string; children: ReactNode }) {
-  const wayOut = useWayBack({ close: true })
+interface BarProps {
+  label: string
+  onLeave: (() => void) | undefined
+  children: ReactNode
+}
+
+function LaptopBar({ label, onLeave, children }: BarProps) {
+  const wayOut = useWayBack({ close: true, onClick: onLeave })
   return (
     <header
       data-player-bar
@@ -22,9 +28,9 @@ function LaptopBar({ label, children }: { label: string; children: ReactNode }) 
   )
 }
 
-function PhoneBar({ label, children }: { label: string; children: ReactNode }) {
+function PhoneBar({ label, onLeave, children }: BarProps) {
   const embedded = useEmbeddedPage()
-  const wayBack = useWayBack()
+  const wayBack = useWayBack({ onClick: onLeave })
   useLayoutEffect(() => {
     if (embedded) return
     const root = document.documentElement
@@ -54,6 +60,7 @@ const BARS = { laptop: LaptopBar, phone: PhoneBar } as const
 export function PlayerBar({
   label,
   form,
+  onLeave,
   song,
   before,
   transport,
@@ -61,6 +68,7 @@ export function PlayerBar({
 }: {
   label: string
   form: PlayerBarForm
+  onLeave?: () => void
   song?: ComponentProps<typeof PlayerTitle>
   before?: ReactNode
   transport?: ComponentProps<typeof PlayerTransport>
@@ -70,7 +78,7 @@ export function PlayerBar({
   return (
     <PlayerBarFormContext value={form}>
       <ButtonPlaceContext value={PLACES[form]}>
-        <Bar label={label}>
+        <Bar label={label} onLeave={onLeave}>
           {song ? <PlayerTitle {...song} /> : null}
           {before}
           {transport ? <PlayerTransport {...transport} /> : null}

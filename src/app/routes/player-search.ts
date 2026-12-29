@@ -295,6 +295,8 @@ const EXAMPLE_DEFAULTS: ExampleSearch = { n: 0 }
 const readExampleSearch = (raw: Raw): ExampleSearch => ({
   n: wholeIn(raw.n, 0, 999, 0),
   ...(typeof raw.course === 'string' && raw.course !== '' ? { course: raw.course } : {}),
+  ...withPanel(editorPanelOf(raw.panel)),
+  ...(raw.properties === true ? { properties: true } : {}),
 })
 export const exampleSearch = routeSearch(readExampleSearch, EXAMPLE_DEFAULTS)
 

@@ -39,7 +39,7 @@ function ActKey({ command, icon }: { command: CommandId; icon: LucideIcon }) {
   )
 }
 
-export function UndoKeys() {
+function UndoKeys() {
   return (
     <>
       <ActKey command="score/undo" icon={Undo2} />
