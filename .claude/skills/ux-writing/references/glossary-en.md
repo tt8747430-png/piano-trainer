@@ -126,6 +126,8 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 - Buttons are a verb and its object. A toast that is a short phrase has no full stop ("Comment deleted", "Link
   copied"); help text, errors and toasts of two sentences end with one.
 - Errors never say "Something went wrong", "Oops" or "Please": what failed, then what to do.
+- A name a person gave stands in quotes in a toast, first where the sentence allows (“Evening chords” saved). A kind of
+  thing has none (Verse deleted).
 - Curly quotes and apostrophes (“ ” ’), the ellipsis character …, en dash for ranges (bars 3–8), × for times,
   − for minus.
 - Plurals through `_one` / `_other`; never "(s)".

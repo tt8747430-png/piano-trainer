@@ -504,7 +504,7 @@
       "name": "Name",
       "players": "Players in this layout",
       "delete": "Delete layout",
-      "deleted": "{{name}} deleted"
+      "deleted": "“{{name}}” deleted"
     },
     "pitches": {
       "concert": "Concert pitch",

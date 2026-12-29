@@ -204,7 +204,7 @@
     "exportLine": "MusicXML, MuseScore, MIDI",
     "deleteSong": "Delete song",
     "duplicate": "Duplicate",
-    "duplicated": "{{title}} added to your songs",
+    "duplicated": "“{{title}}” added to your songs",
     "copyTitle": "{{title}} (copy)",
     "title": "Settings",
     "open": "Settings",

@@ -379,7 +379,7 @@
     "noMatch": "No voicings match “{{query}}”",
     "noMatchLine": "Check the spelling, or search for a tag or a folder.",
     "sampleName": "Maj7 drop 2",
-    "added": "{{name}} added",
+    "added": "“{{name}}” added",
     "menu": {
       "edit": "Edit",
       "rename": "Rename",
@@ -408,14 +408,14 @@
       "body": "“{{name}}” has the same notes from its root. Save this one as well?",
       "save": "Save anyway"
     },
-    "saved": "{{name}} saved",
+    "saved": "“{{name}}” saved",
     "rename": "Rename",
     "copyName": "{{name}} copy",
-    "copied": "{{name}} copied",
+    "copied": "“{{name}}” copied",
     "newFolder": "New folder",
     "newTag": "New tag",
     "moved": "Moved to {{folder}}",
-    "deleted": "{{name}} deleted",
+    "deleted": "“{{name}}” deleted",
     "deletedMany_one": "{{count}} voicing deleted",
     "deletedMany_other": "{{count}} voicings deleted",
     "drill": {
@@ -766,7 +766,7 @@
     "songs": "Songs",
     "newChords": "New chords",
     "progressions": "Progressions",
-    "opened": "Opened {{name}}",
+    "opened": "“{{name}}” opened",
     "undo": "Undo",
     "saveAs": "Save as my chord sheet…",
     "sheets": {
@@ -804,7 +804,7 @@
       "create": "Save",
       "andShare": "Save and share",
       "full": "My chord sheets are full: delete one first.",
-      "saved": "Saved {{name}}"
+      "saved": "“{{name}}” saved"
     },
     "row": {
       "menu": "{{name}}: more",
@@ -840,7 +840,7 @@
       "label": "Draft",
       "save": "Save",
       "discard": "Discard draft",
-      "saved": "Saved {{name}}",
+      "saved": "“{{name}}” saved",
       "discarded": "Draft discarded"
     },
     "playback": {

@@ -475,7 +475,7 @@
   "actFailed": "That didn’t go through. Check your connection and try again.",
   "actOffline": "You’re offline. Try again when you reconnect.",
   "removeNamed": "Remove {{title}}",
-  "removed": "Removed: {{title}}",
+  "removed": "“{{title}}” removed",
   "publishedVersions": {
     "title": "Versions of {{title}}",
     "about": "Every published version is kept. Restoring a version republishes it for all learners.",

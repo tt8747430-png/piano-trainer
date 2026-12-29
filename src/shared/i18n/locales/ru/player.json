@@ -77,7 +77,7 @@
     "made": "Новая версия из «{{name}}»",
     "opensFirst": "«{{name}}» теперь основная версия",
     "deleted": "«{{name}}» удалена",
-    "renamed": "Новое название: {{name}}",
+    "renamed": "Новое название: «{{name}}»",
     "differ_one": "{{count}} такт отличается",
     "differ_few": "{{count}} такта отличаются",
     "differ_many": "{{count}} тактов отличаются",

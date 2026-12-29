@@ -151,7 +151,7 @@
     "archive": "В архив",
     "restore": "Восстановить",
     "delete": "Удалить",
-    "moved": "Перемещено в «{{place}}»: {{title}}",
+    "moved": "Перемещено в «{{place}}»: «{{title}}»",
     "movedMany": "Перемещено в «{{place}}»: {{count}}",
     "left": "«{{title}}» больше не в плейлисте",
     "leftMany": "Убрано из плейлистов: {{count}}",
@@ -282,7 +282,7 @@
   "drag": {
     "move": "Переместить: {{name}}",
     "overTarget": "Над: {{target}}.",
-    "droppedOn": "Перемещено в «{{target}}»: {{name}}.",
+    "droppedOn": "Перемещено в «{{target}}»: «{{name}}».",
     "archive": "Архив",
     "moveOut": "В «{{place}}»",
     "takeOut": "Убрать из плейлиста",
