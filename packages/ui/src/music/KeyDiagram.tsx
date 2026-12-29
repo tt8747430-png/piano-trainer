@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { cn } from '../lib/cn'
-import { keyboardLayout } from '../lib/keyboard-layout'
+import { keyboardLayout } from './keyboard-layout'
 import { useTranslation } from 'react-i18next'
 import {
   DIAGRAM_KEYS,

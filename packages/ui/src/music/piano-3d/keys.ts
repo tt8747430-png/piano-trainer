@@ -1,5 +1,5 @@
 import { pitchClass, type Midi } from '@piano/music'
-import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT } from '../keyboard-layout'
 import type { FingerName } from './fingers'
 
 export const KEY = {

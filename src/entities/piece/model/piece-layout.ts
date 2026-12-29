@@ -132,7 +132,7 @@ export type TempoLook = (typeof TEMPO_LOOKS)[number]
 type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
 export const LAST_SYSTEMS = ['never', 'pastHalf', 'always'] as const
-export type LastSystem = (typeof LAST_SYSTEMS)[number]
+type LastSystem = (typeof LAST_SYSTEMS)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
 type MusicFont = (typeof MUSIC_FONTS)[number]
 

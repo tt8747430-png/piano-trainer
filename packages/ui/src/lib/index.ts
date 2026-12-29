@@ -47,7 +47,6 @@ export {
   type PianoView,
   type SongRange,
 } from './keyboard-choices'
-export { spanOf } from './keyboard-layout'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { keepFocus } from './keep-focus'
 export { keepInSight } from './keep-in-sight'
@@ -71,7 +70,6 @@ export {
   type SheetLayout,
   type SheetView,
 } from './sheet-views'
-export { fitWidth, fitPage, reveal, ZOOM_STOPS } from './pan-zoom'
 export { formatDecimal, formatPercent } from './format-number'
 export { useListFormat } from './format-list'
 export { isLocale, LOCALES, type Locale, type LocalText } from './locale'

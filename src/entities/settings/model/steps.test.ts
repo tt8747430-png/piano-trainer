@@ -3,6 +3,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
   barsAndChordSymbolsRenamed,
+  barsGroupFoldsRenamed,
   paletteNamesBecomeCommands,
   personalLibraryFoldRenamed,
   countdownHeard,
@@ -285,5 +286,15 @@ describe('settings version 87 to 88', () => {
 
   it('leaves a save it cannot read as it is', () => {
     expect(pianoViewInOnePlace('broken')).toBe('broken')
+  })
+})
+
+describe('settings version 88 to 89', () => {
+  it('keeps the groups of the bars palette folded under their new names', () => {
+    const saved = { foldedSections: ['measures/insert', 'tempo/tap', 7] }
+    expect(barsGroupFoldsRenamed(saved)).toStrictEqual({
+      foldedSections: ['bars/insert', 'tempo/tap', 7],
+    })
+    expect(barsGroupFoldsRenamed('broken')).toBe('broken')
   })
 })

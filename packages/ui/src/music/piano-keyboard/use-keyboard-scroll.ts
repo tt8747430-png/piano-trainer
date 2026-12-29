@@ -6,7 +6,7 @@ import {
   scrollToShow,
   type ScrollMetrics,
 } from './keyboard-view'
-import { PIANO_LAYOUT, spanOf, type KeySpan } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT, spanOf, type KeySpan } from '../keyboard-layout'
 import { useScrollMotion } from '../../lib/use-scroll-motion'
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, type RefObject } from 'react'
 import type { KeyRange } from '@piano/music'

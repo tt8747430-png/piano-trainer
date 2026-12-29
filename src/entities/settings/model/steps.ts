@@ -139,6 +139,21 @@ export function barsAndChordSymbolsRenamed(saved: unknown): unknown {
   }
 }
 
+const BARS_GROUP_BEFORE = 'measures/'
+
+export function barsGroupFoldsRenamed(saved: unknown): unknown {
+  return isRecord(saved) && Array.isArray(saved.foldedSections)
+    ? {
+        ...saved,
+        foldedSections: saved.foldedSections.map((id: unknown) =>
+          typeof id === 'string' && id.startsWith(BARS_GROUP_BEFORE)
+            ? id.replace(BARS_GROUP_BEFORE, 'bars/')
+            : id,
+        ),
+      }
+    : saved
+}
+
 const PLAYLIST_BARS: Readonly<Record<string, string>> = {
   'swipe.folders.leading': 'swipe.playlists.leading',
   'swipe.folders.trailing': 'swipe.playlists.trailing',
@@ -401,4 +416,5 @@ export const SETTINGS_STEPS = {
   85: playlistBarsRenamed,
   86: paletteNamesBecomeCommands,
   87: pianoViewInOnePlace,
+  88: barsGroupFoldsRenamed,
 } as const

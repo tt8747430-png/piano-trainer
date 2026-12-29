@@ -15,7 +15,6 @@ export default {
   },
   ignore: ['supabase/functions/**'],
   ignoreBinaries: ['ffmpeg', 'ffprobe'],
-  ignoreDependencies: ['@playwright/test'],
   compilers: {
     css: (text: string) =>
       [...text.matchAll(/@import\s+['"]([^'"]+)['"]/g)]

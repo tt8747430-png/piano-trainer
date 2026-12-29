@@ -5,7 +5,7 @@ import { MIDI_HOOK } from '../../lib/dom-hooks'
 import { elementIn } from '../../lib/elements'
 import { useListFormat } from '../../lib/format-list'
 import type { NamedKeys } from '../../lib/keyboard-choices'
-import { PIANO_LAYOUT, type KeyGeometry } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT, type KeyGeometry } from '../keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useOctaveShift } from '../octave-shift'
 import {

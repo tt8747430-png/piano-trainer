@@ -1,4 +1,4 @@
-import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT } from '../keyboard-layout'
 import { useNoteSpelling } from '../../lib/note-spelling'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'

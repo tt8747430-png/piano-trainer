@@ -81,13 +81,13 @@ export function BarSections() {
   const bars = t('palette.groups.barTools')
   return (
     <>
-      <FoldingPaletteGroup fold="measures/insert" title={insertBars}>
+      <FoldingPaletteGroup fold="bars/insert" title={insertBars}>
         <InsertBarsForm />
       </FoldingPaletteGroup>
-      <KeyGroup fold="measures/rest" title={barRest}>
+      <KeyGroup fold="bars/rest" title={barRest}>
         <CommandKey command="score/bar-rest" />
       </KeyGroup>
-      <KeyGroup fold="measures/tools" title={bars}>
+      <KeyGroup fold="bars/tools" title={bars}>
         <BarKeys />
         <SwingKeys />
       </KeyGroup>

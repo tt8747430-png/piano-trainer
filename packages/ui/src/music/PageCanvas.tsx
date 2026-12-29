@@ -25,7 +25,7 @@ import {
   zoomAt,
   zoomEnds,
   zoomStop,
-} from '../lib/pan-zoom'
+} from './pan-zoom'
 import { swallowClick } from '../lib/pointer-drag'
 import { useElementSize } from '../lib/use-element-size'
 import { useLatestCallback } from '../lib/use-latest-callback'

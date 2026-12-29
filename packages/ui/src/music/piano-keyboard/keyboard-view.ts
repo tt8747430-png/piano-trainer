@@ -1,4 +1,4 @@
-import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
+import { PIANO_LAYOUT } from '../keyboard-layout'
 
 export interface ScrollMetrics {
   readonly scrollLeft: number

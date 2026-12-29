@@ -1,6 +1,6 @@
 import { memo, useId } from 'react'
 import { cn } from '../../lib/cn'
-import type { KeyGeometry } from '../../lib/keyboard-layout'
+import type { KeyGeometry } from '../keyboard-layout'
 import { DecorativeText } from '../../DecorativeText'
 import { isRinged, sameLook, type KeyLook } from './key-look'
 import { inkOn, KEY_PAINT } from './key-paint'
