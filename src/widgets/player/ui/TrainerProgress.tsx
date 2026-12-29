@@ -54,6 +54,7 @@ export function TrainerProgress({
       </div>
       {total > 0 ? (
         <ProgressBar
+          tone="blue"
           done={answered.length}
           total={total}
           label={round}
