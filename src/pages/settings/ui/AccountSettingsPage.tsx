@@ -6,9 +6,9 @@ import { useOnline } from '@/shared/lib'
 import {
   authProblem,
   useAccount,
-  useLearnerIdentity,
   useLearnerProfile,
   useLearnerView,
+  useShownLearner,
   useSignOut,
   useSync,
 } from '@/shared/lib/account'
@@ -18,15 +18,22 @@ import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-mac
 import { Guest } from './Guest'
 import { SyncGroup } from './SyncGroup'
 
+const EMPTY_LINE = '\u00a0'
+
 export function AccountSettingsPage() {
   const { t } = useTranslation(['settings', 'account', 'common'])
-  const { account, ready } = useAccount()
+  const { account } = useAccount()
+  const learner = useShownLearner()
   const [scheduled, setScheduled] = useState<string | null>(null)
   return (
     <SettingsScreen title={t('accountPage.title')}>
-      {account ? (
+      {learner === 'guest' ? (
+        <Guest scheduled={scheduled} />
+      ) : learner === 'unknown' ? (
+        <Group loading={t('common:loading')} loadingRows={5} />
+      ) : (
         <>
-          <AccountHead />
+          <AccountHead name={learner.name} />
           <Group title={t('accountPage.profile')}>
             <Row
               as="link"
@@ -38,7 +45,7 @@ export function AccountSettingsPage() {
             <Row
               as="link"
               title={t('accountPage.email')}
-              value={account.email}
+              value={account?.email}
               render={<Link to="/settings/account/email" />}
             />
             <Row
@@ -47,33 +54,31 @@ export function AccountSettingsPage() {
               render={<Link to="/settings/account/password" />}
             />
           </Group>
-          <SyncGroup />
-          <EditorialAccess />
-          <SignOut />
-          <DeleteAccount onScheduled={setScheduled} />
+          {account ? (
+            <>
+              <SyncGroup />
+              <EditorialAccess />
+              <SignOut />
+              <DeleteAccount onScheduled={setScheduled} />
+            </>
+          ) : null}
         </>
-      ) : ready ? (
-        <Guest scheduled={scheduled} />
-      ) : (
-        <Group loading={t('common:loading')} loadingRows={5} />
       )}
     </SettingsScreen>
   )
 }
 
-function AccountHead() {
+function AccountHead({ name }: { name: string }) {
   const { account } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
-  const learner = useLearnerIdentity()
-  const name = learner?.name ?? ''
   return (
     <Row
       as="static"
       size="head"
       lead={<Avatar name={name} picture={profile?.avatar ?? null} size="huge" />}
       title={unbroken(name)}
-      detail={account?.email}
+      detail={account?.email ?? EMPTY_LINE}
     />
   )
 }
