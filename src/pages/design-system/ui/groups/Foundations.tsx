@@ -14,6 +14,8 @@ const LINE_HEIGHTS = new Map(
     value,
   ]),
 )
+const LAYERS = named('z-index-').toReversed()
+const SCORE_LAYER = 'z-index-score-'
 const SHADOWS = Object.keys(tokens.day).filter((name) => name.startsWith('shadow-'))
 const CORNERS = named('radius-').filter(([, value]) => !value.startsWith('var(--radius-'))
 const ROOT_PX = 16
@@ -59,6 +61,26 @@ function RolePaint({ from, paint }: { from: string; paint: string }) {
       />
       <span className="min-w-0 text-muted-foreground">{from}</span>
     </span>
+  )
+}
+
+function LayerStack({ layers }: { layers: typeof LAYERS }) {
+  return (
+    <ol className="isolate flex flex-col ps-0">
+      {layers.map(([name, value], at) => (
+        <li
+          key={name}
+          className="relative flex min-h-16 items-center justify-between gap-4 card mx-[calc(var(--at)*0.25rem)] px-4 py-3 font-mono text-sm not-first:-mt-1 lg:mx-[calc(var(--at)*1.25rem)]"
+          style={{ '--at': at, zIndex: -at }}
+        >
+          <span className="flex min-w-0 flex-col">
+            {name}
+            <Use of={name} />
+          </span>
+          <span className="tabular-nums">{value}</span>
+        </li>
+      ))}
+    </ol>
   )
 }
 
@@ -249,23 +271,9 @@ export function Shape() {
       </Group>
       <Group level="page" id="layers" title={t('parts.layers')}>
         <p className="-mt-4 text-muted-foreground">{t('layersNote')}</p>
-        <ol className="isolate flex flex-col ps-0">
-          {named('z-index-')
-            .toReversed()
-            .map(([name, value], at) => (
-              <li
-                key={name}
-                className="relative flex min-h-16 items-center justify-between gap-4 card px-4 font-mono text-sm not-first:-mt-1"
-                style={{ marginInline: `${at * 1.25}rem`, zIndex: -at }}
-              >
-                <span className="flex min-w-0 flex-col">
-                  {name}
-                  <Use of={name} />
-                </span>
-                <span className="tabular-nums">{value}</span>
-              </li>
-            ))}
-        </ol>
+        <LayerStack layers={LAYERS.filter(([name]) => !name.startsWith(SCORE_LAYER))} />
+        <p className="text-muted-foreground">{t('scoreLayersNote')}</p>
+        <LayerStack layers={LAYERS.filter(([name]) => name.startsWith(SCORE_LAYER))} />
       </Group>
     </>
   )

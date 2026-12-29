@@ -572,6 +572,7 @@
     "mono": "Code and names of values."
   },
   "layersNote": "The highest layer is at the top.",
+  "scoreLayersNote": "The score has layers of its own. All of them lie under the bars and menus of the page.",
   "play": {
     "controls": "Controls",
     "state": "State",
