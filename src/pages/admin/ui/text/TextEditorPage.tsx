@@ -319,8 +319,14 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         tools={
           <>
             {wide ? <div className="w-60">{languages}</div> : null}
-            <Button tone="outline" disabled={blocked} onClick={() => void save()} icon={Save}>
-              {t('texts.save')}
+            <Button
+              tone="outline"
+              disabled={blocked}
+              onClick={() => void save()}
+              icon={Save}
+              label={t('texts.save')}
+            >
+              {wide ? t('texts.save') : null}
             </Button>
             <ActionMenu
               label={t('texts.more')}
@@ -340,7 +346,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
           </>
         }
       />
-      <div className="flex flex-col gap-3 lg:ps-10 lg:pb-4">
+      <div className="flex flex-col gap-3 lg:ps-12 lg:pb-4">
         {wide ? null : <h2 className="section-title">{title}</h2>}
         <span className="text-sm text-muted-foreground lg:-mt-1">
           {t(`drafts.kinds.${kind}`)} ·{' '}
@@ -365,8 +371,8 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         <div
           className={
             language === 'en'
-              ? 'grid min-h-0 flex-1 grid-cols-2 gap-6 pb-7 lg:-ms-4 lg:-me-7'
-              : 'grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_27.5rem] gap-6 pb-7 lg:-ms-4 lg:-me-7'
+              ? 'grid min-h-0 flex-1 grid-cols-2 gap-6 pb-7'
+              : 'grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_27.5rem] gap-6 pb-7'
           }
         >
           <div
@@ -404,10 +410,10 @@ function TextSkeleton({ label }: { label: string }) {
   )
   return (
     <div role="status" aria-label={label} className="flex flex-col gap-3 lg:min-h-0 lg:flex-1">
-      <Skeleton className="h-3.5 w-32 lg:ms-10" />
+      <Skeleton className="h-3.5 w-32 lg:ms-12" />
       <Skeleton shape="control" className="h-13 lg:hidden" />
       <Skeleton shape="control" className="h-13 lg:hidden" />
-      <div className="lg:-ms-4 lg:-me-7 lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-6 lg:pb-7">
+      <div className="lg:grid lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-6 lg:pb-7">
         {lines}
         <div className="max-lg:hidden">{lines}</div>
       </div>
