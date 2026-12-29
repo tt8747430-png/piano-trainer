@@ -9,7 +9,7 @@ import {
   type PatternDraft,
 } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
-import { useLocale, type Locale } from '@piano/ui/lib'
+import { unbroken, useLocale, type Locale } from '@piano/ui/lib'
 import { usePlayback } from '@/shared/lib/services'
 import { Button, Field, Group, Picker, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { X } from 'lucide-react'
@@ -24,7 +24,7 @@ const figureGroups = (
     label: localText(name, locale),
     options: figures.map((figure) => ({
       value: figure,
-      label: localText(get(figure).name, locale),
+      label: unbroken(localText(get(figure).name, locale)),
     })),
   }))
 
