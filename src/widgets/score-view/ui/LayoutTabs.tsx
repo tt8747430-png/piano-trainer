@@ -228,7 +228,7 @@ export function LayoutTabs({
     if (moved && place >= 0) tabs.onChange(movedTab(open, moved, place), shown)
   }
   return (
-    <nav aria-label={t('parts.layouts')} className="flex shrink-0 items-center bg-muted ps-1">
+    <nav aria-label={t('parts.layouts')} className="flex shrink-0 items-center bg-muted px-1">
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}

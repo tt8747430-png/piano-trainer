@@ -186,7 +186,8 @@ export function Piano3D({
             className={cn(
               'invisible absolute flex h-5.5 min-w-5.5 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border-2 px-1 text-xs font-semibold whitespace-nowrap',
               faint && 'opacity-40',
-              shown && 'outline-3 outline-offset-2 outline-(--focus-ring)',
+              shown &&
+                'outline-3 outline-offset-2 outline-(--key-white) in-data-pointer:outline-transparent',
             )}
             style={{ color: ink, backgroundColor: paint, borderColor: ring }}
           />
