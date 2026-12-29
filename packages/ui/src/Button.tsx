@@ -102,7 +102,7 @@ function Contents({
           aria-hidden
           className={cn(
             'inline-flex shrink-0 items-center',
-            bar && 'h-6 text-lg leading-none font-semibold tabular-nums',
+            bar && 'h-6 text-lg leading-none font-semibold tabular-nums landscape-phone:h-5',
             place === 'header' && children !== undefined && 'order-last',
           )}
         >
@@ -117,7 +117,7 @@ function Contents({
             'max-w-full',
             place === 'header'
               ? 'truncate'
-              : 'line-clamp-2 leading-tight text-balance whitespace-normal',
+              : 'line-clamp-2 shrink-0 leading-tight text-balance whitespace-normal',
             place === 'header' && !main && Icon && '@max-4xl/head:sr-only',
           )}
         >
