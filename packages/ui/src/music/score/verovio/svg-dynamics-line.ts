@@ -1,3 +1,4 @@
+import { beamAcross } from './svg-beams'
 import { glyphBox, numbers, staffSpace, textBox } from './svg-glyphs'
 
 const GROUP_GAP_SPACES = 16
@@ -9,6 +10,7 @@ const WORD_AFTER_START_SPACES = 6
 const DYNAMIC_TO_HAIRPIN_SPACES = 0.4
 const SHORTEST_HAIRPIN_SPACES = 1.5
 const DYNAMIC_WIDTH_SPACES = 3
+const BEAM_TO_DYNAMIC_SPACES = 0.5
 
 interface DynamicMark {
   readonly left: number
@@ -123,13 +125,15 @@ function drawHairpin(hairpin: Placed, left: number, right: number): Placed {
   return { ...hairpin, left, right }
 }
 
+const letterBox = ({ element }: Placed, space: number) =>
+  element.matches('.dynam') ? glyphBox(element.querySelector('use'), space) : null
+
 function clearOfDynamics(mark: Placed, line: readonly Placed[], space: number): Placed {
   if (!mark.element.matches('.hairpin') || mark.element.querySelector('circle, ellipse'))
     return mark
   const gap = DYNAMIC_TO_HAIRPIN_SPACES * space
-  const boxes = line.flatMap(({ element }) => {
-    const use = element.matches('.dynam') ? element.querySelector('use') : null
-    const box = glyphBox(use, space)
+  const boxes = line.flatMap((mark) => {
+    const box = letterBox(mark, space)
     return box ? [{ left: box.left - gap, right: box.right + gap }] : []
   })
   const inside = (x: number) => boxes.find((box) => box.left < x && x < box.right)
@@ -139,6 +143,18 @@ function clearOfDynamics(mark: Placed, line: readonly Placed[], space: number): 
   return moved && right - left >= SHORTEST_HAIRPIN_SPACES * space
     ? drawHairpin(mark, left, right)
     : mark
+}
+
+function sinkUnderBeams(mark: Placed, beams: readonly Element[], space: number): number {
+  const box = letterBox(mark, space)
+  if (!box) return 0
+  const touched = beams
+    .map((beam) => beamAcross(beam, box.left, box.right))
+    .filter((beam) => beam.top < box.bottom && beam.bottom > box.top)
+  return Math.max(
+    0,
+    ...touched.map((beam) => beam.bottom + BEAM_TO_DYNAMIC_SPACES * space - box.top),
+  )
 }
 
 export function alignDynamicsLines(svg: SVGSVGElement) {
@@ -165,8 +181,13 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
         ? [{ element, baseline, ...box }]
         : []
     })
+    const beams = [...system.querySelectorAll('g.beam')]
     for (const band of bands.values()) {
-      const shifts = dynamicsLineShifts(band, space)
+      const sunk = band.map((mark) => sinkUnderBeams(mark, beams, space))
+      const shifts = dynamicsLineShifts(
+        band.map((mark, at) => ({ ...mark, baseline: mark.baseline + (sunk[at] ?? 0) })),
+        space,
+      ).map((shift, at) => shift + (sunk[at] ?? 0))
       const placed = band.map((mark) => clearOfDynamics(mark, band, space))
       placed.forEach(({ element }, at) => shiftDown(element, shifts[at] ?? 0))
       for (const word of words) {
@@ -179,7 +200,7 @@ export function alignDynamicsLines(svg: SVGSVGElement) {
         }
         const over = placed.flatMap((mark, at) =>
           mark.left < word.right &&
-          mark.right > word.left &&
+          (letterBox(mark, space)?.right ?? mark.right) > word.left &&
           mark.baseline < word.bottom &&
           word.top - mark.baseline < WORDS_REACH_SPACES * space
             ? [shifts[at] ?? 0]

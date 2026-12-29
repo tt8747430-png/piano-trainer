@@ -83,6 +83,27 @@ describe('alignDynamicsLines', () => {
     expect(across('dim')).toEqual([2508, 3900, 2508])
   })
 
+  it('sinks a dynamic under a beam it would stand on, and the words under it with it', () => {
+    const beam = `<g class="beam"><polygon points="300,2000 1500,1900 1500,1990 300,2090"/><polygon points="300,2140 1500,2040 1500,2130 300,2230"/></g>`
+    const p = `<g class="dynam" id="p"><use xlink:href="#E520" transform="translate(300, 2150) scale(0.72, 0.72)"/></g>`
+    const words = `<g class="dir" id="words"><text x="400" y="2500" font-size="0px"><tspan font-size="400px">dolce</tspan></text></g>`
+    const down = (svg: SVGSVGElement, id: string) =>
+      Number(
+        /, (\d+)\)/.exec(svg.querySelector(`#${id}`)?.getAttribute('transform') ?? '')?.[1] ?? 0,
+      )
+    const svg = page(beam + p + words)
+    alignDynamicsLines(svg)
+    expect(down(svg, 'p')).toBeGreaterThan(180)
+    expect(down(svg, 'p')).toBeLessThan(400)
+    expect(down(svg, 'words')).toBe(down(svg, 'p'))
+    const clear = page(beam + p.replace('300, 2150', '1800, 2150'))
+    alignDynamicsLines(clear)
+    expect(down(clear, 'p')).toBe(0)
+    const over = page(beam + p.replace('300, 2150', '300, 1860'))
+    alignDynamicsLines(over)
+    expect(down(over, 'p')).toBe(0)
+  })
+
   it('leaves a dynamic the owner dragged where it was put', () => {
     const svg = page(
       `<g class="dynam" id="p" data-vo="-2"><use xlink:href="#E520" transform="translate(100, 2100) scale(0.72, 0.72)"/></g>` +

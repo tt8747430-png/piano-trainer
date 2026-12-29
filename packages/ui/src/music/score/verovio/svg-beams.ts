@@ -21,6 +21,16 @@ const FEATHER_LEVELS = 3
 const along = (from: Edge, to: Edge, x: number) =>
   to.x === from.x ? from.y : from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x)
 
+export function beamAcross(beam: Element, left: number, right: number) {
+  const heights = [...beam.querySelectorAll('polygon')].flatMap((polygon) => {
+    const [a, b, c, d] = edgesOf(polygon)
+    if (!a || !b || !c || !d || a.x > right || b.x < left) return []
+    const ends = [Math.max(left, a.x), Math.min(right, b.x)]
+    return ends.flatMap((x) => [along(a, b, x), along(d, c, x)])
+  })
+  return { top: Math.min(...heights), bottom: Math.max(...heights) }
+}
+
 export function drawStemlets(svg: SVGSVGElement) {
   for (const beam of svg.querySelectorAll('g.beam')) {
     const rests = [...beam.querySelectorAll(':scope > g.rest')]
