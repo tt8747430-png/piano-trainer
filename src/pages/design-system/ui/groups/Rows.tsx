@@ -244,6 +244,15 @@ export function Rows() {
               detail={t('words.composer')}
               onClick={nothing}
             />
+            <Row
+              size="place"
+              icon={Play}
+              paint="yellow"
+              playing
+              title={t('words.song')}
+              detail={t('words.composer')}
+              onClick={nothing}
+            />
           </Group>
         </Show>
         <Show wide title={t('shows.withControls')}>

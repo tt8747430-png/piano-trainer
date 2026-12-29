@@ -30,7 +30,7 @@ export function SuggestionCard({
         size="place"
         icon={Play}
         paint="yellow"
-        aria-pressed={playing === 'row'}
+        playing={playing === 'row'}
         onClick={onPlay}
         title={t('passingChords.into', {
           chords: way.chords.map(printedChord).join(' '),

@@ -10,6 +10,7 @@ const REASONS: Readonly<Record<string, string>> = {
   ProgressionFunctions: 'ChordFunctionTiles filled from a progression',
   TrainerRunResults: 'RunSummary filled from a drill or a check',
   SongPlayerBar: 'shown on the page of PlayerBar',
+  MicrophoneRow: 'Row filled from the microphone',
   PieceInversions: 'context',
   SearchPaletteProvider: 'context',
   LearnedButton: 'FavouriteButton with the learner’s progress',

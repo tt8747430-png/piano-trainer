@@ -1,4 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
+import { Play } from 'lucide-react'
+
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
@@ -84,4 +86,17 @@ it('keeps its height in a page of a fixed height, beside a row with actions', as
   )
   const row = page.getByText('Touch').element().closest('[data-slot=row]')
   expect(row?.getBoundingClientRect().height).toBe(60)
+})
+
+it('says that a row which plays in place is playing, and shows Stop', async () => {
+  const row = (playing: boolean) => (
+    <Row icon={Play} paint="yellow" playing={playing} title="E7 into Am" onClick={() => {}} />
+  )
+  const screen = await render(row(false))
+  const button = screen.getByRole('button', { name: 'E7 into Am' })
+  await expect.element(button).toHaveAttribute('aria-pressed', 'false')
+  expect(button.element().querySelector('.lucide-play')).not.toBeNull()
+  await screen.rerender(row(true))
+  await expect.element(button).toHaveAttribute('aria-pressed', 'true')
+  expect(button.element().querySelector('.lucide-square')).not.toBeNull()
 })

@@ -25,7 +25,6 @@ export function RecordRow({ record }: { record: PlayerBarRecord }) {
   return (
     <>
       <Row
-        aria-pressed={record.on}
         lead={
           <span aria-hidden className="grid w-5 shrink-0 place-items-center">
             <span className={cn('size-3 bg-destructive', !record.on && 'rounded-full')} />

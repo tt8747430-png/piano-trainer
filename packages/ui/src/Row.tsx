@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { type LucideIcon } from 'lucide-react'
+import { Square, type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { withCountsJoined } from './lib/unbroken'
@@ -194,7 +194,7 @@ interface RowFrame {
 
 type Native = Omit<
   ComponentProps<'button'>,
-  keyof RowText | keyof RowFrame | 'type' | 'onClick' | 'disabled'
+  keyof RowText | keyof RowFrame | 'type' | 'onClick' | 'disabled' | 'aria-pressed'
 >
 
 interface RowButtonKind extends RowFrame, Native {
@@ -204,6 +204,7 @@ interface RowButtonKind extends RowFrame, Native {
   reason?: string | undefined
   current?: boolean
   chosen?: boolean | undefined
+  playing?: boolean | undefined
   opens?: boolean
   keys?: string | undefined
 }
@@ -342,27 +343,30 @@ const dataOf = (setting: string | undefined, slot: string) => ({
   'data-slot': slot,
 })
 
-function faceOf({
-  title,
-  info,
-  detail,
-  note,
-  count,
-  icon,
-  numeral,
-  paint,
-  picture,
-  trailing,
-  value,
-  children,
-  mark,
-  lead,
-  tone,
-  size,
-}: RowFaceProps): RowFaceProps {
+function faceOf(
+  {
+    title,
+    info,
+    detail,
+    note,
+    count,
+    icon,
+    numeral,
+    paint,
+    picture,
+    trailing,
+    value,
+    children,
+    mark,
+    lead,
+    tone,
+    size,
+  }: RowFaceProps,
+  playing = false,
+): RowFaceProps {
   const tile: RowTile =
     paint && icon
-      ? { icon, paint, picture }
+      ? { icon: playing ? Square : icon, paint, picture }
       : paint && numeral !== undefined
         ? { numeral, paint }
         : icon
@@ -397,6 +401,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     reason,
     current = false,
     chosen,
+    playing,
     opens = false,
     keys,
     setting,
@@ -422,7 +427,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
     className,
     ...native
   } = props
-  const face = faceOf(reason === undefined ? props : { ...props, detail: reason })
+  const face = faceOf(reason === undefined ? props : { ...props, detail: reason }, playing)
   return (
     <button
       {...native}
@@ -432,7 +437,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
       data-setting={setting}
       data-slot={controls ? 'row-main' : 'row'}
       aria-current={current ? 'true' : undefined}
-      aria-pressed={chosen}
+      aria-pressed={playing ?? chosen}
       className={cn(
         room,
         PRESS,
