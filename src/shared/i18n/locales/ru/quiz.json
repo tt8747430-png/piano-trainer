@@ -117,7 +117,7 @@
     "phrygian": "Фригийская половинная"
   },
   "signature": {
-    "none": "Нет",
+    "none": "Ни одного",
     "noneSaid": "без знаков",
     "sharps": "{{count}} ♯",
     "flats": "{{count}} ♭"

@@ -320,7 +320,8 @@ export function TrainerBoard({
                   className={cn(
                     'flex min-h-11 items-center text-center text-lg font-semibold text-balance lg:min-h-0 landscape-phone:min-h-0 landscape-phone:text-base',
                     verdictAtop &&
-                      'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:me-14 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
+                      'landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:justify-center landscape-phone:self-center landscape-phone:leading-tight',
+                    verdictAtop && (hears || seenFirst) && 'landscape-phone:me-14',
                     result?.correct
                       ? 'text-success'
                       : result?.kind === 'shown'
