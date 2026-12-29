@@ -6,7 +6,7 @@ import { useNotifications } from '@/entities/notification'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
 import { cn, unbroken } from '@piano/ui/lib'
-import { useAccount, useLearnerIdentity, useLearnerProfile } from '@/shared/lib/account'
+import { useAccount, useShownLearner, useLearnerProfile } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { Avatar, Skeleton, ScreenHeader, Button } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
@@ -98,18 +98,21 @@ function Cell({ className, children }: { className?: string; children: ReactNode
 
 function Hero() {
   const { t } = useTranslation('account')
-  const { account, ready } = useAccount()
+  const { account } = useAccount()
   const { state } = useLearnerProfile()
   const profile = state.kind === 'ready' ? state.profile : null
-  const name = useLearnerIdentity()?.name ?? null
+  const learner = useShownLearner()
+  const guest = learner === 'guest'
+  const name = typeof learner === 'string' ? null : learner.name
+  const waiting = !guest && (name === null || !account || state.kind === 'loading')
   const year = profile ? new Date(profile.joined).getFullYear() : null
   return (
     <section
-      aria-label={name ?? t(ready ? 'profile.guest' : 'profile.loading')}
+      aria-label={name ?? t(guest ? 'profile.guest' : 'profile.loading')}
       className="flex items-center gap-4 large-text:flex-col large-text:items-start"
     >
       <div className="relative shrink-0">
-        <Avatar name={account ? name : null} size="huge" picture={profile?.avatar ?? null} />
+        <Avatar name={name} size="huge" picture={profile?.avatar ?? null} />
         {account ? (
           <Link
             to="/settings/account/profile"
@@ -123,25 +126,28 @@ function Hero() {
           </Link>
         ) : null}
       </div>
-      {!ready || (account && state.kind === 'loading') ? (
-        <div aria-busy className="flex flex-1 flex-col gap-2">
-          <p role="status" className="sr-only">
-            {t('profile.loading')}
-          </p>
-          <Skeleton shape="tile" className="h-6" />
-          <Skeleton className="h-3.5 w-1/2" />
-        </div>
-      ) : account ? (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
-            {unbroken(name ?? '')}
-          </p>
+      {!guest ? (
+        <div aria-busy={waiting} className="flex min-w-0 flex-col gap-0.5">
+          {waiting ? (
+            <p role="status" className="sr-only">
+              {t('profile.loading')}
+            </p>
+          ) : null}
+          {name === null ? (
+            <Skeleton className="my-1.5 h-6 w-48 max-w-full" />
+          ) : (
+            <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
+              {unbroken(name)}
+            </p>
+          )}
           {year ? (
             <p className="text-sm text-muted-foreground">
               {profile?.handle
                 ? t('profile.handleJoined', { handle: profile.handle, year })
                 : t('profile.joined', { year })}
             </p>
+          ) : waiting ? (
+            <Skeleton className="my-1 h-3 w-32 max-w-full" />
           ) : null}
         </div>
       ) : (
