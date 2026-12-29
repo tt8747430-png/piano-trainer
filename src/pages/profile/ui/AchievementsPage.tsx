@@ -51,7 +51,7 @@ export function AchievementsPage() {
   ]
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={t('profile.achievements.title')} back />
+      <ScreenHeader column="until-laptop" title={t('profile.achievements.title')} back />
       <div className="page-column flex flex-col gap-8">
         <Group level="section" surface="bare" title={t('profile.achievements.records')}>
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -101,7 +101,7 @@ export function AchievementPage() {
   const name = t(`profile.achievements.names.${achievementId}`)
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={name} back />
+      <ScreenHeader column="until-laptop" title={name} back />
       <div className="page-column flex flex-col gap-5">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark id={achievementId} earned={day !== null} size="hero" />

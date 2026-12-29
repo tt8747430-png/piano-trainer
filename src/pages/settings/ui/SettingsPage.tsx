@@ -10,7 +10,7 @@ export function SettingsPage() {
   if (wide) return <Navigate to="/settings/general" replace />
   return (
     <div className="flex flex-col gap-1">
-      <ScreenHeader column="always" title={t('title')} back />
+      <ScreenHeader column="until-laptop" title={t('title')} back />
       <div className="page-column">
         <SettingsList />
       </div>

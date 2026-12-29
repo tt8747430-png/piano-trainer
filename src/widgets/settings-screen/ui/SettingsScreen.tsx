@@ -58,7 +58,7 @@ export function SettingsScreen({
   return (
     <div className="flex flex-col gap-2">
       <ScreenHeader
-        column="always"
+        column="until-laptop"
         title={title}
         titleStyle={lead === undefined ? 'bar' : 'on-page'}
         back

@@ -33,7 +33,7 @@ export interface ScreenHeaderProps {
   count?: string | undefined
   search?: ReactNode
   titleStyle?: 'bar' | 'large' | 'on-page' | 'on-page-phone'
-  column?: 'always' | 'until-laptop' | 'of-page'
+  column?: 'until-laptop' | 'of-page'
 }
 
 export function ScreenHeader({
@@ -79,7 +79,7 @@ export function ScreenHeader({
       className={cn(
         'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--page-toolbar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled && 'max-lg:border-border',
-        back && column !== 'always' && 'lg:pl-11',
+        back && 'lg:pl-11',
         column === 'of-page' && 'lg:mx-0 lg:px-0',
       )}
     >
@@ -87,8 +87,7 @@ export function ScreenHeader({
         className={cn(
           'group/head @container/head flex min-h-15 items-center lg:min-h-14 large-text:has-[[data-slot=head-actions]>:nth-child(2)]:flex-wrap',
           large && (back ? 'gap-2 py-1 lg:gap-3' : 'gap-2 py-1 sm:gap-2'),
-          column && column !== 'of-page' && 'page-column',
-          column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
+          column === 'until-laptop' && 'page-column lg:mx-0 lg:max-w-none',
         )}
       >
         <ExitFocus />

@@ -39,7 +39,7 @@ export function StreakPage() {
           : t('profile.streakPage.counted')
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="always" title={t('profile.streakPage.title')} back />
+      <ScreenHeader column="until-laptop" title={t('profile.streakPage.title')} back />
       <div className="page-column flex flex-col gap-4">
         <section className="flex items-center gap-4 py-1 large-text:flex-col large-text:items-start">
           <ItemPicture
