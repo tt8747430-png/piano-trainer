@@ -130,70 +130,72 @@ export function Playground({
 
   return (
     <figure className="@container flex flex-col rounded-card border border-border bg-card">
-      <div className="sticky top-0 z-under-dock rounded-t-card border-b border-border bg-card">
-        {states.length > 0 ? (
-          <div className="flex items-center border-b border-border p-2">
-            <Choice
-              label={t('play.state')}
-              value={forced}
-              options={(['rest', ...states] as const).map((value) => ({
-                value,
-                label: t(`play.states.${value}`),
-              }))}
-              onChange={setForced}
-            />
+      <div>
+        <div className="sticky top-0 z-under-dock rounded-t-card border-b border-border bg-card">
+          {states.length > 0 ? (
+            <div className="flex items-center border-b border-border p-2">
+              <Choice
+                label={t('play.state')}
+                value={forced}
+                options={(['rest', ...states] as const).map((value) => ({
+                  value,
+                  label: t(`play.states.${value}`),
+                }))}
+                onChange={setForced}
+              />
+            </div>
+          ) : null}
+          <div
+            ref={stage}
+            data-stage=""
+            className="max-h-[60dvh] overflow-auto bg-background first:rounded-t-card"
+          >
+            <div
+              data-wide={wide ? '' : undefined}
+              className="flex min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
+            >
+              <CatchBoundary
+                getResetKey={() => JSON.stringify([changes, icon, round])}
+                errorComponent={() => <p role="alert">{t('play.clash')}</p>}
+              >
+                <PlayRound key={round}>{shown}</PlayRound>
+              </CatchBoundary>
+            </div>
+          </div>
+        </div>
+        {fields.length > 0 || takesIcon ? (
+          <div
+            role="group"
+            aria-label={t('play.controls')}
+            className="grid grid-cols-1 gap-x-8 px-4 py-2 @2xl:grid-cols-2"
+          >
+            {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
+            {takesIcon ? (
+              <ControlRow label={ICON}>
+                {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
+              </ControlRow>
+            ) : null}
+            {fields
+              .filter((field) => field.control.kind !== 'choice' && (more || !rare.includes(field)))
+              .map(fieldOf)}
+            <div className="col-span-full flex items-center justify-between">
+              {rare.length > 0 || more ? (
+                <Button
+                  tone="link"
+                  className="px-0 text-sm"
+                  aria-expanded={more}
+                  onClick={() => setMore(!more)}
+                >
+                  {more ? t('play.fewer') : t('play.more', { count: rare.length })}
+                </Button>
+              ) : null}
+              <Button tone="ghost" className="-me-3 ms-auto px-3 text-sm" onClick={reset}>
+                {t('play.reset')}
+              </Button>
+            </div>
           </div>
         ) : null}
-        <div
-          ref={stage}
-          data-stage=""
-          className="max-h-[60dvh] overflow-auto bg-background first:rounded-t-card"
-        >
-          <div
-            data-wide={wide ? '' : undefined}
-            className="flex min-h-40 flex-wrap items-center-safe justify-center-safe gap-3 px-4 py-8 data-wide:flex-col data-wide:flex-nowrap data-wide:items-stretch lg:min-h-52 lg:px-12"
-          >
-            <CatchBoundary
-              getResetKey={() => JSON.stringify([changes, icon, round])}
-              errorComponent={() => <p role="alert">{t('play.clash')}</p>}
-            >
-              <PlayRound key={round}>{shown}</PlayRound>
-            </CatchBoundary>
-          </div>
-        </div>
       </div>
-      {fields.length > 0 || takesIcon ? (
-        <div
-          role="group"
-          aria-label={t('play.controls')}
-          className="grid grid-cols-1 gap-x-8 px-4 py-2 @2xl:grid-cols-2"
-        >
-          {fields.filter(({ control }) => control.kind === 'choice').map(fieldOf)}
-          {takesIcon ? (
-            <ControlRow label={ICON}>
-              {(id) => <Switch id={id} checked={icon} onCheckedChange={setIcon} />}
-            </ControlRow>
-          ) : null}
-          {fields
-            .filter((field) => field.control.kind !== 'choice' && (more || !rare.includes(field)))
-            .map(fieldOf)}
-          <div className="col-span-full flex items-center justify-between">
-            {rare.length > 0 || more ? (
-              <Button
-                tone="link"
-                className="px-0 text-sm"
-                aria-expanded={more}
-                onClick={() => setMore(!more)}
-              >
-                {more ? t('play.fewer') : t('play.more', { count: rare.length })}
-              </Button>
-            ) : null}
-            <Button tone="ghost" className="-me-3 ms-auto px-3 text-sm" onClick={reset}>
-              {t('play.reset')}
-            </Button>
-          </div>
-        </div>
-      ) : null}
       <div className="overflow-hidden rounded-b-card border-t border-border">
         <CodeBlock
           code={codeOf(changed(opened, name, changes, icon), ...(mounted ? [mounted] : []))}

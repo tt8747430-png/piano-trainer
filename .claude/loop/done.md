@@ -1111,3 +1111,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [panorama-low] (2026-12-29) The panorama in a 640 px window and the player on a sideways phone (Minuet, Amazing Grace, at rest and playing) looked at: every staff fits.
 - [x] [wait-prompt-played] (2026-12-29) In Wait mode the prompt draws a note already played as a pressed key, so the ones still to play stand out; a note both hands play counts once both have it. Looked at on laptop and phone with pretend MIDI.
 - [x] [open-focus-number] (2026-12-29) A window never opens with the cursor in a − / + number (Record on the phone raised the number keyboard over Start recording); a text field still gets it.
+- [x] [playground-end] (2026-12-29) On a design page the example stays in view only over its controls: it no longer slides over the code or the card's bottom corners. This week's rulings are in the specs.
