@@ -1005,3 +1005,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [select-bars] (2026-12-29) Select on the phone tried in a playlist: dragging a song to Archive or Library shows its drop places, a song dropped on another changes nothing. Archive and Delete in the selection bars are plain red words like their preview. The song order code no sort could reach is removed.
 - [x] [practice-order] (2026-12-29) Practice libraries in Edit: groups and rows dragged on the phone and the laptop, right; on the laptop the handles stood 45 px inside the edge, now at it. The avatar sheet and editing a level need a signed-in account: not looked at.
 - [x] [tempo-enter] (2026-12-29) A tempo typed in the tempo picker counted only after a click elsewhere; Enter now keeps it. The three number controls share one Enter behaviour (use-typed-number).
+- [x] [keep-bars] (2026-12-29) A recording page's "Keep bars" says why it is off while all bars are chosen.
