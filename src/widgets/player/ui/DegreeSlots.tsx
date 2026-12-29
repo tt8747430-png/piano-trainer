@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { Question } from '@/features/trainer'
-import { pitchClass, ROMAN_NUMERALS, type Midi } from '@piano/music'
+import { pitchClass, type Midi } from '@piano/music'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
+
+const DEGREES = [1, 2, 3, 4, 5, 6, 7] as const
 
 export function DegreeSlots({
   question,
@@ -16,19 +18,23 @@ export function DegreeSlots({
   const spell = useNoteSpelling()
   return (
     <ol aria-label={t('quiz:degrees')} className="grid grid-cols-7 gap-1 sm:gap-2">
-      {question.notes.map((tone, i) => {
+      {DEGREES.map((degree, i) => {
+        const tone = question.notes[i]
+        if (!tone) return null
         const key = played[i]
         const wrong = key !== undefined && pitchClass(key) !== tone.pitchClass
         const shown = key !== undefined || answered
         return (
           <li
-            key={ROMAN_NUMERALS[i]}
+            key={degree}
             className={cn(
               'flex min-h-14 flex-col items-center justify-center rounded-control border border-input',
               wrong ? 'border-destructive text-destructive' : shown ? 'bg-muted' : undefined,
             )}
           >
-            <span className="text-xs text-muted-foreground">{ROMAN_NUMERALS[i]}</span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {t(`quiz:degreeNumber.${degree}`)}
+            </span>
             <span className="text-base font-semibold small-phone:text-sm sm:text-lg">
               {shown ? spell(tone.note) : ' '}
             </span>
