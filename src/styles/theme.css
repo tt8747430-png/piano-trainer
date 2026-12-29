@@ -791,6 +791,10 @@
   }
 }
 @utility chord-fit {
+  overflow-wrap: anywhere;
+  & sup {
+    @apply inline-block max-w-full align-baseline leading-tight;
+  }
   --fit: min(
     calc(100cqi / ((var(--line, 2) + var(--raised, 0) * 0.6) * 0.9)),
     calc((100cqi - var(--raised, 0) * 10.8px) / (var(--line, 2) * 0.9))
