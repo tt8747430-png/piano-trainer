@@ -5,8 +5,9 @@ import { SOURCE_TABLES_MISSING, type TextListing } from '@/shared/api/content-so
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, StatusMessage } from '@piano/ui'
 import { useContentWords } from '../model/use-content-words'
+import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 
@@ -39,7 +40,7 @@ export function TextsTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {(texts) =>
         texts.length === 0 ? (
-          <p className="text-muted-foreground">{t('texts.none')}</p>
+          <StatusMessage icon={ADMIN_PICTURES.texts.icon} title={t('texts.none')} />
         ) : (
           <Group>
             {texts.map((text) => (

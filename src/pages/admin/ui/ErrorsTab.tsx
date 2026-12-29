@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useLocale } from '@piano/ui/lib'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,7 +7,7 @@ import { groupErrors, splitReports } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
-import { Group } from '@piano/ui'
+import { Group, StatusMessage } from '@piano/ui'
 
 const VISITS = createVisitMemory<ReturnType<typeof splitReports>['errors']>()
 
@@ -24,7 +25,7 @@ export function ErrorsTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {(entries) =>
         entries.length === 0 ? (
-          <p className="text-muted-foreground">{t('errors.none')}</p>
+          <StatusMessage icon={Check} title={t('errors.none')} />
         ) : (
           <Group>
             {groupErrors(entries).map(({ message, count, places, latest }) => (

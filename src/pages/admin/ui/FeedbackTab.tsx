@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { useAdmin } from '@/shared/lib/admin'
 import { splitReports } from '../model/group-errors'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
+import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
-import { Group } from '@piano/ui'
+import { Group, StatusMessage } from '@piano/ui'
 
 const VISITS = createVisitMemory<ReturnType<typeof splitReports>['feedback']>()
 
@@ -24,7 +25,7 @@ export function FeedbackTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {(feedback) =>
         feedback.length === 0 ? (
-          <p className="text-muted-foreground">{t('feedback.none')}</p>
+          <StatusMessage icon={ADMIN_PICTURES.feedback.icon} title={t('feedback.none')} />
         ) : (
           <section className="flex flex-col gap-2">
             <Group>

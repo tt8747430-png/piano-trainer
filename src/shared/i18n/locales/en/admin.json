@@ -24,7 +24,7 @@
   "refusedLine": "Your account may no longer have administrator access.",
   "accounts": {
     "search": "Search by name or email",
-    "none": "No accounts yet.",
+    "none": "No accounts yet",
     "noneFor": "No account matches “{{query}}”",
     "noneLine": "Search by another name or email.",
     "clear": "Clear search",
@@ -65,7 +65,7 @@
   },
   "switches": {
     "key": "Key",
-    "none": "No feature flags yet.",
+    "none": "No feature flags yet",
     "stateOf": "Enabled for: {{feature}}",
     "states": {
       "everyone": "Everyone",
@@ -93,14 +93,14 @@
     "dismiss": "Dismiss"
   },
   "feedback": {
-    "none": "No feedback yet.",
+    "none": "No feedback yet",
     "footnote": "Sent by learners from Settings › Report a problem. Reports are anonymous."
   },
   "overview": {
     "title": "This week",
     "accounts": "Accounts",
-    "newThisWeek": "New this week",
-    "activeThisWeek": "Active this week",
+    "newThisWeek": "New",
+    "activeThisWeek": "Active",
     "joined": "+{{count}} this week",
     "onLastWeek": "{{diff}} on last week",
     "share": "{{percent}}%",
@@ -117,7 +117,8 @@
     "unpublishedNone": "All published"
   },
   "drafts": {
-    "none": "No drafts. Editors’ changes appear here until they are published.",
+    "none": "No drafts",
+    "noneLine": "Editors’ changes appear here until they are published.",
     "unpublished": "Not yet published",
     "edited": "Edited {{date}}",
     "kinds": {
@@ -130,7 +131,7 @@
     }
   },
   "texts": {
-    "none": "No lessons, courses or levels yet.",
+    "none": "No lessons, courses or levels yet",
     "russianStates": "Russian: {{states}}",
     "allTranslated": "Russian: all translated",
     "notMarkdown": "Not yet written as Markdown",
@@ -226,12 +227,12 @@
     "times_other": "{{count}} times",
     "screens_one": "on {{count}} screen",
     "screens_other": "on {{count}} screens",
-    "none": "No errors reported.",
+    "none": "No errors reported",
     "where": "{{date}} · {{path}} · build {{build}}",
     "stack": "Stack trace"
   },
   "activity": {
-    "none": "No administrative actions yet.",
+    "none": "No administrative actions yet",
     "gone": "since deleted",
     "actions": {
       "set-role": "Role changed",

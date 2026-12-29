@@ -4,8 +4,9 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { clockSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
+import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
-import { Group } from '@piano/ui'
+import { Group, StatusMessage } from '@piano/ui'
 import { targetSaid } from '../model/log-said'
 import { nameOf } from '../model/name-of'
 
@@ -60,7 +61,7 @@ export function ActivityTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {({ entries, names }) =>
         entries.length === 0 ? (
-          <p className="text-muted-foreground">{t('activity.none')}</p>
+          <StatusMessage icon={ADMIN_PICTURES.activity.icon} title={t('activity.none')} />
         ) : (
           <Group>
             {entries.map((entry, i) => (

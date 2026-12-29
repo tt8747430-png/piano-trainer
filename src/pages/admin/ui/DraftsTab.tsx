@@ -3,10 +3,11 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DraftListing } from '@/shared/api/content-editing'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { Group, Row } from '@piano/ui'
+import { Group, Row, StatusMessage } from '@piano/ui'
 import { createVisitMemory, daySaid, useLoaded, useNow } from '@/shared/lib'
 import { useContentWords } from '../model/use-content-words'
 import { editorLink } from './editor-link'
+import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
 
 const VISITS = createVisitMemory<readonly DraftListing[]>()
@@ -23,7 +24,11 @@ export function DraftsTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {(drafts) =>
         drafts.length === 0 ? (
-          <p className="text-muted-foreground">{t('drafts.none')}</p>
+          <StatusMessage
+            icon={ADMIN_PICTURES.drafts.icon}
+            title={t('drafts.none')}
+            description={t('drafts.noneLine')}
+          />
         ) : (
           <Group>
             {drafts.map((draft) => (

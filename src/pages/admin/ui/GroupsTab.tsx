@@ -109,6 +109,7 @@ export function GroupsTab() {
                     detail={t('groups.members', { count: group.members.length })}
                     mark={
                       <span aria-hidden className="flex w-21 shrink-0">
+                        {faces.length === 0 ? <Avatar name={null} size="medium" /> : null}
                         {faces.map((account) => (
                           <Avatar
                             key={account.id}
