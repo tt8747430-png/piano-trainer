@@ -152,6 +152,7 @@ export function useEditorTakes(
     pieceId,
     stage: recorder.stage,
     progress: recorder.progress,
+    elapsed: recorder.elapsed,
     fromBar,
     open,
     page: shown,

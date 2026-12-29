@@ -27,6 +27,7 @@ export interface EditorTakes {
   readonly pieceId: PieceId
   readonly stage: RecorderStage
   readonly progress: RecorderProgressSource
+  readonly elapsed: () => number
   readonly fromBar: number
   readonly open: boolean
   readonly page: TakesPage

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { selectMidi, useSettingsStoreApi } from '@/entities/settings'
 import type { Played } from '@/entities/take'
 import { useServices } from '@/shared/lib/services'
@@ -23,6 +23,7 @@ export interface RecorderProgressSource {
 interface Recorder {
   readonly stage: RecorderStage
   readonly progress: RecorderProgressSource
+  readonly elapsed: () => number
   readonly start: (plan: RecorderPlan) => void
   readonly stop: () => void
   readonly along: (along: Along) => void
@@ -108,6 +109,7 @@ export function useRecorder(
     )
   }
   const stop = () => session.current?.stop()
+  const elapsed = useCallback(() => session.current?.elapsed() ?? 0, [])
   const along = (next: Along) => session.current?.along(next)
   const recall = (plan: RecorderPlan) => {
     if (session.current) return
@@ -115,5 +117,5 @@ export function useRecorder(
     recalled.current?.forget()
     latestOnTake.current(played ?? { notes: [], pedals: [], length: 0, bars: [0] }, plan, 'stopped')
   }
-  return { stage, progress, start, stop, along, recall }
+  return { stage, progress, elapsed, start, stop, along, recall }
 }

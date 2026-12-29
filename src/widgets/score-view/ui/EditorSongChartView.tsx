@@ -5,7 +5,7 @@ import type { Performance } from '@piano/music/arrangement'
 import { SongChartView } from './SongChartView'
 import { useHeadings } from './use-headings'
 import { useEditorState, useScoreEditorContext } from '@/features/edit-score'
-import { useHeardPlayhead } from '../model/use-heard-playhead'
+import { useEditorPlayhead } from '../model/use-editor-playhead'
 
 export function EditorSongChartView({
   view,
@@ -14,13 +14,13 @@ export function EditorSongChartView({
   view: Exclude<MusicView, 'sheet'>
   performance: Performance
 }) {
-  const { actions, heard, meta, store } = useScoreEditorContext()
+  const { actions, meta, store } = useScoreEditorContext()
   const scoreView = useSettings(selectScoreView)
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
   const headings = useHeadings(draft)
   const credits = useSaidHeader(draft.header)
-  const playhead = useHeardPlayhead(heard)
+  const playhead = useEditorPlayhead()
   const beatGroup = beatGroupFrom(performance, playhead?.tick ?? caret) ?? 0
   const place = (group: number) => {
     const tick = performance.beatGroups[group]?.tick

@@ -22,6 +22,7 @@ export interface RecorderPlan extends Omit<ClickPlan, 'longest' | 'click'> {
 export interface RecorderSession {
   readonly stop: () => void
   readonly along: (along: Along) => void
+  readonly elapsed: () => number
 }
 
 const EARLY = 1e-6
@@ -139,6 +140,7 @@ export function startRecorder(
 
   return {
     stop,
+    elapsed: () => (start === Infinity ? 0 : Math.max(0, heardNow() - downbeat)),
     along: (next) => {
       if (stopped || (next.click === along.click && next.tune === along.tune)) return
       along = next

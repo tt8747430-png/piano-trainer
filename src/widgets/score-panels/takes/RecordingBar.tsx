@@ -56,7 +56,7 @@ export function RecordingBar() {
       <p role="status" className="min-w-0 flex-1">
         <Status />
       </p>
-      <span className="hidden min-w-0 truncate text-sm text-muted-foreground laptop:inline">
+      <span className="hidden min-w-0 truncate text-sm text-muted-foreground lg:inline">
         {device}
       </span>
       <Button

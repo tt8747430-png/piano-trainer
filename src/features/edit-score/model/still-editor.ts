@@ -14,6 +14,7 @@ export function stillEditor(
       pieceId: 'song',
       stage: 'idle',
       progress: { subscribe: () => nothing, current: () => null },
+      elapsed: () => 0,
       fromBar: 0,
       open: false,
       page: TAKES_PAGE,

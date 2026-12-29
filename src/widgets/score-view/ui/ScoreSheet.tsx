@@ -33,7 +33,7 @@ import { NOT_AT_CARET } from '../model/chosen'
 import { printsWritten } from '../model/sheet-gestures'
 import { systemEnd, systemMusic, oneSystem } from '../model/system-music'
 import { useChosen } from '../model/use-chosen'
-import { useHeardPlayhead } from '../model/use-heard-playhead'
+import { useEditorPlayhead } from '../model/use-editor-playhead'
 import { lineOfBar } from '../model/next-line'
 import { EditorHead } from './EditorHead'
 import { EditSheetSystem } from './EditSheetSystem'
@@ -53,13 +53,13 @@ export function ScoreSheet({
 }: {
   covered: { readonly right?: number; readonly bottom?: number } | undefined
 }) {
-  const { meta, heard, view: shown } = useScoreEditorContext()
+  const { meta, view: shown } = useScoreEditorContext()
   const { layout: view, chordSymbols, lyrics, fingers, hidden, cues, field } = shown
   const draft = useEditorState((state) => state.draft)
   const touchRoom = useEditorState((state) => state.addOnDrag)
   const names = useSettings((state) => selectPractice(state).namedNotes)
   const transposing = printsWritten(draft)
-  const playhead = useHeardPlayhead(heard)
+  const playhead = useEditorPlayhead()
   const chosen = useChosen()
   const { layer, caret } = chosen
   const elsewhere = useMemo(
@@ -138,7 +138,7 @@ export function ScoreSheet({
   const playheadOn = ({ system }: SystemSheet): ScorePlayhead | undefined => {
     if (!playhead) return undefined
     const { start } = system
-    const { tick, clock, after } = playhead
+    const { tick, clock, after, recording } = playhead
     return {
       tick: tick - start,
       clock: () => {
@@ -146,6 +146,7 @@ export function ScoreSheet({
         return at === null ? null : at - start
       },
       playing: after !== null,
+      recording,
       nextLine: () => {
         const at = after?.({ from: start, to: systemEnd(system) }) ?? null
         return at === null ? null : lineOfBar(barAt(draft, at).index)
