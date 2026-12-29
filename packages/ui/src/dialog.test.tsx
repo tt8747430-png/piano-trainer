@@ -151,3 +151,19 @@ it('submits a number that stands between the steps of its stepper', async () => 
   await page.getByRole('button', { name: 'Create', exact: true }).click()
   expect(onSubmit).toHaveBeenCalledOnce()
 })
+
+it('leaves a number that can be stepped alone when it opens, so no keyboard rises', async () => {
+  await render(
+    <Dialog
+      open
+      onOpenChange={vi.fn()}
+      title="Record"
+      submit={{ label: 'Start', onSubmit: vi.fn() }}
+    >
+      <Stepper label="Tempo" value={80} min={30} max={240} step={4} onChange={vi.fn()} />
+    </Dialog>,
+  )
+  const dialog = page.getByRole('dialog', { name: 'Record' })
+  await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true)
+  await expect.element(page.getByRole('textbox', { name: 'Tempo' })).not.toHaveFocus()
+})

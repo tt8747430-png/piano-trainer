@@ -1,6 +1,7 @@
 import { dataHook } from './data-hook'
 
 type HookedSlot =
+  | 'stepper'
   | 'sheet-system'
   | 'sheet-page'
   | 'song-print'

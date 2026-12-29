@@ -2,7 +2,7 @@ import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
 import { useId, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { OWN_TIP_HOOK } from './lib/dom-hooks'
+import { OWN_TIP_HOOK, SLOT_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { useTypedNumber } from './use-typed-number'
 
@@ -132,7 +132,7 @@ function NumberStepper({
   const { field, input } = useTypedNumber({ value, min, max, step, onChange })
   return (
     <NumberField.Root {...field}>
-      <NumberField.Group aria-label={label} className={TRACK}>
+      <NumberField.Group {...SLOT_HOOK.on('stepper')} aria-label={label} className={TRACK}>
         <NumberField.Decrement aria-label={less} render={<StepButton by={-1} />} />
         <span
           className={cn(

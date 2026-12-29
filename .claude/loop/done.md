@@ -1110,3 +1110,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [playhead-glide] (2026-12-29) The playhead measured frame by frame, laptop, phone and in a loop: it glides, never steps back but for the return of a loop.
 - [x] [panorama-low] (2026-12-29) The panorama in a 640 px window and the player on a sideways phone (Minuet, Amazing Grace, at rest and playing) looked at: every staff fits.
 - [x] [wait-prompt-played] (2026-12-29) In Wait mode the prompt draws a note already played as a pressed key, so the ones still to play stand out; a note both hands play counts once both have it. Looked at on laptop and phone with pretend MIDI.
+- [x] [open-focus-number] (2026-12-29) A window never opens with the cursor in a − / + number (Record on the phone raised the number keyboard over Start recording); a text field still gets it.
