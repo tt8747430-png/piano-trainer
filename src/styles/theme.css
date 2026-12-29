@@ -553,10 +553,18 @@
 }
 @utility scroll-edges-x {
   background:
-    linear-gradient(to right, var(--card) 50%, transparent) left / 2rem 100% no-repeat local,
-    linear-gradient(to left, var(--card) 50%, transparent) right / 2rem 100% no-repeat local,
-    linear-gradient(to right, var(--muted-strong), transparent) left / 1rem 100% no-repeat scroll,
-    linear-gradient(to left, var(--muted-strong), transparent) right / 1rem 100% no-repeat scroll;
+    linear-gradient(to right, var(--edges-ground, var(--card)) 50%, transparent) left / 2rem 100%
+      no-repeat local,
+    linear-gradient(to left, var(--edges-ground, var(--card)) 50%, transparent) right / 2rem 100%
+      no-repeat local,
+    linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left / 1rem 100%
+      no-repeat scroll,
+    linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right / 1rem 100%
+      no-repeat scroll;
+}
+@utility scroll-edges-inverse {
+  --edges-ground: var(--inverse);
+  --edges-shade: color-mix(in oklab, var(--inverse-foreground) 35%, transparent);
 }
 @utility scroll-edges-y {
   background:
