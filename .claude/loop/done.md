@@ -1008,3 +1008,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [keep-bars] (2026-12-29) A recording page's "Keep bars" says why it is off while all bars are chosen.
 - [x] [toolbar-edges] (2026-12-29) The editor's toolbars cut their last icon off with no sign that they scroll; both have the kit's scroll edges now, with a dark form for the player bar.
 - [x] [last-system] (2026-12-29) "Justify the last system" tried live on a one-bar last line: Never and When over half full leave it short, Always stretches it. Right.
+- [x] [loop-turn] (2026-12-29) Phone player: a loop over a page turn (bars 7–10) turns once so the whole loop shows, then stands still. Right.
+- [x] [end-wait] (2026-12-29) Phone player: the last page shows to the final barline and returns to the start after it; Wait mode starts at its bar with the keys to play named. Right.
