@@ -85,7 +85,9 @@ export function Slider({
               label
             ) : (
               <>
-                <span aria-hidden>{start}</span>
+                <span aria-hidden className="text-muted-foreground tabular-nums">
+                  {start}
+                </span>
                 <span className="sr-only">{label}</span>
               </>
             )}
