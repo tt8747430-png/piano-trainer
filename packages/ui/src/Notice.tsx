@@ -2,19 +2,36 @@ import { TriangleAlert, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './Button'
+import { Spinner } from './primitives/spinner'
 
-export function Notice({
-  line,
-  detail,
-  onClose,
-  children,
-}: {
-  line: string
-  detail?: string
-  onClose: () => void
-  children?: ReactNode
-}) {
+type NoticeProps = { line: string; children?: ReactNode } & (
+  | { kind?: 'failure'; detail?: string; onClose: () => void; busy?: undefined }
+  | { kind: 'news'; busy?: boolean; detail?: undefined; onClose?: undefined }
+)
+
+function News({ line, busy, children }: { line: string; busy: boolean; children: ReactNode }) {
+  return (
+    <div
+      role="status"
+      className="pointer-events-auto flex min-h-13 flex-wrap items-center justify-end gap-x-3 layer py-1 ps-4 pe-1"
+    >
+      <p className="flex min-h-11 grow items-center gap-2 font-semibold text-pretty">
+        {busy ? <Spinner className="size-5 shrink-0" /> : null}
+        {line}
+      </p>
+      {children ? <div className="flex gap-1">{children}</div> : null}
+    </div>
+  )
+}
+
+export function Notice({ kind, line, detail, busy = false, onClose, children }: NoticeProps) {
   const { t } = useTranslation('common')
+  if (kind === 'news')
+    return (
+      <News line={line} busy={busy}>
+        {children}
+      </News>
+    )
   return (
     <div
       role="alert"

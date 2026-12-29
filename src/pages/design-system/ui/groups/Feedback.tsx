@@ -30,6 +30,7 @@ const FUNCTIONS = written(
   `{ kind: 'functions', chords: [...(parseNumerals('${LINE}') ?? [])], minor: false }`,
   parseNumerals,
 )
+const nothing = () => undefined
 const CHORD_BARS = [['C'], ['Am'], ['F', 'G']]
 
 export function Feedback() {
@@ -52,6 +53,19 @@ export function Feedback() {
             )
           }
         </Live>
+        <Show wide title={t('shows.news')}>
+          <Notice kind="news" line={t('words.newVersion')}>
+            <Button tone="ghost" onClick={nothing}>
+              {t('words.later')}
+            </Button>
+            <Button tone="primary" onClick={nothing}>
+              {t('words.update')}
+            </Button>
+          </Notice>
+        </Show>
+        <Show wide title={t('shows.newsBusy')}>
+          <Notice kind="news" busy line={t('words.restarting')} />
+        </Show>
       </Specimen>
       <Specimen name="Toaster">
         <Show mounted={<Toaster />}>

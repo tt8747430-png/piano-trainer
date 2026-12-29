@@ -173,6 +173,32 @@ export function Tools() {
             />
           )}
         </Live>
+        <Show title={t('shows.folded')}>
+          <div className="w-64">
+            <Ribbon
+              label={t('words.practice')}
+              value="practice"
+              onChange={nothing}
+              tabs={[
+                {
+                  key: 'practice',
+                  label: t('words.practice'),
+                  groups: [
+                    {
+                      label: t('words.level'),
+                      actions: LEVELS.map((level, at) => ({
+                        key: level,
+                        label: t(`words.${level}`),
+                        chosen: at === 0,
+                        onSelect: nothing,
+                      })),
+                    },
+                  ],
+                },
+              ]}
+            />
+          </div>
+        </Show>
       </Specimen>
     </>
   )

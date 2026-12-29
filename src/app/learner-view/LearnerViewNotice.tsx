@@ -1,20 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { useLearnerView } from '@/shared/lib/account'
-import { Button } from '@piano/ui'
+import { Button, Notice } from '@piano/ui'
 
 export function LearnerViewNotice() {
   const { t } = useTranslation('settings')
   const learner = useLearnerView()
   if (!learner.on) return null
   return (
-    <div
-      role="status"
-      className="pointer-events-auto flex items-center justify-between gap-3 self-center layer py-1 pr-1 pl-4"
-    >
-      <span className="font-medium">{t('learnerView.on')}</span>
+    <Notice kind="news" line={t('learnerView.on')}>
       <Button tone="outline" onClick={() => learner.set(false)}>
         {t('learnerView.exit')}
       </Button>
-    </div>
+    </Notice>
   )
 }

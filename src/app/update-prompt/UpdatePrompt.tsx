@@ -5,7 +5,7 @@ import { useAppUpdate } from '@/shared/lib/app-update'
 import { checkOnReturn } from './check-on-return'
 import { lookFor } from './look-for'
 import { reloadNewest } from './reload-newest'
-import { UpdateBanner } from './UpdateBanner'
+import { UpdateNotice } from './UpdateNotice'
 
 export function UpdatePrompt({
   offer,
@@ -56,7 +56,7 @@ export function UpdatePrompt({
   }, [reloadDue, offer, status, reload])
 
   return (status === 'ready' || status === 'installing') && offer && !later ? (
-    <UpdateBanner
+    <UpdateNotice
       installing={status === 'installing'}
       onUpdate={() => update.install()}
       onLater={() => setLater(true)}
