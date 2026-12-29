@@ -69,7 +69,7 @@ export function Blocks() {
     <>
       <Specimen name="AppNav">
         <Show wide>
-          <div className="relative h-140 overflow-clip contain-layout">
+          <div className="relative h-24 overflow-clip contain-layout [--nav-bar:calc(--spacing(16)+var(--tab-bar-foot))] lg:h-140">
             <AppNav keep />
           </div>
         </Show>
@@ -100,7 +100,7 @@ export function Blocks() {
         <Live start wide title={t('shows.paletteRight')}>
           {(open: boolean, set) => (
             <ScoreEditorContext value={EDITOR}>
-              <div className="flex h-140 justify-end-safe">
+              <div className="flex h-140 justify-end-safe overflow-x-auto scrollbar-none">
                 <Palette place="right" open={open} onOpen={set} />
               </div>
             </ScoreEditorContext>
