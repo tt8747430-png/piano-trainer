@@ -1,3 +1,4 @@
+import { cn } from './lib/cn'
 import { Autocomplete } from '@base-ui/react/autocomplete'
 import { CornerDownLeft, Search, X } from 'lucide-react'
 import {
@@ -269,7 +270,12 @@ function Found({ item }: { item: SearchedItem }) {
         {beside ? (
           <>
             {' '}
-            <span className="line-clamp-1 text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:block lg:max-w-1/2 lg:truncate lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words">
+            <span
+              className={cn(
+                'text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:max-w-1/2 lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words',
+                item.reason ? 'line-clamp-2' : 'line-clamp-1 lg:block lg:truncate',
+              )}
+            >
               {beside}
             </span>
           </>

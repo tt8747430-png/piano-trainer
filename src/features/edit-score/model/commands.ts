@@ -453,13 +453,19 @@ const PASTES = [
   { edit: 'pasteArticulations', state: canPasteArticulations },
 ] as const
 
+const pasteState = (editor: EditorState, can: boolean, otherwise: EditorText): CommandState => {
+  const why = whyNoPaste(editor)
+  if (why !== null) return when(false, `clip.${why}`)
+  return when(can, onStaff(editor) ? otherwise : 'reason.staff')
+}
+
 const pasteCommands = PASTES.map((each) =>
   edit(
     `score/clip-${each.edit}`,
     each.edit,
     { type: 'clip', edit: each.edit },
     {
-      state: (editor) => when(each.state(editor), 'reason.chooseNote'),
+      state: (editor) => pasteState(editor, each.state(editor), 'clip.tooShort'),
     },
   ),
 )
@@ -1314,7 +1320,7 @@ export const COMMAND_LIST = [
     'swapClip',
     { type: 'clip', edit: 'swap' },
     {
-      state: (editor) => when(canSwapClip(editor), 'clip.empty'),
+      state: (editor) => pasteState(editor, canSwapClip(editor), 'reason.chooseNote'),
     },
   ),
   edit(

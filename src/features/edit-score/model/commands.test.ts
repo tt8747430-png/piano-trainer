@@ -191,4 +191,11 @@ describe('the selection filters', () => {
     for (const kind of MARK_FILTERS) expect(ids).toContain(`score/only-${kind}`)
     for (const keep of SELECT_FILTERS) expect(ids).toContain(`score/filter-${keep}`)
   })
+
+  it('says the clipboard is empty, not that a note is missing, when nothing is copied', () => {
+    const store = createEditorStore(readDraft(MUSIC), () => undefined)
+    store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+    const page = { recording: false, lasso: false }
+    expect(commandState('score/clip-pasteVoice2', store.getState(), page).reason).toBe('clip.empty')
+  })
 })
