@@ -41,15 +41,18 @@ async function draftThatFailsOnce() {
   const editing = { ...EMPTY, saveDraft: sent, publish }
   const progression = catalogProgressionItems()[0]
   if (!progression) throw new Error('no progressions')
-  const { result, act } = await renderHook(() => useProgressionDraft(progression), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
-    ),
-  })
+  const open = () =>
+    renderHook(() => useProgressionDraft(progression), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
+      ),
+    })
+  const { result, act, unmount } = await open()
   await expect.poll(() => result.current.load.state).toBe('ready')
-  await act(() => result.current.save(progression))
+  const changed = { ...progression, major: 'I V I' }
+  await act(() => result.current.save(changed))
   await expect.poll(() => result.current.saved, { timeout: 3000 }).toBe('offline')
-  return { result, act, sent, publish }
+  return { result, act, unmount, open, changed, sent, publish }
 }
 
 it('saves a change made offline as soon as the connection is back', async () => {
@@ -64,4 +67,27 @@ it('sends a change that was not saved before it publishes', async () => {
   await act(async () => void (await result.current.publish()))
   expect(sent).toHaveBeenCalledTimes(2)
   expect(publish).toHaveBeenCalledOnce()
+})
+
+it('keeps a change that could not be sent when its page closed, and sends it later', async () => {
+  const { unmount, sent } = await draftThatFailsOnce()
+  sent.mockResolvedValueOnce({ ok: false, reason: 'offline' })
+  await unmount()
+  await expect.poll(() => sent.mock.calls.length).toBe(2)
+  window.dispatchEvent(new Event('online'))
+  await expect.poll(() => sent.mock.calls.length).toBe(3)
+  expect(sent.mock.calls[2]).toEqual(sent.mock.calls[0])
+})
+
+it('opens on the change that is still waiting to be sent', async () => {
+  const { unmount, open, changed, sent } = await draftThatFailsOnce()
+  sent.mockResolvedValueOnce({ ok: false, reason: 'offline' })
+  await unmount()
+  await expect.poll(() => sent.mock.calls.length).toBe(2)
+  const { result } = await open()
+  await expect.poll(() => result.current.load).toMatchObject({ state: 'ready', value: changed })
+  expect(result.current.saved).toBe('offline')
+  window.dispatchEvent(new Event('online'))
+  await expect.poll(() => result.current.saved).toBe('saved')
+  expect(sent).toHaveBeenCalledTimes(3)
 })

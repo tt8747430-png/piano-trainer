@@ -5,6 +5,7 @@ import type { NetFailed, NetResult } from '@/shared/api/network'
 import { REST_MS, useBackOnline } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
+import { keepUnsent, takeUnsent } from './unsent-drafts'
 
 export type DraftLoad<T> =
   | { readonly state: 'loading' }
@@ -49,6 +50,17 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   useEffect(() => {
     let current = true
     void (async () => {
+      await Promise.resolve()
+      if (!current) return
+      const unsent = takeUnsent(editing, kind, id)
+      const fromUnsent = unsent ? read(unsent.body) : undefined
+      if (fromUnsent !== undefined) {
+        pending.current = { value: fromUnsent }
+        last.current = { value: fromUnsent }
+        setDrafted(true)
+        setSaved('offline')
+        return setLoad({ state: 'ready', value: fromUnsent })
+      }
       const draft = await editing.draft(kind, id)
       if (!current) return
       if (!draft.ok) return setLoad({ state: 'failed', reason: draft.reason })
@@ -108,8 +120,13 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     [flush],
   )
 
-  const leave = useEffectEvent(() => void flush())
-  useEffect(() => () => leave(), [])
+  const leave = useEffectEvent(async () => {
+    const waiting = pending.current
+    const result = await flush()
+    if (waiting && result && !result.ok)
+      keepUnsent({ editing, kind, id, draft: write(waiting.value) })
+  })
+  useEffect(() => () => void leave(), [])
 
   const publish = useCallback(async (): Promise<NetResult<string> | Unreadable> => {
     const flushed = await flush()
