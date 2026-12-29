@@ -181,3 +181,21 @@ it('says why an option or a picker is off when a finger taps it', async () => {
   tap(page.getByRole('button', { name: /Position/ }).element())
   await expect.element(page.getByRole('tooltip')).toHaveTextContent('The style chooses it')
 })
+
+it('follows the button’s name while it is open or about to open', async () => {
+  const button = (title: string) => (
+    <>
+      <HoverTips />
+      <button type="button" aria-label={title} title={title} className="size-11" />
+    </>
+  )
+  const view = await render(button('Play'))
+  page
+    .getByRole('button')
+    .element()
+    .dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }))
+  await view.rerender(button('Pause'))
+  await expect.poll(() => page.getByRole('tooltip').query()?.textContent).toBe('Pause')
+  await view.rerender(button('Play'))
+  await expect.poll(() => page.getByRole('tooltip').query()?.textContent).toBe('Play')
+})

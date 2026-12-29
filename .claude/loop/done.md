@@ -1057,3 +1057,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [title-export] (2026-12-29) In an exported PDF, SVG or image, a title page put its title at the very top with "Music: …"; it now stands where the screen and print show it, with the bare names, in Russian too. Test added.
 - [x] [exports-tried] (2026-12-29) 2-up, booklet, image and graphics exports of Arabesque: right.
 - [x] [paste-syllables] (2026-12-29) A pasted chart cut words where a chord stood a letter off ("h-ere", "yea-r"); a chord now goes to its nearest syllable, in English and Russian. Tests added.
+- [x] [chord-sheets-tried] (2026-12-29) Chord player: the list of chord sheets (laptop, phone) and Save and share window (laptop) looked at: right.
+- [x] [chord-open-tried] (2026-12-29) Chord player: a song opened from the list, its Undo, and the phone menu: right.
+- [x] [second-tab], [movements-play-on] (2026-12-29) A part opened as a second tab, and the player running on into the next movement: right.
+- [x] [tip-stale] (2026-12-29) A tooltip kept a button's old name after it changed ("Play" over Pause); it now follows the name. Test added.

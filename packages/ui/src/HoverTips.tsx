@@ -89,12 +89,22 @@ export function HoverTips() {
   const description = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
-    const gone = new MutationObserver(() => {
-      if (open.current?.isConnected === false) leave()
+    const read = (control: Element) => {
+      held.current = holdTitle(control, held.current)
+      if (held.current) describe(control, held.current.title, description.current)
+      return tipOf(control, held.current?.title)
+    }
+    const changes = new MutationObserver((records) => {
+      if (!open.current) return
+      if (!open.current.isConnected) return leave()
+      if (!records.some((record) => record.type === 'attributes')) return
+      const found = read(open.current)
+      if (!found) return hide()
+      setShown((was) => (was && was.text !== found.text ? { ...was, text: found.text } : was))
     })
     const hide = () => {
       window.clearTimeout(timer.current)
-      gone.disconnect()
+      changes.disconnect()
       if (open.current) closedAt.current = performance.now()
       open.current = null
       setShown(null)
@@ -104,9 +114,7 @@ export function HoverTips() {
       if (control.closest(OWN_TIP_HOOK.any)) return
       if (held.current && held.current.control !== control)
         giveBackTitle(held.current, descriptionId)
-      held.current = holdTitle(control, held.current)
-      if (held.current) describe(control, held.current.title, description.current)
-      const found = tipOf(control, held.current?.title)
+      const found = read(control)
       window.clearTimeout(timer.current)
       if (!found) {
         hide()
@@ -115,10 +123,13 @@ export function HoverTips() {
       const warm = open.current !== null || performance.now() - closedAt.current < STILL_WARM_MS
       const show = () => {
         if (!control.isConnected) return leave()
+        const now = read(control)
+        if (!now) return hide()
         open.current = control
-        gone.observe(document.body, { childList: true, subtree: true })
+        changes.observe(document.body, { childList: true, subtree: true })
+        changes.observe(control, { attributeFilter: ['title', 'aria-label'] })
         count.current += 1
-        setShown({ text: found.text, control, warm, id: count.current })
+        setShown({ text: now.text, control, warm, id: count.current })
       }
       if (tapped || warm) show()
       else timer.current = window.setTimeout(show, found.name ? FIRST_MS : HINT_FIRST_MS)
@@ -166,7 +177,7 @@ export function HoverTips() {
     document.addEventListener('focusout', blur)
     return () => {
       window.clearTimeout(timer.current)
-      gone.disconnect()
+      changes.disconnect()
       document.removeEventListener('pointerover', over)
       document.removeEventListener('pointerup', tap)
       document.removeEventListener('pointerout', out)
