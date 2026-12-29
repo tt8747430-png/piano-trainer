@@ -454,7 +454,7 @@ function SheetContent({
       <div
         {...pageScroll}
         className={cn(
-          'flex min-h-0 flex-auto flex-col gap-4 scroll-pt-9 -mt-0.5 overflow-y-auto px-4 pt-2 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-8 *:shrink-0',
+          'flex min-h-0 flex-auto flex-col gap-4 scroll-pt-9 -mt-0.5 overflow-y-auto focus-visible:-outline-offset-3 px-4 pt-2 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-8 *:shrink-0',
           beside && 'mt-0 pt-4',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
