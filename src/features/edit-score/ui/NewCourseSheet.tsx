@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { Choice, Stepper, Group, Dialog, Field } from '@piano/ui'
+import { Choice, Stepper, Dialog, Field } from '@piano/ui'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -51,7 +51,7 @@ export function NewCourseSheet({
       }}
     >
       <Field holds="name" label={t('learn:edit.course.name')} value={name} onChange={setName} />
-      <Group surface="bare" tag="h3" title={t('learn:edit.course.shelf')}>
+      <Field label={t('learn:edit.course.shelf')}>
         <Choice
           look="chips"
           label={t('learn:edit.course.shelf')}
@@ -59,8 +59,8 @@ export function NewCourseSheet({
           options={shelves.map(({ key, name }) => ({ value: key, label: localText(name, locale) }))}
           onChange={setShelf}
         />
-      </Group>
-      <Group surface="bare" tag="h3" title={t('learn:edit.course.stage')}>
+      </Field>
+      <Field label={t('learn:edit.course.stage')}>
         <Choice
           look="chips"
           label={t('learn:edit.course.stage')}
@@ -68,8 +68,8 @@ export function NewCourseSheet({
           options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}
           onChange={setStage}
         />
-      </Group>
-      <Group surface="bare" tag="h3" title={t('learn:edit.course.weeks')}>
+      </Field>
+      <Field label={t('learn:edit.course.weeks')}>
         <Stepper
           label={t('learn:edit.course.weeks')}
           value={weeks}
@@ -80,7 +80,7 @@ export function NewCourseSheet({
           increase={t('learn:edit.course.moreWeeks')}
           onChange={setWeeks}
         />
-      </Group>
+      </Field>
     </Dialog>
   )
 }

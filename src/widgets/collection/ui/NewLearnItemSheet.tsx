@@ -1,7 +1,7 @@
 import { useCoverColours } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
-import { Choice, Group, Dialog, Field } from '@piano/ui'
+import { Choice, Dialog, Field } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -106,7 +106,7 @@ export function NewLearnItemSheet({
         onChange={setName}
       />
       {kind === 'lesson' && courses.length > 0 ? (
-        <Group surface="bare" tag="h3" title={t('personal.inCourse')}>
+        <Field label={t('personal.inCourse')}>
           <Choice<string>
             look="chips"
             label={t('personal.inCourse')}
@@ -120,10 +120,10 @@ export function NewLearnItemSheet({
             ]}
             onChange={setInto}
           />
-        </Group>
+        </Field>
       ) : null}
       {kind === 'course' ? (
-        <Group surface="bare" tag="h3" title={t('personal.startFrom')}>
+        <Field label={t('personal.startFrom')}>
           <Choice<string>
             look="chips"
             label={t('personal.startFrom')}
@@ -137,10 +137,10 @@ export function NewLearnItemSheet({
             ]}
             onChange={startFrom}
           />
-        </Group>
+        </Field>
       ) : null}
       {kind === 'course' && shelfKey !== undefined ? (
-        <Group surface="bare" tag="h3" title={t('personal.shelf')}>
+        <Field label={t('personal.shelf')}>
           <Choice<string>
             look="chips"
             label={t('personal.shelf')}
@@ -151,16 +151,16 @@ export function NewLearnItemSheet({
             }))}
             onChange={setShelf}
           />
-        </Group>
+        </Field>
       ) : null}
       {kind === 'course' ? (
-        <Group surface="bare" tag="h3" title={t('personal.cover')}>
+        <Field label={t('personal.cover')}>
           <Choice
             {...coverColours}
             value={look.paint}
             onChange={(paint) => setLook({ ...look, paint })}
           />
-        </Group>
+        </Field>
       ) : null}
     </Dialog>
   )

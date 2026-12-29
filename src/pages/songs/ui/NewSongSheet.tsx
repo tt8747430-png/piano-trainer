@@ -113,7 +113,7 @@ export function NewSongSheet({
             placeholder={t('making.namePlaceholder')}
             onChange={setTitle}
           />
-          <Group surface="bare" title={t('making.staves')}>
+          <Field label={t('making.staves')}>
             <Choice
               look="tiles"
               label={t('making.staves')}
@@ -128,7 +128,7 @@ export function NewSongSheet({
                 </span>
               )}
             />
-          </Group>
+          </Field>
           <Group>
             <TempoRow value={tempo} unit={beatUnit(meter)} onChange={setTempo} />
             <MusicPicker
@@ -156,17 +156,12 @@ export function NewSongSheet({
           </Group>
         </div>
         <div className="flex min-w-0 flex-col gap-5">
-          <Group
-            surface="bare"
-            title={t('making.key')}
-            action={
-              <span className="text-sm text-foreground">
-                {signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
-              </span>
-            }
+          <Field
+            label={t('making.key')}
+            note={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}
           >
             <MusicPicker picks="key" look="open" value={key} onChange={setKey} />
-          </Group>
+          </Field>
         </div>
       </div>
     </Dialog>

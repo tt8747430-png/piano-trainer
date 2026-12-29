@@ -108,7 +108,7 @@ function Published({
   }
   const url = `${window.location.origin}${pathTo('/songs/public/$itemId', { itemId: publicId })}`
   return (
-    <div className="flex w-full max-w-130 flex-col gap-4">
+    <div className="flex w-full flex-col gap-4">
       <div className="flex items-center gap-3 card p-4">
         <StatusDot state="good" />
         <span className="flex-1 font-semibold">{t('public.inLibrary')}</span>
@@ -218,16 +218,16 @@ function PublishForm({
         />
       ) : null}
       {song ? (
-        <Group surface="bare" title={t('public.type')}>
+        <Field label={t('public.type')}>
           <Choice
             label={t('public.type')}
             value={face.type}
             options={PUBLIC_TYPES.map((value) => ({ value, label: t(`public.types.${value}`) }))}
             onChange={(type) => set({ type })}
           />
-        </Group>
+        </Field>
       ) : null}
-      <Group surface="bare" title={t('public.tags')}>
+      <Field label={t('public.tags')}>
         <div className="flex flex-wrap items-center gap-2">
           {face.tags.map((each) => (
             <Button
@@ -272,7 +272,7 @@ function PublishForm({
             ))}
           </div>
         ) : null}
-      </Group>
+      </Field>
       <div className="flex flex-col gap-2">
         <Field
           label={t('public.description')}
@@ -289,10 +289,11 @@ function PublishForm({
             : null}
         </p>
       </div>
-      <Group title={t('public.licence')}>
+      <Group>
         <Row
           as="select"
-          title={t(`public.licences.${face.licence}`)}
+          title={t('public.licence')}
+          value={t(`public.licences.${face.licence}`)}
           onClick={() => setLicences(true)}
         />
       </Group>
@@ -322,7 +323,7 @@ function PublishForm({
     <div className="flex flex-col gap-4">
       <Group title={t('public.preview')}>
         <div className="flex items-center gap-4 p-3">
-          <ItemPicture picture={pictureOf(item)} size="card" />
+          {item.mark ?? <ItemPicture picture={pictureOf(item)} size="card" />}
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-semibold text-balance break-words">
               {face.title.trim() || item.title}
