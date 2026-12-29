@@ -1,6 +1,7 @@
 import { NONE_SHOWN, type KeyMark, type ShownKeys } from '@piano/ui/music'
 import { withFingers } from '@/features/playback'
 import {
+  handsReach,
   midi,
   pitchClassOf,
   printedChord,
@@ -37,8 +38,12 @@ const SHOWN = new Map<string, ShownKeys>()
 function keysOf(chord: Chord): ShownKeys {
   const bass = chord.bass ?? chord.root
   const low = inOctave(bass, LEFT_FROM)
+  const over = spellChord(chord.root, chord.quality).map(
+    ({ note }) => [inOctave(note, low + 1), note] as const,
+  )
+  const reach = handsReach({ lh: [low], rh: over.map(([key]) => key) })
+  const moved = reach.fits ? [] : reach.move
   const marks = new Map<Midi, KeyMark>([[low, { tone: 'lh', note: bass }]])
-  for (const { note } of spellChord(chord.root, chord.quality))
-    marks.set(inOctave(note, low + 1), { tone: 'rh', note: note })
+  for (const [key, note] of over) marks.set(key, { tone: moved.includes(key) ? 'lh' : 'rh', note })
   return { keys: [...marks.keys()].sort((x, y) => x - y), marks: withFingers(marks) }
 }

@@ -81,31 +81,15 @@ export function handFingers(keys: readonly Midi[], hand: Hand): Finger[] {
 
 const OCTAVE = 12
 
-export function placedFingering(placed: PlacedChord): ChordFingers {
-  const [lone, ...more] = placed.lh
-  const [lowest] = placed.rh
-  const voice = lone && more.length === 0 && lowest && lowest.midi - lone.midi < OCTAVE
-  return {
-    lh: voice
-      ? [1]
-      : handFingers(
-          placed.lh.map((key) => key.midi),
-          'lh',
-        ),
-    rh: handFingers(
-      placed.rh.map((key) => key.midi),
-      'rh',
-    ),
-  }
+function fingersOf({ lh, rh }: HandKeys): ChordFingers {
+  const [lone, ...more] = lh
+  const besideRight =
+    lone !== undefined && more.length === 0 && rh.length > 0 && Math.min(...rh) - lone < OCTAVE
+  return { lh: besideRight ? [1] : handFingers(lh, 'lh'), rh: handFingers(rh, 'rh') }
 }
 
-const fingersOf = (keys: readonly Midi[], hand: Hand): (readonly [Midi, KeyFinger])[] => {
-  const fingers = handFingers(keys, hand)
-  return keys.flatMap((key, i) => {
-    const number = fingers[i]
-    return number ? [[key, { hand, number }] as const] : []
-  })
-}
+export const placedFingering = ({ lh, rh }: PlacedChord): ChordFingers =>
+  fingersOf({ lh: lh.map((key) => key.midi), rh: rh.map((key) => key.midi) })
 
 export type HandKeys = Readonly<Record<Hand, readonly Midi[]>>
 
@@ -124,10 +108,20 @@ export function splitHands(keys: readonly Midi[]): HandKeys {
   return { lh: own.slice(0, at), rh: own.slice(at) }
 }
 
-export const handsFingering = (hands: HandKeys): ReadonlyMap<Midi, KeyFinger> =>
-  new Map(
-    handsReach(hands).fits ? [...fingersOf(hands.lh, 'lh'), ...fingersOf(hands.rh, 'rh')] : [],
+export function handsFingering(hands: HandKeys): ReadonlyMap<Midi, KeyFinger> {
+  if (!handsReach(hands).fits) return new Map()
+  const fingers = fingersOf(hands)
+  return new Map(
+    (['lh', 'rh'] as const).flatMap((hand) =>
+      [...hands[hand]]
+        .sort((a, b) => a - b)
+        .flatMap((key, i) => {
+          const number = fingers[hand][i]
+          return number ? [[key, { hand, number }] as const] : []
+        }),
+    ),
   )
+}
 
 export const chordFingering = (keys: readonly Midi[]): ReadonlyMap<Midi, KeyFinger> =>
   handsFingering(splitHands(keys))

@@ -37,8 +37,11 @@ export function notesShown({ notes }: TimedMusic): ShownKeys {
 }
 
 export function withFingers(marks: KeyMarks): KeyMarks {
-  const asked = [...marks].flatMap(([key, { state }]) => (state ? [] : [key]))
-  return fingered(marks, chordFingering(asked))
+  const asked = [...marks].filter(([, { state }]) => !state)
+  const of = (hand: Hand) => asked.flatMap(([key, { tone }]) => (tone === hand ? [key] : []))
+  const hands: HandKeys = { lh: of('lh'), rh: of('rh') }
+  const named = bothHands(hands).length === asked.length
+  return fingered(marks, named ? handsFingering(hands) : chordFingering(asked.map(([key]) => key)))
 }
 
 function fingered(marks: KeyMarks, fingers: ReadonlyMap<Midi, KeyFinger>): KeyMarks {
