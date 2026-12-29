@@ -31,6 +31,7 @@ export interface SongMenuRows {
 
 export interface SongMenuHistory {
   readonly when: string
+  readonly held: boolean
   readonly layer: ReactNode
   open(): void
 }
@@ -125,7 +126,7 @@ export function SongMenu({
                 key: 'history',
                 icon: History,
                 label: t('history.title'),
-                value: history.when,
+                value: history.held ? t('history.held') : history.when,
                 onSelect: () => history.open(),
               })
             : null}

@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { createMemoryStorage, guardedStorage, onSavesHeld } from './safe-storage'
+import { createMemoryStorage, guardedStorage, onSavesHeld, savesHeld } from './safe-storage'
 
 function smallStorage(room: number): Storage {
   const storage = createMemoryStorage()
@@ -25,9 +25,11 @@ it('writes a change that found no room as soon as something is deleted', () => {
   expect(storage.getItem('library')).toBeNull()
   expect(guard.getItem('library')).toBe('abcd')
   expect(held).toHaveBeenLastCalledWith(true)
+  expect(savesHeld()).toBe(true)
   guard.setItem('recording', '12')
   expect(storage.getItem('library')).toBe('abcd')
   expect(held).toHaveBeenLastCalledWith(false)
+  expect(savesHeld()).toBe(false)
   stop()
 })
 

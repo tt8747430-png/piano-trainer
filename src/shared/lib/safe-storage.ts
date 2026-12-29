@@ -4,6 +4,10 @@ let memory: Storage | null = null
 
 const heldListeners = new Set<(held: boolean) => void>()
 
+let holding = false
+
+export const savesHeld = (): boolean => holding
+
 export function onSavesHeld(listener: (held: boolean) => void): () => void {
   heldListeners.add(listener)
   return () => void heldListeners.delete(listener)
@@ -66,7 +70,8 @@ export const unguarded = (storage: Storage): Storage => underGuard.get(storage) 
 export function guardedStorage(storage: Storage): Storage {
   const held = new Map<string, HeldSave>()
   const tell = () => {
-    for (const listener of heldListeners) listener(held.size > 0)
+    holding = held.size > 0
+    for (const listener of heldListeners) listener(holding)
   }
   const read = (key: string) => {
     try {

@@ -279,10 +279,12 @@ export function SongPlayerBar({
         <>
           <Button
             icon={Clock}
-            label={t('history.open', { when: history.when })}
+            label={history.held ? t('history.openHeld') : t('history.open', { when: history.when })}
             onClick={() => history.open()}
           >
-            <span className="max-xl:hidden">{t('history.saved', { when: history.when })}</span>
+            <span className="max-xl:hidden">
+              {history.held ? t('history.held') : t('history.saved', { when: history.when })}
+            </span>
           </Button>
           {history.layer}
         </>

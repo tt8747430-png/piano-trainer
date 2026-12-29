@@ -539,6 +539,8 @@
     "title": "Change history",
     "saved": "Saved {{when}}",
     "open": "Change history: saved {{when}}",
+    "held": "Not saved yet",
+    "openHeld": "Change history: not saved yet",
     "close": "Close change history",
     "restore": "Restore",
     "current": "Current",

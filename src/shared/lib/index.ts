@@ -33,6 +33,7 @@ export {
   createMemoryStorage,
   keepsSaves,
   onSavesHeld,
+  savesHeld,
   safeLocalStorage,
   unguarded,
 } from './safe-storage'
