@@ -285,7 +285,7 @@ function useRoom(size: RowSize, controls: boolean) {
       ROOM[compact ? 'compact' : size],
       !controls && surface !== 'columns' && VALUE_LAST[compact ? 'compact' : size],
       surface === 'columns' && 'lg:px-0 lg:has-data-[slot=row-detail]:items-start',
-      surface === 'page' ? 'rounded-card' : 'rounded-none',
+      surface === 'page' && 'rounded-card',
     ),
     flush: surface !== 'page',
     tall: surface === 'page' ? 'h-full' : surface === 'columns' ? 'lg:h-full' : '',
@@ -299,13 +299,14 @@ function Frame({
   tall,
   children,
 }: Pick<RowFrame, 'swipe' | 'controls'> & { flush: boolean; tall: string; children: ReactNode }) {
+  const swiped = Boolean(swipe?.leading?.length || swipe?.trailing?.length)
   const body = controls ? (
     <div
       data-slot="row-frame"
       className={cn(
         'flex min-w-0 items-center gap-1 pe-1 reacts-with-main *:data-[slot=row-main]:reacts-not has-[>[aria-current=true]]:bg-chosen',
         tall,
-        flush ? 'rounded-none' : 'rounded-card',
+        flush ? swiped && 'rounded-[inherit]' : 'rounded-card',
       )}
     >
       {children}
@@ -314,7 +315,7 @@ function Frame({
   ) : (
     children
   )
-  return swipe && (swipe.leading?.length || swipe.trailing?.length) ? (
+  return swipe && swiped ? (
     <SwipeRow leading={swipe.leading ?? []} trailing={swipe.trailing ?? []} className={tall}>
       {body}
     </SwipeRow>
@@ -326,7 +327,7 @@ function Frame({
 export function Row(props: RowProps) {
   const size = props.size ?? 'row'
   const { room, flush, tall } = useRoom(size, Boolean(props.controls))
-  const main = props.controls ? cn(room, 'flex-1 pe-0', 'self-stretch') : room
+  const main = props.controls ? cn(room, 'flex-1 self-stretch rounded-[inherit] pe-0') : room
   return (
     <Frame swipe={props.swipe} controls={props.controls} flush={flush} tall={tall}>
       {props.as === 'link' ? (

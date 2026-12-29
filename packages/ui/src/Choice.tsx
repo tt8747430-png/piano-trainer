@@ -271,7 +271,7 @@ function groupClass<V extends OptionValue>(props: ChoiceProps<V>, flush: boolean
     props.columns !== undefined && COLUMNS[props.columns],
     look === 'rows' &&
       !flush &&
-      'card overflow-hidden has-focus-visible:overflow-visible rows-line',
+      'card overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners',
     look === 'rows' && flush && 'rows-line',
     props.className,
   )

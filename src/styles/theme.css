@@ -413,6 +413,19 @@
 @utility line-out {
   @apply shadow-[0_0_0_1px_var(--color-border)];
 }
+@utility rows-corners {
+  :where(& > :first-child, & > li:first-child > *) {
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
+  }
+  :where(
+    & > :not([hidden], :has(~ :not([hidden]))),
+    & > li:not([hidden], :has(~ :not([hidden]))) > *
+  ) {
+    border-end-start-radius: var(--radius-card);
+    border-end-end-radius: var(--radius-card);
+  }
+}
 @utility rows-line {
   :where(& > :has(~ :not([hidden]))) {
     position: relative;

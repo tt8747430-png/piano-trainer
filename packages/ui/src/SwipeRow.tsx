@@ -212,7 +212,7 @@ export function SwipeRow({
       <motion.div
         ref={dragRef}
         style={{ x, touchAction: 'pan-y' }}
-        className="relative h-full"
+        className="relative h-full rounded-[inherit]"
         onClickCapture={onClickCapture}
       >
         {children}
