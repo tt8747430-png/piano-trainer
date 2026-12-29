@@ -4,7 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { useState } from 'react'
+import { Suspense, use, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
@@ -96,4 +96,38 @@ it('leaves no room at the foot once its buttons have moved into the page’s bar
   expect(start.element().closest('header')).not.toBeNull()
   await new Promise((done) => setTimeout(done, 100))
   expect(document.documentElement.style.getPropertyValue('--page-toolbar-block')).toBe('0px')
+})
+
+const neverHere = new Promise<never>(nothing)
+
+function AwaitedPage(): never {
+  return use(neverHere)
+}
+
+function Leaving() {
+  const [left, setLeft] = useState(false)
+  return (
+    <PageToolbarHost>
+      <button type="button" onClick={() => setLeft(true)}>
+        Leave
+      </button>
+      <Suspense fallback={<p>Waiting</p>}>
+        <Toolbar at="page" label="Tool">
+          <PlayButton label="Start" playing={false} onPlay={nothing} />
+        </Toolbar>
+        {left ? <AwaitedPage /> : null}
+      </Suspense>
+    </PageToolbarHost>
+  )
+}
+
+it('shows no empty bar at the foot while the next page is awaited', async () => {
+  await page.viewport(402, 760)
+  const { container } = await render(<Leaving />)
+  const host = () => container.querySelector('[data-slot=page-toolbar-host]')
+  await expect.element(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  expect(host()).toBeVisible()
+  await page.getByRole('button', { name: 'Leave' }).click()
+  await expect.element(page.getByText('Waiting')).toBeVisible()
+  expect(host()).not.toBeVisible()
 })

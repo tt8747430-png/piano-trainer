@@ -22,7 +22,7 @@ export function PageToolbarHost({ children }: { children: ReactNode }) {
       {children}
       <div
         data-slot="page-toolbar-host"
-        className="fixed inset-x-0 bottom-0 z-dock bg-card pb-(--nav-bar) has-[>:empty]:hidden landscape-phone:top-screen-bar landscape-phone:bottom-over-screen-footer landscape-phone:left-auto landscape-phone:pb-0 lg:right-side-panel lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0 print:hidden"
+        className="fixed inset-x-0 bottom-0 z-dock bg-card pb-(--nav-bar) has-[>:empty]:hidden has-[>*>[style*='display:_none']:only-child]:hidden landscape-phone:top-screen-bar landscape-phone:bottom-over-screen-footer landscape-phone:left-auto landscape-phone:pb-0 lg:right-side-panel lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0 print:hidden"
       >
         <div
           ref={setFoot}
