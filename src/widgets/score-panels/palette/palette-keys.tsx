@@ -352,7 +352,7 @@ export function TermKey({
   )
 }
 
-export function Printed({ text, upright = false }: { text: string; upright?: boolean }) {
+function Printed({ text, upright = false }: { text: string; upright?: boolean }) {
   return (
     <span
       className={cn(
