@@ -195,9 +195,8 @@ export function ScoreSheet({
         <SheetPages
           systems={sheets}
           keyOf={systemKey}
-          height={(sheet) =>
-            labelRow(chordRow, sized, true) + scoreHeight(sheet.score, drawn, gap) * sized
-          }
+          height={(sheet) => scoreHeight(sheet.score, drawn, gap) * sized}
+          row={labelRow(chordRow, sized, true)}
           scale={sized}
           braced={drawn.length > 1}
           title={meta.title}

@@ -19,7 +19,13 @@ import { ScoreHead } from './ScoreHead'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
-function Engraved({ first, onEngraved }: { first: number; onEngraved: (first: number) => void }) {
+function Engraved({
+  first,
+  onEngraved,
+}: {
+  first: number
+  onEngraved: (first: number) => () => void
+}) {
   useEffect(() => onEngraved(first), [first, onEngraved])
   return null
 }
@@ -71,10 +77,17 @@ export function PrintedScore({
   const told = useRef(false)
   const onEngraved = useCallback(
     (first: number) => {
-      engraved.current.add(first)
-      if (told.current || engraved.current.size < systems.length) return
-      told.current = true
-      onReady()
+      const { current: drawn } = engraved
+      drawn.add(first)
+      const pagesDealt = requestAnimationFrame(() => {
+        if (told.current || drawn.size < systems.length) return
+        told.current = true
+        onReady()
+      })
+      return () => {
+        drawn.delete(first)
+        cancelAnimationFrame(pagesDealt)
+      }
     },
     [systems, onReady],
   )
@@ -84,7 +97,8 @@ export function PrintedScore({
       <SheetPages
         systems={systems}
         keyOf={(each) => String(each.first)}
-        height={(each) => row + scoreHeight(each.score, staves, gap) * scale}
+        height={(each) => scoreHeight(each.score, staves, gap) * scale}
+        row={row}
         scale={scale}
         braced={staves.length > 1}
         title={title}

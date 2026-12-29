@@ -4,6 +4,7 @@ import { arrangePiece, ownChoice, type ChartPiece } from '@/entities/piece'
 import { catalogPatterns } from '@/entities/pattern'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { allLocalesReady } from '@/shared/i18n'
+import { elementIn, elementsIn } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { SongPrint } from './SongPrint'
 
@@ -53,3 +54,44 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
     print.mockRestore()
   },
 )
+
+it('prints every page within its paper when the drawn lines are taller than planned', async () => {
+  const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+  const low: ChartPiece = {
+    ...SONG,
+    lines: [`{verse} ${Array.from({ length: 48 }, () => 'C').join(' ')}`],
+    staves: [
+      { notes: Array.from({ length: 48 }, () => 'E3/2 E6/2').join(' | ') },
+      { notes: Array.from({ length: 48 }, () => 'E1/2 E4/2').join(' | ') },
+    ],
+  }
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <SongPrint
+        view="sheet"
+        title="Song"
+        performance={arrangePiece(low, { ...ownChoice(low), tune: true }, catalogPatterns)}
+        headings={[]}
+        tempo={80}
+        sheet={{
+          view: { chordSymbols: true, lyrics: true, hidden: [] },
+          piano: true,
+          staffNames: [],
+          layout: undefined,
+          laidOut: undefined,
+        }}
+        onDone={() => {}}
+      />
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => print.mock.calls.length, { timeout: 10_000 }).toBe(1)
+  const printed = elementIn(document, '[data-slot=song-print]', HTMLElement)
+  printed?.style.setProperty('display', 'block')
+  const pages = elementsIn(document, '[data-slot=sheet-page]', HTMLElement)
+  expect(pages.length).toBeGreaterThan(1)
+  expect(pages.map((page) => page.offsetHeight - parseFloat(page.style.minHeight))).toEqual(
+    pages.map(() => expect.closeTo(0, 0)),
+  )
+  expect(printed?.querySelectorAll('g.system').length).toBeGreaterThan(pages.length)
+  print.mockRestore()
+})

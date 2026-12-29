@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { SLOT_HOOK } from '@piano/ui/lib'
 
 const PAGE = SLOT_HOOK.is('sheet-page')
+const PRINTED = SLOT_HOOK.is('song-print')
 
 export interface CaretPage {
   readonly page: number
@@ -9,7 +10,7 @@ export interface CaretPage {
 }
 
 function caretPage(): CaretPage | null {
-  const pages = [...document.querySelectorAll(PAGE)]
+  const pages = [...document.querySelectorAll(PAGE)].filter((page) => !page.closest(PRINTED))
   const at = document.querySelector(SLOT_HOOK.is('caret'))?.closest(PAGE)
   const index = at ? pages.indexOf(at) : -1
   return pages.length > 1 && index >= 0 ? { page: index + 1, pages: pages.length } : null

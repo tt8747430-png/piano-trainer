@@ -66,7 +66,8 @@ export function MovementPages({
     <SheetPages
       systems={systems}
       keyOf={(each) => String(each.first)}
-      height={(each) => row + scoreHeight(each.score, staves) * scale}
+      height={(each) => scoreHeight(each.score, staves) * scale}
+      row={row}
       scale={scale}
       braced={staves.length > 1}
       title={name}

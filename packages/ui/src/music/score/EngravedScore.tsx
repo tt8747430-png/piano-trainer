@@ -6,6 +6,7 @@ import type { NextSystem, Score, StaffId, StaffLabels } from '@piano/music/notat
 import { usePageText } from '../page-text'
 import { useSameWhileEqual } from '../../use-same-while-equal'
 import { CrispLines } from './CrispLines'
+import { useDrawnHeight } from './drawn-height'
 import { drawnStaves } from './drawn-staves'
 import type { ScoreLayout } from './layout'
 import { Playhead, type ScorePlayhead } from './Playhead'
@@ -238,6 +239,8 @@ export function EngravedScore({
     selectedGrace,
     selectedMark,
   ])
+
+  useDrawnHeight(engraving.status === 'ready' ? engraving.layout.height : undefined)
 
   const size =
     engraving.status === 'ready'

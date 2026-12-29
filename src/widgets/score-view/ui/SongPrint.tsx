@@ -1,4 +1,4 @@
-import { useKeyName } from '@piano/ui/lib'
+import { SLOT_HOOK, useKeyName } from '@piano/ui/lib'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
@@ -76,7 +76,7 @@ export function SongPrint({
     if (view !== 'sheet') ready()
   }, [view, ready])
   return createPortal(
-    <div data-slot="song-print" className="hidden text-foreground print:block">
+    <div {...SLOT_HOOK.on('song-print')} className="hidden text-foreground print:block">
       {view === 'sheet' && sheet ? (
         <PrintedScore
           performance={performance}
