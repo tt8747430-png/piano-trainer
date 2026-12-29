@@ -77,13 +77,6 @@ export function JamResults({
       </Button>
     </div>
   )
-  const legend = [
-    ['right', 'onTime'],
-    ['unsure', 'earlyOrLate'],
-    ['wrong', 'wrongNotes'],
-    ...(setup.own ? ([['wrong', 'again']] as const) : []),
-    ['missed', 'missed'],
-  ] as const
   return (
     <RunSummary
       title={title}
@@ -109,7 +102,6 @@ export function JamResults({
       record={{ best, attempt }}
       actions={acts}
       foot={<AllPractice />}
-      legend={legend.map(([mark, word]) => ({ mark, word: t(`jam.result.${word}`) }))}
     >
       <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-5')}>
         <StatRows

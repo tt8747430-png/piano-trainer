@@ -183,7 +183,7 @@
       "early": "Early",
       "late": "Late",
       "wrong": "Wrong",
-      "again": "Again",
+      "again": "Repeated",
       "missed": "Missed"
     },
     "said": {
@@ -202,11 +202,7 @@
       "byDegree": "By degree",
       "weakest": "Weakest",
       "ofAll": "{{right}} of {{count}}",
-      "jam": "The jam",
-      "earlyOrLate": "Early or late",
-      "wrongNotes": "Wrong notes",
-      "again": "Same degree again",
-      "missed": "Missed"
+      "jam": "The jam"
     }
   },
   "progression": {

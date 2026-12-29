@@ -216,11 +216,7 @@
       "byDegree": "По ступеням",
       "weakest": "Слабее всего",
       "ofAll": "{{right}} из {{count}}",
-      "jam": "Джем",
-      "earlyOrLate": "Не вовремя",
-      "wrongNotes": "Не те ноты",
-      "again": "Та же ступень снова",
-      "missed": "Пропущен"
+      "jam": "Джем"
     }
   },
   "progression": {
