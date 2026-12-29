@@ -19,7 +19,7 @@ import {
   type Question,
   type TrainerRun,
 } from '@/features/trainer'
-import { cn, LAPTOP, unbroken, useMediaQuery, useNoteName, useNoteSpelling } from '@piano/ui/lib'
+import { cn, LAPTOP, useMediaQuery, useNoteName, useNoteSpelling } from '@piano/ui/lib'
 import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, type Tone } from '@piano/music'
 import { Button, PlayButton } from '@piano/ui'
@@ -347,7 +347,7 @@ export function TrainerBoard({
                     verdictAtop && 'landscape-phone:col-span-2',
                   )}
                 >
-                  {unbroken(words.why(question))}
+                  {words.why(question)}
                 </p>
               ) : null}
             </div>

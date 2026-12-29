@@ -1,4 +1,4 @@
-import { useKeyName, useNoteSpelling, useNoteName } from '@piano/ui/lib'
+import { unbroken, useKeyName, useNoteSpelling, useNoteName } from '@piano/ui/lib'
 import { INVERSION_NAMES, useOctaveShift } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import {
@@ -328,5 +328,12 @@ export function useRoundWords() {
     }
   }
 
-  return { prompt, options, answer, correction, why, pitchName }
+  return {
+    prompt: (question: Question) => unbroken(prompt(question)),
+    options,
+    answer: (question: Question) => unbroken(answer(question)),
+    correction: (question: Question) => unbroken(correction(question)),
+    why: (question: Question) => unbroken(why(question)),
+    pitchName,
+  }
 }
