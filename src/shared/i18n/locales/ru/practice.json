@@ -165,7 +165,7 @@
     "octaveCount_few": "{{count}} октавы",
     "octaveCount_many": "{{count}} октав",
     "octaveCount_other": "{{count}} октавы",
-    "playScale": "Играть гамму",
+    "playScale": "Сыграть гамму",
     "playHow": "Как играть",
     "noFingering": "Для этой гаммы нет стандартной аппликатуры"
   },
