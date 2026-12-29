@@ -22,50 +22,36 @@ import { useHistoryDay } from '../model/runs'
 
 const JAM_KEY = 'play:jam:'
 
-function QuizActions({ run }: { run: QuizRun }) {
+type RunPlace = NonNullable<ReturnType<typeof runPlaceOf>>
+
+const trainerAt = ({ trainerId, level, drill }: RunPlace) =>
+  ({
+    to: '/practice/trainer/$trainerId',
+    params: { trainerId },
+    search: { ...(level === 'all' ? {} : { level }), ...(drill ? { drill } : {}) },
+  }) as const
+
+function RetryRun({ place }: { place: RunPlace }) {
   const { t } = useTranslation('music')
-  const navigate = useNavigate()
-  const history = useProgress(selectHistory)
-  const mistakes = useMemo(() => mistakesOf(history, run.key), [history, run.key])
-  const place = runPlaceOf(run.key)
-  if (!place) return null
-  const search = {
-    ...(place.level === 'all' ? {} : { level: place.level }),
-    ...(place.drill ? { drill: place.drill } : {}),
-  }
-  const retry = (
-    <Button
-      className="w-full"
-      render={
-        <Link
-          to="/practice/trainer/$trainerId"
-          params={{ trainerId: place.trainerId }}
-          search={search}
-        />
-      }
-      size="large"
-    >
+  return (
+    <Button className="w-full" render={<Link {...trainerAt(place)} />} size="large">
       {t('run.retry')}
     </Button>
   )
-  const practise = (
+}
+
+function RunMistakes({ run, place }: { run: QuizRun; place: RunPlace }) {
+  const navigate = useNavigate()
+  const history = useProgress(selectHistory)
+  const mistakes = useMemo(() => mistakesOf(history, run.key), [history, run.key])
+  return (
     <PractiseMistakes
       mistakes={mistakes}
       onStart={() => {
         askMistakes(run.key)
-        void navigate({
-          to: '/practice/trainer/$trainerId',
-          params: { trainerId: place.trainerId },
-          search,
-        })
+        void navigate(trainerAt(place))
       }}
     />
-  )
-  return (
-    <div className="flex flex-col gap-3 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1 landscape-phone:*:not-last:flex-4">
-      {practise}
-      {retry}
-    </div>
   )
 }
 
@@ -128,6 +114,7 @@ function QuizResult({
   const rounds = useRoundFigures()
   const record = useProgress((state) => (run ? selectTrainerRecord(run.key)(state) : undefined))
   const name = useRunName()(run?.key ?? '')
+  const place = run ? runPlaceOf(run.key) : null
   if (!run || name === null)
     return (
       <div className="flex flex-col gap-6">
@@ -154,9 +141,12 @@ function QuizResult({
           streak: run.streak,
         })}
         record={{ best: record?.best ?? null }}
-        actions={<QuizActions run={run} />}
+        actions={place ? <RetryRun place={place} /> : undefined}
       >
-        <RunAnswers answers={run.answers} />
+        <div className="flex flex-col gap-6">
+          <RunAnswers answers={run.answers} />
+          {place ? <RunMistakes run={run} place={place} /> : null}
+        </div>
       </RunSummary>
     </div>
   )

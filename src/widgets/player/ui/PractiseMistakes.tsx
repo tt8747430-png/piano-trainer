@@ -1,4 +1,4 @@
-import { Row } from '@piano/ui'
+import { Group, Row } from '@piano/ui'
 import { useListFormat } from '@piano/ui/lib'
 import { AnswerNotehead, STAFF_HEIGHT, StaffLines } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
@@ -49,23 +49,26 @@ export function PractiseMistakes({
   const names = [...new Set(mistakes.map((question) => words.answer(question)))]
   const count = mistakes.length
   return (
-    <Row
-      size="place"
-      lead={<WrongNotes count={count} />}
-      title={t('mistakes.practise')}
-      detail={list(names.slice(0, NAMED)) + (names.length > NAMED ? ' …' : '')}
-      trailing={
-        <>
-          <span
-            aria-hidden
-            className="text-3xl leading-none font-semibold text-destructive-text tabular-nums"
-          >
-            {count}
-          </span>
-          <span className="sr-only">{t('mistakes.recent', { count })}</span>
-        </>
-      }
-      onClick={onStart}
-    />
+    <Group>
+      <Row
+        opens
+        size="place"
+        lead={<WrongNotes count={count} />}
+        title={t('mistakes.practise')}
+        detail={list(names.slice(0, NAMED)) + (names.length > NAMED ? ' …' : '')}
+        trailing={
+          <>
+            <span
+              aria-hidden
+              className="text-3xl leading-none font-semibold text-destructive-text tabular-nums"
+            >
+              {count}
+            </span>
+            <span className="sr-only">{t('mistakes.recent', { count })}</span>
+          </>
+        }
+        onClick={onStart}
+      />
+    </Group>
   )
 }

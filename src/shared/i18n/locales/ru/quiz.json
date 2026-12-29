@@ -119,8 +119,8 @@
   "signature": {
     "none": "Ни одного",
     "noneSaid": "без знаков",
-    "sharps": "{{count}} ♯",
-    "flats": "{{count}} ♭"
+    "sharps": "{{count}} ♯",
+    "flats": "{{count}} ♭"
   },
   "degrees": "Ступени",
   "shortcuts": {
