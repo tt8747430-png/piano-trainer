@@ -286,6 +286,7 @@
     "droppedOn": "Перемещено в «{{target}}»: {{name}}.",
     "archive": "Архив",
     "moveOut": "В «{{place}}»",
+    "takeOut": "Убрать из плейлиста",
     "zones": "Отпустите здесь"
   },
   "homeEmpty": {

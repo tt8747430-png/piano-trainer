@@ -53,7 +53,7 @@ export function LibrarySelect({
     const found = page.layout.playlists.find((each) => each.id === id)
     return found ? nameOf(found) : ''
   }
-  const placeName = playlist?.parent ? anyPlaylistName(playlist.parent) : t('library.home')
+  const placeName = playlist?.parent ? anyPlaylistName(playlist.parent) : t('library.noPlaylist')
   return (
     <>
       <LibraryDnd

@@ -264,6 +264,7 @@
     "droppedOn": "{{name}} dropped on {{target}}.",
     "archive": "Archive",
     "moveOut": "Move to {{place}}",
+    "takeOut": "Take out of playlist",
     "zones": "Drop here"
   },
   "homeEmpty": {

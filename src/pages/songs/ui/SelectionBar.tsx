@@ -93,9 +93,7 @@ export function SelectionBar({
         {playlist && page.may('moveOut') ? (
           <DropZone
             zone="out"
-            label={t('drag.moveOut', {
-              place: parent ? nameOf(parent) : t('library.home'),
-            })}
+            label={parent ? t('drag.moveOut', { place: nameOf(parent) }) : t('drag.takeOut')}
             icon={FolderOutput}
           />
         ) : null}
