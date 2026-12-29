@@ -232,7 +232,7 @@
     "SearchWindow": "The one search window. Give it groups and it searches them by name, or a function that answers what is typed.",
     "FilterRow": "The filters of a list: what is on, how many items it hides, and how to clear it.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note. Beside them, the app’s own icons for what the common set doesn’t have.",
-    "Ribbon": "Many tools in tabs, on one line, each with its name. A group that runs out of room folds into a menu. Pinned under the page’s bar, it goes the full width.",
+    "Ribbon": "Many tools in tabs, on one line, each with its name. A group that runs out of room folds into a menu. Unpinned, only the tabs stay, and pressing one drops its tools over the page. Attached, it stands under the page’s bar at full width.",
     "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is filled blue. The tray sets the columns; the tiles do the rest.",
     "ScoreText": "One line of words on the score: a title, a subtitle, a credit or the text after the last bar. In the editor it is typed in place.",
     "NoteRoll": "Notes as bars of colour, one colour for each hand. For a pattern or a recording. It can play from a bar and move the point where the hands divide."

@@ -1,8 +1,14 @@
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
+import { Button } from './Button'
+import { PanelMemoryContext, type PanelMemory } from './panel-memory'
 import { Ribbon } from './Ribbon'
 import '@/styles/index.css'
+
+await allLocalesReady()
 
 const nothing = () => undefined
 const LISTS = ['Steps', 'Bulleted list', 'Subheading']
@@ -144,4 +150,60 @@ it('says why a whole group is off, on its buttons and on the menu it folds into'
   const menu = page.getByRole('button', { name: 'Arrange' })
   await expect.element(menu).toBeDisabled()
   await expect.element(menu).toHaveAccessibleDescription(reason)
+})
+
+function Pinnable() {
+  const [hidden, setHidden] = useState<readonly string[]>([])
+  const memory: PanelMemory = {
+    hidden,
+    hide: (panels, off) => setHidden(off ? panels : []),
+    sizeOf: () => undefined,
+    remember: nothing,
+    windowOf: () => undefined,
+    place: nothing,
+  }
+  return (
+    <PanelMemoryContext value={memory}>
+      <Ribbon
+        label="Lesson"
+        value="home"
+        onChange={nothing}
+        tabs={[
+          {
+            key: 'home',
+            label: 'Home',
+            groups: [{ label: 'Font', children: <Button>Bold</Button> }],
+          },
+        ]}
+      />
+      <p>The lesson</p>
+    </PanelMemoryContext>
+  )
+}
+
+it('keeps only its tabs when unpinned, and drops the tools over the page', async () => {
+  await render(<Pinnable />)
+  const text = page.getByText('The lesson')
+  const tool = page.getByRole('button', { name: 'Bold' })
+  const tab = page.getByRole('tab', { name: 'Home' })
+  await page.getByRole('button', { name: 'Show only the tabs' }).click()
+  await expect.element(tool).not.toBeInTheDocument()
+  const top = text.element().getBoundingClientRect().top
+
+  await tab.click()
+  await expect.element(tool).toBeVisible()
+  expect(text.element().getBoundingClientRect().top).toBe(top)
+  await tool.click()
+  await expect.element(tool).toBeVisible()
+  await tab.click()
+  await expect.element(tool).not.toBeInTheDocument()
+
+  await tab.click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(tool).not.toBeInTheDocument()
+
+  await tab.click()
+  await page.getByRole('button', { name: 'Keep the tools shown' }).click()
+  await expect.element(tool).toBeVisible()
+  expect(text.element().getBoundingClientRect().top).toBeGreaterThan(top)
 })

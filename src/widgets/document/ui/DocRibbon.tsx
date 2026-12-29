@@ -79,14 +79,14 @@ export function DocRibbon({
   editor,
   locale,
   frame,
-  pinned,
+  attached,
   settings,
   onSettings,
 }: {
   editor: Editor
   locale: Locale
   frame: RefObject<HTMLDivElement | null>
-  pinned: boolean
+  attached: boolean
   settings: boolean
   onSettings: () => void
 }) {
@@ -97,7 +97,7 @@ export function DocRibbon({
   return (
     <Ribbon
       label={t('edit.doc.toolbar')}
-      pinned={pinned}
+      attached={attached}
       value={tab}
       onChange={setTab}
       tabs={[

@@ -1,12 +1,22 @@
 import { keepFocus } from './lib/keep-focus'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, ChevronUp, Pin } from 'lucide-react'
 import { Tabs } from '@base-ui/react/tabs'
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  use,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import { useTranslation } from 'react-i18next'
 import { ActionMenu, type MenuAction } from './ActionMenu'
 import { Button } from './Button'
 import { ButtonPlaceContext } from './button-place'
 import { cn } from './lib/cn'
 import { useElementSize } from './lib/use-element-size'
+import { PanelMemoryContext } from './panel-memory'
 import { TabPanel } from './TabPanel'
 import { Toolbar, ToolSeparator } from './Toolbar'
 
@@ -70,15 +80,7 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
   )
 }
 
-function RibbonTools({
-  label,
-  groups: given,
-  className,
-}: {
-  label: string
-  groups: readonly RibbonGroup[]
-  className: string
-}) {
+function RibbonTools({ label, groups: given }: { label: string; groups: readonly RibbonGroup[] }) {
   const groups = given
     .map((group) =>
       group.actions ? { ...group, actions: group.actions.filter(({ hidden }) => !hidden) } : group,
@@ -107,10 +109,7 @@ function RibbonTools({
   return (
     <div
       ref={row}
-      className={cn(
-        'scroll-edges-x overflow-x-auto overscroll-x-contain scrollbar-none',
-        className,
-      )}
+      className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-control scrollbar-none"
     >
       <ButtonPlaceContext value="ribbon">
         <Toolbar label={label} onMouseDown={keepFocus} className="h-12 w-max gap-1">
@@ -131,61 +130,125 @@ function RibbonTools({
   )
 }
 
+const RIBBON = 'ribbon'
+
+function useRibbonPin() {
+  const { hidden, hide } = use(PanelMemoryContext)
+  const pinned = !hidden.includes(RIBBON)
+  const inside = useRef<Event | null>(null)
+  const [dropped, setDropped] = useState(false)
+  const over = !pinned && dropped
+  useEffect(() => {
+    if (!over) return
+    const gesture = new AbortController()
+    window.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (inside.current !== event) setDropped(false)
+      },
+      { signal: gesture.signal },
+    )
+    window.addEventListener(
+      'keydown',
+      (event) => {
+        const menu = event.target instanceof Element && event.target.closest('[role=menu]')
+        if (event.key === 'Escape' && !event.defaultPrevented && !menu) setDropped(false)
+      },
+      { signal: gesture.signal },
+    )
+    return () => gesture.abort()
+  }, [over])
+  return {
+    pinned,
+    over,
+    drop: setDropped,
+    pin: (next: boolean) => {
+      hide([RIBBON], !next)
+      setDropped(false)
+    },
+    notePress: (event: PointerEvent) => {
+      inside.current = event.nativeEvent
+    },
+  }
+}
+
 export function Ribbon<Key extends string>({
   label,
   tabs,
   value,
   onChange,
   tools,
-  pinned = false,
+  attached = false,
 }: {
   label: string
   tabs: readonly RibbonTab<Key>[]
   value: Key
   onChange: (tab: Key) => void
   tools?: ReactNode
-  pinned?: boolean
+  attached?: boolean
 }) {
-  const open = tabs.find((tab) => tab.key === value) ?? tabs[0]
+  const { t } = useTranslation('common')
+  const { pinned, over, drop, pin, notePress } = useRibbonPin()
+  const chosen = tabs.find((tab) => tab.key === value) ?? tabs[0]
+  const open = pinned || over ? chosen : undefined
   return (
     <Tabs.Root
       value={open?.key ?? null}
       onValueChange={(next) => {
         const tab = tabs.find((each) => each.key === next)
-        if (tab) onChange(tab.key)
+        if (!tab) return
+        onChange(tab.key)
+        drop(true)
       }}
+      onPointerDownCapture={notePress}
       className={cn(
-        'flex min-w-0 flex-col bg-card print:hidden',
-        pinned
-          ? 'sticky top-screen-bar z-dock -mx-gutter border-b border-border'
-          : 'rounded-card border border-border',
+        'relative flex min-w-0 flex-col print:hidden',
+        attached &&
+          'sticky top-screen-bar z-dock -mx-gutter border-b border-border bg-background px-[calc(var(--gutter)-0.75rem)] pb-2',
       )}
     >
-      <div className={cn('flex items-center gap-1 line-b', pinned ? 'px-gutter' : 'px-3')}>
-        <Tabs.List aria-label={label} className={cn('flex gap-1', pinned && '-ms-3')}>
+      <div className="flex h-11 items-center gap-1">
+        <Tabs.List aria-label={label} className="flex gap-1">
           {tabs.map((tab) => (
             <Tabs.Tab
               key={tab.key}
               value={tab.key}
               onMouseDown={keepFocus}
-              className="relative h-11 rounded-inner px-3 text-sm font-semibold text-muted-foreground reacts after:absolute after:inset-x-3 after:bottom-0 after:h-0.75 after:rounded-t-full hover:text-foreground focus-visible:-outline-offset-4 aria-selected:text-link aria-selected:after:bg-primary"
+              onClick={() => {
+                if (over && tab.key === open?.key) drop(false)
+              }}
+              onDoubleClick={() => pin(!pinned)}
+              className="h-9 rounded-control px-3 text-sm font-semibold text-muted-foreground reacts pointer-coarse:h-11 hover:text-foreground focus-visible:-outline-offset-3 aria-selected:chosen-row"
             >
               {tab.label}
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        {tools ? <div className="ms-auto flex items-center">{tools}</div> : null}
-      </div>
-      <TabPanel value={open?.key ?? null} className="min-w-0">
-        {open ? (
-          <RibbonTools
-            key={open.key}
-            label={open.label}
-            groups={open.groups}
-            className={pinned ? 'px-[calc(var(--gutter)-0.625rem)]' : 'rounded-b-card px-2'}
+        <div className="ms-auto flex items-center">
+          {tools}
+          <Button
+            tone="ghost"
+            icon={pinned ? ChevronUp : Pin}
+            label={t(pinned ? 'ribbon.unpin' : 'ribbon.pin')}
+            onMouseDown={keepFocus}
+            onClick={() => pin(!pinned)}
           />
-        ) : null}
-      </TabPanel>
+        </div>
+      </div>
+      {open ? (
+        <TabPanel
+          value={open.key}
+          className={cn(
+            'min-w-0 px-1',
+            over
+              ? 'absolute top-full z-raised mt-1 layer transition-[opacity,translate] duration-quick ease-out starting:-translate-y-1 starting:opacity-0'
+              : 'rounded-card bg-muted',
+            over && (attached ? 'inset-x-[calc(var(--gutter)-0.75rem)]' : 'inset-x-0'),
+          )}
+        >
+          <RibbonTools key={open.key} label={open.label} groups={open.groups} />
+        </TabPanel>
+      ) : null}
     </Tabs.Root>
   )
 }

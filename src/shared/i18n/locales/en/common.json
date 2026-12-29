@@ -131,6 +131,10 @@
   "dockBottom": "Dock at the bottom",
   "floatPanel": "Float",
   "maximisePanel": "Maximise",
+  "ribbon": {
+    "pin": "Keep the tools shown",
+    "unpin": "Show only the tabs"
+  },
   "hidePanel": "Hide",
   "showPanel": "Show {{panel}}",
   "hideNamed": "Hide {{panel}}",

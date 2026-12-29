@@ -166,7 +166,7 @@ function TextEditorFrame({
             editor={editor}
             locale={locale}
             frame={frame}
-            pinned={!about}
+            attached={!about}
             settings={settings}
             onSettings={() => setSettings(!settings)}
           />

@@ -139,6 +139,10 @@
   "dockBottom": "Закрепить снизу",
   "floatPanel": "Плавающее окно",
   "maximisePanel": "Развернуть",
+  "ribbon": {
+    "pin": "Всегда показывать инструменты",
+    "unpin": "Показывать только вкладки"
+  },
   "hidePanel": "Скрыть",
   "showPanel": "Показать: {{panel}}",
   "hideNamed": "Скрыть: {{panel}}",
