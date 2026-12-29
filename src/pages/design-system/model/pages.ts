@@ -129,6 +129,7 @@ const CHOICES = [
   ['SearchBox', 'FilterRow', 'SearchWindow'],
   ['ActionMenu', 'Picker', 'Sheet'],
   ['Group', 'ItemTable', 'ReorderableList', 'Shelf'],
+  ['Row', 'LessonRow', 'ItemTable'],
   ['Sheet', 'Dialog'],
   ['Notice', 'Toaster', 'StatusMessage'],
   ['Spinner', 'Skeleton', 'ProgressBar'],

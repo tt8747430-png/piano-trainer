@@ -903,6 +903,8 @@
     "ActionMenu": "Two or more actions on one item.",
     "Group": "Rows of settings or links, or a short list.",
     "ItemTable": "A long list compared by its columns.",
+    "Row": "One item in a list: a song, a setting, a link.",
+    "LessonRow": "A lesson in its course, in the order it is learned.",
     "Listbox": "A choice that shows beside what it changes, like the versions of a song.",
     "Shelf": "Covers to look through, side by side.",
     "ReorderableList": "The learner sets the order.",
