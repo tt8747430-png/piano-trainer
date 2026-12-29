@@ -130,7 +130,7 @@ export function GlossaryPage() {
                             lang={locale === 'ru' ? 'en' : 'ru'}
                             className="text-sm text-muted-foreground"
                           >
-                            {term.other}
+                            {unbroken(term.other)}
                           </span>
                         ) : null}
                       </dt>

@@ -26,7 +26,7 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
         aria-label={entry.term}
         className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-1 p-4"
       >
-        <span className="text-lg font-semibold">{entry.term}</span>
+        <span className="text-lg font-semibold">{unbroken(entry.term)}</span>
         <span className="text-base/[1.45] text-pretty">{unbroken(entry.meaning)}</span>
         <Link
           to="/glossary"

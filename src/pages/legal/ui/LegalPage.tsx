@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
@@ -15,8 +15,8 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   const other = page === 'privacy' ? 'terms' : 'privacy'
   const sections = doc.sections.map((section) => ({
     key: section.id,
-    heading: localText(section.heading, locale),
-    text: section.text ? localText(section.text, locale) : '',
+    heading: unbroken(localText(section.heading, locale)),
+    text: section.text ? unbroken(localText(section.text, locale)) : '',
   }))
   return (
     <div className="flex flex-col">

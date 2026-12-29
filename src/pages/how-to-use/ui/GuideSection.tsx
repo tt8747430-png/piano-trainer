@@ -1,4 +1,4 @@
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import type { DocumentSection } from '@/entities/document'
 import { localText } from '@/shared/i18n'
 import { Group } from '@piano/ui'
@@ -23,7 +23,7 @@ export function GuideSection({
     >
       {(section.steps ?? []).map((step, i) => (
         <p key={i} className="max-w-[65ch] text-base/normal text-pretty">
-          {localText(step, locale)}
+          {unbroken(localText(step, locale))}
         </p>
       ))}
     </Group>
