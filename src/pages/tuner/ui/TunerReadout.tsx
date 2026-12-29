@@ -102,7 +102,7 @@ export function TunerReadout({
             <sub
               className={cn(
                 'static align-sub text-[0.333em] leading-none font-semibold',
-                !pitch && 'invisible',
+                !pitch && 'invisible inline-block w-0',
               )}
             >
               {octave}
@@ -169,10 +169,10 @@ export function TunerReadout({
             />
           </g>
           <circle cx={160} cy={170} r={8} className="fill-foreground" />
-          <text x={36} y={178} fontSize={12} className="fill-muted-foreground">
+          <text x={46} y={178} fontSize={12} textAnchor="middle" className="fill-muted-foreground">
             −50
           </text>
-          <text x={266} y={178} fontSize={12} className="fill-muted-foreground">
+          <text x={274} y={178} fontSize={12} textAnchor="middle" className="fill-muted-foreground">
             +50
           </text>
         </svg>
