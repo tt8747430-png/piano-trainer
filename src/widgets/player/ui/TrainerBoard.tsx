@@ -24,7 +24,7 @@ import { useWakeLock } from '@/shared/lib'
 import { type KeyRange, midi, type Midi, type Tone } from '@piano/music'
 import { Button, PlayButton } from '@piano/ui'
 import { AnsweredChoices } from './AnsweredChoices'
-import { ANSWERS_ROW } from './answers-row'
+import { ANSWER_TILE, ANSWERS_ROW } from './answers-row'
 import { DegreeSlots } from './DegreeSlots'
 import { RoundStaff } from './RoundStaff'
 import { showsStaff } from './staff-question'
@@ -304,7 +304,7 @@ export function TrainerBoard({
                       key={value}
                       tone="outline"
                       wide
-                      className="wrap-break-word hyphens-long-words small-phone:px-1.5 small-phone:text-sm"
+                      className={ANSWER_TILE}
                       onClick={() => trainer.choose(value)}
                     >
                       {label}

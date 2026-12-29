@@ -1,7 +1,7 @@
 import { Check, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { ANSWERS_ROW } from './answers-row'
+import { ANSWER_TILE, ANSWERS_ROW } from './answers-row'
 
 type Mark = 'answer' | 'chosen' | 'other'
 
@@ -11,7 +11,7 @@ const MARK: Record<Mark, string> = {
   other: 'border-input text-muted-foreground low-phone:hidden',
 }
 
-const TIED_WORDS = /\u00a0(?=\p{L})/gu
+const MARK_PLACE = 'absolute start-1 top-1 size-3.5'
 
 export function AnsweredChoices({
   choices,
@@ -33,19 +33,16 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-3 py-2 text-center text-base font-semibold text-balance small-phone:gap-1 small-phone:px-1 small-phone:text-sm',
+              ANSWER_TILE,
+              'relative flex items-center justify-center rounded-control border bg-card text-center font-semibold',
               MARK[mark],
             )}
           >
             {mark === 'answer' ? (
-              <Check aria-hidden className="size-4 shrink-0 text-success small-phone:size-3.5" />
+              <Check aria-hidden className={cn(MARK_PLACE, 'text-success')} />
             ) : null}
-            {mark === 'chosen' ? (
-              <X aria-hidden className="size-4 shrink-0 small-phone:size-3.5" />
-            ) : null}
-            <span className="min-w-0 wrap-break-word hyphens-long-words">
-              {label.replace(TIED_WORDS, ' ')}
-            </span>
+            {mark === 'chosen' ? <X aria-hidden className={MARK_PLACE} /> : null}
+            <span className="min-w-0">{label}</span>
             {mark === 'other' ? null : (
               <span className="sr-only">{t(mark === 'answer' ? 'theAnswer' : 'yourAnswer')}</span>
             )}
