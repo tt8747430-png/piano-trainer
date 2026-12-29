@@ -117,7 +117,7 @@ function SongsToAdd({
             ))}
           </Group>
         ) : (
-          <p role="status" className="px-2 py-6 text-center text-pretty text-muted-foreground">
+          <p role="status" className="px-2 py-6 text-center text-balance text-muted-foreground">
             {q.trim() ? t('emptyQuery', { query: q.trim() }) : t('adding.allHere')}
           </p>
         )}

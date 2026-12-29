@@ -123,7 +123,7 @@ export function HistoryPage() {
             </Group>
           ))
         )}
-        <p className="text-center text-sm text-pretty text-muted-foreground">
+        <p className="text-center text-sm text-balance text-muted-foreground">
           {t(account ? 'profile.history.keptEverywhere' : 'profile.history.kept')}
         </p>
       </div>

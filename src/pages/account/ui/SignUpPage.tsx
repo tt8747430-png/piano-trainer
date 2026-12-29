@@ -84,7 +84,7 @@ export function SignUpPage() {
         <Button type="submit" disabled={!online || busy} size="large">
           {t('signUp.submit')}
         </Button>
-        <p className="text-center text-sm leading-[1.45] text-pretty text-muted-foreground">
+        <p className="text-center text-sm leading-[1.45] text-balance text-muted-foreground">
           <Trans
             t={t}
             i18nKey="signUp.agreement"

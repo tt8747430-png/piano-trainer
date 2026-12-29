@@ -213,7 +213,7 @@ function itemClass<V extends OptionValue>(
     ITEM[look],
     look === 'tiles' &&
       !tile &&
-      'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
+      'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-balance',
     look === 'tiles' && !tile && option.icon === undefined && 'justify-center',
     look === 'swatches' && option.swatch,
     look === 'rows' &&
