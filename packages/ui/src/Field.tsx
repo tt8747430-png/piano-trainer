@@ -256,7 +256,10 @@ function TextBox({
       given.onFocus?.(event)
     },
     onKeyDown: (event: KeyboardEvent<TextElement>) => {
-      if (event.key === 'Enter') setTyping(false)
+      if (event.key === 'Enter') {
+        setTyping(false)
+        setLeft(true)
+      }
       given.onKeyDown?.(event)
     },
     onBlur: (event: FocusEvent<TextElement>) => {

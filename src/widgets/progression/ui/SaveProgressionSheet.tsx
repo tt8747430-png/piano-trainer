@@ -31,6 +31,7 @@ export function SaveProgressionSheet({
   const progressions = useProgressionsRepository()
   const [name, setName] = useState(start.name)
   const [line, setLine] = useState({ p: start.line, key: start.key })
+  const [unread, setUnread] = useState(false)
   const change = {
     line: line.p,
     minor: keyFromParam(line.key).minor,
@@ -43,6 +44,7 @@ export function SaveProgressionSheet({
     return edits.save(id, { ...change, name: { ...progression.name, [locale]: name } }) ? id : null
   }
   const keep = () => {
+    if (unread) return
     const kept = editing
       ? changed(editing)
       : (progressions.making?.create({ ...change, name }) ?? null)
@@ -73,6 +75,7 @@ export function SaveProgressionSheet({
         musicKey={keyFromParam(line.key)}
         inMode={start.mode !== undefined}
         onChange={(p, key) => setLine({ p, key: keyParam(key) })}
+        onUnread={setUnread}
       />
     </Dialog>
   )
