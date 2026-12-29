@@ -40,6 +40,7 @@ import {
   createPersonalStore,
   personalCourseSource,
   personalLessonSource,
+  bothLessonsKept,
   PERSONAL_STORAGE_KEY,
   type Courses,
   type PersonalStore,
@@ -305,6 +306,12 @@ export const createBackend = (after: Promise<void>): Backend =>
 
 export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
 
+function keepBothLessons(sides: MergedSides) {
+  const { data, kept } = bothLessonsKept(sides, i18n.t('common:otherDevice.version'))
+  if (kept > 0) say(i18n.t('common:otherDevice.lesson', { count: kept }))
+  return data
+}
+
 function keepBothEdits(sides: MergedSides) {
   const { data, kept } = bothKept(sides, i18n.t('common:otherDevice.version'))
   if (kept > 0) say(i18n.t('common:otherDevice.kept', { count: kept }))
@@ -332,7 +339,13 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
     steps: PRACTICE_LIBRARY_STEPS,
     joinedFields: ['favourites', 'recent', 'arrangements', 'collections'],
   },
-  { table: 'personal_library', key: PERSONAL_STORAGE_KEY, steps: PERSONAL_STEPS },
+  {
+    table: 'personal_library',
+    key: PERSONAL_STORAGE_KEY,
+    steps: PERSONAL_STEPS,
+    joinedFields: ['courses'],
+    keepBoth: keepBothLessons,
+  },
   {
     table: 'voicings',
     key: VOICINGS_STORAGE_KEY,
