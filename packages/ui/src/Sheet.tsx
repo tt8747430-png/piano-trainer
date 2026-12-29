@@ -87,6 +87,8 @@ const SHEET_DISMISS =
 
 const DISMISS = { done: 'done', cancel: 'confirm.cancel', close: 'close' } as const
 
+const pressesOf = (event: Event): number => (event instanceof MouseEvent ? event.detail : 0)
+
 const CONTROL =
   'a, button, input, select, textarea, canvas, [role=button], [role=slider], [role=menuitem], [contenteditable]'
 
@@ -240,8 +242,8 @@ function SheetFrame({
   const wide = useMediaQuery(WIDE)
   const panel = place === 'side' && onLaptop
   const change = (next: boolean, event: Event, reason = '') => {
-    if (next && opens === 'double-press' && event instanceof MouseEvent && event.detail === 1)
-      return
+    if (next && opens === 'double-press' && pressesOf(event) === 1) return
+    if (!next && reason === 'trigger-press' && pressesOf(event) === 2) return
     if (!next && held) return
     if (!next) drafts.leave(reason)
     setOwn(next)

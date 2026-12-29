@@ -6,7 +6,7 @@ import type { PrintedSign } from './printed'
 import { useScoreEditorContext, usePalettePanel } from '@/features/edit-score'
 
 export function useOpenCategory(): (sign: PrintedSign) => void {
-  const { store, actions } = useScoreEditorContext()
+  const { store, actions, view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
   const panel = usePalettePanel()
   const keys = useFoldKeys()
@@ -16,8 +16,8 @@ export function useOpenCategory(): (sign: PrintedSign) => void {
     const layer = sign.kind === 'clef' ? staffLayer(sign.staff) : state.layer
     actions.dispatch({ type: 'place', tick: start, layer, extend: false })
     setPaletteCategory(settings, sign.kind)
-    if (panel) return
-    if (!keys.folded) keys.fold(true)
     setPaletteFolded(settings, false)
+    if (panel) view.openNotations()
+    else if (!keys.folded) keys.fold(true)
   }
 }

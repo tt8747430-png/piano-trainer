@@ -58,3 +58,18 @@ it('opens on a double press or a key when one press selects', async () => {
   await userEvent.keyboard('{Enter}')
   await expect.element(page.getByRole('dialog', { name: 'Clef' })).toBeVisible()
 })
+
+it('stays open when its button is pressed twice in a row', async () => {
+  await page.viewport(1280, 800)
+  await render(
+    <Sheet laptop="popover" title="Tempo" button={<button>80</button>}>
+      <p>Allegro</p>
+    </Sheet>,
+  )
+  const button = page.getByRole('button', { name: '80' })
+  await userEvent.dblClick(button)
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  await expect.element(page.getByRole('dialog', { name: 'Tempo' })).toBeVisible()
+  await userEvent.click(button)
+  await expect.element(page.getByRole('dialog')).not.toBeInTheDocument()
+})

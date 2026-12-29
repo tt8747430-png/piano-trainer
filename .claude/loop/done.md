@@ -1063,3 +1063,6 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [tip-stale] (2026-12-29) A tooltip kept a button's old name after it changed ("Play" over Pause); it now follows the name. Test added.
 - [x] [views-print-tried] (2026-12-29) Command-P in the player with Diagrams, Grid and Lyrics: a clean chart, then the chord diagrams: right.
 - [x] [keys-stay] (2026-12-29) The 3D keyboard slid away from a chosen note once its sound ended, half off a phone screen; it now stands over chosen and wrong keys too. Test added.
+- [x] [phone-editing-tried] (2026-12-29) Editor on a phone: tapping a note, a sharp, the palette, a dynamic, Undo: right.
+- [x] [page-turn-tried] (2026-12-29) Turn pages while playing, laptop and phone, repeats included: right.
+- [x] [sign-click] (2026-12-29) In the editor on a laptop, a click on a printed clef, key or time signature did nothing while the palette was folded; it now opens at that group. A double click on the tempo opened and shut its window; it stays open now, as every popover does. Two tests added.

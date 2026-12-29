@@ -57,7 +57,7 @@ import type { EditorDraft } from '../model/editor-draft'
 import { useCommandShortcuts } from '../model/use-command-shortcuts'
 import type { EditorOpening } from '../model/use-editor-address'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import { useOpenPanels } from '../model/use-open-panels'
+import { useOpenPanels, type OpenPanels } from '../model/use-open-panels'
 import { useAnswerRecord } from '../model/use-record-take'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useSheetCovered } from '../model/use-sheet-covered'
@@ -85,14 +85,15 @@ export function ScoreEditor({
   draft?: EditorDraft
   done?: ReactNode
 }) {
-  const editor = useScoreEditor(target, opening)
+  const panels = useOpenPanels()
+  const editor = useScoreEditor(target, () => panels.notations.setOpen(true), opening)
   const repertoire = useRepertoire()
   const own =
     target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined
   const played = own ?? repertoire.piece(editor.meta.id)
   return (
     <ScoreEditorContext value={editor}>
-      <EditorScreen draft={draft} done={done} own={own} played={played} />
+      <EditorScreen draft={draft} done={done} own={own} played={played} panels={panels} />
     </ScoreEditorContext>
   )
 }
@@ -102,11 +103,13 @@ function EditorScreen({
   done,
   own,
   played,
+  panels,
 }: {
   draft?: EditorDraft | undefined
   done?: ReactNode
   own: Piece | undefined
   played: Piece | undefined
+  panels: OpenPanels
 }) {
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
@@ -119,7 +122,6 @@ function EditorScreen({
   const lowWindow = useMediaQuery(LOW_WINDOW)
   const { layout = 'score' }: Partial<EditSearch> = useSearch({ strict: false })
   const rail = laptop && !done
-  const panels = useOpenPanels()
   const { properties } = panels
   const propertiesAt = rail && properties.open ? properties.place : null
   const propertiesZone = (
@@ -206,12 +208,7 @@ function EditorScreen({
             }
           >
             {rail ? (
-              <EditorRail
-                piece={played}
-                panel={panels.rail.open}
-                onPanel={panels.rail.setOpen}
-                onNotations={() => panels.notations.setOpen(true)}
-              />
+              <EditorRail piece={played} panel={panels.rail.open} onPanel={panels.rail.setOpen} />
             ) : panel && !chords ? (
               <aside
                 className={cn('flex min-h-0 flex-col border-r border-border bg-card', PANEL_EDGE)}

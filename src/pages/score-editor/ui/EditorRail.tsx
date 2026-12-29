@@ -83,21 +83,19 @@ export function EditorRail({
   piece,
   panel,
   onPanel,
-  onNotations,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
-  onNotations: () => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const openShortcuts = useOpenShortcuts()
-  const { actions, takes } = useScoreEditorContext()
+  const { actions, takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const { setHidden: setNotesHidden } = usePanelHidden('notes')
   useSectionKeys((category) => {
-    if (isNotationCategory(category)) return onNotations()
+    if (isNotationCategory(category)) return view.openNotations()
     setNotesHidden(false)
     requestAnimationFrame(() =>
       elementIn(

@@ -51,6 +51,7 @@ const NO_CUES: readonly NamedCue[] = []
 
 export function useScoreEditor(
   target: EditorTarget,
+  openNotations: () => void,
   opening: EditorOpening = {},
 ): ScoreEditorValue {
   useWakeLock()
@@ -143,6 +144,7 @@ export function useScoreEditor(
       cues,
       field,
       openField,
+      openNotations,
       goingTo,
       setGoingTo,
       lasso,
