@@ -1487,3 +1487,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [wrapped-control-gap] (2026-12-29) A stepper or picker that wraps under its row name touched it; 4 px between them now, on narrow phones and at large text. One-line rows unchanged. Looks only: no test run; seen on seven settings and practice pages.
 - [x] [design-site-look] (2026-12-29) Row, Dialog and ScreenHeader pages seen at laptop size after today changes: sound.
 - [x] [unused-code-check] (2026-12-29) Import rules: none broken (3607 modules). Unused code: only ScoreBar, EditorHeader and use-chart-playback, all three the owner to delete.
+- [x] [unused-texts-check] (2026-12-29) 6365 English texts checked against the code by name (a heuristic search): none left over.
+- [x] [continue-own-level] (2026-12-29) Learn sent someone working in Fluency or above back to the first open step of Foundations. The Continue card (and Search, which uses the same rule) now stays in the level of the step learned last, then goes on, then returns to what was left out. Two tests failed first; 3 pass, types 0. Ruling in lessons.md.

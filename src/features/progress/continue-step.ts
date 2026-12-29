@@ -1,6 +1,6 @@
 import { isLearned } from '@/entities/progress'
 import { allCourses, courseStepIds, type Course } from '@/entities/course'
-import { allJourneys, type Journey } from '@/entities/lesson'
+import { allJourneys, levelOfStep, type Journey } from '@/entities/lesson'
 import { isStepId, stepIdOf, stepOf, type Step, type StepId } from '@/entities/step'
 import { courseProgress, journeyProgress, journeySteps } from './step-progress'
 
@@ -28,6 +28,12 @@ function courseOf(id: StepId): Course | undefined {
   return allCourses().find((course) => courseStepIds(course).includes(id))
 }
 
+function journeysFrom(level: Journey | undefined): readonly Journey[] {
+  const journeys = allJourneys()
+  const at = level ? journeys.indexOf(level) : 0
+  return [...journeys.slice(at), ...journeys.slice(0, at)]
+}
+
 export function continueStep(learned: Learned): ContinueStep | null {
   const [latest] = Object.entries(learned)
     .flatMap(([id, at]) => (at === undefined || !isStepId(id) ? [] : [{ id, at: Date.parse(at) }]))
@@ -35,7 +41,7 @@ export function continueStep(learned: Learned): ContinueStep | null {
   const course = latest && courseOf(latest.id)
   const inCourse = course && openInCourse(course, learned)
   if (inCourse) return inCourse
-  for (const journey of allJourneys()) {
+  for (const journey of journeysFrom(latest && levelOfStep(latest.id))) {
     const open = openInJourney(journey, learned)
     if (open) return open
   }
