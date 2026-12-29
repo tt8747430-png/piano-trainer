@@ -24,6 +24,13 @@ describe('the lines of a written example', () => {
     expect(laidOut(1, 100).scale).toBeLessThan(0.7)
   })
 
+  it('waits at the width of its notes on a short last line, and across the page on a full one', () => {
+    const [full, last] = laidOut(5, 700).lines
+    expect(full?.width).toBe(700)
+    expect(last?.width).toBeGreaterThan(200)
+    expect(last?.width).toBeLessThan(450)
+  })
+
   it('draws the subject of a page larger than an example in a text', () => {
     expect(laidOut(1, 700, 'subject').scale).toBeGreaterThan(laidOut(1, 700).scale)
   })

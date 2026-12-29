@@ -13,7 +13,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { printedSymbol, type Tick } from '@piano/music'
 import { notate, type StaffId, type TimedMusic } from '@piano/music/notation'
-import { stretchLastPast } from '@/entities/piece'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
@@ -26,6 +25,7 @@ import {
   useNoteSpelling,
 } from '@piano/ui/lib'
 import {
+  LAST_LINE_STRETCH,
   musicLines,
   REACH,
   roomAbove,
@@ -401,7 +401,8 @@ export function WrittenMusic({
                 muted={muted}
                 scale={scale}
                 fill={width}
-                stretchLastPast={stretchLastPast(undefined)}
+                stretchLastPast={LAST_LINE_STRETCH}
+                waitingWidth={line.width}
                 fingers={shows === 'fingers'}
               >
                 {(layout) => drawOver(line, layout)}

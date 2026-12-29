@@ -45,6 +45,7 @@ export function EngravedScore({
   labels,
   selected,
   fill,
+  waitingWidth,
   stretchLastPast,
   uncrowded,
   gap,
@@ -72,6 +73,7 @@ export function EngravedScore({
   next?: NextSystem | undefined
   labels?: StaffLabels | undefined
   fill?: number | undefined
+  waitingWidth?: number | undefined
   stretchLastPast?: number | undefined
   uncrowded?: boolean | undefined
   selected?:
@@ -252,7 +254,7 @@ export function EngravedScore({
   const size =
     engraving.status === 'ready'
       ? { width: engraving.layout.width, height: engraving.layout.height }
-      : { height: scoreHeight(score, drawn, gap) * scale, width: fill }
+      : { height: scoreHeight(score, drawn, gap) * scale, width: waitingWidth ?? fill }
   return (
     <div ref={sheet} className="relative isolate" style={size}>
       {layout ? (

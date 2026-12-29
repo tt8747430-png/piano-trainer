@@ -8,6 +8,7 @@ import {
   type StaffId,
   type TimedMusic,
 } from '@piano/music/notation'
+import { stretchLastPast } from '@/entities/piece'
 import { breakSystems } from '@/shared/lib'
 
 const BARS_A_LINE = 4
@@ -20,6 +21,8 @@ const HEAD_RISE = SPACE_PX / 2
 const SHARP_RISE = 1.4 * SPACE_PX
 const FLAT_RISE = 1.75 * SPACE_PX
 
+export const LAST_LINE_STRETCH = stretchLastPast(undefined)
+
 export type MusicSize = keyof typeof MOST_SCALE
 
 export interface MusicLine {
@@ -27,6 +30,7 @@ export interface MusicLine {
   readonly score: Score
   readonly timeBefore: TimeSignature | undefined
   readonly next: NextSystem | undefined
+  readonly width: number
 }
 
 export function soleStaff({ notes }: TimedMusic): StaffId | undefined {
@@ -52,8 +56,12 @@ export function musicLines(
   const scale = Math.min(MOST_SCALE[size], width / Math.max(...spans.map(({ natural }) => natural)))
   return {
     scale,
-    lines: spans.map(({ from, to }) => ({
+    lines: spans.map(({ from, to, natural }) => ({
       from,
+      width:
+        to === score.measures.length && natural * scale <= width * LAST_LINE_STRETCH
+          ? natural * scale
+          : width,
       score: { ...score, measures: score.measures.slice(from, to) },
       timeBefore: score.measures[from - 1]?.time,
       next: score.measures[to],
