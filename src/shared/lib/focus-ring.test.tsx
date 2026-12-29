@@ -51,3 +51,39 @@ it('shows only the caret in text written straight on the page', async () => {
   await expect.element(title).toHaveFocus()
   expect(ringOf(title.element())).toBe(false)
 })
+
+it('draws the ring in the ink of the ground around a control, and in the page ink on a card', async () => {
+  const ink = { '--ring': 'rgb(1, 1, 1)', '--inverse-foreground': 'rgb(2, 2, 2)' }
+  await render(
+    <>
+      <div className="bg-inverse">
+        <button type="button">On the dark bar</button>
+      </div>
+      <div data-block-style="" style={{ '--block-text': 'rgb(3, 3, 3)' }}>
+        <button type="button">On the block</button>
+        <button type="button" className="bg-card">
+          A tile
+        </button>
+        <div className="card">
+          <button type="button">In a card</button>
+        </div>
+      </div>
+    </>,
+  )
+  for (const [name, value] of Object.entries(ink))
+    document.documentElement.style.setProperty(name, value)
+  const seen: Record<string, string> = {}
+  for (const name of ['On the dark bar', 'On the block', 'A tile', 'In a card']) {
+    await userEvent.tab()
+    const control = page.getByRole('button', { name })
+    await expect.element(control).toHaveFocus()
+    seen[name] = getComputedStyle(control.element()).outlineColor
+  }
+  for (const name of Object.keys(ink)) document.documentElement.style.removeProperty(name)
+  expect(seen).toEqual({
+    'On the dark bar': 'rgb(2, 2, 2)',
+    'On the block': 'rgb(3, 3, 3)',
+    'A tile': 'rgb(3, 3, 3)',
+    'In a card': 'rgb(1, 1, 1)',
+  })
+})

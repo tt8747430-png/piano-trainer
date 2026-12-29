@@ -451,6 +451,12 @@
   --ground-ink: var(--block-text);
   padding: var(--block-padding);
 }
+:root:not([data-pointer]) [data-block-style] > * {
+  --focus-ring: var(--block-text);
+}
+:root:not([data-pointer]) [data-block-style] :is(.card, .bg-card, .bg-muted) > * {
+  --focus-ring: var(--ring);
+}
 [data-block-style] .text-muted-foreground {
   color: color-mix(in oklab, var(--block-text) 72%, var(--block-surface));
 }
@@ -586,6 +592,9 @@
 }
 @utility bg-inverse {
   --ground: var(--inverse);
+  :root:not([data-pointer]) & > * {
+    --focus-ring: var(--inverse-foreground);
+  }
 }
 @property --fade-start {
   syntax: '<length>';
