@@ -1248,6 +1248,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ...(Object.keys(marks).length > 0 ? { marks } : {}),
     }
   })
+  closeUpVerses(joined)
   withLyrics(joined, read, slurred.ends)
 
   const appData = childrenOf(
@@ -2225,6 +2226,19 @@ function applyDirections(
         )
       }
   }
+}
+
+function closeUpVerses(notes: readonly Building[]) {
+  const sung = [
+    ...new Set(
+      notes.flatMap((n) => n.lyrics.flatMap((lyric) => (lyric.syllable ? [lyric.verse] : []))),
+    ),
+  ].sort((a, b) => a - b)
+  for (const n of notes)
+    n.lyrics = n.lyrics.flatMap((lyric) => {
+      const verse = sung.indexOf(lyric.verse)
+      return verse < 0 ? [] : [{ ...lyric, verse }]
+    })
 }
 
 function withLyrics(notes: readonly Building[], read: ReadNote[], slurEnds: ReadonlySet<Building>) {
