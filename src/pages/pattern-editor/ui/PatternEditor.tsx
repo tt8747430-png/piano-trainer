@@ -1,14 +1,32 @@
 import { meterParts } from '@piano/music'
+import type { Figure } from '@piano/music/arrangement'
 import { NoteRoll } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
+import {
+  figureBook,
+  PATTERN_NAME_MAX,
+  type HandFigures,
+  type PatternDraft,
+} from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
-import { unbroken, useLocale } from '@piano/ui/lib'
+import { useLocale, type Locale } from '@piano/ui/lib'
 import { usePlayback } from '@/shared/lib/services'
-import { Button, Choice, Field, Group, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
+import { Button, Field, Group, Picker, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
 import { X } from 'lucide-react'
 import { patternRoll } from '../model/pattern-roll'
 import { usePatternEditor } from '../model/use-pattern-editor'
+
+const figureGroups = (
+  { groups, get }: Pick<HandFigures<Figure>, 'groups' | 'get'>,
+  locale: Locale,
+) =>
+  groups.map(({ name, figures }) => ({
+    label: localText(name, locale),
+    options: figures.map((figure) => ({
+      value: figure,
+      label: localText(get(figure).name, locale),
+    })),
+  }))
 
 export function PatternEditor({
   title,
@@ -63,38 +81,24 @@ export function PatternEditor({
             />
           </div>
         </Group>
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+        <div className="grid-fields gap-x-10 gap-y-4">
           <Field label={t('practice:patterns.rightHand')}>
-            <div className="flex flex-col gap-3">
-              {figureBook().rh.groups.map((group) => (
-                <FigureGroup
-                  key={group.id}
-                  label={localText(group.name, locale)}
-                  value={draft.rh}
-                  options={group.figures.map((figure) => ({
-                    value: figure,
-                    label: unbroken(localText(figureBook().rh.get(figure).name, locale)),
-                  }))}
-                  onChange={(rh) => change({ rh })}
-                />
-              ))}
-            </div>
+            <Picker
+              look="bare"
+              label={t('practice:patterns.rightHand')}
+              value={draft.rh}
+              groups={figureGroups(figureBook().rh, locale)}
+              onChange={(rh) => change({ rh })}
+            />
           </Field>
           <Field label={t('practice:patterns.leftHand')}>
-            <div className="flex flex-col gap-3">
-              {figureBook().lh.groups.map((group) => (
-                <FigureGroup
-                  key={group.id}
-                  label={localText(group.name, locale)}
-                  value={draft.lh}
-                  options={group.figures.map((figure) => ({
-                    value: figure,
-                    label: unbroken(localText(figureBook().lh.get(figure).name, locale)),
-                  }))}
-                  onChange={(lh) => change({ lh })}
-                />
-              ))}
-            </div>
+            <Picker
+              look="bare"
+              label={t('practice:patterns.leftHand')}
+              value={draft.lh}
+              groups={figureGroups(figureBook().lh, locale)}
+              onChange={(lh) => change({ lh })}
+            />
           </Field>
         </div>
       </form>
@@ -110,33 +114,6 @@ export function PatternEditor({
           {t('practice:patterns.editor.save')}
         </Button>
       </Toolbar>
-    </div>
-  )
-}
-
-function FigureGroup<V extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string
-  value: V
-  options: readonly { value: V; label: string }[]
-  onChange: (value: V) => void
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span aria-hidden className="text-sm leading-natural font-semibold text-muted-foreground">
-        {label}
-      </span>
-      <Choice
-        look="chips"
-        label={label}
-        value={options.some((option) => option.value === value) ? value : null}
-        options={options}
-        onChange={onChange}
-      />
     </div>
   )
 }
