@@ -27,11 +27,13 @@ export function PhonePage({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onBack())}>
       <DialogContent ref={popup} showCloseButton={false} initialFocus={fieldOrPage} fillsScreen>
-        <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] items-center px-4 py-2">
+        <header className="grid h-15 shrink-0 grid-cols-[minmax(2.75rem,1fr)_auto_minmax(2.75rem,1fr)] large-text:grid-cols-[2.75rem_minmax(0,1fr)_1rem] items-center px-4 py-2">
           <div className="justify-self-start">
             <Button {...wayBack} />
           </div>
-          <DialogTitle className="truncate text-lg/tight">{title}</DialogTitle>
+          <DialogTitle className="truncate text-center text-lg/tight large-text:text-[7vw]">
+            {title}
+          </DialogTitle>
           <span />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+3rem)]">

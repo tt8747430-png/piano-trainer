@@ -103,14 +103,14 @@ export function PickerRing<Id extends string | number>({
             'pointer-events-none absolute flex -translate-1/2 flex-col items-center leading-none font-semibold whitespace-nowrap',
             roomy({ from, to })
               ? 'gap-[0.6cqw] text-[length:6cqw]'
-              : 'text-[length:max(0.8125rem,4.4cqw)]',
+              : 'text-[length:max(0.8125rem,4.4cqw)] large-text:text-[length:5.4cqw]',
             LOOK[chosen(id) ? 'chosen' : look].face,
           )}
           style={wheelLabelAt(LABEL[roomy({ from, to }) ? 'roomy' : 'narrow'], (from + to) / 2)}
         >
           {face}
           {note ? (
-            <span className="text-[length:max(0.75rem,3.4cqw)] font-normal tabular-nums opacity-75">
+            <span className="text-[length:max(0.75rem,3.4cqw)] large-text:text-[length:4.8cqw] font-normal tabular-nums opacity-75">
               {note}
             </span>
           ) : null}
@@ -125,12 +125,16 @@ export function PickerRing<Id extends string | number>({
 
 export function RingName({ children }: { children: ReactNode }) {
   return (
-    <p className="max-w-[46cqw] text-center text-xl leading-tight font-semibold text-balance">
+    <p className="max-w-[46cqw] text-center text-xl large-text:text-[length:8cqw] leading-tight font-semibold text-balance">
       {children}
     </p>
   )
 }
 
 export function RingTools({ children }: { children: ReactNode }) {
-  return <div className="flex w-[50cqw] flex-col items-center">{children}</div>
+  return (
+    <div className="flex w-[50cqw] flex-col items-center large-text:**:[[role=radio]]:text-[length:6cqw]">
+      {children}
+    </div>
+  )
 }
