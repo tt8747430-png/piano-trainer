@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: [note-drag]
-- Reached: covers measured, fast; reading NoteDrag beside the shared drag
+- Item: screens not looked at yet
+- Reached: note-drag closed; the queue holds only the owner's questions; next: NextChordSheet, EntryMode, UpdateBanner, the running trainer's timer, the ribbon's folded menu
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (95%); Renew states, shapes, shadows, layers (87%); Add Metronaut features, check on the phone (84%); Run five code reviews and fix the findings (100%)
+- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (98%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (95%); Renew states, shapes, shadows, layers (88%); Add Metronaut features, check on the phone (84%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
 
@@ -173,7 +173,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
-- [ ] [note-drag] `NoteDrag.tsx` still measures its drag by hand; the other eleven drags on the score use `useScoreDrag`
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 
