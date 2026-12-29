@@ -189,9 +189,7 @@ import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import {
   addStaff,
-  moveStaff,
   orderStaves,
-  placeAfterMove,
   removeStaff,
   renamePlayer,
   renameStaffOf,
@@ -1219,15 +1217,6 @@ function reduced(state: EditorState, action: Keyed): EditorState {
           ? divide(draft, layer, bars, action.parts)
           : unison(draft, layer, bars.from)
       return next === draft ? state : commit(state, next)
-    }
-    case 'moveStaff': {
-      const next = moveStaff(draft, action.from, action.to)
-      if (next === draft) return state
-      const kept =
-        layer === 'chords' || isHandLayer(layer)
-          ? layer
-          : singleStaff(placeAfterMove(staffPlace(layer), action.from, action.to))
-      return commit(state, next, { layer: kept, selection: null, chordNote: null, struck: null })
     }
     case 'orderStaves': {
       const next = orderStaves(draft, action.order)

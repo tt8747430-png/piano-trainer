@@ -5,6 +5,7 @@ import {
   restaffed,
   type CastEdit,
   staffName,
+  unnamedStaff,
   type StaffName,
   type Draft,
   type DraftStaff,
@@ -18,6 +19,11 @@ function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => D
   const changed = staff && change(staff)
   if (!changed || changed === staff) return draft
   return { ...draft, staves: draft.staves.map((each, i) => (i === place ? changed : each)) }
+}
+
+function namedAsShown(draft: Draft, place: number): DraftStaff[] {
+  const staff = draft.staves[place]
+  return staff ? [{ ...staff, name: staff.name ?? unnamedStaff(place) }] : []
 }
 
 export function addStaff(
@@ -39,7 +45,10 @@ export function addStaff(
   const { lyricsOn } = draft
   return {
     ...restaffed(draft, (each) => (each >= at ? each + 1 : each)),
-    staves: [...draft.staves.slice(0, at), added, ...draft.staves.slice(at)],
+    staves:
+      at === 0
+        ? [added, ...namedAsShown(draft, 0), ...draft.staves.slice(1)]
+        : [...draft.staves.slice(0, at), added, ...draft.staves.slice(at)],
     lyricsOn:
       verseCount(draft) === 0
         ? 0
@@ -77,26 +86,6 @@ function renameStaff(draft: Draft, place: number, text: string): Draft {
 export const setStaffClef = (draft: Draft, place: number, clef: Clef): Draft =>
   withStaff(draft, place, (staff) => (staff.clef === clef ? staff : { ...staff, clef }))
 
-export function placeAfterMove(at: number, from: number, to: number): number {
-  if (at === from) return to
-  if (from < at && at <= to) return at - 1
-  if (to <= at && at < from) return at + 1
-  return at
-}
-
-export function moveStaff(draft: Draft, from: number, to: number): Draft {
-  const moved = draft.staves[from]
-  const at = Math.max(0, Math.min(to, draft.staves.length - 1))
-  if (!moved || at === from) return draft
-  const others = draft.staves.filter((_, i) => i !== from)
-  const { lyricsOn } = draft
-  return {
-    ...restaffed(draft, (each) => placeAfterMove(each, from, at)),
-    staves: [...others.slice(0, at), moved, ...others.slice(at)],
-    lyricsOn: typeof lyricsOn === 'number' ? placeAfterMove(lyricsOn, from, at) : lyricsOn,
-  }
-}
-
 export function orderStaves(draft: Draft, order: readonly number[]): Draft {
   const count = draft.staves.length
   const each = new Set(order)
@@ -106,7 +95,7 @@ export function orderStaves(draft: Draft, order: readonly number[]): Draft {
   const { lyricsOn } = draft
   return {
     ...restaffed(draft, (each) => order.indexOf(each)),
-    staves: order.flatMap((at) => draft.staves[at] ?? []),
+    staves: order.flatMap((at) => namedAsShown(draft, at)),
     lyricsOn: typeof lyricsOn === 'number' ? order.indexOf(lyricsOn) : lyricsOn,
   }
 }

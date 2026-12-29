@@ -222,7 +222,10 @@ export function StaffList({
   const alone = movable.length < 2
   const sortable = useSortableList({
     ids: movable.map((row) => row.key),
-    onDrop: (next) => onMove(next),
+    onDrop: (next) => {
+      onMove(next)
+      return false
+    },
   })
   const byKey = new Map(rows.map((row) => [row.key, row]))
   const words = useDragWords((id) => {

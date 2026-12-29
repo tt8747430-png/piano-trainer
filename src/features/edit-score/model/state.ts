@@ -285,7 +285,6 @@ export type EditorAction =
   | { readonly type: 'divisi'; readonly parts: number }
   | { readonly type: 'movement'; readonly edit: MovementEdit }
   | { readonly type: 'unison' }
-  | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }
   | {
       readonly type: 'staffInstrument'

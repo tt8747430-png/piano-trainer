@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type Draft } from '@/entities/piece'
-import { addStaff, moveStaff, orderStaves, removeStaff } from './staves'
+import { addStaff, orderStaves, removeStaff } from './staves'
 
 const draft: Draft = {
   ...readDraft({
@@ -24,7 +24,6 @@ describe('what stands on a staff goes where its staff goes', () => {
     ['a staff removed above', removeStaff(draft, 0), 'staff0'],
     ['a staff removed below', removeStaff(draft, 2), 'staff1'],
     ['a staff added above', addStaff(draft, 0), 'staff2'],
-    ['the staff moved down', moveStaff(draft, 1, 2), 'staff2'],
     ['the staves reordered', orderStaves(draft, [2, 1, 0]), 'staff1'],
     ['the staves turned round', orderStaves(draft, [1, 2, 0]), 'staff0'],
   ])('%s', (_what, next, staff) => {
@@ -50,4 +49,13 @@ it('a cue follows both its staves, and goes with either', () => {
     { staff: 'staff1', from: 'staff0', first: 0, last: 0 },
   ])
   expect(cues(removeStaff(cued, 1)) ?? []).toEqual([])
+})
+
+const shownNames = (next: Draft) => next.staves.map(({ name }) => name)
+
+it('a staff with no name keeps the one it showed when another takes its place', () => {
+  const melody = { en: 'Melody', ru: 'Мелодия' }
+  const second = { en: 'Staff 2', ru: 'Нотный стан 2' }
+  expect(shownNames(orderStaves(draft, [1, 0, 2])).slice(0, 2)).toEqual([second, melody])
+  expect(shownNames(addStaff(draft, 0, { name: 'Flute' })).slice(0, 2)).toEqual(['Flute', melody])
 })

@@ -39,6 +39,17 @@ function Staves({ saved }: { saved: string[][] }) {
   )
 }
 
+function StavesKeyedByPlace() {
+  const [order, setOrder] = useState<readonly string[]>(NAMES)
+  return (
+    <StaffList
+      label="Instruments"
+      rows={order.map((name, place) => ({ ...row(name), key: `staff${place}` }))}
+      onMove={(next) => setOrder(next.map((key) => order[Number(key.slice(5))] ?? key))}
+    />
+  )
+}
+
 function shownOrder() {
   return page
     .getByRole('list', { name: 'Instruments' })
@@ -92,6 +103,17 @@ describe('StaffList', () => {
     await expect.poll(shownOrder).toEqual(['Violin', 'Cello', 'Voice', 'Piano'])
     expect(saved).toEqual([['violin', 'cello', 'voice']])
     await expect.poll(announced).toBe('Voice put down at place 3 of 3.')
+  })
+
+  it('shows the new order when a row takes the key of its new place', async () => {
+    render(<StavesKeyedByPlace />)
+    const handle = page.getByRole('button', { name: 'Move Voice' })
+    await expect.element(handle).toBeInTheDocument()
+    handle.element().focus()
+    await press('[Space]')
+    await press('[ArrowDown]')
+    await press('[Space]')
+    await expect.poll(shownOrder).toEqual(['Violin', 'Voice', 'Cello'])
   })
 
   it('leaves the order when the drag is cancelled with Escape', async () => {

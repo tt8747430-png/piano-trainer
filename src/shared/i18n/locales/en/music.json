@@ -270,8 +270,6 @@
       "piano": "Piano",
       "pianoShort": "Pno."
     },
-    "melody": "Melody",
-    "staff": "Staff {{n}}",
     "canvas": {
       "label": "Pages: drag to move, pinch or Ctrl and scroll to zoom",
       "zoomIn": "Zoom in",

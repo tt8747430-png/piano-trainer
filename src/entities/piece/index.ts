@@ -302,6 +302,7 @@ export {
   useStaffTitle,
   useLayoutWords,
 } from './ui/use-staff-names'
+export { unnamedStaff } from './model/unnamed-staff'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
 export {
