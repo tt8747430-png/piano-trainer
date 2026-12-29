@@ -1,4 +1,5 @@
 import { stageRank } from '@/entities/step'
+import { unbroken } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { LevelMark, FavouriteButton, PlayButton, Row } from '@piano/ui'
@@ -32,8 +33,8 @@ export function PatternRow({
       chosen={chosen}
       reason={need ?? undefined}
       lead={<PatternThumb pattern={pattern} />}
-      title={item.name}
-      detail={need ?? item.extra}
+      title={unbroken(item.name)}
+      detail={need ?? (item.extra === undefined ? undefined : unbroken(item.extra))}
       trailing={
         item.stage ? (
           <LevelMark rank={stageRank(item.stage)} label={t(`common:stage.${item.stage}`)} />

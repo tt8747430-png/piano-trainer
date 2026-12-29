@@ -1,7 +1,7 @@
 import { ItemPicture } from '@piano/ui/music'
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
+import { cn, unbroken } from '@piano/ui/lib'
 import { Row, swipeOf, ActionMenu, FavouriteButton } from '@piano/ui'
 import { type LibraryItem } from '@/features/manage-items'
 
@@ -18,8 +18,10 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
   const { t } = useTranslation('common')
   const favourite = item.actions.find((action) => action.key === 'favourite')
   const face = {
-    title: item.name,
-    detail: [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
+    title: unbroken(item.name),
+    detail: unbroken(
+      [item.stage && t(`stage.${item.stage}`), item.detail].filter(Boolean).join(' · '),
+    ),
     size: 'place',
     lead: <ItemPicture picture={item.picture} size="row" />,
     trailing:

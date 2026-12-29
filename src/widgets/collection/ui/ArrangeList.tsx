@@ -21,7 +21,7 @@ import {
   type PracticeShelf,
 } from '@/entities/practice-library'
 import { type LibraryItem, libraryFoldId, type LibraryKind } from '@/features/manage-items'
-import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@piano/ui/lib'
+import { elementIn, REDUCED_MOTION, useDragSensors, useMediaQuery, unbroken } from '@piano/ui/lib'
 import { DROP_ANIMATION, useStaysPut } from '@/shared/lib'
 import { ButtonPlaceContext, Group, placeIn, useDragWords } from '@piano/ui'
 import {
@@ -219,7 +219,7 @@ function EditRowFace({ item }: { item: LibraryItem }) {
   return (
     <div className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-card bg-card px-3">
       <ItemPicture picture={picture} size="row" />
-      <span className="min-w-0 flex-1 font-semibold">{item.name}</span>
+      <span className="min-w-0 flex-1 font-semibold">{unbroken(item.name)}</span>
     </div>
   )
 }
