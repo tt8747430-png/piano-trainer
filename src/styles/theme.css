@@ -374,6 +374,15 @@
 @utility subject-title {
   min-width: 0;
   @apply hyphens-long-words;
+  @media (min-width: 18.001rem) {
+    hyphenate-limit-chars: 14 4 4;
+  }
+  @variant not-narrow-phone {
+    hyphenate-limit-chars: 15 4 4;
+  }
+  @variant not-small-phone {
+    hyphenate-limit-chars: 18 4 4;
+  }
   overflow-wrap: break-word;
   font-family: var(--font-sans);
   font-size: var(--text-3xl);

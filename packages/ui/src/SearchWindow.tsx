@@ -14,6 +14,7 @@ import { Badge } from './Badge'
 import { Button } from './Button'
 import { matchesQuery } from './lib/fold-text'
 import { useHeldWhile } from './lib/use-held-while'
+import { unbroken } from './lib/unbroken'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primitives/dialog'
 import { Kbd } from './primitives/kbd'
@@ -265,7 +266,7 @@ function Found({ item }: { item: SearchedItem }) {
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
         <span className="line-clamp-2 text-base/snug font-medium text-pretty lg:flex-1 large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground">
-          {item.label}
+          {unbroken(item.label)}
         </span>
         {beside ? (
           <>
@@ -276,7 +277,7 @@ function Found({ item }: { item: SearchedItem }) {
                 item.reason ? 'line-clamp-2' : 'line-clamp-1 lg:block lg:truncate',
               )}
             >
-              {beside}
+              {unbroken(beside)}
             </span>
           </>
         ) : null}

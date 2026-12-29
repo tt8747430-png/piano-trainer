@@ -135,7 +135,7 @@ function ChapterGroup({
         </>
       }
       action={
-        <span className="text-sm text-muted-foreground tabular-nums">
+        <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
           {t('journey.of', { learned: done, total: ids.length })}
         </span>
       }
@@ -204,7 +204,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
             <LevelMark rank={stageRank(journey.stage)} size="tile" />
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold">{t(`common:stage.${journey.stage}`)}</span>
-              <span className="text-sm text-muted-foreground tabular-nums">
+              <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
                 {t('learn:progress', { learned: progress.done, total: progress.total })}
               </span>
             </div>
