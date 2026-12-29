@@ -54,7 +54,6 @@ export function SortablePlace({
             <>
               {menu}
               <Button label={label} {...grip} />
-              <span aria-hidden className="w-11" />
             </>
           }
         />
@@ -104,12 +103,7 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
         levels={table.levels}
         columns={table.columns}
         {...arrange}
-        trailing={
-          <>
-            {handle}
-            <span aria-hidden className="w-11" />
-          </>
-        }
+        trailing={handle}
       />
     )
   return <LibraryRow item={item} arrange={{ ...arrange, handle }} />
