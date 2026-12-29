@@ -18,7 +18,7 @@ import { ActionMenu, ToolSeparator, Button } from '@piano/ui'
 import { useScoreEditorContext } from '../model/editor-context'
 import { useCommand, useCommandLabel } from '../model/use-command'
 
-export const PHONE_ACTION = 'max-lg:min-w-6 max-lg:shrink max-lg:text-muted-foreground'
+export const PHONE_ACTION = 'max-lg:min-w-6 max-lg:shrink'
 
 function ActKey({ command, icon }: { command: CommandId; icon: LucideIcon }) {
   const laptop = useMediaQuery(LAPTOP)

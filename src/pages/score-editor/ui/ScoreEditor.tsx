@@ -43,7 +43,7 @@ import {
   FieldDocked,
   OpenField,
 } from '@/widgets/score-view'
-import { AREA_HOOK, Sheet, Toolbar } from '@piano/ui'
+import { AREA_HOOK, ButtonPlaceContext, Sheet, Toolbar } from '@piano/ui'
 import { cn, LANDSCAPE_PHONE, LAPTOP, LARGE_TEXT, LOW_WINDOW, useMediaQuery } from '@piano/ui/lib'
 import {
   CanvasHand,
@@ -340,18 +340,20 @@ function OverTheSheet() {
 const EDIT_BAR = {
   row: 'z-under-dock bg-card px-3 small-phone:px-0',
   inBar:
-    'z-dock -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none',
+    'z-bar -mt-15 mr-[7.75rem] ml-auto w-[calc(100vw-28.75rem)] max-w-96 overflow-x-auto overscroll-x-contain scrollbar-none *:min-w-10!',
 } as const
 
 function PhoneEditBar({ place }: { place: keyof typeof EDIT_BAR }) {
   const { t } = useTranslation('editor')
   return (
-    <Toolbar
-      label={t('editActions')}
-      className={cn('relative h-14 shrink-0 justify-between', EDIT_BAR[place])}
-    >
-      <EditActions />
-      <SheetLayoutKey className={PHONE_ACTION} />
-    </Toolbar>
+    <ButtonPlaceContext value={place === 'inBar' ? 'player-phone' : 'page'}>
+      <Toolbar
+        label={t('editActions')}
+        className={cn('relative h-14 shrink-0 justify-between', EDIT_BAR[place])}
+      >
+        <EditActions />
+        <SheetLayoutKey className={PHONE_ACTION} />
+      </Toolbar>
+    </ButtonPlaceContext>
   )
 }
