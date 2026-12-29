@@ -199,7 +199,7 @@ function EditorScreen({
             {...AREA_HOOK.on('work')}
             className={
               rail
-                ? 'relative flex min-h-0 -mx-gutter'
+                ? 'relative flex min-h-0 -mx-gutter has-data-[mode=bottom]:pb-(--panel-rail-foot)'
                 : panel && !chords
                   ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'

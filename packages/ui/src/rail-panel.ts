@@ -15,6 +15,7 @@ interface RailHere {
   readonly value: string | null
   readonly win: PanelWindow | null
   readonly fold: (folded: boolean) => void
+  readonly hidden: boolean
 }
 
 export const InRail = createContext<RailHere | null>(null)

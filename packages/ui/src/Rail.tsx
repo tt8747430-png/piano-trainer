@@ -90,7 +90,10 @@ export function Rail<Value extends string>({
         ref={nav}
         aria-label={label}
         hidden={hidden}
-        className="relative flex w-rail shrink-0 flex-col bg-card line-e"
+        className={cn(
+          'relative flex w-rail shrink-0 flex-col bg-card line-e',
+          value !== null && win?.mode === 'bottom' && '-mb-(--panel-rail-foot)',
+        )}
       >
         <Tabs.List
           aria-label={label}
@@ -126,7 +129,7 @@ export function Rail<Value extends string>({
           <PanelEdge {...WIDE} side="right" label={t('resize.width')} folded onFold={fold} />
         ) : null}
       </nav>
-      <InRail value={{ value, win, fold }}>{panel}</InRail>
+      <InRail value={{ value, win, fold, hidden }}>{panel}</InRail>
     </Tabs.Root>
   )
 }
@@ -142,11 +145,13 @@ const MODES = {
 const PANEL_PLACE = {
   left: 'relative line-e',
   right: 'relative order-3 line-s',
-  bottom:
-    'absolute inset-x-0 bottom-0 left-rail z-bar h-(--panel-rail-foot) border-t border-border bg-card',
-  max: 'absolute inset-y-0 right-0 left-rail z-bar bg-card',
+  bottom: 'absolute right-0 bottom-0 z-bar h-(--panel-rail-foot) border-t border-border bg-card',
+  max: 'absolute inset-y-0 right-0 z-bar bg-card',
   float: 'fixed z-bar h-(--panel-rail-float) layer',
 } as const
+
+const BESIDE_RAIL = { bottom: 'left-rail', max: 'left-rail' } as const
+const RAIL_HIDDEN = { bottom: 'left-0', max: 'left-8' } as const
 
 const STACKED = 'flex min-h-full flex-col gap-4'
 const IN_COLUMNS = 'columns-[340px] gap-x-8 *:mb-4 *:break-inside-avoid'
@@ -193,7 +198,7 @@ const insideWindow = (
 const EDGES = {
   left: [{ ...WIDE, side: 'right' }],
   right: [{ ...WIDE, side: 'left' }],
-  bottom: [{ panel: 'rail-foot', side: 'top', start: 360, least: 200, most: 640 }],
+  bottom: [{ panel: 'rail-foot', side: 'top', start: 280, least: 200, most: 640 }],
   float: [
     { ...WIDE, side: 'left' },
     { panel: 'rail-float', side: 'bottom', start: 640, least: 240, most: 960 },
@@ -252,6 +257,9 @@ export function RailPanel({
         'flex min-h-0 shrink-0 flex-col',
         side || at ? 'w-(--panel-rail)' : null,
         PANEL_PLACE[mode],
+        mode === 'bottom' || mode === 'max'
+          ? (rail?.hidden ? RAIL_HIDDEN : BESIDE_RAIL)[mode]
+          : null,
       )}
     >
       <header
