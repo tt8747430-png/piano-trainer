@@ -514,6 +514,7 @@
     "on": "On",
     "off": "Off",
     "condense": "Condense players onto shared staves",
+    "condenseWhere": "In the player and in print. The editor keeps a staff for each player.",
     "cues": {
       "one": "{{name}}, {{bars}}",
       "bar": "bar {{bar}}",
@@ -521,6 +522,7 @@
       "hint": "Another voice in small notes where this part rests. Now chosen: {{bars}}.",
       "add": "Cue {{name}}",
       "remove": "Remove the cue: {{name}}, {{bars}}",
+      "sounds": "Another voice in small notes where this part rests. Now chosen: {{bars}}, where it plays.",
       "none": "A cue needs another player with one staff."
     },
     "condensingGroups": "Condensing groups",

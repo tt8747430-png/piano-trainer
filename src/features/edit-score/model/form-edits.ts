@@ -17,9 +17,11 @@ import { selectionSpan, startOf } from './caret-moves'
 import { type Draft, barAt, barsOf, chordPlacedAt, chordWrittenAt } from '@/entities/piece'
 import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
+import { notesOf } from './notes'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
 import { barsSpan } from './timeline'
+import type { SingleStaff } from '@piano/music/notation'
 
 function selectedBars(draft: Draft, selection: Selection): BarRange {
   const { from, to } = selectionSpan(selection)
@@ -35,6 +37,15 @@ export function chosenBars(state: EditorState): BarRange {
   if (state.selection) return selectedBars(state.draft, state.selection)
   const { index } = barAt(state.draft, state.caret)
   return { from: index, to: index }
+}
+
+export function restsInSomeBar(draft: Draft, staff: SingleStaff, { from, to }: BarRange): boolean {
+  const notes = notesOf(draft, staff)
+  const bars = barsOf(draft)
+  return bars.slice(from, to + 1).some(({ index, start }) => {
+    const end = bars[index + 1]?.start ?? Infinity
+    return !notes.some((n) => n.startTick < end && n.startTick + n.durationTicks > start)
+  })
 }
 
 export const systemBreaksScope = (state: EditorState): BarRange =>

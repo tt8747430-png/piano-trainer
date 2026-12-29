@@ -11,6 +11,7 @@ import {
   splitBar,
   unrollRepeats,
 } from './bars'
+import { restsInSomeBar } from './form-edits'
 import { divide } from './instruments'
 
 const song = (...lines: string[]): Draft => {
@@ -143,5 +144,27 @@ describe('marks moved by hand in one layout', () => {
   it('a section’s name follows its section', () => {
     const draft = moved(['section@1'], '{verse} C F', '{chorus} G C')
     expect(places(deleteBars(draft, { from: 0, to: 1 }))).toEqual(['section@0'])
+  })
+})
+
+describe('the bars a cue can stand in', () => {
+  const sung = (notes: string): Draft =>
+    readDraft({
+      key: 'C',
+      meter: '4/4',
+      tempo: 80,
+      pattern: 'r1',
+      lines: [LINE],
+      staves: [{ name: 'Alto', clef: 'treble', notes }],
+      leadSheet: true,
+    })
+
+  it.each([
+    [{ from: 0, to: 0 }, false],
+    [{ from: 1, to: 1 }, false],
+    [{ from: 2, to: 2 }, true],
+    [{ from: 0, to: 2 }, true],
+  ])('%j has a bar the part rests in: %s', (bars, rests) => {
+    expect(restsInSomeBar(sung('C5/4 | r/2 D5/2 | r/4 | r/4'), singleStaff(0), bars)).toBe(rests)
   })
 })

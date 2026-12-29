@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
-import { chosenBars, useEditorState } from '@/features/edit-score'
+import { barNumber, chosenBars, restsInSomeBar, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
 import { Row, Button } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
@@ -15,7 +15,7 @@ const ownStaff = (player: Player): SingleStaff | undefined => {
 
 export function CueFields({ player }: { player: Player }) {
   const { t } = useTranslation('editor')
-  const { format, everyPlayer, nameOf, change } = useLayoutEdit()
+  const { draft, format, everyPlayer, nameOf, change } = useLayoutEdit()
   const cues = format?.cues ?? []
   const first = useEditorState((state) => chosenBars(state).from)
   const last = useEditorState((state) => chosenBars(state).to)
@@ -26,10 +26,14 @@ export function CueFields({ player }: { player: Player }) {
   })
   if (!staff || others.length === 0)
     return <p className="text-muted-foreground">{t('layout.cues.none')}</p>
+  const rests = restsInSomeBar(draft, staff, { from: first, to: last })
   const barsOf = (cue: Pick<Cue, 'first' | 'last'>) =>
     cue.first === cue.last
-      ? t('layout.cues.bar', { bar: cue.first + 1 })
-      : t('layout.cues.bars', { first: cue.first + 1, last: cue.last + 1 })
+      ? t('layout.cues.bar', { bar: barNumber(draft, cue.first) })
+      : t('layout.cues.bars', {
+          first: barNumber(draft, cue.first),
+          last: barNumber(draft, cue.last),
+        })
   const add = (from: SingleStaff) => {
     const kept = cues.filter((cue) => cue.last < first || cue.first > last)
     change({
@@ -61,11 +65,16 @@ export function CueFields({ player }: { player: Player }) {
         </SectionRows>
       ) : null}
       <p className="text-sm text-muted-foreground">
-        {t('layout.cues.hint', { bars: barsOf({ first, last }) })}
+        {t(rests ? 'layout.cues.hint' : 'layout.cues.sounds', { bars: barsOf({ first, last }) })}
       </p>
       <SectionRows>
         {others.map(({ from, name }) => (
-          <Row key={from} title={t('layout.cues.add', { name })} onClick={() => add(from)} />
+          <Row
+            key={from}
+            title={t('layout.cues.add', { name })}
+            disabled={!rests}
+            onClick={() => add(from)}
+          />
         ))}
       </SectionRows>
     </div>

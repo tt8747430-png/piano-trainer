@@ -132,6 +132,7 @@ export function CondensingSection() {
         <Row
           as="switch"
           title={t('layout.condense')}
+          description={t('layout.condenseWhere')}
           checked={condensed}
           onCheckedChange={(condense) => change({ condense })}
         />
