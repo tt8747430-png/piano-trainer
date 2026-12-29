@@ -177,7 +177,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
             </p>
           </div>
           {more.said}
-          <section className="flex flex-col gap-3">
+          <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
             <WrittenMusic size="subject" music={sample.music} tempo={ROW_TEMPO} />
             <p className="mx-1 max-w-[65ch] text-sm leading-[1.4] text-pretty text-muted-foreground">
               {localText(pattern.idea, locale)}
