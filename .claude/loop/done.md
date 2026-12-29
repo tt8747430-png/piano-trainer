@@ -1109,3 +1109,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [counts-joined] (2026-12-29) A count stays with its noun in every row («2 плейлиста», "12 songs"). About 46 pages swept in Russian at 402 px, 24 at 360 and at 1024: no title breaks inside a word any more («Последовательности» did).
 - [x] [playhead-glide] (2026-12-29) The playhead measured frame by frame, laptop, phone and in a loop: it glides, never steps back but for the return of a loop.
 - [x] [panorama-low] (2026-12-29) The panorama in a 640 px window and the player on a sideways phone (Minuet, Amazing Grace, at rest and playing) looked at: every staff fits.
+- [x] [wait-prompt-played] (2026-12-29) In Wait mode the prompt draws a note already played as a pressed key, so the ones still to play stand out; a note both hands play counts once both have it. Looked at on laptop and phone with pretend MIDI.

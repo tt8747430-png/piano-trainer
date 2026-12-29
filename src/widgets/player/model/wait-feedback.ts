@@ -12,6 +12,7 @@ import { pitchClass, type SpelledNote } from '@piano/music'
 interface HandNotes {
   readonly hand: 'lh' | 'rh' | 'both'
   readonly notes: readonly SpelledNote[]
+  readonly got: readonly SpelledNote[]
 }
 
 export type AskedNotes = readonly [HandNotes] | readonly [left: HandNotes, right: HandNotes]
@@ -49,14 +50,27 @@ const namedOnce = (notes: readonly SpelledNote[]) =>
 const sameNames = (a: readonly SpelledNote[], b: readonly SpelledNote[]) =>
   a.length === b.length && a.every((note) => b.some((each) => sameName(each, note)))
 
-function askedOf(left: readonly SpelledNote[], right: readonly SpelledNote[]): AskedNotes {
-  if (left.length === 0) return [{ hand: 'rh', notes: right }]
-  if (right.length === 0) return [{ hand: 'lh', notes: left }]
-  if (sameNames(left, right)) return [{ hand: 'both', notes: left }]
-  return [
-    { hand: 'lh', notes: left },
-    { hand: 'rh', notes: right },
-  ]
+interface AskedKey {
+  readonly hand: 'lh' | 'rh'
+  readonly note: SpelledNote
+  readonly got: boolean
+}
+
+function askedOf(asked: readonly AskedKey[]): AskedNotes {
+  const keysOf = (hand: HandNotes['hand']) =>
+    hand === 'both' ? asked : asked.filter((key) => key.hand === hand)
+  const handNotes = (hand: HandNotes['hand']): HandNotes => {
+    const keys = keysOf(hand)
+    const notes = namedOnce(keys.map(({ note }) => note))
+    const got = notes.filter((note) => keys.every((key) => key.got || !sameName(key.note, note)))
+    return { hand, notes, got }
+  }
+  const left = handNotes('lh')
+  const right = handNotes('rh')
+  if (left.notes.length === 0) return [right]
+  if (right.notes.length === 0) return [left]
+  if (sameNames(left.notes, right.notes)) return [handNotes('both')]
+  return [left, right]
 }
 
 export function waitFeedback(performance: Performance, state: PracticeState): WaitFeedback | null {
@@ -78,16 +92,15 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
     .filter((note) => practised[note.hand])
-  const asked = state.expected.map((key) => {
+  const asked = state.expected.map((key): AskedKey => {
     const written = played.find((note) => note.midi === key)
     return {
-      hand: written?.hand,
+      hand: written?.hand === 'lh' ? 'lh' : 'rh',
       note: written?.spelled ?? spellPitchClass(performance, group.chord, pitchClass(key)),
+      got: state.received.includes(key),
     }
   })
-  const left = namedOnce(asked.filter(({ hand }) => hand === 'lh').map(({ note }) => note))
-  const right = namedOnce(asked.filter(({ hand }) => hand !== 'lh').map(({ note }) => note))
-  const notes = askedOf(left, right)
+  const notes = askedOf(asked)
   if (state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
     const named = state.expected

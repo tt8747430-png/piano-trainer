@@ -37,12 +37,28 @@ const KEY = {
   wrong: 'bg-destructive border-destructive text-destructive-foreground',
 } as const
 
-function NoteKey({ look, children }: { look: keyof typeof KEY; children: ReactNode }) {
+const PRESSED = {
+  lh: 'bg-hand-lh',
+  rh: 'bg-hand-rh',
+  both: 'bg-muted',
+  wrong: '',
+} as const
+
+function NoteKey({
+  look,
+  pressed = false,
+  children,
+}: {
+  look: keyof typeof KEY
+  pressed?: boolean
+  children: ReactNode
+}) {
   return (
     <span
       className={cn(
         'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-control border border-b-4 px-2 leading-none low-phone:h-8 low-phone:min-w-8 [&_svg]:size-4',
         KEY[look],
+        pressed && ['translate-y-[3px] border-b', PRESSED[look]],
       )}
     >
       {children}
@@ -53,7 +69,7 @@ function NoteKey({ look, children }: { look: keyof typeof KEY; children: ReactNo
 function Asked({ hands }: { hands: AskedNotes }) {
   const { t } = useTranslation('common')
   const spell = useNoteSpelling()
-  return hands.map(({ hand, notes }) => (
+  return hands.map(({ hand, notes, got }) => (
     <span key={hand} className="inline-flex flex-wrap items-center gap-1">
       {hands.length > 1 ? (
         <span className="me-1 text-sm font-medium text-muted-foreground">
@@ -61,7 +77,7 @@ function Asked({ hands }: { hands: AskedNotes }) {
         </span>
       ) : null}
       {notes.map((note) => (
-        <NoteKey key={spell(note)} look={hand}>
+        <NoteKey key={spell(note)} look={hand} pressed={got.includes(note)}>
           {spell(note)}
         </NoteKey>
       ))}

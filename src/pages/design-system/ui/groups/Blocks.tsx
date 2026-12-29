@@ -35,8 +35,9 @@ const AT: Required<Pick<ComponentProps<typeof PlayableScore>, 'at' | 'loop'>> = 
   at: { current: 0, playing: false },
   loop: null,
 }
-const LEFT = { hand: 'lh', notes: [note('C')] } as const
-const RIGHT = { hand: 'rh', notes: [note('E'), note('G')] } as const
+const LEFT = { hand: 'lh', notes: [note('C')], got: [] } as const
+const HIGH = note('G')
+const RIGHT = { hand: 'rh', notes: [note('E'), HIGH], got: [HIGH] } as const
 const WAIT_STATES = {
   play: { kind: 'play', notes: [LEFT, RIGHT] },
   not: { kind: 'not', note: note('F', 1), notes: [RIGHT] },

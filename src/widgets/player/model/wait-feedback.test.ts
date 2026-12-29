@@ -13,7 +13,7 @@ describe('what Wait says after a wrong key', () => {
     expect(waitFeedback(SONG, wrong)).toEqual({
       kind: 'not',
       note: parseNoteName('F'),
-      notes: [{ hand: 'rh', notes: [parseNoteName('C')] }],
+      notes: [{ hand: 'rh', notes: [parseNoteName('C')], got: [] }],
     })
   })
   it.each([
@@ -25,7 +25,7 @@ describe('what Wait says after a wrong key', () => {
     expect(waitFeedback(SONG, wrong)).toEqual({
       kind: 'octave',
       way,
-      notes: [{ hand: 'rh', notes: [parseNoteName('C')] }],
+      notes: [{ hand: 'rh', notes: [parseNoteName('C')], got: [] }],
     })
   })
 })
@@ -36,7 +36,7 @@ it('names a note both hands play once', () => {
   expect(playing.expected).toHaveLength(2)
   expect(waitFeedback(both, playing)).toEqual({
     kind: 'play',
-    notes: [{ hand: 'both', notes: [parseNoteName('C')] }],
+    notes: [{ hand: 'both', notes: [parseNoteName('C')], got: [] }],
   })
 })
 
@@ -47,9 +47,32 @@ it('names each hand apart when they play different notes', () => {
   expect(waitFeedback(both, playing)).toEqual({
     kind: 'play',
     notes: [
-      { hand: 'lh', notes: [parseNoteName('G')] },
-      { hand: 'rh', notes: [parseNoteName('G'), parseNoteName('B')] },
+      { hand: 'lh', notes: [parseNoteName('G')], got: [] },
+      { hand: 'rh', notes: [parseNoteName('G'), parseNoteName('B')], got: [] },
     ],
+  })
+})
+
+it('tells the notes already played from those still to come', () => {
+  const both = tappedLine('G4@0 B4@0 G2@0/lh D4@1')
+  const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
+  const begun = practiceReducer(playing, { type: 'noteOn', midi: midi(71) })
+  expect(waitFeedback(both, begun)).toEqual({
+    kind: 'play',
+    notes: [
+      { hand: 'lh', notes: [parseNoteName('G')], got: [] },
+      { hand: 'rh', notes: [parseNoteName('G'), parseNoteName('B')], got: [parseNoteName('B')] },
+    ],
+  })
+})
+
+it('counts a note both hands play as played once both have it', () => {
+  const both = tappedLine('C4@0 C3@0/lh D4@1')
+  const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
+  const begun = practiceReducer(playing, { type: 'noteOn', midi: midi(60) })
+  expect(waitFeedback(both, begun)).toEqual({
+    kind: 'play',
+    notes: [{ hand: 'both', notes: [parseNoteName('C')], got: [] }],
   })
 })
 
