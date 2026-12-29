@@ -120,7 +120,9 @@
       "breath": "Breath mark",
       "pause": "Fermata",
       "circle": "Circle"
-    }
+    },
+    "cleared": "Marks cleared",
+    "noMarks": "No marks here"
   },
   "modes": {
     "wait": {

@@ -12,12 +12,15 @@ export function clearAnnotations(
   pieceId: string,
   at: number,
   staff: Annotation['staff'],
-): void {
+): () => void {
+  const here = (each: Annotation) => each.at === at && each.staff === staff
+  const cleared = (store.getState().annotations[pieceId] ?? []).filter(here)
   store.setState((state) => {
-    const kept = (state.annotations[pieceId] ?? []).filter(
-      (each) => each.at !== at || each.staff !== staff,
-    )
+    const kept = (state.annotations[pieceId] ?? []).filter((each) => !here(each))
     const { [pieceId]: _gone, ...others } = state.annotations
     return { annotations: kept.length > 0 ? { ...others, [pieceId]: kept } : others }
   })
+  return () => {
+    for (const mark of cleared) setAnnotation(store, pieceId, mark)
+  }
 }

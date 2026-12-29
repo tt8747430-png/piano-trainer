@@ -27,6 +27,7 @@ export function AnnotateBar({
   staff,
   onStaff,
   onMark,
+  marked,
   onClear,
   onDone,
 }: {
@@ -36,7 +37,8 @@ export function AnnotateBar({
   staff: StaffId
   onStaff: (staff: StaffId) => void
   onMark: (mark: Annotation) => void
-  onClear: (at: number, staff: StaffId) => void
+  marked: boolean
+  onClear: () => void
   onDone: () => void
 }) {
   const { t } = useTranslation('player')
@@ -91,7 +93,7 @@ export function AnnotateBar({
                 : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
               ).map(([value, made]) => (
                 <Button tone="outline" key={value} className="min-w-11" onClick={() => mark(made)}>
-                  {value}
+                  {kind === 'dynamic' ? <i className="font-score text-lg">{value}</i> : value}
                 </Button>
               ))}
             </div>
@@ -121,7 +123,8 @@ export function AnnotateBar({
         <ToolSeparator />
         <Button
           tone="ghost"
-          onClick={() => onClear(at, staff)}
+          onClick={onClear}
+          reason={marked ? undefined : t('annotate.noMarks')}
           label={t('annotate.clear')}
           icon={Eraser}
         />

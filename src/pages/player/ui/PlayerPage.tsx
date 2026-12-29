@@ -1,4 +1,4 @@
-import { Group, StatusMessage, Button } from '@piano/ui'
+import { Group, StatusMessage, Button, sayUndo } from '@piano/ui'
 import { useUp, useLocale } from '@piano/ui/lib'
 import { Link, useParams, useRouter, useSearch } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
@@ -276,7 +276,15 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
               staff={markedStaff}
               onStaff={setChosenStaff}
               onMark={(mark) => setAnnotation(pieces, movementKey, mark)}
-              onClear={(at, staff) => clearAnnotations(pieces, movementKey, at, staff)}
+              marked={annotations.some(
+                (each) => each.at === markedAt && each.staff === markedStaff,
+              )}
+              onClear={() =>
+                sayUndo(
+                  t('annotate.cleared'),
+                  clearAnnotations(pieces, movementKey, markedAt, markedStaff),
+                )
+              }
               onDone={() => setAnnotating(false)}
             />
           ) : null
