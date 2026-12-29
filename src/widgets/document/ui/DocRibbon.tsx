@@ -107,7 +107,7 @@ export function DocRibbon({
           key: 'home',
           label: t('edit.doc.ribbon.home'),
           groups: [
-            { label: t('edit.doc.ribbon.text'), children: <MarkTools editor={editor} /> },
+            { label: t('edit.doc.ribbon.font'), children: <MarkTools editor={editor} /> },
             ...(turns.length > 0
               ? [{ label: t('edit.doc.ribbon.paragraph'), actions: turns }]
               : []),
