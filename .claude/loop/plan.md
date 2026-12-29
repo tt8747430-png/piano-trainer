@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: screens not looked at yet
-- Reached: voicing drill on the shared result; next: Learn's continue card, comment keys, spec of drills
+- Reached: comments show their replies; next: comments on the phone, version history, phone printing
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (98%); Make one score and one written music (99%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (97%); Clean up explorers and the design site (97%); Renew states, shapes, shadows, layers (93%); Add Metronaut features, check on the phone (91%); Run five code reviews and fix the findings (100%)
+- Steps: Remove useless parts and leftovers (98%); Make one score and one written music (99%); Make one picker, one palette, one menu (97%); Rework sidebar, search, tempo, Wait mode (97%); Clean up explorers and the design site (97%); Renew states, shapes, shadows, layers (93%); Add Metronaut features, check on the phone (91%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
 
