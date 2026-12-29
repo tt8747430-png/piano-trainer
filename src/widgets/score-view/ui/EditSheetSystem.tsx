@@ -99,8 +99,8 @@ export const EditSheetSystem = memo(function EditSheetLine({
   const holdsCaret = caret !== null
   const print = view !== 'reflow'
   const across = view === 'panorama'
-  const row = labelRow(chordRow, scale, print)
-  const labelSize = labelScale(scale, print)
+  const row = labelRow(chordRow, 1, print)
+  const labelSize = labelScale(1, print)
   const firstBar = system.bars[0]?.index ?? 0
   const onChord =
     layer === 'chords' && chordSymbols && music.chords.some((chord) => chord.startTick === caret)
