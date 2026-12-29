@@ -116,3 +116,32 @@ it('keeps an action that can’t be used now off, on the line and in the folded 
     .element(page.getByRole('menuitem', { name: 'Move up' }))
     .toHaveAttribute('aria-disabled', 'true')
 })
+
+it('says why a whole group is off, on its buttons and on the menu it folds into', async () => {
+  const reason = 'Choose a block in the text first.'
+  const act = (label: string) => ({ key: label, label, onSelect: () => undefined })
+  const show = (width: number) => (
+    <div style={{ width }}>
+      <Ribbon
+        label="Tools"
+        value="home"
+        onChange={() => undefined}
+        tabs={[
+          {
+            key: 'home',
+            label: 'Home',
+            groups: [{ label: 'Arrange', reason, actions: [act('Move up'), act('Move down')] }],
+          },
+        ]}
+      />
+    </div>
+  )
+  const { rerender } = await render(show(600))
+  const up = page.getByRole('button', { name: 'Move up' })
+  await expect.element(up).toBeDisabled()
+  await expect.element(up).toHaveAccessibleDescription(reason)
+  await rerender(show(120))
+  const menu = page.getByRole('button', { name: 'Arrange' })
+  await expect.element(menu).toBeDisabled()
+  await expect.element(menu).toHaveAccessibleDescription(reason)
+})

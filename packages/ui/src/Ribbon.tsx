@@ -11,7 +11,11 @@ import { TabPanel } from './TabPanel'
 import { Toolbar, ToolSeparator } from './Toolbar'
 
 type RibbonGroup = { readonly label: string } & (
-  | { readonly actions: readonly MenuAction[]; readonly children?: undefined }
+  | {
+      readonly actions: readonly MenuAction[]
+      readonly reason?: string | undefined
+      readonly children?: undefined
+    }
   | { readonly children: ReactNode; readonly actions?: undefined }
 )
 
@@ -23,6 +27,7 @@ interface RibbonTab<Key extends string> {
 
 function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) {
   if (group.actions === undefined) return group.children
+  const { reason } = group
   if (!folded)
     return group.actions.map(
       ({ key, icon, label, value, checked, chosen = checked, destructive, disabled, onSelect }) => (
@@ -31,7 +36,7 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
           {...(icon ? { icon } : {})}
           {...(chosen === undefined ? {} : { pressed: chosen })}
           {...(destructive ? { tone: 'destructive-ghost' } : {})}
-          disabled={disabled}
+          {...(reason ? { reason } : { disabled })}
           onClick={onSelect}
         >
           {label}
@@ -44,6 +49,13 @@ function GroupTools({ group, folded }: { group: RibbonGroup; folded: boolean }) 
   const chosen = group.actions.find((action) => action.chosen)
   const icon = chosen?.icon
   const label = chosen?.label ?? group.label
+  if (reason)
+    return (
+      <Button {...(icon ? { icon } : {})} reason={reason}>
+        {label}
+        <ChevronDown aria-hidden />
+      </Button>
+    )
   return (
     <ActionMenu
       label={label}

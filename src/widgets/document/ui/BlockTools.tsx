@@ -145,14 +145,15 @@ export function BlockGrip({
     stopFollowing.current = null
     setLanding(null)
   }
-  const grip = {
-    draggable: node !== null,
-    disabled: node === null,
-    className: 'shrink-0 cursor-grab touch-none active:cursor-grabbing',
-    onPointerDown: fingerDown,
-    onDragStart: mouseStart,
-    onDragEnd: mouseEnd,
-  }
+  const grip = node
+    ? {
+        draggable: true,
+        className: 'shrink-0 cursor-grab touch-none active:cursor-grabbing',
+        onPointerDown: fingerDown,
+        onDragStart: mouseStart,
+        onDragEnd: mouseEnd,
+      }
+    : { reason: t('edit.doc.blockFirst'), className: 'shrink-0' }
   return (
     <>
       {landing && frame.current
@@ -195,7 +196,7 @@ export function BlockTools({
         tone="ghost"
         icon={SlidersHorizontal}
         label={t('edit.doc.settings')}
-        disabled={node === null}
+        {...(node ? {} : { reason: t('edit.doc.blockFirst') })}
         className="shrink-0"
         onMouseDown={keepFocus}
         onClick={onSettings}
@@ -219,7 +220,7 @@ export function BlockTools({
       ) : (
         <Button
           tone="ghost"
-          disabled
+          reason={t('edit.doc.blockFirst')}
           icon={Ellipsis}
           label={t('edit.doc.block')}
           className="shrink-0"

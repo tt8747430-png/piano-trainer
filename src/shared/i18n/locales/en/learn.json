@@ -281,6 +281,7 @@
       "chord": "Chord symbol",
       "numerals": "Roman numerals",
       "settings": "Settings and style",
+      "blockFirst": "Choose a block in the text first.",
       "noBlock": "Choose a block in the text to change its settings and style."
     },
     "blocks": {

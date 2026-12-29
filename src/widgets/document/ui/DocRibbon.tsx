@@ -43,21 +43,19 @@ function useBlock(editor: Editor) {
       key: 'down',
       label: t('edit.doc.ribbon.down'),
       icon: ArrowDown,
-      disabled: off || index >= blocks - 1,
+      disabled: index >= blocks - 1,
       onSelect: () => actOnBlock(editor, index, 'down'),
     },
     {
       key: 'duplicate',
       label: t('edit.doc.duplicate'),
       icon: Copy,
-      disabled: off,
       onSelect: () => actOnBlock(editor, index, 'duplicate'),
     },
     {
       key: 'remove',
       label: t('edit.doc.remove'),
       icon: Trash2,
-      disabled: off,
       onSelect: () => removeBlockWithUndo(editor, index, t),
     },
   ]
@@ -118,7 +116,7 @@ export function DocRibbon({
                   <Button
                     icon={SlidersHorizontal}
                     pressed={settings}
-                    disabled={off && !settings}
+                    {...(off && !settings ? { reason: t('edit.doc.blockFirst') } : {})}
                     onClick={onSettings}
                   >
                     {t('edit.doc.settings')}
@@ -127,7 +125,11 @@ export function DocRibbon({
                 </>
               ),
             },
-            { label: t('edit.doc.ribbon.arrange'), actions: moves },
+            {
+              label: t('edit.doc.ribbon.arrange'),
+              actions: moves,
+              reason: off ? t('edit.doc.blockFirst') : undefined,
+            },
           ],
         },
         { key: 'insert', label: t('edit.doc.ribbon.insert'), groups: insertGroups },
