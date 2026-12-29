@@ -1120,3 +1120,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [large-text-laptop] (2026-12-29) Six laptop screens with the browser's text at 150 %: they take the tablet form and nothing is cut.
 - [x] [archive-composer] (2026-12-29) On the laptop the Archive and Trash name a song's composer and key in their column, as the songs table does; the column showed the original title instead.
 - [x] [trash-question] (2026-12-29) Archive and Trash looked at with a song in them, laptop and phone. The Delete question says "permanently" once and its button is one word; an empty Archive no longer counts "0 items".
+- [x] [go-back-tried] (2026-12-29) Go back tried headless: on the phone from bar 5 (bar 5, then the start), in a loop (stays at its first bar), in Wait mode before any note (the start). Not tried: Wait mode after notes were played, the owner's Chrome.
