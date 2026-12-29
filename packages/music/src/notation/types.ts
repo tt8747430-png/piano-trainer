@@ -141,6 +141,7 @@ export interface ScoreVoice {
   readonly stem: Stem
   readonly voice?: OtherVoice
   readonly lyrics?: 'above' | 'below'
+  readonly cue?: true
 }
 
 export type SingleStaff = `staff${number}`

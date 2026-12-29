@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { chosenParts } from './svg-chosen'
 import { headsOf } from './svg-heads'
 
 const SPACE = 180
@@ -36,4 +37,13 @@ it('puts the tip of a chord’s stem past its last note, whichever way it goes',
     ).columns[0]?.tip
   expect(tipOf(640, 1700)).toMatchObject({ y: 1700, up: false })
   expect(tipOf(1000, 0)).toMatchObject({ y: 0, up: true })
+})
+
+it('neither lists nor chooses the notes of a cue, only the rest below them', () => {
+  const svg = drawn(
+    `<g class="staff"><g class="layer cue"><g class="note" id="n-staff1-0-1-0"><g class="notehead">${glyph('E0A4', 100)}</g></g></g><g class="layer"><g class="mRest" id="r-staff1-0-2"/></g></g>`,
+  )
+  expect(headsOf(svg, SPACE, (box) => box).heads).toEqual([])
+  const chosen = chosenParts(svg, { staves: ['staff1'], from: 0, to: 1 }, null)
+  expect(chosen.map((each) => each.id)).toEqual(['r-staff1-0-2'])
 })

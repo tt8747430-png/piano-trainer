@@ -66,4 +66,5 @@ it('keeps the part’s own bar rest under the cue, whose stems point up', () => 
     ['rest'],
   ])
   expect(voices?.map((voice) => voice.stem)).toEqual(['up', 'down'])
+  expect(voices?.map((voice) => voice.cue)).toEqual([true, undefined])
 })

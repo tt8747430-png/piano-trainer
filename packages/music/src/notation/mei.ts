@@ -124,7 +124,10 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
 
 const STEM_LENGTH = 7
 
-const layerOpen = (n: number): string => `<layer n="${n}"${n > 1 ? ` type="voice-${n}"` : ''}>`
+function layerOpen(n: number, cue = false): string {
+  const type = [n > 1 && `voice-${n}`, cue && 'cue'].filter(Boolean).join(' ')
+  return `<layer n="${n}"${type ? ` type="${type}"` : ''}>`
+}
 
 const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
 
@@ -870,7 +873,7 @@ class Writer {
         const events = barRest
           ? this.rest(barRest, layer, controls, true)
           : this.layer(voice.events, measure, layer, stem, controls)
-        return `${layerOpen(layer.n)}${events}${v === 0 ? clef : ''}</layer>`
+        return `${layerOpen(layer.n, voice.cue)}${events}${v === 0 ? clef : ''}</layer>`
       })
       const written = `<staff n="${n}">${layers.join('') || `<layer n="1">${clef}</layer>`}</staff>`
       const over = ossia.get(staff)
@@ -979,7 +982,7 @@ class Writer {
       const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
         const layer = { ...layerOf(staff, voice, v), verses: verses[v] }
-        return `${layerOpen(layer.n)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
+        return `${layerOpen(layer.n, voice.cue)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
       })
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
     }

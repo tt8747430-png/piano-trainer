@@ -33,7 +33,7 @@ export function headsOf(
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
     const [, staff, tick, layer, index] = note.id.split('-')
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
-    if (!isStaffId(staff) || !head) continue
+    if (!isStaffId(staff) || !head || note.closest('g.layer.cue')) continue
     const accid = union(
       [...note.querySelectorAll(':scope > g.accid use')].map((use) => glyphBox(use, space)),
     )

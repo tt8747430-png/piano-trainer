@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { StaffName } from './types'
 import { isLayoutRef, layoutOf, notationLayoutOf, stavesOutside, viewRefs } from './song-layouts'
 
 const cast = (...names: string[]) => ({ staves: names.map((name) => ({ name })), leadSheet: true })
@@ -102,4 +103,23 @@ it('keeps cues in the part, and out of the full score', () => {
   }
   expect(notationLayoutOf(layoutOf(choir, 'part:staff1')).cues).toEqual(cues)
   expect(notationLayoutOf(layoutOf(choir, 'score')).cues).toBeUndefined()
+})
+
+it('names a cue from a staff without a name of its own by the name the staff shows', () => {
+  const cues = [{ staff: 'staff1', from: 'staff0', first: 0, last: 0 }] as const
+  const song = {
+    staves: [{}, { name: 'Flute' }],
+    leadSheet: true,
+    layouts: { parts: { staff1: { cues } } },
+  }
+  const words = {
+    name: (name: StaffName) => (typeof name === 'string' ? name : name.en),
+    kind: String,
+    to: String,
+    divisi: 'div.',
+    unison: 'unis.',
+  }
+  expect(notationLayoutOf(layoutOf(song, 'part:staff1'), words).cues).toEqual([
+    { ...cues[0], name: 'Melody' },
+  ])
 })

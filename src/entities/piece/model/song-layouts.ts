@@ -27,6 +27,7 @@ import {
   type VoiceRests,
   type VoicesShown,
 } from './piece-layout'
+import { unnamedStaff } from './unnamed-staff'
 import { castStaves, choirVoiceOf, groupsOf, playersOf, type Cast } from './players'
 import {
   playerStaves,
@@ -460,8 +461,8 @@ const dividedOf = (layout: ResolvedLayout): DividedStaff[] =>
   )
 
 function namedCue(cue: Cue, layout: ResolvedLayout, words: LayoutWords | undefined): NamedCue {
-  const name = layout.staffNames[staffPlace(cue.from)]
-  return words && name !== undefined ? { ...cue, name: words.name(name) } : cue
+  const place = staffPlace(cue.from)
+  return words ? { ...cue, name: words.name(layout.staffNames[place] ?? unnamedStaff(place)) } : cue
 }
 
 export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): NotationLayout => ({

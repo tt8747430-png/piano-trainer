@@ -62,7 +62,7 @@ export function chosenParts(
     return [...graces, ...graces.flatMap(ledgersOf)]
   }
   const notes = [...svg.querySelectorAll('g.note[id^="n-"]')].filter(
-    (note) => inChoice(note) && (!keys || keys.has(note.id)),
+    (note) => inChoice(note) && !note.closest('g.layer.cue') && (!keys || keys.has(note.id)),
   )
   const marked = new Set(notes)
   const chords = [
