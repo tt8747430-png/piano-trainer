@@ -145,10 +145,7 @@ function Shell({
   const face = (
     <>
       {shown ? (
-        <span
-          aria-hidden
-          className="text-muted-foreground large-text:basis-full large-text:text-start"
-        >
+        <span aria-hidden className="text-start text-muted-foreground large-text:basis-full">
           {label}
         </span>
       ) : null}
