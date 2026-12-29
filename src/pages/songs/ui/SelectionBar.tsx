@@ -54,7 +54,6 @@ export function SelectionBar({
       icon: Archive,
       run: select.archive,
       disabled: !select.archivable,
-      destructive: true,
     },
     ...(page.may('moveOut')
       ? {

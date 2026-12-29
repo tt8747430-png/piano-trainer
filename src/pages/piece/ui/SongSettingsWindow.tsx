@@ -167,7 +167,7 @@ export function SongSettingsWindow({
                 <Row tone="link" title={t('settings.duplicate')} onClick={duplicate} />
               ) : null}
               <Row
-                tone={archived ? 'link' : 'destructive'}
+                tone="link"
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>
                   library.actions

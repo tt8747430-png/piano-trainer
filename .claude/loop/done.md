@@ -1049,3 +1049,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [cut-words] (2026-12-29) Measured cut-off words on 26 screens, English and Russian, 320 to 1300 wide: two places. A row title on the narrowest phone now takes up to four lines; the composer and key in the Songs table wrap instead of being cut.
 - [x] [cut-words-2] (2026-12-29) Fifteen more screens measured in Russian. Fixed: song cards on the phone shelves (title three lines, author two), a row note on the narrowest phone, and the two-line label in a lesson foot.
 - [x] [cut-words-3] (2026-12-29) Twelve more screens measured in Russian, laptop and phone: one place. The editor status line takes a second line when there is no room, so the selected note is always named.
+- [x] [archive-plain] (2026-12-29) Archive is no longer red anywhere (song menu, selection bar, song settings), as nothing is lost; red is for Delete. Archive and Undo tried on laptop and phone.

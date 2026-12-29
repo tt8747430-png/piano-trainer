@@ -52,7 +52,7 @@ export function useSongActions(entry: Entry): {
           key: 'archive',
           label: t('library.archive'),
           icon: Archive,
-          destructive: true,
+          group: 'away',
           onSelect: () => acts.archive([entry.id]),
         },
       ]

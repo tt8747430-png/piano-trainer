@@ -50,7 +50,7 @@ export function songActions(
       label: t('library.archive'),
       icon: Archive,
       paint: 'lilac',
-      destructive: true,
+      group: 'away',
       onSelect: () => page.archive([entry.id]),
     },
   ]
