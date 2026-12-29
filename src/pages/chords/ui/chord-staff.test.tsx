@@ -136,3 +136,67 @@ it.each([402, 1280])('keeps every chord name inside its own bar at %i wide', asy
     )
   await expect.poll(beyond).toBeLessThanOrEqual(0)
 })
+
+it('writes the left hand alone on one bass staff, with its finger numbers', async () => {
+  await i18n.changeLanguage('en')
+  const { chord, placed, fingers } = viewChord({
+    root: noteParam(note('C')),
+    ...qualityParams('maj'),
+    voicing: 'close',
+    inversion: 0,
+    hands: 'lh',
+  })
+  await render(
+    <ChordStaff
+      chords={[{ placed, fingers, symbol: writtenSymbol(chord) }]}
+      at={0}
+      onPick={nothing}
+      onName={nothing}
+      onAdd={nothing}
+    />,
+  )
+  const sheet = page.getByRole('region').element()
+  await expect
+    .poll(() => sheet.querySelectorAll('g.note').length, { timeout: 8000 })
+    .toBe(placed.lh.length)
+  expect(sheet.querySelectorAll('g.measure g.staff')).toHaveLength(1)
+  await expect
+    .poll(() =>
+      [...sheet.querySelectorAll('span.font-semibold')]
+        .map((number) => number.textContent)
+        .filter((text) => /^\d$/.test(text)),
+    )
+    .toEqual(['5', '3', '1'])
+})
+
+it('keeps a note on ledger lines clear of the chord name', async () => {
+  await i18n.changeLanguage('en')
+  const { chord, placed, fingers } = viewChord({
+    root: noteParam(note('C')),
+    triad: 'maj',
+    size: 5,
+    seventh: 'minor',
+    colour: '11',
+    voicing: 'close',
+    inversion: 0,
+    hands: 'lh',
+  })
+  await render(
+    <ChordStaff
+      chords={[{ placed, fingers, symbol: writtenSymbol(chord) }]}
+      at={0}
+      onPick={nothing}
+      onName={nothing}
+      onAdd={nothing}
+    />,
+  )
+  const clearance = () => {
+    const sheet = page.getByRole('region').element()
+    const name = sheet.querySelector('[data-chord-name]')?.getBoundingClientRect()
+    const heads = [...sheet.querySelectorAll('g.note .notehead')].map(
+      (head) => head.getBoundingClientRect().top,
+    )
+    return name && heads.length > 0 ? Math.min(...heads) - name.bottom : null
+  }
+  await expect.poll(clearance, { timeout: 8000 }).toBeGreaterThanOrEqual(0)
+})

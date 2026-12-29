@@ -32,17 +32,19 @@ export interface BarChord {
 }
 
 export function chordBars(chords: readonly BarChord[]): TimedMusic {
-  const alone = chords.every(({ placed }) => placed.lh.length === 0)
+  const rightAlone = chords.every(({ placed }) => placed.lh.length === 0)
+  const leftAlone = !rightAlone && chords.every(({ placed }) => placed.rh.length === 0)
+  const clef = rightAlone ? 'treble' : leftAlone ? 'bass' : null
   return {
     key: { tonic: note('C'), minor: false },
     meter: '4/4',
     timeHidden: true,
     bars: chords.map((_, i) => ({ startTick: i * WHOLE_BAR, beats: 4 })),
     notes: chords.flatMap(({ placed, fingers }, i) => [
-      ...placed.lh.map(held('lh', fingers?.lh, false, i * WHOLE_BAR)),
-      ...placed.rh.map(held('rh', fingers?.rh, alone, i * WHOLE_BAR)),
+      ...placed.lh.map(held('lh', fingers?.lh, leftAlone, i * WHOLE_BAR)),
+      ...placed.rh.map(held('rh', fingers?.rh, rightAlone, i * WHOLE_BAR)),
     ]),
     chords: [],
-    ...(alone ? { staves: [{ clef: 'treble' as const }], piano: false } : {}),
+    ...(clef ? { staves: [{ clef }], piano: false } : {}),
   }
 }

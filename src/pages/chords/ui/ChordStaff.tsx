@@ -2,12 +2,13 @@ import { ScoreView } from '@piano/ui/music'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { printedSymbol, type ChordFingers, type PlacedChord } from '@piano/music'
+import { printedSymbol, type ChordFingers, type Hand, type PlacedChord } from '@piano/music'
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
 import { Button, OWN_TIP_HOOK } from '@piano/ui'
 import { cn, elementIn, elementsIn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 
+const HANDS: readonly Hand[] = ['rh', 'lh']
 const LAPTOP_UNIT = 1.75
 const PHONE_UNIT = 1.5
 const LEAST_UNIT = 1.3
@@ -74,12 +75,14 @@ export function ChordStaff({
   const laptop = useMediaQuery(LAPTOP)
   const section = useRef<HTMLElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
+  const music = useRef<HTMLDivElement>(null)
   const [across, setAcross] = useState(0)
   const [longestName, setLongestName] = useState(0)
+  const [rise, setRise] = useState(0)
   const [marks, setMarks] = useState<readonly HeadMark[]>([])
   const [bars, setBars] = useState<readonly BarPlace[]>([])
   const [empty, setEmpty] = useState<EmptyBar | null>(null)
-  const braced = chords.some(({ placed }) => placed.lh.length > 0)
+  const braced = HANDS.every((hand) => chords.some(({ placed }) => placed[hand].length > 0))
   const opening = (braced ? BRACE : 0) + CLEF
   const after = onAdd ? ADD_ROOM : END_ROOM
   const before = braced && !laptop ? 0 : INSET
@@ -109,13 +112,21 @@ export function ChordStaff({
         const numbered = [...rh, ...lh].some((finger) => finger !== undefined)
         centred(measure, CLEF * unit, numbered ? NUMBER_ROOM : 0)
       })
+      setRise(risen(music.current, VEROVIO_HEAD * unit))
       setEmpty(emptyBar(staff, measures[measures.length - 1]))
       setBars(measures.map((measure) => barPlace(staff, measure)))
       setMarks(
         measures.flatMap((measure, i) => {
           const chord = chords[i]
           if (!chord) return []
-          return headMarks(staff, measure, `${i}`, [chord.fingers.rh, chord.fingers.lh])
+          return headMarks(
+            staff,
+            measure,
+            `${i}`,
+            braced
+              ? [chord.fingers.rh, chord.fingers.lh]
+              : [[...chord.fingers.rh, ...chord.fingers.lh]],
+          )
         }),
       )
     }
@@ -128,7 +139,7 @@ export function ChordStaff({
       watch.disconnect()
       resize.disconnect()
     }
-  }, [chords, unit])
+  }, [chords, unit, braced])
   const chosen = bars[at]
   useLayoutEffect(() => {
     const staff = scroller.current
@@ -152,11 +163,11 @@ export function ChordStaff({
           style={{
             width: width + (before + end) * unit,
             paddingInline: `${before * unit}px ${end * unit}px`,
-            paddingTop: NAMES_ROW - VEROVIO_HEAD * unit,
+            paddingTop: NAMES_ROW + rise - VEROVIO_HEAD * unit,
           }}
         >
           {across > 0 ? (
-            <div style={{ marginBottom: -VEROVIO_FOOT * unit }}>
+            <div ref={music} style={{ marginBottom: -VEROVIO_FOOT * unit }}>
               <ScoreView score={score} scale={unit} fill={engraved} />
             </div>
           ) : null}
@@ -262,6 +273,14 @@ export function ChordStaff({
       </div>
     </section>
   )
+}
+
+function risen(music: HTMLElement | null, headroom: number): number {
+  if (!music) return 0
+  const { top } = music.getBoundingClientRect()
+  const heads = elementsIn(music, 'g.note .notehead', SVGGElement)
+  const highest = Math.min(...heads.map((head) => head.getBoundingClientRect().top - top))
+  return Math.max(0, Math.ceil(headroom - highest))
 }
 
 function centred(measure: SVGGElement, clef: number, numberRoom: number): void {
