@@ -20,7 +20,7 @@ import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
-import { nameOf } from '../model/name-of'
+import { emailUnder, nameOf } from '../model/name-of'
 import { FailureLine, LoadedState } from './LoadedState'
 
 const VISITS = createVisitMemory<{
@@ -190,7 +190,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                     key={account.id}
                     as="static"
                     title={nameOf(account)}
-                    detail={account.email}
+                    detail={emailUnder(account)}
                     lead={<Avatar name={nameOf(account)} size="medium" />}
                     controls={
                       <ActionMenu
@@ -222,7 +222,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                         items: others.map((account) => ({
                           key: account.id,
                           title: nameOf(account),
-                          detail: account.email,
+                          detail: emailUnder(account),
                         })),
                       },
                     ],

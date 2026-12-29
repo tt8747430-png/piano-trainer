@@ -39,13 +39,21 @@ export function ActivityTab() {
   const now = useNow()
   const admin = useAdmin()
   const load = useCallback(async () => {
-    const [entries, accounts] = await Promise.all([admin.activity(), admin.accounts('')])
+    const [entries, accounts, groups] = await Promise.all([
+      admin.activity(),
+      admin.accounts(''),
+      admin.groups(),
+    ])
     if (!entries.ok) return entries
-    const names = new Map(accounts.ok ? accounts.value.map((each) => [each.id, nameOf(each)]) : [])
+    const names = new Map([
+      ...(accounts.ok ? accounts.value.map((each) => [each.id, nameOf(each)] as const) : []),
+      ...(groups.ok ? groups.value.map((each) => [each.id, each.name] as const) : []),
+    ])
     return {
       ok: true as const,
       value: entries.value.map((entry) => ({
         ...entry,
+        target: names.get(entry.target) ?? entry.target,
         who: entry.adminId ? (names.get(entry.adminId) ?? null) : null,
       })),
     }

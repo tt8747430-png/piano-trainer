@@ -9,6 +9,7 @@ import {
   MessagesSquare,
   ShieldUser,
   ToggleRight,
+  UserRound,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react'
@@ -35,7 +36,7 @@ export const isAdminSection = (value: string): value is AdminSection =>
 
 export const ADMIN_PICTURES: Readonly<Record<AdminSection, { icon: LucideIcon; paint: Paint }>> = {
   overview: { icon: ChartColumn, paint: 'sky' },
-  accounts: { icon: UsersRound, paint: 'grass' },
+  accounts: { icon: UserRound, paint: 'grass' },
   groups: { icon: UsersRound, paint: 'yellow' },
   flags: { icon: ToggleRight, paint: 'lilac' },
   reports: { icon: Flag, paint: 'sand' },

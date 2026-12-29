@@ -68,11 +68,11 @@
   "switches": {
     "key": "Ключ",
     "none": "Флагов функций пока нет.",
-    "stateOf": "Включено для: {{feature}}",
+    "stateOf": "Кому доступна функция «{{feature}}»",
     "states": {
-      "everyone": "Всех",
-      "nobody": "Никого",
-      "groups": "Групп"
+      "everyone": "Все",
+      "nobody": "Никто",
+      "groups": "Группы"
     },
     "groups": "Группы с доступом",
     "new": "Новый флаг",

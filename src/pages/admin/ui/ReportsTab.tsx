@@ -78,7 +78,7 @@ export function ReportsTab() {
                     >
                       {t('reports.dismiss')}
                     </Button>
-                    <Button tone="destructive" onClick={() => void block(report)}>
+                    <Button tone="link" onClick={() => void block(report)}>
                       {t('reports.block')}
                     </Button>
                   </div>

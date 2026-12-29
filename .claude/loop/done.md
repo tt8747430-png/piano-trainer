@@ -1088,3 +1088,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [profile-pages] (2026-12-29) Profile, Practice history, Badges, Achievements, Streak and Notifications looked at on the laptop with pretend practice: right.
 - [x] [profile-pages-phone] (2026-12-29) The same pages on the phone in Russian, a badge and a run opened from the history: right.
 - [x] [lesson-editor-type] (2026-12-29) A lesson reads the same in its editor as in the reader: title, summary, headings and text take the same styles, at both sizes.
+- [x] [admin-pages] (2026-12-29) Every admin page looked at with a pretend admin, laptop and phone: Suspend publishing is a plain act like its neighbours; the audit log names accounts and groups; a member without a name shows the email once; Accounts has its own icon; the Russian flag choices read «Все, Никто, Группы».
