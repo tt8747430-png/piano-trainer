@@ -12,6 +12,8 @@ it.each([
     undefined,
     [3, 5, 5],
   ],
+  ['no bar stands alone when two are about as even', [292, 123, 165, 123], 477, undefined, [2, 2]],
+  ['a wide bar stands alone when two are far less even', [400, 60, 60, 60], 477, undefined, [1, 3]],
   ['a bar wider than the line stands alone', [1, 9, 1], 4, undefined, [1, 1, 1]],
   ['no line holds more bars than it may', bars(6), 100, 4, [3, 3]],
   ['everything fits one line', bars(3), 4, undefined, [3]],

@@ -1,3 +1,5 @@
+const ALONE = 0.05
+
 export function breakSystems(
   widths: readonly number[],
   room: number,
@@ -19,6 +21,7 @@ export function breakSystems(
     while (to < n && fits(at, to + 1)) to++
     at = to
   }
+  const alone = ALONE * (sum(0, n) / count) ** 2
   const best = Array.from({ length: count + 1 }, (_, j) =>
     Array.from({ length: n + 1 }, (_, i) => (j === 0 && i === 0 ? 0 : Infinity)),
   )
@@ -31,7 +34,7 @@ export function breakSystems(
     for (let i = 1; i <= n; i++) {
       for (let from = i - 1; from >= j - 1; from--) {
         if (!fits(from, i)) continue
-        const uneven = (before[from] ?? Infinity) + sum(from, i) ** 2
+        const uneven = (before[from] ?? Infinity) + sum(from, i) ** 2 + (i - from === 1 ? alone : 0)
         if (uneven < (row[i] ?? Infinity)) {
           row[i] = uneven
           cuts[i] = from
