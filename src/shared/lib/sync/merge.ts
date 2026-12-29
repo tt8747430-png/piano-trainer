@@ -93,9 +93,14 @@ function joined(newer: unknown, older: unknown, base: unknown): unknown {
   if (isRecord(newer) && isRecord(older)) return byKey(newer, older, base, joined)
   if (!Array.isArray(newer) || !Array.isArray(older)) return newer
   if (hasIds(newer) || hasIds(older)) return byId(newer, older, base, joined)
-  const [n, o, b] = [new Set(newer), new Set(older), new Set(listOf(base))]
-  return [...new Set<unknown>([...newer, ...older])].filter(
-    (id) => (n.has(id) && o.has(id)) || !b.has(id),
+  const holds = (list: readonly unknown[], item: unknown) =>
+    list.some((each) => sameValue(each, item))
+  const before = listOf(base)
+  const all: readonly unknown[] = [...newer, ...older]
+  return all.filter(
+    (item, at) =>
+      !holds(all.slice(0, at), item) &&
+      ((holds(newer, item) && holds(older, item)) || !holds(before, item)),
   )
 }
 

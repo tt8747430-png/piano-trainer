@@ -70,6 +70,13 @@ it('keeps the versions both devices made, each with a number of its own', () => 
   ])
 })
 
+it('keeps the later of two marks set in one place', () => {
+  const finger = (at: number, value: number) => ({ at, staff: 'treble', kind: 'fingering', value })
+  const merged = { annotations: { 'minuet-g': [finger(0, 3), finger(4, 1), finger(0, 4)] } }
+  const { data } = bothKept({ merged, mine: {}, theirs: {}, base: {} }, NAME)
+  expect(data.annotations).toEqual({ 'minuet-g': [finger(0, 3), finger(4, 1)] })
+})
+
 afterEach(() => keepContent([]))
 
 it('reads the kept copy of a catalog song as the edit read, in a song with an upbeat', () => {

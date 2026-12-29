@@ -99,8 +99,28 @@ function versionsTogether(id: string, sides: Sides): Versions {
   }, start)
 }
 
+function oneMarkInAPlace(annotations: unknown): Body {
+  return Object.fromEntries(
+    Object.entries(bodyOf(annotations)).map(([id, marks]) => {
+      const seen: Body[] = []
+      return [
+        id,
+        listOf(marks).filter((mark) => {
+          const taken = seen.some(
+            ({ at, staff, kind }) => at === mark.at && staff === mark.staff && kind === mark.kind,
+          )
+          seen.push(mark)
+          return !taken
+        }),
+      ]
+    }),
+  )
+}
+
 export function bothKept(sides: Sides, name: string): { data: Body; kept: number } {
-  const { merged } = sides
+  const merged = sides.merged.annotations
+    ? { ...sides.merged, annotations: oneMarkInAPlace(sides.merged.annotations) }
+    : sides.merged
   const songVersions: Record<string, unknown> = { ...bodyOf(merged.songVersions) }
   let kept = 0
   const ids = new Set([

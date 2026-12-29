@@ -312,7 +312,13 @@ function keepBothEdits(sides: MergedSides) {
 }
 
 const SYNCED_SAVES: readonly SyncedSave[] = [
-  { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS, keepBoth: keepBothEdits },
+  {
+    table: 'pieces',
+    key: PIECES_STORAGE_KEY,
+    steps: PIECES_STEPS,
+    joinedFields: ['annotations', 'comments', 'recordingOffsets'],
+    keepBoth: keepBothEdits,
+  },
   {
     table: 'patterns',
     key: PATTERNS_STORAGE_KEY,

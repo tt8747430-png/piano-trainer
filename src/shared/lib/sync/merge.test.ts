@@ -40,6 +40,13 @@ describe('a list of ids changed on two devices', () => {
     ).toEqual(playlist('Jazz', ['a', 'b']))
   })
 
+  it('joins items without an id by what they hold', () => {
+    const note = (at: number) => ({ at, kind: 'circle' })
+    expect(merged({ song: [note(1), note(2)] }, { song: [note(3)] }, { song: [note(1)] })).toEqual({
+      song: [note(2), note(3)],
+    })
+  })
+
   it('does the same for lists kept by kind', () => {
     expect(merged({ x: ['a'], y: ['n'] }, { x: ['b'] }, { x: [] })).toEqual({
       x: ['a', 'b'],
