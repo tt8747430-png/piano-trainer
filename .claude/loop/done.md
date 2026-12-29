@@ -1098,3 +1098,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [wait-prompt-still] (2026-12-29) Wait mode played through with a pretend MIDI keyboard, laptop en and phone ru: wrong note, wrong octave, Correct and the result page read right. Fixed: the prompt strip went away after each right chord, so the whole score jumped by its height; now it keeps its place while Wait mode runs.
 - [x] [practise-mistakes] (2026-12-29) "Practise the mistakes" tried from a Wait mode result, laptop and phone: loops the bars with slips at a slower tempo, right.
 - [x] [email-password-pages] (2026-12-29) Email and Change password looked at signed in, laptop en and phone ru: right.
+- [x] [tuner-low-window] (2026-12-29) The tuner fits a low laptop window (it was 211 px too tall at 640): the note stands beside the dial, as on a phone on its side; player, editor and Chord finder looked at at 640 px: right.

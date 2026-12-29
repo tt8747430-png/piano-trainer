@@ -83,7 +83,7 @@ export function TunerReadout({
     <div className="grid w-full">
       <div
         className={cn(
-          'flex w-full flex-col items-center gap-3 landscape-phone:grid landscape-phone:grid-cols-[1fr_minmax(0,21.25rem)] landscape-phone:gap-x-8 landscape-phone:gap-y-1',
+          'flex w-full flex-col items-center gap-3 landscape-phone:grid landscape-phone:grid-cols-[1fr_minmax(0,21.25rem)] landscape-phone:gap-x-8 landscape-phone:gap-y-1 short-window:grid short-window:grid-cols-[1fr_minmax(0,21.25rem)] short-window:gap-y-1',
           'col-start-1 row-start-1',
           refused && 'invisible',
         )}
@@ -95,7 +95,7 @@ export function TunerReadout({
             className={cn(
               'font-semibold',
               pitch === null && 'text-border',
-              'text-[6rem]/none lg:text-[10.5rem]/none',
+              'text-[6rem]/none lg:text-[10.5rem]/none short-window:text-[6rem]/none',
             )}
           >
             {name}
@@ -138,7 +138,7 @@ export function TunerReadout({
           aria-valuemax={50}
           aria-valuenow={Math.round(cents)}
           viewBox="0 0 320 188"
-          className="block w-full max-w-[340px] lg:max-w-[720px]"
+          className="block w-full max-w-[340px] lg:max-w-[clamp(21.25rem,136dvh-40rem,45rem)]"
         >
           <path
             d="M43.9 104A134 134 0 0 1 276.1 104"
@@ -178,7 +178,7 @@ export function TunerReadout({
         </svg>
         <p
           className={cn(
-            'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center',
+            'text-sm/[normal] text-muted-foreground landscape-phone:col-start-2 landscape-phone:text-center short-window:col-start-2 short-window:text-center',
             pitch && 'invisible',
           )}
         >
