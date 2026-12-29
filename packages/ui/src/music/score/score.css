@@ -1,5 +1,5 @@
 [data-slot='score'] {
-  color: var(--foreground);
+  color: var(--score-ink, var(--foreground));
 }
 [data-slot='score'] svg.definition-scale {
   color: inherit;
@@ -14,6 +14,9 @@
 [data-slot='score'] defs path {
   fill: inherit !important;
   stroke: inherit !important;
+}
+[data-slot='score'] g.layer {
+  color: inherit;
 }
 [data-slot='score'] g.mNum {
   display: none;

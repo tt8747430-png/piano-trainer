@@ -447,7 +447,18 @@
   box-shadow: var(--block-shadow);
   background-color: var(--block-surface);
   color: var(--block-text);
+  --score-ink: var(--block-text);
   padding: var(--block-padding);
+}
+[data-block-style] .text-muted-foreground {
+  color: color-mix(in oklab, var(--block-text) 72%, var(--block-surface));
+}
+[data-block-style] :is(.card, .bg-muted) {
+  color: var(--foreground);
+  --score-ink: var(--foreground);
+}
+[data-block-style] :is(.card, .bg-muted) .text-muted-foreground {
+  color: var(--color-muted-foreground);
 }
 [data-card-look] tbody tr {
   height: var(--row-min, --spacing(16));

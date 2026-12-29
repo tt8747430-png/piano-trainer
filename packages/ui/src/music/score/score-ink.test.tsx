@@ -4,40 +4,36 @@ import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import './score.css'
 
-const INK = 'rgb(237, 233, 225)'
+const WHITE = 'rgb(255, 255, 255)'
 
-it.each(['dir', 'voltaBracket'])(
-  'writes the words of a %s in the ink of the sheet',
-  async (kind) => {
-    await render(
-      <div data-slot="score" style={{ color: INK }}>
-        <svg className="definition-scale">
-          <g className={kind}>
-            <text>
-              <tspan>dolce</tspan>
-            </text>
-          </g>
-        </svg>
-      </div>,
-    )
-    expect(getComputedStyle(page.getByText('dolce').element()).fill).toBe(INK)
-  },
+const drawn = (
+  <svg>
+    <g className="staff" data-staff="treble">
+      <g className="layer">
+        <path data-testid="note" d="M0 0h9v9z" />
+      </g>
+    </g>
+  </svg>
 )
 
-it('lets a music symbol take the colour of the note that uses it', async () => {
-  const PAINT = 'rgb(225, 158, 140)'
+const fill = () => getComputedStyle(page.getByTestId('note').element()).fill
+
+it('draws the notes in the ink of the block they stand in', async () => {
   await render(
-    <div data-slot="score" style={{ color: INK }}>
-      <svg id="drawing" className="definition-scale">
-        <style>{'#drawing path { stroke: currentColor }'}</style>
-        <defs>
-          <g style={{ fill: PAINT, stroke: PAINT }}>
-            <path data-testid="symbol" d="M0 0h9v9z" />
-          </g>
-        </defs>
-      </svg>
+    <div data-block-style="" style={{ '--block-text': WHITE }}>
+      <div data-slot="score">{drawn}</div>
     </div>,
   )
-  const { fill, stroke } = getComputedStyle(page.getByTestId('symbol').element())
-  expect({ fill, stroke }).toEqual({ fill: PAINT, stroke: PAINT })
+  expect(fill()).toBe(WHITE)
+})
+
+it('greys the notes of a muted staff', async () => {
+  await render(
+    <div style={{ '--muted-foreground': 'rgb(9, 9, 9)' }}>
+      <div data-slot="score" data-muted="treble">
+        {drawn}
+      </div>
+    </div>,
+  )
+  expect(fill()).toBe('rgb(9, 9, 9)')
 })
