@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { publishSaidOf } from './use-publish'
+import { publicNameOf, publishSaidOf } from './use-publish'
+
+describe('publicNameOf', () => {
+  const profile = { name: 'Clara', public: true }
+
+  it.each([
+    [profile, 'Clara'],
+    [{ ...profile, public: false }, 'A learner'],
+    [{ ...profile, name: '' }, 'A learner'],
+    [null, 'A learner'],
+  ])('names %o %s', (author, name) => {
+    expect(publicNameOf(author, 'A learner')).toBe(name)
+  })
+})
 
 describe('publishSaidOf', () => {
   it('says the limit when the server refuses with the publishing limit code', () => {

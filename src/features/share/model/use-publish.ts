@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { NetFailed } from '@/shared/api/network'
+import type { LearnerProfile } from '@/shared/api/profile'
 import {
   DESCRIPTION_MAX,
   TAG_MAX,
@@ -12,7 +14,7 @@ import {
   type Published,
 } from '@/shared/api/public-library'
 import { contentHash, useOnline } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 
 export type PublishSaid =
@@ -22,6 +24,11 @@ type PublishState = 'unknown' | 'unpublished' | 'published' | 'changed'
 
 export const publishSaidOf = (failed: NetFailed): PublishSaid =>
   failed.reason === 'offline' ? 'offline' : failed.code === PUBLISH_LIMIT_CODE ? 'limit' : 'failed'
+
+export const publicNameOf = (
+  profile: Pick<LearnerProfile, 'name' | 'public'> | null,
+  unnamed: string,
+): string => (profile?.public && profile.name ? profile.name : unnamed)
 
 export const DESCRIPTION_MIN = 20
 
@@ -78,7 +85,9 @@ const faceOf = ({ title, meta }: PublicEntry): Partial<PublishFace> => ({
 export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const id = item?.sourceId ?? null
   const library = usePublicLibrary()
+  const { t } = useTranslation('songs')
   const { account } = useAccount()
+  const { state: profile } = useLearnerProfile()
   const online = useOnline()
   const [published, setPublished] = useState<Published | null | undefined>(undefined)
   const [said, setSaid] = useState<PublishSaid>(null)
@@ -129,7 +138,10 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
           ? 'published'
           : 'changed'
 
-  const authorName = account ? account.name || account.email.split('@')[0] || account.email : ''
+  const authorName = publicNameOf(
+    profile.kind === 'ready' ? profile.profile : null,
+    t('explore.learner'),
+  )
 
   const face: PublishFace = {
     title: shown?.face.title ?? item?.title ?? '',
