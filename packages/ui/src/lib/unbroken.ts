@@ -2,6 +2,7 @@ const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const SHORT_WORD =
   /(?<=(?<![\p{L}\p{N}.-])(?:[авикосуя]|[вдкнс]о|за|из|на|не|ни|об|от|по)) (?=[\p{L}\p{N}«])/giu
+const ABBREVIATION = /(?<=(?<!\p{L})[а-яё]\.) (?=[а-яё]\.)/giu
 const NOTE_ROW = /(?<=(?<!\p{L})[A-H][♯♭]?) (?=[A-H][♯♭]?(?!\p{L}))/gu
 const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
 const KEY_NAME_RU =
@@ -11,7 +12,8 @@ const JOINED = '\u2060$&\u2060'
 const detailJoined = (text: string): string =>
   text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0').replace(/ (?=· )/g, '\u00a0')
 
-export const shortWordsJoined = (text: string): string => text.replace(SHORT_WORD, '\u00a0')
+export const shortWordsJoined = (text: string): string =>
+  text.replace(SHORT_WORD, '\u00a0').replace(ABBREVIATION, '\u00a0')
 
 export const unbroken = (text: string): string =>
   shortWordsJoined(detailJoined(text))

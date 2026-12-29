@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { unbroken } from './unbroken'
+import { shortWordsJoined, unbroken } from './unbroken'
 
 describe('text kept from breaking badly', () => {
   it('keeps a dash with the word before it', () => {
     expect(unbroken('Доминанта — пятая ступень')).toBe('Доминанта\u00a0— пятая ступень')
+  })
+
+  it('keeps an abbreviation of two letters together', () => {
+    expect(shortWordsJoined('Л. р.: бас · П. р.: аккорды')).toBe(
+      'Л.\u00a0р.: бас · П.\u00a0р.: аккорды',
+    )
+    expect(shortWordsJoined('ноты, ритм и т. д.')).toBe('ноты, ритм и\u00a0т.\u00a0д.')
   })
 
   it('keeps a row of numbers in one piece', () => {
