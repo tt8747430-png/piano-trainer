@@ -980,3 +980,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [record-playhead] (2026-12-29) The score showed no place while recording; a red playhead now runs in time, as Dorico does. Seen on laptop and phone with a pretend MIDI keyboard; turning to the next page while recording not tried.
 - [x] (2026-12-29) A take's own page seen on phone and laptop: right.
 - [x] [drag-cancel-note] (2026-12-29) Reread the 3D piano and the sheet’s selection for cancelled gestures: the piano was right; a note dragged by mouse kept its new pitch or length after a cancel, now put back.
+- [x] (2026-12-29) Dark mode looked at: a playlist's menu, Playback options, Export, the New menu: right; Export's rows stood further in than its title.
+- [x] [one-export] (2026-12-29) Export was built twice (a menu’s list and a sheet’s list) and drawn four times: now one list of formats and one ExportRows, used by the editor, the song menu, song settings, a selection and the chord player. Every export now says when its file was saved. The unused "MIDI, time aligned" is gone.
