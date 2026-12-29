@@ -180,6 +180,7 @@ const printedState = (
   startedAt: beatGroup(state.startedAt),
   slips: byBar(state.slips),
   pauses: byBar(state.pauses),
+  played: byBar(state.played),
   lastPassSlips: state.lastPassSlips && byBar(state.lastPassSlips),
   lastPassPauses: state.lastPassPauses && byBar(state.lastPassPauses),
 })

@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Group } from '../Group'
 import { LAPTOP, useElementSize, useMediaQuery } from '../lib'
-import { STEP_VERDICT, type RunStep } from './mistake-bars'
+import { STEP_VERDICT, type ShownStep } from './mistake-bars'
 import { RunStaff } from './RunStaff'
 import { SheetStatus } from './score/SheetStatus'
 import { VERDICT_INK, VERDICT_SHAPE } from './verdict-shape'
@@ -13,7 +13,7 @@ const STAFF_SCALE = 0.8
 const CHORD_WIDTH = { phone: 76, laptop: 116 } as const
 const MOST_IN_LINE = { phone: 4, laptop: 6 } as const
 
-function Mark({ step }: { step: RunStep }) {
+function Mark({ step }: { step: ShownStep }) {
   const { t } = useTranslation('music')
   const mark = STEP_VERDICT[step]
   const word = t(`run.${step}`)
@@ -36,7 +36,7 @@ export function RunStaves({
   steps,
 }: {
   chords: readonly (readonly StaffStep[])[]
-  steps: readonly RunStep[]
+  steps: readonly ShownStep[]
 }) {
   const { t } = useTranslation('music')
   const size = useMediaQuery(LAPTOP) ? 'laptop' : 'phone'

@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
-import { mistakeBars, STEP_VERDICT, type RunStep } from './mistake-bars'
+import { mistakeBars, shownSteps, STEP_VERDICT, type RunStep } from './mistake-bars'
 import { RunBars } from './RunBars'
 import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
@@ -21,6 +21,7 @@ interface RunShown {
   readonly tempo: number
   readonly accuracy: number
   readonly steps: readonly RunStep[]
+  readonly unplayed?: readonly number[]
   readonly chords: readonly (readonly StaffStep[])[]
   readonly rhythm?: RunRhythm
 }
@@ -77,12 +78,14 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
     ownTempo,
     foot,
   }) => {
-    const bars = run.steps.length
-    const right = run.steps.filter((step) => step !== 'slip').length
-    const pauses = run.steps.filter((step) => step === 'pause').length
+    const steps = shownSteps(run.steps, run.unplayed)
+    const played = steps.filter((step) => step !== 'unplayed')
+    const bars = played.length
+    const right = played.filter((step) => step !== 'slip').length
+    const pauses = played.filter((step) => step === 'pause').length
     const perfect = run.accuracy === 100
-    const mistakes = jam ? null : mistakeBars(run.steps)
-    const chords = run.chords.length === bars ? run.chords : NO_CHORDS
+    const mistakes = jam ? null : mistakeBars(steps)
+    const chords = run.chords.length === steps.length ? run.chords : NO_CHORDS
     const listen = onListen ? (
       <Button tone="quiet" size="large" className="flex-1" onClick={onListen}>
         {t(`${r}.listen`)}
@@ -183,6 +186,9 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               { mark: STEP_VERDICT.clean, word: t(`${r}.clean`) },
               { mark: STEP_VERDICT.slip, word: t(run.rhythm ? `${r}.missed` : `${r}.slip`) },
               ...(jam || run.rhythm ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
+              ...(bars < steps.length
+                ? [{ mark: STEP_VERDICT.unplayed, word: t(`${r}.unplayed`) }]
+                : []),
             ],
       children: (
         <>
@@ -191,8 +197,8 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               {t(`rhythm.lean.${lean}`, { ms: Math.abs(offsetMs) })}
             </p>
           )}
-          {chords.length > 0 ? <RunStaves chords={chords} steps={run.steps} /> : null}
-          {strip && chords.length === 0 ? <RunBars steps={run.steps} {...strip} /> : null}
+          {chords.length > 0 ? <RunStaves chords={chords} steps={steps} /> : null}
+          {strip && chords.length === 0 ? <RunBars steps={steps} {...strip} /> : null}
         </>
       ),
     }

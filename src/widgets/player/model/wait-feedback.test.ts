@@ -52,3 +52,21 @@ it('names each hand apart when they play different notes', () => {
     ],
   })
 })
+
+it('scores a pass by the bars that were played, not the ones before its start', () => {
+  const song = tappedLine('C4@0 D4@4 E4@8 F4@9')
+  let state = practiceReducer(initialPractice(song, 'wait', 'both'), {
+    type: 'jumpToBeatGroup',
+    beatGroup: 2,
+  })
+  state = practiceReducer(state, { type: 'play' })
+  for (const key of [61, 64]) state = practiceReducer(state, { type: 'noteOn', midi: midi(key) })
+  state = practiceReducer(state, { type: 'advance' })
+  state = practiceReducer(state, { type: 'noteOn', midi: midi(65) })
+  state = practiceReducer(state, { type: 'advance' })
+  expect(waitFeedback(song, state)).toMatchObject({
+    kind: 'finished',
+    score: 50,
+    played: { 2: 2 },
+  })
+})

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { printedBarNumber } from '@piano/music'
-import { STEP_VERDICT, type RunStep } from './mistake-bars'
+import { STEP_VERDICT, type ShownStep } from './mistake-bars'
 import { VERDICT_INK, VERDICT_SHAPE } from './verdict-shape'
 
 const GROUP = 4
@@ -15,7 +15,7 @@ export function RunBars({
   pickup,
   onLoop,
 }: {
-  steps: readonly RunStep[]
+  steps: readonly ShownStep[]
   pickup: boolean
   onLoop: (bars: Bars) => void
 }) {
@@ -27,7 +27,7 @@ export function RunBars({
       first: i === 0 ? 0 : i * GROUP + lead,
       last: Math.min(steps.length, (i + 1) * GROUP + lead) - 1,
     }),
-  )
+  ).filter(({ first, last }) => steps.slice(first, last + 1).some((step) => step !== 'unplayed'))
   return (
     <div
       role="group"

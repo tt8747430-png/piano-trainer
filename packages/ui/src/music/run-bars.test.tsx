@@ -23,3 +23,11 @@ it('puts a pickup with the first four bars', async () => {
   await page.getByRole('button', { name: /bars 5\./ }).click()
   expect(onLoop).toHaveBeenLastCalledWith({ first: 5, last: 5 })
 })
+
+it('leaves out four bars that were not played, and marks a single one as neither right nor wrong', async () => {
+  const steps = ['unplayed', 'unplayed', 'unplayed', 'unplayed', 'unplayed', 'clean'] as const
+  await render(<RunBars steps={steps} pickup={false} onLoop={vi.fn()} />)
+  const [only, more] = page.getByRole('button').elements()
+  expect(more).toBeUndefined()
+  expect(only?.textContent).toBe('5–6–✓')
+})

@@ -6,6 +6,7 @@ const HIT: ReadonlySet<TapVerdict> = new Set(['onTime', 'close'])
 
 export interface RhythmResult {
   readonly steps: readonly RunStep[]
+  readonly unplayed: readonly number[]
   readonly accuracy: number
   readonly rhythm: PlayedRhythm
 }
@@ -13,6 +14,7 @@ export interface RhythmResult {
 export function rhythmResult(performance: Performance, run: RhythmRun): RhythmResult {
   const steps = performance.bars.map((): RunStep => 'clean')
   const { judgement } = run
+  const tapped = new Set(run.onsets.map(({ beatGroup }) => performance.beatGroups[beatGroup]?.bar))
   run.onsets.forEach((onset, index) => {
     const verdict = judgement.onsets[index]?.verdict
     const bar = performance.beatGroups[onset.beatGroup]?.bar
@@ -21,6 +23,7 @@ export function rhythmResult(performance: Performance, run: RhythmRun): RhythmRe
   const hit = judgement.onsets.filter((each) => HIT.has(each.verdict)).length
   return {
     steps,
+    unplayed: performance.bars.flatMap((_, bar) => (tapped.has(bar) ? [] : [bar])),
     accuracy: judgement.accuracy,
     rhythm: {
       notes: judgement.onsets.length,

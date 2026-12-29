@@ -28,6 +28,7 @@ export interface PracticeState {
   readonly wrongHere: readonly Midi[]
   readonly slips: Readonly<Partial<Record<number, number>>>
   readonly pauses: Readonly<Partial<Record<number, number>>>
+  readonly played: Readonly<Partial<Record<number, number>>>
   readonly passes: number
   readonly lastPassSlips: Readonly<Partial<Record<number, number>>> | null
   readonly lastPassPauses: Readonly<Partial<Record<number, number>>> | null
@@ -141,6 +142,7 @@ function moveTo(state: PracticeState, beatGroup: number): PracticeState {
     beatGroup,
     slips: beatGroup === bounds(state).first ? {} : state.slips,
     pauses: beatGroup === bounds(state).first ? {} : state.pauses,
+    played: beatGroup === bounds(state).first ? {} : state.played,
     skipped: beatGroup === bounds(state).first ? false : state.skipped,
     arrival: state.arrival + 1,
     expected: waitsForNotes(state.mode) ? expectedAt(state.performance, beatGroup, state) : [],
@@ -156,7 +158,7 @@ const isComplete = (expected: readonly Midi[], received: readonly Midi[]) =>
   expected.every((key) => received.includes(key))
 
 function advance(state: PracticeState): PracticeState {
-  const moved = next(state)
+  const moved = next(state.outcome === 'correct' ? answered(state) : state)
   if (moved.outcome === 'finished' || state.ahead.length === 0) return moved
   if (moved.expected.length === 0) return { ...moved, ahead: state.ahead }
   const received = moved.expected.filter((key) => state.ahead.includes(key))
@@ -192,12 +194,18 @@ export function initialPractice(
     wrongHere: [],
     slips: {},
     pauses: {},
+    played: {},
     passes: 0,
     lastPassSlips: null,
     lastPassPauses: null,
     skipped: false,
   }
   return moveTo(state, bounds(state).first)
+}
+
+function answered(state: PracticeState): PracticeState {
+  const bar = barOf(state, state.beatGroup)
+  return { ...state, played: { ...state.played, [bar]: (state.played[bar] ?? 0) + 1 } }
 }
 
 function next(state: PracticeState): PracticeState {
@@ -274,6 +282,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
         playing: state.playing && event.mode === state.mode,
         slips: {},
         pauses: {},
+        played: {},
         skipped: true,
       }
       if (state.outcome === 'finished') return moveTo(configured, bounds(configured).first)

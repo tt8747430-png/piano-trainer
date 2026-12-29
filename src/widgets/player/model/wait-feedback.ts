@@ -36,6 +36,7 @@ export type WaitFeedback =
       readonly weak: readonly BarRange[]
       readonly slips: PracticeState['slips']
       readonly pauses: PracticeState['pauses']
+      readonly played: PracticeState['played']
       readonly bars: number
     }
 
@@ -63,9 +64,10 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   if (state.outcome === 'finished')
     return {
       kind: 'finished',
-      ...passReport(performance, state.hands, state.slips, null, state.pauses),
+      ...passReport(performance, state.hands, state.slips, null, state.pauses, state.played),
       slips: state.slips,
       pauses: state.pauses,
+      played: state.played,
       bars: performance.bars.length,
     }
   if (!state.playing) return null
@@ -110,6 +112,7 @@ export function passReport(
   slips: PracticeState['slips'],
   groups: PracticeState['loop'] = null,
   pauses: PracticeState['pauses'] = {},
+  reached: PracticeState['played'] | null = null,
 ): { score: number; hardest: BarRange | null; weak: readonly BarRange[] } {
   const practised = practisedHands(hands)
   const steps = performance.bars.map(() => 0)
@@ -119,7 +122,7 @@ export function passReport(
       const note = performance.notes[index]
       return note !== undefined && practised[note.hand]
     })
-    if (played) steps[group.bar] = (steps[group.bar] ?? 0) + 1
+    if (played && (!reached || reached[group.bar])) steps[group.bar] = (steps[group.bar] ?? 0) + 1
   }
   const total = steps.reduce((sum, count) => sum + count, 0)
   const slipped = steps.reduce((sum, count, bar) => sum + Math.min(count, slips[bar] ?? 0), 0)

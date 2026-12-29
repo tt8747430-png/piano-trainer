@@ -28,3 +28,9 @@ describe('rhythmResult', () => {
     expect(result.rhythm).toEqual({ notes: 4, hit: 2, missed: 1, extra: 1, offsetMs: 103 })
   })
 })
+
+it('says which bars had nothing to tap, so a loop’s result leaves out the rest of the song', () => {
+  const onsets = ONSETS.slice(2, 3)
+  const result = rhythmResult(SONG, { onsets, judgement: judgeTaps([2], [2]), last: null })
+  expect(result.unplayed).toEqual([0, 2])
+})

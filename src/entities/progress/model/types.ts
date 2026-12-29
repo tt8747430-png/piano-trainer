@@ -53,6 +53,7 @@ export interface PlayedRun {
   readonly href: string
   readonly tempo: number
   readonly steps: readonly RunStep[]
+  readonly unplayed?: readonly number[]
   readonly chords: readonly (readonly StaffStep[])[]
   readonly accuracy: number
   readonly rhythm?: PlayedRhythm

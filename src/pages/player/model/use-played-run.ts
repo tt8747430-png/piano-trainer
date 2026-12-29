@@ -47,6 +47,7 @@ export function usePlayedRun({
       title,
       tempo,
       steps,
+      unplayed: steps.flatMap((_, bar) => (waited.played[bar] ? [] : [bar])),
       chords: chords.length === steps.length ? chords : [],
       accuracy: waited.score,
     }

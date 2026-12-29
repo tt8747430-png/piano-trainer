@@ -1,4 +1,4 @@
-export type VerdictMark = 'right' | 'wrong' | 'missed' | 'early' | 'late' | 'unsure'
+export type VerdictMark = 'right' | 'wrong' | 'missed' | 'early' | 'late' | 'unsure' | 'unplayed'
 
 export const VERDICT_SHAPE: Readonly<Record<VerdictMark, string>> = {
   right: '✓',
@@ -7,6 +7,7 @@ export const VERDICT_SHAPE: Readonly<Record<VerdictMark, string>> = {
   unsure: '●',
   missed: '○',
   wrong: '×',
+  unplayed: '–',
 }
 
 export const VERDICT_INK: Readonly<Record<VerdictMark, string>> = {
@@ -16,4 +17,5 @@ export const VERDICT_INK: Readonly<Record<VerdictMark, string>> = {
   late: 'var(--warning)',
   unsure: 'var(--warning)',
   missed: 'var(--muted-foreground)',
+  unplayed: 'var(--muted-foreground)',
 }
