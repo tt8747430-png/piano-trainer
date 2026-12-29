@@ -21,7 +21,6 @@ export function WalkSetup({
     <>
       <MusicPicker
         picks="note"
-        className="self-start"
         label={t('root')}
         value={choice.root}
         onChange={(root) => onChange({ root: noteParam(root) })}

@@ -30,7 +30,6 @@ export function JamFields({
         label={t('player:jam.key')}
         value={key}
         onChange={(chosen) => onChange({ key: keyParam(chosen) })}
-        className="self-start"
       />
       <Choice
         field
