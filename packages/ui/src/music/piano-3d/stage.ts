@@ -24,7 +24,7 @@ import type { CameraAngle } from '../../lib/keyboard-choices'
 import { isRinged, keyFill, type KeyFill, type KeyStates } from '../piano-keyboard/key-look'
 import { PIANO_LAYOUT } from '../../lib/keyboard-layout'
 import { KEY_PAINT, KEY_RING } from '../piano-keyboard/key-paint'
-import { followed, frame, inSight, PITCH, VIEW, type Framing } from './camera'
+import { followed, frame, inSight, litMiddle, middleOf, PITCH, VIEW, type Framing } from './camera'
 import { KEY, keyUnder, keyX } from './keys'
 import {
   handPose,
@@ -388,10 +388,7 @@ export function createStage(
       }
     }
     keyboard.commit()
-    if (centres.length === 0)
-      centres.push(...[...(states.marks?.keys() ?? []), ...down].map((key) => keyX(key)))
-    const middle =
-      centres.length === 0 ? framing.x : centres.reduce((sum, x) => sum + x, 0) / centres.length
+    const middle = centres.length > 0 ? middleOf(centres, framing) : litMiddle(states, framing)
     const wanted = followed(framing, middle)
     const toX = now.focused === null ? wanted : inSight(framing, wanted, now.focused)
     cameraX = approach(cameraX, toX, eased(dt, EASE.camera))

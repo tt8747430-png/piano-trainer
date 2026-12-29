@@ -1061,3 +1061,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [chord-open-tried] (2026-12-29) Chord player: a song opened from the list, its Undo, and the phone menu: right.
 - [x] [second-tab], [movements-play-on] (2026-12-29) A part opened as a second tab, and the player running on into the next movement: right.
 - [x] [tip-stale] (2026-12-29) A tooltip kept a button's old name after it changed ("Play" over Pause); it now follows the name. Test added.
+- [x] [views-print-tried] (2026-12-29) Command-P in the player with Diagrams, Grid and Lyrics: a clean chart, then the chord diagrams: right.
+- [x] [keys-stay] (2026-12-29) The 3D keyboard slid away from a chosen note once its sound ended, half off a phone screen; it now stands over chosen and wrong keys too. Test added.

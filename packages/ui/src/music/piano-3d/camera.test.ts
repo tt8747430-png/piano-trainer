@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { midi } from '@piano/music'
-import { keysHeight, roomAbove } from './camera'
+import { frame, keysHeight, litMiddle, roomAbove } from './camera'
+import { keyX } from './keys'
 
 const FOUR_OCTAVES = { from: midi(36), to: midi(84) }
 const ONE_OCTAVE = { from: midi(60), to: midi(72) }
@@ -18,4 +19,14 @@ it.each([
 
 it('keeps the height asked for when the keys fill it', () => {
   expect(keysHeight({ width: 1030, height: 200 }, ONE_OCTAVE, 0, 'seat')).toBe(200)
+})
+
+it.each([
+  ['a chosen key, after its sound has ended', { selected: new Set([midi(71)]) }],
+  ['a wrong key', { wrong: new Set([midi(71)]) }],
+  ['a chosen key while it sounds', { selected: new Set([midi(71)]), down: new Set([midi(71)]) }],
+])('stands over %s', (_, states) => {
+  const framing = frame({ width: 402, height: 170 }, FOUR_OCTAVES, 0, 'seat')
+  expect(litMiddle(states, framing)).toBeCloseTo(keyX(midi(71)))
+  expect(litMiddle({}, framing)).toBe(framing.x)
 })

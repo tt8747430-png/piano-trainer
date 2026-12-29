@@ -1,5 +1,6 @@
 import type { CameraAngle } from '../../lib/keyboard-choices'
 import { PIANO, type KeyRange, type Midi } from '@piano/music'
+import type { KeyStates } from '../piano-keyboard/key-look'
 import { KEY, keyX } from './keys'
 
 export const PITCH: Readonly<Record<CameraAngle, number>> = {
@@ -139,3 +140,12 @@ export function inSight(framing: Framing, x: number, key: Midi): number {
   const reach = Math.max(0, framing.across / 2 - VIEW.beside)
   return Math.min(keyX(key) + reach, Math.max(keyX(key) - reach, x))
 }
+
+const litKeys = ({ marks, selected, wrong, down }: KeyStates): ReadonlySet<Midi> =>
+  new Set([...(marks?.keys() ?? []), ...(selected ?? []), ...(wrong ?? []), ...(down ?? [])])
+
+export const middleOf = (places: readonly number[], framing: Framing): number =>
+  places.length === 0 ? framing.x : places.reduce((sum, x) => sum + x, 0) / places.length
+
+export const litMiddle = (states: KeyStates, framing: Framing): number =>
+  middleOf([...litKeys(states)].map(keyX), framing)
