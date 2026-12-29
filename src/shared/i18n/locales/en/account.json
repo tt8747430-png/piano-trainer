@@ -249,11 +249,11 @@
     "current": "Current password",
     "next": "New password",
     "confirm": "Confirm new password",
-    "submit": "Update password",
+    "submit": "Change password",
     "short": "At least 8 characters.",
     "mismatch": "The new passwords don’t match.",
     "wrong": "The current password is incorrect.",
-    "done": "Password updated",
+    "done": "Password changed",
     "failed": "That didn’t go through. Try again in a moment."
   },
   "privacy": {
