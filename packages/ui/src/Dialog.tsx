@@ -52,6 +52,7 @@ function useSubmitForm(submit: DialogSubmit | undefined) {
   const able = submit !== undefined && submit.disabled !== true && submit.busy !== true
   const form = {
     id,
+    noValidate: true,
     className: 'flex flex-col gap-4',
     onSubmit: (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()

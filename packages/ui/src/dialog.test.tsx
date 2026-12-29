@@ -1,10 +1,11 @@
 import '@/styles/index.css'
 import { useState } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { Dialog } from './Dialog'
+import { Stepper } from './Stepper'
 
 await allLocalesReady()
 
@@ -138,4 +139,15 @@ it.each([402, 1280])('starts in its field and gives the focus back at %i', async
   await expect.element(page.getByRole('textbox', { name: 'Name' })).toHaveFocus()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect.element(opener).toHaveFocus()
+})
+
+it('submits a number that stands between the steps of its stepper', async () => {
+  const onSubmit = vi.fn()
+  await render(
+    <Dialog open onOpenChange={vi.fn()} title="New song" submit={{ label: 'Create', onSubmit }}>
+      <Stepper label="Tempo" value={80} min={30} max={240} step={4} onChange={vi.fn()} />
+    </Dialog>,
+  )
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
+  expect(onSubmit).toHaveBeenCalledOnce()
 })
