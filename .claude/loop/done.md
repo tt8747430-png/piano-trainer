@@ -1016,3 +1016,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [use-for-new] (2026-12-29) Layout panel: "Use for new songs" with a landscape page: the next new song opens in landscape. Right.
 - [x] [copy-layout] (2026-12-29) Layout panel: "Copy layout from another song" takes the other song's layout, with Undo. Its list was wider than its button and covered the rail: now as wide as the button.
 - [x] [record-reason] (2026-12-29) Songs › Record: Start recording was off with no keyboard and did not say why. A window's main button now takes a reason, as every button does: "Connect a MIDI keyboard first."
+- [x] [record-flow] (2026-12-29) Songs › Record with a pretend MIDI keyboard: window, count-in, red playhead, Stop, the recording written out in eighths on its page. Right.
