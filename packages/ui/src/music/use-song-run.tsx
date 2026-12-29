@@ -145,10 +145,12 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       : [
           {
             figure: t('run.percent', { percent: run.accuracy }),
-            sub: t(chords.length > 0 || jam ? `${r}.ofAll` : `${r}.barsRight`, {
-              right,
-              count: bars,
-            }),
+            sub:
+              chords.length > 0 || jam
+                ? t(`${r}.ofAll`, { right, count: bars })
+                : right === bars
+                  ? t(`${r}.noMistakes`)
+                  : t(`${r}.mistakesIn`, { count: bars - right }),
             label: t(`${r}.accuracy`),
           },
           ...(jam

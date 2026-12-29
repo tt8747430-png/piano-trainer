@@ -426,10 +426,11 @@
     "barsSaid": "Повторять такты {{bars}}. С ошибками: {{slips}}, с задержками: {{pauses}}",
     "scoreTempo": "Темп партитуры",
     "scoreTempoIs": "В нотах: {{tempo}}",
-    "barsRight_one": "{{right}} из {{count}} такта",
-    "barsRight_few": "{{right}} из {{count}} тактов",
-    "barsRight_many": "{{right}} из {{count}} тактов",
-    "barsRight_other": "{{right}} из {{count}} такта"
+    "mistakesIn_one": "Ошибки в {{count}} такте",
+    "mistakesIn_few": "Ошибки в {{count}} тактах",
+    "mistakesIn_many": "Ошибки в {{count}} тактах",
+    "mistakesIn_other": "Ошибки в {{count}} такта",
+    "noMistakes": "Без ошибок"
   },
   "rhythm": {
     "ms": "мс",

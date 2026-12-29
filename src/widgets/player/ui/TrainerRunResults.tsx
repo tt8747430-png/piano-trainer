@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type { RunSummary as TrainerSummary } from '@/features/trainer'
 import { Button, Group, Row } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
-import { RotateCcw, Target } from 'lucide-react'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundFigures } from './use-round-figures'
@@ -74,22 +73,21 @@ export function TrainerRunResults({
       actions={
         <div className="flex flex-col gap-3 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1">
           {reviews ? (
-            <Button size="large" icon={Target} onClick={reviews}>
+            <Button size="large" onClick={reviews}>
               {t('mistakes.practise')}
             </Button>
           ) : null}
           <div className="flex gap-3">
-            <Button tone="quiet" size="large" className="flex-1" onClick={onDone}>
-              {t('done')}
-            </Button>
             <Button
               tone={reviews ? 'quiet' : 'primary'}
               size="large"
-              icon={RotateCcw}
               className="flex-1"
               onClick={onAgain}
             >
               {t('music:run.retry')}
+            </Button>
+            <Button tone="quiet" size="large" className="flex-1" onClick={onDone}>
+              {t('done')}
             </Button>
           </div>
         </div>
