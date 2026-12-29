@@ -1,11 +1,13 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@piano/ui/lib'
+import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Group, Skeleton } from '@piano/ui'
 import { useDrawnPiano } from '@/features/playback'
 
 export type PendingShape =
   | 'rows'
+  | 'library'
+  | 'terms'
   | 'song'
   | 'course'
   | 'level'
@@ -23,6 +25,8 @@ export type PendingShape =
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
 const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['song', 'course', 'level', 'lesson']
+
+const CHIPS = ['w-14', 'w-26', 'w-23', 'w-26', 'w-23', 'w-22'] as const
 
 const FLAT_KEYS = 'h-37.5 max-h-(--keys-most) lg:h-45'
 
@@ -55,6 +59,8 @@ export function RoutePending() {
       </div>
       {shape === 'rows' ? (
         <Group loading={t('loading')} loadingRows={5} />
+      ) : shape === 'library' || shape === 'terms' ? (
+        <LibraryShape terms={shape === 'terms'} />
       ) : shape === 'course' || shape === 'level' ? (
         <LessonsShape cover={shape === 'course'} />
       ) : (
@@ -91,6 +97,7 @@ function TextShape({ column = false }: { column?: boolean }) {
 }
 
 function PlayerShape({ sheet }: { sheet: boolean }) {
+  const { folded } = useDrawnPiano()
   const { t } = useTranslation('common')
   return (
     <div
@@ -103,9 +110,15 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
       <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-inverse lg:h-16" />
       <div className="flex min-h-0 flex-1">
         <div className="w-rail shrink-0 line-e max-lg:hidden" />
-        <div className="min-w-0 flex-1 overflow-hidden px-2 pt-1 lg:px-10 lg:pt-11">
-          {sheet ? <SheetShape tall /> : null}
-        </div>
+        {sheet ? (
+          <div className="flex min-w-0 flex-1 flex-col bg-muted">
+            <div className="h-11 shrink-0" />
+            <div className="min-h-0 flex-1 overflow-hidden px-2 pt-1 lg:px-4 lg:pt-6">
+              <SheetShape tall />
+            </div>
+            {folded ? null : <Skeleton shape="square" className="h-33 shrink-0 lg:h-52" />}
+          </div>
+        ) : null}
       </div>
     </div>
   )
@@ -193,6 +206,37 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
       <Skeleton shape="tile" className="h-16 w-full" />
       <Skeleton shape="tile" className="h-16 w-full" />
       {tall ? <Skeleton shape="tile" className="h-16 w-full" /> : null}
+    </div>
+  )
+}
+
+function LibraryShape({ terms }: { terms: boolean }) {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  return (
+    <div className={cn('flex flex-col gap-3', !terms && 'max-lg:-mt-2')}>
+      <Skeleton shape="control" className={cn('h-11 w-full', !terms && 'lg:hidden')} />
+      {terms ? null : (
+        <div aria-hidden className="flex max-w-90 flex-wrap gap-x-2 gap-y-3 lg:max-w-none">
+          {CHIPS.map((width, chip) => (
+            <Skeleton key={chip} shape="control" className={`h-11 ${width}`} />
+          ))}
+        </div>
+      )}
+      <div className="flex flex-col">
+        {terms ? (
+          <Skeleton shape="card" className="mt-24 mb-3 size-18 lg:mt-9" />
+        ) : (
+          <div className="flex h-15 items-center lg:h-25 lg:items-end lg:pb-3">
+            <Skeleton shape="control" className="h-5 w-28" />
+          </div>
+        )}
+        <Group
+          surface={laptop || terms ? 'bare' : undefined}
+          loading={t('loading')}
+          loadingRows={6}
+        />
+      </div>
     </div>
   )
 }

@@ -52,6 +52,7 @@ const exercisesRoute = createRoute({
   path: '/practice/exercises',
   ...exercisesSearch,
   ...remembered(readExercisesSearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  staticData: { pending: 'library' },
   component: lazyRouteComponent(practiceScreens, 'ExercisesPage'),
 })
 const exerciseInfoRoute = createRoute({
@@ -158,6 +159,7 @@ const progressionsRoute = createRoute({
   path: '/practice/progressions',
   ...practiceLibrarySearch,
   ...remembered(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  staticData: { pending: 'library' },
   component: lazyRouteComponent(explorerScreens, 'ProgressionsPage'),
 })
 const progressionLineRoute = createRoute({
@@ -224,6 +226,7 @@ const accompanimentRoute = createRoute({
   path: '/practice/accompaniment',
   ...practiceLibrarySearch,
   ...remembered(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
+  staticData: { pending: 'library' },
   component: lazyRouteComponent(accompanimentScreens, 'AccompanimentPage'),
 })
 const newPatternRoute = createRoute({

@@ -61,6 +61,7 @@ const glossaryRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/glossary',
   ...querySearch,
+  staticData: { pending: 'terms' },
   component: lazyRouteComponent(learnScreens, 'GlossaryPage'),
 })
 const courseRoute = createRoute({
