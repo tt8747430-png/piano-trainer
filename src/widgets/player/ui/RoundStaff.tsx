@@ -3,7 +3,13 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StaffQuestion } from './staff-question'
 import { C_MAJOR, placeChord, TICKS_PER_BEAT, writtenName } from '@piano/music'
-import { notate, singleStaff, type StaffId, type TimedMusic } from '@piano/music/notation'
+import {
+  notate,
+  singleStaff,
+  systemLead,
+  type StaffId,
+  type TimedMusic,
+} from '@piano/music/notation'
 import { chordBars, noteLine } from '@/shared/lib/schedule'
 import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@piano/ui/lib'
 
@@ -12,6 +18,8 @@ const LAPTOP_SCALE = 1.5
 const GRAND_SCALE = 0.8
 const LAPTOP_GRAND_SCALE = 0.9
 const LOW_GRAND_SCALE = 0.6
+const NOTE_BAR = 51
+const GRAND_NOTE_BAR = 86
 
 function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: TimedMusic } {
   switch (question.mode) {
@@ -117,27 +125,18 @@ export function RoundStaff({
     const notes = told ? music.notes : music.notes.map(unpainted)
     return { clef, score: notate({ ...music, notes, timeHidden: true }) }
   }, [question, told])
+  const large = laptop && !short
+  const grandScale =
+    sideways || (laptop && short) ? LOW_GRAND_SCALE : laptop ? LAPTOP_GRAND_SCALE : GRAND_SCALE
+  const scale = clef ? (large ? LAPTOP_SCALE : 1) : grandScale
+  const natural = systemLead(score) + score.measures.length * (clef ? NOTE_BAR : GRAND_NOTE_BAR)
   return (
     <figure
       aria-label={hidden ? undefined : t('sheet.label')}
       className="relative card self-stretch px-4 py-2 sm:self-center landscape-phone:py-1 short-window:py-1"
     >
       <div aria-hidden={hidden} className={cn('flex justify-center', hidden && 'invisible')}>
-        <ScoreView
-          score={score}
-          staff={clef}
-          scale={
-            clef
-              ? laptop && !short
-                ? LAPTOP_SCALE
-                : 1
-              : sideways || (laptop && short)
-                ? LOW_GRAND_SCALE
-                : laptop
-                  ? LAPTOP_GRAND_SCALE
-                  : GRAND_SCALE
-          }
-        />
+        <ScoreView score={score} staff={clef} scale={scale} waitingWidth={natural * scale} />
       </div>
       {hidden ? (
         <span
