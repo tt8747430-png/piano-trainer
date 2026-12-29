@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -5,6 +6,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { ScreenHeader } from './ScreenHeader'
 import { SLOT_HOOK } from './lib/dom-hooks'
+import { ScreenBarContext } from './screen-bar'
 
 await allLocalesReady()
 
@@ -77,4 +79,27 @@ it('takes over the title printed in the page once it has gone under the bar', as
 
   scrollTo(0, 0)
   await expect.poll(inBar).toBeNull()
+})
+
+it('gives the page its height before the first paint', async () => {
+  const reports: number[] = []
+  let painted = false
+  function Page() {
+    useEffect(() => {
+      painted = true
+    })
+    return <ScreenHeader title="Scales and keys" />
+  }
+  await render(
+    <ScreenBarContext
+      value={{
+        report: (height) => {
+          if (!painted) reports.push(height)
+        },
+      }}
+    >
+      <Page />
+    </ScreenBarContext>,
+  )
+  expect(reports[0]).toBeGreaterThan(40)
 })

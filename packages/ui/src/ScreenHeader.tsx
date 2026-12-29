@@ -1,6 +1,6 @@
 import { useWayBack, type WayBack } from './use-way-back'
 import { Minimize, Pencil } from 'lucide-react'
-import { use, useEffect, useRef, type ReactNode } from 'react'
+import { use, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { unbroken } from './lib/unbroken'
@@ -10,7 +10,7 @@ import { useScrolled } from './lib/use-scrolled'
 import { PageToolbarContext } from './page-toolbar-context'
 import { InfoTip } from './InfoTip'
 import { Button } from './Button'
-import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
+import { useScreenBar } from './screen-bar'
 import { useFocusKept } from './use-focus-kept'
 import { useFoldedTitle } from './use-folded-title'
 import { usePageHeading } from './use-page-heading'
@@ -59,19 +59,17 @@ export function ScreenHeader({
   const folded = useFoldedTitle()
   const bar = useRef<HTMLElement>(null)
   const pageHeading = usePageHeading<HTMLHeadingElement>(title)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = bar.current
     if (!element) return
+    report(element.getBoundingClientRect().height)
     const observer = new ResizeObserver(([entry]) =>
-      report({
-        rows: entry?.contentBoxSize[0]?.blockSize ?? 0,
-        box: entry?.borderBoxSize[0]?.blockSize ?? 0,
-      }),
+      report(entry?.borderBoxSize[0]?.blockSize ?? 0),
     )
     observer.observe(element)
     return () => {
       observer.disconnect()
-      report(NO_BAR_SIZE)
+      report(0)
     }
   }, [report])
   const acts = tools || settings || more || edit
