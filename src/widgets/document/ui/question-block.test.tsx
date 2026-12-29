@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
@@ -14,25 +14,27 @@ await allLocalesReady()
 
 const C4 = midi(60)
 
+const block = (listening: boolean) => (
+  <ServicesProvider
+    services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
+  >
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <QuestionBlock
+        ask={{ en: 'Play any C.', ru: 'Сыграйте любое до.' }}
+        said={{ notes: ['C'] }}
+        answer={{
+          keys: [C4],
+          marks: new Map([[C4, { tone: 'scale', note: note('C') }]]),
+          inOrder: false,
+        }}
+        listening={listening}
+      />
+    </SettingsStoreProvider>
+  </ServicesProvider>
+)
+
 it('offers another try only once there is something to try again, and keeps the focus', async () => {
-  await render(
-    <ServicesProvider
-      services={{ audio: createWebAudioOutput(), midi: null, arranger: createWebArranger() }}
-    >
-      <SettingsStoreProvider store={createSettingsStore()}>
-        <QuestionBlock
-          ask={{ en: 'Play any C.', ru: 'Сыграйте любое до.' }}
-          said={{ notes: ['C'] }}
-          answer={{
-            keys: [C4],
-            marks: new Map([[C4, { tone: 'scale', note: note('C') }]]),
-            inOrder: false,
-          }}
-          listening={false}
-        />
-      </SettingsStoreProvider>
-    </ServicesProvider>,
-  )
+  await render(block(false))
   const again = page.getByRole('button', { name: 'Retry' })
   const show = page.getByRole('button', { name: 'Show the answer' })
   await expect.element(show).toBeVisible()
@@ -42,4 +44,17 @@ it('offers another try only once there is something to try again, and keeps the 
   await again.click()
   await expect.element(show).toHaveFocus()
   expect(again.elements()).toHaveLength(0)
+})
+
+it('shows the microphone as on only while the question waits for an answer', async () => {
+  vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockReturnValue(new Promise(() => {}))
+  await render(block(true))
+  const microphone = page.getByRole('button', { name: /microphone/i })
+  await microphone.click()
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Show the answer' }).click()
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'false')
+  await expect.element(microphone).toBeDisabled()
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
 })

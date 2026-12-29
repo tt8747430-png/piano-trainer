@@ -53,10 +53,11 @@ export function QuestionBlock({
   useMidiKeyDown((key) => {
     if (listening) choose(key)
   })
-  const microphone = useMicrophoneNotes(listening && state.stage === 'choosing', (key) => {
+  const choosing = state.stage === 'choosing'
+  const microphone = useMicrophoneNotes(listening && choosing, (key) => {
     if (!state.chosen.includes(key)) choose(key)
   })
-  const hearing = microphone.listening.kind === 'on'
+  const hearing = choosing && microphone.listening.kind === 'on'
   const line =
     state.stage === 'right'
       ? t('question.right')
@@ -86,6 +87,7 @@ export function QuestionBlock({
             icon={Mic}
             label={t('question.microphone.label')}
             pressed={hearing}
+            disabled={!choosing}
             onClick={() => microphone.turn(!hearing)}
           />
         </div>
@@ -104,7 +106,7 @@ export function QuestionBlock({
         >
           {line}
         </p>
-        {state.stage === 'choosing' && state.chosen.length === 0 ? null : (
+        {choosing && state.chosen.length === 0 ? null : (
           <Button
             ref={again}
             tone="link"
