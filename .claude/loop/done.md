@@ -1084,3 +1084,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [song-link] (2026-12-29) A song shared by link from its Settings opens in a fresh browser, laptop and phone, en and ru.
 - [x] [player-lists] (2026-12-29) Phone player: Playback options with its four lists (en, ru) and every Menu page looked at: right.
 - [x] [signed-in-pages] (2026-12-29) Profile, Groups, a group, a shared playlist and Settings › Account looked at with a pretend account: a "⋯" whose only act is a loss is no longer red; the sidebar, tab bar and account card show the profile's name and picture; the Profile page is titled Profile, so the name stands once.
+- [x] [photo-sheet] (2026-12-29) Change photo: the pictures keep the sheet's margins and stand without a box around them.

@@ -241,7 +241,7 @@ function PhotoSheet({
         <Group>
           <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />
         </Group>
-        <Group title={t('editProfile.pictures')}>
+        <Group surface="bare" title={t('editProfile.pictures')}>
           <Choice
             look="tiles"
             columns={4}
