@@ -9,6 +9,8 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, SHORT_WINDOW, useMediaQuery } from '@piano
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 const LAPTOP_SCALE = 1.5
+const GRAND_SCALE = 0.8
+const LAPTOP_GRAND_SCALE = 0.9
 const LOW_GRAND_SCALE = 0.6
 
 function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: TimedMusic } {
@@ -125,8 +127,15 @@ export function RoundStaff({
           score={score}
           staff={clef}
           scale={
-            (clef ? 1 : sideways || (laptop && short) ? LOW_GRAND_SCALE : 0.8) *
-            (laptop && !short ? LAPTOP_SCALE : 1)
+            clef
+              ? laptop && !short
+                ? LAPTOP_SCALE
+                : 1
+              : sideways || (laptop && short)
+                ? LOW_GRAND_SCALE
+                : laptop
+                  ? LAPTOP_GRAND_SCALE
+                  : GRAND_SCALE
           }
         />
       </div>

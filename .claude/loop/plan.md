@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: the small things seen and not yet changed
-- Reached: drills fit small phones, committed; next: the cadence question on the laptop is 31 px too tall
+- Reached: cadence question fits the laptop; next: publishing form with a published song, and opening a saved chord sheet with a panel open
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (100%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (99%); Renew states, shapes, shadows, layers (99%); Add Metronaut features, check on the phone (99%); Run five code reviews and fix the findings (100%)
 
@@ -169,7 +169,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [cadence-laptop] At 1300 x 820 a cadence question is 31 px taller than the window, so the page scrolls and the keys' lower edge is cut.
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
