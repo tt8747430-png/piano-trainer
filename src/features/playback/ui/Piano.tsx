@@ -163,6 +163,7 @@ function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
       <Keys
         {...piano}
         asChosen
+        narrow={!piano.onKeyPress}
         heard="struck"
         keys={asked}
         range={
