@@ -1,4 +1,4 @@
-import { withFavourites } from '@/shared/lib'
+import { withFavourites, freshNumber } from '@/shared/lib'
 import { parseNumerals } from '@piano/music'
 import {
   keptName,
@@ -95,14 +95,13 @@ export function personalProgressionSource(store: PracticeLibraryStore): Progress
     create: ({ name, line, minor, mode }) => {
       const kept = keptName(name)
       if (!kept || !readsAsLine(line)) return null
-      const { progressions, nextProgression } = store.getState()
-      const id = personalProgressionId(nextProgression)
+      const { progressions } = store.getState()
+      const id = personalProgressionId(freshNumber())
       store.setState({
         progressions: [
           ...progressions,
           { id, name: { en: kept, ru: kept }, line, minor, ...(mode ? { mode } : {}) },
         ],
-        nextProgression: nextProgression + 1,
       })
       return id
     },

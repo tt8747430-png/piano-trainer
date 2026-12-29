@@ -2,7 +2,6 @@ export {
   collectionHolding,
   madeCollectionId,
   itemsMoved,
-  nextCollectionNumber,
   readCollection,
   type CollectionId,
   type SavedCollection,

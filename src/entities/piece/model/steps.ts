@@ -1,5 +1,5 @@
 import { renamePattern } from '@/entities/pattern/@x/piece'
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
 import { renameSong } from './personal/song'
 import { layoutSplit, musicSplit, splitLayout } from './layout-split'
 import { changesOntoBars } from './bar-changes-step'
@@ -337,6 +337,7 @@ export const PIECES_STEPS = {
   46: unchangedSave,
   47: unchangedSave,
   48: bandsPlayThePiano,
+  49: withoutFields('nextSong'),
 } as const
 
 export const HISTORY_STEPS = {

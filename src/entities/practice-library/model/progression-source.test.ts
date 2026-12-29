@@ -18,10 +18,10 @@ describe('the personal progressions', () => {
   it('makes a progression whose line is its major or minor line', () => {
     const { source, making } = opened()
     const id = making.create({ name: ' Sad loop ', line: 'vi-IV-I-V', minor: true })
-    expect(id).toBe('progression-1')
+    expect(id).toMatch(/^progression-\d+$/)
     expect(source.items()).toStrictEqual([
       {
-        id: 'progression-1',
+        id,
         style: 'personal',
         name: { en: 'Sad loop', ru: 'Sad loop' },
         minor: 'vi-IV-I-V',

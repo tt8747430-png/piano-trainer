@@ -12,8 +12,6 @@ export const isTakeId = (value: unknown): value is TakeId =>
 
 export const takeId = (number: number): TakeId => `take-${number}`
 
-export const takeNumber = (id: TakeId): number => Number(id.slice('take-'.length))
-
 export interface TakeNote {
   readonly midi: Midi
   readonly at: number

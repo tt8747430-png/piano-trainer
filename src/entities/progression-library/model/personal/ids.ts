@@ -14,9 +14,6 @@ export const isPersonalProgressionId = (value: unknown): value is PersonalProgre
 export const personalProgressionId = (number: number): PersonalProgressionId =>
   `progression-${number}`
 
-export const personalProgressionNumber = (id: PersonalProgressionId): number =>
-  Number(id.slice(id.indexOf('-') + 1))
-
 const SAVED_PROGRESSION = /^mine-([1-9]\d*)$/
 
 export function renameProgression(id: string): string {

@@ -9,12 +9,7 @@ import {
   unionById,
   type SavingOptions,
 } from '@/shared/lib'
-import {
-  isMadeCollectionId,
-  nextCollectionNumber,
-  readCollection,
-  type CollectionId,
-} from './collection'
+import { isMadeCollectionId, readCollection, type CollectionId } from './collection'
 import { LIBRARY_STEPS } from './steps'
 import {
   playlistName,
@@ -36,7 +31,7 @@ import {
 import { isEmptyDetails, sanitiseSongDetails, type SongDetails } from './song-details'
 
 export const LIBRARY_STORAGE_KEY = 'pt-library'
-export const LIBRARY_VERSION = 12
+export const LIBRARY_VERSION = 13
 
 export interface LibraryState {
   readonly collections: readonly SongCollection[]
@@ -48,7 +43,6 @@ export interface LibraryState {
   readonly trash: readonly TrashedSong[]
   readonly sort: LibrarySort
   readonly direction: SortDirection
-  readonly nextPlaylist: number
   readonly songLooks: Partial<Record<PieceId, CoverLook>>
   readonly songDetails: Partial<Record<PieceId, SongDetails>>
 }
@@ -65,7 +59,6 @@ const INITIAL_LIBRARY: LibraryState = {
   trash: [],
   sort: 'played',
   direction: 'descending',
-  nextPlaylist: 1,
   songLooks: {},
   songDetails: {},
 }
@@ -124,7 +117,6 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
       ...recovered.archive.filter((entry) => entry.kind === 'playlist' || !placed.has(entry.id)),
     ],
     trash: [...current.trash, ...recovered.trash.filter((song) => !placed.has(song.id))],
-    nextPlaylist: Math.max(current.nextPlaylist, recovered.nextPlaylist),
     songLooks: { ...recovered.songLooks, ...current.songLooks },
     songDetails: { ...recovered.songDetails, ...current.songDetails },
   })
@@ -264,10 +256,6 @@ function sanitize(persisted: unknown): LibraryState {
     trash: trash.slice(0, MOST_PIECES),
     sort: isSort(saved.sort) ? saved.sort : INITIAL_LIBRARY.sort,
     direction: isDirection(saved.direction) ? saved.direction : INITIAL_LIBRARY.direction,
-    nextPlaylist: nextCollectionNumber(
-      kept.filter((record) => isMadeCollectionId(record.id)),
-      saved.nextPlaylist,
-    ),
     songLooks: songLooksOf(saved.songLooks),
     songDetails: songDetailsOf(saved.songDetails),
   }

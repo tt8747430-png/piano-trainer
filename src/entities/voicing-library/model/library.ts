@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import {
   collectionHolding,
   madeCollectionId,
@@ -19,8 +20,6 @@ import {
 export interface VoicingLibrary {
   readonly voicings: readonly SavedVoicing[]
   readonly collections: readonly VoicingCollection[]
-  readonly next: number
-  readonly nextFolder: number
 }
 
 export interface NewVoicing extends Shape {
@@ -44,15 +43,21 @@ export function keptShape(
   return voicings.find((each) => each.id !== except && sameShape(each, shape))
 }
 
-export function withNew(library: VoicingLibrary, made: NewVoicing): VoicingLibrary {
+export const newVoicingId = (): string => `voicing-${freshNumber()}`
+
+export function withNew(
+  library: VoicingLibrary,
+  made: NewVoicing,
+  id = newVoicingId(),
+): VoicingLibrary {
   const voicing: SavedVoicing = {
-    id: `voicing-${library.next}`,
-    name: keptName(made.name, NAME_MOST) ?? `${library.next}`,
+    id,
+    name: keptName(made.name, NAME_MOST) ?? `${library.voicings.length + 1}`,
     keys: [...made.keys].sort((a, b) => a - b),
     root: made.root,
     tags: [],
   }
-  return { ...library, voicings: [...library.voicings, voicing], next: library.next + 1 }
+  return { ...library, voicings: [...library.voicings, voicing] }
 }
 
 const changed = (
@@ -110,17 +115,14 @@ export function withCollection(
   const found = collectionNamed(library, kept)
   if (found) return { library: filed(library, ids, found.id), id: found.id }
   const made: VoicingCollection = {
-    id: madeCollectionId(library.nextFolder),
+    id: madeCollectionId(freshNumber()),
     kind: 'voicings',
     name: kept,
     parent: null,
     items: [],
   }
   return {
-    library: {
-      ...filed({ ...library, collections: [...library.collections, made] }, ids, made.id),
-      nextFolder: library.nextFolder + 1,
-    },
+    library: filed({ ...library, collections: [...library.collections, made] }, ids, made.id),
     id: made.id,
   }
 }
@@ -174,7 +176,7 @@ export function tagged(
 export function duplicated(library: VoicingLibrary, id: string, name: string): VoicingLibrary {
   const from = library.voicings.find((each) => each.id === id)
   if (!from) return library
-  const copy: SavedVoicing = { ...from, id: `voicing-${library.next}`, name }
+  const copy: SavedVoicing = { ...from, id: newVoicingId(), name }
   const at = library.voicings.indexOf(from) + 1
   return {
     ...library,
@@ -185,7 +187,6 @@ export function duplicated(library: VoicingLibrary, id: string, name: string): V
         ? { ...each, items: [...each.items.slice(0, next), copy.id, ...each.items.slice(next)] }
         : each
     }),
-    next: library.next + 1,
   }
 }
 

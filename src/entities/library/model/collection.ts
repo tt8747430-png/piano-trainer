@@ -39,16 +39,6 @@ export const isMadeCollectionId = (value: unknown): value is MadeCollectionId =>
 
 export const madeCollectionId = (number: number): MadeCollectionId => `folder-${number}`
 
-export const nextCollectionNumber = (
-  collections: readonly Pick<SavedCollection, 'id'>[],
-  saved: unknown,
-): number =>
-  Math.max(
-    typeof saved === 'number' && Number.isSafeInteger(saved) ? saved : 1,
-    Math.max(0, ...collections.map((each) => Number(each.id.slice('folder-'.length)))) + 1,
-    1,
-  )
-
 export interface CollectionRules {
   readonly name: (value: unknown) => string | null
   readonly isItem: (value: unknown) => value is string

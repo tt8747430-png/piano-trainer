@@ -3,17 +3,17 @@ import {
   isPersonalProgressionId,
   personalProgression,
   personalProgressionId,
-  personalProgressionNumber,
   type PersonalProgression,
   type PersonalProgressionId,
 } from '@/entities/progression-library/@x/practice-library'
-import { nextCollectionNumber, readCollection } from '@/entities/library/@x/practice-library'
+import { readCollection } from '@/entities/library/@x/practice-library'
 import {
   createSavedStore,
   isRecord,
   savedObject,
   unionById,
   type SavingOptions,
+  freshNumber,
 } from '@/shared/lib'
 import {
   ARRANGED_LIBRARIES,
@@ -27,15 +27,13 @@ import type { PracticeKind } from './types'
 import { PRACTICE_LIBRARY_STEPS } from './steps'
 
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
-export const PRACTICE_LIBRARY_VERSION = 6
+export const PRACTICE_LIBRARY_VERSION = 7
 
 export interface PracticeLibraryState {
   readonly favourites: Readonly<Record<PracticeKind, readonly string[]>>
   readonly progressions: readonly PersonalProgression[]
-  readonly nextProgression: number
   readonly arrangements: Readonly<Record<ArrangedLibrary, Arrangement>>
   readonly collections: readonly PracticeCollection[]
-  readonly nextFolder: number
   readonly recent: Readonly<Record<ArrangedLibrary, readonly string[]>>
 }
 
@@ -46,14 +44,12 @@ export type PracticeLibraryStore = StoreApi<PracticeLibraryState>
 const INITIAL: PracticeLibraryState = {
   favourites: { exercises: [], progressions: [] },
   progressions: [],
-  nextProgression: 1,
   arrangements: {
     exercises: EMPTY_ARRANGEMENT,
     accompaniment: EMPTY_ARRANGEMENT,
     progressions: EMPTY_ARRANGEMENT,
   },
   collections: [],
-  nextFolder: 1,
   recent: { exercises: [], accompaniment: [], progressions: [] },
 }
 
@@ -76,13 +72,11 @@ function mergePracticeLibrary(
 ): PracticeLibraryState {
   const held = new Map(current.progressions.map((each) => [each.id, JSON.stringify(each)]))
   const renamed = new Map<string, PersonalProgressionId>()
-  let next = Math.max(current.nextProgression, recovered.nextProgression)
   const progressions = recovered.progressions.flatMap((each): PersonalProgression[] => {
     const kept = held.get(each.id)
     if (kept === undefined) return [each]
     if (kept === JSON.stringify(each)) return []
-    const id = personalProgressionId(next)
-    next += 1
+    const id = personalProgressionId(freshNumber())
     renamed.set(each.id, id)
     return [{ ...each, id }]
   })
@@ -100,14 +94,12 @@ function mergePracticeLibrary(
       progressions: together(current.favourites.progressions, recovered.favourites.progressions),
     },
     progressions: unionById(current.progressions, progressions, (each) => each.id),
-    nextProgression: next,
     arrangements: Object.fromEntries(
       ARRANGED_LIBRARIES.map((library) => [library, from(library).arrangements[library]]),
     ),
     collections: ARRANGED_LIBRARIES.flatMap((library) =>
       from(library).collections.filter((each) => each.kind === library),
     ),
-    nextFolder: Math.max(current.nextFolder, recovered.nextFolder),
     recent: Object.fromEntries(
       ARRANGED_LIBRARIES.map((library) => [
         library,
@@ -141,11 +133,6 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     )
     return [...new Set(kept)]
   }
-  const past = Math.max(0, ...progressions.map((each) => personalProgressionNumber(each.id))) + 1
-  const next =
-    typeof saved.nextProgression === 'number' && Number.isSafeInteger(saved.nextProgression)
-      ? saved.nextProgression
-      : 1
   const arrangements = isRecord(saved.arrangements) ? saved.arrangements : {}
   const collections = collectionsOf(saved.collections)
   const foldersOf = (library: ArrangedLibrary) =>
@@ -165,10 +152,8 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     },
     favourites: { exercises: listOf('exercises'), progressions: listOf('progressions') },
     progressions,
-    nextProgression: Math.max(next, past, 1),
     arrangements: kept,
     collections,
-    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
   }
 }
 

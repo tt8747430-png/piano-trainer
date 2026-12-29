@@ -47,8 +47,6 @@ describe('a version 1 save of voicings', () => {
       false,
       false,
     ])
-    expect(state.nextFolder).toBe(3)
-    expect(state.next).toBe(5)
     expect(storage.getItem(`${KEY}.v1`)).toBe(json)
   })
 })
@@ -80,7 +78,6 @@ describe('a saved voicing library', () => {
     )
     const state = createVoicingsStore({ storage, otherTabs: new EventTarget() }).getState()
     expect(state.collections).toEqual([collection('folder-1', ['voicing-1', 'voicing-2'])])
-    expect(state.nextFolder).toBe(4)
   })
 })
 
@@ -96,19 +93,18 @@ describe('the voicings’ collections', () => {
         keys: [midi(60), midi(64), midi(67)],
         root: pitchClass(0),
       })),
-      next: 5,
     })
     const source = voicingCollectionSource(store)
-    const id = source.making?.create({ name: 'Ballads', items: ['voicing-1'] })
-    expect(id).toBe('folder-1')
-    expect(source.making?.create({ name: ' Ballads ', items: ['voicing-2'] })).toBe('folder-1')
-    expect(source.editing?.hold('folder-1', ['voicing-3'])).toBe(true)
+    const id = source.making?.create({ name: 'Ballads', items: ['voicing-1'] }) ?? ''
+    expect(id).toMatch(/^folder-\d+$/)
+    expect(source.making?.create({ name: ' Ballads ', items: ['voicing-2'] })).toBe(id)
+    expect(source.editing?.hold(id, ['voicing-3'])).toBe(true)
     expect(source.items().map((each) => [each.name, each.items])).toEqual([
       [{ en: 'Ballads', ru: 'Ballads' }, ['voicing-1', 'voicing-2', 'voicing-3']],
     ])
-    expect(source.editing?.rename('folder-1', 'Slow')).toBe(true)
+    expect(source.editing?.rename(id, 'Slow')).toBe(true)
     expect(store.getState().collections[0]?.name).toBe('Slow')
-    expect(source.editing?.remove('folder-1')).toBe(true)
+    expect(source.editing?.remove(id)).toBe(true)
     expect(store.getState().collections).toEqual([])
   })
 })

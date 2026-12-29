@@ -4,11 +4,11 @@ import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/s
 import { isLeftFigureId, isRightFigureId } from '../figure-book'
 import { isPatternId } from '../groups'
 import type { LeftFigureId, PatternId, RightFigureId } from '../types'
-import { isPersonalPatternId, keptText, personalNumber, type PersonalPatternId } from './ids'
+import { isPersonalPatternId, keptText, type PersonalPatternId } from './ids'
 import { PERSONAL_PATTERNS_STEPS } from './steps'
 
 export const PATTERNS_STORAGE_KEY = 'pt-patterns'
-export const PATTERNS_VERSION = 3
+export const PATTERNS_VERSION = 4
 
 export interface PersonalPattern {
   readonly id: PersonalPatternId
@@ -21,12 +21,11 @@ export interface PersonalPatternsState {
   readonly favourites: readonly string[]
   readonly hidden: readonly PatternId[]
   readonly patterns: readonly PersonalPattern[]
-  readonly nextPattern: number
 }
 
 export type PersonalPatternsStore = StoreApi<PersonalPatternsState>
 
-const INITIAL: PersonalPatternsState = { favourites: [], hidden: [], patterns: [], nextPattern: 1 }
+const INITIAL: PersonalPatternsState = { favourites: [], hidden: [], patterns: [] }
 
 export const createPersonalPatternsStore = (saving: SavingOptions = {}): PersonalPatternsStore =>
   createSavedStore(
@@ -63,15 +62,9 @@ function sanitize(persisted: unknown): PersonalPatternsState {
   })
   const isThere = (value: unknown): value is string =>
     isPatternId(value) || (typeof value === 'string' && seen.has(value))
-  const past = Math.max(0, ...patterns.map((pattern) => personalNumber(pattern.id))) + 1
-  const next =
-    typeof saved.nextPattern === 'number' && Number.isSafeInteger(saved.nextPattern)
-      ? saved.nextPattern
-      : 1
   return {
     favourites: listOf(saved.favourites, isThere),
     hidden: listOf(saved.hidden, isPatternId),
     patterns,
-    nextPattern: Math.max(next, past, 1),
   }
 }

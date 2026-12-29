@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import { withSongCredit, withSongFacts } from '../song-facts'
 import { songTitle } from '../song-limits'
 import type { SongEditing, SongMaking, SongSource } from '../songs'
@@ -65,11 +66,10 @@ export function personalSongSource(store: PiecesStore): SongSource {
     return true
   }
   const added = (song: Omit<PersonalSong, 'id' | 'added'>): string => {
-    const { songs, nextSong } = store.getState()
-    const id = personalSongId(nextSong)
+    const { songs } = store.getState()
+    const id = personalSongId(freshNumber())
     store.setState({
       songs: [...songs, { ...song, id, added: new Date().toISOString() }],
-      nextSong: nextSong + 1,
     })
     return id
   }

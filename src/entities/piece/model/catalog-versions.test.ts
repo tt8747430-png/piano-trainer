@@ -132,7 +132,7 @@ describe('the pieces store of a device', () => {
     expect(selectVersionMusic(later.getState(), 'house', 'v1')?.staves?.[0]?.notes).toBe(
       'C4/1 | D4/1 | B3/1 | B3/1 | E4/1 | F4/2 F4/2 | G4/1 | A4/1',
     )
-    later.setState({ nextSong: 5 })
+    later.setState({ annotations: {} })
     expect(later.getState().songVersions).toBe(moved)
   })
 })

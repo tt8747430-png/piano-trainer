@@ -1,6 +1,6 @@
 import { renamePattern } from '@/entities/pattern/@x/course'
 import { renameSong } from '@/entities/piece/@x/course'
-import { isRecord } from '@/shared/lib'
+import { isRecord, withoutFields } from '@/shared/lib'
 import { renameCourse, renameLesson } from './ids'
 
 type Rename = (id: string) => string
@@ -110,4 +110,5 @@ export const PERSONAL_STEPS = {
     }
   },
   4: personalIdsPerKind,
+  5: withoutFields('nextLesson', 'nextCourse'),
 } as const

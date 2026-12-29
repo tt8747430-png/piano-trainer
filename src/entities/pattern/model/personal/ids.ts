@@ -12,9 +12,6 @@ export const isPersonalPatternId = (value: unknown): value is PersonalPatternId 
 
 export const personalPatternId = (number: number): PersonalPatternId => `pattern-${number}`
 
-export const personalNumber = (id: PersonalPatternId): number =>
-  Number(id.slice(id.indexOf('-') + 1))
-
 const SAVED_PATTERN = /^my-([1-9]\d*)$/
 
 export function renamePattern(id: string): string {

@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, withoutFields } from '@/shared/lib'
 
 function voicingFoldersBecomeCollections(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
@@ -33,4 +33,5 @@ function voicingFoldersBecomeCollections(saved: unknown): unknown {
 
 export const VOICINGS_STEPS = {
   1: voicingFoldersBecomeCollections,
+  2: withoutFields('next', 'nextFolder'),
 } as const

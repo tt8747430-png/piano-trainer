@@ -9,7 +9,6 @@ import {
   keptName,
   keptSummary,
   keptText,
-  personalNumber,
   MOST_PERSONAL_ITEMS,
   type PersonalCourse,
   type PersonalLessonId,
@@ -17,13 +16,11 @@ import {
 import { PERSONAL_STEPS } from './steps'
 
 export const PERSONAL_STORAGE_KEY = 'pt-personal-library'
-export const PERSONAL_VERSION = 5
+export const PERSONAL_VERSION = 6
 
 export interface PersonalState {
   readonly lessons: readonly Lesson[]
   readonly courses: readonly PersonalCourse[]
-  readonly nextLesson: number
-  readonly nextCourse: number
   readonly unread: readonly UnreadLesson[]
 }
 
@@ -39,8 +36,6 @@ export type PersonalStore = StoreApi<PersonalState>
 const INITIAL_PERSONAL: PersonalState = {
   lessons: [],
   courses: [],
-  nextLesson: 1,
-  nextCourse: 1,
   unread: [],
 }
 
@@ -113,9 +108,6 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
   })
 }
 
-const counter = (value: unknown, past: number) =>
-  Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
-
 function sanitize(persisted: unknown, report: Report): PersonalState {
   const saved = savedObject<PersonalState>(persisted)
   const read = (Array.isArray(saved.lessons) ? saved.lessons : []).map((lesson) =>
@@ -135,11 +127,6 @@ function sanitize(persisted: unknown, report: Report): PersonalState {
   return {
     lessons,
     courses,
-    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => personalNumber(l.id))) + 1),
-    nextCourse: counter(
-      saved.nextCourse,
-      Math.max(0, ...courses.map((c) => personalNumber(c.id))) + 1,
-    ),
     unread,
   }
 }

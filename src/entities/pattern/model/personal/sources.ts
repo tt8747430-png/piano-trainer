@@ -1,5 +1,5 @@
 import type { LocalText } from '@piano/ui/lib'
-import { withFavourites } from '@/shared/lib'
+import { withFavourites, freshNumber } from '@/shared/lib'
 import type { BookPattern } from '../book'
 import { figureBook, isLeftFigureId, isRightFigureId, type FigureBook } from '../figure-book'
 import { figurePattern } from '../figure-pattern'
@@ -94,11 +94,10 @@ export function personalPatternSource(store: PersonalPatternsStore): PatternSour
     create: ({ name, rh, lh }) => {
       const kept = keptName(name)
       if (!kept || !isRightFigureId(rh) || !isLeftFigureId(lh)) return null
-      const { patterns, nextPattern } = store.getState()
-      const id = personalPatternId(nextPattern)
+      const { patterns } = store.getState()
+      const id = personalPatternId(freshNumber())
       store.setState({
         patterns: [...patterns, { id, name: bothLanguages(kept), rh, lh }],
-        nextPattern: nextPattern + 1,
       })
       return id
     },

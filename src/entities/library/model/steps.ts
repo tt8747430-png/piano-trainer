@@ -1,5 +1,5 @@
 import { renameSong } from '@/entities/piece/@x/library'
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
 import { isMadeCollectionId } from './collection'
 
 const SETLIST_ID = /^set-([1-9]\d*)$/
@@ -176,4 +176,5 @@ export const LIBRARY_STEPS = {
   9: personalSongIds,
   10: foldersBecomeCollections,
   11: playlistsRenamed,
+  12: withoutFields('nextPlaylist'),
 } as const

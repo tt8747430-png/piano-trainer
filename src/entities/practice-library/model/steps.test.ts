@@ -220,7 +220,6 @@ describe('the practice library store’s steps', () => {
       exercises: ['hanon-1'],
       progressions: ['progression-1', 'pop-axis'],
     })
-    expect(state.nextProgression).toBe(2)
   })
 
   it('reads a version-5 save forward into collections, keeping the old save', () => {
@@ -248,7 +247,6 @@ describe('the practice library store’s steps', () => {
   it('keeps a version-2 save’s folders, as collections', () => {
     const state = opened(savedAt(2, VERSION_2)).getState()
     expect(state.collections).toEqual([MORNINGS])
-    expect(state.nextFolder).toBe(2)
   })
 
   it('merges a discarded save into what was kept since, and renames it', () => {
@@ -266,13 +264,14 @@ describe('the practice library store’s steps', () => {
     const store = opened(storage)
     const state = store.getState()
 
-    expect(state.progressions).toEqual([since, { ...SAD, id: 'progression-2' }])
+    const recovered = state.progressions[1]?.id
+    expect(recovered).not.toBe('progression-1')
+    expect(state.progressions).toEqual([since, { ...SAD, id: recovered }])
     expect(state.favourites).toEqual({
       exercises: ['hanon-1'],
-      progressions: ['progression-1', 'progression-2', 'pop-axis'],
+      progressions: ['progression-1', recovered, 'pop-axis'],
     })
     expect(state.collections).toEqual([MORNINGS])
-    expect(state.nextProgression).toBe(3)
     expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v2`)).toBeNull()
     expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v2.recovered`)).toBe(discarded)
 

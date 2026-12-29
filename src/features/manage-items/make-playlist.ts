@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import type { CoverLook } from '@piano/ui/music'
 import {
   DEFAULT_PLAYLIST_LOOK,
@@ -18,7 +19,7 @@ export function makePlaylist(
   { songs = [], parent = null }: { songs?: readonly PieceId[]; parent?: CollectionId | null } = {},
 ): CollectionId | null {
   const kept = playlistName(name)
-  const { collections, placements, archive, nextPlaylist } = store.getState()
+  const { collections, placements, archive } = store.getState()
   const held =
     collections.length +
     placements.length +
@@ -27,10 +28,9 @@ export function makePlaylist(
       0,
     )
   if (!kept || held >= MOST_PLAYLISTS) return null
-  const id = madeCollectionId(nextPlaylist)
+  const id = madeCollectionId(freshNumber())
   edit.editLibrary(store, catalog, (layout) =>
     edit.addPlaylist(layout, { id, name: kept, look, parent, items: [] }, songs),
   )
-  store.setState({ nextPlaylist: nextPlaylist + 1 })
   return id
 }

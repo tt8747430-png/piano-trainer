@@ -9,6 +9,7 @@ import {
   withShape,
   without,
   type NewVoicing,
+  newVoicingId,
   type VoicingLibrary,
   type VoicingsStore,
 } from '@/entities/voicing-library'
@@ -17,8 +18,8 @@ const change = (store: VoicingsStore, next: (library: VoicingLibrary) => Voicing
   store.setState((state) => next(state))
 
 export function saveNewVoicing(store: VoicingsStore, made: NewVoicing): string {
-  const id = `voicing-${store.getState().next}`
-  change(store, (library) => withNew(library, made))
+  const id = newVoicingId()
+  change(store, (library) => withNew(library, made, id))
   return id
 }
 

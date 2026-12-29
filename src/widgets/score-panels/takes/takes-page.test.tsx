@@ -43,7 +43,7 @@ it('shows what can be done with the chosen recordings', async () => {
   const still = stillEditor(store)
   const download = vi.fn()
   const takes = createTakesStore()
-  takes.setState({ takes: [TAKE], nextTake: 2 })
+  takes.setState({ takes: [TAKE] })
   const root = createRootRoute({
     component: () => (
       <ServicesProvider

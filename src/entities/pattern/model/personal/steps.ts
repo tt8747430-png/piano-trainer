@@ -1,4 +1,4 @@
-import { isRecord } from '@/shared/lib'
+import { isRecord, withoutFields } from '@/shared/lib'
 import { renamePattern } from './ids'
 
 const bothLanguages = (value: unknown) =>
@@ -35,4 +35,5 @@ export const PERSONAL_PATTERNS_STEPS = {
         : favourites,
     }
   },
+  3: withoutFields('nextPattern'),
 } as const

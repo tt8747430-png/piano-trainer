@@ -1,6 +1,12 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { PIECE_TEMPO } from '@/entities/piece/@x/take'
-import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import {
+  createSavedStore,
+  isRecord,
+  savedObject,
+  type SavingOptions,
+  freshNumber,
+} from '@/shared/lib'
 import { isMeter, midi, PIANO } from '@piano/music'
 import { isStaffId, type StaffId } from '@piano/music/notation'
 import type { PedalKind } from '@/shared/lib/schedule'
@@ -9,7 +15,6 @@ import {
   LONGEST_TAKE_MS,
   TAKE_NAME_MAX,
   takeId,
-  takeNumber,
   type PedalPress,
   type Take,
   type TakeId,
@@ -18,16 +23,15 @@ import {
 import { TAKES_STEPS } from './steps'
 
 export const TAKES_STORAGE_KEY = 'pt-takes'
-export const TAKES_VERSION = 6
+export const TAKES_VERSION = 7
 
 export interface TakesState {
   readonly takes: readonly Take[]
-  readonly nextTake: number
 }
 
 export type TakesStore = StoreApi<TakesState>
 
-const INITIAL: TakesState = { takes: [], nextTake: 1 }
+const INITIAL: TakesState = { takes: [] }
 
 type SavedNote = readonly [number, number, number, number]
 type SavedPress = readonly [number, number] | readonly [number, number, number]
@@ -43,7 +47,7 @@ const written = ({ notes, pedals, ...take }: Take) => ({
   notes: notes.map((n): SavedNote => [n.midi, n.at, n.held, n.velocity]),
   pedals: pedals.map(savedPress),
 })
-const write = ({ takes, nextTake }: TakesState) => ({ takes: takes.map(written), nextTake })
+const write = ({ takes }: TakesState) => ({ takes: takes.map(written) })
 
 export const createTakesStore = (saving: SavingOptions = {}): TakesStore =>
   createSavedStore(
@@ -61,16 +65,13 @@ export const createTakesStore = (saving: SavingOptions = {}): TakesStore =>
 
 function mergeTakes(recovered: TakesState, current: TakesState): TakesState {
   const held = new Map(current.takes.map((take) => [take.id, JSON.stringify(take)]))
-  let next = Math.max(current.nextTake, recovered.nextTake)
   const added = recovered.takes.flatMap((take): Take[] => {
     const kept = held.get(take.id)
     if (kept === undefined) return [take]
     if (kept === JSON.stringify(take)) return []
-    next += 1
-    return [{ ...take, id: takeId(next - 1) }]
+    return [{ ...take, id: takeId(freshNumber()) }]
   })
-  const takes = [...current.takes, ...added]
-  return { takes, nextTake: Math.max(next, ...takes.map((take) => takeNumber(take.id) + 1)) }
+  return { takes: [...current.takes, ...added] }
 }
 
 const msWithin = (value: unknown, length: number): number | null =>
@@ -191,9 +192,5 @@ function sanitize(
     seen.add(take.id)
     return take
   }
-  const takes = kept(saved.takes, (each) => once(takeOf(each)))
-  const past = Math.max(0, ...takes.map((take) => takeNumber(take.id))) + 1
-  const next =
-    typeof saved.nextTake === 'number' && Number.isSafeInteger(saved.nextTake) ? saved.nextTake : 1
-  return { takes, nextTake: Math.max(next, past, 1) }
+  return { takes: kept(saved.takes, (each) => once(takeOf(each))) }
 }

@@ -178,7 +178,6 @@ describe('the pieces store’s steps', () => {
       expect(state.songs.map((song) => [song.id, song.title, song.key])).toEqual([
         ['song-1', 'Morning', 'Bm'],
       ])
-      expect(state.nextSong).toBe(2)
     },
   )
 
@@ -190,7 +189,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(49)
+    expect(PIECES_VERSION).toBe(50)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -517,10 +516,9 @@ describe('the pieces store’s steps', () => {
 
     expect(state.songs.map((song) => [song.id, song.title])).toEqual([
       ['song-1', 'Since'],
-      ['song-2', 'Morning'],
+      [expect.stringMatching(/^song-\d{6,}$/), 'Morning'],
     ])
     expect(versionIn(state, 'bz1')).toMatchObject({ key: 'Bm' })
-    expect(state.nextSong).toBe(3)
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v13`)).toBeNull()
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v13.recovered`)).toBe(discarded)
     expect(storage.getItem(`${PIECES_STORAGE_KEY}.v20`)).toBe(carried)

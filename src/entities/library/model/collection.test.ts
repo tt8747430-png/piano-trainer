@@ -3,7 +3,6 @@ import {
   collectionHolding,
   collectionOf,
   itemsMoved,
-  nextCollectionNumber,
   readCollection,
   type CollectionRules,
   type SavedCollection,
@@ -69,11 +68,6 @@ describe('itemsMoved', () => {
 })
 
 describe('collections', () => {
-  it('numbers the next playlist past the saved counter and every id', () => {
-    expect(nextCollectionNumber([{ id: 'folder-4' }], 2)).toBe(5)
-    expect(nextCollectionNumber([], 'x')).toBe(1)
-  })
-
   it('finds the collection holding an item', () => {
     expect(collectionHolding([playlist('folder-1', ['a'])], 'a')?.id).toBe('folder-1')
   })

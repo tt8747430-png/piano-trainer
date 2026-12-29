@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
   IN_HAND,
@@ -92,7 +93,7 @@ export function saveInHandAs(store: PiecesStore, name: string, held: TrackInHand
   const kept = trackName(name)
   const state = store.getState()
   if (!kept || selectChordTrackSongs(state).length >= MOST_CHORD_TRACKS) return null
-  const id = personalSongId(state.nextSong)
+  const id = personalSongId(freshNumber())
   const { key, meter, lines, tempo, band } = held
   const song: PersonalSong = {
     id,
@@ -105,7 +106,7 @@ export function saveInHandAs(store: PiecesStore, name: string, held: TrackInHand
     band,
     added: new Date().toISOString(),
   }
-  store.setState({ songs: [song, ...state.songs], nextSong: state.nextSong + 1 })
+  store.setState({ songs: [song, ...state.songs] })
   return id
 }
 
@@ -125,14 +126,13 @@ export function duplicateTrack(store: PiecesStore, id: string, name: string): st
   const { publicId: _shared, ...copied } = original
   const copy: PersonalSong = {
     ...copied,
-    id: personalSongId(state.nextSong),
+    id: personalSongId(freshNumber()),
     title: kept,
     added: new Date().toISOString(),
   }
   const draft = state.chordTracks.drafts[id]
   store.setState({
     songs: state.songs.toSpliced(at + 1, 0, copy),
-    nextSong: state.nextSong + 1,
     chordTracks: {
       ...state.chordTracks,
       drafts: draft ? { ...state.chordTracks.drafts, [copy.id]: draft } : state.chordTracks.drafts,

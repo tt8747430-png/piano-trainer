@@ -1,6 +1,6 @@
 import { renamePattern } from '@/entities/pattern/@x/practice-library'
 import { renameProgression } from '@/entities/progression-library/@x/practice-library'
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
 
 const bothLanguages = (value: unknown) =>
   typeof value === 'string' ? { en: value, ru: value } : value
@@ -173,4 +173,5 @@ export const PRACTICE_LIBRARY_STEPS = {
   },
   4: personalIdsPerKind,
   5: foldersBecomeCollections,
+  6: withoutFields('nextProgression', 'nextFolder'),
 } as const

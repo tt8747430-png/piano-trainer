@@ -31,8 +31,6 @@ export const isPersonalCourseId = (value: unknown): value is PersonalCourseId =>
 export const personalLessonId = (number: number): PersonalLessonId => `lesson-${number}`
 export const personalCourseId = (number: number): PersonalCourseId => `course-${number}`
 
-export const personalNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
-
 const SAVED_LESSON = /^own-lesson-([1-9]\d*)$/
 const SAVED_COURSE = /^own-course-([1-9]\d*)$/
 

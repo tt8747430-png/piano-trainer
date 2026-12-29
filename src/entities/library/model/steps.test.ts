@@ -263,7 +263,6 @@ describe('the library store’s steps', () => {
     const storage = savedAt(11, saved)
     const state = opened(storage).getState()
     expect(state.playlistOrder).toEqual(['folder-2'])
-    expect(state.nextPlaylist).toBe(4)
     expect(state.archive).toEqual([
       { kind: 'playlist', playlist: archived, subplaylists: [], index: 1, at: 5 },
       { kind: 'song', id: 'bz3', from: { playlist: 'folder-2', index: 0 }, at: 6 },
@@ -281,7 +280,6 @@ describe('the library store’s steps', () => {
       ['folder-4', 'Warm-ups', ['hanon-1']],
     ])
     expect(state.favourites).toEqual(['bz3', 'song-2'])
-    expect(state.nextPlaylist).toBe(5)
   })
 
   it.each([
@@ -339,7 +337,6 @@ describe('the library store’s steps', () => {
     expect(state.favourites).toEqual(['bz9', 'bz1'])
     expect(state.trash.map((song) => song.id)).toEqual(['song-4'])
     expect(state.sort).toBe('played')
-    expect(state.nextPlaylist).toBe(3)
     expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v8`)).toBeNull()
     expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v8.recovered`)).toBe(discarded)
 

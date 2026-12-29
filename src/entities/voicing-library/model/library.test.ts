@@ -13,6 +13,7 @@ import {
   withCollection,
   withNew,
   without,
+  type NewVoicing,
   type VoicingLibrary,
 } from './library'
 
@@ -28,12 +29,15 @@ const shape = (keys: readonly number[], root: number): Shape => ({
 
 const DROP_2 = shape([55, 60, 64, 71], 0)
 const SO_WHAT = shape([52, 57, 62, 67, 71], 4)
-const EMPTY: VoicingLibrary = { voicings: [], collections: [], next: 1, nextFolder: 1 }
+const EMPTY: VoicingLibrary = { voicings: [], collections: [] }
+
+const numbered = (library: VoicingLibrary, made: NewVoicing, at: number) =>
+  withNew(library, made, `voicing-${at + 1}`)
 
 const kept = [
   { ...DROP_2, name: 'Maj7 drop 2' },
   { ...SO_WHAT, name: 'So What' },
-].reduce(withNew, EMPTY)
+].reduce(numbered, EMPTY)
 
 describe('duplicate detection', () => {
   it('finds a kept voicing with the same shape, in another key', () => {
@@ -51,12 +55,11 @@ describe('duplicate detection', () => {
 })
 
 describe('the library', () => {
-  it('numbers each new voicing and keeps its keys lowest first', () => {
+  it('keeps a new voicing’s keys lowest first and its name tidy', () => {
     const made = withNew(EMPTY, { ...shape([71, 55, 64, 60], 0), name: '  Maj7   drop 2 ' })
-    expect(made.voicings[0]).toMatchObject({ id: 'voicing-1', name: 'Maj7 drop 2' })
+    expect(made.voicings[0]).toMatchObject({ name: 'Maj7 drop 2' })
     expect(made.collections).toEqual([])
     expect(made.voicings[0]?.keys).toEqual(DROP_2.keys)
-    expect(made.next).toBe(2)
   })
 
   it('shows folders by name, then the voicings in no folder', () => {
@@ -88,16 +91,15 @@ describe('the library', () => {
 
   it("puts a copy in its voicing's folder, right after it", () => {
     const copied = duplicated(moved(kept, ['voicing-1'], 'Drop'), 'voicing-1', 'Copy')
-    expect(copied.collections.map((each) => each.items)).toEqual([['voicing-1', 'voicing-3']])
+    const copy = copied.voicings[1]?.id
+    expect(copied.collections.map((each) => each.items)).toEqual([['voicing-1', copy]])
   })
 
   it('places a copy after its voicing and deletes one by its id', () => {
     const copied = duplicated(kept, 'voicing-1', 'Maj7 drop 2 copy')
-    expect(copied.voicings.map((each) => each.id)).toEqual(['voicing-1', 'voicing-3', 'voicing-2'])
-    expect(without(copied, ['voicing-1']).voicings.map((each) => each.id)).toEqual([
-      'voicing-3',
-      'voicing-2',
-    ])
+    const names = (library: VoicingLibrary) => library.voicings.map((each) => each.name)
+    expect(names(copied)).toEqual(['Maj7 drop 2', 'Maj7 drop 2 copy', 'So What'])
+    expect(names(without(copied, ['voicing-1']))).toEqual(['Maj7 drop 2 copy', 'So What'])
   })
 })
 
@@ -106,7 +108,7 @@ describe('many voicings at once', () => {
     { ...DROP_2, name: 'Maj7 drop 2' },
     { ...SO_WHAT, name: 'So What' },
     { ...shape([48, 52, 59], 0), name: 'Shell' },
-  ].reduce(withNew, EMPTY)
+  ].reduce(numbered, EMPTY)
   const ids = ['voicing-1', 'voicing-3']
   const folders = (library: VoicingLibrary) =>
     library.voicings.map((each) => collectionOf(library, each.id)?.name ?? null)
@@ -115,8 +117,8 @@ describe('many voicings at once', () => {
   it('moves every picked voicing into one folder and out again', () => {
     const filed = moved(three, ids, '  Ballads ')
     expect(folders(filed)).toEqual(['Ballads', null, 'Ballads'])
-    expect(filed.collections).toEqual([
-      { id: 'folder-1', kind: 'voicings', name: 'Ballads', parent: null, items: ids },
+    expect(filed.collections).toMatchObject([
+      { kind: 'voicings', name: 'Ballads', parent: null, items: ids },
     ])
     expect(folders(moved(filed, ids, null))).toEqual([null, null, null])
   })
@@ -124,16 +126,14 @@ describe('many voicings at once', () => {
   it('moves into the folder of that name, and drops a folder its last voicing leaves', () => {
     const filed = moved(moved(three, ['voicing-1'], 'Ballads'), ['voicing-2'], 'Modal')
     const joined = moved(filed, ['voicing-3', 'voicing-2'], 'Ballads')
-    expect(joined.collections).toEqual([
+    expect(joined.collections).toMatchObject([
       {
-        id: 'folder-1',
         kind: 'voicings',
         name: 'Ballads',
         parent: null,
         items: ['voicing-1', 'voicing-3', 'voicing-2'],
       },
     ])
-    expect(moved(joined, ['voicing-4'], 'Jazz').nextFolder).toBe(4)
   })
 
   it('adds a tag to every picked voicing when one of them lacks it', () => {

@@ -4,6 +4,7 @@ export {
   collectionOf,
   collectionsByName,
   keptShape,
+  newVoicingId,
   filed,
   placesOf,
   putBack,

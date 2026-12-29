@@ -1,5 +1,5 @@
 import { renameSong } from '@/entities/piece/@x/take'
-import { isRecord, unchangedSave } from '@/shared/lib'
+import { isRecord, unchangedSave, withoutFields } from '@/shared/lib'
 import { beatsPerBar, isMeter } from '@piano/music'
 import { LONGEST_TAKE_MS } from './types'
 
@@ -41,4 +41,5 @@ export const TAKES_STEPS = {
   3: unchangedSave,
   4: personalSongIds,
   5: unchangedSave,
+  6: withoutFields('nextTake'),
 } as const

@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import {
   madeCollectionId,
   savedCollectionItems,
@@ -66,8 +67,7 @@ export function practiceCollectionSource<K extends ArrangedLibrary>(
     making: {
       create: ({ name, items = [] }) => {
         if (!arrangedName(name)) return null
-        const id = madeCollectionId(store.getState().nextFolder)
-        store.setState((state) => ({ nextFolder: state.nextFolder + 1 }))
+        const id = madeCollectionId(freshNumber())
         shelve(store, library, (shelf) => withFolder(shelf, id, name, items))
         return id
       },

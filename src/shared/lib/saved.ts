@@ -22,3 +22,10 @@ export function unionById<T>(
   const held = new Set(current.map(idOf))
   return [...current, ...recovered.filter((item) => !held.has(idOf(item)))]
 }
+
+export const withoutFields =
+  (...names: readonly string[]) =>
+  (saved: unknown): unknown =>
+    isRecord(saved)
+      ? Object.fromEntries(Object.entries(saved).filter(([name]) => !names.includes(name)))
+      : saved

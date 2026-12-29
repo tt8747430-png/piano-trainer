@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import { defaultPattern } from '@/entities/pattern'
 import {
   bandTempo,
@@ -211,7 +212,7 @@ export async function openLink(
   const track = trackOfText(read.value.body)
   if (selectChordTrackSongs(state).length >= MOST_CHORD_TRACKS || !track)
     return { ok: true, value: null }
-  const id = personalSongId(state.nextSong)
+  const id = personalSongId(freshNumber())
   const song: PersonalSong = {
     id,
     title: trackName(read.value.name) ?? id,
@@ -223,7 +224,6 @@ export async function openLink(
   }
   store.setState({
     songs: [song, ...state.songs],
-    nextSong: state.nextSong + 1,
     chordTracks: {
       ...state.chordTracks,
       links: {

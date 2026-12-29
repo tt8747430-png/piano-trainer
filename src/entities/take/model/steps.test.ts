@@ -74,7 +74,6 @@ describe('the takes store’s steps', () => {
     expect(state.takes.map((take) => [take.id, take.bars, take.fromBar, take.name])).toEqual([
       ['take-1', [0, 2000, 4000, 6000], 3, 'Verse'],
     ])
-    expect(state.nextTake).toBe(2)
   })
 
   it('reads a version-3 take unchanged and keeps the staves a take was judged on', () => {
@@ -101,7 +100,6 @@ describe('the takes store’s steps', () => {
     })
     const state = opened(storage).getState()
     expect(state.takes.map((take) => take.id)).toEqual(['take-2'])
-    expect(state.nextTake).toBe(4)
     expect(
       JSON.parse(storage.getItem(`${TAKES_STORAGE_KEY}.v${TAKES_VERSION}.unread`) ?? '[]'),
     ).toEqual([{ free: [FREE_RECORDING] }])
@@ -145,8 +143,7 @@ describe('the takes store’s steps', () => {
     const state = opened(storage).getState()
     expect(state.takes.map((take) => [take.id, take.pieceId])).toEqual([
       ['take-2', 'song-9'],
-      ['take-3', 'song-1'],
+      [expect.stringMatching(/^take-\d{6,}$/), 'song-1'],
     ])
-    expect(state.nextTake).toBe(4)
   })
 })

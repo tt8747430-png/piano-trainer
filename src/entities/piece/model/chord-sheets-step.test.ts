@@ -153,7 +153,7 @@ describe('the pieces save, version 45 to 46', () => {
 
     const state = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState()
 
-    expect(PIECES_VERSION).toBe(49)
+    expect(PIECES_VERSION).toBe(50)
     expect(state.songs.map((song) => [song.id, song.title])).toEqual([
       ['song-2', 'Kept'],
       ['song-3', 'Sunday set'],

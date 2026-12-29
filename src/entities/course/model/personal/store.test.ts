@@ -36,7 +36,7 @@ describe('the personal library store', () => {
       PERSONAL_STORAGE_KEY,
       JSON.stringify({
         version: PERSONAL_VERSION,
-        state: { lessons: [valid, invalid], courses: [], nextLesson: 3, nextCourse: 1 },
+        state: { lessons: [valid, invalid], courses: [] },
       }),
     )
     const reported: unknown[] = []
@@ -51,7 +51,7 @@ describe('the personal library store', () => {
     store.setState({ lessons: [edited] })
     vi.runAllTimers()
 
-    expect(savedLessons(storage)).toMatchObject({ lessons: [edited, invalid], nextLesson: 3 })
+    expect(savedLessons(storage)).toMatchObject({ lessons: [edited, invalid] })
     const lessons = JSON.stringify(savedLessons(storage))
     expect(lessons).toContain(JSON.stringify(invalid))
   })

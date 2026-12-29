@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { nextCollectionNumber, readCollection } from '@/entities/library/@x/voicing-library'
+import { readCollection } from '@/entities/library/@x/voicing-library'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { canKeep, midi, pitchClass, type Midi } from '@piano/music'
 import type { VoicingLibrary } from './library'
@@ -7,7 +7,7 @@ import { VOICINGS_STEPS } from './steps'
 import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingCollection } from './types'
 
 export const VOICINGS_STORAGE_KEY = 'pt-voicings'
-export const VOICINGS_VERSION = 2
+export const VOICINGS_VERSION = 3
 
 export type VoicingsState = VoicingLibrary
 
@@ -20,7 +20,7 @@ export const createVoicingsStore = (saving: SavingOptions = {}): VoicingsStore =
     {
       key: VOICINGS_STORAGE_KEY,
       version: VOICINGS_VERSION,
-      initial: { voicings: [], collections: [], next: 1, nextFolder: 1 },
+      initial: { voicings: [], collections: [] },
       read: sanitize,
       steps: VOICINGS_STEPS,
     },
@@ -66,8 +66,6 @@ function sanitize(persisted: unknown): VoicingsState {
     seen.add(voicing.id)
     return [voicing]
   })
-  const past = Math.max(0, ...voicings.map((each) => Number(each.id.slice('voicing-'.length)))) + 1
-  const next = typeof saved.next === 'number' && Number.isSafeInteger(saved.next) ? saved.next : 1
   const taken = new Set<string>()
   const read = (Array.isArray(saved.collections) ? saved.collections : []).flatMap(
     (value): VoicingCollection[] => {
@@ -93,10 +91,5 @@ function sanitize(persisted: unknown): VoicingsState {
       return [{ ...collection, items }]
     })
     .filter((collection) => collection.items.length > 0)
-  return {
-    voicings,
-    collections,
-    next: Math.max(next, past),
-    nextFolder: nextCollectionNumber(read, saved.nextFolder),
-  }
+  return { voicings, collections }
 }

@@ -1,3 +1,4 @@
+import { freshNumber } from '@/shared/lib'
 import {
   blankLesson,
   type Lesson,
@@ -42,16 +43,16 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
     },
     duplicate: (id, name, locale) => {
       const kept = keptName(name)
-      const { lessons, nextLesson } = store.getState()
+      const { lessons } = store.getState()
       const at = lessons.findIndex((each) => each.id === id)
       const lesson = lessons[at]
       if (!kept || !lesson || lessons.length >= MOST_PERSONAL_ITEMS) return null
       const copy: Lesson = {
         ...lesson,
-        id: personalLessonId(nextLesson),
+        id: personalLessonId(freshNumber()),
         title: inLocale(lesson.title, locale, kept),
       }
-      store.setState({ lessons: lessons.toSpliced(at + 1, 0, copy), nextLesson: nextLesson + 1 })
+      store.setState({ lessons: lessons.toSpliced(at + 1, 0, copy) })
       return copy.id
     },
     remove: (id) => {
@@ -77,11 +78,11 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
     making: {
       create: (name) => {
         const kept = keptName(name)
-        const { lessons, nextLesson } = store.getState()
+        const { lessons } = store.getState()
         if (!kept || lessons.length >= MOST_PERSONAL_ITEMS) return null
-        const id = personalLessonId(nextLesson)
+        const id = personalLessonId(freshNumber())
         const lesson: Lesson = { ...blankLesson(id), title: bothLanguages(kept) }
-        store.setState({ lessons: [...lessons, lesson], nextLesson: nextLesson + 1 })
+        store.setState({ lessons: [...lessons, lesson] })
         return id
       },
     },
@@ -174,16 +175,16 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     },
     duplicate: (id, name, locale) => {
       const kept = keptName(name)
-      const { courses, nextCourse } = store.getState()
+      const { courses } = store.getState()
       const at = courses.findIndex((each) => each.id === id)
       const record = courses[at]
       if (!kept || !record || courses.length >= MOST_PERSONAL_ITEMS) return null
       const copy: PersonalCourse = {
         ...record,
-        id: personalCourseId(nextCourse),
+        id: personalCourseId(freshNumber()),
         title: inLocale(record.title, locale, kept),
       }
-      store.setState({ courses: courses.toSpliced(at + 1, 0, copy), nextCourse: nextCourse + 1 })
+      store.setState({ courses: courses.toSpliced(at + 1, 0, copy) })
       return copy.id
     },
     remove: (id) => {
@@ -209,9 +210,9 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
   const making: CourseMaking = {
     create: (name, look, shelf) => {
       const kept = keptName(name)
-      const { courses, nextCourse } = store.getState()
+      const { courses } = store.getState()
       if (!kept || courses.length >= MOST_PERSONAL_ITEMS) return null
-      const id = personalCourseId(nextCourse)
+      const id = personalCourseId(freshNumber())
       const record: PersonalCourse = {
         id,
         title: bothLanguages(kept),
@@ -220,23 +221,23 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
         shelf,
         lessons: [],
       }
-      store.setState({ courses: [...courses, record], nextCourse: nextCourse + 1 })
+      store.setState({ courses: [...courses, record] })
       return id
     },
     createFrom: (template, name, look, shelf) => {
       const kept = keptName(name)
-      const { lessons: personal, courses, nextLesson, nextCourse } = store.getState()
+      const { lessons: personal, courses } = store.getState()
       if (
         !kept ||
         courses.length >= MOST_PERSONAL_ITEMS ||
         personal.length + template.lessons.length > MOST_PERSONAL_ITEMS
       )
         return null
-      const copies: Lesson[] = template.lessons.map(({ after: _after, ...lesson }, at) => ({
+      const copies: Lesson[] = template.lessons.map(({ after: _after, ...lesson }) => ({
         ...lesson,
-        id: personalLessonId(nextLesson + at),
+        id: personalLessonId(freshNumber()),
       }))
-      const id = personalCourseId(nextCourse)
+      const id = personalCourseId(freshNumber())
       const record: PersonalCourse = {
         id,
         title: bothLanguages(kept),
@@ -248,8 +249,6 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       store.setState({
         lessons: [...personal, ...copies],
         courses: [...courses, record],
-        nextLesson: nextLesson + copies.length,
-        nextCourse: nextCourse + 1,
       })
       return id
     },

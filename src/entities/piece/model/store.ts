@@ -19,6 +19,7 @@ import {
   plainText,
   savedObject,
   type SavingOptions,
+  freshNumber,
 } from '@/shared/lib'
 import { sharedMusicInBars } from './sections-step'
 import { readNote } from './song-facts'
@@ -32,7 +33,6 @@ import { movementsSplit } from './movements-step'
 import {
   isPersonalSongId,
   personalSongId,
-  personalSongNumber,
   type PersonalSong,
   type PersonalSongId,
 } from './personal/song'
@@ -40,14 +40,13 @@ import type { MusicChanges, MusicPrints, PieceId } from './types'
 import { changesOf, musicPrintsOf } from './music-changes'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 49
+export const PIECES_VERSION = 50
 const CHORD_SHEETS_TAKEN_AT = 45
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, MusicChanges>>
   readonly versionsMadeOn?: Readonly<Record<PieceId, MusicPrints>>
   readonly songs: readonly PersonalSong[]
-  readonly nextSong: number
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingOffsets: Readonly<Record<string, Readonly<Record<string, number>>>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
@@ -67,7 +66,6 @@ export type PiecesStore = StoreApi<PiecesState>
 const initialPieces = (): PiecesState => ({
   versions: {},
   songs: [],
-  nextSong: 1,
   annotations: {},
   recordingOffsets: {},
   songVersions: {},
@@ -103,13 +101,11 @@ const together = <T>(
 
 function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState {
   const held = new Map(current.songs.map((song) => [song.id, JSON.stringify(song)]))
-  let next = Math.max(current.nextSong, recovered.nextSong)
   const added = recovered.songs.flatMap((song): PersonalSong[] => {
     const kept = held.get(song.id)
     if (kept === undefined) return [song]
     if (kept === JSON.stringify(song)) return []
-    next += 1
-    return [{ ...song, id: personalSongId(next - 1) }]
+    return [{ ...song, id: personalSongId(freshNumber()) }]
   })
   const newLayout = current.newLayout ?? recovered.newLayout
   const liveTempo = together(recovered.liveTempo, current.liveTempo)
@@ -125,7 +121,6 @@ function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState 
     versions: { ...recovered.versions, ...current.versions },
     ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
     songs: [...current.songs, ...added],
-    nextSong: next,
     annotations: { ...recovered.annotations, ...current.annotations },
     recordingOffsets: { ...recovered.recordingOffsets, ...current.recordingOffsets },
     songVersions: { ...recovered.songVersions, ...current.songVersions },
@@ -285,9 +280,6 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
       ),
     ]
   })
-  const past = Math.max(0, ...songs.map((song) => personalSongNumber(song.id))) + 1
-  const next =
-    typeof saved.nextSong === 'number' && Number.isSafeInteger(saved.nextSong) ? saved.nextSong : 1
   const annotations: Record<string, readonly Annotation[]> = {}
   if (isRecord(saved.annotations)) {
     for (const [id, marks] of Object.entries(saved.annotations)) {
@@ -352,7 +344,6 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     versions,
     ...(Object.keys(versionsMadeOn).length > 0 ? { versionsMadeOn } : {}),
     songs,
-    nextSong: Math.max(next, past, 1),
     annotations,
     recordingOffsets,
     songVersions,
