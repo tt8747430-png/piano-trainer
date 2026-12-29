@@ -1228,3 +1228,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [text-leave] (2026-12-29) Leaving the admin text editor with unsaved text asks first, and so does closing the tab; staying keeps the text.
 - [x] [two-tabs] (2026-12-29) The same song edited in two tabs: both changes are kept and each tab shows the other one at once. Edit profile keeps typed text for the visit; the pattern editor has its own Cancel: left as is.
 - [x] [out-of-space] (2026-12-29) With the device out of space the app warns and saves once there is room; the bar said "Saved today" all the same and now says "Not saved yet" until it is.
+- [x] [backup-whole] (2026-12-29) A backup left out the learner’s own voicings and the songs’ change history; both are in it now and come back. An older backup without voicings leaves the ones on the device. The warning about "another version" shows only for a newer one, since older saves are carried forward.

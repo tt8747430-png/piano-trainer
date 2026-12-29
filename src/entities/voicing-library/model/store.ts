@@ -6,7 +6,7 @@ import type { VoicingLibrary } from './library'
 import { VOICINGS_STEPS } from './steps'
 import { keptName, LABEL_MOST, NAME_MOST, type SavedVoicing, type VoicingCollection } from './types'
 
-const VOICINGS_STORAGE_KEY = 'pt-voicings'
+export const VOICINGS_STORAGE_KEY = 'pt-voicings'
 export const VOICINGS_VERSION = 2
 
 export type VoicingsState = VoicingLibrary

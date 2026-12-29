@@ -13,7 +13,7 @@ import {
 import { confirm, Row, StatusMessage } from '@piano/ui'
 import {
   backupTitle,
-  hasOtherVersions,
+  isFromNewerApp,
   openBackup,
   restoreBackup,
   writeBackup,
@@ -69,7 +69,7 @@ export function BackupFields({
         : t('backup.bodyUndated')
     const yes = await confirm({
       title: t('backup.title'),
-      body: hasOtherVersions(backup) ? `${body} ${t('backup.otherVersions')}` : body,
+      body: isFromNewerApp(backup) ? `${body} ${t('backup.newerApp')}` : body,
       cancel: t('backup.cancel'),
       action: t('backup.confirm'),
       destructive: false,

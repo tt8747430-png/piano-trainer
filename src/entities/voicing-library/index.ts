@@ -17,7 +17,12 @@ export {
   type NewVoicing,
   type VoicingLibrary,
 } from './model/library'
-export { createVoicingsStore, type VoicingsStore } from './model/store'
+export {
+  createVoicingsStore,
+  VOICINGS_STORAGE_KEY,
+  VOICINGS_VERSION,
+  type VoicingsStore,
+} from './model/store'
 export { voicingCollectionSource } from './model/collections'
 export { selectVoicing, selectVoicingCollections, selectVoicings } from './model/selectors'
 export { useVoicings, useVoicingsStoreApi, VoicingsStoreProvider } from './model/context'

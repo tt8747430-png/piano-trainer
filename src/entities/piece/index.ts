@@ -230,6 +230,8 @@ export {
   usePiecesStoreApi,
 } from './model/context'
 export {
+  HISTORY_STORAGE_KEY,
+  HISTORY_VERSION,
   createHistoryStore,
   MOMENT_SPAN_MS,
   selectMoments,
