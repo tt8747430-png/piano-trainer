@@ -41,12 +41,12 @@ export function DraftScreen<T>({
   toPublish?: ReactElement
   children: (initial: T) => ReactNode
 }) {
-  const { t: words } = useTranslation('learn')
+  const { t: words } = useTranslation(['learn', 'common'])
   const { account } = useAccount()
   const { load } = draft
   const editor = editsContent(account)
   const form = layout === 'form'
-  const open = editor && load.state === 'ready'
+  const open = editor && load.state === 'ready' && !draft.missing
   const toBack = (
     <Button size="large" render={backTo.link}>
       {backTo.label}
@@ -54,6 +54,13 @@ export function DraftScreen<T>({
   )
   const gate = !editor ? (
     <StatusMessage kind="locked" title={editorsOnly} description={editorsWhy} action={toBack} />
+  ) : draft.missing ? (
+    <StatusMessage
+      kind="missing"
+      title={words('common:notFound.title')}
+      description={words('common:notFound.line')}
+      action={toBack}
+    />
   ) : load.state === 'ready' ? null : (
     <StatusMessage
       kind={openingOf(load)}

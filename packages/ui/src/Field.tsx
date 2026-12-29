@@ -164,6 +164,7 @@ type TextBoxProps = {
       info?: undefined
       note?: undefined
       error?: undefined
+      required?: undefined
       rows?: undefined
       holds?: undefined
       type?: undefined
@@ -174,6 +175,7 @@ type TextBoxProps = {
       info?: ReactNode
       note?: string | undefined
       error?: string | undefined
+      required?: boolean
     } & (
       | { rows?: number | undefined; holds?: 'text' | 'chart'; type?: undefined }
       | {
@@ -199,7 +201,6 @@ type TextBoxProps = {
     | 'autoCorrect'
     | 'spellCheck'
     | 'disabled'
-    | 'aria-invalid'
   >
 
 function TextBox({
@@ -213,16 +214,19 @@ function TextBox({
   bare,
   info,
   note,
-  error,
+  error: wrong,
+  required = false,
   ref,
   className,
-  'aria-invalid': invalid,
   ...given
 }: TextBoxProps) {
   const { t } = useTranslation('common')
   const own = useId()
   const id = given.id ?? own
   const [shown, setShown] = useState(false)
+  const [left, setLeft] = useState(false)
+  const empty = required && value.trim() === ''
+  const error = wrong ?? (empty && left ? t('field.empty') : undefined)
   const area = useRef<HTMLTextAreaElement | null>(null)
   useLayoutEffect(() => {
     const opened = area.current
@@ -240,7 +244,12 @@ function TextBox({
     value,
     ref,
     ...(labelHidden ? { 'aria-label': label } : {}),
-    'aria-invalid': error === undefined ? invalid : true,
+    'aria-required': required || undefined,
+    'aria-invalid': error === undefined ? undefined : true,
+    onBlur: (event: FocusEvent<TextElement>) => {
+      setLeft(true)
+      given.onBlur?.(event)
+    },
     'aria-describedby': said,
   }
   if (bare)

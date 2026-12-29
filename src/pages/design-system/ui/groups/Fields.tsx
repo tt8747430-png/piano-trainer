@@ -47,6 +47,9 @@ export function Fields() {
             />
           )}
         </Live>
+        <Live start="" title={t('shows.required')}>
+          {(value, set) => <Field required label={t('words.title')} value={value} onChange={set} />}
+        </Live>
         <Live start="nocturne" title={t('shows.password')}>
           {(value, set) => (
             <Field label={t('words.password')} type="password" value={value} onChange={set} />

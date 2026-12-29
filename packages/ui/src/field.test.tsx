@@ -70,3 +70,13 @@ it('leaves the caret in place when the first letter is deleted', async () => {
   await expect.element(box).toHaveValue('ot cross')
   expect(box.element()).toHaveProperty('selectionStart', 0)
 })
+
+it('says a required field is empty only once it has been left', async () => {
+  await render(<Field required label="How it sounds" value="" onChange={() => {}} />)
+  const box = page.getByRole('textbox', { name: 'How it sounds' })
+  await expect.element(box).not.toHaveAttribute('aria-invalid')
+  await userEvent.click(box)
+  await userEvent.tab()
+  await expect.element(box).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(page.getByText('This can’t be empty.')).toBeVisible()
+})

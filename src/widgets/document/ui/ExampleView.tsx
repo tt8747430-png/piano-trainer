@@ -1,7 +1,7 @@
 import { ItemPicture } from '@piano/ui/music'
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
 import { ImagePlus } from 'lucide-react'
-import { Component, Suspense, use, type ReactNode } from 'react'
+import { Component, Suspense, use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { useFixedT } from '@/shared/i18n'
@@ -44,6 +44,7 @@ function WordsLine({
   className?: string
 }) {
   const locale = use(DocLocale)
+  const [left, setLeft] = useState(false)
   return (
     <Textarea
       aria-label={label}
@@ -51,7 +52,8 @@ function WordsLine({
       rows={1}
       value={value[locale]}
       placeholder={placeholder}
-      aria-invalid={value[locale].trim() === '' || undefined}
+      aria-invalid={(left && value[locale].trim() === '') || undefined}
+      onBlur={() => setLeft(true)}
       className={cn('min-h-10 resize-none', className)}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.preventDefault()

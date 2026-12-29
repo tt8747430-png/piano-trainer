@@ -399,6 +399,7 @@
     "presetIs": "Default:"
   },
   "shows": {
+    "required": "Must be filled: says so once left empty",
     "stillTiles": "Only to be looked at",
     "signs": "With a music sign",
     "levelTiles": "One beat, split finer level by level",

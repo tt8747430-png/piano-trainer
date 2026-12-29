@@ -47,7 +47,7 @@ function ProgressionDocument({
         label={t('progressions.edit.name')}
         value={progression.name[locale]}
         placeholder={words('progressions.edit.name')}
-        aria-invalid={progression.name[locale].trim() === '' || undefined}
+        required
         onChange={(value) =>
           change({ ...progression, name: { ...progression.name, [locale]: value } })
         }
@@ -56,7 +56,7 @@ function ProgressionDocument({
         label={t('progressions.edit.character')}
         value={progression.character[locale]}
         placeholder={words('progressions.edit.character')}
-        aria-invalid={progression.character[locale].trim() === '' || undefined}
+        required
         onChange={(value) =>
           change({
             ...progression,

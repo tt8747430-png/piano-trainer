@@ -36,9 +36,12 @@
     "reload": "Reload",
     "retry": "Try again"
   },
+  "field": {
+    "empty": "This can’t be empty."
+  },
   "notFound": {
     "title": "Page not found",
-    "line": "The link may be old, or the song or lesson was deleted.",
+    "line": "The link may be old, or the page was deleted.",
     "toSongs": "Go to Songs",
     "toLearn": "Go to Learn",
     "toPractice": "Go to Practice",
