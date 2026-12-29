@@ -295,7 +295,7 @@ it('keeps a long action on the screen when letters are twice as big', async () =
     <PageToolbarHost>
       <Toolbar at="page" label="Review">
         <Button tone="primary" icon={Moon}>
-          Review the missed ones
+          Practise mistakes
         </Button>
       </Toolbar>
     </PageToolbarHost>,

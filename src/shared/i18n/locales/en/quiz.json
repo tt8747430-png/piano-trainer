@@ -168,10 +168,8 @@
     "averageTime": "Average time",
     "seconds": "{{seconds}} s",
     "bestStreak": "Most in a row",
-    "again": "Again",
     "cards": "Cards",
     "review": "What to review",
-    "reviewMissed": "Review the missed ones",
     "opens": {
       "chords": "Open in Chords",
       "intervals": "Open in Intervals",

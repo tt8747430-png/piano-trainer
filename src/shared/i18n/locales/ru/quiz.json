@@ -168,10 +168,8 @@
     "averageTime": "Среднее время",
     "seconds": "{{seconds}} с",
     "bestStreak": "Лучшая серия",
-    "again": "Ещё раз",
     "cards": "Карточек",
     "review": "Что повторить",
-    "reviewMissed": "Повторить ошибки",
     "opens": {
       "chords": "Открыть в аккордах",
       "intervals": "Открыть в интервалах",
@@ -381,7 +379,7 @@
     }
   },
   "mistakes": {
-    "practise": "Повторить ошибки",
+    "practise": "Отработать ошибки",
     "recent_one": "{{count}} недавняя ошибка",
     "recent_few": "{{count}} недавние ошибки",
     "recent_many": "{{count}} недавних ошибок",

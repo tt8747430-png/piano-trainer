@@ -52,7 +52,7 @@ export function TrainerRunResults({
   onDone: () => void
   children?: ReactNode
 }) {
-  const { t } = useTranslation('quiz')
+  const { t } = useTranslation(['quiz', 'music'])
   const rounds = useRoundFigures()
   const { answered, missed, cards } = summary
   const figures = cards
@@ -75,7 +75,7 @@ export function TrainerRunResults({
         <div className="flex flex-col gap-3">
           {reviews ? (
             <Button size="large" icon={Target} onClick={reviews}>
-              {t('summary.reviewMissed')}
+              {t('mistakes.practise')}
             </Button>
           ) : null}
           <div className="flex gap-3">
@@ -89,7 +89,7 @@ export function TrainerRunResults({
               className="flex-1"
               onClick={onAgain}
             >
-              {t('summary.again')}
+              {t('music:run.retry')}
             </Button>
           </div>
         </div>

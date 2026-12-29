@@ -388,7 +388,7 @@
     "newBest": "Your personal best",
     "retry": "Retry",
     "retryAt": "Retry at {{tempo}} BPM",
-    "mistakes": "Practise the mistakes",
+    "mistakes": "Practise mistakes",
     "done": "Done",
     "ofAll": "{{right}} of {{count}}",
     "pauses": "Pauses",
