@@ -5,7 +5,7 @@
     "sections": "Sections"
   },
   "learnSection": {
-    "title": "Learn the {{section}}",
+    "title": "Learn: {{section}}",
     "rounds": "{{n}}×",
     "noChords": "No chord symbols",
     "chords": "Chords",

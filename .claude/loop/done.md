@@ -1269,3 +1269,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [learn-wait] (2026-12-29) Learn and a playlist waited as a bare list; Learn waits with its start card, levels and courses, a playlist with its search and rows. Compared side by side at 1300 and 402 px.
 - [x] [awaited-strip] (2026-12-29) On the phone, leaving a page that has a toolbar at its foot (the Metronome) left a thin empty bar there until the next page came. It goes at once now. Test failed before the fix; checked in headless Chrome at 402 px.
 - [x] [courses-wait] (2026-12-29) Courses waits with its level groups, and Search, which opens over Learn, waits as Learn. Compared side by side at 1300 and 402 px. Settings on the phone and an exercise run keep their plainer shapes.
+- [x] [section-title] (2026-12-29) A song section's page was headed "Learn the Part A"; it says "Learn: Part A", which also fits "Last chorus" and "Verse 2". Words only, no test.
