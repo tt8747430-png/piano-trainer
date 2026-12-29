@@ -10,10 +10,12 @@ import {
   MOST_BARS,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
+  useCommand,
   useEditorState,
   useScoreEditorContext,
 } from '@/features/edit-score'
 import { barsOf } from '@/entities/piece'
+import { hasFinePointer } from '@/shared/lib'
 import { SwingKeys } from './MarkKeys'
 import {
   CommandKey,
@@ -74,6 +76,20 @@ function InsertBarsForm() {
   )
 }
 
+function BarRestButton() {
+  const { label, state, reason, run } = useCommand('score/bar-rest')
+  return (
+    <Button
+      tone="quiet"
+      className="w-full"
+      onClick={() => run(hasFinePointer() ? 'pointer' : 'touch')}
+      {...(state.enabled ? {} : { reason })}
+    >
+      {label}
+    </Button>
+  )
+}
+
 export function BarSections() {
   const { t } = useTranslation('editor')
   const insertBars = t('palette.groups.insertBars')
@@ -84,9 +100,9 @@ export function BarSections() {
       <FoldingPaletteGroup fold="bars/insert" title={insertBars}>
         <InsertBarsForm />
       </FoldingPaletteGroup>
-      <KeyGroup fold="bars/rest" title={barRest}>
-        <CommandKey command="score/bar-rest" />
-      </KeyGroup>
+      <FoldingPaletteGroup fold="bars/rest" title={barRest}>
+        <BarRestButton />
+      </FoldingPaletteGroup>
       <KeyGroup fold="bars/tools" title={bars}>
         <BarKeys />
         <SwingKeys />

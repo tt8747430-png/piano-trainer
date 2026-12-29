@@ -68,6 +68,7 @@ import {
   barsCounted,
   barsBy,
   barsEdited,
+  barsRested,
   chordLooked,
   chordRenamed,
   chordRespelt,
@@ -1613,6 +1614,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       )
     case 'bars':
       return barsEdited(state, action.edit)
+    case 'barRest':
+      return layer === 'chords' ? state : barsRested(state, layer)
     case 'barsBy':
       return action.count === 0 ? state : barsBy(state, action.count)
     case 'systemEnd': {

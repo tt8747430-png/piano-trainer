@@ -14,10 +14,17 @@ import {
 } from './bars'
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
-import { type Draft, barAt, barsOf, chordPlacedAt, chordWrittenAt } from '@/entities/piece'
+import {
+  type Draft,
+  type NoteLayer,
+  barAt,
+  barsOf,
+  chordPlacedAt,
+  chordWrittenAt,
+} from '@/entities/piece'
 import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
-import { notesOf } from './notes'
+import { notesOf, writeRest } from './notes'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
 import { barsSpan } from './timeline'
@@ -37,6 +44,20 @@ export function chosenBars(state: EditorState): BarRange {
   if (state.selection) return selectedBars(state.draft, state.selection)
   const { index } = barAt(state.draft, state.caret)
   return { from: index, to: index }
+}
+
+export function barsRested(state: EditorState, layer: NoteLayer): EditorState {
+  const { from, to } = chosenBars(state)
+  const bars = barsOf(state.draft).slice(from, to + 1)
+  const draft = bars.reduce(
+    (rested, { start, bar }) => writeRest(rested, layer, start, bar.ticks).draft,
+    state.draft,
+  )
+  return commit(state, draft, {
+    caret: bars[0]?.start ?? state.caret,
+    selection: null,
+    struck: null,
+  })
 }
 
 export function restsInSomeBar(draft: Draft, staff: SingleStaff, { from, to }: BarRange): boolean {

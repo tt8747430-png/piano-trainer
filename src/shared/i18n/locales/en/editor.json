@@ -190,7 +190,6 @@
   },
   "reason": {
     "tapFirst": "Tap the beat at least twice first.",
-    "chooseBars": "Select the bars to clear first.",
     "onStaff": "Select a note on a staff.",
     "chooseNote": "Select one or more notes first.",
     "flagNeedsMark": "Select a note that carries this mark.",
@@ -1417,7 +1416,7 @@
     "fewerInserted": "One bar fewer",
     "moreInserted": "One bar more",
     "insertButton": "Insert bars",
-    "barRest": "Clear to bar rests",
+    "barRest": "Insert bar rest",
     "menu": "Bars",
     "insert": "Insert bar after",
     "insertSign": "+ Bar",

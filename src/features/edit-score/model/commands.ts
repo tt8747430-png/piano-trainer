@@ -938,9 +938,9 @@ export const COMMAND_LIST = [
   edit(
     'score/bar-rest',
     'bars.barRest',
-    { type: 'delete' },
+    { type: 'barRest' },
     {
-      state: (editor) => when(editor.selection !== null, 'reason.chooseBars'),
+      state: (editor) => when(editor.layer !== 'chords', 'reason.onStaff'),
     },
   ),
   edit('score/movement', 'barline.movement', { type: 'barMarks', choice: 'movement' }),

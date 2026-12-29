@@ -455,6 +455,7 @@ export type EditorAction =
       readonly overdub?: boolean
     }
   | { readonly type: 'bars'; readonly edit: BarEdit }
+  | { readonly type: 'barRest' }
   | {
       readonly type: 'systemEnd'
       readonly move: 'push' | 'pull'
