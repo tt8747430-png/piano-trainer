@@ -235,7 +235,9 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
       const [first] = block.voicings
       return (
         <OwnKeys
-          {...(first ? { first: voicingShown(first, block.key) } : {})}
+          {...(first
+            ? { first: voicingShown(first, { key: block.key, satb: block.satb === true }) }
+            : {})}
           within={block.voicings.flatMap(({ hands }) => voicingKeys(hands))}
         >
           {(onShow) => (

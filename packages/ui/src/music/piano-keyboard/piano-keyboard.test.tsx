@@ -11,6 +11,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { type KeyRange, midi } from '@piano/music'
 import '@/styles/index.css'
+import { NoteSpelling } from '../../lib/note-spelling'
 import type { KeyMarks } from './key-look'
 import { PianoKeyboard } from './PianoKeyboard'
 
@@ -115,4 +116,17 @@ it('writes every note word on the keys in one size', async () => {
     .map((name) => Math.round(parseFloat(getComputedStyle(name).fontSize) * 10))
   expect(sizes).toHaveLength(words.length)
   expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(5)
+})
+
+it('fits the note word under a voice letter to its key', async () => {
+  const marks: KeyMarks = new Map([
+    [midi(67), { tone: 'root', text: 'A', note: { letter: 'G', accidental: 0 } }],
+  ])
+  await render(<NoteSpelling value={() => 'Соль'}>{keyboard(300, undefined, marks)}</NoteSpelling>)
+  const beyond = () => {
+    const name = document.querySelector('[data-midi="67"] [data-glyph=Соль]')
+    const key = name?.closest('button')
+    return name && key ? name.getBoundingClientRect().width - key.clientWidth : null
+  }
+  await expect.poll(beyond).toBeLessThanOrEqual(0)
 })

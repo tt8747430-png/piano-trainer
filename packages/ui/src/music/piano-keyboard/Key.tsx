@@ -23,7 +23,11 @@ const WORD = /\p{L}{2}/u
 
 const BEFORE_ACCIDENTAL = /(?<=\p{L}{2})(?=[♯♭])/u
 
-function fitToKey(text: string, black: boolean): { text: string; size: string } | null {
+function fitToKey(
+  text: string,
+  black: boolean,
+  largest: string,
+): { text: string; size: string } | null {
   const word = WORD.test(text)
   if (!word && text.length <= 2) return null
   const parts = text.split(BEFORE_ACCIDENTAL)
@@ -31,14 +35,15 @@ function fitToKey(text: string, black: boolean): { text: string; size: string } 
   const shared = word ? LONGEST_NOTE_WORD * (black ? BLACK_WIDTH : 1) : 0
   return {
     text: parts.join(black ? '\n' : '\u200b'),
-    size: `clamp(8px, calc(100cqi / ${Math.max(longest, shared) * LETTER_EM}), 0.875rem)`,
+    size: `clamp(8px, calc(100cqi / ${Math.max(longest, shared) * LETTER_EM}), ${largest})`,
   }
 }
 
 function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyProps) {
   const { black } = geometry
   const descriptionId = useId()
-  const fitted = look.label?.kind === 'mark' ? fitToKey(look.label.text, black) : null
+  const fitted = look.label?.kind === 'mark' ? fitToKey(look.label.text, black, '0.875rem') : null
+  const under = look.label?.note ? fitToKey(look.label.note, black, '0.75rem') : null
   return (
     <button
       type="button"
@@ -98,7 +103,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
           aria-hidden
           className={cn(
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
-            fitted ? '@container whitespace-pre' : 'whitespace-nowrap',
+            fitted || under ? '@container whitespace-pre' : 'whitespace-nowrap',
             look.state === 'before' && 'opacity-40',
           )}
         >
@@ -117,7 +122,8 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
           />
           {look.label.note ? (
             <DecorativeText
-              text={look.label.note}
+              text={under ? under.text : look.label.note}
+              style={under ? { fontSize: under.size } : undefined}
               className="text-xs font-semibold opacity-80 large-text:text-[3.2vw]"
             />
           ) : null}

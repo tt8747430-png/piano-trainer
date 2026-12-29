@@ -2,7 +2,7 @@ import { NONE_SHOWN, type ShownKeys } from '@piano/ui/music'
 import { cn } from '@piano/ui/lib'
 import { useEffect, useEffectEvent, useMemo, Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
-import { parseChordSymbol, type Key, type Midi, printedSymbol } from '@piano/music'
+import { type Key, type Midi, printedSymbol } from '@piano/music'
 import {
   chordSounds,
   voicingKeys,
@@ -13,7 +13,7 @@ import {
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { PlayButton } from '@piano/ui'
 import { voicingShown } from '../model/marks'
-import { satbShown, VOICES } from '../model/satb'
+import { VOICES } from '../model/satb'
 import { WrittenMusic } from './WrittenMusic'
 import { ROW_TEMPO, STAFF_TEMPO } from '../model/example-sounds'
 
@@ -82,9 +82,7 @@ export function VoicingsExample({
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
     const voicing = voicings[place]
     if (!voicing) return NONE_SHOWN
-    return satb
-      ? satbShown(parseChordSymbol(voicing.symbol), keys[place] ?? [], before)
-      : voicingShown(voicing, musicKey)
+    return voicingShown(voicing, { key: musicKey, satb, before })
   }
   const onsets = useMemo(() => keys.map((_, place) => (place * 2 * 60) / ROW_TEMPO), [keys])
   const walking = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)

@@ -475,6 +475,7 @@
   box-shadow: var(--block-shadow);
   background-color: var(--block-surface);
   color: var(--block-text);
+  --ground: var(--block-surface);
   --ground-ink: var(--block-text);
   padding: var(--block-padding);
 }

@@ -29,6 +29,7 @@ import {
 import type { TimedMusic } from '@piano/music/notation'
 import { voicingsMusic, type WrittenVoicing } from '@/shared/lib/schedule'
 import type { RowChord } from './chord-row'
+import { satbShown } from './satb'
 
 export function notesShown({ notes }: TimedMusic): ShownKeys {
   const marks = new Map<Midi, KeyMark>()
@@ -93,9 +94,17 @@ export function voicedShown(chord: Chord, hands: HandKeys): ShownKeys {
   return { keys, marks: fingered(marks, handsFingering(hands)) }
 }
 
-export function voicingShown(voicing: WrittenVoicing, key?: Key): ShownKeys {
+export function voicingShown(
+  voicing: WrittenVoicing,
+  {
+    key,
+    satb = false,
+    before,
+  }: { key?: Key | undefined; satb?: boolean; before?: readonly Midi[] | undefined } = {},
+): ShownKeys {
   const { keys, marks } = notesShown(voicingsMusic([voicing], key))
   const chord = readChordSymbol(voicing.symbol)
+  if (satb && chord) return satbShown(chord, keys, before)
   return {
     keys,
     marks: chord ? new Map([...marks, ...voicedShown(chord, splitHands(keys)).marks]) : marks,

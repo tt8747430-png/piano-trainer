@@ -158,8 +158,8 @@ function VoiceLetters({ heads, voices }: { heads: readonly Edges[]; voices: read
     <span
       key={voice}
       aria-hidden
-      className="pointer-events-none absolute z-raised text-xs leading-none font-semibold text-muted-foreground"
-      style={{ left: head.right + 3, top: tops[voice] }}
+      className="pointer-events-none absolute z-raised bg-(--ground,var(--background)) px-px text-xs leading-none font-semibold text-muted-foreground"
+      style={{ left: head.right + 2, top: tops[voice] }}
     >
       {voices[voice]}
     </span>
