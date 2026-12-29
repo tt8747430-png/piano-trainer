@@ -12,54 +12,24 @@ import { CommandKey, CommandKeys, WrittenKeys } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
 import { useNotesChosen } from './use-notes-chosen'
 
-function NamedKeys({
-  title,
-  about,
-  written,
-  children,
-}: {
-  title: string
-  about?: string | undefined
-  written: 'name' | 'reason'
-  children: ReactNode
-}) {
+function KeySection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
       <h3 aria-hidden className="px-1.5 pb-1 section-label">
         {title}
       </h3>
-      {about ? <p className="px-1.5 pb-1.5 text-sm text-muted-foreground">{about}</p> : null}
-      <WrittenKeys written={written}>{children}</WrittenKeys>
+      {children}
     </section>
   )
 }
 
-function Keys({
-  title,
-  tall = false,
-  children,
-}: {
-  title: string
-  tall?: boolean
-  children: ReactNode
-}) {
-  return (
-    <section aria-label={title}>
-      <h3 aria-hidden className="px-1.5 pb-1 section-label">
-        {title}
-      </h3>
-      <TileGrid
-        className={cn(
-          'grid-cols-4',
-          tall
-            ? 'auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl'
-            : 'auto-rows-[--spacing(11)]',
-        )}
-      >
-        {children}
-      </TileGrid>
-    </section>
-  )
+const GRID_ROWS = {
+  low: 'auto-rows-[--spacing(11)]',
+  tall: 'auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl',
+} as const
+
+function SignGrid({ rows, children }: { rows: keyof typeof GRID_ROWS; children: ReactNode }) {
+  return <TileGrid className={cn('grid-cols-4', GRID_ROWS[rows])}>{children}</TileGrid>
 }
 
 const VERTICAL = { ArrowDown: 1, ArrowUp: -1 } as const
@@ -155,27 +125,36 @@ export function NotesPanel() {
               />
             }
           />
-          <Keys title={t('entry.lengths')} tall>
-            <ValueKeys />
-            <DotKey />
-            <CommandKey command="score/rest-input" />
-            <TupletsKey upright />
-          </Keys>
-          <Keys title={t('entry.accidentals')}>
-            <CommandKeys commands={ACCIDENTALS} />
-          </Keys>
-          <NamedKeys title={t('entry.joins')} written="reason">
-            <CommandKeys commands={['score/tie', 'score/line-slur']} />
-            <GraceKey />
-            <CommandKey command="score/scissors" />
-          </NamedKeys>
-          <NamedKeys
-            title={t('entry.articulations')}
-            about={chosen ? undefined : t('reason.chooseNote')}
-            written="name"
-          >
-            <CommandKeys commands={ARTICULATIONS} />
-          </NamedKeys>
+          <KeySection title={t('entry.lengths')}>
+            <SignGrid rows="tall">
+              <ValueKeys />
+              <DotKey />
+              <CommandKey command="score/rest-input" />
+              <TupletsKey upright />
+            </SignGrid>
+          </KeySection>
+          <KeySection title={t('entry.accidentals')}>
+            <SignGrid rows="low">
+              <CommandKeys commands={ACCIDENTALS} />
+            </SignGrid>
+          </KeySection>
+          <KeySection title={t('entry.joins')}>
+            <WrittenKeys written="reason">
+              <CommandKeys commands={['score/tie', 'score/line-slur']} />
+              <GraceKey />
+              <CommandKey command="score/scissors" />
+            </WrittenKeys>
+          </KeySection>
+          <KeySection title={t('entry.articulations')}>
+            {chosen ? null : (
+              <p className="px-1.5 pb-1.5 text-sm text-muted-foreground">
+                {t('reason.chooseNote')}
+              </p>
+            )}
+            <WrittenKeys written="name">
+              <CommandKeys commands={ARTICULATIONS} />
+            </WrittenKeys>
+          </KeySection>
         </Toolbar>
         {edge}
       </fieldset>

@@ -140,13 +140,11 @@ export function CondensingSection() {
         {groups.length === 0 ? (
           <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
         ) : (
-          <ul className="flex flex-col">
+          <SectionRows>
             {groups.map((group) => (
-              <li key={group.join(' ')} className="flex min-h-12 items-center">
-                {list(group.map(nameOf))}
-              </li>
+              <Row as="static" key={group.join(' ')} title={list(group.map(nameOf))} />
             ))}
-          </ul>
+          </SectionRows>
         )}
       </Group>
     </LayoutSection>

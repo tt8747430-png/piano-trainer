@@ -42,7 +42,6 @@ function useSectionInSight(
 ) {
   const spied = useRef<PaletteCategory | null>(null)
   const jumping = useRef(false)
-  const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = open ? box.current : null
     const seen = spied.current === category
@@ -61,7 +60,7 @@ function useSectionInSight(
   const onScroll = () => {
     const element = box.current
     if (!element || jumping.current) return
-    const atTop = categories.findLast((each) => {
+    const atTop = PALETTE_CATEGORIES.findLast((each) => {
       const top = sectionTop(element, each)
       return top !== null && top <= element.scrollTop + 8
     })

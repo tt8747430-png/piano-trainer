@@ -13,8 +13,9 @@ import {
   withOverride,
   type PageTemplate,
 } from '@piano/music/notation'
-import { Button, Group, Picker, Stepper } from '@piano/ui'
+import { Button, Group, Picker, Row, Stepper } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
+import { SectionRows } from './LayoutSection'
 
 export function PageTemplateFields() {
   const { t } = useTranslation('editor')
@@ -34,19 +35,24 @@ export function PageTemplateFields() {
   }
   return (
     <Group tag="h4" surface="bare" title={t('layout.pageTemplate')}>
-      <div className="flex items-center justify-between gap-3">
-        <span>{t('layout.pageNumber')}</span>
-        <Stepper
-          label={t('layout.pageNumber')}
-          value={page}
-          min={1}
-          max={PAGES_MOST}
-          format={String}
-          onChange={setPage}
-          decrease={t('layout.pageBefore')}
-          increase={t('layout.pageAfter')}
+      <SectionRows>
+        <Row
+          as="static"
+          title={t('layout.pageNumber')}
+          control={
+            <Stepper
+              label={t('layout.pageNumber')}
+              value={page}
+              min={1}
+              max={PAGES_MOST}
+              format={String}
+              onChange={setPage}
+              decrease={t('layout.pageBefore')}
+              increase={t('layout.pageAfter')}
+            />
+          }
         />
-      </div>
+      </SectionRows>
       <Picker
         look="bare"
         label={t('layout.pageTemplate')}
@@ -68,27 +74,29 @@ export function PageTemplateFields() {
       {overrides.length === 0 ? (
         <p className="text-muted-foreground">{t('layout.noPageOverrides')}</p>
       ) : (
-        <ul className="flex flex-col">
+        <SectionRows>
           {overrides.map(({ number, template }) => {
             const inserted = isInsertedPage(pages, number)
             const without = inserted
               ? withoutInsertedPage(pages, number)
               : withOverride(pages, number, ownTemplateOf(number))
             return (
-              <li key={number} className="flex min-h-12 items-center gap-3">
-                <span className="min-w-0 flex-1">
-                  {t('layout.pageOverride', {
-                    n: number,
-                    template: nameOf(templateById(pages, template)),
-                  })}
-                </span>
-                <Button tone="ghost" onClick={() => change({ pages: without ?? {} })}>
-                  {t(inserted ? 'layout.removeInsertedPage' : 'layout.removePageOverride')}
-                </Button>
-              </li>
+              <Row
+                as="static"
+                key={number}
+                title={t('layout.pageOverride', {
+                  n: number,
+                  template: nameOf(templateById(pages, template)),
+                })}
+                control={
+                  <Button tone="ghost" onClick={() => change({ pages: without ?? {} })}>
+                    {t(inserted ? 'layout.removeInsertedPage' : 'layout.removePageOverride')}
+                  </Button>
+                }
+              />
             )
           })}
-        </ul>
+        </SectionRows>
       )}
     </Group>
   )

@@ -189,11 +189,11 @@ function CommentLayer() {
   const choose = useCommentForm((state) => state.choose)
   const editing = form?.kind === 'edit' ? comments.find((each) => each.id === form.id) : undefined
   const [text, setText] = useState(editing?.text ?? '')
+  const typed = text.trim()
   const shut = () => open(null)
   const title = form ? t(`comments.${form.kind}`) : ''
   const save = () => {
-    const typed = text.trim()
-    if (!form || typed === '') return shut()
+    if (!form) return
     if (form.kind === 'edit') editComment(store, movement, form.id, typed)
     else if (form.kind === 'reply') replyToComment(store, movement, form.id, typed)
     else choose(createComment(store, movement, placeOf(editor.getState()), typed))
@@ -205,7 +205,7 @@ function CommentLayer() {
       onOpenChange={(next) => (next ? undefined : shut())}
       title={title}
       phone="page"
-      submit={{ label: t('comments.save'), onSubmit: save }}
+      submit={{ label: t('comments.save'), onSubmit: save, disabled: typed === '' }}
     >
       <Field
         label={t('comments.text')}

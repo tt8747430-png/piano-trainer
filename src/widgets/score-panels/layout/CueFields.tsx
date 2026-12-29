@@ -6,6 +6,7 @@ import { chosenBars, useEditorState } from '@/features/edit-score'
 import { isSingleStaff, type Cue, type SingleStaff } from '@piano/music/notation'
 import { Row, Button } from '@piano/ui'
 import { useLayoutEdit } from './layout-edit'
+import { SectionRows } from './LayoutSection'
 
 const ownStaff = (player: Player): SingleStaff | undefined => {
   const [only, more] = playerStaves(player)
@@ -38,33 +39,35 @@ export function CueFields({ player }: { player: Player }) {
   return (
     <div className="flex flex-col gap-3">
       {cues.length > 0 ? (
-        <ul className="flex flex-col">
+        <SectionRows>
           {cues.map((cue) => {
             const name = others.find((other) => other.from === cue.from)?.name ?? ''
             return (
-              <li key={`${cue.from}:${cue.first}`} className="flex min-h-12 items-center gap-2">
-                <span className="min-w-0 flex-1">
-                  {t('layout.cues.one', { name, bars: barsOf(cue) })}
-                </span>
-                <Button
-                  tone="ghost"
-                  label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
-                  icon={Trash2}
-                  onClick={() => change({ cues: cues.filter((each) => each !== cue) })}
-                />
-              </li>
+              <Row
+                as="static"
+                key={`${cue.from}:${cue.first}`}
+                title={t('layout.cues.one', { name, bars: barsOf(cue) })}
+                control={
+                  <Button
+                    tone="ghost"
+                    label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
+                    icon={Trash2}
+                    onClick={() => change({ cues: cues.filter((each) => each !== cue) })}
+                  />
+                }
+              />
             )
           })}
-        </ul>
+        </SectionRows>
       ) : null}
       <p className="text-sm text-muted-foreground">
         {t('layout.cues.hint', { bars: barsOf({ first, last }) })}
       </p>
-      <div>
+      <SectionRows>
         {others.map(({ from, name }) => (
           <Row key={from} title={t('layout.cues.add', { name })} onClick={() => add(from)} />
         ))}
-      </div>
+      </SectionRows>
     </div>
   )
 }

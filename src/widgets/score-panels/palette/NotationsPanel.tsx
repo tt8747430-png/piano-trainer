@@ -84,7 +84,7 @@ function NotationFieldKey({
           {sign}
         </span>
         <span aria-hidden className={ZONE_NAME}>
-          {t(`palette.short.${POPOVER_SHORT[field]}`)}
+          {t(`palette.short.${field === 'dynamic' ? 'dynamics' : field}`)}
         </span>
         <span className="sr-only">{name}</span>
         {why ? <span className="sr-only">{why}</span> : null}
@@ -101,24 +101,6 @@ const ZONE_FACE =
 const ZONE_NAME = 'font-sans text-xs/[1.2] font-medium'
 
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
-
-const POPOVER_SHORT = {
-  clef: 'clef',
-  key: 'key',
-  time: 'time',
-  tempo: 'tempo',
-  dynamic: 'dynamics',
-  ornaments: 'ornaments',
-  techniques: 'techniques',
-  holds: 'holds',
-  bars: 'bars',
-  repeats: 'repeats',
-  text: 'text',
-  lyrics: 'lyrics',
-  chord: 'chord',
-  fingering: 'fingering',
-  figures: 'figures',
-} as const satisfies Readonly<Record<(typeof POPOVERS)[number]['field'], string>>
 
 export function NotationsPanel({
   open,
