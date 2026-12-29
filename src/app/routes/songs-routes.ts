@@ -87,6 +87,7 @@ const playlistRoute = createRoute({
     const { songs, library } = context
     if (!playlistIn(songs, library.getState(), params.playlistId)) throw notFound()
   },
+  staticData: { pending: 'playlist' },
   component: lazyRouteComponent(songsScreens, 'PlaylistPage'),
 })
 const playlistArchivedRoute = createRoute({

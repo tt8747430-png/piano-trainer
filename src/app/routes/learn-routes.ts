@@ -15,6 +15,7 @@ import {
 const learnRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/',
+  staticData: { pending: 'learn' },
   component: lazyRouteComponent(homeScreens, 'LearnPage'),
 })
 const levelRoute = createRoute({

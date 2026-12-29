@@ -10,6 +10,8 @@ export type PendingShape =
   | 'terms'
   | 'songs'
   | 'all-songs'
+  | 'playlist'
+  | 'learn'
   | 'explore'
   | 'practice'
   | 'trainer'
@@ -71,8 +73,10 @@ export function RoutePending() {
       </div>
       {shape === 'rows' ? (
         <Group loading={t('loading')} loadingRows={5} />
-      ) : shape === 'songs' || shape === 'all-songs' ? (
-        <SongsShape all={shape === 'all-songs'} />
+      ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
+        <SongsShape of={shape} />
+      ) : shape === 'learn' ? (
+        <LearnShape />
       ) : shape === 'explore' ? (
         <ExploreShape />
       ) : shape === 'practice' ? (
@@ -230,9 +234,18 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
   )
 }
 
-function SongsShape({ all }: { all: boolean }) {
+function SongsShape({ of }: { of: 'songs' | 'all-songs' | 'playlist' }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  if (laptop && of === 'playlist')
+    return (
+      <div className="flex flex-col">
+        <div className="flex h-10.5 items-center px-3">
+          <Skeleton className="h-3.5 w-16" />
+        </div>
+        <Group surface="bare" loading={t('loading')} loadingRows={8} />
+      </div>
+    )
   if (laptop)
     return (
       <div className="flex flex-col gap-3">
@@ -246,7 +259,7 @@ function SongsShape({ all }: { all: boolean }) {
         </div>
       </div>
     )
-  if (all)
+  if (of !== 'songs')
     return (
       <div className="-mt-2.5 flex flex-col">
         <div className="flex gap-2">
@@ -278,6 +291,46 @@ function SongsShape({ all }: { all: boolean }) {
         <Skeleton shape="control" className="h-5 w-24" />
       </div>
       <Group loading={t('loading')} loadingRows={5} />
+    </div>
+  )
+}
+
+function LearnShape() {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  return (
+    <div className="flex flex-col gap-8 max-lg:-mt-1.5">
+      <Skeleton shape="card" className="h-46 w-full lg:h-20.5" />
+      <div className="flex flex-col gap-2">
+        <div className="flex h-12 items-center">
+          <Skeleton shape="control" className="h-5 w-24" />
+        </div>
+        {laptop ? (
+          <div className="grid grid-cols-2 gap-x-6">
+            {Array.from({ length: 4 }, (_, level) => (
+              <div key={level} className="flex h-18 items-center gap-3">
+                <Skeleton shape="tile" className="size-11 shrink-0" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <Skeleton className="h-3.5 w-1/3" />
+                  <Skeleton className="h-3 w-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <Group loading={t('loading')} loadingRows={4} />
+        )}
+      </div>
+      <div className="flex flex-col gap-2 max-lg:hidden">
+        <div className="flex h-12 items-center">
+          <Skeleton shape="control" className="h-5 w-24" />
+        </div>
+        <div className="grid grid-cols-4 gap-4">
+          {Array.from({ length: 4 }, (_, course) => (
+            <Skeleton key={course} shape="card" className="h-46" />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
