@@ -10,7 +10,7 @@ import {
   DESIGN_SYSTEM_ENTRY,
   type AdminSection,
 } from '../model/sections'
-import { NAV_HEAD, NAV_ROW } from './nav-look'
+import { NAV_HEAD, NAV_ROW, navPage } from './nav-look'
 
 export function AdminNav({
   section: current,
@@ -30,8 +30,7 @@ export function AdminNav({
             key={section}
             to="/admin/$section"
             params={{ section }}
-            data-active={current === section ? '' : undefined}
-            className={NAV_ROW}
+            {...navPage(current === section)}
           >
             <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">{t(`sections.${section}`)}</span>

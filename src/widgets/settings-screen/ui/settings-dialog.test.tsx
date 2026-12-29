@@ -14,23 +14,33 @@ import { SettingsDialog } from './SettingsDialog'
 
 await allLocalesReady()
 
-it('opens with the focus on the window, not on Close', async () => {
-  await page.viewport(1440, 900)
+async function openAt(path: string) {
   const router = createRouter({
     routeTree: createRootRoute({
       component: () => (
-        <SettingsDialog path="/settings/general" onClose={() => undefined}>
-          <p>General page</p>
+        <SettingsDialog path={path} onClose={() => undefined}>
+          <p>The page itself</p>
         </SettingsDialog>
       ),
     }),
-    history: createMemoryHistory({ initialEntries: ['/settings/general'] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
   })
   await render(
     <SignedOut>
       <RouterProvider router={router} />
     </SignedOut>,
   )
-  await expect.element(page.getByText('General page')).toBeVisible()
+  await expect.element(page.getByText('The page itself')).toBeVisible()
+}
+
+it('opens with the focus on the window, not on Close', async () => {
+  await page.viewport(1440, 900)
+  await openAt('/settings/general')
   await expect.element(page.getByRole('dialog')).toHaveFocus()
+})
+
+it('shows the open page in the list even when the list is longer than the window', async () => {
+  await page.viewport(1300, 560)
+  await openAt('/settings/about')
+  await expect.element(page.getByRole('link', { name: 'About' })).toBeInViewport({ ratio: 1 })
 })

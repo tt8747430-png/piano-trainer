@@ -11,7 +11,7 @@ import { SearchBox } from '@piano/ui'
 import type { SettingsPlace } from '../model/sections'
 import { AccountCard } from './AccountCard'
 import { AdminNav, AdminNavLink } from './AdminEntries'
-import { NAV_HEAD, NAV_ROW } from './nav-look'
+import { NAV_HEAD, NAV_ROW, navPage } from './nav-look'
 import { settingsGroupsFor, useFoundSettings } from '@/features/find-settings'
 import { NoSettingsFound } from './FoundSettings'
 
@@ -23,11 +23,7 @@ function NavFound({ query, place }: { query: string; place: SettingsPlace | null
     const Icon = page.icon
     return (
       <section key={page.to} aria-label={t(page.title)} className="flex flex-col gap-0.5">
-        <Link
-          to={page.to}
-          data-active={place?.kind === 'page' && place.to === page.to ? '' : undefined}
-          className={NAV_ROW}
-        >
+        <Link to={page.to} {...navPage(place?.kind === 'page' && place.to === page.to)}>
           <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{t(page.title)}</span>
         </Link>
@@ -88,8 +84,7 @@ export function SettingsNav({
               <Link
                 key={page.to}
                 to={page.to}
-                data-active={place?.kind === 'page' && place.to === page.to ? '' : undefined}
-                className={NAV_ROW}
+                {...navPage(place?.kind === 'page' && place.to === page.to)}
               >
                 <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1 truncate">{t(page.title)}</span>

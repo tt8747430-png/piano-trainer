@@ -4,8 +4,10 @@ import type { Account } from '@/shared/api/auth'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
 import { useNow, useOnline } from '@/shared/lib'
 import { type LearnerIdentity, useAccount, useLearnerIdentity, useSync } from '@/shared/lib/account'
-import { syncLine, type SyncLine } from '@/shared/lib/sync'
+import { syncLine, type Ago, type SyncLine } from '@/shared/lib/sync'
 import { Avatar, Chevron, Skeleton, StatusDot } from '@piano/ui'
+
+const JUST_NOW: Ago = { value: 0, unit: 'minute' }
 
 export function AccountCard({
   current = false,
@@ -49,15 +51,17 @@ function AccountCardFace({
 }) {
   const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
+  const syncedAgo = ({ value, unit }: Ago) =>
+    t('sync.line.synced', {
+      when: new Intl.RelativeTimeFormat(formatLocale(locale), {
+        numeric: 'auto',
+        style: 'short',
+      }).format(value, unit),
+    })
   const said = (() => {
     switch (line.kind) {
       case 'synced':
-        return t('sync.line.synced', {
-          when: new Intl.RelativeTimeFormat(formatLocale(locale), {
-            numeric: 'auto',
-            style: 'short',
-          }).format(line.ago.value, line.ago.unit),
-        })
+        return syncedAgo(line.ago)
       case 'waiting':
         return t('sync.line.waiting', { count: line.count })
       default:
@@ -65,6 +69,11 @@ function AccountCardFace({
     }
   })()
   const synced = line.kind === 'synced'
+  const syncedRoom = (
+    <span aria-hidden className="invisible ps-4">
+      {syncedAgo(JUST_NOW)}
+    </span>
+  )
   return (
     <nav aria-label={t('account.label')} className={plain ? undefined : 'overflow-hidden card'}>
       <Link
@@ -119,16 +128,22 @@ function AccountCardFace({
                 )}
               >
                 {synced ? <StatusDot state="good" /> : null}
-                {said}
+                <span className="grid min-w-0 *:[grid-area:1/1]">
+                  <span>{said}</span>
+                  {line.kind === 'syncing' || line.kind === 'idle' ? syncedRoom : null}
+                </span>
               </span>
             ) : null}
           </span>
         ) : (
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="sr-only">{t('common:loading')}</span>
-            {['w-3/5', 'w-4/5', 'w-1/2'].map((width) => (
-              <span key={width} className="flex h-5 items-center">
-                <Skeleton className={cn('h-3', width)} />
+            {['w-3/5', 'w-4/5', 'w-1/2'].map((width, at) => (
+              <span key={width} className="grid text-sm *:[grid-area:1/1]">
+                <span className={cn('flex items-center', at === 0 && !plain ? 'h-7' : 'h-5')}>
+                  <Skeleton className={cn('h-3', width)} />
+                </span>
+                {at === 2 ? syncedRoom : null}
               </span>
             ))}
           </span>

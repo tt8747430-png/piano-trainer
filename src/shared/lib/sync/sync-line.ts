@@ -1,6 +1,6 @@
 import type { SyncStatus } from './runner'
 
-interface Ago {
+export interface Ago {
   readonly value: number
   readonly unit: 'minute' | 'hour' | 'day'
 }

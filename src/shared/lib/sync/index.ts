@@ -7,4 +7,4 @@ export {
   type SyncRunner,
   type SyncStatus,
 } from './runner'
-export { syncLine, type SyncLine } from './sync-line'
+export { syncLine, type Ago, type SyncLine } from './sync-line'
