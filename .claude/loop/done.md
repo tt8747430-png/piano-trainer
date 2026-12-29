@@ -1093,3 +1093,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [text-page] (2026-12-29) Administration › a text: its cards stand in line with the title and the buttons on the laptop; on the phone Save is its icon, so Publish fits in Russian too.
 - [x] [translation-pane] (2026-12-29) A text's Russian side looked at with entries of every state, laptop and phone: right; «Неточно» now fits both the filter and a single entry.
 - [x] [recordings-look] (2026-12-29) Recordings, list and one recording, laptop and phone: a pickup is bar 0 everywhere in the editor (Go to bar could not reach it, and a recording showed two bars called 1), the chosen recording is marked as a whole card, and a recording's page has one width.
+- [x] [laptop-editors] (2026-12-29) Looked at on the laptop, right as they are: the level editor (en, ru), Change photo, and Go to bar in a song with a pickup (opens at bar 0, reaches 0 and 3).
