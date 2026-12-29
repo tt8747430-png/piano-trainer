@@ -1,39 +1,28 @@
+@reference '@/styles/index.css';
+
 .lesson-doc {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  font-size: 1.0625rem;
-  line-height: 1.55;
+  @apply text-lg/[1.55] text-pretty;
   outline: none;
   max-width: 65ch;
 }
 .lesson-doc p[data-lesson-title] {
-  font-family: var(--font-sans);
-  font-size: 1.875rem;
-  line-height: 1.15;
-  font-weight: 600;
-  text-wrap: balance;
+  @apply subject-title;
 }
 .lesson-doc p[data-lesson-summary] {
-  color: var(--muted-foreground);
+  @apply text-lg/normal text-pretty text-muted-foreground;
   margin-bottom: 1rem;
 }
 .lesson-doc h2:not([data-node-view-wrapper] *) {
-  font-family: var(--font-sans);
-  font-size: 1.375rem;
-  line-height: normal;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  @apply text-2xl/[normal] font-semibold tracking-title text-balance;
   border-top: 1px solid var(--border);
   padding-top: 2rem;
   margin-top: 1rem;
 }
 .lesson-doc h3:not([data-node-view-wrapper] *) {
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  font-weight: 700;
-  text-wrap: balance;
+  @apply part-title;
 }
 .lesson-doc ul:not([data-node-view-wrapper] *) {
   list-style: disc;
