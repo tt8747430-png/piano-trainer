@@ -89,8 +89,14 @@ export function RecordReview({ take }: { take: Take }) {
     <div className="flex flex-col gap-4 pt-2">
       <TakeName take={take} />
       <section aria-label={t('review.result')} className="flex flex-col gap-2">
-        <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-control border border-border bg-card p-2 scrollbar-none">
-          <ScoreView score={score} scale={SCALE} staves={piano ? ['treble', 'bass'] : undefined} />
+        <div className="card max-w-full overflow-clip">
+          <div className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-card p-2 scrollbar-none focus-visible:-outline-offset-3">
+            <ScoreView
+              score={score}
+              scale={SCALE}
+              staves={piano ? ['treble', 'bass'] : undefined}
+            />
+          </div>
         </div>
         <div className="card px-3 py-2">
           <NoteRoll

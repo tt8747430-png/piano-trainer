@@ -8,32 +8,34 @@ export function LessonTable({ rows }: { rows: readonly (readonly LocalText[])[] 
   const place = useId()
   const [head = [], ...body] = rows
   return (
-    <div
-      data-scroll-restoration-id={place}
-      className="card max-w-full overflow-x-auto overscroll-x-contain"
-    >
-      <table className="w-full border-collapse text-base">
-        <thead>
-          <tr className="bg-muted">
-            {head.map((cell, at) => (
-              <th key={at} scope="col" className={`${CELL} font-semibold`}>
-                <LessonText text={cell} />
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {body.map((row, r) => (
-            <tr key={r} className="line-t">
-              {row.map((cell, at) => (
-                <td key={at} className={CELL}>
+    <div className="card max-w-full overflow-clip">
+      <div
+        data-scroll-restoration-id={place}
+        className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-card focus-visible:-outline-offset-3"
+      >
+        <table className="w-full border-collapse text-base">
+          <thead>
+            <tr className="bg-muted">
+              {head.map((cell, at) => (
+                <th key={at} scope="col" className={`${CELL} font-semibold`}>
                   <LessonText text={cell} />
-                </td>
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {body.map((row, r) => (
+              <tr key={r} className="line-t">
+                {row.map((cell, at) => (
+                  <td key={at} className={CELL}>
+                    <LessonText text={cell} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

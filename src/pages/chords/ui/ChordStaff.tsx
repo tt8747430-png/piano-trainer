@@ -145,7 +145,7 @@ export function ChordStaff({
     >
       <div
         ref={scroller}
-        className="relative overflow-x-auto overflow-y-hidden overscroll-x-contain"
+        className="relative scroll-edges-x overflow-x-auto overflow-y-hidden overscroll-x-contain"
       >
         <div
           className="relative"
