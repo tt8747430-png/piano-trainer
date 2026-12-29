@@ -97,7 +97,7 @@ export function BarButton({
             ))}
             <span className="@container pointer-events-none absolute inset-x-0 top-0 bottom-3 flex items-center ps-2 sm:ps-3">
               {rest && from === 0 ? (
-                <span className="size-6">
+                <span className="-ms-2 size-6">
                   <MusicSign sign="restQuarter" em={24} cell={24} />
                 </span>
               ) : (
