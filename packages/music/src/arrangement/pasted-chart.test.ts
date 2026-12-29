@@ -15,7 +15,7 @@ G       G7         C         G
 Amazing grace, how sweet the sound
 G                   D
 That saved a wretch like me
-G      G7        H7         G
+G      G7        G1         G
 I once was lost, but now am found
 Was blind, but now I see
 
@@ -83,7 +83,7 @@ describe('readPastedChart', () => {
 
   it('marks a chord it cannot read for checking, where it was written', () => {
     expect(slotsToCheck(chart).map((slot) => [slot.written, slot.at])).toEqual([
-      ['H7', { line: 13, column: 17 }],
+      ['G1', { line: 13, column: 17 }],
     ])
   })
 
@@ -186,13 +186,78 @@ describe('a ChordPro chart', () => {
   })
 
   it('writes a checked chord inside its brackets', () => {
-    const text = '[C]One [H7]two [G]three'
+    const text = '[C]One [G1]two [G]three'
     const [slot] = slotsToCheck(readPastedChart(text))
     expect(slot && withSlotWritten(text, slot, 'Bm7b5')).toBe('[C]One [Bm7b5]two [G]three')
   })
 
   it('still takes a single letter in brackets for a section', () => {
     expect(names(readPastedChart('[A]\nC  G\n[B]\nF  G'))).toEqual(['A', 'B'])
+  })
+})
+
+describe('a section named without brackets', () => {
+  it.each([
+    ['Verse 1:\nC\nla', ['Verse 1']],
+    ['CHORUS\nC\nla', ['CHORUS']],
+    ['Pre-Chorus:\nC\nla', ['Pre-Chorus']],
+    ['Припев:\nC\nля', ['Припев']],
+    ['1 куплет\nC\nля', ['куплет 1']],
+    ['2-й куплет:\nC\nля', ['куплет 2']],
+    ['[2nd Verse]\nC\nla', ['Verse 2']],
+    ['Break my heart\nC\nla', [null]],
+    ['C\nBridge', [null]],
+  ])('%j opens %j', (text, names) => {
+    expect(readPastedChart(text).sections.map((section) => section.name)).toEqual(names)
+  })
+
+  it('may have its chords on the same line', () => {
+    const text = 'Intro: C  G1  Am'
+    const chart = readPastedChart(text)
+    expect(chart.sections[0]?.name).toBe('Intro')
+    expect(slots(chart, 0, 0)?.map(([written]) => written)).toEqual(['C', 'G1', 'Am'])
+    const [slot] = slotsToCheck(chart)
+    expect(slot && withSlotWritten(text, slot, 'B7')).toBe('Intro: C  B7  Am')
+  })
+
+  it('is played again where its name stands alone', () => {
+    const chart = readPastedChart('Chorus:\nC\nla\nVerse:\nG\nlo\nChorus x2\n\nOutro:')
+    expect(chart.sections.map(({ name, times }) => [name, times])).toEqual([
+      ['Chorus', 1],
+      ['Verse', 1],
+      ['Chorus', 2],
+    ])
+    expect(slots(chart, 2, 0)).toEqual([['C', 'la']])
+  })
+})
+
+describe('a chart in the German and Russian way', () => {
+  const read = (text: string) => slots(readPastedChart(text), 0, 0)?.map(([symbol]) => symbol)
+
+  it('has H for B, and then B for B flat', () => {
+    expect(read('H7  Em  B  D/H  Bb')).toEqual(['B7', 'Em', 'B♭', 'D/B', 'B♭'])
+    expect(read('[Hm]One [B]two')).toEqual(['Bm', 'B♭'])
+  })
+
+  it('keeps B as B where no H is written', () => {
+    expect(read('B7  Em')).toEqual(['B7', 'Em'])
+  })
+})
+
+describe('what stands between the chords', () => {
+  it.each([
+    ['C - G - Am – F', ['C', 'G', 'Am', 'F']],
+    ['C  G*  Am**', ['C', 'G', 'Am']],
+    ['C  N.C.  G', ['C', 'G']],
+  ])('%j has the chords %j, none to check', (text, written) => {
+    const chart = readPastedChart(text)
+    expect(slots(chart, 0, 0)?.map(([each]) => each)).toEqual(written)
+    expect(slotsToCheck(chart)).toEqual([])
+  })
+
+  it('is left out when it is tablature or a line without a chord', () => {
+    const chart = readPastedChart('e|--0--2--|\nB|-1h3--3b-|\nN.C.\nC  G\nla la')
+    expect(chart.sections.flatMap((section) => section.lines)).toHaveLength(1)
   })
 })
 

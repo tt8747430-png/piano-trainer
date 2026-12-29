@@ -64,10 +64,19 @@ const REMARK = /^#/
 const BRACKETED = /\[([^\]]*)\]/g
 const ONLY_BARLINES = /^[\s|/]*$/
 const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
+const BARE_HEADER =
+  /^\s*([\p{L}\d][\p{L}\d -]*?)\s*:?\s*(?:\(?(?:[xX×]\s*(\d+)|(\d+)\s*[xX×])\)?)?\s*$/u
+const OPENS_LINE = /^(\s*([\p{L}\d][\p{L}\d -]*?)\s*:)\s+\S/u
+const NUMBERED_WORD = /^([\p{L}-]+)(?:\s*(\d+))?$/u
+const NUMBER_FIRST = /^(\d+)(?:-?\p{L}{1,2})?\s+([\p{L}-]+)$/u
+const TABLATURE = /^\s*[A-Ga-g]?[#b]?\s*\|(?=.*--)[-\d\s|hpbrsxX/\\~()<>.:=*^v]*$/
+const NO_CHORD = /^\(?N\.?C\.?\)?$/
 const TIMES = /^[xX×](\d+)$/
-const SUNG_WORD = /^[A-G][ho]$/
-const ROOT_WITH_FIGURE = /^\(?[A-G].*\d/
-const BARLINE = /^[|/]+$/
+const SUNG_WORD = /^[A-H][ho]$/
+const ROOT_WITH_FIGURE = /^\(?[A-H].*\d/
+const ROOT_H = /(^\(?|\/)H/g
+const ROOT_B = /(^\(?|\/)B(?![b♭])/g
+const BETWEEN_CHORDS = /^[|/–—-]+$/
 
 interface Token {
   readonly text: string
@@ -80,6 +89,8 @@ const tokensOf = (line: string): Token[] =>
 const readSymbol = (text: string): Chord | null =>
   readChordSymbol(
     text
+      .replace(/\*+$/, '')
+      .replaceAll(ROOT_H, '$1B')
       .replace(/^\((.*)\)$/, '$1')
       .replaceAll('♭', 'b')
       .replaceAll('♯', '#'),
@@ -146,6 +157,14 @@ const laid = (chords: readonly PlacedChord[], lyric: string, line: number): Past
     }
   })
 
+const numberLast = (name: string): string =>
+  name.trim().replace(NUMBER_FIRST, (_, number: string, word: string) => `${word} ${number}`)
+
+function namedSection(name: string): string | null {
+  const said = numberLast(name)
+  return NUMBERED_WORD.test(said) && sectionKindNamed(said) ? said : null
+}
+
 function chordsInWords(written: string, line: number): PastedLine | null {
   const brackets = [...written.matchAll(BRACKETED)]
   if (!brackets.some(([, text = '']) => isMeantAsChord({ text, column: 0 }))) return null
@@ -156,7 +175,7 @@ function chordsInWords(written: string, line: number): PastedLine | null {
     const [whole, text = ''] = match
     words += written.slice(read, match.index)
     read = match.index + whole.length
-    if (!text.startsWith('*') && text.trim() !== '')
+    if (!text.startsWith('*') && text.trim() !== '' && !NO_CHORD.test(text))
       chords.push({ text, column: match.index + 1, from: chords.length === 0 ? 0 : words.length })
   }
   words += written.slice(read)
@@ -215,11 +234,7 @@ export function readPastedChart(text: string): PastedChart {
       ended ||= !skipping
       skipping = false
     } else if (name === CHORUS && chorus) {
-      const again = chorus.lines.map((line) => ({
-        ...line,
-        slots: line.slots.map((slot) => ({ ...slot })),
-      }))
-      open(chorus.name).lines.push(...again)
+      open(chorus.name).lines.push(...chorus.lines.map(copied))
       ended = true
     } else if (name === 'comment' && sectionKindNamed(value)) open(value)
   }
@@ -244,7 +259,15 @@ export function readPastedChart(text: string): PastedChart {
     const header = HEADER.exec(written)
     if (header) {
       flush()
-      open(header[1]?.trim() ?? null, Number(header[2] ?? 1))
+      open(numberLast(header[1] ?? ''), Number(header[2] ?? 1))
+      return
+    }
+    if (TABLATURE.test(written)) return flush()
+    const bare = BARE_HEADER.exec(written)
+    const named = bare && (!pending || written.includes(':')) ? namedSection(bare[1] ?? '') : null
+    if (named !== null) {
+      flush()
+      open(named, Number(bare?.[2] ?? bare?.[3] ?? 1))
       return
     }
     const inWords = chordsInWords(written, line)
@@ -253,11 +276,19 @@ export function readPastedChart(text: string): PastedChart {
       current().lines.push(inWords)
       return
     }
-    const tokens = tokensOf(written).filter((token) => !BARLINE.test(token.text))
+    const opening = OPENS_LINE.exec(written)
+    const opened = opening && namedSection(opening[2] ?? '')
+    const beside = opened ? ' '.repeat(opening[1]?.length ?? 0) : ''
+    const row = opened ? beside + written.slice(beside.length) : written
+    const tokens = tokensOf(row).filter(
+      ({ text: each }) => !BETWEEN_CHORDS.test(each) && !NO_CHORD.test(each),
+    )
+    if (tokens.length === 0) return flush()
     const times = tokens.length > 1 ? TIMES.exec(tokens.at(-1)?.text ?? '') : null
     const chords = times ? tokens.slice(0, -1) : tokens
     if (isChordLine(chords)) {
       flush()
+      if (opened) open(opened)
       pending = { tokens: chords, times: Number(times?.[1] ?? 1), line }
       return
     }
@@ -276,8 +307,37 @@ export function readPastedChart(text: string): PastedChart {
     )
   })
   flush()
-  return { ...said, sections: withHeldChords(sections) }
+  return { ...said, sections: withHeldChords(playedAgain(inOneNaming(sections))) }
 }
+
+function inOneNaming(sections: readonly Building[]): Building[] {
+  const writesH = sections.some(({ lines }) =>
+    lines.some(({ slots }) => slots.some((slot) => slot.written.search(ROOT_H) >= 0)),
+  )
+  if (!writesH) return [...sections]
+  const renamed = (slot: PastedSlot): PastedSlot => ({
+    ...slot,
+    chord: readSymbol(slot.written.replaceAll(ROOT_B, '$1Bb')),
+  })
+  return sections.map((section) => ({
+    ...section,
+    lines: section.lines.map((line) => ({ ...line, slots: line.slots.map(renamed) })),
+  }))
+}
+
+const copied = (line: PastedLine): PastedLine => ({
+  ...line,
+  slots: line.slots.map((slot) => ({ ...slot })),
+})
+
+const playedAgain = (sections: readonly Building[]): Building[] =>
+  sections.flatMap((section, at) => {
+    if (section.lines.length > 0) return [section]
+    const before = sections
+      .slice(0, at)
+      .findLast((each) => each.name === section.name && each.lines.length > 0)
+    return before ? [{ ...section, lines: before.lines.map(copied) }] : []
+  })
 
 function withHeldChords(sections: readonly Building[]): PastedSection[] {
   const slots = sections.flatMap((section) => section.lines.flatMap((line) => line.slots))

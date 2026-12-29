@@ -109,6 +109,6 @@ describe('songOfPastedChart', () => {
   })
 
   it('makes no song while a chord cannot be read', () => {
-    expect(songOfPastedChart(readPastedChart('G  H7\nla la'), 'Song', null)).toBeNull()
+    expect(songOfPastedChart(readPastedChart('G  G1\nla la'), 'Song', null)).toBeNull()
   })
 })
