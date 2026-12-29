@@ -1,4 +1,5 @@
 import { readChordSymbol, type Chord } from '@piano/music'
+import { sectionKindNamed } from './chord-sheet'
 
 interface SlotPlace {
   readonly line: number
@@ -33,10 +34,35 @@ export interface PastedChart extends Readonly<Partial<Record<Directive, string>>
   readonly sections: readonly PastedSection[]
 }
 
-const DIRECTIVE = new RegExp(
-  `^\\s*\\{?\\s*(${CHART_DIRECTIVES.join('|')})\\s*:\\s*(.*?)\\s*\\}?\\s*$`,
-  'i',
-)
+const DIRECTIVE = new RegExp(`^\\s*(${CHART_DIRECTIVES.join('|')})\\s*:\\s*(.*?)\\s*$`, 'i')
+const BRACED = /^\s*\{\s*([a-z_]+)(?:-[\w!]+)?(?:\s*:\s*|\s+|(?=\}))(.*?)\s*\}\s*$/i
+const SHORT_NAMES: Readonly<Record<string, string>> = {
+  t: 'title',
+  c: 'comment',
+  ci: 'comment',
+  cb: 'comment',
+  comment_italic: 'comment',
+  comment_box: 'comment',
+  highlight: 'comment',
+  soc: 'start_of_chorus',
+  eoc: 'end_of_chorus',
+  sov: 'start_of_verse',
+  eov: 'end_of_verse',
+  sob: 'start_of_bridge',
+  eob: 'end_of_bridge',
+  sot: 'start_of_tab',
+  eot: 'end_of_tab',
+  sog: 'start_of_grid',
+  eog: 'end_of_grid',
+}
+const START = 'start_of_'
+const END = 'end_of_'
+const CHORUS = 'chorus'
+const SUNG_PARTS: readonly string[] = [CHORUS, 'verse', 'bridge']
+const LABEL = /^label\s*=\s*(["'])(.*?)\1/i
+const REMARK = /^#/
+const BRACKETED = /\[([^\]]*)\]/g
+const ONLY_BARLINES = /^[\s|/]*$/
 const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
 const TIMES = /^[xX×](\d+)$/
 const SUNG_WORD = /^[A-G][ho]$/
@@ -96,23 +122,47 @@ function syllableAt(lyric: string, column: number): number {
   return start + near
 }
 
-function laid(chords: readonly Token[], lyric: string, line: number): PastedSlot[] {
-  const starts = chords.reduce<number[]>((found, { column }, index) => {
-    const sung = index === 0 ? 0 : syllableAt(lyric, column)
-    return [...found, index > 0 && sung <= (found.at(-1) ?? 0) ? column : sung]
+interface PlacedChord extends Token {
+  readonly from: number
+}
+
+const overSyllables = (chords: readonly Token[], lyric: string): PlacedChord[] =>
+  chords.reduce<PlacedChord[]>((placed, token, index) => {
+    const sung = index === 0 ? 0 : syllableAt(lyric, token.column)
+    const from = index > 0 && sung <= (placed.at(-1)?.from ?? 0) ? token.column : sung
+    return [...placed, { ...token, from }]
   }, [])
-  return chords.map((token, index) => {
-    const from = starts[index] ?? token.column
-    const next = starts[index + 1] ?? Math.max(lyric.length, token.column)
+
+const laid = (chords: readonly PlacedChord[], lyric: string, line: number): PastedSlot[] =>
+  chords.map(({ text, column, from }, index) => {
+    const next = chords[index + 1]?.from ?? Math.max(lyric.length, from)
     const { words, hyphen } = cut(lyric, from, next)
     return {
-      written: token.text,
-      chord: readSymbol(token.text),
+      written: text,
+      chord: readSymbol(text),
       words,
       hyphen: next < lyric.length && hyphen,
-      at: { line, column: token.column },
+      at: { line, column },
     }
   })
+
+function chordsInWords(written: string, line: number): PastedLine | null {
+  const brackets = [...written.matchAll(BRACKETED)]
+  if (!brackets.some(([, text = '']) => isMeantAsChord({ text, column: 0 }))) return null
+  const chords: PlacedChord[] = []
+  let words = ''
+  let read = 0
+  for (const match of brackets) {
+    const [whole, text = ''] = match
+    words += written.slice(read, match.index)
+    read = match.index + whole.length
+    if (!text.startsWith('*') && text.trim() !== '')
+      chords.push({ text, column: match.index + 1, from: chords.length === 0 ? 0 : words.length })
+  }
+  words += written.slice(read)
+  const times = TIMES.exec(words.replaceAll(/[\s|/]/g, ''))
+  const lyric = times || ONLY_BARLINES.test(words) ? '' : words
+  return { slots: laid(chords, lyric, line), times: Number(times?.[1] ?? 1) }
 }
 
 interface Building {
@@ -131,33 +181,76 @@ export function readPastedChart(text: string): PastedChart {
   const said: Partial<Record<Directive, string>> = {}
   const sections: Building[] = []
   let pending: Pending | null = null
+  let chorus: Building | null = null
+  let ended = false
+  let skipping = false
+  const open = (name: string | null, times = 1): Building => {
+    const opened = { name, times, lines: [] }
+    sections.push(opened)
+    ended = false
+    return opened
+  }
   const current = (): Building => {
     const last = sections.at(-1)
-    if (last) return last
-    const opened = { name: null, times: 1, lines: [] }
-    sections.push(opened)
-    return opened
+    return last && !ended ? last : open(null)
   }
   const flush = () => {
     if (pending)
-      current().lines.push({ slots: laid(pending.tokens, '', pending.line), times: pending.times })
+      current().lines.push({
+        slots: laid(overSyllables(pending.tokens, ''), '', pending.line),
+        times: pending.times,
+      })
     pending = null
+  }
+  const obey = (name: string, value: string) => {
+    if (isDirective(name)) {
+      if (value !== '') said[name] = value
+    } else if (name.startsWith(START)) {
+      const part = name.slice(START.length)
+      skipping = !SUNG_PARTS.includes(part)
+      if (skipping) return
+      const opened = open((LABEL.exec(value)?.[2] ?? value) || part)
+      if (part === CHORUS) chorus = opened
+    } else if (name.startsWith(END)) {
+      ended ||= !skipping
+      skipping = false
+    } else if (name === CHORUS && chorus) {
+      const again = chorus.lines.map((line) => ({
+        ...line,
+        slots: line.slots.map((slot) => ({ ...slot })),
+      }))
+      open(chorus.name).lines.push(...again)
+      ended = true
+    } else if (name === 'comment' && sectionKindNamed(value)) open(value)
   }
   text.split(/\r?\n/).forEach((raw, line) => {
     const written = raw.replace(/\s+$/, '').replaceAll('\t', '    ')
-    if (written.trim() === '') return flush()
+    if (written.trim() === '' || REMARK.test(written)) return flush()
+    const braced = BRACED.exec(written)
+    if (braced) {
+      flush()
+      const name = braced[1]?.toLowerCase() ?? ''
+      obey(SHORT_NAMES[name] ?? name, braced[2] ?? '')
+      return
+    }
+    if (skipping) return
     const directive = DIRECTIVE.exec(written)
     const name = directive?.[1]?.toLowerCase()
     if (directive && isDirective(name)) {
       flush()
-      const value = directive[2] ?? ''
-      if (value !== '') said[name] = value
+      obey(name, directive[2] ?? '')
       return
     }
     const header = HEADER.exec(written)
     if (header) {
       flush()
-      sections.push({ name: header[1]?.trim() ?? null, times: Number(header[2] ?? 1), lines: [] })
+      open(header[1]?.trim() ?? null, Number(header[2] ?? 1))
+      return
+    }
+    const inWords = chordsInWords(written, line)
+    if (inWords) {
+      flush()
+      current().lines.push(inWords)
       return
     }
     const tokens = tokensOf(written).filter((token) => !BARLINE.test(token.text))
@@ -172,7 +265,10 @@ export function readPastedChart(text: string): PastedChart {
     pending = null
     current().lines.push(
       over
-        ? { slots: laid(over.tokens, written, over.line), times: over.times }
+        ? {
+            slots: laid(overSyllables(over.tokens, written), written, over.line),
+            times: over.times,
+          }
         : {
             slots: [{ written: '', chord: null, words: written.trim(), hyphen: false, at: null }],
             times: 1,
@@ -216,6 +312,10 @@ export function withSlotWritten(text: string, slot: PastedSlot, typed: string): 
   if (row === undefined || row.slice(column, column + slot.written.length) !== slot.written)
     return text
   const after = row.slice(column + slot.written.length)
+  if (row[column - 1] === '[' && after.startsWith(']')) {
+    lines[line] = `${row.slice(0, column)}${symbol}${after}`
+    return lines.join('\n')
+  }
   const longer = symbol.length - slot.written.length
   const room = (/^ */.exec(after)?.[0].length ?? 0) - (after.trim() === '' ? 0 : 1)
   const kept =

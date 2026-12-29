@@ -588,7 +588,7 @@
     "paste": {
       "back": "Back to Import",
       "action": "Paste a chord chart",
-      "kinds": "Chords over lyrics, with sections",
+      "kinds": "Chords over lyrics, or ChordPro",
       "name": "Name",
       "namePlaceholder": "Song name",
       "chart": "Chord chart",

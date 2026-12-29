@@ -131,6 +131,71 @@ describe('readPastedChart', () => {
   })
 })
 
+describe('a ChordPro chart', () => {
+  const names = (chart: PastedChart) => chart.sections.map((section) => section.name)
+
+  it('puts each chord written inside the words over the words after it', () => {
+    const chart = readPastedChart('[G]Amazing [G7]grace, how [C]sweet the [G]sound')
+    expect(slots(chart, 0, 0)).toEqual([
+      ['G', 'Amazing'],
+      ['G7', 'grace, how'],
+      ['C', 'sweet the'],
+      ['G', 'sound'],
+    ])
+  })
+
+  it('splits a word exactly where the chord is written', () => {
+    const line = readPastedChart('And Hal[C]le[G]lujah').sections[0]?.lines[0]
+    expect(line?.slots.map(({ words, hyphen }) => [words, hyphen])).toEqual([
+      ['And Halle', true],
+      ['lujah', false],
+    ])
+  })
+
+  it('reads a line of chords alone, with its repeats, and leaves notes to the player out', () => {
+    const chart = readPastedChart('| [G] | [D/F#] [Em7] | [*slowly] x2')
+    expect(slots(chart, 0, 0)).toEqual([
+      ['G', ''],
+      ['D/F#', ''],
+      ['Em7', ''],
+    ])
+    expect(chart.sections[0]?.lines[0]?.times).toBe(2)
+  })
+
+  it.each([
+    ['{soc}\n[C]La\n{eoc}\n[G]Then', ['chorus', null]],
+    ['{start_of_verse: Verse 2}\n[C]La\n{end_of_verse}', ['Verse 2']],
+    ['{start_of_bridge label="Middle"}\n[C]La', ['Middle']],
+    ['{comment: Chorus}\n[C]La', ['Chorus']],
+    ['{c: Play softly}\n[C]La', [null]],
+  ])('%j has the sections %j', (text, expected) => {
+    expect(names(readPastedChart(text))).toEqual(expected)
+  })
+
+  it('sings the chorus again where {chorus} stands', () => {
+    const chart = readPastedChart('{soc}\n[C]La la\n{eoc}\n[G]Then\n{chorus}')
+    expect(names(chart)).toEqual(['chorus', null, 'chorus'])
+    expect(slots(chart, 2, 0)).toEqual([['C', 'La la']])
+  })
+
+  it('leaves out tablature, remarks and directives it has no use for', () => {
+    const text = '# mine\n{t: Song}\n{textsize: 12}\n{sot}\ne|--0--|\n{eot}\n[C]La'
+    const chart = readPastedChart(text)
+    expect(chart.title).toBe('Song')
+    expect(chart.sections.flatMap((section) => section.lines)).toHaveLength(1)
+  })
+
+  it('writes a checked chord inside its brackets', () => {
+    const text = '[C]One [H7]two [G]three'
+    const [slot] = slotsToCheck(readPastedChart(text))
+    expect(slot && withSlotWritten(text, slot, 'Bm7b5')).toBe('[C]One [Bm7b5]two [G]three')
+  })
+
+  it('still takes a single letter in brackets for a section', () => {
+    expect(names(readPastedChart('[A]\nC  G\n[B]\nF  G'))).toEqual(['A', 'B'])
+  })
+})
+
 describe('a line of chords is told from a line of words', () => {
   it.each([
     'C6/9 Am7',
