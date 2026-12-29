@@ -133,7 +133,7 @@
       "forceDynamics": "Сила и острота атаки",
       "combinedDynamics": "Составная динамика",
       "qualifiers": "Уточнения динамики",
-      "tapTempo": "Темп касанием",
+      "tapTempo": "Отстучать темп",
       "absoluteTempo": "Смена темпа",
       "gradualTempo": "Постепенная смена темпа",
       "relativeTempo": "Относительная смена темпа",

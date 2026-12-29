@@ -54,7 +54,7 @@ export function ContinueAction() {
         </span>
         <h2
           id={id}
-          className="text-2xl/[1.2] font-normal text-balance wrap-break-word hyphens-long-words"
+          className="text-2xl/[1.2] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words"
         >
           {title}
         </h2>
