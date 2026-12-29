@@ -25,6 +25,10 @@ export const DRILLS = ['flashcards', 'quiz', 'entry', 'ear'] as const
 export type Drill = (typeof DRILLS)[number]
 export const isDrill = isOneOf(DRILLS)
 
+const DRILLED: readonly string[] = ['chords', 'intervals', 'cadences'] satisfies TrainerId[]
+export const drillsOf = (trainerId: string): readonly Drill[] =>
+  DRILLED.includes(trainerId) ? DRILLS : []
+
 export function runPlaceOf(
   key: string,
 ): { readonly trainerId: TrainerId; readonly drill?: Drill; readonly level: string } | null {

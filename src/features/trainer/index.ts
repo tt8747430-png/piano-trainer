@@ -37,6 +37,7 @@ export {
 export {
   CUSTOM,
   isCardSide,
+  drillsOf,
   isDrill,
   runPlaceOf,
   isLevelParam,

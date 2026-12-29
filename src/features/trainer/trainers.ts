@@ -42,6 +42,7 @@ import {
   CARD_SIDES,
   CUSTOM,
   DRILLS,
+  drillsOf,
   readList,
   type CardSide,
   type Drill,
@@ -65,7 +66,6 @@ export interface Trainer {
   readonly id: TrainerId
   readonly levels: readonly string[]
   readonly custom: readonly CustomField[]
-  readonly drills: readonly Drill[]
   readonly sides: readonly CardSide[]
   asks(level: string, view: TrainerView): Asks
 }
@@ -119,7 +119,7 @@ const drillIn = (drills: readonly Drill[], view: TrainerView): Drill =>
   view.drill !== undefined && drills.includes(view.drill) ? view.drill : (drills[0] ?? 'quiz')
 
 export const drillOf = (trainer: Trainer, view: TrainerView): Drill | undefined =>
-  trainer.drills.length > 0 ? drillIn(trainer.drills, view) : undefined
+  drillsOf(trainer.id).length > 0 ? drillIn(drillsOf(trainer.id), view) : undefined
 
 const pianoKey = (text: string | undefined) => {
   const key = parseNoteInOctave(text ?? '')?.midi
@@ -144,7 +144,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'chords',
     levels: CHORD_LEVELS,
     custom: ['chords', 'roots', 'inversions'],
-    drills: DRILLS,
     sides: CARD_SIDES,
     asks: (level, view) => {
       return {
@@ -160,7 +159,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'intervals',
     levels: INTERVAL_LEVELS,
     custom: ['intervals', 'roots', 'ways'],
-    drills: DRILLS,
     sides: CARD_SIDES,
     asks: (level, view) => {
       const drill = drillIn(DRILLS, view)
@@ -186,7 +184,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'build-scale',
     levels: SCALE_LEVELS,
     custom: ['scales'],
-    drills: [],
     sides: [],
     asks: (level, view) => ({
       kind: 'skills',
@@ -200,7 +197,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'scales-by-ear',
     levels: SCALE_EAR_LEVELS,
     custom: ['kinds', 'descending'],
-    drills: [],
     sides: [],
     asks: (level, view) =>
       level === CUSTOM
@@ -215,7 +211,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'reading-notes',
     levels: NOTE_LEVELS,
     custom: ['range', 'accidentals'],
-    drills: [],
     sides: [],
     asks: (level, view) => ({
       kind: 'notes',
@@ -226,7 +221,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'key-signatures',
     levels: SIGNATURE_LEVELS,
     custom: [],
-    drills: [],
     sides: [],
     asks: (level) => ({
       kind: 'signatures',
@@ -237,7 +231,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'key-degrees',
     levels: DEGREE_LEVELS,
     custom: [],
-    drills: [],
     sides: [],
     asks: (level) => ({ kind: 'degrees', keys: DEGREE_LEVEL[levelIn(DEGREE_LEVELS, level)] }),
   },
@@ -245,7 +238,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'chord-role',
     levels: ROLE_LEVELS,
     custom: [],
-    drills: [],
     sides: [],
     asks: (level) => ({ kind: 'roles', ...ROLE_LEVEL[levelIn(ROLE_LEVELS, level)] }),
   },
@@ -253,7 +245,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'progressions-by-ear',
     levels: PROGRESSION_LEVELS,
     custom: [],
-    drills: [],
     sides: [],
     asks: (level) => ({
       kind: 'progressions',
@@ -264,7 +255,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     id: 'cadences',
     levels: CADENCE_LEVELS,
     custom: [],
-    drills: DRILLS,
     sides: CADENCE_SIDES,
     asks: (level, view) => ({
       kind: 'cadences',
@@ -290,7 +280,7 @@ export function ownTrainerView(trainer: Trainer, view: TrainerView): TrainerView
 }
 
 export const runKeyOf = (trainer: Trainer, level: string, drill?: Drill) =>
-  `${trainer.id}:${drill && trainer.drills.length > 0 ? `${drill}:` : ''}${level || 'all'}` as const
+  `${trainer.id}:${drill && drillsOf(trainer.id).length > 0 ? `${drill}:` : ''}${level || 'all'}` as const
 
 export const LADDERS = {
   chords: CHORD_LEVELS,

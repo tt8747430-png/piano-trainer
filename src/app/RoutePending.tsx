@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Group, Skeleton } from '@piano/ui'
 import { useDrawnPiano } from '@/features/playback'
+import { drillsOf } from '@/features/trainer'
 
 export type PendingShape =
   | 'rows'
@@ -403,13 +404,16 @@ function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
 }
 
 function TrainerShape() {
+  const drilled = useRouterState({
+    select: ({ location }) => drillsOf(location.pathname.split('/').at(-1) ?? '').length > 0,
+  })
   return (
-    <div className="flex flex-col pt-2.5 lg:max-w-168 lg:pt-2">
-      <Skeleton shape="control" className="h-14.5 w-full" />
-      <div className="flex h-14 items-end px-4 pb-3">
+    <div className={cn('flex flex-col lg:max-w-168', drilled && 'pt-2.5 lg:pt-2')}>
+      {drilled ? <Skeleton shape="control" className="h-14.5 w-full" /> : null}
+      <div className={cn('flex items-end px-4 pb-3', drilled ? 'h-14' : 'h-10.5 lg:h-10')}>
         <Skeleton className="h-3.5 w-14" />
       </div>
-      <Skeleton shape="card" className="h-69 w-full lg:h-53" />
+      <Skeleton shape="card" className={cn('w-full', drilled ? 'h-69 lg:h-53' : 'h-42 lg:h-34')} />
       <div className="flex h-14 items-end px-4 pb-3">
         <Skeleton className="h-3.5 w-14" />
       </div>

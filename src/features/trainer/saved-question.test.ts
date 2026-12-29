@@ -3,7 +3,7 @@ import { drawRound, type Asks } from './draw'
 import type { Question } from './round-machine'
 import { questionOf, savedOf } from './saved-question'
 import { trainerOf } from './trainers'
-import { CUSTOM, type TrainerId, type TrainerView } from './trainer-view'
+import { CUSTOM, drillsOf, type TrainerId, type TrainerView } from './trainer-view'
 
 const TRAINERS = [
   'chords',
@@ -55,7 +55,7 @@ const CUSTOM_VIEWS: readonly Partial<TrainerView>[] = [
 function everyAsks(): Asks[] {
   return TRAINERS.flatMap((id) => {
     const trainer = trainerOf(id)
-    const drills = trainer.drills.length > 0 ? trainer.drills : [undefined]
+    const drills = drillsOf(trainer.id).length > 0 ? drillsOf(trainer.id) : [undefined]
     const sides = trainer.sides.length > 0 ? trainer.sides : [undefined]
     const levels = trainer.custom.length > 0 ? [...trainer.levels, CUSTOM] : trainer.levels
     return levels.flatMap((level) =>

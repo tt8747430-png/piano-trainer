@@ -4,6 +4,7 @@ import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQualityName, useScaleKindName } from '@/shared/i18n'
 import {
+  drillsOf,
   CUSTOM,
   CUSTOM_CHOICES,
   CUSTOM_OWN,
@@ -111,7 +112,7 @@ export function TrainerSetup({
         <Choice
           label={t('quiz:drill.label')}
           value={drill}
-          options={trainer.drills.map((each) => {
+          options={drillsOf(trainer.id).map((each) => {
             const Icon = DRILL_ICON[each]
             return {
               value: each,
@@ -119,7 +120,9 @@ export function TrainerSetup({
               icon: <Icon aria-hidden className="size-5" />,
             }
           })}
-          onChange={(next) => onChange({ drill: next === trainer.drills[0] ? undefined : next })}
+          onChange={(next) =>
+            onChange({ drill: next === drillsOf(trainer.id)[0] ? undefined : next })
+          }
         />
       ) : null}
 
