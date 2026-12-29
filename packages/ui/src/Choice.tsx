@@ -85,17 +85,20 @@ const FOUR_OR_TWO =
 const lettersOf = ({ face, label }: Option<OptionValue>) =>
   typeof face === 'object' ? 1 : label.length
 
+const HALF_ROW = 10
+
 function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   const letters = options.reduce((sum, option) => sum + lettersOf(option), 0)
-  const widest = options.length * Math.max(...options.map(lettersOf))
+  const longest = Math.max(...options.map(lettersOf))
+  const pairs = longest > HALF_ROW ? 'large-text:grid-cols-1' : 'large-text:grid-cols-2'
   if (options.length > 5) return 'grid-cols-4'
   if (options.length === 5 && letters > 20)
     return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3 large-text:*:col-span-3 large-text:*:last:col-span-6'
-  if (options.length === 4 && letters > 30) return FOUR_OR_TWO
+  if (options.length === 4 && letters > 30) return cn(FOUR_OR_TWO, pairs)
   return cn(
     'auto-cols-[minmax(max-content,1fr)] grid-flow-col',
-    options.length === 4 && 'large-text:grid-flow-row large-text:grid-cols-2',
-    options.length < 4 && widest > 18 && 'large-text:grid-flow-row',
+    options.length === 4 && ['large-text:grid-flow-row', pairs],
+    options.length < 4 && options.length * longest > 18 && 'large-text:grid-flow-row',
   )
 }
 
