@@ -86,7 +86,7 @@ export function TextPreview({
   return (
     <section
       aria-label={russian ? t('texts.previewRu') : t('texts.preview')}
-      className="flex min-w-0 flex-col gap-4 rounded-card bg-card px-5 pt-5 pb-7 ring-1 ring-border lg:px-6"
+      className="flex min-w-0 flex-col gap-4 card px-5 pt-5 pb-7 lg:px-6"
     >
       <h2 className="section-label">{russian ? t('texts.previewRu') : t('texts.preview')}</h2>
       {russian ? (

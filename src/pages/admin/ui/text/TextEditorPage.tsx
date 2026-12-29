@@ -132,7 +132,7 @@ function SourcePane({
   return (
     <section
       aria-label={t('texts.sourceLabel')}
-      className="flex h-[70dvh] min-h-80 flex-col overflow-hidden rounded-card bg-card ring-1 ring-border lg:h-full"
+      className="flex h-[70dvh] min-h-80 flex-col overflow-hidden card lg:h-full"
     >
       <div className="min-h-0 flex-1">
         <Suspense

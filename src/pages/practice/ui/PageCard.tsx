@@ -21,8 +21,7 @@ export function PageCard({
     defaultTagName: 'a',
     render: link,
     props: {
-      className:
-        'flex min-h-44 min-w-0 flex-1 flex-col gap-3 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input',
+      className: 'flex min-h-44 min-w-0 flex-1 flex-col gap-3 card p-4 reacts',
       children: (
         <>
           <span
