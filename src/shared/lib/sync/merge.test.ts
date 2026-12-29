@@ -9,12 +9,12 @@ const save = (data: SyncDocument['data'], updatedAt: string): SyncDocument => ({
 })
 
 describe('a list of ids changed on two devices', () => {
-  const merged = (mine: unknown, theirs: unknown, base: unknown, idLists = ['list']) =>
+  const merged = (mine: unknown, theirs: unknown, base: unknown, joinedFields = ['list']) =>
     mergeDocuments(
       save({ list: mine }, '2026-12-02'),
       save({ list: theirs }, '2026-12-01'),
       save({ list: base }, ''),
-      idLists,
+      joinedFields,
     ).data.list
 
   it.each([
@@ -31,6 +31,13 @@ describe('a list of ids changed on two devices', () => {
       'accent',
       'normal',
     ])
+  })
+
+  it('joins a playlist renamed on one device and added to on the other', () => {
+    const playlist = (name: string, items: string[]) => [{ id: 'folder-1', name, items }]
+    expect(
+      merged(playlist('Jazz', ['a']), playlist('Mine', ['a', 'b']), playlist('Mine', ['a'])),
+    ).toEqual(playlist('Jazz', ['a', 'b']))
   })
 
   it('does the same for lists kept by kind', () => {

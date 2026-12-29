@@ -12,7 +12,7 @@ export interface SyncedSave {
   readonly table: DocumentTableName
   readonly key: string
   readonly steps?: SaveSteps
-  readonly idLists?: readonly string[]
+  readonly joinedFields?: readonly string[]
   keepBoth?(sides: MergedSides): Readonly<Record<string, unknown>>
 }
 
@@ -207,7 +207,7 @@ export function createSyncRunner({
   }
 
   async function syncSave(save: SyncedSave): Promise<SyncOutcome> {
-    const { table, key, steps = {}, idLists, keepBoth } = save
+    const { table, key, steps = {}, joinedFields, keepBoth } = save
     const entry = entryOf(table)
     const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
@@ -245,7 +245,7 @@ export function createSyncRunner({
     }
     const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) => {
       if (versionOf(other) !== versionOf(target)) return target
-      const together = mergeDocuments(target, other, base ?? EMPTY, idLists)
+      const together = mergeDocuments(target, other, base ?? EMPTY, joinedFields)
       if (!keepBoth || together.deleted) return together
       const sides = { mine: target.data, theirs: other.data, base: (base ?? EMPTY).data }
       return { ...together, data: keepBoth({ merged: together.data, ...sides }) }
