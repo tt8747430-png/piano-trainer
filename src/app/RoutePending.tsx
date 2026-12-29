@@ -1,7 +1,8 @@
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
-import { Group, Skeleton } from '@piano/ui'
+import { Group, RAIL_PANEL, Skeleton, usePanelHidden, usePanelRoom } from '@piano/ui'
+import { NOTES_PANEL } from '@/entities/views'
 import { useDrawnPiano } from '@/features/playback'
 import { drillsOf } from '@/features/trainer'
 
@@ -122,9 +123,19 @@ function TextShape({ column = false }: { column?: boolean }) {
   )
 }
 
+const RAILS = { play: 'player-panels', edit: 'score-settings', practice: 'chord-player-panels' }
+
 function PlayerShape({ sheet }: { sheet: boolean }) {
   const { folded } = useDrawnPiano()
   const { t } = useTranslation('common')
+  const place = useRouterState({
+    select: ({ location }) => {
+      const [, area, , ...deeper] = location.pathname.split('/')
+      if (area === 'practice') return area
+      return deeper.length === 0 && (area === 'play' || area === 'edit') ? area : null
+    },
+  })
+  const editing = place === 'edit'
   return (
     <div
       data-player-bar
@@ -134,21 +145,67 @@ function PlayerShape({ sheet }: { sheet: boolean }) {
       className="shown-late flex min-h-0 flex-1 flex-col"
     >
       <div className="h-[calc(4rem+env(safe-area-inset-top))] shrink-0 bg-inverse lg:h-16" />
+      {editing ? <div className="h-14 shrink-0 line-b" /> : null}
       <div className="flex min-h-0 flex-1">
-        <div className="w-rail shrink-0 line-e max-lg:hidden" />
+        {place ? (
+          <RailShape rail={RAILS[place]} opens={!editing} />
+        ) : (
+          <div className="w-rail shrink-0 line-e max-lg:hidden" />
+        )}
+        {editing ? <NotesShape /> : null}
         {sheet ? (
           <div className="flex min-w-0 flex-1 flex-col bg-muted">
             <div className="h-11 shrink-0" />
-            <div className="min-h-0 flex-1 overflow-hidden px-2 pt-1 lg:px-4 lg:pt-6">
+            <div
+              className={cn(
+                'min-h-0 flex-1 overflow-hidden px-2 pt-1 lg:px-4',
+                editing ? 'lg:pt-0' : 'lg:pt-6',
+              )}
+            >
               <SheetShape tall />
             </div>
-            {folded ? null : <Skeleton shape="square" className="h-33 shrink-0 lg:h-52" />}
+            {folded ? null : (
+              <Skeleton
+                shape="square"
+                className={cn('h-33 shrink-0', editing ? 'lg:h-37.5' : 'lg:h-52')}
+              />
+            )}
           </div>
         ) : (
           <ChordSheetShape />
         )}
+        {editing ? <NotationsShape /> : null}
       </div>
+      {editing ? <div className="h-12 shrink-0 line-t max-lg:hidden" /> : null}
     </div>
+  )
+}
+
+function RailShape({ rail, opens }: { rail: string; opens: boolean }) {
+  const { hidden } = usePanelHidden(rail)
+  const width = usePanelRoom(RAIL_PANEL)
+  const chosen = useRouterState({
+    select: ({ location }) => ('panel' in location.search ? location.search.panel : undefined),
+  })
+  const open = chosen === undefined ? opens : chosen !== 'none'
+  return (
+    <>
+      <div className={cn('shrink-0 line-e max-lg:hidden', hidden ? 'w-8' : 'w-rail')} />
+      {open ? <div className="shrink-0 line-e max-lg:hidden" style={{ width }} /> : null}
+    </>
+  )
+}
+
+function NotationsShape() {
+  const { hidden } = usePanelHidden('notations')
+  return <div className={cn('shrink-0 line-s max-lg:hidden', hidden ? 'w-8' : 'w-rail')} />
+}
+
+function NotesShape() {
+  const { hidden } = usePanelHidden(NOTES_PANEL.panel)
+  const width = usePanelRoom(NOTES_PANEL)
+  return (
+    <div className="shrink-0 line-e max-lg:hidden" style={{ width: hidden ? '2rem' : width }} />
   )
 }
 

@@ -6,7 +6,7 @@ export {
   type ViewsStore,
 } from './model/store'
 export { sameView, viewOf, withView, type RememberedView } from './model/view'
-export { PROPERTIES_PLACES, withHidden, type PropertiesPlace } from './model/panels'
+export { NOTES_PANEL, PROPERTIES_PLACES, withHidden, type PropertiesPlace } from './model/panels'
 export {
   selectHiddenPanels,
   selectLayoutTabs,

@@ -26,3 +26,5 @@ export const withHidden = (
   ...hidden.filter((panel) => next || !panels.includes(panel)),
   ...(next ? panels.filter((panel) => !hidden.includes(panel)) : []),
 ]
+
+export const NOTES_PANEL = { panel: 'notes', start: 288, least: 240, most: 440 } as const

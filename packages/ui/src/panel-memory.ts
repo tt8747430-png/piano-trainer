@@ -15,6 +15,12 @@ export const PanelMemoryContext = createContext<PanelMemory>({
   remember: () => undefined,
 })
 
+export const RAIL_PANEL = { panel: 'rail', start: 352, least: 280, most: 560 } as const
+
+export function usePanelRoom({ panel, start }: { panel: string; start: number }) {
+  return use(PanelMemoryContext).sizeOf(panel) ?? start
+}
+
 export function usePanelHidden(panel: string) {
   const memory = use(PanelMemoryContext)
   const hidden = memory.hidden.includes(panel)

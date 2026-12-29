@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { PanelLeftClose } from 'lucide-react'
+import { NOTES_PANEL } from '@/entities/views'
 import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } from '@piano/ui'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
@@ -81,12 +82,9 @@ export function NotesPanel() {
   }
   const edge = (
     <PanelEdge
-      panel="notes"
+      {...NOTES_PANEL}
       side="right"
       label={t('common:resize.width')}
-      start={288}
-      least={240}
-      most={440}
       folded={hidden}
       onFold={setHidden}
     />

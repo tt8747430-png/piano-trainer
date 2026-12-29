@@ -43,7 +43,13 @@ export { standAt } from './pressed-anchor'
 export { Spinner } from './primitives/spinner'
 export { ProgressBar } from './ProgressBar'
 export { PanelEdge } from './PanelEdge'
-export { PanelMemoryContext, usePanelHidden, type PanelMemory } from './panel-memory'
+export {
+  PanelMemoryContext,
+  RAIL_PANEL,
+  usePanelHidden,
+  usePanelRoom,
+  type PanelMemory,
+} from './panel-memory'
 export { HiddenPanel } from './HiddenPanel'
 export { PANEL_MODES, useInRail, type PanelMode, type PanelWindow } from './rail-panel'
 export { PanelPlaceMenu, Rail, RailPanel } from './Rail'

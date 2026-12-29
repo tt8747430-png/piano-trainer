@@ -21,7 +21,7 @@ import {
 import { PanelEdge } from './PanelEdge'
 import { Ground } from './Ground'
 import { HiddenPanel } from './HiddenPanel'
-import { usePanelHidden } from './panel-memory'
+import { RAIL_PANEL, usePanelHidden } from './panel-memory'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
 import { elementsIn } from './lib/elements'
@@ -40,8 +40,6 @@ interface RailPlace<Value extends string> {
   readonly icon: LucideIcon
   readonly tip?: string | undefined
 }
-
-const WIDE = { panel: 'rail', start: 352, least: 280, most: 560 } as const
 
 export function Rail<Value extends string>({
   id,
@@ -126,7 +124,7 @@ export function Rail<Value extends string>({
           />
         </div>
         {value === null && (win?.mode ?? 'left') === 'left' ? (
-          <PanelEdge {...WIDE} side="right" label={t('resize.width')} folded onFold={fold} />
+          <PanelEdge {...RAIL_PANEL} side="right" label={t('resize.width')} folded onFold={fold} />
         ) : null}
       </nav>
       <InRail value={{ value, win, fold, hidden }}>{panel}</InRail>
@@ -196,11 +194,11 @@ const insideWindow = (
 })
 
 const EDGES = {
-  left: [{ ...WIDE, side: 'right' }],
-  right: [{ ...WIDE, side: 'left' }],
+  left: [{ ...RAIL_PANEL, side: 'right' }],
+  right: [{ ...RAIL_PANEL, side: 'left' }],
   bottom: [{ panel: 'rail-foot', side: 'top', start: 280, least: 200, most: 640 }],
   float: [
-    { ...WIDE, side: 'left' },
+    { ...RAIL_PANEL, side: 'left' },
     { panel: 'rail-float', side: 'bottom', start: 640, least: 240, most: 960 },
   ],
   max: [],
