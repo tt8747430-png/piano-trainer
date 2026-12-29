@@ -354,13 +354,13 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             typing={card ? 'keys' : 'keys-and-pedal'}
           />
         </div>
-        <div className="mx-auto flex min-h-12.5 w-full max-w-190 gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
+        <div className="mx-auto flex min-h-12.5 w-full max-w-190 justify-center gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
           {choosing && selected.length > 0 ? (
             <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
               {t('quiz:clear')}
             </Button>
           ) : !result && !card && !isChoice(question) ? (
-            <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.reveal}>
+            <Button tone="ghost" className={cn(FOOT, choosing && QUIET)} onClick={trainer.reveal}>
               {t('quiz:showAnswer')}
             </Button>
           ) : null}
