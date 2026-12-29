@@ -99,6 +99,7 @@ export function ScreenHeader({
         <div
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1',
+            search && 'lg:basis-auto',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
             back &&
               'large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:order-last large-text:group-has-[[data-slot=head-actions]>:nth-child(2)]/head:basis-full',
@@ -156,7 +157,7 @@ export function ScreenHeader({
           >
             {edit?.editing ? null : tools}
             {edit?.editing ? null : settings}
-            {edit ? <EditWord action={edit} /> : null}
+            {edit ? <EditWord action={edit} beside={Boolean(tools || settings || more)} /> : null}
             {edit?.editing ? null : more}
           </div>
         ) : null}
@@ -176,7 +177,7 @@ function ExitFocus() {
   )
 }
 
-function EditWord({ action }: { action: EditAction }) {
+function EditWord({ action, beside }: { action: EditAction; beside: boolean }) {
   const { t } = useTranslation('common')
   useFocusKept(action.editing)
   if (!action.editing)
@@ -184,10 +185,15 @@ function EditWord({ action }: { action: EditAction }) {
       <Button
         tone="outline"
         icon={Pencil}
-        className="shrink-0 narrow-phone:size-11 narrow-phone:px-0"
+        className={cn(
+          'shrink-0 narrow-phone:size-11 narrow-phone:px-0',
+          beside && 'max-lg:size-11 max-lg:px-0',
+        )}
         onClick={action.onEdit}
       >
-        <span className="narrow-phone:sr-only">{action.label ?? t('editMode.edit')}</span>
+        <span className={cn('narrow-phone:sr-only', beside && 'max-lg:sr-only')}>
+          {action.label ?? t('editMode.edit')}
+        </span>
       </Button>
     )
   return (
