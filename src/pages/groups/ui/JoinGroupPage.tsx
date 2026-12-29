@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
+import { useBackOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
@@ -39,6 +40,7 @@ export function JoinGroupPage() {
     setRead({ kind: 'loading' })
     setRound((was) => was + 1)
   }
+  useBackOnline(read.kind === 'failed' && read.offline, retry)
   const join = async () => {
     setJoining(true)
     const joined = await port.join(code)

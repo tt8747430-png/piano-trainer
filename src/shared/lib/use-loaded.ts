@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { useBackOnline } from './use-back-online'
 import type { VisitMemory } from './visit-memory'
 import type { NetFailure, NetResult } from '@/shared/api/network'
 
@@ -48,5 +49,6 @@ export function useLoaded<T>(
     setLoaded((was) => (was.kind === 'failed' ? { kind: 'loading' } : was))
     setAttempt((n) => n + 1)
   }, [])
+  useBackOnline(loaded.kind === 'failed' && loaded.reason === 'offline', reload)
   return { loaded, reload }
 }
