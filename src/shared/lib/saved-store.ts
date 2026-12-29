@@ -76,10 +76,12 @@ function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
   storage.setItem(name, JSON.stringify(value))
 }
 
+const pageHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', saveNow)
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') saveNow()
+    if (pageHidden()) saveNow()
   })
 }
 
@@ -106,6 +108,10 @@ function savesIn(storage: Storage): PersistStorage<unknown> {
         return
       }
       waiting.set(storage, new Map([[name, value]]))
+      if (pageHidden()) {
+        saveStorage(storage)
+        return
+      }
       setTimeout(() => saveStorage(storage), SAVE_AFTER_MS)
     },
     removeItem: (name) => {

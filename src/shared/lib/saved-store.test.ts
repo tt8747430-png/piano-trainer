@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { isRecord } from './saved'
 import { createMemoryStorage } from './safe-storage'
 import { createSavedStore } from './saved-store'
@@ -203,4 +203,13 @@ describe('a save taken into another', () => {
     opened(storage)
     expect(storage.getItem('pt-notes')).toBe(NOTES_1)
   })
+})
+
+it('writes at once when the page is already hidden, since it may be closing', () => {
+  const storage = createMemoryStorage()
+  const store = opened(storage)
+  vi.stubGlobal('document', { visibilityState: 'hidden' })
+  store.setState({ items: ['last take'] })
+  vi.unstubAllGlobals()
+  expect(storage.getItem(KEY)).toContain('last take')
 })
