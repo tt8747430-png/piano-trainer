@@ -36,7 +36,7 @@ export function ContinueAction() {
   const verb = open ? continueVerb(open, learned) : 'reviewTrack'
   const count =
     'n' in place
-      ? t('lessonOf', { n: place.n, count: place.count })
+      ? t(place.words, { n: place.n, count: place.count })
       : t('progress', { learned: place.done, total: place.total })
   const bar = (
     <ProgressBar

@@ -33,7 +33,7 @@ export function CourseCard({ course, current }: { course: Course; current: boole
           <CoursePicture course={course} size="row" />
         )
       }
-      trailing={current ? <Badge tone="sky">{t('upNext')}</Badge> : null}
+      trailing={current && !complete ? <Badge tone="sky">{t('upNext')}</Badge> : null}
       render={<Link to="/courses/$courseId" params={{ courseId: course.id }} />}
     />
   )

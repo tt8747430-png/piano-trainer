@@ -27,6 +27,12 @@ export const courseProgress = (course: Course, learned: Learned): Progress =>
     learned,
   )
 
+export const songsProgress = (course: Course, learned: Learned): Progress =>
+  progressOf(
+    course.songs.map((id): StepId => `piece:${id}`),
+    learned,
+  )
+
 export function lessonShare(
   sections: number,
   read: readonly number[] | undefined,

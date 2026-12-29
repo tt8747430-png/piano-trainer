@@ -6,7 +6,7 @@ import { localText } from '@/shared/i18n'
 import { cn, unbroken, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
 import { Group, PAINT, Badge, Shelf, ShelfItem } from '@piano/ui'
-import { useContinueStep, courseProgress } from '@/features/progress'
+import { courseProgress, isComplete, useContinueStep } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
 import { CoursePicture } from './CoursePicture'
 import { useCourseLine } from './use-course-line'
@@ -100,7 +100,7 @@ export function CourseCovers() {
             <ShelfItem key={course.id} className={FILLS_ONE_ROW[index] ?? ''}>
               <CourseCover
                 course={course}
-                current={course.id === current}
+                current={course.id === current && !isComplete(courseProgress(course, learned))}
                 state={stateOf(course, learned)}
               />
             </ShelfItem>

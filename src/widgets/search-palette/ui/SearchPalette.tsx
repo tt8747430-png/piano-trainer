@@ -131,7 +131,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
                 label: stepTitle(next.step).primary,
                 detail: `${t(`learn:${continueVerb(next, learned)}`)} · ${
                   'n' in place
-                    ? t('learn:lessonOf', { n: place.n, count: place.count })
+                    ? t(`learn:${place.words}`, { n: place.n, count: place.count })
                     : localText(('course' in next ? next.course : next.journey).title, locale)
                 }`,
                 run: go(link),
