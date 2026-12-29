@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale, type LocalText } from '@piano/ui/lib'
+import { cn, useLocale, type LocalText, unbroken } from '@piano/ui/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { StyledBlock } from './LessonBlock'
 import { LessonText } from './LessonText'
@@ -9,7 +9,7 @@ export function SectionHeading({ text, style }: { text: LocalText; style?: Block
   const locale = useLocale()
   const heading = (
     <h2 className="text-2xl/[normal] font-semibold tracking-title text-balance">
-      {localText(text, locale)}
+      {unbroken(localText(text, locale))}
     </h2>
   )
   return <StyledBlock style={style}>{heading}</StyledBlock>

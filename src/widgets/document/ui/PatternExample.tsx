@@ -28,7 +28,7 @@ export function PatternExample({
   return (
     <article aria-labelledby={titleId} className="flex flex-col gap-2">
       <h3 id={titleId} className="part-title">
-        {localText(name, locale)}
+        {unbroken(localText(name, locale))}
       </h3>
       {description ? <p className="text-base">{unbroken(localText(description, locale))}</p> : null}
       <p className="text-sm text-muted-foreground">

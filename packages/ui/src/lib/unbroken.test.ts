@@ -18,6 +18,11 @@ describe('text kept from breaking badly', () => {
     )
   })
 
+  it('keeps a row of note letters together', () => {
+    expect(unbroken('вверх от до: C D E F.')).toBe('вверх от\u00a0до: C\u00a0D\u00a0E\u00a0F.')
+    expect(unbroken('Play C, A or E')).toBe('Play C, A or E')
+  })
+
   it('keeps the degrees of a chord together', () => {
     expect(unbroken('большие, 1 3 ♯5: неустойчиво')).toBe('большие, 1\u00a03\u00a0♯5: неустойчиво')
   })

@@ -92,9 +92,9 @@ function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
       {choice}
       <LessonBlock key={chosen} block={variant.example} />
       <p role="status" className="flex flex-col text-base">
-        <span className="font-semibold">{localText(variant.caption, locale)}</span>
+        <span className="font-semibold">{unbroken(localText(variant.caption, locale))}</span>
         {variant.text ? (
-          <span className="text-muted-foreground">{localText(variant.text, locale)}</span>
+          <span className="text-muted-foreground">{unbroken(localText(variant.text, locale))}</span>
         ) : null}
       </p>
     </div>
@@ -140,12 +140,12 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'text':
       return (
         <p>
-          {block.lead ? <strong>{localText(block.lead, locale)} </strong> : null}
+          {block.lead ? <strong>{unbroken(localText(block.lead, locale))} </strong> : null}
           <LessonText text={block.text} />
         </p>
       )
     case 'subheading':
-      return <h3 className="part-title mt-2">{localText(block.text, locale)}</h3>
+      return <h3 className="part-title mt-2">{unbroken(localText(block.text, locale))}</h3>
     case 'bullets':
       return (
         <ul className="flex max-w-[65ch] list-disc flex-col gap-2 ps-6 text-pretty marker:text-muted-foreground in-data-block-style:marker:text-current/70">
@@ -257,7 +257,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'progression':
       return <ProgressionExample block={block} />
     case 'link':
-      return <LinkCard title={localText(block.title, locale)} target={block.target} />
+      return <LinkCard title={unbroken(localText(block.title, locale))} target={block.target} />
     case 'image':
       return <ImageBlock src={block.src} alt={localText(block.alt, locale)} />
   }

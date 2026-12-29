@@ -2,6 +2,7 @@ const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const SHORT_WORD =
   /(?<=(?<![\p{L}\p{N}.-])(?:[авикосуя]|[вдкнс]о|за|из|на|не|ни|об|от|по)) (?=[\p{L}\p{N}«])/giu
+const NOTE_ROW = /(?<=(?<!\p{L})[A-H][♯♭]?) (?=[A-H][♯♭]?(?!\p{L}))/gu
 const KEY_NAME_EN = /(?<=(?<!\p{L})[A-G](?:[♯♭]|-(?:sharp|flat))?) (?=(?:major|minor)(?!\p{L}))/gu
 const KEY_NAME_RU =
   /(?<=(?<!\p{L})(?:до|ре|ми|фа|соль|ля|си)(?:-(?:диез|бемоль))?) (?=(?:мажор|минор)(?!\p{L}))/giu
@@ -15,6 +16,7 @@ export const shortWordsJoined = (text: string): string => text.replace(SHORT_WOR
 export const unbroken = (text: string): string =>
   shortWordsJoined(detailJoined(text))
     .replace(/ (?=[–—] )/g, '\u00a0')
+    .replace(NOTE_ROW, '\u00a0')
     .replace(KEY_NAME_EN, '\u00a0')
     .replace(KEY_NAME_RU, '\u00a0')
     .replace(/(?<=\S)(?=@\S)/g, '\u200b')
