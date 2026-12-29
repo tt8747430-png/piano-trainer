@@ -1,13 +1,12 @@
 import { useLocation } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
-import {
-  useProgress,
-  useProgressStoreApi,
-  type PlayedResult,
-  type PlayedRun,
-} from '@/entities/progress'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useProgress, useProgressStoreApi, type PlayedRun } from '@/entities/progress'
 import { recordPlayedRun } from '@/features/progress'
-import { playedKey } from './run-music'
+import type { PracticePlayer, PracticeView } from '@/widgets/player'
+import type { StaffStep } from '@piano/music'
+import type { Performance } from '@piano/music/arrangement'
+import { rhythmResult } from './rhythm-result'
+import { playedKey, playedSteps } from './run-music'
 
 interface ShownRun {
   readonly run: PlayedRun
@@ -20,10 +19,38 @@ export interface PlayedRunRecord {
   dismiss(): void
 }
 
-export function usePlayedRun(
-  pass: number,
-  played: Omit<PlayedResult, 'href'> | null,
-): PlayedRunRecord {
+const NO_CHORDS: readonly (readonly StaffStep[])[] = []
+
+export function usePlayedRun({
+  title,
+  view,
+  player,
+  performance,
+  chords = NO_CHORDS,
+}: {
+  title: string
+  view: Pick<PracticeView, 'mode'>
+  player: Pick<PracticePlayer, 'practice' | 'feedback' | 'tempo'>
+  performance: Performance
+  chords?: readonly (readonly StaffStep[])[]
+}): PlayedRunRecord {
+  const { tempo, practice } = player
+  const pass = practice.state.passes
+  const tapped =
+    view.mode === 'rhythm' && practice.state.outcome === 'finished' ? practice.rhythm : null
+  const waited = player.feedback?.kind === 'finished' ? player.feedback : null
+  const played = useMemo(() => {
+    if (tapped) return { title, tempo, chords: [], ...rhythmResult(performance, tapped) }
+    if (waited === null) return null
+    const steps = playedSteps(waited.bars, waited.slips, waited.pauses)
+    return {
+      title,
+      tempo,
+      steps,
+      chords: chords.length === steps.length ? chords : [],
+      accuracy: waited.score,
+    }
+  }, [tapped, waited, title, tempo, performance, chords])
   const store = useProgressStoreApi()
   const location = useLocation()
   const key = playedKey(location.pathname, location.searchStr)

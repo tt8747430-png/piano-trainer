@@ -8,7 +8,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
@@ -37,14 +37,13 @@ import { cn, LAPTOP, useMediaQuery, useShortcuts } from '@piano/ui/lib'
 import { CountInBeat, RunSummary, useSongRun } from '@piano/ui/music'
 import type { PlayerPanel } from '../model/player-search'
 import type { PrintedSong } from '../model/printed-song'
-import { rhythmResult } from '../model/rhythm-result'
 import { usePaceChoices } from '../model/use-pace-choices'
 import { usePlayedRun } from '../model/use-played-run'
 import { useShownMusic } from '../model/use-shown-music'
 import { useSongMenu, type SongActions } from '../model/use-song-menu'
-import { PassDone } from './PassDone'
 import { PlayerKeys } from './PlayerKeys'
 import { PlayerPrint, PlayerScore, type MarkedScore } from './PlayerScore'
+import { StreakLink } from './StreakLink'
 
 const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly icon: LucideIcon }[] =
   [
@@ -52,6 +51,8 @@ const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly ic
     { panel: 'view', icon: ViewIcon },
     { panel: 'audio', icon: Volume2 },
   ]
+
+const SLOWER = 0.7
 
 export function PlayerLayout({
   song,
@@ -167,19 +168,19 @@ export function PlayerLayout({
   )
   const panelBody = { versions: panels.versions, view: viewSettings, audio: panels.audio }
   const rhythm = view.mode === 'rhythm'
-  const rhythmDone =
-    rhythm && practice.state.outcome === 'finished' && practice.rhythm !== null
-      ? practice.rhythm
-      : null
-  const rhythmPlayed = useMemo(
-    () =>
-      rhythmDone
-        ? { title, tempo: player.tempo, chords: [], ...rhythmResult(performance, rhythmDone) }
-        : null,
-    [rhythmDone, title, player.tempo, performance],
-  )
-  const played = usePlayedRun(practice.state.passes, rhythmPlayed)
+  const played = usePlayedRun({ title, view, player, performance })
   const songRun = useSongRun()
+  const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
+  const listensNext = useRef(false)
+  const listen = useEffectEvent(() => {
+    if (!listensNext.current) return
+    listensNext.current = false
+    practice.play()
+  })
+  const { mode } = practice.state
+  useEffect(() => {
+    if (mode === 'listen') listen()
+  }, [mode])
   const again = (then: () => void) => {
     played.dismiss()
     then()
@@ -191,9 +192,25 @@ export function PlayerLayout({
         <RunSummary
           {...songRun({
             ...played.shown,
-            onMistakes: (bars) => again(() => player.setLoop(bars)),
+            ...(rhythm ? {} : { best: bestBefore, ownTempo: player.ownTempo }),
+            bars: { pickup, onLoop: (bars) => again(() => player.setLoop(bars)) },
+            onMistakes: (bars) =>
+              again(() => {
+                player.setLoop(hardest ?? bars)
+                if (!rhythm) player.setTempo(speedTempo(player.ownTempo, SLOWER))
+              }),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
+            onListen: () => {
+              listensNext.current = true
+              played.dismiss()
+              player.listenAt(player.tempo)
+            },
             done: played.dismiss,
+            foot: <StreakLink />,
+          })}
+          line={t('run.handsAndMode', {
+            hands: t(`common:hands.${view.hands}`),
+            mode: t(rhythm ? 'modes.rhythm.name' : 'modes.wait.name'),
           })}
         />
       </div>
@@ -284,7 +301,6 @@ export function PlayerLayout({
               </PlayerArea>
             )}
             <PlayerKeys player={player} view={view} performance={performance} />
-            <PassDone player={player} hands={view.hands} pickup={pickup} bestBefore={bestBefore} />
             <CountInBeat count={practice.counting} />
             {printing ? (
               <PlayerPrint song={song} player={player} onDone={() => setPrinting(false)} />

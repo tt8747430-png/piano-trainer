@@ -552,6 +552,7 @@
     "credit": "A credit",
     "typedInPlace": "Typed in place",
     "songRun": "A song’s run",
+    "songRunBars": "A song’s run, bar by bar",
     "recording": "A recording, with the point where the hands divide"
   },
   "paletteNote": "Nine families in eleven steps, and ink for text and surfaces. The number is the contrast of the text on that step. Select a colour to copy it.",

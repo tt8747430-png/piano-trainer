@@ -8,7 +8,8 @@
     "play": "Играть",
     "start": "Начать",
     "slower": "Медленнее",
-    "faster": "Быстрее"
+    "faster": "Быстрее",
+    "handsAndMode": "{{hands}} · {{mode}}"
   },
   "more": "Ещё",
   "print": "Печать",
@@ -619,39 +620,6 @@
   "octaveHigher": "На октаву выше. Сыграйте {{notes}}",
   "finishedClean": "Сыграно без единой ошибки",
   "finishedScore": "Сыграно до конца · {{score}} %",
-  "newBest": "Новый рекорд",
-  "bestScore": "Рекорд {{score}} %",
-  "done": {
-    "title": "Сыграно",
-    "of": "{{hands}} · режим ожидания",
-    "percent": "{{score}} %",
-    "scoreLabel": "верно с первого раза",
-    "bpm": "уд/мин, {{mark}}",
-    "scoreTempo": "темп партитуры",
-    "scoreTempoWas": "темп партитуры {{tempo}}",
-    "bars": "Такты",
-    "barsLabel": "Ошибки, по четыре такта",
-    "group": "{{first}}–{{last}}",
-    "slips_zero": "Без ошибок",
-    "slips_one": "{{count}} ошибка",
-    "slips_few": "{{count}} ошибки",
-    "slips_many": "{{count}} ошибок",
-    "slips_other": "{{count}} ошибки",
-    "pauses_one": "{{count}} задержка",
-    "pauses_few": "{{count}} задержки",
-    "pauses_many": "{{count}} задержек",
-    "pauses_other": "{{count}} задержки",
-    "groupAria": "Такты {{bars}}: {{slips}}. Разучить их",
-    "groupAriaPauses": "Такты {{bars}}: {{slips}}, {{pauses}}. Разучить их",
-    "practiseBar": "Разучить такт {{first}}",
-    "practiseBars": "Разучить такты {{first}}–{{last}}",
-    "again": "Сыграть ещё раз",
-    "tryPlay": "Попробовать в «Играть»",
-    "streak_one": "{{count}} день подряд",
-    "streak_few": "{{count}} дня подряд",
-    "streak_many": "{{count}} дней подряд",
-    "streak_other": "{{count}} дня подряд"
-  },
   "scalePractice": {
     "hands": "Руки",
     "startsOn": {
@@ -724,5 +692,9 @@
     "ready": "Отстукивайте каждую ноту вместе с курсором",
     "pad": "Отстучите ритм",
     "keysHint": "Пробел или Enter"
-  }
+  },
+  "streak_one": "{{count}} день подряд",
+  "streak_few": "{{count}} дня подряд",
+  "streak_many": "{{count}} дней подряд",
+  "streak_other": "{{count}} дня подряд"
 }

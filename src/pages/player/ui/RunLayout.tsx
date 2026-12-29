@@ -7,7 +7,7 @@ import { Piano } from '@/features/playback'
 import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { type Midi } from '@piano/music'
+import { opensOnPickup, type Midi } from '@piano/music'
 import { ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
 import {
   usePlayerShortcuts,
@@ -19,8 +19,7 @@ import {
   TapPad,
 } from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
-import { playedSteps, runChords, runPlace, type RunPlace } from '../model/run-music'
-import { rhythmResult } from '../model/rhythm-result'
+import { runChords, runPlace, type RunPlace } from '../model/run-music'
 import { usePlayedRun } from '../model/use-played-run'
 import { SongHead } from './SongHead'
 import { RunChords } from './RunChords'
@@ -83,10 +82,8 @@ export function RunLayout({
         ? t('player:run.key', { at: place.at, of: place.of })
         : t('player:run.chord', { at: place.at, of: place.of })
   const first = Math.floor(current / SHOWN) * SHOWN
-  const shownNotes = useMemo(
-    () => chords.slice(first, first + SHOWN).map((each) => each.notes),
-    [chords, first],
-  )
+  const allNotes = useMemo(() => chords.map((each) => each.notes), [chords])
+  const shownNotes = useMemo(() => allNotes.slice(first, first + SHOWN), [allNotes, first])
   const chord = chords[current]
   const marks = useMemo(
     () =>
@@ -107,29 +104,14 @@ export function RunLayout({
       },
     ],
   }
-  const finished = player.feedback?.kind === 'finished' ? player.feedback : null
   const rhythm = view.mode === 'rhythm'
-  const rhythmDone =
-    rhythm && practice.state.outcome === 'finished' && practice.rhythm !== null
-      ? practice.rhythm
-      : null
-  const played = useMemo(() => {
-    if (rhythmDone)
-      return { title, tempo: player.tempo, chords: [], ...rhythmResult(performance, rhythmDone) }
-    if (finished === null) return null
-    const steps = playedSteps(finished.bars, finished.slips, finished.pauses)
-    return {
-      title,
-      tempo: player.tempo,
-      steps,
-      chords:
-        music === undefined && chords.length === steps.length
-          ? chords.map((each) => each.notes)
-          : [],
-      accuracy: finished.score,
-    }
-  }, [rhythmDone, finished, title, player.tempo, performance, music, chords])
-  const { shown: result, dismiss } = usePlayedRun(practice.state.passes, played)
+  const { shown: result, dismiss } = usePlayedRun({
+    title,
+    view,
+    player,
+    performance,
+    ...(music === undefined ? { chords: allNotes } : {}),
+  })
   const songRun = useSongRun()
   const waits = view.mode === 'wait'
   const start = () => {
@@ -150,6 +132,10 @@ export function RunLayout({
             onMistakes: (bars) => again(() => player.setLoop(bars)),
             onRetry: (tempo) => again(() => player.setTempo(tempo)),
             done: onClose,
+            bars: {
+              pickup: opensOnPickup(performance.bars, performance.meter),
+              onLoop: (bars) => again(() => player.setLoop(bars)),
+            },
             foot: <AllPractice />,
           })}
         />

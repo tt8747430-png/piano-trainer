@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { StaffStep } from '@piano/music'
 import { Button } from '../Button'
 import { mistakeBars, STEP_VERDICT, type RunStep } from './mistake-bars'
+import { RunBars } from './RunBars'
 import { RunStaves } from './RunStaves'
 import type { RunFigure, RunSummary } from './RunSummary'
 import { signedMs, timingLean } from './timing-lean'
@@ -33,7 +34,13 @@ interface SongRun {
   readonly attempt: number
   readonly onMistakes: (bars: { first: number; last: number }) => void
   readonly onRetry: (tempo: number) => void
+  readonly onListen?: () => void
   readonly done?: () => void
+  readonly bars?: {
+    readonly pickup: boolean
+    readonly onLoop: (bars: { first: number; last: number }) => void
+  }
+  readonly ownTempo?: number
   readonly foot?: ReactNode
 }
 
@@ -57,13 +64,30 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       label: t(`${r}.onAverage`),
     },
   ]
-  return ({ run, jam = false, best, attempt, onMistakes, onRetry, done, foot }) => {
+  return ({
+    run,
+    jam = false,
+    best,
+    attempt,
+    onMistakes,
+    onRetry,
+    onListen,
+    done,
+    bars: strip,
+    ownTempo,
+    foot,
+  }) => {
     const bars = run.steps.length
     const right = run.steps.filter((step) => step !== 'slip').length
     const pauses = run.steps.filter((step) => step === 'pause').length
     const perfect = run.accuracy === 100
     const mistakes = jam ? null : mistakeBars(run.steps)
     const chords = run.chords.length === bars ? run.chords : NO_CHORDS
+    const listen = onListen ? (
+      <Button tone="quiet" size="large" className="flex-1" onClick={onListen}>
+        {t(`${r}.listen`)}
+      </Button>
+    ) : null
     const acts = (
       <div className="grid gap-2 landscape-phone:flex landscape-phone:*:flex-1">
         {mistakes ? (
@@ -80,6 +104,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
               >
                 {t(`${r}.retry`)}
               </Button>
+              {listen}
               {done ? (
                 <Button tone="quiet" size="large" className="flex-1" onClick={done}>
                   {t(`${r}.done`)}
@@ -92,10 +117,15 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
             <Button size="large" onClick={() => onRetry(perfect ? run.tempo + FASTER : run.tempo)}>
               {perfect ? t(`${r}.retryAt`, { tempo: run.tempo + FASTER }) : t(`${r}.retry`)}
             </Button>
-            {done ? (
-              <Button tone="quiet" size="large" onClick={done}>
-                {t(`${r}.done`)}
-              </Button>
+            {listen || done ? (
+              <div className="flex gap-2 landscape-phone:flex-2">
+                {listen}
+                {done ? (
+                  <Button tone="quiet" size="large" className="flex-1" onClick={done}>
+                    {t(`${r}.done`)}
+                  </Button>
+                ) : null}
+              </div>
             ) : null}
           </>
         )}
@@ -108,7 +138,10 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       : [
           {
             figure: t('run.percent', { percent: run.accuracy }),
-            sub: t(`${r}.ofAll`, { right, count: bars }),
+            sub: t(chords.length > 0 || jam ? `${r}.ofAll` : `${r}.barsRight`, {
+              right,
+              count: bars,
+            }),
             label: t(`${r}.accuracy`),
           },
           ...(jam
@@ -123,7 +156,16 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
           {
             figure: String(run.tempo),
             unit: t('tempoPicker.unit'),
-            ...(jam ? {} : { sub: t(`${r}.inWait`) }),
+            ...(jam
+              ? {}
+              : {
+                  sub:
+                    ownTempo === undefined
+                      ? t(`${r}.inWait`)
+                      : ownTempo === run.tempo
+                        ? t(`${r}.scoreTempo`)
+                        : t(`${r}.scoreTempoIs`, { tempo: ownTempo }),
+                }),
             label: t(`${r}.tempo`),
           },
         ]
@@ -135,12 +177,12 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
       actions: acts,
       foot,
       legend:
-        perfect || chords.length === 0
+        (perfect && pauses === 0) || (chords.length === 0 && !strip)
           ? undefined
           : [
               { mark: STEP_VERDICT.clean, word: t(`${r}.clean`) },
-              { mark: STEP_VERDICT.slip, word: t(`${r}.slip`) },
-              ...(jam ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
+              { mark: STEP_VERDICT.slip, word: t(run.rhythm ? `${r}.missed` : `${r}.slip`) },
+              ...(jam || run.rhythm ? [] : [{ mark: STEP_VERDICT.pause, word: t(`${r}.pause`) }]),
             ],
       children: (
         <>
@@ -150,6 +192,7 @@ export function useSongRun(): (shown: SongRun) => ComponentProps<typeof RunSumma
             </p>
           )}
           {chords.length > 0 ? <RunStaves chords={chords} steps={run.steps} /> : null}
+          {strip && chords.length === 0 ? <RunBars steps={run.steps} {...strip} /> : null}
         </>
       ),
     }

@@ -423,7 +423,18 @@
     "missed": "Пропущено",
     "onAverage": "В среднем",
     "extra": "Лишних: {{count}}",
-    "percent": "{{percent}} %"
+    "percent": "{{percent}} %",
+    "listen": "Слушать",
+    "bars": "Такты",
+    "barRange": "{{first}}–{{last}}",
+    "loopBars": "Повторять такты {{bars}}",
+    "barsSaid": "Повторять такты {{bars}}. С ошибками: {{slips}}, с задержками: {{pauses}}",
+    "scoreTempo": "Темп партитуры",
+    "scoreTempoIs": "В нотах: {{tempo}}",
+    "barsRight_one": "{{right}} из {{count}} такта",
+    "barsRight_few": "{{right}} из {{count}} тактов",
+    "barsRight_many": "{{right}} из {{count}} тактов",
+    "barsRight_other": "{{right}} из {{count}} такта"
   },
   "rhythm": {
     "ms": "мс",

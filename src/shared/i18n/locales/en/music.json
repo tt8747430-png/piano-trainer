@@ -415,7 +415,16 @@
     "missed": "Missed",
     "onAverage": "On average",
     "extra": "Extra: {{count}}",
-    "percent": "{{percent}}%"
+    "percent": "{{percent}}%",
+    "listen": "Listen",
+    "bars": "Bars",
+    "barRange": "{{first}}–{{last}}",
+    "loopBars": "Loop bars {{bars}}",
+    "barsSaid": "Loop bars {{bars}}. With wrong notes: {{slips}}, paused: {{pauses}}",
+    "scoreTempo": "The score’s tempo",
+    "scoreTempoIs": "Score: {{tempo}}",
+    "barsRight_one": "{{right}} of {{count}} bar",
+    "barsRight_other": "{{right}} of {{count}} bars"
   },
   "rhythm": {
     "ms": "ms",

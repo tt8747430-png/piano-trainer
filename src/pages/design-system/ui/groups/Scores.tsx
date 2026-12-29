@@ -219,6 +219,20 @@ export function Scores() {
             })}
           />
         </Show>
+        <Show wide title={t('shows.songRunBars')}>
+          <RunSummary
+            {...songRun({
+              run: { ...RUN, chords: [], title: t('words.song') },
+              best: 88,
+              attempt: 3,
+              ownTempo: 92,
+              bars: { pickup: false, onLoop: nothing },
+              onMistakes: nothing,
+              onRetry: nothing,
+              onListen: nothing,
+            })}
+          />
+        </Show>
       </Specimen>
       <Specimen name="NoteRoll">
         <Show wide>
