@@ -77,6 +77,7 @@ export function HouseStyle() {
       {styled.length > 0 ? (
         <Sheet
           laptop="popover"
+          width="w-(--anchor-width)"
           title={t('layout.copyFrom')}
           button={
             <Button tone="quiet" className="w-full">
