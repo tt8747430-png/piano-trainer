@@ -165,7 +165,7 @@ export function RunSummary({
     <div
       className={cn(
         'mx-auto flex w-full flex-col',
-        laptop ? 'max-w-190 gap-6 pt-6 pb-12' : 'gap-4 pt-2 pb-screen-footer-8',
+        laptop ? 'max-w-190 gap-6 pt-6 pb-4' : 'gap-4 pt-2 pb-screen-footer-8',
       )}
     >
       <Heading title={title} tag={tag} accuracy={accuracy} {...(line ? { line } : {})} />
@@ -182,16 +182,13 @@ export function RunSummary({
       </dl>
       {children}
       {legend ? <Legend entries={legend} /> : null}
-      {laptop ? (
-        <div className="mx-auto flex w-full max-w-100 flex-col gap-4">
-          {actions}
-          {closing}
+      {closing}
+      {!actions ? null : laptop ? (
+        <div className="sticky bottom-0 z-dock -mx-1 border-t border-border bg-background px-1 py-4">
+          <div className="mx-auto w-fit max-w-full min-w-100">{actions}</div>
         </div>
       ) : (
-        <>
-          {closing}
-          {actions ? <ScreenFooter className="pt-3 pb-4">{actions}</ScreenFooter> : null}
-        </>
+        <ScreenFooter className="pt-3 pb-4">{actions}</ScreenFooter>
       )}
     </div>
   )
