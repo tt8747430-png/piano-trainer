@@ -168,6 +168,7 @@ export function PlayerLayout({
   )
   const panelBody = { versions: panels.versions, view: viewSettings, audio: panels.audio }
   const rhythm = view.mode === 'rhythm'
+  const prompting = player.feedback !== null || (view.mode === 'wait' && playing)
   const played = usePlayedRun({ title, view, player, performance })
   const songRun = useSongRun()
   const hardest = player.feedback?.kind === 'finished' ? player.feedback.hardest : null
@@ -288,15 +289,15 @@ export function PlayerLayout({
             {view.mode === 'listen' ? null : (
               <PlayerArea
                 area="status"
-                className={cn(
-                  'text-center',
-                  player.feedback !== null && 'py-1 landscape-phone:py-0',
-                )}
+                className={cn('text-center', prompting && 'py-1 landscape-phone:py-0')}
               >
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />
                 ) : (
-                  <WaitModePrompt feedback={player.feedback} />
+                  <WaitModePrompt
+                    feedback={player.feedback}
+                    className={prompting ? undefined : 'min-h-0 low-phone:min-h-0'}
+                  />
                 )}
               </PlayerArea>
             )}

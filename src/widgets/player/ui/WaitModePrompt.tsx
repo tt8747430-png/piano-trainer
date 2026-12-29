@@ -127,8 +127,7 @@ export function WaitModePrompt({
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base font-semibold',
-        feedback && 'min-h-11 low-phone:min-h-9',
+        'flex min-h-11 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base font-semibold low-phone:min-h-9',
         className,
       )}
     >
