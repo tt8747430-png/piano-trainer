@@ -117,7 +117,7 @@ export function VoicingSheet({
         maxLength={60}
         onChange={(name) => change({ name })}
       />
-      <div className="-mx-4 lg:-mx-5">
+      <div className="-mx-4 lg:-mx-6">
         <Piano
           range={RANGE}
           height={120}

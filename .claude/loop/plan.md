@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: the small things seen and not yet changed
-- Reached: wrapped-button-room done; looking at Archive, voicing and pattern editors, Jam, recordings
+- Reached: voicing-keys-edge done; looking at Profile and Groups signed in with the pretend account
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (100%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (99%); Renew states, shapes, shadows, layers (99%); Add Metronaut features, check on the phone (99%); Run five code reviews and fix the findings (100%)
 
