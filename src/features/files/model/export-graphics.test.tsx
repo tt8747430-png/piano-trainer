@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { focusFlow, renameFlow, splitFlow, type PieceMusic } from '@/entities/piece'
 import '@/styles/index.css'
-import { laidOutPages, partTitles, type GraphicsNames } from './export-graphics'
+import { bareCredits, laidOutPages, partTitles, type GraphicsNames } from './export-graphics'
 
 const SUITE: PieceMusic = {
   key: 'C',
@@ -216,5 +216,41 @@ describe('the parts of a song', () => {
     const titles = partTitles(twins, { ...NAMES, staffNames: ['Violin', 'Flute', 'Violin'] })
     expect(new Set(titles).size).toBe(titles.length)
     expect(titles).toContain('Violin 2')
+  })
+})
+
+describe('a title page in a file', () => {
+  it('stands at the height the page shows it, with the bare names', async () => {
+    const music: PieceMusic = {
+      ...SUITE,
+      header: { composer: 'Anna Example' },
+      layouts: {
+        score: {
+          pages: { overrides: { 1: { template: 'title' }, 2: { template: 'first' } } },
+        },
+      },
+    }
+    const credits = { words: [], music: ['Music: Anna Example'], arranger: '' }
+    const [opening = '', first = ''] = await laidOutPages(
+      music,
+      { ...NAMES, credits, bareCredits: bareCredits(music.header) },
+      'score',
+    )
+    const height = (svg: string) => {
+      const sheet = document.createElement('div')
+      sheet.innerHTML = svg
+      document.body.append(sheet)
+      const page = sheet.querySelector('svg')?.getBoundingClientRect()
+      const title = [...sheet.querySelectorAll('g.pgHead text')][0]?.getBoundingClientRect()
+      sheet.remove()
+      return page && title ? (title.top - page.top) / page.height : 0
+    }
+    expect(systems(opening)).toBe(0)
+    expect(height(first)).toBeLessThan(0.1)
+    expect(height(opening)).toBeGreaterThan(0.25)
+    expect(height(opening)).toBeLessThan(0.4)
+    expect(opening).toContain('Anna Example')
+    expect(opening).not.toContain('Music: ')
+    expect(first).toContain('Music: ')
   })
 })

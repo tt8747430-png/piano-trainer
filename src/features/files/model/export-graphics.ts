@@ -29,6 +29,7 @@ import {
 } from '@piano/music/notation'
 import { writePdf, type PdfPage } from '@/shared/lib/pdf'
 import { writeZip } from '@/shared/lib/zip'
+import type { ScoreCreditLines } from '@piano/ui/music'
 import { pageGraphics } from '@piano/ui/score'
 import { draftMusic } from './draft-music'
 import { pageSetup } from './page-setup'
@@ -56,6 +57,7 @@ export interface GraphicsNames {
   readonly piano: string
   readonly pianoShort: string
   readonly credits: HeadCredits
+  readonly bareCredits?: HeadCredits | undefined
   readonly files: GraphicsFileNames
   readonly words: LayoutWords
   readonly headingsOf: (music: PieceMusic) => readonly string[]
@@ -217,6 +219,7 @@ interface FlowHead {
   readonly title: string
   readonly subtitles: readonly string[]
   readonly credits?: HeadCredits | undefined
+  readonly bareCredits?: HeadCredits | undefined
   readonly copyright?: string | undefined
   readonly firstPage: number
 }
@@ -245,6 +248,7 @@ async function flowPages(
       title: head.title,
       subtitles: head.subtitles,
       credits: head.credits,
+      bareCredits: head.bareCredits,
       copyright: head.copyright,
       pages: layout.full.pages,
       frameBreaks: layout.kind !== 'part',
@@ -257,16 +261,15 @@ async function flowPages(
   )
 }
 
-export const movementCredits = (flow: PieceMusic): HeadCredits | undefined => {
-  const { composer, lyricist, arranger } = flow.header ?? {}
-  return composer || lyricist || arranger
+export const bareCredits = ({ composer, lyricist, arranger }: ScoreCreditLines = {}):
+  HeadCredits | undefined =>
+  composer || lyricist || arranger
     ? {
         words: lyricist ? [lyricist] : [],
         music: composer ? [composer] : [],
         arranger: arranger ?? '',
       }
     : undefined
-}
 
 const linesOf = (...lines: readonly (string | undefined)[]): string[] =>
   lines.filter((line) => line !== undefined)
@@ -280,6 +283,7 @@ export async function laidOutPages(
     title: names.title,
     subtitles: linesOf(music.header?.subtitle, movementTitle(music, ref)),
     credits: names.credits,
+    bareCredits: names.bareCredits,
     copyright: music.header?.copyright,
     firstPage: 1,
   }
@@ -306,7 +310,8 @@ export async function laidOutPages(
         : {
             title: '',
             subtitles: linesOf(heading, flow.header?.subtitle),
-            credits: movementCredits(flow),
+            credits: bareCredits(flow.header),
+            bareCredits: bareCredits(flow.header),
             firstPage: pages.length + 1,
           },
       above,

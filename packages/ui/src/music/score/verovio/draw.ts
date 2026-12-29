@@ -169,6 +169,7 @@ interface PageDrawing {
   readonly labels?: StaffLabels | undefined
   readonly subtitles?: readonly string[] | undefined
   readonly credits?: HeadCredits | undefined
+  readonly bareCredits?: HeadCredits | undefined
   readonly copyright?: string | undefined
   readonly layoutName?: string | undefined
   readonly pages?: LayoutPages | undefined
@@ -199,12 +200,12 @@ const pageMei = (score: Score, options: PageDrawing, run: Run, systemStarts?: re
     styles: options.page.styles,
   })
 
-const factsOf = (options: PageDrawing): FrameFacts => ({
+const factsOf = (options: PageDrawing, credits: HeadCredits | undefined): FrameFacts => ({
   flowTitle: options.title,
   flowSubtitle: options.subtitles ?? [],
-  composer: options.credits?.music ?? [],
-  lyricist: options.credits?.words ?? [],
-  arranger: options.credits?.arranger ? [options.credits.arranger] : [],
+  composer: credits?.music ?? [],
+  lyricist: credits?.words ?? [],
+  arranger: credits?.arranger ? [credits.arranger] : [],
   copyright: options.copyright,
   layoutName: options.layoutName,
 })
@@ -327,18 +328,23 @@ const firstBar = (svg: string): number | undefined => {
   return found === undefined ? undefined : Number(found)
 }
 
-function stripMusic(svg: string): string {
+function textPage(svg: string, heads: PageHeads, { margins }: PageSetup): string {
   const element = pageElement(svg, document)
   for (const system of element.querySelectorAll('g.system')) system.remove()
+  const rows = heads.first.flatMap((frame) => (frame.place === 'head' ? [frame.row] : []))
+  const down = Math.max(0, Math.min(...rows) - margins.top / 2)
+  if (rows.length > 0)
+    element.querySelector('g.pgHead')?.setAttribute('transform', `translate(0, ${down * PER_MM})`)
   return new XMLSerializer().serializeToString(element)
 }
 
 const headsOf =
   (options: PageDrawing) =>
   (page: number): PageHeads => {
-    const facts = factsOf(options)
+    const template = pageTemplateOf(options.pages, page)
+    const facts = factsOf(options, holdsMusic(template) ? options.credits : options.bareCredits)
     return {
-      first: frameTexts(pageTemplateOf(options.pages, page), facts, options.page.styles),
+      first: frameTexts(template, facts, options.page.styles),
       later: frameTexts(templateById(options.pages, DEFAULT_TEMPLATE), facts, options.page.styles),
     }
   }
@@ -393,11 +399,12 @@ async function engravedPages(
     if (from >= total && !isInsertedPage(options.pages, number)) break
     if (!holdsMusic(pageTemplateOf(options.pages, number))) {
       const bar = Math.min(from, total - 1)
-      const [blank = ''] = await engrave(
-        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: heads(number) }),
+      const own = heads(number)
+      const [drawn = ''] = await engrave(
+        pageMei(score, options, { bars: { from: bar, to: bar + 1 }, heads: own }),
         { scale: 1, page: options.page },
       )
-      pages.push(stripMusic(blank))
+      pages.push(textPage(drawn, own, options.page))
       continue
     }
     const to = breaks.find((at) => at > from) ?? total

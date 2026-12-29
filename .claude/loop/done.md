@@ -1054,3 +1054,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [progression-words] (2026-12-29) "Edit progression" like "Edit playlist"; the empty list of own progressions says what will show there. Tried: a progression menu, delete and Undo; typing a lyricist on the page and Undo.
 - [x] [credits-form] (2026-12-29) Credits form tried with a subtitle and an arranger on laptop and phone: the page shows them right.
 - [x] [props-head] (2026-12-29) At the side, the head of Properties cut off the beat; it now takes two lines.
+- [x] [title-export] (2026-12-29) In an exported PDF, SVG or image, a title page put its title at the very top with "Music: …"; it now stands where the screen and print show it, with the bare names, in Russian too. Test added.

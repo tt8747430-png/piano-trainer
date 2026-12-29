@@ -10,7 +10,12 @@ import {
 } from '@/entities/piece'
 import { selectPractice, selectScoreView, useSettingsStoreApi } from '@/entities/settings'
 import { say, sayWhile } from '@piano/ui'
-import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
+import {
+  bareCredits,
+  exportGraphics,
+  type GraphicsFormat,
+  type GraphicsNames,
+} from '../model/export-graphics'
 
 const SAID = {
   pdf: {
@@ -49,7 +54,7 @@ export function useGraphicsExport(): (
   music: PieceMusic,
   names: Omit<
     GraphicsNames,
-    'piano' | 'pianoShort' | 'credits' | 'files' | 'words' | 'headingsOf' | 'shown'
+    'piano' | 'pianoShort' | 'credits' | 'bareCredits' | 'files' | 'words' | 'headingsOf' | 'shown'
   > & {
     readonly credits: ScoreCreditLines
   },
@@ -77,6 +82,7 @@ export function useGraphicsExport(): (
           piano: t('music:sheet.staves.piano'),
           pianoShort: t('music:sheet.staves.pianoShort'),
           credits: creditSides(names.credits),
+          bareCredits: bareCredits(names.credits),
           words,
           headingsOf,
           shown: {
