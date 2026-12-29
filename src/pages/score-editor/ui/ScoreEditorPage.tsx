@@ -137,6 +137,7 @@ function CollectionSongEditor({ id }: { id: string }) {
 
 export function ScoreEditorPage() {
   const { pieceId } = useParams({ from: '/full-screen/edit/$pieceId' })
+  const { ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
   const { account } = useAccount()
   const songs = useSongsRepository()
   if (editsContent(account)) {
@@ -145,5 +146,5 @@ export function ScoreEditorPage() {
       return <EditingOriginal key={pieceId} piece={entry} />
     if (!songs.item(pieceId)) return <CollectionSongEditor key={pieceId} id={pieceId} />
   }
-  return <Editing key={pieceId} id={pieceId} />
+  return <Editing key={`${pieceId}/${ver ?? 'original'}`} id={pieceId} />
 }

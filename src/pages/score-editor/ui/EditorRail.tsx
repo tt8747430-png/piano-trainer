@@ -189,17 +189,21 @@ export function EditorVersions({ piece }: { piece: Piece }) {
       piece={piece}
       current={ver ?? 'original'}
       kept={open?.params ?? {}}
-      onOpen={(opened) =>
-        void navigate({
-          to: '/play/$pieceId',
-          params: { pieceId: piece.id },
-          search: opened.saved
-            ? { ver: opened.id }
-            : opened.harmony !== null
-              ? { harmony: opened.harmony }
-              : { version: opened.id },
-        })
-      }
+      onOpen={(opened) => {
+        const params = { pieceId: piece.id }
+        if (opened.saved || opened.id === 'original')
+          void navigate({
+            to: '/edit/$pieceId',
+            params,
+            search: { panel: 'versions', ...(opened.saved ? { ver: opened.id } : {}) },
+          })
+        else
+          void navigate({
+            to: '/play/$pieceId',
+            params,
+            search: opened.harmony === null ? { version: opened.id } : { harmony: opened.harmony },
+          })
+      }}
     />
   )
 }
