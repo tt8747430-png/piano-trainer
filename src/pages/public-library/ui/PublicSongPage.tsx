@@ -168,7 +168,11 @@ export function PublicSongPage() {
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
       <div className="flex flex-col gap-5">
-        <ScreenHeader title={title} back />
+        <ScreenHeader
+          title={title}
+          titleStyle={reading.kind === 'reading' && !titleSoFar ? 'on-page' : 'bar'}
+          back
+        />
         {reading.kind === 'reading' ? (
           <ReadingItem label={t('shared.reading')} />
         ) : (
