@@ -578,10 +578,10 @@
       no-repeat local,
     linear-gradient(to left, var(--ground, var(--background)) 50%, transparent) right / 2rem 100%
       no-repeat local,
-    linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left 1px top /
-      1rem 100% no-repeat scroll,
-    linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right 1px top /
-      1rem 100% no-repeat scroll;
+    linear-gradient(to right, var(--edges-shade, var(--muted-strong)), transparent) left 1px
+      center / 1rem calc(100% - 2px) no-repeat scroll,
+    linear-gradient(to left, var(--edges-shade, var(--muted-strong)), transparent) right 1px
+      center / 1rem calc(100% - 2px) no-repeat scroll;
 }
 @utility scroll-edges-inverse {
   --ground: var(--inverse);
@@ -591,10 +591,10 @@
   background:
     linear-gradient(to bottom, var(--popover) 50%, transparent) top / 100% 3rem no-repeat local,
     linear-gradient(to top, var(--popover) 50%, transparent) bottom / 100% 3rem no-repeat local,
-    linear-gradient(to bottom, var(--muted-strong), transparent) left top 1px / 100% 1.5rem
-      no-repeat scroll,
-    linear-gradient(to top, var(--muted-strong), transparent) left bottom 1px / 100% 1.5rem
-      no-repeat scroll,
+    linear-gradient(to bottom, var(--muted-strong), transparent) center top 1px / calc(100% - 2px)
+      1.5rem no-repeat scroll,
+    linear-gradient(to top, var(--muted-strong), transparent) center bottom 1px / calc(100% - 2px)
+      1.5rem no-repeat scroll,
     var(--popover);
 }
 @utility pb-safe {
