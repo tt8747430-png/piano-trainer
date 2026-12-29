@@ -44,9 +44,7 @@ function PageToolbar({ at, label, children }: { label: string } & OnPage) {
   const embedded = useEmbeddedPage()
   const inHeader = laptop && at === 'page' && (header !== null || embedded)
   const slot = inHeader ? header : foot
-  useLayoutEffect(() => {
-    if (slot === foot) measureFoot()
-  }, [slot, foot, measureFoot])
+  useLayoutEffect(() => measureFoot(), [slot, measureFoot])
   const place = inHeader ? 'header' : onSide && !embedded ? 'side' : 'foot'
   const bar = (
     <ButtonPlaceContext value={place}>

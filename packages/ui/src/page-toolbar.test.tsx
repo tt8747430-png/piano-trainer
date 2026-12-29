@@ -4,6 +4,8 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
+import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { afterEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -58,4 +60,40 @@ it('puts Start in the page’s bar on a laptop, off the page', async () => {
   const start = page.getByRole('button', { name: 'Start' })
   await expect.element(start).toBeVisible()
   expect(start.element().closest('header')).not.toBeNull()
+})
+
+function LateHeader() {
+  const [shown, setShown] = useState({ toolbar: false, header: false })
+  const open = () => {
+    flushSync(() => setShown({ toolbar: true, header: false }))
+    flushSync(() => setShown({ toolbar: true, header: true }))
+  }
+  return (
+    <PageToolbarHost>
+      {shown.header ? <ScreenHeader title="Tool" back /> : null}
+      <button type="button" onClick={open}>
+        Open
+      </button>
+      {shown.toolbar ? (
+        <Toolbar at="page" label="Tool">
+          <PlayButton label="Start" playing={false} onPlay={nothing} />
+        </Toolbar>
+      ) : null}
+    </PageToolbarHost>
+  )
+}
+
+it('leaves no room at the foot once its buttons have moved into the page’s bar', async () => {
+  await page.viewport(1280, 720)
+  const router = createRouter({
+    routeTree: createRootRoute({ component: LateHeader }),
+    history: createMemoryHistory({ initialEntries: ['/'] }),
+  })
+  await render(<RouterProvider router={router} />)
+  await page.getByRole('button', { name: 'Open' }).click()
+  const start = page.getByRole('button', { name: 'Start' })
+  await expect.element(start).toBeVisible()
+  expect(start.element().closest('header')).not.toBeNull()
+  await new Promise((done) => setTimeout(done, 100))
+  expect(document.documentElement.style.getPropertyValue('--page-toolbar-block')).toBe('0px')
 })

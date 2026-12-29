@@ -1099,3 +1099,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [practise-mistakes] (2026-12-29) "Practise the mistakes" tried from a Wait mode result, laptop and phone: loops the bars with slips at a slower tempo, right.
 - [x] [email-password-pages] (2026-12-29) Email and Change password looked at signed in, laptop en and phone ru: right.
 - [x] [tuner-low-window] (2026-12-29) The tuner fits a low laptop window (it was 211 px too tall at 640): the note stands beside the dial, as on a phone on its side; player, editor and Chord finder looked at at 640 px: right.
+- [x] [run-foot-room] (2026-12-29) In exercises on a laptop the keyboard sat 73 px above the bottom, over an empty strip: the room for a foot toolbar stayed reserved after its buttons had moved into the header. Fixed in Toolbar, with a test; Hanon and Jam looked at at 640 px: right.
