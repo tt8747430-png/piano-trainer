@@ -49,7 +49,7 @@ const BODY: Record<GroupSurface, string> = {
   panel: ON_A_CARD,
   band: '-mx-3 flex flex-col rows-line',
   columns:
-    'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4)),1fr))] lg:gap-x-6',
+    'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4),var(--in-pairs,0px)),1fr))] lg:gap-x-6 lg:has-[>:nth-child(4):last-child]:[--in-pairs:min(calc((100%-1.5rem)/2),calc((64.5rem-100%)*999))]',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {

@@ -1238,3 +1238,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [practice-clock] (2026-12-29) Practice time is counted up to the moment the app is closed (up to 15 seconds were lost each time), and a laptop that slept in the middle of playing no longer adds the hours it slept. Two tests, both seen failing first.
 - [x] [hidden-save] (2026-12-29) What is handed over while the page is closing (a take still being recorded, the last practice minutes) is written at once instead of 150 ms later. Test seen failing first.
 - [x] [take-reload] (2026-12-29) Tried with a pretend MIDI keyboard: a recording cut off by a reload is kept, all six notes, in the player and in the editor.
+- [x] [levels-in-pairs] (2026-12-29) On the laptop the four levels stood three and one; a column list of four now stands two by two until all four fit in a row. Measured at five widths.
