@@ -74,7 +74,7 @@ function lookOf(
   return {
     variant: face.variant,
     size: words ? (large ? 'lg' : 'default') : large ? 'icon-lg' : 'icon',
-    className: cn(buttonShape({ place, main, words, wide, size }), face.className),
+    className: cn('text-center', buttonShape({ place, main, words, wide, size }), face.className),
     main,
     tip,
   } as const

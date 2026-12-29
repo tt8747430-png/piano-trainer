@@ -129,7 +129,7 @@ const STACKED =
 
 const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 
-const WIDE = 'h-auto min-h-12 w-full py-2 text-center leading-snug text-balance whitespace-normal'
+const WIDE = 'h-auto min-h-12 w-full py-2 leading-snug text-balance whitespace-normal'
 
 const SIZED: Partial<Record<ButtonSize, string>> = {
   compact: 'min-w-11 px-2.5',

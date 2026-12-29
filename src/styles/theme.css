@@ -304,7 +304,7 @@
 @utility hyphens-long-words {
   hyphens: auto;
   hyphenate-limit-chars: 12 4 4;
-  @media (max-width: 18rem) {
+  @media (max-width: 14rem) {
     hyphenate-limit-chars: 7 3 3;
   }
 }
