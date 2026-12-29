@@ -4,16 +4,19 @@ import { Checkbox, Choice, PAINT, PAINTS, type Paint, Picker, Slider, Stepper } 
 import { Switch } from '@piano/ui/primitives/switch'
 import { Live, Specimen } from '../Specimen'
 
+import { formatPercent, useLocale } from '@piano/ui/lib'
+
 const HANDS = ['both', 'right', 'left'] as const
 type Hands = (typeof HANDS)[number]
 const FIRST: Hands = 'both'
 const COLOUR: Paint = 'sky'
 const BOTH: Hands[] = [FIRST]
-const percent = (value: number) => `${value}%`
 
 const PHRASES = [2, 4, 8, 16]
 export function Choices() {
   const { t } = useTranslation('design')
+  const locale = useLocale()
+  const percent = (value: number) => formatPercent(locale, value)
   const { t: common } = useTranslation('common')
   const hands = HANDS.map((value) => ({ value, label: t(`hands.${value}`) }))
   return (

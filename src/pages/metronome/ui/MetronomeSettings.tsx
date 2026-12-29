@@ -10,6 +10,7 @@ import {
   type Subdivision,
 } from '@/shared/lib/schedule'
 import { Choice, Group, Row, Sheet, Stepper } from '@piano/ui'
+import { formatPercent, useLocale } from '@piano/ui/lib'
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 
@@ -17,6 +18,7 @@ type Opened = 'subdivision' | 'sound' | 'speed' | 'trainer'
 
 export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
   const { t } = useTranslation('practice')
+  const locale = useLocale()
   const [opened, setOpened] = useState<Opened | null>(null)
   const sheet = (which: Opened, title: string, body: ReactNode) => (
     <Sheet
@@ -76,7 +78,7 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
               label={t('metronome.volume')}
               value={metronome.volume}
               values={METRONOME_VOLUMES}
-              format={(percent) => `${percent}%`}
+              format={(percent) => formatPercent(locale, percent)}
               onChange={metronome.setVolume}
             />
           }

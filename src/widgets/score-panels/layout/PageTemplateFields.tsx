@@ -45,7 +45,6 @@ export function PageTemplateFields() {
               value={page}
               min={1}
               max={PAGES_MOST}
-              format={String}
               onChange={setPage}
               decrease={t('layout.pageBefore')}
               increase={t('layout.pageAfter')}

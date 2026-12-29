@@ -16,6 +16,7 @@ import {
   cn,
   comboKeys,
   formatDecimal,
+  formatPercent,
   keysSaid,
   useKeyName,
   useLocale,
@@ -300,6 +301,7 @@ export function PlaybackSettings({
   onAudio?: (() => void) | undefined
 }) {
   const { t } = useTranslation(['player', 'common'])
+  const locale = useLocale()
   const { master } = useSettings(selectSound)
   const notesOff = useAllNotesOff(() => {
     if (playback.playing) playback.onPlay()
@@ -334,7 +336,7 @@ export function PlaybackSettings({
             opens
             icon={Volume2}
             title={t('rail.audio')}
-            value={`${master}%`}
+            value={formatPercent(locale, master)}
             onClick={onAudio}
           />
         </Group>

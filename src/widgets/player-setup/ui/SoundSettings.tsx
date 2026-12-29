@@ -300,7 +300,7 @@ function Channel({
   return (
     <div role="group" aria-label={track.label} className="px-3 py-1">
       <div className="flex min-h-11 items-center gap-1">
-        <span className="line-clamp-2 min-w-0 flex-1 leading-snug text-pretty">{track.label}</span>
+        <span className="line-clamp-3 min-w-0 flex-1 leading-snug text-pretty">{track.label}</span>
         <Button
           tone="ghost"
           icon={SoloIcon}
