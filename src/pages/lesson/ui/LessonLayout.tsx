@@ -98,7 +98,9 @@ export function LessonLayout({
               {unbroken(title)}
             </p>
             {summary ? (
-              <p className="text-lg/normal text-pretty text-muted-foreground">{summary}</p>
+              <p className="text-lg/normal text-pretty text-muted-foreground">
+                {unbroken(summary)}
+              </p>
             ) : null}
             {after.length > 0 ? (
               <p className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground print:hidden">

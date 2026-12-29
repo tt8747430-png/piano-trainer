@@ -66,7 +66,7 @@ function CourseCover({
           className="aspect-auto h-14 rounded-none ring-0"
         />
         <span className="mt-auto text-lg/[1.15] font-semibold text-balance wrap-break-word">
-          {localText(course.title, locale)}
+          {unbroken(localText(course.title, locale))}
         </span>
       </span>
       <span className="line-clamp-2 text-sm/[1.35] text-pretty text-muted-foreground">

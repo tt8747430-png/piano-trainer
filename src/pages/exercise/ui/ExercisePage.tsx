@@ -134,7 +134,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
-                {name}
+                {unbroken(name)}
               </h2>
               <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
