@@ -45,7 +45,16 @@ describe('text kept from breaking badly', () => {
   it('keeps a one-letter Russian word with the next', () => {
     expect(unbroken('Знакомство с фортепиано')).toBe('Знакомство с\u00a0фортепиано')
     expect(unbroken('В лесу и в поле')).toBe('В\u00a0лесу и\u00a0в\u00a0поле')
-    expect(unbroken('песни на лето')).toBe('песни на лето')
+  })
+
+  it('keeps a two-letter Russian word with the next', () => {
+    expect(unbroken('Как ориентироваться на клавиатуре')).toBe(
+      'Как ориентироваться на\u00a0клавиатуре',
+    )
+    expect(unbroken('От до мажора до ля, не спеша')).toBe(
+      'От\u00a0до\u00a0мажора до\u00a0ля, не\u00a0спеша',
+    )
+    expect(unbroken('что-то новое, она поёт')).toBe('что-то новое, она поёт')
   })
 
   it('lets a long email break before its host, never inside a word', () => {

@@ -377,7 +377,7 @@
   line-height: 1.15;
   font-weight: 600;
   letter-spacing: var(--tracking-title);
-  text-wrap: wrap;
+  text-wrap: pretty;
   @media (max-width: 18rem) {
     font-size: 11vw;
   }
