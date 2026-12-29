@@ -1,10 +1,11 @@
-import { useRef, type PointerEvent } from 'react'
+import type { PointerEvent as Press } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { GRIP_HOOK, zoomOf } from '@piano/ui/lib'
+import { GRIP_HOOK } from '@piano/ui/lib'
 import { spaceOf, type ScoreLayout } from '@piano/ui/score'
 import type { SheetGestures } from '../model/sheet-gestures'
 import { stackedStaves } from '../model/stacked-staves'
+import { useScoreDrag } from '../model/use-score-drag'
 
 const GRIP = 12
 
@@ -18,12 +19,7 @@ export function StaffGaps({
   onSpace: SheetGestures['onSpace']
 }) {
   const { t } = useTranslation('editor')
-  const held = useRef<{
-    readonly y: number
-    readonly start: number
-    readonly shown: number
-    readonly moved: boolean
-  } | null>(null)
+  const drag = useScoreDrag()
   const staves = stackedStaves(layout)
   const tops = staves.slice(1).map((lower, index) => {
     const above = staves[index]?.bottom ?? lower.top
@@ -32,24 +28,21 @@ export function StaffGaps({
       .reduce((lowest, syllable) => Math.max(lowest, syllable.bottom), above)
     return (words + lower.top - GRIP) / 2
   })
-  const letGo = () => {
-    held.current = null
-  }
-  const grab = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch') return
-    event.currentTarget.setPointerCapture(event.pointerId)
-    held.current = { y: event.clientY, start: gap, shown: gap, moved: false }
-  }
-  const move = (event: PointerEvent<HTMLDivElement>) => {
-    const from = held.current
-    if (!from) return
-    const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-    const moved = (event.clientY - from.y) / zoom / spaceOf(layout)
-    const stepped = from.start + Math.round(moved / STAFF_SPACE.step) * STAFF_SPACE.step
-    const spaces = Math.min(STAFF_SPACE.max, Math.max(STAFF_SPACE.min, stepped))
-    if (spaces === from.shown) return
-    onSpace(spaces, from.moved)
-    held.current = { ...from, shown: spaces, moved: true }
+  const grab = (press: Press<HTMLDivElement>) => {
+    if (press.pointerType === 'touch') return
+    let shown = gap
+    let joins = false
+    drag(press, {
+      move: ({ dy }) => {
+        const moved = dy / spaceOf(layout)
+        const stepped = gap + Math.round(moved / STAFF_SPACE.step) * STAFF_SPACE.step
+        const spaces = Math.min(STAFF_SPACE.max, Math.max(STAFF_SPACE.min, stepped))
+        if (spaces === shown) return
+        onSpace(spaces, joins)
+        shown = spaces
+        joins = true
+      },
+    })
   }
   return tops.map((top, index) => (
     <div
@@ -61,9 +54,6 @@ export function StaffGaps({
       className="absolute z-score-target cursor-row-resize"
       style={{ left: 0, width: layout.width, top, height: GRIP }}
       onPointerDown={grab}
-      onPointerMove={move}
-      onPointerUp={letGo}
-      onPointerCancel={letGo}
     />
   ))
 }

@@ -7,18 +7,13 @@ import { spaceOf, xAtTick, type ScoreLayout } from '@piano/ui/score'
 
 const REACH = { before: 14, after: 22, over: 16 } as const
 
-type Handlers = Pick<
-  ComponentProps<'div'>,
-  'onPointerDown' | 'onPointerMove' | 'onPointerUp' | 'onPointerCancel'
->
-
 export function NoteGrip({
   layout,
   caret,
   staff,
   onHeads,
-  ...handlers
-}: Handlers & {
+  onPointerDown,
+}: Pick<ComponentProps<'div'>, 'onPointerDown'> & {
   layout: ScoreLayout
   caret: Tick
   staff: StaffId
@@ -38,7 +33,7 @@ export function NoteGrip({
     'data-slot': 'note-grip',
     ...GRIP_HOOK.on(),
     title: t('sheet.drag'),
-    ...handlers,
+    onPointerDown,
   }
   return (
     <>
