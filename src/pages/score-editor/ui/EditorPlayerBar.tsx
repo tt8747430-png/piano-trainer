@@ -288,13 +288,12 @@ export function EditorPlayerBar({
         keysShown={!folded}
         onKeysShown={(shown) => fold(!shown)}
         history={history}
+        draftStatus={draft?.status}
         record={recordControl}
         popped={popped}
         onPopped={setPopped}
         phone={{
-          saveState:
-            draft?.status ??
-            (own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined),
+          saveState: own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined,
           view: <EditorView />,
           audio: <EditorAudio />,
           places,

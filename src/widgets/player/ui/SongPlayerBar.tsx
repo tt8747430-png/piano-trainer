@@ -40,6 +40,7 @@ export function SongPlayerBar({
   keysShown,
   onKeysShown,
   history,
+  draftStatus,
   record,
   microphone,
   popped,
@@ -60,6 +61,7 @@ export function SongPlayerBar({
   keysShown: boolean
   onKeysShown: (shown: boolean) => void
   history?: SongMenuHistory | null | undefined
+  draftStatus?: ReactNode
   record?: PlayerBarRecord | undefined
   microphone?: MicrophoneInput | undefined
   popped: Popped | null
@@ -196,7 +198,7 @@ export function SongPlayerBar({
           {keys}
           <SongMenu
             title={title}
-            rows={menuRows}
+            rows={{ ...menuRows, saveState: draftStatus ?? menuRows.saveState }}
             acts={acts}
             history={history}
             transpose={transpose}
@@ -268,6 +270,11 @@ export function SongPlayerBar({
         </div>
       ) : null}
       <span className="flex-1" />
+      {draftStatus ? (
+        <span className="min-w-0 truncate px-2 text-sm text-inverse-muted [--destructive-text:var(--inverse-foreground)]">
+          {draftStatus}
+        </span>
+      ) : null}
       {history ? (
         <>
           <Button

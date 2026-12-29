@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
 import type { KeptVersion } from '@/shared/api/content-editing'
 import type { NetFailed, NetResult } from '@/shared/api/network'
-import { REST_MS } from '@/shared/lib'
+import { REST_MS, useBackOnline } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
@@ -43,7 +43,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const [drafted, setDrafted] = useState(false)
   const [missing, setMissing] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const pending = useRef<{ value: T; timer: number } | null>(null)
+  const pending = useRef<{ value: T; timer?: number } | null>(null)
   const last = useRef<{ value: T } | null>(null)
 
   useEffect(() => {
@@ -76,7 +76,10 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       if (result.ok) {
         setDrafted(true)
         setSaved('saved')
-      } else setSaved(result.reason === 'offline' ? 'offline' : 'failed')
+      } else {
+        pending.current ??= { value }
+        setSaved(result.reason === 'offline' ? 'offline' : 'failed')
+      }
       return result
     },
     [editing, kind, id, write],
@@ -89,6 +92,9 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     pending.current = null
     return store(waiting.value)
   }, [store])
+
+  const sendAgain = useCallback(() => void flush(), [flush])
+  useBackOnline(saved === 'offline', sendAgain)
 
   const save = useCallback(
     (value: T) => {
@@ -153,6 +159,8 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       setSaved('idle')
       setDrafted(false)
       setMissing(false)
+      if (pending.current) window.clearTimeout(pending.current.timer)
+      pending.current = null
       last.current = null
       setAttempt((count) => count + 1)
     },
