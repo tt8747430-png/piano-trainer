@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, elementsIn, SLOT_HOOK } from '@piano/ui/lib'
+import { elementsIn, SLOT_HOOK } from '@piano/ui/lib'
 import { PanelLeftClose } from 'lucide-react'
 import { NOTES_PANEL } from '@/entities/views'
 import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } from '@piano/ui'
@@ -24,13 +24,14 @@ function KeySection({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-const GRID_ROWS = {
-  low: 'auto-rows-[--spacing(11)]',
-  tall: 'auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl',
+const SIGN_GRIDS = {
+  accidentals: 'grid-cols-3 auto-rows-[--spacing(11)]',
+  lengths:
+    'grid-cols-4 auto-rows-[--spacing(12)] [&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl',
 } as const
 
-function SignGrid({ rows, children }: { rows: keyof typeof GRID_ROWS; children: ReactNode }) {
-  return <TileGrid className={cn('grid-cols-4', GRID_ROWS[rows])}>{children}</TileGrid>
+function SignGrid({ of, children }: { of: keyof typeof SIGN_GRIDS; children: ReactNode }) {
+  return <TileGrid className={SIGN_GRIDS[of]}>{children}</TileGrid>
 }
 
 const VERTICAL = { ArrowDown: 1, ArrowUp: -1 } as const
@@ -124,7 +125,7 @@ export function NotesPanel() {
             }
           />
           <KeySection title={t('entry.lengths')}>
-            <SignGrid rows="tall">
+            <SignGrid of="lengths">
               <ValueKeys />
               <DotKey />
               <CommandKey command="score/rest-input" />
@@ -132,7 +133,7 @@ export function NotesPanel() {
             </SignGrid>
           </KeySection>
           <KeySection title={t('entry.accidentals')}>
-            <SignGrid rows="low">
+            <SignGrid of="accidentals">
               <CommandKeys commands={ACCIDENTALS} />
             </SignGrid>
           </KeySection>
