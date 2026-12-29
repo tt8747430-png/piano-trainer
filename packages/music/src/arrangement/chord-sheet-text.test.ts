@@ -62,6 +62,36 @@ describe('a chord chart to share', () => {
     })
   })
 
+  it.each([
+    [
+      'key, tempo, bracketed sections, a repeated bar and chords sharing a bar',
+      'My tune\nKey: G\nTempo: 92\n\n[Verse]\n| G | D/F# | % |\n\n[Chorus]\n| C D | Am7 D7 G |',
+      {
+        title: 'My tune',
+        tempo: 92,
+        sheet: 'G 4/4; verse: G | D/F# | D/F#; chorus: C:2 D:2 | Am7:2 D7:1 G:1',
+      },
+    ],
+    [
+      'bars with no line at the start, and no chord',
+      'Time: 3/4\nG | N.C. | D7 |',
+      { title: null, tempo: null, sheet: 'G 3/4; verse: G | G | D7' },
+    ],
+    [
+      'chords over words',
+      '[Verse]\nG        D\nla la la la\n\n[Chorus]\nEm    C\nla la la',
+      { title: null, tempo: null, sheet: 'G 4/4; verse: G | D; chorus: Em | C' },
+    ],
+    [
+      'ChordPro',
+      '{title: Evening}\n{key: D}\n{tempo: 70}\n{soc}\n[D]La la [A7]la\n{eoc}',
+      { title: 'Evening', tempo: 70, sheet: 'D 4/4; chorus: D | A7' },
+    ],
+  ])('is read with %s', (_, written, expected) => {
+    const read = readChart(written, () => null)
+    expect(read && { ...read, sheet: sheetToText(read.sheet) }).toEqual(expected)
+  })
+
   it('is nothing where no bar is written', () => {
     expect(readChart('Evening\n\nC · 4/4', () => null)).toBeNull()
   })

@@ -64,7 +64,9 @@ export {
 export { mergeSheetTexts } from './merge-sheets'
 export { readChart, sheetChart, sheetToText, textToSheet, type ReadChart } from './chord-sheet-text'
 export {
+  chordsOfChart,
   readPastedChart,
+  keyOfPastedChart,
   slotsToCheck,
   withSlotWritten,
   type PastedChart,

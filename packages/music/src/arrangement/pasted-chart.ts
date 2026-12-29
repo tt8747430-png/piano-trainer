@@ -1,4 +1,12 @@
-import { readChordSymbol, type Chord } from '@piano/music'
+import {
+  hasMinorThird,
+  keysOfChords,
+  parseKey,
+  pitchClassOf,
+  readChordSymbol,
+  type Chord,
+  type Key,
+} from '@piano/music'
 import { sectionKindNamed } from './chord-sheet'
 
 interface SlotPlace {
@@ -34,7 +42,7 @@ export interface PastedChart extends Readonly<Partial<Record<Directive, string>>
   readonly sections: readonly PastedSection[]
 }
 
-const DIRECTIVE = new RegExp(`^\\s*(${CHART_DIRECTIVES.join('|')})\\s*:\\s*(.*?)\\s*$`, 'i')
+export const DIRECTIVE = new RegExp(`^\\s*(${CHART_DIRECTIVES.join('|')})\\s*:\\s*(.*?)\\s*$`, 'i')
 const BRACED = /^\s*\{\s*([a-z_]+)(?:-[\w!]+)?(?:\s*:\s*|\s+|(?=\}))(.*?)\s*\}\s*$/i
 const SHORT_NAMES: Readonly<Record<string, string>> = {
   t: 'title',
@@ -63,14 +71,14 @@ const LABEL = /^label\s*=\s*(["'])(.*?)\1/i
 const REMARK = /^#/
 const BRACKETED = /\[([^\]]*)\]/g
 const ONLY_BARLINES = /^[\s|/]*$/
-const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
+export const HEADER = /^\s*\[([^\]]+)\]\s*(?:[xX×]\s*(\d+))?\s*$/
 const BARE_HEADER =
   /^\s*([\p{L}\d][\p{L}\d -]*?)\s*:?\s*(?:\(?(?:[xX×]\s*(\d+)|(\d+)\s*[xX×])\)?)?\s*$/u
 const OPENS_LINE = /^(\s*([\p{L}\d][\p{L}\d -]*?)\s*:)\s+\S/u
 const NUMBERED_WORD = /^([\p{L}-]+)(?:\s*(\d+))?$/u
 const NUMBER_FIRST = /^(\d+)(?:-?\p{L}{1,2})?\s+([\p{L}-]+)$/u
 const TABLATURE = /^\s*[A-Ga-g]?[#b]?\s*\|(?=.*--)[-\d\s|hpbrsxX/\\~()<>.:=*^v]*$/
-const NO_CHORD = /^\(?N\.?C\.?\)?$/
+export const NO_CHORD = /^\(?N\.?C\.?\)?$/
 const TIMES = /^[xX×](\d+)$/
 const SUNG_WORD = /^[A-H][ho]$/
 const ROOT_WITH_FIGURE = /^\(?[A-H].*\d/
@@ -383,3 +391,35 @@ export function withSlotWritten(text: string, slot: PastedSlot, typed: string): 
   lines[line] = `${row.slice(0, column)}${symbol}${kept}`.replace(/\s+$/, '')
   return lines.join('\n')
 }
+
+export const chordsOfChart = (chart: PastedChart): Chord[] =>
+  chart.sections.flatMap((section) =>
+    section.lines.flatMap((line) => line.slots.flatMap((slot) => slot.chord ?? [])),
+  )
+
+const NEARLY = 2
+
+export function keyOfChart(named: string | undefined, chords: readonly Chord[]): Key | null {
+  const said = (named ?? '')
+    .replace(/\s*major$/i, '')
+    .replace(/\s*minor$/i, 'm')
+    .replaceAll('♭', 'b')
+    .replaceAll('♯', '#')
+    .trim()
+  const typed = said === '' ? null : parseKey(said.charAt(0).toUpperCase() + said.slice(1))
+  if (typed) return typed
+  const readings = keysOfChords(chords)
+  const best = readings[0]
+  const first = chords[0]
+  const opening = readings.find(
+    (reading) =>
+      first !== undefined &&
+      reading.score >= (best?.score ?? 0) - NEARLY &&
+      pitchClassOf(reading.key.tonic) === pitchClassOf(first.root) &&
+      reading.key.minor === hasMinorThird(first.quality),
+  )
+  return opening?.key ?? best?.key ?? null
+}
+
+export const keyOfPastedChart = (chart: PastedChart): Key | null =>
+  keyOfChart(chart.key, chordsOfChart(chart))

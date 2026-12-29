@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TITLE_MAX, useSectionHeading } from '@/entities/piece'
 import {
+  keyOfPastedChart,
   readPastedChart,
   slotsToCheck,
   withSlotWritten,
@@ -16,7 +17,6 @@ import {
   songOfPastedChart,
   soundingShift,
   soundingSymbol,
-  writtenKey,
   type ChartSong,
 } from '../model/song-of-pasted-chart'
 
@@ -143,7 +143,7 @@ export function PasteSheet({
     () => (checks === 0 ? songOfPastedChart(chart, title, subtitle) : null),
     [chart, checks, title, subtitle],
   )
-  const written = useMemo(() => writtenKey(chart), [chart])
+  const written = useMemo(() => keyOfPastedChart(chart), [chart])
   const sounding = written ? transposedKey(written, pitchClass(soundingShift(chart))) : null
   const symbol = (slot: PastedSlot) =>
     slot.chord && written && sounding ? soundingSymbol(slot.chord, written, sounding) : ''

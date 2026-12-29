@@ -18,16 +18,14 @@ import {
   type PastedChart,
   type PastedLine,
   type PastedSection,
+  chordsOfChart,
+  keyOfPastedChart,
 } from '@piano/music/arrangement'
 import {
   chordSymbol,
-  hasMinorThird,
   isMeter,
   keyRegions,
-  keysOfChords,
-  parseKey,
   pitchClass,
-  pitchClassOf,
   transposedKey,
   type Chord,
   type Key,
@@ -62,36 +60,6 @@ export function soundingShift(chart: Pick<PastedChart, 'capo' | 'tuning'>): numb
       : 0
   return (Number.isInteger(capo) && capo > 0 && capo < 12 ? capo : 0) - down
 }
-
-const chordsOf = (chart: PastedChart): Chord[] =>
-  chart.sections.flatMap((section) =>
-    section.lines.flatMap((line) => line.slots.flatMap((slot) => slot.chord ?? [])),
-  )
-
-export function writtenKey(chart: PastedChart): Key | null {
-  const said = (chart.key ?? '')
-    .replace(/\s*major$/i, '')
-    .replace(/\s*minor$/i, 'm')
-    .replaceAll('♭', 'b')
-    .replaceAll('♯', '#')
-    .trim()
-  const typed = said === '' ? null : parseKey(said.charAt(0).toUpperCase() + said.slice(1))
-  if (typed) return typed
-  const chords = chordsOf(chart)
-  const readings = keysOfChords(chords)
-  const best = readings[0]
-  const first = chords[0]
-  const opening = readings.find(
-    (reading) =>
-      first !== undefined &&
-      reading.score >= (best?.score ?? 0) - NEARLY &&
-      pitchClassOf(reading.key.tonic) === pitchClassOf(first.root) &&
-      reading.key.minor === hasMinorThird(first.quality),
-  )
-  return opening?.key ?? best?.key ?? null
-}
-
-const NEARLY = 2
 
 export const soundingSymbol = (chord: Chord, written: Key, sounding: Key): string =>
   chordSymbol(transposeChord(chord, written.tonic, sounding.tonic))
@@ -128,7 +96,7 @@ export function songOfPastedChart(
   title: string,
   subtitle: string | null,
 ): ChartSong | null {
-  const written = writtenKey(chart)
+  const written = keyOfPastedChart(chart)
   const name = songTitle(title.trim().slice(0, TITLE_MAX))
   if (!written || !name) return null
   const key = transposedKey(written, pitchClass(soundingShift(chart)))
@@ -137,7 +105,7 @@ export function songOfPastedChart(
     section.lines.flatMap((line) => line.slots.filter((slot) => slot.chord)),
   )
   const changes = new Map<PastedLine['slots'][number], string>()
-  for (const { key: moved, from } of keyRegions(chordsOf(chart)).slice(1)) {
+  for (const { key: moved, from } of keyRegions(chordsOfChart(chart)).slice(1)) {
     const slot = slots[from]
     const sounding = transposedKey(moved, pitchClass(soundingShift(chart)))
     if (slot) changes.set(slot, `${changeTokens({ keyChange: sounding }).join(' ')} `)

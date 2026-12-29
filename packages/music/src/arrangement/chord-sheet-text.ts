@@ -14,6 +14,7 @@ import {
   type SheetChord,
   type SheetSection,
 } from './chord-sheet'
+import { DIRECTIVE, HEADER, keyOfChart, NO_CHORD, readPastedChart } from './pasted-chart'
 
 export function sheetToText(sheet: ChordSheet): string {
   const bar = beatsPerBar(sheet.meter)
@@ -68,6 +69,107 @@ export interface ReadChart {
   readonly tempo: number | null
 }
 
+interface WrittenSection {
+  readonly name: string | null
+  readonly repeats: number
+  readonly bars: string[]
+}
+
+interface WrittenChart {
+  title: string | null
+  key?: string | undefined
+  meter?: string | undefined
+  tempo?: string | undefined
+  readonly sections: WrittenSection[]
+}
+
+const SAME_BAR = '%'
+
+const startsWithChord = (row: string) => readChordSymbol(row.split(/[\s|:]/)[0] ?? '') !== null
+
+const isBarRow = (row: string) => row.startsWith('|') || (row.includes('|') && startsWithChord(row))
+
+function barsOfRow(row: string, before: string | undefined): string[] {
+  const bars: string[] = []
+  for (const part of row.split('|')) {
+    const words = part.split(/\s+/).filter(Boolean)
+    const held = bars.at(-1) ?? before
+    const chords = words.filter((word) => !NO_CHORD.test(word))
+    if (words.includes(SAME_BAR)) bars.push(...(held ? [held] : []))
+    else if (chords.length > 0) bars.push(chords.join(' '))
+    else if (words.length > 0) bars.push(...(held?.split(' ').slice(-1) ?? []))
+  }
+  return bars
+}
+
+function sharedOut(bar: string, beats: number): string {
+  const chords = bar.split(' ').filter((word) => readChordSymbol(word.split(':')[0] ?? ''))
+  if (chords.length < 2 || chords.some((word) => word.includes(':'))) return bar
+  const each = Math.floor(beats / chords.length)
+  if (each === 0) return bar
+  const first = beats - each * (chords.length - 1)
+  return chords.map((chord, at) => `${chord}:${at === 0 ? first : each}`).join(' ')
+}
+
+function readBarred(plain: string): WrittenChart {
+  const chart: WrittenChart = { title: null, sections: [] }
+  let headed = false
+  const open = (name: string | null, repeats = 1) => {
+    const section: WrittenSection = { name, repeats, bars: [] }
+    chart.sections.push(section)
+    return section
+  }
+  for (const raw of plain.split(/\r?\n/)) {
+    const each = raw.trim()
+    if (each === '') continue
+    const said = CHART_HEAD.exec(each)
+    const [, directive, value] = DIRECTIVE.exec(each) ?? []
+    const [, bracketed, bracketedTimes] = HEADER.exec(each) ?? []
+    if (said && !headed) {
+      headed = true
+      Object.assign(chart, { key: said[1], meter: said[2], tempo: said[3] })
+    } else if (isBarRow(each)) {
+      const section = chart.sections.at(-1) ?? open(null)
+      section.bars.push(
+        ...barsOfRow(each, chart.sections.findLast(({ bars }) => bars.length > 0)?.bars.at(-1)),
+      )
+    } else if (directive !== undefined) {
+      const name = directive.toLowerCase()
+      if (name === 'title') chart.title = value ?? null
+      if (name === 'key') chart.key = value
+      if (name === 'time') chart.meter = value
+      if (name === 'tempo') chart.tempo = value
+    } else if (bracketed !== undefined) {
+      open(bracketed, Number(bracketedTimes ?? 1))
+    } else if (!headed && chart.title === null && chart.sections.length === 0) {
+      chart.title = each
+    } else {
+      const times = CHART_TIMES.exec(each)
+      open(times ? each.slice(0, times.index).trim() : each, Number(times?.[1] ?? 1))
+    }
+  }
+  return chart
+}
+
+function readSung(plain: string): WrittenChart {
+  const { title, key, time, tempo, sections } = readPastedChart(plain)
+  return {
+    title: title ?? null,
+    key,
+    meter: time,
+    tempo,
+    sections: sections.map(({ name, times, lines }) => ({
+      name,
+      repeats: times,
+      bars: lines.flatMap((line) =>
+        Array.from({ length: line.times }, () =>
+          line.slots.flatMap(({ chord }) => (chord ? [chordSymbol(chord)] : [])),
+        ).flat(),
+      ),
+    })),
+  }
+}
+
 export function readChart(
   text: string,
   sectionKind: (name: string) => SectionKind | null,
@@ -78,48 +180,27 @@ export function readChart(
     const sheet = textToSheet(line)
     return sheet ? { sheet, title: null, tempo: null } : null
   }
-  let title: string | null = null
-  let head: { key: string; meter: string; tempo: number | null } | null = null
-  const sections: { kind: SectionKind; repeats: number; bars: string[] }[] = []
-  for (const raw of plain.split(/\r?\n/)) {
-    const each = raw.trim()
-    if (each === '') continue
-    const said = CHART_HEAD.exec(each)
-    if (said && !head) {
-      head = {
-        key: said[1] ?? 'C',
-        meter: said[2] ?? '4/4',
-        tempo: said[3] ? Number(said[3]) : null,
-      }
-    } else if (each.startsWith('|')) {
-      if (sections.length === 0) sections.push({ kind: 'verse', repeats: 1, bars: [] })
-      sections.at(-1)?.bars.push(
-        ...each
-          .split('|')
-          .map((bar) => bar.trim())
-          .filter(Boolean),
-      )
-    } else if (!head && title === null && sections.length === 0) {
-      title = each
-    } else {
-      const times = CHART_TIMES.exec(each)
-      const name = times ? each.slice(0, times.index).trim() : each
-      sections.push({
-        kind: sectionKind(name) ?? sectionKindNamed(name) ?? 'verse',
-        repeats: times ? Number(times[1]) : 1,
-        bars: [],
-      })
-    }
+  const barred = readBarred(plain)
+  const chart = barred.sections.some(({ bars }) => bars.length > 0) ? barred : readSung(plain)
+  const meter = isSheetMeter(chart.meter) ? chart.meter : '4/4'
+  const written = chart.sections
+    .filter(({ bars }) => bars.length > 0)
+    .map(({ name, repeats, bars }) => {
+      const kind = (name && (sectionKind(name) ?? sectionKindNamed(name))) || 'verse'
+      const laid = bars.map((bar) => sharedOut(bar, beatsPerBar(meter)))
+      return `${kind}${repeats === 1 ? '' : ` x${repeats}`}: ${laid.join(' | ')}`
+    })
+  const read = textToSheet([`C ${meter}`, ...written].join('; '))
+  if (!read) return null
+  const chords = read.sections.flatMap(({ bars }) =>
+    bars.flatMap((bar) => bar.chords.map(({ chord }) => chord)),
+  )
+  const tempo = Number.parseInt(chart.tempo ?? '', 10)
+  return {
+    sheet: { ...read, key: keyOfChart(chart.key, chords) ?? read.key },
+    title: chart.title,
+    tempo: Number.isInteger(tempo) ? tempo : null,
   }
-  const written = sections
-    .filter((section) => section.bars.length > 0)
-    .map(
-      (section) =>
-        `${section.kind}${section.repeats === 1 ? '' : ` x${section.repeats}`}: ${section.bars.join(' | ')}`,
-    )
-  if (written.length === 0) return null
-  const sheet = textToSheet([`${head?.key ?? 'C'} ${head?.meter ?? '4/4'}`, ...written].join('; '))
-  return sheet ? { sheet, title, tempo: head?.tempo ?? null } : null
 }
 
 function marksText(marks: SheetSection['marks']): string[] {
