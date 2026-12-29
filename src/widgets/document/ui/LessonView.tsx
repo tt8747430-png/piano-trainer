@@ -219,7 +219,7 @@ export function LessonView({
   const glossed = useMemo(() => glossedTexts(lesson, locale), [lesson, locale])
   return (
     <Glossed value={glossed}>
-      <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
+      <div className="mx-auto flex w-full min-w-0 flex-col gap-8 lg:max-w-190">
         {head}
         <LessonSections lesson={lesson} listening={at} onDone={answered} />
         {lesson.sections.length > 0 ? (

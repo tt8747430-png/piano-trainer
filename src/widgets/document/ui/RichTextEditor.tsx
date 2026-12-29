@@ -179,7 +179,7 @@ function TextEditorFrame({
           ref={frame}
           className={cn(
             'relative isolate pb-6 lg:pt-8 lg:pb-28',
-            !about && 'mx-auto w-full max-w-[65ch]',
+            !about && 'w-full max-w-[65ch] lg:mx-auto',
           )}
           style={{ '--takeaway-label': JSON.stringify(words('edit.doc.takeaway')) }}
         >

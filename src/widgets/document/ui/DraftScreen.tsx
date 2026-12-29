@@ -73,7 +73,7 @@ export function DraftScreen<T>({
       className={cn(
         'flex w-full flex-col pb-8',
         layout === 'page' ? 'max-lg:gap-4' : 'gap-4',
-        layout === 'column' && 'mx-auto max-w-3xl',
+        layout === 'column' && 'mx-auto lg:max-w-3xl',
       )}
     >
       <ScreenHeader
