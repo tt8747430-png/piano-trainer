@@ -138,7 +138,8 @@
   "tools": "Tools",
   "movement": {
     "untitled": "Movement {{n}}",
-    "open": "Go to {{name}}"
+    "open": "Go to {{name}}",
+    "shown": "{{movement}} · {{version}}"
   },
   "diagramsRow": "Chords, one at a time",
   "noChordShort": "N.C.",

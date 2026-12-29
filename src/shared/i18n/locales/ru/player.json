@@ -146,7 +146,8 @@
   "tools": "Инструменты",
   "movement": {
     "untitled": "Часть {{n}}",
-    "open": "Перейти: {{name}}"
+    "open": "Перейти: {{name}}",
+    "shown": "{{movement}} · {{version}}"
   },
   "diagramsRow": "Аккорды по одному",
   "noChordShort": "N.C.",

@@ -46,6 +46,7 @@ import {
 import type { PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
 import { useBarSteps } from '../model/use-bar-steps'
+import { movementName } from '../model/movement-name'
 import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-movements'
 import { useOpenedVersion } from '../model/use-opened-version'
 import { useSongActions } from '../model/use-song-actions'
@@ -55,7 +56,7 @@ import { usePlayerRecording } from '../model/use-player-recording'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { recordedMovement } from '@/entities/recording'
-import { LaterMovements } from './LaterMovements'
+import { OtherMovements } from './OtherMovements'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/score-view'
 
@@ -188,7 +189,16 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
               }
             : undefined,
         }}
-        version={version.name}
+        version={
+          several && movements.shown
+            ? t('movement.shown', {
+                movement: movementName(flowCasts(several), movements.shown, (n) =>
+                  t('movement.untitled', { n }),
+                ),
+                version: version.name,
+              })
+            : version.name
+        }
         transpose={{
           by: transposition(home.tonic, choice.tonic),
           landing: { ...home, tonic: choice.tonic },
@@ -292,7 +302,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         after={
           several
             ? (view) => (
-                <LaterMovements
+                <OtherMovements
                   piece={several}
                   inKey={movedTo}
                   view={view}
