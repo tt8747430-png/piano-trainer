@@ -171,6 +171,7 @@ function PhonePage({ view, foot, className, children }: Of<'phone'>) {
     <section
       ref={view}
       aria-label={t('sheet.label')}
+      {...SLOT_HOOK.on('score-scroller')}
       className={cn(
         'h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3',
         className,
@@ -207,7 +208,7 @@ function Lines({ view, loading = false, children }: Of<'lines'>) {
     <section
       ref={view}
       aria-label={t('sheet.label')}
-      data-slot="score-lines"
+      {...SLOT_HOOK.on('score-scroller')}
       className="-mr-4 -ml-3 flex h-full scroll-pb-(--float-room) flex-col overflow-x-hidden overflow-y-auto overscroll-contain pr-4 pl-3"
       style={{ gap: SYSTEM_GAP, minHeight: loading ? '100dvh' : undefined }}
     >

@@ -81,3 +81,29 @@ it('stays at the caret when the music grows under it', async () => {
   await new Promise((done) => setTimeout(done, 200))
   expect(caretX()).toBeCloseTo(before, 0)
 })
+
+const opened = async (height: number) => {
+  await render(
+    <div style={{ height, overflowY: 'auto', position: 'relative' }} data-testid="scroller">
+      <div style={{ height: 120 }} />
+      <div
+        {...SLOT_HOOK.on('sheet-system')}
+        style={{ position: 'relative', width: 300, height: 1200 }}
+      >
+        <CaretInSight box={{ left: 20, top: 0, height: 100 }} />
+      </div>
+    </div>,
+  )
+  await new Promise((done) => setTimeout(done, 200))
+  return page.getByTestId('scroller').element().scrollTop
+}
+
+it.each([
+  { height: 200, scrolls: false },
+  { height: 140, scrolls: true },
+])(
+  'opens at the title of the score unless less than half of the caret shows, $height high',
+  async ({ height, scrolls }) => {
+    expect((await opened(height)) > 0).toBe(scrolls)
+  },
+)

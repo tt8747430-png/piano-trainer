@@ -14,7 +14,8 @@ function revealUpright(band: HTMLElement, opening: boolean) {
   const view = scroller.getBoundingClientRect()
   const foot =
     view.bottom - (Number.parseFloat(getComputedStyle(scroller).scrollPaddingBottom) || 0)
-  if (opening && box.top < foot && box.bottom > view.top) return
+  const middle = box.top + box.height / 2
+  if (opening && middle < foot && middle > view.top) return
   if (box.top < view.top) scroller.scrollTop -= view.top - box.top + CLEAR
   else if (box.bottom > foot)
     scroller.scrollTop += Math.min(box.bottom - foot + CLEAR, box.top - view.top)

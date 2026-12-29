@@ -163,7 +163,7 @@ it('keeps its lines still from side to side as it follows the music', async () =
     />,
   )
   await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
-  const lines = document.querySelector('[data-slot="score-lines"]')
+  const lines = document.querySelector('[data-slot="score-scroller"]')
   expect(lines?.scrollWidth).toBe(lines?.clientWidth)
 })
 
@@ -179,7 +179,7 @@ it('has nothing of its own to scroll where the page gives it all the room it nee
   )
   await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
   await settled()
-  const lines = document.querySelector('[data-slot="score-lines"]')
+  const lines = document.querySelector('[data-slot="score-scroller"]')
   expect(lines?.scrollHeight).toBe(lines?.clientHeight)
 })
 
@@ -210,7 +210,7 @@ it('leaves the page where the reader scrolled it when the window gets lower', as
   await page.viewport(402, 874)
   await render(<Panorama current={long.beatGroups.length - 1} view={lines} music={long} />)
   await expect.poll(() => played().top, { timeout: 10_000 }).toBeLessThan(200)
-  const sheet = elementIn(document, '[data-slot="score-lines"]', HTMLElement)
+  const sheet = elementIn(document, '[data-slot="score-scroller"]', HTMLElement)
   await settled()
   sheet?.scrollTo({ top: 0, behavior: 'instant' })
   await expect.poll(() => played().top).toBeGreaterThan(200)

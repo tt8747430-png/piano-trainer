@@ -18,7 +18,7 @@ export function useNear(
         if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
       },
       {
-        root: element.closest(SLOT_HOOK.is('page-canvas')),
+        root: element.closest(`${SLOT_HOOK.is('page-canvas')}, ${SLOT_HOOK.is('score-scroller')}`),
         rootMargin: ahead,
         scrollMargin: ahead,
       },
