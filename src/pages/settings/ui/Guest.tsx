@@ -6,6 +6,7 @@ import { dateSaid } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { Avatar, Group, Row } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
+import { LoadingFields, type FormShape } from './LoadingFields'
 
 export function Guest({ scheduled = null }: { scheduled?: string | null }) {
   const { t } = useTranslation('settings')
@@ -31,8 +32,18 @@ export function Guest({ scheduled = null }: { scheduled?: string | null }) {
   )
 }
 
-export function ForAccount({ title, children }: { title: string; children: ReactNode }) {
+export function ForAccount({
+  title,
+  form,
+  children,
+}: {
+  title: string
+  form: FormShape
+  children: ReactNode
+}) {
   const { account, ready } = useAccount()
   if (account) return children
-  return <SettingsScreen title={title}>{ready ? <Guest /> : null}</SettingsScreen>
+  return (
+    <SettingsScreen title={title}>{ready ? <Guest /> : <LoadingFields {...form} />}</SettingsScreen>
+  )
 }

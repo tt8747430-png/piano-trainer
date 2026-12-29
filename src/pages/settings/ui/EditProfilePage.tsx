@@ -20,15 +20,18 @@ import {
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
+import { LoadingFields, type FormShape } from './LoadingFields'
 
 const SETTLE_MS = 400
 
 type HandleCheck = 'same' | 'invalid' | 'checking' | 'available' | 'taken'
 
+const PROFILE: FormShape = { fields: 3, picture: true }
+
 export function EditProfilePage() {
   const { t } = useTranslation('account')
   return (
-    <ForAccount title={t('editProfile.title')}>
+    <ForAccount title={t('editProfile.title')} form={PROFILE}>
       <Profile />
     </ForAccount>
   )
@@ -43,9 +46,7 @@ function Profile() {
   return (
     <SettingsScreen title={t('editProfile.title')}>
       {state.kind === 'loading' && online ? (
-        <p role="status" className="text-muted-foreground">
-          {t('editProfile.loading')}
-        </p>
+        <LoadingFields {...PROFILE} />
       ) : (
         <p className="text-muted-foreground">{t('editProfile.offline')}</p>
       )}

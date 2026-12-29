@@ -11,7 +11,7 @@ const useTyped = createVisitState<string>()
 export function EmailPage() {
   const { t } = useTranslation('settings')
   return (
-    <ForAccount title={t('accountPage.email')}>
+    <ForAccount title={t('accountPage.email')} form={{ fields: 2 }}>
       <EmailForm />
     </ForAccount>
   )

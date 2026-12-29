@@ -242,8 +242,7 @@
     "save": "Save changes",
     "saved": "Profile saved",
     "failed": "Profile not saved. Try again in a moment.",
-    "offline": "Available when online",
-    "loading": "Loading your profile…"
+    "offline": "Available when online"
   },
   "changePassword": {
     "title": "Change password",

@@ -17,7 +17,7 @@ import { Guest } from './Guest'
 import { SyncGroup } from './SyncGroup'
 
 export function AccountSettingsPage() {
-  const { t } = useTranslation(['settings', 'account'])
+  const { t } = useTranslation(['settings', 'account', 'common'])
   const { account, ready } = useAccount()
   const [scheduled, setScheduled] = useState<string | null>(null)
   return (
@@ -52,7 +52,9 @@ export function AccountSettingsPage() {
         </>
       ) : ready ? (
         <Guest scheduled={scheduled} />
-      ) : null}
+      ) : (
+        <Group loading={t('common:loading')} loadingRows={5} />
+      )}
     </SettingsScreen>
   )
 }

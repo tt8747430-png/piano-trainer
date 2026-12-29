@@ -13,7 +13,7 @@ const PASSWORD_MIN = 8
 export function ChangePasswordPage() {
   const { t } = useTranslation('account')
   return (
-    <ForAccount title={t('changePassword.title')}>
+    <ForAccount title={t('changePassword.title')} form={{ fields: 3 }}>
       <PasswordForm />
     </ForAccount>
   )
