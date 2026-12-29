@@ -21,26 +21,6 @@ import { PrintedBar } from './PrintedBar'
 
 const BEAT_MOST = 4
 const NO_BARS: ReadonlySet<number> = new Set()
-function Blank({
-  from,
-  beats,
-  closes = false,
-  grid = false,
-}: {
-  from: number
-  beats: number
-  closes?: boolean
-  grid?: boolean
-}) {
-  return (
-    <span
-      aria-hidden
-      data-blank=""
-      className={cn(!grid && 'bg-muted/40', !grid && closes && 'border-l-2 border-l-foreground')}
-      style={{ gridColumn: `${from + 1} / span ${beats}` }}
-    />
-  )
-}
 
 function RowEnd({ filled, final }: { filled: number; final: boolean }) {
   return (
@@ -137,7 +117,7 @@ export function ChordChart({
   )
   return (
     <div
-      className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6', className)}
+      className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6 pe-2', className)}
       style={grid ? undefined : { maxWidth: `${columns * BEAT_MOST}rem` }}
     >
       {sections.map(({ heading, bars, shown }, section) => (
@@ -184,13 +164,7 @@ export function ChordChart({
             const cellsRow = (
               <div
                 key={index}
-                className={cn(
-                  'grid',
-                  grid
-                    ? 'relative min-w-0 flex-1'
-                    : 'overflow-hidden rounded-control border-y border-y-border bg-card break-inside-avoid',
-                  !grid && end === columns && 'border-r-2 border-r-foreground',
-                )}
+                className={cn('relative grid', grid ? 'min-w-0 flex-1' : 'break-inside-avoid')}
                 style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
               >
                 {row.flatMap(({ index: at, column, lead }) => {
@@ -199,9 +173,6 @@ export function ChordChart({
                   const { written, symbols, notes, repeats, cells, starts } = bar
                   const place = { gridColumn: `${column + lead + 1} / span ${cells.length}` }
                   return [
-                    lead > 0 ? (
-                      <Blank key={`lead-${written}`} from={column} beats={lead} grid={grid} />
-                    ) : null,
                     !grid ? (
                       <PrintedBar
                         key={written}
@@ -229,20 +200,15 @@ export function ChordChart({
                     ),
                   ]
                 })}
-                {end < columns ? (
-                  <Blank from={end} beats={columns - end} closes grid={grid} />
-                ) : null}
-                {grid ? (
-                  <RowEnd
-                    filled={end / columns}
-                    final={
-                      section === sections.length - 1 &&
-                      index === rows.length - 1 &&
-                      last !== undefined &&
-                      shown[last.index]?.repeats.closes !== true
-                    }
-                  />
-                ) : null}
+                <RowEnd
+                  filled={end / columns}
+                  final={
+                    section === sections.length - 1 &&
+                    index === rows.length - 1 &&
+                    last !== undefined &&
+                    shown[last.index]?.repeats.closes !== true
+                  }
+                />
               </div>
             )
             return grid ? (

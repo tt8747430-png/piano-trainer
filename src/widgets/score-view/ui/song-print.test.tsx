@@ -49,6 +49,7 @@ it.each(['sheet', 'grid', 'lyrics'] as const)(
     expect(document.querySelector('[data-slot=song-print]')?.textContent).toContain(
       'Clara Schumann',
     )
+    expect(document.querySelectorAll('[data-row-end=final]')).toHaveLength(view === 'grid' ? 1 : 0)
     print.mockRestore()
   },
 )

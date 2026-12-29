@@ -28,9 +28,9 @@ export function PrintedBar({
       role="group"
       aria-label={barWords(number, symbols, notes, repeats)}
       className={cn(
-        'relative grid min-w-0 auto-rows-min border-l-2 border-foreground',
-        repeats.opens && 'ps-3',
-        repeats.closes && 'pe-3',
+        'relative grid min-w-0 auto-rows-min border-y border-l-2 border-y-border border-l-foreground',
+        repeats.opens && 'ps-4.5',
+        repeats.closes && 'pe-4.5',
       )}
       style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
     >
@@ -48,7 +48,7 @@ export function PrintedBar({
         aria-hidden
         className={cn(
           'absolute top-1 text-xs leading-none tabular-nums opacity-60',
-          repeats.opens ? 'left-4' : 'left-1',
+          repeats.opens ? 'left-5.5' : 'left-1',
         )}
       >
         {number}
