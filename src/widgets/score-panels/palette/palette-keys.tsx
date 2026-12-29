@@ -84,7 +84,7 @@ export function KeyGrid({
       label={label}
       {...SLOT_HOOK.on('key-grid')}
       className={cn(
-        '[&_[data-slot=note-value]]:translate-y-1.5 [&_[data-slot=note-value]]:text-2xl',
+        '[&_[data-slot=note-value]]:text-2xl',
         !names && free !== 'words' && '[&>[data-span=wide]]:col-span-2',
         names
           ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
