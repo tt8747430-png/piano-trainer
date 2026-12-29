@@ -1,4 +1,4 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { AudioWaveform, Music, Plus, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -98,7 +98,6 @@ function Published({
   publicId: string
 }) {
   const { t } = useTranslation('songs')
-  const navigate = useNavigate()
   const askToUnpublish = async () => {
     const yes = await confirm({
       title: t('public.unpublishTitle'),
@@ -130,12 +129,9 @@ function Published({
           }
         />
         <Row
-          as="select"
+          as="link"
           title={t('public.viewInLibrary')}
-          onClick={() =>
-            void navigate({ to: '/songs/public/$itemId', params: { itemId: publicId } })
-          }
-          aria-haspopup={undefined}
+          render={<Link to="/songs/public/$itemId" params={{ itemId: publicId }} />}
         />
         {publishing.state === 'changed' ? (
           <Row

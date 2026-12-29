@@ -54,7 +54,7 @@ export function ScaleSettings({
           {children}
           <Group>
             <Row
-              as="select"
+              opens
               title={t('scaleStaff.group')}
               value={
                 written.length
@@ -62,7 +62,6 @@ export function ScaleSettings({
                   : t('scaleStaff.none')
               }
               onClick={() => setOnStaff(true)}
-              aria-haspopup={undefined}
             />
           </Group>
         </>
