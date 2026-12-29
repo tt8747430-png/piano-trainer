@@ -52,7 +52,7 @@
   "tools": "Score tools",
   "status": {
     "hand": "Hand tool",
-    "time": "Time at the caret, {{time}}"
+    "time": "Time, {{time}}"
   },
   "properties": {
     "label": "Properties",

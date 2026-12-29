@@ -18,7 +18,7 @@ export { MovementPages } from './ui/MovementPages'
 export { SongPrint } from './ui/SongPrint'
 
 export { CaretLine } from './ui/CaretLine'
-export { CaretClock } from './ui/CaretClock'
+export { ScoreClock } from './ui/ScoreClock'
 export { EditorPrint } from './ui/EditorPrint'
 export { EditorSongChartView } from './ui/EditorSongChartView'
 export { EditorSheet } from './ui/EditorSheet'

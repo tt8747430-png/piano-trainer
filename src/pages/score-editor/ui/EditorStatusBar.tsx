@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { SheetLayoutTools } from '@/widgets/player-setup'
 import { GridMenu, PointerTools } from '@/widgets/score-panels'
-import { CaretClock, CaretLine } from '@/widgets/score-view'
+import { ScoreClock, CaretLine } from '@/widgets/score-view'
 import { Button, Toolbar, ToolSeparator, useFocusKept } from '@piano/ui'
 import { useRootSize } from '@piano/ui/lib'
 import type { CanvasZoom } from '@piano/ui/music'
@@ -54,7 +54,7 @@ export function EditorStatusBar({
           {t('properties.label')}
         </Button>
         <span className="flex-1" />
-        {idle ? <CaretClock performance={performance} pieceId={meta.id} /> : null}
+        {idle ? <ScoreClock performance={performance} pieceId={meta.id} /> : null}
         {sheet ? (
           <>
             <ToolSeparator />
