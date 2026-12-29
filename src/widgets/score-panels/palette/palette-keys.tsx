@@ -144,6 +144,7 @@ type SignKeyProps = {
   label: string
   tip: string
   description?: string
+  named?: string | undefined
   pressed?: boolean
   reason?: string | undefined
   size: keyof typeof SIZES
@@ -154,6 +155,7 @@ function SignKey({
   label,
   tip,
   description,
+  named = label,
   reason,
   size,
   className,
@@ -176,7 +178,7 @@ function SignKey({
   return (
     <Button {...look}>
       <span data-slot="tool-name" className={NAME}>
-        {label}
+        {named}
         {wording === 'reason' && why ? (
           <span className="text-xs/tight text-muted-foreground">{why}</span>
         ) : null}
@@ -373,6 +375,7 @@ export function TermKey({
     <PaletteKey
       label={label}
       description={meaning}
+      named={meaning}
       {...(!upright && { span: 'wide' as const })}
       onClick={onClick}
       className="whitespace-nowrap"

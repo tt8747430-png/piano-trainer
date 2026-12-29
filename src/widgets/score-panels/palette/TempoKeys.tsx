@@ -31,6 +31,9 @@ import { SERIF_SIGN } from './faces/key-face'
 import { KeyGrid, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
 import { ExpressionKeys } from './TextKeys'
 
+const tempoMark = (unit: TempoUnit, bpm: number | string): string =>
+  `${unitNote(unit)}\u00a0=\u00a0${bpm}`
+
 const GRADUAL_TEMPI = [
   'accel',
   'poco-accel',
@@ -99,7 +102,7 @@ function TapTempoKeys() {
         </span>
       </PaletteKey>
       <PaletteKey
-        label={t('tempo.tapCreate', { mark: `${unitNote(unit)} = ${tapped ?? '…'}` })}
+        label={t('tempo.tapCreate', { mark: tempoMark(unit, tapped ?? '…') })}
         span="wide"
         reason={
           tapped === null || !chosen
@@ -284,7 +287,7 @@ function TempoWordKeys() {
           key={term.id}
           label={term.text}
           term={term.text}
-          meaning={`${localText(term.meaning, locale)} · ${unitNote(unit)} = ${term.bpm}`}
+          meaning={`${localText(term.meaning, locale)} · ${tempoMark(unit, term.bpm)}`}
           onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
         />
       ))}

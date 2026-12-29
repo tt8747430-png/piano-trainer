@@ -5,7 +5,7 @@ import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { setPaletteNames } from '@/features/preferences'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { KeyGrid, PaletteKey } from './palette-keys'
+import { KeyGrid, PaletteKey, TermKey } from './palette-keys'
 
 await allLocalesReady()
 
@@ -16,6 +16,7 @@ const drawn = async (names: boolean) => {
     <SettingsStoreProvider store={settings}>
       <KeyGrid label="Notes">
         <PaletteKey label="Staccato">·</PaletteKey>
+        <TermKey label="Largo" term="Largo" meaning="Broad" onClick={() => {}} />
       </KeyGrid>
     </SettingsStoreProvider>,
   )
@@ -28,4 +29,10 @@ it('keeps a key’s name for screen readers only when names are off', async () =
 
 it('writes the name beside the sign when names are on', async () => {
   await expect.element(await drawn(true)).toHaveTextContent('·Staccato')
+})
+
+it('writes what a printed word means, not the word twice', async () => {
+  await drawn(true)
+  const largo = page.getByRole('button', { name: 'Largo' })
+  await expect.element(largo).toHaveTextContent('LargoBroad')
 })

@@ -1041,3 +1041,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [link-look] (2026-12-29) A link in the lesson editor looked like plain text; it now has the lesson page's blue and underline.
 - [x] [text-caret] (2026-12-29) A window with several lines of text (a whole verse, a description) opened with the cursor before the words; it now stands after them. Lyrics, translation, whole verse and fingering tried on laptop and phone.
 - [x] [pedal-keys] (2026-12-29) The keys that join and split pedal lines ran over their neighbours; they are wide keys now. All 12 palette groups measured: every sign fits.
+- [x] [names-meaning] (2026-12-29) With names on, a palette key whose sign is already a word showed it twice ("Largo Largo"); it now shows what the word means and its tempo. A note and its number no longer break over two lines. All groups with names on, in Russian: right.
