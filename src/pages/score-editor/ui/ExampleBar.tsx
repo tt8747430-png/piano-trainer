@@ -1,12 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useScoreEditorContext } from '@/features/edit-score'
-import { Button } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { PlayerBar } from '@piano/ui/music'
 import { useBarPlayback } from '../model/use-bar-playback'
 
 export function ExampleBar() {
-  const { t } = useTranslation(['editor', 'player', 'common'])
+  const { t } = useTranslation(['editor', 'player'])
   const laptop = useMediaQuery(LAPTOP)
   const { actions, meta, takes } = useScoreEditorContext()
   const playback = useBarPlayback()
@@ -38,10 +37,6 @@ export function ExampleBar() {
             }
           : {}),
       }}
-    >
-      <Button className="ms-auto" onClick={actions.close}>
-        {t('common:editMode.done')}
-      </Button>
-    </PlayerBar>
+    />
   )
 }
