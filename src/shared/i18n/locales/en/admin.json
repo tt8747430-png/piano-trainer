@@ -132,7 +132,9 @@
     }
   },
   "texts": {
+    "search": "Search by title",
     "none": "No lessons, courses or levels yet",
+    "noneFor": "No text matches “{{query}}”",
     "russianStates": "Russian: {{states}}",
     "allTranslated": "Russian: all translated",
     "notMarkdown": "Not yet written as Markdown",

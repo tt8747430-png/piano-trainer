@@ -2,16 +2,19 @@ import { Link } from '@tanstack/react-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SOURCE_TABLES_MISSING, type TextListing } from '@/shared/api/content-sources'
-import { createVisitMemory, useLoaded } from '@/shared/lib'
+import { isLocalText } from '@/shared/i18n'
+import { createVisitMemory, createVisitState, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, Row, StatusMessage } from '@piano/ui'
+import { Group, Row, SearchBox, StatusMessage } from '@piano/ui'
+import { LOCALES, queryMatcher } from '@piano/ui/lib'
 import { useContentWords } from '../model/use-content-words'
 import { ADMIN_PICTURES } from '@/widgets/settings-screen'
 import { LoadedState } from './LoadedState'
 import { NotSetUp } from './NotSetUp'
 
 const VISITS = createVisitMemory<readonly TextListing[]>()
+const useQuery = createVisitState<string>()
 
 function useStates() {
   const { t } = useTranslation('admin')
@@ -34,32 +37,49 @@ export function TextsTab() {
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: sources })
   const statesOf = useStates()
   const wordsOf = useContentWords()
+  const [query, setQuery] = useQuery('texts', '')
+  const namesOf = (text: TextListing) => {
+    const { title } = text
+    return [
+      wordsOf(text).title,
+      text.id,
+      ...(isLocalText(title) ? LOCALES.map((locale) => title[locale]) : []),
+    ]
+  }
   if (loaded.kind === 'failed' && loaded.code === SOURCE_TABLES_MISSING)
     return <NotSetUp onAgain={reload} />
   return (
     <LoadedState loaded={loaded} reload={reload}>
-      {(texts) =>
-        texts.length === 0 ? (
-          <StatusMessage icon={ADMIN_PICTURES.texts.icon} title={t('texts.none')} />
-        ) : (
-          <Group>
-            {texts.map((text) => (
-              <Row
-                key={`${text.kind} ${text.id}`}
-                as="link"
-                size="place"
-                {...wordsOf(text, statesOf(text))}
-                render={
-                  <Link
-                    to="/admin/texts/$kind/$textId"
-                    params={{ kind: text.kind, textId: text.id }}
+      {(texts) => {
+        if (texts.length === 0)
+          return <StatusMessage icon={ADMIN_PICTURES.texts.icon} title={t('texts.none')} />
+        const found = texts.filter(queryMatcher(texts, namesOf, query))
+        return (
+          <div className="flex flex-col gap-3">
+            <SearchBox value={query} onChange={setQuery} label={t('texts.search')} />
+            {found.length === 0 ? (
+              <StatusMessage kind="no-match" title={t('texts.noneFor', { query: query.trim() })} />
+            ) : (
+              <Group>
+                {found.map((text) => (
+                  <Row
+                    key={`${text.kind} ${text.id}`}
+                    as="link"
+                    size="place"
+                    {...wordsOf(text, statesOf(text))}
+                    render={
+                      <Link
+                        to="/admin/texts/$kind/$textId"
+                        params={{ kind: text.kind, textId: text.id }}
+                      />
+                    }
                   />
-                }
-              />
-            ))}
-          </Group>
+                ))}
+              </Group>
+            )}
+          </div>
         )
-      }
+      }}
     </LoadedState>
   )
 }

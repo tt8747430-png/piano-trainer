@@ -140,7 +140,9 @@
     }
   },
   "texts": {
+    "search": "Поиск по названию",
     "none": "Уроков, курсов и уровней пока нет",
+    "noneFor": "По запросу «{{query}}» ничего не найдено",
     "russianStates": "Русский: {{states}}",
     "allTranslated": "Русский: всё переведено",
     "notMarkdown": "Ещё не записан в Markdown",
