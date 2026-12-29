@@ -41,7 +41,7 @@ export function ScalePracticeFields({
         value={hands}
         onChange={player.setHands}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 *:grow">
         {playing.map((hand) => {
           const asked = choice[OCTAVE_FIELD[hand]]
           const fits = octaves.find((each) => each.octave === asked)?.out === undefined

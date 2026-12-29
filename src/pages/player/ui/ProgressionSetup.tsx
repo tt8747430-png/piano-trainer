@@ -29,7 +29,7 @@ export function ProgressionSetup({
         value={choice.chordSize}
         onChange={(chordSize) => onChange({ chordSize })}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 *:grow">
         <Picker<KeyWalk | typeof ONE_KEY>
           label={t('player:keyWalk.label')}
           value={choice.walk ?? ONE_KEY}

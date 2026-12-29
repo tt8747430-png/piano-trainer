@@ -209,10 +209,13 @@
     "addSongs": "Add songs from your library",
     "deleting": {
       "title": "Delete “{{name}}”?",
-      "builtIn": "The playlist and its built-in songs ({{count}}) will be moved to the archive.",
+      "builtIn_one": "The playlist and its {{count}} built-in song will be moved to the archive.",
+      "builtIn_other": "The playlist and its {{count}} built-in songs will be moved to the archive.",
       "personal": "The playlist will be permanently deleted.",
-      "personalSongs": "Your songs in it ({{count}}) will be moved to the Trash.",
-      "appSongs": "Built-in songs in it ({{count}}) will be moved to the archive.",
+      "personalSongs_one": "{{count}} of your songs in it will be moved to the Trash.",
+      "personalSongs_other": "{{count}} of your songs in it will be moved to the Trash.",
+      "appSongs_one": "{{count}} built-in song in it will be moved to the archive.",
+      "appSongs_other": "{{count}} built-in songs in it will be moved to the archive.",
       "confirm": "Delete",
       "cancel": "Cancel"
     }
@@ -242,9 +245,12 @@
   },
   "deleting": {
     "one": "Delete “{{title}}”?",
-    "many": "Delete {{count}} selected items?",
-    "songs": "Your songs ({{count}}) will be moved to the Trash.",
-    "playlists": "Playlists ({{count}}) will be deleted. Your songs in them are moved to the Trash; built-in songs to the archive.",
+    "many_one": "Delete {{count}} selected item?",
+    "many_other": "Delete {{count}} selected items?",
+    "songs_one": "{{count}} of your songs will be moved to the Trash.",
+    "songs_other": "{{count}} of your songs will be moved to the Trash.",
+    "playlists_one": "{{count}} playlist will be deleted. Your songs in it are moved to the Trash; built-in songs to the archive.",
+    "playlists_other": "{{count}} playlists will be deleted. Your songs in them are moved to the Trash; built-in songs to the archive.",
     "confirm": "Delete",
     "cancel": "Cancel"
   },
@@ -299,7 +305,8 @@
     "deleteForGood": "Delete permanently",
     "emptying": {
       "title": "Empty the Trash?",
-      "body": "Songs ({{count}}) and their recordings will be permanently deleted.",
+      "body_one": "{{count}} song and its recordings will be permanently deleted.",
+      "body_other": "{{count}} songs and their recordings will be permanently deleted.",
       "confirm": "Empty Trash"
     },
     "deletingOne": {
@@ -307,7 +314,8 @@
       "body": "The song and its recordings will be permanently deleted."
     },
     "deletingMany": {
-      "title": "Delete {{count}} songs?",
+      "title_one": "Delete {{count}} song?",
+      "title_other": "Delete {{count}} songs?",
       "body": "The songs and their recordings will be permanently deleted."
     },
     "cancel": "Cancel",

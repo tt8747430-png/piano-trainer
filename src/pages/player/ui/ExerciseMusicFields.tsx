@@ -43,7 +43,7 @@ export function ExerciseMusicFields({
   const asksKey = fields.root === 'key'
   return (
     <>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 *:grow">
         {asksKey ? (
           <MusicPicker
             picks="key"
