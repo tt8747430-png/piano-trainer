@@ -144,7 +144,7 @@ export function TrainerSetup({
               <Picker
                 label={t('quiz:level')}
                 look="bare"
-                className="min-w-0 max-w-full sm:max-w-80"
+                className="min-w-0 max-w-full sm:max-w-96"
                 value={level}
                 options={levels}
                 onChange={(next) =>
