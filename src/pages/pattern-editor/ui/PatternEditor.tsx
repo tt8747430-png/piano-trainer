@@ -4,8 +4,10 @@ import { type PatternSample } from '@/features/playback'
 import { useTranslation } from 'react-i18next'
 import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
-import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Choice, ScreenHeader, Field, Button } from '@piano/ui'
+import { useLocale } from '@piano/ui/lib'
+import { usePlayback } from '@/shared/lib/services'
+import { Button, Choice, Field, Group, PlayButton, ScreenHeader, Toolbar } from '@piano/ui'
+import { X } from 'lucide-react'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 function rollOf({ sounds, music }: PatternSample): Roll {
@@ -34,22 +36,12 @@ export function PatternEditor({
   start: PatternDraft
   id?: string
 }) {
-  const { t } = useTranslation(['practice', 'player'])
+  const { t } = useTranslation(['practice', 'music'])
   const locale = useLocale()
   const { draft, change, sample, save, cancel, savable } = usePatternEditor(start, id)
-  const wide = useMediaQuery(LAPTOP)
+  const playback = usePlayback<'sample'>()
   const rhName = localText(figureBook().rh.get(draft.rh).name, locale)
   const lhName = localText(figureBook().lh.get(draft.lh).name, locale)
-  const acts = (
-    <div className="flex w-full gap-2">
-      <Button tone="quiet" type="button" className="flex-1" onClick={cancel} size="large">
-        {t('practice:patterns.editor.cancel')}
-      </Button>
-      <Button type="submit" className="flex-1" disabled={!savable} size="large">
-        {t('practice:patterns.editor.save')}
-      </Button>
-    </div>
-  )
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader title={title} back />
@@ -57,26 +49,29 @@ export function PatternEditor({
         className="-mt-2 flex w-full flex-col gap-4 lg:mt-2 lg:max-w-295"
         onSubmit={(event) => {
           event.preventDefault()
-          save()
+          if (savable) save()
         }}
       >
-        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-10">
-          <div className="flex flex-col gap-4">
-            <Field
-              holds="name"
-              label={t('practice:patterns.editor.name')}
-              value={draft.name}
-              maxLength={PATTERN_NAME_MAX}
-              onChange={(value) => change({ name: value })}
+        <div className="lg:w-1/2 lg:pe-5">
+          <Field
+            holds="name"
+            label={t('practice:patterns.editor.name')}
+            value={draft.name}
+            maxLength={PATTERN_NAME_MAX}
+            onChange={(value) => change({ name: value })}
+          />
+        </div>
+        <Group
+          title={t('practice:patterns.editor.howItPlays')}
+          action={
+            <PlayButton
+              label={t('music:play')}
+              playing={playback.playing === 'sample'}
+              onPlay={() => playback.toggle('sample', () => sample.sounds)}
             />
-            <div className="mt-auto hidden lg:flex">{acts}</div>
-          </div>
-          <div className="card flex flex-col gap-3 p-4">
-            {wide ? (
-              <span className="text-sm leading-natural font-semibold text-muted-foreground">
-                {t('practice:patterns.editor.howItPlays')}
-              </span>
-            ) : null}
+          }
+        >
+          <div className="p-4">
             <NoteRoll
               roll={rollOf(sample)}
               beats={meterParts(sample.music.meter).count}
@@ -84,7 +79,7 @@ export function PatternEditor({
               label={t('practice:patterns.editor.roll', { rh: rhName, lh: lhName })}
             />
           </div>
-        </div>
+        </Group>
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
           <Field label={t('practice:patterns.rightHand')}>
             <div className="flex flex-col gap-3">
@@ -119,8 +114,19 @@ export function PatternEditor({
             </div>
           </Field>
         </div>
-        <div className="lg:hidden">{acts}</div>
       </form>
+      <Toolbar at="page" label={title}>
+        <Button icon={X} onClick={cancel}>
+          {t('practice:patterns.editor.cancel')}
+        </Button>
+        <Button
+          tone="primary"
+          reason={savable ? undefined : t('practice:patterns.editor.nameFirst')}
+          onClick={save}
+        >
+          {t('practice:patterns.editor.save')}
+        </Button>
+      </Toolbar>
     </div>
   )
 }
@@ -138,10 +144,7 @@ function FigureGroup<V extends string>({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span
-        aria-hidden
-        className="mx-4 text-sm leading-natural font-semibold text-muted-foreground"
-      >
+      <span aria-hidden className="text-sm leading-natural font-semibold text-muted-foreground">
         {label}
       </span>
       <Choice

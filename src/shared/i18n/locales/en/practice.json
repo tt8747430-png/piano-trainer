@@ -341,7 +341,8 @@
       "save": "Save",
       "cancel": "Cancel",
       "roll": "{{rh}} in the right hand, {{lh}} in the left",
-      "howItPlays": "How it plays"
+      "howItPlays": "How it plays",
+      "nameFirst": "Name the pattern first."
     }
   },
   "scaleStaff": {
