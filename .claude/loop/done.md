@@ -1501,3 +1501,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [archive-restore] (2026-12-29) A song archived from its row, opened while archived, and restored from the Archive through Select: sound.
 - [x] [empty-song-cover] (2026-12-29) A song with no notes yet had a blank cover or one stray line: its picture was cropped to the whole page width. It shows an empty staff at the size of any other cover. Test failed first (243 against 90 wide); 7 pass, types 0; seen in Settings and the Trash.
 - [x] [trash-walked] (2026-12-29) Trash menu, its question before deleting for good, Cancel and Restore tried: sound. Songs walked: making, filling, ordering, archiving, deleting.
+- [x] [hidden-again] (2026-12-29) A hidden exercise, progression or pattern could be found only by typing the address once its Undo message was gone. The library has a Hidden chip while anything is hidden. Test failed first; hidden, found and shown again in the browser.

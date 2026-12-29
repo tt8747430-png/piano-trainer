@@ -55,6 +55,7 @@ export {
   ALL,
   FAVOURITES,
   HIDDEN,
+  placeChoices,
   KEY_MODES,
   LIBRARY_FILTERS_OFF,
   PERSONAL,

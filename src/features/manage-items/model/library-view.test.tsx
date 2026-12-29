@@ -3,6 +3,7 @@ import {
   ALL,
   LIBRARY_FILTERS_OFF,
   libraryShown,
+  placeChoices,
   type LibraryItem,
   type PracticeLibraryView,
 } from './library-view'
@@ -43,4 +44,13 @@ describe('the accompaniment library by texture and feel', () => {
     expect(all.textureCounts).toEqual({ block: 3, broken: 1, mixed: 0 })
     expect(all.feelCounts).toEqual({ straight: 2, swing: 1, syncopated: 1 })
   })
+})
+
+it('offers the hidden ones as a place while there are any, and while they are open', () => {
+  const choices = (items: readonly LibraryItem[], place: string) =>
+    placeChoices(libraryShown(items, { ...VIEW, place }, OPTIONS), false)
+  const hidden = ITEMS.map((each, at) => (at === 0 ? { ...each, group: 'hidden' } : each))
+  expect(choices(ITEMS, ALL)).toEqual(['all', 'favourites'])
+  expect(choices(hidden, ALL)).toEqual(['all', 'favourites', 'hidden'])
+  expect(choices(ITEMS, 'hidden')).toEqual(['all', 'favourites', 'hidden'])
 })

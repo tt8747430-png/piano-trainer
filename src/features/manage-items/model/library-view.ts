@@ -91,6 +91,17 @@ const placesOf = (groups: readonly LibraryGroup[], personal: boolean): string[] 
   HIDDEN,
 ]
 
+export const placeChoices = (
+  { counts, place }: Pick<LibraryShown, 'counts' | 'place'>,
+  personal: boolean,
+): readonly string[] => [
+  ALL,
+  FAVOURITES,
+  ...((counts[RECENT] ?? 0) > 0 ? [RECENT] : []),
+  ...(personal ? [PERSONAL] : []),
+  ...((counts[HIDDEN] ?? 0) > 0 || place === HIDDEN ? [HIDDEN] : []),
+]
+
 export function libraryShown(
   items: readonly LibraryItem[],
   view: PracticeLibraryView,

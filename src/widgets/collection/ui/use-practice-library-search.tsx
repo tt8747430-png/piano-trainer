@@ -8,6 +8,7 @@ import {
   FAVOURITES,
   RECENT,
   HIDDEN,
+  placeChoices,
   KEY_MODES,
   LIBRARY_FILTERS_OFF,
   PERSONAL,
@@ -57,12 +58,7 @@ export function usePracticeLibrarySearch({
     view.place === HIDDEN
       ? names[view.place]
       : groups.find((group) => group.id === view.place)?.name
-  const placeChips = [
-    ALL,
-    FAVOURITES,
-    ...((shown.counts[RECENT] ?? 0) > 0 ? [RECENT] : []),
-    ...(personal ? [PERSONAL] : []),
-  ]
+  const placeChips = placeChoices(shown, personal)
   const placeChip = placeChips.includes(shown.place) ? shown.place : ALL
   const stages = STAGES.filter((stage) => shown.stages.includes(stage) || stage === view.stage)
   const styled = styles && groups.some((group) => group.id === view.place)
