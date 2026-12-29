@@ -13,7 +13,7 @@ import {
   type Midi,
 } from '@piano/music'
 import { ScreenFooter } from '@piano/ui'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { PianoKeyboard, type KeyMarks, type PlayedMusic } from '@piano/ui/music'
 import { setKeyboard } from '../set-keyboard'
 import { useDrawnPiano } from '../model/use-drawn-piano'
@@ -46,8 +46,8 @@ interface KeysProps extends Omit<PlacedPiano, 'range' | 'className'> {
 const NOTHING: ReadonlySet<Midi> = new Set()
 
 const HEIGHT = {
-  '2d': { phone: 150, laptop: 180 },
-  '3d': { phone: 220, laptop: 286 },
+  '2d': { phone: 150, phoneSideways: 104, laptop: 180 },
+  '3d': { phone: 220, phoneSideways: 156, laptop: 286 },
   example: { phone: 101, laptop: 155 },
 } as const
 const EXAMPLE_SPAN = { phone: 16, laptop: 35 } as const
@@ -155,6 +155,7 @@ function useKeptInView({ keys, marks, selected }: PlacedPiano) {
 function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
   const { folded } = useFoldKeys(piano.onKeyPress ? 'playing' : 'reading')
   const { view } = useDrawnPiano()
+  const sideways = useMediaQuery(LANDSCAPE_PHONE)
   const { all, asked } = useKeptInView(piano)
   const shown = useShownRange(range, all)
   if (folded) return null
@@ -171,7 +172,7 @@ function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
             ? keyboardRange([range.from, range.to], MIDDLE_OCTAVES)
             : shown.range
         }
-        height={height ?? HEIGHT[view][shown.size]}
+        height={height ?? HEIGHT[view][sideways ? 'phoneSideways' : shown.size]}
       />
     </div>
   )
