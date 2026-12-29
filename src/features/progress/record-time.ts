@@ -10,6 +10,7 @@ import {
   type FirstId,
   type ProgressStore,
 } from '@/entities/progress'
+import { usePageLeaving } from '@/shared/lib'
 
 function recordPracticeTime(store: ProgressStore, seconds: number, now: Date): void {
   const state = store.getState()
@@ -36,6 +37,7 @@ export function recordFirst(store: ProgressStore, first: FirstId, now: Date): vo
 }
 
 const WRITE_EVERY_MS = 15_000
+const SLEPT_AFTER_MS = 120_000
 
 export function usePracticeClock(playing: boolean): { touch: () => void } {
   const store = useProgressStoreApi()
@@ -47,7 +49,8 @@ export function usePracticeClock(playing: boolean): { touch: () => void } {
     const start = since.current
     if (start === null) return
     const end = playingNow.current ? now : Math.min(now, until.current)
-    if (end > start) recordPracticeTime(store, (end - start) / 1000, new Date(now))
+    const passed = end - start > SLEPT_AFTER_MS ? WRITE_EVERY_MS : end - start
+    if (passed > 0) recordPracticeTime(store, passed / 1000, new Date(now))
     since.current = playingNow.current || now < until.current ? now : null
   }, [store])
   useEffect(() => {
@@ -67,6 +70,7 @@ export function usePracticeClock(playing: boolean): { touch: () => void } {
       flush()
     }
   }, [flush])
+  usePageLeaving(flush)
   const touch = useCallback(() => {
     const now = Date.now()
     if (since.current === null) since.current = now
