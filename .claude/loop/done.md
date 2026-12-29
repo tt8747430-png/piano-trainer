@@ -1007,3 +1007,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [tempo-enter] (2026-12-29) A tempo typed in the tempo picker counted only after a click elsewhere; Enter now keeps it. The three number controls share one Enter behaviour (use-typed-number).
 - [x] [keep-bars] (2026-12-29) A recording page's "Keep bars" says why it is off while all bars are chosen.
 - [x] [toolbar-edges] (2026-12-29) The editor's toolbars cut their last icon off with no sign that they scroll; both have the kit's scroll edges now, with a dark form for the player bar.
+- [x] [last-system] (2026-12-29) "Justify the last system" tried live on a one-bar last line: Never and When over half full leave it short, Always stretches it. Right.
