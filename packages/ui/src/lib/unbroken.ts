@@ -8,7 +8,7 @@ const KEY_NAME_RU =
   /(?<=(?<!\p{L})(?:до|ре|ми|фа|соль|ля|си)(?:-(?:диез|бемоль))?) (?=(?:мажор|минор)(?!\p{L}))/giu
 const JOINED = '\u2060$&\u2060'
 
-export const detailJoined = (text: string): string =>
+const detailJoined = (text: string): string =>
   text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0').replace(/ (?=· )/g, '\u00a0')
 
 export const shortWordsJoined = (text: string): string => text.replace(SHORT_WORD, '\u00a0')
