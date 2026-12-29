@@ -15,7 +15,7 @@ export function DegreeSlots({
   const { t } = useTranslation(['quiz', 'common'])
   const spell = useNoteSpelling()
   return (
-    <ol aria-label={t('quiz:degrees')} className="grid grid-cols-7 gap-2">
+    <ol aria-label={t('quiz:degrees')} className="grid grid-cols-7 gap-1 sm:gap-2">
       {question.notes.map((tone, i) => {
         const key = played[i]
         const wrong = key !== undefined && pitchClass(key) !== tone.pitchClass
@@ -29,7 +29,9 @@ export function DegreeSlots({
             )}
           >
             <span className="text-xs text-muted-foreground">{ROMAN_NUMERALS[i]}</span>
-            <span className="text-lg font-semibold">{shown ? spell(tone.note) : ' '}</span>
+            <span className="text-base font-semibold small-phone:text-sm sm:text-lg">
+              {shown ? spell(tone.note) : ' '}
+            </span>
             {wrong ? <span className="sr-only">{t('common:keyState.wrong')}</span> : null}
           </li>
         )

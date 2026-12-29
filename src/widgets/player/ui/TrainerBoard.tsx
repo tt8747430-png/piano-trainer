@@ -32,6 +32,7 @@ import { TrainerProgress } from './TrainerProgress'
 import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
+const LONG_WORD = /\p{L}{14,}/u
 const NO_SOUND: ReadonlySet<Midi> = new Set()
 
 const FOOT =
@@ -105,6 +106,7 @@ export function TrainerBoard({
     (seenFirst && result !== null) ||
     (isChoice(question) && !seenFirst && question.mode !== 'key-signature')
   const board = useRef<HTMLElement>(null)
+  const outcome = useRef<HTMLDivElement>(null)
   const shown = useRef<Question | null>(null)
   const answered = useRef(result)
   useLayoutEffect(() => {
@@ -120,7 +122,10 @@ export function TrainerBoard({
       if (ours) prompt.current?.focus()
       return
     }
-    if (answered.current === null && result !== null && ours) primary.current?.focus()
+    if (answered.current === null && result !== null) {
+      if (ours) primary.current?.focus({ preventScroll: true })
+      outcome.current?.scrollIntoView({ block: 'nearest' })
+    }
     answered.current = result
   }, [question, result])
   const staffed = showsStaff(question)
@@ -199,6 +204,7 @@ export function TrainerBoard({
         className={cn(
           'flex min-h-0 flex-1 flex-col gap-3 short-window:gap-2 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,1fr)_9rem] low-phone:grid-cols-[minmax(0,1fr)_8.25rem] landscape-phone:grid-rows-[1fr_auto] landscape-phone:gap-x-4 landscape-phone:gap-y-2 low-phone:gap-y-1',
           isChoice(question) && 'low-phone:[--keys-most:3.25rem]',
+          (card || isChoice(question)) && 'upright-short-phone:[--keys-most:4.5rem]',
         )}
       >
         <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
@@ -230,13 +236,13 @@ export function TrainerBoard({
                   tabIndex={-1}
                   className={cn(
                     'text-balance wrap-break-word outline-none landscape-phone:hyphens-none',
-                    question.mode === 'build-scale'
-                      ? 'large-text:hyphens-long-words'
-                      : 'hyphens-long-words',
+                    LONG_WORD.test(heading)
+                      ? 'hyphens-long-words'
+                      : 'large-text:hyphens-long-words',
                     verdictAtop && 'landscape-phone:opacity-0',
                     building
                       ? 'text-5xl leading-[1.0625] large-text:text-[13vw] landscape-phone:text-3xl'
-                      : 'text-2xl narrow-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
+                      : 'text-2xl small-phone:text-xl sm:text-4xl short-window:text-2xl large-text:text-[8vw] landscape-phone:text-xl',
                   )}
                 >
                   {heading}
@@ -298,7 +304,7 @@ export function TrainerBoard({
                       key={value}
                       tone="outline"
                       wide
-                      className="wrap-break-word hyphens-long-words narrow-phone:px-1.5 narrow-phone:text-sm"
+                      className="wrap-break-word hyphens-long-words small-phone:px-1.5 small-phone:text-sm"
                       onClick={() => trainer.choose(value)}
                     >
                       {label}
@@ -309,9 +315,11 @@ export function TrainerBoard({
             ) : null}
 
             <div
+              ref={outcome}
               aria-live="polite"
               className={cn(
-                'flex min-h-29 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
+                card ? 'min-h-14' : 'min-h-29',
+                'flex scroll-mb-48 lg:scroll-mb-0 landscape-phone:scroll-mb-0 large-text:min-h-0 lg:min-h-14 short-window:min-h-7 short-window:flex-row short-window:flex-wrap short-window:justify-center short-window:gap-x-3 flex-col items-center gap-1 text-center landscape-phone:min-h-0 landscape-phone:flex-row landscape-phone:flex-wrap landscape-phone:justify-center landscape-phone:gap-x-3 landscape-phone:gap-y-0',
                 verdictAtop && 'landscape-phone:contents',
               )}
             >
@@ -352,7 +360,7 @@ export function TrainerBoard({
           </span>
         ) : null}
 
-        <div className="mt-auto flex flex-col gap-3 short-window:gap-2 lg:flex-col-reverse landscape-phone:contents">
+        <div className="sticky bottom-0 z-dock mt-auto flex flex-col gap-3 bg-background max-lg:pb-3 short-window:gap-2 lg:static lg:flex-col-reverse landscape-phone:contents">
           <div className="-mx-gutter landscape-phone:col-span-2 landscape-phone:row-start-2">
             <Piano
               range={round}

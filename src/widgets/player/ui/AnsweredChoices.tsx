@@ -11,6 +11,8 @@ const MARK: Record<Mark, string> = {
   other: 'border-input text-muted-foreground low-phone:hidden',
 }
 
+const TIED_WORDS = /\u00a0(?=\p{L})/gu
+
 export function AnsweredChoices({
   choices,
   answer,
@@ -31,15 +33,19 @@ export function AnsweredChoices({
           <li
             key={value}
             className={cn(
-              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 py-2 text-center text-base font-semibold text-balance narrow-phone:gap-1 narrow-phone:px-1.5 narrow-phone:text-sm',
+              'flex min-h-12 items-center justify-center gap-2 rounded-control border bg-card px-3 py-2 text-center text-base font-semibold text-balance small-phone:gap-1 small-phone:px-1 small-phone:text-sm',
               MARK[mark],
             )}
           >
             {mark === 'answer' ? (
-              <Check aria-hidden className="size-4 shrink-0 text-success" />
+              <Check aria-hidden className="size-4 shrink-0 text-success small-phone:size-3.5" />
             ) : null}
-            {mark === 'chosen' ? <X aria-hidden className="size-4 shrink-0" /> : null}
-            <span className="min-w-0 wrap-break-word hyphens-long-words">{label}</span>
+            {mark === 'chosen' ? (
+              <X aria-hidden className="size-4 shrink-0 small-phone:size-3.5" />
+            ) : null}
+            <span className="min-w-0 wrap-break-word hyphens-long-words">
+              {label.replace(TIED_WORDS, ' ')}
+            </span>
             {mark === 'other' ? null : (
               <span className="sr-only">{t(mark === 'answer' ? 'theAnswer' : 'yourAnswer')}</span>
             )}
