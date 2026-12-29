@@ -1,4 +1,4 @@
-import { LAPTOP, useLocale, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useLocale, useMediaQuery, SLOT_HOOK } from '@piano/ui/lib'
 import { KeyboardMusic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, type Chapter, type Journey, type JourneyStep } from '@/entities/lesson'
@@ -194,7 +194,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
     <LessonsFrame
       about={
         <>
-          <p aria-hidden className="subject-title">
+          <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
             {localText(journey.title, locale)}
           </p>
           <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">

@@ -16,6 +16,7 @@ type HookedSlot =
   | 'changed'
   | 'weak'
   | 'screen-bar'
+  | 'printed-title'
   | 'dialog-content'
   | 'alert-dialog-content'
   | 'notes-zone'

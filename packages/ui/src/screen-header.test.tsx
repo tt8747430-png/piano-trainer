@@ -4,6 +4,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { ScreenHeader } from './ScreenHeader'
+import { SLOT_HOOK } from './lib/dom-hooks'
 
 await allLocalesReady()
 
@@ -58,3 +59,22 @@ it.each([375, 360, 320])(
     expect(size()).toBeLessThanOrEqual(wide)
   },
 )
+
+it('takes over the title printed in the page once it has gone under the bar', async () => {
+  await page.viewport(402, 700)
+  await render(
+    <main>
+      <ScreenHeader titleStyle="on-page" title="Minuet in G" back />
+      <h2 {...SLOT_HOOK.on('printed-title')}>Minuet in G</h2>
+      <div style={{ height: 2000 }} />
+    </main>,
+  )
+  const inBar = () => bar().querySelector('p')?.textContent ?? null
+  expect(inBar()).toBeNull()
+
+  scrollTo(0, 300)
+  await expect.poll(inBar).toBe('Minuet in G')
+
+  scrollTo(0, 0)
+  await expect.poll(inBar).toBeNull()
+})

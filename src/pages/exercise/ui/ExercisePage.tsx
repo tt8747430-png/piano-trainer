@@ -1,4 +1,4 @@
-import { useLocale, useNoteSpelling } from '@piano/ui/lib'
+import { useLocale, useNoteSpelling, SLOT_HOOK } from '@piano/ui/lib'
 import { useHandsOptions, MusicPicker } from '@piano/ui/music'
 import { useMarkPracticeUsed, usePracticeFavourites } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
@@ -133,7 +133,12 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         <div className="flex flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <h2 className="subject-title text-pretty hyphens-long-words">{name}</h2>
+              <h2
+                {...SLOT_HOOK.on('printed-title')}
+                className="subject-title text-pretty hyphens-long-words"
+              >
+                {name}
+              </h2>
               <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
             {source ? (

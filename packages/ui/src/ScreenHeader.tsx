@@ -11,6 +11,7 @@ import { InfoTip } from './InfoTip'
 import { Button } from './Button'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
 import { useFocusKept } from './use-focus-kept'
+import { useFoldedTitle } from './use-folded-title'
 import { usePageHeading } from './use-page-heading'
 
 export interface EditAction {
@@ -54,6 +55,7 @@ export function ScreenHeader({
   const { report } = useScreenBar()
   const { placeHeader } = use(PageToolbarContext)
   const scrolled = useScrolled()
+  const folded = useFoldedTitle()
   const bar = useRef<HTMLElement>(null)
   const pageHeading = usePageHeading<HTMLHeadingElement>(title)
   useEffect(() => {
@@ -125,6 +127,17 @@ export function ScreenHeader({
           >
             {title}
           </h1>
+          {folded === null ? null : (
+            <p
+              aria-hidden
+              className={cn(
+                'min-w-0 truncate text-lg leading-tight font-semibold transition-[opacity,translate] duration-quick ease-out starting:translate-y-2 starting:opacity-0 large-text:text-[7.5vw] print:hidden',
+                titleStyle === 'on-page-phone' && 'lg:hidden',
+              )}
+            >
+              {folded}
+            </p>
+          )}
           {info ? (
             <InfoTip name={title} beside="title" className="ms-1.5 print:hidden">
               {info}

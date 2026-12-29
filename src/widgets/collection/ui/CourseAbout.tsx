@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { unbroken } from '@piano/ui/lib'
+import { unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ProgressBar } from '@piano/ui'
@@ -25,7 +25,7 @@ export function CourseAbout({
   return (
     <>
       <div className="mb-2">{cover}</div>
-      <p aria-hidden className="subject-title">
+      <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
         {unbroken(title)}
       </p>
       {summary ? (

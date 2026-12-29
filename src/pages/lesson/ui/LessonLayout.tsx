@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react'
-import { useLocale, unbroken } from '@piano/ui/lib'
+import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -94,7 +94,7 @@ export function LessonLayout({
             >
               {place}
             </nav>
-            <p aria-hidden className="subject-title">
+            <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
               {unbroken(title)}
             </p>
             {summary ? (

@@ -1,4 +1,4 @@
-import { useLocale, unbroken } from '@piano/ui/lib'
+import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -78,6 +78,7 @@ export function PieceView({ piece }: { piece: Piece }) {
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <p
+                  {...SLOT_HOOK.on('printed-title')}
                   aria-hidden
                   className="min-w-0 text-3xl/[1.15] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words large-text:text-[7.5vw]/[1.15]"
                 >

@@ -15,7 +15,7 @@ import {
   Sheet,
   sayUndo,
 } from '@piano/ui'
-import { useLocale, unbroken } from '@piano/ui/lib'
+import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BookmarkPlus, PencilLine, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -180,7 +180,9 @@ export function ProgressionScreen({
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <h2 className="subject-title">{unbroken(title)}</h2>
+                  <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">
+                    {unbroken(title)}
+                  </h2>
                   {listed ? <FavouriteButton {...favourites.of(listed.id)} /> : null}
                 </div>
                 {about ? (
