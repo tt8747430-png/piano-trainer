@@ -238,8 +238,12 @@ function MovePicker({
             <div className="flex items-center">
               <Row
                 data-row
-                tone="link"
-                icon={FolderPlus}
+                lead={
+                  <ItemPicture
+                    picture={{ kind: 'icon', icon: FolderPlus, paint: 'grass' }}
+                    size="row"
+                  />
+                }
                 title={t('move.newPlaylist')}
                 onClick={onNewPlaylist}
               />
