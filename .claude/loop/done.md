@@ -1014,3 +1014,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [layout-reset] (2026-12-29) Layout panel: Reset after turning the page to landscape brings portrait back, says "Layout reset" with Undo, and turns itself and "Use for new songs" off. Right.
 - [x] [new-song-blocked] (2026-12-29) Songs › New song: Create did nothing, because the browser refused the tempo 80 as off the stepper's step and blocked the form. A window's form is no longer checked by the browser (the fields keep their own limits). Test failed first, then passed; a song was made in the browser.
 - [x] [use-for-new] (2026-12-29) Layout panel: "Use for new songs" with a landscape page: the next new song opens in landscape. Right.
+- [x] [copy-layout] (2026-12-29) Layout panel: "Copy layout from another song" takes the other song's layout, with Undo. Its list was wider than its button and covered the rail: now as wide as the button.
