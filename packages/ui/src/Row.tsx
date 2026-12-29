@@ -577,7 +577,7 @@ function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
         room,
         compact && control ? 'py-1' : '',
         control
-          ? 'flex-wrap justify-end gap-y-0 [&>span:has([data-slot=row-title])]:basis-[min-content]'
+          ? 'flex-wrap justify-end gap-y-0 large-text:justify-start large-text:[&>[aria-haspopup=dialog]:not(.border)]:-ms-3 [&>span:has([data-slot=row-title])]:basis-[min-content]'
           : '',
         'small-phone:has-[>:is(div,[aria-haspopup=dialog])]:flex-wrap small-phone:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-auto large-text:has-[>:is(div,[aria-haspopup=dialog])]:[&>span:has([data-slot=row-title])]:basis-full large-text:[&>div:not([role=group])]:w-full',
       )}
