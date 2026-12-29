@@ -27,7 +27,10 @@ export function ReportsTab() {
       action: t('reports.block'),
       destructive: false,
     })
-    if (yes) void admin.block(report.authorId).then(after)
+    if (!yes) return
+    const result = await admin.block(report.authorId)
+    after(result)
+    if (result.ok) say(t('reports.blocked', { name: report.authorName }))
   }
   return (
     <div className="flex flex-col gap-4">

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useNotifications } from '@/entities/notification'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { cn } from '@piano/ui/lib'
+import { cn, unbroken } from '@piano/ui/lib'
 import { useAccount, useLearnerIdentity, useLearnerProfile } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { Avatar, Skeleton, ScreenHeader, Button } from '@piano/ui'
@@ -134,7 +134,7 @@ function Hero() {
       ) : account ? (
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
-            {name}
+            {unbroken(name ?? '')}
           </p>
           {year ? (
             <p className="text-sm text-muted-foreground">

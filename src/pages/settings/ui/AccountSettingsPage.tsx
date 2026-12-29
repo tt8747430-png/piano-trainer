@@ -1,3 +1,4 @@
+import { unbroken } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useReducer, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -70,7 +71,7 @@ function AccountHead() {
       as="static"
       size="head"
       lead={<Avatar name={name} picture={profile?.avatar ?? null} size="huge" />}
-      title={name}
+      title={unbroken(name)}
       detail={account?.email}
     />
   )

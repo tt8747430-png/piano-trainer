@@ -10,6 +10,7 @@ export const unbroken = (text: string): string =>
   withCountsJoined(text)
     .replace(/ (?=[–—] )/g, '\u00a0')
     .replace(ONE_LETTER_WORD, '\u00a0')
+    .replace(/(?<=\S)(?=@\S)/g, '\u200b')
     .replace(/(?<=(?<!\p{L})\p{Lu}\.) (?=\p{Lu})/gu, '\u00a0')
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
     .replace(CATALOGUE, '\u00a0')

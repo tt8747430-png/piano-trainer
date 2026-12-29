@@ -42,6 +42,11 @@ describe('text kept from breaking badly', () => {
     expect(unbroken('песни на лето')).toBe('песни на лето')
   })
 
+  it('lets a long email break before its host, never inside a word', () => {
+    expect(unbroken('clara.schumann@example.test')).toBe('clara.schumann\u200b@example.test')
+    expect(unbroken('write @ once')).toBe('write @ once')
+  })
+
   it('keeps a catalogue number with its mark', () => {
     expect(unbroken('Менуэт фа мажор, BWV Anh. 113')).toBe(
       'Менуэт фа мажор, BWV\u00a0Anh.\u00a0113',

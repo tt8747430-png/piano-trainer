@@ -9,7 +9,7 @@ import {
   askName,
   Button,
 } from '@piano/ui'
-import { useListFormat } from '@piano/ui/lib'
+import { unbroken, useListFormat } from '@piano/ui/lib'
 import type { Group as AdminGroup, AdminAccount } from '@/shared/api/admin'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, Users } from 'lucide-react'
@@ -190,7 +190,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                   <Row
                     key={account.id}
                     as="static"
-                    title={nameOf(account)}
+                    title={unbroken(nameOf(account))}
                     detail={emailUnder(account)}
                     lead={<Avatar name={nameOf(account)} size="medium" />}
                     controls={

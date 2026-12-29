@@ -89,6 +89,7 @@
     "show": "Restore",
     "block": "Suspend publishing",
     "blockTitle": "Suspend publishing for {{name}}?",
+    "blocked": "{{name}} can no longer publish",
     "blockBody": "They will no longer be able to publish to the Public library. Content they have already published remains.",
     "dismiss": "Dismiss"
   },
