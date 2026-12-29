@@ -89,6 +89,14 @@ export function holdTrack(store: PiecesStore, held: TrackInHand): TrackInHand {
   return inHand
 }
 
+export function watchInHand(store: PiecesStore): (changed: () => void) => () => void {
+  const { inHand } = store.getState().chordTracks
+  return (changed) =>
+    store.subscribe((state) => {
+      if (state.chordTracks.inHand !== inHand) changed()
+    })
+}
+
 export function saveInHandAs(store: PiecesStore, name: string, held: TrackInHand): string | null {
   const kept = trackName(name)
   const state = store.getState()

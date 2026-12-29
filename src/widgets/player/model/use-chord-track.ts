@@ -42,6 +42,17 @@ const historyOf = (id: string): History => {
   return made
 }
 const DEPTH = 100
+const UNSAVED = ''
+
+export function setHistoryAside(): () => void {
+  const kept = historyOf(UNSAVED)
+  histories.delete(UNSAVED)
+  changed()
+  return () => {
+    histories.set(UNSAVED, kept)
+    changed()
+  }
+}
 
 export interface ChordTrackInHand {
   readonly sheet: ChordSheet
@@ -91,7 +102,7 @@ function useHeld(id: string | undefined): Held | null {
 export function useChordTrack(id: string | undefined): ChordTrackInHand | null {
   const store = usePiecesStoreApi()
   const held = useHeld(id)
-  const key = id ?? ''
+  const key = id ?? UNSAVED
   const version = useSyncExternalStore(
     (onChange) => {
       listeners.add(onChange)

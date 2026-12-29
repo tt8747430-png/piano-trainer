@@ -15,7 +15,7 @@ export { ChordPlayer } from './ui/ChordPlayer'
 export type { ChordSheetToPrint } from './ui/ChordSheetPrint'
 export type { ChordPlayerRoutes } from './model/chord-player-routes'
 export type { ChordSheetMusic } from './ui/ChordSheetScore'
-export { useChordTrack } from './model/use-chord-track'
+export { setHistoryAside, useChordTrack } from './model/use-chord-track'
 
 export { CHORD_PANELS, type ChordPanel, type ChordPlayerView, type ChordShow } from './model/view'
 export { TrainerRunResults } from './ui/TrainerRunResults'

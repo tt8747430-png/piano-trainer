@@ -12,7 +12,7 @@ import {
   type ChordTrack,
   type TrackInHand,
 } from '@/entities/piece'
-import { holdTrack, markOpened, saveInHandAs, startNew } from '@/features/manage-items'
+import { holdTrack, markOpened, saveInHandAs, startNew, watchInHand } from '@/features/manage-items'
 import { openLink, type SharedTrack } from '@/features/share'
 import { useChordShare } from '@/shared/lib/chord-share'
 import { lineSheet, textToSheet, type ChordSheet } from '@piano/music/arrangement'
@@ -27,6 +27,7 @@ import {
 import { useSetSearch } from '@/shared/lib'
 import { askName, say, sayDone, sayUndo, sayWhile } from '@piano/ui'
 import {
+  setHistoryAside,
   useChordTrack,
   type ChordPanel,
   type ChordShow,
@@ -67,11 +68,39 @@ export function useChordPlayerPage() {
       replace: true,
     })
 
-  const hold = (held: TrackInHand) => {
-    const before = holdTrack(store, held)
+  const passUndo = useRef<() => void>(undefined)
+  const replaceInHand = (replace: () => void, said: string) => {
+    const { inHand } = store.getState().chordTracks
+    const was = view.sheet
+    replace()
+    const bringHistoryBack = setHistoryAside()
     openSheet(undefined)
-    sayUndo(t('chordPlayer.opened', { name: held.name ?? '' }), () => void holdTrack(store, before))
+    sayUndo(
+      said,
+      () => {
+        holdTrack(store, inHand)
+        bringHistoryBack()
+        openSheet(was)
+      },
+      (changed) => {
+        const stop = watchInHand(store)(changed)
+        passUndo.current = changed
+        return () => {
+          stop()
+          passUndo.current = undefined
+        }
+      },
+    )
   }
+  useEffect(() => {
+    if (view.sheet !== undefined) passUndo.current?.()
+  }, [view.sheet])
+
+  const hold = (held: TrackInHand) =>
+    replaceInHand(
+      () => void holdTrack(store, held),
+      t('chordPlayer.opened', { name: held.name ?? '' }),
+    )
 
   const inHandOf = (
     sheet: ChordSheet,
@@ -194,16 +223,7 @@ export function useChordPlayerPage() {
     show: view.show ?? ('chords' as const),
     setShow: (show: ChordShow) => setSearch({ show: show === 'chords' ? undefined : show }),
     saveAs: () => askToSave(false),
-    startNew() {
-      const { inHand } = store.getState().chordTracks
-      const was = view.sheet
-      startNew(store)
-      openSheet(undefined)
-      sayUndo(t('chordPlayer.started'), () => {
-        holdTrack(store, inHand)
-        openSheet(was)
-      })
-    },
+    startNew: () => replaceInHand(() => startNew(store), t('chordPlayer.started')),
     share() {
       if (saved) return setSharing(true)
       askToSave(true)

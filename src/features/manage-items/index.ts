@@ -35,6 +35,7 @@ export {
   setTrackBand,
   setTrackTempo,
   startNew,
+  watchInHand,
 } from './chord-tracks'
 export { deleteTake } from './delete-take'
 export { keepTakeBars } from './keep-take-bars'
