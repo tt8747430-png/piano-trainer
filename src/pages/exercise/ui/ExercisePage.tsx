@@ -1,4 +1,4 @@
-import { useLocale, useNoteSpelling, SLOT_HOOK } from '@piano/ui/lib'
+import { useLocale, useNoteSpelling, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { useHandsOptions, MusicPicker } from '@piano/ui/music'
 import { useMarkPracticeUsed, usePracticeFavourites } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
@@ -139,7 +139,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               <FavouriteButton {...favourites.of(exercise.id)} />
             </div>
             {source ? (
-              <p className="ms-0.5 text-sm/[normal] text-muted-foreground">{source}</p>
+              <p className="ms-0.5 text-sm/[normal] text-muted-foreground">{unbroken(source)}</p>
             ) : null}
           </div>
           <figure className="mt-1 flex flex-col gap-2">

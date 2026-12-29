@@ -112,7 +112,8 @@ export function PlayButton({
         className={cn(
           'rounded-r-none',
           inPageToolbar(place) && 'w-auto flex-auto',
-          place === 'foot' && 'large-text:[[role=group]:nth-child(2):last-child>&]:text-[5.5vw]',
+          place === 'foot' &&
+            'narrow-phone:px-2 narrow-phone:[&_svg]:hidden large-text:[[role=group]:nth-child(2):last-child>&]:text-[5.5vw]',
         )}
       />
       <ActionMenu

@@ -259,7 +259,7 @@ export function LayoutTabs({
           align="start"
           button={
             <Button tone="ghost" icon={Plus}>
-              <span className="large-text:sr-only">{t('parts.open')}</span>
+              <span className="narrow-phone:sr-only large-text:sr-only">{t('parts.open')}</span>
             </Button>
           }
           label={t('parts.open')}

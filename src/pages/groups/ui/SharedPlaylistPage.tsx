@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
 import { entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, SharedPlaylistCover, useGroupsData } from '@/features/share'
-import { LAPTOP, useMediaQuery, useLocale } from '@piano/ui/lib'
+import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { useSharer } from '../model/use-sharer'
@@ -123,7 +123,9 @@ export function SharedPlaylistPage() {
     <div className="flex items-center gap-4">
       <SharedPlaylistCover playlist={playlist} size="card" className="size-24 lg:size-40" />
       <div className="flex min-w-0 flex-col gap-1">
-        <p className="text-pretty">{[sharer(playlist), groupName].filter(Boolean).join(' · ')}</p>
+        <p className="text-pretty">
+          {unbroken([sharer(playlist), groupName].filter(Boolean).join(' · '))}
+        </p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
           {playlist.canEdit ? (
             <PencilLine aria-hidden className="size-4" />

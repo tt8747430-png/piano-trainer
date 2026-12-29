@@ -33,7 +33,7 @@ export function CourseAbout({
           {unbroken(summary)}
         </p>
       ) : null}
-      <p className="text-sm text-muted-foreground">{facts.join(' · ')}</p>
+      <p className="text-sm text-muted-foreground">{unbroken(facts.join(' · '))}</p>
       {complete ? (
         <p className="mt-4 flex items-center gap-2 font-semibold text-success">
           <Check aria-hidden className="size-5" strokeWidth={3} />

@@ -187,7 +187,7 @@ export function ProgressionScreen({
                 </div>
                 {about ? (
                   <p className="ms-0.5 text-sm/[normal] text-pretty text-muted-foreground">
-                    {about}
+                    {unbroken(about)}
                   </p>
                 ) : null}
               </div>
