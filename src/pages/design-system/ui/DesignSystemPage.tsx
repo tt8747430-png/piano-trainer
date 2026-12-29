@@ -231,7 +231,11 @@ export function DesignSystemPage() {
         <div className="hidden overflow-y-auto border-e border-border lg:block">
           <SiteNav page={page} />
         </div>
-        <div key={page} className="relative min-w-0 overflow-y-auto">
+        <div
+          key={page}
+          data-scroll-restoration-id={`design-${page ?? 'overview'}`}
+          className="relative min-w-0 overflow-y-auto"
+        >
           <StandIns>{page ? <Article page={page} /> : <Overview />}</StandIns>
         </div>
         {page ? <OnThisPage key={`sections-${page}`} page={page} /> : null}

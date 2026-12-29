@@ -1,6 +1,7 @@
 import { Collapsible } from '@base-ui/react/collapsible'
 import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Chevron } from './Chevron'
+import { useEmbeddedPage } from './lib/embedded-page'
 
 const LINK =
   'flex min-h-11 scroll-my-16 items-center rounded-control px-3 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:chosen-look focus-visible:-outline-offset-3 lg:min-h-9'
@@ -23,9 +24,11 @@ export function SideNav<Id extends string>({
   link: (id: Id, props: { className: string; children: ReactNode }) => ReactElement
 }) {
   const nav = useRef<HTMLElement>(null)
+  const embedded = useEmbeddedPage()
   useEffect(() => {
+    if (embedded) return
     nav.current?.querySelector('[aria-current=page]')?.scrollIntoView({ block: 'nearest' })
-  }, [current])
+  }, [current, embedded])
   return (
     <nav ref={nav} aria-label={label} className="flex flex-col px-1 py-4">
       {parts.map((part) => {

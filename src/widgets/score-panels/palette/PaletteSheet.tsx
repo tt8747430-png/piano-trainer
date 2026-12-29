@@ -150,14 +150,11 @@ function NoteInputRow({
   const keys = useRef<HTMLDivElement>(null)
   const value = useEditorState((state) => shownValue(state)?.value)
   useEffect(() => {
-    elementIn(
-      keys.current,
-      '[aria-pressed=true]:has([data-slot=note-value])',
-      HTMLElement,
-    )?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-    })
+    const strip = keys.current
+    const pressed = elementIn(strip, '[aria-pressed=true]:has([data-slot=note-value])', HTMLElement)
+    if (!strip || !pressed) return
+    const [room, key] = [strip.getBoundingClientRect(), pressed.getBoundingClientRect()]
+    strip.scrollLeft += Math.min(0, key.left - room.left) + Math.max(0, key.right - room.right)
   }, [value])
   return (
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
