@@ -167,6 +167,22 @@ it('keeps its lines still from side to side as it follows the music', async () =
   expect(lines?.scrollWidth).toBe(lines?.clientWidth)
 })
 
+it('has nothing of its own to scroll where the page gives it all the room it needs', async () => {
+  await page.viewport(402, 874)
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <PlayableScore
+        sheet={{ title: 'Song', performance }}
+        view={{ layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] }}
+      />
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
+  await settled()
+  const lines = document.querySelector('[data-slot="score-lines"]')
+  expect(lines?.scrollHeight).toBe(lines?.clientHeight)
+})
+
 it('shows the whole of the line being played on a phone held sideways', async () => {
   await page.viewport(874, 402)
   const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const

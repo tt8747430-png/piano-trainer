@@ -213,7 +213,11 @@ function Lines({ view, loading = false, children }: Of<'lines'>) {
     >
       <PageTurn view={view}>
         {children}
-        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -SYSTEM_GAP }} />
+        <div
+          aria-hidden
+          className="h-[max(var(--float-room,0px),--spacing(1.5))] shrink-0"
+          style={{ marginTop: -SYSTEM_GAP }}
+        />
       </PageTurn>
     </section>
   )
