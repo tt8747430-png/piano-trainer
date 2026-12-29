@@ -1,4 +1,4 @@
-import { LAPTOP, useLocale, useMediaQuery, SLOT_HOOK } from '@piano/ui/lib'
+import { LAPTOP, useLocale, useMediaQuery, SLOT_HOOK, unbroken } from '@piano/ui/lib'
 import { KeyboardMusic } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, type Chapter, type Journey, type JourneyStep } from '@/entities/lesson'
@@ -195,10 +195,10 @@ export function LevelLessons({ journey }: { journey: Journey }) {
       about={
         <>
           <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
-            {localText(journey.title, locale)}
+            {unbroken(localText(journey.title, locale))}
           </p>
           <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
-            {localText(journey.goal, locale)}
+            {unbroken(localText(journey.goal, locale))}
           </p>
           <div className="mt-4 flex items-center gap-3">
             <LevelMark rank={stageRank(journey.stage)} size="tile" />

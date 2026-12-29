@@ -18,7 +18,7 @@ import {
 } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { createVisitState } from '@/shared/lib'
-import { useLocale } from '@piano/ui/lib'
+import { useLocale, unbroken } from '@piano/ui/lib'
 import { C_MAJOR, noteFromParam, noteParam, rangeOf, type Midi } from '@piano/music'
 import { voicingKeys } from '@/shared/lib/schedule'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'
@@ -176,7 +176,9 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
     case 'note':
       return block.rule ? (
         <div className="flex flex-col gap-1 card p-4">
-          <p className="text-xl font-semibold text-balance">{localText(block.rule, locale)}</p>
+          <p className="text-xl font-semibold text-balance">
+            {unbroken(localText(block.rule, locale))}
+          </p>
           <p className="text-base text-muted-foreground">
             <LessonText text={block.text} />
           </p>

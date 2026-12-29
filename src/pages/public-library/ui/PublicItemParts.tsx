@@ -3,7 +3,7 @@ import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Badge, Group, Skeleton } from '@piano/ui'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { LAPTOP, useMediaQuery, unbroken } from '@piano/ui/lib'
 import { useAuthorName } from '@/widgets/collection'
 import { SongPreview } from '@/widgets/score-view'
 
@@ -37,7 +37,7 @@ export function About({ entry }: { entry: PublicEntry }) {
       surface="bare"
       title={t(entry.kind === 'pattern' ? 'explore.aboutPattern' : 'explore.aboutSong')}
     >
-      <p className="text-pretty whitespace-pre-line">{text}</p>
+      <p className="text-pretty whitespace-pre-line">{unbroken(text)}</p>
     </Group>
   )
 }
