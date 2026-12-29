@@ -1239,3 +1239,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [hidden-save] (2026-12-29) What is handed over while the page is closing (a take still being recorded, the last practice minutes) is written at once instead of 150 ms later. Test seen failing first.
 - [x] [take-reload] (2026-12-29) Tried with a pretend MIDI keyboard: a recording cut off by a reload is kept, all six notes, in the player and in the editor.
 - [x] [levels-in-pairs] (2026-12-29) On the laptop the four levels stood three and one; a column list of four now stands two by two until all four fit in a row. Measured at five widths.
+- [x] [song-both-edited] (2026-12-29) A song changed on two offline devices lost the earlier copy. It is now kept in the song's Versions as "From another device", with a message; versions made on both devices are all kept. Four tests; tried with two pretend devices on one account.

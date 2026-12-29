@@ -69,6 +69,7 @@ import {
   PRACTICE_LIBRARY_STEPS,
 } from '@/entities/practice-library'
 import {
+  bothKept,
   catalogSongSource,
   composeSongs,
   createHistoryStore,
@@ -137,6 +138,7 @@ import { createSupabaseCloud, type CloudSync } from '@/shared/api/sync'
 import { safeLocalStorage, type SavingOptions } from '@/shared/lib'
 import {
   createSyncRunner,
+  type MergedSides,
   type SyncedSave,
   type SyncRunner,
   type TakenSyncSave,
@@ -302,10 +304,16 @@ export const createBackend = (after: Promise<void>): Backend =>
 
 export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
 
+function keepBothEdits(sides: MergedSides) {
+  const { data, kept } = bothKept(sides, i18n.t('common:otherDevice.version'))
+  if (kept > 0) say(i18n.t('common:otherDevice.kept', { count: kept }))
+  return data
+}
+
 const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
   { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS },
-  { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS },
+  { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS, keepBoth: keepBothEdits },
   { table: 'patterns', key: PATTERNS_STORAGE_KEY, steps: PERSONAL_PATTERNS_STEPS },
   { table: 'takes', key: TAKES_STORAGE_KEY, steps: TAKES_STEPS },
   { table: 'library', key: LIBRARY_STORAGE_KEY, steps: LIBRARY_STEPS },

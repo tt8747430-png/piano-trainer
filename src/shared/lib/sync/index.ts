@@ -1,6 +1,7 @@
 export { type SyncDocument } from './merge'
 export {
   createSyncRunner,
+  type MergedSides,
   type SyncedSave,
   type TakenSyncSave,
   type SyncOutcome,

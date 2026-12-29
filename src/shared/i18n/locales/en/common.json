@@ -484,5 +484,10 @@
     "publishedOn": "Published {{date}}",
     "latest": "Newest",
     "restore": "Restore"
+  },
+  "otherDevice": {
+    "version": "From another device",
+    "kept_one": "A song was changed on two devices. The other copy is under Versions.",
+    "kept_other": "{{count}} songs were changed on two devices. The other copies are under Versions."
   }
 }

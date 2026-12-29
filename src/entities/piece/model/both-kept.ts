@@ -1,0 +1,127 @@
+import { isRecord, sameValue } from '@/shared/lib'
+import {
+  changesBetween,
+  changesOf,
+  changesRenumbered,
+  checkedChanges,
+  musicPrintsOf,
+} from './music-changes'
+import type { MusicChanges } from './types'
+
+type Body = Readonly<Record<string, unknown>>
+
+export interface Sides {
+  readonly merged: Body
+  readonly mine: Body
+  readonly theirs: Body
+  readonly base: Body
+}
+
+const bodyOf = (value: unknown): Body => (isRecord(value) ? value : {})
+const listOf = (value: unknown): readonly Body[] =>
+  Array.isArray(value) ? value.filter(isRecord) : []
+const isEmpty = (value: object) => Object.keys(value).length === 0
+const byId = (list: unknown) => Object.fromEntries(listOf(list).map((each) => [each.id, each]))
+
+function lostSide(of: (side: Body) => unknown, sides: Sides): Body | null {
+  const [merged, mine, theirs, base] = [sides.merged, sides.mine, sides.theirs, sides.base].map(of)
+  if (mine === undefined || theirs === undefined || sameValue(mine, theirs)) return null
+  if (sameValue(mine, base) || sameValue(theirs, base)) return null
+  return sameValue(merged, mine) ? sides.theirs : sides.mine
+}
+
+function lostMusic(id: string, sides: Sides): MusicChanges | null {
+  const songOf = (side: Body) => {
+    const song = byId(side.songs)[id]
+    if (!song) return undefined
+    const { title: _title, ...music } = song
+    return music
+  }
+  const lost = lostSide(songOf, sides)
+  if (!lost) return null
+  const [won, music] = [songOf(sides.merged), songOf(lost)]
+  return isEmpty(changesBetween(won, music))
+    ? null
+    : checkedChanges(byId(sides.merged.songs)[id], music)
+}
+
+function lostEdit(id: string, sides: Sides): MusicChanges | null {
+  const editOf = (side: Body) => bodyOf(side.versions)[id]
+  const lost = lostSide(editOf, sides)
+  const changes = lost && changesOf(editOf(lost))
+  if (!lost || !changes) return null
+  const now = musicPrintsOf(bodyOf(bodyOf(bodyOf(sides.merged.songVersions)[id]).madeOn).original)
+  const madeOn = musicPrintsOf(bodyOf(lost.versionsMadeOn)[id])
+  return madeOn && now ? changesRenumbered(changes, madeOn, now) : changes
+}
+
+interface Versions {
+  readonly list: readonly Body[]
+  readonly next: number
+}
+
+const versionsOf = (value: unknown): Versions => {
+  const { list, next } = bodyOf(value)
+  return { list: listOf(list), next: typeof next === 'number' ? next : 1 }
+}
+
+const added = ({ list, next }: Versions, version: Body): Versions => ({
+  list: [...list, { ...version, id: `v${next}` }],
+  next: next + 1,
+})
+
+function versionsTogether(id: string, sides: Sides): Versions {
+  const savedOf = (side: Body) => bodyOf(side.songVersions)[id]
+  const merged = versionsOf(savedOf(sides.merged))
+  const lost = lostSide(savedOf, sides)
+  if (!lost) return merged
+  const theirs = versionsOf(savedOf(lost))
+  const base = byId(versionsOf(savedOf(sides.base)).list)
+  const start = { ...merged, next: Math.max(merged.next, theirs.next) }
+  return theirs.list.reduce<Versions>((versions, version) => {
+    const key = String(version.id)
+    const was = base[key]
+    if (sameValue(version, was)) return versions
+    const held = versions.list.find((each) => each.id === version.id)
+    if (sameValue(held, version)) return versions
+    if (!held) return { ...versions, list: [...versions.list, version] }
+    return sameValue(held, was)
+      ? { ...versions, list: versions.list.map((each) => (each === held ? version : each)) }
+      : added(versions, version)
+  }, start)
+}
+
+export function bothKept(sides: Sides, name: string): { data: Body; kept: number } {
+  const songVersions: Record<string, unknown> = { ...bodyOf(sides.merged.songVersions) }
+  let kept = 0
+  const ids = new Set([
+    ...Object.keys(byId(sides.merged.songs)),
+    ...Object.keys(bodyOf(sides.merged.versions)),
+    ...Object.keys(songVersions),
+  ])
+  for (const id of ids) {
+    const together = versionsTogether(id, sides)
+    const changes = lostMusic(id, sides) ?? lostEdit(id, sides)
+    if (changes) kept += 1
+    const versions = changes ? added(together, { name, params: {}, changes }) : together
+    const was = bodyOf(songVersions[id])
+    if (sameValue(versions, versionsOf(songVersions[id]))) continue
+    const madeOn = bodyOf(was.madeOn)
+    const prints = lostPrints(id, sides)
+    songVersions[id] = {
+      opens: 'original',
+      names: {},
+      ...was,
+      ...versions,
+      ...(changes && prints && !madeOn.original ? { madeOn: { ...madeOn, original: prints } } : {}),
+    }
+  }
+  return kept === 0 && sameValue(songVersions, bodyOf(sides.merged.songVersions))
+    ? { data: sides.merged, kept }
+    : { data: { ...sides.merged, songVersions }, kept }
+}
+
+const lostPrints = (id: string, sides: Sides): unknown => {
+  const lost = lostSide((side) => bodyOf(side.versions)[id], sides)
+  return lost ? bodyOf(lost.versionsMadeOn)[id] : undefined
+}

@@ -11,6 +11,14 @@ export interface SyncedSave {
   readonly table: DocumentTableName
   readonly key: string
   readonly steps?: SaveSteps
+  keepBoth?(sides: MergedSides): Readonly<Record<string, unknown>>
+}
+
+export interface MergedSides {
+  readonly merged: Readonly<Record<string, unknown>>
+  readonly mine: Readonly<Record<string, unknown>>
+  readonly theirs: Readonly<Record<string, unknown>>
+  readonly base: Readonly<Record<string, unknown>>
 }
 
 interface Versioned {
@@ -183,7 +191,7 @@ export function createSyncRunner({
     if (storage.getItem(aside) === null) storage.setItem(aside, JSON.stringify({ state, version }))
   }
 
-  async function syncSave({ table, key, steps = {} }: SyncedSave): Promise<SyncOutcome> {
+  async function syncSave({ table, key, steps = {}, keepBoth }: SyncedSave): Promise<SyncOutcome> {
     const entry = entryOf(table)
     const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
@@ -212,8 +220,13 @@ export function createSyncRunner({
       }
       return 'synced'
     }
-    const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) =>
-      versionOf(other) === versionOf(target) ? mergeDocuments(target, other, base ?? EMPTY) : target
+    const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) => {
+      if (versionOf(other) !== versionOf(target)) return target
+      const together = mergeDocuments(target, other, base ?? EMPTY)
+      if (!keepBoth || together.deleted) return together
+      const sides = { mine: target.data, theirs: other.data, base: (base ?? EMPTY).data }
+      return { ...together, data: keepBoth({ merged: together.data, ...sides }) }
+    }
     const first = entry.base === null
     let target =
       theirs && changedThere
