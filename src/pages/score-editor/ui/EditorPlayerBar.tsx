@@ -8,6 +8,7 @@ import {
   Mic,
   PanelsTopLeft,
   Piano,
+  Search,
   Trash,
   type LucideIcon,
 } from 'lucide-react'
@@ -15,6 +16,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   type DraftAct,
+  useCommandSearch,
   useEditorState,
   useScoreEditorContext,
   TAKES_PAGE,
@@ -27,7 +29,7 @@ import { useExportItems, useSongFiles } from '@/features/files'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
-import { type MenuItem } from '@piano/ui'
+import { ActionSearch, type MenuItem, type SearchedItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -95,6 +97,11 @@ export function EditorPlayerBar({
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(songs, played, meta.title, undefined) : null
   const duplicate = useDuplicateSong(played, meta.title)
+  const commandsNow = useCommandSearch()
+  const [search, setSearch] = useState<{ open: boolean; found: readonly SearchedItem[] }>({
+    open: false,
+    found: [],
+  })
   const [moves, setMoves] = useState<readonly { by: number; home: Key; draft: Draft }[]>([])
   const move = useEditorState((state) => {
     const kept = new Set([state.draft, ...state.past.map((each) => each.draft)])
@@ -232,6 +239,17 @@ export function EditorPlayerBar({
     },
   ]
   const more: SongMenuPlace[] = [
+    ...(!recording
+      ? [
+          {
+            key: 'search',
+            icon: Search,
+            label: t('common:actionSearch.title'),
+            opens: true,
+            onSelect: () => setSearch({ open: true, found: commandsNow() }),
+          },
+        ]
+      : []),
     {
       key: 'credits',
       icon: CircleStar,
@@ -256,36 +274,43 @@ export function EditorPlayerBar({
     ...(act.destructive ? { destructive: true } : {}),
   }))
   return (
-    <SongPlayerBar
-      form={laptop ? 'laptop' : 'phone'}
-      title={meta.title}
-      version={played ? version : undefined}
-      acts={acts}
-      playback={playback}
-      transpose={transpose}
-      mode="edit"
-      onPractice={practice}
-      waiting={waiting}
-      keysShown={!folded}
-      onKeysShown={(shown) => fold(!shown)}
-      history={history}
-      record={recordControl}
-      popped={popped}
-      onPopped={setPopped}
-      phone={{
-        saveState:
-          draft?.status ??
-          (own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined),
-        view: <EditorView />,
-        audio: <EditorAudio />,
-        places,
-        more,
-        last: [
-          draftRows.filter((row) => !row.destructive),
-          draftRows.filter((row) => row.destructive),
-        ],
-        menu: { open: view.menu, onOpenChange: view.setMenu },
-      }}
-    />
+    <>
+      <SongPlayerBar
+        form={laptop ? 'laptop' : 'phone'}
+        title={meta.title}
+        version={played ? version : undefined}
+        acts={acts}
+        playback={playback}
+        transpose={transpose}
+        mode="edit"
+        onPractice={practice}
+        waiting={waiting}
+        keysShown={!folded}
+        onKeysShown={(shown) => fold(!shown)}
+        history={history}
+        record={recordControl}
+        popped={popped}
+        onPopped={setPopped}
+        phone={{
+          saveState:
+            draft?.status ??
+            (own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined),
+          view: <EditorView />,
+          audio: <EditorAudio />,
+          places,
+          more,
+          last: [
+            draftRows.filter((row) => !row.destructive),
+            draftRows.filter((row) => row.destructive),
+          ],
+          menu: { open: view.menu, onOpenChange: view.setMenu },
+        }}
+      />
+      <ActionSearch
+        found={search.found}
+        open={search.open}
+        onOpenChange={(open) => setSearch((was) => ({ ...was, open }))}
+      />
+    </>
   )
 }

@@ -14,6 +14,7 @@ const PARTS: Readonly<Record<string, string>> = {
   ReservedHeight: 'keeps a height, draws nothing',
   HoverTips: 'mounted once by the app, shows every hover name',
   ToolsPaused: 'context',
+  ActionSearch: 'SearchWindow filled with the page’s actions and shortcuts',
   RailPanel: 'shown inside Rail',
   PanelPlaceMenu: 'the menu of places in the head of Rail’s panel',
   PageFollowContext: 'context',

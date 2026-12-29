@@ -1,5 +1,6 @@
 export { ActionMenu, type MenuAction, type MenuItem } from './ActionMenu'
 export { Dialog } from './Dialog'
+export { ActionSearch } from './ActionSearch'
 export { SearchWindow, type SearchedGroup, type SearchedItem } from './SearchWindow'
 export { Badge } from './Badge'
 export { Chevron } from './Chevron'
