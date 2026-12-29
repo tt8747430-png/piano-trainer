@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from 'react'
 import { Button } from './Button'
 import { Dialog, DialogContent, DialogTitle } from './primitives/dialog'
 import { useClearsToast } from './use-clears-toast'
+import { unbroken } from './lib/unbroken'
 
 export function PhonePage({
   open,
@@ -32,7 +33,7 @@ export function PhonePage({
             <Button {...wayBack} />
           </div>
           <DialogTitle className="truncate text-center text-lg/tight large-text:text-[7vw]">
-            {title}
+            {unbroken(title)}
           </DialogTitle>
           <span />
         </header>

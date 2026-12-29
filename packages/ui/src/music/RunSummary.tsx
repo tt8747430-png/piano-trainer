@@ -1,7 +1,7 @@
 import { Check, RotateCcw, Star } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery } from '../lib'
+import { cn, LAPTOP, unbroken, useMediaQuery } from '../lib'
 import { useEmbeddedPage } from '../lib/embedded-page'
 import { IconTile } from '../IconTile'
 import { ScreenFooter } from '../ScreenFooter'
@@ -83,9 +83,9 @@ function Heading({
         tabIndex={-1}
         className="mt-2 text-2xl leading-natural font-semibold tracking-title text-balance outline-none landscape-phone:mt-0"
       >
-        {title}
+        {unbroken(title)}
       </Title>
-      {line ? <p className="text-muted-foreground tabular-nums">{line}</p> : null}
+      {line ? <p className="text-muted-foreground tabular-nums">{unbroken(line)}</p> : null}
     </div>
   )
 }

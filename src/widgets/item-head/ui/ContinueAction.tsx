@@ -5,7 +5,7 @@ import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { cn, useLocale, unbroken } from '@piano/ui/lib'
 import { ProgressBar } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import {
@@ -56,7 +56,7 @@ export function ContinueAction() {
           id={id}
           className="text-2xl/[1.2] font-semibold tracking-title text-balance wrap-break-word hyphens-long-words"
         >
-          {title}
+          {unbroken(title)}
         </h2>
         <span className="flex flex-col gap-2.5 lg:hidden">
           <span className="text-sm/4 text-muted-foreground tabular-nums">{count}</span>

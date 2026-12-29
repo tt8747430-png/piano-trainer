@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { ActionMenu, type MenuItem } from '../ActionMenu'
+import { unbroken } from '../lib/unbroken'
 
 export function PlayerTitle({
   title,
@@ -25,7 +26,7 @@ export function PlayerTitle({
         >
           <span className="flex min-w-0 flex-col">
             <span className="line-clamp-2 text-lg/5 font-semibold @max-6xl/bar:text-base/5">
-              {title}
+              {unbroken(title)}
             </span>
             {detail ? (
               <span className="text-sm/4 whitespace-nowrap text-inverse-muted">{detail}</span>

@@ -3,6 +3,7 @@ import { Minimize, Pencil } from 'lucide-react'
 import { use, useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { unbroken } from './lib/unbroken'
 import { SLOT_HOOK } from './lib/dom-hooks'
 import { setFocusMode, useFocusMode } from './lib/use-focus-mode'
 import { useScrolled } from './lib/use-scrolled'
@@ -126,7 +127,7 @@ export function ScreenHeader({
               titleStyle === 'on-page-phone' && 'max-lg:sr-only',
             )}
           >
-            {title}
+            {unbroken(title)}
           </h1>
           {folded === null ? null : (
             <p
