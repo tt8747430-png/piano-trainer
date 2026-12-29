@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: the small things seen and not yet changed
-- Reached: shared-playlist-rows done; checking what Add to playlist lists; next: admin pages, jam, walk
+- Reached: jam, walk, new pattern, terms, about, guide, chord finder, circle fine; credits facts added to release-texts; next: chart in chord player, general, history
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (100%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (99%); Renew states, shapes, shadows, layers (99%); Add Metronaut features, check on the phone (99%); Run five code reviews and fix the findings (100%)
 
@@ -172,7 +172,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
-- [ ] [release-texts] Only with a release, since the live app reads the same rows: `privacy` sections/4 says Settings › Account › Privacy, now Settings › Privacy; `guide` sections/0/steps/0 says "Filters", now the Key button; `terms` sections/4 credits the Noto fonts, Geist (its licence) to be added and Noto kept only if still shipped. En and ru.
+- [ ] [release-texts] Only with a release, since the live app reads the same rows: `privacy` sections/4 says Settings › Account › Privacy, now Settings › Privacy; `guide` sections/0/steps/0 says "Filters", now the Key button; `terms` sections/4 credits the Noto fonts, Geist (its licence) to be added; of the Noto fonts only Noto Music still ships. The same section credits the hands to Amazon's WebXR model, but MakeHuman's (CC0) are used. The About page's credits list (`credits`) needs Geist and Geist Mono in place of Noto Sans and Noto Serif. En and ru.
 - [ ] [release-dividers] Only with a release: the database's `piece` schema has no `systemDividers` (added to the app on 2026-12-28), so publishing a built-in song that uses system dividers is refused. `npm run content -- schemas <migration.sql>` writes the schema; the 13 other kinds match the migrations. Not before, since the live app's own strict schema cannot read such a song.
 - [ ] [old-bar-files] The owner's to delete: `src/widgets/player/ui/ScoreBar.tsx` and `src/pages/score-editor/ui/EditorHeader.tsx` have no users since 2026-12-29; the safety check refused their removal. With them go the `score-bar` utility in `theme.css`, the `score-bar` button place and the export in `src/widgets/player/index.ts`.
 
