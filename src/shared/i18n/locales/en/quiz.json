@@ -171,11 +171,13 @@
     "bestStreak": "Most in a row",
     "cards": "Cards",
     "review": "What to review",
+    "mistakes_one": "{{count}} mistake",
+    "mistakes_other": "{{count}} mistakes",
     "opens": {
-      "chords": "Open in Chords",
-      "intervals": "Open in Intervals",
-      "scales": "Open in Scales",
-      "progressions": "Open in Progressions"
+      "chords": "Each one opens in Chords.",
+      "intervals": "Each one opens in Intervals.",
+      "scales": "Each one opens in Scales.",
+      "progressions": "Each one opens in Progressions."
     }
   },
   "choice": {

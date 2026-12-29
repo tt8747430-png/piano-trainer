@@ -11,25 +11,31 @@ import { useRoundWords } from './use-round-words'
 function MissedRounds({ missed }: { missed: TrainerSummary['missed'] }) {
   const { t } = useTranslation('quiz')
   const words = useRoundWords()
-  const toReview = missed.filter(
-    (question, i) =>
-      missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,
-  )
+  const answers = missed.map(words.answer)
+  const toReview = missed.filter((_, i) => answers.indexOf(answers[i] ?? '') === i)
+  const pages = [...new Set(missed.map(reviewPage))]
+  const page = pages.length === 1 ? pages[0] : null
   return (
-    <Group title={t('summary.review')} list>
-      {toReview.map((question, i) => {
-        const page = reviewPage(question)
+    <Group
+      title={t('summary.review')}
+      footnote={page ? t(`summary.opens.${page}`) : undefined}
+      list
+    >
+      {toReview.map((question) => {
+        const answer = words.answer(question)
+        const count = answers.filter((other) => other === answer).length
+        const times = count > 1 ? t('summary.mistakes', { count }) : undefined
         return (
-          <li key={i}>
-            {page ? (
+          <li key={answer}>
+            {reviewPage(question) ? (
               <Row
                 as="link"
-                title={words.answer(question)}
-                detail={t(`summary.opens.${page}`)}
+                title={answer}
+                value={times}
                 render={<ReviewLink question={question} />}
               />
             ) : (
-              <p className="px-4 py-3">{words.answer(question)}</p>
+              <Row title={answer} value={times} />
             )}
           </li>
         )
