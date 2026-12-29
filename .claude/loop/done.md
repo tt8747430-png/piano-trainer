@@ -1006,3 +1006,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [practice-order] (2026-12-29) Practice libraries in Edit: groups and rows dragged on the phone and the laptop, right; on the laptop the handles stood 45 px inside the edge, now at it. The avatar sheet and editing a level need a signed-in account: not looked at.
 - [x] [tempo-enter] (2026-12-29) A tempo typed in the tempo picker counted only after a click elsewhere; Enter now keeps it. The three number controls share one Enter behaviour (use-typed-number).
 - [x] [keep-bars] (2026-12-29) A recording page's "Keep bars" says why it is off while all bars are chosen.
+- [x] [toolbar-edges] (2026-12-29) The editor's toolbars cut their last icon off with no sign that they scroll; both have the kit's scroll edges now, with a dark form for the player bar.
