@@ -117,7 +117,7 @@ export function Colours() {
                   />
                 ))}
               </span>
-              <span className="w-8 font-mono text-sm font-semibold">{use}</span>
+              <span className="w-8 shrink-0 font-mono text-sm font-semibold">{use}</span>
               <span className="min-w-0 text-sm">{t(`stepUse.${use}`)}</span>
             </li>
           ))}
