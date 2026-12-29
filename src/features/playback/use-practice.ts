@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import { lessLatency, type Latencies } from '@/shared/lib'
 import type { Performance } from '@piano/music/arrangement'
@@ -321,7 +322,7 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       },
       {
         reach: (beatGroup) => {
-          dispatch({ type: 'reach', beatGroup })
+          flushSync(() => dispatch({ type: 'reach', beatGroup }))
           judgeSoFar()
         },
         tempo: (sounding) => {

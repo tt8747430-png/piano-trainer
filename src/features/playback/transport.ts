@@ -38,7 +38,7 @@ interface Along {
 }
 
 export function startTransport(
-  audio: AudioOutput,
+  audio: Pick<AudioOutput, 'now' | 'play' | 'playRecording' | 'stop' | 'onSounding'>,
   performance: Performance,
   options: LoopOptions,
   on: TransportEvents,
@@ -62,9 +62,9 @@ export function startTransport(
   let counted: number | null = null
   const follow = () => {
     const now = audio.now()
-    const next = advanceLoop(loop, now)
-    next.passes.filter((pass) => !loop.passes.includes(pass)).forEach(play)
-    loop = next
+    const { passes } = loop
+    loop = advanceLoop(loop, now)
+    loop.passes.filter((pass) => !passes.includes(pass)).forEach(play)
     const beatGroup = beatGroupAt(loop, now)
     if (beatGroup !== null && beatGroup !== reached) {
       reached = beatGroup
@@ -76,7 +76,7 @@ export function startTransport(
       on.tempo(sounding)
     }
     if (loopOver(loop)) {
-      stopTicking()
+      stopFollowing()
       on.end()
       return
     }
@@ -87,10 +87,15 @@ export function startTransport(
     }
   }
   const stopTicking = steadyTicker(FOLLOW_INTERVAL_MS)(follow)
+  const stopListening = audio.onSounding(follow)
+  const stopFollowing = () => {
+    stopTicking()
+    stopListening()
+  }
 
   return {
     stop() {
-      stopTicking()
+      stopFollowing()
       audio.stop()
     },
     tickAt: (time) => tickAt(loop, time),
