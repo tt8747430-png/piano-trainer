@@ -24,7 +24,7 @@ export function JoinGroupPage() {
   const [joining, setJoining] = useState(false)
   const [round, setRound] = useState(0)
   useEffect(() => {
-    if (!account) return
+    if (!account || code === '') return
     let current = true
     void port.invite(code).then((answer) => {
       if (!current) return
@@ -51,13 +51,16 @@ export function JoinGroupPage() {
       })
     else setRead({ kind: 'failed', offline: joined.reason === 'offline' })
   }
-  const shown: Read | { readonly kind: 'guest' } = !ready
-    ? { kind: 'loading' }
-    : account
-      ? read
-      : { kind: 'guest' }
+  const shown: Read | { readonly kind: 'guest' } =
+    code === ''
+      ? { kind: 'gone' }
+      : !ready
+        ? { kind: 'loading' }
+        : account
+          ? read
+          : { kind: 'guest' }
   return (
-    <div className="page-column flex flex-col gap-6 pb-8">
+    <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
       <ScreenHeader title={t('groups.title')} back />
       {shown.kind === 'guest' ? (
         <StatusMessage
