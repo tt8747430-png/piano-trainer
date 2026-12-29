@@ -31,7 +31,7 @@ const MUSIC = {
   lines: ['{verse} C F G C'],
 } as const
 
-it('offers only the playlists a song can go into', async () => {
+async function openSheet(moves: 'song' | 'Evening') {
   const library = createLibraryStore()
   const pieces = createPiecesStore()
   const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
@@ -41,6 +41,7 @@ it('offers only the playlists a song can go into', async () => {
   const [mine, builtIn] = ['Evening', 'Hymns'].map((name) =>
     playlists.making?.create({ name, look: { picture: 'music', paint: 'sky' }, parent: null }),
   )
+  if (!mine) throw new Error('A playlist can be made')
   await render(
     <SignedOut>
       <PiecesStoreProvider store={pieces}>
@@ -59,7 +60,11 @@ it('offers only the playlists a song can go into', async () => {
               }}
             >
               <MoveSheet
-                moving={{ songs: [song], playlists: [] }}
+                moving={
+                  moves === 'song'
+                    ? { songs: [song], playlists: [] }
+                    : { songs: [], playlists: [mine] }
+                }
                 what="Jingle Bells"
                 onOpenChange={() => {}}
               />
@@ -69,8 +74,17 @@ it('offers only the playlists a song can go into', async () => {
       </PiecesStoreProvider>
     </SignedOut>,
   )
-  expect(mine).toBeDefined()
+}
+
+it('offers only the playlists a song can go into', async () => {
+  await openSheet('song')
   await expect.element(page.getByRole('button', { name: 'Evening' })).toBeVisible()
   await expect.element(page.getByRole('button', { name: 'No playlist Here' })).toBeVisible()
   expect(page.getByRole('button', { name: 'Hymns' }).elements()).toHaveLength(0)
+})
+
+it('leaves a playlist out of the places it can move to', async () => {
+  await openSheet('Evening')
+  await expect.element(page.getByRole('button', { name: 'New playlist' })).toBeVisible()
+  expect(page.getByRole('button', { name: /Evening/ }).elements()).toHaveLength(0)
 })

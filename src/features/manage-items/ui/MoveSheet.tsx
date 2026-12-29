@@ -17,7 +17,7 @@ import {
 } from '@/entities/library'
 import { elementsIn, queryMatcher, useHeldWhile } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
-import { Chevron, ReservedHeight, say, SearchBox, Sheet, Button, Row } from '@piano/ui'
+import { Chevron, ReservedHeight, SearchBox, Sheet, Button, Row } from '@piano/ui'
 import type { Moving } from '../move-to'
 import { useNewPlaylist } from '../model/use-new-playlist'
 import { useLibraryActs } from './use-library-acts'
@@ -123,14 +123,11 @@ function MovePicker({
   const permits = usePermissions()
   const collections = useCollections('songs')
   const here = hereOf(layout, moving)
-  const barred = new Set(moving.playlists.flatMap((id) => subtreeIds(layout.playlists, id)))
-  const barredWhy = (playlist: ShelvedPlaylist) =>
-    barred.has(playlist.id) ? t('move.intoItself') : null
+  const moved = new Set(moving.playlists.flatMap((id) => subtreeIds(layout.playlists, id)))
   const offered = layout.playlists.filter(
     ({ id }) =>
-      here === id ||
-      barred.has(id) ||
-      permits('moveIn', { editable: collections.editing(id) !== undefined }),
+      !moved.has(id) &&
+      (here === id || permits('moveIn', { editable: collections.editing(id) !== undefined })),
   )
   const offeredIds = new Set(offered.map(({ id }) => id))
   const places = offered.map((playlist) =>
@@ -156,7 +153,7 @@ function MovePicker({
 
   const playlistRows = (parent: Place, depth: number): ReactNode[] =>
     childPlaylists(places, parent).map((playlist) => {
-      const inside = barred.has(playlist.id) ? [] : childPlaylists(places, playlist.id)
+      const inside = childPlaylists(places, playlist.id)
       const open = !shut.has(playlist.id)
       return (
         <li key={playlist.id}>
@@ -165,7 +162,6 @@ function MovePicker({
             tile={<PlaylistCover playlist={playlist} size="row" />}
             name={nameOf(playlist)}
             here={here === playlist.id}
-            barred={barredWhy(playlist)}
             onPick={() => onPick(playlist.id)}
             toggle={
               inside.length > 0
@@ -185,13 +181,12 @@ function MovePicker({
         tile={<PlaylistCover playlist={playlist} size="row" />}
         name={nameOf(playlist)}
         here={here === playlist.id}
-        barred={barredWhy(playlist)}
         onPick={() => onPick(playlist.id)}
       />
     </li>
   ))
   const pickFirst = () => {
-    const first = found.find((playlist) => here !== playlist.id && barredWhy(playlist) === null)
+    const first = found.find((playlist) => here !== playlist.id)
     if (first) onPick(first.id)
   }
 
@@ -227,7 +222,6 @@ function MovePicker({
                   }
                   name={t(moving.playlists.length > 0 ? 'library.home' : 'library.noPlaylist')}
                   here={here === null}
-                  barred={null}
                   onPick={() => onPick(null)}
                 />
               </li>
@@ -260,7 +254,6 @@ function PlaceRow({
   tile,
   name,
   here,
-  barred,
   onPick,
   toggle,
 }: {
@@ -268,7 +261,6 @@ function PlaceRow({
   tile: ReactNode
   name: string
   here: boolean
-  barred: string | null
   onPick: () => void
   toggle?: { open: boolean; onToggle: () => void; playlist: ShelvedPlaylist }
 }) {
@@ -278,10 +270,9 @@ function PlaceRow({
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
       <Row
         data-row
-        aria-disabled={here || barred !== null || undefined}
+        aria-disabled={here || undefined}
         title={name}
         lead={tile}
-        detail={barred ?? undefined}
         trailing={
           here ? (
             <span className="flex shrink-0 items-center gap-1 text-base font-medium text-muted-foreground">
@@ -291,7 +282,7 @@ function PlaceRow({
           ) : null
         }
         className="aria-disabled:cursor-default"
-        onClick={here ? undefined : barred ? () => say(barred) : onPick}
+        onClick={here ? undefined : onPick}
       />
       {toggle ? (
         <Button

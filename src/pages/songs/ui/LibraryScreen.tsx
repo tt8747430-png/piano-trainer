@@ -1,3 +1,4 @@
+import { useHoldsLine } from '@/widgets/collection'
 import { Group, Row } from '@piano/ui'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
@@ -88,6 +89,10 @@ export function LibraryScreen({
     setSearch({ edit: false })
   }
   const empty = view.playlists.length === 0 && view.shown === 0
+  const holdsLine = useHoldsLine({
+    playlists: all === false ? view.playlists.length : 0,
+    songs: view.shown,
+  })
   const archived = playlist ? playlistArchive(page.layout, playlist.id).length : 0
   const screen = playlist
     ? nameOf(playlist)
@@ -108,11 +113,7 @@ export function LibraryScreen({
   const count = empty ? null : (
     <div className="flex flex-wrap items-center justify-between gap-x-3">
       <span className="text-sm font-semibold text-muted-foreground tabular-nums">
-        {page.select.on ? (
-          <SelectAll select={page.select} />
-        ) : (
-          t('playlist.songCount', { count: view.shown })
-        )}
+        {page.select.on ? <SelectAll select={page.select} /> : holdsLine}
       </span>
       <SongSort page={page} named />
     </div>
@@ -125,7 +126,7 @@ export function LibraryScreen({
         all={all}
         search={laptop ? search : undefined}
         create={create}
-        count={empty ? undefined : t('playlist.songCount', { count: view.shown })}
+        count={empty ? undefined : holdsLine}
         edit={
           playlist && renames
             ? {
