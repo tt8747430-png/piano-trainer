@@ -10,7 +10,7 @@ export interface ClickVoicing {
   readonly levels: readonly BeatLevel[] | null
 }
 
-export function clickLevel(
+function clickLevel(
   beat: number,
   accent: boolean,
   meter: Meter,

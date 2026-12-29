@@ -155,8 +155,3 @@ export function chordTrackOfSong(music: PieceMusic): ChordTrack | null {
   const track = { key, meter, lines }
   return sheetOfTrack(track) ? track : null
 }
-
-export function sheetOfSong(music: PieceMusic): ChordSheet | null {
-  const track = chordTrackOfSong(music)
-  return track ? sheetOfTrack(track) : null
-}

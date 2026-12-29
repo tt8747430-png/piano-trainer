@@ -3,7 +3,7 @@ import { defaultStyleId } from '@/entities/pattern/@x/piece'
 import { createMemoryStorage } from '@/shared/lib'
 import { CHORD_SHEETS_STORAGE_KEY } from './chord-sheets-save'
 import { chordSheetsBecomeSongs } from './chord-sheets-step'
-import { sheetOfSong } from './chord-track'
+import { chordTrackOfSong, sheetOfTrack } from './chord-track'
 import { IN_HAND } from './chord-tracks'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
 import { sheetToText } from '@piano/music/arrangement'
@@ -160,7 +160,8 @@ describe('the pieces save, version 45 to 46', () => {
       ['song-4', 'Waltz'],
     ])
     const sunday = state.songs[1]
-    const sheet = sunday ? sheetOfSong(sunday) : null
+    const track = sunday ? chordTrackOfSong(sunday) : null
+    const sheet = track ? sheetOfTrack(track) : null
     expect(sheet && sheetToText(sheet)).toBe(
       'G 4/4; intro i2: G | C; verse x2 mA-B fill: G | D | Em | C',
     )

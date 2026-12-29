@@ -541,7 +541,7 @@ export interface TextRun {
 
 export type BeamletSide = 'left' | 'right'
 
-export type Feather = 'accel' | 'rit'
+type Feather = 'accel' | 'rit'
 
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]

@@ -391,13 +391,7 @@ export {
   type SongBand,
 } from './model/song-band'
 export { BAND_TEMPO } from './model/band-tempo'
-export {
-  chordTrackOf,
-  chordTrackOfSong,
-  sheetOfSong,
-  sheetOfTrack,
-  type ChordTrack,
-} from './model/chord-track'
+export { chordTrackOf, chordTrackOfSong, sheetOfTrack, type ChordTrack } from './model/chord-track'
 export {
   IN_HAND,
   MOST_CHORD_TRACKS,
