@@ -71,7 +71,7 @@ export function SortablePlace({
         level="section"
         surface="bare"
         title={name}
-        count={mark ? `${count} · ${mark}` : count}
+        count={mark ? `${count}\u00a0·\u00a0${mark}` : count}
         fold={fold}
         action={
           <span className="-my-2.5 me-1 flex items-center">
