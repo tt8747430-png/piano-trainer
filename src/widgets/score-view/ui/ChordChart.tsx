@@ -131,7 +131,7 @@ export function ChordChart({
             <h2
               id={`${sectionAnchor(section)}-heading`}
               className={cn(
-                'ms-[22px] mb-1 font-sans sm:ms-8 sm:mb-1.5 text-xs font-semibold text-muted-foreground ',
+                'ms-5.5 mb-1 font-sans sm:ms-8 sm:mb-1.5 text-xs font-semibold text-muted-foreground ',
                 section > 0 && 'mt-4',
               )}
             >
@@ -215,7 +215,7 @@ export function ChordChart({
               <div key={index} className="flex gap-2 break-inside-avoid">
                 <span
                   aria-hidden
-                  className="w-5 shrink-0 pt-[5px] text-right text-xs text-muted-foreground tabular-nums sm:w-6.5"
+                  className="w-5 shrink-0 pt-1.25 text-right text-xs text-muted-foreground tabular-nums sm:w-6.5"
                 >
                   {first ? shownBarNumber(marks, first.written, pickup) : null}
                 </span>

@@ -79,7 +79,7 @@ export function SongPlace({
         }
         className="flex flex-col gap-1.5"
       >
-        <div className={cn('flex', bars > 32 ? 'gap-px' : 'gap-[3px]')}>
+        <div className={cn('flex', bars > 32 ? 'gap-px' : 'gap-0.75')}>
           {Array.from({ length: bars - first }, (_, k) => k + first).map((bar) => (
             <span
               key={bar}

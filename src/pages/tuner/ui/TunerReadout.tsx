@@ -138,7 +138,7 @@ export function TunerReadout({
           aria-valuemax={50}
           aria-valuenow={Math.round(cents)}
           viewBox="0 0 320 188"
-          className="block w-full max-w-[340px] lg:max-w-[clamp(21.25rem,136dvh-40rem,45rem)]"
+          className="block w-full max-w-85 lg:max-w-[clamp(21.25rem,136dvh-40rem,45rem)]"
         >
           <path
             d="M43.9 104A134 134 0 0 1 276.1 104"

@@ -81,7 +81,7 @@ export function SongChordList({ look, chords, sounding, onChord }: SongChordList
                 <KeyDiagram
                   chord={each}
                   sounding={now}
-                  className="h-[42px] w-auto landscape-phone:h-8"
+                  className="h-10.5 w-auto landscape-phone:h-8"
                 />
               ) : (
                 <KeyDiagram keys={each.keys} marks="filled" />

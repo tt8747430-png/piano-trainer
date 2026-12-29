@@ -260,7 +260,7 @@ export function SheetField({
                   'rounded-inner border-0 bg-background shadow-none ring-[1.5px] ring-chosen-edge outline-none',
                 FACES[kind],
                 inPlace &&
-                  'h-auto w-auto flex-none rounded-inner bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
+                  'h-auto w-auto flex-none rounded-inner bg-card p-0.75 leading-none font-bold caret-foreground md:text-[length:inherit]',
               )}
               style={
                 inPlace

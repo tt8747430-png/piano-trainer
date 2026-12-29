@@ -44,7 +44,7 @@ export function ChordFace({
   names: ProgressionNames
 }) {
   return (
-    <span className="grid min-h-[60px] min-w-16 place-items-start layer px-2 pt-1 text-[21px] font-medium whitespace-nowrap">
+    <span className="grid min-h-15 min-w-16 place-items-start layer px-2 pt-1 text-xl font-medium whitespace-nowrap">
       <ChordSymbol symbol={boxName(chord, musicKey, names)} />
     </span>
   )
@@ -206,7 +206,7 @@ export const ChordTile = memo(function ChordTile({
         onKeyDown={onKeyDown}
         style={{ '--line': letters.line, '--raised': letters.raised }}
         className={cn(
-          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
+          '@container relative flex h-15 min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-19 lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
           active ? 'reacts-not' : 'reacts',
           lit && 'bg-play text-ink',

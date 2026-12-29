@@ -154,7 +154,7 @@ const BESIDE_RAIL = { bottom: 'left-rail', max: 'left-rail' } as const
 const RAIL_HIDDEN = { bottom: 'left-0', max: 'left-8' } as const
 
 const STACKED = 'flex min-h-full flex-col gap-4'
-const IN_COLUMNS = 'columns-[340px] gap-x-8 *:mb-4 *:break-inside-avoid'
+const IN_COLUMNS = 'columns-[21.25rem] gap-x-8 *:mb-4 *:break-inside-avoid'
 
 export function PanelPlaceMenu<Place extends PanelMode>({
   places,

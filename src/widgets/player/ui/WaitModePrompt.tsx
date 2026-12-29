@@ -58,7 +58,7 @@ function NoteKey({
       className={cn(
         'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-control border border-b-4 px-2 leading-none low-phone:h-8 low-phone:min-w-8 [&_svg]:size-4',
         KEY[look],
-        pressed && ['translate-y-[3px] border-b', PRESSED[look]],
+        pressed && ['translate-y-0.75 border-b', PRESSED[look]],
       )}
     >
       {children}
