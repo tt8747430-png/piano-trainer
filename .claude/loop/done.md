@@ -1010,3 +1010,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [last-system] (2026-12-29) "Justify the last system" tried live on a one-bar last line: Never and When over half full leave it short, Always stretches it. Right.
 - [x] [loop-turn] (2026-12-29) Phone player: a loop over a page turn (bars 7–10) turns once so the whole loop shows, then stands still. Right.
 - [x] [end-wait] (2026-12-29) Phone player: the last page shows to the final barline and returns to the start after it; Wait mode starts at its bar with the keys to play named. Right.
+- [x] [layout-panel-tabs] (2026-12-29) A Student copy or custom layout made in the Layout panel was not shown in the score, and a one-player song got no tabs for it. The panel and the tabs now share one way to open and make a layout (use-score-layouts); a new one starts with every player from both places; deleting the shown one goes back to the full score.
