@@ -79,10 +79,11 @@ export function ScreenHeader({
       ref={bar}
       {...SLOT_HOOK.on('screen-bar')}
       className={cn(
-        'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--page-toolbar-right))] -mt-safe border-b border-transparent bg-background px-gutter shadow-[-1px_0_var(--color-background),1px_0_var(--color-background)] pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
+        'sticky top-0 z-bar -mx-gutter landscape-phone:-mr-[calc(var(--gutter)+var(--page-toolbar-right))] -mt-safe border-b border-transparent bg-background px-gutter pt-safe transition-[background-color,border-color] duration-quick ease-out print:static print:mx-0 print:px-0 lg:border-b-0',
         scrolled && 'max-lg:border-border',
         back && column !== 'at-every-size' && 'lg:pl-11',
-        column === 'of-page' && 'lg:mx-0 lg:px-0',
+        column === 'of-page' &&
+          'lg:mx-0 lg:px-0 lg:shadow-[-1px_0_var(--color-background),1px_0_var(--color-background)]',
         (column === 'until-laptop' || column === 'at-every-size') &&
           'landscape-phone:pr-[calc(var(--gutter)+var(--page-toolbar-right))]',
       )}
