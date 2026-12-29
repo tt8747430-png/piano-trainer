@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: screens not looked at yet
-- Reached: sideways line whole at 850x402; next: player's lyrics view, share and export dialogs, laptop and phone
+- Reached: lyrics view done; next: printed lyrics, annotate, recordings, Duplicate from the player
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (97%); Make one score and one written music (99%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (95%); Clean up explorers and the design site (96%); Renew states, shapes, shadows, layers (89%); Add Metronaut features, check on the phone (88%); Run five code reviews and fix the findings (100%)
 
