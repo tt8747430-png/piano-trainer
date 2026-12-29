@@ -93,7 +93,7 @@ export function CustomTime({
         tone === 'link' ? (
           <Button tone="link">{t('music:timeField.customize')}</Button>
         ) : (
-          <Button tone="outline" size="large" icon={Pencil} className="justify-start">
+          <Button tone="outline" icon={Pencil}>
             {t('music:timeField.customize')}
           </Button>
         )

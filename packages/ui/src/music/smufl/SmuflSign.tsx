@@ -62,6 +62,7 @@ export function TimeSignatureSign({
   x,
   y,
   space,
+  gap = 0,
 }: {
   count: number
   unit: number
@@ -69,15 +70,17 @@ export function TimeSignatureSign({
   x: number
   y: number
   space: number
+  gap?: number
 }) {
   if (symbol) {
     const name = symbol === 'common' ? 'timeSigCommon' : 'timeSigCutCommon'
     return <SmuflRun names={[name]} x={x} y={y} space={space} />
   }
+  const off = space + gap / 2
   return (
     <>
-      <SmuflRun names={figures(count, 'timeSig')} x={x} y={y - space} space={space} />
-      <SmuflRun names={figures(unit, 'timeSig')} x={x} y={y + space} space={space} />
+      <SmuflRun names={figures(count, 'timeSig')} x={x} y={y - off} space={space} />
+      <SmuflRun names={figures(unit, 'timeSig')} x={x} y={y + off} space={space} />
     </>
   )
 }

@@ -220,6 +220,8 @@ function NoteInText({
   )
 }
 
+const OFF_STAFF_GAP = 0.4
+
 export function MusicSign({ sign, em, cell = CELL, label }: MusicSignProps) {
   if (typeof sign === 'string')
     return <Glyphs names={[sign]} em={em ?? EM} cell={cell} label={label} />
@@ -229,6 +231,7 @@ export function MusicSign({ sign, em, cell = CELL, label }: MusicSignProps) {
   if ('key' in sign) return <KeySignatureOnStaff of={sign.key} label={label} />
   if ('clef' in sign) return <ClefOnStaff clef={sign.clef} label={label} />
   if ('note' in sign) return <NoteInText unit={sign.note} em={em} label={label} />
+  const space = (em ?? EM) / 4
   return (
     <Cell size={cell} label={label}>
       <TimeSignatureSign
@@ -237,7 +240,8 @@ export function MusicSign({ sign, em, cell = CELL, label }: MusicSignProps) {
         symbol={sign.symbol ?? null}
         x={cell / 2}
         y={cell / 2}
-        space={(em ?? EM) / 4}
+        space={space}
+        gap={space * OFF_STAFF_GAP}
       />
     </Cell>
   )
