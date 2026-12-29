@@ -151,8 +151,10 @@ export function ScreenHeader({
           <div
             data-slot="head-actions"
             className={cn(
-              '-me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden',
-              large ? 'ms-auto lg:not-peer-empty/bar:ms-2' : 'ms-2 large-text:ms-auto',
+              '-me-1 flex shrink-0 items-center gap-2 small-phone:gap-0 lg:me-0 print:hidden',
+              large
+                ? 'ms-auto lg:not-peer-empty/bar:ms-2'
+                : 'ms-2 small-phone:ms-0 large-text:ms-auto',
             )}
           >
             {edit?.editing ? null : tools}
