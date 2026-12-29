@@ -157,16 +157,13 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
 
 export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
   const { actions } = useScoreEditorContext()
-  const { from, song } = useSignatureFrom()
+  const { from } = useSignatureFrom()
   const key = useKeyAt()
   const shown = keySymbol(key)
   const write = (text: string) => {
     const next = parseTypedKey(text)
     if (!next) return false
-    if (!sameKey(next, key))
-      actions.dispatch(
-        song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
-      )
+    if (!sameKey(next, key)) actions.dispatch({ type: 'barKey', bar: from, key: next })
     return true
   }
   return <TypedField anchor={anchor} kind="key" shown={shown} write={write} />

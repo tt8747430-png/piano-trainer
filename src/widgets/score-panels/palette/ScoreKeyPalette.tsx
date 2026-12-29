@@ -4,12 +4,9 @@ import { useScoreEditorContext, useKeyAt, useSignatureFrom } from '@/features/ed
 
 export function ScoreKeyPalette() {
   const { actions } = useScoreEditorContext()
-  const { from, song } = useSignatureFrom()
+  const { from } = useSignatureFrom()
   const key = useKeyAt()
   const choose = (next: Key) =>
-    sameKey(next, key) ||
-    actions.dispatch(
-      song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
-    )
+    sameKey(next, key) || actions.dispatch({ type: 'barKey', bar: from, key: next })
   return <MusicPicker picks="key" look="palette" value={key} onChange={choose} atonal />
 }

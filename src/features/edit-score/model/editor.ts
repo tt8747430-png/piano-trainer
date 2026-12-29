@@ -198,7 +198,7 @@ import {
   setStaffClef,
   withCast,
 } from './staves'
-import { setKey, setTempo, setTempoMark, transpose } from './settings'
+import { setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { addInstrument, divide, moveInstrumentUp, removeInstrument, unison } from './instruments'
 import { editMovements, movesCaret } from './movements'
@@ -1688,12 +1688,6 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(state, setBarKey(draft, action.bar, action.key))
     case 'time':
       return commit(state, setTime(draft, action.bar, action.time))
-    case 'settings': {
-      let next = draft
-      if (action.key) next = setKey(next, action.key)
-      if (action.tempo !== undefined) next = setTempo(next, action.tempo)
-      return commit(state, next)
-    }
     case 'tempo': {
       const marked = setTempoMark(draft, action.mark, action.unit, action.text, action.to)
       const looked =

@@ -20,12 +20,12 @@ function withBar(draft: Draft, change: (bar: DraftBar, index: number) => DraftBa
 
 export function setBarKey(draft: Draft, index: number, key: Key): Draft {
   const placed = barsOf(draft)
-  if (index < 1 || !placed[index]) return draft
+  if (!placed[index]) return draft
   const now = keyText(key)
   if (keyText(barKey(draft, index)) === now) return draft
-  const before = keyText(barKey(draft, index - 1))
+  const before = index === 0 ? now : keyText(barKey(draft, index - 1))
   const next = placed.find(({ bar, index: at }) => at > index && bar.keyChange)
-  return withBar(draft, (bar, at) => {
+  return withBar(index === 0 ? { ...draft, key } : draft, (bar, at) => {
     if (at === index) return now === before ? withoutKeyChange(bar) : { ...bar, keyChange: key }
     if (at === next?.index && bar.keyChange && keyText(bar.keyChange) === now)
       return withoutKeyChange(bar)

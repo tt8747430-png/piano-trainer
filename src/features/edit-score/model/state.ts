@@ -485,11 +485,6 @@ export type EditorAction =
   | { readonly type: 'barKey'; readonly bar: number; readonly key: Key }
   | { readonly type: 'time'; readonly bar: number; readonly time: TimeChoice }
   | {
-      readonly type: 'settings'
-      readonly key?: Key
-      readonly tempo?: number
-    }
-  | {
       readonly type: 'tempo'
       readonly mark: number
       readonly unit: TempoUnit

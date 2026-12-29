@@ -30,7 +30,7 @@ function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
   })
 }
 
-export function setKey(draft: Draft, key: Key): Draft {
+function transposedTo(draft: Draft, key: Key): Draft {
   const from = draft.key
   if (keyText(from) === keyText(key)) return draft
   if (key.open || from.open) return { ...draft, key }
@@ -93,7 +93,7 @@ export function transpose(
   applies: TransposeApplies,
   chosen?: SpelledNote,
 ): Draft {
-  const moved = setKey(draft, transposedKey(draft.key, semitones, chosen))
+  const moved = transposedTo(draft, transposedKey(draft.key, semitones, chosen))
   if (moved === draft) return draft
   if (applies.key && applies.chords) return moved
   return {
@@ -109,11 +109,6 @@ export const keptTempo = (tempo: number): number =>
 export function withTempo(draft: Draft, tempo: number, tempoTo: number | undefined): Draft {
   const { tempoTo: _was, ...rest } = draft
   return { ...rest, tempo, ...(tempoTo === undefined ? {} : { tempoTo }) }
-}
-
-export function setTempo(draft: Draft, tempo: number): Draft {
-  const kept = keptTempo(Math.round(tempo))
-  return kept === draft.tempo ? draft : withTempo(draft, kept, tempoUpTo(kept, draft.tempoTo))
 }
 
 export function setTempoMark(

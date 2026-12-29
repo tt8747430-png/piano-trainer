@@ -9,12 +9,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: the small things seen and not yet changed
-- Reached: Player walked through; next: the score editor from the start
+- Item: the owner's list of 2026-12-30: popover, stepper, group, sheet, ribbon, bar colours, rail, palette, Properties
+- Reached: logged; looking at the eleven screenshots
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (100%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (99%); Renew states, shapes, shadows, layers (99%); Add Metronaut features, check on the phone (99%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-30, about 00:16, with eleven screenshots, 00.00.38 to 00.15.46) "this is not good in teh popover the borders and styles, improve and fix [00.00.38] [00.01.22] and also i dont like the stepper styles, refactor and improve and fix [00.02.26] the same here bad styles. [00.02.47] and also refactor the group and all of its compontents, improve the styles and such things. [00.03.46] [00.04.06] [00.05.17] [00.05.56, the Sheet page, Beside its button on a laptop] and here it also jumps and such things, refactor it completely  and a sheet opened on the right for example also doesnt have all the features and customizations like resizing and other functionalities [00.08.17] also here the conrernts of the selected state ar not the same as in not selected state  also refactor and improve the ribbon styles and selected styles and borders and all its styles and functionalities including pinned and not pinned. [00.12.16] and i dont like the colors on the bar and selectedd colors of the buttons. [00.12.43] and also here the borders and spacings and check and review also other components for such thigns . also refactor the rail compoletely and its styles and sizes and functionoality what to add and such things. [00.15.46] also refactor the pallete and this properties pannel and chekc what is cut and improve the styles , the functionality and other ui/ux principles  for this and all other components in the app.  adn continue improving the components and their functionality and styles"
 
 - (2026-12-28, 19:40) "And also refactor everything from the reviews that needs to be refactored properly, without these strange excuses to not refactor something."
 - (2026-12-28, 19:30) "Also add to the plan checklist to call at least 3 up to 5 code reviews for the whole UI package and all the other packages, components and such things, and all the design system"

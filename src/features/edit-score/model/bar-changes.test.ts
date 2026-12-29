@@ -28,6 +28,17 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)).toEqual(MUSIC.lines)
   })
 
+  it('changes the song’s own key from its first bar and moves no chord, as a later key does', () => {
+    const store = opened()
+    store.dispatch({ type: 'barKey', bar: 2, key: D_MAJOR })
+    store.dispatch({ type: 'barKey', bar: 0, key: D_MAJOR })
+    expect(writeDraft(store.getState().draft).key).toBe('D')
+    expect(lines(store)).toEqual(MUSIC.lines)
+    store.dispatch({ type: 'undo' })
+    store.dispatch({ type: 'undo' })
+    expect(writeDraft(store.getState().draft)).toMatchObject({ key: 'C', lines: MUSIC.lines })
+  })
+
   it('changes the meter from the bar chosen with its grouping, and fits the bars to it', () => {
     const store = opened()
     store.dispatch({ type: 'time', bar: 5, time: { meter: '7/8', grouping: [3, 2, 2] } })
