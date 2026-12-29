@@ -37,9 +37,10 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
   const [ended, setEnded] = useState<number | null>(null)
   const done = state.outcome === 'finished'
   const at = done ? shapes.length : state.beatGroup
+  const begin = () => setStarted((since) => since ?? Date.now())
   const play = (key: Midi) => {
     if (done) return
-    if (started === null) setStarted(Date.now())
+    begin()
     dispatch({ type: 'noteOn', midi: key })
   }
   useMidiKeyDown(play)
@@ -67,6 +68,7 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
     states,
     play,
     skip: () => {
+      begin()
       setSkipped((now) => new Set([...now, at]))
       if (at === shapes.length - 1) setEnded(Date.now())
       dispatch({ type: 'next' })
