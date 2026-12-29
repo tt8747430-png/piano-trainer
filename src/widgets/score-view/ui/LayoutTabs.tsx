@@ -219,8 +219,8 @@ export function LayoutTabs({
     const row = list.current
     const tab = elementIn(row, '[aria-current]', HTMLElement)?.parentElement
     if (!row || !tab) return
-    const middle = tab.offsetLeft + tab.offsetWidth / 2
-    row.scrollTo({ left: middle - row.clientWidth / 2, behavior: 'instant' })
+    const centred = tab.offsetLeft + (tab.offsetWidth - row.clientWidth) / 2
+    row.scrollTo({ left: Math.min(centred, tab.offsetLeft), behavior: 'instant' })
   }, [shown, width])
   const drop = ({ active, over }: DragEndEvent) => {
     const moved = open.find((ref) => ref === active.id)
@@ -259,7 +259,7 @@ export function LayoutTabs({
           align="start"
           button={
             <Button tone="ghost" icon={Plus}>
-              {t('parts.open')}
+              <span className="large-text:sr-only">{t('parts.open')}</span>
             </Button>
           }
           label={t('parts.open')}
