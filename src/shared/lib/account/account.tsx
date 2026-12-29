@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import type { Account, AuthGateway } from '@/shared/api/auth'
 import { forgetVisits } from '../visit-memory'
 import type { SyncRunner } from '../sync'
@@ -8,10 +8,12 @@ import { Context } from './context'
 export function AccountProvider({
   auth,
   sync,
+  onSwitched = () => window.location.reload(),
   children,
 }: {
   auth: AuthGateway
   sync: SyncRunner
+  onSwitched?: () => void
   children: ReactNode
 }) {
   const [account, setAccount] = useState<Account | null>(null)
@@ -41,9 +43,14 @@ export function AccountProvider({
     }
   }, [auth])
 
-  const signedIn = account !== null
+  const id = account?.id
+  const switched = useEffectEvent(onSwitched)
   useEffect(() => {
-    if (!signedIn) return
+    if (id === undefined) return
+    if (sync.enter(id) === 'switched') {
+      switched()
+      return
+    }
     const run = () => void sync.syncNow()
     run()
     let settle: ReturnType<typeof setTimeout> | undefined
@@ -62,7 +69,7 @@ export function AccountProvider({
       window.removeEventListener('online', run)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [signedIn, sync])
+  }, [id, sync])
 
   const [learnerView, setLearnerView] = useState(false)
   const realRole = account?.role ?? null

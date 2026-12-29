@@ -20,6 +20,7 @@ import {
   type Backup,
   type BackupFileProblem,
 } from '../model/backup'
+import { useSync } from '@/shared/lib/account'
 import { announceRestore } from '../model/restore-channel'
 
 const keepStorage = () => void navigator.storage?.persist().catch(() => {})
@@ -33,6 +34,7 @@ export function BackupFields({
 }) {
   const { t } = useTranslation('settings')
   const locale = useLocale()
+  const { noteRestored } = useSync()
   const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
   const save = () => {
@@ -53,6 +55,7 @@ export function BackupFields({
       setFailed('noRoom')
       return
     }
+    noteRestored()
     keepStorage()
     announceRestore()
     onRestored()

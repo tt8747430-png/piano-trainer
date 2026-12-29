@@ -10,6 +10,7 @@ import {
   useLearnerProfile,
   useLearnerView,
   useSignOut,
+  useSync,
 } from '@/shared/lib/account'
 import { Avatar, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -114,6 +115,7 @@ function SignOut() {
 function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => void }) {
   const { t } = useTranslation(['settings', 'account'])
   const { auth } = useAccount()
+  const { forgetAccount } = useSync()
   const online = useOnline()
   const [state, send] = useReducer(deleteAccountMachine, DELETE_CLOSED)
   const remove = async () => {
@@ -121,6 +123,7 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     if (!online) return say(t('account:problem.offline'))
     const result = await auth.requestDeletion()
     if (result.ok) {
+      forgetAccount()
       send({ type: 'deleted', purgeAfter: result.value.purgeAfter })
       return onScheduled(result.value.purgeAfter)
     }

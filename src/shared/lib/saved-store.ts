@@ -39,7 +39,7 @@ function saveStorage(storage: Storage) {
   for (const [name, value] of names ?? []) saveUnlessNewer(storage, name, value)
 }
 
-function saveNow() {
+export function saveNow() {
   for (const storage of [...waiting.keys()]) saveStorage(storage)
 }
 

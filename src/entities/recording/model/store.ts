@@ -86,5 +86,21 @@ export function editRecordings(
   })
 }
 
-export const keptRecordingFiles = ({ songs }: RecordingsState): ReadonlySet<string> =>
-  new Set(Object.values(songs).flatMap(({ added }) => added.map(({ src }) => src)))
+export const keptRecordingFiles = (
+  { songs }: RecordingsState,
+  otherSaves: readonly string[] = [],
+): ReadonlySet<string> =>
+  new Set(
+    [songs, ...otherSaves.map((json) => sanitize(savedState(json)).songs)].flatMap((each) =>
+      Object.values(each).flatMap(({ added }) => added.map(({ src }) => src)),
+    ),
+  )
+
+function savedState(json: string): unknown {
+  try {
+    const saved: unknown = JSON.parse(json)
+    return isRecord(saved) ? saved.state : undefined
+  } catch {
+    return undefined
+  }
+}

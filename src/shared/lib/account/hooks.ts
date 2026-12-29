@@ -22,9 +22,14 @@ export function useLearnerView(): {
   }
 }
 
-export function useSync(): { status: SyncStatus; syncNow: () => Promise<SyncOutcome> } {
+export function useSync(): {
+  status: SyncStatus
+  syncNow: () => Promise<SyncOutcome>
+  noteRestored: () => void
+  forgetAccount: () => void
+} {
   const { sync } = useAccountContext()
   const status = useSyncExternalStore(sync.subscribe, sync.status)
   const syncNow = useCallback(() => sync.syncNow(), [sync])
-  return { status, syncNow }
+  return { status, syncNow, noteRestored: sync.noteRestored, forgetAccount: sync.forgetAccount }
 }

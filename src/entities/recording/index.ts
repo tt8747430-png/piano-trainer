@@ -12,6 +12,7 @@ export {
   createRecordingsStore,
   editRecordings,
   keptRecordingFiles,
+  RECORDINGS_STORAGE_KEY,
   recordingsOfSong,
   type RecordingsStore,
 } from './model/store'

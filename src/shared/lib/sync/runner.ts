@@ -3,6 +3,8 @@ import type { DocumentTableName } from '@/shared/api/supabase'
 import { STATE_ID, type CloudSync } from '@/shared/api/sync'
 import { sameValue } from '../same-value'
 import { isRecord } from '../saved'
+import { saveNow } from '../saved-store'
+import { accountSaves, type Entered } from './account-saves'
 import { mergeDocuments, type SyncDocument } from './merge'
 
 export interface SyncedSave {
@@ -31,6 +33,10 @@ export interface SyncStatus {
 
 export interface SyncRunner {
   readonly storage: Storage
+  enter(account: string): Entered
+  forgetAccount(): void
+  noteRestored(): void
+  setAside(key: string): string[]
   syncNow(): Promise<SyncOutcome>
   status(): SyncStatus
   subscribe(listener: () => void): () => void
@@ -73,6 +79,7 @@ export function createSyncRunner({
   cloud,
   saves,
   taken = [],
+  deviceSaves = [],
   storage,
   announce,
   now = () => new Date().toISOString(),
@@ -80,11 +87,19 @@ export function createSyncRunner({
   cloud: CloudSync
   saves: readonly SyncedSave[]
   taken?: readonly TakenSyncSave[]
+  deviceSaves?: readonly string[]
   storage: Storage
   announce: (key: string) => void
   now?: () => string
 }): SyncRunner {
   const tableOf = new Map(saves.map((save) => [save.key, save.table]))
+  const accounts = accountSaves(storage, [
+    ...saves.map((save) => save.key),
+    ...deviceSaves,
+    JOURNAL_KEY,
+  ])
+  let loadedFor = accounts.owner()
+  let access: 'open' | 'refused' | 'left' = 'open'
   const statusListeners = new Set<() => void>()
   const changeListeners = new Set<() => void>()
   let state: SyncStatus['state'] = 'idle'
@@ -128,10 +143,12 @@ export function createSyncRunner({
     key: (index) => storage.key(index),
     getItem: (key) => storage.getItem(key),
     setItem: (key, value) => {
+      if (access === 'left') return
       storage.setItem(key, value)
       noteChange(key, value)
     },
     removeItem: (key) => {
+      if (access === 'left') return
       storage.removeItem(key)
       noteChange(key, null)
     },
@@ -158,6 +175,7 @@ export function createSyncRunner({
     const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
+    if (access !== 'open') return 'failed'
     const theirs = fetched.value
     const mine: SyncDocument | null = local && {
       id: STATE_ID,
@@ -190,6 +208,7 @@ export function createSyncRunner({
     for (let push = 0; push < PUSHES; push++) {
       const pushed = await cloud.push(table, target, base)
       if (!pushed.ok) return pushed.reason
+      if (access !== 'open') return 'failed'
       if (pushed.value === null) {
         if (!sameValue(target, mine)) apply(key, target)
         const changedAt =
@@ -206,6 +225,7 @@ export function createSyncRunner({
   async function takeSave({ table, into, take }: TakenSyncSave): Promise<SyncOutcome> {
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
+    if (access !== 'open') return 'failed'
     const theirs = fetched.value
     if (!theirs || theirs.deleted) return 'synced'
     const { [VERSION_FIELD]: _version, ...state } = theirs.data
@@ -229,7 +249,7 @@ export function createSyncRunner({
       ...saves.map((save) => () => syncSave(save)),
     ]
     for (const step of steps) {
-      const result = await step()
+      const result = access === 'open' ? await step() : 'failed'
       if (result === 'offline') {
         outcome = 'offline'
         break
@@ -246,6 +266,28 @@ export function createSyncRunner({
 
   return {
     storage: watched,
+    enter: (account) => {
+      saveNow()
+      const entered = accounts.enter(account)
+      const loaded = loadedFor === null || loadedFor === account
+      if (entered === 'noRoom') {
+        access = 'refused'
+        return entered
+      }
+      access = entered === 'same' && loaded ? 'open' : 'left'
+      if (access === 'left') return 'switched'
+      loadedFor = account
+      return entered
+    },
+    forgetAccount: () => {
+      storage.removeItem(JOURNAL_KEY)
+      accounts.forget()
+    },
+    noteRestored: () => {
+      for (const { table } of saves) record(table, { ...entryOf(table), changedAt: now() })
+      refresh()
+    },
+    setAside: accounts.aside,
     status: () => status,
     subscribe: (listener) => {
       statusListeners.add(listener)

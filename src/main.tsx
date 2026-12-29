@@ -2,7 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { i18n, localeReady } from '@/shared/i18n'
 import { selectErrorReports } from '@/entities/settings'
-import { keptRecordingFiles } from '@/entities/recording'
+import { keptRecordingFiles, RECORDINGS_STORAGE_KEY } from '@/entities/recording'
 import { sweepRecordingFiles } from '@/shared/api/audio'
 import { lessonTextsReady } from '@/shared/api/content'
 import { LOCAL_BUILD } from '@/shared/config'
@@ -74,7 +74,11 @@ const shown = router.subscribe('onResolved', () => {
 })
 
 void firstScreen
-  .then(() => sweepRecordingFiles(keptRecordingFiles(stores.recordings.getState())))
+  .then(() =>
+    sweepRecordingFiles(
+      keptRecordingFiles(stores.recordings.getState(), sync.setAside(RECORDINGS_STORAGE_KEY)),
+    ),
+  )
   .catch(() => undefined)
 
 createRoot(rootElement).render(

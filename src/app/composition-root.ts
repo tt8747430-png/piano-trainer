@@ -51,6 +51,7 @@ import {
 } from '@/entities/progression-library'
 import {
   createVoicingsStore,
+  VOICINGS_STORAGE_KEY,
   voicingCollectionSource,
   type VoicingsStore,
 } from '@/entities/voicing-library'
@@ -66,6 +67,7 @@ import {
   composeSongs,
   createHistoryStore,
   createPiecesStore,
+  HISTORY_STORAGE_KEY,
   keepCatalogVersionsOnMusic,
   personalSongSource,
   PIECES_STORAGE_KEY,
@@ -76,7 +78,11 @@ import {
   type Songs,
 } from '@/entities/piece'
 import { createProgressStore, PROGRESS_STORAGE_KEY, type ProgressStore } from '@/entities/progress'
-import { createRecordingsStore, type RecordingsStore } from '@/entities/recording'
+import {
+  createRecordingsStore,
+  RECORDINGS_STORAGE_KEY,
+  type RecordingsStore,
+} from '@/entities/recording'
 import { createSettingsStore, SETTINGS_STORAGE_KEY, type SettingsStore } from '@/entities/settings'
 import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore } from '@/entities/take'
 import { createViewsStore, VIEWS_STORAGE_KEY, type ViewsStore } from '@/entities/views'
@@ -293,6 +299,8 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'personal_library', key: PERSONAL_STORAGE_KEY },
 ]
 
+const DEVICE_SAVES = [VOICINGS_STORAGE_KEY, HISTORY_STORAGE_KEY, RECORDINGS_STORAGE_KEY]
+
 const TAKEN_SAVES: readonly TakenSyncSave[] = [
   {
     table: 'chord_sheets',
@@ -310,6 +318,7 @@ export function createSync(
     cloud,
     saves: SYNCED_SAVES,
     taken: TAKEN_SAVES,
+    deviceSaves: DEVICE_SAVES,
     storage,
     announce: (key) =>
       tabs.dispatchEvent(new StorageEvent('storage', { key, newValue: storage.getItem(key) })),
