@@ -3,8 +3,8 @@ import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { useAccount, useLearnerIdentity } from '@/shared/lib/account'
-import { Avatar, Button, confirm, Skeleton } from '@piano/ui'
+import { useAccount, useLearnerIdentity, useSignOut } from '@/shared/lib/account'
+import { Avatar, Button, Skeleton } from '@piano/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,17 +43,9 @@ function AccountPending({ collapsed }: { collapsed: boolean }) {
 
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation(['common', 'settings'])
-  const { account, auth, ready } = useAccount()
+  const { account, ready } = useAccount()
   const learner = useLearnerIdentity()
-  const askToSignOut = async () => {
-    const yes = await confirm({
-      title: t('settings:accountPage.signOutTitle'),
-      body: t('settings:accountPage.signOutInfo'),
-      action: t('settings:accountPage.signOut'),
-      cancel: t('settings:accountPage.signOutCancel'),
-    })
-    if (yes) void auth.signOut()
-  }
+  const askToSignOut = useSignOut()
   const pathname = useLocation().pathname
   if (!ready) return <AccountPending collapsed={collapsed} />
   if (!account || !learner) return <SignIn collapsed={collapsed} />

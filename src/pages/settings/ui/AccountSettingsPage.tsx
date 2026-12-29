@@ -8,6 +8,7 @@ import {
   useLearnerIdentity,
   useLearnerProfile,
   useLearnerView,
+  useSignOut,
 } from '@/shared/lib/account'
 import { Avatar, confirm, Group, Row, say } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -99,23 +100,10 @@ function EditorialAccess() {
 
 function SignOut() {
   const { t } = useTranslation('settings')
-  const { auth } = useAccount()
-  const askToSignOut = async () => {
-    const yes = await confirm({
-      title: t('accountPage.signOutTitle'),
-      body: t('accountPage.signOutInfo'),
-      action: t('accountPage.signOut'),
-      cancel: t('accountPage.signOutCancel'),
-    })
-    if (yes) void auth.signOut()
-  }
+  const askToSignOut = useSignOut()
   return (
     <Group>
-      <Row
-        tone="destructive"
-        title={t('accountPage.signOut')}
-        onClick={() => void askToSignOut()}
-      />
+      <Row title={t('accountPage.signOut')} onClick={() => void askToSignOut()} />
     </Group>
   )
 }

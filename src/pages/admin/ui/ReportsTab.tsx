@@ -25,6 +25,7 @@ export function ReportsTab() {
       title: t('reports.blockTitle', { name: report.authorName }),
       body: t('reports.blockBody'),
       action: t('reports.block'),
+      destructive: false,
     })
     if (yes) void admin.block(report.authorId).then(after)
   }

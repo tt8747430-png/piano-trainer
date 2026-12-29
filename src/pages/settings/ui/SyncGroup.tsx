@@ -32,13 +32,14 @@ export function SyncGroup() {
       : null
   return (
     <Group title={t('sync.label')} info={t('sync.what')}>
-      <p role="status" className="flex min-h-12 items-center gap-2 px-4 py-1.5">
-        <StatusDot state={DOT[state]} />
-        <span className="min-w-0 flex-1">{t(`sync.state.${state}`)}</span>
-        {when && state === 'idle' ? (
-          <span className="shrink-0 text-muted-foreground tabular-nums">{when}</span>
-        ) : null}
-      </p>
+      <div role="status">
+        <Row
+          as="static"
+          lead={<StatusDot state={DOT[state]} />}
+          title={t(`sync.state.${state}`)}
+          detail={when !== null && state === 'idle' ? when : undefined}
+        />
+      </div>
       <Row
         as="static"
         title={t('sync.pending')}
