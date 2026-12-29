@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account } from '@/shared/api/auth'
 import { formatLocale, cn, useLocale } from '@piano/ui/lib'
 import { useNow, useOnline } from '@/shared/lib'
-import { type LearnerIdentity, useAccount, useLearnerIdentity, useSync } from '@/shared/lib/account'
+import { useAccount, useShownLearner, useSync } from '@/shared/lib/account'
 import { syncLine, type Ago, type SyncLine } from '@/shared/lib/sync'
 import { Avatar, Chevron, Skeleton, StatusDot } from '@piano/ui'
 
@@ -16,8 +17,8 @@ export function AccountCard({
   current?: boolean
   plain?: boolean
 }) {
-  const { account, ready } = useAccount()
-  const learner = useLearnerIdentity()
+  const { account } = useAccount()
+  const learner = useShownLearner()
   const { status } = useSync()
   const online = useOnline()
   const now = useNow()
@@ -26,7 +27,6 @@ export function AccountCard({
     <AccountCardFace
       account={account}
       learner={learner}
-      ready={ready}
       line={line}
       current={current}
       plain={plain}
@@ -37,14 +37,12 @@ export function AccountCard({
 function AccountCardFace({
   account,
   learner,
-  ready,
   line,
   current = false,
   plain = false,
 }: {
   account: Account | null
-  learner: LearnerIdentity | null
-  ready: boolean
+  learner: ReturnType<typeof useShownLearner>
   line: SyncLine
   current?: boolean
   plain?: boolean
@@ -74,10 +72,20 @@ function AccountCardFace({
       {syncedAgo(JUST_NOW)}
     </span>
   )
+  const guest = learner === 'guest'
+  const identity = typeof learner === 'string' ? null : learner
+  const waiting = (width: string, tall: boolean, room: ReactNode = null) => (
+    <span className="grid text-sm *:[grid-area:1/1]">
+      <span className={cn('flex items-center', tall ? 'h-7' : 'h-5')}>
+        <Skeleton className={cn('h-3', width)} />
+      </span>
+      {room}
+    </span>
+  )
   return (
     <nav aria-label={t('account.label')} className={plain ? undefined : 'overflow-hidden card'}>
       <Link
-        to={account || !ready ? '/settings/account' : '/account/sign-in'}
+        to={guest ? '/account/sign-in' : '/settings/account'}
         data-current={current ? '' : undefined}
         data-active={plain && current ? '' : undefined}
         className={cn(
@@ -88,66 +96,61 @@ function AccountCardFace({
         )}
       >
         <Avatar
-          name={learner?.name ?? null}
-          picture={learner?.picture ?? null}
+          name={identity?.name ?? null}
+          picture={identity?.picture ?? null}
           size={plain ? 'medium' : 'large'}
           className="large-text:hidden"
         />
-        {ready ? (
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {guest || identity ? (
             <span
               className={cn(
                 'truncate large-text:wrap-break-word large-text:whitespace-normal',
                 plain ? 'text-sm font-semibold' : 'text-lg font-semibold',
-                !account && ready && !plain && 'text-link',
+                guest && !plain && 'text-link',
               )}
             >
-              {learner ? learner.name : t('account.signIn')}
+              {identity ? identity.name : t('account.signIn')}
             </span>
+          ) : (
+            waiting('w-3/5', !plain)
+          )}
+          {account ? (
+            <span title={account.email} className="truncate text-sm text-muted-foreground">
+              {account.email}
+            </span>
+          ) : guest ? (
+            <span className="line-clamp-2 text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground narrow-phone:line-clamp-4">
+              {t('account.why')}
+            </span>
+          ) : (
+            waiting('w-4/5', false)
+          )}
+          {account ? (
             <span
-              title={account?.email}
+              data-slot="sync-line"
               className={cn(
-                'text-sm text-muted-foreground',
-                account
-                  ? 'truncate'
-                  : 'line-clamp-2 text-pretty wrap-break-word hyphens-long-words narrow-phone:line-clamp-4',
+                'flex items-start text-sm [&>[aria-hidden]]:-ms-0.75 [&>[aria-hidden]]:me-0.5 [&>[aria-hidden]]:h-lh',
+                line.kind === 'failed'
+                  ? 'text-destructive'
+                  : synced
+                    ? 'text-tint-green-text'
+                    : 'text-muted-foreground',
               )}
             >
-              {account ? account.email : t('account.why')}
+              {synced ? <StatusDot state="good" /> : null}
+              <span className="grid min-w-0 *:[grid-area:1/1]">
+                <span>{said}</span>
+                {line.kind === 'syncing' || line.kind === 'idle' ? syncedRoom : null}
+              </span>
             </span>
-            {account ? (
-              <span
-                data-slot="sync-line"
-                className={cn(
-                  'flex items-start text-sm [&>[aria-hidden]]:-ms-0.75 [&>[aria-hidden]]:me-0.5 [&>[aria-hidden]]:h-lh',
-                  line.kind === 'failed'
-                    ? 'text-destructive'
-                    : synced
-                      ? 'text-tint-green-text'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {synced ? <StatusDot state="good" /> : null}
-                <span className="grid min-w-0 *:[grid-area:1/1]">
-                  <span>{said}</span>
-                  {line.kind === 'syncing' || line.kind === 'idle' ? syncedRoom : null}
-                </span>
-              </span>
-            ) : null}
-          </span>
-        ) : (
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="sr-only">{t('common:loading')}</span>
-            {['w-3/5', 'w-4/5', 'w-1/2'].map((width, at) => (
-              <span key={width} className="grid text-sm *:[grid-area:1/1]">
-                <span className={cn('flex items-center', at === 0 && !plain ? 'h-7' : 'h-5')}>
-                  <Skeleton className={cn('h-3', width)} />
-                </span>
-                {at === 2 ? syncedRoom : null}
-              </span>
-            ))}
-          </span>
-        )}
+          ) : guest ? null : (
+            <>
+              <span className="sr-only">{t('common:loading')}</span>
+              {waiting('w-1/2', false, syncedRoom)}
+            </>
+          )}
+        </span>
         <Chevron opens="page" />
       </Link>
     </nav>
