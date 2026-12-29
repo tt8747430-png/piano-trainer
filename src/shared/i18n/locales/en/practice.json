@@ -247,7 +247,7 @@
     "plays": "What it plays",
     "chords": "Chords",
     "edit": {
-      "open": "Edit the progression",
+      "open": "Edit progression",
       "new": "New in the library",
       "bar": "Edit progression",
       "linesInfo": "The same progression written for a major and a minor key; the learner hears the one that suits the key they choose.",
@@ -271,7 +271,7 @@
     "personal": {
       "new": "New progression",
       "keep": "Keep in Mine",
-      "edit": "Edit the progression",
+      "edit": "Edit progression",
       "name": "Name",
       "create": "Create progression",
       "save": "Save",
@@ -682,7 +682,7 @@
         "noMatch": "No progressions match “{{query}}”.",
         "favouritesHint": "Tap ⋯ on a progression, then Add to Favourites.",
         "all": "All progressions",
-        "personalEmpty": "Progressions you keep are here."
+        "personalEmpty": "Your own progressions show here."
       }
     }
   },

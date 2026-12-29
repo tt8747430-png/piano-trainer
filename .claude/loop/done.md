@@ -1051,3 +1051,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [cut-words-3] (2026-12-29) Twelve more screens measured in Russian, laptop and phone: one place. The editor status line takes a second line when there is no room, so the selected note is always named.
 - [x] [archive-plain] (2026-12-29) Archive is no longer red anywhere (song menu, selection bar, song settings), as nothing is lost; red is for Delete. Archive and Undo tried on laptop and phone.
 - [x] [new-progression] (2026-12-29) The New progression form had a heading doubling its field label and a button "Keep progression"; the heading is gone and the button says "Create progression", like the other forms. Tried on laptop and phone.
+- [x] [progression-words] (2026-12-29) "Edit progression" like "Edit playlist"; the empty list of own progressions says what will show there. Tried: a progression menu, delete and Undo; typing a lyricist on the page and Undo.
