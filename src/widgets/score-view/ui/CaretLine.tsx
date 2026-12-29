@@ -82,7 +82,9 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
     <p
       role="status"
       aria-live="polite"
-      className={shown ? 'truncate text-sm text-muted-foreground tabular-nums' : 'sr-only'}
+      className={
+        shown ? 'line-clamp-2 text-sm leading-tight text-muted-foreground tabular-nums' : 'sr-only'
+      }
     >
       {text}
     </p>
