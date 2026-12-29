@@ -51,7 +51,7 @@ export function SongChordList({ look, chords, sounding, onChord }: SongChordList
       ref={row}
       aria-label={t('songChordList')}
       className={cn(
-        'relative flex overflow-x-auto overscroll-x-contain scrollbar-none',
+        'relative flex scroll-edges-x overflow-x-auto overscroll-x-contain scrollbar-none',
         styles.list,
       )}
     >

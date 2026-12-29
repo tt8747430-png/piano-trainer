@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { useTranslation } from 'react-i18next'
 import type { About, Lesson } from '@/entities/lesson'
 import { i18n, useFixedT } from '@/shared/i18n'
+import { ScreenFooter } from '@piano/ui'
 import { cn, LAPTOP, useMediaQuery, type Locale } from '@piano/ui/lib'
 import { useKeyboardTop } from '@/shared/lib'
 import { fromEditorJson, toEditorJson } from '../model/doc-json'
@@ -176,7 +177,10 @@ function TextEditorFrame({
         )}
         <div
           ref={frame}
-          className={cn('relative isolate pb-28 lg:pt-8', !about && 'mx-auto w-full max-w-[65ch]')}
+          className={cn(
+            'relative isolate pb-6 lg:pt-8 lg:pb-28',
+            !about && 'mx-auto w-full max-w-[65ch]',
+          )}
           style={{ '--takeaway-label': JSON.stringify(words('edit.doc.takeaway')) }}
         >
           <EditorContent editor={editor} />
@@ -217,21 +221,17 @@ function ToolbarDock({
       <div
         data-slot="keyboard-bar"
         style={{ top }}
-        className="fixed inset-x-0 z-cover -translate-y-full border-t border-border bg-popover px-1 py-1 pr-[max(0.25rem,env(safe-area-inset-right))] pl-[max(0.25rem,env(safe-area-inset-left))]"
+        className="fixed inset-x-0 z-cover -translate-y-full line-t bg-background py-1 pr-[max(0.25rem,env(safe-area-inset-right))] pl-[max(0.25rem,env(safe-area-inset-left))]"
       >
         {children}
       </div>
     )
   return (
-    <div
-      className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-bar)+0.5rem)] z-bar flex justify-center px-2',
-        'lg:bottom-6 lg:left-sidebar lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
-      )}
+    <ScreenFooter
+      bleed
+      className="line-t py-1 pr-[max(0.25rem,env(safe-area-inset-right))] pl-[max(0.25rem,env(safe-area-inset-left))]"
     >
-      <div className="pointer-events-auto max-w-full rounded-control border border-border bg-popover p-1 ">
-        {children}
-      </div>
-    </div>
+      {children}
+    </ScreenFooter>
   )
 }

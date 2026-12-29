@@ -138,7 +138,7 @@ export function NoteRoll({
     <div className="flex flex-col gap-2">
       <div
         className={cn(
-          'max-w-full overflow-x-auto overscroll-x-contain scrollbar-none',
+          'max-w-full scroll-edges-x overflow-x-auto overscroll-x-contain scrollbar-none',
           split && '-my-3 py-3',
         )}
       >
