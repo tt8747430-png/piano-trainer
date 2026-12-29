@@ -137,7 +137,12 @@ export function NoteRoll({
   )
   return (
     <div className="flex flex-col gap-2">
-      <div className="max-w-full overflow-x-auto overscroll-x-contain scrollbar-none">
+      <div
+        className={cn(
+          'max-w-full overflow-x-auto overscroll-x-contain scrollbar-none',
+          split && '-my-3 py-3',
+        )}
+      >
         <div
           className="flex flex-col gap-2"
           style={{ width: `max(100%, ${count * LEAST_BAR_PX[numbered ? 'numbered' : 'roll']}px)` }}

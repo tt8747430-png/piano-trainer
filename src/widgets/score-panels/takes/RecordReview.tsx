@@ -103,6 +103,7 @@ export function RecordReview({ take }: { take: Take }) {
               onPlayFrom: (bar) => play.playFrom(take, bar),
             }}
             split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
+            className="h-40"
           />
         </div>
       </section>
