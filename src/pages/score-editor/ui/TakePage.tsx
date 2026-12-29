@@ -55,7 +55,7 @@ function TakeView({ take }: { take: Take }) {
         back
         tools={<Button label={t('recorder.download')} icon={Download} onClick={download} />}
       />
-      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-220 lg:px-[calc(3.5rem-var(--gutter))]">
+      <div className="page-column flex flex-col gap-4 lg:max-w-220">
         <TakeNameField take={take} />
         <div className="flex items-center gap-3">
           <PlayButton
