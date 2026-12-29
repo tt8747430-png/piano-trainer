@@ -110,7 +110,7 @@ function AccountCardFace({
               <span
                 data-slot="sync-line"
                 className={cn(
-                  'flex items-start gap-1 text-sm [&>[aria-hidden]]:h-lh',
+                  'flex items-start text-sm [&>[aria-hidden]]:-ms-0.75 [&>[aria-hidden]]:me-0.5 [&>[aria-hidden]]:h-lh',
                   line.kind === 'failed'
                     ? 'text-destructive'
                     : synced
