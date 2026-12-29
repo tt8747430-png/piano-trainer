@@ -48,17 +48,20 @@ export function useLibraryActs() {
       const moves = moveTo(store, catalog(), what, to)
       const count = moves.songs.length + moves.playlists.length
       if (count === 0) return
-      const place = placeName(to)
       const [song] = moves.songs
       const [playlist] = moves.playlists
       const named =
         count > 1 ? null : song ? titleOf(song.id) : playlist ? playlistNameOf(playlist.id) : null
-      sayUndo(
-        named
+      const left = to === null && moves.playlists.length === 0
+      const place = placeName(to)
+      const said = left
+        ? named
+          ? t('library.left', { title: named })
+          : t('library.leftMany', { count })
+        : named
           ? t('library.moved', { title: named, place })
-          : t('library.movedMany', { count, place }),
-        () => undoMove(store, catalog(), moves),
-      )
+          : t('library.movedMany', { count, place })
+      sayUndo(said, () => undoMove(store, catalog(), moves))
     },
     archive: (ids: readonly PieceId[]) => {
       const archived = archiveSongs(store, catalog(), ids)

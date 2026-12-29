@@ -141,6 +141,7 @@
   "library": {
     "showAll": "Показать все {{count}}",
     "home": "Библиотека",
+    "noPlaylist": "Без плейлиста",
     "practise": "Разучивать",
     "addToPlaylist": "Добавить в плейлист",
     "editScore": "Редактировать ноты",
@@ -152,6 +153,8 @@
     "delete": "Удалить",
     "moved": "Перемещено в «{{place}}»: {{title}}",
     "movedMany": "Перемещено в «{{place}}»: {{count}}",
+    "left": "«{{title}}» больше не в плейлисте",
+    "leftMany": "Убрано из плейлистов: {{count}}",
     "archived": "«{{title}}» в архиве",
     "archivedMany": "В архиве: {{count}}",
     "trashed": "«{{title}}» в корзине",

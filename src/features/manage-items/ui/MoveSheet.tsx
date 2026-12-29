@@ -225,7 +225,7 @@ function MovePicker({
                       size="row"
                     />
                   }
-                  name={t('library.home')}
+                  name={t(moving.playlists.length > 0 ? 'library.home' : 'library.noPlaylist')}
                   here={here === null}
                   barred={null}
                   onPick={() => onPick(null)}

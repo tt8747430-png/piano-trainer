@@ -71,5 +71,6 @@ it('offers only the playlists a song can go into', async () => {
   )
   expect(mine).toBeDefined()
   await expect.element(page.getByRole('button', { name: 'Evening' })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: 'No playlist Here' })).toBeVisible()
   expect(page.getByRole('button', { name: 'Hymns' }).elements()).toHaveLength(0)
 })

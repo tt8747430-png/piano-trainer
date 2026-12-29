@@ -137,6 +137,7 @@
   "library": {
     "showAll": "Show all {{count}}",
     "home": "Library",
+    "noPlaylist": "No playlist",
     "practise": "Practise",
     "addToPlaylist": "Add to playlist",
     "editScore": "Edit score",
@@ -148,6 +149,8 @@
     "delete": "Delete",
     "moved": "“{{title}}” moved to {{place}}",
     "movedMany": "{{count}} moved to {{place}}",
+    "left": "“{{title}}” taken out of its playlist",
+    "leftMany": "{{count}} taken out of their playlists",
     "archived": "“{{title}}” archived",
     "archivedMany": "{{count}} archived",
     "trashed": "“{{title}}” moved to the Trash",
