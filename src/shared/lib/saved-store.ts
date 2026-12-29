@@ -30,6 +30,16 @@ function carryForward(saved: unknown, from: number, to: number, steps: SaveSteps
   return between ? between.reduce((state, step) => step(state), saved) : DISCARDED
 }
 
+export function carriedForward(
+  saved: unknown,
+  from: number,
+  to: number,
+  steps: SaveSteps,
+): Record<string, unknown> | null {
+  const carried = carryForward(saved, from, to, steps)
+  return isRecord(carried) ? carried : null
+}
+
 const waiting = new Map<Storage, Map<string, unknown>>()
 const SAVE_AFTER_MS = 150
 

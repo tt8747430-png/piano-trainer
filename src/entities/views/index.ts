@@ -17,3 +17,4 @@ export {
 } from './model/selectors'
 export { withLayoutTabs } from './model/layout-tabs'
 export { playlistPathMoved } from './model/steps'
+export { VIEWS_STEPS } from './model/steps'

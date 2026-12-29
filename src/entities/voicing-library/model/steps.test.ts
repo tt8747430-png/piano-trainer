@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@piano/music'
 import { voicingCollectionSource } from './collections'
+import type { VoicingLibrary } from './library'
 import { createVoicingsStore } from './store'
 
 const KEY = 'pt-voicings'
@@ -25,21 +26,21 @@ const VERSION_1 = {
   next: 5,
 }
 
+const foldersOf = ({ voicings, collections }: VoicingLibrary) =>
+  collections.map((folder) => [
+    folder.name,
+    folder.items.map((id) => voicings.find((each) => each.id === id)?.name),
+  ])
+
 describe('a version 1 save of voicings', () => {
   it('gives each folder name a collection holding its voicings, and keeps the old save', () => {
     const storage = createMemoryStorage()
     const json = JSON.stringify({ state: VERSION_1, version: 1 })
     storage.setItem(KEY, json)
     const state = createVoicingsStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(state.collections).toEqual([
-      {
-        id: 'folder-1',
-        kind: 'voicings',
-        name: 'Ballads',
-        parent: null,
-        items: ['voicing-1', 'voicing-4'],
-      },
-      { id: 'folder-2', kind: 'voicings', name: 'Modal', parent: null, items: ['voicing-2'] },
+    expect(foldersOf(state)).toEqual([
+      ['Ballads', ['Drop 2', 'Rootless']],
+      ['Modal', ['So What']],
     ])
     expect(state.voicings.map((each) => Object.keys(each).includes('folder'))).toEqual([
       false,
@@ -77,8 +78,31 @@ describe('a saved voicing library', () => {
       }),
     )
     const state = createVoicingsStore({ storage, otherTabs: new EventTarget() }).getState()
-    expect(state.collections).toEqual([collection('folder-1', ['voicing-1', 'voicing-2'])])
+    expect(foldersOf(state)).toEqual([['Ballads', ['Drop 2', 'So What']]])
   })
+})
+
+it('gives two devices’ voicings numbers of their own, and one voicing the same on both', () => {
+  const made = (id: string, name: string) => ({ id, name, keys: [60, 64, 67], root: 0, tags: [] })
+  const read = (...voicings: readonly unknown[]) => {
+    const storage = createMemoryStorage()
+    const ballads = {
+      id: 'folder-1',
+      kind: 'voicings',
+      name: 'Ballads',
+      parent: null,
+      items: ['voicing-1'],
+    }
+    const state = { voicings, collections: [ballads], next: 3, nextFolder: 2 }
+    storage.setItem(KEY, JSON.stringify({ version: 2, state }))
+    return createVoicingsStore({ storage, otherTabs: new EventTarget() }).getState()
+  }
+  const phone = read(made('voicing-1', 'Shell'), made('voicing-2', 'Triad'))
+  const laptop = read(made('voicing-1', 'Drop 2'), made('voicing-2', 'Triad'))
+  expect(phone.voicings[0]?.id).not.toBe(laptop.voicings[0]?.id)
+  expect(phone.voicings[1]?.id).toBe(laptop.voicings[1]?.id)
+  expect(phone.collections[0]?.items).toEqual([phone.voicings[0]?.id])
+  expect(phone.collections[0]?.id).not.toBe(laptop.collections[0]?.id)
 })
 
 describe('the voicings’ collections', () => {

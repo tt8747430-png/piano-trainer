@@ -61,3 +61,4 @@ export {
 } from './model/personal/store'
 export { personalCourseSource, personalLessonSource } from './model/personal/sources'
 export { courseTemplates, parseTemplate, templateSchema } from './model/personal/template'
+export { PERSONAL_STEPS } from './model/personal/steps'

@@ -8,12 +8,32 @@ const KEY = 'pt-pieces'
 const save = (...songs: string[]) =>
   JSON.stringify({ state: { songs: Object.fromEntries(songs.map((s) => [s, s])) }, version: 1 })
 
+const STEPS = {
+  1: (saved: unknown) => ({ ...Object(saved), renamed: true }),
+}
+const upgraded = (...songs: string[]) => {
+  const { state } = JSON.parse(save(...songs))
+  return JSON.stringify({ state: { ...state, renamed: true }, version: 2 })
+}
+const cloudSongs = (version: number, ...songs: string[]) => ({
+  songs: Object.fromEntries(songs.map((s) => [s, s])),
+  ...(version > 1 && { renamed: true }),
+  _version: version,
+})
+
 function device() {
   const rows = new Map<string, SyncDocument>()
   let who = 'anna'
+  let arriving: SyncDocument | null = null
   const cloud: CloudSync = {
     fetch: () => Promise.resolve({ ok: true, value: rows.get(who) ?? null }),
     push: (_table, document) => {
+      const between = arriving
+      arriving = null
+      if (between) {
+        rows.set(who, between)
+        return Promise.resolve({ ok: true, value: between })
+      }
       rows.set(who, document)
       return Promise.resolve({ ok: true, value: null })
     },
@@ -22,7 +42,7 @@ function device() {
   const opened = () =>
     createSyncRunner({
       cloud,
-      saves: [{ table: 'pieces', key: KEY }],
+      saves: [{ table: 'pieces', key: KEY, steps: STEPS }],
       deviceSaves: ['pt-voicings'],
       storage,
       announce: () => undefined,
@@ -36,7 +56,15 @@ function device() {
     expect(reloaded.enter(name)).toBe('same')
     return { runner: reloaded, left: runner }
   }
-  return { storage, songsOf, signIn }
+  const sent = (data: SyncDocument['data']): SyncDocument => ({
+    id: 'state',
+    data,
+    updatedAt: '2026-12-01T10:00:00.000Z',
+    deleted: false,
+  })
+  const give = (name: string, data: SyncDocument['data']) => rows.set(name, sent(data))
+  const giveDuringPush = (data: SyncDocument['data']) => (arriving = sent(data))
+  return { storage, songsOf, signIn, give, giveDuringPush }
 }
 
 it('gives each account on the device its own songs, and brings them back', async () => {
@@ -97,4 +125,49 @@ it('sends a restored backup to the account', async () => {
   runner.noteRestored()
   await runner.syncNow()
   expect(songsOf('anna')).toEqual(['waltz', 'rondo'])
+})
+
+it('joins a save it has never sent with the account’s, instead of replacing it', async () => {
+  const phone = device()
+  phone.storage.setItem(KEY, save('waltz'))
+  const { runner } = phone.signIn('anna')
+  phone.give('anna', { songs: { rondo: 'rondo' }, _version: 1 })
+  await runner.syncNow()
+  expect(phone.songsOf('anna').sort()).toEqual(['rondo', 'waltz'])
+  expect(phone.storage.getItem(KEY)).toContain('waltz')
+})
+
+it('keeps what another device sent when this one has the newer app', async () => {
+  const laptop = device()
+  const { runner } = laptop.signIn('anna')
+  runner.storage.setItem(KEY, save('waltz'))
+  await runner.syncNow()
+  laptop.give('anna', cloudSongs(1, 'waltz', 'from the phone'))
+  runner.storage.setItem(KEY, upgraded('waltz', 'from the laptop'))
+  await runner.syncNow()
+  expect(laptop.songsOf('anna').sort()).toEqual(['from the laptop', 'from the phone', 'waltz'])
+  expect(laptop.storage.getItem(KEY)).toContain('from the phone')
+})
+
+it('keeps what a newer app sent once this one is updated too', async () => {
+  const laptop = device()
+  const { runner } = laptop.signIn('anna')
+  runner.storage.setItem(KEY, save('waltz'))
+  await runner.syncNow()
+  laptop.give('anna', cloudSongs(2, 'waltz', 'from the phone'))
+  await runner.syncNow()
+  expect(laptop.storage.getItem(KEY)).toBe(save('waltz'))
+  runner.storage.setItem(KEY, upgraded('waltz', 'from the laptop'))
+  await runner.syncNow()
+  expect(laptop.songsOf('anna').sort()).toEqual(['from the laptop', 'from the phone', 'waltz'])
+})
+
+it('never writes over what a newer app sends in the middle of a push', async () => {
+  const laptop = device()
+  const { runner } = laptop.signIn('anna')
+  runner.storage.setItem(KEY, save('waltz'))
+  laptop.giveDuringPush(cloudSongs(2, 'from the phone'))
+  await runner.syncNow()
+  expect(laptop.songsOf('anna')).toEqual(['from the phone'])
+  expect(runner.status().waiting).toBe(1)
 })

@@ -96,3 +96,4 @@ export {
   type BarAction,
   type BarSurface,
 } from './model/bars'
+export { SETTINGS_STEPS } from './model/steps'

@@ -3,6 +3,7 @@ import {
   createDiagramInversionsStore,
   DIAGRAM_INVERSIONS_STORAGE_KEY,
   type DiagramInversionsStore,
+  DIAGRAM_INVERSIONS_STEPS,
 } from '@/entities/diagram-inversion'
 import {
   catalogCollectionSource,
@@ -14,6 +15,7 @@ import {
   type CollectionKind,
   type CollectionRepositories,
   type LibraryStore,
+  LIBRARY_STEPS,
 } from '@/entities/library'
 import { exerciseShelves, exercisesIn, groupsOnShelf } from '@/entities/exercise'
 import {
@@ -30,6 +32,7 @@ import {
   PATTERNS_STORAGE_KEY,
   type Patterns,
   type PersonalPatternsStore,
+  PERSONAL_PATTERNS_STEPS,
 } from '@/entities/pattern'
 import {
   catalogCourseSource,
@@ -40,6 +43,7 @@ import {
   PERSONAL_STORAGE_KEY,
   type Courses,
   type PersonalStore,
+  PERSONAL_STEPS,
 } from '@/entities/course'
 import { catalogLessonSource, composeLessons, type Lessons } from '@/entities/lesson'
 import {
@@ -54,6 +58,7 @@ import {
   VOICINGS_STORAGE_KEY,
   voicingCollectionSource,
   type VoicingsStore,
+  VOICINGS_STEPS,
 } from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
@@ -61,6 +66,7 @@ import {
   PRACTICE_LIBRARY_STORAGE_KEY,
   type PracticeLibraryStore,
   personalProgressionSource,
+  PRACTICE_LIBRARY_STEPS,
 } from '@/entities/practice-library'
 import {
   catalogSongSource,
@@ -76,16 +82,27 @@ import {
   type HistoryStore,
   type PiecesStore,
   type Songs,
+  PIECES_STEPS,
 } from '@/entities/piece'
-import { createProgressStore, PROGRESS_STORAGE_KEY, type ProgressStore } from '@/entities/progress'
+import {
+  createProgressStore,
+  PROGRESS_STORAGE_KEY,
+  type ProgressStore,
+  PROGRESS_STEPS,
+} from '@/entities/progress'
 import {
   createRecordingsStore,
   RECORDINGS_STORAGE_KEY,
   type RecordingsStore,
 } from '@/entities/recording'
-import { createSettingsStore, SETTINGS_STORAGE_KEY, type SettingsStore } from '@/entities/settings'
-import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore } from '@/entities/take'
-import { createViewsStore, VIEWS_STORAGE_KEY, type ViewsStore } from '@/entities/views'
+import {
+  createSettingsStore,
+  SETTINGS_STORAGE_KEY,
+  type SettingsStore,
+  SETTINGS_STEPS,
+} from '@/entities/settings'
+import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore, TAKES_STEPS } from '@/entities/take'
+import { createViewsStore, VIEWS_STORAGE_KEY, type ViewsStore, VIEWS_STEPS } from '@/entities/views'
 import {
   createSupabaseAdmin,
   createSupabaseFeatures,
@@ -286,20 +303,25 @@ export const createBackend = (after: Promise<void>): Backend =>
 export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
 
 const SYNCED_SAVES: readonly SyncedSave[] = [
-  { table: 'settings', key: SETTINGS_STORAGE_KEY },
-  { table: 'progress', key: PROGRESS_STORAGE_KEY },
-  { table: 'pieces', key: PIECES_STORAGE_KEY },
-  { table: 'patterns', key: PATTERNS_STORAGE_KEY },
-  { table: 'takes', key: TAKES_STORAGE_KEY },
-  { table: 'library', key: LIBRARY_STORAGE_KEY },
-  { table: 'views', key: VIEWS_STORAGE_KEY },
-  { table: 'diagram_inversions', key: DIAGRAM_INVERSIONS_STORAGE_KEY },
+  { table: 'settings', key: SETTINGS_STORAGE_KEY, steps: SETTINGS_STEPS },
+  { table: 'progress', key: PROGRESS_STORAGE_KEY, steps: PROGRESS_STEPS },
+  { table: 'pieces', key: PIECES_STORAGE_KEY, steps: PIECES_STEPS },
+  { table: 'patterns', key: PATTERNS_STORAGE_KEY, steps: PERSONAL_PATTERNS_STEPS },
+  { table: 'takes', key: TAKES_STORAGE_KEY, steps: TAKES_STEPS },
+  { table: 'library', key: LIBRARY_STORAGE_KEY, steps: LIBRARY_STEPS },
+  { table: 'views', key: VIEWS_STORAGE_KEY, steps: VIEWS_STEPS },
+  {
+    table: 'diagram_inversions',
+    key: DIAGRAM_INVERSIONS_STORAGE_KEY,
+    steps: DIAGRAM_INVERSIONS_STEPS,
+  },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
-  { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY },
-  { table: 'personal_library', key: PERSONAL_STORAGE_KEY },
+  { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY, steps: PRACTICE_LIBRARY_STEPS },
+  { table: 'personal_library', key: PERSONAL_STORAGE_KEY, steps: PERSONAL_STEPS },
+  { table: 'voicings', key: VOICINGS_STORAGE_KEY, steps: VOICINGS_STEPS },
 ]
 
-const DEVICE_SAVES = [VOICINGS_STORAGE_KEY, HISTORY_STORAGE_KEY, RECORDINGS_STORAGE_KEY]
+const DEVICE_SAVES = [HISTORY_STORAGE_KEY, RECORDINGS_STORAGE_KEY]
 
 const TAKEN_SAVES: readonly TakenSyncSave[] = [
   {

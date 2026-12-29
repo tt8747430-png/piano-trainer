@@ -93,3 +93,4 @@ export {
 } from './model/time'
 export { type FirstId } from './model/types'
 export type { PlayedBars } from './model/lessons'
+export { PROGRESS_STEPS } from './model/steps'

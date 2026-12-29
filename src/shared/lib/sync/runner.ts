@@ -3,13 +3,14 @@ import type { DocumentTableName } from '@/shared/api/supabase'
 import { STATE_ID, type CloudSync } from '@/shared/api/sync'
 import { sameValue } from '../same-value'
 import { isRecord } from '../saved'
-import { saveNow } from '../saved-store'
+import { carriedForward, saveNow, type SaveSteps } from '../saved-store'
 import { accountSaves, type Entered } from './account-saves'
 import { mergeDocuments, type SyncDocument } from './merge'
 
 export interface SyncedSave {
   readonly table: DocumentTableName
   readonly key: string
+  readonly steps?: SaveSteps
 }
 
 interface Versioned {
@@ -73,6 +74,18 @@ function saveOf(json: string | null): Save | null {
 const versionOf = (document: SyncDocument): number => {
   const version = document.data[VERSION_FIELD]
   return typeof version === 'number' ? version : 0
+}
+
+function carriedTo(
+  version: number | undefined,
+  document: SyncDocument,
+  steps: SaveSteps,
+): SyncDocument {
+  const from = versionOf(document)
+  if (version === undefined || from >= version) return document
+  const { [VERSION_FIELD]: _version, ...state } = document.data
+  const carried = carriedForward(state, from, version, steps)
+  return carried ? { ...document, data: { ...carried, [VERSION_FIELD]: version } } : document
 }
 
 export function createSyncRunner({
@@ -170,21 +183,28 @@ export function createSyncRunner({
     if (storage.getItem(aside) === null) storage.setItem(aside, JSON.stringify({ state, version }))
   }
 
-  async function syncSave({ table, key }: SyncedSave): Promise<SyncOutcome> {
+  async function syncSave({ table, key, steps = {} }: SyncedSave): Promise<SyncOutcome> {
     const entry = entryOf(table)
     const local = saveOf(storage.getItem(key))
     const fetched = await cloud.fetch(table)
     if (!fetched.ok) return fetched.reason
     if (access !== 'open') return 'failed'
-    const theirs = fetched.value
+    const sent = fetched.value
+    if (sent && local && versionOf(sent) > local.version) return 'synced'
+    if (sent && local && versionOf(sent) < local.version) keepAside(key, sent)
+    const carried = (document: SyncDocument | null) =>
+      document && carriedTo(local?.version, document, steps)
+    const theirs = carried(sent)
+    const known = carried(entry.base)
     const mine: SyncDocument | null = local && {
       id: STATE_ID,
       data: { ...local.state, [VERSION_FIELD]: local.version },
       updatedAt: entry.changedAt ?? entry.base?.updatedAt ?? now(),
       deleted: false,
     }
-    const changedThere = theirs !== null && (entry.base === null || !sameValue(theirs, entry.base))
-    const changedHere = mine !== null && (entry.changedAt !== null || theirs === null)
+    const changedThere = theirs !== null && (known === null || !sameValue(theirs, known))
+    const changedHere =
+      mine !== null && (entry.changedAt !== null || entry.base === null || theirs === null)
     if (!changedHere) {
       if (theirs && changedThere) {
         if (!local || versionOf(theirs) === local.version) apply(key, theirs)
@@ -192,17 +212,12 @@ export function createSyncRunner({
       }
       return 'synced'
     }
-    if (theirs && local && versionOf(theirs) > local.version) {
-      record(table, { base: theirs, changedAt: entry.changedAt })
-      return 'synced'
-    }
-    if (theirs && local && versionOf(theirs) < local.version) keepAside(key, theirs)
     const merged = (target: SyncDocument, other: SyncDocument, base: SyncDocument | null) =>
       versionOf(other) === versionOf(target) ? mergeDocuments(target, other, base ?? EMPTY) : target
     const first = entry.base === null
     let target =
       theirs && changedThere
-        ? merged(first ? { ...mine, updatedAt: '' } : mine, theirs, entry.base)
+        ? merged(first ? { ...mine, updatedAt: '' } : mine, theirs, known)
         : mine
     let base = theirs
     for (let push = 0; push < PUSHES; push++) {
@@ -216,8 +231,10 @@ export function createSyncRunner({
         record(table, { base: target, changedAt })
         return 'synced'
       }
-      target = merged(target, pushed.value, base)
-      base = pushed.value
+      if (versionOf(pushed.value) > versionOf(target)) return 'synced'
+      const newer = carriedTo(local?.version, pushed.value, steps)
+      target = merged(target, newer, base)
+      base = newer
     }
     return 'failed'
   }

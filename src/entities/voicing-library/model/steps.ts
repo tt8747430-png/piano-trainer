@@ -1,4 +1,4 @@
-import { isRecord, withoutFields } from '@/shared/lib'
+import { isRecord, numberFrom } from '@/shared/lib'
 
 function voicingFoldersBecomeCollections(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
@@ -31,7 +31,36 @@ function voicingFoldersBecomeCollections(saved: unknown): unknown {
   }
 }
 
+function numberedByContent(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { next: _next, nextFolder: _nextFolder, ...rest } = saved
+  const taken = new Set<string>()
+  const numbered = new Map<unknown, string>()
+  const idFor = (kind: string, content: unknown): string => {
+    let number = numberFrom(content)
+    while (taken.has(`${kind}-${number}`)) number += 1
+    taken.add(`${kind}-${number}`)
+    return `${kind}-${number}`
+  }
+  const voicings = (Array.isArray(rest.voicings) ? rest.voicings : []).map((voicing: unknown) => {
+    if (!isRecord(voicing)) return voicing
+    const id = idFor('voicing', [voicing.name, voicing.keys, voicing.root])
+    numbered.set(voicing.id, id)
+    return { ...voicing, id }
+  })
+  const collections = (Array.isArray(rest.collections) ? rest.collections : []).map(
+    (collection: unknown) => {
+      if (!isRecord(collection)) return collection
+      const items = (Array.isArray(collection.items) ? collection.items : []).map(
+        (item: unknown) => numbered.get(item) ?? item,
+      )
+      return { ...collection, id: idFor('folder', [collection.name, items]), items }
+    },
+  )
+  return { ...rest, voicings, collections }
+}
+
 export const VOICINGS_STEPS = {
   1: voicingFoldersBecomeCollections,
-  2: withoutFields('next', 'nextFolder'),
+  2: numberedByContent,
 } as const

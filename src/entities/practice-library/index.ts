@@ -29,3 +29,4 @@ export {
   usePracticeLibraryStoreApi,
 } from './model/context'
 export { personalProgressionSource } from './model/progression-source'
+export { PRACTICE_LIBRARY_STEPS } from './model/steps'

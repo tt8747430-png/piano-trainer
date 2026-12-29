@@ -40,3 +40,4 @@ export {
 export { handsOf, type HandSplit } from './model/hands'
 export { midiFile, takeFileTitle } from './model/midi-file'
 export { feedbackOf, onBeatMs } from './model/feedback'
+export { TAKES_STEPS } from './model/steps'

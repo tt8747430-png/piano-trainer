@@ -545,6 +545,7 @@ export interface Database {
       chord_sheets: DocumentTable
       notifications: DocumentTable
       practice_library: DocumentTable
+      voicings: DocumentTable
       personal_library: DocumentTable
       diagram_inversions: DocumentTable
       library: DocumentTable

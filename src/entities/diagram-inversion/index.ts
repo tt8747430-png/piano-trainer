@@ -11,3 +11,4 @@ export {
   useDiagramInversions,
   useDiagramInversionsStoreApi,
 } from './model/context'
+export { DIAGRAM_INVERSIONS_STEPS } from './model/steps'
