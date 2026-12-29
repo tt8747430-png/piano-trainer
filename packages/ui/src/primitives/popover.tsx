@@ -26,7 +26,7 @@ function PopoverContent({
   align = 'center',
   alignOffset = 0,
   side = 'bottom',
-  sideOffset = 4,
+  sideOffset = 6,
   anchor,
   collisionAvoidance,
   list = false,

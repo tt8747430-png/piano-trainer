@@ -30,7 +30,7 @@ export const cn = createCn({
       ],
       leading: [{ leading: ['natural'] }],
       shadow: ['line-t', 'line-b', 'line-s', 'line-e', 'line-in', 'line-out'],
-      'chosen-look': ['chosen-look'],
+      'chosen-look': ['chosen-look', 'chosen-row', 'chosen-picture'],
       reacts: ['reacts', 'reacts-not'],
       'button-wraps': ['button-wraps'],
     },

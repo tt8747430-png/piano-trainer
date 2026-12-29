@@ -265,7 +265,7 @@ export function SongPlayerBar({
             onPractice={onPractice}
             onEdit={onEdit}
             waiting={waiting}
-            className="bg-transparent p-0 ring-[1.5px] ring-inverse-foreground/55 ring-inset [--foreground:var(--inverse-foreground)]"
+            className="bg-inverse-foreground/12 [--foreground:var(--inverse-foreground)]"
           />
         </div>
       ) : null}

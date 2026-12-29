@@ -103,7 +103,7 @@ function AccountCardFace({
         className={cn(
           'flex items-center focus-visible:-outline-offset-3',
           plain
-            ? 'gap-3 rounded-inner px-3 py-1.5 reacts data-active:chosen-look'
+            ? 'gap-3 rounded-inner px-3 py-1.5 reacts data-active:chosen-row'
             : 'min-h-19 gap-4 py-3 pr-3 pl-4 reacts data-current:bg-muted',
         )}
       >

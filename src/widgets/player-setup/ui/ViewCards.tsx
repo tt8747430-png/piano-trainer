@@ -141,7 +141,7 @@ export function ViewCards({
             className={cn(
               'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left',
               laptop ? 'text-sm/5' : 'text-base/5',
-              on ? 'chosen-look font-semibold' : 'font-medium line-in',
+              on ? 'chosen-picture font-semibold' : 'font-medium line-in',
               reason !== undefined && 'cursor-not-allowed opacity-50',
             )}
           >

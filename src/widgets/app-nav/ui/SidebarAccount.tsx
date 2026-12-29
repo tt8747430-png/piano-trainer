@@ -59,7 +59,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
           title={collapsed ? name : undefined}
           aria-current={current ? 'page' : undefined}
           className={cn(
-            'reacts flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-foreground focus-visible:-outline-offset-3 aria-[current=page]:chosen-look',
+            'reacts flex min-h-13 min-w-0 items-center gap-3 rounded-inner text-foreground focus-visible:-outline-offset-3 aria-[current=page]:chosen-row',
             collapsed ? 'size-11 justify-center' : 'w-full px-3',
           )}
         >

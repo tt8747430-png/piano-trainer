@@ -68,8 +68,8 @@ type PickerProps<V extends OptionValue> = PickerFrame & (PanelPicker | OnePicker
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
-    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base reacts',
-  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base reacts',
+    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
+  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
   quiet:
     'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm reacts pointer-coarse:h-11',
   title:

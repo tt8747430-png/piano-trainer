@@ -60,7 +60,7 @@ const JOBS = {
   text: /^(muted-)?foreground$/,
   surfaces: /^(background|card|popover)$/,
   fills: /^muted(-strong)?$/,
-  lines: /^(border|input|ring)$/,
+  lines: /^(layer-edge|border|input|ring)$/,
   acts: /^primary/,
   plays: /^play/,
   chosen: /^chosen/,

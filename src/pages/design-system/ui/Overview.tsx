@@ -57,11 +57,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
 
 const CYRILLIC = 'Яя'
 const GAPS = [4, 8, 12, 16, 24] as const
-const STATE_FILLS = [
-  'bg-primary',
-  'bg-chosen border-2 border-chosen-edge',
-  'bg-primary opacity-50',
-] as const
+const STATE_FILLS = ['bg-primary', 'bg-chosen', 'bg-primary opacity-50'] as const
 const MOTION_TRAIL = [0.15, 0.3, 0.55, 1]
 const CORNERS = ['radius-inner', 'radius-control', 'radius-window', 'radius-full'] as const
 

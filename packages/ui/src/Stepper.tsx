@@ -7,10 +7,10 @@ import { cn } from './lib/cn'
 import { useTypedNumber } from './use-typed-number'
 
 const TRACK =
-  'flex w-fit shrink-0 items-center rounded-control bg-muted p-1 has-[input:focus]:inset-ring-2 has-[input:focus]:inset-ring-primary large-text:max-w-full'
+  'flex w-fit shrink-0 items-center h-11 rounded-control border border-input bg-card px-0.75 has-[input:focus]:border-primary has-[input:focus]:inset-ring has-[input:focus]:inset-ring-primary large-text:max-w-full'
 
 const BUTTON =
-  'relative grid h-9 w-10 shrink-0 place-items-center rounded-inner border border-border bg-card text-foreground reacts after:absolute after:-inset-1 disabled:border-transparent disabled:bg-transparent disabled:text-muted-foreground/50 aria-disabled:border-transparent aria-disabled:bg-transparent aria-disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'
+  'relative grid size-9 shrink-0 place-items-center rounded-inner text-foreground reacts focus-visible:-outline-offset-2 after:absolute after:-inset-1 disabled:text-muted-foreground/50 aria-disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'
 
 const VALUE = 'text-center text-base font-semibold tabular-nums'
 

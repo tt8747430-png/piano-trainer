@@ -233,7 +233,7 @@
     "FilterRow": "The filters of a list: what is on, how many items it hides, and how to clear it.",
     "MusicSign": "Any printed sign in the music font: a clef, a key, a time signature, a tuplet or a note. Beside them, the app’s own icons for what the common set doesn’t have.",
     "Ribbon": "Many tools in tabs, on one line, each with its name. A group that runs out of room folds into a menu. Pinned under the page’s bar, it goes the full width.",
-    "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is ringed. The tray sets the columns; the tiles do the rest.",
+    "TileGrid": "Keys of one kind in a tray: each is a tile with its own corners, and the chosen one is filled blue. The tray sets the columns; the tiles do the rest.",
     "ScoreText": "One line of words on the score: a title, a subtitle, a credit or the text after the last bar. In the editor it is typed in place.",
     "NoteRoll": "Notes as bars of colour, one colour for each hand. For a pattern or a recording. It can play from a bar and move the point where the hands divide."
   },
@@ -679,7 +679,7 @@
     }
   },
   "states": {
-    "note": "Every control shows each of these. A state never relies on colour alone: a chosen thing also has an edge, or a tick in a list.",
+    "note": "Every control shows each of these. A state never relies on colour alone: on a chosen thing the sign changes colour too, and in a list it has a tick.",
     "sample": "Repeat",
     "names": {
       "rest": "Rest",
@@ -695,7 +695,7 @@
       "hover": "One step of colour, at once. Only with a mouse.",
       "focus": "A ring outside the control, for the keyboard.",
       "pressed": "The button goes down like a key.",
-      "chosen": "Blue fill and a blue edge.",
+      "chosen": "A solid blue fill. In a list or a menu, a light blue row.",
       "disabled": "Grey and flat. Say nearby why it can’t be used.",
       "waiting": "A spinner in the button, after a short delay."
     }
@@ -772,7 +772,7 @@
     },
     "chosen": {
       "title": "Chosen",
-      "use": "What is picked, always with an edge, or a tick in a list."
+      "use": "What is picked, a solid fill, or a light row with a tick in a list."
     },
     "link": {
       "title": "Link",

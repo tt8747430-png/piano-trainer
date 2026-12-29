@@ -500,10 +500,18 @@
 }
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility chosen-look {
-  @apply bg-chosen text-chosen-foreground ring-2 ring-chosen-edge ring-inset;
+  @apply bg-primary text-primary-foreground;
+  box-shadow: none;
   & .text-muted-foreground {
-    color: var(--color-chosen-foreground);
+    color: var(--color-primary-foreground);
   }
+  :root:not([data-pointer]) &:focus-visible {
+    --focus-ring: var(--primary-foreground);
+    outline-offset: -4px;
+  }
+}
+@utility chosen-picture {
+  @apply bg-card text-foreground ring-2 ring-chosen-edge ring-inset;
 }
 @utility chosen-row {
   @apply bg-chosen text-chosen-foreground;
@@ -793,7 +801,7 @@
   @apply bg-popover;
   color: var(--foreground);
   box-shadow:
-    0 0 0 1px var(--border),
+    0 0 0 1px var(--layer-edge),
     var(--shadow-layer);
 }
 @utility window {

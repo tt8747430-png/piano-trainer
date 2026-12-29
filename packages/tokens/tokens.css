@@ -159,7 +159,10 @@
   --border: var(--p-ink-200);
   --input: var(--p-ink-500);
   --ring: var(--p-ink-950);
-  --shadow-layer: 0 8px 24px -8px color-mix(in oklab, var(--ink) 22%, transparent);
+  --layer-edge: color-mix(in oklab, var(--ink) 8%, transparent);
+  --shadow-layer:
+    0 2px 6px -2px color-mix(in oklab, var(--ink) 12%, transparent),
+    0 12px 32px -8px color-mix(in oklab, var(--ink) 24%, transparent);
   --shadow-window: 0 24px 48px -16px color-mix(in oklab, var(--ink) 30%, transparent);
   --role-root: var(--p-red-400);
   --role-3rd: var(--p-sky-400);
@@ -251,6 +254,7 @@
     --tint-violet-text: var(--p-violet-300);
     --track: var(--p-ink-700);
     --destructive-lip: var(--p-red-600);
+    --layer-edge: var(--border);
     --shadow-layer: 0 8px 24px -8px rgb(0 0 0 / 0.6);
     --shadow-window: 0 24px 48px -16px rgb(0 0 0 / 0.7);
     --muted-strong: var(--p-ink-750);
@@ -260,6 +264,7 @@
   :root {
     --muted-foreground: var(--p-ink-800);
     --border: var(--p-ink-500);
+    --layer-edge: var(--border);
     --input: var(--p-ink-950);
     --key-bed: var(--p-ink-500);
     --mark-wash: 70%;
@@ -283,6 +288,7 @@
     [data-theme='dark'] {
       --muted-foreground: var(--p-ink-200);
       --border: var(--p-ink-500);
+      --layer-edge: var(--border);
       --input: var(--p-ink-300);
       --key-bed: var(--p-ink-500);
       --mark-wash: 70%;

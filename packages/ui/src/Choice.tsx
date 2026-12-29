@@ -62,8 +62,7 @@ const ITEM: Record<ChoiceLook, string> = {
     'inline-flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-1 rounded-inner px-3 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground reacts narrow-phone:px-1 data-checked:chosen-look',
   chips:
     'inline-flex min-h-11 max-w-full min-w-11 shrink-0 items-center justify-center large-text:text-[6.5vw] rounded-control gap-2 bg-card px-4 py-1 text-start text-sm leading-tight font-medium text-foreground line-in reacts aria-pressed:chosen-look data-checked:chosen-look data-[empty]:not-data-checked:not-aria-pressed:opacity-45',
-  tiles:
-    'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts aria-checked:chosen-look aria-pressed:chosen-look',
+  tiles: 'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border reacts',
   swatches:
     'group/swatch grid size-12 forced-color-adjust-none place-items-center rounded-control reacts ring-offset-2 ring-offset-card data-checked:ring-2 data-checked:ring-chosen-edge [&_svg]:size-5',
   rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground reacts data-checked:chosen-row',
@@ -217,6 +216,10 @@ function itemClass<V extends OptionValue>(
       !tile &&
       'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-balance',
     look === 'tiles' && !tile && option.icon === undefined && 'justify-center',
+    look === 'tiles' &&
+      (tile
+        ? 'aria-checked:chosen-picture aria-pressed:chosen-picture'
+        : 'aria-checked:chosen-look aria-pressed:chosen-look'),
     look === 'swatches' && option.swatch,
     look === 'rows' &&
       option.reason &&

@@ -456,7 +456,7 @@ function ButtonRow(props: RowText & RowTile & RowButtonKind & { room: string }) 
         PRESS,
         'disabled:cursor-not-allowed disabled:text-muted-foreground disabled:*:not-has-data-[slot=row-title]:opacity-50 disabled:**:data-[slot=row-title]:text-muted-foreground',
         face.tone === 'destructive' && 'text-destructive',
-        chosen && 'chosen-look',
+        chosen && 'chosen-row',
         className,
       )}
     >

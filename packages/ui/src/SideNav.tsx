@@ -4,7 +4,7 @@ import { Chevron } from './Chevron'
 import { useEmbeddedPage } from './lib/embedded-page'
 
 const LINK =
-  'flex min-h-11 scroll-my-16 items-center rounded-control px-3 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:chosen-look focus-visible:-outline-offset-3 lg:min-h-9'
+  'flex min-h-11 scroll-my-16 items-center rounded-control px-3 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:chosen-row focus-visible:-outline-offset-3 lg:min-h-9'
 
 export interface SideNavPart<Id extends string> {
   readonly title?: string

@@ -114,7 +114,7 @@ function CategoryStrip({
                 title={name}
                 aria-current={chosen}
                 onClick={() => onChoose(category)}
-                className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground reacts select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-chosen-foreground"
+                className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-inner px-1.5 leading-none whitespace-nowrap text-muted-foreground reacts select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-primary-foreground"
               >
                 {chosen && glide ? (
                   <motion.span
