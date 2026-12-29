@@ -3,12 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
-import { useAccount, useLearnerProfile } from '@/shared/lib/account'
+import { isLongEnough, useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { Group, Row, say, Field, Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
-
-const PASSWORD_MIN = 8
 
 export function ChangePasswordPage() {
   const { t } = useTranslation('account')
@@ -28,12 +26,10 @@ function PasswordForm() {
   const [again, setAgain] = useState('')
   const [problem, setProblem] = useState<'wrong' | 'failed' | null>(null)
   const [busy, setBusy] = useState(false)
-  const short = next !== '' && next.length < PASSWORD_MIN
-  const mismatch = again !== '' && again !== next
-  const ready =
-    account !== null && online && !busy && current !== '' && !short && next !== '' && again === next
+  const [checked, setChecked] = useState(false)
   const submit = async () => {
-    if (!account) return
+    setChecked(true)
+    if (!account || current === '' || !isLongEnough(next) || again !== next) return
     setBusy(true)
     const checked = await auth.signIn(account.email, current)
     if (!checked.ok) {
@@ -47,8 +43,11 @@ function PasswordForm() {
     setCurrent('')
     setNext('')
     setAgain('')
+    setChecked(false)
     say(t('changePassword.done'))
   }
+  const refused = problem === 'wrong' ? t('changePassword.wrong') : undefined
+  const currentWrong = checked && current === '' ? t('changePassword.noCurrent') : refused
   return (
     <SettingsScreen title={t('changePassword.title')}>
       <form
@@ -56,7 +55,7 @@ function PasswordForm() {
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault()
-          if (ready) void submit()
+          void submit()
         }}
       >
         <Field
@@ -64,7 +63,7 @@ function PasswordForm() {
           type="password"
           autoComplete="current-password"
           value={current}
-          error={problem === 'wrong' ? t('changePassword.wrong') : undefined}
+          error={currentWrong}
           onChange={(value) => {
             setCurrent(value)
             setProblem(null)
@@ -75,7 +74,7 @@ function PasswordForm() {
           type="password"
           autoComplete="new-password"
           value={next}
-          error={short ? t('changePassword.short') : undefined}
+          error={checked && !isLongEnough(next) ? t('invalid.password') : undefined}
           onChange={setNext}
         />
         <Field
@@ -83,7 +82,7 @@ function PasswordForm() {
           type="password"
           autoComplete="new-password"
           value={again}
-          error={mismatch ? t('changePassword.mismatch') : undefined}
+          error={checked && again !== next ? t('changePassword.mismatch') : undefined}
           onChange={setAgain}
         />
         {problem === 'failed' ? (
@@ -94,7 +93,7 @@ function PasswordForm() {
             {t('editProfile.offline')}
           </p>
         )}
-        <Button type="submit" disabled={!ready} size="large">
+        <Button type="submit" disabled={!online || busy} size="large">
           {t('changePassword.submit')}
         </Button>
       </form>

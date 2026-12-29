@@ -220,6 +220,7 @@
     "editProfile": "Edit profile",
     "security": "Sign-in and security",
     "emailPage": {
+      "same": "This is your email already.",
       "current": "Current email",
       "send": "Send confirmation link",
       "sent": "Check your inbox: the new address takes effect once you confirm it."

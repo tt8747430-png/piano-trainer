@@ -3,17 +3,14 @@ import { Link } from '@tanstack/react-router'
 import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { isEmail, isLongEnough, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
-import { emailProblem, passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { SocialButtons } from './SocialButtons'
 
 const LEGAL_LINK =
   "relative font-semibold text-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-[''] hover:underline"
-
-type Field = 'name' | 'email' | 'password'
 
 export function SignUpPage() {
   const { t } = useTranslation('account')
@@ -24,17 +21,12 @@ export function SignUpPage() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [invalid, setInvalid] = useState<Partial<Record<Field, true>>>({})
+  const [checked, setChecked] = useState(false)
   const [confirming, setConfirming] = useState<string | null>(null)
   const { busy, problem, setProblem, submit } = useAuthSubmit({
     check: () => {
-      const wrong = {
-        ...(name.trim() === '' && { name: true as const }),
-        ...(emailProblem(email) && { email: true as const }),
-        ...(passwordProblem(password) && { password: true as const }),
-      }
-      setInvalid(wrong)
-      return Object.keys(wrong).length === 0
+      setChecked(true)
+      return name.trim() !== '' && isEmail(email) && isLongEnough(password)
     },
     send: () => auth.signUp({ name: name.trim(), email: email.trim(), password }),
     done: ({ confirm }) => (confirm ? setConfirming(email.trim()) : back()),
@@ -55,31 +47,29 @@ export function SignUpPage() {
       <OfflineLine online={online} />
       <SocialButtons online={online} onProblem={setProblem} />
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-        <>
-          <Field
-            label={t('name')}
-            autoComplete="name"
-            value={name}
-            onChange={setName}
-            error={invalid.name ? t('invalid.name') : undefined}
-          />
-          <Field
-            label={t('email')}
-            type="email"
-            value={email}
-            onChange={setEmail}
-            error={invalid.email ? t('invalid.email') : undefined}
-          />
-          <Field
-            label={t('password')}
-            info={t('signUp.passwordInfo')}
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={setPassword}
-            error={invalid.password ? t('invalid.password') : undefined}
-          />
-        </>
+        <Field
+          label={t('name')}
+          autoComplete="name"
+          value={name}
+          onChange={setName}
+          error={checked && name.trim() === '' ? t('invalid.name') : undefined}
+        />
+        <Field
+          label={t('email')}
+          type="email"
+          value={email}
+          onChange={setEmail}
+          error={checked && !isEmail(email) ? t('invalid.email') : undefined}
+        />
+        <Field
+          label={t('password')}
+          info={t('signUp.passwordInfo')}
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={setPassword}
+          error={checked && !isLongEnough(password) ? t('invalid.password') : undefined}
+        />
         <ProblemLine problem={problem} />
         <Button type="submit" disabled={!online || busy} size="large">
           {t('signUp.submit')}

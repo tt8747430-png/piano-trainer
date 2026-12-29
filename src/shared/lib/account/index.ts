@@ -2,6 +2,7 @@ export { AccountProvider } from './account'
 
 export { useAccount, useLearnerView, useSync } from './hooks'
 export { authProblem, type AuthProblem } from './auth-problem'
+export { isEmail, isLongEnough } from './form-problems'
 export { editsContent } from './roles'
 export { ProfileProvider } from './profile'
 export { useLearnerProfile } from './profile-context'

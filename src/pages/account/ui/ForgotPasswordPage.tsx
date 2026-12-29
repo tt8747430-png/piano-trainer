@@ -3,9 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { useOnline } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { isEmail, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
-import { emailProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
@@ -14,13 +13,12 @@ export function ForgotPasswordPage() {
   const { auth } = useAccount()
   const online = useOnline()
   const [email, setEmail] = useState('')
-  const [invalid, setInvalid] = useState(false)
+  const [checked, setChecked] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const { busy, problem, submit } = useAuthSubmit({
     check: () => {
-      const wrong = emailProblem(email) !== undefined
-      setInvalid(wrong)
-      return !wrong
+      setChecked(true)
+      return isEmail(email)
     },
     send: () => auth.requestPasswordReset(email.trim()),
     done: () => setSent(email.trim()),
@@ -32,15 +30,13 @@ export function ForgotPasswordPage() {
           <p className="text-muted-foreground">{t('forgot.says')}</p>
           <OfflineLine online={online} />
           <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-            <>
-              <Field
-                label={t('email')}
-                type="email"
-                value={email}
-                onChange={setEmail}
-                error={invalid ? t('invalid.email') : undefined}
-              />
-            </>
+            <Field
+              label={t('email')}
+              type="email"
+              value={email}
+              onChange={setEmail}
+              error={checked && !isEmail(email) ? t('invalid.email') : undefined}
+            />
             <ProblemLine problem={problem} />
             <Button type="submit" disabled={!online || busy} size="large">
               {t('forgot.submit')}

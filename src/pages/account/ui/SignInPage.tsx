@@ -3,9 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@piano/ui/lib'
 import { useOnline } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { isEmail, useAccount } from '@/shared/lib/account'
 import { Field, Button } from '@piano/ui'
-import { emailProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { SocialButtons } from './SocialButtons'
@@ -17,12 +16,11 @@ export function SignInPage() {
   const back = useUp()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [invalid, setInvalid] = useState<'email' | 'password'>()
+  const [checked, setChecked] = useState(false)
   const { busy, problem, setProblem, submit } = useAuthSubmit({
     check: () => {
-      const wrong = emailProblem(email) ?? (password === '' ? 'password' : undefined)
-      setInvalid(wrong)
-      return wrong === undefined
+      setChecked(true)
+      return isEmail(email) && password !== ''
     },
     send: () => auth.signIn(email.trim(), password),
     done: back,
@@ -32,27 +30,25 @@ export function SignInPage() {
       <OfflineLine online={online} />
       <SocialButtons online={online} onProblem={setProblem} />
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-        <>
-          <Field
-            label={t('email')}
-            type="email"
-            value={email}
-            onChange={setEmail}
-            error={invalid === 'email' ? t('invalid.email') : undefined}
-          />
-          <Field
-            label={t('password')}
-            type="password"
-            name="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={setPassword}
-            error={invalid === 'password' ? t('invalid.password') : undefined}
-          />
-          <Link to="/account/forgot" replace className={cn(ACCOUNT_LINK, '-mt-2 self-end')}>
-            {t('signIn.forgot')}
-          </Link>
-        </>
+        <Field
+          label={t('email')}
+          type="email"
+          value={email}
+          onChange={setEmail}
+          error={checked && !isEmail(email) ? t('invalid.email') : undefined}
+        />
+        <Field
+          label={t('password')}
+          type="password"
+          name="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={setPassword}
+          error={checked && password === '' ? t('invalid.noPassword') : undefined}
+        />
+        <Link to="/account/forgot" replace className={cn(ACCOUNT_LINK, '-mt-2 self-end')}>
+          {t('signIn.forgot')}
+        </Link>
         <ProblemLine problem={problem} />
         <Button type="submit" disabled={!online || busy} size="large">
           {t('signIn.submit')}

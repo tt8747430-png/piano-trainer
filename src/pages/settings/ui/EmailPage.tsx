@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createVisitState, useOnline } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { isEmail, useAccount } from '@/shared/lib/account'
 import { Group, Row, say, Field, Button } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
@@ -25,12 +25,18 @@ function EmailForm() {
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
   const next = email.trim()
-  const ready = account !== null && online && !busy && next.includes('@') && next !== account.email
+  const [checked, setChecked] = useState(false)
+  const same = next === account?.email
+  const wrong = same ? t('accountPage.emailPage.same') : t('account:invalid.email')
+  const fits = isEmail(next) && !same
   const send = async () => {
+    setChecked(true)
+    if (!fits) return
     setBusy(true)
     const result = await auth.updateEmail(next)
     setBusy(false)
     setSent(result.ok)
+    setChecked(!result.ok)
     if (!result.ok) say(t('account:editProfile.failed'))
   }
   return (
@@ -40,7 +46,7 @@ function EmailForm() {
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
-          if (ready) void send()
+          void send()
         }}
       >
         <Group>
@@ -51,13 +57,14 @@ function EmailForm() {
           type="email"
           value={email}
           readOnly={!online}
+          error={checked && !fits ? wrong : undefined}
           note={online ? undefined : t('account:editProfile.offline')}
           onChange={(value) => {
             setEmail(value)
             setSent(false)
           }}
         />
-        <Button type="submit" className="mt-2" disabled={!ready} size="large">
+        <Button type="submit" className="mt-2" disabled={!online || busy} size="large">
           {t('accountPage.emailPage.send')}
         </Button>
         {sent ? (

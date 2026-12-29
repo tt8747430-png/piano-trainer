@@ -250,7 +250,7 @@
     "next": "New password",
     "confirm": "Confirm new password",
     "submit": "Change password",
-    "short": "At least 8 characters.",
+    "noCurrent": "Enter your current password.",
     "mismatch": "The new passwords don’t match.",
     "wrong": "The current password is incorrect.",
     "done": "Password changed",
@@ -301,6 +301,7 @@
   },
   "invalid": {
     "email": "Enter an email address, like name@example.com.",
+    "noPassword": "Enter your password.",
     "password": "Use at least 8 characters.",
     "name": "Enter your name."
   },
