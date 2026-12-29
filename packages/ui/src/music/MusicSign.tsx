@@ -204,7 +204,7 @@ function NoteInText({
       data-slot="unit-note"
       {...(label === undefined ? {} : spoken(label))}
       className="font-music"
-      style={em === undefined ? undefined : { fontSize: `${em / 16}rem`, lineHeight: 1 }}
+      style={{ lineHeight: 1, ...(em === undefined ? {} : { fontSize: `${em / 16}rem` }) }}
     >
       {note}
       {dot === undefined ? null : (

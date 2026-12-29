@@ -8,6 +8,7 @@ import { useSameWhileEqual } from '../../use-same-while-equal'
 import { CrispLines } from './CrispLines'
 import { useDrawnHeight } from './drawn-height'
 import { drawnStaves } from './drawn-staves'
+import { LABEL_BASELINE } from './label-row'
 import type { ScoreLayout } from './layout'
 import { Playhead, type ScorePlayhead } from './Playhead'
 import { ScoreMarks } from './ScoreMarks'
@@ -129,7 +130,10 @@ export function EngravedScore({
         stretchLastPast,
         uncrowded,
         gap,
-        tempo: labelRow === undefined ? undefined : { line: labelRow - tempoPx, size: tempoPx },
+        tempo:
+          labelRow === undefined
+            ? undefined
+            : { line: labelRow - tempoPx * LABEL_BASELINE, size: tempoPx },
         styles,
         font,
         style: notation,

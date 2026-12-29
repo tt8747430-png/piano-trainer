@@ -221,6 +221,19 @@ it('keeps room for the lines it has not drawn yet', async () => {
   await expect.poll(() => Math.min(...heights()) / Math.max(...heights())).toBeGreaterThan(0.8)
 })
 
+const bottomOf = (selector: string, said: string) => {
+  for (const mark of document.querySelectorAll(selector)) {
+    const texts = document.createTreeWalker(mark, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      if (!texts.currentNode.textContent?.includes(said)) continue
+      const letters = document.createRange()
+      letters.selectNodeContents(texts.currentNode)
+      return letters.getBoundingClientRect().bottom
+    }
+  }
+  return Number.NaN
+}
+
 it('prints the opening tempo whole, and each tempo mark after it clear of the one before', async () => {
   await page.viewport(1300, 800)
   const marked: ChartPiece = {
@@ -245,8 +258,18 @@ it('prints the opening tempo whole, and each tempo mark after it clear of the on
     return {
       marks: rest.length,
       cut: cut > 1,
+      level:
+        Math.abs(
+          bottomOf('[data-slot="bar-label"]', '80') -
+            bottomOf('[data-slot="score"] g.tempo', 'Adagio'),
+        ) < 0.75,
       clear: rest.every((box, at) => box.left > ((at === 0 ? first : rest[at - 1])?.right ?? 0)),
     }
   }
-  await expect.poll(drawn, { timeout: 10_000 }).toEqual({ marks: 2, cut: false, clear: true })
+  await expect.poll(drawn, { timeout: 10_000 }).toEqual({
+    marks: 2,
+    cut: false,
+    level: true,
+    clear: true,
+  })
 })

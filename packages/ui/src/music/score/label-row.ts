@@ -3,6 +3,7 @@ import { PRINT_SCALE } from '../../lib/sheet-views'
 const CHORD_ROW = 48
 const NUMBER_ROW = 20
 export const LABEL_INSET_PX = 4
+export const LABEL_BASELINE = 1.04
 const LEAST_LABELS = 0.7
 
 const PRINT_LABELS = (2.6 * 10 * PRINT_SCALE) / 18
