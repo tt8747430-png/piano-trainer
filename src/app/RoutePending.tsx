@@ -17,11 +17,14 @@ export type PendingShape =
   | 'chart'
   | 'run'
   | 'keys'
+  | 'high-keys'
   | 'docs'
 
 const OPENING_PAGES: readonly string[] = ['/', '/songs', '/practice', '/profile', '/search']
 
-const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['course', 'level', 'lesson']
+const TITLED_ON_THE_PAGE: readonly PendingShape[] = ['song', 'course', 'level', 'lesson']
+
+const FLAT_KEYS = 'h-37.5 max-h-(--keys-most) lg:h-45'
 
 const TEXT = ['w-full', 'w-11/12', 'w-4/5', 'w-full', 'w-2/3'] as const
 
@@ -64,8 +67,8 @@ export function RoutePending() {
             <TempoShape />
           ) : shape === 'run' ? (
             <RunShape />
-          ) : shape === 'keys' ? (
-            <KeysShape />
+          ) : shape === 'keys' || shape === 'high-keys' ? (
+            <KeysShape high={shape === 'high-keys'} />
           ) : (
             <SheetShape tall />
           )}
@@ -149,23 +152,28 @@ function RunShape() {
   )
 }
 
-function KeysShape() {
+function KeysShape({ high }: { high: boolean }) {
   const { view } = useDrawnPiano()
+  const keys =
+    view === '2d'
+      ? FLAT_KEYS
+      : high
+        ? 'h-55 lg:h-71.5'
+        : 'h-42.5 lg:h-auto lg:max-h-71.5 lg:aspect-[13/3]'
   return (
     <div className="flex flex-col gap-4">
-      <Skeleton
-        shape="square"
-        className={`-mx-gutter landscape-phone:hidden ${view === '3d' ? 'h-55 lg:h-71.5' : 'h-37.5 max-h-(--keys-most) lg:h-45'}`}
-      />
-      <Skeleton shape="control" className="h-10 w-2/5 lg:w-1/4" />
-      <Skeleton shape="card" className="h-48 w-full" />
+      <Skeleton shape="square" className={cn('-mx-gutter landscape-phone:hidden', keys)} />
+      <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
+        <Skeleton shape="control" className="h-12 w-2/5 lg:h-16.5 lg:w-1/4" />
+        <Skeleton shape="card" className="h-68 w-full lg:h-74" />
+      </div>
     </div>
   )
 }
 
 function SongShape() {
   return (
-    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8">
+    <div className="mx-auto -mt-3 flex w-full flex-col lg:max-w-220 gap-4 lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-end lg:gap-8">
       <SheetShape />
       <div className="flex flex-col gap-4">
         <Skeleton shape="control" className="h-9 w-3/5" />
@@ -178,7 +186,9 @@ function SongShape() {
 
 function SheetShape({ tall = false }: { tall?: boolean }) {
   return (
-    <div className={`flex flex-col gap-10 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-112'}`}>
+    <div
+      className={`flex flex-col gap-10 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-86 lg:h-157.5'}`}
+    >
       <Skeleton className="mx-auto h-6 w-3/5" />
       <Skeleton shape="tile" className="h-16 w-full" />
       <Skeleton shape="tile" className="h-16 w-full" />

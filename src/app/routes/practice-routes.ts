@@ -121,7 +121,7 @@ const chordsRoute = createRoute({
   path: '/practice/chords',
   ...chordsSearch,
   ...remembered(readChordsSearch, CHORDS_KEPT),
-  staticData: { pending: 'keys', remembered: true },
+  staticData: { pending: 'high-keys', remembered: true },
   component: lazyRouteComponent(explorerScreens, 'ChordsPage'),
 })
 const voicingsRoute = createRoute({
