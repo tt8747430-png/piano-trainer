@@ -144,7 +144,7 @@ for (const { from, to, path, label, typed, first } of [
 for (const path of ['email', 'profile', 'password'])
   it(`offers signing in on the ${path} page when nobody is signed in`, async () => {
     await open(['/songs', `/settings/account/${path}`], 402)
-    await expect.element(page.getByText('You’re not signed in.')).toBeVisible()
+    await expect.element(page.getByText('You’re not signed in')).toBeVisible()
     await expect.element(page.getByRole('link', { name: 'Create account' })).toBeVisible()
     expect(page.getByRole('textbox').elements()).toHaveLength(0)
   })

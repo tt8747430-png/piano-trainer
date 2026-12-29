@@ -214,7 +214,7 @@
     "signOutTitle": "Sign out?",
     "signOutInfo": "Your songs and progress stay on this device and sync again when you sign in.",
     "signOutCancel": "Cancel",
-    "signedOut": "You’re not signed in.",
+    "signedOut": "You’re not signed in",
     "signedOutWhy": "Your songs and progress stay on this device. Sign in to sync them across your devices.",
     "profile": "Profile",
     "editProfile": "Edit profile",
