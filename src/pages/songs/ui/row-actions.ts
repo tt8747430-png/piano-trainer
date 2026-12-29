@@ -92,7 +92,7 @@ export function playlistActions(
       key: 'delete',
       label: t('playlist.delete'),
       icon: Trash2,
-      paint: 'sand',
+      paint: 'red',
       destructive: true,
       onSelect: () => page.deletePlaylist(playlist),
     },

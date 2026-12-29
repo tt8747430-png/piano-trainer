@@ -1,7 +1,7 @@
 import { cn } from './lib/cn'
 
 export const PAINTS = ['plain', 'sand', 'sky', 'grass', 'yellow', 'lilac'] as const
-export type Paint = (typeof PAINTS)[number]
+export type Paint = (typeof PAINTS)[number] | 'red'
 
 export const PAINT: Readonly<
   Record<
@@ -49,6 +49,12 @@ export const PAINT: Readonly<
     ink: 'text-tint-violet-text',
     full: 'bg-tint-violet-solid',
     onFull: 'text-ink',
+  },
+  red: {
+    fill: 'bg-destructive-soft',
+    ink: 'text-destructive-text',
+    full: 'bg-destructive',
+    onFull: 'text-destructive-foreground',
   },
 }
 

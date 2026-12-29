@@ -148,7 +148,7 @@ export function useArrangedLibrary({
                 key: 'delete',
                 label: t('common:item.delete'),
                 icon: Trash2,
-                paint: 'plain' as const,
+                paint: 'red' as const,
                 group: 'delete',
                 destructive: true,
                 onSelect: () =>

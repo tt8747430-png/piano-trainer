@@ -185,7 +185,7 @@ function NoticeGroup({
                     id: 'remove',
                     icon: Trash2,
                     label: t('profile.notifications.remove'),
-                    paint: 'sand',
+                    paint: 'red',
                     onAction: () => onRemove(notice.id),
                   },
                 ],

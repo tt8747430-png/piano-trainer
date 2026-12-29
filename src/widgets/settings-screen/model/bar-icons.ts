@@ -17,5 +17,5 @@ export const BAR_PAINTS: Readonly<Record<BarAction, Paint>> = {
   move: 'sky',
   export: 'grass',
   archive: 'lilac',
-  delete: 'sand',
+  delete: 'red',
 }

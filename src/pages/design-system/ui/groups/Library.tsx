@@ -97,7 +97,7 @@ export function Library() {
       key: 'remove',
       label: t('words.delete'),
       icon: Trash2,
-      paint: 'plain',
+      paint: 'red',
       onSelect: nothing,
       destructive: true,
     },
