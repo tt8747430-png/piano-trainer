@@ -3,7 +3,7 @@ import { ChevronsUpDown, LogIn, LogOut, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { useAccount, useLearnerIdentity, useSignOut } from '@/shared/lib/account'
+import { useAccount, useShownLearner, useSignOut } from '@/shared/lib/account'
 import { Avatar, Button, Skeleton } from '@piano/ui'
 import {
   DropdownMenu,
@@ -43,12 +43,12 @@ function AccountPending({ collapsed }: { collapsed: boolean }) {
 
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t } = useTranslation(['common', 'settings'])
-  const { account, ready } = useAccount()
-  const learner = useLearnerIdentity()
+  const { account } = useAccount()
+  const learner = useShownLearner()
   const askToSignOut = useSignOut()
   const pathname = useLocation().pathname
-  if (!ready) return <AccountPending collapsed={collapsed} />
-  if (!account || !learner) return <SignIn collapsed={collapsed} />
+  if (learner === 'unknown') return <AccountPending collapsed={collapsed} />
+  if (learner === 'guest') return <SignIn collapsed={collapsed} />
   const { name, picture } = learner
   const current = ACCOUNT_PLACES.some((place) => isAtOrUnder(pathname, place))
   return (
@@ -74,7 +74,11 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
           )}
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
-          <div className="truncate px-3 py-2.5 text-sm text-muted-foreground">{account.email}</div>
+          {account ? (
+            <div className="truncate px-3 py-2.5 text-sm text-muted-foreground">
+              {account.email}
+            </div>
+          ) : null}
           <DropdownMenuItem render={<Link to="/profile" state={OPEN_PLAINLY} />}>
             <UserRound aria-hidden />
             {t('nav.profile')}

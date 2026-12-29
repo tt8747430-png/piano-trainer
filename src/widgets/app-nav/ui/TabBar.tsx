@@ -3,7 +3,7 @@ import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { useLearnerIdentity } from '@/shared/lib/account'
+import { useShownLearner } from '@/shared/lib/account'
 import { Avatar } from '@piano/ui'
 import { LEARN, PRACTICE, SONGS } from './places'
 import { LearnTabIcon, PracticeTabIcon, ProfileTabIcon, SongsTabIcon } from './tab-icons'
@@ -16,8 +16,8 @@ interface Tab {
 }
 
 function ProfileTab({ className }: { className?: string }) {
-  const learner = useLearnerIdentity()
-  return learner ? (
+  const learner = useShownLearner()
+  return typeof learner !== 'string' ? (
     <span className={cn('place-items-center', className)}>
       <Avatar {...learner} size="small" />
     </span>

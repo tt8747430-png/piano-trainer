@@ -4,7 +4,7 @@ import type { NetResult } from '@/shared/api/network'
 import { ProfileContextOf, type ProfileContext, type ProfileState } from './profile-context'
 import { useOnline } from '../use-online'
 import { useAccountContext } from './context'
-import { forgetIdentity, keepIdentity, lastIdentity } from './last-identity'
+import { keepGuest, keepIdentity, lastIdentity } from './last-identity'
 
 export function ProfileProvider({ port, children }: { port: ProfilePort; children: ReactNode }) {
   const { account, ready } = useAccountContext()
@@ -35,9 +35,13 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
   )
   const last = useMemo(() => (id ? lastIdentity(id) : null), [id])
   useEffect(() => {
-    if (id && state.kind === 'ready') keepIdentity(id, state.profile)
-    else if (ready && !id) forgetIdentity()
-  }, [id, ready, state])
+    if (account && state.kind === 'ready')
+      keepIdentity(account.id, {
+        name: state.profile.name || account.name || account.email,
+        avatar: state.profile.avatar,
+      })
+    else if (ready && !account) keepGuest()
+  }, [account, ready, state])
   const kept = useCallback(
     async (asked: Promise<NetResult<LearnerProfile>>) => {
       const result = await asked

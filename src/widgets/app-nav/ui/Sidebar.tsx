@@ -11,7 +11,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { useShownLearner } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform } from '@piano/ui/lib'
 import { AppLogo, Button, PanelEdge } from '@piano/ui'
 import {
@@ -55,7 +55,7 @@ export function Sidebar({
   const mac = useShortcutsPlatform()
   const palette = useSearchPalette()
   const pathname = useLocation().pathname
-  const { account, ready } = useAccount()
+  const learner = useShownLearner()
   const exploring = useExploring()
   const toggleLabel = t(folded ? 'nav.open' : 'nav.collapse')
   const look = placeLook(folded)
@@ -159,7 +159,7 @@ export function Sidebar({
         </ul>
         <div className="min-h-6 flex-1" />
         <div className={cn('flex shrink-0 flex-col gap-1 pb-4', folded && 'items-center')}>
-          {account || !ready ? null : (
+          {learner !== 'guest' ? null : (
             <Link
               to="/profile"
               title={keyHint(t('nav.profile'), PROFILE_KEY, mac)}

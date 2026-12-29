@@ -3,17 +3,31 @@ import { safeLocalStorage } from '../safe-storage'
 import { isRecord } from '../saved'
 
 const KEY = 'pt-last-identity'
+const GUEST = 'guest'
 
 export type LastIdentity = Pick<LearnerProfile, 'name' | 'avatar'>
 
-export function lastIdentity(account: string): LastIdentity | null {
+function saved(): unknown {
   try {
-    const saved: unknown = JSON.parse(safeLocalStorage().getItem(KEY) ?? 'null')
-    if (!isRecord(saved) || saved.account !== account || typeof saved.name !== 'string') return null
-    return { name: saved.name, avatar: typeof saved.avatar === 'string' ? saved.avatar : null }
+    return JSON.parse(safeLocalStorage().getItem(KEY) ?? 'null')
   } catch {
     return null
   }
+}
+
+function identityOf(kept: unknown): LastIdentity | null {
+  if (!isRecord(kept) || typeof kept.name !== 'string') return null
+  return { name: kept.name, avatar: typeof kept.avatar === 'string' ? kept.avatar : null }
+}
+
+export function lastIdentity(account: string): LastIdentity | null {
+  const kept = saved()
+  return isRecord(kept) && kept.account === account ? identityOf(kept) : null
+}
+
+export function lastHere(): LastIdentity | 'guest' | 'unknown' {
+  const kept = saved()
+  return kept === GUEST ? 'guest' : (identityOf(kept) ?? 'unknown')
 }
 
 export function keepIdentity(account: string, { name, avatar }: LastIdentity): void {
@@ -21,4 +35,4 @@ export function keepIdentity(account: string, { name, avatar }: LastIdentity): v
   safeLocalStorage().setItem(KEY, JSON.stringify({ account, name, avatar: builtIn }))
 }
 
-export const forgetIdentity = (): void => safeLocalStorage().removeItem(KEY)
+export const keepGuest = (): void => safeLocalStorage().setItem(KEY, JSON.stringify(GUEST))

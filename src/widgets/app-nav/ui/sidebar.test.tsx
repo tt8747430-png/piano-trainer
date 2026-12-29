@@ -130,6 +130,17 @@ it('offers neither Sign in nor Profile until it knows who is here', async () => 
     await expect.element(page.getByRole('link', { name, exact: true })).not.toBeInTheDocument()
 })
 
+it('shows who was here last until it knows who is here now', async () => {
+  await page.viewport(1200, 700)
+  localStorage.setItem(
+    'pt-last-identity',
+    JSON.stringify({ account: 'learner', name: 'Clara Wieck', avatar: null }),
+  )
+  await opened({ auth: { ...signedOut, current: () => new Promise(() => undefined) } })
+  await expect.element(page.getByText('Clara Wieck')).toBeVisible()
+  localStorage.removeItem('pt-last-identity')
+})
+
 it('marks Songs while a playlist is open', async () => {
   await page.viewport(1200, 700)
   await opened({ at: '/songs/playlists/INSIDE' })

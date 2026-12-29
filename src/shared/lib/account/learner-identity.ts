@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import type { LearnerProfile } from '@/shared/api/profile'
 import { useAccount } from './hooks'
+import { lastHere } from './last-identity'
 import { useLearnerProfile } from './profile-context'
 
 export interface LearnerIdentity {
@@ -16,4 +18,12 @@ export function useLearnerIdentity(): LearnerIdentity | null {
     name: profile?.name || account.name || account.email,
     picture: profile?.avatar ?? null,
   }
+}
+
+export function useShownLearner(): LearnerIdentity | 'guest' | 'unknown' {
+  const learner = useLearnerIdentity()
+  const { ready } = useAccount()
+  const [last] = useState(lastHere)
+  if (ready) return learner ?? 'guest'
+  return typeof last === 'string' ? last : { name: last.name, picture: last.avatar }
 }
