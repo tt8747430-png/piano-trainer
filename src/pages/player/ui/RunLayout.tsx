@@ -125,7 +125,7 @@ export function RunLayout({
   }
   if (result)
     return (
-      <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
+      <div className="flex min-h-screen-free flex-col">
         <RunSummary
           {...songRun({
             ...result,

@@ -87,7 +87,7 @@ export function JamPlayerPage() {
   }
   if (shown === 'results' && before !== null)
     return (
-      <div className="flex min-h-screen-free flex-col px-4 lg:px-14">
+      <div className="flex min-h-screen-free flex-col">
         <JamResults
           title={title}
           setup={setup}
@@ -106,7 +106,7 @@ export function JamPlayerPage() {
     <div className="flex min-h-screen-free flex-col">
       <ScreenHeader title={title} back={{ close: true, onClick: close }} />
       <RunStatus place={{ done: jam.bars.length, of: setup.length }} where={where} />
-      <div className="flex flex-1 flex-col gap-4 px-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:px-14 lg:pt-2">
+      <div className="flex flex-1 flex-col gap-4 pt-1 landscape-phone:gap-0 landscape-phone:pt-0 lg:items-center lg:pt-2">
         <span aria-hidden className="-mb-4 flex-1 landscape-phone:mb-0" />
         <div className="flex w-full flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] low-phone:grid-cols-2 landscape-phone:items-center landscape-phone:gap-x-3 landscape-phone:gap-y-2 lg:max-w-190">
           <JamCard
