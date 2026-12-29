@@ -19,7 +19,7 @@ import { beatsPerBar, type Key } from '@piano/music'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
-import { ChordTile, type TileActs } from './ChordTile'
+import { ChordTile, LandingLine, type TileActs } from './ChordTile'
 import { ARROWS, revealChord, tileToward } from './tile-focus'
 
 const STILL = () => null
@@ -237,7 +237,7 @@ export const SheetSection = memo(function SheetSection({
           )}
           <li
             ref={endDrop}
-            className="@container flex min-w-11"
+            className="@container relative flex min-w-11"
             style={{ gridColumn: `span ${chords.length === 0 ? 4 : wide ? 1 : 2}` }}
           >
             <button
@@ -260,10 +260,7 @@ export const SheetSection = memo(function SheetSection({
                 event.preventDefault()
                 addAndOpen(event.key.toUpperCase())
               }}
-              className={cn(
-                'flex h-[60px] narrow-phone:h-auto narrow-phone:min-h-[60px] narrow-phone:py-2 flex-1 items-center justify-center gap-2 rounded-inner px-3 @max-[9.5rem]:flex-col @max-[9.5rem]:gap-0.5 text-center text-sm leading-5 font-semibold text-balance text-muted-foreground line-out reacts lg:h-[76px]',
-                overEnd && 'bg-primary/35',
-              )}
+              className="flex h-[60px] narrow-phone:h-auto narrow-phone:min-h-[60px] narrow-phone:py-2 flex-1 items-center justify-center gap-2 rounded-inner px-3 @max-[9.5rem]:flex-col @max-[9.5rem]:gap-0.5 text-center text-sm leading-5 font-semibold text-balance text-muted-foreground line-out reacts lg:h-[76px]"
             >
               {chords.length === 0 ? (
                 <>
@@ -274,6 +271,7 @@ export const SheetSection = memo(function SheetSection({
                 <Plus aria-hidden className="size-6" />
               )}
             </button>
+            {overEnd ? <LandingLine side="start" /> : null}
           </li>
         </ol>
       </SortableContext>

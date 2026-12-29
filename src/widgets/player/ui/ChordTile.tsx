@@ -20,6 +20,20 @@ export interface TileActs {
   move(place: BoxPlace, step: -1 | 1): void
 }
 
+export function LandingLine({ side, joined }: { side: 'start' | 'end'; joined?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-slot="landing-line"
+      className={cn(
+        'absolute inset-y-0 z-raised w-0.75 rounded-full bg-chosen-edge',
+        side === 'start' ? '-translate-x-1/2' : 'translate-x-1/2',
+        side === 'start' ? (joined ? '-left-0.5' : '-left-1') : joined ? '-right-0.5' : '-right-1',
+      )}
+    />
+  )
+}
+
 export function ChordFace({
   chord,
   musicKey,
@@ -73,9 +87,9 @@ export const ChordTile = memo(function ChordTile({
 }) {
   const place: BoxPlace = { section, index }
   const { t } = useTranslation('practice')
-  const { attributes, listeners, setNodeRef, style, isDragging } = useSortableItem({
-    id,
-  })
+  const { attributes, listeners, setNodeRef, style, isDragging, isOver, active, activeIndex } =
+    useSortableItem({ id })
+  const landsAfter = activeIndex >= 0 && activeIndex < index
   const symbol = printedSymbol(chordSymbol(chord))
   const name = boxName(chord, musicKey, names)
   const box = useRef<HTMLDivElement>(null)
@@ -194,7 +208,7 @@ export const ChordTile = memo(function ChordTile({
         className={cn(
           '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-inner pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
-          'reacts',
+          active ? 'reacts-not' : 'reacts',
           lit && 'bg-play text-ink',
           lit && selected && 'ring-2 ring-chosen-edge ring-inset',
           !lit && selected && 'chosen-look',
@@ -218,6 +232,12 @@ export const ChordTile = memo(function ChordTile({
           ))}
         </span>
       </div>
+      {isOver && !isDragging ? (
+        <LandingLine
+          side={landsAfter ? 'end' : 'start'}
+          joined={landsAfter ? joinEnd : joinStart}
+        />
+      ) : null}
       {selected ? (
         <span
           role="separator"

@@ -227,36 +227,29 @@ export function insertChord(
   at: number,
   chord: Chord,
   meter: Meter,
-  beats?: number,
 ): SheetSection {
   const perBar = beatsPerBar(meter)
-  const total = sectionChords(section).length
-  const last = section.bars[section.bars.length - 1]
-  if (at >= total || !last) {
+  const whole = { chords: [{ chord, beats: clampBeats(perBar) }] }
+  const place = placeOf(section, at)
+  if (!place) {
+    const last = section.bars.at(-1)
     const left = last ? perBar - writtenBeats(last) : 0
-    if (beats === undefined && last && left > 0)
-      return changedBar(section, section.bars.length - 1, (chords) => [
-        ...chords,
-        { chord, beats: left },
-      ])
-    return withBars(section, [
-      ...section.bars,
-      { chords: [{ chord, beats: clampBeats(beats ?? perBar) }] },
+    if (left <= 0) return withBars(section, [...section.bars, whole])
+    return changedBar(section, section.bars.length - 1, (chords) => [
+      ...chords,
+      { chord, beats: left },
     ])
   }
-  const before = placeOf(section, Math.max(0, at - 1))
-  if (!before) return section
-  if (at === 0)
-    return withBars(section, [
-      { chords: [{ chord, beats: clampBeats(beats ?? perBar) }] },
-      ...section.bars,
-    ])
-  return changedBar(section, before.bar, (chords) => {
-    chords.splice(before.at + 1, 0, { chord, beats: clampBeats(beats ?? perBar) })
-    return chords
+  const held = section.bars[place.bar]?.chords ?? []
+  if (place.at === 0 || held.length >= perBar)
+    return withBars(section, section.bars.toSpliced(place.bar, 0, whole))
+  return changedBar(section, place.bar, (chords) => {
+    const beats = writtenBeats({ chords }) / chords.length
+    const joined = chords.toSpliced(place.at, 0, { chord, beats })
+    const shares = sharedBeats(joined, perBar)
+    return joined.map((each, i) => ({ ...each, beats: shares[i] ?? each.beats }))
   })
 }
-
 export function duplicateChord(section: SheetSection, index: number): SheetSection {
   const place = placeOf(section, index)
   const bar = place ? section.bars[place.bar] : undefined
