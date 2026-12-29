@@ -3,15 +3,14 @@ import {
   notationStyleOf,
   NOTE_SPACING,
   pageMm,
-  type LastSystem,
   type LayoutFormat,
   type LayoutKind,
   type NotationRules,
   staffGapOf,
+  stretchLastPast,
 } from '@/entities/piece'
 import type { TextStyles } from '@piano/music/notation'
 
-const STRETCH_PAST: Readonly<Record<LastSystem, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import type { PageSetup } from '@piano/ui/score'
 
 const MM_PER_CM = 10
@@ -41,7 +40,7 @@ export function pageSetup(
     barNumbers: full.barNumbers,
     barNumberFrame: full.barNumberFrame,
     hideEmpty: full.hideEmpty,
-    stretchLastPast: STRETCH_PAST[full.lastSystem],
+    stretchLastPast: stretchLastPast(layout),
     chordPrint: full.chordPrint,
     style: notationStyleOf(notation, layout),
     styles: [songStyles, full.styles],

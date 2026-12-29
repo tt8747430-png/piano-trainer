@@ -4,6 +4,7 @@ import {
   pageFormat,
   staffGapOf,
   staffScale,
+  stretchLastPast,
   type LayoutFormat,
   type SheetHeader,
 } from '@/entities/piece'
@@ -105,6 +106,7 @@ export function PrintedScore({
               next={each.next}
               labels={each.first === 0 ? systemNames.first : systemNames.later}
               fill={line}
+              stretchLastPast={stretchLastPast(format)}
               labelRow={row}
             >
               {(layout) => (

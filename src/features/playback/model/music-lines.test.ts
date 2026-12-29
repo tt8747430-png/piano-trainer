@@ -24,11 +24,6 @@ describe('the lines of a written example', () => {
     expect(laidOut(1, 100).scale).toBeLessThan(0.7)
   })
 
-  it('fills the page unless less than half of it is written on', () => {
-    expect(laidOut(4, 700).lines.map(({ fills }) => fills)).toEqual([true])
-    expect(laidOut(1, 700).lines.map(({ fills }) => fills)).toEqual([false])
-  })
-
   it('draws the subject of a page larger than an example in a text', () => {
     expect(laidOut(1, 700, 'subject').scale).toBeGreaterThan(laidOut(1, 700).scale)
   })

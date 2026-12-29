@@ -6,6 +6,7 @@ import {
   arrangePiece,
   pageFormat,
   staffScale,
+  stretchLastPast,
   usePieceHeadings,
   useSaidHeader,
   useStaffNames,
@@ -83,6 +84,7 @@ export function MovementPages({
             next={each.next}
             labels={each.first === 0 ? systemNames.first : systemNames.later}
             fill={line}
+            stretchLastPast={stretchLastPast(format)}
           >
             {(layout) => (
               <SheetLabels

@@ -9,7 +9,7 @@ import {
   useElementSize,
   type SheetLayout,
 } from '@piano/ui/lib'
-import { staffScale, staffGapOf, pageFormat } from '@/entities/piece'
+import { staffScale, staffGapOf, stretchLastPast, pageFormat } from '@/entities/piece'
 import { systemLead, measureWidths, type Score, type StaffLabels } from '@piano/music/notation'
 import { labelRow, labelScale, scoreHeight } from '@piano/ui/score'
 import { FINGERS, LEDGERS, systemFit, widthScale } from '../model/fit-scale'
@@ -119,6 +119,7 @@ export function SheetSystems({
         height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
         fill={inner > 0 ? inner : undefined}
+        stretchLastPast={stretchLastPast(layout)}
         gap={gap}
       />
     )

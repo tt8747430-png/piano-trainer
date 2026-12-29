@@ -7,6 +7,7 @@ import {
   usePrintedNames,
   useStaffNames,
   staffGapOf,
+  stretchLastPast,
   sheetHeader,
   useSaidHeader,
   barAt,
@@ -163,6 +164,7 @@ export function ScoreSheet({
       draw={holds(sheets[sheets.indexOf(sheet) - 1]) ? 'now' : 'near'}
       scale={sized}
       gap={across ? gap * PANORAMA_STAFF_SPACE : gap}
+      stretchLastPast={stretchLastPast(draft.layouts.score)}
       chordRow={chordRow}
       chordSymbols={chordSymbols}
       fingers={fingers}

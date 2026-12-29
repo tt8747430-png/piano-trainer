@@ -20,7 +20,6 @@ export interface MusicLine {
   readonly score: Score
   readonly timeBefore: TimeSignature | undefined
   readonly next: NextSystem | undefined
-  readonly fills: boolean
 }
 
 export function soleStaff({ notes }: TimedMusic): StaffId | undefined {
@@ -46,12 +45,11 @@ export function musicLines(
   const scale = Math.min(MOST_SCALE[size], width / Math.max(...spans.map(({ natural }) => natural)))
   return {
     scale,
-    lines: spans.map(({ from, to, natural }) => ({
+    lines: spans.map(({ from, to }) => ({
       from,
       score: { ...score, measures: score.measures.slice(from, to) },
       timeBefore: score.measures[from - 1]?.time,
       next: score.measures[to],
-      fills: natural * scale * 2 > width,
     })),
   }
 }

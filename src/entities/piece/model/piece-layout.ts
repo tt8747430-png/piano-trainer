@@ -606,6 +606,11 @@ export function pageFormat(layout: LayoutFormat | undefined): PageFormat {
   }
 }
 
+const STRETCH_PAST: Readonly<Record<LastSystem, number>> = { never: 1, pastHalf: 0.5, always: 0 }
+
+export const stretchLastPast = (layout: LayoutFormat | undefined): number =>
+  STRETCH_PAST[fullLayout(layout).lastSystem]
+
 export const staffScale = (layout: LayoutFormat | undefined, kind: LayoutKind = 'score'): number =>
   fullLayout(layout, kind).staffSize / STAFF_MM.standard
 

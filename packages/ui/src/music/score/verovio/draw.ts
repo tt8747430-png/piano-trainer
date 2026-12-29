@@ -67,6 +67,7 @@ interface DrawOptions {
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextSystem | undefined
   readonly fill?: number | undefined
+  readonly stretchLastPast?: number | undefined
   readonly uncrowded?: boolean | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
@@ -125,17 +126,18 @@ export async function drawScore(
     const last = layout.measures.at(-1)
     return last ? last.x + last.width : 0
   }
-  const { fill } = options
-  const roomy =
-    fill !== undefined && options.uncrowded
-      ? Math.min(1, fill / endOf((await drawn(options.scale, undefined)).layout))
-      : 1
+  const ownWidth = async () => endOf((await drawn(options.scale, undefined)).layout)
+  const past = options.next ? 0 : (options.stretchLastPast ?? 0)
+  const fill =
+    options.fill !== undefined && past > 0 && (await ownWidth()) <= options.fill * past
+      ? undefined
+      : options.fill
+  const roomy = fill !== undefined && options.uncrowded ? Math.min(1, fill / (await ownWidth())) : 1
   let page = await drawn(options.scale * roomy, fill)
   const fits = ({ systems, layout }: typeof page, width: number) =>
     systems === 1 && endOf(layout) <= width + 1
   if (fill !== undefined && !fits(page, fill)) {
-    const own =
-      page.systems > 1 ? endOf((await drawn(options.scale, undefined)).layout) : endOf(page.layout)
+    const own = page.systems > 1 ? await ownWidth() : endOf(page.layout)
     let scale = (options.scale * fill) / own
     page = await drawn(scale, fill)
     for (let tries = 1; tries < SHRINK_TRIES && !fits(page, fill); tries++) {

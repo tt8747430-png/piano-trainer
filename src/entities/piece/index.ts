@@ -96,6 +96,7 @@ export {
   TEMPO_LOOKS,
   type TempoLook,
   staffGapOf,
+  stretchLastPast,
   type LastSystem,
   SYSTEM_DIVIDERS,
   BAR_NUMBERINGS,

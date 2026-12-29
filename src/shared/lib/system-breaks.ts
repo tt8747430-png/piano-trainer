@@ -31,9 +31,9 @@ export function breakSystems(
     for (let i = 1; i <= n; i++) {
       for (let from = i - 1; from >= j - 1; from--) {
         if (!fits(from, i)) continue
-        const worst = Math.max(before[from] ?? Infinity, sum(from, i))
-        if (worst < (row[i] ?? Infinity)) {
-          row[i] = worst
+        const uneven = (before[from] ?? Infinity) + sum(from, i) ** 2
+        if (uneven < (row[i] ?? Infinity)) {
+          row[i] = uneven
           cuts[i] = from
         }
       }

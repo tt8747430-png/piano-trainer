@@ -42,6 +42,7 @@ export function EngravedScore({
   labels,
   selected,
   fill,
+  stretchLastPast,
   uncrowded,
   gap,
   labelRow,
@@ -68,6 +69,7 @@ export function EngravedScore({
   next?: NextSystem | undefined
   labels?: StaffLabels | undefined
   fill?: number | undefined
+  stretchLastPast?: number | undefined
   uncrowded?: boolean | undefined
   selected?:
     | {
@@ -121,6 +123,7 @@ export function EngravedScore({
         next: nextSystem,
         labels: shownLabels,
         fill,
+        stretchLastPast,
         uncrowded,
         gap,
         tempo: labelRow === undefined ? undefined : { line: labelRow - tempoPx, size: tempoPx },
@@ -152,6 +155,7 @@ export function EngravedScore({
     nextSystem,
     shownLabels,
     fill,
+    stretchLastPast,
     uncrowded,
     gap,
     labelRow,

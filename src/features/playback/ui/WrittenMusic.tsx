@@ -13,6 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { printedSymbol, type Tick } from '@piano/music'
 import { notate, type StaffId, type TimedMusic } from '@piano/music/notation'
+import { stretchLastPast } from '@/entities/piece'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
@@ -387,7 +388,8 @@ export function WrittenMusic({
                 staff={staff}
                 muted={muted}
                 scale={scale}
-                fill={line.fills ? width : undefined}
+                fill={width}
+                stretchLastPast={stretchLastPast(undefined)}
                 fingers={shows === 'fingers'}
               >
                 {(layout) => drawOver(line, layout)}
