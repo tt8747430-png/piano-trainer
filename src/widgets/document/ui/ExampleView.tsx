@@ -1,7 +1,7 @@
 import { ItemPicture } from '@piano/ui/music'
 import { NodeViewWrapper, type ReactNodeViewProps } from '@tiptap/react'
 import { ImagePlus } from 'lucide-react'
-import { Component, Suspense, use, useState, type ReactNode } from 'react'
+import { Suspense, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { imageSource, type LessonBlock } from '@/entities/lesson'
 import { useFixedT } from '@/shared/i18n'
@@ -12,19 +12,10 @@ import { blockReads } from '../model/block-examples'
 import { carriedBlockOf, carriedStyleOf, inStyle } from '../model/carried'
 import { linkTile } from '../model/link-tile'
 import { DocLocale } from './doc-locale'
-import { LessonBlock as Shown, StyledBlock } from './LessonBlock'
+import { DrawnBlock } from './DrawnBlock'
+import { StyledBlock } from './LessonBlock'
 import { OpenSettings } from './open-settings'
 import { TableFields } from './TableFields'
-
-class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  override state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  override render() {
-    return this.state.failed ? this.props.fallback : this.props.children
-  }
-}
 
 function WordsLine({
   label,
@@ -76,7 +67,6 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
   if (!block) return <NodeViewWrapper />
   const change = (next: LessonBlock) => updateAttributes({ block: next })
   const style = carriedStyleOf(node.attrs['style'])
-  const shown = inStyle(block, style)
   return (
     <NodeViewWrapper
       data-example={block.kind}
@@ -128,29 +118,12 @@ function ExampleBlock({ node, updateAttributes, selected, editor, getPos }: Reac
         </StyledBlock>
       ) : block.kind === 'table' ? (
         <TableFields block={block} onChange={change} />
-      ) : blockReads(block) ? (
-        <Drawn
-          key={JSON.stringify(shown)}
-          fallback={<p className="text-sm text-muted-foreground">{t('edit.doc.notShown')}</p>}
-        >
-          {shown.kind === 'question' ? null : shown.kind === 'image' &&
-            imageSource(shown.src) === null ? (
-            <Button
-              tone="quiet"
-              icon={ImagePlus}
-              className="self-start"
-              onClick={() => openSettings()}
-            >
-              {t('edit.doc.imageEmpty')}
-            </Button>
-          ) : (
-            <Shown block={shown} />
-          )}
-        </Drawn>
+      ) : block.kind === 'image' && blockReads(block) && imageSource(block.src) === null ? (
+        <Button tone="quiet" icon={ImagePlus} className="self-start" onClick={() => openSettings()}>
+          {t('edit.doc.imageEmpty')}
+        </Button>
       ) : (
-        <p className="rounded-card bg-muted p-4 text-sm text-muted-foreground">
-          {t('edit.doc.notShown')}
-        </p>
+        <DrawnBlock block={inStyle(block, style)} />
       )}
     </NodeViewWrapper>
   )

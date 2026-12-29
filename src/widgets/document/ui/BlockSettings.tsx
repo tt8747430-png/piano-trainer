@@ -7,10 +7,12 @@ import { Button, Group, Sheet } from '@piano/ui'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import type { LessonBlock } from '@/entities/lesson'
 import { sanitiseStyle, type BlockStyle } from '@/shared/lib/style'
-import { carriedBlockOf } from '../model/carried'
+import { carriedBlockOf, inStyle } from '../model/carried'
 import { blockStart, fixedBlocks, selectedBlock } from '../model/doc-blocks'
 import { BlockFields } from './BlockFields'
 import { nodeName } from './block-names'
+import { DocLocale } from './doc-locale'
+import { DrawnBlock } from './DrawnBlock'
 import { StyledBlock } from './LessonBlock'
 import { OpenScore } from './open-score'
 import { StyleEditor } from './StyleEditor'
@@ -26,6 +28,29 @@ function notesBefore(editor: Editor, index: number): number {
   for (let at = 0; at < index; at++)
     if (carriedBlockOf(doc.child(at).attrs['block'])?.kind === 'notes') count += 1
   return count
+}
+
+function StyleSample({
+  block,
+  text,
+  style,
+}: {
+  block: LessonBlock | null
+  text: string
+  style: BlockStyle | null
+}) {
+  const locale = use(DocLocale)
+  if (block && block.kind !== 'question')
+    return (
+      <div inert className="-m-4 max-h-68 overflow-hidden p-4">
+        <DrawnBlock block={inStyle(block, style)} />
+      </div>
+    )
+  return (
+    <StyledBlock style={style}>
+      <p className="line-clamp-2 text-lg">{block?.ask[locale] || text}</p>
+    </StyledBlock>
+  )
 }
 
 export function BlockSettings({
@@ -78,9 +103,7 @@ export function BlockSettings({
           <Group surface="bare" title={t('learn:edit.doc.style')}>
             <div className="flex flex-col gap-5">
               {laptop ? null : (
-                <StyledBlock style={style}>
-                  <p className="line-clamp-2 text-lg">{node.textContent.trim() || name}</p>
-                </StyledBlock>
+                <StyleSample block={block} text={node.textContent.trim() || name} style={style} />
               )}
               <StyleEditor value={style} onChange={setStyle} />
             </div>
