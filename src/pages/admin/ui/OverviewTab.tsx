@@ -21,7 +21,8 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
   )
 }
 
-const TILES = 'grid grid-cols-3 divide-x divide-border'
+const TILES =
+  'grid grid-cols-3 divide-x divide-border large-text:grid-cols-1 large-text:divide-x-0 large-text:divide-y'
 
 function OverviewSkeleton() {
   const { t } = useTranslation('admin')
