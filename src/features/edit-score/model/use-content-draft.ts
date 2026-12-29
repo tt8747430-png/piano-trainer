@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
 import type { KeptVersion } from '@/shared/api/content-editing'
 import type { NetFailed, NetResult } from '@/shared/api/network'
-import { REST_MS, useBackOnline } from '@/shared/lib'
+import { REST_MS, useBackOnline, usePageLeaving } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { keepUnsent, takeUnsent } from './unsent-drafts'
@@ -46,6 +46,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const [attempt, setAttempt] = useState(0)
   const pending = useRef<{ value: T; timer?: number } | null>(null)
   const last = useRef<{ value: T } | null>(null)
+  const sending = useRef(0)
 
   useEffect(() => {
     let current = true
@@ -84,7 +85,9 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const store = useCallback(
     async (value: T) => {
       setSaved('saving')
+      sending.current += 1
       const result = await editing.saveDraft(kind, id, write(value))
+      sending.current -= 1
       if (result.ok) {
         setDrafted(true)
         setSaved('saved')
@@ -127,6 +130,10 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       keepUnsent({ editing, kind, id, draft: write(waiting.value) })
   })
   useEffect(() => () => void leave(), [])
+  usePageLeaving((event) => {
+    void flush()
+    if (sending.current > 0) event.preventDefault()
+  })
 
   const publish = useCallback(async (): Promise<NetResult<string> | Unreadable> => {
     const flushed = await flush()

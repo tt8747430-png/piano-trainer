@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import { usePageLeaving } from './use-page-leaving'
 
 export const REST_MS = 800
 
@@ -23,5 +24,6 @@ export function useRestingSave<T>(write: (value: T) => void) {
     [flush],
   )
   useEffect(() => flush, [flush])
+  usePageLeaving(flush)
   return { save, flush }
 }

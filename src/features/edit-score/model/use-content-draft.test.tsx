@@ -91,3 +91,21 @@ it('opens on the change that is still waiting to be sent', async () => {
   await expect.poll(() => result.current.saved).toBe('saved')
   expect(sent).toHaveBeenCalledTimes(3)
 })
+
+const reloading = () => {
+  const event = new Event('beforeunload', { cancelable: true })
+  window.dispatchEvent(event)
+  return event.defaultPrevented
+}
+
+it('sends a change at once when the page is left, and asks to stay until it is saved', async () => {
+  const { result, act, sent, changed } = await draftThatFailsOnce()
+  window.dispatchEvent(new Event('online'))
+  await expect.poll(() => result.current.saved).toBe('saved')
+  expect(reloading()).toBe(false)
+  await act(() => result.current.save({ ...changed, major: 'I IV I' }))
+  await act(() => expect(reloading()).toBe(true))
+  expect(sent).toHaveBeenCalledTimes(3)
+  await expect.poll(() => result.current.saved).toBe('saved')
+  expect(reloading()).toBe(false)
+})
