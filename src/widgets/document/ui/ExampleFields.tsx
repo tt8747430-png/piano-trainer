@@ -85,15 +85,16 @@ export function VoicingsFields({
                 className="min-w-0 flex-1"
                 onChange={(hands) => set(i, { hands })}
               />
-              <Button
-                tone="ghost"
-                icon={X}
-                label={t('edit.doc.removeVoicing', { n: i + 1 })}
-                disabled={block.voicings.length === 1}
-                onClick={() =>
-                  onChange({ ...block, voicings: block.voicings.filter((_, j) => j !== i) })
-                }
-              />
+              {block.voicings.length > 1 ? (
+                <Button
+                  tone="ghost"
+                  icon={X}
+                  label={t('edit.doc.removeVoicing', { n: i + 1 })}
+                  onClick={() =>
+                    onChange({ ...block, voicings: block.voicings.filter((_, j) => j !== i) })
+                  }
+                />
+              ) : null}
             </li>
           ))}
         </ol>

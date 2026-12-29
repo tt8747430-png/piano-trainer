@@ -107,15 +107,16 @@ function VersionsFields({
             >
               <div className="flex min-h-11 items-center justify-between gap-2">
                 <span className="text-sm font-semibold">{number}</span>
-                <Button
-                  tone="ghost"
-                  icon={X}
-                  label={t('edit.doc.removeVersion', { n: at + 1 })}
-                  disabled={block.variants.length <= 2}
-                  onClick={() =>
-                    onChange({ ...block, variants: block.variants.filter((_, i) => i !== at) })
-                  }
-                />
+                {block.variants.length > 2 ? (
+                  <Button
+                    tone="ghost"
+                    icon={X}
+                    label={t('edit.doc.removeVersion', { n: at + 1 })}
+                    onClick={() =>
+                      onChange({ ...block, variants: block.variants.filter((_, i) => i !== at) })
+                    }
+                  />
+                ) : null}
               </div>
               <WordsField
                 label={t('edit.doc.versionName')}
