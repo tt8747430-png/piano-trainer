@@ -96,7 +96,7 @@ function ConfirmWindow({
             size="large"
             waiting={busy}
             disabled={typed !== undefined && written.trim() !== typed}
-            className="h-auto min-h-12 max-w-full min-w-0 flex-[1_1_6rem] py-2 whitespace-normal"
+            className="h-auto min-h-12 max-w-full min-w-0 flex-auto py-2 whitespace-normal"
             onClick={run}
           >
             {action}

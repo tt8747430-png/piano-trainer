@@ -115,7 +115,7 @@ function AlertDialogCancel({
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
       className={cn(
-        'min-w-0 flex-[1_1_6rem] h-auto min-h-12 max-w-full py-2 whitespace-normal',
+        'min-w-0 flex-auto h-auto min-h-12 max-w-full py-2 whitespace-normal',
         className,
       )}
       render={<Button variant={variant} size={size} />}
