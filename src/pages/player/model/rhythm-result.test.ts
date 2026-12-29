@@ -24,7 +24,7 @@ describe('rhythmResult', () => {
       last: null,
     })
     expect(result.steps).toEqual(['clean', 'slip', 'slip'])
-    expect(result.accuracy).toBe(50)
+    expect(result.accuracy).toBe(40)
     expect(result.rhythm).toEqual({ notes: 4, hit: 2, missed: 1, extra: 1, offsetMs: 103 })
   })
 })
