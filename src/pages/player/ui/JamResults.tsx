@@ -129,7 +129,7 @@ export function JamResults({
         />
       </div>
       <Group surface="bare" title={t('jam.result.jam')}>
-        <JamTiles bars={bars} columns={laptop ? 8 : 4} label={t('jam.result.jam')} grows={false} />
+        <JamTiles bars={bars} label={t('jam.result.jam')} grows={false} />
       </Group>
     </RunSummary>
   )

@@ -23,8 +23,7 @@ import { JamTiles } from './JamTiles'
 import { RunStatus } from './RunStatus'
 import { RunControls } from './RunControls'
 
-const PHONE_TRAIL = 4
-const LAPTOP_TRAIL = 8
+const TRAIL = 8
 
 export function JamPlayerPage() {
   const { t } = useTranslation(['player', 'music', 'common'])
@@ -101,7 +100,7 @@ export function JamPlayerPage() {
       </div>
     )
   const chord = Math.min(jam.place.chord, setup.length - 1)
-  const trail = jam.bars.slice(-(laptop ? LAPTOP_TRAIL : PHONE_TRAIL))
+  const trail = jam.bars.slice(-TRAIL)
   const where = t('player:run.chord', { at: chord + 1, of: setup.length })
   return (
     <div className="flex min-h-screen-free flex-col">
@@ -117,7 +116,7 @@ export function JamPlayerPage() {
             first={chord === 0}
             beat={playing ? jam.place.beat : 0}
           />
-          <JamTiles bars={trail} columns={laptop ? LAPTOP_TRAIL : PHONE_TRAIL} />
+          <JamTiles bars={trail} />
         </div>
         <span aria-hidden className="flex-[1.4]" />
       </div>
