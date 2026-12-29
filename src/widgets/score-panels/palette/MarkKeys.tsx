@@ -175,6 +175,7 @@ function MergePedalsKey() {
   return (
     <PaletteKey
       label={t('mergePedals')}
+      span="wide"
       reason={can ? undefined : t('reason.noPedalGap')}
       onClick={() => actions.dispatch({ type: 'mergePedals' })}
     >
@@ -197,6 +198,7 @@ function SplitPedalsKey() {
   return (
     <PaletteKey
       label={t('splitPedals')}
+      span="wide"
       reason={can ? undefined : t('reason.noPedalHeld')}
       onClick={() => actions.dispatch({ type: 'splitPedals' })}
     >
