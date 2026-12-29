@@ -1,5 +1,5 @@
 [data-slot='score'] {
-  color: var(--score-ink, var(--foreground));
+  color: var(--ground-ink, var(--foreground));
 }
 [data-slot='score'] svg.definition-scale {
   color: inherit;

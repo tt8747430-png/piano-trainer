@@ -18,6 +18,7 @@
 @theme inline {
   --spacing-rail: calc(var(--spacing) * 23);
   --color-background: var(--background);
+  --color-ground-ink: var(--ground-ink, var(--foreground));
   --color-voice-1: var(--voice-1);
   --color-voice-2: var(--voice-2);
   --color-voice-3: var(--voice-3);
@@ -447,7 +448,7 @@
   box-shadow: var(--block-shadow);
   background-color: var(--block-surface);
   color: var(--block-text);
-  --score-ink: var(--block-text);
+  --ground-ink: var(--block-text);
   padding: var(--block-padding);
 }
 [data-block-style] .text-muted-foreground {
@@ -455,7 +456,7 @@
 }
 [data-block-style] :is(.card, .bg-muted) {
   color: var(--foreground);
-  --score-ink: var(--foreground);
+  --ground-ink: var(--foreground);
 }
 [data-block-style] :is(.card, .bg-muted) .text-muted-foreground {
   color: var(--color-muted-foreground);

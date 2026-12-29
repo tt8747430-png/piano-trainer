@@ -12,7 +12,7 @@ const buttonVariants = cva(
         outline: 'pressable border-border bg-card text-foreground lip-outline',
         destructive: 'pressable bg-destructive text-destructive-foreground lip-destructive',
         quiet: 'bg-muted text-foreground',
-        ghost: 'text-foreground',
+        ghost: 'text-ground-ink',
         link: 'reacts-not rounded-inner font-medium text-link underline-offset-4 hover:underline',
       },
       size: {
