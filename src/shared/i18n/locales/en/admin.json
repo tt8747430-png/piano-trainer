@@ -201,8 +201,8 @@
     "marksRefused": "Use the placeholders {{marks}}, each once. Not saved.",
     "noneUntranslated": "Nothing here: every text is translated.",
     "noneFuzzy": "Nothing here: no text is fuzzy.",
-    "sourceBroken": "The English has a problem on line {{line}}. Fix it to translate.",
-    "sourceBrokenAnywhere": "The English has a problem. Fix it to translate.",
+    "sourceBroken": "The English has a problem on line {{line}}. Fix it first.",
+    "sourceBrokenAnywhere": "The English has a problem. Fix it first.",
     "askTitle": "Publish “{{title}}”?",
     "askBody": "Learners get it the next time they open the app.",
     "askEnglish_one": "{{count}} Russian text is shown in English until it is translated.",
@@ -217,7 +217,8 @@
     "notSetTitle": "The source tables are not set up yet",
     "notSetLine": "Lessons can still be edited in place. Writing them as Markdown opens once the tables are set up.",
     "unreadableTitle": "This can’t be read as Markdown",
-    "unreadableLine": "Its published version can’t be converted. Edit it in place instead."
+    "unreadableLine": "Its published version can’t be converted.",
+    "openEditor": "Open the editor"
   },
   "errors": {
     "count": "{{times}}, {{screens}}",

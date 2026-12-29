@@ -30,6 +30,7 @@ import {
   StatusDot,
 } from '@piano/ui'
 import { LoaderCircle } from 'lucide-react'
+import { editorLink } from '../editor-link'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'
 import { TextPreview } from './TextPreview'
@@ -88,7 +89,7 @@ function ProblemStrip({
   const words = useProblemWords()
   if (problems.length === 0) return null
   return (
-    <ul className="flex max-h-36 shrink-0 flex-col overflow-y-auto line-t">
+    <ul className="flex max-h-42 shrink-0 flex-col overflow-y-auto line-t">
       {problems.map((problem, index) => (
         <li
           key={index}
@@ -242,6 +243,11 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             kind="failed"
             title={t('texts.unreadableTitle')}
             description={t('texts.unreadableLine')}
+            action={
+              <Button size="large" render={editorLink({ kind, id })}>
+                {t('texts.openEditor')}
+              </Button>
+            }
           />
         ) : (
           <StatusMessage
@@ -278,7 +284,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   }
   const left = editor.catalogs.ok ? catalogCounts(editor.catalogs.value.ru) : null
   const stayEnglish = left ? left.untranslated + left.fuzzy : 0
-  const blocked = busy || !editor.dirty || problems.length > 0 || refused.size > 0
+  const blocked = busy || problems.length > 0 || refused.size > 0
 
   const languages = (
     <Choice
@@ -322,7 +328,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             {wide ? <div className="w-60">{languages}</div> : null}
             <Button
               tone="outline"
-              disabled={blocked}
+              disabled={blocked || !editor.dirty}
               onClick={() => void save()}
               icon={Save}
               label={t('texts.save')}
@@ -341,7 +347,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
                 },
               ]}
             />
-            <Button disabled={busy} onClick={() => void askToPublish()}>
+            <Button disabled={blocked} onClick={() => void askToPublish()}>
               {t('texts.publish')}
             </Button>
           </>
@@ -385,9 +391,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
           >
             {writing}
           </div>
-          <div className="-m-1.5 min-h-0 overflow-y-auto p-1.5 [scrollbar-width:none]">
-            {preview}
-          </div>
+          <div className="min-h-0">{preview}</div>
         </div>
       ) : view === 'write' ? (
         writing
