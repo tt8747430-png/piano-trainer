@@ -167,6 +167,8 @@ export function useSheetChoice(choice: SheetChoice) {
       end(true)
     },
     onPointerCancel() {
+      if (mouse.current?.mode === 'pitch') latest.current.pull?.(0)
+      if (mouse.current?.mode === 'rhythm') latest.current.stretch?.(0)
       mouse.current = null
       end()
     },

@@ -46,6 +46,41 @@ it('does not go on choosing bars once the mouse was let go outside the sheet', a
   expect(reach).not.toHaveBeenCalled()
 })
 
+it.each([
+  ['pitch', { x: 20, y: 90 }],
+  ['length', { x: 90, y: 20 }],
+])('puts a note’s %s back when its drag is cancelled', async (_what, to) => {
+  const moved = { pull: vi.fn(), stretch: vi.fn() }
+  function Note() {
+    const target = useSheetChoice({ at, reach, grab: () => true, ...moved })
+    return (
+      <button type="button" {...target(0, { x: 0, y: 0 })} style={{ width: 100, height: 100 }}>
+        1
+      </button>
+    )
+  }
+  await render(<Note />)
+  const note = page.getByRole('button', { name: '1' }).element()
+  vi.spyOn(note, 'setPointerCapture').mockReturnValue()
+  const mouse = (type: string, clientX: number, clientY: number) =>
+    note.dispatchEvent(
+      new PointerEvent(type, {
+        bubbles: true,
+        pointerId: 1,
+        pointerType: 'mouse',
+        clientX,
+        clientY,
+        buttons: 1,
+      }),
+    )
+  mouse('pointerdown', 20, 20)
+  mouse('pointermove', to.x, to.y)
+  const change = to.y > to.x ? moved.pull : moved.stretch
+  expect(change).toHaveBeenLastCalledWith(70)
+  mouse('pointercancel', to.x, to.y)
+  expect(change).toHaveBeenLastCalledWith(0)
+})
+
 describe('a finger on the sheet', () => {
   const HOLD_MS = 450
 
