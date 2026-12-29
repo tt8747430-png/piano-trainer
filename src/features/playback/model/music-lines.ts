@@ -1,4 +1,5 @@
-import type { TimeSignature } from '@piano/music'
+import { HOME_CLEF, LETTERS, topLineStep, type TimeSignature } from '@piano/music'
+import { SPACE_PX, TOP_LINE } from '@piano/ui/score'
 import {
   measureWidths,
   systemLead,
@@ -12,6 +13,12 @@ import { breakSystems } from '@/shared/lib'
 const BARS_A_LINE = 4
 const LEAST_SCALE = 0.7
 const MOST_SCALE = { example: 1, subject: 1.3 } as const
+
+export const REACH = 16
+export const SIGN_RISE = 8
+const HEAD_RISE = SPACE_PX / 2
+const SHARP_RISE = 1.4 * SPACE_PX
+const FLAT_RISE = 1.75 * SPACE_PX
 
 export type MusicSize = keyof typeof MOST_SCALE
 
@@ -52,4 +59,28 @@ export function musicLines(
       next: score.measures[to],
     })),
   }
+}
+
+export function roomAbove(
+  { score }: MusicLine,
+  { scale, band, staff }: { scale: number; band: number; staff?: StaffId | undefined },
+): number {
+  const top = staff ?? score.staves[0]
+  const line = topLineStep(top === 'bass' ? HOME_CLEF.lh : HOME_CLEF.rh)
+  const named = score.measures.some(({ chords }) => chords.length > 0)
+  const tops = score.measures.flatMap(({ staves }) =>
+    (top === undefined ? [] : (staves[top] ?? [])).flatMap(({ events }) =>
+      events.flatMap((event) =>
+        event.kind === 'notes'
+          ? event.notes.map(({ spelled, octave, accidental }) => {
+              const step = octave * LETTERS.length + LETTERS.indexOf(spelled.letter)
+              const rise = accidental === null ? HEAD_RISE : accidental < 0 ? FLAT_RISE : SHARP_RISE
+              return (TOP_LINE + ((line - step) * SPACE_PX) / 2 - rise) * scale
+            })
+          : [],
+      ),
+    ),
+  )
+  const signs = named ? tops.map((head) => head - SIGN_RISE) : []
+  return Math.max(0, band - Math.min(TOP_LINE * scale - REACH, ...signs))
 }

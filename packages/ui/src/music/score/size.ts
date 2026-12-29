@@ -1,6 +1,6 @@
 import type { Score, StaffId } from '@piano/music/notation'
 
-const TOP_LINE = 30
+export const TOP_LINE = 30
 const STAFF_GAP = 101
 const LAST_STAFF = 101
 export const VERSE = 22

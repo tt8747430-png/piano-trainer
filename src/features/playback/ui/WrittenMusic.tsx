@@ -25,18 +25,24 @@ import {
   useMediaQuery,
   useNoteSpelling,
 } from '@piano/ui/lib'
-import { musicLines, soleStaff, type MusicLine, type MusicSize } from '../model/music-lines'
+import {
+  musicLines,
+  REACH,
+  roomAbove,
+  SIGN_RISE,
+  soleStaff,
+  type MusicLine,
+  type MusicSize,
+} from '../model/music-lines'
 import { notesShown } from '../model/marks'
 import { namesAt, noteColumns, passage } from '../model/staff-taps'
 import { useStaffPlayhead } from '../model/use-staff-playhead'
 
-const REACH = 16
 const LETTER_GAP = 12
 const BAND_INSET = 4
 const NOTE_STOP_HOOK = dataHook<number>('note')
 const LIT_HOOK = dataHook('lit')
 const BAR_BAND = { normal: 24, large: 36 } as const
-const SIGN_RISE = 8
 const SPOT_ROOM = 5
 
 interface Bar {
@@ -380,7 +386,13 @@ export function WrittenMusic({
       >
         <SheetStatus>
           {lines.map((line) => (
-            <div key={line.from} style={{ paddingTop: rooms[line.from] ?? (named ? band : 0) }}>
+            <div
+              key={line.from}
+              style={{
+                paddingTop:
+                  rooms[line.from] ?? (named ? roomAbove(line, { scale, band, staff }) : 0),
+              }}
+            >
               <ScoreView
                 score={line.score}
                 timeBefore={line.timeBefore}

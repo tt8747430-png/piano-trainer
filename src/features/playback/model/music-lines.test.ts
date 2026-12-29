@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { notate } from '@piano/music/notation'
 import { voicingsMusic } from '@/shared/lib/schedule'
-import { musicLines, soleStaff, type MusicSize } from './music-lines'
+import { musicLines, roomAbove, soleStaff, type MusicSize } from './music-lines'
 
 const chords = (count: number, hands = '| C4 E4 G4') =>
   voicingsMusic(Array.from({ length: count }, () => ({ symbol: 'C', hands })))
@@ -35,4 +35,18 @@ it.each([
   ['C3 | E4 G4', undefined],
 ])('writes %s on the staves its hands need', (hands, staff) => {
   expect(soleStaff(chords(2, hands))).toBe(staff)
+})
+
+it.each([
+  ['the names clear the staff itself', '| C4 E4 G4', 'example', 10],
+  ['a larger staff leaves more of its own room', '| C4 E4 G4', 'subject', 1],
+  ['a chord name clears the highest note', '| C5 G5 C6', 'example', 27],
+  ['a chord name clears a sharp, taller than its note', '| G4 F5 A#5', 'example', 26],
+] as const)('knows the room over a line before it is drawn: %s', (_, hands, size, room) => {
+  const { lines, scale } = musicLines(notate(chords(1, hands)), {
+    width: 700,
+    size,
+    staff: 'treble',
+  })
+  expect(lines.map((line) => Math.round(roomAbove(line, { scale, band: 24 })))).toEqual([room])
 })
