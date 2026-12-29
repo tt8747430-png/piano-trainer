@@ -1,7 +1,7 @@
 import { Button, Choice, PlayButton, ScreenHeader, StatusMessage, Toolbar } from '@piano/ui'
 import { RunSummary, usePlayKey } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
-import { ChevronsRight, RotateCcw } from 'lucide-react'
+import { ChevronsRight } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
@@ -24,11 +24,11 @@ import type { VoicingView } from '../model/voicing-view'
 
 const DRILL_KEYS = keysAround(60, [12, 12], [24, 24])
 
-const TILE: Readonly<Record<KeyState, string>> = {
-  done: 'bg-tint-green font-semibold text-foreground',
-  missed: 'bg-tint-yellow font-semibold text-foreground',
-  now: 'chosen-look font-semibold',
-  todo: 'font-medium text-muted-foreground ring-1 ring-border ring-inset',
+const SEGMENT: Readonly<Record<KeyState, string>> = {
+  done: 'border-success text-foreground',
+  missed: 'border-tint-yellow-solid text-foreground',
+  now: 'border-primary font-semibold text-foreground',
+  todo: 'border-border text-muted-foreground',
 }
 
 const clock = (seconds: number) =>
@@ -95,9 +95,10 @@ function Drill({
         {drill.shapes.map((each, index) => (
           <li
             key={index}
+            aria-current={drill.states[index] === 'now' ? 'step' : undefined}
             className={cn(
-              'flex h-9 items-center justify-center rounded-control text-sm whitespace-nowrap',
-              TILE[drill.states[index] ?? 'todo'],
+              'border-b-4 pb-1 text-center text-sm whitespace-nowrap',
+              SEGMENT[drill.states[index] ?? 'todo'],
             )}
           >
             {printedNote(shapeRoot(each))}
@@ -134,6 +135,9 @@ function Drill({
           ]}
           actions={
             <div className="flex gap-3">
+              <Button size="large" className="flex-1" onClick={onAgain}>
+                {t('music:run.retry')}
+              </Button>
               <Button
                 tone="quiet"
                 size="large"
@@ -141,15 +145,6 @@ function Drill({
                 render={<Link to="/practice/chords/voicings" />}
               >
                 {t('common:done')}
-              </Button>
-              <Button
-                tone="primary"
-                size="large"
-                icon={RotateCcw}
-                className="flex-1"
-                onClick={onAgain}
-              >
-                {t('music:run.retry')}
               </Button>
             </div>
           }
