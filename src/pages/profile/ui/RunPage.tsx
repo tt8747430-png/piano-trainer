@@ -141,9 +141,11 @@ function QuizResult({
     <div className="flex flex-col">
       {header(run.at)}
       <RunSummary
-        title={name}
+        title={name.trainer}
         accuracy={run.accuracy}
-        line={run.accuracy === 100 ? t('music:run.perfect') : undefined}
+        line={[name.level, run.accuracy === 100 && t('music:run.perfect')]
+          .filter(Boolean)
+          .join(' · ')}
         figures={rounds.ofAnswers({
           accuracy: run.accuracy,
           right: Math.round((run.accuracy / 100) * run.answered),

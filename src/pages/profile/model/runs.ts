@@ -33,7 +33,7 @@ export function useRunLines(): (runs: readonly PracticeRun[]) => readonly RunLin
       return [
         {
           id: run.id,
-          name,
+          name: [name.trainer, name.level].filter(Boolean).join(' · '),
           detail: t('profile.history.row', { time, count: run.answered }),
           accuracy,
         },

@@ -42,13 +42,20 @@ export function useLevelName(): (id: TrainerId, level: string) => string {
   }
 }
 
-export function useRunName(): (key: string) => string | null {
+export interface RunName {
+  readonly trainer: string
+  readonly level: string | null
+}
+
+export function useRunName(): (key: string) => RunName | null {
   const { t } = useTranslation('quiz')
   const levelName = useLevelName()
   return (key) => {
     const place = runPlaceOf(key)
     if (!place) return null
-    const name = t(`trainers.${place.trainerId}`)
-    return place.level === 'all' ? name : `${name} · ${levelName(place.trainerId, place.level)}`
+    return {
+      trainer: t(`trainers.${place.trainerId}`),
+      level: place.level === 'all' ? null : levelName(place.trainerId, place.level),
+    }
   }
 }
