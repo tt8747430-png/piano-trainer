@@ -15,7 +15,10 @@ import {
   createPiecesStore,
   PiecesStoreProvider,
   SongsProvider,
+  type ChartPiece,
 } from '@/entities/piece'
+import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { keepContent } from '@/shared/api/content'
 import { allLocalesReady } from '@/shared/i18n'
 import { PageToolbarHost } from '@piano/ui'
@@ -43,10 +46,32 @@ const ITEMS: ShelfItem[] = [
   actions: [],
 }))
 
+const SONG: ChartPiece = {
+  id: 'moon',
+  kind: 'song',
+  title: 'Au clair de la lune',
+  titleEn: 'By the Light of the Moon',
+  credits: [{ role: 'music', names: 'A. Composer' }],
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C G F C'],
+}
+
+const ARCHIVED_SONG: ShelfItem = {
+  key: 'song:moon',
+  entry: { kind: 'song', id: SONG.id, from: { playlist: null, index: 0 }, at: 0 },
+  at: 0,
+  actions: [],
+}
+
+const SONGS = [SONG]
+
 beforeEach(() => keepContent([]))
 afterEach(() => keepContent([]))
 
-async function opened(address: string) {
+async function opened(address: string, items = ITEMS) {
   const restored: string[][] = []
   const lost: string[][] = []
   const pieces = createPiecesStore()
@@ -57,7 +82,7 @@ async function opened(address: string) {
           title="Archive"
           when="Archived"
           search="Search the Archive"
-          items={ITEMS}
+          items={items}
           count="3 items"
           empty={null}
           back
@@ -81,15 +106,23 @@ async function opened(address: string) {
     history: createMemoryHistory({ initialEntries: [address] }),
   })
   await render(
-    <PiecesStoreProvider store={pieces}>
-      <SongsProvider repository={composeSongs([catalogSongSource])}>
-        <LibraryStoreProvider store={createLibraryStore()}>
-          <PageToolbarHost>
-            <RouterProvider router={router} />
-          </PageToolbarHost>
-        </LibraryStoreProvider>
-      </SongsProvider>
-    </PiecesStoreProvider>,
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <ProgressStoreProvider store={createProgressStore()}>
+        <PiecesStoreProvider store={pieces}>
+          <SongsProvider
+            repository={composeSongs([
+              { items: () => SONGS, subscribe: catalogSongSource.subscribe },
+            ])}
+          >
+            <LibraryStoreProvider store={createLibraryStore()}>
+              <PageToolbarHost>
+                <RouterProvider router={router} />
+              </PageToolbarHost>
+            </LibraryStoreProvider>
+          </SongsProvider>
+        </PiecesStoreProvider>
+      </ProgressStoreProvider>
+    </SettingsStoreProvider>,
   )
   return { router, restored, lost }
 }
@@ -118,4 +151,11 @@ it('says so when the search finds nothing, and clears it', async () => {
   await page.getByRole('button', { name: 'Clear search' }).last().click()
   await expect.element(page.getByText('Exercises')).toBeVisible()
   expect(router.state.location.search).toEqual({ q: '' })
+})
+
+it('names a song’s composer and key in its column, not its original title', async () => {
+  await page.viewport(1440, 900)
+  await opened('/', [ARCHIVED_SONG])
+  await expect.element(page.getByText('By the Light of the Moon')).toBeVisible()
+  await expect.element(page.getByRole('cell', { name: 'A. Composer · C major' })).toBeVisible()
 })

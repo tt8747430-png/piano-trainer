@@ -38,7 +38,7 @@ function SongName({ entry }: { entry: Entry }) {
   )
 }
 
-function SongCredit({ entry }: { entry: Entry }) {
+export function SongCredit({ entry }: { entry: Entry }) {
   const { composer, keyIs } = useEntryFace(entry, FACTS)
   return (
     <span className="line-clamp-2 min-w-0 wrap-break-word">

@@ -1118,3 +1118,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [large-text-windows] (2026-12-29) Twelve windows and sheets looked at in Russian with the text doubled; New song's three staff cards stand one under another there. Choice lost its unused 2 and 7 columns.
 - [x] [large-text-wheel] (2026-12-29) With large text the middle of the key, note and time wheels scales with the wheel, and a phone page shows its whole title. Editor pages, intervals, chords, tuner and achievements looked at too.
 - [x] [large-text-laptop] (2026-12-29) Six laptop screens with the browser's text at 150 %: they take the tablet form and nothing is cut.
+- [x] [archive-composer] (2026-12-29) On the laptop the Archive and Trash name a song's composer and key in their column, as the songs table does; the column showed the original title instead.

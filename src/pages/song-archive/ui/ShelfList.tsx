@@ -26,7 +26,7 @@ import {
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { cn, LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { daySaid, flipped, useNow, useSetSearch, type QueryView } from '@/shared/lib'
-import { useEntryFace } from '@/widgets/collection'
+import { SongCredit, useEntryFace } from '@/widgets/collection'
 
 export interface ShelfItem {
   readonly key: string
@@ -74,6 +74,13 @@ function usePlaylistLine() {
     })
 }
 
+function ShelfCredit({ entry }: { entry: ShelvedEntry }) {
+  const repertoire = useRepertoire()
+  if (entry.kind === 'playlist') return <ShelfLine entry={entry} />
+  const song = repertoire.entry(entry.id)
+  return song ? <SongCredit entry={song} /> : null
+}
+
 function ShelfLine({ entry }: { entry: ShelvedEntry }) {
   const repertoire = useRepertoire()
   const lineOf = usePlaylistLine()
@@ -116,8 +123,8 @@ function ShelfTable({
         },
         {
           id: 'line',
-          label: t('table.composerKind'),
-          cell: ({ entry }) => <ShelfLine entry={entry} />,
+          label: t('table.composerKey'),
+          cell: ({ entry }) => <ShelfCredit entry={entry} />,
         },
         {
           id: 'when',
