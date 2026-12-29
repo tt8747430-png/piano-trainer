@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: screens not looked at yet
-- Reached: editor clock and next line done; next: the palette at the side, equation keys
+- Reached: [tempo-over-heading] done on screen; next: exported pages
 - Checklist: Finish the whole component plan
 - Steps: Remove useless parts and leftovers (99%); Make one score and one written music (99%); Make one picker, one palette, one menu (98%); Rework sidebar, search, tempo, Wait mode (99%); Clean up explorers and the design site (98%); Renew states, shapes, shadows, layers (95%); Add Metronaut features, check on the phone (97%); Run five code reviews and fix the findings (100%)
 
@@ -169,6 +169,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [tempo-over-heading] Found 2026-12-29: a tempo mark in the first bar prints over the opening tempo (equation on beat 1) or cuts it off ("♩ = 100" becomes "♩."). Later tempo marks move right until they clear what stands before them; editor, player, print and exported pages. Done on screen (editor, player, print view); left: the exported pages' own step.
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system

@@ -220,3 +220,33 @@ it('keeps room for the lines it has not drawn yet', async () => {
   await expect.poll(() => heights().length).toBeGreaterThan(3)
   await expect.poll(() => Math.min(...heights()) / Math.max(...heights())).toBeGreaterThan(0.8)
 })
+
+it('prints the opening tempo whole, and each tempo mark after it clear of the one before', async () => {
+  await page.viewport(1300, 800)
+  const marked: ChartPiece = {
+    ...SONG,
+    lines: ['{verse} {tempo=60 at=1 word=adagio} C G F C'],
+    hands: { rh: 'C5/1[te:4=4.] D5/1 E5/2 | D5/4 | F5/4 | E5/4', lh: 'C3/4 | G3/4 | F3/4 | C3/4' },
+  }
+  const music = arrangePiece(marked, ownChoice(marked), catalogPatterns)
+  await render(<Panorama current={0} music={music} />)
+  const drawn = () => {
+    const label = document.querySelector('[data-slot="bar-label"]')
+    const words = document.createRange()
+    if (label) words.selectNodeContents(label)
+    const tempos = [...document.querySelectorAll('[data-slot="score"] g.tempo[id]')].map((mark) =>
+      mark.getBoundingClientRect(),
+    )
+    const [first, ...rest] = [
+      words.getBoundingClientRect(),
+      ...tempos.sort((one, other) => one.left - other.left),
+    ]
+    const cut = (first?.right ?? 0) - (label?.getBoundingClientRect().right ?? 0)
+    return {
+      marks: rest.length,
+      cut: cut > 1,
+      clear: rest.every((box, at) => box.left > ((at === 0 ? first : rest[at - 1])?.right ?? 0)),
+    }
+  }
+  await expect.poll(drawn, { timeout: 10_000 }).toEqual({ marks: 2, cut: false, clear: true })
+})

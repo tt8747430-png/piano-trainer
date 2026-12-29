@@ -20,6 +20,7 @@ import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
 import { markHidden } from './hidden-marks'
 import { useScoreLook } from './score-look'
+import { useTemposApart } from './use-tempos-apart'
 import './score.css'
 import { SLOT_HOOK } from '../../lib/dom-hooks'
 import { NoteSpelling } from '../../lib/note-spelling'
@@ -87,6 +88,7 @@ export function EngravedScore({
 }) {
   const { t } = useTranslation('music')
   const report = useReportError()
+  const sheet = useRef<HTMLDivElement>(null)
   const host = useRef<HTMLDivElement>(null)
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
   useEngraving(engraving.status === 'loading')
@@ -240,6 +242,7 @@ export function EngravedScore({
     selectedMark,
   ])
 
+  const layout = useTemposApart(sheet, host, engraving.status === 'ready' ? engraving.layout : null)
   useDrawnHeight(engraving.status === 'ready' ? engraving.layout.height : undefined)
 
   const size =
@@ -247,12 +250,12 @@ export function EngravedScore({
       ? { width: engraving.layout.width, height: engraving.layout.height }
       : { height: scoreHeight(score, drawn, gap) * scale, width: fill }
   return (
-    <div className="relative isolate" style={size}>
-      {engraving.status === 'ready' ? (
+    <div ref={sheet} className="relative isolate" style={size}>
+      {layout ? (
         <>
-          {marks ? <ScoreMarks marks={marks(engraving.layout)} /> : null}
-          {playhead ? <Playhead layout={engraving.layout} {...playhead} /> : null}
-          {children?.(engraving.layout)}
+          {marks ? <ScoreMarks marks={marks(layout)} /> : null}
+          {playhead ? <Playhead layout={layout} {...playhead} /> : null}
+          {children?.(layout)}
         </>
       ) : null}
       <div
