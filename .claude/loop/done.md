@@ -1195,3 +1195,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [fresh-look-6] (2026-12-29) Twelve practice and profile pages looked at in Russian on the dark phone; nothing to change. Hanon No. 1 checked: 29 bars and the final note, as counted elsewhere. Seen, left: a figure pattern in a title may break after its dash («3–5–8–/5–3»).
 - [x] [fresh-look-7] (2026-12-29) Eighteen inner pages looked at in Russian on the laptop by day; nothing to change.
 - [x] [fresh-look-8] (2026-12-29) Seventeen menus and sheets opened in Russian on the dark phone. Fixed: the MIDI keyboard row was «MIDI» in the chord player and «MIDI-клавиатура» in the song player; one name now, in both languages.
+- [x] [fresh-look-9] (2026-12-29) Ten of the score editor's panels opened in Russian on the laptop; nothing to change.
+- [x] [dot-check] (2026-12-29) The shared status dot looked at in the chord sheet title, a grey line and the public library row, drawn on their own: right, and the title keeps its baseline. The text editor's problem list was not looked at.
