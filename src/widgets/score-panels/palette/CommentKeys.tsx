@@ -29,6 +29,7 @@ import {
 } from '@/entities/piece'
 import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { Dialog, Listbox, say, Field } from '@piano/ui'
+import { cn } from '@piano/ui/lib'
 import { PaletteKey, WrittenKeys } from './palette-keys'
 
 function useWhere() {
@@ -146,7 +147,16 @@ export function CommentKeys() {
                   {comment.replies.length > 0 &&
                     ` · ${t('comments.replies', { count: comment.replies.length })}`}
                 </span>
-                <span className="line-clamp-2 text-sm">{comment.text}</span>
+                <span className={cn('text-sm', comment.id !== current?.id && 'line-clamp-2')}>
+                  {comment.text}
+                </span>
+                {comment.id === current?.id &&
+                  comment.replies.map((reply, index) => (
+                    <span key={`${reply.created}-${index}`} className="mt-1 flex gap-2 text-sm">
+                      <Reply aria-hidden className="mt-0.5 size-4 shrink-0" />
+                      <span className="min-w-0">{reply.text}</span>
+                    </span>
+                  ))}
               </span>
             ),
           }))}
