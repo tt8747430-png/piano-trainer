@@ -160,7 +160,7 @@ function NoteInputRow({
     <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
       <div
         ref={keys}
-        className="relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none"
+        className="relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none [&_:focus-visible]:-outline-offset-3"
       >
         <NoteInputKeys />
       </div>
@@ -313,7 +313,7 @@ function Grip({
       }}
       onClick={() => onFold(!folded)}
       className={cn(
-        'relative -mt-1 flex landscape-phone:hidden h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-control reacts select-none data-dragging:cursor-grabbing',
+        'relative flex landscape-phone:hidden focus-visible:-outline-offset-3 h-8 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center rounded-control reacts select-none data-dragging:cursor-grabbing',
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
