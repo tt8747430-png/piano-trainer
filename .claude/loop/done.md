@@ -1015,3 +1015,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [new-song-blocked] (2026-12-29) Songs › New song: Create did nothing, because the browser refused the tempo 80 as off the stepper's step and blocked the form. A window's form is no longer checked by the browser (the fields keep their own limits). Test failed first, then passed; a song was made in the browser.
 - [x] [use-for-new] (2026-12-29) Layout panel: "Use for new songs" with a landscape page: the next new song opens in landscape. Right.
 - [x] [copy-layout] (2026-12-29) Layout panel: "Copy layout from another song" takes the other song's layout, with Undo. Its list was wider than its button and covered the rail: now as wide as the button.
+- [x] [record-reason] (2026-12-29) Songs › Record: Start recording was off with no keyboard and did not say why. A window's main button now takes a reason, as every button does: "Connect a MIDI keyboard first."
