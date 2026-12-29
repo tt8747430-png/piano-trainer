@@ -348,7 +348,7 @@
       "createFailed": "Couldn’t create the course. One with that name may already exist.",
       "fewerWeeks": "Fewer weeks",
       "moreWeeks": "More weeks",
-      "line": "Line",
+      "line": "Short description",
       "linePlaceholder": "What it is, in a few words",
       "shelf": "Shelf",
       "stage": "Level",
