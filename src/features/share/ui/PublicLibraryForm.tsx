@@ -185,7 +185,11 @@ function PublishForm({
     await publishing.publish(face)
     setRights(false)
   }
-  const ready = describes(face.description) && rights
+  const missing = !describes(face.description)
+    ? t('public.needsDescription', { count: DESCRIPTION_MIN })
+    : rights
+      ? undefined
+      : t('public.needsRights')
   const fields = (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 card p-4">
@@ -357,7 +361,7 @@ function PublishForm({
           </>
         }
       />
-      <Button wide disabled={!ready} waiting={publishing.busy} onClick={() => void publish()}>
+      <Button wide reason={missing} waiting={publishing.busy} onClick={() => void publish()}>
         {t('public.publishConfirm')}
       </Button>
     </div>

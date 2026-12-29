@@ -458,6 +458,8 @@
     "descriptionLeft_few": "Ещё {{count}} знака",
     "descriptionLeft_many": "Ещё {{count}} знаков",
     "descriptionLeft_other": "Ещё {{count}} знака",
+    "needsDescription": "Напишите описание: не короче {{count}} знаков.",
+    "needsRights": "Подтвердите, что у вас есть права на эту музыку.",
     "descriptionCount": "{{count}} из {{max}}",
     "preview": "Как это увидят другие",
     "rights": "Я подтверждаю, что название и композитор указаны верно и что у меня есть права делиться цифровыми и изменёнными версиями этой музыки.",

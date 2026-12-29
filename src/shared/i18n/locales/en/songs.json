@@ -426,6 +426,8 @@
     "aboutPattern": "What the pattern is, its style, and what it suits",
     "descriptionLeft_one": "{{count}} more character to go",
     "descriptionLeft_other": "{{count}} more characters to go",
+    "needsDescription": "Write a description of at least {{count}} characters.",
+    "needsRights": "Confirm that you have the rights to share this music.",
     "descriptionCount": "{{count}} of {{max}}",
     "preview": "As others will see it",
     "rights": "I confirm that the title and composer are correct and that I have the rights to share digital and modified versions of this music.",
