@@ -347,7 +347,7 @@
     },
     "hands": "Hands",
     "handsNote": {
-      "3d": "Hands show each finger",
+      "3d": "See which finger to use",
       "2d": "The finger’s number on each key"
     },
     "range": "Range",
