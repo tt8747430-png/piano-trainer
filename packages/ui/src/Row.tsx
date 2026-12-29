@@ -155,7 +155,7 @@ export function RowFace({
             <span
               data-slot="row-detail"
               className={cn(
-                'text-sm text-pretty wrap-break-word hyphens-long-words text-muted-foreground large-text:line-clamp-6',
+                'text-sm text-pretty wrap-break-word hyphens-longest-words text-muted-foreground large-text:line-clamp-6',
                 place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
@@ -521,7 +521,7 @@ function SelectRow(props: RowSelectProps & { room: string }) {
   }
   const face = (
     <>
-      <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-long-words large-text:[hyphenate-limit-chars:12_4_4]">
+      <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-longest-words">
         {info ? <TitleWithSign title={title} info={info} /> : title}
       </span>
       {mark ? (

@@ -309,6 +309,11 @@
   }
 }
 
+@utility hyphens-longest-words {
+  hyphens: auto;
+  hyphenate-limit-chars: 14 4 4;
+}
+
 :root:lang(ru) {
   --tracking-title: -0.015em;
 }
