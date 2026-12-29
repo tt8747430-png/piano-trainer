@@ -26,7 +26,6 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
       />
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-5 lg:px-[calc(3.5rem-var(--gutter))]">
         <SectionCard
-          heading={heading}
           lessons={lessons}
           pickup={opensOnPickup(performance.bars, performance.meter)}
         />

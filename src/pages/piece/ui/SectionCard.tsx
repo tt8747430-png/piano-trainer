@@ -3,11 +3,9 @@ import { printedBarNumber, printedSymbol } from '@piano/music'
 import type { SectionLessons } from '../model/section-lessons'
 
 export function SectionCard({
-  heading,
   lessons: { bars, chords, rounds, sequences },
   pickup,
 }: {
-  heading: string
   lessons: SectionLessons
   pickup: boolean
 }) {
@@ -22,8 +20,7 @@ export function SectionCard({
         </span>
       ) : null}
       <span className="flex min-w-0 flex-col">
-        <span className="leading-5 font-semibold text-pretty">
-          {heading} ·{' '}
+        <span className="leading-5 font-semibold text-pretty first-letter:uppercase">
           {t('barsFromTo', {
             first: printedBarNumber([], bars.first, pickup),
             last: printedBarNumber([], bars.last, pickup),
