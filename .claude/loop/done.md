@@ -1104,3 +1104,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [button-group-pages] (2026-12-29) Every size of Button and every level of Group looked at in the playground: right, except the unfolded "row" level, whose title touched its card; it has its gap now.
 - [x] [lesson-toolbar-foot] (2026-12-29) On the phone the lesson toolbar floated over the text; it is a bar at the foot of the page now (ScreenFooter), portrait, sideways, night and the end of a lesson looked at. The lesson toolbar, the note roll and the chord strip fade at the side where more follows.
 - [x] [publish-name] (2026-12-29) A published song is signed with the name Explore shows: the public profile name, or "Piano Trainer learner"; the preview before publishing says the same. Test added.
+- [x] [small-words] (2026-12-29) «Клавиатуры — Не подключена» reads «Нет подключения» now, and a failed one «Ошибка подключения»; the editor takes its print key from the shared list.

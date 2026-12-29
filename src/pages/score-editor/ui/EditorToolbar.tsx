@@ -5,6 +5,7 @@ import { modifierCaps, tipWithKeys, useShortcuts, useShortcutsPlatform } from '@
 import { Button, Toolbar, ToolSeparator, type ButtonIcon } from '@piano/ui'
 import { PanelsMenu } from './PanelsMenu'
 import { EditActions } from '@/features/edit-score'
+import { PLAYER_KEYS } from '@/widgets/player'
 
 export function EditorToolbar({
   onExport,
@@ -18,7 +19,7 @@ export function EditorToolbar({
   const { mod, shift } = modifierCaps(mac)
   const full = useFullScreen()
   useShortcuts(t('shortcuts.view'), [
-    { label: t('player:print'), combo: { code: 'KeyP', mod: true }, run: onPrint },
+    { label: t('player:print'), combo: PLAYER_KEYS.print, run: onPrint },
     ...(full
       ? [
           {
