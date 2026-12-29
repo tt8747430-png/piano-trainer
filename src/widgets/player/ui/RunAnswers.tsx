@@ -170,9 +170,9 @@ function AnswerDrawn({ answer, number }: { answer: AnsweredQuestion; number: num
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h3 className="flex min-h-[2lh] items-baseline gap-3 text-2xl leading-tight text-balance sm:text-3xl">
+        <h3 className="flex min-h-[2lh] flex-wrap content-end items-baseline gap-3 text-2xl leading-tight text-balance sm:text-3xl">
           <span className="text-muted-foreground tabular-nums">{number}</span>
-          <span className="min-w-0">{words.prompt(question)}</span>
+          <span className="min-w-0 flex-1">{words.prompt(question)}</span>
         </h3>
         <p className="text-lg font-semibold" style={{ color: VERDICT_INK[verdict] }}>
           {t(`account:profile.history.answers.${verdict}`)}
