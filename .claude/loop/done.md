@@ -1066,3 +1066,8 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [phone-editing-tried] (2026-12-29) Editor on a phone: tapping a note, a sharp, the palette, a dynamic, Undo: right.
 - [x] [page-turn-tried] (2026-12-29) Turn pages while playing, laptop and phone, repeats included: right.
 - [x] [sign-click] (2026-12-29) In the editor on a laptop, a click on a printed clef, key or time signature did nothing while the palette was folded; it now opens at that group. A double click on the tempo opened and shut its window; it stays open now, as every popover does. Two tests added.
+- [x] [staff-syllable-clicks] (2026-12-29) Editor: a click on a staff name and a double click on a syllable: right.
+- [x] [chord-clicks] (2026-12-29) Editor: choosing, double-clicking and retyping a chord symbol: right.
+- [x] [chord-keeps-notes] (2026-12-29) Looked at: a retyped chord symbol leaves the written piano notes as they are; they change only when a pattern is chosen in Accompaniment (accompany.ts). Left so, as Dorico does; my reading, not an owner ruling.
+- [x] [repeat-section-clicks] (2026-12-29) Editor: a click on a start repeat and on an ending opens Barlines and repeats; a section name and the piano staves open their menus: right.
+- [x] [palette-groups-seen] (2026-12-29) Every palette group from Repeats to Comments and the whole left panel looked at, in both languages: right. "Staccatissimo" no longer breaks off its last letter.

@@ -111,7 +111,7 @@ export function WrittenKeys({
     <TileGrid
       className={cn(
         written === 'name' &&
-          'grid-cols-2 *:gap-1.5 *:px-1.5 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-sm/tight',
+          'grid-cols-2 *:gap-1 *:px-1 *:last:odd:col-span-2 [&_[data-slot=tool-name]]:text-sm/tight [&_[data-slot=tool-name]]:tracking-title',
       )}
     >
       <PaletteAt written={written}>{children}</PaletteAt>
