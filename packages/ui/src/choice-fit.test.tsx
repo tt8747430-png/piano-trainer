@@ -65,3 +65,22 @@ it('wraps a chip that is longer than its row, so no word is lost', async () => {
   expect(words?.scrollWidth).toBeLessThanOrEqual(words?.clientWidth ?? 0)
   expect(words?.clientHeight).toBeGreaterThan(24)
 })
+
+it('keeps three long choices inside a side panel', async () => {
+  const { container } = await render(
+    <div style={{ width: 316 }}>
+      <Choice
+        label="Отступы"
+        value={null}
+        options={['Компактные', 'Стандартные', 'Просторные'].map((label) => ({
+          value: label,
+          label,
+        }))}
+        onChange={() => undefined}
+      />
+    </div>,
+  )
+  await document.fonts.ready
+  const group = container.querySelector('[role=radiogroup]')
+  expect(group?.scrollWidth).toBeLessThanOrEqual(group?.clientWidth ?? 0)
+})

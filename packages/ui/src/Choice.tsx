@@ -84,6 +84,7 @@ const lettersOf = ({ face, label }: Option<OptionValue>) =>
   typeof face === 'object' ? 1 : label.length
 
 const HALF_ROW = 10
+const THREE_IN_A_PANEL = 26
 
 function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   const letters = options.reduce((sum, option) => sum + lettersOf(option), 0)
@@ -96,6 +97,7 @@ function segmentedGrid(options: readonly Option<OptionValue>[]): string {
   return cn(
     'auto-cols-[minmax(max-content,1fr)] grid-flow-col',
     options.length === 4 && ['large-text:grid-flow-row', pairs],
+    options.length === 3 && letters > THREE_IN_A_PANEL && '*:px-1',
     options.length < 4 && options.length * longest > 18 && 'large-text:grid-flow-row',
   )
 }
