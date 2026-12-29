@@ -14,7 +14,7 @@
     "second": "2-е обращение",
     "third": "3-е обращение"
   },
-  "positionKeys": "{{position}}: {{notes}}",
+  "positionKeys": "{{position}}: {{notes, midSentence}}",
   "position": {
     "from": {
       "3rd": "От терции",
@@ -316,7 +316,7 @@
     "personal": "Ваши фактуры"
   },
   "play": "Играть",
-  "playNotes": "Сыграть {{notes}}",
+  "playNotes": "Сыграть {{notes, midSentence}}",
   "playBar": "Сыграть такт {{n}}",
   "playBarChord": "Сыграть такт {{n}}, {{symbol}}",
   "playBarChordCaption": "Сыграть такт {{n}}, {{symbol}} {{caption}}",
@@ -351,7 +351,7 @@
     },
     "playChain": "Сыграть последовательность"
   },
-  "chordDiagram": "{{symbol}}: {{notes}}",
+  "chordDiagram": "{{symbol}}: {{notes, midSentence}}",
   "songChordList": "Аккорды",
   "chordSheet": {
     "title": "Аккорд {{symbol}}",
