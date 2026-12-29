@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_NAME_MAX, useProgressionsRepository } from '@/entities/progression-library'
 import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@piano/music'
-import { Group, Dialog, Field } from '@piano/ui'
+import { Dialog, Field } from '@piano/ui'
 
 export interface KeepStart {
   readonly name: string
@@ -68,14 +68,12 @@ export function SaveProgressionSheet({
         maxLength={PROGRESSION_NAME_MAX}
         onChange={setName}
       />
-      <Group surface="bare" tag="h3" title={t('progressions.personal.line')}>
-        <ProgressionField
-          progression={line.p}
-          musicKey={keyFromParam(line.key)}
-          inMode={start.mode !== undefined}
-          onChange={(p, key) => setLine({ p, key: keyParam(key) })}
-        />
-      </Group>
+      <ProgressionField
+        progression={line.p}
+        musicKey={keyFromParam(line.key)}
+        inMode={start.mode !== undefined}
+        onChange={(p, key) => setLine({ p, key: keyParam(key) })}
+      />
     </Dialog>
   )
 }
