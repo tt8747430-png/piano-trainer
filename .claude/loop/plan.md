@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: screens not looked at yet
-- Reached: sidebar's foot still; next: chord finder, tempo popover, movement pages, player in a part layout
+- Reached: picker rows one height; next: movement pages, version history, account pages, take pages
 - Checklist: Finish the whole component plan
-- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (99%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (96%); Clean up explorers and the design site (96%); Renew states, shapes, shadows, layers (90%); Add Metronaut features, check on the phone (88%); Run five code reviews and fix the findings (100%)
+- Steps: Remove useless parts and leftovers (97%); Make one score and one written music (99%); Make one picker, one palette, one menu (96%); Rework sidebar, search, tempo, Wait mode (96%); Clean up explorers and the design site (96%); Renew states, shapes, shadows, layers (91%); Add Metronaut features, check on the phone (88%); Run five code reviews and fix the findings (100%)
 
 ## The owner's asks, verbatim (open)
 
