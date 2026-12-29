@@ -9,21 +9,25 @@ export function PickerGrid({
   rows,
 }: {
   label: string
-  rows: readonly { readonly label: string; readonly cells: readonly ReactNode[] }[]
+  rows: readonly {
+    readonly id: string
+    readonly label: string
+    readonly cells: readonly ReactNode[]
+  }[]
 }) {
-  const headed = use(GroupsHeaded)
-  if (headed)
+  const Headed = use(GroupsHeaded)
+  if (Headed)
     return (
-      <div role="group" aria-label={label} className="flex flex-col gap-4">
+      <div role="group" aria-label={label} className="flex flex-col gap-2">
         {rows.map((row) => (
-          <div key={row.label} role="group" aria-label={row.label}>
-            <h4 aria-hidden className="pb-2 section-label">
-              {row.label}
-            </h4>
-            <TileGrid className="grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]">
+          <Headed key={row.id} id={row.id} title={row.label}>
+            <TileGrid
+              label={row.label}
+              className="grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]"
+            >
               {row.cells}
             </TileGrid>
-          </div>
+          </Headed>
         ))}
       </div>
     )

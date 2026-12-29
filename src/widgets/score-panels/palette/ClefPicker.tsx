@@ -45,6 +45,7 @@ export function ClefPicker({
     <PickerGrid
       label={t('palette.category.clef')}
       rows={FAMILIES.map((shape) => ({
+        id: `clef/${shape}`,
         label: t(`clef.family.${shape}`),
         cells: family(shape).map(cell),
       }))}

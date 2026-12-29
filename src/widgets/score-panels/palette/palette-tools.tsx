@@ -14,6 +14,7 @@ import {
   CommandKey,
   CommandKeys,
   FoldingPaletteGroup,
+  HeadedPickerGroup,
   KeyGrid,
   PaletteFold,
   PaletteSection,
@@ -34,7 +35,7 @@ function Category({ category }: { category: PaletteCategory }) {
   const title = t(`palette.category.${category}`)
   return (
     <PaletteSection category={category} title={title}>
-      <PaletteFold fold={`palette.${category}`} title={title}>
+      <PaletteFold lined fold={`palette.${category}`} title={title}>
         <ToolsPaused value={waits}>
           <TypedTools category={category} />
         </ToolsPaused>
@@ -155,7 +156,7 @@ function Tools({ category }: { category: PaletteCategory }) {
 
 export function Sections() {
   return (
-    <GroupsHeaded value>
+    <GroupsHeaded value={HeadedPickerGroup}>
       {PALETTE_CATEGORIES.map((category) => (
         <CategoryColumns key={category} category={category}>
           <Category category={category} />

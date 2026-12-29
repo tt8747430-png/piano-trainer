@@ -13,6 +13,17 @@ const OPENS = {
   up: { icon: ChevronUp, look: FOLDS },
 } as const
 
+export function FoldChevron() {
+  return (
+    <span
+      aria-hidden
+      className="-me-1.5 grid size-8 shrink-0 place-items-center rounded-control reacts-surface group-hover/fold:reacts-hover group-active/fold:reacts-press"
+    >
+      <Chevron opens="down" />
+    </span>
+  )
+}
+
 export function Chevron({ opens, className }: { opens: keyof typeof OPENS; className?: string }) {
   const { icon: Icon, look } = OPENS[opens]
   return (

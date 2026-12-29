@@ -29,7 +29,7 @@ import { KeyAccidentalKeys } from './AccidentalKeys'
 import { PaletteAt } from './PaletteAt'
 import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'
-import { CommandKeys, KeyGroup, PaletteSection } from './palette-keys'
+import { CommandKeys, HeadedPickerGroup, KeyGroup, PaletteSection } from './palette-keys'
 import { CategorySign } from './CategorySign'
 import { CategoryColumns, TypedTools } from './palette-tools'
 import { useCategoryWait } from './use-category-wait'
@@ -153,7 +153,7 @@ export function NotationsPanel({
             disabled={takes.stage !== 'idle'}
             className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
-            <GroupsHeaded value>
+            <GroupsHeaded value={HeadedPickerGroup}>
               <CategoryColumns category={category}>
                 <PaletteAt at="zone">
                   <PaletteSection category={category} title={title}>

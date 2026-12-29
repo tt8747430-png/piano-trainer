@@ -53,9 +53,10 @@ export function KeyTiles({
     <PickerGrid
       label={label}
       rows={[
-        { label: t('music:key.sharps'), cells: SHARPS.map(cell) },
-        { label: t('music:key.flats'), cells: FLATS.map(cell) },
+        { id: 'key/sharps', label: t('music:key.sharps'), cells: SHARPS.map(cell) },
+        { id: 'key/flats', label: t('music:key.flats'), cells: FLATS.map(cell) },
         {
+          id: 'key/none',
           label: t('music:key.noSignature'),
           cells: unsigned.map(({ name: named, key, pressed }) => (
             <PickerCell

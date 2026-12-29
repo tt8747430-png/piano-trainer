@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ButtonPlaceContext } from './button-place'
 import { Checkbox } from './Checkbox'
 import { cn } from './lib/cn'
-import { Chevron } from './Chevron'
+import { FoldChevron } from './Chevron'
 import type { Fold } from './Group'
 
 export interface ItemColumn<Item, By extends string = string> {
@@ -229,10 +229,10 @@ function GroupName({
       type="button"
       aria-expanded={fold.open}
       onClick={() => fold.toggle()}
-      className="-mx-2 flex min-h-11 items-center gap-2 rounded-control px-2 reacts"
+      className="group/fold flex min-h-11 cursor-pointer items-center gap-1 rounded-control"
     >
       {words}
-      <Chevron opens="down" />
+      <FoldChevron />
     </button>
   )
 }

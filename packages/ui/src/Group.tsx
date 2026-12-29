@@ -4,7 +4,7 @@ import { use, useId, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './lib/cn'
 import { unbrokenWords } from './lib/unbroken'
-import { Chevron } from './Chevron'
+import { FoldChevron } from './Chevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
 import { GroundContext, Surface, type GroundKind, type RowSurface } from './row-surface'
@@ -185,7 +185,7 @@ export function Group({
             data-slot="group-heading"
             className={cn('min-w-0 flex-1 large-text:flex-auto', HEADING[level])}
           >
-            <Collapsible.Trigger className="-mx-2 flex min-h-12 w-[calc(100%+--spacing(4))] items-center gap-2 rounded-control px-2 text-start reacts focus-visible:-outline-offset-3">
+            <Collapsible.Trigger className="group/fold flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control text-start focus-visible:-outline-offset-3">
               {value ? (
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
                   <span className="max-w-full grow">{heading}</span>
@@ -196,13 +196,18 @@ export function Group({
                 </span>
               ) : (
                 <>
-                  <span className="min-w-0 large-text:hyphens-long-words large-text:wrap-break-word">
+                  <span
+                    className={cn(
+                      'min-w-0 large-text:hyphens-long-words large-text:wrap-break-word',
+                      level === 'list' && 'flex-1',
+                    )}
+                  >
                     {heading}
                   </span>
                   {extras}
                 </>
               )}
-              <Chevron opens="down" />
+              <FoldChevron />
             </Collapsible.Trigger>
           </Heading>
           {tip}

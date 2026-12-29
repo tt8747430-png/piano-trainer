@@ -1,3 +1,4 @@
+import type { PickerGroup } from '@piano/ui/music'
 import { use, type ComponentProps, type ReactNode } from 'react'
 import {
   selectPaletteNames,
@@ -378,14 +379,26 @@ export function FoldingPaletteGroup({
 }) {
   if (usePalettePlace().at !== 'zone') return children
   return (
-    <PaletteFold
-      fold={fold}
-      title={title}
-      edge="-mx-4 mt-1 first:-mt-3 first:border-t-0 [[data-slot=group]+&]:-mt-2"
-      inset="px-4"
-    >
+    <PaletteFold fold={fold} title={title}>
       {children}
     </PaletteFold>
+  )
+}
+
+export function HeadedPickerGroup({ id, title, children }: PickerGroup) {
+  if (usePalettePlace().at === 'zone')
+    return (
+      <PaletteFold fold={id} title={title}>
+        {children}
+      </PaletteFold>
+    )
+  return (
+    <div>
+      <h4 aria-hidden className="pb-2 section-label">
+        {title}
+      </h4>
+      {children}
+    </div>
   )
 }
 
@@ -408,14 +421,12 @@ export function KeyGroup({
 export function PaletteFold({
   fold,
   title,
-  edge = '-mx-(--edge)',
-  inset = 'px-(--edge)',
+  lined = false,
   children,
 }: {
   fold: string
   title: string
-  edge?: string
-  inset?: string
+  lined?: boolean
   children: ReactNode
 }) {
   const settings = useSettingsStoreApi()
@@ -426,7 +437,10 @@ export function PaletteFold({
       tag="h3"
       title={title}
       fold={{ open: !shut, toggle: () => setSectionFolded(settings, fold, !shut) }}
-      className={cn('gap-1 border-t border-border has-data-panel-open:pb-4', edge, inset)}
+      className={cn(
+        'gap-0',
+        lined && '-mx-(--edge) border-t border-border px-(--edge) has-data-panel-open:pb-4',
+      )}
     >
       {children}
     </Group>
