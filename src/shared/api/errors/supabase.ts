@@ -7,7 +7,7 @@ const cut = (text: string, most: number) => text.slice(0, most)
 
 export function createSupabaseErrorReporter(backend: Backend): ErrorReporter {
   return {
-    report: ({ message, stack, path }) =>
+    report: ({ message, stack, path, anonymous }) =>
       netResult(async () => {
         const client = await backend()
         const { error, status } = await client.from('error_reports').insert({
@@ -16,6 +16,7 @@ export function createSupabaseErrorReporter(backend: Backend): ErrorReporter {
           path: cut(path, 500),
           build: cut(APP_BUILD, 100),
           agent: cut(navigator.userAgent, 500),
+          ...(anonymous && { user_id: null }),
         })
         if (error) throw serverError(error, status)
       }),

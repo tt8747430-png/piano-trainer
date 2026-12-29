@@ -6,6 +6,7 @@ interface ErrorReport {
   readonly message: string
   readonly stack: string
   readonly path: string
+  readonly anonymous: boolean
 }
 
 export interface ErrorReporter {

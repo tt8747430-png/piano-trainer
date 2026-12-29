@@ -16,6 +16,6 @@ export function reportOnce(port: ErrorReporter): (thrown: unknown, path: string)
     if (NOTICES.some((notice) => notice.test(message))) return
     if (seen.has(message) || seen.size >= REPORTS_A_RUN) return
     seen.add(message)
-    void port.report({ message, stack, path })
+    void port.report({ message, stack, path, anonymous: false })
   }
 }

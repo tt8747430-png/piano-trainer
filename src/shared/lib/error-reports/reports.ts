@@ -15,6 +15,6 @@ export function createErrorReports(port: ErrorReporter, sending: () => boolean):
       if (sending()) once(thrown, path)
     },
     sendFeedback: (text, path) =>
-      port.report({ message: `${FEEDBACK_PREFIX}${text}`, stack: '', path }),
+      port.report({ message: `${FEEDBACK_PREFIX}${text}`, stack: '', path, anonymous: true }),
   }
 }
