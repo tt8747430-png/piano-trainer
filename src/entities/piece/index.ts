@@ -198,7 +198,7 @@ export {
   type Songs,
 } from './model/songs'
 export { personalSongSource } from './model/personal/sources'
-export { personalSongId, type PersonalSong } from './model/personal/song'
+export { isPersonalSongId, personalSongId, type PersonalSong } from './model/personal/song'
 export {
   SONG_CREDITS,
   printedHeader,
