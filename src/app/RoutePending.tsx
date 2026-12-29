@@ -448,7 +448,7 @@ function LearnShape() {
         </div>
         <div className="grid grid-cols-4 gap-4">
           {Array.from({ length: 4 }, (_, course) => (
-            <Skeleton key={course} shape="card" className="h-46" />
+            <Skeleton key={course} shape="card" className="h-52 lg:h-46" />
           ))}
         </div>
       </div>

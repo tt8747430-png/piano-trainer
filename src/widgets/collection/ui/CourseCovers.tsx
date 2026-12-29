@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useShelvedCourses, type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { cn, unbroken, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
 import { Group, PAINT, Badge, Shelf, ShelfItem } from '@piano/ui'
 import { continueStep, courseProgress } from '@/features/progress'
@@ -51,7 +51,7 @@ function CourseCover({
     >
       <span
         className={cn(
-          'flex h-46 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-46',
+          'flex h-52 lg:h-46 flex-col gap-2 overflow-hidden rounded-card px-4 py-3 text-ink picture-edge transition-colors duration-quick ease-out hover:duration-0 large-text:h-auto large-text:min-h-46',
           paint.full,
           'reacts group-hover/cover:reacts-hover',
         )}
@@ -69,7 +69,9 @@ function CourseCover({
           {localText(course.title, locale)}
         </span>
       </span>
-      <span className="line-clamp-2 text-sm/[1.35] text-pretty text-muted-foreground">{line}</span>
+      <span className="line-clamp-2 text-sm/[1.35] text-pretty text-muted-foreground">
+        {unbroken(line)}
+      </span>
     </Link>
   )
 }
