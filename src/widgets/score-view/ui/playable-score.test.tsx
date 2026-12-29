@@ -273,3 +273,19 @@ it('prints the opening tempo whole, and each tempo mark after it clear of the on
     clear: true,
   })
 })
+
+it('leaves the page alone while it only shows the music', async () => {
+  const lines = { layout: 'lines', chordSymbols: true, lyrics: true, hidden: [] } as const
+  await page.viewport(874, 402)
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <div style={{ paddingTop: 300, paddingBottom: 900 }}>
+        <PlayableScore sheet={{ title: 'Song', performance }} view={lines} systems={1} />
+      </div>
+    </SettingsStoreProvider>,
+  )
+  await expect.poll(() => staves().length, { timeout: 10_000 }).toBeGreaterThan(1)
+  await settled()
+  await settled()
+  expect(window.scrollY).toBe(0)
+})

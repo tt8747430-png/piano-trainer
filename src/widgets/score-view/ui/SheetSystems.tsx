@@ -55,7 +55,7 @@ export function SheetSystems({
 }: {
   sheet: SheetMusic
   view: Exclude<SheetLayout, 'panorama'>
-  at: PlayheadAt
+  at: PlayheadAt | undefined
   systems: number | undefined
   after: ReactNode
 }) {
@@ -99,7 +99,7 @@ export function SheetSystems({
     most,
   }).slice(0, shown)
 
-  const playingBar = performance.beatGroups[at.current]?.bar
+  const playingBar = performance.beatGroups[at?.current ?? 0]?.bar
   const holds = (each: ScoreSystem | undefined, bar: number | undefined) =>
     each !== undefined &&
     bar !== undefined &&

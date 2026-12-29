@@ -19,7 +19,7 @@ export function SheetAcross({
   at,
 }: {
   sheet: SheetMusic
-  at: PlayheadAt
+  at: PlayheadAt | undefined
 }) {
   const sheet = usePlayedSheet()
   const { score, performance, chordSymbols, loop, washed, weak } = sheet
@@ -47,12 +47,10 @@ export function SheetAcross({
           labelRow={row}
           labelSize={labelScale(scale)}
           marks={(engraved) => sheetMarks(engraved, 0, { loop, washed, weak })}
-          playhead={sheetPlayhead(
-            performance,
-            { first: 0, last: performance.bars.length - 1 },
-            loop,
-            at,
-          )}
+          playhead={
+            at &&
+            sheetPlayhead(performance, { first: 0, last: performance.bars.length - 1 }, loop, at)
+          }
         >
           {(engraved) => (
             <NumbersAcross>
@@ -60,7 +58,7 @@ export function SheetAcross({
                 layout={engraved}
                 firstBar={0}
                 labelSize={scale}
-                playingBar={performance.beatGroups[at.current]?.bar}
+                playingBar={at && performance.beatGroups[at.current]?.bar}
               />
             </NumbersAcross>
           )}
