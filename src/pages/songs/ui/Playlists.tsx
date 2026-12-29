@@ -164,7 +164,9 @@ export function Playlists({
     </>
   )
   return look === 'grid' ? (
-    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 *:card">{places}</ul>
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3 *:grid *:min-h-21 *:grid-cols-1 *:card">
+      {places}
+    </ul>
   ) : (
     <Group list>{places}</Group>
   )
