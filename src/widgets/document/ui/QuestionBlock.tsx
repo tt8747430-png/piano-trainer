@@ -32,7 +32,7 @@ export function QuestionBlock({
   listening: boolean
   onDone?: () => void
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'music'])
   const id = useId()
   const play = usePlay()
   const [state, dispatch] = useReducer(questionReducer, FRESH_QUESTION)
@@ -113,7 +113,7 @@ export function QuestionBlock({
               show.current?.focus()
             }}
           >
-            {t('question.again')}
+            {t('music:run.retry')}
           </Button>
         )}
         {state.stage === 'right' || state.stage === 'answer' ? null : (

@@ -429,7 +429,6 @@
       "skip": "Skip this key",
       "skipShort": "Skip",
       "done": "All 12 keys",
-      "again": "Again",
       "firstTry": "At the first try",
       "time": "Time",
       "tried": "{{count}} of 12"

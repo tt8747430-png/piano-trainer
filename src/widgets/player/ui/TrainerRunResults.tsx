@@ -72,7 +72,7 @@ export function TrainerRunResults({
       accuracy={cards ? undefined : summary.accuracy}
       figures={figures}
       actions={
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1">
           {reviews ? (
             <Button size="large" icon={Target} onClick={reviews}>
               {t('mistakes.practise')}

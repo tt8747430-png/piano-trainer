@@ -62,7 +62,7 @@ function QuizActions({ run }: { run: QuizRun }) {
     />
   )
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 landscape-phone:flex-row landscape-phone:items-center landscape-phone:*:min-w-0 landscape-phone:*:flex-1 landscape-phone:*:not-last:flex-4">
       {practise}
       {retry}
     </div>

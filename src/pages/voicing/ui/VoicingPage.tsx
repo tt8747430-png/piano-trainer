@@ -149,7 +149,7 @@ function Drill({
                 className="flex-1"
                 onClick={onAgain}
               >
-                {t('voicings.drill.again')}
+                {t('music:run.retry')}
               </Button>
             </div>
           }

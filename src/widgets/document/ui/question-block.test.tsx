@@ -33,7 +33,7 @@ it('offers another try only once there is something to try again, and keeps the 
       </SettingsStoreProvider>
     </ServicesProvider>,
   )
-  const again = page.getByRole('button', { name: 'Again' })
+  const again = page.getByRole('button', { name: 'Retry' })
   const show = page.getByRole('button', { name: 'Show the answer' })
   await expect.element(show).toBeVisible()
   expect(again.elements()).toHaveLength(0)
