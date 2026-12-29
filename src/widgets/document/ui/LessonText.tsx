@@ -8,6 +8,7 @@ import { localText } from '@/shared/i18n'
 import { inlineParts, type InlinePart } from '@/shared/lib/inline-markup'
 import { Popover, PopoverContent, PopoverTrigger } from '@piano/ui/primitives/popover'
 import { Glossed } from './glossary-words-context'
+import { LINK_LOOK } from '../model/link-look'
 
 function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string }) {
   const { t } = useTranslation('learn')
@@ -40,18 +41,16 @@ function GlossaryWord({ entry, words }: { entry: GlossaryEntry; words: string })
   )
 }
 
-const LINKED = 'font-medium text-link underline underline-offset-4'
-
 function Marked({ part, children }: { part: InlinePart; children: ReactNode }) {
   const slanted = part.italic ? <em>{children}</em> : children
   const words = part.bold ? <strong>{slanted}</strong> : slanted
   if (part.href === undefined) return words
   return part.href.startsWith('/') ? (
-    <Link to={part.href} className={LINKED}>
+    <Link to={part.href} className={LINK_LOOK}>
       {words}
     </Link>
   ) : (
-    <a href={part.href} target="_blank" rel="noreferrer" className={LINKED}>
+    <a href={part.href} target="_blank" rel="noreferrer" className={LINK_LOOK}>
       {words}
     </a>
   )

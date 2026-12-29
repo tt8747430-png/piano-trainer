@@ -7,6 +7,7 @@ import { moveBlock } from './doc-blocks'
 import { DOC } from './lesson-doc'
 import { BLOCK_STYLE_HOOK, LESSON_EXAMPLE_HOOK, NOTE_HOOK } from './dom-hooks'
 import { dataHook, type DataHook } from '@piano/ui/lib'
+import { LINK_LOOK } from './link-look'
 
 const carried = { default: null, keepOnSplit: false, rendered: false }
 
@@ -145,6 +146,7 @@ export function docExtensions({
       horizontalRule: false,
       link: {
         openOnClick: false,
+        HTMLAttributes: { class: LINK_LOOK },
         autolink: false,
         linkOnPaste: true,
         isAllowedUri: (href) => isSafeHref(href),
