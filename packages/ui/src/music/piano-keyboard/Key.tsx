@@ -1,6 +1,6 @@
 import { memo, useId } from 'react'
 import { cn } from '../../lib/cn'
-import type { KeyGeometry } from '../keyboard-layout'
+import { BLACK_WIDTH, type KeyGeometry } from '../keyboard-layout'
 import { DecorativeText } from '../../DecorativeText'
 import { isRinged, sameLook, type KeyLook } from './key-look'
 import { inkOn, KEY_PAINT } from './key-paint'
@@ -17,26 +17,28 @@ interface KeyProps {
   readonly tabStop: boolean
 }
 
-const LETTER_EM = 0.7
+const LETTER_EM = 0.65
+const LONGEST_NOTE_WORD = 4
+const WORD = /\p{L}{2}/u
 
 const BEFORE_ACCIDENTAL = /(?<=\p{L}{2})(?=[♯♭])/u
 
-function fitToKey(text: string, stacked: boolean): { text: string; size: string } {
+function fitToKey(text: string, black: boolean): { text: string; size: string } | null {
+  const word = WORD.test(text)
+  if (!word && text.length <= 2) return null
   const parts = text.split(BEFORE_ACCIDENTAL)
   const longest = Math.max(...parts.map((part) => part.length))
+  const shared = word ? LONGEST_NOTE_WORD * (black ? BLACK_WIDTH : 1) : 0
   return {
-    text: parts.join(stacked ? '\n' : '\u200b'),
-    size: `clamp(8px, calc(100cqi / ${longest * LETTER_EM}), 0.875rem)`,
+    text: parts.join(black ? '\n' : '\u200b'),
+    size: `clamp(8px, calc(100cqi / ${Math.max(longest, shared) * LETTER_EM}), 0.875rem)`,
   }
 }
 
 function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyProps) {
   const { black } = geometry
   const descriptionId = useId()
-  const fitted =
-    look.label?.kind === 'mark' && look.label.text.length > 2
-      ? fitToKey(look.label.text, black)
-      : null
+  const fitted = look.label?.kind === 'mark' ? fitToKey(look.label.text, black) : null
   return (
     <button
       type="button"
@@ -47,7 +49,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
       aria-pressed={chosen}
       tabIndex={tabStop ? 0 : -1}
       className={cn(
-        'absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 forced-color-adjust-none reacts transition-[translate,--reaction] duration-press ease-out focus-visible:-outline-offset-5 [:root:not([data-pointer])_&]:[--focus-ring:currentColor]',
+        'absolute top-0 flex flex-col items-center justify-end pb-2.5 forced-color-adjust-none reacts transition-[translate,--reaction] duration-press ease-out focus-visible:-outline-offset-5 [:root:not([data-pointer])_&]:[--focus-ring:currentColor]',
         black ? 'z-raised rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
         look.down ? 'translate-y-0.5' : null,
         isRinged(look) ? 'ring-3 ring-chosen-edge ring-inset' : null,
@@ -64,7 +66,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-press ease-out',
+          'absolute inset-x-0 bottom-0 origin-bottom rounded-b-inner transition-transform duration-press ease-out',
           black ? 'h-2.5' : 'h-2',
           look.fill === 'white' ? 'bg-ink/16' : look.fill === 'black' ? 'bg-paper/24' : 'bg-ink/64',
           look.down ? 'scale-y-25' : null,
@@ -96,7 +98,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
           aria-hidden
           className={cn(
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
-            fitted ? '@container px-0 whitespace-pre-line' : 'px-0 whitespace-nowrap',
+            fitted ? '@container whitespace-pre' : 'whitespace-nowrap',
             look.state === 'before' && 'opacity-40',
           )}
         >

@@ -98,3 +98,21 @@ describe('the names on the keys', () => {
     document.documentElement.style.fontSize = ''
   })
 })
+
+it('writes every note word on the keys in one size', async () => {
+  const words = [
+    [67, 'Соль'],
+    [69, 'Ля'],
+    [71, 'Си'],
+    [66, 'Фа♯'],
+  ] as const
+  const marks: KeyMarks = new Map(
+    words.map(([key, text]) => [midi(key), { tone: 'scale', text }] as const),
+  )
+  await render(keyboard(390, undefined, marks))
+  const sizes = [...document.querySelectorAll('[data-midi] [data-glyph]')]
+    .filter((name) => /^(Соль|Ля|Си|Фа)/u.test(name.getAttribute('data-glyph') ?? ''))
+    .map((name) => Math.round(parseFloat(getComputedStyle(name).fontSize) * 10))
+  expect(sizes).toHaveLength(words.length)
+  expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(5)
+})
