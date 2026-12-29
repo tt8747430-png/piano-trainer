@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { signedOut } from '@/shared/lib/account/testing/signed-out-ports'
+import { signedOut } from '@/shared/lib/account/testing/ports'
 import { createContent, createRepositories, createStores } from '../composition-root'
 import { parentOf } from './parents'
 

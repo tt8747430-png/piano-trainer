@@ -11,6 +11,7 @@ export type ProfileState =
 export interface ProfileContext {
   readonly state: ProfileState
   readonly port: ProfilePort
+  readonly retry: () => void
   readonly save: (patch: ProfilePatch) => Promise<NetResult<LearnerProfile>>
   readonly uploadAvatar: (picture: Blob) => Promise<NetResult<LearnerProfile>>
   readonly removeAvatar: () => Promise<NetResult<LearnerProfile>>

@@ -33,6 +33,7 @@ type Reading =
 function useItem(itemId: string) {
   const library = usePublicLibrary()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let current = true
     void library.item(itemId).then((result) => {
@@ -57,14 +58,61 @@ function useItem(itemId: string) {
     return () => {
       current = false
     }
-  }, [library, itemId])
+  }, [library, itemId, attempt])
+  const retry = () => {
+    setReading({ kind: 'reading' })
+    setAttempt((count) => count + 1)
+  }
   const rated = (rating: PublicRating) =>
     setReading((now) =>
       now.kind === 'song' || now.kind === 'pattern'
         ? { ...now, entry: { ...now.entry, rating } }
         : now,
     )
-  return { reading, rated }
+  return { reading, rated, retry }
+}
+
+function PublicItemProblem({
+  reading,
+  onRetry,
+}: {
+  reading: Extract<Reading, { kind: 'gone' | 'failed' }>
+  onRetry: () => void
+}) {
+  const { t } = useTranslation(['songs', 'common'])
+  if (reading.kind === 'failed')
+    return (
+      <StatusMessage
+        kind={reading.reason === 'offline' ? 'offline' : 'failed'}
+        onRetry={onRetry}
+        action={
+          reading.reason === 'offline' ? (
+            <Button
+              tone="outline"
+              render={<Link to="/songs" search={{ view: 'library' }} />}
+              size="large"
+            >
+              {t('explore.views.library')}
+            </Button>
+          ) : undefined
+        }
+      />
+    )
+  return (
+    <StatusMessage
+      kind="missing"
+      title={t('public.gone')}
+      action={
+        <Button
+          tone="outline"
+          render={<Link to="/songs" search={{ view: 'explore' }} />}
+          size="large"
+        >
+          {t('common:nav.explore')}
+        </Button>
+      }
+    />
+  )
 }
 
 export function PublicSongPage() {
@@ -81,7 +129,7 @@ export function PublicSongPage() {
   const keyName = useKeyName()
   const keyLabel = tm('music:key.label')
   const timeLabel = tm('piece:time')
-  const { reading, rated } = useItem(itemId)
+  const { reading, rated, retry } = useItem(itemId)
   const [reporting, setReporting] = useState(false)
   const author = useAuthorName(
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
@@ -123,48 +171,7 @@ export function PublicSongPage() {
         {reading.kind === 'reading' ? (
           <ReadingItem label={t('shared.reading')} />
         ) : (
-          <StatusMessage
-            kind={
-              reading.kind === 'gone'
-                ? 'missing'
-                : reading.reason === 'offline'
-                  ? 'offline'
-                  : 'failed'
-            }
-            title={
-              reading.kind === 'gone'
-                ? t('public.gone')
-                : reading.reason === 'offline'
-                  ? t('explore.offline')
-                  : t('explore.failed')
-            }
-            {...(reading.kind === 'failed'
-              ? {
-                  description: t(
-                    reading.reason === 'offline' ? 'explore.offlineLine' : 'explore.failedLine',
-                  ),
-                }
-              : {})}
-            action={
-              reading.kind === 'failed' && reading.reason === 'offline' ? (
-                <Button
-                  tone="outline"
-                  render={<Link to="/songs" search={{ view: 'library' }} />}
-                  size="large"
-                >
-                  {t('explore.views.library')}
-                </Button>
-              ) : (
-                <Button
-                  tone="outline"
-                  render={<Link to="/songs" search={{ view: 'explore' }} />}
-                  size="large"
-                >
-                  {t('common:nav.explore')}
-                </Button>
-              )
-            }
-          />
+          <PublicItemProblem reading={reading} onRetry={retry} />
         )}
       </div>
     )

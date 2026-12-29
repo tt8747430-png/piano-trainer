@@ -10,6 +10,7 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
   const online = useOnline()
   const id = account?.id ?? null
   const [held, setHeld] = useState<{ id: string; state: ProfileState } | null>(null)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!id || !online) return
     let current = true
@@ -26,7 +27,7 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
     return () => {
       current = false
     }
-  }, [port, id, online])
+  }, [port, id, online, attempt])
   const state = useMemo<ProfileState>(
     () => (!id ? { kind: 'guest' } : held?.id === id ? held.state : { kind: 'loading' }),
     [id, held],
@@ -43,6 +44,10 @@ export function ProfileProvider({ port, children }: { port: ProfilePort; childre
     () => ({
       state,
       port,
+      retry: () => {
+        setHeld(null)
+        setAttempt((count) => count + 1)
+      },
       save: (patch) => kept(port.save(patch)),
       uploadAvatar: (picture) => kept(port.uploadAvatar(picture)),
       removeAvatar: () => kept(port.removeAvatar()),

@@ -3,7 +3,7 @@ import type { AuthGateway } from '@/shared/api/auth'
 import type { ProfilePort } from '@/shared/api/profile'
 import { AccountProvider } from '../account'
 import { ProfileProvider } from '../profile'
-import { noProfile, signedOut, unsynced } from './signed-out-ports'
+import { clara, signedOut, unsynced } from './ports'
 
 const learner: AuthGateway = {
   ...signedOut,
@@ -11,24 +11,14 @@ const learner: AuthGateway = {
     Promise.resolve({ id: 'learner', email: 'old@example.com', name: 'Clara', role: 'learner' }),
 }
 
-const clara: ProfilePort = {
-  ...noProfile,
-  read: () =>
-    Promise.resolve({
-      ok: true,
-      value: {
-        name: 'Clara',
-        handle: null,
-        bio: '',
-        avatar: null,
-        public: false,
-        joined: '2026-01-01',
-      },
-    }),
-}
-
-export const SignedIn = ({ children }: { children: ReactNode }) => (
+export const SignedIn = ({
+  profile = clara,
+  children,
+}: {
+  profile?: ProfilePort
+  children: ReactNode
+}) => (
   <AccountProvider auth={learner} sync={unsynced}>
-    <ProfileProvider port={clara}>{children}</ProfileProvider>
+    <ProfileProvider port={profile}>{children}</ProfileProvider>
   </AccountProvider>
 )

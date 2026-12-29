@@ -30,6 +30,22 @@ export const noProfile: ProfilePort = {
   removeAvatar: refused,
 }
 
+export const clara: ProfilePort = {
+  ...noProfile,
+  read: () =>
+    Promise.resolve({
+      ok: true,
+      value: {
+        name: 'Clara',
+        handle: null,
+        bio: '',
+        avatar: null,
+        public: false,
+        joined: '2026-01-01',
+      },
+    }),
+}
+
 export const unsynced = createSyncRunner({
   cloud: { fetch: refused, push: refused },
   saves: [],

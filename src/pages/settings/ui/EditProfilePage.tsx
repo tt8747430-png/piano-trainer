@@ -14,6 +14,7 @@ import {
   Row,
   say,
   Sheet,
+  StatusMessage,
   Field,
   Button,
 } from '@piano/ui'
@@ -39,7 +40,7 @@ export function EditProfilePage() {
 
 function Profile() {
   const { t } = useTranslation('account')
-  const { state } = useLearnerProfile()
+  const { state, retry } = useLearnerProfile()
   const online = useOnline()
   if (state.kind === 'ready')
     return <ProfileForm key={state.profile.joined} profile={state.profile} />
@@ -48,7 +49,7 @@ function Profile() {
       {state.kind === 'loading' && online ? (
         <LoadingFields {...PROFILE} />
       ) : (
-        <p className="text-muted-foreground">{t('editProfile.offline')}</p>
+        <StatusMessage kind={online ? 'failed' : 'offline'} onRetry={online ? retry : undefined} />
       )}
     </SettingsScreen>
   )

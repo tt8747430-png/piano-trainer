@@ -5,7 +5,7 @@ import { render } from 'vitest-browser-react'
 import type { AuthGateway } from '@/shared/api/auth'
 import { allLocalesReady } from '@/shared/i18n'
 import { AccountProvider } from '@/shared/lib/account'
-import { signedOut, unsynced } from '@/shared/lib/account/testing/signed-out-ports'
+import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
 import { AskHost } from '@piano/ui'
 import { DeletionGate } from './DeletionGate'
 

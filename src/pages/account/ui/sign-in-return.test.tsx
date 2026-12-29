@@ -14,7 +14,7 @@ import { localeReady } from '@/shared/i18n'
 import type { AuthGateway } from '@/shared/api/auth'
 import { UpProvider } from '@/shared/lib'
 import { AccountProvider } from '@/shared/lib/account'
-import { signedOut, unsynced } from '@/shared/lib/account/testing/signed-out-ports'
+import { signedOut, unsynced } from '@/shared/lib/account/testing/ports'
 import { AuthCallbackPage } from './AuthCallbackPage'
 import { SocialButtons } from './SocialButtons'
 
