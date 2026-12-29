@@ -63,7 +63,7 @@ export function useChordPlayerPage() {
   const openSheet = (sheet: string | undefined) =>
     void navigate({
       to: '/practice/chord-player',
-      search: sheet === undefined ? {} : { sheet },
+      search: { sheet, panel: view.panel, keys: view.keys, show: view.show },
       replace: true,
     })
 

@@ -251,7 +251,7 @@
     "label": "MIDI-клавиатура",
     "labelConnected": "MIDI-клавиатура подключена",
     "connecting": "Подключение…",
-    "retry": "Ещё раз",
+    "retry": "Повторить",
     "connected": "Подключено: {{devices, list(style: narrow)}}",
     "connectHow": "Подключите её по USB или Bluetooth и нажмите любую клавишу.",
     "soundFromApp": "Звук клавиатуры через приложение",
