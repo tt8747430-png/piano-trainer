@@ -290,6 +290,7 @@ function useRoom(size: RowSize, controls: boolean) {
       !controls && surface !== 'columns' && VALUE_LAST[compact ? 'compact' : size],
       surface === 'columns' && 'lg:px-0 lg:has-data-[slot=row-detail]:items-start',
       surface === 'page' && 'rounded-card',
+      surface === 'band' && 'rounded-control',
     ),
     flush: surface !== 'page',
     tall: surface === 'page' ? 'h-full' : surface === 'columns' ? 'lg:h-full' : '',
@@ -304,6 +305,7 @@ function Frame({
   children,
 }: Pick<RowFrame, 'swipe' | 'controls'> & { flush: boolean; tall: string; children: ReactNode }) {
   const swiped = Boolean(swipe?.leading?.length || swipe?.trailing?.length)
+  const surface = useRowSurface()
   const body = controls ? (
     <div
       data-slot="row-frame"
@@ -311,6 +313,7 @@ function Frame({
         'flex min-w-0 items-center gap-1 pe-1 reacts-with-main *:data-[slot=row-main]:reacts-not has-[>[aria-current=true]]:bg-chosen',
         tall,
         flush ? swiped && 'rounded-[inherit]' : 'rounded-card',
+        surface === 'band' && 'rounded-control',
       )}
     >
       {children}

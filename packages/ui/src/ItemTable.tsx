@@ -162,7 +162,7 @@ export function ItemTable<Item extends { readonly id: string }, By extends strin
               </tr>
             ) : null}
             {(group.fold && !group.fold.open ? [] : group.rows).map((item) => (
-              <tr key={item.id} className="relative line-b reacts">
+              <tr key={item.id} className="relative not-last:line-b reacts">
                 {columns.map((column, at) =>
                   at === 0 ? (
                     <th key={column.id} scope="row" className={cn(CELL, shown(column))}>

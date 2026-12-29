@@ -2,11 +2,11 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { Toggle } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { use, useId, type ReactNode } from 'react'
 import { cn } from './lib/cn'
 import { WHY_OFF_HOOK } from './lib/dom-hooks'
 import { optionName, type Option, type OptionValue } from './option'
-import { useRowSurface } from './row-surface'
+import { GroundContext, useRowSurface, type RowSurface } from './row-surface'
 import { Field } from './Field'
 import { ToolbarItem } from './primitives/toolbar'
 
@@ -268,23 +268,38 @@ function itemOf<V extends OptionValue>(
   }
 }
 
-function groupClass<V extends OptionValue>(props: ChoiceProps<V>, flush: boolean): string {
+const ROWS_ON: Record<RowSurface, string> = {
+  page: 'card overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]',
+  card: 'rows-line',
+  panel: 'rows-line',
+  columns: 'rows-line',
+  band: 'gap-0.5 *:rounded-control *:ps-3 *:pe-2',
+}
+
+function useChoiceSurface(): { surface: RowSurface; out: boolean } {
+  const surface = useRowSurface()
+  const popped = use(GroundContext) === 'popover' && surface === 'page'
+  return { surface: popped ? 'band' : surface, out: popped }
+}
+
+function groupClass<V extends OptionValue>(
+  props: ChoiceProps<V>,
+  { surface, out }: ReturnType<typeof useChoiceSurface>,
+): string {
   const look = lookOf(props)
   return cn(
     GROUP[look],
     look === 'segments' && segmentedGrid(props.options),
     props.columns !== undefined && COLUMNS[props.columns],
-    look === 'rows' &&
-      !flush &&
-      'card overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners',
-    look === 'rows' && flush && 'rows-line',
+    look === 'rows' && ROWS_ON[surface],
+    look === 'rows' && out && '-mx-3',
     props.className,
   )
 }
 
 function OneOf<V extends OptionValue>(props: OneChoice<V>) {
   const id = useId()
-  const flush = useRowSurface() !== 'page'
+  const ground = useChoiceSurface()
   return (
     <RadioGroup
       aria-label={props.label}
@@ -294,7 +309,7 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
         const picked = props.options.find((option) => option.value === next)
         if (picked && picked.value !== props.value) props.onChange(picked.value)
       }}
-      className={groupClass(props, flush)}
+      className={groupClass(props, ground)}
     >
       {props.options.map((option, index) => (
         <Radio.Root
@@ -310,13 +325,13 @@ function OneOf<V extends OptionValue>(props: OneChoice<V>) {
 
 function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
   const id = useId()
-  const flush = useRowSurface() !== 'page'
+  const ground = useChoiceSurface()
   return (
     <div
       role="group"
       aria-label={props.label}
       data-setting={props.field ? undefined : props.setting}
-      className={groupClass(props, flush)}
+      className={groupClass(props, ground)}
     >
       {props.options.map((option, index) => {
         const on = props.value.includes(option.value)

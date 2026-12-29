@@ -4,10 +4,15 @@ import { useId, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OWN_TIP_HOOK, SLOT_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
+import { useRowSurface } from './row-surface'
 import { useTypedNumber } from './use-typed-number'
 
 const TRACK =
   'flex w-fit shrink-0 items-center h-11 rounded-control border border-input bg-card px-0.75 has-[input:focus]:border-primary has-[input:focus]:inset-ring has-[input:focus]:inset-ring-primary large-text:max-w-full'
+
+const IN_A_ROW = 'h-9 border-transparent bg-muted px-0'
+
+const useTrack = () => cn(TRACK, useRowSurface() !== 'page' && IN_A_ROW)
 
 const BUTTON =
   'relative grid size-9 shrink-0 place-items-center rounded-inner text-foreground reacts focus-visible:-outline-offset-2 after:absolute after:-inset-1 disabled:text-muted-foreground/50 aria-disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'
@@ -94,6 +99,7 @@ function ListStepper<V extends StepperValue>({
   less,
   more,
 }: Named<ListSteps<V>>) {
+  const track = useTrack()
   const at = values.indexOf(value)
   const button = (by: -1 | 1) => {
     const next = values[at + by]
@@ -109,7 +115,7 @@ function ListStepper<V extends StepperValue>({
     )
   }
   return (
-    <div role="group" aria-label={label} className={TRACK}>
+    <div role="group" aria-label={label} className={track}>
       {button(-1)}
       <Said>{format(value)}</Said>
       {button(1)}
@@ -128,11 +134,12 @@ function NumberStepper({
   less,
   more,
 }: Named<NumberSteps>) {
+  const track = useTrack()
   const said = useId()
   const { field, input } = useTypedNumber({ value, min, max, step, onChange })
   return (
     <NumberField.Root {...field}>
-      <NumberField.Group {...SLOT_HOOK.on('stepper')} aria-label={label} className={TRACK}>
+      <NumberField.Group {...SLOT_HOOK.on('stepper')} aria-label={label} className={track}>
         <NumberField.Decrement aria-label={less} render={<StepButton by={-1} />} />
         <span
           className={cn(

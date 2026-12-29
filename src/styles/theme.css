@@ -442,7 +442,7 @@
   :where(& > :has(~ :not([hidden])))::after {
     content: '';
     position: absolute;
-    inset-inline: 0;
+    inset-inline: var(--line-inset, 0px);
     bottom: 0;
     height: 1px;
     background: var(--color-border);

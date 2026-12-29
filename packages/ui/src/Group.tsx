@@ -43,15 +43,15 @@ const ROOT: Record<keyof typeof HEADING, string> = {
 }
 
 const ON_A_CARD =
-  'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners'
+  'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]'
 
 const BODY: Record<GroupSurface, string> = {
   card: ON_A_CARD,
   bare: 'flex flex-col gap-3',
-  panel: ON_A_CARD,
-  band: '-mx-3 flex flex-col rows-line',
+  panel: cn(ON_A_CARD, '[--line-inset:--spacing(3)]'),
+  band: '-mx-3 flex flex-col gap-0.5',
   columns:
-    'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line max-lg:rows-corners lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4),var(--in-pairs,0px)),1fr))] lg:gap-x-6 lg:has-[>:nth-child(4):last-child]:[--in-pairs:min(calc((100%-1.5rem)/2),calc((64.5rem-100%)*999))]',
+    'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line max-lg:rows-corners max-lg:[--line-inset:--spacing(4)] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4),var(--in-pairs,0px)),1fr))] lg:gap-x-6 lg:has-[>:nth-child(4):last-child]:[--in-pairs:min(calc((100%-1.5rem)/2),calc((64.5rem-100%)*999))]',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
@@ -128,7 +128,6 @@ export function Group({
   const ground = use(GroundContext)
   const surface = asked ?? (level === 'page' ? 'bare' : ON_GROUND[ground])
   const Heading = tag
-  const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
     <div className={cn('shown-late', BODY[surface])}>
@@ -149,7 +148,7 @@ export function Group({
       <span className="text-base font-normal text-muted-foreground">{count}</span>
     )
   const foot = footnote ? (
-    <p data-slot="group-foot" className="px-4 text-sm text-muted-foreground">
+    <p data-slot="group-foot" className="text-sm text-muted-foreground">
       {footnote}
     </p>
   ) : null
@@ -240,7 +239,6 @@ export function Group({
           className={cn(
             'flex items-center gap-1 large-text:flex-wrap',
             level === 'section' ? 'min-h-12' : 'min-h-6',
-            inset && 'px-4',
           )}
         >
           <Heading
