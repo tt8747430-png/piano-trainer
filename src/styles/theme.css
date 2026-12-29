@@ -542,7 +542,7 @@
 @utility page-column {
   margin-inline: auto;
   width: 100%;
-  max-width: var(--container-2xl);
+  max-width: var(--page-column, var(--container-2xl));
 }
 @utility grid-fields {
   display: grid;

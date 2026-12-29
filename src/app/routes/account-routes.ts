@@ -57,6 +57,7 @@ const historyRoute = createRoute({
 const runRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/history/$runId',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'RunPage'),
 })
 const notificationsRoute = createRoute({

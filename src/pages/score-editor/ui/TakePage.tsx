@@ -48,14 +48,14 @@ function TakeView({ take }: { take: Take }) {
     goUp()
   }
   return (
-    <div className="flex flex-col gap-2 pb-8 lg:gap-6">
+    <div className="flex flex-col gap-2 pb-8 lg:gap-6 lg:[--page-column:--spacing(220)]">
       <ScreenHeader
-        column="until-laptop"
+        column="at-every-size"
         title={title}
         back
         tools={<Button label={t('recorder.download')} icon={Download} onClick={download} />}
       />
-      <div className="page-column flex flex-col gap-4 lg:max-w-220">
+      <div className="page-column flex flex-col gap-4">
         <TakeNameField take={take} />
         <div className="flex items-center gap-3">
           <PlayButton

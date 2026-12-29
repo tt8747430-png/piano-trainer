@@ -67,12 +67,13 @@ export function RunPage() {
         day: dayName(localDay(new Date(at))),
         time: clockSaid(at, locale),
       })}
+      column="at-every-size"
       back
     />
   )
   if (run?.kind === 'played')
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col [--page-column:none] lg:[--page-column:--spacing(190)]">
         {header(run.at)}
         <PlayedResult run={run} />
       </div>
@@ -118,14 +119,18 @@ function QuizResult({
   if (!run || name === null)
     return (
       <div className="flex flex-col gap-6">
-        <ScreenHeader title={t('profile.history.title')} back />
-        <Group>
-          <p className="px-4 py-3 text-pretty text-muted-foreground">{t('profile.history.gone')}</p>
-        </Group>
+        <ScreenHeader column="at-every-size" title={t('profile.history.title')} back />
+        <div className="page-column">
+          <Group>
+            <p className="px-4 py-3 text-pretty text-muted-foreground">
+              {t('profile.history.gone')}
+            </p>
+          </Group>
+        </div>
       </div>
     )
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col [--page-column:none] lg:[--page-column:--spacing(190)]">
       {header(run.at)}
       <RunSummary
         title={name.trainer}
