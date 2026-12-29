@@ -3,7 +3,7 @@ import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Piano } from '@/features/playback'
+import { MicrophoneRow, MidiSettings, Piano } from '@/features/playback'
 import { cn, LAPTOP, LOW_PHONE, useMediaQuery, WIDE } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -252,6 +252,7 @@ export function RunLayout({
             }
           />
         </Group>
+        <MidiSettings withoutKeyboard={<MicrophoneRow microphone={player.microphone} />} />
       </RunControls>
       <CountInBeat count={practice.counting} />
     </div>
