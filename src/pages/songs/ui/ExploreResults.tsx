@@ -26,7 +26,7 @@ export function ExploreResults({
   const head = (
     <div
       role="row"
-      className={`${EXPLORE_COLUMNS} sticky top-screen-bar z-under-dock h-10 border-b border-border bg-background`}
+      className={`${EXPLORE_COLUMNS} sticky top-screen-bar z-under-dock min-h-11 border-b border-border bg-background py-2`}
     >
       {(['title', 'composerKey', 'type', 'sharedBy', 'saves'] as const).map((column) => (
         <span
