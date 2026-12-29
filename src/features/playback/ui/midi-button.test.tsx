@@ -26,7 +26,7 @@ it('keeps its Russian settings inside the panel', async () => {
     </ServicesProvider>,
   )
   await page.getByRole('button', { name: 'MIDI-клавиатура' }).click()
-  await expect.element(page.getByRole('switch')).toBeVisible()
+  await expect.element(page.getByRole('switch').first()).toBeVisible()
   const panel = page.getByRole('dialog').element()
   expect(panel.scrollWidth).toBeLessThanOrEqual(panel.clientWidth)
 })
