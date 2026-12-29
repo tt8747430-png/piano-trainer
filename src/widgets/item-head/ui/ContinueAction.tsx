@@ -78,7 +78,7 @@ export function ContinueAction() {
       ) : (
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-control bg-foreground text-card reacts group-hover:reacts-hover"
+          className="grid size-14 shrink-0 place-items-center rounded-control bg-primary lip-primary pressable text-primary-foreground reacts group-hover:reacts-hover"
         >
           <Icon className={cn('size-5.5', !read && 'fill-current')} />
         </span>
