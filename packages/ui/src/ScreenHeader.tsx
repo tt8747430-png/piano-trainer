@@ -81,6 +81,8 @@ export function ScreenHeader({
         scrolled && 'max-lg:border-border',
         back && 'lg:pl-11',
         column === 'of-page' && 'lg:mx-0 lg:px-0',
+        column === 'until-laptop' &&
+          'landscape-phone:pr-[calc(var(--gutter)+var(--page-toolbar-right))]',
       )}
     >
       <div
