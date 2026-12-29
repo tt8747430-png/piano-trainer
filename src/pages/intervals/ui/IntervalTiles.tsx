@@ -7,10 +7,12 @@ import { useIntervalName } from './use-interval-name'
 export function IntervalTiles({
   names,
   chosen,
+  sounding,
   onPick,
 }: {
   names: readonly RowInterval[]
   chosen: RowInterval
+  sounding: boolean
   onPick: (name: RowInterval) => void
 }) {
   const { t } = useTranslation('practice')
@@ -31,6 +33,7 @@ export function IntervalTiles({
                     tone="outline"
                     label={title}
                     pressed={name === chosen}
+                    pressedTone={sounding ? 'yellow' : 'blue'}
                     onClick={() => onPick(name)}
                     size="stacked"
                     className="w-full"

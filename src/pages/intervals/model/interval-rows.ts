@@ -1,4 +1,4 @@
-import { intervalExample, writesInterval } from '@/features/playback'
+import { intervalExample } from '@/features/playback'
 import {
   INTERVAL_GROUP_IDS,
   INTERVAL_GROUPS,
@@ -45,18 +45,27 @@ export function oneInterval(
   }))
 }
 
-export function everyInterval(
+export interface IntervalRun {
+  readonly names: readonly RowInterval[]
+  readonly onsets: readonly number[]
+  readonly sounds: readonly NoteSound[]
+}
+
+export function intervalRun(
   root: SpelledNote,
   way: IntervalWay,
   speed: IntervalSpeed,
-  names: readonly RowInterval[] = ROW_INTERVALS,
-): NoteSound[] {
+  names: readonly RowInterval[],
+): IntervalRun {
   const gap = EVERY_INTERVAL_GAP * INTERVAL_PACE[speed]
-  return names
-    .filter((name) => writesInterval(root, name))
-    .flatMap((name, i) =>
-      oneInterval(root, name, way, speed).map((sound) => ({ ...sound, at: sound.at + i * gap })),
-    )
+  const onsets = names.map((_, at) => at * gap)
+  return {
+    names,
+    onsets,
+    sounds: names.flatMap((name, at) =>
+      oneInterval(root, name, way, speed).map((sound) => ({ ...sound, at: sound.at + at * gap })),
+    ),
+  }
 }
 
 export const isRowInterval = (raw: unknown): raw is RowInterval =>
