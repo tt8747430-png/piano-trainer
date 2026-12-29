@@ -3,6 +3,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
+import { withCountsJoined } from './lib/unbroken'
 import { ButtonPlaceContext } from './button-place'
 import { Checkbox } from './Checkbox'
 import { InfoTip } from './InfoTip'
@@ -158,7 +159,7 @@ export function RowFace({
                 place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
-              {detail}
+              {typeof detail === 'string' ? withCountsJoined(detail) : detail}
             </span>
           </>
         ) : null}

@@ -23,8 +23,13 @@ describe('text kept from breaking badly', () => {
   })
 
   it('keeps a unit written with a slash together', () => {
-    expect(unbroken('100 уд/мин')).toBe('100 уд\u2060/\u2060мин')
+    expect(unbroken('100 уд/мин')).toBe('100\u00a0уд\u2060/\u2060мин')
     expect(unbroken('мажор/минор')).toBe('мажор/минор')
+  })
+
+  it('keeps a count with what it counts', () => {
+    expect(unbroken('2 участника · 12 плейлистов')).toBe('2\u00a0участника · 12\u00a0плейлистов')
+    expect(unbroken('Sonata 14 in C')).toBe('Sonata 14 in C')
   })
 
   it('keeps initials with the surname', () => {

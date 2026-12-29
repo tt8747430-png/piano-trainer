@@ -2,8 +2,11 @@ const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const JOINED = '\u2060$&\u2060'
 
+export const withCountsJoined = (text: string): string =>
+  text.replace(/(?<=(?:^|[·,(] ?)\d+) (?=\p{L})/gu, '\u00a0')
+
 export const unbroken = (text: string): string =>
-  text
+  withCountsJoined(text)
     .replace(/ (?=[–—] )/g, '\u00a0')
     .replace(/(?<=(?<!\p{L})\p{Lu}\.) (?=\p{Lu})/gu, '\u00a0')
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
