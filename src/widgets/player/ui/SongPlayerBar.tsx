@@ -82,7 +82,7 @@ export function SongPlayerBar({
   }
   const options = (
     <Sheet
-      width="w-80"
+      width="w-96"
       align="start"
       laptop="popover"
       {...pop('options')}
