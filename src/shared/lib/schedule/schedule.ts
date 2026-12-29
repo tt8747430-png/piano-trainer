@@ -17,15 +17,8 @@ import {
   type PitchedInstrument,
   type Hands,
 } from '@piano/music'
-import {
-  barClicks,
-  barGrid,
-  checkedTempo,
-  countInBeats,
-  secondsFor,
-  type BarsInMeter,
-} from './grid'
-import { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
+import { barGrid, checkedTempo, countInBeats, secondsFor, type BarsInMeter } from './grid'
+import { songClicks, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans } from './pedal-marks'
@@ -345,17 +338,9 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
 
   const metronome: Sound[] =
     options.metronome && clicked
-      ? performance.bars.flatMap((bar, index) => {
-          const grid = barGrid(performance, index)
-          return barClicks(performance, index).flatMap(({ tick, accent }): Sound[] => {
-            if (!inPass(tick)) return []
-            if (!voicing) return [{ kind: 'click', at: at(tick), accent }]
-            const beat = grid.beats.findIndex((each) => grid.start + each.tick === tick)
-            const meter = bar.meter ?? performance.meter
-            const level = clickLevel(beat, accent, meter, voicing)
-            return level === 'silent' ? [] : voicedClick(at(tick), level, voicing.sound)
-          })
-        })
+      ? songClicks(performance, voicing).flatMap(({ tick, soundsAt }) =>
+          inPass(tick) ? soundsAt(at(tick)) : [],
+        )
       : []
 
   const cues = performance.beatGroups.flatMap((group, beatGroup) =>

@@ -376,7 +376,9 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       mixed.current,
     ),
   )
+  const clicksAlong = useEffectEvent(() => metronome && clicks)
   const followFrom = useEffectEvent(() => ({
+    voicing: setup.voicing,
     from: state.performance.beatGroups[state.beatGroup]?.tick ?? passage.from,
     practised: practisedBy(state),
     again: state.loop !== null,
@@ -386,7 +388,15 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
     const started = startFollowing(
       audio,
       state.performance,
-      { tempo, passage, gain, pan, heard: () => alongside(), ...followFrom() },
+      {
+        tempo,
+        passage,
+        gain,
+        pan,
+        heard: () => alongside(),
+        clicking: () => clicksAlong(),
+        ...followFrom(),
+      },
       {
         reach: (beatGroup) => dispatch({ type: 'reach', beatGroup }),
         tempo: setPassTempo,

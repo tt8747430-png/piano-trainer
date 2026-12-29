@@ -1,7 +1,7 @@
 import { TICKS_PER_BEAT, type Midi, type Tick } from '@piano/music'
 import type { Performance } from '@piano/music/arrangement'
 import type { AudioOutput, SoundGain, SoundPan } from '@/shared/api/audio'
-import { beatGroupSounds, type Audible } from '@/shared/lib/schedule'
+import { beatGroupSounds, songClicks, type Audible, type ClickVoicing } from '@/shared/lib/schedule'
 import { steadyTicker } from '@/shared/lib/ticker'
 import { followerAt, followNote, reachedTick, soundsAt } from './tempo-follower'
 import type { Transport } from './transport'
@@ -16,6 +16,8 @@ interface FollowOptions {
   readonly passage: { readonly from: Tick; readonly to: Tick }
   readonly from: Tick
   readonly again: boolean
+  readonly clicking: () => boolean
+  readonly voicing?: ClickVoicing | undefined
   readonly gain?: SoundGain
   readonly pan?: SoundPan
 }
@@ -35,7 +37,7 @@ const tempoOf = (pace: number) => Math.round(60 / (pace * TICKS_PER_BEAT))
 export function startFollowing(
   audio: Pick<AudioOutput, 'now' | 'play' | 'stop'>,
   performance: Performance,
-  { tempo, practised, heard, passage, from, again, gain, pan }: FollowOptions,
+  { tempo, practised, heard, passage, from, again, clicking, voicing, gain, pan }: FollowOptions,
   on: FollowEvents,
 ): FollowingTransport {
   const groups = performance.beatGroups.flatMap(({ tick, notes }, index) =>
@@ -49,7 +51,11 @@ export function startFollowing(
       })
       return tick >= first && keys.length > 0 ? [{ tick, keys }] : []
     })
-  const waitingAt = (first: Tick) => groups.filter(({ tick }) => tick >= first)
+  const clicks = songClicks(performance, voicing).filter(({ tick }) => tick < passage.to)
+  const waitingAt = (first: Tick) => ({
+    groups: groups.filter(({ tick }) => tick >= first),
+    clicks: clicks.filter(({ tick }) => tick >= first),
+  })
 
   let follower = followerAt(onsetsFrom(from), tempo, { tick: from, time: audio.now() })
   let left = waitingAt(from)
@@ -59,9 +65,17 @@ export function startFollowing(
     const now = audio.now()
     const reached = reachedTick(follower, now + AHEAD)
     const next = follower.onsets[follower.at + 1]?.tick ?? Infinity
-    const waits = left.findIndex(({ tick }) => tick > reached || tick >= next)
-    const due = waits === -1 ? left : left.slice(0, waits)
-    left = left.slice(due.length)
+    const isDue = ({ tick }: { readonly tick: Tick }) => tick <= reached && tick < next
+    const due = left.groups.filter(isDue)
+    const beats = left.clicks.filter(isDue)
+    left = {
+      groups: left.groups.filter((group) => !isDue(group)),
+      clicks: left.clicks.filter((click) => !isDue(click)),
+    }
+    for (const { tick, soundsAt: clickAt } of clicking() ? beats : []) {
+      if (tick >= follower.from.tick)
+        audio.play(clickAt(0), Math.max(now, soundsAt(follower, tick)), gain, pan)
+    }
     for (const { tick, index } of due) {
       if (tick < follower.from.tick) continue
       const sounds = beatGroupSounds(performance, index, { tempo: sounding, hands: heard() })
@@ -73,7 +87,7 @@ export function startFollowing(
 
   const follow = () => {
     playDue()
-    if (left.length > 0 || reachedTick(follower, audio.now()) < passage.to) return
+    if (left.groups.length > 0 || reachedTick(follower, audio.now()) < passage.to) return
     if (!again) {
       stopTicking()
       on.end()

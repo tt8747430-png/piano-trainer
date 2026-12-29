@@ -47,7 +47,7 @@ export {
 export { chordBars } from './chord-bar'
 export { pedalSpanAt } from './pedal-marks'
 export { dynamicLevel } from './marks'
-export { type ClickVoicing } from './click-voice'
+export { songClicks, type ClickVoicing } from './click-voice'
 export { RUN_DIRECTIONS, runSounds, scaleRun, type RunDirection } from './run'
 export { NOTE_LINE_METERS, noteLine, twoHands, type NoteLineMeter } from './note-line'
 export { voicingKeys, voicingsMusic, type WrittenVoicing } from './voicings'

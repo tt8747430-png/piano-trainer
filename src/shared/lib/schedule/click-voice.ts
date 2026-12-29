@@ -1,7 +1,8 @@
-import type { Meter } from '@piano/music'
+import type { Meter, Tick } from '@piano/music'
 import { LEVEL_GAIN, parseMeter, type BeatLevel } from './meter'
 import type { MetronomeMeter, MetronomeSound } from './metronome'
 import type { ClickSound } from './schedule'
+import { barClicks, barGrid, type BarsInMeter } from './grid'
 
 export interface ClickVoicing {
   readonly sound: MetronomeSound
@@ -34,3 +35,21 @@ export function voicedClick(
     { kind: 'click', at, accent: false, gain: LEVEL_GAIN.sub, voice: 'hat' },
   ]
 }
+
+interface SongClick {
+  readonly tick: Tick
+  readonly soundsAt: (at: number) => ClickSound[]
+}
+
+export const songClicks = (music: BarsInMeter, voicing?: ClickVoicing): SongClick[] =>
+  music.bars.flatMap((bar, index) => {
+    const grid = barGrid(music, index)
+    return barClicks(music, index).flatMap(({ tick, accent }): SongClick[] => {
+      if (!voicing) return [{ tick, soundsAt: (at) => [{ kind: 'click', at, accent }] }]
+      const beat = grid.beats.findIndex((each) => grid.start + each.tick === tick)
+      const level = clickLevel(beat, accent, bar.meter ?? music.meter, voicing)
+      return level === 'silent'
+        ? []
+        : [{ tick, soundsAt: (at) => voicedClick(at, level, voicing.sound) }]
+    })
+  })

@@ -7,10 +7,15 @@ import { startFollowing } from './follow-transport'
 const SONG = tappedLine('C3@0/lh C5@0/rh D3@1/lh E3@2/lh D5@2/rh F3@3/lh')
 
 let played: { key: number; at: number }[] = []
+let clicked: number[] = []
+let clicking = false
 const audio = {
   now: () => Date.now() / 1000,
   play: (sounds: readonly Sound[], at = 0) => {
-    for (const sound of sounds) if (sound.kind === 'note') played.push({ key: sound.midi, at })
+    for (const sound of sounds) {
+      if (sound.kind === 'note') played.push({ key: sound.midi, at })
+      if (sound.kind === 'click') clicked.push(at)
+    }
     return { from: at, until: at }
   },
   stop: () => undefined,
@@ -28,6 +33,7 @@ const begin = (again = false) =>
       passage: { from: 0, to: SONG.totalTicks },
       from: 0,
       again,
+      clicking: () => clicking,
     },
     on,
   )
@@ -36,6 +42,8 @@ const keys = () => played.map(({ key }) => key)
 beforeEach(() => {
   vi.useFakeTimers({ now: 0 })
   played = []
+  clicked = []
+  clicking = false
   vi.clearAllMocks()
 })
 afterEach(() => void vi.useRealTimers())
@@ -81,4 +89,19 @@ it('begins a loop again and waits for its first note', () => {
   expect(keys()).toEqual([48, 50, 52, 53])
   following.note(midi(72), 10)
   expect(keys()).toEqual([48, 50, 52, 53, 48])
+})
+
+it('clicks on the beats at the player’s pace, waits with them, and can be turned off meanwhile', () => {
+  clicking = true
+  const following = begin()
+  vi.advanceTimersByTime(3000)
+  expect(clicked).toEqual([])
+  following.note(midi(72), 3)
+  vi.advanceTimersByTime(5000)
+  expect(clicked).toEqual([3, 4])
+  following.note(midi(74), 8)
+  expect(clicked).toEqual([3, 4, 8])
+  clicking = false
+  vi.advanceTimersByTime(6000)
+  expect(clicked).toEqual([3, 4, 8])
 })
