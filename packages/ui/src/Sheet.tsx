@@ -11,6 +11,7 @@ import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { LayerFloor } from './lib/safe-area'
 import { justPressed, type Anchor } from './pressed-anchor'
+import { heldAcross } from './held-anchor'
 import { Button } from './Button'
 import { Ground } from './Ground'
 import {
@@ -55,6 +56,14 @@ const PoppedContext = createContext<Popped | null>(null)
 const StandByContext = createContext<((trigger: HTMLElement | null) => void) | null>(null)
 const FirstFocus = createContext<() => HTMLElement | true>(() => true)
 
+interface Stood {
+  readonly from: Anchor
+  readonly open: boolean
+  readonly anchor: Anchor
+  readonly align: 'start' | 'end'
+  readonly side: 'top' | 'bottom'
+}
+
 function regionOf(anchor: Anchor): { readonly left: number; readonly right: number } {
   const control = anchor instanceof Element ? anchor : anchor.contextElement
   const scroller = scrollerOf(control)
@@ -63,15 +72,13 @@ function regionOf(anchor: Anchor): { readonly left: number; readonly right: numb
   return region?.getBoundingClientRect() ?? { left: 0, right: window.innerWidth }
 }
 
-function alignBy(anchor: Anchor | null): 'start' | 'end' {
-  if (anchor === null) return 'start'
+function alignBy(anchor: Anchor): 'start' | 'end' {
   const { left, right } = anchor.getBoundingClientRect()
   const region = regionOf(anchor)
   return left + right < region.left + region.right ? 'start' : 'end'
 }
 
-function sideBy(anchor: Anchor | null, height = 280): 'top' | 'bottom' {
-  if (anchor === null) return 'bottom'
+function sideBy(anchor: Anchor, height = 280): 'top' | 'bottom' {
   const { top, bottom } = anchor.getBoundingClientRect()
   const under = window.innerHeight - bottom
   return bottom + POPOVER_GAP + height > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
@@ -233,6 +240,7 @@ function SheetFrame({
   const onLaptop = useHeldWhile(shown, useMediaQuery(LAPTOP))
   const [trigger, setTrigger] = useState<HTMLElement | null>(null)
   const [pressed, setPressed] = useState<Anchor | null>(null)
+  const [stood, setStood] = useState<Stood | null>(null)
   const now = shown && pressed === null ? justPressed() : null
   if (now !== null) setPressed(now)
   if (!shown && pressed !== null) setPressed(null)
@@ -258,8 +266,18 @@ function SheetFrame({
       <FirstFocus value={drafts.focused}>{children}</FirstFocus>
     </SheetDraftContext>
   )
-  if (place === 'popover' && onLaptop) {
-    const anchor = given ?? trigger ?? pressed
+  const popped = place === 'popover' && onLaptop
+  const from = given ?? trigger ?? now ?? pressed
+  if (popped && shown && from !== null && (stood?.from !== from || !stood.open))
+    setStood({
+      from,
+      open: true,
+      anchor: given ? from : heldAcross(from),
+      align: alignBy(from),
+      side: sideBy(from, height),
+    })
+  if (!shown && stood?.open) setStood({ ...stood, open: false })
+  if (popped) {
     return (
       <Popover
         open={shown}
@@ -269,9 +287,9 @@ function SheetFrame({
         <PoppedContext
           value={{
             width,
-            align: align ?? alignBy(anchor),
-            side: side ?? sideBy(anchor, height),
-            anchor,
+            align: align ?? stood?.align,
+            side: side ?? stood?.side,
+            anchor: stood?.anchor ?? null,
           }}
         >
           <StandByContext value={setTrigger}>{content}</StandByContext>
