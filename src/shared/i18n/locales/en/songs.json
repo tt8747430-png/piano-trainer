@@ -93,6 +93,7 @@
     "sharePlaylist": "Share a playlist…",
     "choosePlaylist": "Choose a playlist",
     "noPlaylists": "Create a playlist in your library to share it with this group.",
+    "membersTitle": "Members",
     "membersCount": "Members ({{count}})",
     "membersFailed": "Members couldn’t be loaded.",
     "moreFor": "Options for {{name}}",

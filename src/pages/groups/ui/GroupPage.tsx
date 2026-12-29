@@ -10,7 +10,7 @@ import {
   type SharedPlaylist,
 } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { confirm, Group, ScreenHeader, Field, ActionMenu, StatusMessage } from '@piano/ui'
+import { confirm, Group, ScreenHeader, Field, ActionMenu, Skeleton, StatusMessage } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
 import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'
@@ -21,13 +21,12 @@ export function GroupPage() {
   const { groupId } = useParams({ from: '/shell/songs/groups/$groupId' })
   const { data, reload } = useGroupsData()
   const group = data.kind === 'ready' ? data.groups.find((each) => each.id === groupId) : undefined
+  if (data.kind === 'loading') return <GroupLoading />
   if (!group)
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6 pb-8">
         <ScreenHeader title={t('groups.title')} back />
-        {data.kind === 'loading' ? (
-          <Group loading={t('groups.loading')} />
-        ) : data.kind === 'ready' ? (
+        {data.kind === 'ready' ? (
           <p className="text-muted-foreground">{t('groups.groupGone')}</p>
         ) : (
           <GroupsState data={data} onRetry={reload} />
@@ -40,6 +39,32 @@ export function GroupPage() {
       shared={data.kind === 'ready' ? data.shared.filter((each) => each.groupId === group.id) : []}
       onChanged={reload}
     />
+  )
+}
+
+const COLUMNS =
+  'flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-12'
+
+function GroupLoading() {
+  const { t } = useTranslation('songs')
+  const loading = t('groups.loading')
+  return (
+    <div className="flex flex-col gap-6 pb-8">
+      <ScreenHeader title={t('groups.title')} titleStyle="on-page" back />
+      <div className={COLUMNS}>
+        <div className="flex flex-col gap-6">
+          <div className="flex items-center gap-4">
+            <Skeleton shape="card" className="size-14 shrink-0" />
+            <Skeleton className="h-4 w-36" />
+          </div>
+          <Group title={t('groups.inviteTitle')} loading={loading} loadingRows={2} />
+        </div>
+        <div className="flex flex-col gap-6">
+          <Group title={t('groups.sharedHere')} loading={loading} loadingRows={3} />
+          <Group title={t('groups.membersTitle')} loading={loading} loadingRows={2} />
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -125,7 +150,7 @@ function GroupView({
         }
       />
       {said ? <StatusMessage look="line" title={said} /> : null}
-      <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <div className={COLUMNS}>
         <div className="flex flex-col gap-6">
           {editing !== null ? (
             <form

@@ -1,4 +1,13 @@
-import { StatusMessage, confirm, Group, Row, type RowAction, ScreenHeader, Button } from '@piano/ui'
+import {
+  StatusMessage,
+  confirm,
+  Group,
+  Row,
+  type RowAction,
+  ScreenHeader,
+  Skeleton,
+  Button,
+} from '@piano/ui'
 import { COVER_PAINTS, ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
@@ -42,14 +51,30 @@ export function SharedPlaylistPage() {
     data.kind === 'ready' ? data.shared.find((each) => each.id === sharedId) : undefined
   const group =
     data.kind === 'ready' ? data.groups.find((each) => each.id === playlist?.groupId) : undefined
+  if (data.kind === 'loading')
+    return (
+      <div className="flex w-full flex-col gap-6 pb-8">
+        <ScreenHeader title={t('groups.sharedWithMe')} titleStyle="on-page" back />
+        <div className="flex items-center gap-4">
+          <Skeleton shape="card" className="size-24 shrink-0 lg:size-40" />
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
+            <Skeleton className="h-4 w-3/5 max-w-64" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        </div>
+        <Group
+          surface={laptop ? 'bare' : undefined}
+          className="mt-6 lg:mt-4"
+          loading={t('groups.loading')}
+        />
+      </div>
+    )
   if (!playlist)
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
         <ScreenHeader title={t('groups.sharedWithMe')} back />
         <div className="mx-auto flex w-full max-w-220 flex-col gap-2 lg:gap-6">
-          {data.kind === 'loading' ? (
-            <Group loading={t('groups.loading')} />
-          ) : data.kind === 'ready' ? (
+          {data.kind === 'ready' ? (
             <StatusMessage kind="missing" title={t('groups.notFound')} />
           ) : data.kind === 'guest' ? (
             <StatusMessage
