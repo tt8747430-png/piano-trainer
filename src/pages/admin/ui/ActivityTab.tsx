@@ -6,9 +6,13 @@ import { clockSaid, daySaid, createVisitMemory, useLoaded, useNow } from '@/shar
 import { useAdmin } from '@/shared/lib/admin'
 import { LoadedState } from './LoadedState'
 import { Group } from '@piano/ui'
+import { targetSaid } from '../model/log-said'
 import { nameOf } from '../model/name-of'
 
-const VISITS = createVisitMemory<readonly (LogEntry & { who: string | null })[]>()
+const VISITS = createVisitMemory<{
+  readonly entries: readonly LogEntry[]
+  readonly names: ReadonlyMap<string, string>
+}>()
 
 const ACTIONS = [
   'set-role',
@@ -49,19 +53,12 @@ export function ActivityTab() {
       ...(accounts.ok ? accounts.value.map((each) => [each.id, nameOf(each)] as const) : []),
       ...(groups.ok ? groups.value.map((each) => [each.id, each.name] as const) : []),
     ])
-    return {
-      ok: true as const,
-      value: entries.value.map((entry) => ({
-        ...entry,
-        target: names.get(entry.target) ?? entry.target,
-        who: entry.adminId ? (names.get(entry.adminId) ?? null) : null,
-      })),
-    }
+    return { ok: true as const, value: { entries: entries.value, names } }
   }, [admin])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: admin })
   return (
     <LoadedState loaded={loaded} reload={reload}>
-      {(entries) =>
+      {({ entries, names }) =>
         entries.length === 0 ? (
           <p className="text-muted-foreground">{t('activity.none')}</p>
         ) : (
@@ -73,7 +70,12 @@ export function ActivityTab() {
                     {isAction(entry.action) ? t(`activity.actions.${entry.action}`) : entry.action}
                   </span>
                   <span className="truncate text-sm leading-natural text-muted-foreground">
-                    {[entry.who, entry.target].filter(Boolean).join(' · ')}
+                    {[
+                      entry.adminId ? names.get(entry.adminId) : null,
+                      targetSaid(entry, names, t('activity.gone')),
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">

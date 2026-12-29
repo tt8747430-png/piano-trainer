@@ -1,3 +1,4 @@
+import { isRecord } from '@/shared/lib'
 import type { AccountRole } from '../auth'
 import { type NetOptions, netResult, serverError, type ServerError } from '../network'
 import type { Json, Backend, PianoClient } from '../supabase'
@@ -13,6 +14,13 @@ async function functionError(error: unknown): Promise<Error> {
       ? answer.error
       : 'no reason'
   return serverError({ message: said }, context.status)
+}
+
+const SONG_ACTS: ReadonlySet<string> = new Set(['hide', 'show', 'dismiss'])
+
+const noted = (detail: Json, key: string): string | null => {
+  const said = isRecord(detail) ? detail[key] : null
+  return typeof said === 'string' ? said : null
 }
 
 export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {}): AdminPort {
@@ -69,8 +77,13 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       }),
     deleteGroup: (id) =>
       ask(async (client) => {
-        check(await client.from('groups').delete().eq('id', id))
-        await note('delete-group', id)
+        const { data, error, status } = await client
+          .from('groups')
+          .delete()
+          .eq('id', id)
+          .select('name')
+        if (error) throw serverError(error, status)
+        await note('delete-group', id, { name: data[0]?.name ?? null })
       }),
     setMember: (groupId, userId, member) =>
       ask(async (client) => {
@@ -165,15 +178,26 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
       ask(async (client) => {
         const { data, error, status } = await client
           .from('admin_log')
-          .select('at, admin_id, action, target')
+          .select('at, admin_id, action, target, detail')
           .order('at', { ascending: false })
           .limit(100)
         if (error) throw serverError(error, status)
-        return data.map(({ at, admin_id, action, target }) => ({
+        const songs = data.flatMap(({ action, target }) => (SONG_ACTS.has(action) ? [target] : []))
+        const { data: found } =
+          songs.length > 0
+            ? await client
+                .from('public_items')
+                .select('id, title')
+                .in('id', [...new Set(songs)])
+            : { data: [] }
+        const titles = new Map(found?.map(({ id, title }) => [id, title]))
+        return data.map(({ at, admin_id, action, target, detail }) => ({
           at,
           adminId: admin_id,
           action,
           target,
+          name: titles.get(target) ?? noted(detail, 'name'),
+          memberId: noted(detail, 'userId'),
         }))
       }),
     errors: () =>

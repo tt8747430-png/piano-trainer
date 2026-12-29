@@ -42,6 +42,8 @@ export interface LogEntry {
   readonly adminId: string | null
   readonly action: string
   readonly target: string
+  readonly name: string | null
+  readonly memberId: string | null
 }
 
 export interface ErrorEntry {

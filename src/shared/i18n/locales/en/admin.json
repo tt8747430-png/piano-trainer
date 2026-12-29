@@ -231,6 +231,7 @@
   },
   "activity": {
     "none": "No administrative actions yet.",
+    "gone": "since deleted",
     "actions": {
       "set-role": "Role changed",
       "create-group": "Group created",
