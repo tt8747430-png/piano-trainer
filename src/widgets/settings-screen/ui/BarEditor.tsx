@@ -208,8 +208,6 @@ export function BarEditor({
   )
 }
 
-const LOSSES: ReadonlySet<BarAction> = new Set(['archive', 'delete'])
-
 export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
   const { t } = useTranslation('settings')
   return (
@@ -222,7 +220,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
               key={action}
               className={cn(
                 'flex h-13 min-w-0 flex-auto flex-col items-center justify-center gap-0.5',
-                LOSSES.has(action) && 'text-destructive',
+                action === 'delete' && 'text-destructive',
               )}
             >
               <Icon aria-hidden className="size-5" />
