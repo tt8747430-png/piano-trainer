@@ -21,7 +21,7 @@ const PER_LETTER = 8
 const PADDING = 10
 const APART = 3
 const EDGE = 4
-const LOWEST_TOP = 26
+const HIGHEST = 26
 const ROW = 21
 const WHITE = 'var(--key-white)'
 
@@ -70,6 +70,13 @@ export function arrangeTags(
   return spans.map((span) => placed.get(span) ?? { x: span.x, raised: false })
 }
 
+export function tagBottoms(
+  tags: readonly { readonly y: number; readonly raised: boolean }[],
+): readonly number[] {
+  const least = tags.some(({ raised }) => raised) ? HIGHEST + ROW : HIGHEST
+  return tags.map(({ y, raised }) => Math.max(least, y) - (raised ? ROW : 0))
+}
+
 export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: KeyPlace) {
   const width = layer.clientWidth
   const height = layer.clientHeight
@@ -80,15 +87,18 @@ export function placeTags(layer: HTMLElement, tags: readonly KeyTag[], place: Ke
     return {
       element,
       x: x * width,
-      y: Math.max(LOWEST_TOP, y * height - APART),
+      y: y * height - APART,
       w: Math.max(LEAST, tag.text.length * PER_LETTER + PADDING),
     }
   })
   const arranged = arrangeTags(placed)
-  placed.forEach(({ element, y, w }, at) => {
-    const { x, raised } = arranged[at] ?? { x: 0, raised: false }
+  const bottoms = tagBottoms(
+    placed.map(({ y }, at) => ({ y, raised: arranged[at]?.raised ?? false })),
+  )
+  placed.forEach(({ element, w }, at) => {
+    const x = arranged[at]?.x ?? 0
     element.style.left = `${x.toFixed(1)}px`
-    element.style.top = `${(raised ? y - ROW : y).toFixed(1)}px`
+    element.style.top = `${(bottoms[at] ?? 0).toFixed(1)}px`
     element.style.visibility = x - w / 2 < EDGE || x + w / 2 > width - EDGE ? 'hidden' : 'visible'
   })
 }
