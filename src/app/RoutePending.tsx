@@ -8,6 +8,8 @@ export type PendingShape =
   | 'rows'
   | 'library'
   | 'terms'
+  | 'songs'
+  | 'all-songs'
   | 'song'
   | 'course'
   | 'level'
@@ -36,7 +38,10 @@ export function RoutePending() {
   const { t } = useTranslation('common')
   const { shape, inner } = useRouterState({
     select: ({ matches, location }) => ({
-      shape: matches.at(-1)?.staticData.pending ?? 'rows',
+      shape:
+        'view' in location.search && location.search.view === 'explore'
+          ? 'rows'
+          : (matches.at(-1)?.staticData.pending ?? 'rows'),
       inner: !OPENING_PAGES.includes(location.pathname),
     }),
     structuralSharing: true,
@@ -59,6 +64,8 @@ export function RoutePending() {
       </div>
       {shape === 'rows' ? (
         <Group loading={t('loading')} loadingRows={5} />
+      ) : shape === 'songs' || shape === 'all-songs' ? (
+        <SongsShape all={shape === 'all-songs'} />
       ) : shape === 'library' || shape === 'terms' ? (
         <LibraryShape terms={shape === 'terms'} />
       ) : shape === 'course' || shape === 'level' ? (
@@ -206,6 +213,58 @@ function SheetShape({ tall = false }: { tall?: boolean }) {
       <Skeleton shape="tile" className="h-16 w-full" />
       <Skeleton shape="tile" className="h-16 w-full" />
       {tall ? <Skeleton shape="tile" className="h-16 w-full" /> : null}
+    </div>
+  )
+}
+
+function SongsShape({ all }: { all: boolean }) {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  if (laptop)
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex h-11 items-center">
+          <Skeleton shape="control" className="h-5 w-24" />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {Array.from({ length: 9 }, (_, tile) => (
+            <Skeleton key={tile} shape="card" className="h-21" />
+          ))}
+        </div>
+      </div>
+    )
+  if (all)
+    return (
+      <div className="-mt-2.5 flex flex-col">
+        <div className="flex gap-2">
+          <Skeleton shape="control" className="h-11 flex-1" />
+          <Skeleton shape="control" className="h-11 w-20" />
+        </div>
+        <div className="flex h-17 items-center">
+          <Skeleton className="h-3.5 w-20" />
+        </div>
+        <Group loading={t('loading')} loadingRows={7} />
+      </div>
+    )
+  return (
+    <div className="-mt-1.5 flex flex-col">
+      <Skeleton shape="control" className="h-11 w-full" />
+      <div className="flex h-22 items-end pb-6">
+        <Skeleton shape="control" className="h-5 w-24" />
+      </div>
+      <div className="-mx-gutter flex h-41 gap-3 overflow-hidden px-gutter">
+        {Array.from({ length: 3 }, (_, song) => (
+          <div key={song} className="flex w-33 shrink-0 flex-col gap-2">
+            <Skeleton shape="card" className="h-18.5 w-full" />
+            <Skeleton className="h-3.5 w-4/5" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        ))}
+      </div>
+      <div className="flex h-15.75 items-center">
+        <Skeleton shape="control" className="h-5 w-24" />
+      </div>
+      <Group loading={t('loading')} loadingRows={5} />
     </div>
   )
 }

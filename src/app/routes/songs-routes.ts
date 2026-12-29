@@ -16,6 +16,7 @@ const songsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs',
   ...songsHomeSearch,
+  staticData: { pending: 'songs' },
   component: lazyRouteComponent(songsScreens, 'SongsPage'),
 })
 const publicSongRoute = createRoute({
@@ -104,6 +105,7 @@ const allSongsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/all',
   ...allSongsSearch,
+  staticData: { pending: 'all-songs' },
   component: lazyRouteComponent(songsScreens, 'AllSongsPage'),
 })
 const archiveRoute = createRoute({
