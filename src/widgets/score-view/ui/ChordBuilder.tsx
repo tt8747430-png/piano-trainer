@@ -65,11 +65,13 @@ const SIGNS = { [-1]: '♭', 0: '♮', 1: '♯' } as const
 export function ChordBuilder({
   from,
   onChord,
-  onAdd,
+  replaces,
+  onWrite,
 }: {
   from: BuilderChoice
   onChord: (chord: Chord) => void
-  onAdd: () => void
+  replaces: boolean
+  onWrite: () => void
 }) {
   const { t } = useTranslation(['editor', 'music'])
   const nameQuality = useQualityName()
@@ -195,8 +197,8 @@ export function ChordBuilder({
         )}
       </TabPanel>
       <div className="mt-1 flex justify-end border-t border-border px-0.5 pt-1">
-        <Button onPointerDown={keepFocus} onClick={onAdd}>
-          {t('chord.add')}
+        <Button onPointerDown={keepFocus} onClick={onWrite}>
+          {t(replaces ? 'chord.replace' : 'chord.add')}
         </Button>
       </div>
     </Tabs.Root>

@@ -1394,7 +1394,6 @@
     "suggested": "Suggested chords",
     "invalid": "Chord not recognised",
     "build": "Build a chord…",
-    "suggestedBack": "Suggested chords",
     "builder": "Chord builder",
     "root": "Root",
     "accidental": "Root accidental",
@@ -1402,7 +1401,8 @@
     "quality": "Quality",
     "bass": "Bass",
     "rootBass": "Root",
-    "add": "Add"
+    "add": "Add",
+    "replace": "Replace"
   },
   "bars": {
     "insertWhere": "Place",

@@ -1,5 +1,5 @@
 import { Button } from '@piano/ui'
-import { WandSparkles } from 'lucide-react'
+import { List, WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordSuggestions, useEditorState, useScoreEditorContext } from '@/features/edit-score'
@@ -145,7 +145,8 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           <ChordBuilder
             from={builderOf(readChordSymbol(rootsInCapitals(typed)))}
             onChord={(chord) => setText(chordSymbol(chord))}
-            onAdd={() => go(1)}
+            replaces={written !== undefined}
+            onWrite={() => go(1)}
           />
         ) : (
           <div
@@ -192,8 +193,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         />
         <Button
           tone="ghost"
-          icon={WandSparkles}
-          pressed={builder}
+          icon={builder ? List : WandSparkles}
           title={inRow ? t('chord.build') : undefined}
           onPointerDown={keepFocus}
           onClick={() => {
@@ -203,7 +203,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           className="justify-start"
         >
           <span className={inRow ? 'sr-only' : undefined}>
-            {builder ? t('chord.suggestedBack') : t('chord.build')}
+            {builder ? t('chord.suggested') : t('chord.build')}
           </span>
         </Button>
       </div>

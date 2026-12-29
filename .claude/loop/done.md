@@ -1072,3 +1072,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [repeat-section-clicks] (2026-12-29) Editor: a click on a start repeat and on an ending opens Barlines and repeats; a section name and the piano staves open their menus: right.
 - [x] [palette-groups-seen] (2026-12-29) Every palette group from Repeats to Comments and the whole left panel looked at, in both languages: right. "Staccatissimo" no longer breaks off its last letter.
 - [x] [dynamic-under-beam] (2026-12-29) Dragging a note to the other staff works, with Undo. A dynamic no longer stands on the beam that crosses the staves: it sinks under it, and the words under it follow. Left: words in the same gap can still meet the crossed notehead; they are dragged by hand.
+- [x] [finger-drag] (2026-12-29) Phone editor: dragging a note by finger with the magnifier, up in pitch and over to the other staff: right.
+- [x] [chord-builder] (2026-12-29) Chord builder: "Suggested chords" no longer looks switched on, and the blue button says Replace when a chord stands there already.
