@@ -52,11 +52,9 @@ type ManyChoice<V extends OptionValue> = ChoiceBase<V> & {
 type ChoiceProps<V extends OptionValue> = OneChoice<V> | ManyChoice<V>
 
 const COLUMNS = {
-  2: 'grid-cols-2',
-  3: 'grid-cols-3',
+  3: 'grid-cols-3 large-text:grid-cols-1',
   4: 'grid-cols-4 narrow-phone:grid-cols-2',
   6: 'grid-cols-6',
-  7: 'grid-cols-7',
 } as const
 
 const ITEM: Record<ChoiceLook, string> = {
