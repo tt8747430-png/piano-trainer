@@ -17,7 +17,7 @@ export function FullScreenLayout() {
         'flex h-dvh flex-col',
         edgeToEdge
           ? 'overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
-          : 'overflow-y-auto px-gutter-safe pt-safe pb-safe landscape-phone:pb-safe-2 lg:pt-1.5 lg:[--gutter:--spacing(6)]',
+          : 'overflow-y-auto px-gutter-safe pt-safe pb-safe lg:pt-1.5 lg:[--gutter:--spacing(6)]',
         !edgeToEdge &&
           'has-[[data-player-bar]]:overflow-hidden has-[[data-player-bar]]:px-0 has-[[data-player-bar]]:pt-0 has-[[data-player-bar]]:[--gutter:0px]',
       )}
