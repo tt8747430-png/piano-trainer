@@ -200,7 +200,7 @@ export function ScoreSheet({
           }
           scale={sized}
           braced={drawn.length > 1}
-          title={draft.title ?? ''}
+          title={meta.title}
           header={sheetHeader(draft, header)}
           layout={draft.layouts.score}
           head={

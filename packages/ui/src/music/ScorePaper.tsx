@@ -56,11 +56,10 @@ function PageFrameText({
       data-slot="page-frame"
       data-frame={frame.id}
       aria-hidden={counted}
-      className={
-        counted
-          ? 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground tabular-nums'
-          : 'absolute m-0 leading-tight whitespace-pre-line text-muted-foreground'
-      }
+      className={cn(
+        'absolute m-0 leading-tight whitespace-pre-line',
+        counted && 'text-muted-foreground tabular-nums',
+      )}
       style={frameStyle(frame, number, margins)}
     >
       {frame.lines.map((line) => pageNumbered(line, number)).join('\n')}
