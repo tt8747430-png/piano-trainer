@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { use, useId, type ReactElement, type ReactNode } from 'react'
 import { Button } from './Button'
 import { cn } from './lib/cn'
+import { unbrokenWords } from './lib/unbroken'
 import { Chevron } from './Chevron'
 import { InfoTip } from './InfoTip'
 import { LoadingRows } from './LoadingRows'
@@ -122,6 +123,7 @@ export function Group({
   children?: ReactNode
 } & GroupHead) {
   const headingId = useId()
+  const heading = unbrokenWords(title)
   const action = isAction(given) ? <HeadAction {...given} /> : given
   const ground = use(GroundContext)
   const surface = asked ?? (level === 'page' ? 'bare' : ON_GROUND[ground])
@@ -186,7 +188,7 @@ export function Group({
             <Collapsible.Trigger className="-mx-2 flex min-h-12 w-[calc(100%+--spacing(4))] items-center gap-2 rounded-control px-2 text-start reacts focus-visible:-outline-offset-3">
               {value ? (
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 py-2">
-                  <span className="max-w-full grow">{title}</span>
+                  <span className="max-w-full grow">{heading}</span>
                   {extras}
                   <span className="max-w-full truncate text-sm font-normal tracking-normal text-muted-foreground normal-case tabular-nums">
                     {value}
@@ -195,7 +197,7 @@ export function Group({
               ) : (
                 <>
                   <span className="min-w-0 large-text:hyphens-long-words large-text:wrap-break-word">
-                    {title}
+                    {heading}
                   </span>
                   {extras}
                 </>
@@ -241,7 +243,7 @@ export function Group({
             data-slot="group-heading"
             className={cn(HEADING[level], !tip && 'large-text:grow')}
           >
-            {title}
+            {heading}
             {count === undefined ? null : <> {extras}</>}
           </Heading>
           {tip}

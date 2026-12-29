@@ -41,3 +41,8 @@ it('gives its first and last row the corners of the card, so a focus ring follow
     ['0px', round],
   ])
 })
+
+it('keeps a key’s name whole in its title', async () => {
+  const { container } = await render(<Group title="Chords in C major">I</Group>)
+  expect(elementIn(container, 'h2', HTMLElement)?.textContent).toBe('Chords in C\u00a0major')
+})

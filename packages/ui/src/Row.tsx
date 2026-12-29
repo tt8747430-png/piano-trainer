@@ -3,7 +3,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { Square, type LucideIcon } from 'lucide-react'
 import { useId, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { cn } from './lib/cn'
-import { unbroken } from './lib/unbroken'
+import { unbroken, unbrokenWords } from './lib/unbroken'
 import { ButtonPlaceContext } from './button-place'
 import { Checkbox } from './Checkbox'
 import { InfoTip } from './InfoTip'
@@ -18,9 +18,6 @@ import { SwipeRow, type SwipeAction } from './SwipeRow'
 import { IconTile, type TilePicture } from './IconTile'
 
 const LONG_WORD = /\S{21}/
-
-const joined = (words: ReactNode): ReactNode =>
-  typeof words === 'string' ? unbroken(words) : words
 
 type RowTile =
   | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: TilePicture | undefined }
@@ -114,7 +111,7 @@ export function RowFace({
       {info && typeof title === 'string' ? (
         <TitleWithSign title={unbroken(title)} info={info} />
       ) : (
-        joined(title)
+        unbrokenWords(title)
       )}
     </span>
   )
@@ -149,7 +146,7 @@ export function RowFace({
             <span className={cn('flex min-w-0 text-sm text-muted-foreground', place && 'mt-1')}>
               {detail ? (
                 <>
-                  <span className="truncate">{joined(detail)}</span>
+                  <span className="truncate">{unbrokenWords(detail)}</span>
                   <span className="shrink-0 whitespace-pre">{' · '}</span>
                 </>
               ) : null}
@@ -166,7 +163,7 @@ export function RowFace({
                 place ? 'mt-1 line-clamp-5' : 'line-clamp-2 narrow-phone:line-clamp-4',
               )}
             >
-              {joined(detail)}
+              {unbrokenWords(detail)}
             </span>
           </>
         ) : null}
@@ -184,7 +181,7 @@ export function RowFace({
               LONG_WORD.test(value) ? 'min-w-0 hyphens-long-words wrap-anywhere' : 'min-w-min',
             )}
           >
-            {joined(value)}
+            {unbrokenWords(value)}
           </span>
         </>
       ) : null}

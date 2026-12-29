@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 const CATALOGUE = /(?<=(?<!\p{L})(?:BWV|Anh\.|WoO|Op\.|No\.|соч\.|№)) (?=\d|Anh\.)/giu
 const NUMERALS = /(?<=(?<!\p{L})[IViv]+[°ø+]?\d*)[-–](?=[♭♯]?[IViv]+(?!\p{L}))/gu
 const SHORT_WORD =
@@ -35,3 +37,6 @@ export const unbroken = (text: string): string =>
       /(?<=\p{L})-(?=(?:дубль-)?(?:диез|бемоль|бекар)|(?:double-)?(?:sharp|flat|natural)\b)/gu,
       JOINED,
     )
+
+export const unbrokenWords = (words: ReactNode): ReactNode =>
+  typeof words === 'string' ? unbroken(words) : words
