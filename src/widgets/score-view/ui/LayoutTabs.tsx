@@ -239,7 +239,7 @@ export function LayoutTabs({
         <SortableContext items={[...open]} strategy={horizontalListSortingStrategy}>
           <ul
             ref={list}
-            className="relative flex min-w-0 overflow-x-auto overscroll-x-contain pt-1 scrollbar-none"
+            className="relative flex min-w-0 scroll-edges-x overflow-x-auto overscroll-x-contain pt-1 [--edges-ground:var(--muted)] scrollbar-none"
           >
             {open.map((ref) => (
               <Tab

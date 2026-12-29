@@ -1,4 +1,4 @@
-import { keepFocus } from '@piano/ui/lib'
+import { cn, keepFocus } from '@piano/ui/lib'
 import { Tabs } from '@base-ui/react/tabs'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,7 @@ import {
   type BuilderChoice,
 } from '../model/chord-builder'
 import { TabPanel, Button } from '@piano/ui'
+import { useFieldDocked } from './field-docked'
 
 function Cell({
   pressed,
@@ -88,7 +89,7 @@ export function ChordBuilder({
     <Tabs.Root
       value={tab}
       onValueChange={(next: Tab) => setTab(next)}
-      className="flex w-80 flex-col gap-1"
+      className={cn('flex flex-col gap-1', useFieldDocked() ? 'w-full' : 'w-80')}
     >
       <Tabs.List aria-label={t('chord.builder')} className="flex gap-1 px-1.5 line-b">
         {TABS.map((each) => (
@@ -139,7 +140,7 @@ export function ChordBuilder({
             <div
               role="group"
               aria-label={t('chord.kind')}
-              className="-my-1.5 flex gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 scrollbar-none"
+              className="-my-1.5 flex scroll-edges-x gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 scrollbar-none"
             >
               {CHORD_FAMILIES.map((each) => (
                 <Button

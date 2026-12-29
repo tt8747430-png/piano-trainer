@@ -1074,3 +1074,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [dynamic-under-beam] (2026-12-29) Dragging a note to the other staff works, with Undo. A dynamic no longer stands on the beam that crosses the staves: it sinks under it, and the words under it follow. Left: words in the same gap can still meet the crossed notehead; they are dragged by hand.
 - [x] [finger-drag] (2026-12-29) Phone editor: dragging a note by finger with the magnifier, up in pitch and over to the other staff: right.
 - [x] [chord-builder] (2026-12-29) Chord builder: "Suggested chords" no longer looks switched on, and the blue button says Replace when a chord stands there already.
+- [x] [chord-builder-phone] (2026-12-29) On the phone the chord builder fills its panel; its rows and the layout tabs fade at the edge while there is more to the side; Russian «Качество» is now «Вид». The lesson toolbar has no fade yet: it needs the signed-in editor to look at.

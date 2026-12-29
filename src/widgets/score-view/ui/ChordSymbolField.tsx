@@ -154,7 +154,9 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
             role="listbox"
             aria-label={t('chord.suggested')}
             className={
-              inRow ? 'flex min-w-0 flex-1 overflow-x-auto scrollbar-none' : 'flex w-56 flex-col'
+              inRow
+                ? 'flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none'
+                : 'flex w-56 flex-col'
             }
           >
             {offered.map((chord, index) => {
