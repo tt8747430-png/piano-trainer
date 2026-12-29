@@ -30,6 +30,7 @@ export type PendingShape =
   | 'run'
   | 'keys'
   | 'high-keys'
+  | 'column'
   | 'docs'
   | 'docs-page'
 
@@ -64,7 +65,10 @@ export function RoutePending() {
   return (
     <div
       data-slot="route-pending"
-      className="shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-page-toolbar lg:[&:not(main_*)]:pl-sidebar"
+      className={cn(
+        'shown-late flex flex-col gap-4 [&:not(main_*)]:px-(--gutter) [&:not(main_*)]:pt-safe lg:[&:not(main_*)]:pr-page-toolbar lg:[&:not(main_*)]:pl-sidebar',
+        shape === 'column' && 'page-column',
+      )}
     >
       <div
         aria-hidden
@@ -75,7 +79,7 @@ export function RoutePending() {
           <Skeleton shape="control" className={inner ? 'h-5 w-40' : 'h-8 w-36'} />
         )}
       </div>
-      {shape === 'rows' ? (
+      {shape === 'rows' || shape === 'column' ? (
         <Group loading={t('loading')} loadingRows={5} />
       ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
         <SongsShape of={shape} />

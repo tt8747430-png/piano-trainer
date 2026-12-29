@@ -11,16 +11,19 @@ const profileRoute = createRoute({
 const streakRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/streak',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'StreakPage'),
 })
 const badgesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/badges',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'BadgesPage'),
 })
 const badgeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/badges/$badgeId',
+  staticData: { pending: 'column' },
   notFoundComponent: notFoundIn('profile'),
   beforeLoad: async ({ params: { badgeId } }) => {
     const { isBadgeId } = await settingsScreens()
@@ -31,11 +34,13 @@ const badgeRoute = createRoute({
 const achievementsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/achievements',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'AchievementsPage'),
 })
 const achievementRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/achievements/$achievementId',
+  staticData: { pending: 'column' },
   notFoundComponent: notFoundIn('profile'),
   beforeLoad: async ({ params: { achievementId } }) => {
     const { isMilestoneId } = await settingsScreens()
@@ -46,6 +51,7 @@ const achievementRoute = createRoute({
 const historyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/history',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'HistoryPage'),
 })
 const runRoute = createRoute({
@@ -56,6 +62,7 @@ const runRoute = createRoute({
 const notificationsRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile/notifications',
+  staticData: { pending: 'column' },
   component: lazyRouteComponent(settingsScreens, 'NotificationsPage'),
 })
 const signInRoute = createRoute({

@@ -107,7 +107,7 @@ export function HistoryPage() {
     .filter(({ lines: shown }) => shown.length > 0)
   return (
     <div className="flex flex-col gap-2">
-      <ScreenHeader column="until-laptop" title={t('profile.history.title')} back />
+      <ScreenHeader column="at-every-size" title={t('profile.history.title')} back />
       <div className="page-column flex flex-col gap-6">
         <MonthChart />
         {days.length === 0 ? (
