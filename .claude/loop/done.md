@@ -1107,3 +1107,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [small-words] (2026-12-29) «Клавиатуры — Не подключена» reads «Нет подключения» now, and a failed one «Ошибка подключения»; the editor takes its print key from the shared list.
 - [x] [head-room] (2026-12-29) A long page title no longer breaks beside its buttons: on the phone Edit is its pencil alone when other buttons stand beside it, on the laptop the search field gives way first. «Оформление» reads «Как в системе / Светлая тема / Тёмная тема». Looked at in Russian, phone and laptop.
 - [x] [counts-joined] (2026-12-29) A count stays with its noun in every row («2 плейлиста», "12 songs"). About 46 pages swept in Russian at 402 px, 24 at 360 and at 1024: no title breaks inside a word any more («Последовательности» did).
+- [x] [playhead-glide] (2026-12-29) The playhead measured frame by frame, laptop, phone and in a loop: it glides, never steps back but for the return of a loop.
+- [x] [panorama-low] (2026-12-29) The panorama in a 640 px window and the player on a sideways phone (Minuet, Amazing Grace, at rest and playing) looked at: every staff fits.
