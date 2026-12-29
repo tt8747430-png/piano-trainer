@@ -32,8 +32,8 @@ import { applyKeptContent, startContentUpdates } from './app/content/content-upd
 import { createAppRouter } from './app/router'
 import './styles/index.css'
 
-const rootElement = document.getElementById('root')
-if (!rootElement) throw new Error('index.html has no #root element')
+const rootElement = document.getElementById('piano-trainer')
+if (!rootElement) throw new Error('index.html has no #piano-trainer element')
 
 const AFTER_FIRST_SCREEN_MS = 1000
 let firstScreenShown = () => {}
