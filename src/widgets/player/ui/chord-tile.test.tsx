@@ -1,9 +1,10 @@
 import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
-import { C_MAJOR, parseChordSymbol } from '@piano/music'
+import { chordSymbol, C_MAJOR, parseChordSymbol } from '@piano/music'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { sheetLayout } from '../model/sheet-columns'
 import { ChordTile } from './ChordTile'
 
 await allLocalesReady()
@@ -53,3 +54,80 @@ it.each([
   expect(resize).toHaveBeenCalledTimes(resized)
   if (resized > 0) expect(resize).toHaveBeenCalledWith({ section: 0, index: 0 }, 3)
 })
+
+const CROWDED = [
+  ['Fadd9', 4],
+  ['Bbmaj7/D', 1],
+  ['C7sus4', 1],
+  ['Dm7/C', 2],
+  ['C#m7b5', 1],
+  ['Bbmaj9', 1],
+  ['A7/C#', 2],
+  ['Dm7', 1],
+  ['F#dim7/A', 1],
+  ['Gm7', 1],
+  ['Bbsus2', 1],
+] as const
+
+it.each([358, 620, 1000])(
+  'every name stays inside its tile in a sheet %i px wide',
+  async (width) => {
+    const tiles = CROWDED.map(([symbol, beats]) => ({ chord: parseChordSymbol(symbol), beats }))
+    const { columns, template } = sheetLayout(
+      [
+        tiles.map(({ chord, beats }) => ({
+          name: chordSymbol(chord),
+          beats,
+          inset: beats === 1 ? 4 : 8,
+        })),
+      ],
+      4,
+      4,
+      width,
+    )
+    const nothing = vi.fn()
+    await render(
+      <ul className="grid gap-2" style={{ width, gridTemplateColumns: template }}>
+        {tiles.map(({ chord, beats }, index) => (
+          <ChordTile
+            key={index}
+            id={String(index)}
+            chord={chord}
+            beats={beats}
+            columns={columns}
+            musicKey={C_MAJOR}
+            names="chords"
+            lit={false}
+            litBeat={null}
+            selected={false}
+            wrong={null}
+            wrongAt={0}
+            joinStart={false}
+            joinEnd={false}
+            section={0}
+            index={index}
+            acts={{
+              select: nothing,
+              open: nothing,
+              play: nothing,
+              move: nothing,
+              remove: nothing,
+              resize: nothing,
+            }}
+          />
+        ))}
+      </ul>,
+    )
+    await document.fonts.ready
+    const outside = [...document.querySelectorAll('[data-slot=chord-symbol]')].flatMap((name) => {
+      const range = document.createRange()
+      range.selectNodeContents(name)
+      const tile = name.closest('[role=button]')?.getBoundingClientRect()
+      const inside = [...range.getClientRects()].every(
+        (line) => tile && line.right <= tile.right + 0.5 && line.bottom <= tile.bottom + 0.5,
+      )
+      return inside ? [] : [name.textContent]
+    })
+    expect(outside).toEqual([])
+  },
+)

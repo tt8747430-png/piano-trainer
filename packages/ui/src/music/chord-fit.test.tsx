@@ -24,7 +24,7 @@ it.each([
           className="block chord-fit leading-tight"
           style={{ '--line': line, '--raised': raised }}
         >
-          <ChordSymbol symbol={symbol} className="whitespace-normal" />
+          <ChordSymbol symbol={symbol} breaks="parts" />
         </span>
       </div>,
     )

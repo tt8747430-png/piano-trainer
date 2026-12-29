@@ -76,6 +76,38 @@ it.each(['grid', 'lyrics', 'diagrams'] as const)(
 
 const names = () => [...document.querySelectorAll('[data-slot=chord-slot] > span:last-child')]
 
+const CROWDED: ChartPiece = {
+  ...SONG,
+  lines: [
+    '{verse} F(add9) Bbmaj7/D C/Bb:1 Bbmaj7:1 C7sus4:2 F Dm7:2 Dm7/C:2 Bbmaj9 Gm7:2 C13:1 C7sus4:1 F',
+  ],
+}
+
+it.each([1300, 700, 375])(
+  'keeps every chord of the grid in its tile and bar at %i',
+  async (width) => {
+    const { innerWidth, innerHeight } = window
+    await page.viewport(width, 800)
+    try {
+      await show('grid', { song: CROWDED })
+      await document.fonts.ready
+      await expect.poll(() => document.querySelectorAll('[data-chords]').length).toBeGreaterThan(8)
+      const outside = [...document.querySelectorAll('[data-slot=chord-symbol]')].flatMap((name) => {
+        const inner = name.getBoundingClientRect()
+        const tile = name.closest('button > span')?.getBoundingClientRect()
+        const bar = name.closest('button')?.getBoundingClientRect()
+        const holds = (box?: DOMRect) =>
+          box !== undefined && inner.right <= box.right + 0.5 && inner.bottom <= box.bottom + 0.5
+        const tileIn = tile !== undefined && bar !== undefined && tile.right <= bar.right + 0.5
+        return holds(tile) && tileIn ? [] : [name.textContent]
+      })
+      expect(outside).toEqual([])
+    } finally {
+      await page.viewport(innerWidth, innerHeight)
+    }
+  },
+)
+
 it('dims the next diagram but not its name', async () => {
   await show('diagrams')
   await expect.poll(() => names().length).toBeGreaterThan(1)

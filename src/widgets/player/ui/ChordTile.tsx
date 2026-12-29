@@ -217,7 +217,7 @@ export const ChordTile = memo(function ChordTile({
         )}
       >
         <span className="max-w-full chord-fit pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium">
-          <ChordSymbol symbol={name} className="whitespace-normal" />
+          <ChordSymbol symbol={name} breaks="parts" />
         </span>
         <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-2.5">
           {Array.from({ length: shown }, (_, tick) => (

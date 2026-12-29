@@ -1,9 +1,9 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { patternMethods } from '@/entities/pattern'
 import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText } from '@/shared/i18n'
-import { cn, useLocale } from '@piano/ui/lib'
+import { cn, useElementSize, useLocale } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
 import { printedBarNumber, opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
 import {
@@ -13,25 +13,45 @@ import {
   gridRows,
   sectionAnchor,
   sectionBars,
+  type PlacedBar,
 } from '../model/chart-sections'
 import { barRepeats, barRoad } from '../model/bar-road'
 import { useRowRoom } from '../model/use-row-room'
+import { barLeast } from './beat-columns'
 import { BarButton } from './BarButton'
 import { PrintedBar } from './PrintedBar'
 
 const BEAT_MOST = 4
 const NO_BARS: ReadonlySet<number> = new Set()
 
-function RowEnd({ filled, final }: { filled: number; final: boolean }) {
+const NUMBERS = 2.25
+
+const remPx = () => Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+
+function rowColumns(
+  row: readonly PlacedBar[],
+  columns: number,
+  bars: readonly { readonly cells: readonly unknown[] }[],
+  least: readonly number[],
+): string {
+  const sizes = Array.from({ length: columns }, () => 0)
+  for (const { index, column, lead } of row) {
+    const beats = bars[index]?.cells.length ?? 0
+    sizes.fill((least[index] ?? 0) / beats, column + lead, column + lead + beats)
+  }
+  return sizes.map((size) => `minmax(${size.toFixed(3)}rem, 1fr)`).join(' ')
+}
+
+function RowEnd({ after, final }: { after: number; final: boolean }) {
   return (
     <span
       aria-hidden
       data-row-end={final ? 'final' : 'bar'}
       className={cn(
-        'pointer-events-none absolute inset-y-0 border-foreground',
+        'pointer-events-none absolute inset-y-0 start-0 border-foreground',
         final ? 'w-2 border-l-2 border-r-4' : 'border-l-2',
       )}
-      style={{ insetInlineStart: `${filled * 100}%` }}
+      style={{ gridColumn: `${after + 1} / auto` }}
     />
   )
 }
@@ -108,15 +128,29 @@ export function ChordChart({
       }),
     }))
   }, [performance, marks, headings, locale])
-  const columns = gridColumns(
-    sections.flatMap(({ shown }) =>
-      shown.map(({ cells, slot }) => ({ cells: cells.length, slot })),
-    ),
-    room,
-    rowBars,
+  const frame = useRef<HTMLDivElement>(null)
+  const { width } = useElementSize(frame)
+  const least = sections.map(({ shown }) =>
+    shown.map(({ cells, repeats }) => barLeast(cells, repeats)),
   )
+  const slots = sections.map(({ shown }) =>
+    shown.map(({ cells, slot }) => ({ cells: cells.length, slot })),
+  )
+  const rowsIn = (columns: number) => slots.map((bars) => gridRows(bars, columns))
+  const wide = width === 0 ? Infinity : width / remPx() - (grid ? NUMBERS : 0)
+  const columns = gridColumns(slots.flat(), {
+    room,
+    perRow: rowBars,
+    fits: (tried) =>
+      rowsIn(tried).every((rows, section) =>
+        rows.every(
+          (row) => row.reduce((sum, { index }) => sum + (least[section]?.[index] ?? 0), 0) <= wide,
+        ),
+      ),
+  })
   return (
     <div
+      ref={frame}
       className={cn('flex flex-col', grid ? 'gap-2' : 'gap-6 pe-2', className)}
       style={grid ? undefined : { maxWidth: `${columns * BEAT_MOST}rem` }}
     >
@@ -165,7 +199,9 @@ export function ChordChart({
               <div
                 key={index}
                 className={cn('relative grid', grid ? 'min-w-0 flex-1' : 'break-inside-avoid')}
-                style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+                style={{
+                  gridTemplateColumns: rowColumns(row, columns, shown, least[section] ?? []),
+                }}
               >
                 {row.flatMap(({ index: at, column, lead }) => {
                   const bar = shown[at]
@@ -201,7 +237,7 @@ export function ChordChart({
                   ]
                 })}
                 <RowEnd
-                  filled={end / columns}
+                  after={end}
                   final={
                     section === sections.length - 1 &&
                     index === rows.length - 1 &&

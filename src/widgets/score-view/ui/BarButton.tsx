@@ -4,7 +4,7 @@ import { BAR_HOOK, cn } from '@piano/ui/lib'
 import { NO_REPEATS, type BarRepeats } from '../model/bar-road'
 import { chordTiles } from '../model/chord-tiles'
 import { BEAT_HOOK, BEAT_NOW_HOOK } from '../model/dom-hooks'
-import { beatColumns } from './beat-columns'
+import { tileColumns } from './beat-columns'
 import { CellChords } from './CellChords'
 import { RepeatSign } from './RepeatSign'
 import { useBarWords } from './use-bar-words'
@@ -57,7 +57,7 @@ export function BarButton({
           : 'ps-1.5 before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:rounded-full before:bg-foreground',
         repeats.closes ? 'pe-4.5' : 'pe-1',
       )}
-      style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
+      style={{ ...style, gridTemplateColumns: tileColumns(cells) }}
     >
       {repeats.opens ? <RepeatSign side="start" /> : null}
       {repeats.closes ? <RepeatSign side="end" /> : null}
@@ -69,7 +69,7 @@ export function BarButton({
             aria-hidden
             data-looped={looped ? '' : undefined}
             className={cn(
-              'relative grid h-13 grid-cols-subgrid gap-x-0 rounded-control reacts lg:h-17',
+              'relative flex h-13 min-w-0 rounded-control reacts lg:h-17',
               sounds
                 ? 'bg-play text-ink'
                 : looped
@@ -78,26 +78,25 @@ export function BarButton({
                     ? 'bg-muted'
                     : 'bg-muted/50',
             )}
-            style={{ gridColumn: `${from + 1} / span ${beats}` }}
           >
             {Array.from({ length: beats }, (_, at) => (
               <span
                 key={at}
                 {...BEAT_HOOK.on(from + at)}
                 {...BEAT_NOW_HOOK.when(sounding === from + at)}
-                className="flex h-full min-w-0 items-end ps-[min(--spacing(2),40%)] pb-2 sm:ps-[min(--spacing(3),40%)]"
+                className="flex h-full min-w-0 flex-1 items-end justify-center pb-2"
               >
                 <span
                   className={cn(
-                    'h-1 max-w-full rounded-full bg-current',
+                    'h-1 max-w-full shrink-0 rounded-full bg-current',
                     sounding === from + at ? 'w-3' : 'w-1 opacity-30',
                   )}
                 />
               </span>
             ))}
-            <span className="@container pointer-events-none absolute inset-x-0 top-0 bottom-3 flex items-center ps-2 sm:ps-3">
+            <span className="@container pointer-events-none absolute inset-x-0 top-0 bottom-3 flex items-center">
               {rest && from === 0 ? (
-                <span className="-ms-2 size-6">
+                <span className="size-6">
                   <MusicSign sign="restQuarter" em={24} cell={24} />
                 </span>
               ) : (

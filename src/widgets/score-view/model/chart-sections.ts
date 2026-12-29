@@ -66,13 +66,22 @@ export interface PlacedBar {
   readonly lead: number
 }
 
-export function gridColumns(bars: readonly GridBar[], room: number, perRow?: number): number {
+export function gridColumns(
+  bars: readonly GridBar[],
+  {
+    room,
+    perRow,
+    fits,
+  }: { room: number; perRow?: number | undefined; fits: (columns: number) => boolean },
+): number {
   if (bars.length === 0) return 1
   const counts = new Map<number, number>()
   for (const { slot } of bars) counts.set(slot, (counts.get(slot) ?? 0) + 1)
   const [common = 1] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? []
-  const fits = common * (perRow ?? Math.max(1, Math.floor(room / common)))
-  return Math.max(fits, ...bars.map(({ slot }) => slot))
+  const longest = Math.max(...bars.map(({ slot }) => slot))
+  let count = perRow ?? Math.max(1, Math.floor(room / common))
+  while (count > 1 && !fits(Math.max(common * count, longest))) count = Math.ceil(count / 2)
+  return Math.max(common * count, longest)
 }
 
 export function gridRows(bars: readonly GridBar[], columns: number): PlacedBar[][] {

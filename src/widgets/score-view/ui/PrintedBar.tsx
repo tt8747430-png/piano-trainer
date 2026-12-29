@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { cn } from '@piano/ui/lib'
 import type { BarRepeats } from '../model/bar-road'
 import { chordTiles } from '../model/chord-tiles'
-import { beatColumns } from './beat-columns'
+import { tileColumns } from './beat-columns'
 import { CellChords } from './CellChords'
 import { RepeatSign } from './RepeatSign'
 import { useBarWords } from './use-bar-words'
@@ -32,18 +32,10 @@ export function PrintedBar({
         repeats.opens && 'ps-4.5',
         repeats.closes && 'pe-4.5',
       )}
-      style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
+      style={{ ...style, gridTemplateColumns: tileColumns(cells) }}
     >
       {repeats.opens ? <RepeatSign side="start" /> : null}
       {repeats.closes ? <RepeatSign side="end" /> : null}
-      {cells.map((_, beat) => (
-        <span
-          key={beat}
-          aria-hidden
-          className={cn('row-start-1 h-14', beat > 0 && 'border-l border-border')}
-          style={{ gridColumn: beat + 1 }}
-        />
-      ))}
       <span
         aria-hidden
         className={cn(
@@ -57,10 +49,14 @@ export function PrintedBar({
         <span
           key={from}
           aria-hidden
-          className="@container relative row-start-1 flex min-w-0 items-end px-1 pb-1.5"
-          style={{ gridColumn: `${from + 1} / span ${beats}` }}
+          className="@container relative flex h-14 min-w-0 items-end px-1 pb-1.5"
         >
-          <CellChords symbols={chords} face="chart" />
+          <span className="absolute inset-0 flex">
+            {Array.from({ length: beats }, (_, at) => (
+              <span key={at} className={cn('flex-1', from + at > 0 && 'border-l border-border')} />
+            ))}
+          </span>
+          <CellChords symbols={chords} face="chart" className="relative" />
         </span>
       ))}
       {notes.length > 0 ? (
