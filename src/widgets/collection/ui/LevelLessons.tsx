@@ -29,7 +29,7 @@ import {
   ProgressBar,
   ScaleIcon,
 } from '@piano/ui'
-import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
+import { useContinueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
@@ -165,7 +165,7 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()
   const laptop = useMediaQuery(LAPTOP)
-  const next = continueStep(learned)?.id
+  const next = useContinueStep()?.id
   const progress = journeyProgress(journey, learned)
   const steps = journey.chapters.flatMap((chapter) => chapter.steps)
   const numbers = new Map(

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { allJourneys } from '@/entities/lesson'
-import { continueStep } from './continue-step'
+import { continueStep, continueVerb } from './continue-step'
 
 vi.mock('virtual:content-snapshot', async () => {
   const { default: fixture } = await import('@/shared/api/content/testing/snapshot')
@@ -32,7 +32,7 @@ vi.mock('virtual:content-snapshot', async () => {
 })
 
 const trackOf = (learned: Parameters<typeof continueStep>[0]) => {
-  const next = continueStep(learned)
+  const next = continueStep(learned, {})
   return next && ('course' in next ? next.course.id : next.journey.id)
 }
 
@@ -53,5 +53,30 @@ describe('the step Learn continues with', () => {
     } as const
     expect(trackOf(fluency)).toBe('musicianship')
     expect(trackOf({ ...fluency, 'chords:nin': '2026-12-03T10:00:00Z' })).toBe('foundations')
+  })
+
+  it('is the lesson begun last while nothing is learned', () => {
+    const next = continueStep(
+      {},
+      { 'lesson:first-sounds': [0], 'course:how-to-practise/daily-plan': [0, 1] },
+    )
+    expect(next).toMatchObject({
+      id: 'course:how-to-practise/daily-plan',
+      course: { id: 'how-to-practise' },
+    })
+    expect(next && continueVerb(next, {})).toBe('continue')
+  })
+
+  it('passes over a begun lesson that is gone', () => {
+    const next = continueStep(
+      {},
+      { 'course:how-to-practise/daily-plan': [0], 'lesson:deleted': [0] },
+    )
+    expect(next).toMatchObject({ id: 'course:how-to-practise/daily-plan', begun: true })
+  })
+
+  it('says Start for a lesson nobody has begun', () => {
+    const next = continueStep({}, {})
+    expect(next && continueVerb(next, {})).toBe('startTrack')
   })
 })

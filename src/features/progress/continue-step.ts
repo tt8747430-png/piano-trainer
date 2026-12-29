@@ -1,16 +1,20 @@
-import { isLearned } from '@/entities/progress'
+import { useMemo } from 'react'
+import { isLearned, selectLearned, selectRead, useProgress } from '@/entities/progress'
 import { allCourses, courseStepIds, type Course } from '@/entities/course'
 import { allJourneys, levelOfStep, type Journey } from '@/entities/lesson'
 import { isStepId, stepIdOf, stepOf, type Step, type StepId } from '@/entities/step'
 import { courseProgress, journeyProgress, journeySteps } from './step-progress'
 
 type Learned = Readonly<Partial<Record<StepId, string>>>
+type Read = Readonly<Partial<Record<StepId, readonly number[]>>>
 
-export type ContinueStep =
-  | { readonly id: StepId; readonly step: Step; readonly journey: Journey }
-  | { readonly id: StepId; readonly step: Step; readonly course: Course }
+type Found = { readonly id: StepId; readonly step: Step } & (
+  { readonly journey: Journey } | { readonly course: Course }
+)
 
-function openInJourney(journey: Journey, learned: Learned): ContinueStep | undefined {
+export type ContinueStep = Found & { readonly begun: boolean }
+
+function openInJourney(journey: Journey, learned: Learned): Found | undefined {
   const step = journeySteps(journey).find((each) => !isLearned(learned, stepIdOf(each)))
   return step ? { id: stepIdOf(step), step, journey } : undefined
 }
@@ -18,7 +22,7 @@ function openInJourney(journey: Journey, learned: Learned): ContinueStep | undef
 export const openCourseStep = (course: Course, learned: Learned): StepId | undefined =>
   courseStepIds(course).find((each) => !isLearned(learned, each))
 
-function openInCourse(course: Course, learned: Learned): ContinueStep | undefined {
+function openInCourse(course: Course, learned: Learned): Found | undefined {
   const id = openCourseStep(course, learned)
   const step = id === undefined ? undefined : stepOf(id)
   return id && step ? { id, step, course } : undefined
@@ -34,10 +38,30 @@ function journeysFrom(level: Journey | undefined): readonly Journey[] {
   return [...journeys.slice(at), ...journeys.slice(0, at)]
 }
 
-export function continueStep(learned: Learned): ContinueStep | null {
+export const isBegun = (read: Read, id: StepId): boolean => (read[id] ?? []).length > 0
+
+function placed(id: StepId): Found | undefined {
+  const step = stepOf(id)
+  if (!step) return undefined
+  const course = courseOf(id)
+  if (course) return { id, step, course }
+  const journey = levelOfStep(id)
+  return journey && { id, step, journey }
+}
+
+const begunLast = (read: Read): Found | undefined =>
+  Object.keys(read)
+    .filter(isStepId)
+    .filter((id) => isBegun(read, id))
+    .flatMap((id) => placed(id) ?? [])
+    .at(-1)
+
+function openStep(learned: Learned, read: Read): Found | null {
   const [latest] = Object.entries(learned)
     .flatMap(([id, at]) => (at === undefined || !isStepId(id) ? [] : [{ id, at: Date.parse(at) }]))
     .sort((a, b) => b.at - a.at)
+  const begun = latest ? undefined : begunLast(read)
+  if (begun) return begun
   const course = latest && courseOf(latest.id)
   const inCourse = course && openInCourse(course, learned)
   if (inCourse) return inCourse
@@ -52,17 +76,28 @@ export function continueStep(learned: Learned): ContinueStep | null {
   return null
 }
 
+export function continueStep(learned: Learned, read: Read): ContinueStep | null {
+  const open = openStep(learned, read)
+  return open && { ...open, begun: isBegun(read, open.id) }
+}
+
+export function useContinueStep(): ContinueStep | null {
+  const learned = useProgress(selectLearned)
+  const read = useProgress(selectRead)
+  return useMemo(() => continueStep(learned, read), [learned, read])
+}
+
 export function reviewStep(): ContinueStep | null {
   const journey = allJourneys()[0]
   const step = journey && journeySteps(journey)[0]
-  return journey && step ? { id: stepIdOf(step), step, journey } : null
+  return journey && step ? { id: stepIdOf(step), step, journey, begun: false } : null
 }
 
 export const trackProgress = (next: ContinueStep, learned: Learned) =>
   'course' in next ? courseProgress(next.course, learned) : journeyProgress(next.journey, learned)
 
 export const continueVerb = (next: ContinueStep, learned: Learned) =>
-  trackProgress(next, learned).done === 0 ? 'startTrack' : 'continue'
+  trackProgress(next, learned).done === 0 && !next.begun ? 'startTrack' : 'continue'
 
 export function continuePlace(
   next: ContinueStep,

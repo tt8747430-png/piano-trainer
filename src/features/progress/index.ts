@@ -19,7 +19,8 @@ export { useRecordFirst } from './use-record-first'
 export { useAnswerRecord } from './use-answer-record'
 export {
   continuePlace,
-  continueStep,
+  isBegun,
+  useContinueStep,
   continueVerb,
   openCourseStep,
   reviewStep,

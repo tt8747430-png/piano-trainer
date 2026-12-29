@@ -4,9 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { coursesAbout, useShelvedCourses, type Course, type CourseShelf } from '@/entities/course'
 import { localText } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
-import { selectLearned, useProgress } from '@/entities/progress'
 import { Group } from '@piano/ui'
-import { continueStep } from '@/features/progress'
+import { useContinueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 
 function ShelfSection({
@@ -31,8 +30,7 @@ function ShelfSection({
 }
 
 export function CourseShelves() {
-  const learned = useProgress(selectLearned)
-  const next = continueStep(learned)
+  const next = useContinueStep()
   const current = next && 'course' in next ? next.course.id : undefined
   const shelved = useShelvedCourses()
   return (

@@ -19,7 +19,7 @@ import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
-import { continuePlace, continueStep, continueVerb } from '@/features/progress'
+import { continuePlace, continueVerb, useContinueStep } from '@/features/progress'
 import { PieceCover, PlaylistCover } from '@/entities/library'
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
@@ -93,6 +93,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   const { views } = router.options.context
   const recent = useStore(views, selectRecentSearches)
   const learned = useProgress(selectLearned)
+  const next = useContinueStep()
   const stepTitle = useStepTitle()
   const names = useIndexNames()
   const index = useIndex(names)
@@ -115,7 +116,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
             }),
           }),
         )
-      const next = continueStep(learned)
       const piece = next?.step.kind === 'piece' ? pieceById(next.step.pieceId) : undefined
       const link = !next
         ? undefined
@@ -160,7 +160,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       })
       return [{ title: t('suggested'), items: [...goOn, ...pages] }]
     },
-    [learned, stepTitle, index, names, go, t, locale],
+    [learned, next, stepTitle, index, names, go, t, locale],
   )
 
   return (

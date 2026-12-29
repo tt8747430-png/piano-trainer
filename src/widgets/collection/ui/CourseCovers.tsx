@@ -6,7 +6,7 @@ import { localText } from '@/shared/i18n'
 import { cn, unbroken, useLocale } from '@piano/ui/lib'
 import { useFold } from '@/features/preferences'
 import { Group, PAINT, Badge, Shelf, ShelfItem } from '@piano/ui'
-import { continueStep, courseProgress } from '@/features/progress'
+import { useContinueStep, courseProgress } from '@/features/progress'
 import { coursesInFront } from '../model/courses-in-front'
 import { CoursePicture } from './CoursePicture'
 import { useCourseLine } from './use-course-line'
@@ -81,7 +81,7 @@ export function CourseCovers() {
   const fold = useFold('learn.courses')
   const learned = useProgress(selectLearned)
   const stateOf = useCoverState()
-  const next = continueStep(learned)
+  const next = useContinueStep()
   const current = next && 'course' in next ? next.course.id : undefined
   const all = useShelvedCourses().flatMap((shelved) => shelved.courses)
   const shown = coursesInFront(all, current).slice(0, FILLS_ONE_ROW.length)

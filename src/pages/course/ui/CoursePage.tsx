@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { courseStepIds, useCourse, useCourseEditing, type Course } from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
-import { selectLearned, useProgress } from '@/entities/progress'
+import { selectLearned, selectRead, useProgress } from '@/entities/progress'
 import { stepOf } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
 import { localText } from '@/shared/i18n'
@@ -18,7 +18,7 @@ import {
   LessonsFrame,
   GuidedSongs,
 } from '@/widgets/collection'
-import { courseProgress, openCourseStep } from '@/features/progress'
+import { courseProgress, isBegun, openCourseStep } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
 function CourseAction({ course, editable }: { course: Course; editable: boolean }) {
@@ -26,6 +26,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
   const locale = useLocale()
   const laptop = useMediaQuery(LAPTOP)
   const learned = useProgress(selectLearned)
+  const read = useProgress(selectRead)
   const progress = courseProgress(course, learned)
   const open = openCourseStep(course, learned)
   const id = open ?? courseStepIds(course)[0]
@@ -44,7 +45,7 @@ function CourseAction({ course, editable }: { course: Course; editable: boolean 
         {t('edit.order.addLesson')}
       </Button>
     ) : null
-  const word = !open ? 'review' : progress.done === 0 ? 'start' : 'continue'
+  const word = !open ? 'review' : progress.done === 0 && !isBegun(read, open) ? 'start' : 'continue'
   const title = lesson ? localText(lesson.title, locale) : (pieceById(piece ?? '')?.title ?? '')
   return (
     <Button

@@ -10,7 +10,7 @@ import { ProgressBar } from '@piano/ui'
 import { useStepTitle } from '@/entities/course'
 import {
   continuePlace,
-  continueStep,
+  useContinueStep,
   continueVerb,
   reviewStep,
   trackProgress,
@@ -22,7 +22,7 @@ export function ContinueAction() {
   const id = useId()
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()
-  const open = continueStep(learned)
+  const open = useContinueStep()
   const next = open ?? reviewStep()
   if (!next) return null
   const { step } = next
@@ -32,7 +32,7 @@ export function ContinueAction() {
   const track = 'course' in next ? next.course : next.journey
   const place = continuePlace(next, learned)
   const progress = trackProgress(next, learned)
-  const firstVisit = Object.keys(learned).length === 0
+  const firstVisit = Object.keys(learned).length === 0 && !next.begun
   const verb = open ? continueVerb(open, learned) : 'reviewTrack'
   const count =
     'n' in place
