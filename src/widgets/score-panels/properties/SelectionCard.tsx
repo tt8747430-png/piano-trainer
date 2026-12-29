@@ -65,11 +65,11 @@ export function SelectionCard() {
         {mark ? <MarkSign kind={mark.kind} /> : value ? VALUE_GLYPHS[value.value] : <Music2 />}
       </span>
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-base font-semibold">
+        <span className="line-clamp-2 text-base leading-tight font-semibold">
           {title}
           {!mark && value ? `, ${valueWord(value)}` : null}
         </span>
-        <span className="truncate text-sm text-muted-foreground tabular-nums">
+        <span className="line-clamp-2 text-sm leading-tight text-balance text-muted-foreground tabular-nums">
           {layerName(layer)} · {t('printed.placeAt', { ...barBeatOf(draft, tick) })}
         </span>
       </span>

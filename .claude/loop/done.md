@@ -1052,3 +1052,5 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - [x] [archive-plain] (2026-12-29) Archive is no longer red anywhere (song menu, selection bar, song settings), as nothing is lost; red is for Delete. Archive and Undo tried on laptop and phone.
 - [x] [new-progression] (2026-12-29) The New progression form had a heading doubling its field label and a button "Keep progression"; the heading is gone and the button says "Create progression", like the other forms. Tried on laptop and phone.
 - [x] [progression-words] (2026-12-29) "Edit progression" like "Edit playlist"; the empty list of own progressions says what will show there. Tried: a progression menu, delete and Undo; typing a lyricist on the page and Undo.
+- [x] [credits-form] (2026-12-29) Credits form tried with a subtitle and an arranger on laptop and phone: the page shows them right.
+- [x] [props-head] (2026-12-29) At the side, the head of Properties cut off the beat; it now takes two lines.
