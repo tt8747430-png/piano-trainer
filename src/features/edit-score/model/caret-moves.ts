@@ -1,7 +1,7 @@
 import type { Midi, Tick } from '@piano/music'
 import { ticksOf } from '@piano/music/notation'
 import { caretPlaces, itemAt, nextCaret, snapToChord, tapPlaces } from './caret'
-import { type Draft, type Layer, barAt, barsOf, totalTicks } from '@/entities/piece'
+import { type Draft, type Layer, type NoteLayer, barAt, barsOf, totalTicks } from '@/entities/piece'
 import { notesAt } from './notes'
 import type { CaretMove, EditorState, Selection, TickSpan } from './state'
 
@@ -32,7 +32,11 @@ export const selectionSpan = ({ anchor, head }: Selection): TickSpan => ({
 const extendedTo = (state: EditorState, next: Tick, layer: Layer): Selection => ({
   anchor: state.selection?.anchor ?? itemAt(state.draft, state.layer, state.caret),
   head: itemAt(state.draft, layer, next),
+  ...(reachesStaff(state, layer) ? { staffHead: layer } : {}),
 })
+
+const reachesStaff = (state: EditorState, layer: Layer): layer is NoteLayer =>
+  layer !== 'chords' && state.layer !== 'chords' && layer !== state.layer
 
 export function placeCaret(
   state: EditorState,
@@ -46,7 +50,8 @@ export function placeCaret(
   const chord = layer === 'chords' || extend ? [] : notesAt(state.draft, layer, next)
   const chordNote =
     key !== undefined && chord.length > 1 && chord.some((n) => n.midi === key) ? key : null
-  return { ...state, layer, caret: next, selection, chordNote, struck: null }
+  const from = extend && reachesStaff(state, layer) ? state.layer : layer
+  return { ...state, layer: from, caret: next, selection, chordNote, struck: null }
 }
 
 function placesOfBar(draft: Draft, layer: Layer, index: number): Tick[] {
@@ -96,7 +101,7 @@ export function moveCaret(
             ? 0
             : (tapPlaces(draft, layer).at(-1) ?? caret)
           : nextCaret(draft, layer, caret, gridOf(state), direction)
-    return placeCaret(state, target, layer, true)
+    return placeCaret(state, target, state.selection?.staffHead ?? layer, true)
   }
   const bars = barsOf(draft)
   let target: Tick
