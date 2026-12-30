@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: A fermata or another waiting sign can be put on a rest
-- Reached: Pasted notes and Shift-click committed
-- Checklist: Let rests take the signs they can
-- Steps: Read which signs a rest takes (0%); Fix it with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
+- Item: A dynamic or fermata can be typed on a rest
+- Reached: Palette signs on rests committed
+- Checklist: Let typed signs land on rests
+- Steps: Read where a typed sign goes (0%); Fix it with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
