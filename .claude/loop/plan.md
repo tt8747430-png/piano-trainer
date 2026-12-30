@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Hand-written insets and labels beside the kit's rows, across the app
-- Reached: recordings on the phone closed; next: other hand-made rows like the mixer's
-- Checklist: Bring hand-made settings rows into the kit
-- Steps: Find settings built by hand beside kit rows (0%); Replace them with the kit's parts (0%); Check and close the item (0%)
+- Item: Grey buttons without a reason, across the app
+- Reached: hand-made rows closed; next: controls that are disabled without a reason
+- Checklist: Find grey buttons that do not say why
+- Steps: List every switched-off control without a reason (0%); Give each its reason where it helps (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
