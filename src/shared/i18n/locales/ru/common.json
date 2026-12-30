@@ -263,6 +263,8 @@
     "connecting": "Подключение…",
     "retry": "Повторить",
     "connected": "Подключено: {{devices, list(style: narrow)}}",
+    "gone": "{{device}}: связь с клавиатурой пропала",
+    "back": "{{device}}: клавиатура снова подключена",
     "connectHow": "Подключите её по USB или Bluetooth и нажмите любую клавишу.",
     "soundFromApp": "Звук клавиатуры через приложение",
     "listen": "Играть на MIDI-клавиатуре",

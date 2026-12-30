@@ -1,13 +1,44 @@
+import { say } from '@piano/ui'
 import { useReportError } from '@piano/ui/lib'
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings } from '@/entities/settings'
 import type { Midi } from '@piano/music'
+import type { MidiStatus } from '@/shared/api/midi'
 import { useServices } from '@/shared/lib/services'
+
+const pluggedIn = (status: MidiStatus): readonly string[] =>
+  status.state === 'connected' || status.state === 'away' ? status.devices : []
+
+function useKeyboardGoneOrBack(chosen: string | null): void {
+  const { midi } = useServices()
+  const { t } = useTranslation()
+  const tell = useEffectEvent((device: string, happened: 'gone' | 'back') => {
+    if (chosen === null || chosen === device) say(t(`midi.${happened}`, { device }))
+  })
+  useEffect(() => {
+    let here: readonly string[] = pluggedIn(midi?.current() ?? { state: 'off' })
+    const lost = new Set<string>()
+    return midi?.onStatus((status) => {
+      const now = pluggedIn(status)
+      if (status.state === 'off') lost.clear()
+      else
+        for (const device of here)
+          if (!now.includes(device)) {
+            lost.add(device)
+            tell(device, 'gone')
+          }
+      for (const device of now) if (lost.delete(device)) tell(device, 'back')
+      here = now
+    })
+  }, [midi])
+}
 
 export function useMidiSync(): void {
   const { audio, midi } = useServices()
   const report = useReportError()
   const { device, sound, suspend, filterControllers, softest } = useSettings(selectMidi)
+  useKeyboardGoneOrBack(device)
 
   useEffect(() => {
     midi?.configure({ device, suspend, filterControllers, softest })

@@ -263,6 +263,8 @@
     "connecting": "Connecting…",
     "retry": "Try again",
     "connected": "Connected: {{devices, list(style: narrow)}}",
+    "gone": "{{device}} was disconnected",
+    "back": "{{device}} is connected again",
     "connectHow": "Plug it in by USB or pair it by Bluetooth, then press a key.",
     "soundFromApp": "Hear your keyboard through the app",
     "listen": "Listen to a MIDI keyboard",
