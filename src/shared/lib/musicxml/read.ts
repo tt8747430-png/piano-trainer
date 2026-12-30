@@ -133,6 +133,7 @@ import {
   textOf,
   type XmlElement,
 } from './xml'
+import { readFiguredBass } from './figured-bass'
 import { withoutStylePlaces } from './style-places'
 
 export const LEFT_OUT = [
@@ -843,6 +844,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
+      let figures: string | null = null
       const starting = playedBy(doubling?.playing[index] ?? 0)
       for (const written of measure.children) {
         if (typeof written === 'string') continue
@@ -954,6 +956,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             break
           }
+          case 'figured-bass':
+            figures ??= readFiguredBass(child)
+            break
           case 'direction': {
             if (doubling && childAt(child, 'sound', 'instrument-change')) break
             const tick =
@@ -1095,6 +1100,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               joins && numberAt(child, 'staff') === undefined ? joins.staff : staffOf(read.staff)
             const voice =
               joins && textAt(child, 'voice') === undefined ? joins.voice : `${staff}:${read.voice}`
+            if (figures !== null) {
+              pending.push({ staff, tick: start + Math.round(at), marks: { figures }, voice })
+              figures = null
+            }
             for (const entry of awaiting.filter((each) => each.staff === staff)) {
               entry.voice = voice
               awaiting.splice(awaiting.indexOf(entry), 1)

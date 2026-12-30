@@ -248,6 +248,7 @@
     "repeats": "1, D.C., %",
     "ornaments": "tr, tr#, nonarp, gliss",
     "techniques": "ped, *, ^, legato",
+    "figures": "6 · 6,4 · #6 · b7",
     "tuplet": "3, 5:3, 7:6",
     "tempo": "q=120, rit., a tempo, q=q.",
     "key": "Eb · f# · 2#M · 3bm",

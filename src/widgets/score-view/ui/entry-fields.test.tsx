@@ -198,3 +198,11 @@ it('says that a dynamic it can’t read is not known, and keeps what was typed',
   await expect.element(input).toHaveAttribute('aria-invalid', 'true')
   await expect.element(input).toHaveValue('xyz')
 })
+
+it('says that figures it can’t read are not known', async () => {
+  const { store, input } = await opened({ kind: 'figures' })
+  await userEvent.fill(input, 'xyz')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true')
+  expect(store.getState().draft.hands.rh[0]?.marks?.figures).toBeUndefined()
+})

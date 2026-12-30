@@ -571,6 +571,13 @@ export {
   typedTimeSaid,
   type TypedDynamicLine,
 } from './typed'
+export {
+  bassFiguresText,
+  parseBassFigures,
+  printedFigures,
+  type BassFigure,
+  type FigureSign,
+} from './figured-bass'
 export { harmonyIn } from './harmony-window'
 export { keyShown } from './key-shown'
 export { upAndBack } from './up-and-back'

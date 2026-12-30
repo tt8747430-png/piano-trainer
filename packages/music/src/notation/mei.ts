@@ -1,5 +1,6 @@
 import { joinArpeggios } from './arpeggios'
 import {
+  printedFigures,
   endingLabel,
   endingToken,
   sameEnding,
@@ -168,15 +169,6 @@ export interface PrintedName {
 }
 
 export type StaffLabels = Readonly<Partial<Record<SingleStaff | 'piano', PrintedName>>>
-
-const FIGURE_SIGNS: Readonly<Record<string, string>> = { '#': '♯', b: '♭', n: '♮' }
-
-const figuresOf = (text: string): string[] =>
-  text
-    .trim()
-    .split(/[\s/]+/)
-    .filter(Boolean)
-    .map((figure) => figure.replace(/[#bn]/g, (sign) => FIGURE_SIGNS[sign] ?? sign))
 
 const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   const kept = kinds.filter(Boolean)
@@ -1495,7 +1487,7 @@ class Writer {
       )
     if (marks.figures)
       controls.push(
-        `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${figuresOf(
+        `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${printedFigures(
           marks.figures,
         )
           .map((figure) => `<f>${escapeXml(figure)}</f>`)

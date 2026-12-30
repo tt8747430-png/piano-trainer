@@ -10,6 +10,7 @@ import {
 } from '@/features/edit-score'
 import {
   DYNAMICS,
+  parseBassFigures,
   parseTypedDynamicLine,
   qualifiesAfter,
   type Dynamic,
@@ -64,9 +65,10 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const markDispatch = useMarkDispatch()
   const shown = useEditorState((state) => marksForField(state)?.figures ?? '')
   const at = useEditorState(placeOf)
-  const { text, setText } = useFieldText(shown, at)
+  const { text, setText, wrong, markWrong } = useFieldText(shown, at)
+  const known = text.trim() === shown || !text.trim() || parseBassFigures(text) !== null
   const close = useWritingClose(at, () => {
-    if (text.trim() !== shown) markDispatch({ type: 'figures', text })
+    if (known && text.trim() !== shown) markDispatch({ type: 'figures', text })
   })
   return (
     <SheetField
@@ -77,7 +79,9 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={20}
-      onGo={close}
+      hint={t('typedHint.figures')}
+      error={wrong ? t('typed.notKnown') : undefined}
+      onGo={() => (known ? close() : markWrong())}
       onClose={close}
     />
   )

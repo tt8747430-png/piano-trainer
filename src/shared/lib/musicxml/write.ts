@@ -99,6 +99,7 @@ import {
   typeOfValue,
 } from './tables'
 import { tag, text } from './xml'
+import { figuredBassXml } from './figured-bass'
 
 interface MusicXmlInstrument {
   readonly name: string
@@ -1398,6 +1399,7 @@ class PartWriter {
           this.placeOf(open),
         ),
       )
+    if (marks.figures) out.push(figuredBassXml(marks.figures))
     if (marks.tempoEquation)
       out.push(
         direction(
