@@ -82,7 +82,6 @@ const tappedTempo = (taps: readonly number[]): number | null => {
 function TapTempoKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const chosen = useNotesChosen()
   const [taps, setTaps] = useState<readonly number[]>([])
   const tapped = tappedTempo(taps)
   const unit = useEditorState((state) => tempoHere(state).unit)
@@ -104,11 +103,7 @@ function TapTempoKeys() {
       <PaletteKey
         label={t('tempo.tapCreate', { mark: tempoMark(unit, tapped ?? '…') })}
         span="wide"
-        reason={
-          tapped === null || !chosen
-            ? t(chosen ? 'reason.tapFirst' : 'reason.chooseNote')
-            : undefined
-        }
+        reason={tapped === null ? t('reason.tapFirst') : undefined}
         onClick={() => {
           if (tapped !== null)
             actions.dispatch({ type: 'tempoChange', tempo: tapped, keepsWords: true })
@@ -141,18 +136,16 @@ export function TempoKeys() {
         </KeyGroup>
       </PaletteAt>
       <KeyGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
-        <ToolsPaused value={waits}>
-          <TempoChangePopover
-            trigger={
-              <PaletteKey label={t('tempo.change')} span="wide">
-                <span aria-hidden className="text-sm font-semibold tabular-nums">
-                  <MusicSign sign={{ note: unit }} /> = {mark}
-                </span>
-              </PaletteKey>
-            }
-          />
-          <TempoWordKeys />
-        </ToolsPaused>
+        <TempoChangePopover
+          trigger={
+            <PaletteKey label={t('tempo.change')} span="wide">
+              <span aria-hidden className="text-sm font-semibold tabular-nums">
+                <MusicSign sign={{ note: unit }} /> = {mark}
+              </span>
+            </PaletteKey>
+          }
+        />
+        <TempoWordKeys />
       </KeyGroup>
       {sections.map(([fold, title, expressions]) => (
         <KeyGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>

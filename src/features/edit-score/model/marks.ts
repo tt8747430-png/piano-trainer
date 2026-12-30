@@ -58,7 +58,11 @@ export type MarkChoice =
       readonly qualifier?: DynamicQualifier
       readonly words?: string
     }
-  | { readonly kind: 'expression'; readonly expression: Expression }
+  | {
+      readonly kind: 'expression'
+      readonly expression: Expression
+      readonly qualifier?: TempoQualifier
+    }
   | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
   | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
   | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
@@ -80,7 +84,10 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
         marks.dynamicWords === mark.words
       )
     case 'expression':
-      return marks?.expression === mark.expression
+      return (
+        marks?.expression === mark.expression &&
+        (mark.qualifier === undefined || marks.tempoQualifier === mark.qualifier)
+      )
     case 'tempoQualifier':
       return marks?.tempoQualifier === mark.qualifier
     case 'tempoEquation':
@@ -142,6 +149,7 @@ function withMark(
       if (on) next.expression = mark.expression
       else if (next.expression === mark.expression) delete next.expression
       if (!isRelativeTempo(next.expression)) delete next.tempoQualifier
+      else if (on && mark.qualifier) next.tempoQualifier = mark.qualifier
       break
     case 'tempoEquation':
       if (on) next.tempoEquation = mark.equation

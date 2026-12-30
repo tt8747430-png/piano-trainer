@@ -190,6 +190,7 @@
     "tapFirst": "Tap the beat at least twice first.",
     "onStaff": "Select a note on a staff.",
     "chooseNote": "Select one or more notes first.",
+    "someNeedNote": "The greyed-out marks need a selected note.",
     "flagNeedsMark": "Select a note that carries this mark.",
     "chooseLine": "Select a slur or hairpin first.",
     "noArticulations": "Select notes with articulations first.",

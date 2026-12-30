@@ -28,6 +28,7 @@ import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { OCTAVE_LINES } from './key-lists'
 import { KeyAccidentalKeys } from './AccidentalKeys'
 import { PaletteAt } from './PaletteAt'
+import { PaletteReason } from './PaletteReason'
 import { SIGN_FACE } from './palette-place'
 import { NamesKey } from './NamesKey'
 import { CommandKeys, HeadedPickerGroup, KeyGroup, PaletteSection } from './palette-keys'
@@ -175,6 +176,7 @@ export function NotationsPanel({
               </CategoryColumns>
             </GroupsHeaded>
           </fieldset>
+          <PaletteReason category={category} className="px-4 py-3" />
           {edge}
         </TabPanel>
       ) : null}
@@ -218,7 +220,8 @@ export function NotationsPanel({
                     key={each}
                     value={each}
                     title={name}
-                    onClick={() => {
+                    onClick={(event) => {
+                      event.currentTarget.scrollIntoView({ block: 'nearest' })
                       if (chosen) return onOpen(false)
                       setPaletteCategory(settings, each)
                       onOpen(true)

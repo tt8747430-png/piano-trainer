@@ -694,9 +694,13 @@
     background: var(--card);
     pointer-events: none;
   }
+  & > :last-child:is(:disabled, [aria-disabled='true'])::after {
+    content: none;
+  }
 }
 @utility scroll-fade-end {
   @supports (animation-timeline: scroll()) {
+    scroll-padding-block-end: 3rem;
     mask:
       linear-gradient(black, black) no-clip subtract,
       linear-gradient(to bottom, transparent, black) 0 100% / 100% var(--fade-end) no-repeat no-clip;

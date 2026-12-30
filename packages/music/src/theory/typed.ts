@@ -7,7 +7,18 @@ import {
   signatureKey,
   type Key,
 } from './key'
-import { DYNAMICS, expressionsIn, expressionWords, type Dynamic, type Expression } from './marks'
+import {
+  DYNAMICS,
+  expressionsIn,
+  expressionWords,
+  isRelativeTempo,
+  TEMPO_QUALIFIER_TEXT,
+  TEMPO_QUALIFIERS,
+  tempoQualifiesAfter,
+  type Dynamic,
+  type Expression,
+  type TempoQualifier,
+} from './marks'
 import { parseNoteName, type SpelledNote } from './note'
 import {
   additiveMeter,
@@ -92,7 +103,8 @@ const plainWords = (text: string) =>
   text
     .trim()
     .toLowerCase()
-    .replace(/[\s.'’-]+/g, '')
+    .normalize('NFD')
+    .replace(/[\p{M}\s.'’-]+/gu, '')
 
 const TEMPO_CHANGES: ReadonlyMap<string, Expression> = new Map<string, Expression>([
   ...expressionsIn('tempo').flatMap((expression) => [
@@ -108,12 +120,29 @@ const TEMPO_CHANGES: ReadonlyMap<string, Expression> = new Map<string, Expressio
   ['pocoaccelerando', 'poco-accel'],
   ['moltoaccelerando', 'molto-accel'],
   ['tempo1', 'tempo-i'],
-  ['piùmosso', 'mosso'],
-  ['piumosso', 'mosso'],
 ])
 
-export const parseTempoChange = (typed: string): Expression | null =>
-  TEMPO_CHANGES.get(plainWords(typed)) ?? null
+interface TypedTempoChange {
+  readonly expression: Expression
+  readonly qualifier?: TempoQualifier
+}
+
+export function parseTempoChange(typed: string): TypedTempoChange | null {
+  if (tempoTermWritten(typed)) return null
+  const words = plainWords(typed)
+  const expression = TEMPO_CHANGES.get(words)
+  if (expression) return { expression }
+  for (const qualifier of TEMPO_QUALIFIERS) {
+    const said = plainWords(TEMPO_QUALIFIER_TEXT[qualifier])
+    const after = tempoQualifiesAfter(qualifier)
+    if (!(after ? words.endsWith(said) : words.startsWith(said))) continue
+    const qualified = TEMPO_CHANGES.get(
+      after ? words.slice(0, -said.length) : words.slice(said.length),
+    )
+    if (qualified && isRelativeTempo(qualified)) return { expression: qualified, qualifier }
+  }
+  return null
+}
 
 type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
 

@@ -16,7 +16,7 @@ import { OpenField } from './OpenField'
 
 await allLocalesReady()
 
-const opened = async (field: SheetField) => {
+const opened = async (field: SheetField, rh = 'C5/1 D5/1 E5/1 F5/1') => {
   const store = createEditorStore(
     readDraft({
       key: 'C',
@@ -24,7 +24,7 @@ const opened = async (field: SheetField) => {
       tempo: 80,
       pattern: 'r1',
       lines: ['{verse} C'],
-      hands: { rh: 'C5/1 D5/1 E5/1 F5/1', lh: 'C3/4' },
+      hands: { rh, lh: 'C3/4' },
     }),
     () => undefined,
   )
@@ -115,4 +115,21 @@ it.each([
   await expect.element(entry.input).toHaveValue(each.typed)
   await entry.screen.unmount()
   expect(each.kept(entry)).toBe(each.is)
+})
+
+it('says that a relative tempo needs a note when it is typed on a rest', async () => {
+  const { input } = await opened({ kind: 'tempo' }, 'r/4')
+  await userEvent.fill(input, 'più mosso')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(page.getByText('Select one or more notes first.')).toBeVisible()
+})
+
+it('keeps the word before a relative tempo', async () => {
+  const { store, input } = await opened({ kind: 'tempo' })
+  await userEvent.fill(input, 'più mosso')
+  await userEvent.keyboard('{Enter}')
+  expect(store.getState().draft.hands.rh[0]?.marks).toMatchObject({
+    expression: 'mosso',
+    tempoQualifier: 'piu',
+  })
 })

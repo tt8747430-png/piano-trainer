@@ -22,6 +22,7 @@ import { useSectionKeys } from './use-section-keys'
 import { CategorySign } from './CategorySign'
 import { usePaletteCategory } from './use-palette-category'
 import { Sections } from './palette-tools'
+import { PaletteReason } from './PaletteReason'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const FADE = 0.15
@@ -258,6 +259,9 @@ export function PaletteSheet({
             >
               <Sections />
             </motion.div>
+          ) : null}
+          {open ? (
+            <PaletteReason category={category} className="-mx-(--edge) px-(--edge) py-2" />
           ) : null}
           {strip ? (
             <div

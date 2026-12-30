@@ -234,6 +234,7 @@ export {
   isPaletteCategory,
   isNotationCategory,
   categoryWait,
+  marksNotesInPart,
   NOTATION_CATEGORIES,
   PALETTE_CATEGORIES,
   type PaletteCategory,

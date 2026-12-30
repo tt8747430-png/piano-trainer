@@ -242,7 +242,6 @@ export function SheetField({
                 'aria-controls': suggested.list,
                 'aria-activedescendant': suggested.active,
               })}
-              title={error}
               value={text}
               maxLength={maxLength}
               inputMode={INPUT_MODES[kind]}
@@ -275,9 +274,15 @@ export function SheetField({
           {inPlace ? null : beside}
         </div>
         {error === undefined ? null : (
-          <span id={errorId} className="sr-only">
+          <p
+            id={errorId}
+            className={cn(
+              'text-sm text-pretty text-destructive-text',
+              inPlace ? 'layer px-2 py-1' : 'w-0 min-w-full px-1',
+            )}
+          >
             {error}
-          </span>
+          </p>
         )}
         {inPlace && extra ? (
           <div className="flex flex-col layer p-1">

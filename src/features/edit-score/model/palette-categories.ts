@@ -61,6 +61,11 @@ const ON_NOTES: readonly PaletteCategory[] = [
   'lines',
 ]
 
+const IN_PART_ON_NOTES: readonly PaletteCategory[] = ['tempo', 'comments', 'text']
+
+export const marksNotesInPart = (category: PaletteCategory): boolean =>
+  IN_PART_ON_NOTES.includes(category)
+
 type CategoryWait = 'onStaff' | 'chooseNote'
 
 export function categoryWait(

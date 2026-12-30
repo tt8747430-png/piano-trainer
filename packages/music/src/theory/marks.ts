@@ -208,7 +208,8 @@ export const TEMPO_QUALIFIER_TEXT: Readonly<Record<TempoQualifier, string>> = {
   'non-tanto': 'non tanto',
 }
 
-const tempoQualifiesAfter = (qualifier: TempoQualifier): boolean => qualifier.startsWith('non-')
+export const tempoQualifiesAfter = (qualifier: TempoQualifier): boolean =>
+  qualifier.startsWith('non-')
 
 export function expressionText(marks: {
   readonly expression?: Expression

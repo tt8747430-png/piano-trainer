@@ -95,7 +95,10 @@ export function Rail<Value extends string>({
               key={place.value}
               value={place.value}
               title={place.tip}
-              onClick={() => onValue(place.value === value ? null : place.value)}
+              onClick={(event) => {
+                event.currentTarget.scrollIntoView({ block: 'nearest' })
+                onValue(place.value === value ? null : place.value)
+              }}
               className={RAIL_PLACE}
             >
               <place.icon aria-hidden className="size-6" />

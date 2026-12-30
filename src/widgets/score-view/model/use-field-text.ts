@@ -1,8 +1,15 @@
 import { useState } from 'react'
 
+export type Refusal = 'notKnown' | 'chooseNote'
+
 export function useFieldText(shown: string, at: string) {
-  const fresh = { at, shown, text: shown, wrong: false }
-  const [typed, setTyped] = useState(fresh)
+  const fresh = { at, shown, text: shown, wrong: null }
+  const [typed, setTyped] = useState<{
+    at: string
+    shown: string
+    text: string
+    wrong: Refusal | null
+  }>(fresh)
   const current = typed.at === at && typed.shown === shown
   if (!current) setTyped(fresh)
   const here = current ? typed : fresh
@@ -10,8 +17,10 @@ export function useFieldText(shown: string, at: string) {
     text: here.text,
     wrong: here.wrong,
     setText: (text: string, place: { at: string; shown: string } = { at, shown }) =>
-      setTyped({ ...place, text, wrong: false }),
-    markWrong: (typed: { at: string; shown: string; text: string } = here) =>
-      setTyped({ ...typed, wrong: true }),
+      setTyped({ ...place, text, wrong: null }),
+    markWrong: (
+      typed: { at: string; shown: string; text: string } = here,
+      wrong: Refusal = 'notKnown',
+    ) => setTyped({ ...typed, wrong }),
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { keySymbol } from './key'
-import { parseTypedKey, parseTypedTime } from './typed'
+import { parseTempoChange, parseTypedKey, parseTypedTime } from './typed'
 
 describe('a typed time signature', () => {
   it('reads beats in brackets as the grouping of the meter they add up to', () => {
@@ -14,6 +14,22 @@ describe('a typed time signature', () => {
 
   it('reads beats without brackets as an additive meter', () => {
     expect(parseTypedTime('2+2+3/8')).toEqual({ meter: '2+2+3/8', symbol: false, pickup: 0 })
+  })
+})
+
+describe('a tempo change typed in words', () => {
+  it.each([
+    ['rit.', { expression: 'rit' }],
+    ['Mosso', { expression: 'mosso' }],
+    ['più mosso', { expression: 'mosso', qualifier: 'piu' }],
+    ['piu lento', { expression: 'lento', qualifier: 'piu' }],
+    ['meno mosso', { expression: 'mosso', qualifier: 'meno' }],
+    ['Mosso non troppo', { expression: 'mosso', qualifier: 'non-troppo' }],
+    ['poco rit.', { expression: 'poco-rit' }],
+    ['Lento', null],
+    ['meno rit.', null],
+  ])('reads %s', (typed, change) => {
+    expect(parseTempoChange(typed)).toEqual(change)
   })
 })
 

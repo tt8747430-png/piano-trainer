@@ -39,7 +39,7 @@ import {
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
-import { useFieldText } from '../model/use-field-text'
+import { useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
 import {
   typedBars,
@@ -71,8 +71,13 @@ interface Typed {
     | 'techniques'
     | 'tuplet'
   readonly shown: string
-  readonly write: (text: string) => boolean
+  readonly write: (text: string) => boolean | Refusal
 }
+
+const REFUSED = {
+  notKnown: 'typed.notKnown',
+  chooseNote: 'reason.chooseNote',
+} as const satisfies Readonly<Record<Refusal, string>>
 
 function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
@@ -88,12 +93,13 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
       text={text}
       onText={setText}
       at={at}
-      error={wrong ? t('typed.notKnown') : undefined}
+      error={wrong ? t(REFUSED[wrong]) : undefined}
       maxLength={40}
       hint={kind === 'section' ? undefined : t(`typedHint.${kind}`)}
       onGo={() => {
-        if ((kind !== 'section' && text.trim() === '') || write(text)) close()
-        else markWrong()
+        const taken = (kind !== 'section' && text.trim() === '') || write(text)
+        if (taken === true) close()
+        else markWrong(undefined, taken || undefined)
       }}
       onClose={close}
     />
@@ -118,17 +124,17 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
       draft.tempoText,
     )
   })
-  const write = (text: string) => {
+  const write = (text: string): boolean | Refusal => {
     if (text.trim() === shown) return true
     const change = parseTempoChange(text)
     if (change) {
-      if (markTick(store.getState()) === null) return false
-      markDispatch({ type: 'mark', mark: { kind: 'expression', expression: change } })
+      if (markTick(store.getState()) === null) return 'chooseNote'
+      markDispatch({ type: 'mark', mark: { kind: 'expression', ...change } })
       return true
     }
     const equation = parseTempoEquation(text)
     if (equation) {
-      if (markTick(store.getState()) === null) return false
+      if (markTick(store.getState()) === null) return 'chooseNote'
       markDispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
       return true
     }
