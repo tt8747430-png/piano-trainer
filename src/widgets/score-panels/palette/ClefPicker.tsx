@@ -1,12 +1,16 @@
 import { useTranslation } from 'react-i18next'
 import { type NoteLayer } from '@/entities/piece'
-import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@piano/music'
+import { CLEF_FORMS, CLEFS, type Clef } from '@piano/music'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { PickerCell, PickerGrid, MusicSign } from '@piano/ui/music'
 
-const FAMILIES: readonly ClefShape[] = ['G', 'C', 'F']
-const family = (shape: ClefShape): Clef[] =>
-  CLEFS.filter((clef) => CLEF_FORMS[clef].shape === shape)
+const FAMILIES = ['G', 'C', 'F', 'other'] as const
+type ClefFamily = (typeof FAMILIES)[number]
+const familyOf = (clef: Clef): ClefFamily => {
+  const { shape, hidden } = CLEF_FORMS[clef]
+  return hidden || shape === 'percussion' ? 'other' : shape
+}
+const clefsIn = (family: ClefFamily): Clef[] => CLEFS.filter((clef) => familyOf(clef) === family)
 
 export function ClefPicker({
   staff,
@@ -44,10 +48,10 @@ export function ClefPicker({
   return (
     <PickerGrid
       label={t('palette.category.clef')}
-      rows={FAMILIES.map((shape) => ({
-        id: `clef/${shape}`,
-        label: t(`clef.family.${shape}`),
-        cells: family(shape).map(cell),
+      rows={FAMILIES.map((family) => ({
+        id: `clef/${family}`,
+        label: t(`clef.family.${family}`),
+        cells: clefsIn(family).map(cell),
       }))}
     />
   )

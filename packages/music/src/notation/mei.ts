@@ -38,6 +38,9 @@ import {
   timeSignatureText,
   beatUnit,
   CLEF_FORMS,
+  letterIndex,
+  topLineStep,
+  type Letter,
   tempoMark,
   tempoRange,
   SWING_TEXT,
@@ -453,12 +456,12 @@ const keySig = (fifths: number) =>
   fifths === 0 ? '0' : `${Math.abs(fifths)}${fifths > 0 ? 's' : 'f'}`
 
 function clefAttrs(clef: Clef, prefix = 'clef.'): string {
-  const { shape, line, octaves } = CLEF_FORMS[clef]
+  const { shape, line, octaves, hidden } = CLEF_FORMS[clef]
   const dis =
     octaves === 0
       ? ''
       : ` ${prefix}dis="${Math.abs(octaves) === 2 ? 15 : 8}" ${prefix}dis.place="${octaves > 0 ? 'above' : 'below'}"`
-  return `${prefix}shape="${shape}" ${prefix}line="${line}"${dis}`
+  return `${prefix}shape="${shape === 'percussion' ? 'perc' : shape}" ${prefix}line="${line}"${dis}${hidden ? ` ${prefix}visible="false"` : ''}`
 }
 
 const meterAttrs = (
@@ -1130,6 +1133,12 @@ class Writer {
     return `<rest xml:id="${id}" ${durationAttrs(event.duration)}${event.hidden ? ' type="hidden"' : ''}/>`
   }
 
+  private placed(staff: StaffId, letter: Letter, octave: number): string {
+    const clef = clefIn(this.score.measures[this.index] ?? {}, staff)
+    if (CLEF_FORMS[clef].shape !== 'percussion') return ''
+    return `loc="${octave * 7 + letterIndex(letter) - topLineStep(clef) + 8}"`
+  }
+
   private event(
     event: ScoreEvent,
     layer: Layer,
@@ -1212,7 +1221,11 @@ class Writer {
         marks?.noHead ? 'head.visible="false"' : '',
         marks?.slash
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
-          : '',
+          : this.placed(
+              written.cross ? crossedStaff(staff, written.cross) : staff,
+              written.spelled.letter,
+              written.octave,
+            ),
         written.cross ? `staff="${this.number(crossedStaff(staff, written.cross))}"` : '',
         written.role || marks?.ink
           ? `type="${[written.role && `role-${written.role}`, marks?.ink && `ink-${marks.ink}`].filter(Boolean).join(' ')}"${written.role ? ' head.fill="solid"' : ''}`
@@ -1235,7 +1248,7 @@ class Writer {
     const graces = (marks?.grace ?? [])
       .map(
         (grace, i) =>
-          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12}"${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
+          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12}" ${this.placed(staff, grace.spelled.letter, writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12)}${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
       )
       .join('')
     return (

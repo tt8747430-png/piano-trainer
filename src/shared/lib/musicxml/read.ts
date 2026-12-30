@@ -537,6 +537,8 @@ function clefOf(element: XmlElement): Clef | undefined {
   const sign = textAt(element, 'sign')
   const line = numberAt(element, 'line')
   const octaves = numberAt(element, 'clef-octave-change') ?? 0
+  if (sign === 'percussion') return 'percussion'
+  if (element.attrs['print-object'] === 'no' && sign === 'G' && octaves === 0) return 'invisible'
   return CLEFS.find((clef) => {
     const form = CLEF_FORMS[clef]
     return (

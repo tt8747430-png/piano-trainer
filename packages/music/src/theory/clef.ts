@@ -10,7 +10,9 @@ export const CLEFS = [
   'soprano',
   'mezzo-soprano',
   'alto',
+  'alto-8vb',
   'tenor',
+  'tenor-8vb',
   'baritone',
   'bass',
   'bass-8va',
@@ -19,15 +21,18 @@ export const CLEFS = [
   'bass-15mb',
   'baritone-f',
   'subbass',
+  'percussion',
+  'invisible',
 ] as const
 export type Clef = (typeof CLEFS)[number]
 
-export type ClefShape = 'G' | 'C' | 'F'
+export type ClefShape = 'G' | 'C' | 'F' | 'percussion'
 
 interface ClefForm {
   readonly shape: ClefShape
   readonly line: 1 | 2 | 3 | 4 | 5
   readonly octaves: -2 | -1 | 0 | 1 | 2
+  readonly hidden?: true
 }
 
 export const CLEF_FORMS: Readonly<Record<Clef, ClefForm>> = {
@@ -40,7 +45,9 @@ export const CLEF_FORMS: Readonly<Record<Clef, ClefForm>> = {
   soprano: { shape: 'C', line: 1, octaves: 0 },
   'mezzo-soprano': { shape: 'C', line: 2, octaves: 0 },
   alto: { shape: 'C', line: 3, octaves: 0 },
+  'alto-8vb': { shape: 'C', line: 3, octaves: -1 },
   tenor: { shape: 'C', line: 4, octaves: 0 },
+  'tenor-8vb': { shape: 'C', line: 4, octaves: -1 },
   baritone: { shape: 'C', line: 5, octaves: 0 },
   bass: { shape: 'F', line: 4, octaves: 0 },
   'bass-8va': { shape: 'F', line: 4, octaves: 1 },
@@ -49,9 +56,16 @@ export const CLEF_FORMS: Readonly<Record<Clef, ClefForm>> = {
   'bass-15mb': { shape: 'F', line: 4, octaves: -2 },
   'baritone-f': { shape: 'F', line: 3, octaves: 0 },
   subbass: { shape: 'F', line: 5, octaves: 0 },
+  percussion: { shape: 'percussion', line: 3, octaves: 0 },
+  invisible: { shape: 'G', line: 2, octaves: 0, hidden: true },
 }
 
-const SIGN_STEP: Readonly<Record<ClefShape, number>> = { G: 4 * 7 + 4, C: 4 * 7, F: 3 * 7 + 3 }
+const SIGN_STEP: Readonly<Record<ClefShape, number>> = {
+  G: 4 * 7 + 4,
+  C: 4 * 7,
+  F: 3 * 7 + 3,
+  percussion: 4 * 7 + 6,
+}
 
 export function topLineStep(clef: Clef): number {
   const { shape, line, octaves } = CLEF_FORMS[clef]

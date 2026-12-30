@@ -414,7 +414,8 @@
     "family": {
       "G": "G clefs",
       "C": "C clefs",
-      "F": "F clefs"
+      "F": "F clefs",
+      "other": "Other clefs"
     },
     "treble": "Treble clef",
     "treble-8va": "Treble clef 8va",
@@ -425,7 +426,9 @@
     "soprano": "Soprano clef",
     "mezzo-soprano": "Mezzo-soprano clef",
     "alto": "Alto clef",
+    "alto-8vb": "Alto clef 8vb",
     "tenor": "Tenor clef",
+    "tenor-8vb": "Tenor clef 8vb",
     "baritone": "Baritone clef (C)",
     "bass": "Bass clef",
     "bass-8va": "Bass clef 8va",
@@ -433,7 +436,9 @@
     "bass-15ma": "Bass clef 15ma",
     "bass-15mb": "Bass clef 15mb",
     "baritone-f": "Baritone clef (F)",
-    "subbass": "Sub-bass clef"
+    "subbass": "Sub-bass clef",
+    "percussion": "Percussion clef",
+    "invisible": "Invisible clef"
   },
   "signature": {
     "none": "No key signature"

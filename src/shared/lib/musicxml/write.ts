@@ -216,12 +216,12 @@ const beatUnitXml = (unit: TempoUnit) =>
   (unit.endsWith('.') ? '<beat-unit-dot/>' : '')
 
 function clefXml(clef: Clef, number?: number): string {
-  const { shape, line, octaves } = CLEF_FORMS[clef]
+  const { shape, line, octaves, hidden } = CLEF_FORMS[clef]
   return tag(
     'clef',
-    { number },
+    { number, 'print-object': hidden && 'no' },
     text('sign', shape),
-    text('line', line),
+    shape === 'percussion' ? '' : text('line', line),
     octaves === 0 ? '' : text('clef-octave-change', octaves),
   )
 }

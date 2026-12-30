@@ -168,6 +168,7 @@ function KeySignatureOnStaff({ of, label }: { of: Key; label: string | undefined
 
 const CLEF_WIDTH = 40
 const CLEF_TOP = 14
+const UNSEEN = 0.3
 
 function ClefOnStaff({ clef, label }: { clef: Clef; label: string | undefined }) {
   const name = clefSmufl(clef)
@@ -181,12 +182,14 @@ function ClefOnStaff({ clef, label }: { clef: Clef; label: string | undefined })
       label={label}
       className="h-12 w-full max-w-12"
     >
-      <SmuflPath
-        name={name}
-        x={CLEF_WIDTH / 2 - half}
-        y={CLEF_TOP + (5 - CLEF_FORMS[clef].line) * SHORT_STAFF_SPACE}
-        space={SHORT_STAFF_SPACE}
-      />
+      <g opacity={CLEF_FORMS[clef].hidden ? UNSEEN : 1}>
+        <SmuflPath
+          name={name}
+          x={CLEF_WIDTH / 2 - half}
+          y={CLEF_TOP + (5 - CLEF_FORMS[clef].line) * SHORT_STAFF_SPACE}
+          space={SHORT_STAFF_SPACE}
+        />
+      </g>
     </ShortStaff>
   )
 }

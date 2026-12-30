@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: 25 compound baroque ornaments pushed; next the missing Dorico lines
+- Reached: Lines panel complete but for upright lines; next alto 8vb, tenor 8vb, percussion and invisible clefs
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (71%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (72%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -330,7 +330,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
 - [ ] [palette-ornaments] (25 baroque signs done) Jazz bend lengths, curved arpeggio, straight glissando (31 Dec)
 - [ ] [palette-upright] Upright lines beside a chord; thick lines and wedges keep their look in files (they come back as plain lines) (31 Dec)
-- [ ] [palette-clefs] Alto and tenor 8vb, percussion and invisible clefs (31 Dec)
 - [ ] [palette-proofreading] A Proofreading panel: bars too long or short, unreachable chords, notes off the keyboard (31 Dec; with [asks-c31])
 - [ ] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)
 - [ ] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)

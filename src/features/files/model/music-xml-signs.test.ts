@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import type { Clef } from '@piano/music'
 import { writeDraft, type PieceMusic } from '@/entities/piece'
 import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { draftOfScore } from './draft-of-score'
@@ -110,4 +111,28 @@ it.each([
 ])('carries a bar left out of the count and a new number through %s', (_, again) => {
   const lines = ['{verse} C D Uncounted E No12 F G']
   expect(barsBack(lines, again)).toEqual([true, true, false, 12, true])
+})
+
+const clefsBack = (clef: Clef, again: (xml: string) => string = (xml) => xml) => {
+  const xml = musicXmlOf(
+    {
+      ...music(''),
+      staves: [{ clef, notes: `C5/4 | clef:treble@5 D5/4 | clef:${clef}@9 E5/4 |` }],
+      lines: ['{verse} C D E'],
+    },
+    { title: 'Clefs', headings: [], staffNames: [], piano: 'Piano' },
+  )
+  const { staves, bars } = readMusicXml(again(xml))
+  return [staves[0]?.clef, ...bars.map(({ clefs }) => clefs?.[0])]
+}
+
+it.each<[string, Clef, ((xml: string) => string)?]>([
+  ['MusicXML', 'percussion'],
+  ['MusicXML', 'invisible'],
+  ['MusicXML', 'alto-8vb'],
+  ['a MuseScore file', 'percussion', (xml) => mscxToMusicXml(musicXmlToMscx(xml))],
+  ['a MuseScore file', 'invisible', (xml) => mscxToMusicXml(musicXmlToMscx(xml))],
+  ['a MuseScore file', 'tenor-8vb', (xml) => mscxToMusicXml(musicXmlToMscx(xml))],
+])('through %s, a staff keeps the %s clef', (_, clef, again) => {
+  expect(clefsBack(clef, again)).toEqual([clef, undefined, 'treble', clef])
 })

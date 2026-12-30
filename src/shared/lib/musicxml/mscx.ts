@@ -80,13 +80,19 @@ const CLEFS: Readonly<Record<string, readonly [string, number, number]>> = {
   C2: ['C', 2, 0],
   C3: ['C', 3, 0],
   C4: ['C', 4, 0],
+  C4_8VB: ['C', 4, -1],
   C5: ['C', 5, 0],
   PERC: ['percussion', 2, 0],
 }
-const clefName = (sign: string, line: number, octave: number) =>
-  Object.entries(CLEFS).find(
+const clefName = (sign: string, line: number, octave: number): string => {
+  if (sign === 'percussion') return 'PERC'
+  const named = Object.entries(CLEFS).find(
     ([, form]) => form[0] === sign && form[1] === line && form[2] === octave,
-  )?.[0] ?? (sign === 'F' ? 'F' : 'G')
+  )?.[0]
+  if (named) return named
+  if (octave !== 0) return clefName(sign, line, 0)
+  return sign === 'F' ? 'F' : 'G'
+}
 
 const ARTICULATIONS: Readonly<Record<string, string>> = {
   staccato: 'articStaccato',
@@ -687,11 +693,11 @@ function openingClef(part: XmlElement, index: number): string {
   return textOf(own) || textAt(definition ?? EMPTY, 'defaultClef') || 'G'
 }
 
-function clefXml(name: string, number: number): string {
+function clefXml(name: string, number: number, hidden = false): string {
   const [sign, line, octave] = CLEFS[name] ?? CLEFS.G ?? ['G', 2, 0]
   return tag(
     'clef',
-    { number },
+    { number, 'print-object': hidden ? 'no' : undefined },
     text('sign', sign),
     text('line', line),
     octave === 0 ? '' : text('clef-octave-change', octave),
@@ -864,7 +870,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
             tag('key', {}, text('fifths', key ?? 0), mode ? text('mode', mode) : ''),
             tag('time', { symbol }, text('beats', timeText[0]), text('beat-type', timeText[1])),
             count > 1 ? text('staves', count) : '',
-            ...staves.map((_, index) => clefXml(openingClefFor(index), index + 1)),
+            ...staves.map((_, index) => openingClefXml(index)),
             barStyle,
           ].join('')
         : [
@@ -908,17 +914,17 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
   }
   return tag('part', { id }, ...measures)
 
-  function openingClefFor(index: number) {
+  function openingClefXml(index: number) {
     const first = measuresOf(staves[index] ?? EMPTY)[0]
     const set = first
       ? childrenOf(first, 'voice')[0]?.children.find(
           (child): child is XmlElement => typeof child !== 'string' && child.name === 'Clef',
         )
       : undefined
-    return (
+    const name =
       (set && (textAt(set, 'concertClefType') || textAt(set, 'subtype'))) ||
       openingClef(part, index)
-    )
+    return clefXml(name, index + 1, set && isHidden(set))
   }
 }
 
@@ -1165,7 +1171,11 @@ function voiceEvents(
       case 'Clef':
         if (!(opening && at.n === 0) && textAt(element, 'isHeader') !== '1')
           clefs.push(
-            clefXml(textAt(element, 'concertClefType') ?? textAt(element, 'subtype') ?? 'G', staff),
+            clefXml(
+              textAt(element, 'concertClefType') ?? textAt(element, 'subtype') ?? 'G',
+              staff,
+              isHidden(element),
+            ),
           )
         break
       case 'Fermata':
@@ -1743,7 +1753,7 @@ interface MscxBar {
   irregular: boolean
   noOffset: number
 
-  clefs: Map<number, { at: Frac; name: string }[]>
+  clefs: Map<number, { at: Frac; name: string; hidden: boolean }[]>
 
   voices: Map<string, MscxEvent[]>
 
@@ -2008,8 +2018,11 @@ function readPart(
               numberAt(clef, 'line') ?? 2,
               numberAt(clef, 'clef-octave-change') ?? 0,
             )
-            if (barIndex === 0 && at.n === 0) openingClefs[staff] = name
-            else bar.clefs.set(staff, [...(bar.clefs.get(staff) ?? []), { at, name }])
+            const hidden = clef.attrs['print-object'] === 'no'
+            const opens = barIndex === 0 && at.n === 0
+            if (opens) openingClefs[staff] = name
+            if (!opens || hidden)
+              bar.clefs.set(staff, [...(bar.clefs.get(staff) ?? []), { at, name, hidden }])
           }
           break
         }
@@ -2672,6 +2685,7 @@ function barMscx(
               {},
               text('concertClefType', clef.name),
               text('transposingClefType', clef.name),
+              clef.hidden ? text('visible', 0) : '',
             ),
           )
         }
