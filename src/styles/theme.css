@@ -481,18 +481,18 @@
     border-start-end-radius: var(--radius-card);
   }
   :where(
-    & > :not([hidden], :has(~ :not([hidden]))),
-    & > li:not([hidden], :has(~ :not([hidden]))) > *
+    & > :not(body > *):nth-last-child(1 of :not([hidden])),
+    & > li:nth-last-child(1 of :not([hidden])) > *
   ) {
     border-end-start-radius: var(--radius-card);
     border-end-end-radius: var(--radius-card);
   }
 }
 @utility rows-line {
-  :where(& > :has(~ :not([hidden]))) {
+  :where(& > :not(body > *, [hidden]):not(:nth-last-child(1 of :not([hidden])))) {
     position: relative;
   }
-  :where(& > :has(~ :not([hidden])))::after {
+  :where(& > :not(body > *, [hidden]):not(:nth-last-child(1 of :not([hidden]))))::after {
     content: '';
     position: absolute;
     inset-inline: var(--line-inset, 0px);
@@ -835,7 +835,7 @@
   }
   :root[data-keyboard] [data-slot='app-nav'],
   [data-slot='app-nav'][data-away],
-  :root:has([data-takes-tab-bar]) [data-slot='app-nav'] {
+  :root:has([data-takes-tab-bar]) .tab-bar {
     display: none;
     opacity: 0;
     translate: 0 40%;
@@ -1014,20 +1014,16 @@
   transition: translate var(--duration-move) var(--ease-out);
 }
 @media (width >= 64rem) {
-  :root:has([data-sidebar='collapsed'])
-    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+  :root:has([data-sidebar='collapsed']) :is(.toast-column, .count-in) {
     left: --spacing(18);
   }
-  :root:has([data-full-screen], [data-sidebar='focus'])
-    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+  :root:has([data-full-screen], [data-sidebar='focus']) :is(.toast-column, .count-in) {
     left: 0;
   }
-  :root:has([data-toast-over='rail'])
-    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+  :root:has([data-toast-over='rail']) :is(.toast-column, .count-in) {
     left: var(--spacing-rail);
   }
-  :root:has([data-toast-over='panel'])
-    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+  :root:has([data-toast-over='panel']) :is(.toast-column, .count-in) {
     left: calc(var(--spacing-rail) + var(--panel-rail, 22rem));
   }
 }
