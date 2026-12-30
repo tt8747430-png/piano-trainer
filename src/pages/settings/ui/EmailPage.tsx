@@ -58,7 +58,6 @@ function EmailForm() {
           label={t('account:editProfile.newEmail')}
           type="email"
           value={email}
-          readOnly={!online}
           error={checked && !fits ? wrong : undefined}
           note={online ? undefined : t('account:editProfile.offline')}
           onChange={(value) => {

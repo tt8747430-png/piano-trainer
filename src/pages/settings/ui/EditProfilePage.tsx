@@ -25,7 +25,7 @@ import { LoadingFields, type FormShape } from './LoadingFields'
 
 const SETTLE_MS = 400
 
-type HandleCheck = 'same' | 'invalid' | 'checking' | 'available' | 'taken'
+type HandleCheck = 'same' | 'invalid' | 'checking' | 'available' | 'taken' | 'unknown'
 
 const PROFILE: FormShape = { fields: 3, picture: true }
 
@@ -75,13 +75,15 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
   const check = useHandleCheck(handle, profile.handle, port.handleAvailable)
   const changed =
     name.trim() !== profile.name || bio.trim() !== profile.bio || handle !== (profile.handle ?? '')
-  const unchanged = online && !changed
-  const ready =
-    changed &&
-    online &&
-    !saving &&
-    (check === 'same' || check === 'available') &&
-    name.trim() !== ''
+  const whyNot = () => {
+    if (!online) return t('editProfile.offline')
+    if (!changed) return t('common:notYet.change')
+    if (name.trim() === '') return t('common:notYet.name')
+    if (check === 'checking' || check === 'invalid' || check === 'taken')
+      return t(`editProfile.${check}`)
+    return undefined
+  }
+  const reason = whyNot()
   const submit = async () => {
     setSaving(true)
     const result = await save({
@@ -93,19 +95,11 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
     setSaving(false)
     say(result.ok ? t('editProfile.saved') : t('editProfile.failed'))
   }
-  const readOnly = !online
   return (
     <SettingsScreen
       title={t('editProfile.title')}
       actions={
-        <Button
-          tone="outline"
-          type="submit"
-          form={FORM}
-          disabled={!ready && !unchanged}
-          waiting={saving}
-          reason={unchanged ? t('common:notYet.change') : undefined}
-        >
+        <Button tone="outline" type="submit" form={FORM} waiting={saving} reason={reason}>
           {t('editProfile.save')}
         </Button>
       }
@@ -116,7 +110,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
         className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault()
-          if (ready) void submit()
+          if (reason === undefined && !saving) void submit()
         }}
       >
         <div className="flex flex-col items-center gap-3">
@@ -124,24 +118,18 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           <Button
             tone="outline"
             type="button"
-            disabled={readOnly}
+            reason={online ? undefined : t('editProfile.offline')}
             onClick={() => setPhoto(true)}
             icon={Camera}
           >
             {t('editProfile.changePhoto')}
           </Button>
-          {readOnly ? (
-            <p role="status" className="text-sm text-muted-foreground">
-              {t('editProfile.offline')}
-            </p>
-          ) : null}
         </div>
         <Field
           label={t('editProfile.name')}
           autoComplete="name"
           value={name}
           maxLength={NAME_MAX}
-          readOnly={readOnly}
           onChange={setName}
         />
         <div className="flex flex-col gap-1">
@@ -152,7 +140,6 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             spellCheck={false}
             value={handle}
             maxLength={24}
-            readOnly={readOnly}
             error={check === 'taken' ? t('editProfile.taken') : undefined}
             problem={check === 'invalid' ? t('editProfile.invalid') : undefined}
             onChange={(value) => setHandle(value.toLowerCase().replace(/^@/, ''))}
@@ -171,13 +158,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
           ) : null}
         </div>
         <div className="flex flex-col gap-1">
-          <Field
-            label={t('editProfile.bio')}
-            value={bio}
-            maxLength={BIO_MAX}
-            readOnly={readOnly}
-            onChange={setBio}
-          />
+          <Field label={t('editProfile.bio')} value={bio} maxLength={BIO_MAX} onChange={setBio} />
           <p className="self-end text-sm text-muted-foreground tabular-nums">
             {t('editProfile.count', { count: bio.length, max: BIO_MAX })}
           </p>
@@ -193,7 +174,7 @@ function useHandleCheck(
   held: string | null,
   available: (handle: string) => Promise<{ ok: true; value: boolean } | { ok: false }>,
 ): HandleCheck {
-  const [answer, setAnswer] = useState<{ handle: string; free: boolean } | null>(null)
+  const [answer, setAnswer] = useState<{ handle: string; check: HandleCheck } | null>(null)
   const same = handle === (held ?? '')
   const valid = handle === '' || HANDLE.test(handle)
   useEffect(() => {
@@ -201,7 +182,9 @@ function useHandleCheck(
     let current = true
     const timer = setTimeout(() => {
       void available(handle).then((result) => {
-        if (current && result.ok) setAnswer({ handle, free: result.value })
+        if (!current) return
+        const free = result.ok && result.value
+        setAnswer({ handle, check: free ? 'available' : result.ok ? 'taken' : 'unknown' })
       })
     }, SETTLE_MS)
     return () => {
@@ -212,7 +195,7 @@ function useHandleCheck(
   if (same || handle === '') return 'same'
   if (!valid) return 'invalid'
   if (answer?.handle !== handle) return 'checking'
-  return answer.free ? 'available' : 'taken'
+  return answer.check
 }
 
 function PhotoSheet({

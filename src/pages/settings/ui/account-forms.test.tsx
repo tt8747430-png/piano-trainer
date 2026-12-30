@@ -6,16 +6,21 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { UpProvider } from '@/shared/lib'
 import { SignedIn } from '@/shared/lib/account/testing/signed-in'
 import { ChangePasswordPage } from './AccountPages'
+import { EditProfilePage } from './EditProfilePage'
 import { EmailPage } from './EmailPage'
 
 await allLocalesReady()
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 const open = (form: ReactNode) => {
   const router = createRouter({
@@ -67,4 +72,32 @@ it('says on the page why the email was not changed', async () => {
   await expect
     .element(page.getByRole('alert'))
     .toHaveTextContent('You’re offline. Connect to the internet and try again.')
+})
+
+const save = page.getByRole('button', { name: 'Save changes' })
+
+it('lets a profile be saved when its username could not be checked', async () => {
+  await open(<EditProfilePage />)
+  await field('Username').fill('clara_w')
+  await expect.element(save).toHaveAccessibleDescription('Checking…')
+  await expect.element(save).toBeEnabled()
+})
+
+it.each([
+  ['Name', ' ', 'Enter a name first.'],
+  ['Username', 'c', 'Use 3–24 letters, digits or _'],
+])('says why a profile with the %s “%s” cannot be saved', async (label, typed, why) => {
+  await open(<EditProfilePage />)
+  await field(label).fill(typed)
+  await expect.element(save).toHaveAccessibleDescription(why)
+})
+
+it('keeps a profile open to typing offline, and says why it cannot be saved yet', async () => {
+  await open(<EditProfilePage />)
+  await expect.element(field('Bio')).toBeVisible()
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+  window.dispatchEvent(new Event('offline'))
+  await field('Bio').fill('Learning Bach')
+  await expect.element(field('Bio')).toHaveValue('Learning Bach')
+  await expect.element(save).toHaveAccessibleDescription('Available when online')
 })
