@@ -1,6 +1,6 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
-import { useId, type ComponentProps, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OWN_TIP_HOOK, SLOT_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
@@ -8,7 +8,12 @@ import { useRowSurface } from './row-surface'
 import { useTypedNumber } from './use-typed-number'
 
 const TRACK =
-  'flex w-fit shrink-0 items-center h-11 rounded-control border border-input bg-card px-0.75 has-[input:focus]:border-primary has-[input:focus]:inset-ring has-[input:focus]:inset-ring-primary large-text:max-w-full'
+  'flex w-fit shrink-0 items-center h-11 rounded-control border border-input bg-card px-0.75 large-text:max-w-full'
+
+const TYPED_IN =
+  'has-[input:focus]:border-primary has-[input:focus]:inset-ring has-[input:focus]:inset-ring-primary'
+
+const STEPS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', 'Shift'])
 
 const IN_A_ROW = 'h-9 border-transparent bg-muted px-0'
 
@@ -136,10 +141,20 @@ function NumberStepper({
 }: Named<NumberSteps>) {
   const track = useTrack()
   const said = useId()
+  const [stepped, setStepped] = useState(false)
   const { field, input } = useTypedNumber({ value, min, max, step, onChange })
   return (
     <NumberField.Root {...field}>
-      <NumberField.Group {...SLOT_HOOK.on('stepper')} aria-label={label} className={track}>
+      <NumberField.Group
+        {...SLOT_HOOK.on('stepper')}
+        aria-label={label}
+        className={cn(track, !stepped && TYPED_IN)}
+        onPointerDownCapture={({ target }) => setStepped(!(target instanceof HTMLInputElement))}
+        onKeyDownCapture={({ key }) => {
+          if (!STEPS.has(key)) setStepped(false)
+        }}
+        onBlur={() => setStepped(false)}
+      >
         <NumberField.Decrement aria-label={less} render={<StepButton by={-1} />} />
         <span
           className={cn(
@@ -154,14 +169,16 @@ function NumberStepper({
             className={cn(
               VALUE,
               'h-9 w-16 min-w-0 bg-transparent px-0 outline-none',
-              format && 'absolute inset-0 size-full opacity-0 focus:opacity-100',
+              format && 'absolute inset-0 size-full opacity-0',
+              format && !stepped && 'focus:opacity-100',
             )}
           />
           <Said
             id={said}
-            className={
-              format ? 'pointer-events-none group-has-[input:focus]/value:invisible' : 'sr-only'
-            }
+            className={cn(
+              format ? 'pointer-events-none' : 'sr-only',
+              format && !stepped && 'group-has-[input:focus]/value:invisible',
+            )}
           >
             {format ? format(value) : value}
           </Said>

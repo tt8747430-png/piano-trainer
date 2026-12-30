@@ -17,6 +17,8 @@ export interface PlayerBarPlayback {
   readonly keys?: TransportKeys
 }
 
+export const speedShown = (speed: number): number => Math.round(speed * 10) / 10
+
 export const playWord = ({ playing, resumes }: Pick<PlayerBarPlayback, 'playing' | 'resumes'>) =>
   playing ? (resumes ? 'playerBar.pause' : 'stop') : 'playerBar.play'
 

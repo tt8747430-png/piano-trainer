@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import '@/styles/index.css'
 import { Stepper } from '@piano/ui'
 
 function Tempo() {
@@ -101,4 +102,12 @@ it.each([
   await render(stepper)
   await page.getByRole('button').last().click()
   await expect.element(page.getByRole('status')).toHaveTextContent(said)
+})
+
+it('keeps the unit beside the number a button changed, and takes it away while a number is typed', async () => {
+  await render(<Tempo />)
+  await page.getByRole('button').last().click()
+  await expect.element(page.getByText('64 BPM')).toBeVisible()
+  await page.getByRole('textbox', { name: 'Tempo' }).click({ force: true })
+  await expect.element(page.getByText('64 BPM')).not.toBeVisible()
 })

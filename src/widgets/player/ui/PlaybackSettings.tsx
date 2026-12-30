@@ -23,7 +23,13 @@ import {
   useShortcutsPlatform,
 } from '@piano/ui/lib'
 import { Choice, Group, Picker, Row, Stepper, useRowSurface } from '@piano/ui'
-import { chosenOf, pickOf, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
+import {
+  chosenOf,
+  pickOf,
+  speedShown,
+  type PlayerBarChoice,
+  type PlayerBarPlayback,
+} from '../model/player-bar'
 import { ChoiceRow } from './ChoiceRow'
 
 const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
@@ -55,13 +61,13 @@ function SpeedRow({ playback }: { playback: PlayerBarPlayback }) {
   return (
     <SteppedRow
       label={t('playerBar.speed')}
-      value={Math.round(playback.speed * 10) / 10}
+      value={speedShown(playback.speed)}
       min={SPEED.min}
       max={SPEED.max}
       step={SPEED.step}
       format={(speed) => `${formatDecimal(locale, speed)}×`}
       onChange={(next) =>
-        playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
+        playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, speedShown(next))))
       }
       decrease={t('playerBar.slower')}
       increase={t('playerBar.faster')}

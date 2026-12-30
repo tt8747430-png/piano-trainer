@@ -10,9 +10,14 @@ import {
 } from '@/features/playback'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { SONG_RANGES, useKeyName } from '@piano/ui/lib'
+import { formatDecimal, SONG_RANGES, useKeyName, useLocale } from '@piano/ui/lib'
 import { Button, Dialog, Group, Sheet, type MenuItem, ViewIcon } from '@piano/ui'
-import { playWord, type PlayerBarChoice, type PlayerBarPlayback } from '../model/player-bar'
+import {
+  playWord,
+  speedShown,
+  type PlayerBarChoice,
+  type PlayerBarPlayback,
+} from '../model/player-bar'
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
 import { ModeChoice, type ScoreMode } from './ModeChoice'
@@ -74,6 +79,9 @@ export function SongPlayerBar({
   const { range } = useSettings(selectScoreView)
   const [page, setPage] = useState<'view' | 'audio' | null>(null)
   const phone = form === 'phone'
+  const shownSpeed = speedShown(playback.speed)
+  const ownSpeed = shownSpeed === 1
+  const speed = `${formatDecimal(useLocale(), shownSpeed)}×`
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
@@ -89,7 +97,20 @@ export function SongPlayerBar({
       laptop="popover"
       {...pop('options')}
       title={t('common:playbackOptions')}
-      button={<Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />}
+      button={
+        ownSpeed ? (
+          <Button icon={Volume2} label={t('common:playbackOptions')} aria-haspopup="dialog" />
+        ) : (
+          <Button
+            label={t('common:pickedValue', { value: speed, label: t('common:playbackOptions') })}
+            title={t('common:playbackOptions')}
+            aria-haspopup="dialog"
+          >
+            {phone ? null : <Volume2 aria-hidden />}
+            <span className="tabular-nums">{speed}</span>
+          </Button>
+        )
+      }
     >
       <PlaybackSettings
         playback={playback}
