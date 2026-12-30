@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { TICKS_PER_BEAT } from '@piano/music'
+import { readDraft, writeDraft } from '@/entities/piece'
+import { markPlaced, marksForField } from './mark-place'
+import type { EditorAction } from './state'
+import { createEditorStore } from './store'
+
+const atRest = (rh = 'C5/2 r/2 | C5/4') => {
+  const draft = readDraft({
+    key: 'C',
+    meter: '4/4',
+    tempo: 80,
+    pattern: 'r1',
+    lines: ['{verse} C C'],
+    hands: { rh, lh: 'C3/4 | C3/4' },
+  })
+  const store = createEditorStore(draft, () => undefined)
+  store.dispatch({ type: 'place', tick: 2 * TICKS_PER_BEAT, layer: 'rh' })
+  return store
+}
+
+describe('words typed at a rest', () => {
+  it.each<[string, EditorAction, string]>([
+    ['text', { type: 'text', text: 'solo' }, 'C5/2 r/2[txt:solo] | C5/4'],
+    ['figures', { type: 'figures', text: '6 4' }, 'C5/2 r/2[fb:6%204] | C5/4'],
+  ])('stay there: %s', (_what, action, rh) => {
+    const store = atRest()
+    expect(markPlaced(store.getState(), action)).toBeNull()
+    store.dispatch(action)
+    expect(writeDraft(store.getState().draft).hands?.rh).toBe(rh)
+  })
+
+  it('are read back by their field, and leave with their text', () => {
+    const store = atRest('C5/2 r/2[txt:solo,tbelow] | C5/4')
+    expect(marksForField(store.getState(), 'words')?.text).toBe('solo')
+    store.dispatch({ type: 'text', text: '' })
+    expect(writeDraft(store.getState().draft).hands?.rh).toBe('C5/2 | C5/4')
+  })
+})

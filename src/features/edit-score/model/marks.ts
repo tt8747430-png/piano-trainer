@@ -250,7 +250,10 @@ export function markNotes(
   )
 }
 
-const onRests = (mark: MarkChoice): boolean =>
+export type RestSign = MarkChoice | 'words'
+
+const onRests = (mark: RestSign): boolean =>
+  mark === 'words' ||
   mark.kind === 'dynamic' ||
   mark.kind === 'expression' ||
   (mark.kind === 'articulation' && FERMATAS.some((each) => each === mark.articulation))
@@ -277,7 +280,7 @@ export function restTaking(
   draft: Draft,
   layer: NoteLayer,
   span: Where,
-  mark: MarkChoice,
+  mark: RestSign,
   voice: NoteVoice,
 ): { readonly marks: NoteMarks | undefined } | null {
   const tick = tickOf(span)
@@ -541,39 +544,55 @@ const WORD_FIELDS = [
   'figures',
 ] as const satisfies readonly (keyof Words)[]
 
+type WordsChange = Partial<Record<keyof Words, unknown>>
+
+function withWords(was: NoteMarks | undefined, change: WordsChange): NoteMarks | undefined {
+  const next: WritableMarks = { ...was }
+  for (const field of WORD_FIELDS) {
+    if (!(field in change)) continue
+    const value = change[field]
+    if (value === undefined) delete next[field]
+    else Object.assign(next, { [field]: value })
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
 function wordsOnFirst(
   draft: Draft,
   layer: NoteLayer,
   span: Where,
-  words: (now: NoteMarks | undefined, tick: number) => Partial<Record<keyof Words, unknown>>,
+  voice: NoteVoice,
+  words: (now: NoteMarks | undefined, tick: number) => WordsChange,
 ): Draft {
   const notes = notesOf(draft, layer)
   const inSpan = notes.filter(isAt(span))
-  if (inSpan.length === 0) return draft
+  if (inSpan.length === 0) {
+    const tick = tickOf(span)
+    if (tick === null) return draft
+    return restMarked(draft, layer, tick, voice, (was) => withWords(was, words(was, tick))) ?? draft
+  }
   const first = Math.min(...inSpan.map((n) => n.startTick))
-  const there = notes.filter((n) => n.startTick === first)
-  const change = words(there[0]?.marks, first)
+  const change = words(notes.find((n) => n.startTick === first)?.marks, first)
   return withNotes(
     draft,
     layer,
     notes.map((n) => {
       if (n.startTick !== first) return n
-      const next: WritableMarks = { ...n.marks }
-      for (const key of Object.keys(change)) {
-        const field = WORD_FIELDS.find((each) => each === key)
-        if (field === undefined) continue
-        const value = change[field]
-        if (value === undefined) delete next[field]
-        else Object.assign(next, { [field]: value })
-      }
-      const { marks: _old, ...note } = n
-      return Object.keys(next).length > 0 ? { ...note, marks: next } : note
+      const { marks, ...note } = n
+      const next = withWords(marks, change)
+      return next ? { ...note, marks: next } : note
     }),
   )
 }
 
-export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
-  wordsOnFirst(draft, layer, span, (now) =>
+export const setText = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  text: string,
+  voice: NoteVoice,
+) =>
+  wordsOnFirst(draft, layer, span, voice, (now) =>
     text.trim() === ''
       ? {
           text: undefined,
@@ -595,15 +614,21 @@ export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: strin
         },
   )
 
-export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
-  wordsOnFirst(draft, layer, span, (now) =>
+export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where, voice: NoteVoice) =>
+  wordsOnFirst(draft, layer, span, voice, (now) =>
     now?.text ? { textBox: now.textBox ? undefined : true } : {},
   )
 
 export type TextFlag = 'textErase' | 'textBelow'
 
-export const toggleTextFlag = (draft: Draft, layer: NoteLayer, span: Where, flag: TextFlag) =>
-  wordsOnFirst(draft, layer, span, (now) =>
+export const toggleTextFlag = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  flag: TextFlag,
+  voice: NoteVoice,
+) =>
+  wordsOnFirst(draft, layer, span, voice, (now) =>
     now?.text ? { [flag]: now[flag] ? undefined : true } : {},
   )
 
@@ -625,8 +650,9 @@ export const toggleCharacterFlag = (
   layer: NoteLayer,
   span: Where,
   flag: CharacterFlag,
+  voice: NoteVoice,
 ) =>
-  wordsOnFirst(draft, layer, span, (now) => {
+  wordsOnFirst(draft, layer, span, voice, (now) => {
     if (!now?.text) return {}
     const flags = new Set(characterFlagsOf(now, draft.styles))
     if (flags.has(flag)) flags.delete(flag)
@@ -635,31 +661,43 @@ export const toggleCharacterFlag = (
     return { textRuns: style === undefined ? undefined : [{ style }] }
   })
 
-export const setParagraphStyle = (draft: Draft, layer: NoteLayer, span: Where, style: string) =>
-  wordsOnFirst(draft, layer, span, (now) =>
+export const setParagraphStyle = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  style: string,
+  voice: NoteVoice,
+) =>
+  wordsOnFirst(draft, layer, span, voice, (now) =>
     now?.text ? { textStyle: style === DEFAULT_TEXT ? undefined : style } : {},
   )
 
-export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where) =>
-  wordsOnFirst(draft, layer, span, (now) =>
+export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where, voice: NoteVoice) =>
+  wordsOnFirst(draft, layer, span, voice, (now) =>
     now?.text ? { textSystem: now.textSystem ? undefined : true } : {},
   )
 
-export const setFigures = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
-  wordsOnFirst(draft, layer, span, () => ({
+export const setFigures = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  text: string,
+  voice: NoteVoice,
+) =>
+  wordsOnFirst(draft, layer, span, voice, () => ({
     figures: text.trim() === '' ? undefined : text.trim(),
   }))
 
-export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where) =>
-  wordsOnFirst(draft, layer, span, (now, tick) => {
+export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where, voice: NoteVoice) =>
+  wordsOnFirst(draft, layer, span, voice, (now, tick) => {
     if (now?.numeral) return { numeral: undefined }
     const chord = chordAt(draft, tick)
     const numeral = chord ? numeralOf(chord, keyAt(draft, tick)) : null
     return numeral ? { numeral: numeralText(numeral) } : {}
   })
 
-export const toggleNashville = (draft: Draft, layer: NoteLayer, span: Where) =>
-  wordsOnFirst(draft, layer, span, (now, tick) => {
+export const toggleNashville = (draft: Draft, layer: NoteLayer, span: Where, voice: NoteVoice) =>
+  wordsOnFirst(draft, layer, span, voice, (now, tick) => {
     if (now?.nashville) return { nashville: undefined }
     const chord = chordAt(draft, tick)
     return chord ? { nashville: nashvilleNumber(chord, keyAt(draft, tick)) } : {}

@@ -1365,15 +1365,27 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'transformScale':
       return noteEdit(state, (d, l, w) => mapScaleNotes(d, l, w, action.from, action.to))
     case 'textBox':
-      return noteEdit(state, toggleTextBox, chosenSpan)
+      return noteEdit(state, (d, l, w) => toggleTextBox(d, l, w, state.voice), chosenSpan)
     case 'textFlag':
-      return noteEdit(state, (d, l, w) => toggleTextFlag(d, l, w, action.flag), chosenSpan)
+      return noteEdit(
+        state,
+        (d, l, w) => toggleTextFlag(d, l, w, action.flag, state.voice),
+        chosenSpan,
+      )
     case 'characterFlag':
-      return noteEdit(state, (d, l, w) => toggleCharacterFlag(d, l, w, action.flag), chosenSpan)
+      return noteEdit(
+        state,
+        (d, l, w) => toggleCharacterFlag(d, l, w, action.flag, state.voice),
+        chosenSpan,
+      )
     case 'paragraphStyle':
-      return noteEdit(state, (d, l, w) => setParagraphStyle(d, l, w, action.style), chosenSpan)
+      return noteEdit(
+        state,
+        (d, l, w) => setParagraphStyle(d, l, w, action.style, state.voice),
+        chosenSpan,
+      )
     case 'textSystem':
-      return noteEdit(state, toggleTextSystem, chosenSpan)
+      return noteEdit(state, (d, l, w) => toggleTextSystem(d, l, w, state.voice), chosenSpan)
     case 'rhythmSlash':
       return noteEdit(state, slashNotes)
     case 'notehead':
@@ -1502,9 +1514,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'clearArticulations':
       return noteEdit(state, clearArticulations, chosenSpan)
     case 'numeral':
-      return noteEdit(state, toggleNumeral, chosenSpan)
+      return noteEdit(state, (d, l, w) => toggleNumeral(d, l, w, state.voice), chosenSpan)
     case 'nashville':
-      return noteEdit(state, toggleNashville, chosenSpan)
+      return noteEdit(state, (d, l, w) => toggleNashville(d, l, w, state.voice), chosenSpan)
     case 'tempoChange': {
       const { tempo, keepsWords } = action
       const at = action.at ?? chosenTick(state)
@@ -1516,9 +1528,9 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'tempoFlag':
       return commit(state, flagTempoAt(draft, chosenTick(state), action.flag))
     case 'figures':
-      return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text), chosenSpan)
+      return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text, state.voice), chosenSpan)
     case 'text':
-      return noteEdit(state, (d, l, w) => setText(d, l, w, action.text), chosenSpan)
+      return noteEdit(state, (d, l, w) => setText(d, l, w, action.text, state.voice), chosenSpan)
     case 'dynamicLine':
       return commit(state, dynamicLineWritten(state, action.line), {
         struck: null,

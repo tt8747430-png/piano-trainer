@@ -1,7 +1,7 @@
 import { barAt } from '@/entities/piece'
 import { chosenNotes } from './chosen'
 import { chosenRest, takesMark } from './mark-on'
-import type { MarkChoice } from './marks'
+import type { MarkChoice, RestSign } from './marks'
 import { notesOf } from './notes'
 import { selectionSpan } from './caret-moves'
 import { type EditorAction, type EditorState } from './state'
@@ -28,7 +28,8 @@ const REST_SIGNS = {
   dynamic: { kind: 'dynamic', dynamic: 'f' },
   holds: { kind: 'articulation', articulation: 'fermata' },
   techniques: { kind: 'expression', expression: 'dolce' },
-} as const satisfies Readonly<Record<string, MarkChoice>>
+  words: 'words',
+} as const satisfies Readonly<Record<string, RestSign>>
 export type RestField = keyof typeof REST_SIGNS
 
 export const restForField = (state: EditorState, field: RestField) =>
@@ -47,6 +48,8 @@ export const marksForField = (state: EditorState, field?: RestField): NoteMarks 
 
 export function markPlaced(state: EditorState, action?: EditorAction): EditorAction | null {
   if (action?.type === 'mark' && takesMark(state, action.mark)) return null
+  if ((action?.type === 'text' || action?.type === 'figures') && chosenRest(state, 'words'))
+    return null
   const at = markTick(state)
   if (at === null || state.layer === 'chords' || at === state.caret) return null
   return { type: 'place', tick: at, layer: state.layer }

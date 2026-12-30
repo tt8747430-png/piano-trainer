@@ -56,6 +56,8 @@ export function fieldClosedBy(kind: FieldKind, state: EditorState): FieldReason 
       return restForField(state, kind) || markTick(state) !== null ? null : 'chooseNote'
     case 'text':
     case 'figures':
+      if (layer === 'chords') return 'staff'
+      return restForField(state, 'words') || markTick(state) !== null ? null : 'chooseNote'
     case 'ornaments':
       if (layer === 'chords') return 'staff'
       return markTick(state) === null ? 'chooseNote' : null

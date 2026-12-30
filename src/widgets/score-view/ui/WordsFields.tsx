@@ -40,7 +40,7 @@ function useWritingClose(at: string, write: () => void): () => void {
 export function Field({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
-  const shown = useEditorState((state) => marksForField(state)?.text ?? '')
+  const shown = useEditorState((state) => marksForField(state, 'words')?.text ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const close = useWritingClose(at, () => {
@@ -65,7 +65,7 @@ export function Field({ anchor }: { anchor: HTMLElement | null }) {
 export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const markDispatch = useMarkDispatch()
-  const shown = useEditorState((state) => marksForField(state)?.figures ?? '')
+  const shown = useEditorState((state) => marksForField(state, 'words')?.figures ?? '')
   const at = useEditorState(placeOf)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const known = text.trim() === shown || !text.trim() || parseBassFigures(text) !== null
