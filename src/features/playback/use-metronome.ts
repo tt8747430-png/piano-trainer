@@ -30,8 +30,10 @@ const KEPT = 2
 
 const meterOf = (meter: string) => parseMeter(meter) ?? '4/4'
 
-const timeOf = ({ bpm, meter, speed }: MetronomeSettings): MetronomeTime =>
-  speed.on ? { bpm, meter, bpmAt: (bar) => speedAt(bar, speed) } : { bpm, meter }
+const timeOf = ({ bpm, meter, speed }: MetronomeSettings, climbFrom: number): MetronomeTime =>
+  speed.on
+    ? { bpm, meter, bpmAt: (bar) => speedAt(Math.max(0, bar - climbFrom), speed) }
+    : { bpm, meter }
 const tempoOf = (time: MetronomeTime, bar: number) => (time.bpmAt ? time.bpmAt(bar) : time.bpm)
 
 const tempoSet = ({ bpm, speed }: MetronomeSettings) => (speed.on ? speed.from : bpm)
@@ -41,6 +43,7 @@ const trainerOf = ({ on, play, mute }: MetronomeSettings['trainer']) => (on ? { 
 interface Run {
   next: MetronomeBeat
   planned: readonly MetronomeBeat[]
+  climbFrom: number
   stopTicking: () => void
 }
 
@@ -80,7 +83,7 @@ export function useMetronome(): Metronome {
     if (!current) return
     const settings = latest.current
     const now = audio.now()
-    const time = timeOf(settings)
+    const time = timeOf(settings, current.climbFrom)
     const { beats, next } = plannedBeats(current.next, now + AHEAD, time)
     for (const beat of beats)
       if (!mutedBar(beat.bar, trainerOf(settings.trainer)))
@@ -111,6 +114,7 @@ export function useMetronome(): Metronome {
     run.current = {
       next: { at: audio.now() + PLAY_DELAY, beat: 0, bar: 0 },
       planned: [],
+      climbFrom: 0,
       stopTicking: steadyTicker(TOP_UP)(queue),
     }
     queue()
@@ -127,7 +131,7 @@ export function useMetronome(): Metronome {
     current.next = goOnFrom(
       beatHeard(current.planned, now),
       now,
-      timeOf(settings),
+      timeOf(settings, current.climbFrom),
       before.meter !== settings.meter,
     )
     current.planned = current.planned.filter((beat) => beat.at <= now)
@@ -156,8 +160,18 @@ export function useMetronome(): Metronome {
     (change: Partial<MetronomeSettings>) => setMetronome(store, change),
     [store],
   )
+  const climbAgain = () => {
+    if (run.current) run.current.climbFrom = heard()?.bar ?? 0
+  }
+  const readTempo = () => {
+    const now = store.getState().metronome
+    const at = heard()
+    return run.current && at ? tempoOf(timeOf(now, run.current.climbFrom), at.bar) : tempoSet(now)
+  }
+  const tempoNow = useSyncExternalStore(everyFrame, readTempo)
   const setTempo = (bpm: number) => {
     const now = store.getState().metronome
+    climbAgain()
     save(now.speed.on ? { speed: { ...now.speed, from: bpm } } : { bpm })
   }
   return {
@@ -167,7 +181,7 @@ export function useMetronome(): Metronome {
     bar: playing && bar !== null ? bar + 1 : null,
     muted: playing && bar !== null && mutedBar(bar, trainerOf(settings.trainer)),
     toggle: () => (run.current ? stop() : void start()),
-    nudge: (step) => setTempo(tempoSet(store.getState().metronome) + step),
+    nudge: (step) => setTempo(readTempo() + step),
     setBpm: (bpm) => setTempo(bpm),
     setMeter: (meter) => save({ meter, levels: null }),
     setSound: (sound) => save({ sound }),
@@ -181,13 +195,15 @@ export function useMetronome(): Metronome {
       save({ levels: shown.map((each, i) => (i === beat ? nextLevel(each) : each)) })
     },
     setSubdivision: (subdivision) => save({ subdivision }),
-    setSpeed: (change) => save({ speed: { ...store.getState().metronome.speed, ...change } }),
+    setSpeed(change) {
+      const now = store.getState().metronome.speed
+      const next = { ...now, ...change }
+      if (next.on !== now.on || next.from !== now.from) climbAgain()
+      save({ speed: next })
+    },
     setVolume: (volume) => save({ volume }),
     setFlash: (flash) => save({ flash }),
-    tempoNow:
-      playing && bar !== null && settings.speed.on
-        ? speedAt(bar, settings.speed)
-        : tempoSet(settings),
+    tempoNow,
     tap() {
       const bpm = tapper.tap()
       if (bpm !== null) setTempo(bpm)

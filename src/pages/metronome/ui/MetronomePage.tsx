@@ -51,7 +51,7 @@ export function MetronomePage() {
             value={{ mark: metronome.tempoNow }}
             low={BPM_RANGE.min}
             high={BPM_RANGE.max}
-            onChange={({ mark }) => metronome.nudge(mark - metronome.tempoNow)}
+            onChange={({ mark }) => metronome.setBpm(mark)}
           />
         </div>
         {metronome.flash && metronome.playing && metronome.beat !== null ? (
