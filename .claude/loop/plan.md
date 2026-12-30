@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Repeat, swap, rotate, reverse and double or halve lengths keep slurs and signs
-- Reached: Explode and implode committed
-- Checklist: Keep slurs through note changes
-- Steps: Try slurs through each note change (0%); Fix losses with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
+- Item: Every grey button says why, in lists being selected and elsewhere
+- Reached: Scaled slurs committed
+- Checklist: Give every grey button a reason
+- Steps: List buttons that are off without a reason (0%); Give each its reason in en and ru (0%); Look at them on laptop and phone (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
