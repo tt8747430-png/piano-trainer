@@ -1,28 +1,22 @@
 import { MicOff } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectTuner, useSettings } from '@/entities/settings'
-import {
-  openBrowserMicrophone,
-  type MicrophoneProblem,
-  type OpenMicrophone,
-} from '@/shared/api/audio'
+import { useMicrophone } from '@/features/playback'
+import type { OpenMicrophone } from '@/shared/api/audio'
 import { cn, formatDecimal, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { centsOff, detectPitch, nearestNote, pitchClass, plainSpelling } from '@piano/music'
 import { StatusMessage } from '@piano/ui'
 
-const EVERY_MS = 100
 const IN_TUNE = 5
 
-type Heard =
-  | { readonly kind: 'listening' }
-  | { readonly kind: 'refused'; readonly problem: MicrophoneProblem }
-  | {
-      readonly kind: 'pitch'
-      readonly frequency: number
-      readonly key: number
-      readonly cents: number
-    }
+const READING = {
+  frames: 4096,
+  everyMs: 100,
+  nothing: null,
+  onAtOnce: true,
+  cancelEcho: false,
+} as const
 
 const TICKS = Array.from({ length: 21 }, (_, place) => {
   const cents = -50 + place * 5
@@ -33,52 +27,33 @@ const TICKS = Array.from({ length: 21 }, (_, place) => {
   return `M${at(from)}L${at(134)}`
 })
 
-export function TunerReadout({
-  microphone = openBrowserMicrophone,
-}: {
-  microphone?: OpenMicrophone
-}) {
+export function TunerReadout({ microphone }: { microphone?: OpenMicrophone }) {
   const { t } = useTranslation('player')
   const locale = useLocale()
   const spell = useNoteSpelling()
   const { a4 } = useSettings(selectTuner)
-  const [heard, setHeard] = useState<Heard>({ kind: 'listening' })
-  const [attempt, setAttempt] = useState(0)
-  useEffect(() => {
-    let closed = false
-    let release = () => {}
-    let timer: ReturnType<typeof setInterval> | undefined
-    void microphone().then((opened) => {
-      if (!opened.ok) {
-        if (!closed) setHeard({ kind: 'refused', problem: opened.problem })
-        return
-      }
-      const mic = opened.microphone
-      if (closed) return mic.close()
-      release = () => mic.close()
-      const buffer = new Float32Array(4096)
-      timer = setInterval(() => {
-        mic.read(buffer)
-        const frequency = detectPitch(buffer, mic.sampleRate)
-        if (frequency === null) return
-        const key = nearestNote(frequency, a4)
-        setHeard({ kind: 'pitch', frequency, key, cents: centsOff(frequency, key, a4) })
-      }, EVERY_MS)
-    })
-    return () => {
-      closed = true
-      clearInterval(timer)
-      release()
-      setHeard({ kind: 'listening' })
-    }
-  }, [microphone, a4, attempt])
-  const pitch = heard.kind === 'pitch' ? heard : null
+  const [frequency, setFrequency] = useState<number | null>(null)
+  const { listening, turn } = useMicrophone(
+    true,
+    READING,
+    (heard, samples, sampleRate) => {
+      const pitch = detectPitch(samples, sampleRate)
+      if (pitch !== null) setFrequency(pitch)
+      return heard
+    },
+    microphone,
+  )
+  const key = frequency === null ? null : nearestNote(frequency, a4)
+  const pitch =
+    frequency === null || key === null
+      ? null
+      : { frequency, key, cents: centsOff(frequency, key, a4) }
   const cents = pitch ? Math.max(-50, Math.min(50, pitch.cents)) : 0
   const off = pitch ? Math.round(pitch.cents) : 0
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
   const name = pitch ? spell(plainSpelling(pitchClass(pitch.key), true)) : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
-  const refused = heard.kind === 'refused' ? heard.problem : null
+  const refused = listening.kind === 'refused' ? listening.problem : null
   return (
     <div className="grid w-full">
       <div
@@ -192,7 +167,7 @@ export function TunerReadout({
             icon={MicOff}
             title={t('tuner.noMicrophone')}
             description={t(`tuner.${refused}`)}
-            onRetry={() => setAttempt((count) => count + 1)}
+            onRetry={() => turn(true)}
           />
         </div>
       ) : null}

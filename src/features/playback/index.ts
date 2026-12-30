@@ -126,7 +126,7 @@ export { MidiButton } from './ui/MidiButton'
 export { MidiSettings } from './ui/MidiSettings'
 
 export { MicrophoneRow } from './ui/MicrophoneRow'
-export type { MicrophoneInput } from './use-microphone'
+export { useMicrophone, type MicrophoneInput } from './use-microphone'
 export { useMicrophoneChords } from './use-microphone-chords'
 export { useMicrophoneNotes } from './use-microphone-notes'
 export { heardAs } from './heard-as'

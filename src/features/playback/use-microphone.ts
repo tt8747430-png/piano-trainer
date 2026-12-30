@@ -20,15 +20,19 @@ interface Reading<Heard> {
   readonly frames: number
   readonly everyMs: number
   readonly nothing: Heard
+  readonly onAtOnce?: boolean
+  readonly cancelEcho?: boolean
 }
 
 export function useMicrophone<Heard>(
   active: boolean,
-  { frames, everyMs, nothing }: Reading<Heard>,
+  { frames, everyMs, nothing, onAtOnce = false, cancelEcho = true }: Reading<Heard>,
   read: (heard: Heard, samples: Float32Array, sampleRate: number) => Heard,
   microphone: OpenMicrophone = openBrowserMicrophone,
 ): MicrophoneInput {
-  const [listening, setListening] = useState<MicrophoneListening>({ kind: 'off' })
+  const [listening, setListening] = useState<MicrophoneListening>({
+    kind: onAtOnce ? 'on' : 'off',
+  })
   const readNow = useEffectEvent(read)
   const on = listening.kind === 'on'
   const visible = usePageVisible()
@@ -37,7 +41,7 @@ export function useMicrophone<Heard>(
     let closed = false
     let release = () => {}
     let timer: ReturnType<typeof setInterval> | undefined
-    void microphone({ cancelEcho: true, frames }).then((opened) => {
+    void microphone({ cancelEcho, frames }).then((opened) => {
       if (!opened.ok) {
         if (!closed) setListening({ kind: 'refused', problem: opened.problem })
         return
@@ -57,7 +61,7 @@ export function useMicrophone<Heard>(
       clearInterval(timer)
       release()
     }
-  }, [on, active, visible, microphone, frames, everyMs, nothing])
+  }, [on, active, visible, microphone, frames, everyMs, nothing, cancelEcho])
   const turn = useCallback(
     (next: boolean) => setListening(next ? { kind: 'on' } : { kind: 'off' }),
     [],
