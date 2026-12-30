@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Editor palettes on the phone and with names shown: the ones never looked at
-- Reached: Publish preview closed; next: the phone palettes not yet seen, and palettes with names shown
-- Checklist: Look at the unseen palettes
-- Steps: Photograph Note, Accidentals, Articulations, Text (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Explore: Patterns and the jazz vocabulary list, never looked at with content
+- Reached: Palettes closed; next: Explore Patterns with pretend patterns, and the jazz vocabulary list
+- Checklist: Look at Patterns and the jazz list
+- Steps: Photograph both with content (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
