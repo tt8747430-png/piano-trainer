@@ -45,17 +45,20 @@ const rowOf = (text: string): WrittenRow =>
 const rowsOf = (block: LessonBlock): readonly WrittenRow[] =>
   block.kind === 'notes' ? [block.notes, block.bass ?? ''].map(rowOf) : []
 
-function lastWritten(rows: readonly WrittenRow[], asked: readonly PitchClass[]): Midi | undefined {
-  for (const row of rows.toReversed()) {
-    const at = row.findLastIndex((_, i) =>
+function writtenNearest(
+  home: number,
+  rows: readonly WrittenRow[],
+  asked: readonly PitchClass[],
+): Midi | undefined {
+  const places = rows.flatMap((row) =>
+    row.filter((_, i) =>
       asked.every((pc, k) => {
         const key = row[i + k]
         return key !== undefined && pitchClass(key) === pc
       }),
-    )
-    if (at >= 0) return row[at]
-  }
-  return undefined
+    ),
+  )
+  return places.toSorted((x, y) => Math.abs(x - home) - Math.abs(y - home))[0]
 }
 
 export function questionAnswer(
@@ -74,11 +77,12 @@ export function questionAnswer(
     return { spelled, pc: pitchClassOf(spelled) }
   })
   const asked = notes.map(({ pc }) => pc)
-  const written = lastWritten(rows, asked) ?? lastWritten(rows, asked.slice(0, 1))
+  const home = MIDDLE_C + (asked[0] ?? 0)
+  const from = writtenNearest(home, rows, asked) ?? writtenNearest(home, rows, asked.slice(0, 1))
   const marks = new Map<Midi, KeyMark>()
   let last: number | null = null
   for (const { spelled, pc } of notes) {
-    const key: number = last === null ? (written ?? MIDDLE_C + pc) : nextKey(last, pc, order)
+    const key: number = last === null ? (from ?? home) : nextKey(last, pc, order)
     marks.set(midi(key), { tone: 'scale', note: spelled })
     last = key
   }
