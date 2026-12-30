@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Profile, looked at fresh
-- Reached: The editor is walked; Profile next
-- Checklist: Walk Profile from the start
-- Steps: Look at Profile on both sizes (0%); Open every page and menu (0%); Fix what they show (0%)
+- Item: Settings, looked at fresh
+- Reached: Profile is walked; Settings next
+- Checklist: Walk Settings from the start
+- Steps: Look at Settings on both sizes (0%); Change settings and open their menus (0%); Fix what they show (0%)
 
 ## The owner's asks, verbatim (open)
 
