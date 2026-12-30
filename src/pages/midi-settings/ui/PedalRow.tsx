@@ -59,6 +59,12 @@ export function PedalRow({
             label={face.label}
             reason={whyOff}
             onClick={listening ? onCancel : onListen}
+            onKeyDown={(event) => {
+              if (!listening || event.key !== 'Escape') return
+              event.preventDefault()
+              event.stopPropagation()
+              onCancel()
+            }}
           >
             {face.words}
           </Button>

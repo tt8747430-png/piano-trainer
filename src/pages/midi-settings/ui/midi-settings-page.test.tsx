@@ -5,7 +5,7 @@ import {
   RouterProvider,
 } from '@tanstack/react-router'
 import { expect, it, vi } from 'vitest'
-import { page } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, selectMidi, SettingsStoreProvider } from '@/entities/settings'
 import { createWebAudioOutput } from '@/shared/api/audio'
@@ -53,7 +53,7 @@ it('turns the MIDI keyboard on from its own page', async () => {
   expect(connect).toHaveBeenCalledOnce()
 })
 
-it('sets a pedal by pressing it, keeps it when cancelled, and clears it only on Clear', async () => {
+async function openWithPedals() {
   const listeners = new Set<ControlListener>()
   const store = await openPage({
     onControl: (listener) => {
@@ -61,10 +61,38 @@ it('sets a pedal by pressing it, keeps it when cancelled, and clears it only on 
       return () => listeners.delete(listener)
     },
   })
-  const press = (controller: number) => {
-    for (const listener of listeners) listener({ controller, value: 127, time: 0 })
+  return {
+    press: (controller: number) => {
+      for (const listener of listeners) listener({ controller, value: 127, time: 0 })
+    },
+    commands: () => selectMidi(store.getState()).commands,
   }
-  const play = () => selectMidi(store.getState()).commands.play
+}
+
+it('gives a pedal to one action only, the last one it was set for', async () => {
+  const { press, commands } = await openWithPedals()
+  await page.getByRole('button', { name: 'Set a pedal or pad: Play or stop' }).click()
+  press(64)
+  await page.getByRole('button', { name: 'Set a pedal or pad: Next bar' }).click()
+  press(64)
+  await expect
+    .element(page.getByRole('button', { name: 'Next bar: Sustain pedal. Change' }))
+    .toBeVisible()
+  expect(commands()).toMatchObject({ play: null, next: 64 })
+})
+
+it('stops waiting for a pedal with Escape', async () => {
+  const { press, commands } = await openWithPedals()
+  await page.getByRole('button', { name: 'Set a pedal or pad: Undo' }).click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(page.getByRole('button', { name: 'Set a pedal or pad: Undo' })).toBeVisible()
+  press(64)
+  expect(commands().undo).toBeNull()
+})
+
+it('sets a pedal by pressing it, keeps it when cancelled, and clears it only on Clear', async () => {
+  const { press, commands } = await openWithPedals()
+  const play = () => commands().play
 
   await page.getByRole('button', { name: 'Set a pedal or pad: Play or stop' }).click()
   await expect.element(page.getByText('Press a pedal or pad…').first()).toBeVisible()

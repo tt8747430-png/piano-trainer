@@ -34,6 +34,7 @@ export {
   SOFTEST_STEP,
   MIDI_COMMANDS,
   type MidiCommand,
+  type MidiCommands,
   TUNING,
   PAN,
   CHORD_WINDOW_MS,

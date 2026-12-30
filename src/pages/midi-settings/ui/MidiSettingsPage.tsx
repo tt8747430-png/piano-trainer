@@ -9,6 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
   type MidiCommand,
+  type MidiCommands,
 } from '@/entities/settings'
 import {
   MidiSettings,
@@ -24,6 +25,21 @@ import { SettingsScreen } from '@/widgets/settings-screen'
 import { PedalRow } from './PedalRow'
 import { TimingOffset } from './TimingOffset'
 
+const withPedal = (
+  commands: MidiCommands,
+  command: MidiCommand,
+  controller: number,
+): MidiCommands => {
+  const free = (other: MidiCommand) => (commands[other] === controller ? null : commands[other])
+  return {
+    play: free('play'),
+    next: free('next'),
+    previous: free('previous'),
+    undo: free('undo'),
+    [command]: controller,
+  }
+}
+
 export function MidiSettingsPage() {
   const { t } = useTranslation(['common', 'settings'])
   const store = useSettingsStoreApi()
@@ -34,7 +50,7 @@ export function MidiSettingsPage() {
   const commands = useSettings((state) => selectMidi(state).commands)
   const { learning, setLearning } = useMidiLearn((command, controller) =>
     setMidi(store, {
-      commands: { ...selectMidi(store.getState()).commands, [command]: controller },
+      commands: withPedal(selectMidi(store.getState()).commands, command, controller),
     }),
   )
   const { connection, on, turn } = useMidiInput()
