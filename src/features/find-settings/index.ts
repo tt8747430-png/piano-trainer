@@ -1,4 +1,5 @@
 export {
+  settingLink,
   settingsOpenTo,
   type SearchedPage,
   type SettingEntry,

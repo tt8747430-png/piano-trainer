@@ -44,6 +44,7 @@ export function MidiSettings({
     <Group {...(titled ? { title: name } : { label: name })}>
       <Row
         as="switch"
+        setting="midi.listen"
         title={t('midi.listen')}
         checked={on}
         disabled={problem === 'unsupported'}

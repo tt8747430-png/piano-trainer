@@ -132,6 +132,7 @@ function ProfileShown() {
     <Group>
       <Row
         as="switch"
+        setting="profile.public"
         title={t('privacy.show')}
         info={t('privacy.says')}
         checked={shown}

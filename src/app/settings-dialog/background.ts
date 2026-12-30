@@ -24,11 +24,12 @@ export function backgroundBehind(): Background {
   return background
 }
 
-export const overBackground = (path: string) => ({
+export const overBackground = (path: string, foundSetting?: string) => ({
   href: background.href,
   replace: true,
   state: {
     settings: path,
+    ...(foundSetting !== undefined && { foundSetting }),
     ...(background.index !== undefined && { settingsOver: background.index }),
   },
 })
@@ -37,6 +38,6 @@ export const opensAsDialog = {
   beforeLoad: ({ location }: { location: ParsedLocation }) => {
     if (typeof window === 'undefined' || !window.matchMedia(LAPTOP).matches) return
     const path = settingsPageAt(location.pathname)
-    throw redirect(overBackground(path))
+    throw redirect(overBackground(path, location.state.foundSetting))
   },
 }

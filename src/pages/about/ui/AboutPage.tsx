@@ -29,10 +29,20 @@ export function AboutPage() {
         <Row as="static" title={t('aboutPage.licence')} value={t('aboutPage.allRights')} />
       </Group>
       <Group title={t('aboutPage.legal')}>
-        <Row as="select" title={t('help.privacy')} render={<Link to="/legal/privacy" />} />
-        <Row as="select" title={t('help.terms')} render={<Link to="/legal/terms" />} />
+        <Row
+          as="select"
+          setting="about.privacy"
+          title={t('help.privacy')}
+          render={<Link to="/legal/privacy" />}
+        />
+        <Row
+          as="select"
+          setting="about.terms"
+          title={t('help.terms')}
+          render={<Link to="/legal/terms" />}
+        />
       </Group>
-      <Group title={t('aboutPage.credits')}>
+      <Group setting="about.credits" title={t('aboutPage.credits')}>
         <ul className="flex flex-col rows-line">
           {credits.map((credit) => (
             <li key={credit.name} className="flex flex-col gap-0.5 px-4 py-3">

@@ -12,7 +12,7 @@ import type { SettingsPlace } from '../model/sections'
 import { AccountCard } from './AccountCard'
 import { AdminNav, AdminNavLink } from './AdminEntries'
 import { NAV_HEAD, NAV_ROW, navPage } from './nav-look'
-import { settingsGroupsFor, useFoundSettings } from '@/features/find-settings'
+import { settingLink, settingsGroupsFor, useFoundSettings } from '@/features/find-settings'
 import { NoSettingsFound } from './FoundSettings'
 
 function NavFound({ query, place }: { query: string; place: SettingsPlace | null }) {
@@ -30,7 +30,7 @@ function NavFound({ query, place }: { query: string; place: SettingsPlace | null
         {page.settings.map((setting) => (
           <Link
             key={setting.label}
-            to={setting.to ?? page.to}
+            {...settingLink(page, setting)}
             className={cn(NAV_ROW, 'h-auto min-h-10 py-2 ps-10.5 text-muted-foreground')}
           >
             {t(setting.label)}

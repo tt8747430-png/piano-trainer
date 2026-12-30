@@ -95,7 +95,7 @@ export function MidiSettingsPage() {
           onCheckedChange={(next) => setMidi(store, { suspend: next })}
         />
       </Group>
-      <Group title={t('midiSettings.commands.label')}>
+      <Group setting="midi.commands" title={t('midiSettings.commands.label')}>
         {MIDI_COMMANDS.map((command) => (
           <PedalRow
             key={command}
@@ -122,7 +122,7 @@ export function MidiSettingsPage() {
         />
       </Group>
       {hasFinePointer() ? (
-        <Group title={t('settings:pages.computerKeys')}>
+        <Group setting="keyboard.computerKeys" title={t('settings:pages.computerKeys')}>
           <TypingSwitch />
           <ShortcutsButton />
         </Group>

@@ -71,7 +71,7 @@ export function GeneralPage() {
           }
         />
       </Group>
-      <Group title={t('about.update.label')}>
+      <Group setting="appUpdate" title={t('about.update.label')}>
         <UpdateRows />
       </Group>
     </SettingsScreen>

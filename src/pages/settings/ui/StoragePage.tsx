@@ -32,7 +32,12 @@ export function StoragePage() {
       <PianoSoundGroup piano={piano} />
       <Group className="mt-4">
         <RemovePianoRow piano={piano} />
-        <Row tone="destructive" title={t('progress.reset')} onClick={() => void askToReset()} />
+        <Row
+          setting="progress.reset"
+          tone="destructive"
+          title={t('progress.reset')}
+          onClick={() => void askToReset()}
+        />
       </Group>
     </SettingsScreen>
   )

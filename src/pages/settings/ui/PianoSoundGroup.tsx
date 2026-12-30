@@ -72,6 +72,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
       {whole ? null : (
         <Row
           tone="link"
+          setting="pianoSound.download"
           title={t('pianoSound.download')}
           detail={online ? undefined : t('pianoSound.needsInternet')}
           disabled={known === null || downloading !== null || !online}

@@ -1,6 +1,6 @@
 import { LOCALES, useKeyName, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import { usePageWords } from '@/shared/practice-pages'
-import { hasTouch } from '@/shared/lib'
+import { hasFinePointer, hasTouch } from '@/shared/lib'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, playlistNames, usePlaylistName, useLibraryLayout } from '@/entities/library'
@@ -111,7 +111,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         lessons,
         courses,
         glossary: glossarySections(),
-        settings: settingsOpenTo({ signedIn, touch: hasTouch() }),
+        settings: settingsOpenTo({ signedIn, touch: hasTouch(), finePointer: hasFinePointer() }),
         signedIn,
       }),
     [

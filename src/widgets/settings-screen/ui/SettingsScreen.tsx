@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsDialog } from '../model/dialog-context'
+import { useFoundRow } from '../model/use-found-row'
 import { settingsParentOf } from '../model/sections'
 
 const PARENT_TITLE = {
@@ -26,6 +27,7 @@ export function SettingsScreen({
 }) {
   const { t } = useTranslation('settings')
   const dialog = useSettingsDialog()
+  useFoundRow()
   if (dialog) {
     const parent = settingsParentOf(dialog.path)
     const back = parent ? t('dialog.back', { page: t(PARENT_TITLE[parent]) }) : null

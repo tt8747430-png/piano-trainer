@@ -10,6 +10,7 @@ export function SyncNowRow() {
   return (
     <Row
       tone="link"
+      setting="sync.now"
       title={t('sync.now')}
       disabled={status.state === 'syncing'}
       reason={online ? undefined : t('account:problem.offline')}

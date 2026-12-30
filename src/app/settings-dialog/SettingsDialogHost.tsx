@@ -66,9 +66,10 @@ export function SettingsDialogHost() {
   useEffect(() => {
     if (path !== null && !wide) void navigate({ href: path, replace: true })
   }, [path, wide, navigate])
+  const { foundSetting } = location.state
   useEffect(() => {
-    if (path !== null && wide && held === null) void navigate(overBackground(path))
-  }, [path, wide, held, navigate])
+    if (path !== null && wide && held === null) void navigate(overBackground(path, foundSetting))
+  }, [path, wide, held, foundSetting, navigate])
   const [loaded, setLoaded] = useState<Loaded>({})
   const admin = useAccount().account?.role === 'admin'
   const wantsAdmin = admin && path !== null && isAtOrUnder(path, '/admin')

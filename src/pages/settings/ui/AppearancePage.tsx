@@ -30,6 +30,7 @@ export function AppearancePage() {
       <Group>
         <Row
           as="switch"
+          setting="systemTextSize"
           title={t('textSize.system')}
           description={t('textSize.systemHow')}
           checked={systemTextSize}

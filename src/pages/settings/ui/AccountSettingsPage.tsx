@@ -109,7 +109,11 @@ function SignOut() {
   const askToSignOut = useSignOut()
   return (
     <Group>
-      <Row title={t('accountPage.signOut')} onClick={() => void askToSignOut()} />
+      <Row
+        setting="account.signOut"
+        title={t('accountPage.signOut')}
+        onClick={() => void askToSignOut()}
+      />
     </Group>
   )
 }
@@ -148,6 +152,7 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     <Group className="mt-4">
       <Row
         tone="destructive"
+        setting="account.delete"
         title={t('accountPage.delete.button')}
         disabled={state.kind === 'deleting'}
         reason={online ? undefined : t('account:problem.offline')}

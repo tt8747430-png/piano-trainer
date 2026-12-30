@@ -519,6 +519,10 @@
     color: var(--color-chosen-foreground);
   }
 }
+[data-found]:not([data-slot='group']),
+[data-found] > [data-slot='group-body'] {
+  background-color: var(--color-chosen);
+}
 @property --reaction {
   syntax: '<color>';
   inherits: false;

@@ -86,8 +86,8 @@ export function BackupFields({
 
   return (
     <>
-      <Row tone="link" title={t('backup.save')} onClick={save} />
-      <Row tone="link" title={t('backup.restore')} onClick={file.open} />
+      <Row setting="backup.save" tone="link" title={t('backup.save')} onClick={save} />
+      <Row setting="backup.restore" tone="link" title={t('backup.restore')} onClick={file.open} />
       {file.input}
       {failed ? (
         <StatusMessage look="line" className="px-4 py-3" title={t(`backup.${failed}`)} />

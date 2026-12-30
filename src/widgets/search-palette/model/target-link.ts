@@ -4,6 +4,7 @@ import type { RegisteredRouter, ValidateNavigateOptions } from '@tanstack/react-
 import { Music } from 'lucide-react'
 import { OPEN_PLAINLY, qualityParams, type Up } from '@/shared/lib'
 import { noteParam } from '@piano/music'
+import { settingLink } from '@/features/find-settings'
 import type { IndexTarget } from './index-entries'
 
 function opens<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up
@@ -113,7 +114,7 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
         tile: PAGE_TILES.quiz,
       }
     case 'setting':
-      return { link: opens({ to: target.setting?.to ?? target.page.to }), tile: target.page }
+      return { link: opens(settingLink(target.page, target.setting)), tile: target.page }
     case 'exercise':
       return {
         link: opens({

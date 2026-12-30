@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Group, Row } from '@piano/ui'
-import { useFoundSettings } from '@/features/find-settings'
+import { settingLink, useFoundSettings } from '@/features/find-settings'
 
 export function NoSettingsFound() {
   const { t } = useTranslation('settings')
@@ -30,7 +30,7 @@ export function FoundSettings({ query }: { query: string }) {
           key={setting.label}
           as="link"
           title={t(setting.label)}
-          render={<Link to={setting.to ?? page.to} />}
+          render={<Link {...settingLink(page, setting)} />}
         />
       ))}
     </Group>
