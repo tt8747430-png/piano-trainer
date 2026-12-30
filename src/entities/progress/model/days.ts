@@ -23,6 +23,11 @@ export const keptDays = (days: readonly unknown[]): readonly string[] =>
 export const withDay = (state: ProgressState, day: string): ProgressState =>
   state.days.includes(day) ? state : { ...state, days: keptDays([...state.days, day]) }
 
+const dayReached = (days: readonly string[], here: string): string => {
+  const next = dayAfter(here, 1)
+  return days.includes(next) ? next : here
+}
+
 const REST_EVERY = 7
 export const RESTS_KEPT = 2
 
@@ -33,7 +38,8 @@ export interface Streak {
   readonly rested: readonly string[]
 }
 
-export function streakOf(days: readonly string[], today: string): Streak {
+export function streakOf(days: readonly string[], here: string): Streak {
+  const today = dayReached(days, here)
   const practised = new Set(days)
   const first = keptDays(days)[0]
   let count = 0
@@ -82,16 +88,18 @@ const marker = (days: readonly string[], today: string) => {
   })
 }
 
-export function lastWeek(days: readonly string[], today: string): readonly CalendarDay[] {
+export function lastWeek(days: readonly string[], here: string): readonly CalendarDay[] {
+  const today = dayReached(days, here)
   const marked = marker(days, today)
   return Array.from({ length: 7 }, (_, i) => marked(dayAfter(today, i - 6)))
 }
 
 export function monthOf(
   days: readonly string[],
-  today: string,
+  here: string,
   shift = 0,
 ): readonly (readonly (CalendarDay | null)[])[] {
+  const today = dayReached(days, here)
   const marked = marker(days, today)
   const first = dateOfDay(today)
   first.setDate(1)
