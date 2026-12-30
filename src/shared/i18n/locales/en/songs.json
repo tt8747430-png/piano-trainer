@@ -335,7 +335,6 @@
   "recording": {
     "title": "Record",
     "name": "Recording",
-    "click": "Click",
     "countIn": "Count-in",
     "start": "Start recording",
     "connectFirst": "Connect a MIDI keyboard first."
@@ -535,7 +534,7 @@
       "parts": "{{title}} - parts",
       "booklet": "{{title}} - booklet",
       "twoUp": "{{title}} - 2-up",
-      "click": "{{title}} - with click",
+      "click": "{{title}} - with metronome",
       "midi": "{{title}} ({{tempo}} BPM)"
     },
     "musicXml": "MusicXML (.musicxml)",

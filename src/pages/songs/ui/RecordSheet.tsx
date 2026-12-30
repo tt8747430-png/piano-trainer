@@ -107,7 +107,7 @@ export function RecordSheet({
           <TempoRow value={tempo} unit="4" onChange={setTempo} />
           <Row
             as="switch"
-            title={t('recording.click')}
+            title={common('recorderSettings.metronome')}
             checked={click}
             onCheckedChange={(on) => setRecorderClick(settings, on)}
           />

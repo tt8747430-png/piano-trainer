@@ -3,12 +3,13 @@ import { useScoreEditorContext } from '@/features/edit-score'
 
 export function useBarPlayback() {
   const { t } = useTranslation('player')
-  const { actions, meta, transport } = useScoreEditorContext()
+  const { actions, meta, takes, transport } = useScoreEditorContext()
+  const recording = takes.stage !== 'idle'
   return {
-    playing: meta.playing,
+    playing: meta.playing || recording,
     resumes: false,
-    onStart: actions.goToStart,
-    onPlay: actions.togglePlay,
+    onStart: recording ? takes.stop : actions.goToStart,
+    onPlay: recording ? takes.stop : actions.togglePlay,
     speed: transport.speed,
     onSpeed: transport.setSpeed,
     click: transport.click,
