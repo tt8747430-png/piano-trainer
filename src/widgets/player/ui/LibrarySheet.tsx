@@ -1,3 +1,4 @@
+import { TextCursorInput, Copy, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChordSheetSong } from '@/entities/book'
@@ -109,11 +110,13 @@ export function LibrarySheet({
                           {
                             key: 'rename',
                             label: t('chordPlayer.row.rename'),
+                            icon: TextCursorInput,
                             onSelect: () => rename(sheet),
                           },
                           {
                             key: 'duplicate',
                             label: t('chordPlayer.row.duplicate'),
+                            icon: Copy,
                             onSelect: () => {
                               const copy = duplicateTrack(
                                 store,
@@ -129,6 +132,7 @@ export function LibrarySheet({
                           {
                             key: 'delete',
                             label: t('chordPlayer.row.delete'),
+                            icon: Trash2,
                             destructive: true,
                             onSelect: () => remove(sheet),
                           },

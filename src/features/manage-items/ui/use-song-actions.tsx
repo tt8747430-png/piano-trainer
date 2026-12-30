@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { Archive, ArchiveRestore, FolderInput } from 'lucide-react'
+import { Archive, FolderInput, RotateCcw } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { placeIn, useCollections, useLibraryLayout, usePermissions } from '@/entities/library'
@@ -33,7 +33,7 @@ export function useSongActions(entry: Entry): {
         {
           key: 'restore',
           label: t('library.restore'),
-          icon: ArchiveRestore,
+          icon: RotateCcw,
           onSelect: () => acts.restore([entry.id]),
         },
       ]

@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { Trash2 } from 'lucide-react'
+
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -305,7 +305,6 @@ export function PlayersPanel() {
       {
         key: 'delete',
         label: t('instruments.delete'),
-        icon: Trash2,
         destructive: true,
         hidden:
           lastStaff || (!playerStaves(player).some(isSingleStaff) && draft.staves.length === 0),

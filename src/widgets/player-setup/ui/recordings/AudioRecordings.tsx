@@ -1,4 +1,4 @@
-import { AudioLines, Check, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AudioLines, Check, Plus, Trash2, TextCursorInput } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -146,7 +146,7 @@ export function AudioRecordings({
                     {
                       key: 'rename',
                       label: t('audio.recordings.rename'),
-                      icon: Pencil,
+                      icon: TextCursorInput,
                       onSelect: () => setOpen({ kind: 'rename', recording }),
                     },
                     {

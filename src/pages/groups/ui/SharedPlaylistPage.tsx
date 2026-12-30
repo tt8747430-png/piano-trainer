@@ -9,7 +9,7 @@ import {
   Button,
 } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { Folder, Lock, Pencil, Play, Users } from 'lucide-react'
+import { Lock, Pencil, Play, Users, FolderInput } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
@@ -113,7 +113,7 @@ export function SharedPlaylistPage() {
     {
       key: 'add',
       label: t('select.move'),
-      icon: Folder,
+      icon: FolderInput,
       paint: 'sky',
       onSelect: () => setAdding({ id: entry.id, title: entryTitles(entry, locale).primary }),
     },

@@ -1,5 +1,5 @@
 import { useLocale } from '@piano/ui/lib'
-import { Merge } from 'lucide-react'
+
 import { barsOf } from '@/entities/piece'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -51,7 +51,6 @@ export function SectionMenu({
               {
                 key: 'join',
                 label: t('editor:section.join'),
-                icon: Merge,
                 onSelect: () => actions.dispatch({ type: 'joinSection', section }),
               },
             ]

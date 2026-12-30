@@ -375,7 +375,7 @@
     "tags": "Метки",
     "all": "Все",
     "noFolder": "Вне папок",
-    "more": "Ещё для «{{name}}»",
+    "more": "Ещё: {{name}}",
     "new": "Новое расположение",
     "edit": "Изменить расположение",
     "empty": {
@@ -618,7 +618,7 @@
       "places": "Разделы",
       "movePlace": "Переставить: {{name}}",
       "moveRow": "Переставить: {{name}}",
-      "placeMenu": "{{name}}: ещё",
+      "placeMenu": "Ещё: {{name}}",
       "hiddenPlace": "Скрыто",
       "emptyPlace": "Здесь пока ничего нет.",
       "deleteFolder": "Удалить папку",
@@ -829,7 +829,7 @@
       "saved": "Сохранено: «{{name}}»"
     },
     "row": {
-      "menu": "{{name}}: ещё",
+      "menu": "Ещё: {{name}}",
       "rename": "Переименовать",
       "duplicate": "Дублировать",
       "delete": "Удалить",

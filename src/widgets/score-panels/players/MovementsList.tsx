@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, TextCursorInput, ArrowUp, ArrowDown } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -97,16 +97,23 @@ export function MovementsList() {
               />
             )
           const more: MenuAction[] = [
-            { key: 'rename', label: t('movements.rename'), onSelect: () => setRenaming(cast.id) },
+            {
+              key: 'rename',
+              label: t('movements.rename'),
+              icon: TextCursorInput,
+              onSelect: () => setRenaming(cast.id),
+            },
             {
               key: 'earlier',
               label: t('movements.earlier'),
+              icon: ArrowUp,
               hidden: at === 0,
               onSelect: () => edit({ kind: 'move', id: cast.id, by: -1 }),
             },
             {
               key: 'later',
               label: t('movements.later'),
+              icon: ArrowDown,
               hidden: at === casts.length - 1,
               onSelect: () => edit({ kind: 'move', id: cast.id, by: 1 }),
             },

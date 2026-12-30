@@ -193,6 +193,7 @@ export function VoicingsPage() {
                     {
                       key: 'new',
                       label: t('voicings.new'),
+                      icon: Piano,
                       onSelect: () => show({ sheet: 'new' }),
                     },
                   ]}

@@ -53,7 +53,7 @@
     }
   },
   "versions": {
-    "more": "{{name}}: more",
+    "more": "More for {{name}}",
     "default": "default",
     "new": "New version",
     "importFile": "Import a file as a version…",
@@ -63,6 +63,7 @@
     "restored": "{{name}}: published score restored",
     "rename": "Rename…",
     "setDefault": "Set as default",
+    "isDefault": "Already the default.",
     "delete": "Delete version",
     "renameTitle": "Rename version",
     "name": "Version name",
@@ -413,7 +414,7 @@
       "add": "Add audio file",
       "reading": "Reading the file…",
       "untitled": "Recording",
-      "more": "{{name}}: more",
+      "more": "More for {{name}}",
       "sync": "Sync with the score",
       "rename": "Rename",
       "delete": "Delete",

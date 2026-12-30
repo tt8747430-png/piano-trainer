@@ -606,7 +606,7 @@
       "places": "Places",
       "movePlace": "Reorder {{name}}",
       "moveRow": "Reorder {{name}}",
-      "placeMenu": "{{name}}: more",
+      "placeMenu": "More for {{name}}",
       "hiddenPlace": "Hidden",
       "emptyPlace": "Nothing here yet.",
       "deleteFolder": "Delete folder",
@@ -807,7 +807,7 @@
       "saved": "“{{name}}” saved"
     },
     "row": {
-      "menu": "{{name}}: more",
+      "menu": "More for {{name}}",
       "rename": "Rename",
       "duplicate": "Duplicate",
       "delete": "Delete",

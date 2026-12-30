@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Pencil, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Trash2, TextCursorInput } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCollectionEditing } from '@/entities/library'
 import {
@@ -37,7 +37,7 @@ export function PlaceMenu({
         {
           key: 'rename',
           label: t('library.edit.rename'),
-          icon: Pencil,
+          icon: TextCursorInput,
           onSelect: () => naming.renamePlace(place),
         },
         place.hidden

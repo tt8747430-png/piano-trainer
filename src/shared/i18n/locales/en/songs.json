@@ -96,7 +96,7 @@
     "membersTitle": "Members",
     "membersCount": "Members ({{count}})",
     "membersFailed": "Members couldn’t be loaded.",
-    "moreFor": "Options for {{name}}",
+    "moreFor": "More for {{name}}",
     "remove": "Remove from group",
     "removeTitle": "Remove {{name}}?",
     "removeBody": "They will lose access to the playlists shared with this group.",

@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check, FileUp, Plus } from 'lucide-react'
+import { Check, FileUp, Plus, TextCursorInput, Pin, RotateCcw, Trash2 } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -112,23 +112,27 @@ export function VersionsPanel({
                     {
                       key: 'rename',
                       label: t('versions.rename'),
+                      icon: TextCursorInput,
                       onSelect: () => rename(row),
                     },
                     {
                       key: 'default',
                       label: t('versions.setDefault'),
-                      hidden: row.id === opens,
+                      icon: Pin,
+                      unavailable: row.id === opens ? t('versions.isDefault') : undefined,
                       onSelect: () => onSetDefault(row.id),
                     },
                     {
                       key: 'restore',
                       label: t('versions.restore'),
+                      icon: RotateCcw,
                       hidden: row.edited !== true,
                       onSelect: () => onRestore(row.id),
                     },
                     {
                       key: 'delete',
                       label: t('versions.delete'),
+                      icon: Trash2,
                       destructive: true,
                       hidden: row.builtIn,
                       onSelect: () => onDelete(row.id),

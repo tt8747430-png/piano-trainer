@@ -1,3 +1,4 @@
+import { Trash2, LogOut } from 'lucide-react'
 import { ItemPicture } from '@piano/ui/music'
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -129,12 +130,14 @@ function GroupView({
                   ? {
                       key: 'delete',
                       label: t('groups.delete'),
+                      icon: Trash2,
                       destructive: true,
                       onSelect: () => void goFrom('delete'),
                     }
                   : {
                       key: 'leave',
                       label: t('groups.leave'),
+                      icon: LogOut,
                       destructive: true,
                       onSelect: () => void goFrom('leave'),
                     },

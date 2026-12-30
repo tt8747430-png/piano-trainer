@@ -1,3 +1,4 @@
+import { UserMinus } from 'lucide-react'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupMember, LearnerGroup } from '@/shared/api/groups'
@@ -68,6 +69,7 @@ export function GroupMembers({
                         {
                           key: 'remove',
                           label: t('groups.remove'),
+                          icon: UserMinus,
                           destructive: true,
                           onSelect: () => onAsk(member),
                         },
