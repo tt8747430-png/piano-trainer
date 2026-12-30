@@ -175,6 +175,19 @@ export function Rows() {
             </Group>
           )}
         </Live>
+        <Live start={true} wide title={t('shows.withTickFirst')}>
+          {(on, set) => (
+            <Group>
+              <Row
+                as="check"
+                tick="first"
+                title={t('words.song')}
+                checked={on}
+                onCheckedChange={set}
+              />
+            </Group>
+          )}
+        </Live>
         <Show wide title={t('kinds.opens')}>
           <Group>
             <Row

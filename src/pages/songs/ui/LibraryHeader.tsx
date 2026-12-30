@@ -70,7 +70,8 @@ export function LibraryHeader({
       onSelect: () => select.start(),
     },
   ]
-  const chosenTitle = t('select.count', { count: select.count })
+  const chosenTitle =
+    select.count > 0 ? t('select.count', { count: select.count }) : t('shelf.selectTitle')
   if (select.on)
     return laptop ? (
       <ScreenHeader

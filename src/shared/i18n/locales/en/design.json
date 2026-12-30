@@ -434,6 +434,7 @@
     "groupInGroup": "A group inside another",
     "edgeToEdge": "Edge to edge",
     "withSwitch": "With a switch",
+    "withTickFirst": "With a tick first, in Select",
     "withTick": "With a tick",
     "withValue": "Icon and value",
     "nothingFound": "Nothing found",

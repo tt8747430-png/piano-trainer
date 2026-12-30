@@ -81,7 +81,7 @@ export function TakesPage() {
         <div className="flex flex-col gap-2 px-gutter-safe pt-safe pb-foot-6 landscape-phone:pr-page-toolbar lg:gap-6 lg:pt-1.5">
           <ScreenHeader
             title={title}
-            back={{ onClick: back }}
+            back={selecting ? undefined : { onClick: back }}
             tools={
               (!writing || laptop) && list.length > 0 ? (
                 <Button tone="outline" onClick={() => setPicked(selecting ? null : new Set())}>

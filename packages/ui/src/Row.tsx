@@ -228,6 +228,7 @@ interface RowLinkKind extends RowFrame {
 
 interface RowCheckKind extends RowFrame {
   as: 'check'
+  tick?: 'first' | 'last'
   checked: boolean
   onCheckedChange: (checked: boolean) => void
 }
@@ -506,7 +507,8 @@ function LinkRow(props: RowText & RowTile & RowLinkKind & { room: string }) {
 }
 
 function CheckRow(props: RowText & RowTile & RowCheckKind & { room: string }) {
-  const { checked, onCheckedChange, setting, room, controls } = props
+  const { checked, onCheckedChange, setting, room, controls, tick = 'last' } = props
+  const box = <Checkbox picture checked={checked} />
   return (
     <button
       type="button"
@@ -517,7 +519,7 @@ function CheckRow(props: RowText & RowTile & RowCheckKind & { room: string }) {
       onClick={() => onCheckedChange(!checked)}
       className={cn(room, PRESS)}
     >
-      <RowFace {...faceOf(props)} trailing={<Checkbox picture checked={checked} />} />
+      <RowFace {...faceOf(props)} {...(tick === 'first' ? { mark: box } : { trailing: box })} />
     </button>
   )
 }

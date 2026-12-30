@@ -31,7 +31,14 @@ export function TakeRow({
   if (chosen !== undefined)
     return (
       <li>
-        <Row as="check" title={title} detail={detail} checked={chosen} onCheckedChange={onChoose} />
+        <Row
+          as="check"
+          tick="first"
+          title={title}
+          detail={detail}
+          checked={chosen}
+          onCheckedChange={onChoose}
+        />
       </li>
     )
   const menu = (

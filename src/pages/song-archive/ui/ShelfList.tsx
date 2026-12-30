@@ -175,7 +175,7 @@ function ShelfItemRow({
   return (
     <li className="min-w-0">
       {chosen !== null ? (
-        <Row as="check" {...face} checked={chosen} onCheckedChange={onToggle} />
+        <Row as="check" tick="first" {...face} checked={chosen} onCheckedChange={onToggle} />
       ) : link ? (
         <Row as="link" {...face} opens={false} render={link} controls={controls} />
       ) : (
@@ -273,14 +273,18 @@ export function ShelfList({
       {laptop ? (
         <ScreenHeader
           title={heading}
-          back={back ?? true}
+          back={selecting ? undefined : (back ?? true)}
           count={selecting || items.length === 0 ? undefined : count}
           tools={selectButton}
           search={field}
         />
       ) : (
         <>
-          <ScreenHeader title={heading} back={back ?? true} tools={selectButton} />
+          <ScreenHeader
+            title={heading}
+            back={selecting ? undefined : (back ?? true)}
+            tools={selectButton}
+          />
           {field ? <div className="-mt-2">{field}</div> : null}
         </>
       )}

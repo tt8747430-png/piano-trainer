@@ -36,6 +36,7 @@ import {
   Toolbar,
   Button,
 } from '@piano/ui'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { SAMPLE } from '../model/sample'
 import type { VoicingsView } from '../model/voicings-view'
 import { SortIntoSheet } from './SortIntoSheet'
@@ -54,6 +55,7 @@ export function VoicingsPage() {
   const view = useSearch({ from: '/shell/practice/chords/voicings' })
   const setView = useSetSearch<VoicingsView>()
   const store = useVoicingsStoreApi()
+  const laptop = useMediaQuery(LAPTOP)
   const voicings = useVoicings(selectVoicings)
   const collections = useVoicings(selectVoicingCollections)
   const words = useVoicingWords()
@@ -171,6 +173,25 @@ export function VoicingsPage() {
         sayUndo(t('voicings.deleted', { name: voicing.name }), deleteVoicings(store, [voicing.id])),
     },
   ]
+  const inSight = shown.flatMap((section) => section.voicings.map((voicing) => voicing.id))
+  const allChosen = inSight.every((id) => chosen.has(id))
+  const held = t('voicings.count', { count: inSight.length })
+  const selectAll =
+    selectOn && inSight.length > 0 ? (
+      <Button
+        tone="link"
+        onClick={() =>
+          setChosen(
+            (was) =>
+              new Set(
+                allChosen ? [...was].filter((id) => !inSight.includes(id)) : [...was, ...inSight],
+              ),
+          )
+        }
+      >
+        {t(allChosen ? 'common:picker.clearAll' : 'common:picker.selectAll')}
+      </Button>
+    ) : null
   const selectButton = selectOn ? (
     <Button tone="outline" onClick={exitSelect}>
       {t('songs:select.cancel')}
@@ -183,12 +204,21 @@ export function VoicingsPage() {
   return (
     <div className="flex flex-col pb-44">
       <ScreenHeader
-        title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
-        titleStyle="large"
-        back
+        title={
+          !selectOn
+            ? t('voicings.title')
+            : picked.length > 0
+              ? t('songs:select.count', { count: picked.length })
+              : t('voicings.selectTitle')
+        }
+        titleStyle={selectOn ? 'bar' : 'large'}
+        back={selectOn ? undefined : true}
+        count={laptop && !none && !selectOn ? held : undefined}
+        search={laptop && !none ? search : undefined}
         tools={
           none ? null : (
             <>
+              {laptop ? selectAll : null}
               {selectButton}
               {selectOn ? null : (
                 <ActionMenu
@@ -211,7 +241,7 @@ export function VoicingsPage() {
       <div className="mt-2 flex flex-col gap-4 lg:mx-auto lg:mt-6 lg:w-full lg:max-w-220">
         {none ? null : (
           <>
-            <div className="lg:max-w-105">{search}</div>
+            {laptop ? null : search}
             {tags.length > 0 ? (
               <Choice<string>
                 look="chips"
@@ -224,6 +254,11 @@ export function VoicingsPage() {
                 onChange={(next) => setView({ tag: next })}
               />
             ) : null}
+            {laptop || inSight.length === 0 ? null : (
+              <div className="flex min-h-11 items-center text-sm font-semibold text-muted-foreground tabular-nums">
+                {selectAll ?? held}
+              </div>
+            )}
           </>
         )}
         {none ? (
@@ -346,6 +381,7 @@ function VoicingRow({
         <Row
           size="place"
           as="check"
+          tick="first"
           checked={picked}
           onCheckedChange={onPick}
           lead={<KeyDiagram keys={voicing.keys} marks="filled" />}

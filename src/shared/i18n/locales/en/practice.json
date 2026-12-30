@@ -364,6 +364,9 @@
   },
   "voicings": {
     "title": "Your voicings",
+    "selectTitle": "Select voicings",
+    "count_one": "{{count}} voicing",
+    "count_other": "{{count}} voicings",
     "open": "Your voicings",
     "search": "Search voicings, tags and folders",
     "tags": "Tags",
