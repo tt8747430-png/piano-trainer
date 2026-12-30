@@ -38,7 +38,14 @@ export function SyncDialog({
     edited(taps.points.filter((each) => each !== point))
     setPicked(null)
   }
+  const allMarked = next > bars.length
+  const tapWaits = allMarked
+    ? t('audio.recordings.waits.allMarked')
+    : playing
+      ? undefined
+      : t('audio.recordings.waits.play')
   const tap = () => {
+    if (tapWaits) return
     const at = playback.now()
     setPicked(barToTap(taps, at))
     setTaps(tapped(taps, at, bars.length))
@@ -95,7 +102,7 @@ export function SyncDialog({
         />
         <Button
           tone="quiet"
-          disabled={!playing || next > bars.length}
+          reason={tapWaits}
           size="large"
           className="min-w-0 flex-1 touch-manipulation tabular-nums"
           onPointerDown={(event) => {
@@ -114,14 +121,18 @@ export function SyncDialog({
         </span>
       </div>
       <div className="flex min-h-11 flex-wrap items-center gap-2">
-        <Button tone="quiet" disabled={!chosen} onClick={() => chosen && remove(chosen)}>
+        <Button
+          tone="quiet"
+          reason={chosen ? undefined : t('audio.recordings.waits.choose')}
+          onClick={() => chosen && remove(chosen)}
+        >
           {chosen
             ? t('audio.recordings.removeMarker', { bar: barName(chosen.bar) })
             : t('audio.recordings.remove')}
         </Button>
         <Button
           tone="quiet"
-          disabled={taps.points.length === 0}
+          reason={taps.points.length === 0 ? t('audio.recordings.waits.none') : undefined}
           onClick={() => {
             edited([])
             setPicked(null)

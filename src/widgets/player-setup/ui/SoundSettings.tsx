@@ -16,8 +16,20 @@ import {
   voiceTrack,
 } from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
-import { Chevron, Group, Picker, Row, Choice, Slider, Stepper, Button, SoloIcon } from '@piano/ui'
-import { formatPercent, useLocale } from '@piano/ui/lib'
+import {
+  Chevron,
+  Field,
+  Group,
+  Picker,
+  useCompactRows,
+  Row,
+  Choice,
+  Slider,
+  Stepper,
+  Button,
+  SoloIcon,
+} from '@piano/ui'
+import { cn, formatPercent, useLocale } from '@piano/ui/lib'
 import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@piano/music/notation'
@@ -91,15 +103,14 @@ export function SoundSettings({
       </PanelSection>
       <PanelSection title={t('audio.volume')}>
         <Group>
-          <div className="px-3 py-1">
-            <span className="flex min-h-9 items-end text-base">{t('audio.master')}</span>
+          <Field label={t('audio.master')}>
             <Volume
               label={t('audio.master')}
               setting="sound.master"
               value={sound.master}
               onChange={(percent) => setSound(settings, { master: percent })}
             />
-          </div>
+          </Field>
           {tracks.map((track) => (
             <Channel
               key={track.id}
@@ -216,30 +227,23 @@ export function SoundSettings({
               checked={live.options.countIn}
               onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
             />
-            <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
-              <div aria-hidden className="text-sm">
-                {t('audio.live.points')}
-              </div>
-              <Choice
-                label={t('audio.live.points')}
-                value={live.options.points}
-                options={TAP_POINTS.map((each) => ({
-                  value: each,
-                  label: t(`audio.live.pointsOf.${each}`),
-                }))}
-                onChange={(points) => live.setOptions({ ...live.options, points })}
-              />
-            </div>
+            <Choice
+              field
+              label={t('audio.live.points')}
+              value={live.options.points}
+              options={TAP_POINTS.map((each) => ({
+                value: each,
+                label: t(`audio.live.pointsOf.${each}`),
+              }))}
+              onChange={(points) => live.setOptions({ ...live.options, points })}
+            />
             <Row
               as="switch"
               title={t('audio.live.multiples')}
               checked={live.options.multiples}
               onCheckedChange={(multiples) => live.setOptions({ ...live.options, multiples })}
             />
-            <div className="px-3 pt-2 pb-1">
-              <div aria-hidden className="text-sm">
-                {t('audio.live.sensitivity')}
-              </div>
+            <Field label={t('audio.live.sensitivity')}>
               <Slider
                 layout="beside"
                 label={t('audio.live.sensitivity')}
@@ -250,7 +254,7 @@ export function SoundSettings({
                 value={live.options.sensitivity}
                 onChange={(sensitivity) => live.setOptions({ ...live.options, sensitivity })}
               />
-            </div>
+            </Field>
           </Group>
         </PanelSection>
       )}
@@ -296,11 +300,19 @@ function Channel({
   const { t } = useTranslation('player')
   const [open, setOpen] = useState(false)
   const more = useId()
+  const compact = useCompactRows()
   const staff = isStaffId(track.id) ? track.id : null
   return (
-    <div role="group" aria-label={track.label} className="px-3 py-1">
+    <div role="group" aria-label={track.label} className={cn('py-1', compact ? 'px-3' : 'px-4')}>
       <div className="flex min-h-11 items-center gap-1">
-        <span className="line-clamp-3 min-w-0 flex-1 leading-snug text-pretty">{track.label}</span>
+        <span
+          className={cn(
+            'line-clamp-3 min-w-0 flex-1 leading-snug text-pretty',
+            compact && 'text-sm',
+          )}
+        >
+          {track.label}
+        </span>
         <Button
           tone="ghost"
           icon={SoloIcon}

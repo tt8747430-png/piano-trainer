@@ -427,7 +427,13 @@
       "reset": "Reset sync",
       "missing": "This audio file is not on this device.",
       "unreadable": "This file can’t be read as audio",
-      "full": "Not enough storage on this device"
+      "full": "Not enough storage on this device",
+      "waits": {
+        "play": "Play the recording first.",
+        "allMarked": "Every bar is marked.",
+        "choose": "Choose a marker first.",
+        "none": "No markers yet."
+      }
     },
     "live": {
       "points": "Tap points",
