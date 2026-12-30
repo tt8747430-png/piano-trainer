@@ -19,3 +19,26 @@ it.each(['page', 'phone', 'lines'] as const)(
     expect(said).toContain('Ludwig van Beethoven')
   },
 )
+
+it('keeps a short credit on one line beside a long one', async () => {
+  const lyricist = 'John Newton'
+  const composer = 'New Britain (a very old American folk tune)'
+  await render(
+    <div style={{ width: 340 }}>
+      <ScoreHead title="Amazing Grace" credits={{ lyricist, composer }} place="phone" />
+    </div>,
+  )
+  await document.fonts.ready
+  const lines = (name: string) => {
+    const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    while (texts.nextNode()) {
+      if (!texts.currentNode.textContent?.includes(name)) continue
+      const range = document.createRange()
+      range.selectNodeContents(texts.currentNode)
+      return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size
+    }
+    return 0
+  }
+  expect(lines(lyricist)).toBe(1)
+  expect(lines(composer)).toBe(2)
+})

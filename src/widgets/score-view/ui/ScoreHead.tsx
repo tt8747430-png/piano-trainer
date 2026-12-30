@@ -113,7 +113,7 @@ function CreditsAtSides({ credits, place, edit }: Head) {
     <Movable at={CREDITS_REF} edit={edit} style={{ position: 'relative' }}>
       <div
         className={cn(
-          'flex justify-between',
+          'grid grid-cols-[auto_auto] justify-between',
           place === 'phone' ? 'gap-4' : 'gap-6',
           !printed && 'absolute inset-x-0 top-full',
         )}
