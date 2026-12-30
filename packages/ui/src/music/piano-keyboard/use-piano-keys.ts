@@ -43,6 +43,7 @@ function useKeyWords(): KeyStateWords {
       missing: t('keyState.missing'),
       pedal: t('keyState.pedal'),
       played: t('keyState.played'),
+      tonic: t('keyState.tonic'),
       finger: ({ hand, number }) => t(`keyState.finger.${hand}`, { number }),
       roles: {
         root: t('role.root'),

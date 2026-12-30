@@ -96,10 +96,11 @@ const board = async (...round: Parameters<typeof boardOf>) => {
   return shown
 }
 
-const asked = async (result: TrainerRun['round']['result']) => {
+const scaleKeys = async (result: TrainerRun['round']['result']) => {
   await board(scale, result)
-  await expect.element(page.getByRole('button', { name: 'C4' })).toBeVisible()
-  return page.getByText('Played').elements().length
+  const tonic = page.getByRole('button', { name: 'C4' })
+  await expect.element(tonic).toBeVisible()
+  return { tonic, third: page.getByRole('button', { name: 'E4' }) }
 }
 
 const middleOf = (elements: readonly Element[]) => {
@@ -112,11 +113,16 @@ const middleOfPage = () => document.documentElement.clientWidth / 2
 
 describe('a scale to name by ear', () => {
   it('keeps its keys dark until it is answered', async () => {
-    expect(await asked(null)).toBe(0)
+    const { tonic, third } = await scaleKeys(null)
+    await expect.element(tonic).not.toHaveAccessibleDescription()
+    await expect.element(third).not.toHaveAccessibleDescription()
   })
 
-  it('shows its keys once it is answered', async () => {
-    expect(await asked({ kind: 'choice', chosen: 'natural', correct: false })).toBe(8)
+  it('names its notes, and the tonic among them, once it is answered', async () => {
+    const answered = { kind: 'choice', chosen: 'natural', correct: false } as const
+    const { tonic, third } = await scaleKeys(answered)
+    await expect.element(tonic).toHaveAccessibleDescription('Tonic, C')
+    await expect.element(third).toHaveAccessibleDescription('E')
   })
 })
 

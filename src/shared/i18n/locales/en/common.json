@@ -196,6 +196,7 @@
     "wrong": "Wrong",
     "missing": "Missing",
     "played": "Played",
+    "tonic": "Tonic",
     "pedal": "Held by the pedal",
     "finger": {
       "rh": "Right hand, finger {{number}}",
