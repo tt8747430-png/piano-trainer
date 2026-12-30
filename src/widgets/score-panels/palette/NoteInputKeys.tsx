@@ -10,7 +10,7 @@ import { PaletteAt } from './PaletteAt'
 export function NoteInputKeys({ wraps }: { wraps: boolean }) {
   const { t } = useTranslation('editor')
   return (
-    <PaletteAt form="bar">
+    <PaletteAt form={wraps ? 'grid' : 'bar'}>
       <div
         role="group"
         aria-label={t('values.input')}
@@ -23,9 +23,9 @@ export function NoteInputKeys({ wraps }: { wraps: boolean }) {
         {wraps ? null : <ToolSeparator />}
         <CommandKeys commands={['score/next-voice', ...ACCIDENTALS, 'score/respell']} />
         {wraps ? null : <ToolSeparator />}
-        <div className={wraps ? 'col-span-2' : 'contents'}>
-          <GridMenu />
-        </div>
+        <PaletteAt form="bar">
+          <GridMenu className={wraps ? 'col-span-2' : undefined} />
+        </PaletteAt>
       </div>
     </PaletteAt>
   )

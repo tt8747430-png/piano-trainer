@@ -21,7 +21,7 @@ import {
   useMediaQuery,
   useScrollMotion,
 } from '@piano/ui/lib'
-import { Button, Chevron, Toolbar, ToolSeparator } from '@piano/ui'
+import { Button, Chevron, TileGrid, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
 import { NoteInputKeys } from './NoteInputKeys'
@@ -176,32 +176,36 @@ function NoteInputRow({
       Math.min(0, key.left - key.width - room.left) +
       Math.max(0, key.right + key.width - room.right)
   }, [value])
+  const recents = (
+    <Button
+      tone="ghost"
+      label={label}
+      icon={History}
+      pressed={recent}
+      reason={used ? undefined : t('palette.nothingUsed')}
+      onClick={onRecent}
+    />
+  )
+  if (wraps)
+    return (
+      <div className="shrink-0 py-2">
+        <TileGrid className="grid-cols-6 [&_[data-slot=note-value]]:text-2xl">
+          <NoteInputKeys wraps />
+          {recents}
+          <NamesKey />
+        </TileGrid>
+      </div>
+    )
   return (
-    <div
-      className={cn(
-        'shrink-0 items-center py-2 landscape-phone:py-1 [&_:focus-visible]:-outline-offset-3',
-        wraps ? 'grid grid-cols-6 justify-items-center' : '-me-2 flex',
-      )}
-    >
+    <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1 [&_:focus-visible]:-outline-offset-3">
       <div
         ref={keys}
-        className={cn(
-          wraps
-            ? 'contents'
-            : 'relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none',
-        )}
+        className="relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none"
       >
-        <NoteInputKeys wraps={wraps} />
+        <NoteInputKeys wraps={false} />
       </div>
-      {wraps ? null : <ToolSeparator className="h-7" />}
-      <Button
-        tone="ghost"
-        label={label}
-        icon={History}
-        pressed={recent}
-        reason={used ? undefined : t('palette.nothingUsed')}
-        onClick={onRecent}
-      />
+      <ToolSeparator className="h-7" />
+      {recents}
       {open ? <NamesKey /> : null}
       {children}
     </div>

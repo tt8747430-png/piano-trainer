@@ -13,7 +13,7 @@ import { modifierCaps, tipWithKeys, useLocale, useShortcutsPlatform } from '@pia
 import { ActionMenu, Button, Chevron } from '@piano/ui'
 import { usePalettePlace } from './palette-place'
 
-export function GridMenu() {
+export function GridMenu({ className }: { className?: string | undefined }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const grid = useEditorState((state) => state.grid)
@@ -30,6 +30,7 @@ export function GridMenu() {
       button={
         <Button
           tone="ghost"
+          className={className}
           title={tipWithKeys(t('grid.title'), [modifierCaps(mac).alt, '[', ']'], mac)}
           {...(bar ? { icon: Grid2x2 } : {})}
         >
