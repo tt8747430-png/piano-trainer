@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { INTERVAL_GROUPS, noteName, PITCH_CLASSES } from '@piano/music'
+import { INTERVAL_GROUPS, note, noteName, PITCH_CLASSES } from '@piano/music'
 import { drawRound } from './draw'
 
 const INTERVALS_ASKED = Object.values(INTERVAL_GROUPS).flat()
@@ -20,5 +20,44 @@ describe('an interval round', () => {
       }),
     )
     expect(doubled).toEqual([])
+  })
+})
+
+describe('the answers to choose from', () => {
+  const turn = (seed: number) => {
+    let at = seed
+    return () => (at = (at * 16807) % 2147483647) / 2147483647
+  }
+  const key = (letter: 'C' | 'G' | 'F') => ({ tonic: note(letter), minor: false })
+  const orders = (asks: Parameters<typeof drawRound>[0]) =>
+    new Set(
+      Array.from({ length: 40 }, (_, i) => {
+        const question = drawRound(asks, { index: i, random: turn(i + 1) })
+        return 'options' in question ? question.options.join(' ') : ''
+      }),
+    )
+
+  it.each<[string, Parameters<typeof drawRound>[0], string]>([
+    [
+      'chord roles',
+      { kind: 'roles', keys: [key('C'), key('G')], numerals: ['I', 'IV', 'V'] },
+      'I IV V',
+    ],
+    [
+      'intervals, from the narrowest',
+      { kind: 'intervals', drill: 'ear', intervals: ['P5', 'm2', 'M3'], ways: ['up'] },
+      'm2 M3 P5',
+    ],
+  ])('stand in one order in every round: %s', (_, asks, order) => {
+    expect([...orders(asks)]).toEqual([order])
+  })
+
+  it('count a signature from flats to sharps, the right one in any place', () => {
+    const counts = [...orders({ kind: 'signatures', keys: [key('C')] })].filter((each) =>
+      each.includes('0'),
+    )
+    expect(counts.toSorted()).toEqual(
+      ['3♭ 2♭ 1♭ 0', '2♭ 1♭ 0 1♯', '1♭ 0 1♯ 2♯', '0 1♯ 2♯ 3♯'].toSorted(),
+    )
   })
 })

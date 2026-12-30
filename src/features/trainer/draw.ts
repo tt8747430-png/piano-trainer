@@ -127,17 +127,16 @@ const shuffled = <T>(items: readonly T[], random: () => number): T[] =>
     .sort((a, b) => a.key - b.key)
     .map(({ item }) => item)
 
-const withOthers = <T>(answer: T, others: readonly T[], random: () => number): T[] =>
-  shuffled(
-    [answer, ...[...new Set(others)].filter((other) => other !== answer).slice(0, OPTIONS - 1)],
-    random,
+const withOthers = <T>(answer: T, others: readonly T[], order: readonly T[]): T[] =>
+  [answer, ...[...new Set(others)].filter((other) => other !== answer).slice(0, OPTIONS - 1)].sort(
+    (a, b) => order.indexOf(a) - order.indexOf(b),
   )
 
 const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: () => number) =>
   withOthers(
     answer,
     [...shuffled(own, random), ...(own.length > 1 ? [] : shuffled(all, random))],
-    random,
+    all,
   )
 
 const EAR_INTERVALS: readonly ReferenceInterval[] = [
@@ -180,6 +179,8 @@ function nameOptions(
       (question.inversion === null ||
         spellChord(question.root, quality).length > question.inversion),
   )
+  const symbolOf = (quality: ChordQuality) =>
+    chordQuestion({ root: question.root, quality, inversion: question.inversion }, undefined).symbol
   const soundOf = (quality: ChordQuality) =>
     spellChord(question.root, quality)
       .map((tone) => tone.pitchClass)
@@ -193,15 +194,13 @@ function nameOptions(
       heard.add(sound)
       return true
     })
-    .map(
-      (quality) =>
-        chordQuestion({ root: question.root, quality, inversion: question.inversion }, undefined)
-          .symbol,
-    )
+    .map(symbolOf)
   return withOthers(
     question.symbol,
-    [...new Set(others)].filter((s) => s !== question.symbol),
-    random,
+    others,
+    CHORD_QUALITIES.filter(
+      (quality) => quality === question.quality || qualities.includes(quality),
+    ).map(symbolOf),
   )
 }
 
@@ -339,13 +338,15 @@ function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => n
         cadence,
         voicing,
         heard: asks.drill === 'ear',
-        options: withOthers(cadence, shuffled(own, random), random),
+        options: withOthers(cadence, shuffled(own, random), own),
       }
   }
 }
 
 const countOption = (count: number): string =>
   count > 0 ? `${count}♯` : count < 0 ? `${-count}♭` : '0'
+
+const COUNT_OPTIONS = Array.from({ length: 15 }, (_, i) => countOption(i - 7))
 
 export const signatureOption = (key: Key): string => countOption(keySignature(key))
 
@@ -424,21 +425,21 @@ function draw(asks: Asks, index: number, random: () => number): Question {
     case 'signatures': {
       const key = pick(asks.keys, random)
       if (random() < 0.5) {
-        const count = keySignature(key)
-        const near = [count + 1, count - 1, count + 2, count - 2].filter((n) => Math.abs(n) <= 7)
-        return keySignatureQuestion(
-          key,
-          'count',
-          withOthers(countOption(count), near.map(countOption), random),
+        const at = COUNT_OPTIONS.indexOf(signatureOption(key))
+        const first = Math.min(
+          Math.max(0, at - Math.floor(random() * OPTIONS)),
+          COUNT_OPTIONS.length - OPTIONS,
         )
+        return keySignatureQuestion(key, 'count', COUNT_OPTIONS.slice(first, first + OPTIONS))
       }
+      const bySignature = asks.keys.toSorted((a, b) => keySignature(a) - keySignature(b))
       const others = shuffled(asks.keys, random).filter(
         (other) => keySignature(other) !== keySignature(key),
       )
       return keySignatureQuestion(
         key,
         'name',
-        withOthers(keyParam(key), others.map(keyParam), random),
+        withOthers(keyParam(key), others.map(keyParam), bySignature.map(keyParam)),
       )
     }
     case 'degrees':
@@ -446,12 +447,16 @@ function draw(asks: Asks, index: number, random: () => number): Question {
     case 'roles': {
       const key = pick(asks.keys, random)
       const numeral = pick(asks.numerals, random)
-      return chordRole(key, numeral, withOthers(numeral, shuffled(asks.numerals, random), random))
+      return chordRole(
+        key,
+        numeral,
+        withOthers(numeral, shuffled(asks.numerals, random), asks.numerals),
+      )
     }
     case 'progressions': {
       const key = pick(asks.keys, random)
       const line = pick(asks.lines, random)
-      return nameProgression(key, line, withOthers(line, shuffled(asks.lines, random), random))
+      return nameProgression(key, line, withOthers(line, shuffled(asks.lines, random), asks.lines))
     }
     case 'cadences':
       return cadenceRound(asks, random)
