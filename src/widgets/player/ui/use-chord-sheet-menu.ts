@@ -1,4 +1,16 @@
 import { useNavigate } from '@tanstack/react-router'
+import {
+  FileUp,
+  Link2,
+  ListMusic,
+  ListPlus,
+  Plus,
+  Printer,
+  Save,
+  Shuffle,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieces, usePiecesStoreApi } from '@/entities/piece'
@@ -34,11 +46,12 @@ import {
 import { useChordShare } from '@/shared/lib/chord-share'
 import { keyAndMode, numeralOf, numeralsParam, withoutMode, type Numeral } from '@piano/music'
 import { useServices } from '@/shared/lib/services'
-import { type MenuAction, type MenuItem, say, sayUndo, sayWhile } from '@piano/ui'
+import { type MenuAction, say, sayUndo, sayWhile } from '@piano/ui'
 import { wavFile } from '@/shared/lib/wav'
 import { bandMidi, bandSounds } from '../model/engine'
 import { watchChordTracks, type ChordTrackInHand } from '../model/use-chord-track'
 import { useRecentSheets } from './use-recent-sheets'
+import type { SongAct } from './SongMenu'
 import type { ChordPlayerRoutes } from '../model/chord-player-routes'
 
 function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
@@ -176,12 +189,14 @@ export function useChordSheetMenu({
     ...recent,
     {
       key: 'new',
+      icon: Plus,
       group: 'sheets',
       label: t('chordPlayer.sheets.new'),
       onSelect: onNew,
     },
     {
       key: 'all',
+      icon: ListMusic,
       group: 'sheets',
       label: t('chordPlayer.sheets.all'),
       onSelect: onLibrary,
@@ -192,15 +207,17 @@ export function useChordSheetMenu({
     onChoose: ([file]) => void importChart(file),
   })
   const pickChart = useLatestCallback(chartPicker.open)
-  const fileActs: MenuItem[] = [
+  const fileActs: SongAct[] = [
     {
       key: 'share',
+      icon: Link2,
       group: 'file',
       label: t('chordPlayer.shareMenu'),
       onSelect: onShare,
     },
     {
       key: 'export',
+      icon: Upload,
       group: 'file',
       label: t('chordPlayer.exportMenu.label'),
       hidden: !hasChords,
@@ -208,6 +225,7 @@ export function useChordSheetMenu({
     },
     {
       key: 'print',
+      icon: Printer,
       group: 'file',
       label: t('player:print'),
       hidden: !hasChords,
@@ -215,18 +233,21 @@ export function useChordSheetMenu({
     },
     {
       key: 'import-chart',
+      icon: FileUp,
       group: 'file',
       label: t('chordPlayer.import.action'),
       onSelect: pickChart,
     },
     {
       key: 'randomize',
+      icon: Shuffle,
       group: 'file',
       label: t('chordPlayer.randomize'),
       onSelect: randomize,
     },
     {
       key: 'to-progressions',
+      icon: ListPlus,
       group: 'file',
       label: t('chordPlayer.toProgressions'),
       hidden: numerals === null,
@@ -234,6 +255,7 @@ export function useChordSheetMenu({
     },
     {
       key: 'progressions',
+      icon: ListMusic,
       group: 'file',
       label: t('chordPlayer.inProgressions'),
       hidden: numerals === null,
@@ -242,6 +264,7 @@ export function useChordSheetMenu({
   ]
   const saveAsAct: MenuAction = {
     key: 'save-as',
+    icon: Save,
     group: 'save-as',
     label: t('chordPlayer.saveAs'),
     hidden: sheetId !== undefined,
@@ -250,6 +273,7 @@ export function useChordSheetMenu({
   const draftActs: MenuAction[] = [
     {
       key: 'save-draft',
+      icon: Save,
       label: t('chordPlayer.draft.save'),
       group: 'draft',
       hidden:
@@ -268,6 +292,7 @@ export function useChordSheetMenu({
     },
     {
       key: 'discard-draft',
+      icon: Trash2,
       destructive: true,
       label: t('chordPlayer.draft.discard'),
       hidden: !hand.draft || sheetId === undefined,

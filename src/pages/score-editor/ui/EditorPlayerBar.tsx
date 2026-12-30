@@ -9,7 +9,11 @@ import {
   PanelsTopLeft,
   Piano,
   Search,
-  Trash,
+  Trash2,
+  Copy,
+  Link2,
+  Printer,
+  Upload,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -28,7 +32,7 @@ import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
-import { ActionSearch, type MenuItem, type SearchedItem } from '@piano/ui'
+import { ActionSearch, type SearchedItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -43,6 +47,7 @@ import {
   RECALL_COMBO,
   SongPlayerBar,
   useSongPlayerBarForm,
+  type SongAct,
   type SongMenuPlace,
   type Popped,
 } from '@/widgets/player'
@@ -58,7 +63,7 @@ import { PlayersPanel, LayoutPanel, PropertiesPanel } from '@/widgets/score-pane
 const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   publish: Globe,
   history: History,
-  discard: Trash,
+  discard: Trash2,
 }
 
 export function EditorPlayerBar({
@@ -137,15 +142,17 @@ export function EditorPlayerBar({
       },
       replace: true,
     })
-  const acts: MenuItem[] = [
+  const acts: SongAct[] = [
     {
       key: 'credits',
+      icon: CircleStar,
       group: 'song',
       label: t('playerBar.credits'),
       onSelect: () => view.setCredits('score'),
     },
     {
       key: 'recordings',
+      icon: Mic,
       group: 'song',
       label: t('playerBar.recordings'),
       value: String(count),
@@ -155,6 +162,7 @@ export function EditorPlayerBar({
       ? [
           {
             key: 'duplicate',
+            icon: Copy,
             group: 'file',
             label: t('piece:settings.duplicate'),
             onSelect: duplicate,
@@ -165,6 +173,7 @@ export function EditorPlayerBar({
       ? [
           {
             key: 'share',
+            icon: Link2,
             group: 'file',
             label: t('songs:library.shareLink'),
             onSelect: () => shareSong(sharing),
@@ -175,15 +184,17 @@ export function EditorPlayerBar({
       ? [
           {
             key: 'export',
+            icon: Upload,
             group: 'file',
             label: t('songs:export.title'),
             items: exportItemsOf(songFiles(played)),
           },
         ]
       : []),
-    { key: 'print', group: 'file', label: t('print'), onSelect: onPrint },
+    { key: 'print', icon: Printer, group: 'file', label: t('print'), onSelect: onPrint },
     ...(draft?.acts ?? []).map((act) => ({
       key: act.key,
+      icon: DRAFT_ICONS[act.key],
       group: act.destructive ? 'loss' : 'draft',
       label: act.label,
       destructive: act.destructive,

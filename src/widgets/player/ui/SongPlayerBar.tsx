@@ -11,7 +11,7 @@ import {
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
 import { formatDecimal, SONG_RANGES, useKeyName, useLocale } from '@piano/ui/lib'
-import { Button, Dialog, Group, Sheet, type MenuItem, ViewIcon } from '@piano/ui'
+import { Button, Dialog, Group, Sheet, ViewIcon } from '@piano/ui'
 import {
   playWord,
   speedShown,
@@ -21,7 +21,7 @@ import {
 import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './PlaybackSettings'
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
 import { ModeChoice, type ScoreMode } from './ModeChoice'
-import { SongMenu, type SongMenuHistory, type SongMenuRows } from './SongMenu'
+import { type SongAct, SongMenu, type SongMenuHistory, type SongMenuRows } from './SongMenu'
 
 export type SongPlayerBarForm = 'laptop' | 'tablet' | 'phone'
 
@@ -57,7 +57,7 @@ export function SongPlayerBar({
   form: SongPlayerBarForm
   title: string
   version?: string | undefined
-  acts: readonly MenuItem[]
+  acts: readonly SongAct[]
   playback: PlayerBarPlayback
   practice?: readonly PlayerBarChoice[]
   transpose?: PlayerBarTranspose | undefined

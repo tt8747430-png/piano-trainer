@@ -2,8 +2,9 @@ import { ArrowUpDown, Cable, Drum, FileText, Gauge, Menu } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/playback'
-import { Sheet, type MenuItem, Row, Button, Group } from '@piano/ui'
-import { fileIcon } from './file-icons'
+import { Sheet, Row, Button, Group } from '@piano/ui'
+
+import type { SongAct } from './SongMenu'
 
 export type PhoneMenuPage =
   'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
@@ -27,7 +28,7 @@ export function PhoneMenu({
     readonly tempo: string
     readonly chart: string
   }
-  fileActs: readonly MenuItem[]
+  fileActs: readonly SongAct[]
   bodies: Readonly<Record<Exclude<PhoneMenuPage, 'menu'>, ReactNode>>
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -111,7 +112,7 @@ export function PhoneMenu({
                   {group.map((act) => (
                     <Row
                       key={act.key}
-                      icon={fileIcon(act.key)}
+                      icon={act.icon}
                       title={act.label}
                       opens={'items' in act || act.key === 'progressions'}
                       onClick={() => {

@@ -5,9 +5,10 @@ import { ExportRows } from '@/features/files'
 import { useMidiSummary } from '@/features/playback'
 import { Button, Dialog, Group, Row, Sheet, type MenuItem } from '@piano/ui'
 import { useKeyName } from '@piano/ui/lib'
-import { fileIcon } from './file-icons'
 import { ModeChoice, type ScoreModes } from './ModeChoice'
 import type { PlayerBarTranspose } from './PlaybackSettings'
+
+export type SongAct = MenuItem & { readonly icon: LucideIcon }
 
 export interface SongMenuPlace {
   readonly key: string
@@ -49,7 +50,7 @@ export function SongMenu({
 }: {
   title: string
   rows: SongMenuRows
-  acts: readonly MenuItem[]
+  acts: readonly SongAct[]
   history: SongMenuHistory | null | undefined
   transpose: PlayerBarTranspose | undefined
   modes: ScoreModes | undefined
@@ -135,7 +136,7 @@ export function SongMenu({
           {files.map((act) => (
             <Row
               key={act.key}
-              icon={fileIcon(act.key)}
+              icon={act.icon}
               title={act.label}
               opens={'items' in act}
               onClick={() => leave('items' in act ? () => setPage(EXPORT) : act.onSelect)}
