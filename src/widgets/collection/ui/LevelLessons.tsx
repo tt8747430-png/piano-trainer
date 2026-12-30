@@ -29,13 +29,7 @@ import {
   ProgressBar,
   ScaleIcon,
 } from '@piano/ui'
-import {
-  isBegun,
-  journeyProgress,
-  lessonShare,
-  openJourneyStep,
-  useContinueStep,
-} from '@/features/progress'
+import { isBegun, journeyProgress, lessonShare, openJourneyStep } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { LessonsFrame } from './LessonsFrame'
 import { useStepTitle } from '@/entities/course'
@@ -172,7 +166,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   const read = useProgress(selectRead)
   const stepTitle = useStepTitle()
   const laptop = useMediaQuery(LAPTOP)
-  const next = useContinueStep()?.id
   const progress = journeyProgress(journey, learned)
   const steps = journey.chapters.flatMap((chapter) => chapter.steps)
   const numbers = new Map(
@@ -181,11 +174,11 @@ export function LevelLessons({ journey }: { journey: Journey }) {
       .map((step, i): [StepId, number] => [stepIdOf(step), i + 1]),
   )
   const isDone = (id: StepId) => isLearned(learned, id)
-  const open = openJourneyStep(journey, learned, read)
-  const go = steps.find((step) => stepIdOf(step) === open) ?? steps[0]
-  const goWord = !open
+  const next = openJourneyStep(journey, learned, read)
+  const go = steps.find((step) => stepIdOf(step) === next) ?? steps[0]
+  const goWord = !next
     ? 'review'
-    : progress.done === 0 && !isBegun(read, open)
+    : progress.done === 0 && !isBegun(read, next)
       ? 'start'
       : 'continue'
   const placeOf = (id: StepId): Place => {
