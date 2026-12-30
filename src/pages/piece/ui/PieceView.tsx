@@ -63,18 +63,17 @@ export function PieceView({ piece }: { piece: Piece }) {
         titleOnPage
         settings={<SongMore piece={piece} onSettings={() => settings.onOpenChange(true)} />}
       />
-      <div className="flex flex-col gap-4 lg:gap-5">
-        <section
-          aria-label={t('piece:song')}
-          className="flex min-w-0 flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:gap-8"
-        >
+      <div className="flex flex-col gap-4 landscape-phone:grid landscape-phone:grid-cols-2 landscape-phone:items-start lg:grid lg:grid-cols-[minmax(0,23.75rem)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--screen-bar,0px)+--spacing(2))] short-window:static">
           <SongOpening
             song={{
               title: entryTitles(piece, locale).primary,
               music: isDegreePiece(piece) ? asChartPiece(piece) : piece,
             }}
           />
-          <div className="flex min-w-0 flex-col gap-4">
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
+          <section aria-label={t('piece:song')} className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
                 <p
@@ -106,21 +105,19 @@ export function PieceView({ piece }: { piece: Piece }) {
             />
             <SongPlace piece={piece} marks={marks} pickup={pickup} />
             <PieceAbout entry={piece} />
-          </div>
-        </section>
-        <PieceChords performance={performance}>
-          <PieceProgressions piece={piece} />
-        </PieceChords>
-        {sections.length > 1 ? (
-          <SongSections
-            piece={piece}
-            headings={headings}
-            sections={sections}
-            marks={performance.bars}
-            pickup={pickup}
-          />
-        ) : null}
-        <div className="grid gap-6 xl:items-start xl:has-[>:nth-child(2)]:grid-cols-2">
+          </section>
+          <PieceChords performance={performance}>
+            <PieceProgressions piece={piece} />
+          </PieceChords>
+          {sections.length > 1 ? (
+            <SongSections
+              piece={piece}
+              headings={headings}
+              sections={sections}
+              marks={performance.bars}
+              pickup={pickup}
+            />
+          ) : null}
           <YourPractice piece={piece} performance={performance} />
           {details}
         </div>

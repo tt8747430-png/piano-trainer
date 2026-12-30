@@ -5,7 +5,7 @@ import {
   harmonyVersionId,
   hasWrittenStaves,
   isBuiltInVersion,
-  isLeadSheet,
+  isSingleStaff,
   playersOf,
   staffNamesOf,
   publishedVersionMusic,
@@ -95,7 +95,7 @@ export function useSongVersions(piece: Piece) {
         ? { sub: t(`version.plays.${level}`) }
         : yourEdit
           ? { ...differ(t('versions.edited'), original, yourEdit), edited: true }
-          : { sub: isLeadSheet(piece) ? t('versions.lead') : t('versions.asWritten') }),
+          : { sub: isSingleStaff(piece) ? t('versions.lead') : t('versions.asWritten') }),
       builtIn: true,
     })),
     ...harmoniesOf(piece).map((harmony) => {

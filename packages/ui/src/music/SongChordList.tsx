@@ -16,7 +16,7 @@ type SongChordListProps =
 
 const LOOKS = {
   cards: {
-    list: '-mx-4 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-6 lg:overflow-visible',
+    list: '-mx-4 gap-2 px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] lg:overflow-visible',
     chord: 'rounded-card bg-card p-3 line-in reacts lg:w-full',
     name: 'text-base font-semibold',
   },
