@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Search looked at fresh: the search page, the palette and every search field, on phone and laptop, in both languages
-- Reached: The score editor closed; Search begins
-- Checklist: Look at Search afresh
-- Steps: Photograph every search and result (0%); List what is wrong or uneven (0%); Fix it (0%); Check, commit and close (0%)
+- Item: Tabs, switches, tooltips and covers compared across the app: one look, one behaviour, on phone and laptop
+- Reached: Search closed; listing every tab row, toggle, tooltip and cover
+- Checklist: Make tabs, toggles and covers alike
+- Steps: List every tab row, toggle, tip and cover (0%); Look at them side by side (0%); Fix what differs (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
