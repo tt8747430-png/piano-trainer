@@ -140,6 +140,7 @@ function Shell({
     )
   }
   const panel = { close: () => setOpen(false), start: PICKER_START_HOOK.on(id) }
+  const place = use(ButtonPlaceContext)
   const shown = look === 'field'
   const name = shown ? `${label}: ${spoken}` : `${spoken}, ${label}`
   const face = (
@@ -151,7 +152,11 @@ function Shell({
       ) : null}
       <span
         aria-hidden
-        className={cn('min-w-0 -mb-[0.2em] truncate pb-[0.2em] text-start', VALUE[look])}
+        className={cn(
+          'min-w-0 -mb-[0.2em] truncate pb-[0.2em] text-start',
+          VALUE[look],
+          look === 'quiet' && inBar(place) && 'text-start',
+        )}
       >
         {value}
         {longest !== undefined && look !== 'title' && !sheet ? (
@@ -182,7 +187,6 @@ function Shell({
       ) : null}
     </>
   )
-  const place = use(ButtonPlaceContext)
   const trigger = ownTrigger ?? (
     <button
       type="button"

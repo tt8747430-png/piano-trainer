@@ -13,7 +13,7 @@ import {
 } from '@/entities/piece'
 import { LAPTOP, useMediaQuery, useElementSize } from '@piano/ui/lib'
 import type { NotationLayout } from '@piano/music/notation'
-import { Picker, Button } from '@piano/ui'
+import { Button, ButtonPlaceContext, Picker } from '@piano/ui'
 import { LayoutTabs, type KeptTabs } from './LayoutTabs'
 import { useLaidOut } from './use-laid-out'
 
@@ -48,19 +48,21 @@ function Beside({
       className="flex h-full w-1/2 max-w-140 min-w-0 shrink-0 flex-col bg-muted line-s"
     >
       <header className="flex h-11 shrink-0 items-center justify-between gap-2 px-1 line-b">
-        <Picker
-          look="quiet"
-          label={t('parts.beside')}
-          value={beside}
-          groups={groups}
-          onChange={layouts.onBeside}
-        />
-        <Button
-          tone="ghost"
-          label={t('parts.closeBeside')}
-          icon={X}
-          onClick={() => layouts.onBeside(undefined)}
-        />
+        <ButtonPlaceContext value="tools">
+          <Picker
+            look="quiet"
+            label={t('parts.beside')}
+            value={beside}
+            groups={groups}
+            onChange={layouts.onBeside}
+          />
+          <Button
+            tone="ghost"
+            label={t('parts.closeBeside')}
+            icon={X}
+            onClick={() => layouts.onBeside(undefined)}
+          />
+        </ButtonPlaceContext>
       </header>
       <div className="relative min-h-0 flex-1">{sheet(laid.format, laid.laidOut)}</div>
     </section>
