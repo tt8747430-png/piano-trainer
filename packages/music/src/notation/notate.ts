@@ -450,7 +450,12 @@ function condensedStaff(
   bar: Bar,
   marked: readonly RestMarks[],
 ): ScoreVoice[] {
-  if (voices.every(isSilent) && marked.length === 0) return writeStaff([], bar)
+  if (voices.every(isSilent) && new Set(marked.map(voiceOf)).size < 2)
+    return writeStaff(
+      [],
+      bar,
+      marked.map(({ voice: _was, ...rest }) => rest),
+    )
   const grid = voiceGrid([], bar.meter, bar.ticks)
   return NOTE_VOICES.slice(0, players).map((voice, at) => {
     const found = voices.find((each) => voiceOf(each) === voice) ?? {

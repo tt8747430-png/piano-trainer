@@ -84,6 +84,23 @@ describe('condensed rests', () => {
     expect(mei).toContain('<dynam')
     expect(mei).toMatch(/<dynam[^>]*>pp</)
   })
+
+  it.each([0, 1])(
+    'are written once where everyone is silent, with the mark of voice %i',
+    (staff) => {
+      const silent: TimedMusic = {
+        ...music([]),
+        rests: [
+          { hand: 'staff', staff, startTick: 0, durationTicks: 10080, marks: { dynamic: 'pp' } },
+        ],
+      }
+      const [bar] = notate(silent, { condensed: [['staff0', 'staff1']] }).measures
+      const voices = bar?.staves.staff0 ?? []
+      expect(voices).toHaveLength(1)
+      expect(voices[0]?.stem).toBe('auto')
+      expect(voices[0]?.events[0]).toMatchObject({ kind: 'rest', marks: { dynamic: 'pp' } })
+    },
+  )
 })
 
 it('hangs the shared words on the upper voice, so its beams clear the verse numbers', () => {
