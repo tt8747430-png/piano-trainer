@@ -1,7 +1,6 @@
 import { type Layer } from '@/entities/piece'
 import type { Tick } from '@piano/music'
-import { isStaffId } from '@piano/music/notation'
-import { spaceOf, type Picked, type ScoreLayout } from '@piano/ui/score'
+import { type Picked, type ScoreLayout } from '@piano/ui/score'
 
 type NoteDrop = (x: number, y: number, element: HTMLElement) => boolean
 
@@ -65,23 +64,21 @@ export function nearestInBar(
   x: number,
   y: number,
 ): Picked | null {
-  const space = spaceOf(layout)
-  const staves = Object.entries(layout.staves).flatMap(([staff, band]) =>
-    band && isStaffId(staff) && y >= band.top - 3 * space && y <= band.bottom + 3 * space
-      ? [{ staff, far: Math.abs((band.top + band.bottom) / 2 - y) }]
-      : [],
-  )
-  const staff = staves.toSorted((a, b) => a.far - b.far)[0]?.staff
-  if (!staff) return null
-  const head = (layout.heads ?? [])
-    .filter(
-      (each) =>
-        each.staff === staff &&
-        (each.left + each.right) / 2 >= bar.x &&
-        (each.left + each.right) / 2 <= bar.x + bar.width,
-    )
-    .toSorted(
-      (a, b) => Math.abs((a.left + a.right) / 2 - x) - Math.abs((b.left + b.right) / 2 - x),
-    )[0]
-  return head ? { staff: head.staff, tick: head.tick } : null
+  const written = [...(layout.heads ?? []), ...(layout.rests ?? [])].filter((each) => {
+    const middle = (each.left + each.right) / 2
+    return middle >= bar.x && middle <= bar.x + bar.width
+  })
+  const staves = Object.entries(layout.staves).flatMap(([staff, lines]) => {
+    if (!lines) return []
+    const held = written.filter((each) => each.staff === staff)
+    const top = Math.min(lines.top, ...held.map((each) => each.top))
+    const bottom = Math.max(lines.bottom, ...held.map((each) => each.bottom))
+    const middle = (lines.top + lines.bottom) / 2
+    return [{ held, away: Math.max(top - y, y - bottom, 0), far: Math.abs(middle - y) }]
+  })
+  const nearest = staves.toSorted((a, b) => a.away - b.away || a.far - b.far)[0]
+  const found = nearest?.held.toSorted(
+    (a, b) => Math.abs((a.left + a.right) / 2 - x) - Math.abs((b.left + b.right) / 2 - x),
+  )[0]
+  return found ? { staff: found.staff, tick: found.tick } : null
 }
