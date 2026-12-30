@@ -1,7 +1,7 @@
 import { Group } from '@piano/ui'
 import parts from 'virtual:kit-options'
 import { useTranslation } from 'react-i18next'
-import { choicesBeside, GROUPS, groupOf, type ComponentName } from '../model/pages'
+import { choicesBeside, relatedTo, type ComponentName } from '../model/pages'
 import { PageLink } from './PageLink'
 import { ShownComponent } from './ShownComponent'
 
@@ -58,7 +58,7 @@ function Options({ options }: { options: readonly Option[] }) {
 export function ComponentPage({ name }: { name: ComponentName }) {
   const { t } = useTranslation('design')
   const part = parts[name]
-  const group = groupOf(name)
+  const related = relatedTo(name)
   const choices = choicesBeside(name)
   return (
     <>
@@ -89,19 +89,17 @@ export function ComponentPage({ name }: { name: ComponentName }) {
           <Options options={part.options} />
         </Group>
       ) : null}
-      {group ? (
+      {related.length > 0 ? (
         <Group level="page" id="related" title={t('parts.related')}>
           <ul className="grid gap-x-8 sm:grid-cols-2">
-            {GROUPS[group]
-              .filter((other) => other !== name)
-              .map((other) => (
-                <li key={other} className="flex border-b border-border">
-                  <PageLink page={other} className="flex flex-1 flex-col py-3 reacts">
-                    <span className="font-semibold">{other}</span>
-                    <span className="text-sm text-muted-foreground">{t(`about.${other}`)}</span>
-                  </PageLink>
-                </li>
-              ))}
+            {related.map((other) => (
+              <li key={other} className="flex border-b border-border">
+                <PageLink page={other} className="flex flex-1 flex-col py-3 reacts">
+                  <span className="font-semibold">{other}</span>
+                  <span className="text-sm text-muted-foreground">{t(`about.${other}`)}</span>
+                </PageLink>
+              </li>
+            ))}
           </ul>
         </Group>
       ) : null}

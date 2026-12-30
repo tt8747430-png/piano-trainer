@@ -108,6 +108,11 @@ export const COMPONENTS: readonly ComponentName[] = GROUP_IDS.flatMap((group) =>
 
 export const groupOf = (component: ComponentName): GroupId | undefined => GROUP_OF.get(component)
 
+export function relatedTo(component: ComponentName): readonly ComponentName[] {
+  const group = groupOf(component)
+  return group ? GROUPS[group].filter((other) => other !== component) : []
+}
+
 export const isDesignPage = (value: string): value is DesignPageId =>
   isFoundation(value) || GROUP_OF.has(value)
 
