@@ -21,7 +21,12 @@ function outputOn(clock: () => number) {
     loadSound: () => Promise.resolve(null),
     pageNow: () => page,
     activated: () => true,
-    page: { visible: () => true, onShown: () => undefined, onRerouted: () => undefined },
+    page: {
+      visible: () => true,
+      onShown: () => undefined,
+      onHidden: () => undefined,
+      onRerouted: () => undefined,
+    },
     watcher: (onTick) => {
       look = onTick
       return () => undefined

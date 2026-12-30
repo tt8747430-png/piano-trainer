@@ -424,6 +424,7 @@ const browserActivated = () => navigator.userActivation?.hasBeenActive ?? true
 interface AudioPage {
   visible(): boolean
   onShown(shown: () => void): void
+  onHidden(hidden: () => void): void
   onRerouted(rerouted: () => void): void
 }
 
@@ -436,6 +437,12 @@ const browserPage: AudioPage = {
     })
     window.addEventListener('pageshow', shown)
     window.addEventListener('focus', shown)
+  },
+  onHidden(hidden) {
+    if (typeof document === 'undefined') return
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') hidden()
+    })
   },
   onRerouted(rerouted) {
     navigator.mediaDevices?.addEventListener('devicechange', rerouted)
@@ -451,6 +458,7 @@ const STILL = 0.05
 const STILL_WATCHES = 2
 const RENEW_WATCHES = 4
 const WATCH_FULL = 0.75
+const REST_AFTER_MS = 30_000
 
 const SOUNDS_WAIT = 1500
 const FIRST_SOUND_WAIT = 300
@@ -644,7 +652,25 @@ export function createWebAudioOutput({
     look()
     watch()
   }
-  page.onShown(wake)
+  let resting = false
+  let untilRest: ReturnType<typeof setTimeout> | undefined
+  const restSoon = () => {
+    clearTimeout(untilRest)
+    untilRest = setTimeout(() => {
+      if (page.visible()) return
+      if (busy()) return restSoon()
+      if (context?.state !== 'running') return
+      resting = true
+      void context.suspend().catch(none)
+    }, REST_AFTER_MS)
+  }
+  page.onHidden(restSoon)
+  page.onShown(() => {
+    clearTimeout(untilRest)
+    if (resting && context) void context.resume().catch(none)
+    resting = false
+    wake()
+  })
   page.onRerouted(() => {
     const audio = context
     if (!audio || audio.state !== 'running' || !busy()) return
