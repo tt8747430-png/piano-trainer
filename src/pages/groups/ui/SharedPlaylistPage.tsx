@@ -19,7 +19,7 @@ import { LAPTOP, unbroken, useMediaQuery, useLocale } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { useSharer } from '../model/use-sharer'
-import { GroupsState } from './GroupsState'
+import { GroupsState, ToYourGroups } from './GroupsState'
 import { SharedSongs } from './SharedSongs'
 
 export function SharedPlaylistPage() {
@@ -64,7 +64,7 @@ export function SharedPlaylistPage() {
         <ScreenHeader title={t('groups.sharedWithMe')} back />
         <div className="flex flex-col gap-6">
           {data.kind === 'ready' ? (
-            <StatusMessage kind="missing" title={t('groups.notFound')} />
+            <StatusMessage kind="missing" title={t('groups.notFound')} action={<ToYourGroups />} />
           ) : data.kind === 'guest' ? (
             <StatusMessage
               icon={Users}

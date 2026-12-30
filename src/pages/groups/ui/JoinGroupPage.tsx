@@ -8,6 +8,7 @@ import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
+import { ToYourGroups } from './GroupsState'
 
 type Read =
   | { readonly kind: 'loading' }
@@ -88,11 +89,7 @@ export function JoinGroupPage() {
           kind="missing"
           title={t('groups.joinGone')}
           description={t('groups.joinGoneLine')}
-          action={
-            <Button render={<Link to="/songs/groups" />} size="large">
-              {t('groups.yourGroups')}
-            </Button>
-          }
+          action={<ToYourGroups />}
         />
       ) : shown.kind === 'failed' ? (
         <StatusMessage

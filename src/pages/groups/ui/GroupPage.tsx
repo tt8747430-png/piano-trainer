@@ -12,7 +12,7 @@ import {
 import { useGroups } from '@/shared/lib/groups'
 import { confirm, Group, ScreenHeader, Field, ActionMenu, Skeleton, StatusMessage } from '@piano/ui'
 import { GroupMembers } from './GroupMembers'
-import { GroupsState } from './GroupsState'
+import { GroupsState, ToYourGroups } from './GroupsState'
 import { GroupShared } from './GroupShared'
 import { InviteCard } from './InviteCard'
 
@@ -27,7 +27,7 @@ export function GroupPage() {
       <div className="flex flex-col gap-6 pb-8">
         <ScreenHeader title={t('groups.title')} back />
         {data.kind === 'ready' ? (
-          <p className="text-muted-foreground">{t('groups.groupGone')}</p>
+          <StatusMessage kind="missing" title={t('groups.groupGone')} action={<ToYourGroups />} />
         ) : (
           <GroupsState data={data} onRetry={reload} />
         )}
@@ -104,7 +104,10 @@ function GroupView({
   const goFrom = async (way: 'delete' | 'leave') => {
     const yes = await confirm({
       title: t(`groups.${way}Title`, { name: group.name }),
-      body: t(`groups.${way}Body`),
+      body:
+        way === 'leave' && shared.some((each) => each.mine)
+          ? t('groups.leaveSharedBody')
+          : t(`groups.${way}Body`),
       action: t(`groups.${way}`),
     })
     if (!yes) return

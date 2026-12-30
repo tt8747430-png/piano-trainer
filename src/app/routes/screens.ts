@@ -20,7 +20,10 @@ export const songsScreens = () => {
   warmCovers()
   return withWords(import('./songs-screens'), ['songs', 'piece', 'music', 'editor'])
 }
-export const groupsScreens = () => withWords(import('@/pages/groups'), ['songs'])
+export const groupsScreens = () => {
+  warmCovers()
+  return withWords(import('@/pages/groups'), ['songs', 'piece', 'music', 'editor'])
+}
 export const playerScreens = () =>
   withWords(import('./player-screens'), ['player', 'music', 'piece', 'songs', 'editor'])
 export const learnScreens = () =>

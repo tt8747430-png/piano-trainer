@@ -5,6 +5,15 @@ import { useTranslation } from 'react-i18next'
 import type { GroupsData } from '@/features/share'
 import { StatusMessage, Button } from '@piano/ui'
 
+export function ToYourGroups() {
+  const { t } = useTranslation('songs')
+  return (
+    <Button tone="outline" render={<Link to="/songs/groups" />} size="large">
+      {t('groups.yourGroups')}
+    </Button>
+  )
+}
+
 export function GroupsState({
   data,
   onRetry,
