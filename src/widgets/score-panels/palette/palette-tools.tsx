@@ -1,5 +1,10 @@
-import { GroupsHeaded } from '@piano/ui/music'
-import { PALETTE_CATEGORIES, type FieldKind, type PaletteCategory } from '@/features/edit-score'
+import { GroupsHeaded, TileDrop } from '@piano/ui/music'
+import {
+  chooseNoteAt,
+  PALETTE_CATEGORIES,
+  type FieldKind,
+  type PaletteCategory,
+} from '@/features/edit-score'
 import { TextCursorInput } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -178,5 +183,9 @@ export function CategoryColumns({
   category: PaletteCategory
   children: ReactNode
 }) {
-  return <PaletteAt columns={FREE_COLUMNS_OF[category] ?? 4}>{children}</PaletteAt>
+  return (
+    <TileDrop value={chooseNoteAt}>
+      <PaletteAt columns={FREE_COLUMNS_OF[category] ?? 4}>{children}</PaletteAt>
+    </TileDrop>
+  )
 }

@@ -3,6 +3,7 @@ import { TileGrid } from '../../TileGrid'
 import { cn } from '../../lib/cn'
 import { ToolsPaused } from '../../tools-paused'
 import { GroupsHeaded } from './groups-headed'
+import { TileDrop, useTileDrag } from './use-tile-drag'
 
 export function PickerGrid({
   label,
@@ -60,20 +61,25 @@ export function PickerCell({
   children: ReactNode
 }) {
   const wait = use(ToolsPaused)
+  const drag = useTileDrag(children, use(TileDrop))
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={wait === null ? label : `${label}: ${wait}`}
-      aria-pressed={pressed}
-      aria-disabled={wait !== null || undefined}
-      onClick={wait === null ? onClick : undefined}
-      className={cn(
-        wide && 'col-span-2',
-        'grid min-h-13 place-items-center rounded-inner bg-card px-1 text-foreground/75 reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',
-      )}
-    >
-      {children}
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        title={wait === null ? label : `${label}: ${wait}`}
+        aria-pressed={pressed}
+        aria-disabled={wait !== null || undefined}
+        onClick={wait === null ? onClick : undefined}
+        onPointerDown={wait === null ? drag.onPointerDown : undefined}
+        className={cn(
+          wide && 'col-span-2',
+          'grid min-h-13 place-items-center rounded-inner bg-card px-1 text-foreground/75 reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',
+        )}
+      >
+        {children}
+      </button>
+      {drag.ghost}
+    </>
   )
 }

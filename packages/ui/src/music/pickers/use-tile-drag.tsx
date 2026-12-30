@@ -1,7 +1,10 @@
-import { useState, type PointerEvent, type ReactNode } from 'react'
+import { createContext, useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { chooseNoteAt } from '@/features/edit-score'
-import { followPointer } from '@piano/ui/lib'
+import { followPointer } from '../../lib/follow-pointer'
+
+type Drop = (x: number, y: number) => boolean
+
+export const TileDrop = createContext<Drop | null>(null)
 
 const SLIP = 8
 const HOLD = 350
@@ -11,10 +14,10 @@ interface Ghost {
   y: number
 }
 
-export function useTileDrag(face: ReactNode) {
+export function useTileDrag(face: ReactNode, drop: Drop | null) {
   const [ghost, setGhost] = useState<Ghost | null>(null)
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
-    if (event.button !== 0 || ghost) return
+    if (event.button !== 0 || ghost || !drop) return
     const tile = event.currentTarget
     const x = event.clientX
     const y = event.clientY
@@ -44,7 +47,7 @@ export function useTileDrag(face: ReactNode) {
         window.removeEventListener('touchmove', keep)
         setGhost(null)
         if (!lifted || ended.type === 'pointercancel') return
-        if (!chooseNoteAt(ended.clientX, ended.clientY)) return
+        if (!drop(ended.clientX, ended.clientY)) return
         requestAnimationFrame(() => requestAnimationFrame(() => tile.click()))
       },
     )
@@ -55,7 +58,7 @@ export function useTileDrag(face: ReactNode) {
       : createPortal(
           <span
             aria-hidden
-            className="pointer-events-none fixed z-layer flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center layer text-2xl leading-none [&_svg:not([class*=size-])]:size-5"
+            className="pointer-events-none fixed z-layer flex size-13 -translate-x-1/2 -translate-y-[calc(100%+--spacing(3))] items-center justify-center layer text-2xl leading-none [&_svg:not([class*=size-],[class*=h-])]:size-5"
             style={{ left: ghost.x, top: ghost.y }}
           >
             {face}

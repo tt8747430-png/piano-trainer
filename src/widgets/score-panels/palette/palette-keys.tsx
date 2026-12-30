@@ -1,4 +1,4 @@
-import type { PickerGroup } from '@piano/ui/music'
+import { useTileDrag, type PickerGroup } from '@piano/ui/music'
 import { use, type ComponentProps, type ReactNode } from 'react'
 import {
   selectPaletteNames,
@@ -11,6 +11,7 @@ import { cn, SLOT_HOOK } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { Button, Group, TileGrid, ToolsPaused } from '@piano/ui'
 import {
+  chooseNoteAt,
   type PaletteCategory,
   type CommandId,
   useCommand,
@@ -23,7 +24,6 @@ import { faceOf, type PaletteCommand } from './faces/command-faces'
 import { PaletteAt } from './PaletteAt'
 import { useKeyTip, usePalettePlace } from './palette-place'
 import { useNotesChosen } from './use-notes-chosen'
-import { useTileDrag } from './use-tile-drag'
 
 const TILE = 'px-2'
 
@@ -210,7 +210,7 @@ export function PaletteKey({
   const tip = useKeyTip(label, command)
   const form = usePalettePlace().form
   const { tile } = useWritten()
-  const drag = useTileDrag(children)
+  const drag = useTileDrag(children, chooseNoteAt)
   const key = (
     <SignKey
       label={label}
