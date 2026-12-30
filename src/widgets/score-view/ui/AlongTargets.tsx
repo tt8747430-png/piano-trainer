@@ -1,4 +1,5 @@
 import type { Tick } from '@piano/music'
+import type { MouseEvent } from 'react'
 import type { FieldBox } from '../model/field-place'
 import { useDragAlong } from './use-drag-along'
 import { ScoreTarget } from './ScoreTarget'
@@ -19,6 +20,7 @@ export function AlongTargets<Item extends AlongItem>({
   onMove,
   onLift,
   onTap,
+  onDoubleTap,
   chosen,
 }: {
   slot: string
@@ -28,6 +30,7 @@ export function AlongTargets<Item extends AlongItem>({
   onMove: (item: Item, to: Tick, joins: boolean) => boolean
   onLift?: ((item: Item, by: number, joins: boolean) => boolean) | undefined
   onTap: (item: Item) => void
+  onDoubleTap?: (event: MouseEvent) => void
   chosen: (item: Item) => boolean
 }) {
   const down = useDragAlong({ places, xOf, onMove, onLift, onTap, chosen })
@@ -40,6 +43,7 @@ export function AlongTargets<Item extends AlongItem>({
       data-slot={slot}
       onPointerDown={down(item)}
       onClick={(event) => event.stopPropagation()}
+      onDoubleClick={onDoubleTap}
     />
   ))
 }

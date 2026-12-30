@@ -6,6 +6,7 @@ import type { ScoreLayout } from '@piano/ui/score'
 import type { SheetGestures } from '../model/sheet-gestures'
 import { barNumberAt, placeXOf } from '../model/system-bars'
 import type { SystemBars } from '../model/system-music'
+import { doubleTapThrough } from '../model/tap-through'
 import { around } from '../model/target-box'
 import { AlongTargets } from './AlongTargets'
 import { useLift } from './use-lift'
@@ -56,6 +57,7 @@ export function Rests({
       onMove={() => false}
       onLift={(item, by, joins) => lift(item.target, by, joins)}
       onTap={(item) => onPlace(item.from, item.layer, false)}
+      onDoubleTap={doubleTapThrough}
       chosen={(item) => item.from === chosen}
     />
   )

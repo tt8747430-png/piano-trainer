@@ -36,16 +36,16 @@ interface Tap extends Place {
   readonly altKey: boolean
 }
 
-export function tapThrough(tap: Tap): void {
+function passOn(tap: Tap, type: 'click' | 'dblclick'): void {
   const { clientX, clientY, shiftKey, metaKey, ctrlKey, altKey } = tap
   document
     .elementsFromPoint(clientX, clientY)
     .find((element) => element instanceof HTMLElement && CHOOSE_AT_HOOK.read(element) !== null)
     ?.dispatchEvent(
-      new MouseEvent('click', {
+      new MouseEvent(type, {
         bubbles: true,
         cancelable: true,
-        detail: 1,
+        detail: type === 'click' ? 1 : 2,
         clientX,
         clientY,
         shiftKey,
@@ -55,6 +55,10 @@ export function tapThrough(tap: Tap): void {
       }),
     )
 }
+
+export const tapThrough = (tap: Tap): void => passOn(tap, 'click')
+
+export const doubleTapThrough = (tap: Tap): void => passOn(tap, 'dblclick')
 
 const SIGNS = [
   'mark-target',
