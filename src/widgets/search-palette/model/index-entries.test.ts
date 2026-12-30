@@ -151,3 +151,51 @@ describe('a chord or a scale asked for with the word for its kind', () => {
     expect(all.map(({ title }) => title)).toEqual(titles)
   })
 })
+
+describe('a note typed alone or beside other words', () => {
+  const scale: IndexEntry = {
+    id: 'scales:natural',
+    kind: 'scales',
+    title: 'C major',
+    words: [],
+    target: { opens: 'scale', scale: 'natural', root: note('C') },
+    onRoot: (root) => ({
+      title: `${noteName(root)} major`,
+      target: { opens: 'scale', scale: 'natural', root },
+    }),
+  }
+  const song = (title: string): IndexEntry => ({ ...progression(title, ''), title })
+  const entries = [scale, song('Gets major applause'), song('Minuet in G major')]
+  const titles = (query: string) =>
+    searchIndex(entries, query).flatMap((group) => group.entries.map((entry) => entry.title))
+
+  it.each([
+    ['соль', 'G major'],
+    ['ля бемоль', 'A♭ major'],
+    ['f sharp', 'F# major'],
+    ['g', 'G major'],
+    ['гамма ре', 'D major'],
+  ])('%s offers the scale on it', (query, title) => {
+    expect(titles(query)).toContain(title)
+  })
+
+  it('stands as a word of its own when more is typed', () => {
+    expect(titles('g major')).toEqual(['G major', 'Minuet in G major'])
+    expect(
+      searchIndex([...entries, { ...song('Funk'), detail: 'Short, sharp chords' }], 'f sharp')
+        .flatMap((group) => group.entries)
+        .map((entry) => entry.title),
+    ).toEqual(['F# major'])
+  })
+
+  it.each([
+    ['f sharp major', 'F♯ major'],
+    ['e flat', 'Nocturne in E-flat major'],
+    ['e♭ major', 'Nocturne in E-flat major'],
+    ['b-flat', 'Minuet in B♭'],
+  ])('%s finds a name that writes it the other way', (query, title) => {
+    const names = ['F♯ major', 'Nocturne in E-flat major', 'Minuet in B♭'].map(song)
+    const all = searchIndex(names, query).flatMap((group) => group.entries)
+    expect(all.map((entry) => entry.title)).toEqual([title])
+  })
+})

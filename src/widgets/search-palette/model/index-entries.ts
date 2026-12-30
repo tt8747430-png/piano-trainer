@@ -400,6 +400,7 @@ const SOLFEGE: Readonly<Record<string, string>> = {
 
 interface OnRoot {
   readonly root: SpelledNote
+  readonly named: string
   readonly said: string
   readonly only?: IndexKind | undefined
 }
@@ -414,10 +415,17 @@ const KIND_WORD = Object.keys(ROOTED_KINDS).join('|')
 const WITH_KIND = new RegExp(`^(?:(${KIND_WORD})\\s+)?(.*?)(?:\\s+(${KIND_WORD}))?$`, 'iu')
 
 const ACCIDENTAL_WORDS: Readonly<Record<string, string>> = { sharp: '#', flat: 'b' }
+const SAID_ACCIDENTAL = /(?<!\p{L})([a-g])[-\s]?(sharp|flat)(?!\p{L})/giu
 
-function onRoot(tonic: string, said: string): OnRoot | undefined {
+const withSigns = (text: string): string =>
+  text.replace(
+    SAID_ACCIDENTAL,
+    (_, letter: string, word: string) => letter + (ACCIDENTAL_WORDS[word.toLowerCase()] ?? ''),
+  )
+
+function onRoot(tonic: string, named: string, said: string): OnRoot | undefined {
   const root = parseNoteName(tonic)
-  return root ? { root, said } : undefined
+  return root ? { root, named: foldText(named), said } : undefined
 }
 
 function typedOnRoot(query: string): OnRoot | undefined {
@@ -428,18 +436,17 @@ function typedOnRoot(query: string): OnRoot | undefined {
 }
 
 function rootAndRest(query: string): OnRoot | undefined {
-  const lettered = /^([a-g])(?:([#♯b♭]{1,2})|[-\s]?(sharp|flat))?\s+(.+)$/iu.exec(query)
+  const lettered = /^([a-g])([#♯b♭]{1,2})?(?:\s+(.+))?$/iu.exec(withSigns(query))
   if (lettered) {
-    const [, letter = '', sign = '', word = '', said = ''] = lettered
-    const accidental = ACCIDENTAL_WORDS[word.toLowerCase()] ?? sign
-    return onRoot(letter.toUpperCase() + accidental, said)
+    const [, letter = '', sign = '', said = ''] = lettered
+    return onRoot(letter.toUpperCase() + sign, letter + sign, said)
   }
-  const sung = /^(до|ре|ми|фа|соль|ля|си)(?:[-\s](диез|бемоль))?\s+(.+)$/iu.exec(query)
+  const sung = /^(до|ре|ми|фа|соль|ля|си)(?:[-\s](диез|бемоль))?(?:\s+(.+))?$/iu.exec(query)
   if (!sung) return undefined
   const [, syllable = '', accidental, said = ''] = sung
   const letter = SOLFEGE[syllable.toLocaleLowerCase()] ?? ''
   const sign = accidental === undefined ? '' : accidental.toLocaleLowerCase() === 'диез' ? '#' : 'b'
-  return onRoot(letter + sign, said)
+  return onRoot(letter + sign, syllable, said)
 }
 
 function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
@@ -474,15 +481,14 @@ function searchedNames(entry: IndexEntry): readonly string[] {
 
 const COMMON_FIRST: ReadonlySet<IndexKind> = new Set(['chords', 'scales'])
 
+const wordsIn = (field: string): readonly string[] => foldText(field).split(WORD_BREAK)
+
 function nearness(entry: IndexEntry, wanted: string): number {
   const title = foldText(entry.title)
   const others = searchedNames(entry)
   if (title === wanted || others.some((name) => foldText(name) === wanted)) return 0
   if (COMMON_FIRST.has(entry.kind) || title.startsWith(wanted)) return 1
-  const startsAWord = (field: string) =>
-    foldText(field)
-      .split(WORD_BREAK)
-      .some((word) => word.startsWith(wanted))
+  const startsAWord = (field: string) => wordsIn(field).some((word) => word.startsWith(wanted))
   if (startsAWord(entry.title)) return 2
   if (others.some(startsAWord)) return 3
   return 4
@@ -508,14 +514,18 @@ function matching(
   matches = matchesQuery,
   fields = fieldsOf,
 ): Match[] {
-  const typed = typedOnRoot(query.trim())
+  const written = withSigns(query.trim())
+  const typed = typedOnRoot(written)
   return entries
     .flatMap((entry) => {
       const placed =
         typed && (typed.only ?? entry.kind) === entry.kind ? entry.onRoot?.(typed.root) : undefined
-      const asked = typed && placed ? typed.said : query
-      if (!matches(fields(entry), asked)) return []
-      const wanted = foldText(asked.trim())
+      const asked = typed && placed ? typed.said : written
+      const names = fields(entry).map(withSigns)
+      if (!matches(names, asked)) return []
+      const besideOthers = typed && !placed && typed.named !== foldText(written)
+      if (besideOthers && !names.flatMap(wordsIn).includes(typed.named)) return []
+      const wanted = foldText(asked)
       return [
         {
           entry: { ...entry, ...placed },
