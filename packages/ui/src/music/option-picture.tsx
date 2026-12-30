@@ -3,6 +3,7 @@ import { HandsPicture } from './HandsPicture'
 
 const HEAD = { rx: 3.5, ry: 2.5 }
 const BOX = { width: 16, height: 26 }
+const OPEN_LINE = 1
 const STEP = HEAD.ry
 const SECOND_SHIFT = HEAD.rx * 1.7
 
@@ -27,10 +28,11 @@ function inversionPicture({ notes, inversion }: { notes: number; inversion: numb
             key={step}
             cx={cx}
             cy={cy}
-            rx={HEAD.rx}
-            ry={HEAD.ry}
+            rx={root ? HEAD.rx : HEAD.rx - OPEN_LINE / 2}
+            ry={root ? HEAD.ry : HEAD.ry - OPEN_LINE / 2}
             transform={`rotate(-20 ${cx} ${cy})`}
-            className={root ? 'fill-role-root' : 'fill-current'}
+            strokeWidth={OPEN_LINE}
+            className={root ? 'fill-role-root' : 'fill-none stroke-current'}
           />
         )
       })}

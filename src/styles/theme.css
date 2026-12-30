@@ -552,6 +552,9 @@
   & .text-muted-foreground {
     color: var(--color-primary-foreground);
   }
+  & .fill-role-root {
+    fill: currentColor;
+  }
   :root:not([data-pointer]) &:focus-visible {
     --focus-ring: var(--primary-foreground);
     outline-offset: -4px;
