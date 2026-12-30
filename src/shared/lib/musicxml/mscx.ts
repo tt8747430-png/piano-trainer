@@ -494,6 +494,14 @@ function tempoSaid(element: XmlElement | undefined) {
   return { words: words.replace(/[\s([]+$/, '').trim(), marked: mark.length > 0 }
 }
 
+function endsTuplet(voice: XmlElement, element: XmlElement): boolean {
+  const after = voice.children.slice(voice.children.indexOf(element) + 1)
+  const next = after.find(
+    (child) => typeof child !== 'string' && ['Chord', 'Rest', 'endTuplet'].includes(child.name),
+  )
+  return typeof next === 'object' && next.name === 'endTuplet'
+}
+
 const isHidden = (element: XmlElement): boolean => textAt(element, 'visible') === '0'
 
 const printed = (element: XmlElement): { 'print-object'?: 'no' } =>
@@ -1085,7 +1093,8 @@ function voiceEvents(
   let tupletStart = ''
   const events: VoiceEvent[] = []
   let at = ZERO
-  let tuplet: { actual: number; normal: number; base: string | undefined } | undefined
+  let tuplet:
+    { actual: number; normal: number; base: string | undefined; baseDots: number } | undefined
   let fermata: string | undefined
   const marks: string[] = []
   const placeMarks = () => {
@@ -1125,6 +1134,7 @@ function voiceEvents(
           actual: numberAt(element, 'actualNotes') ?? 3,
           normal: numberAt(element, 'normalNotes') ?? 2,
           base: textAt(element, 'baseNote'),
+          baseDots: numberAt(element, 'baseDots') ?? 0,
         }
         tupletStart = tag('tuplet', {
           type: 'start',
@@ -1341,6 +1351,9 @@ function voiceEvents(
           ? (readFrac(textAt(element, 'duration')) ?? frac(1))
           : dotted(valueLength(type) ?? frac(1, 4), dots)
         const length = tuplet ? mul(written, frac(tuplet.normal, tuplet.actual)) : written
+        const tupletMarks =
+          tupletStart +
+          (tuplet && endsTuplet(voice, element) ? tag('tuplet', { type: 'stop' }) : '')
         const timeModification = tuplet
           ? tag(
               'time-modification',
@@ -1348,6 +1361,7 @@ function voiceEvents(
               text('actual-notes', tuplet.actual),
               text('normal-notes', tuplet.normal),
               tuplet.base ? text('normal-type', tuplet.base) : '',
+              '<normal-dot/>'.repeat(tuplet.baseDots),
             )
           : ''
         const small = textAt(element, 'small') === '1'
@@ -1374,7 +1388,7 @@ function voiceEvents(
               tag('rest', { measure: measureRest ? 'yes' : undefined }),
               text('duration', divisionsOf(length)),
               tailWith(''),
-              tupletStart ? tag('notations', {}, tupletStart) : '',
+              tupletMarks ? tag('notations', {}, tupletMarks) : '',
             ),
           })
           tupletStart = ''
@@ -1425,7 +1439,7 @@ function voiceEvents(
               return [tag('slur', { type, number: slurNumber })]
             })
           const chordMarks = [
-            tupletStart,
+            tupletMarks,
             ...slurTags('stop'),
             ...slurTags('start'),
             articulations.length > 0 ? tag('articulations', {}, ...articulations) : '',
@@ -1588,6 +1602,11 @@ function harmonyOfMscx(element: XmlElement): string | undefined {
   }
 }
 
+interface NoteValue {
+  readonly type: string
+  readonly dots: number
+}
+
 interface MscxEvent {
   at: Frac
   length: Frac
@@ -1596,7 +1615,7 @@ interface MscxEvent {
   dots: number
   rest: boolean
   measureRest: boolean
-  tuplet?: { actual: number; normal: number }
+  tuplet?: { actual: number; normal: number; base: NoteValue | undefined; ends: boolean }
   tupletLook: string
   notes: {
     pitch: number
@@ -1635,6 +1654,35 @@ interface MscxEvent {
   glideTo?: Place
   glideFrom?: Place
   bar: number
+}
+
+function normalValueOf(modification: XmlElement): NoteValue | undefined {
+  const type = typeName(textAt(modification, 'normal-type') ?? '')
+  return type ? { type, dots: childrenOf(modification, 'normal-dot').length } : undefined
+}
+
+function tupletFrom(
+  events: readonly MscxEvent[],
+  tuplet: NonNullable<MscxEvent['tuplet']>,
+): { base: NoteValue; length: Frac } {
+  const lengths: Frac[] = []
+  let length = ZERO
+  for (const event of events) {
+    if (!event.tuplet) break
+    length = add(length, event.length)
+    lengths.push(length)
+    if (event.tuplet.ends) break
+  }
+  const ends = events[lengths.length - 1]?.tuplet?.ends
+  const unitOf = (whole: Frac) => valueOf(mul(whole, frac(1, tuplet.normal)))
+  const plain = lengths.find((each) => unitOf(each)?.dots === 0)
+  const base = tuplet.base ??
+    (ends ? unitOf(length) : plain && unitOf(plain)) ?? {
+      type: events[0]?.type ?? 'eighth',
+      dots: 0,
+    }
+  const full = mul(dotted(valueLength(base.type) ?? frac(1, 8), base.dots), frac(tuplet.normal))
+  return { base, length: ends ? length : full }
 }
 
 interface Line {
@@ -1715,7 +1763,7 @@ function tempoMscx(kinds: readonly XmlElement[], sound: XmlElement | undefined):
 
 const typeName = (type: string) => VALUES.find(([name]) => name === type)?.[0]
 
-function valueOf(length: Frac): { type: string; dots: number } | undefined {
+function valueOf(length: Frac): NoteValue | undefined {
   for (const [name, value] of VALUES)
     for (let dots = 0; dots <= 3; dots += 1) {
       const total = dotted(value, dots)
@@ -2187,6 +2235,8 @@ function readPart(
             ? {
                 actual: numberAt(modification, 'actual-notes') ?? 3,
                 normal: numberAt(modification, 'normal-notes') ?? 2,
+                base: normalValueOf(modification),
+                ends: inNotations('tuplet').some((each) => each.attrs.type === 'stop'),
               }
             : undefined
           const measureRest = childOf(element, 'rest')?.attrs.measure === 'yes'
@@ -2581,7 +2631,7 @@ function barMscx(
       if (less(at, to)) out.push(tag('location', {}, text('fractions', fracText(sub(to, at)))))
       at = to
     }
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
       while (clefs[0] && !less(event.at, clefs[0].at)) {
         const clef = clefs.shift()
         if (clef) {
@@ -2602,19 +2652,20 @@ function barMscx(
       out.push(...event.marks)
       if (event.fermata) out.push(fermataMscx(event.fermata))
       if (event.tuplet && !open) {
-        const base = valueLength(event.type) ?? frac(1, 8)
+        const { base, length: whole } = tupletFrom(events.slice(index), event.tuplet)
         out.push(
           tag(
             'Tuplet',
             {},
             text('normalNotes', event.tuplet.normal),
             text('actualNotes', event.tuplet.actual),
-            text('baseNote', event.type),
+            text('baseNote', base.type),
+            base.dots > 0 ? text('baseDots', base.dots) : '',
             event.tupletLook,
             tag('Number', {}, text('style', 'tuplet'), text('text', event.tuplet.actual)),
           ),
         )
-        open = { left: mul(base, frac(event.tuplet.normal)) }
+        open = { left: whole }
       }
       out.push(
         ...event.graces.map((grace) =>

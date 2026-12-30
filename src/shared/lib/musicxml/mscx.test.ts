@@ -306,12 +306,9 @@ describe('a hairpin anchored on a time tick', () => {
   })
 })
 
-const inMuseScore = (voice: string) =>
-  readMusicXml(
-    mscxToMusicXml(
-      `<museScore version="4.20"><Score><Division>480</Division><Part id="1"><Staff id="1"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>${voice}</voice></Measure></Staff></Score></museScore>`,
-    ),
-  )
+const museScore = (voice: string) =>
+  `<museScore version="4.20"><Score><Division>480</Division><Part id="1"><Staff id="1"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>${voice}</voice></Measure></Staff></Score></museScore>`
+const inMuseScore = (voice: string) => readMusicXml(mscxToMusicXml(museScore(voice)))
 const WHOLE =
   '<Chord><durationType>whole</durationType><Note><pitch>79</pitch><tpc>15</tpc></Note></Chord>'
 
@@ -477,6 +474,38 @@ describe('the signs MuseScore keeps beside its notes', () => {
     expect(score.notes.map(({ staff }) => staff)).toEqual([1])
   })
 
+  it('writes a tuplet back with the notes and the unit the file gives it', () => {
+    const group = (inside: string) =>
+      `<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes><baseNote>quarter</baseNote></Tuplet>${inside}<endTuplet/>`
+    const mscx = musicXmlToMscx(
+      mscxToMusicXml(
+        museScore(
+          `${group(`<Rest><durationType>half</durationType></Rest>${chordOf('eighth')}${chordOf('quarter')}${chordOf('quarter')}`)}<Rest><durationType>quarter</durationType></Rest>`,
+        ),
+      ),
+    )
+    expect(mscx.match(/<baseNote>\w+|<durationType>\w+|<endTuplet/g)).toEqual([
+      '<baseNote>quarter',
+      '<durationType>half',
+      '<durationType>eighth',
+      '<durationType>quarter',
+      '<durationType>quarter',
+      '<endTuplet',
+      '<durationType>quarter',
+    ])
+  })
+
+  it('keeps a triplet of dotted notes', () => {
+    const mscx = musicXmlToMscx(
+      mscxToMusicXml(
+        museScore(
+          `<Tuplet><normalNotes>2</normalNotes><actualNotes>3</actualNotes><baseNote>eighth</baseNote><baseDots>1</baseDots></Tuplet>${chordOf('quarter')}${chordOf('quarter')}${chordOf('16th')}<endTuplet/><Rest><dots>1</dots><durationType>quarter</durationType></Rest><Rest><durationType>quarter</durationType></Rest>`,
+        ),
+      ),
+    )
+    expect(mscx).toContain('<baseNote>eighth</baseNote><baseDots>1</baseDots>')
+  })
+
   it('counts the bars of a multi-bar rest once', () => {
     const rest = '<Rest><durationType>measure</durationType><duration>4/4</duration></Rest>'
     const { bars } = inMuseScore(
@@ -574,6 +603,28 @@ describe('tuplets and accidentals through MuseScore', () => {
       `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${quarter('F', '<accidental cautionary="yes" parentheses="yes">natural</accidental>')}</measure></part></score-partwise>`,
     )
     expect(again.notes[0]?.courtesy).toBeUndefined()
+  })
+
+  it.each([
+    ['a quarter and an eighth', ['quarter', 'eighth'], 'eighth'],
+    ['an eighth and a quarter', ['eighth', 'quarter'], 'eighth'],
+    ['three quarters', ['quarter', 'quarter', 'quarter'], 'quarter'],
+    [
+      'a quarter, two 16ths and an eighth',
+      ['quarter', '16th', '16th', 'quarter', 'eighth'],
+      'quarter',
+    ],
+  ])('counts a triplet of %s in its own unit', (_, types, unit) => {
+    const lengths: Readonly<Record<string, number>> = { quarter: 8, eighth: 4, '16th': 2 }
+    const inside = types.map(
+      (type, at) =>
+        `<note><pitch><step>C</step><octave>5</octave></pitch><duration>${lengths[type] ?? 0}</duration><voice>1</voice><type>${type}</type><time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification><notations>${at === 0 ? '<tuplet type="start"/>' : ''}${at === types.length - 1 ? '<tuplet type="stop"/>' : ''}</notations></note>`,
+    )
+    const mscx = musicXmlToMscx(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>12</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${inside.join('')}<note><rest/><duration>12</duration><voice>1</voice><type>quarter</type></note></measure></part></score-partwise>`,
+    )
+    expect([...mscx.matchAll(/<baseNote>(\w+)/g)].map(([, base]) => base)).toEqual([unit])
+    expect(mscx).toContain('<endTuplet/><Rest>')
   })
 
   it('keeps an unusual tuplet’s ratio and sides, and an accidental in brackets', () => {
