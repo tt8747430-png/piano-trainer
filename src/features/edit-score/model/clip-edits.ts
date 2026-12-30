@@ -1,4 +1,4 @@
-import type { NoteVoice, Tick } from '@piano/music'
+import { spanAt, type NoteVoice, type Tick } from '@piano/music'
 import { barNumber } from './bar-marks'
 import { copyBars, deleteBars, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
@@ -11,6 +11,7 @@ import {
   pasteIntoVoice,
   pasteNotes,
   type NotesClip,
+  type StaffClip,
 } from './clip'
 import { noteRows, selectedStaves } from './chord-note'
 import { isHandLayer, type Draft, type NoteLayer } from '@/entities/piece'
@@ -46,7 +47,14 @@ function copiedAcross(state: EditorState, layer: NoteLayer): NotesClip | null {
   )
   if (clips.every((clip) => clip.notes.length === 0)) return null
   const [first] = clips
-  return first ? { ...first, below: clips.slice(1).map((clip) => clip.notes) } : null
+  return first
+    ? {
+        ...first,
+        below: clips
+          .slice(1)
+          .map(({ kind: _kind, layer: _layer, ticks: _ticks, ...staff }) => staff),
+      }
+    : null
 }
 
 interface Pasted {
@@ -62,7 +70,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
   const from = rows.indexOf(layer)
   const pianoRoomy = insertScope === 'player' && isHandLayer(layer)
   return (clip.below ?? []).reduce<Pasted & { readonly handsRoomy: boolean }>(
-    (done, notes, i) => {
+    (done, staff, i) => {
       const target = rows[from + i + 1]
       if (target === undefined) return done
       const hand = insertScope === 'player' && isHandLayer(target)
@@ -71,7 +79,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
         done.draft,
         target,
         at,
-        { ...clip, layer: target, notes },
+        { kind: 'notes', layer: target, ticks: clip.ticks, ...staff },
         insert && !roomy,
         hand ? 'player' : 'voice',
       )
@@ -100,7 +108,7 @@ export function copyTarget(
   return (
     taken && {
       kind: 'notes',
-      count: (taken.below ?? []).reduce((sum, notes) => sum + notes.length, taken.notes.length),
+      count: (taken.below ?? []).reduce((sum, { notes }) => sum + notes.length, taken.notes.length),
     }
   )
 }
@@ -150,16 +158,27 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
 const SCALES = { pasteHalf: 0.5, pasteDouble: 2 } as const
 
 function scaled(clip: NotesClip, by: number): NotesClip | null {
-  const staves = [clip.notes, ...(clip.below ?? [])]
-  const ticks = [
-    clip.ticks,
-    ...staves.flatMap((notes) => notes.flatMap((n) => [n.startTick, n.durationTicks])),
-  ]
-  if (!ticks.every((tick) => Number.isInteger(tick * by))) return null
-  const [notes = [], ...below] = staves.map((each) =>
-    each.map((n) => ({ ...n, startTick: n.startTick * by, durationTicks: n.durationTicks * by })),
-  )
-  return { ...clip, ticks: clip.ticks * by, notes, ...(clip.below ? { below } : {}) }
+  const ticks = [clip, ...(clip.below ?? [])].flatMap(({ notes, spans = [], pedal = [] }) => [
+    ...notes.flatMap((n) => [n.startTick, n.durationTicks]),
+    ...spans.flatMap((span) => [span.from, span.to]),
+    ...pedal.map((event) => event.tick),
+  ])
+  if (![clip.ticks, ...ticks].every((tick) => Number.isInteger(tick * by))) return null
+  const staff = ({ notes, spans, pedal }: StaffClip): StaffClip => ({
+    notes: notes.map((n) => ({
+      ...n,
+      startTick: n.startTick * by,
+      durationTicks: n.durationTicks * by,
+    })),
+    ...(spans ? { spans: spans.map((span) => spanAt(span, span.from * by, span.to * by)) } : {}),
+    ...(pedal ? { pedal: pedal.map((event) => ({ ...event, tick: event.tick * by })) } : {}),
+  })
+  return {
+    ...clip,
+    ...staff(clip),
+    ticks: clip.ticks * by,
+    ...(clip.below ? { below: clip.below.map(staff) } : {}),
+  }
 }
 
 function clipFor(state: EditorState, edit: 'paste' | keyof typeof SCALES): NotesClip | null {

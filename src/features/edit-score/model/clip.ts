@@ -9,11 +9,13 @@ import {
   totalTicks,
 } from '@/entities/piece'
 import {
+  pedalLine,
   spanAt,
   voiceField,
   voiceOf,
   type NoteMarks,
   type NoteVoice,
+  type PedalEvent,
   type Span,
   type Tick,
 } from '@piano/music'
@@ -34,13 +36,17 @@ export interface BarsClip {
   readonly pedal: Draft['pedal']
 }
 
-export interface NotesClip {
-  readonly kind: 'notes'
-  readonly layer: NoteLayer
+export interface StaffClip {
   readonly notes: readonly DraftNote[]
   readonly spans?: readonly Span[]
+  readonly pedal?: readonly PedalEvent[]
+}
+
+export interface NotesClip extends StaffClip {
+  readonly kind: 'notes'
+  readonly layer: NoteLayer
   readonly ticks: Tick
-  readonly below?: readonly (readonly DraftNote[])[]
+  readonly below?: readonly StaffClip[]
 }
 
 const LEFT_OUT_MARKS: Readonly<Record<MarkFilter, readonly (keyof NoteMarks)[]>> = {
@@ -72,6 +78,15 @@ export type Clip = BarsClip | NotesClip
 export const clipFits = (clip: Clip, layer: Layer): boolean =>
   (clip.kind === 'bars') === (layer === 'chords')
 
+export function pedalIn(pedal: readonly PedalEvent[], start: Tick, end: Tick): PedalEvent[] {
+  const inside = pedal.filter(({ tick }) => tick >= start && tick < end)
+  const pressed = inside.slice(inside.findIndex(({ kind }) => kind !== 'up'))
+  const last = pressed.at(-1)
+  if (!last || pressed[0]?.kind === 'up') return []
+  const lift: PedalEvent[] = last.kind === 'up' ? [] : [{ tick: end, kind: 'up' }]
+  return [...pressed, ...lift].map((event) => ({ ...event, tick: event.tick - start }))
+}
+
 export function copyNotes(
   draft: Draft,
   layer: NoteLayer,
@@ -85,21 +100,69 @@ export function copyNotes(
   const spans = spansOn(draft, layer)
     .filter((span) => span.from >= from && span.to <= to && !kinds.has(span.kind))
     .map(({ layer: _layer, ...span }) => spanAt(span, span.from - from, span.to - from))
-  return { kind: 'notes', layer, notes, ...(spans.length > 0 ? { spans } : {}), ticks: to - from }
+  const pedal = layer === 'lh' && !without.includes('pedal') ? pedalIn(draft.pedal, from, to) : []
+  return {
+    kind: 'notes',
+    layer,
+    notes,
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(pedal.length > 0 ? { pedal } : {}),
+    ticks: to - from,
+  }
 }
 
-function withClipSpans(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
+interface SpansPlace {
+  readonly voice?: NoteVoice
+  readonly ossia?: true
+}
+
+function withClipSpans(
+  draft: Draft,
+  layer: NoteLayer,
+  at: Tick,
+  clip: NotesClip,
+  { voice, ossia }: SpansPlace = {},
+): Draft {
   const end = at + clip.ticks
-  const kept = draft.spans.filter(
-    (span) => span.layer !== layer || span.ossia || span.from < at || span.from >= end,
-  )
-  const placed = (clip.spans ?? []).map((span) => ({
-    ...spanAt(span, span.from + at, span.to + at),
-    layer,
-  }))
+  const replaced = (span: Draft['spans'][number]) =>
+    span.layer === layer &&
+    span.ossia === ossia &&
+    (voice === undefined || voiceOf(span) === voice) &&
+    span.from >= at &&
+    span.from < end
+  const kept = draft.spans.filter((span) => !replaced(span))
+  const placed = (clip.spans ?? []).map((span) => {
+    const { voice: was, ...plain } = spanAt(span, span.from + at, span.to + at)
+    return {
+      ...plain,
+      ...voiceField(voice ?? was ?? 1),
+      layer,
+      ...(ossia ? { ossia } : {}),
+    }
+  })
   return placed.length === 0 && kept.length === draft.spans.length
     ? draft
     : withSpans(draft, [...kept, ...placed])
+}
+
+function withClipPedal(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
+  if (layer !== 'lh' || !clip.pedal) return draft
+  const end = at + clip.ticks
+  const before = draft.pedal.filter(({ tick }) => tick < at)
+  const after = draft.pedal.filter(({ tick }) => tick >= end)
+  const last = before.at(-1)
+  const held = last !== undefined && last.kind !== 'up'
+  const lifted = draft.pedal.some(({ tick, kind }) => tick >= at && tick < end && kind === 'up')
+  const pressed = lifted ? after : after.slice(held && after[0]?.kind === 'up' ? 1 : 0)
+  return {
+    ...draft,
+    pedal: pedalLine([
+      ...before,
+      ...(held ? [{ tick: at, kind: 'up' as const }] : []),
+      ...clip.pedal.map((event) => ({ ...event, tick: event.tick + at })),
+      ...pressed,
+    ]),
+  }
 }
 
 function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {
@@ -121,7 +184,7 @@ export function pasteNotes(
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   const notes = withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written])
-  return { draft: withClipSpans(notes, layer, at, clip), end }
+  return { draft: withClipPedal(withClipSpans(notes, layer, at, clip), layer, at, clip), end }
 }
 
 export function pasteAsOssia(
@@ -139,7 +202,8 @@ export function pasteAsOssia(
   const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   const kept = (grown.ossia?.[hand] ?? []).filter((n) => n.startTick < at || n.startTick >= end)
-  return { draft: withOssia(grown, hand, [...kept, ...written]), end }
+  const drawn = withOssia(grown, hand, [...kept, ...written])
+  return { draft: withClipSpans(drawn, hand, at, clip, { ossia: true }), end }
 }
 
 export function pasteIntoVoice(
@@ -161,7 +225,8 @@ export function pasteIntoVoice(
   const kept = notesOf(grown, layer).filter(
     (n) => voiceOf(n) !== voice || n.startTick < at || n.startTick >= end,
   )
-  return { draft: withNotes(grown, layer, [...kept, ...written]), end }
+  const voiced = withNotes(grown, layer, [...kept, ...written])
+  return { draft: withClipSpans(voiced, layer, at, clip, { voice }), end }
 }
 
 export function pasteArticulations(

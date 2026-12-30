@@ -6,12 +6,11 @@ import {
   writtenOutCloses,
   TICKS_PER_BEAT,
   type Meter,
-  type PedalEvent,
   type TempoChange,
   type Tick,
 } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
-import type { BarsClip } from './clip'
+import { pedalIn, type BarsClip } from './clip'
 import {
   byTime,
   everyNote,
@@ -173,15 +172,6 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   return versesInOrder(
     spliceAll(withSlots(rebarred(draft, held), [...kept, ...after]), start, ticks, 0),
   )
-}
-
-function pedalIn(pedal: readonly PedalEvent[], start: Tick, end: Tick): PedalEvent[] {
-  const inside = pedal.filter(({ tick }) => tick >= start && tick < end)
-  const pressed = inside.slice(inside.findIndex(({ kind }) => kind !== 'up'))
-  const last = pressed.at(-1)
-  if (!last || pressed[0]?.kind === 'up') return []
-  const lift: PedalEvent[] = last.kind === 'up' ? [] : [{ tick: end, kind: 'up' }]
-  return [...pressed, ...lift].map((event) => ({ ...event, tick: event.tick - start }))
 }
 
 export function copyBars(draft: Draft, range: BarRange): BarsClip {
