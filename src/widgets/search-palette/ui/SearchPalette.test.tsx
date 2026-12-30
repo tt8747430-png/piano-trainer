@@ -140,6 +140,23 @@ describe('the search palette', () => {
     expect(selectRecentSearches(views.getState())).toEqual(['metronome'])
   })
 
+  it.each(['build a scale', 'streak', 'metronome'])(
+    'shows a picture beside every result for “%s”',
+    async (query) => {
+      const { field } = await shownInItsOwnRouter()
+      await userEvent.fill(field, query)
+      const bare = () => {
+        const options = page.getByRole('option').elements()
+        return options.length === 0
+          ? null
+          : options
+              .filter((option) => !option.firstElementChild?.querySelector('svg'))
+              .map((option) => option.textContent)
+      }
+      await expect.poll(bare).toEqual([])
+    },
+  )
+
   it.each([
     ['dark', 'Theme'],
     ['тёмная', 'Theme'],

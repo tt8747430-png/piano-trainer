@@ -1,7 +1,7 @@
-import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/shared/practice-pages'
-import { ItemPicture, PAGE_TILES } from '@piano/ui/music'
+import { PRACTICE_GROUPS } from '@/shared/practice-pages'
+import { ItemPicture, PAGE_TILES, type Tile } from '@piano/ui/music'
 import { useRouter } from '@tanstack/react-router'
-import { useCallback, type ReactNode } from 'react'
+import { useCallback, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
@@ -24,56 +24,18 @@ import { PieceCover, PlaylistCover } from '@/entities/library'
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 
-const LESSON_TILE = <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.lesson }} size="row" />
-
-const pageTile = (page: PracticePageId) => (
-  <ItemPicture picture={{ kind: 'icon', ...PRACTICE_PAGES[page].tile }} size="row" />
+const tilePicture = ({ icon, paint, picture }: Tile) => (
+  <ItemPicture picture={{ kind: 'icon', icon, paint, picture }} size="row" />
 )
 
-function pictureOf(target: IndexTarget): ReactNode {
+function pictureOf(target: IndexTarget): ReactElement {
   switch (target.opens) {
     case 'piece':
       return <PieceCover entry={target.entry} size="row" />
     case 'playlist':
       return <PlaylistCover playlist={target.playlist} size="row" />
-    case 'lesson':
-    case 'course-lesson':
-      return LESSON_TILE
-    case 'course':
-      return <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.course }} size="row" />
-    case 'page':
-      return pageTile(target.page)
-    case 'chord':
-      return pageTile('chords')
-    case 'scale':
-      return pageTile('scales')
-    case 'interval':
-      return pageTile('intervals')
-    case 'progression':
-    case 'typed-line':
-      return pageTile('progressions')
-    case 'pattern':
-      return pageTile('accompaniment')
-    case 'term':
-      return (
-        <ItemPicture
-          picture={{
-            kind: 'icon',
-            icon: PAGE_TILES.glossary.icon,
-            paint: PAGE_TILES.glossary.paint,
-          }}
-          size="row"
-        />
-      )
-    case 'setting':
-      return (
-        <ItemPicture
-          picture={{ kind: 'icon', icon: target.page.icon, paint: target.page.paint }}
-          size="row"
-        />
-      )
-    case 'exercise':
-      return pageTile('exercises')
+    default:
+      return tilePicture(targetLink(target).tile)
   }
 }
 
@@ -139,7 +101,7 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
                   next.step.kind === 'piece' && piece ? (
                     <PieceCover entry={piece} size="row" />
                   ) : (
-                    LESSON_TILE
+                    tilePicture(PAGE_TILES.lesson)
                   ),
               },
             ]
