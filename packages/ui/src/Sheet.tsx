@@ -41,7 +41,7 @@ const POPOVER_GAP = 8
 const DOCKED = { mode: 'right', at: { right: 32, top: 88 } } as const
 
 const BESIDE =
-  'text-base duration-move *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--panel-side,22rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
+  'text-base duration-move *:data-[slot=drawer-content]:min-w-0 *:data-[slot=drawer-content]:overflow-visible data-[swipe-axis=x]:sm:[--drawer-content-width:var(--panel-side,22rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-[swipe-direction=right]:[--closed-transform:translate3d(1rem,0,0)]'
 const BESIDE_IN = {
   docked: 'data-[swipe-direction=right]:rounded-l-none max-xl:shadow-(--shadow-window)',
   float:

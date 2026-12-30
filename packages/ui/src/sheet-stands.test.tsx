@@ -76,3 +76,16 @@ it('is seen when it is open from the start, with nothing pressed', async () => {
   await expect.element(page.getByRole('dialog', { name: 'Setup' })).toBeVisible()
   await expect.poll(() => seen('Setup')).toBe(1)
 })
+
+it('keeps a side sheet inside the screen however long a line in it is', async () => {
+  await render(
+    <Sheet laptop="side" title="Player settings" open>
+      <div className="flex min-w-0">
+        <span className="truncate text-lg">{'Walk the chords of the scale '.repeat(6)}</span>
+      </div>
+    </Sheet>,
+  )
+  const line = page.getByText(/^Walk the chords/)
+  await expect.element(line).toBeVisible()
+  await expect.poll(() => line.element().getBoundingClientRect().right).toBeLessThanOrEqual(1280)
+})
