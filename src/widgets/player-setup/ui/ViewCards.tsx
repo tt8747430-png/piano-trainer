@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
 import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
@@ -119,45 +119,54 @@ export function ViewCards({
 }) {
   const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
+  const whyId = useId()
+  const said = [...new Set(ORDER.flatMap((view) => reasons[view] ?? []))]
   return (
-    <RadioGroup
-      aria-label={t('views.label')}
-      value={value}
-      onValueChange={(next) => {
-        const view = ORDER.find((each) => each === next)
-        if (view && view !== value && reasons[view] === undefined) onChange(view)
-      }}
-      className="grid grid-cols-2 gap-3"
-    >
-      {ORDER.map((view) => {
-        const on = view === value
-        const reason = reasons[view]
-        return (
-          <Radio.Root
-            key={view}
-            value={view}
-            disabled={reason !== undefined}
-            title={reason}
-            className={cn(
-              'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left font-medium',
-              laptop ? 'text-sm/5' : 'text-base/5',
-              on ? 'chosen-picture' : 'line-in',
-              reason !== undefined && 'cursor-not-allowed opacity-50',
-            )}
-          >
-            <svg
-              viewBox="0 0 120 52"
-              width="100%"
-              height="52"
-              aria-hidden
-              className="block text-muted-foreground"
+    <div className="flex flex-col gap-2">
+      <RadioGroup
+        aria-label={t('views.label')}
+        value={value}
+        onValueChange={(next) => {
+          const view = ORDER.find((each) => each === next)
+          if (view && view !== value && reasons[view] === undefined) onChange(view)
+        }}
+        className="grid grid-cols-2 gap-3"
+      >
+        {ORDER.map((view) => {
+          const on = view === value
+          const reason = reasons[view]
+          return (
+            <Radio.Root
+              key={view}
+              value={view}
+              disabled={reason !== undefined}
+              aria-describedby={reason === undefined ? undefined : whyId}
+              className={cn(
+                'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left font-medium',
+                laptop ? 'text-sm/5' : 'text-base/5',
+                on ? 'chosen-picture' : 'line-in',
+                reason !== undefined && 'cursor-not-allowed opacity-50',
+              )}
             >
-              {THUMBS[view]}
-            </svg>
-            {t(`views.short.${view}`)}
-          </Radio.Root>
-        )
-      })}
-    </RadioGroup>
+              <svg
+                viewBox="0 0 120 52"
+                width="100%"
+                height="52"
+                aria-hidden
+                className="block text-muted-foreground"
+              >
+                {THUMBS[view]}
+              </svg>
+              {t(`views.short.${view}`)}
+            </Radio.Root>
+          )
+        })}
+      </RadioGroup>
+      {said.length > 0 ? (
+        <p id={whyId} className="text-sm text-pretty text-muted-foreground">
+          {said.join(' ')}
+        </p>
+      ) : null}
+    </div>
   )
 }
