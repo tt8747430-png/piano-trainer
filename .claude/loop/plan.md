@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: A first visit on a slow line, and one song written in two tabs
-- Reached: Windows and menus by keyboard closed, nothing to fix; slow line begins
-- Checklist: Try a slow line and two tabs
-- Steps: Open the app for the first time on a slow line (0%); Write notes in one song from two tabs (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
+- Item: The app left open for a long time: memory, listeners and sound after many pages
+- Reached: Slow line closed; long use begins
+- Checklist: Keep the app light when left open
+- Steps: Open thirty pages in a row and measure memory (0%); Play, edit and leave songs again and again (0%); Fix what stays behind, with a test each (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
