@@ -23,7 +23,7 @@ import { markHidden } from './hidden-marks'
 import { useScoreLook } from './score-look'
 import { useTemposApart } from './use-tempos-apart'
 import './score.css'
-import { SLOT_HOOK } from '../../lib/dom-hooks'
+import { OWN_TIP_HOOK, SLOT_HOOK } from '../../lib/dom-hooks'
 import { NoteSpelling } from '../../lib/note-spelling'
 import { useReportError } from '../../lib/report-error'
 
@@ -256,7 +256,7 @@ export function EngravedScore({
       ? { width: engraving.layout.width, height: engraving.layout.height }
       : { height: scoreHeight(score, drawn, gap) * scale, width: waitingWidth ?? fill }
   return (
-    <div ref={sheet} className="relative isolate" style={size}>
+    <div ref={sheet} {...OWN_TIP_HOOK.on()} className="relative isolate" style={size}>
       {layout ? (
         <>
           {marks ? <ScoreMarks marks={marks(layout)} /> : null}

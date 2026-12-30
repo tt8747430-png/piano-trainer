@@ -6,6 +6,8 @@ import { Choice } from './Choice'
 import { HoverTips } from './HoverTips'
 import { Picker } from './Picker'
 import { Stepper } from './Stepper'
+import { ScoreView } from './music/ScoreView'
+import { runScore } from './music/run-score'
 
 const open = () =>
   render(
@@ -198,4 +200,19 @@ it('follows the button’s name while it is open or about to open', async () => 
   await expect.poll(() => page.getByRole('tooltip').query()?.textContent).toBe('Pause')
   await view.rerender(button('Play'))
   await expect.poll(() => page.getByRole('tooltip').query()?.textContent).toBe('Play')
+})
+
+it('shows nothing over a score, where it would cover the notes', async () => {
+  await render(
+    <>
+      <HoverTips />
+      <ScoreView score={runScore([[{ step: 0, accidental: 0 }]])} draw="now">
+        {() => <button type="button" aria-label="Reorder" className="absolute inset-0" />}
+      </ScoreView>
+    </>,
+  )
+  await expect.element(page.getByRole('button', { name: 'Reorder' })).toBeInTheDocument()
+  over(0)
+  await rests(700)
+  expect(page.getByRole('tooltip').query()).toBeNull()
 })
