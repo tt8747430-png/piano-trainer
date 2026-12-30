@@ -9,7 +9,7 @@ const WIDE = { panel: 'properties', start: 336, least: 280, most: 520 } as const
 
 const PLACES = {
   bottom: {
-    look: 'h-(--panel-properties-foot) line-t',
+    look: 'h-(--panel-properties-foot) pt-px line-t',
     edge: { panel: 'properties-foot', side: 'top', start: 240, least: 160, most: 560 },
   },
   left: { look: 'w-(--panel-properties) line-e', edge: { ...WIDE, side: 'right' } },
