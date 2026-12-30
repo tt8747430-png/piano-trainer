@@ -26,7 +26,7 @@ export function PatternExample({
   const playback = usePlayback<'opening'>()
   const { name, description } = requirePattern(catalogPatterns, pattern)
   return (
-    <article aria-labelledby={titleId} className="flex flex-col gap-2">
+    <article aria-labelledby={titleId} className="flex flex-col gap-2 not-first:pt-3">
       <h3 id={titleId} className="part-title">
         {unbroken(localText(name, locale))}
       </h3>

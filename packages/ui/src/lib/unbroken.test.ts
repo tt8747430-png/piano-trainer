@@ -19,6 +19,13 @@ describe('text kept from breaking badly', () => {
     )
   })
 
+  it('keeps a written rhythm and a tempo mark in one piece', () => {
+    expect(unbroken('long, then short (♩. ♪).')).toBe('long, then short (♩.\u00a0♪).')
+    expect(unbroken('Tempo ♩. = 70. In ♪♩ the chord')).toBe(
+      'Tempo ♩.\u00a0=\u00a070. In ♪♩ the chord',
+    )
+  })
+
   it('keeps an ordinal and its ending together', () => {
     expect(unbroken('Октава на 1-ю и 3-ю доли')).toBe(
       'Октава на\u00a01\u2060-\u2060ю и\u00a03\u2060-\u2060ю доли',
