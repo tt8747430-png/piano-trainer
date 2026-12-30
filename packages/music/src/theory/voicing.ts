@@ -228,16 +228,24 @@ const keyFrom = (lowest: number, pc: number): Midi => midi(lowest + pitchClass(p
 const closeAbove = (tones: readonly Tone[], start: Tone, lowest: number): PlacedTone[] =>
   closeFrom(tones, start, keyFrom(lowest, start.pitchClass))
 
-function closeFromMiddle(tones: readonly Tone[], inversion: number): PlacedTone[] {
-  const bass = tones[inversion]
-  if (!bass) throw new RangeError(`A chord of ${tones.length} notes has no inversion ${inversion}`)
-  return closeAbove(tones, bass, MIDDLE_C)
-}
-
 const octaveDown = (placed: PlacedTone): PlacedTone => ({
   ...placed,
   midi: midi(placed.midi - OCTAVE),
 })
+
+function overBass(
+  tones: readonly Tone[],
+  inversion: number,
+  voiced: (close: readonly PlacedTone[]) => PlacedChord,
+): PlacedChord {
+  const bass = tones[inversion]
+  const chord = tones
+    .map((start) => voiced(closeAbove(tones, start, MIDDLE_C)))
+    .find(({ lh, rh }) => [...lh, ...rh][0]?.tone === bass)
+  if (!bass || !chord)
+    throw new RangeError(`A chord of ${tones.length} notes has no inversion ${inversion}`)
+  return chord
+}
 
 function borrowed(
   close: readonly PlacedTone[],
@@ -332,13 +340,14 @@ function built(tones: readonly Tone[], recipe: VoicingRecipe, inversion: number)
     case 'close':
       return placeChord(tones, { inversion, bothHands: false })
     case 'dropped':
-      return dropped(borrowed(closeFromMiddle(tones, inversion), tones, recipe), recipe.drop)
-    case 'doubled': {
-      const close = closeFromMiddle(tones, inversion)
-      const top = close.at(-1)
-      if (!top) throw new RangeError('Locked hands need a close chord')
-      return { lh: [octaveDown(top)], rh: close }
-    }
+      return overBass(tones, inversion, (close) =>
+        dropped(borrowed(close, tones, recipe), recipe.drop),
+      )
+    case 'doubled':
+      return overBass(tones, inversion, (close) => ({
+        lh: close.slice(-1).map(octaveDown),
+        rh: close,
+      }))
     case 'chordTones':
       return { lh: chordTones(tones, recipe), rh: [] }
     case 'rootless': {

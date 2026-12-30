@@ -31,12 +31,12 @@ describe('a four-note chord in each of its positions', () => {
     [
       'drop2',
       'drops the second voice from the top an octave',
-      ['G3 | C4 E♭4 B♭4', 'B♭3 | E♭4 G4 C5', 'C4 | G4 B♭4 E♭5', 'E♭4 | B♭4 C5 G5'],
+      ['C4 | G4 B♭4 E♭5', 'E♭4 | B♭4 C5 G5', 'G3 | C4 E♭4 B♭4', 'B♭3 | E♭4 G4 C5'],
     ],
     [
       'drop3',
       'drops the third voice from the top an octave',
-      ['E♭3 | C4 G4 B♭4', 'G3 | E♭4 B♭4 C5', 'B♭3 | G4 C5 E♭5', 'C4 | B♭4 E♭5 G5'],
+      ['C4 | B♭4 E♭5 G5', 'E♭3 | C4 G4 B♭4', 'G3 | E♭4 B♭4 C5', 'B♭3 | G4 C5 E♭5'],
     ],
     [
       'drop24',
@@ -46,7 +46,7 @@ describe('a four-note chord in each of its positions', () => {
     [
       'locked',
       'doubles the top note an octave lower in the left hand',
-      ['B♭3 | C4 E♭4 G4 B♭4', 'C4 | E♭4 G4 B♭4 C5', 'E♭4 | G4 B♭4 C5 E♭5', 'G4 | B♭4 C5 E♭5 G5'],
+      ['C4 | E♭4 G4 B♭4 C5', 'E♭4 | G4 B♭4 C5 E♭5', 'G4 | B♭4 C5 E♭5 G5', 'B♭3 | C4 E♭4 G4 B♭4'],
     ],
   ])('%s %s', (voicing, _, positions) => {
     expect(voicingTakesInversion(voicing)).toBe(true)
@@ -61,6 +61,18 @@ describe('a four-note chord in each of its positions', () => {
   ])('keeps each note on its own letter: %s', (symbol, notes) => {
     expect(written(symbol, 'close')).toBe(notes)
   })
+
+  it.each(['close', 'drop2', 'drop3', 'drop24', 'locked', 'borrowed', 'borrowedDrop2'] as const)(
+    'is named by its lowest note: %s',
+    (voicing) => {
+      const tones = tonesOf('C6')
+      const lowest = tones.map((_, inversion) => {
+        const { lh, rh } = voiceChord(tones, voicing, inversion)
+        return [...lh, ...rh][0]?.tone.degree
+      })
+      expect(lowest).toEqual(tones.map((tone) => tone.degree))
+    },
+  )
 
   it.each<Voicing>(['close', 'drop2', 'drop3', 'drop24'])(
     'is known from its keys: %s',
@@ -145,8 +157,8 @@ describe('quartal voicings, as Mark Levine teaches them', () => {
 describe('drop 2 of a triad, as gospel pianists play it', () => {
   it('drops the middle note into the left hand', () => {
     const chord = voiceChord(tonesOf('F'), 'drop2', 0)
-    expect(keys(chord.lh)).toEqual([57])
-    expect(keys(chord.rh)).toEqual([65, 72])
+    expect(keys(chord.lh)).toEqual([53])
+    expect(keys(chord.rh)).toEqual([60, 69])
   })
 
   it('takes three or four notes, no fewer and no more', () => {
@@ -210,7 +222,7 @@ describe('a sixth chord with a note borrowed from its diminished, as Barry Harri
   })
 
   it('drops the second voice of it for drop 2', () => {
-    expect(turned('C6', 'borrowedDrop2')).toEqual(['G C E B', 'A E G D', 'C G A F', 'E A C A♭'])
+    expect(turned('C6', 'borrowedDrop2')).toEqual(['C G A F', 'E A C A♭', 'G C E B', 'A E G D'])
   })
 
   it('is for sixth chords only', () => {
