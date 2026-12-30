@@ -12,6 +12,7 @@ export function PedalRow({
   command,
   controller,
   listening,
+  whyOff,
   onListen,
   onCancel,
   onClear,
@@ -19,6 +20,7 @@ export function PedalRow({
   command: MidiCommand
   controller: number | null
   listening: boolean
+  whyOff: string | undefined
   onListen: () => void
   onCancel: () => void
   onClear: () => void
@@ -55,6 +57,7 @@ export function PedalRow({
             ref={button}
             tone="outline"
             label={face.label}
+            reason={whyOff}
             onClick={listening ? onCancel : onListen}
           >
             {face.words}

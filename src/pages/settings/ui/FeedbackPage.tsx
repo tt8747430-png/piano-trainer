@@ -23,7 +23,7 @@ export function FeedbackPage() {
   return (
     <SettingsScreen title={t('pages.feedback')}>
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault()
           if (online && !sending && text.trim() !== '') void send()

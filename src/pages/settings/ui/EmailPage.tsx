@@ -11,7 +11,7 @@ const useTyped = createVisitState<string>()
 export function EmailPage() {
   const { t } = useTranslation('settings')
   return (
-    <ForAccount title={t('accountPage.email')} form={{ fields: 2 }}>
+    <ForAccount title={t('accountPage.email')} form={{ fields: 1, row: true }}>
       <EmailForm />
     </ForAccount>
   )
@@ -43,7 +43,7 @@ function EmailForm() {
     <SettingsScreen title={t('accountPage.email')}>
       <form
         noValidate
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault()
           void send()
@@ -64,7 +64,7 @@ function EmailForm() {
             setSent(false)
           }}
         />
-        <Button type="submit" className="mt-2" disabled={!online || busy} size="large">
+        <Button type="submit" disabled={!online || busy} size="large">
           {t('accountPage.emailPage.send')}
         </Button>
         {sent ? (

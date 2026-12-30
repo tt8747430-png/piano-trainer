@@ -84,3 +84,11 @@ it('sets a pedal by pressing it, keeps it when cancelled, and clears it only on 
     .toHaveFocus()
   expect(play()).toBeNull()
 })
+
+it('turns the MIDI keyboard on before it waits for a pedal', async () => {
+  const connect = vi.fn(() => Promise.resolve(OFF))
+  await openPage({ connect })
+  await page.getByRole('button', { name: 'Set a pedal or pad: Play or stop' }).click()
+  await expect.element(page.getByText('Press a pedal or pad…').first()).toBeVisible()
+  expect(connect).toHaveBeenCalledOnce()
+})

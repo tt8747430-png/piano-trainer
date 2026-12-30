@@ -105,7 +105,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
       <form
         id={FORM}
         noValidate
-        className="flex flex-col gap-7"
+        className="flex flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault()
           if (ready) void submit()

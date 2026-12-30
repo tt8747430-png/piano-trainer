@@ -8,8 +8,15 @@ import {
   SOFTEST_STEP,
   useSettings,
   useSettingsStoreApi,
+  type MidiCommand,
 } from '@/entities/settings'
-import { MidiSettings, TypingSwitch, useMidiLearn, setMidi } from '@/features/playback'
+import {
+  MidiSettings,
+  TypingSwitch,
+  useMidiInput,
+  useMidiLearn,
+  setMidi,
+} from '@/features/playback'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { hasFinePointer } from '@/shared/lib'
 import { Group, Choice, Row, Stepper } from '@piano/ui'
@@ -30,6 +37,11 @@ export function MidiSettingsPage() {
       commands: { ...selectMidi(store.getState()).commands, [command]: controller },
     }),
   )
+  const { connection, on, turn } = useMidiInput()
+  const listen = (command: MidiCommand) => {
+    if (!on) turn(true)
+    setLearning(command)
+  }
   return (
     <SettingsScreen title={t('settings:pages.keyboards')}>
       <MidiSettings titled>
@@ -90,7 +102,12 @@ export function MidiSettingsPage() {
             command={command}
             controller={commands[command]}
             listening={learning === command}
-            onListen={() => setLearning(command)}
+            whyOff={
+              connection.kind === 'unsupported'
+                ? t('midiSettings.problem.unsupported.title')
+                : undefined
+            }
+            onListen={() => listen(command)}
             onCancel={() => setLearning(null)}
             onClear={() => setMidi(store, { commands: { ...commands, [command]: null } })}
           />
