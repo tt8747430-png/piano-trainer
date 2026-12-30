@@ -46,6 +46,11 @@ interface RecentSearches {
   readonly onForget: () => void
 }
 
+const usableFirst = (items: readonly SearchedItem[]): readonly SearchedItem[] => [
+  ...items.filter((item) => item.reason === undefined),
+  ...items.filter((item) => item.reason !== undefined),
+]
+
 function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGroup {
   if (query === '') return { title, items: items.filter((item) => !item.onlyTyped) }
   const named = items.filter(({ label }) => matchesQuery([label], query))
@@ -54,7 +59,7 @@ function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGro
       !named.includes(item) &&
       matchesQuery([item.label, item.detail ?? '', item.alsoCalled ?? ''], query),
   )
-  return { title, items: [...named, ...told] }
+  return { title, items: [...usableFirst(named), ...usableFirst(told)] }
 }
 
 export function SearchWindow({
