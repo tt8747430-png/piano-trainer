@@ -120,7 +120,7 @@ export function ScreenHeader({
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:line-clamp-3 large-text:text-[7.5vw] narrow-phone:hyphens-longest-words lg:text-3xl lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
               titleStyle !== 'on-page' &&
-                'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-sm group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only',
+                'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only',
               titleStyle === 'on-page' && 'sr-only',
               titleStyle === 'on-page-phone' && 'max-lg:sr-only',
             )}
