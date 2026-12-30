@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Component pages on the phone by Night, and what lies below 3000 px
-- Reached: Patterns closed; next: dsf.mjs on the phone by Night
-- Checklist: See the rest of the component pages
-- Steps: Photograph the phone by Night (0%); Photograph the long pages to the end (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Named palettes by Night, Articulations in Russian, the publish form in an own song
+- Reached: Component pages closed
+- Checklist: See named palettes by Night, publish form
+- Steps: Look at named palettes by Night (0%); Look at Articulations in Russian (0%); Open the publish form in an own song (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
