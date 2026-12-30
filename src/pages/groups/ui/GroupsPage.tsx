@@ -48,7 +48,7 @@ export function GroupsPage() {
   const making: readonly MenuAction[] = [
     { key: 'new', label: t('groups.new'), icon: Plus, onSelect: newGroup },
   ]
-  const ready = data.kind === 'ready' && data.groups.length > 0
+  const withGroups = data.kind === 'loading' || (data.kind === 'ready' && data.groups.length > 0)
   const sharedWithMe = data.kind === 'ready' ? data.shared.filter((each) => !each.mine) : []
   return (
     <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6">
@@ -65,14 +65,20 @@ export function GroupsPage() {
               ) : (
                 <Button label={t('groups.joinLink')} icon={Link2} onClick={join} />
               )}
-              {ready ? <ActionMenu label={t('groups.new')} icon={Plus} actions={making} /> : null}
+              {withGroups ? (
+                <ActionMenu label={t('groups.new')} icon={Plus} actions={making} />
+              ) : null}
             </>
           ) : null
         }
       />
       <div className="flex flex-col gap-6">
         {data.kind === 'loading' ? (
-          <Group loading={t('groups.loading')} />
+          <Group
+            title={t('groups.yourGroups')}
+            info={t('groups.about')}
+            loading={t('groups.loading')}
+          />
         ) : data.kind !== 'ready' ? (
           <GroupsState data={data} onRetry={reload} />
         ) : data.groups.length === 0 ? (

@@ -1,7 +1,8 @@
 import { beforeEach, expect, it } from 'vitest'
 import { render } from 'vitest-browser-react'
 import type { ProfilePort } from '@/shared/api/profile'
-import { useLearnerIdentity } from './learner-identity'
+import { useLearnerIdentity, useShownLearner } from './learner-identity'
+import { useAccount } from './hooks'
 import { useLearnerProfile } from './profile-context'
 import { SignedIn } from './testing/signed-in'
 import { clara } from './testing/ports'
@@ -60,4 +61,20 @@ it('shows the name last seen on this device while the profile cannot be read', a
     </SignedIn>,
   )
   await expect.element(getByText('Clara Wieck')).toBeVisible()
+})
+
+function Shown() {
+  const learner = useShownLearner()
+  const { ready } = useAccount()
+  return ready ? <p>shown: {typeof learner === 'string' ? learner : learner.name}</p> : null
+}
+
+it('never shows the email in place of a name that is still being read', async () => {
+  const slow: ProfilePort = { ...clara, read: () => new Promise(() => undefined) }
+  const { getByText } = await render(
+    <SignedIn name="" profile={slow}>
+      <Shown />
+    </SignedIn>,
+  )
+  await expect.element(getByText('shown: unknown')).toBeVisible()
 })

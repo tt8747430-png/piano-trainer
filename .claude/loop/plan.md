@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: Slow and missing connection: skeletons that do not jump, plain words when a load fails
-- Reached: large text closed; slow loading begins
+- Reached: Groups and the first sign-in name fixed; Profile header jumps 54 px, next
 - Checklist: Check slow and offline loading
-- Steps: Record pages loading slowly and offline (0%); Fix what jumps, flickers or says nothing (0%); Check and close the item (0%)
+- Steps: Record pages loading slowly and offline (80%); Fix what jumps, flickers or says nothing (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
