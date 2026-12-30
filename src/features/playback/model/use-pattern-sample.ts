@@ -8,7 +8,11 @@ import {
 } from '@/entities/pattern'
 import type { Piece } from '@/entities/piece'
 import { unchanging } from '@/shared/lib'
+import type { PlayHandle } from '@/shared/api/audio'
+import type { Tick } from '@piano/music'
 import { patternSample, type PatternSample } from './pattern-sample'
+import { passage } from './staff-taps'
+import { useStaffPlayhead } from './use-staff-playhead'
 
 const UNKEPT = { id: 'unkept', name: { en: '', ru: '' } }
 
@@ -28,4 +32,12 @@ export function useUnkeptPatternSample({ rh, lh }: Pick<PatternDraft, 'rh' | 'lh
       composePatterns([{ items: () => [pattern], subscribe: unchanging }]),
     )
   }, [rh, lh])
+}
+
+export function useSampleNote(
+  { music, tempo, from }: PatternSample,
+  play: PlayHandle | null,
+): Tick | null {
+  const heard = useMemo(() => passage(music, from, Number.POSITIVE_INFINITY), [music, from])
+  return useStaffPlayhead(play, heard, tempo, from)
 }

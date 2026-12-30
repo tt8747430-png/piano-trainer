@@ -3,7 +3,7 @@ import { PlayButton } from '@piano/ui'
 import { useTranslation } from 'react-i18next'
 import type { SharedPattern } from '@/entities/pattern'
 import { entryTitles } from '@/entities/piece'
-import { ROW_TEMPO, useUnkeptPatternSample, WrittenMusic } from '@/features/playback'
+import { useSampleNote, useUnkeptPatternSample, WrittenMusic } from '@/features/playback'
 import { usePlayback } from '@/shared/lib/services'
 
 export function PatternPreview({ pattern }: { pattern: SharedPattern }) {
@@ -11,6 +11,7 @@ export function PatternPreview({ pattern }: { pattern: SharedPattern }) {
   const locale = useLocale()
   const sample = useUnkeptPatternSample(pattern)
   const playback = usePlayback<'sample'>()
+  const sounding = useSampleNote(sample, playback.handle)
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <div className="flex min-h-11 items-center justify-between gap-3">
@@ -27,7 +28,12 @@ export function PatternPreview({ pattern }: { pattern: SharedPattern }) {
         </PlayButton>
       </div>
       <div className="staff-card">
-        <WrittenMusic size="subject" music={sample.music} tempo={ROW_TEMPO} />
+        <WrittenMusic
+          size="subject"
+          music={sample.music}
+          tempo={sample.tempo}
+          sounding={sounding}
+        />
       </div>
     </div>
   )

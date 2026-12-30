@@ -2,7 +2,7 @@ import { unmarked, type ShownKeys } from '@piano/ui/music'
 import { accompanimentOptions, type BookPattern, type Patterns } from '@/entities/pattern'
 import { pieceById, wholeBar, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@piano/music/arrangement'
-import { C_MAJOR, note, splitHands } from '@piano/music'
+import { C_MAJOR, note, splitHands, type Tick } from '@piano/music'
 import type { TimedMusic } from '@piano/music/notation'
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'
 import { voicedShown } from './marks'
@@ -19,13 +19,15 @@ const C_BAR: Chart = {
 export interface PatternSample {
   readonly music: TimedMusic
   readonly sounds: readonly Sound[]
+  readonly tempo: number
+  readonly from: Tick
   readonly shown: ShownKeys
   readonly piece: Piece | null
 }
 
 const BOTH = audibleHands('both')
 
-function firstSystem(performance: Performance): { music: TimedMusic; from: number; to: number } {
+function firstSystem(performance: Performance): { music: TimedMusic; from: Tick; to: Tick } {
   const to =
     performance.bars.find((bar) => bar.section > 0 || bar.system > 0)?.startTick ??
     performance.totalTicks
@@ -34,7 +36,9 @@ function firstSystem(performance: Performance): { music: TimedMusic; from: numbe
   return {
     music: {
       ...piano,
-      bars: performance.bars.filter((bar) => before(bar.startTick)),
+      bars: performance.bars
+        .filter((bar) => before(bar.startTick))
+        .map(({ tempo: _tempo, ...bar }) => bar),
       notes: performance.notes.filter((n) => n.hand !== 'staff' && before(n.startTick)),
       chords: performance.chords.filter((chord) => before(chord.startTick)),
     },
@@ -62,13 +66,14 @@ export function patternSample(
         }),
       })
   const { music, from, to } = firstSystem(performance)
+  const tempo = tunePiece?.tempo ?? SAMPLE_TEMPO
   const { sounds } = schedule(performance, {
-    tempo: tunePiece?.tempo ?? SAMPLE_TEMPO,
+    tempo,
     hands: BOTH,
     fromTick: from,
     toTick: to,
   })
   const keys = [...new Set(music.notes.map((n) => n.midi))].sort((a, b) => a - b)
   const shown = tunePiece ? unmarked(keys) : voicedShown(C_CHORD, splitHands(keys))
-  return { music, sounds, shown, piece: tunePiece ?? null }
+  return { music, sounds, tempo, from, shown, piece: tunePiece ?? null }
 }

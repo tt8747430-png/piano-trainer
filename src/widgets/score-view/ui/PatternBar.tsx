@@ -2,21 +2,22 @@ import { usePlayKey, type ShownKeys } from '@piano/ui/music'
 import { Repeat } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePlayback } from '@/shared/lib/services'
+import type { usePlayback } from '@/shared/lib/services'
 import { type MenuItem, Toolbar, Button, PlayButton } from '@piano/ui'
 import { type PatternSample } from '@/features/playback'
 
 export function PatternBar({
   sample,
+  playback,
   onShow,
   menu,
 }: {
   sample: PatternSample
+  playback: ReturnType<typeof usePlayback<'sample'>>
   onShow: (shown: ShownKeys) => void
   menu: { label: string; actions: readonly MenuItem[] }
 }) {
   const { t } = useTranslation(['music', 'player', 'practice'])
-  const playback = usePlayback<'sample'>()
   const [looping, setLooping] = useState(false)
   const ended = useRef({ played: false, stopped: false })
   const { playing, start } = playback

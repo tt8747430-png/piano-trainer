@@ -19,14 +19,15 @@ import {
   Piano,
   useShownKeys,
   PROGRESSION,
-  ROW_TEMPO,
   usePatternSample,
+  useSampleNote,
   WrittenMusic,
   hasFingers,
   PianoButton,
 } from '@/features/playback'
 import { EntryRow } from '@/widgets/collection'
 import { toggleHidden, useMarkPracticeUsed, usePatternFavourites } from '@/features/manage-items'
+import { usePlayback } from '@/shared/lib/services'
 import { localText } from '@/shared/i18n'
 import {
   ActionMenu,
@@ -137,6 +138,8 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
   const [overId, setOverId] = useOver('over', tune ? (pieces[0]?.id ?? null) : null)
   const over = pieces.find((piece) => piece.id === overId)
   const sample = usePatternSample(pattern, usePatternsRepository(), over)
+  const playback = usePlayback<'sample'>()
+  const sounding = useSampleNote(sample, playback.handle)
   const [shown, show] = useShownKeys(`${pattern.id} ${overId ?? ''}`, sample.shown)
   const name = localText(pattern.name, locale)
   const publishWindow = useSettingsWindow()
@@ -181,7 +184,12 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
           </div>
           {more.said}
           <section className="staff-card">
-            <WrittenMusic size="subject" music={sample.music} tempo={ROW_TEMPO} />
+            <WrittenMusic
+              size="subject"
+              music={sample.music}
+              tempo={sample.tempo}
+              sounding={sounding}
+            />
             <p className="mx-1 max-w-[65ch] text-sm leading-[1.4] text-pretty text-muted-foreground">
               {unbroken(localText(pattern.idea, locale))}
             </p>
@@ -239,6 +247,7 @@ function PatternView({ pattern }: { pattern: BookPattern }) {
       </div>
       <PatternBar
         sample={sample}
+        playback={playback}
         onShow={show}
         menu={{
           label: t('patterns.playOver'),
