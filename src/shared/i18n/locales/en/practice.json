@@ -260,7 +260,7 @@
       "minor": "In a minor key",
       "back": "Back to Progressions",
       "editorsOnly": "Only editors can edit progressions",
-      "editorsWhy": "Ask an editor, or use Make your own from it at the foot of the progression’s page.",
+      "editorsWhy": "Ask an editor, or use “Make your own from it” at the foot of the progression’s page.",
       "unreadable": "The name and how it sounds need text in both languages, and each line of numerals must be readable. Correct them, then publish.",
       "create": "Create",
       "createFailed": "Couldn’t create the progression. One with that name may already exist."
@@ -282,20 +282,20 @@
     },
     "mode": {
       "label": "Mode",
-      "info": "Read the numerals in a church mode on the key’s tonic: each degree becomes that mode’s own chord. I IV V in Dorian is i IV v, and Mixolydian’s VII is ♭VII. Major or minor reads them in the key itself."
+      "info": "Reads the same numerals in a church mode: in Dorian, I IV V becomes i IV v. “Major or minor” leaves the key as it is."
     },
     "names": {
       "label": "Written as",
       "numerals": "Numerals",
       "nashville": "Nashville",
       "chords": "Chords",
-      "info": "Roman numerals, or Nashville numbers: each chord’s root counted along the major scale, in a minor key along its relative major, so the minor tonic is 6m. A plain number is a major chord, m a minor one (1 5 6m 4), ♭ a root below the scale. Or the chords alone."
+      "info": "Roman numerals (I V vi IV), Nashville numbers (1 5 6m 4) or the chords themselves (C G Am F). In a minor key the Nashville numbers count from the relative major, so the minor tonic is 6m."
     },
     "voicing": {
       "label": "Voicing",
       "led": "Voice-led",
       "block": "Block",
-      "info": "Voice-led, each chord moves to the position nearest the one before: the notes they share are held and the rest step. Block, every chord stands in root position and the hand leaps. Switch between them to hear the difference.",
+      "info": "Voice-led: each chord moves to the position nearest the one before, so the hand hardly moves. Block: every chord stands in root position, so the hand leaps.",
       "blockReason": "Block chords all stand in root position."
     },
     "inversion": {
@@ -737,7 +737,7 @@
     },
     "speed": {
       "label": "Speed trainer",
-      "info": "Raises the tempo step by step: it starts at the start tempo, rises by the increase every few bars and holds the target tempo once it gets there.",
+      "info": "The tempo climbs from the start tempo, by the increase every few bars, and stays at the target tempo.",
       "from": "Start tempo",
       "to": "Target tempo",
       "step": "Increase by",
@@ -751,7 +751,7 @@
     "start": "Start",
     "stop": "Stop",
     "trainer": "Silent bars",
-    "trainerInfo": "Tests your internal pulse: the Metronome plays a number of bars, then mutes for a number of bars while you keep time, and re-enters on the downbeat.",
+    "trainerInfo": "Tests your inner pulse: the metronome plays some bars, falls silent for some while you keep time, and comes back on beat 1.",
     "played": "Audible",
     "mutedBars": "Muted",
     "bars_one": "{{count}} bar",

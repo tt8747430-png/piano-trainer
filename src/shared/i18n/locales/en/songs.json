@@ -485,7 +485,7 @@
     "by": "By {{name}}",
     "report": "Report {{title}}",
     "empty": "Nothing published yet",
-    "emptyHint": "Publish one of your songs from its Settings, with Publish in library.",
+    "emptyHint": "Open one of your songs, then its Settings, and choose “Publish”.",
     "learner": "Piano Trainer learner",
     "saves_one": "{{count}} save",
     "saves_other": "{{count}} saves",

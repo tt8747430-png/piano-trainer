@@ -288,7 +288,7 @@
   "settingsPage": {
     "open": "Player settings",
     "metronome": "Metronome sound and beats",
-    "speedStepInfo": "The tempo increase after each clean pass while speed training works up to the song’s tempo.",
+    "speedStepInfo": "How much the tempo rises after each clean pass, until it reaches the song’s tempo.",
     "speedStep": "Speed training",
     "speedStepDetail": "Tempo increase after each clean pass.",
     "playback": "Playback"
@@ -614,7 +614,7 @@
     "metronome": "Metronome",
     "rest": {
       "label": "Clicks between loops",
-      "info": "Beats of click before each loop, so your hand can return to the start",
+      "info": "Metronome beats before each repeat, so your hand can return to the start.",
       "none": "None"
     }
   },

@@ -83,7 +83,7 @@
   },
   "storage": {
     "label": "Device storage",
-    "info": "Your songs, progress and the app’s offline copy are stored by this browser. When a device runs low on space, a browser may clear an app’s data unless the app has asked it to keep the data.",
+    "info": "Your songs and progress are kept by this browser. When the device runs low on space, the browser may delete them; “Protect from clearing” asks it not to.",
     "reading": "Calculating storage…",
     "used": "{{size}} used on this device",
     "appAndSongs": "App, songs and recordings",
@@ -94,7 +94,7 @@
     "refused": "This browser manages storage itself. Install the app or save a backup to keep your data safe."
   },
   "pianoSound": {
-    "info": "The piano is a sampled grand: Salamander Grand Piano, a Yamaha C5. Its samples download as you first play each note. Download them all to hear the grand offline; until then, a lighter sampled piano plays offline.",
+    "info": "A sampled Yamaha C5 grand (Salamander Grand Piano). Each note downloads when you first play it. Download them all to hear the grand offline too; until then a simpler piano plays offline.",
     "reading": "Calculating storage…",
     "kept": "{{kept}} of {{total}}",
     "ready": "Available offline",
@@ -130,7 +130,7 @@
     "selectToolbar": "Selection toolbar",
     "swipeActions": "Swipe actions",
     "songs": "Songs and playlists",
-    "swipeInfo": "Archive and Delete happen at once, with Undo in the toast.",
+    "swipeInfo": "Archive and Delete happen at once. For a few seconds you can take them back with Undo.",
     "songRows": "Songs",
     "playlistRows": "Playlists",
     "swipeRight": "Swipe right",

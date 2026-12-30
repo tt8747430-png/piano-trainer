@@ -30,7 +30,7 @@
       "label": "Voicing",
       "led": "Voice-led",
       "block": "Block",
-      "info": "Voice-led, each chord after the first takes the inversion nearest the one before, so the voices move the least. Block, every chord keeps the first chord’s inversion."
+      "info": "Voice-led: each chord takes the inversion nearest the one before, so the hand hardly moves. Block: every chord keeps the first one’s inversion."
     }
   },
   "chordSize": {
