@@ -293,3 +293,17 @@ it('lets a side panel be widened, floated, moved and docked again', async () => 
     await page.viewport(size.width, size.height)
   }
 })
+
+it('keeps a long title clear of the button beside it on a phone', () =>
+  atSize(402, 874, async () => {
+    await render(
+      <Sheet open onOpenChange={() => {}} title="Новая последовательность">
+        <p>Under</p>
+      </Sheet>,
+    )
+    const title = page.getByRole('heading', { name: 'Новая последовательность' }).element()
+    const button = page.getByRole('button', { name: 'Done' }).element()
+    button.textContent = 'Отменить'
+    const { left } = button.getBoundingClientRect()
+    expect(left - title.getBoundingClientRect().right).toBeGreaterThanOrEqual(0)
+  }))

@@ -96,8 +96,8 @@ type TextElement = HTMLInputElement | HTMLTextAreaElement
 const HOLDS = {
   text: { box: 'h-11', input: 'text-base md:text-base', attributes: {} },
   name: {
-    box: 'h-13',
-    input: 'text-lg md:text-lg',
+    box: 'h-11',
+    input: 'text-base md:text-base',
     attributes: { autoComplete: 'off', autoCapitalize: 'words', enterKeyHint: 'done' },
   },
   chart: {
