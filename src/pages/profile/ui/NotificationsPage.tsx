@@ -1,11 +1,16 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { BellOff, CheckCheck, Flame, Medal, Target, Trash2, TrendingUp, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useNotifications, useNotificationsStoreApi, type Notice } from '@/entities/notification'
+import {
+  useNotifications,
+  useNotificationsStoreApi,
+  withNoticesBack,
+  type Notice,
+} from '@/entities/notification'
 import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
-import { confirm, Group, Row, ScreenHeader, StatusMessage, ActionMenu, Button } from '@piano/ui'
+import { ActionMenu, Button, Group, Row, sayUndo, ScreenHeader, StatusMessage } from '@piano/ui'
 import { MILESTONE_ICON } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
@@ -40,19 +45,16 @@ const KIND_ICON = { level: TrendingUp, tier: Medal, streak: Flame, accuracy: Tar
 
 export function NotificationsPage() {
   const { t } = useTranslation('account')
+  const { t: common } = useTranslation('common')
   const notices = useNotifications((held) => held.notices)
   const store = useNotificationsStoreApi()
-  const askToClear = async () => {
-    const yes = await confirm({
-      title: t('profile.notifications.clearTitle'),
-      body: t('profile.notifications.clearBody'),
-      action: t('profile.notifications.clear'),
-      cancel: t('profile.notifications.cancel'),
-    })
-    if (yes) set([])
-  }
+  const titleOf = useNoticeTitle()
   const now = new Date()
   const set = (next: readonly Notice[]) => store.setState({ notices: next })
+  const remove = (removed: readonly Notice[], line: string) => {
+    set(notices.filter((notice) => !removed.includes(notice)))
+    sayUndo(line, () => set(withNoticesBack(store.getState().notices, removed)))
+  }
   return (
     <div className="flex flex-col gap-6">
       <ScreenHeader
@@ -76,7 +78,7 @@ export function NotificationsPage() {
                   label: t('profile.notifications.clearAll'),
                   icon: Trash2,
                   destructive: true,
-                  onSelect: () => void askToClear(),
+                  onSelect: () => remove(notices, t('profile.notifications.cleared')),
                 },
               ]}
             />
@@ -105,7 +107,9 @@ export function NotificationsPage() {
                 key={group}
                 title={t(`profile.notifications.${group}`)}
                 notices={shown}
-                onRemove={(id) => set(notices.filter((notice) => notice.id !== id))}
+                onRemove={(notice) =>
+                  remove([notice], common('removed', { title: titleOf(notice) }))
+                }
                 onRead={(id) =>
                   set(
                     notices.map((notice) =>
@@ -130,7 +134,7 @@ function NoticeGroup({
 }: {
   title: string
   notices: readonly Notice[]
-  onRemove: (id: string) => void
+  onRemove: (notice: Notice) => void
   onRead: (id: string) => void
 }) {
   const { t } = useTranslation('account')
@@ -186,7 +190,7 @@ function NoticeGroup({
                     icon: Trash2,
                     label: t('profile.notifications.remove'),
                     paint: 'red',
-                    onAction: () => onRemove(notice.id),
+                    onAction: () => onRemove(notice),
                   },
                 ],
               }}
@@ -194,7 +198,7 @@ function NoticeGroup({
                 <Button
                   label={t('profile.notifications.remove')}
                   icon={X}
-                  onClick={() => onRemove(notice.id)}
+                  onClick={() => onRemove(notice)}
                 />
               }
             />

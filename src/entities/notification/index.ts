@@ -1,4 +1,4 @@
-export { withNotices, type Notice } from './model/types'
+export { withNotices, withNoticesBack, type Notice } from './model/types'
 export {
   createNotificationsStore,
   NOTIFICATIONS_STORAGE_KEY,
