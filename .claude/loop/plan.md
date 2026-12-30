@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Look fresh at Search on phone and laptop, both languages (source 5, second round)
-- Reached: Profile and Settings committed
-- Checklist: Look at Search again
-- Steps: Take every Search state at both sizes (0%); Fix what is wrong (0%); Check the fixes in the browser (0%); Commit and close (0%)
+- Item: Look at every area in the dark theme on phone and laptop (source 5, what the second round left out)
+- Reached: Search committed
+- Checklist: Look at the dark theme everywhere
+- Steps: Take every area in the dark (0%); Fix what is wrong (0%); Check the fixes in the browser (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
