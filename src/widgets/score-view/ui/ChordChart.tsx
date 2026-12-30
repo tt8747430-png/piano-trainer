@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { patternMethods } from '@/entities/pattern'
 import { useBarRangeText } from '@/entities/piece'
 import { beatCells, writtenBarMarks } from '@/features/playback'
@@ -66,6 +66,8 @@ export function ChordChart({
   onBar,
   rowBeats,
   rowBars,
+  rowChoices,
+  onRowsFit,
   className,
 }: {
   performance: Performance
@@ -75,6 +77,8 @@ export function ChordChart({
   looped?: ReadonlySet<number>
   rowBeats?: number
   rowBars?: number
+  rowChoices?: readonly number[]
+  onRowsFit?: (fits: readonly number[]) => void
   className?: string
   onBar?: (bar: number, at: Tick) => void
 }) {
@@ -140,15 +144,22 @@ export function ChordChart({
   )
   const rowsIn = (columns: number) => slots.map((bars) => gridRows(bars, columns))
   const wide = width === 0 ? Infinity : width / remPx() - (grid ? NUMBERS : 0)
-  const columns = gridColumns(slots.flat(), {
-    room,
-    perRow: rowBars,
-    fits: (tried) =>
-      rowsIn(tried).every((rows, section) =>
-        rows.every(
-          (row) => row.reduce((sum, { index }) => sum + (least[section]?.[index] ?? 0), 0) <= wide,
+  const layout = (perRow: number | undefined) =>
+    gridColumns(slots.flat(), {
+      room,
+      perRow,
+      fits: (tried) =>
+        rowsIn(tried).every((rows, section) =>
+          rows.every(
+            (row) =>
+              row.reduce((sum, { index }) => sum + (least[section]?.[index] ?? 0), 0) <= wide,
+          ),
         ),
-      ),
+    })
+  const { columns } = layout(rowBars)
+  const fitting = rowChoices?.filter((each) => layout(each).count === each)
+  useEffect(() => {
+    if (fitting && width > 0) onRowsFit?.(fitting)
   })
   return (
     <div

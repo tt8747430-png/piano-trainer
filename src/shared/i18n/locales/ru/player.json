@@ -41,7 +41,8 @@
     "bars_one": "{{count}} такт",
     "bars_few": "{{count}} такта",
     "bars_many": "{{count}} тактов",
-    "bars_other": "{{count}} такта"
+    "bars_other": "{{count}} такта",
+    "barsNoRoom": "Столько тактов в строку не помещается. Закройте панель или расширьте окно."
   },
   "version": {
     "level": {

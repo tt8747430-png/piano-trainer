@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-b50] Chord grid: "8 bars" stays chosen while 4 are drawn; say why or turn it off with its reason (28 Dec 19:10)
 - [x] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
 - [x] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)
 - [x] [asks-c31] (editor done: Proofreading panel) A chord one hand cannot reach is marked in the Player too (19 Dec 20:19)
@@ -1741,3 +1742,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 - [x] [asks-b61] The right rail shows whole places; the last palette tile and the status line are not cut (30 Dec 00:16) → done 2026-12-31: twelve places at 904 px; lower windows scroll with a fade.
 - [x] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47) → done 2026-12-31. Names stay a choice (Dorico shows its barlines without names too); each key names itself on hover.
+- [x] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03) — it was the public song page on a phone (both pictures found in the transcript); checked 2026-12-31: the skeleton stands where the page will, and the score is the real engraver

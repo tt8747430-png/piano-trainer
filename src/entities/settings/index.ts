@@ -84,7 +84,7 @@ export {
   selectTrainer,
 } from './model/selectors'
 export { SettingsStoreProvider, useSettings, useSettingsStoreApi } from './model/context'
-export { useGridBars } from './model/use-grid-bars'
+export { gridBarsFit, useGridBars } from './model/use-grid-bars'
 
 export {
   BAR_CATALOG,

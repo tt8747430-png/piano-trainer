@@ -73,15 +73,15 @@ export function gridColumns(
     perRow,
     fits,
   }: { room: number; perRow?: number | undefined; fits: (columns: number) => boolean },
-): number {
-  if (bars.length === 0) return 1
+): { readonly columns: number; readonly count: number } {
+  if (bars.length === 0) return { columns: 1, count: perRow ?? 1 }
   const counts = new Map<number, number>()
   for (const { slot } of bars) counts.set(slot, (counts.get(slot) ?? 0) + 1)
   const [common = 1] = [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0] ?? []
   const longest = Math.max(...bars.map(({ slot }) => slot))
   let count = perRow ?? Math.max(1, Math.floor(room / common))
   while (count > 1 && !fits(Math.max(common * count, longest))) count = Math.ceil(count / 2)
-  return Math.max(common * count, longest)
+  return { columns: Math.max(common * count, longest), count }
 }
 
 export function gridRows(bars: readonly GridBar[], columns: number): PlacedBar[][] {

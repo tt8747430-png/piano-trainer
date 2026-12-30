@@ -39,7 +39,8 @@
     "noWords": "This song has no lyrics",
     "barsPerRow": "Bars per row",
     "bars_one": "{{count}} bar",
-    "bars_other": "{{count}} bars"
+    "bars_other": "{{count}} bars",
+    "barsNoRoom": "There is no room for this many bars. Close a panel or widen the window."
   },
   "version": {
     "level": {

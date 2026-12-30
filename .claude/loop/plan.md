@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: asks-a5 pushed; next asks-a41, a public song that cannot be read
+- Reached: asks-a41 and a53 done; next asks-b50, the chord grid keeps 8 bars chosen while 4 are drawn
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (77%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (78%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -315,8 +315,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03)
-- [ ] [asks-b50] Chord grid: "8 bars" stays chosen while 4 are drawn; say why or turn it off with its reason (28 Dec 19:10)
 - [ ] [asks-b59] One look for chosen in the editor, and the rule in piano-ui and the spec says which (30 Dec 00:16)
 - [ ] [asks-b49] The Piano keys popover shrinks when a setting goes (28 Dec 19:10)
 - [ ] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)

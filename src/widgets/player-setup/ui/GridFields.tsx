@@ -13,9 +13,10 @@ export function GridFields() {
       <Choice
         label={label}
         value={bars}
-        options={choices.map((each) => ({
+        options={choices.map(({ bars: each, fits }) => ({
           value: each,
           label: t('views.bars', { count: each }),
+          ...(fits ? {} : { reason: t('views.barsNoRoom') }),
         }))}
         onChange={(gridBars) => setScoreView(store, { gridBars })}
       />

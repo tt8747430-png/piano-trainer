@@ -1,6 +1,6 @@
 import { LoopHandle } from './LoopHandle'
 import type { SheetHeader } from '@/entities/piece'
-import { useGridBars } from '@/entities/settings'
+import { gridBarsFit, useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarMarks, writtenBarOf, type BarRange, type PlayedBeat } from '@/features/playback'
@@ -38,7 +38,8 @@ export function GridView({
 }) {
   const { t } = useTranslation('player')
   const bar = writtenBarOf(performance, beat.bar)
-  const perRow = useGridBars().bars
+  const { bars: perRow, choices } = useGridBars()
+  useEffect(() => () => gridBarsFit(null), [])
   const scroller = useRef<HTMLElement>(null)
   const kept = useRef<string | null>(null)
   const motion = useScrollMotion()
@@ -69,6 +70,8 @@ export function GridView({
       <div className="relative mx-auto w-full @4xl:pe-6 @7xl:px-24">
         <ChordChart
           rowBars={perRow}
+          rowChoices={choices.map((each) => each.bars)}
+          onRowsFit={gridBarsFit}
           performance={performance}
           headings={headings}
           playing={bar}
