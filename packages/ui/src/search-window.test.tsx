@@ -50,9 +50,9 @@ it('lists what can be used before what can’t, each in its own order', async ()
 
 it.each([
   [
-    'a name that begins so, then one with such a word, then one that holds it',
+    'the very name, one that begins so, one with such a word, then one that holds it',
     'стан',
-    [/^Стан крупнее/, /^Нотный стан/, /^Подстановка/],
+    [/^Стан$/, /^Стан крупнее/, /^Нотный стан/, /^Подстановка/],
   ],
   ['a name that holds it, without the descriptions that do', 'танов', [/^Подстановка/]],
   ['a description that holds it, when no name does', 'тановить', [/^Пауза/]],
@@ -71,6 +71,7 @@ it.each([
             { id: 'swap', label: 'Подстановка', run },
             { id: 'staff', label: 'Нотный стан', run },
             { id: 'size', label: 'Стан крупнее', run },
+            { id: 'one', label: 'Стан', run },
           ],
         },
       ]}

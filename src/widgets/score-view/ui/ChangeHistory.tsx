@@ -46,10 +46,11 @@ export function ChangeHistory({
   const laptop = useMediaQuery(LAPTOP)
   const said = useMomentSaid()
   const changes = useChanges()
-  const [chosenAt, setChosenAt] = useState<number | null>(null)
-  const chosen = moments.find((moment) => moment.at === chosenAt) ?? moments[0]
+  const [chosenAge, setChosenAge] = useState<number | null>(null)
+  const place = chosenAge === null ? 0 : Math.max(0, moments.length - chosenAge)
+  const chosen = moments[place]
   const page = useRef<HTMLDivElement>(null)
-  const old = chosen !== undefined && chosen !== moments[0]
+  const old = chosen !== undefined && place > 0
   const restore = old ? (
     <Button onClick={() => onRestore(chosen)}>{t('history.restore')}</Button>
   ) : null
@@ -57,7 +58,7 @@ export function ChangeHistory({
     <Dialog
       open={open}
       onOpenChange={(next) => {
-        if (!next) setChosenAt(null)
+        if (!next) setChosenAge(null)
         onOpenChange(next)
       }}
     >
@@ -73,10 +74,11 @@ export function ChangeHistory({
           <Button
             tone="outline"
             icon={X}
+            label={t('history.close')}
             title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
             onClick={() => onOpenChange(false)}
           >
-            {laptop ? t('history.close') : t('common:close')}
+            {laptop ? t('history.close') : null}
           </Button>
           <DialogTitle className="ml-1 truncate text-lg/5 font-semibold">
             {chosen ? said(chosen.at) : t('history.title')}
@@ -103,16 +105,16 @@ export function ChangeHistory({
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
               <Listbox
                 label={t('history.moments')}
-                value={chosen?.at ?? null}
-                onChange={setChosenAt}
-                options={moments.map((moment, place) => ({
-                  value: moment.at,
+                value={moments.length - place}
+                onChange={setChosenAge}
+                options={moments.map((moment, at) => ({
+                  value: moments.length - at,
                   label: said(moment.at),
                   face: (
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <span className="flex items-baseline gap-2">
                         <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
-                        {place === 0 ? (
+                        {at === 0 ? (
                           <span className="text-sm text-muted-foreground">
                             {t('history.current')}
                           </span>

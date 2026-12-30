@@ -56,6 +56,7 @@ function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGro
   const toldOf = (item: SearchedItem) => [item.label, item.detail ?? '', item.alsoCalled ?? '']
   const begun = foldText(query).trim()
   const named = [
+    ...items.filter(({ label }) => foldText(label) === begun),
     ...items.filter(({ label }) => foldText(label).startsWith(begun)),
     ...items.filter(({ label }) => startsWords([label], query)),
     ...items.filter(({ label }) => matchesQuery([label], query)),
