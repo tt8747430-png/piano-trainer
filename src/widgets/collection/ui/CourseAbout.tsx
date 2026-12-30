@@ -6,25 +6,16 @@ import { ProgressBar } from '@piano/ui'
 import { type Progress } from '@/features/progress'
 
 export function CourseAbout({
-  cover,
   title,
   summary,
   facts,
-  progress,
-  action,
 }: {
-  cover: ReactNode
   title: string
   summary: string
   facts: readonly string[]
-  progress: Progress
-  action: ReactNode
 }) {
-  const { t } = useTranslation('learn')
-  const complete = progress.total > 0 && progress.done >= progress.total
   return (
     <>
-      <div className="mb-2">{cover}</div>
       <p {...SLOT_HOOK.on('printed-title')} aria-hidden className="subject-title">
         {unbroken(title)}
       </p>
@@ -34,20 +25,29 @@ export function CourseAbout({
         </p>
       ) : null}
       <p className="text-sm text-muted-foreground">{unbroken(facts.join(' · '))}</p>
+    </>
+  )
+}
+
+export function CourseStanding({ progress, action }: { progress: Progress; action: ReactNode }) {
+  const { t } = useTranslation('learn')
+  const complete = progress.total > 0 && progress.done >= progress.total
+  return (
+    <>
       {complete ? (
-        <p className="mt-4 flex items-center gap-2 font-semibold text-success">
+        <p className="flex items-center gap-2 font-semibold text-success">
           <Check aria-hidden className="size-5" strokeWidth={3} />
           {t('course.done')}
         </p>
       ) : progress.total > 0 ? (
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="flex flex-col gap-2">
           <p className="text-sm text-muted-foreground tabular-nums">
             {t('progress', { learned: progress.done, total: progress.total })}
           </p>
           <ProgressBar done={progress.done} total={progress.total} />
         </div>
       ) : null}
-      {action ? <div className="mt-4 flex">{action}</div> : null}
+      {action}
     </>
   )
 }

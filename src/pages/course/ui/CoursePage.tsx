@@ -12,6 +12,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { ScreenHeader, Button } from '@piano/ui'
 import {
   CourseAbout,
+  CourseStanding,
   CoursePicture,
   CourseLessonLink,
   CourseLessons,
@@ -112,15 +113,15 @@ function CourseScreen({ course }: { course: Course }) {
         }
       />
       <LessonsFrame
+        cover={
+          <CoursePicture
+            course={course}
+            size="wide"
+            className="aspect-auto h-33 rounded-card py-4"
+          />
+        }
         about={
           <CourseAbout
-            cover={
-              <CoursePicture
-                course={course}
-                size="wide"
-                className="aspect-auto h-33 rounded-card py-4"
-              />
-            }
             title={title}
             summary={localText(course.summary, locale)}
             facts={[
@@ -131,12 +132,16 @@ function CourseScreen({ course }: { course: Course }) {
                 : []),
               ...(course.weeks ? [t('course.weekCount', { count: course.weeks })] : []),
             ]}
+          />
+        }
+        progress={
+          <CourseStanding
             progress={progress}
             action={<CourseAction course={course} editable={editable} />}
           />
         }
       >
-        <div className="flex flex-col gap-6">
+        <div className="grid gap-6 *:min-w-0 lg:auto-cols-fr lg:grid-flow-col lg:items-start">
           {course.lessons.length > 0 ? <CourseLessons course={course} next={next} /> : null}
           <GuidedSongs course={course} />
         </div>

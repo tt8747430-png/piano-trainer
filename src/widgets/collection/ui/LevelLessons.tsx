@@ -204,27 +204,29 @@ export function LevelLessons({ journey }: { journey: Journey }) {
           <p className="max-w-[65ch] text-base/normal text-pretty text-muted-foreground">
             {unbroken(localText(journey.goal, locale))}
           </p>
-          <div className="mt-4 flex items-center gap-3">
-            <LevelMark rank={stageRank(journey.stage)} size="tile" />
-            <div className="flex min-w-0 flex-1 flex-col">
-              <span className="font-semibold">{t(`common:stage.${journey.stage}`)}</span>
-              <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
-                {t('learn:progress', { learned: progress.done, total: progress.total })}
-              </span>
+        </>
+      }
+      progress={
+        <>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-3">
+              <LevelMark rank={stageRank(journey.stage)} size="tile" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <span className="font-semibold">{t(`common:stage.${journey.stage}`)}</span>
+                <span className="text-sm whitespace-nowrap text-muted-foreground tabular-nums">
+                  {t('learn:progress', { learned: progress.done, total: progress.total })}
+                </span>
+              </div>
             </div>
-          </div>
-          <span className="mt-1 flex">
             <ProgressBar done={progress.done} total={progress.total} />
-          </span>
+          </div>
           {go ? (
-            <div className="mt-4 flex">
-              <Button
-                {...(laptop ? { className: 'button-wraps' } : { wide: true })}
-                render={<StepLink step={go} />}
-              >
-                {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
-              </Button>
-            </div>
+            <Button
+              {...(laptop ? { className: 'button-wraps' } : { wide: true })}
+              render={<StepLink step={go} />}
+            >
+              {t(`learn:journey.${goWord}`, { title: stepTitle(go).primary })}
+            </Button>
           ) : null}
         </>
       }
