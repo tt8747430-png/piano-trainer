@@ -7,6 +7,11 @@ interface EntryTitles {
   readonly secondary?: string
 }
 
+function withoutSharedEnd(title: string, translated: string): string {
+  const comma = title.indexOf(', ')
+  return comma > 0 && translated.endsWith(title.slice(comma)) ? title.slice(0, comma) : title
+}
+
 export function entryTitles(
   entry: {
     readonly kind?: Entry['kind']
@@ -20,7 +25,7 @@ export function entryTitles(
   if (!translated) return { primary: entry.title }
   return entry.kind === 'study'
     ? { primary: translated }
-    : { primary: translated, secondary: entry.title }
+    : { primary: translated, secondary: withoutSharedEnd(entry.title, translated) }
 }
 
 export const entryWords = (entry: Entry): string[] => [
