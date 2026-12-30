@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Every Undo message: does it bring back all it took
-- Reached: Places and searches kept; Undo begins
-- Checklist: Try every Undo in the app
-- Steps: Undo in Songs, playlists and Practice (0%); Undo in the player, chord sheets and lessons (0%); Fix what does not come back (0%); Check, commit and close (0%)
+- Item: Lessons, metronome and search on a tablet, not looked at before
+- Reached: Undo closed; tablet lessons and tools begin
+- Checklist: Look at lessons and tools on a tablet
+- Steps: Look at lessons, metronome and search (0%); Fix what looks or works wrong (0%); Look again on tablet, phone and laptop (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
