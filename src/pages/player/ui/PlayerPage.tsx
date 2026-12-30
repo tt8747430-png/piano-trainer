@@ -112,7 +112,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     })),
     piano,
     recording: played !== undefined,
-    voices,
+    notes: performance.notes,
   })
   const markedAt = performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0
   const markedStaves = tracks.flatMap(({ id, label, drawn }) =>

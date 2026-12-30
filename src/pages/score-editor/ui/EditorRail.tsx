@@ -243,12 +243,11 @@ export function EditorAudio() {
   const { meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const performance = useMemo(() => arrangeDraft(draft), [draft])
-  const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
   const tracks = useScoreTracks({
     staves: draft.staves,
     piano: !draft.leadSheet,
     recording: false,
-    voices,
+    notes: performance.notes,
   })
   const [staves, setStaves] = useEditorStaves()
   const movement = useMovementKey()

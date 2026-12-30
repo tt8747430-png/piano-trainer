@@ -23,12 +23,27 @@ export interface ScoreTrack {
   readonly voices?: readonly NoteVoice[]
 }
 
+interface PlayedNote {
+  readonly hand: NoteHand
+  readonly staff?: number
+  readonly voice?: OtherVoice
+}
+
+const PIANO_STAVES = [
+  { id: 'treble', name: 'upper' },
+  { id: 'bass', name: 'lower' },
+] as const
+
+export function pianoStavesHeard(
+  notes: readonly PlayedNote[],
+  printed: boolean,
+): readonly ('treble' | 'bass')[] {
+  const played = new Set(notes.map(noteStaff))
+  return PIANO_STAVES.flatMap(({ id }) => (printed || played.has(id) ? [id] : []))
+}
+
 export function voicesByStaff(
-  notes: readonly {
-    readonly hand: NoteHand
-    readonly staff?: number
-    readonly voice?: OtherVoice
-  }[],
+  notes: readonly PlayedNote[],
 ): Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>> {
   const found = new Map<StaffId, Set<NoteVoice>>()
   for (const n of notes) {
@@ -46,17 +61,19 @@ export function useScoreTracks({
   staves,
   piano,
   recording,
-  voices = {},
+  notes,
 }: {
   staves: readonly { readonly name?: StaffName; readonly clef: Clef }[]
   piano: boolean
   recording: boolean
-  voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
+  notes: readonly PlayedNote[]
 }): readonly ScoreTrack[] {
   const { t } = useTranslation(['music', 'player'])
   const names = useStaffNames(staves)
   const title = useStaffTitle()
   const clefs = useSameWhileEqual(staves.map(({ clef }) => clef))
+  const voices = useMemo(() => voicesByStaff(notes), [notes])
+  const heard = useMemo(() => pianoStavesHeard(notes, piano), [notes, piano])
   return useMemo(
     () => [
       ...clefs.map((clef, place) => ({
@@ -66,24 +83,17 @@ export function useScoreTracks({
         drawn: true,
         ...withVoices(voices, singleStaff(place)),
       })),
-      {
-        id: 'treble',
-        label: t('music:view.upper'),
-        clef: 'treble',
+      ...PIANO_STAVES.filter(({ id }) => heard.includes(id)).map(({ id, name }) => ({
+        id,
+        label: t(`music:view.${name}`),
+        clef: id,
         drawn: piano,
-        ...withVoices(voices, 'treble'),
-      },
-      {
-        id: 'bass',
-        label: t('music:view.lower'),
-        clef: 'bass',
-        drawn: piano,
-        ...withVoices(voices, 'bass'),
-      },
+        ...withVoices(voices, id),
+      })),
       ...(recording
         ? [{ id: 'recording' as const, label: t('player:sound.recording'), drawn: false }]
         : []),
     ],
-    [clefs, names, title, t, piano, recording, voices],
+    [clefs, names, title, t, piano, recording, voices, heard],
   )
 }
