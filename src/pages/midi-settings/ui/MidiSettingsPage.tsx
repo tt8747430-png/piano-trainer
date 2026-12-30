@@ -133,8 +133,8 @@ export function MidiSettingsPage() {
           setting="midi.filterControllers"
           title={t('midiSettings.input.controllers')}
           note={t('midiSettings.input.controllersDetail')}
-          checked={filterControllers}
-          onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
+          checked={!filterControllers}
+          onCheckedChange={(next) => setMidi(store, { filterControllers: !next })}
         />
       </Group>
       {hasFinePointer() ? (

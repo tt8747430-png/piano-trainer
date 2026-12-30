@@ -307,13 +307,13 @@
     "input": {
       "label": "Your playing",
       "suspend": "Stop listening when you leave the app",
-      "controllers": "Pedals don’t hold notes",
+      "controllers": "Pedals hold notes",
       "softest": "Ignore light touches",
       "off": "Off",
       "softer": "Softer",
       "louder": "Louder",
       "suspendDetail": "Keys you press while another tab or app is in front don’t count.",
-      "controllersDetail": "They only do the actions set above.",
+      "controllersDetail": "Turn it off if they should only do the actions set above.",
       "softestDetail": "Notes softer than this don’t count. The loudest is 127."
     },
     "chordWindow": {
