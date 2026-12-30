@@ -16,6 +16,7 @@ const ITEM = {
   meta: {},
   opening: null,
   sectionOpening: null,
+  flowOpening: 'C | G',
   opening_hand: null,
   body: {},
 }
@@ -60,4 +61,9 @@ test.each([
   const found = await libraryOf(reader).item(ITEM.id)
   expect(found).toMatchObject({ ok: true, value: { entry: { title: 'Evening walk' } } })
   expect(found.ok ? found.value?.ownSource : 'unread').toBe(source)
+})
+
+test('a public song saved in movements shows the chords of its first line', async () => {
+  const found = await libraryOf(null).item(ITEM.id)
+  expect(found.ok && found.value?.entry.opening).toBe('C | G')
 })

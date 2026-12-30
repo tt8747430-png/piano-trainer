@@ -15,7 +15,7 @@ import {
 } from './types'
 
 const ENTRY =
-  'id, kind, title, author_id, saves, published_at, meta, opening:body->lines->0, sectionOpening:body->sections->0->lines->0, opening_hand'
+  'id, kind, title, author_id, saves, published_at, meta, flowOpening:body->flows->0->music->lines->0, opening:body->lines->0, sectionOpening:body->sections->0->lines->0, opening_hand'
 const LIMIT = 100
 const OPENING_HAND_LENGTH = 600
 
@@ -27,6 +27,7 @@ interface EntryRow {
   readonly saves: number
   readonly published_at: string
   readonly meta: Json
+  readonly flowOpening: Json
   readonly opening: Json
   readonly sectionOpening: Json
   readonly opening_hand: string | null
@@ -65,7 +66,7 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
         .slice(0, TAGS_MAX)
     : []
   const author = authors.get(row.author_id)
-  const opening = text(row.opening) ?? text(row.sectionOpening)
+  const opening = text(row.flowOpening) ?? text(row.opening) ?? text(row.sectionOpening)
   const openingHand = wholeBars(row.opening_hand ?? '')
   return {
     id: row.id,
