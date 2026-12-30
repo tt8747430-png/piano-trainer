@@ -106,7 +106,7 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
     case 'not':
       return (
         <>
-          <NoteKey look="wrong">
+          <NoteKey look="wrong" pressed>
             <X strokeWidth={3} />
             {spell(feedback.note)}
           </NoteKey>

@@ -121,7 +121,7 @@ export function Library() {
     said: null,
     busy: false,
     signedIn: true,
-    authorName: t('words.composer'),
+    authorName: t('words.sharer'),
     publicId: null,
     face: {
       title: t('words.song'),
