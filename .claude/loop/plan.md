@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Songs looked at fresh, laptop and phone, with songs, playlists and menus open
-- Reached: slow loading closed; Songs begins
-- Checklist: Polish Songs
-- Steps: Look at Songs, playlists and song pages (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Practice looked at fresh, with every picker, menu and sheet open
+- Reached: Songs closed; Practice begins
+- Checklist: Polish Practice
+- Steps: Open each practice tool and its sheets (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
