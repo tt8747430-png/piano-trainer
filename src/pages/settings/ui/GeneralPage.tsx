@@ -1,4 +1,4 @@
-import { LOCALES } from '@piano/ui/lib'
+import { LOCALES, useNoteName } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import {
   DAILY_GOALS,
@@ -10,7 +10,7 @@ import {
 } from '@/entities/settings'
 import { setKeyboard } from '@/features/playback'
 import { setDailyGoal, setLocale } from '@/features/preferences'
-import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@piano/music'
+import { MIDDLE_C_NAMES, NOTE_NAMINGS, note } from '@piano/music'
 import { Group, Choice, Row, Stepper } from '@piano/ui'
 import { SettingsScreen, UpdateRows } from '@/widgets/settings-screen'
 
@@ -20,7 +20,11 @@ export function GeneralPage() {
   const locale = useSettings(selectLocale)
   const { middleC, noteNaming } = useSettings(selectKeyboard)
   const dailyGoal = useSettings(selectDailyGoal)
-  const middleCs = MIDDLE_C_NAMES.map((value) => ({ value, label: value }))
+  const nameNote = useNoteName()
+  const middleCs = MIDDLE_C_NAMES.map((value) => ({
+    value,
+    label: value.replace('C', nameNote(note('C'))),
+  }))
   const namings = NOTE_NAMINGS.map((value) => ({ value, label: t(`notes.namings.${value}`) }))
   const languages = LOCALES.map((value) => ({ value, label: t(`language.${value}`) }))
   return (
