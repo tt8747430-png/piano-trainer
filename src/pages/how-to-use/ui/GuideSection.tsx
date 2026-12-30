@@ -19,7 +19,6 @@ export function GuideSection({
       surface="bare"
       title={localText(section.heading, locale)}
       fold={{ open, toggle: onToggle }}
-      className="card"
     >
       {(section.steps ?? []).map((step, i) => (
         <p key={i} className="max-w-[65ch] text-base/normal text-pretty">

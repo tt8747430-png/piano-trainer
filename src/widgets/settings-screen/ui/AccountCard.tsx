@@ -50,12 +50,14 @@ function AccountCardFace({
   const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
   const syncedAgo = ({ value, unit }: Ago) =>
-    t('sync.line.synced', {
-      when: new Intl.RelativeTimeFormat(formatLocale(locale), {
-        numeric: 'auto',
-        style: 'short',
-      }).format(value, unit),
-    })
+    value === 0
+      ? t('sync.line.idle')
+      : t('sync.line.synced', {
+          when: new Intl.RelativeTimeFormat(formatLocale(locale), {
+            numeric: 'auto',
+            style: 'short',
+          }).format(value, unit),
+        })
   const said = (() => {
     switch (line.kind) {
       case 'synced':

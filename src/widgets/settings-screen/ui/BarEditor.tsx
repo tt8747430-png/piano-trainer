@@ -104,7 +104,7 @@ function OnRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-border',
+        'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1',
         isDragging && 'z-raised ',
       )}
     >
@@ -142,64 +142,38 @@ export function BarEditor({
   })
   return (
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
-      <section data-slot="group" className="flex flex-col gap-2">
-        <h2 data-slot="group-heading" className="section-label px-4">
-          {title}
-        </h2>
-        <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
-          <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-            <ul
-              aria-label={title}
-              data-slot="group-body"
-              className="card overflow-hidden has-focus-visible:overflow-visible"
-            >
-              {sortable.items.map((action) => (
-                <OnRow
-                  key={action}
-                  action={action}
-                  label={name(action)}
-                  canRemove={barCanShrink(surface, bar)}
-                  onRemove={() => onChange(bar.filter((each) => each !== action))}
-                />
-              ))}
-              {sortable.items.length === 0 ? (
-                <li className="px-4 py-3 text-muted-foreground">{t('bars.none')}</li>
-              ) : null}
-            </ul>
-          </SortableContext>
-        </DndContext>
-      </section>
-      {available.length > 0 ? (
-        <section data-slot="group" className="flex flex-col gap-2">
-          <h2 data-slot="group-heading" className="section-label px-4">
-            {t('bars.available')}
-          </h2>
-          {room ? null : (
-            <p data-slot="group-foot" className="px-4 text-sm text-pretty text-muted-foreground">
-              {t('bars.full')}
-            </p>
-          )}
-          <ul
-            aria-label={t('bars.available')}
-            data-slot="group-body"
-            className="card overflow-hidden has-focus-visible:overflow-visible"
-          >
-            {available.map((action) => (
-              <li
+      <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
+        <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
+          <Group list title={title}>
+            {sortable.items.map((action) => (
+              <OnRow
                 key={action}
-                className="flex min-h-13 items-center gap-2 py-1 ps-2 pe-4 not-last:border-b not-last:border-border"
-              >
-                <EditMark
-                  kind="add"
-                  label={t('bars.add', { action: name(action) })}
-                  disabled={!room}
-                  onClick={() => onChange([...bar, action])}
-                />
-                <ActionFace action={action} label={name(action)} muted={!room} />
-              </li>
+                action={action}
+                label={name(action)}
+                canRemove={barCanShrink(surface, bar)}
+                onRemove={() => onChange(bar.filter((each) => each !== action))}
+              />
             ))}
-          </ul>
-        </section>
+            {sortable.items.length === 0 ? (
+              <li className="px-4 py-3 text-muted-foreground">{t('bars.none')}</li>
+            ) : null}
+          </Group>
+        </SortableContext>
+      </DndContext>
+      {available.length > 0 ? (
+        <Group list title={t('bars.available')} footnote={room ? undefined : t('bars.full')}>
+          {available.map((action) => (
+            <li key={action} className="flex min-h-13 items-center gap-2 py-1 ps-2 pe-4">
+              <EditMark
+                kind="add"
+                label={t('bars.add', { action: name(action) })}
+                disabled={!room}
+                onClick={() => onChange([...bar, action])}
+              />
+              <ActionFace action={action} label={name(action)} muted={!room} />
+            </li>
+          ))}
+        </Group>
       ) : null}
       <Group>
         <Row tone="link" title={t('bars.reset')} onClick={() => onChange(null)} />
