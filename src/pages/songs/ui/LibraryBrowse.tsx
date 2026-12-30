@@ -19,11 +19,13 @@ export function LibraryBrowse({
   morePlaylists,
   noPlaylists = false,
   playlistsOnly = false,
+  level = 'section',
 }: {
   page: LibraryPage
   morePlaylists?: ReactNode
   noPlaylists?: boolean
   playlistsOnly?: boolean
+  level?: 'section' | 'list'
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
@@ -74,7 +76,7 @@ export function LibraryBrowse({
           return (
             <Group
               key={group.key}
-              level="section"
+              level={level}
               surface="bare"
               title={group.heading}
               label={t('title')}
