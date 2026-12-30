@@ -6,6 +6,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { ScreenHeader } from './ScreenHeader'
 import { SLOT_HOOK } from './lib/dom-hooks'
+import { PageToolbarContext } from './page-toolbar-context'
 import { ScreenBarContext } from './screen-bar'
 
 await allLocalesReady()
@@ -103,3 +104,33 @@ it('gives the page its height before the first paint', async () => {
   )
   expect(reports[0]).toBeGreaterThan(40)
 })
+
+it.each([
+  { buttons: 200, shown: true },
+  { buttons: 400, shown: false },
+])(
+  'shows the title beside a side panel only while it has room, with $buttons px of buttons',
+  async ({ buttons, shown }) => {
+    await page.viewport(1280, 800)
+    const toolbar = {
+      foot: null,
+      header: null,
+      measureFoot: () => undefined,
+      placeHeader: (header: HTMLElement | null) => {
+        const button = document.createElement('div')
+        button.style.width = `${String(buttons)}px`
+        header?.append(button)
+        return undefined
+      },
+    }
+    await render(
+      <PageToolbarContext value={toolbar}>
+        <div style={{ width: 560 }}>
+          <ScreenHeader title="Jam in C major" back />
+        </div>
+      </PageToolbarContext>,
+    )
+    const title = page.getByRole('heading', { name: 'Jam in C major' }).element()
+    expect(title.getBoundingClientRect().width > 1).toBe(shown)
+  },
+)

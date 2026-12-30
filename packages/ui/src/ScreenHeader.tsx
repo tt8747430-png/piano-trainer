@@ -104,7 +104,7 @@ export function ScreenHeader({
         <div
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1',
-            search && 'lg:basis-auto',
+            search ? 'lg:basis-auto' : 'lg:@container/title',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
             back &&
               'large-text:group-has-[[data-slot=head-actions]]/head:order-last large-text:group-has-[[data-slot=head-actions]]/head:basis-full large-text:group-has-[[data-slot=head-actions]]/head:ms-0',
@@ -120,8 +120,12 @@ export function ScreenHeader({
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:line-clamp-3 large-text:text-[7.5vw] narrow-phone:hyphens-longest-words lg:text-3xl lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
               titleStyle !== 'on-page' &&
-                column !== 'at-every-size' &&
-                'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only',
+                column !== 'at-every-size' && [
+                  'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
+                  search
+                    ? 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only'
+                    : 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-[9rem]/title:sr-only',
+                ],
               column === 'at-every-size' && 'lg:line-clamp-3 lg:whitespace-normal',
               titleStyle === 'on-page' && 'sr-only',
               titleStyle === 'on-page-phone' && 'max-lg:sr-only',
