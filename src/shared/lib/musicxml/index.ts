@@ -17,6 +17,7 @@ export {
   type NamedPart,
   type ReadBar,
   type ReadNote,
+  type ReadPart,
   type ReadScore,
   type ReadSpan,
   type ReadRest,

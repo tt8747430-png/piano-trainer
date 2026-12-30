@@ -341,6 +341,7 @@ export function mscxToMusicXml(source: string): string {
   const partList = parts
     .map((part, index) => {
       const name = plainText(childAt(part, 'Instrument', 'longName'))
+      const sound = textAt(part, 'Instrument', 'trackName') ?? textAt(part, 'trackName')
       return [
         bracesNext(index)
           ? tag('part-group', { type: 'start', number: 1 }, text('group-symbol', 'brace'))
@@ -349,6 +350,13 @@ export function mscxToMusicXml(source: string): string {
           'score-part',
           { id: `P${index + 1}` },
           name ? text('part-name', name) : tag('part-name', { 'print-object': 'no' }),
+          sound
+            ? tag(
+                'score-instrument',
+                { id: `P${index + 1}-I1` },
+                tag('instrument-name', {}, escapeText(sound)),
+              )
+            : '',
         ),
         bracesNext(index - 1) ? tag('part-group', { type: 'stop', number: 1 }) : '',
       ].join('')

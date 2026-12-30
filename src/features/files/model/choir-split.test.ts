@@ -24,11 +24,12 @@ const part = (id: string, clef: string, bars: readonly (readonly Sung[][])[]) =>
     )
     .join('')}</part>`
 
-const score = (parts: readonly { name: string; xml: string }[]) =>
+const score = (parts: readonly { name: string; instrument?: string; xml: string }[]) =>
   '<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list>' +
   parts
     .map(
-      (each, at) => `<score-part id="P${at + 1}"><part-name>${each.name}</part-name></score-part>`,
+      (each, at) =>
+        `<score-part id="P${at + 1}"><part-name>${each.name}</part-name>${each.instrument ? `<score-instrument id="P${at + 1}-I1"><instrument-name>${each.instrument}</instrument-name></score-instrument>` : ''}</score-part>`,
     )
     .join('') +
   '</part-list>' +
@@ -117,6 +118,22 @@ describe('a choir printed SA and TB', () => {
       [72, 74],
     ])
     expect(draft.staves[1]?.notes.map((n) => n.lyrics?.[0]?.text)).toEqual(['Ah', 'men'])
+  })
+
+  it.each([
+    ['', 'Tenor 1, Tenor 2', ['Tenor 1', 'Tenor 2']],
+    ['Tenor1 Tenor2', 'Tenor 1, Tenor 2', ['Tenor 1', 'Tenor 2']],
+    ['Bariton Bas', 'Baritone, Bass', ['Baritone', { en: 'Bass', ru: 'Бас' }]],
+    ['', 'Piano', [undefined]],
+  ])('printed as "%s" over %s, names its staves by the voices', (name, instrument, names) => {
+    const voices = [
+      [{ step: 'G', octave: 3, voice: 1, word: 'La' }],
+      [{ step: 'E', octave: 3, voice: 2 }],
+    ]
+    const music = imported(
+      score([{ name, instrument, xml: part('P1', F, [voices.slice(0, names.length)]) }]),
+    )
+    expect(music.staves?.map((staff) => staff.name)).toEqual(names)
   })
 
   it('keeps a choir printed on four staves as four staves', () => {

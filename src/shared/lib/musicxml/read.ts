@@ -186,8 +186,9 @@ interface ReadInstrument {
   readonly staves: readonly number[]
 }
 
-interface ReadPart {
+export interface ReadPart {
   readonly name?: string
+  readonly sound?: string
   readonly staves: readonly number[]
   readonly instruments?: readonly ReadInstrument[]
 }
@@ -1239,8 +1240,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
         const staff = staves[place]
         if (staff) staves[place] = { ...staff, transposition: -byName.chromatic }
       }
+    const [instrument, ...others] = scorePart ? childrenOf(scorePart, 'score-instrument') : []
+    const sound =
+      instrument && !doubling && others.length === 0
+        ? textAt(instrument, 'instrument-name')?.trim()
+        : undefined
     played.push({
       ...(name ? { name } : {}),
+      ...(sound && sound !== name ? { sound } : {}),
       staves: own,
       ...(doubling
         ? {

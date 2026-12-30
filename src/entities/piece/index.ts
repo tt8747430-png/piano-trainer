@@ -124,7 +124,13 @@ export {
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
-export { groupsOf, instrumentNamed, INSTRUMENTS_MAX, playersOf } from './model/players'
+export {
+  choirVoiceOf,
+  groupsOf,
+  instrumentNamed,
+  INSTRUMENTS_MAX,
+  playersOf,
+} from './model/players'
 export { choirSplit, closedScore, openedScore, sungName } from './model/choir-staves'
 export { rebarred, resectioned, retimed } from './model/rebar'
 export { restaffed } from './model/restaff'

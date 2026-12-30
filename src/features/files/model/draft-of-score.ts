@@ -44,6 +44,7 @@ import {
 import { isSingleStaff, singleStaff, staffPlace } from '@piano/music/notation'
 import { readSongFileData } from './app-data'
 import { keepNeededBeams } from './imported-beams'
+import { printedName } from './part-names'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
@@ -323,7 +324,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         ? held.name
         : undefined
       : part?.staves.length === 1
-        ? part.name
+        ? printedName(part)
         : undefined
     return {
       ...(name ? { name } : {}),

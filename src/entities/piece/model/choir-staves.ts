@@ -234,12 +234,18 @@ function opened(draft: Draft): Opened | undefined {
   return { draft: next, groups }
 }
 
+const inBothLanguages = (staff: DraftStaff): DraftStaff => {
+  const said = Object.values(CHOIR_STAFF).find(({ name }) => name.en === staff.name)
+  return said ? { ...staff, name: said.name } : staff
+}
+
 export function choirSplit(draft: Draft): Draft {
   const split = opened(draft)?.draft
   if (!split) return draft
   const { layouts } = split
   return {
     ...split,
+    staves: split.staves.map(inBothLanguages),
     layouts: withLayoutFormat(layouts, 'score', { ...layouts.score, condense: true }),
   }
 }
