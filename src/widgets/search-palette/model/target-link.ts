@@ -14,6 +14,9 @@ function opens(options: ValidateNavigateOptions): Up {
 
 const SONG_TILE: Tile = { icon: Music, paint: 'lilac' }
 
+export const exploreLink = (query: string): Up =>
+  opens({ to: '/songs', search: { view: 'explore', q: query } })
+
 export function targetLink(target: IndexTarget): { readonly link: Up; readonly tile: Tile } {
   switch (target.opens) {
     case 'page': {

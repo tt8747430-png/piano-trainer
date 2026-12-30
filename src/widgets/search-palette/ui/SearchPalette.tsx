@@ -13,10 +13,10 @@ import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import { type Up } from '@/shared/lib'
 import { printedSymbol } from '@piano/music'
-import { SearchWindow, StatusMessage, type SearchedGroup } from '@piano/ui'
+import { Button, SearchWindow, StatusMessage, type SearchedGroup } from '@piano/ui'
 import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../model/index-entries'
 import { paletteGroups } from '../model/palette-groups'
-import { targetLink } from '../model/target-link'
+import { exploreLink, targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { useStepTitle } from '@/entities/course'
 import { continuePlace, continueVerb, useContinueStep } from '@/features/progress'
@@ -87,7 +87,7 @@ const result = (entry: IndexEntry, archived: string) => ({
 })
 
 export function SearchPalette({ initial, onClose }: { initial: string; onClose: () => void }) {
-  const { t } = useTranslation(['search', 'learn', 'practice'])
+  const { t } = useTranslation(['search', 'learn', 'practice', 'songs'])
   const locale = useLocale()
   const router = useRouter()
   const { views } = router.options.context
@@ -173,7 +173,21 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
       groups={groups}
       recent={{ searches: recent, onForget: () => forgetSearches(views) }}
       empty={(query) => (
-        <StatusMessage kind="no-match" title={t('none', { query })} description={t('noneHint')} />
+        <StatusMessage
+          kind="no-match"
+          title={t('none', { query })}
+          description={t('noneHint')}
+          action={
+            <Button
+              onClick={() => {
+                onClose()
+                go(exploreLink(query), query)()
+              }}
+            >
+              {t('songs:found.searchExplore', { query })}
+            </Button>
+          }
+        />
       )}
     />
   )

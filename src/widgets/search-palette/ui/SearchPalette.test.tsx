@@ -173,6 +173,15 @@ describe('the search palette', () => {
     await expect.element(field).toHaveFocus()
   })
 
+  it('offers Explore for what it does not find', async () => {
+    const onClose = vi.fn()
+    const { router, field } = await shownInItsOwnRouter(onClose)
+    await field.fill('waltz')
+    await page.getByRole('button', { name: 'Search Explore for “waltz”' }).click()
+    expect(onClose).toHaveBeenCalledOnce()
+    await expect.poll(() => router.state.location.href).toBe('/songs?view=explore&q=waltz')
+  })
+
   it('passes axe', async () => {
     await shownInItsOwnRouter()
     await userEvent.keyboard('c')
