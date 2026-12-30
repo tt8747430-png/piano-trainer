@@ -25,7 +25,8 @@ interface NotePlace {
   readonly to: number
 }
 
-const spelledTwice = (pc: PitchClass) => !sameNote(plainSpelling(pc, true), plainSpelling(pc, false))
+const spelledTwice = (pc: PitchClass) =>
+  !sameNote(plainSpelling(pc, true), plainSpelling(pc, false))
 
 const ONE_NAME = 0.074
 const TWICE = PITCH_CLASSES.filter(spelledTwice).length
