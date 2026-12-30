@@ -22,6 +22,7 @@ import {
   songOfMusicXml,
   titleOf,
   type ReadSong,
+  type SongFileProblem,
   type SongFileResult,
 } from './song-of-music-xml'
 
@@ -77,6 +78,19 @@ function scoreSource(name: string, text: string): ScoreSource {
   return { kind: 'score', name, text: isMscx(text) ? mscxToMusicXml(text) : text }
 }
 
+class UnreadFile extends Error {
+  readonly file: string
+  constructor(file: string, cause: unknown) {
+    super(`${file} was not read`, { cause })
+    this.file = file
+  }
+}
+
+const namedSources = (file: MusicFile): Promise<ScoreSources> =>
+  sourcesOf(file).catch((error: unknown) => {
+    throw error instanceof UnreadFile ? error : new UnreadFile(baseName(file.name), error)
+  })
+
 async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
   const decoder = new TextDecoder()
   for (const file of files) {
@@ -88,13 +102,13 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
       if (!score) throw new MxlError(`${path} is named in the opus and missing`)
       return score
     })
-    const read = await Promise.all(scores.map(sourcesOf))
+    const read = await Promise.all(scores.map(namedSources))
     return {
       ...(opus.title ? { title: opus.title } : {}),
       sources: read.flatMap(({ sources }) => sources),
     }
   }
-  const read = await Promise.all(files.toSorted(byName).map(sourcesOf))
+  const read = await Promise.all(files.toSorted(byName).map(namedSources))
   const [only] = read
   return read.length === 1 && only ? only : { sources: read.flatMap(({ sources }) => sources) }
 }
@@ -122,7 +136,7 @@ export function songOfSources(
   const read: ReadSong[] = []
   for (const source of sources) {
     const result = songOfSource(source, concert)
-    if (!result.ok) return result
+    if (!result.ok) return sources.length > 1 ? { ...result, file: source.name } : result
     read.push(result)
   }
   const [first] = read
@@ -151,7 +165,13 @@ export function songOfSources(
 }
 
 export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFilesResult> {
-  if (files.some((file) => file.size > MOST_BYTES)) return { ok: false, problem: 'too-large' }
+  const refused = (problem: SongFileProblem, file: string | undefined): ReadFilesResult => ({
+    ok: false,
+    problem,
+    ...(file && files.length > 1 ? { file } : {}),
+  })
+  const large = files.find((file) => file.size > MOST_BYTES)
+  if (large) return refused('too-large', large.name)
   const opened = await Promise.all(
     files.map(async (file) => {
       const buffer = await file.arrayBuffer().catch(() => null)
@@ -159,11 +179,12 @@ export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFil
     }),
   )
   const read = opened.filter((file) => file !== null)
-  if (read.length < files.length) return { ok: false, problem: 'not-read' }
+  if (read.length < files.length) return refused('not-read', files[opened.indexOf(null)]?.name)
   let found: ScoreSources
   try {
     found = await sourcesIn(read)
   } catch (error) {
+    if (error instanceof UnreadFile) return refused(readingProblem(error.cause), error.file)
     return { ok: false, problem: readingProblem(error) }
   }
   const [first, ...more] = found.sources

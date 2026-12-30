@@ -54,6 +54,16 @@ describe('readSongFiles', () => {
     expect(await readSongFiles([huge])).toEqual({ ok: false, problem: 'too-large' })
   })
 
+  it.each([
+    ['damaged', fileOf('bad.musicxml', encode('<nope')), 'broken'],
+    ['no score', fileOf('bad.musicxml', encode('Dear all')), 'not-a-score'],
+    ['too large', { ...fileOf('bad.musicxml', encode('')), size: 21 * 1024 * 1024 }, 'too-large'],
+  ])('names the one file of several that is %s', async (_, bad, problem) => {
+    const good = ['a.musicxml', 'c.musicxml'].map((name) => fileOf(name, encode(score())))
+
+    expect(await readSongFiles([...good, bad])).toMatchObject({ problem, file: 'bad.musicxml' })
+  })
+
   it('says a file the browser cannot read was not read', async () => {
     const gone = {
       name: 'moved.musicxml',

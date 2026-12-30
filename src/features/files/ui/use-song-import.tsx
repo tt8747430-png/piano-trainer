@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
-import type { PieceId, SharedSong } from '@/entities/piece'
+import { flowCasts, type PieceId, type SharedSong } from '@/entities/piece'
 import { createVisitState } from '@/shared/lib'
 import { LAPTOP, useFileChooser, useHeldWhile, useMediaQuery, useReportError } from '@piano/ui/lib'
 import { readSongFiles, songOfSources, SONG_FILE_TYPES } from '../model/read-song-files'
@@ -73,11 +73,16 @@ export function useFileImport(
   const finish = (name: string, read: SongFileResult) => {
     if (!read.ok) {
       if ('thrown' in read) report(read.thrown, window.location.pathname)
-      setState({ kind: 'failed', name, problem: read.problem })
+      setState({ kind: 'failed', name: read.file ?? name, problem: read.problem })
       return
     }
     setMade({ open: land(read.song) })
-    setState({ kind: 'done', title: read.song.title, leftOut: read.leftOut })
+    setState({
+      kind: 'done',
+      title: read.song.title,
+      movements: flowCasts(read.song.music).length,
+      leftOut: read.leftOut,
+    })
   }
   const chooseMidi = (choice: MidiImportChoice) =>
     setState((now) => (now.kind === 'midi' ? { ...now, choice } : now))

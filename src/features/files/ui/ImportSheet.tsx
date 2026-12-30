@@ -26,7 +26,12 @@ export type ImportState =
       readonly named: readonly NamedPart[]
       readonly concert: ReadonlySet<number>
     } & ScoreSources)
-  | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
+  | {
+      readonly kind: 'done'
+      readonly title: string
+      readonly movements: number
+      readonly leftOut: LeftCounts
+    }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
 
 const SPLITS = Array.from({ length: PIANO.to - PIANO.from }, (_, index) =>
@@ -123,8 +128,13 @@ export function ImportSheet({
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
             <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'yellow' }} size="row" />
-            <span className="min-w-0 text-lg font-semibold text-balance break-words">
-              {state.title}
+            <span className="flex min-w-0 flex-col">
+              <span className="text-lg font-semibold text-balance break-words">{state.title}</span>
+              {state.movements > 1 ? (
+                <span className="text-sm text-muted-foreground">
+                  {t('import.movementCount', { count: state.movements })}
+                </span>
+              ) : null}
             </span>
           </div>
           {left.length === 0 ? (

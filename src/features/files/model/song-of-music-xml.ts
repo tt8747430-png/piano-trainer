@@ -30,10 +30,15 @@ export const MOST_NOTES = 20_000
 export type SongFileProblem =
   'not-read' | 'not-a-score' | 'too-large' | 'broken' | 'different-players'
 
+interface FailedRead {
+  readonly ok: false
+  readonly file?: string
+}
+
 export type SongFileResult =
   | ({ readonly ok: true } & ReadSong)
-  | { readonly ok: false; readonly problem: SongFileProblem }
-  | { readonly ok: false; readonly problem: 'broken'; readonly thrown: unknown }
+  | (FailedRead & { readonly problem: SongFileProblem })
+  | (FailedRead & { readonly problem: 'broken'; readonly thrown: unknown })
 
 export function readingProblem(error: unknown): SongFileProblem {
   if (error instanceof NotAScoreError) return 'not-a-score'
