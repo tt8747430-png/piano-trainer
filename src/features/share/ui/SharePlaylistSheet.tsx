@@ -38,7 +38,8 @@ export function SharePlaylistSheet({
         )
       : {}
   const chosen = (id: string) => (id in changed ? changed[id] : (shared[id] ?? null))
-  const done = async () => {
+  const offered = data.kind === 'ready' && data.groups.length > 0
+  const save = async () => {
     setBusy(true)
     const writes = Object.entries(changed).flatMap(([groupId, choice]) =>
       choice === (shared[groupId] ?? null)
@@ -62,10 +63,11 @@ export function SharePlaylistSheet({
       open={open}
       onOpenChange={change}
       title={t('groups.share')}
+      dismiss={offered ? 'cancel' : 'done'}
       footer={
-        data.kind === 'ready' && data.groups.length > 0 ? (
-          <Button wide waiting={busy} onClick={() => void done()}>
-            {t('groups.done')}
+        offered ? (
+          <Button wide waiting={busy} onClick={() => void save()}>
+            {t('groups.save')}
           </Button>
         ) : null
       }
