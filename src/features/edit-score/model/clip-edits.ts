@@ -10,6 +10,7 @@ import {
   pasteAsOssia,
   pasteIntoVoice,
   pasteNotes,
+  withoutLines,
   type NotesClip,
   type StaffClip,
 } from './clip'
@@ -272,10 +273,14 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const clip = copiedAcross(state, layer)
   if (!clip) return state
   if (edit === 'copy') return { ...state, clip }
-  const cut = selectedStaves(draft, layer, state.selection).reduce(
-    (now, each) => emptied({ ...state, draft: now, layer: each }, each),
-    draft,
-  )
+  const staves = [clip, ...(clip.below ?? [])]
+  const cut = selectedStaves(draft, layer, state.selection).reduce((now, each, i) => {
+    const staff = staves[i]
+    const bare = emptied({ ...state, draft: now, layer: each }, each)
+    return staff
+      ? withoutLines(bare, each, at, { kind: 'notes', layer: each, ticks: clip.ticks, ...staff })
+      : bare
+  }, draft)
   if (edit === 'swap') {
     if (state.clip?.kind !== 'notes') return state
     const pasted = pastedAcross({ ...state, insert: false }, cut, at, state.clip)

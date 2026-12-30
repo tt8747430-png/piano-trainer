@@ -81,6 +81,7 @@ import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
 import { asOneStep, commit, dragBase, undone, undoneTo } from './history'
 import { withLinkedDynamics } from './linked-dynamics'
+import { withSlursOnNotes } from './slurs-on-notes'
 import { keyPlayed, keyWaiting } from './keys-played'
 import {
   createdVoice,
@@ -425,7 +426,10 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       : reduceChosen(state, action)
   const next = UNDOING.has(action.type)
     ? done
-    : { ...done, draft: withLinkedDynamics(state.draft, done.draft) }
+    : {
+        ...done,
+        draft: withSlursOnNotes(state.draft, withLinkedDynamics(state.draft, done.draft)),
+      }
   const grew = next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }

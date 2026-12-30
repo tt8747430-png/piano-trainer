@@ -21,7 +21,7 @@ import {
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import { DYNAMIC_MARKS, WORD_MARKS } from './note-marks'
-import { pedalIn } from './pedal-in'
+import { pedalIn, pedalOutside } from './pedal-in'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { withOssia } from './ossia'
@@ -101,6 +101,24 @@ export function copyNotes(
     ...(pedal.length > 0 ? { pedal } : {}),
     ticks: to - from,
   }
+}
+
+export function withoutLines(draft: Draft, layer: NoteLayer, at: Tick, clip: NotesClip): Draft {
+  const taken = (span: Draft['spans'][number]) =>
+    span.layer === layer &&
+    !span.ossia &&
+    (clip.spans ?? []).some(
+      (each) =>
+        each.kind === span.kind &&
+        voiceOf(each) === voiceOf(span) &&
+        each.from + at === span.from &&
+        each.to + at === span.to,
+    )
+  const pedal = clip.pedal ? pedalOutside(draft.pedal, at, at + clip.ticks) : draft.pedal
+  return withSpans(
+    { ...draft, pedal: [...pedal] },
+    draft.spans.filter((span) => !taken(span)),
+  )
 }
 
 interface SpansPlace {
