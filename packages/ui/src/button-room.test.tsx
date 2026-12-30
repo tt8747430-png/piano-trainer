@@ -4,7 +4,7 @@ import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { Button } from './Button'
 import { ButtonPlaceContext, type ButtonPlace } from './button-place'
-import { elementIn } from './lib'
+import { elementIn, elementsIn } from './lib'
 import { PlayButton } from './PlayButton'
 
 await allLocalesReady()
@@ -49,4 +49,20 @@ it('stays as wide while it plays', async () => {
     return width
   }
   expect(await widthOf(true)).toBe(await widthOf(false))
+})
+
+it('breaks a word too long for the bar rather than cutting it', async () => {
+  const long = 'Доминантсептаккорд к следующему аккорду'
+  const screen = await render(
+    <div lang="ru" style={{ width: 90, display: 'flex' }}>
+      <ButtonPlaceContext value="foot">
+        <Button roomFor={[long]}>{long}</Button>
+      </ButtonPlaceContext>
+    </div>,
+  )
+  await document.fonts.ready
+  const words = elementsIn(screen.container, 'span', HTMLElement).find(
+    (each) => each.textContent === long && each.children.length === 0,
+  )
+  expect(words?.scrollWidth).toBeLessThanOrEqual(words?.clientWidth ?? 0)
 })

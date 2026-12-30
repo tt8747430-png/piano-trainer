@@ -107,7 +107,7 @@ function Contents({
     bar &&
       (place === 'header'
         ? 'truncate'
-        : 'line-clamp-2 shrink-0 leading-tight text-balance whitespace-normal'),
+        : 'line-clamp-2 shrink-0 hyphens-longest-words leading-tight wrap-break-word text-balance whitespace-normal'),
   )
   const folds = place === 'header' && !main && Icon && '@max-4xl/head:sr-only'
   return (
