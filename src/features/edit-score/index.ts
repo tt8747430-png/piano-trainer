@@ -138,7 +138,7 @@ export {
 export type { Along } from './model/recorder'
 export { type RecorderProgressSource, useRecorder } from './use-recorder'
 export { tuneFrom } from './model/tune'
-export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
+export { markPlaced, marksForField, markTick } from './model/mark-place'
 export {
   dynamicCode,
   HOLD_CODES,
