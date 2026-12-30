@@ -173,19 +173,19 @@ export function Blocks() {
         </Show>
       </Specimen>
       <Specimen name="ModePrompt">
-        <Show title={t('shows.waitPlay')}>
+        <Show title={t('shows.waitPlay')} wide>
           <ModePrompt feedback={PROMPT_STATES.play} />
         </Show>
-        <Show title={t('shows.waitWrong')}>
+        <Show title={t('shows.waitWrong')} wide>
           <ModePrompt feedback={PROMPT_STATES.not} />
         </Show>
-        <Show title={t('shows.waitOctave')}>
+        <Show title={t('shows.waitOctave')} wide>
           <ModePrompt feedback={PROMPT_STATES.octave} />
         </Show>
-        <Show title={t('shows.waitRight')}>
+        <Show title={t('shows.waitRight')} wide>
           <ModePrompt feedback={PROMPT_STATES.right} />
         </Show>
-        <Show title={t('shows.followReady')}>
+        <Show title={t('shows.followReady')} wide>
           <ModePrompt feedback={PROMPT_STATES.follow} />
         </Show>
       </Specimen>

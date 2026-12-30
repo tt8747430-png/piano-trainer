@@ -32,7 +32,7 @@ export function ControlField({
         {(id) => (
           <Input
             id={id}
-            className="min-w-0 max-w-64 flex-1"
+            className="min-w-0 flex-1"
             value={control.value}
             onChange={(event) => onChange(event.currentTarget.value)}
           />

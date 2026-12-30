@@ -82,11 +82,11 @@ function Drafted({
   children: (draft: ReturnType<typeof useLessonDraft>) => ReactElement
 }) {
   const draft = useLessonDraft(LESSON, 'example')
-  return children(written(draft, 'draft', LESSON_DRAFT))
+  return children(written({ ...draft, missing: false }, 'draft', LESSON_DRAFT))
 }
 
 export function Library() {
-  const { t } = useTranslation('design')
+  const { t } = useTranslation(['design', 'editor'])
   const ENTRIES = [t('words.song'), t('words.bagatelle')].map((title, at) => ({
     ...SONG,
     id: `example-${at}`,
@@ -109,7 +109,7 @@ export function Library() {
   const exercises = [t('words.lessonTwo'), t('words.lessonThree')].map((name, at) => ({
     id: `exercise-${at}`,
     name,
-    detail: '8',
+    detail: at === 0 ? t('words.easy') : t('words.medium'),
     group: 'hands',
     picture: { kind: 'icon' as const, icon: Hand, paint: 'sky' as const },
     link: <Link to="/practice" />,
@@ -164,7 +164,7 @@ export function Library() {
             groups={[{ id: 'hands', name: t('words.hands') }]}
             groupWord="book"
             levels={false}
-            columns={{ name: t('words.title'), second: t('words.bars'), shares: [2, 1, 1] }}
+            columns={{ name: t('words.title'), second: t('words.level'), shares: [2, 1, 1] }}
             screen="example"
           />
         </Show>
@@ -234,7 +234,7 @@ export function Library() {
           <DraftHistoryRows
             draft={DRAFT}
             title={t('words.song')}
-            status={undefined}
+            status={t('editor:publishPage.standing.changed')}
             unreadable={t('words.titleError')}
             onReset={nothing}
           />
