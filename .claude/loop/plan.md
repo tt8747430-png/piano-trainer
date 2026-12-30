@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Every sign dragged from the palette lands on the note or bar it is dropped on
-- Reached: Dropping one sign of each kind on bar 3
-- Checklist: Check where every dropped sign lands
-- Steps: Drop one sign of each kind on bar 3 (0%); Fix those that land elsewhere (0%); Check, commit and close (0%)
+- Item: The palette kinds not dropped yet: techniques, lines, comments; and signs dropped on the piano staves
+- Reached: Time signatures keep the music; committed
+- Checklist: Drop the remaining signs, piano staves too
+- Steps: Drop techniques, lines and comments (0%); Drop signs on the left hand (0%); Fix what lands elsewhere (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
