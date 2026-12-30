@@ -1,3 +1,4 @@
+import { PAGE_TILES } from '@piano/ui/music'
 import { useUp } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -17,6 +18,7 @@ export function WalkPlayerPage() {
   const { choice, performance, player, changeSetup } = useWalkPlayer(search, setSearch)
   return (
     <RunLayout
+      tile={PAGE_TILES.chords}
       title={t('walk.title', { scale: scaleName(choice.root, choice.kind) })}
       onClose={close}
       view={search}

@@ -1,3 +1,4 @@
+import { PAGE_TILES } from '@piano/ui/music'
 import { useUp, useKeyName } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -18,6 +19,7 @@ export function ProgressionPlayerPage() {
   const named = { numerals: choice.numerals.map(numeralText).join(' – '), key: keyName(choice.key) }
   return (
     <RunLayout
+      tile={PAGE_TILES.progressions}
       title={t('progression.title', named)}
       onClose={close}
       view={search}

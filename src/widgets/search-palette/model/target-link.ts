@@ -1,7 +1,6 @@
 import { PRACTICE_PAGES } from '@/shared/practice-pages'
 import { PAGE_TILES, type Tile } from '@piano/ui/music'
 import type { RegisteredRouter, ValidateNavigateOptions } from '@tanstack/react-router'
-import { Music } from 'lucide-react'
 import { OPEN_PLAINLY, qualityParams, type Up } from '@/shared/lib'
 import { noteParam } from '@piano/music'
 import { settingLink } from '@/features/find-settings'
@@ -11,8 +10,6 @@ function opens<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOpt
 function opens(options: ValidateNavigateOptions): Up {
   return options
 }
-
-const SONG_TILE: Tile = { icon: Music, paint: 'lilac' }
 
 export const exploreLink = (query: string): Up =>
   opens({ to: '/songs', search: { view: 'explore', q: query } })
@@ -30,7 +27,7 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
           target.entry.kind === 'study'
             ? opens({ to: '/practice/accompaniment/studies/$pieceId', params })
             : opens({ to: '/songs/$pieceId', params }),
-        tile: SONG_TILE,
+        tile: PAGE_TILES.song,
       }
     }
     case 'playlist':

@@ -1,6 +1,6 @@
 import { PIANO, midi } from '@piano/music'
-import { ItemPicture, usePitchName } from '@piano/ui/music'
-import { Clipboard, FileUp, Music } from 'lucide-react'
+import { ItemPicture, PAGE_TILES, usePitchName } from '@piano/ui/music'
+import { Clipboard, FileUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import { Group, Choice, Row, Stepper, Dialog, StatusMessage } from '@piano/ui'
@@ -127,7 +127,7 @@ export function ImportSheet({
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
-            <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'yellow' }} size="row" />
+            <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.song }} size="row" />
             <span className="flex min-w-0 flex-col">
               <span className="text-lg font-semibold text-balance break-words">{state.title}</span>
               {state.movements > 1 ? (
@@ -185,7 +185,7 @@ function PrintedChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
+        <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.song }} size="row" />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-lg font-semibold text-balance break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
@@ -231,7 +231,7 @@ function MidiChoice({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
-        <ItemPicture picture={{ kind: 'icon', icon: Music, paint: 'sky' }} size="row" />
+        <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.song }} size="row" />
         <span className="min-w-0 text-lg font-semibold text-balance break-words">{name}</span>
       </div>
       <Group>

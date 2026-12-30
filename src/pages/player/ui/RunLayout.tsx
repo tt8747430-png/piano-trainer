@@ -1,4 +1,11 @@
-import { CountInBeat, type KeyMark, nameMark, RunSummary, useSongRun } from '@piano/ui/music'
+import {
+  CountInBeat,
+  type KeyMark,
+  nameMark,
+  RunSummary,
+  type Tile,
+  useSongRun,
+} from '@piano/ui/music'
 import { useLocation } from '@tanstack/react-router'
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
@@ -21,7 +28,7 @@ import {
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import { runChords, runPlace, type RunPlace } from '../model/run-music'
 import { usePlayedRun } from '../model/use-played-run'
-import { SongHead } from './SongHead'
+import { RunHead } from './RunHead'
 import { RunChords } from './RunChords'
 import { useRunKeys } from '../model/use-run-keys'
 import { RunStatus } from './RunStatus'
@@ -31,6 +38,7 @@ const TEMPO_STEP = 4
 const SHOWN = 8
 
 export function RunLayout({
+  tile,
   title,
   onClose,
   view,
@@ -44,6 +52,7 @@ export function RunLayout({
   next,
   tempoInfo,
 }: {
+  tile: Tile
   title: string
   onClose: () => void
   view: PracticeView
@@ -93,7 +102,7 @@ export function RunLayout({
   )
   const keysNow = useMemo(() => [...marks.keys()], [marks])
   const extras: SettingsExtras = {
-    head: <SongHead title={title} detail={t('music:bpm', { tempo: player.tempo })} />,
+    head: <RunHead tile={tile} title={title} detail={t('music:bpm', { tempo: player.tempo })} />,
     pages: [
       {
         id: 'playback',

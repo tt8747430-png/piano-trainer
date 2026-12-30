@@ -1,5 +1,5 @@
 import { useUp, useKeyName, useLocale } from '@piano/ui/lib'
-import { useHandsOptions } from '@piano/ui/music'
+import { useHandsOptions, PAGE_TILES } from '@piano/ui/music'
 import { useParams, useSearch } from '@tanstack/react-router'
 import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -101,6 +101,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   }
   return (
     <RunLayout
+      tile={PAGE_TILES.exercises}
       title={t('exercise.title', {
         name: exercise.fields.hanon
           ? t('exercise.hanon.name', { number: choice.hanon })

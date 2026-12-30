@@ -1,3 +1,4 @@
+import { PAGE_TILES } from '@piano/ui/music'
 import { useUp } from '@piano/ui/lib'
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +21,7 @@ export function ChromaticPlayerPage() {
     .join(' · ')
   return (
     <RunLayout
+      tile={PAGE_TILES.chords}
       title={t(choice.direction === 'fifths' ? 'chromatic.fifths' : 'chromatic.title', { chords })}
       onClose={close}
       view={search}

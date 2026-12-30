@@ -12,6 +12,7 @@ import {
   ListChecks,
   ListMusic,
   Metronome,
+  Music,
   Folder,
   ScanSearch,
   Spline,
@@ -46,6 +47,7 @@ export const PAGE_TILES = {
   metronome: { icon: Metronome, paint: 'sand', picture: PAGE_PICTURES.metro },
   circleOfFifths: { icon: Disc3, paint: 'lilac', picture: PAGE_PICTURES.circle },
   tuner: { icon: Gauge, paint: 'grass', picture: PAGE_PICTURES.needle },
+  song: { icon: Music, paint: 'yellow' },
   playlist: { icon: Folder, paint: 'yellow' },
   glossary: { icon: BookA, paint: 'lilac' },
 } as const satisfies Readonly<Record<string, Tile>>

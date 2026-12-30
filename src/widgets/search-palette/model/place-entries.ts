@@ -23,7 +23,7 @@ const PROFILE_PLACES: readonly ProfilePlace[] = [
   {
     to: '/profile/streak',
     title: 'account:profile.streakPage.title',
-    tile: { icon: Flame, paint: 'yellow' },
+    tile: { icon: Flame, paint: 'sand' },
   },
   {
     to: '/profile/history',
