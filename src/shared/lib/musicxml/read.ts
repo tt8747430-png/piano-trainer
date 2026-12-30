@@ -112,7 +112,7 @@ import {
   writtenBar,
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
-import { hiddenRests, type Silence } from './hidden-rests'
+import { ANY_VOICE, hiddenRests, type Silence } from './hidden-rests'
 import {
   NO_BEAM,
   SOFTWARE,
@@ -1313,7 +1313,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     timed.map((_, at) => writtenBar(timed, at, meter)),
   )
   const joined = joinTies(notes)
-  applyDirections(joined, pending, restsRead)
+  const unseenRests = hiddenRests(
+    lengths.map((ticks, index) => ({
+      from: starts[index] ?? 0,
+      to: (starts[index] ?? 0) + ticks,
+    })),
+    joined,
+    silences,
+  )
+  applyDirections(joined, pending, [...restsRead, ...unseenRests])
   const slurred = slursOf(joined, [...graceSlurs, ...restSlurs], staves)
   const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
@@ -1408,17 +1416,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ticks,
     })),
     notes: read.sort((a, b) => a.startTick - b.startTick || a.staff - b.staff || a.midi - b.midi),
-    rests: [
-      ...restsRead.filter((rest) => Object.keys(rest.marks).length > 0),
-      ...hiddenRests(
-        lengths.map((ticks, index) => ({
-          from: starts[index] ?? 0,
-          to: (starts[index] ?? 0) + ticks,
-        })),
-        joined,
-        silences,
-      ),
-    ],
+    rests: [...restsRead.filter((rest) => Object.keys(rest.marks).length > 0), ...unseenRests],
     spans: spans.sort(
       (a, b) => a.staff - b.staff || a.span.from - b.span.from || b.span.to - a.span.to,
     ),
@@ -2320,10 +2318,11 @@ function applyDirections(
           (rest) =>
             rest.staff === staff &&
             rest.startTick === tick &&
-            (voice === undefined || rest.voice === voice),
+            (voice === undefined || rest.voice === ANY_VOICE || rest.voice === voice),
         )
     if (resting) {
-      Object.assign(resting.marks, marks)
+      const hidden = [...new Set([...(resting.marks.hidden ?? []), ...(marks.hidden ?? [])])]
+      Object.assign(resting.marks, marks, hidden.length > 0 ? { hidden } : {})
       continue
     }
     const first =

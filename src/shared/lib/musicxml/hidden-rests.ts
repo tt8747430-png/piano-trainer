@@ -20,7 +20,6 @@ export interface HiddenRest extends InVoice {
   readonly marks: NoteMarks
 }
 
-const HIDDEN: NoteMarks = { hidden: ['rest'] }
 export const ANY_VOICE = ''
 
 const stretchOf = ({ startTick, durationTicks }: InVoice): Stretch => ({
@@ -72,7 +71,7 @@ export function hiddenRests(
         voice,
         startTick: from,
         durationTicks: to - from,
-        marks: HIDDEN,
+        marks: { hidden: ['rest'] },
       })
       if (sounding.length === 0)
         return silent.length > 0 && silent.every(({ hidden }) => hidden)

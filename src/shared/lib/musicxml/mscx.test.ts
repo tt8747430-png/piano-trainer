@@ -518,11 +518,12 @@ describe('the signs MuseScore keeps beside its notes', () => {
     ])
   })
 
-  it('gives words over a hidden rest to the next note', () => {
-    const { notes } = inMuseScore(
+  it('keeps words over a hidden rest where they stand', () => {
+    const { notes, rests } = inMuseScore(
       `<StaffText><text>Andantino</text></StaffText><Rest><visible>0</visible><durationType>half</durationType></Rest>${chordOf('half')}`,
     )
-    expect(notes[0]?.marks?.text).toBe('Andantino')
+    expect(notes[0]?.marks?.text).toBeUndefined()
+    expect(rests[0]?.marks).toEqual({ text: 'Andantino', hidden: ['rest'] })
   })
 
   it('reads a playing technique’s words', () => {
