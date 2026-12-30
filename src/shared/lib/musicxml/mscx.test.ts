@@ -373,6 +373,78 @@ describe('beams set by hand in MuseScore', () => {
   })
 })
 
+const chordOf = (type: string, inside = '', onNote = '') =>
+  `<Chord><durationType>${type}</durationType>${inside}<Note>${onNote}<pitch>72</pitch><tpc>14</tpc></Note></Chord>`
+
+describe('the signs MuseScore keeps beside its notes', () => {
+  it.each([
+    ['<subtype>breathMarkComma</subtype>', 'breath'],
+    ['<symbol>breathMarkTick</symbol>', 'breath-tick'],
+    ['<symbol>caesura</symbol>', 'caesura'],
+    ['<symbol>caesuraShort</symbol>', 'caesura-short'],
+  ])('puts the breath %s on the note before it', (sign, articulation) => {
+    const { notes } = inMuseScore(`${chordOf('half')}<Breath>${sign}</Breath>${chordOf('half')}`)
+    expect(notes.map((n) => n.marks?.articulations)).toEqual([[articulation], undefined])
+  })
+
+  it.each([
+    ['articTenutoStaccatoBelow', ['portato']],
+    ['articAccentStaccatoAbove', ['accent', 'staccato']],
+    ['articStaccatissimoWedgeAbove', ['staccatissimo']],
+    ['stringsUpBow', ['upbow']],
+  ])('reads %s as %j', (subtype, articulations) => {
+    const { notes } = inMuseScore(
+      chordOf('whole', `<Articulation><subtype>${subtype}</subtype></Articulation>`),
+    )
+    expect(notes[0]?.marks?.articulations).toEqual(articulations)
+  })
+
+  it('reads a short fermata and a tie left ringing', () => {
+    const { notes } = inMuseScore(
+      `<Fermata><subtype>fermataShortBelow</subtype></Fermata>${chordOf('whole', '', '<LaissezVib/>')}`,
+    )
+    expect(notes[0]?.marks).toMatchObject({
+      articulations: ['fermata-short'],
+      laissezVibrer: true,
+    })
+  })
+
+  const line = (type: string, inside: string) =>
+    `<Spanner type="${type}"><${type}>${inside}</${type}><next><location><fractions>1/2</fractions></location></next></Spanner>${chordOf('half')}<Spanner type="${type}"><prev><location><fractions>-1/2</fractions></location></prev></Spanner>${chordOf('half')}`
+
+  it.each([
+    ['TextLine', '<beginText>rit.</beginText>'],
+    ['GradualTempoChange', '<tempoChangeType>ritardando</tempoChangeType>'],
+  ])('reads the words of a %s', (type, inside) => {
+    expect(inMuseScore(line(type, inside)).notes[0]?.marks?.expression).toBe('rit')
+  })
+
+  it.each([
+    ['2', 'cresc'],
+    ['3', 'dim'],
+  ])('reads a hairpin of kind %s as the word %s as long as its line', (subtype, form) => {
+    const { spans } = inMuseScore(line('HairPin', `<subtype>${subtype}</subtype>`))
+    expect(spans.map(({ span }) => span)).toEqual([
+      expect.objectContaining({ form, words: true, from: 0, to: 2 * QUARTER }),
+    ])
+  })
+
+  it('writes them back as they were', () => {
+    const notations = (inside: string) => `<notations>${inside}</notations>`
+    const half = (step: string, inside: string) =>
+      `<note><pitch><step>${step}</step><octave>5</octave></pitch><duration>2</duration><voice>1</voice><type>half</type>${inside && notations(inside)}</note>`
+    const { first, again } = throughMuseScore(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes><direction placement="below"><direction-type><words>cresc.</words></direction-type><direction-type><dashes type="start" number="1"/></direction-type></direction>${half('C', '<articulations><breath-mark>tick</breath-mark><detached-legato/></articulations><technical><down-bow/></technical>')}<direction placement="below"><direction-type><dashes type="stop" number="1"/></direction-type></direction>${half('D', '<tied type="let-ring"/><articulations><caesura>thick</caesura></articulations><fermata>square</fermata>')}</measure></part></score-partwise>`,
+    )
+    expect(first.spans).toHaveLength(1)
+    expect(again.spans).toEqual(first.spans)
+    expect(again.notes.map(({ marks }) => new Set(marks?.articulations))).toEqual(
+      first.notes.map(({ marks }) => new Set(marks?.articulations)),
+    )
+    expect(again.notes[1]?.marks?.laissezVibrer).toBe(true)
+  })
+})
+
 describe('text, fermatas and slurs through MuseScore', () => {
   it('reads an expression as italic below the staff and a staff text’s own placement', () => {
     const marks = (xml: string) => inMuseScore(xml + WHOLE).notes[0]?.marks

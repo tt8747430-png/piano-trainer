@@ -86,17 +86,99 @@ const clefName = (sign: string, line: number, octave: number) =>
   )?.[0] ?? (sign === 'F' ? 'F' : 'G')
 
 const ARTICULATIONS: Readonly<Record<string, string>> = {
-  staccato: 'articStaccatoAbove',
-  staccatissimo: 'articStaccatissimoAbove',
-  accent: 'articAccentAbove',
-  tenuto: 'articTenutoAbove',
-  'strong-accent': 'articMarcatoAbove',
-  'detached-legato': 'articTenutoStaccatoAbove',
+  staccato: 'articStaccato',
+  staccatissimo: 'articStaccatissimo',
+  accent: 'articAccent',
+  tenuto: 'articTenuto',
+  'strong-accent': 'articMarcato',
+  'detached-legato': 'articTenutoStaccato',
+  stress: 'articStress',
+  unstress: 'articUnstress',
 }
-const articulationOf = (subtype: string) =>
-  Object.entries(ARTICULATIONS).find(([, name]) =>
-    subtype.startsWith(name.replace(/Above$/, '')),
-  )?.[0]
+
+const ARTICULATIONS_JOINED: Readonly<Record<string, readonly string[]>> = {
+  articAccentStaccato: ['accent', 'staccato'],
+  articMarcatoStaccato: ['strong-accent', 'staccato'],
+  articMarcatoTenuto: ['strong-accent', 'tenuto'],
+  articTenutoAccent: ['tenuto', 'accent'],
+  articStaccatissimoWedge: ['staccatissimo'],
+  articStaccatissimoStroke: ['staccatissimo'],
+}
+
+const TECHNICAL: Readonly<Record<string, string>> = {
+  'up-bow': 'stringsUpBow',
+  'down-bow': 'stringsDownBow',
+  stopped: 'brassMuteClosed',
+  open: 'brassMuteOpen',
+}
+
+const FERMATAS: Readonly<Record<string, string>> = {
+  normal: 'fermata',
+  'double-angled': 'fermataVeryShort',
+  angled: 'fermataShort',
+  square: 'fermataLong',
+  'double-square': 'fermataVeryLong',
+  'half-curve': 'fermataShortHenze',
+  'double-dot': 'fermataLongHenze',
+}
+
+const BREATHS: Readonly<Record<string, string>> = {
+  comma: 'breathMarkComma',
+  tick: 'breathMarkTick',
+  upbow: 'breathMarkUpbow',
+  salzedo: 'breathMarkSalzedo',
+}
+
+const CAESURAS: Readonly<Record<string, string>> = {
+  normal: 'caesura',
+  thick: 'caesuraThick',
+  short: 'caesuraShort',
+  curved: 'caesuraCurved',
+  single: 'caesuraSingleStroke',
+}
+
+const sideless = (symbol: string) => symbol.replace(/(Above|Below)$/, '')
+const nameOf = (symbols: Readonly<Record<string, string>>, symbol: string) =>
+  Object.entries(symbols).find(([, each]) => each === symbol)?.[0]
+
+function articulationsOf(subtype: string): readonly string[] {
+  const symbol = sideless(subtype)
+  const name = nameOf(ARTICULATIONS, symbol)
+  return name ? [name] : (ARTICULATIONS_JOINED[symbol] ?? [])
+}
+
+const fermataXml = (shape: string) =>
+  tag('fermata', { type: 'upright' }, shape === 'normal' ? '' : shape)
+const fermataMscx = (shape: string) =>
+  tag('Fermata', {}, text('subtype', `${FERMATAS[shape] ?? 'fermata'}Above`))
+
+function breathXml(element: XmlElement): string {
+  const symbol = textAt(element, 'symbol') ?? textAt(element, 'subtype') ?? ''
+  const caesura = nameOf(CAESURAS, symbol)
+  if (caesura) return text('caesura', caesura)
+  return text('breath-mark', nameOf(BREATHS, symbol) ?? 'comma')
+}
+
+function breathMscx(mark: XmlElement): string | undefined {
+  const symbols =
+    mark.name === 'breath-mark' ? BREATHS : mark.name === 'caesura' ? CAESURAS : undefined
+  if (!symbols) return undefined
+  const [plain = ''] = Object.values(symbols)
+  return tag('Breath', {}, text('symbol', symbols[textOf(mark)] ?? plain))
+}
+
+function breathsAfter(voice: XmlElement, chord: XmlElement): readonly XmlElement[] {
+  const found: XmlElement[] = []
+  for (const next of voice.children.slice(voice.children.indexOf(chord) + 1)) {
+    if (typeof next === 'string') continue
+    if (next.name === 'Chord' || next.name === 'Rest') break
+    if (next.name === 'Breath') found.push(next)
+  }
+  return found
+}
+
+const WORD_LINES: ReadonlySet<string> = new Set(['TextLine', 'GradualTempoChange'])
+const HAIRPIN_WORDS: Readonly<Record<string, string>> = { '2': 'cresc.', '3': 'dim.' }
 
 const BEAT_SYMBOLS: Readonly<Record<string, string>> = {
   whole: 'metNoteWhole',
@@ -112,9 +194,11 @@ const ORNAMENTS: Readonly<Record<string, string>> = {
   mordent: 'ornamentMordent',
   turn: 'ornamentTurn',
   'inverted-turn': 'ornamentTurnInverted',
+  haydn: 'ornamentHaydn',
+  schleifer: 'ornamentPrecompSlide',
 }
 
-const STROKES = ['8', '16', '32']
+const STROKES = ['8', '16', '32', '64']
 
 const OTTAVAS: Readonly<Record<string, number>> = { '8va': 12, '8vb': -12, '15ma': 24, '15mb': -24 }
 
@@ -568,12 +652,10 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           ottavas: ottavas[staffIndex] ?? [],
           holds,
           slurNumberOf,
-          onBarFermata: () => {
+          onBarFermata: (shape) => {
             if (barFermata) return
             barFermata = true
-            barlines.push(
-              tag('barline', { location: 'right' }, tag('fermata', { type: 'upright' })),
-            )
+            barlines.push(tag('barline', { location: 'right' }, fermataXml(shape)))
           },
         })
         if (events.length === 0) return
@@ -761,7 +843,7 @@ function voiceEvents(
     readonly ottavas: readonly { from: Moment; to: Moment; shift: number }[]
     readonly holds: Map<number, Hold[]>
     readonly slurNumberOf: (from: string, to: string) => number
-    readonly onBarFermata: () => void
+    readonly onBarFermata: (shape: string) => void
   },
 ): VoiceEvent[] {
   const { staff, number, bar, clefs, ottavas, holds, slurNumberOf, onBarFermata } = where
@@ -796,7 +878,7 @@ function voiceEvents(
   const events: VoiceEvent[] = []
   let at = ZERO
   let tuplet: { actual: number; normal: number; base: string | undefined } | undefined
-  let fermata = false
+  let fermata: string | undefined
   const marks: string[] = []
   const placeMarks = () => {
     if (marks.length === 0) return
@@ -812,6 +894,11 @@ function voiceEvents(
       sound,
     )
   const direction = (placement: 'above' | 'below', type: string) => directionOf(placement, [type])
+  const wordLine = (placement: 'above' | 'below', words: string) =>
+    directionOf(placement, [
+      tag('words', { 'font-style': 'italic' }, escapeText(words)),
+      tag('dashes', { type: 'start' }),
+    ])
   for (const element of voice.children) {
     if (typeof element === 'string') continue
     switch (element.name) {
@@ -843,11 +930,11 @@ function voiceEvents(
           )
         break
       case 'Fermata':
-        fermata = true
+        fermata = nameOf(FERMATAS, sideless(textAt(element, 'subtype') ?? '')) ?? 'normal'
         break
       case 'BarLine':
-        if (fermata) onBarFermata()
-        fermata = false
+        if (fermata) onBarFermata(fermata)
+        fermata = undefined
         break
       case 'Spanner':
         if (element.attrs.type === 'Ottava') {
@@ -883,10 +970,28 @@ function voiceEvents(
         }
         if (element.attrs.type === 'HairPin') {
           if (childOf(element, 'next')) {
-            const kind = textAt(element, 'HairPin', 'subtype') === '1' ? 'diminuendo' : 'crescendo'
-            marks.push(direction('below', tag('wedge', { type: kind })))
+            const subtype = textAt(element, 'HairPin', 'subtype') ?? '0'
+            const words = HAIRPIN_WORDS[subtype]
+            const kind = subtype === '1' ? 'diminuendo' : 'crescendo'
+            marks.push(
+              words
+                ? wordLine('below', markText(childAt(element, 'HairPin', 'beginText')) || words)
+                : direction('below', tag('wedge', { type: kind })),
+            )
           } else if (childOf(element, 'prev'))
-            marks.push(direction('below', tag('wedge', { type: 'stop' })))
+            marks.push(
+              direction('below', tag('wedge', { type: 'stop' })),
+              direction('below', tag('dashes', { type: 'stop' })),
+            )
+        }
+        if (WORD_LINES.has(element.attrs.type ?? '')) {
+          const line = childOf(element, element.attrs.type ?? '')
+          const words =
+            markText(line && childOf(line, 'beginText')) ||
+            (line && textAt(line, 'tempoChangeType'))
+          if (words) marks.push(wordLine('above', words))
+          else if (childOf(element, 'prev'))
+            marks.push(direction('above', tag('dashes', { type: 'stop' })))
         }
         break
       case 'Dynamic': {
@@ -1051,10 +1156,17 @@ function voiceEvents(
           const slurs = childrenOf(element, 'Spanner').filter(
             (spanner) => spanner.attrs.type === 'Slur',
           )
-          const articulations = childrenOf(element, 'Articulation').flatMap((articulation) => {
-            const name = articulationOf(textAt(articulation, 'subtype') ?? '')
-            return name ? [`<${name}/>`] : []
-          })
+          const symbols = childrenOf(element, 'Articulation').map(
+            (articulation) => textAt(articulation, 'subtype') ?? '',
+          )
+          const articulations = [
+            ...symbols.flatMap(articulationsOf).map((name) => `<${name}/>`),
+            ...breathsAfter(voice, element).map(breathXml),
+          ]
+          const technical = symbols
+            .flatMap((symbol) => nameOf(TECHNICAL, sideless(symbol)) ?? [])
+            .map((name) => `<${name}/>`)
+            .join('')
           const here = momentKey(number, bar, at)
           const farEnd = (end: XmlElement) => {
             const to = childOf(end, 'location')
@@ -1081,7 +1193,8 @@ function voiceEvents(
             ...slurTags('stop'),
             ...slurTags('start'),
             articulations.length > 0 ? tag('articulations', {}, ...articulations) : '',
-            fermata ? tag('fermata', { type: 'upright' }) : '',
+            technical ? tag('technical', {}, technical) : '',
+            fermata ? fermataXml(fermata) : '',
           ].join('')
           const arpeggioKind = textAt(element, 'Arpeggio', 'subtype')
           const arpeggio =
@@ -1112,7 +1225,7 @@ function voiceEvents(
             ornaments.push(tag('tremolo', { type: 'start' }, twoNoteTremolo))
           }
           const ornamentXml = ornaments.length > 0 ? tag('ornaments', {}, ...ornaments) : ''
-          fermata = false
+          fermata = undefined
           tupletStart = ''
           const xml = notes
             .map((note, index) => {
@@ -1124,6 +1237,7 @@ function voiceEvents(
               const notations = [
                 ties.stop ? tag('tied', { type: 'stop' }) : '',
                 ties.start ? tag('tied', { type: 'start' }) : '',
+                childOf(note, 'LaissezVib') ? tag('tied', { type: 'let-ring' }) : '',
                 index === 0 ? chordMarks + ornamentXml : '',
                 arpeggio,
                 finger ? tag('technical', {}, text('fingering', finger)) : '',
@@ -1159,7 +1273,7 @@ function voiceEvents(
         break
     }
   }
-  if (fermata) onBarFermata()
+  if (fermata) onBarFermata(fermata)
   placeMarks()
   return events
 }
@@ -1232,11 +1346,13 @@ interface MscxEvent {
     tpc: number
     tieStart: boolean
     tieStop: boolean
+    letRing?: true
     finger?: string
     bracketed?: string
   }[]
   articulations: string[]
-  fermata: boolean
+  breaths: string[]
+  fermata: string | undefined
 
   arpeggio: number | undefined
 
@@ -1265,6 +1381,7 @@ interface Line {
   readonly kind: number
 
   readonly subtype?: string
+  readonly words?: string
   readonly staff: number
   readonly bar: number
   readonly at: Frac
@@ -1284,7 +1401,7 @@ interface MscxBar {
   ending?: { numbers: string; label: string; bars: number; closed: boolean }
 
   barLine?: string
-  fermata?: true
+  fermata?: string
   startRepeat: boolean
   endRepeat?: number
   lineBreak: boolean
@@ -1574,7 +1691,9 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
             openEnding = undefined
           }
           const repeat = childOf(element, 'repeat')
-          if (childOf(element, 'fermata') && element.attrs.location !== 'left') bar.fermata = true
+          const fermata = childOf(element, 'fermata')
+          if (fermata && element.attrs.location !== 'left')
+            bar.fermata = textOf(fermata) || 'normal'
           if (repeat?.attrs.direction === 'forward') bar.startRepeat = true
           if (repeat?.attrs.direction === 'backward')
             bar.endRepeat = Number(repeat.attrs.times ?? '2')
@@ -1593,6 +1712,21 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
             .filter((child): child is XmlElement => typeof child !== 'string')
           const below = element.attrs.placement === 'below'
           const marks = pending.get(staff) ?? []
+          const dashes = kinds.find((kind) => kind.name === 'dashes')?.attrs.type
+          const swell =
+            dashes === 'start'
+              ? kinds.find((kind) => kind.name === 'words' && /\b(cresc|dim)/.test(textOf(kind)))
+              : undefined
+          if (dashes === 'stop' || swell) endLine(staff, 'HairPin', { bar: barIndex, at: when })
+          if (swell)
+            startLine({
+              type: 'HairPin',
+              kind: textOf(swell).includes('dim') ? 3 : 2,
+              words: textOf(swell),
+              staff,
+              bar: barIndex,
+              at: when,
+            })
           const tempo = tempoMscx(kinds, childOf(element, 'sound'))
           if (tempo) marks.push(tempo)
           for (const kind of kinds) {
@@ -1607,7 +1741,7 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
               bar.signs.push(MARKERS.segno)
             } else if (kind.name === 'coda') {
               bar.signs.push(MARKERS.codab)
-            } else if (kind.name === 'words' && textOf(kind) && !tempo) {
+            } else if (kind.name === 'words' && textOf(kind) && !tempo && kind !== swell) {
               const words = textOf(kind)
               const jump = JUMP_TARGETS[words]
               if (words.toLowerCase() === 'to coda') bar.signs.push(MARKERS.coda)
@@ -1724,6 +1858,9 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
                 tpc: tpcOf(textAt(pitch, 'step') ?? 'C', Math.round(numberAt(pitch, 'alter') ?? 0)),
                 tieStart: ties.some((tie) => tie.attrs.type === 'start'),
                 tieStop: ties.some((tie) => tie.attrs.type === 'stop'),
+                ...(inNotations('tied').some((tied) => tied.attrs.type === 'let-ring')
+                  ? { letRing: true as const }
+                  : {}),
                 ...(finger ? { finger } : {}),
                 ...(bracketed ? { bracketed } : {}),
               }
@@ -1770,14 +1907,27 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
               inNotations('tuplet').find((each) => each.attrs.type === 'start'),
             ),
             notes: note ? [note] : [],
-            articulations: inNotations('articulations').flatMap((holder) =>
+            articulations: inNotations('articulations')
+              .flatMap((holder) =>
+                holder.children.flatMap((child) =>
+                  typeof child !== 'string' && ARTICULATIONS[child.name]
+                    ? [`${ARTICULATIONS[child.name]}Above`]
+                    : [],
+                ),
+              )
+              .concat(
+                inNotations('technical').flatMap((holder) =>
+                  holder.children.flatMap((child) =>
+                    typeof child === 'string' ? [] : (TECHNICAL[child.name] ?? []),
+                  ),
+                ),
+              ),
+            breaths: inNotations('articulations').flatMap((holder) =>
               holder.children.flatMap((child) =>
-                typeof child !== 'string' && ARTICULATIONS[child.name]
-                  ? [ARTICULATIONS[child.name] ?? '']
-                  : [],
+                typeof child === 'string' ? [] : (breathMscx(child) ?? []),
               ),
             ),
-            fermata: inNotations('fermata').length > 0,
+            fermata: inNotations('fermata').map((each) => textOf(each) || 'normal')[0],
             arpeggio: (() => {
               const found = inNotations('arpeggiate')[0]
               if (!found) return undefined
@@ -1788,7 +1938,9 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
                 if (typeof child === 'string') return []
                 if (child.name === 'tremolo') {
                   const strokes =
-                    STROKES[Math.min(3, Math.max(1, Number(textOf(child) || '3'))) - 1] ?? '32'
+                    STROKES[
+                      Math.min(STROKES.length, Math.max(1, Number(textOf(child) || '3'))) - 1
+                    ] ?? '32'
                   if (child.attrs.type === 'start')
                     return [tag('TremoloTwoChord', {}, text('subtype', `c${strokes}`))]
                   if (child.attrs.type === 'stop') return []
@@ -1877,7 +2029,12 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
         'Spanner',
         { type: line.type },
         line.type === 'HairPin'
-          ? tag('HairPin', {}, text('subtype', line.kind))
+          ? tag(
+              'HairPin',
+              {},
+              text('subtype', line.kind),
+              line.words ? text('beginText', line.words) : '',
+            )
           : line.type === 'Ottava'
             ? tag('Ottava', {}, text('subtype', line.subtype ?? '8va'))
             : tag('Pedal', {}, text('beginHookType', 1), text('endHookType', 1)),
@@ -2120,7 +2277,7 @@ function barMscx(
       if (voice === 0)
         out.push(...onNotes.filter((mark) => same(mark.at, event.at)).map((mark) => mark.xml))
       out.push(...event.marks)
-      if (event.fermata) out.push(tag('Fermata', {}, text('subtype', 'fermataAbove')))
+      if (event.fermata) out.push(fermataMscx(event.fermata))
       if (event.tuplet && !open) {
         const base = valueLength(event.type) ?? frac(1, 8)
         out.push(
@@ -2149,6 +2306,7 @@ function barMscx(
           ),
         ),
         eventMscx(event, voice),
+        ...event.breaths,
       )
       at = add(at, event.length)
       if (open) {
@@ -2163,7 +2321,7 @@ function barMscx(
     if (voice === 3 && between.length > 0) out.push(...hiddenRests(between, length))
     if (voice === 0 && events.length === 0)
       out.push(tag('Rest', {}, text('durationType', 'measure'), text('duration', fracText(length))))
-    if (voice === 0 && bar.fermata) out.push(tag('Fermata', {}, text('subtype', 'fermataAbove')))
+    if (voice === 0 && bar.fermata) out.push(fermataMscx(bar.fermata))
     if (voice === 0 && (bar.barLine || bar.fermata))
       out.push(
         tag(
@@ -2264,6 +2422,7 @@ function eventMscx(event: MscxEvent, voice: number): string {
         {},
         to ? tag('Spanner', { type: 'Tie' }, '<Tie/>', tag('next', {}, location(here, to))) : '',
         from ? tag('Spanner', { type: 'Tie' }, tag('prev', {}, location(here, from))) : '',
+        note.letRing ? '<LaissezVib/>' : '',
         note.bracketed
           ? tag(
               'Accidental',
