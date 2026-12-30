@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: What stays unseen: Walk and Chromatic results, Transpose on the phone, import windows, the publish preview, Report a problem and General on the laptop, other levels and lessons
-- Reached: First round of unseen states closed; second round begins
-- Checklist: Look at the rest of the unseen states
-- Steps: Photograph Walk, Chromatic and Transpose (0%); Photograph import, publish and settings (0%); Fix what is wrong (0%); Check, commit and close (0%)
+- Item: Flows not yet walked: editing and saving a lesson and a course, renaming a version on the phone, a new group from the share window, Select in recordings and the archive
+- Reached: Unseen states closed; walking the flows not yet walked
+- Checklist: Walk the flows not yet walked
+- Steps: Edit and save a lesson and a course (0%); Walk versions, groups and Select (0%); Fix what is wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
