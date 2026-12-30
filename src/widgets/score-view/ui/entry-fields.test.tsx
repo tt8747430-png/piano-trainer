@@ -164,3 +164,37 @@ it('shows a pick-up shorter than a beat as it was typed', async () => {
   store.dispatch({ type: 'place', tick: 0, layer: 'lh' })
   await expect.element(input).toHaveValue('4/4,0.5')
 })
+
+it.each(['p<f', 'p cresc. f', 'n<f', 'f>n', 'dim. p'])(
+  'writes the dynamic line %s in one step, and shows it as it was typed',
+  async (text) => {
+    const { store, input } = await opened({ kind: 'dynamic' })
+    const before = store.getState().draft
+    await userEvent.fill(input, text)
+    await userEvent.keyboard('{Enter}')
+    expect(store.getState().draft).not.toEqual(before)
+    store.dispatch({ type: 'place', tick: 0, layer: 'lh' })
+    store.dispatch({ type: 'place', tick: 0, layer: 'rh' })
+    await expect.element(input).toHaveValue(text)
+    store.dispatch({ type: 'undo' })
+    expect(store.getState().draft).toEqual(before)
+  },
+)
+
+it('writes a dynamic at each turn of p<f>p over the chosen notes', async () => {
+  const { store, input } = await opened({ kind: 'dynamic' })
+  store.dispatch({ type: 'selectAll' })
+  await userEvent.fill(input, 'p<f>p')
+  await userEvent.keyboard('{Enter}')
+  const { draft } = store.getState()
+  expect(draft.hands.rh.map((n) => n.marks?.dynamic)).toEqual(['p', undefined, 'f', 'p'])
+  expect(draft.spans.map((span) => span.kind === 'hairpin' && span.form)).toEqual(['cresc', 'dim'])
+})
+
+it('says that a dynamic it can’t read is not known, and keeps what was typed', async () => {
+  const { input } = await opened({ kind: 'dynamic' })
+  await userEvent.fill(input, 'xyz')
+  await userEvent.keyboard('{Enter}')
+  await expect.element(input).toHaveAttribute('aria-invalid', 'true')
+  await expect.element(input).toHaveValue('xyz')
+})

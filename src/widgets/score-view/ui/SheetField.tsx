@@ -278,7 +278,7 @@ export function SheetField({
             id={errorId}
             className={cn(
               'text-sm text-pretty text-destructive-text',
-              inPlace ? 'layer px-2 py-1' : 'w-0 min-w-full px-1',
+              inPlace ? 'layer px-2 py-1' : 'w-0 min-w-[max(100%,7.5rem)] px-1',
             )}
           >
             {error}

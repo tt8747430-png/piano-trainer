@@ -94,6 +94,7 @@ import {
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
+import { dynamicLineWritten } from './dynamic-line'
 import { spansFlagged } from './span-flags'
 import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
 import {
@@ -1509,6 +1510,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text), chosenSpan)
     case 'text':
       return noteEdit(state, (d, l, w) => setText(d, l, w, action.text), chosenSpan)
+    case 'dynamicLine':
+      return commit(state, dynamicLineWritten(state, action.line), {
+        struck: null,
+        selection: state.selection,
+      })
     case 'line': {
       if (layer === 'chords') return state
       const { growing } = state

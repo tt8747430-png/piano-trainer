@@ -2,8 +2,6 @@ import { useTranslation } from 'react-i18next'
 import {
   type EditorState,
   dynamicCode,
-  hairpinAt,
-  lineEnds,
   markPlaced,
   marksForField,
   selectionSpan,
@@ -16,9 +14,8 @@ import {
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
-  type TypedDynamicLine,
 } from '@piano/music'
-import { added, useMarkDispatch } from '../model/use-mark-dispatch'
+import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
@@ -124,14 +121,6 @@ const dynamicOf = (text: string): TypedDynamic | undefined => {
   }
 }
 
-const LINE_OF = { cresc: 'cresc', dim: 'dim', messa: 'messa', messaDown: 'messaDown' } as const
-const HAIRPIN_AT = { cresc: 'cresc', dim: 'dim', messa: 'cresc', messaDown: 'dim' } as const
-
-const hasDynamic = (state: EditorState, dynamic: Dynamic) => {
-  const marks = marksForField(state)
-  return marks?.dynamic === dynamic && marks.dynamicQualifier === undefined
-}
-
 export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const {
@@ -143,7 +132,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const current = useEditorState((state) => marksForField(state)?.dynamic)
   const qualifier = useEditorState((state) => marksForField(state)?.dynamicQualifier)
   const at = useEditorState(placeOf)
-  const { text, setText } = useFieldText(shown, at)
+  const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const fromSelection = () => {
     const state = store.getState()
     if (!state.selection || state.layer === 'chords') return false
@@ -151,27 +140,6 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     const placed = markPlaced(store.getState())
     if (placed) dispatch(placed)
     return true
-  }
-  const writeLine = (line: TypedDynamicLine) => {
-    const chosen = store.getState().selection !== null
-    const spanned = chosen ? lineEnds(store.getState()) : null
-    if (chosen) dispatch(added({ type: 'line', line: LINE_OF[line.hairpin] }))
-    const layer = store.getState().layer
-    if (spanned && layer !== 'chords') dispatch({ type: 'place', tick: spanned.first, layer })
-    else {
-      const placed = markPlaced(store.getState())
-      if (placed) dispatch(placed)
-    }
-    if (line.from && !hasDynamic(store.getState(), line.from))
-      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.from } })
-    if (!chosen && hairpinAt(store.getState()) !== HAIRPIN_AT[line.hairpin])
-      dispatch(added({ type: 'line', line: LINE_OF[line.hairpin] }))
-    const ends = spanned ?? lineEnds(store.getState())
-    const state = store.getState()
-    if (!line.to || !ends || ends.last === ends.first || state.layer === 'chords') return
-    dispatch({ type: 'place', tick: ends.last, layer: state.layer })
-    if (!hasDynamic(store.getState(), line.to))
-      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.to } })
   }
   const write = () => {
     const typed = text.trim()
@@ -193,7 +161,8 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     }
     const line = parseTypedDynamicLine(typed)
     if (line) {
-      writeLine(line)
+      if (store.getState().selection) dispatch({ type: 'dynamicLine', line })
+      else markDispatch({ type: 'dynamicLine', line })
       return
     }
     const single = dynamicOf(typed)
@@ -208,6 +177,8 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     }
   }
   const close = useWritingClose(at, write)
+  const known = () =>
+    text.trim() === shown || !text.trim() || parseTypedDynamicLine(text) || dynamicOf(text)
   return (
     <SheetField
       kind="dynamic"
@@ -218,7 +189,8 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={40}
-      onGo={close}
+      error={wrong ? t('typed.notKnown') : undefined}
+      onGo={() => (known() ? close() : markWrong())}
       onClose={close}
     />
   )

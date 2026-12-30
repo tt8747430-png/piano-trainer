@@ -12,7 +12,6 @@ import {
   type Articulation,
   type Ornament,
   type TrillAccidental,
-  type HairpinForm,
 } from '@piano/music'
 import { markTick, marksForField } from './mark-place'
 
@@ -67,13 +66,6 @@ export const TRILL_CODES: Readonly<Record<TrillAccidental, string>> = {
 const arpeggioCode = (arpeggio: Arpeggio): string =>
   arpeggio === true ? 'arp' : arpeggio === 'nonarp' ? 'nonarp' : `arp ${arpeggio}`
 
-export function hairpinAt(state: EditorState): HairpinForm | null {
-  const at = markTick(state)
-  if (at === null || state.layer === 'chords') return null
-  const hairpin = spanStarting(state.draft, state.layer, 'hairpin', at)
-  return hairpin?.kind === 'hairpin' ? hairpin.form : null
-}
-
 export function dynamicCode(state: EditorState): string {
   const marks = marksForField(state)
   const start = marks?.dynamic
@@ -86,7 +78,13 @@ export function dynamicCode(state: EditorState): string {
   const hairpin = spanStarting(state.draft, state.layer, 'hairpin', at)
   if (hairpin?.kind !== 'hairpin') return start
   const end = notesOf(state.draft, state.layer).find((n) => n.startTick === hairpin.to)
-  return `${start}${hairpin.form === 'cresc' ? '<' : '>'}${end?.marks?.dynamic ?? ''}`
+  const grows = hairpin.form === 'cresc'
+  const vanishes = hairpin.niente ? 'n' : ''
+  const from = start || (grows ? vanishes : '')
+  const to = end?.marks?.dynamic ?? (grows ? '' : vanishes)
+  return hairpin.words
+    ? [from, grows ? 'cresc.' : 'dim.', to].filter(Boolean).join(' ')
+    : `${from}${grows ? '<' : '>'}${to}`
 }
 
 export function holdsCode(state: EditorState): string {

@@ -19,6 +19,7 @@ import type {
   TempoWord,
   NoteVoice,
   Crossing,
+  TypedDynamicLine,
 } from '@piano/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { AnswerPart, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
@@ -396,6 +397,7 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'line'; readonly line: Line; readonly turnsOn?: boolean }
+  | { readonly type: 'dynamicLine'; readonly line: TypedDynamicLine }
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'verseText'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }

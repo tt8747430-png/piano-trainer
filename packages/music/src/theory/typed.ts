@@ -150,39 +150,43 @@ type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
 export interface TypedDynamicLine {
   readonly from: Dynamic | null
   readonly hairpin: TypedHairpin
+  readonly peak: Dynamic | null
   readonly to: Dynamic | null
-}
-
-const HAIRPIN_WORDS: Readonly<Record<string, TypedHairpin>> = {
-  '<': 'cresc',
-  '>': 'dim',
-  '<>': 'messa',
-  '><': 'messaDown',
-  cresc: 'cresc',
-  'cresc.': 'cresc',
-  crescendo: 'cresc',
-  dim: 'dim',
-  'dim.': 'dim',
-  diminuendo: 'dim',
-  decresc: 'dim',
-  'decresc.': 'dim',
-  decrescendo: 'dim',
+  readonly words: boolean
+  readonly niente: readonly boolean[]
 }
 
 const DYNAMIC_LINE =
-  /^(?<from>[a-z]*)\s*(?<line><>|><|<|>|cresc(?:\.|endo)?|dim(?:\.|inuendo)?|decresc(?:\.|endo)?)\s*(?<to>[a-z]*)$/
+  /^(?<from>[a-z]*?)\s*(?<opens><|>|cresc(?:\.|endo)?|dim(?:\.|inuendo)?|decresc(?:\.|endo)?)\s*(?:(?<peak>[a-z]*)\s*(?<turns>[<>])\s*)?(?<to>[a-z]*)$/
 
-const typedDynamic = (text: string | undefined): Dynamic | null | undefined =>
-  text === undefined || text === '' ? null : DYNAMICS.find((each) => each === text)
+const NIENTE: readonly string[] = ['n', 'niente']
 
 export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
   const found = DYNAMIC_LINE.exec(typed.trim().toLowerCase())
   if (!found?.groups) return null
-  const hairpin = HAIRPIN_WORDS[found.groups.line ?? '']
-  const from = typedDynamic(found.groups.from)
-  const to = typedDynamic(found.groups.to)
-  if (!hairpin || from === undefined || to === undefined) return null
-  return { from, hairpin, to }
+  const { from = '', opens = '', peak = '', turns, to = '' } = found.groups
+  const words = /^[a-z]/.test(opens)
+  const grows = opens === '<' || opens.startsWith('cresc')
+  if (turns !== undefined && (words || turns === opens)) return null
+  const levels = turns === undefined ? [from, to] : [from, peak, to]
+  const tips = levels.slice(1).map((_, at) => ((at === 0) === grows ? at : at + 1))
+  const vanishes = (at: number) => NIENTE.includes(levels[at] ?? '')
+  const known = levels.every(
+    (level, at) =>
+      level === '' ||
+      DYNAMICS.some((each) => each === level) ||
+      (vanishes(at) && tips.includes(at)),
+  )
+  if (!known) return null
+  const dynamic = (text: string) => DYNAMICS.find((each) => each === text) ?? null
+  return {
+    from: dynamic(from),
+    hairpin: turns === undefined ? (grows ? 'cresc' : 'dim') : grows ? 'messa' : 'messaDown',
+    peak: dynamic(peak),
+    to: dynamic(to),
+    words,
+    niente: tips.map(vanishes),
+  }
 }
 
 interface TypedTime {

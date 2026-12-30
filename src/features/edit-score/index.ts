@@ -141,7 +141,6 @@ export { tuneFrom } from './model/tune'
 export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
 export {
   dynamicCode,
-  hairpinAt,
   HOLD_CODES,
   holdsCode,
   octaveCode,
