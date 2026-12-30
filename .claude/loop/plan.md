@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Profile, Settings and Search, looked at fresh
-- Reached: The score editor walk is done; Profile comes next
-- Checklist: Walk Profile, Settings and Search
-- Steps: Look at Profile and its pages (0%); Look at every Settings page (0%); Try Search with hard words (0%); Fix what they show (0%)
+- Item: The small faults noted earlier
+- Reached: Profile, Settings and Search are done; the small faults come next
+- Checklist: Fix the small faults noted earlier
+- Steps: Hold the question still in the drills (0%); Hold Intervals still when Play all starts (0%); Keep page card titles from breaking badly (0%); Fit long figure names on a small phone (0%)
 
 ## The owner's asks, verbatim (open)
 
