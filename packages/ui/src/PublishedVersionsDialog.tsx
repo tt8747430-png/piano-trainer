@@ -92,7 +92,7 @@ export function PublishedVersionsDialog({
                 title={
                   <span id={`${id}-${kept.version}`}>
                     {t('publishedVersions.publishedOn', {
-                      date: moment.format(new Date(kept.publishedAt)),
+                      date: moment.format(new Date(kept.publishedAt)).replace(/(?<!,) /g, '\u00a0'),
                     })}
                   </span>
                 }

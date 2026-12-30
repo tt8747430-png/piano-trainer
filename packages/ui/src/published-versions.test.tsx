@@ -21,8 +21,8 @@ const restoreOf = (date: RegExp) =>
 
 it('tells one Restore from another by its date', async () => {
   await render(<PublishedVersionsDialog {...shown} onRestore={nothing} />)
-  await expect.element(restoreOf(/Nov/)).toHaveAccessibleDescription(/4 Nov 2026/)
-  await expect.element(restoreOf(/Oct/)).toHaveAccessibleDescription(/5 Oct 2026/)
+  await expect.element(restoreOf(/Nov/)).toHaveAccessibleDescription(/4\u00a0Nov\u00a02026/)
+  await expect.element(restoreOf(/Oct/)).toHaveAccessibleDescription(/5\u00a0Oct\u00a02026/)
 })
 
 it('says so when the versions can’t be read, and reads them again when asked', async () => {
