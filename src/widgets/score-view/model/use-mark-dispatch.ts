@@ -8,8 +8,10 @@ export const added = (action: EditorAction): EditorAction =>
 export function useMarkDispatch() {
   const { actions, store } = useScoreEditorContext()
   return (...each: readonly EditorAction[]) => {
-    const placed = markPlaced(store.getState())
-    if (placed) actions.dispatch(placed)
-    for (const action of each) actions.dispatch(added(action))
+    for (const action of each) {
+      const placed = markPlaced(store.getState(), action)
+      if (placed) actions.dispatch(placed)
+      actions.dispatch(added(action))
+    }
   }
 }

@@ -27,6 +27,7 @@ import {
   ornamentsCode,
   techniquesCode,
   chosenTick,
+  markFits,
   markTick,
   tempoChangeAt,
   useEditorState,
@@ -37,7 +38,7 @@ import {
 } from '@/features/edit-score'
 import { barAt, barsOf, meterAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
-import { useFieldText, type Refusal } from '../model/use-field-text'
+import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
 import {
   typedBars,
@@ -71,11 +72,6 @@ interface Typed {
   readonly shown: string
   readonly write: (text: string) => boolean | Refusal
 }
-
-const REFUSED = {
-  notKnown: 'typed.notKnown',
-  chooseNote: 'reason.chooseNote',
-} as const satisfies Readonly<Record<Refusal, string>>
 
 function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
@@ -126,8 +122,9 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     if (text.trim() === shown) return true
     const change = parseTempoChange(text)
     if (change) {
-      if (markTick(store.getState()) === null) return 'chooseNote'
-      markDispatch({ type: 'mark', mark: { kind: 'expression', ...change } })
+      const mark = { kind: 'expression', ...change } as const
+      if (!markFits(store.getState(), mark)) return 'chooseNote'
+      markDispatch({ type: 'mark', mark })
       return true
     }
     const equation = parseTempoEquation(text)
@@ -275,13 +272,16 @@ export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(holdsCode)
-  const write = (text: string) => {
+  const write = (text: string): boolean | Refusal => {
     if (text.trim() === shown) return true
     const articulation = typedHold(text)
     if (!articulation) return false
-    markDispatch({ type: 'mark', mark: { kind: 'articulation', articulation } })
+    const mark = { kind: 'articulation', articulation } as const
+    if (!markFits(store.getState(), mark)) return 'chooseNote'
+    markDispatch({ type: 'mark', mark })
     return true
   }
   return <TypedField anchor={anchor} kind="holds" shown={shown} write={write} />
@@ -339,12 +339,14 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
 }
 
 export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
+  const { store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(techniquesCode)
-  const write = (text: string) => {
+  const write = (text: string): boolean | Refusal => {
     if (text.trim() === shown) return true
     const action = typedTechnique(text)
     if (!action) return false
+    if (action.type === 'mark' && !markFits(store.getState(), action.mark)) return 'chooseNote'
     markDispatch(action)
     return true
   }

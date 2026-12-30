@@ -12,8 +12,8 @@ export function markOn(state: EditorState, mark: MarkChoice): boolean {
   return notes.every((n) => hasMark(n.marks, mark))
 }
 
-const chosenRest = (state: EditorState, mark: MarkChoice) =>
-  state.layer === 'chords'
+export const chosenRest = (state: EditorState, mark: MarkChoice) =>
+  state.layer === 'chords' || chosenNotes(state).length > 0
     ? null
     : restTaking(state.draft, state.layer, chosenSpan(state), mark, state.voice)
 

@@ -13,7 +13,7 @@ import {
   type Ornament,
   type TrillAccidental,
 } from '@piano/music'
-import { markTick, marksForField } from './mark-place'
+import { markTick, marksForField, restForField } from './mark-place'
 
 export const HOLD_CODES: Readonly<Record<string, Articulation>> = {
   fermata: 'fermata',
@@ -67,13 +67,13 @@ const arpeggioCode = (arpeggio: Arpeggio): string =>
   arpeggio === true ? 'arp' : arpeggio === 'nonarp' ? 'nonarp' : `arp ${arpeggio}`
 
 export function dynamicCode(state: EditorState): string {
-  const marks = marksForField(state)
+  const marks = marksForField(state, 'dynamic')
   const start = marks?.dynamic
     ? [qualifiedDynamic(marks.dynamic, marks.dynamicQualifier), marks.dynamicWords]
         .filter(Boolean)
         .join(' ')
     : ''
-  const at = markTick(state)
+  const at = restForField(state, 'dynamic') ? state.caret : markTick(state)
   if (at === null || state.layer === 'chords') return start
   const hairpin = spanStarting(state.draft, state.layer, 'hairpin', at)
   if (hairpin?.kind !== 'hairpin') return start
@@ -89,7 +89,7 @@ export function dynamicCode(state: EditorState): string {
 
 export function holdsCode(state: EditorState): string {
   const codes = Object.entries(HOLD_CODES)
-  for (const articulation of marksForField(state)?.articulations ?? []) {
+  for (const articulation of marksForField(state, 'holds')?.articulations ?? []) {
     const code = codes.find(([, each]) => each === articulation)?.[0]
     if (code !== undefined) return code
   }
@@ -108,9 +108,9 @@ export function ornamentsCode(state: EditorState): string {
 }
 
 export function techniquesCode(state: EditorState): string {
-  const marks = marksForField(state)
+  const marks = marksForField(state, 'techniques')
   if (marks?.expression) return expressionText(marks)
-  const at = markTick(state)
+  const at = restForField(state, 'techniques') ? state.caret : markTick(state)
   const pedal = state.draft.pedal.find((event) => event.tick === at)
   if (pedal) return PEDAL_CODES[pedal.kind]
   const articulation = TECHNIQUE_ARTICULATIONS.find((each) => marks?.articulations?.includes(each))

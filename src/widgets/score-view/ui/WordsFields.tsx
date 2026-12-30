@@ -2,8 +2,10 @@ import { useTranslation } from 'react-i18next'
 import {
   type EditorState,
   dynamicCode,
+  lineFits,
   markPlaced,
   marksForField,
+  restForField,
   selectionSpan,
   useEditorState,
   useScoreEditorContext,
@@ -17,7 +19,7 @@ import {
   type DynamicQualifier,
 } from '@piano/music'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
-import { useFieldText } from '../model/use-field-text'
+import { REFUSED, useFieldText, type Refusal } from '../model/use-field-text'
 import { useWriteOnLeave } from '../model/use-write-on-leave'
 import { SheetField } from './SheetField'
 
@@ -133,23 +135,23 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(dynamicCode)
-  const current = useEditorState((state) => marksForField(state)?.dynamic)
-  const qualifier = useEditorState((state) => marksForField(state)?.dynamicQualifier)
+  const current = useEditorState((state) => marksForField(state, 'dynamic')?.dynamic)
+  const qualifier = useEditorState((state) => marksForField(state, 'dynamic')?.dynamicQualifier)
   const at = useEditorState(placeOf)
   const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const fromSelection = () => {
     const state = store.getState()
-    if (!state.selection || state.layer === 'chords') return false
+    if (!state.selection || state.layer === 'chords') return
+    const onRest = restForField(state, 'dynamic') !== null
     dispatch({ type: 'place', tick: selectionSpan(state.selection).from, layer: state.layer })
-    const placed = markPlaced(store.getState())
+    const placed = onRest ? null : markPlaced(store.getState())
     if (placed) dispatch(placed)
-    return true
   }
   const write = () => {
     const typed = text.trim()
     if (typed === shown) return
     if (typed === '') {
-      const words = marksForField(store.getState())?.dynamicWords
+      const words = marksForField(store.getState(), 'dynamic')?.dynamicWords
       if (current)
         markDispatch({
           type: 'mark',
@@ -175,14 +177,17 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       if (
         single.dynamic !== current ||
         single.qualifier !== qualifier ||
-        single.words !== marksForField(store.getState())?.dynamicWords
+        single.words !== marksForField(store.getState(), 'dynamic')?.dynamicWords
       )
         markDispatch({ type: 'mark', mark: { kind: 'dynamic', ...single } })
     }
   }
   const close = useWritingClose(at, write)
-  const known = () =>
-    text.trim() === shown || !text.trim() || parseTypedDynamicLine(text) || dynamicOf(text)
+  const refused = (): Refusal | null => {
+    if (text.trim() === shown || !text.trim()) return null
+    if (parseTypedDynamicLine(text)) return lineFits(store.getState()) ? null : 'chooseNote'
+    return dynamicOf(text) ? null : 'notKnown'
+  }
   return (
     <SheetField
       kind="dynamic"
@@ -193,8 +198,12 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       onText={setText}
       at={at}
       maxLength={40}
-      error={wrong ? t('typed.notKnown') : undefined}
-      onGo={() => (known() ? close() : markWrong())}
+      error={wrong ? t(REFUSED[wrong]) : undefined}
+      onGo={() => {
+        const why = refused()
+        if (why) markWrong(undefined, why)
+        else close()
+      }}
       onClose={close}
     />
   )

@@ -1,5 +1,7 @@
 import { barAt } from '@/entities/piece'
 import { chosenNotes } from './chosen'
+import { chosenRest, takesMark } from './mark-on'
+import type { MarkChoice } from './marks'
 import { notesOf } from './notes'
 import { selectionSpan } from './caret-moves'
 import { type EditorAction, type EditorState } from './state'
@@ -22,13 +24,29 @@ export function markTick(state: EditorState): Tick | null {
   return next ?? null
 }
 
-export const marksForField = (state: EditorState): NoteMarks | undefined => {
+const REST_SIGNS = {
+  dynamic: { kind: 'dynamic', dynamic: 'f' },
+  holds: { kind: 'articulation', articulation: 'fermata' },
+  techniques: { kind: 'expression', expression: 'dolce' },
+} as const satisfies Readonly<Record<string, MarkChoice>>
+export type RestField = keyof typeof REST_SIGNS
+
+export const restForField = (state: EditorState, field: RestField) =>
+  chosenRest(state, REST_SIGNS[field])
+
+export const markFits = (state: EditorState, mark: MarkChoice): boolean =>
+  takesMark(state, mark) || markTick(state) !== null
+
+export const marksForField = (state: EditorState, field?: RestField): NoteMarks | undefined => {
+  const rest = field && restForField(state, field)
+  if (rest) return rest.marks
   const at = markTick(state)
   if (at === null || state.layer === 'chords') return undefined
   return notesOf(state.draft, state.layer).find((n) => n.startTick === at)?.marks
 }
 
-export function markPlaced(state: EditorState): EditorAction | null {
+export function markPlaced(state: EditorState, action?: EditorAction): EditorAction | null {
+  if (action?.type === 'mark' && takesMark(state, action.mark)) return null
   const at = markTick(state)
   if (at === null || state.layer === 'chords' || at === state.caret) return null
   return { type: 'place', tick: at, layer: state.layer }
@@ -39,6 +57,9 @@ function lineSpanOf(state: EditorState): { readonly from: Tick; readonly to: Tic
   const bar = barAt(state.draft, state.caret)
   return { from: state.caret, to: bar.start + bar.bar.ticks }
 }
+
+export const lineFits = (state: EditorState): boolean =>
+  (state.selection ? lineEnds(state) : markTick(state)) !== null
 
 export function lineEnds(state: EditorState): { readonly first: Tick; readonly last: Tick } | null {
   if (state.layer === 'chords') return null

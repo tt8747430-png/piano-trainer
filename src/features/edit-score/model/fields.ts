@@ -1,6 +1,6 @@
 import { fingeredAt } from './chosen'
 import { caretLine, singsHere, sungFrom } from './lyrics'
-import { markTick } from './mark-place'
+import { markTick, restForField } from './mark-place'
 import { notesOf } from './notes'
 import type { EditorState } from './state'
 
@@ -49,12 +49,14 @@ export function fieldClosedBy(kind: FieldKind, state: EditorState): FieldReason 
     case 'clef':
     case 'tuplet':
       return layer === 'chords' ? 'staff' : null
-    case 'text':
-    case 'figures':
     case 'dynamic':
     case 'holds':
-    case 'ornaments':
     case 'techniques':
+      if (layer === 'chords') return 'staff'
+      return restForField(state, kind) || markTick(state) !== null ? null : 'chooseNote'
+    case 'text':
+    case 'figures':
+    case 'ornaments':
       if (layer === 'chords') return 'staff'
       return markTick(state) === null ? 'chooseNote' : null
     case 'interval':
