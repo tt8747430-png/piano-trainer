@@ -5,7 +5,7 @@ import { Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RATED_MIN, type PublicRating } from '@/shared/api/public-library'
-import { cn } from '@piano/ui/lib'
+import { cn, formatDecimal, useLocale } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { say } from '@piano/ui'
@@ -21,7 +21,8 @@ export function RateStars({
   rating: PublicRating | null
   onRated: (rating: PublicRating) => void
 }) {
-  const { t, i18n } = useTranslation('songs')
+  const { t } = useTranslation('songs')
+  const locale = useLocale()
   const library = usePublicLibrary()
   const { account } = useAccount()
   const [mine, setMine] = useState<number | null>(null)
@@ -46,13 +47,7 @@ export function RateStars({
     })
   }
   const count = rating?.count ?? 0
-  const average =
-    rating && count >= RATED_MIN
-      ? rating.average.toLocaleString(i18n.language, {
-          minimumFractionDigits: 1,
-          maximumFractionDigits: 1,
-        })
-      : null
+  const average = rating && count >= RATED_MIN ? formatDecimal(locale, rating.average) : null
   return (
     <section
       aria-label={t('explore.yourRating')}

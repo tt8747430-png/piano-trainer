@@ -1,6 +1,6 @@
-import { formatLocale, useLocale } from '@piano/ui/lib'
+import { useLocale } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import { useNow, useOnline } from '@/shared/lib'
+import { agoSaid, useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'
 import { Group, Row, StatusDot } from '@piano/ui'
@@ -24,10 +24,7 @@ export function SyncGroup() {
   const when =
     last.kind === 'synced'
       ? t('sync.last', {
-          when: new Intl.RelativeTimeFormat(formatLocale(locale), {
-            numeric: 'auto',
-            style: 'short',
-          }).format(last.ago.value, last.ago.unit),
+          when: agoSaid(last.ago, locale),
         })
       : null
   return (

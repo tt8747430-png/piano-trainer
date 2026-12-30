@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Account } from '@/shared/api/auth'
-import { formatLocale, cn, useLocale } from '@piano/ui/lib'
-import { useNow, useOnline } from '@/shared/lib'
+import { cn, useLocale } from '@piano/ui/lib'
+import { agoSaid, useNow, useOnline } from '@/shared/lib'
 import { useAccount, useShownLearner, useSync } from '@/shared/lib/account'
 import { syncLine, type Ago, type SyncLine } from '@/shared/lib/sync'
 import { Avatar, Chevron, Skeleton, StatusDot } from '@piano/ui'
@@ -49,14 +49,11 @@ function AccountCardFace({
 }) {
   const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
-  const syncedAgo = ({ value, unit }: Ago) =>
-    value === 0
+  const syncedAgo = (ago: Ago) =>
+    ago.value === 0
       ? t('sync.line.idle')
       : t('sync.line.synced', {
-          when: new Intl.RelativeTimeFormat(formatLocale(locale), {
-            numeric: 'auto',
-            style: 'short',
-          }).format(value, unit),
+          when: agoSaid(ago, locale),
         })
   const said = (() => {
     switch (line.kind) {

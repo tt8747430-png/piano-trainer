@@ -1,8 +1,8 @@
-import { formatMegabytes, useLocale } from '@piano/ui/lib'
+import { formatMegabytes, formatPercent, useLocale } from '@piano/ui/lib'
 import { CircleCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { confirm, Group, Row, StatusMessage } from '@piano/ui'
+import { confirm, Group, ProgressBar, Row, StatusMessage } from '@piano/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
@@ -20,8 +20,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
         ? known.kept
         : Math.max(known.kept, downloading * known.total)
   const whole = known !== null && known.kept >= known.total
-  const percent = (share: number) =>
-    new Intl.NumberFormat(locale, { style: 'percent' }).format(Math.floor(share * 100) / 100)
+  const percent = (share: number) => formatPercent(locale, Math.floor(share * 100))
   const state =
     known === null
       ? t('pianoSound.reading')
@@ -32,23 +31,16 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
     <Group title={t('piano.sound')} info={t('pianoSound.info')}>
       <div aria-busy={known === null} className="flex flex-col gap-2 p-4">
         <p className="font-semibold">{t('player:pianoSheet.grand')}</p>
-        <span
-          role="progressbar"
-          aria-label={t('player:pianoSheet.grand')}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={known ? Math.floor((kept / Math.max(1, known.total)) * 100) : undefined}
-          data-slot="progress-track"
-          className="h-2 overflow-hidden rounded-full bg-track"
-        >
-          <span
-            data-slot="progress-fill"
-            className="block h-full origin-left rounded-full bg-chosen-edge transition-transform duration-move ease-out"
-            style={{
-              transform: `scaleX(${known ? Math.min(1, kept / Math.max(1, known.total)) : 0})`,
-            }}
-          />
-        </span>
+        <ProgressBar
+          tone="blue"
+          done={kept}
+          total={known?.total ?? 1}
+          label={t('player:pianoSheet.grand')}
+          said={
+            known ? percent(Math.min(1, kept / Math.max(1, known.total))) : t('pianoSound.reading')
+          }
+          className="flex-none"
+        />
         <div className="flex min-h-5 items-center justify-between gap-3 text-sm text-muted-foreground large-text:flex-col large-text:items-start large-text:gap-0">
           <p
             role="status"

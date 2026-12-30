@@ -5,7 +5,7 @@ import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/en
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { printedBarNumber, barsCounted } from '@piano/music'
-import { Group, Shelf, ShelfItem } from '@piano/ui'
+import { Group, ProgressBar, Shelf, ShelfItem } from '@piano/ui'
 import { PieceCover } from '@/entities/library'
 
 const SHOWN = 8
@@ -44,12 +44,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                   {unbroken(entryTitles(entry, locale).primary)}
                 </span>
                 {partway ? (
-                  <span aria-hidden className="block h-0.75 rounded-control bg-muted">
-                    <span
-                      className="block h-full rounded-control bg-tint-orange-solid"
-                      style={{ width: `${Math.round((play.at / play.bars) * 100)}%` }}
-                    />
-                  </span>
+                  <ProgressBar tone="blue" done={play.at} total={play.bars} className="flex-none" />
                 ) : null}
                 <span className="-mt-0.5 text-sm text-muted-foreground">
                   {done

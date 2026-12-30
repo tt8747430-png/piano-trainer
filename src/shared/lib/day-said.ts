@@ -40,6 +40,15 @@ export const momentSaid = (at: string | number | Date, locale: string): string =
 export const clockSaid = (at: string | number | Date, locale: string): string =>
   said(at, locale, { timeStyle: 'short' })
 
+export const agoSaid = (
+  { value, unit }: { readonly value: number; readonly unit: Intl.RelativeTimeFormatUnit },
+  locale: string,
+): string =>
+  new Intl.RelativeTimeFormat(formatLocale(locale), { numeric: 'auto', style: 'short' }).format(
+    value,
+    unit,
+  )
+
 export function daySaid(at: string | number, locale: string, now: number, opens = true): string {
   const then = new Date(at)
   const days = Math.round(

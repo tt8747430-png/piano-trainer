@@ -27,7 +27,7 @@ import {
   layerStaff,
   staffLayer,
 } from '@/entities/piece'
-import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileTitle, momentSaid } from '@/shared/lib'
 import { Dialog, Listbox, say, Field } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { PaletteKey, WrittenKeys } from './palette-keys'
@@ -62,14 +62,16 @@ export function CommentKeys() {
     })
   }
   const exportAll = () => {
-    const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
     const text = ordered
       .map((comment) =>
         [
-          `${where(comment)} · ${when.format(comment.created)}`,
+          `${where(comment)} · ${momentSaid(comment.created, i18n.language)}`,
           comment.text,
           ...comment.replies.map((reply) =>
-            t('comments.replyLine', { when: when.format(reply.created), text: reply.text }),
+            t('comments.replyLine', {
+              when: momentSaid(reply.created, i18n.language),
+              text: reply.text,
+            }),
           ),
         ].join('\n'),
       )
