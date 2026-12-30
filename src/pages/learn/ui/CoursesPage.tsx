@@ -13,12 +13,10 @@ import {
   type LearnEdit,
 } from '@/widgets/collection'
 
-const RichText = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.RichText })),
-)
+const RichText = lazy(() => import('./about-text').then((module) => ({ default: module.RichText })))
 
 const RichTextEditor = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.RichTextEditor })),
+  import('./about-text').then((module) => ({ default: module.RichTextEditor })),
 )
 
 const aboutView = (about: About, label: string) => (

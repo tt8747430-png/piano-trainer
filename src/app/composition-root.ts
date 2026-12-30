@@ -418,7 +418,7 @@ export function createContentEditing(backend: Backend): ContentEditingPort {
   const editing = createSupabaseContentEditing(backend)
   const throughSources = () =>
     netResult(async () => {
-      const { editingThroughSources } = await import('@/features/edit-text')
+      const { editingThroughSources } = await import('./text-publishing')
       return editingThroughSources(editing, createSupabaseContentSources(backend))
     })
   return {

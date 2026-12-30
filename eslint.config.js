@@ -121,10 +121,11 @@ const UNCHECKED_ELEMENT = {
   message:
     'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @piano/ui/lib.',
 }
-const WHOLE_KIT_AT_ONCE = {
-  selector: 'ImportExpression[source.value=/^@piano\\u002F/]',
+const WHOLE_MODULE_AT_ONCE = {
+  selector:
+    'ImportExpression[source.value=/^@(piano|\\u002F(widgets|features|entities|shared))\\u002F/]',
   message:
-    'Asking for a whole package keeps all of it in the first load: import() a file of the app that takes only what it needs.',
+    'Asking for a whole module gives all of it to every page that uses one part: import() a file beside this one that takes only what it needs.',
 }
 const TOKEN_VALUES =
   'text-\\[(13|15)px\\]|text-\\[0\\.(8125|9375)rem\\]|ease-\\[cubic-bezier\\(0\\.22,1,0\\.36,1\\)\\]'
@@ -209,7 +210,7 @@ export default defineConfig(
       'no-restricted-syntax': [
         'error',
         UNCHECKED_ELEMENT,
-        WHOLE_KIT_AT_ONCE,
+        WHOLE_MODULE_AT_ONCE,
         ...HAND_WRITTEN_TOKENS,
       ],
       '@typescript-eslint/no-unused-vars': [
@@ -258,7 +259,7 @@ export default defineConfig(
       'no-restricted-syntax': [
         'error',
         UNCHECKED_ELEMENT,
-        WHOLE_KIT_AT_ONCE,
+        WHOLE_MODULE_AT_ONCE,
         ...HAND_WRITTEN_TOKENS,
         literalText(`${TEXT_PROP} > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ${WORDS}`),
@@ -266,6 +267,10 @@ export default defineConfig(
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ${GLUE}`),
       ],
     },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', UNCHECKED_ELEMENT, ...HAND_WRITTEN_TOKENS] },
   },
   {
     files: ['src/app/composition-root.ts'],
