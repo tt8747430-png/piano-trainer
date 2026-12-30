@@ -36,3 +36,18 @@ it('writes what a printed word means, not the word twice', async () => {
   const largo = page.getByRole('button', { name: 'Largo' })
   await expect.element(largo).toHaveTextContent('LargoBroad')
 })
+
+it('draws a chosen key’s sign in the colour made for the chosen blue', async () => {
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <KeyGrid label="Notes">
+        <PaletteKey label="Staccato" pressed>
+          ·
+        </PaletteKey>
+      </KeyGrid>
+      <p className="text-primary-foreground">white</p>
+    </SettingsStoreProvider>,
+  )
+  const white = getComputedStyle(page.getByText('white').element()).color
+  await expect.element(page.getByRole('button', { name: 'Staccato' })).toHaveStyle({ color: white })
+})

@@ -25,7 +25,7 @@ import { useKeyTip, usePalettePlace } from './palette-place'
 import { useNotesChosen } from './use-notes-chosen'
 import { useTileDrag } from './use-tile-drag'
 
-const TILE = 'px-2 text-muted-foreground hover:text-foreground'
+const TILE = 'px-2'
 
 const BAR_TILE = 'shrink-0 px-1.5 focus-visible:-outline-offset-3'
 
