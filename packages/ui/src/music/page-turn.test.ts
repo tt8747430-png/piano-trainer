@@ -23,7 +23,27 @@ describe('what the page does as a line begins', () => {
       far,
       { kind: 'preview', by: -412, at: 'bottom' },
     ],
-    ['one line fills the screen', { top: 12, bottom: 560 }, line(620), far, { kind: 'stay' }],
+    [
+      'one line fills the screen',
+      { top: 12, bottom: 560 },
+      line(620),
+      far,
+      { kind: 'half', by: 608 },
+    ],
+    [
+      'one line fills the screen and the next is the last',
+      { top: 12, bottom: 560 },
+      line(620),
+      { up: 0, down: 540 },
+      { kind: 'half', by: 540 },
+    ],
+    [
+      'a next line taller than the screen',
+      { top: 12, bottom: 590 },
+      { top: 620, bottom: 1300 },
+      far,
+      { kind: 'stay' },
+    ],
     [
       'the rest of the piece fits',
       line(480),

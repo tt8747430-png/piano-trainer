@@ -18,10 +18,14 @@ const mostlyInSight = (line: Span, view: Span) =>
 
 export type PreviewEdge = 'top' | 'bottom'
 
+export const HALF_FROM = 0.55
+export const HALF_WIDTH = 0.45
+
 type Ahead =
   | { readonly kind: 'stay' }
   | { readonly kind: 'scroll'; readonly by: number }
   | { readonly kind: 'preview'; readonly by: number; readonly at: PreviewEdge }
+  | { readonly kind: 'half'; readonly by: number }
 
 export function aheadOf({
   here,
@@ -37,19 +41,23 @@ export function aheadOf({
   if (inSight(next, view) || !mostlyInSight(here, view)) return { kind: 'stay' }
   const wanted = next.top - view.top - TURN_ROOM
   const by = Math.max(-room.up, Math.min(room.down, wanted))
+  const half: Ahead = inSight({ top: next.top - by, bottom: next.bottom - by }, view)
+    ? { kind: 'half', by }
+    : { kind: 'stay' }
   if (Math.abs(by - wanted) > HAIR)
     return inSight({ top: here.top - by, bottom: here.bottom - by }, view)
       ? { kind: 'scroll', by }
-      : { kind: 'stay' }
+      : half
   const covered = next.bottom - next.top + TURN_ROOM
   if (here.top >= view.top + covered) return { kind: 'preview', by, at: 'top' }
   if (here.bottom <= view.bottom - covered) return { kind: 'preview', by, at: 'bottom' }
-  return { kind: 'stay' }
+  return half
 }
 
 export interface PageTurner {
   readonly open: (line: HTMLElement) => boolean
   readonly prepare: (line: HTMLElement, next: HTMLElement) => void
+  readonly pass: (share: number) => void
   readonly clear: () => void
 }
 

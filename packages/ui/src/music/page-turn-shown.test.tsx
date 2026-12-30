@@ -26,10 +26,10 @@ function Lines() {
   )
 }
 
-function Sheet() {
+function Sheet({ height = 320 }: { height?: number }) {
   const box = useRef<HTMLDivElement>(null)
   return (
-    <div ref={box} data-testid="view" style={{ height: 320, overflowY: 'auto' }}>
+    <div ref={box} data-testid="view" style={{ height, overflowY: 'auto' }}>
       <PageTurn view={box}>
         <Lines />
       </PageTurn>
@@ -97,4 +97,30 @@ it('scrolls the line being played to the top, with no page turn, when that is ch
   turner?.prepare(third, second)
   expect(layer?.hidden).toBe(true)
   await expect.poll(() => Math.round(top(third)), { timeout: 3000 }).toBe(12)
+})
+
+it('shows the start of the next line over what was played, where only one line fits', async () => {
+  const screen = await render(<Sheet height={130} />)
+  const view = screen.getByTestId('view').element()
+  const [first, second] = [...elementsIn(view, SLOT_HOOK.is('sheet-system'), HTMLElement)]
+  const layer = elementIn(view, '[data-slot="page-turn"]', HTMLElement)
+  const slip = elementIn(view, '[data-slot="page-turn"] > div', HTMLElement)
+  if (!first || !second || !layer || !slip) throw new Error('no lines')
+  await expect.poll(() => turner).not.toBeNull()
+
+  turner?.open(first)
+  turner?.prepare(first, second)
+  turner?.pass(0.3)
+  expect(layer.hidden).toBe(true)
+  turner?.pass(0.7)
+  expect(layer.hidden).toBe(false)
+  expect(slip.textContent).toBe('Line 2')
+  const line = first.getBoundingClientRect()
+  await expect
+    .poll(() => slip.getBoundingClientRect().right)
+    .toBeLessThan(line.left + 0.6 * line.width)
+
+  turner?.open(second)
+  expect(layer.hidden).toBe(true)
+  expect(second.getBoundingClientRect().top - view.getBoundingClientRect().top).toBe(12)
 })

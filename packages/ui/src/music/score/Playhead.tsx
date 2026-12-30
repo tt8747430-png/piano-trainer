@@ -124,6 +124,10 @@ export function Playhead({
     else turner?.clear()
   }, [playing, turner])
   const x = playheadX(layout, tick)
+  const width = last ? last.x + last.width : 0
+  useEffect(() => {
+    if (playing && width > 0) turner?.pass(x / width)
+  }, [playing, turner, x, width])
   useEffect(() => {
     const element = line.current
     const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))

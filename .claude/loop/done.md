@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
 - [x] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)
 - [x] [asks-a26] The Search button starts its icon and word on the rows' left edge (28 Dec 13:49)
 - [x] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
@@ -1723,3 +1724,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Late chords checked: MIDI, MusicXML, print, player and editor are right; the grid and lyrics were already held by tests; songs do not open in the chord player. Found and fixed: the accompaniment skipped a short chord that fell inside a held note (C for three beats, F for one: no F). Not listened to, only seen on the score and in tests.
 - 2026-12-30: All 48 accompaniment patterns measured in twelve metres with one, two and three chords to a bar. Fixed: 3/2 bars were silent after four beats. No chord is silent any more. Not listened to.
 - 2026-12-30: Band styles read through and tested with short chords: the bass now starts every new chord on its root. Drums and long bars were right. Nothing listened to or tried in the browser: nothing on the screen changes.
+- [x] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)

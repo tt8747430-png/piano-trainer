@@ -58,12 +58,12 @@ export function PageTurn({
         data-slot="page-turn"
         className="pointer-events-none fixed z-under-dock overflow-clip"
       >
-        <div ref={slip} className="group/slip absolute inset-x-0 overflow-clip">
+        <div ref={slip} className="group/slip absolute left-0 overflow-clip">
           <div ref={paper} className="absolute inset-0 bg-card text-foreground">
             <div ref={stage} />
             <div className="absolute inset-0 bg-ink/12" />
           </div>
-          <div className="absolute inset-x-0 bottom-0 h-1 bg-play group-data-[edge=bottom]/slip:top-0 group-data-[edge=bottom]/slip:bottom-auto" />
+          <div className="absolute inset-x-0 bottom-0 h-1 bg-play group-data-[edge=bottom]/slip:top-0 group-data-[edge=bottom]/slip:bottom-auto group-data-[edge=half]/slip:top-0 group-data-[edge=half]/slip:left-auto group-data-[edge=half]/slip:h-auto group-data-[edge=half]/slip:w-1" />
         </div>
         <div ref={rest} className="absolute inset-x-0 bottom-0 bg-ink/12">
           <div className="absolute inset-x-0 top-0 h-1 bg-play" />
