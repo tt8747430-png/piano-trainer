@@ -38,9 +38,7 @@ export function MoveItemSheet({
                 value={place.id === shown.home ? t('library.edit.originalPlace') : undefined}
                 current={place.id === current}
                 trailing={
-                  place.id === current ? (
-                    <Check aria-hidden className="size-5 shrink-0 text-primary" />
-                  ) : null
+                  place.id === current ? <Check aria-hidden className="size-5 shrink-0" /> : null
                 }
                 onClick={() => {
                   onClose()

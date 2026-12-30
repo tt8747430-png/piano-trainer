@@ -166,7 +166,7 @@ function SearchContent({
     >
       <div className="flex min-h-0 flex-1 flex-col max-lg:gap-3">
         <label className="flex h-11 shrink-0 cursor-text items-center gap-3 text-muted-foreground max-lg:rounded-control max-lg:border max-lg:border-transparent max-lg:bg-muted max-lg:ps-3 max-lg:pe-1 max-lg:has-[input:focus]:border-primary max-lg:has-[input:focus]:inset-ring-1 max-lg:has-[input:focus]:inset-ring-primary lg:h-16 lg:ps-5 lg:pe-3">
-          <Search aria-hidden className="size-5 shrink-0 lg:text-primary" />
+          <Search aria-hidden className="size-5 shrink-0 lg:text-link" />
           <Autocomplete.Input
             ref={field}
             type="search"
