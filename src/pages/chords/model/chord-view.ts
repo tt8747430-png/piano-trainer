@@ -18,6 +18,8 @@ import {
   type NoteParam,
   type PlacedChord,
   type Triad,
+  voicingTakesInversion,
+  writtenSymbol,
 } from '@piano/music'
 import { type PartsParams, partsFromParams, partsParams } from '@/shared/lib'
 import type { PerformanceNote } from '@piano/music/arrangement'
@@ -107,6 +109,7 @@ export function viewChord(view: ChordView): {
   chord: BuiltChord
   placed: PlacedChord
   fingers: ChordFingers
+  symbol: string
 } {
   const chord = buildChord(noteFromParam(view.root), partsFromParams(view))
   const close =
@@ -120,7 +123,14 @@ export function viewChord(view: ChordView): {
     view.voicing === 'close' && view.hands === 'lh' && close.lh.length === 0
       ? { ...close, lh: close.rh.map((key) => ({ ...key, midi: midi(key.midi - 12) })), rh: [] }
       : close
-  return { chord, placed, fingers: placedFingering(placed) }
+  const lowest = [...placed.lh, ...placed.rh][0]?.tone
+  const turned = voicingTakesInversion(view.voicing) && lowest?.role !== 'root'
+  return {
+    chord,
+    placed,
+    fingers: placedFingering(placed),
+    symbol: writtenSymbol(chord, turned ? lowest?.note : undefined),
+  }
 }
 
 export function chordKeys(view: ChordView): Midi[] {

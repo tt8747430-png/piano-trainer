@@ -15,6 +15,7 @@ import { coverPaint, ItemPicture, type ItemPictureOf } from '@piano/ui/music'
 import { copyText, pathTo } from '@/shared/lib'
 import {
   Choice,
+  Listbox,
   confirm,
   Group,
   ProgressBar,
@@ -307,8 +308,7 @@ function PublishForm({
         onOpenChange={setLicences}
         title={t('public.licence')}
       >
-        <Choice
-          look="rows"
+        <Listbox
           label={t('public.licence')}
           value={face.licence}
           options={PUBLIC_LICENCES.map((value) => ({

@@ -42,6 +42,9 @@ export function ChordName({
   const bass = (inversion: number) =>
     placeChord(tones, { inversion, bothHands: false }).rh[0]?.tone.note ?? root
   const shown = buildChord(root, parts)
+  const rootBelow = chord.voicing === 'close' && chord.hands === 'both'
+  const inversionNamed = (inversion: number) =>
+    t(`music:inversionName.${INVERSION_NAMES[inversion] ?? 'third'}`)
   const types = useChordTypes(root)
   return (
     <div
@@ -76,22 +79,28 @@ export function ChordName({
       {inversions.length > 1 ? (
         <Picker
           look="title"
-          label={t('practice:chords.inTheBass.label')}
+          label={rootBelow ? t('music:inversion.label') : t('practice:chords.inTheBass.label')}
           value={chord.inversion}
           options={inversions.map((inversion) => ({
             value: inversion,
             label:
               inversion === 0
                 ? t('music:inversionName.root')
-                : t('practice:chords.inTheBass.inversion', {
-                    inversion: t(`music:inversionName.${INVERSION_NAMES[inversion] ?? 'third'}`),
-                    note: spell(bass(inversion)),
-                  }),
+                : rootBelow
+                  ? inversionNamed(inversion)
+                  : t('practice:chords.inTheBass.inversion', {
+                      inversion: inversionNamed(inversion),
+                      note: spell(bass(inversion)),
+                    }),
           }))}
           face={
             chord.inversion === 0 ? (
               <span className="text-base text-muted-foreground">
                 {t('practice:chords.inTheBass.root')}
+              </span>
+            ) : rootBelow ? (
+              <span className="text-base text-muted-foreground">
+                {inversionNamed(chord.inversion)}
               </span>
             ) : (
               `/${printedNote(bass(chord.inversion))}`

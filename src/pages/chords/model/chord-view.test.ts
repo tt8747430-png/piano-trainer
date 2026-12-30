@@ -62,6 +62,32 @@ function fingeringFault(keys: readonly Midi[], fingers: readonly Finger[], hand:
 
 const WIDEST_SPAN = 15
 
+describe('the symbol over the staff', () => {
+  const symbol = (change: Partial<ChordView>) =>
+    viewChord(
+      changedView(
+        {
+          root: noteParam(note('C')),
+          ...qualityParams('maj7'),
+          voicing: 'close',
+          inversion: 0,
+          hands: 'rh',
+        },
+        change,
+      ),
+    ).symbol
+
+  it.each<[string, Partial<ChordView>, string]>([
+    ['root position', {}, 'Cmaj7'],
+    ['an inversion', { inversion: 1 }, 'Cmaj7/E'],
+    ['an inversion of drop 2', { inversion: 2, voicing: 'drop2' }, 'Cmaj7/G'],
+    ['an inversion over the root in the left hand', { inversion: 1, hands: 'both' }, 'Cmaj7'],
+    ['a rootless voicing', { inversion: 1, voicing: 'rootlessA' }, 'Cmaj7'],
+  ])('names the bass of %s', (_, change, written) => {
+    expect(symbol(change)).toBe(written)
+  })
+})
+
 describe('every chord the chord explorer shows', () => {
   it('numbers the fingers from the thumb outward in each hand, each finger once', () => {
     const faults: string[] = []

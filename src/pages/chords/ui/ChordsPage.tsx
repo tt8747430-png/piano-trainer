@@ -40,7 +40,7 @@ import { useMemo, useState } from 'react'
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
 import { useVoicingName } from '@/shared/i18n'
-import { HANDS, VOICINGS, printedSymbol, voicingBar, writtenSymbol } from '@piano/music'
+import { HANDS, VOICINGS, printedSymbol, voicingBar } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlay } from '@/shared/lib/services'
 import { ChordName } from './ChordName'
@@ -63,15 +63,14 @@ export function ChordsPage() {
   const laptop = useMediaQuery(LAPTOP)
   const voicingName = useVoicingName()
   const play = usePlay()
-  const { chord: built, placed, fingers } = useMemo(() => viewChord(chord), [chord])
-  const symbol = writtenSymbol(built)
+  const { chord: built, placed, fingers, symbol } = useMemo(() => viewChord(chord), [chord])
   const chosenAt = chord.at ?? 0
   const sheet = useMemo(
     () =>
       chordViews(chord).map((view, i) => {
         if (i === chosenAt) return { placed, fingers, symbol }
         const each = viewChord(view)
-        return { placed: each.placed, fingers: each.fingers, symbol: writtenSymbol(each.chord) }
+        return { placed: each.placed, fingers: each.fingers, symbol: each.symbol }
       }),
     [chord, chosenAt, placed, fingers, symbol],
   )
