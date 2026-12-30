@@ -4,10 +4,12 @@ export { movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
+  ENDING_CHOICES,
   barNumber,
   numberChanged,
   stretchedEnding,
   JUMP_CHOICES,
+  JUMP_PLACE_CHOICES,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'

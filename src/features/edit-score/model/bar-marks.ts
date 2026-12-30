@@ -26,10 +26,6 @@ export const BARLINE_CHOICES = [
   'repeatEnd',
   'repeatBoth',
   'repeatTimes',
-  'ending1',
-  'ending2',
-  'ending3',
-  'ending4',
   'double',
   'final',
   'heavy',
@@ -41,10 +37,18 @@ export const BARLINE_CHOICES = [
   'invisible',
   'plain',
 ] as const
-export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
+export const ENDING_CHOICES = ['ending1', 'ending2', 'ending3', 'ending4'] as const
+export const JUMP_CHOICES = [...JUMPS, 'toCoda'] as const
+export const JUMP_PLACE_CHOICES = ['segno', 'coda', 'fine'] as const
 export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'multiRest'] as const
 export type BarMarkChoice =
-  | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
+  | (
+      | typeof BARLINE_CHOICES
+      | typeof ENDING_CHOICES
+      | typeof JUMP_CHOICES
+      | typeof JUMP_PLACE_CHOICES
+      | typeof REPEAT_BAR_CHOICES
+    )[number]
   | 'frameBreak'
   | 'movement'
   | 'uncounted'

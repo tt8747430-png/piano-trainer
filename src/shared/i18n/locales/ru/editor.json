@@ -126,6 +126,10 @@
     "groups": {
       "fermatas": "Ферматы",
       "breathMarks": "Знаки дыхания",
+      "barlines": "Тактовые черты",
+      "repeatEndings": "Вольты",
+      "repeatJumps": "Повторы и переходы",
+      "repeatSections": "Сеньо, кода, Fine",
       "caesuras": "Цезуры",
       "immediateDynamics": "Динамика",
       "gradualDynamics": "Постепенная динамика",

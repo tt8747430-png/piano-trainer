@@ -126,6 +126,10 @@
     "groups": {
       "fermatas": "Fermatas",
       "breathMarks": "Breath marks",
+      "barlines": "Barlines",
+      "repeatEndings": "Repeat endings",
+      "repeatJumps": "Repeat jumps",
+      "repeatSections": "Repeat sections",
       "caesuras": "Caesuras",
       "immediateDynamics": "Immediate dynamics",
       "gradualDynamics": "Gradual dynamics",

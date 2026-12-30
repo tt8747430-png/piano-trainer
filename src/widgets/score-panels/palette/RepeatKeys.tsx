@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
   commandFor,
+  ENDING_CHOICES,
   JUMP_CHOICES,
+  JUMP_PLACE_CHOICES,
   type BarMarkChoice,
   useScoreEditorContext,
   isJumpWords,
@@ -11,7 +13,7 @@ import {
   useClefAt,
 } from '@/features/edit-score'
 import { PassKeys } from './PassKeys'
-import { CommandKey, KeyGrid, PaletteKey, TermKey } from './palette-keys'
+import { CommandKey, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 
@@ -19,7 +21,20 @@ export function RepeatKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const mark = (choice: BarMarkChoice) => () => actions.dispatch({ type: 'barMarks', choice })
-  const key = (choice: BarMarkChoice) =>
+  const lineKey = (choice: (typeof BARLINE_CHOICES | typeof ENDING_CHOICES)[number]) => (
+    <PaletteKey
+      key={choice}
+      span="wide"
+      label={t(`barline.${choice}`)}
+      command={commandFor({ type: 'barMarks', choice })}
+      onClick={mark(choice)}
+    >
+      <span aria-hidden className="flex h-9 shrink-0 justify-center">
+        <BarlinePicture choice={choice} />
+      </span>
+    </PaletteKey>
+  )
+  const jumpKey = (choice: (typeof JUMP_CHOICES | typeof JUMP_PLACE_CHOICES)[number]) =>
     isJumpWords(choice) ? (
       <TermKey
         key={choice}
@@ -31,32 +46,27 @@ export function RepeatKeys() {
     ) : (
       <PaletteKey key={choice} label={t(`barline.${choice}`)} onClick={mark(choice)}>
         <span aria-hidden className="size-7">
-          <MusicSign sign={choice === 'coda' ? 'coda' : 'segno'} em={28} />
+          <MusicSign sign={choice} em={28} />
         </span>
       </PaletteKey>
     )
-  const words = JUMP_CHOICES.filter(isJumpWords)
-  const signs = JUMP_CHOICES.filter((choice) => !isJumpWords(choice))
   return (
-    <KeyGrid>
-      {BARLINE_CHOICES.map((choice) => (
-        <PaletteKey
-          key={choice}
-          span="wide"
-          label={t(`barline.${choice}`)}
-          command={commandFor({ type: 'barMarks', choice })}
-          onClick={mark(choice)}
-        >
-          <span aria-hidden className="flex h-9 shrink-0 justify-center">
-            <BarlinePicture choice={choice} />
-          </span>
-        </PaletteKey>
-      ))}
-      {signs.map(key)}
-      {words.map(key)}
-      <PassKeys />
-      <CommandKey command="score/unroll" />
-    </KeyGrid>
+    <>
+      <KeyGroup fold="repeats/barlines" title={t('palette.groups.barlines')}>
+        {BARLINE_CHOICES.map(lineKey)}
+      </KeyGroup>
+      <KeyGroup fold="repeats/endings" title={t('palette.groups.repeatEndings')}>
+        {ENDING_CHOICES.map(lineKey)}
+        <PassKeys />
+        <CommandKey command="score/unroll" />
+      </KeyGroup>
+      <KeyGroup fold="repeats/jumps" title={t('palette.groups.repeatJumps')}>
+        {JUMP_CHOICES.map(jumpKey)}
+      </KeyGroup>
+      <KeyGroup fold="repeats/sections" title={t('palette.groups.repeatSections')}>
+        {JUMP_PLACE_CHOICES.map(jumpKey)}
+      </KeyGroup>
+    </>
   )
 }
 
