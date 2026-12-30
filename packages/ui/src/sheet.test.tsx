@@ -155,6 +155,37 @@ it.each([
     }),
 )
 
+function SettingsThatGo() {
+  const [open, setOpen] = useState(false)
+  const [word, setWord] = useState('')
+  const [hands, setHands] = useState(true)
+  return (
+    <main>
+      <button onClick={() => setOpen(true)}>Open it</button>
+      <Sheet laptop="popover" open={open} onOpenChange={setOpen} title="Piano">
+        <input aria-label="Search" value={word} onChange={(event) => setWord(event.target.value)} />
+        <button onClick={() => setHands(false)}>2D</button>
+        {hands && word === '' ? <div style={{ height: 200 }} /> : null}
+      </Sheet>
+    </main>
+  )
+}
+
+it('keeps its height while a search is typed, and takes that of what is left after a choice', () =>
+  atSize(1280, 800, async () => {
+    await render(<SettingsThatGo />)
+    await page.getByRole('button', { name: 'Open it' }).click()
+    const popover = page.getByRole('dialog', { name: 'Piano' })
+    await expect.element(popover).toBeVisible()
+    const height = () => popover.element().clientHeight
+    const full = height()
+    await page.getByRole('textbox', { name: 'Search' }).fill('no')
+    await expect.poll(height).toBe(full)
+    await page.getByRole('textbox', { name: 'Search' }).fill('')
+    await page.getByRole('button', { name: '2D' }).click()
+    await expect.poll(height).toBeLessThan(full - 150)
+  }))
+
 function OpenedFromAMenu() {
   const [open, setOpen] = useState(false)
   return (
