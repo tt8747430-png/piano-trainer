@@ -1600,3 +1600,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Rows that act on the spot (New player, New version, Student copy, Sign out, All notes off, choir staves, cues, new tag, Record, Recall) are blue with a 20 px blue icon; the kit does it, player rows take the card inset. Not seen: the open cue list, a new tag row, the MIDI panel with Record.
 - 2026-12-30: A shared pattern over a tune: tempo mark off the chord symbol, one tempo for Play and taps, the sounding note lit; seen playing on phone (public page) and laptop (pattern page).
 - 2026-12-30: Record with a pretend MIDI keyboard: strip, count-in and review seen on laptop, sheet and strip on phone; quick successive notes no longer written as a chord; no key shortcut on the phone sheet.
+- 2026-12-30: Cue list and new tag seen (laptop; tag on phone too): Cue row has the plus, one list, not offered twice for the same bars. Tags needed nothing.
