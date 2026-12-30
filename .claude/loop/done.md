@@ -1604,3 +1604,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Exercise run on a sideways phone seen in rhythm, wait and follow (en, ru; 667, 844, 932 wide) and the jam (844): keys 72 px, meter in the status row, staff fills the width.
 - 2026-12-30: Recording markers dragged by touch: no jump, passed markers come back (test). Live tempo could not be recorded on a phone: a tap pad added; tried by touch (en) and mouse and Space (ru); tempo graph seen.
 - 2026-12-30: Key-only actions: every shortcut checked for a touch route. Missing were live tempo (pad added) and a second line of text (Return and a tick on the phone). Action search lists usable commands first.
+- 2026-12-30: Phone editor palettes: all 16 seen in English and Russian by Day and in English at Night. Conducting signs raised to the size of the others; «Такты и скобки» is «Такты».
