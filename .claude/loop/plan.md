@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Section headings and groups alike: which title stands over which list, its size, its count, its action and its explanation
-- Reached: Choices closed; sections begin
-- Checklist: Make all sections alike
-- Steps: List every section heading and group (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Windows that open one after another: every flow where one window, menu or question leads to the next, on laptop and phone: seen, in place, focus kept, Back and Escape right
+- Reached: Sections closed; chains of windows begin, since one was found invisible
+- Checklist: Check every chain of windows
+- Steps: List every window that leads to another (0%); Try each on laptop and phone (0%); Fix what breaks (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
