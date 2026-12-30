@@ -21,6 +21,7 @@ import {
 } from '@piano/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import { DYNAMIC_MARKS, WORD_MARKS } from './note-marks'
+import { pedalIn } from './pedal-in'
 import type { InsertScope, MarkFilter, TickSpan } from './state'
 import { spansOn, withSpans } from './spans'
 import { withOssia } from './ossia'
@@ -77,15 +78,6 @@ export type Clip = BarsClip | NotesClip
 
 export const clipFits = (clip: Clip, layer: Layer): boolean =>
   (clip.kind === 'bars') === (layer === 'chords')
-
-export function pedalIn(pedal: readonly PedalEvent[], start: Tick, end: Tick): PedalEvent[] {
-  const inside = pedal.filter(({ tick }) => tick >= start && tick < end)
-  const pressed = inside.slice(inside.findIndex(({ kind }) => kind !== 'up'))
-  const last = pressed.at(-1)
-  if (!last || pressed[0]?.kind === 'up') return []
-  const lift: PedalEvent[] = last.kind === 'up' ? [] : [{ tick: end, kind: 'up' }]
-  return [...pressed, ...lift].map((event) => ({ ...event, tick: event.tick - start }))
-}
 
 export function copyNotes(
   draft: Draft,

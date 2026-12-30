@@ -10,7 +10,8 @@ import {
   type Tick,
 } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
-import { pedalIn, type BarsClip } from './clip'
+import type { BarsClip } from './clip'
+import { pedalIn } from './pedal-in'
 import {
   byTime,
   everyNote,
