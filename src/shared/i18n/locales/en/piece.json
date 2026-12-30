@@ -124,8 +124,6 @@
     "noTags": "No tags yet.",
     "tagChoices": "Suggested tags",
     "createTag": "Create “{{tag}}”",
-    "none": "None",
-    "noWords": "Instrumental",
     "genres": {
       "hymn": "Hymn",
       "worship": "Worship",
@@ -143,7 +141,8 @@
       "uk": "Ukrainian",
       "de": "German",
       "la": "Latin",
-      "other": "Another language"
+      "other": "Another language",
+      "instrumental": "Instrumental"
     },
     "opus": "Opus",
     "era": "Era",

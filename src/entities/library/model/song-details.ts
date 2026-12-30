@@ -15,7 +15,7 @@ export const SONG_GENRES = [
 ] as const
 export type SongGenre = (typeof SONG_GENRES)[number]
 
-export const SONG_LANGUAGES = ['en', 'ru', 'uk', 'de', 'la', 'other'] as const
+export const SONG_LANGUAGES = ['en', 'ru', 'uk', 'de', 'la', 'other', 'instrumental'] as const
 type SongLanguage = (typeof SONG_LANGUAGES)[number]
 
 const MOST_TAGS = 12

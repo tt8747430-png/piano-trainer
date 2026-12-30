@@ -181,7 +181,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
             label={t('piece:details.level')}
             value={details.level ?? 'none'}
             choices={[
-              { value: 'none', label: t('piece:details.none') },
+              { value: 'none', label: empty },
               ...STAGES.map((stage) => ({
                 value: stage,
                 label: t(`common:stage.${stage}`),
@@ -201,7 +201,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           label={t('piece:details.genre')}
           value={details.genre ?? 'none'}
           choices={[
-            { value: 'none', label: t('piece:details.none') },
+            { value: 'none', label: empty },
             ...SONG_GENRES.map((genre) => ({
               value: genre,
               label: t(`piece:details.genres.${genre}`),
@@ -219,7 +219,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           label={t('piece:details.language')}
           value={details.language ?? 'none'}
           choices={[
-            { value: 'none', label: t('piece:details.noWords') },
+            { value: 'none', label: empty },
             ...SONG_LANGUAGES.map((language) => ({
               value: language,
               label: t(`piece:details.languages.${language}`),
