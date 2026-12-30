@@ -1493,7 +1493,6 @@
   "recordingBar": {
     "label": "Запись",
     "device": "MIDI-клавиатура: {{name}}",
-    "anyDevice": "Любая MIDI-клавиатура",
     "playToStart": "Начните играть"
   },
   "recorder": {

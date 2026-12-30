@@ -7,11 +7,14 @@ import { useMidiDevices } from '@/features/playback'
 import { clockTime, setRecorderClick, type RecorderProgressSource } from '@/features/edit-score'
 
 function useDeviceName(): string {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const chosen = useSettings((state) => selectMidi(state).device)
-  const first = useMidiDevices().find((device) => device.input)?.name
-  const name = chosen ?? first
-  return name ? t('recordingBar.device', { name }) : t('recordingBar.anyDevice')
+  const heard = useMidiDevices().find(
+    ({ input, name }) => input && (chosen === null || chosen === name),
+  )
+  return heard
+    ? t('recordingBar.device', { name: heard.name })
+    : t('common:midiSettings.devices.none')
 }
 
 interface Recording {

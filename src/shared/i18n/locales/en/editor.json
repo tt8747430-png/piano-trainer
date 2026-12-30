@@ -1477,7 +1477,6 @@
   "recordingBar": {
     "label": "Recording",
     "device": "MIDI keyboard: {{name}}",
-    "anyDevice": "Any MIDI keyboard",
     "playToStart": "Play to start recording"
   },
   "recorder": {
