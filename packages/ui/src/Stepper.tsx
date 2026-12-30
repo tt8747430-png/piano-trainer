@@ -1,7 +1,8 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
-import { useId, useState, type ComponentProps, type ReactNode } from 'react'
+import { use, useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ButtonPlaceContext } from './button-place'
 import { OWN_TIP_HOOK, SLOT_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { useRowSurface } from './row-surface'
@@ -17,7 +18,11 @@ const STEPS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'En
 
 const IN_A_ROW = 'h-9 border-transparent bg-muted px-0'
 
-const useTrack = () => cn(TRACK, useRowSurface() !== 'page' && IN_A_ROW)
+function useTrack() {
+  const inRow = use(ButtonPlaceContext) === 'row'
+  const inRows = useRowSurface() !== 'page'
+  return cn(TRACK, (inRow || inRows) && IN_A_ROW)
+}
 
 const BUTTON =
   'relative grid size-9 shrink-0 place-items-center rounded-inner text-foreground reacts focus-visible:-outline-offset-2 after:absolute after:-inset-1 disabled:text-muted-foreground/50 aria-disabled:text-muted-foreground/50 large-text:w-8 [&_svg]:size-4.5'

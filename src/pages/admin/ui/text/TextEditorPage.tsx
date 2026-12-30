@@ -1,5 +1,5 @@
 import { useBlocker, useParams } from '@tanstack/react-router'
-import { FileDown, FileUp, Save } from 'lucide-react'
+import { FileUp, Save, Upload } from 'lucide-react'
 import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { compiledText, useTextEditor, type Outcome, type TextEditor } from '@/features/edit-text'
@@ -356,7 +356,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             <ActionMenu
               label={t('texts.more')}
               actions={[
-                { key: 'export', label: t('texts.exportPo'), icon: FileDown, onSelect: exportPo },
+                { key: 'export', label: t('texts.exportPo'), icon: Upload, onSelect: exportPo },
                 {
                   key: 'import',
                   label: t('texts.importPo'),

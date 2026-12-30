@@ -1,4 +1,4 @@
-import { Download, MessageSquarePlus, Pencil, Reply, Trash2 } from 'lucide-react'
+import { MessageSquarePlus, Pencil, Reply, Trash2, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -113,7 +113,7 @@ export function CommentKeys() {
         {ordered.length > 0 && (
           <PaletteKey label={t('comments.export')} onClick={exportAll}>
             <span>
-              <Download aria-hidden />
+              <Upload aria-hidden />
             </span>
           </PaletteKey>
         )}

@@ -1,4 +1,4 @@
-import { Download, Maximize, Minimize, Printer } from 'lucide-react'
+import { Maximize, Minimize, Printer, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFullScreen } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcuts, useShortcutsPlatform } from '@piano/ui/lib'
@@ -62,7 +62,7 @@ export function EditorToolbar({
       <ToolSeparator />
       <PanelsMenu />
       <ToolSeparator />
-      {onExport ? act(t('songs:export.title'), Download, onExport) : null}
+      {onExport ? act(t('songs:export.title'), Upload, onExport) : null}
       {act(t('player:print'), Printer, onPrint, [mod, 'P'])}
     </Toolbar>
   )
