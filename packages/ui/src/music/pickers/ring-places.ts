@@ -7,6 +7,7 @@ import {
   sameNote,
   signatureKey,
   tonicSpelling,
+  type PitchClass,
   type SpelledNote,
 } from '@piano/music'
 import { KEY_PLACES, KEY_SECTORS } from '../key-sectors'
@@ -24,18 +25,32 @@ interface NotePlace {
   readonly to: number
 }
 
-export const NOTES_ROUND: Readonly<Record<NoteSpellings, readonly NotePlace[]>> = {
-  both: PITCH_CLASSES.flatMap((pc): NotePlace[] => {
+const spelledTwice = (pc: PitchClass) => !sameNote(plainSpelling(pc, true), plainSpelling(pc, false))
+
+const ONE_NAME = 0.074
+const TWICE = PITCH_CLASSES.filter(spelledTwice).length
+const TWO_NAMES = (1 - ONE_NAME * (PITCH_CLASSES.length - TWICE)) / TWICE
+
+const roundWithBothNames = (): readonly NotePlace[] => {
+  let from = -ONE_NAME / 2
+  return PITCH_CLASSES.flatMap((pc): NotePlace[] => {
+    const start = from
     const sharp = plainSpelling(pc, true)
-    const flat = plainSpelling(pc, false)
-    const { from, to } = evenly(pc, PITCH_CLASSES.length)
-    if (sameNote(sharp, flat)) return [{ spelled: sharp, from, to }]
-    const middle = (from + to) / 2
+    if (!spelledTwice(pc)) {
+      from += ONE_NAME
+      return [{ spelled: sharp, from: start, to: from }]
+    }
+    const middle = start + TWO_NAMES / 2
+    from += TWO_NAMES
     return [
-      { spelled: sharp, from, to: middle },
-      { spelled: flat, from: middle, to },
+      { spelled: sharp, from: start, to: middle },
+      { spelled: plainSpelling(pc, false), from: middle, to: from },
     ]
-  }),
+  })
+}
+
+export const NOTES_ROUND: Readonly<Record<NoteSpellings, readonly NotePlace[]>> = {
+  both: roundWithBothNames(),
   usual: PITCH_CLASSES.map((pc) => ({
     spelled: rootSpelling(pc, false),
     ...evenly(pc, PITCH_CLASSES.length),

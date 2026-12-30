@@ -6,7 +6,7 @@ import { useWheelSectors } from '../use-wheel-sectors'
 import { WHEEL_SIZE, wheelLabelAt, wheelSector } from '../wheel-sector'
 
 const BAND = [118, 198] as const
-const LABEL = { roomy: 159, narrow: 168 } as const
+const LABEL = { roomy: 159, narrow: 174 } as const
 const ROOMY = 0.07
 
 const LOOK = {
@@ -103,7 +103,7 @@ export function PickerRing<Id extends string | number>({
             'pointer-events-none absolute flex -translate-1/2 flex-col items-center leading-none font-semibold whitespace-nowrap',
             roomy({ from, to })
               ? 'gap-[0.6cqw] text-[length:6cqw]'
-              : 'text-[length:max(0.8125rem,4.4cqw)] large-text:text-[length:5.4cqw]',
+              : 'text-[length:max(0.8125rem,3.9cqw)] large-text:text-[length:5.4cqw]',
             LOOK[chosen(id) ? 'chosen' : look].face,
           )}
           style={wheelLabelAt(LABEL[roomy({ from, to }) ? 'roomy' : 'narrow'], (from + to) / 2)}
