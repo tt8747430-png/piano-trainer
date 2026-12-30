@@ -103,7 +103,7 @@ export function ScreenHeader({
         ) : null}
         <div
           className={cn(
-            'flex min-w-0 flex-1 items-center gap-1',
+            'flex min-w-0 flex-1 items-center gap-1 group-has-[[data-slot=bar-actions]>*]/head:lg:me-3',
             search ? 'lg:basis-auto' : 'lg:@container/title',
             !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
             back &&
@@ -124,7 +124,7 @@ export function ScreenHeader({
                   'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
                   search
                     ? 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only'
-                    : 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-[9rem]/title:sr-only',
+                    : 'lg:@max-[20rem]/title:text-2xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-[9rem]/title:sr-only',
                 ],
               column === 'at-every-size' && 'lg:line-clamp-3 lg:whitespace-normal',
               titleStyle === 'on-page' && 'sr-only',

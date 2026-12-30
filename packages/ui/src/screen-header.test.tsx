@@ -134,3 +134,30 @@ it.each([
     expect(title.getBoundingClientRect().width > 1).toBe(shown)
   },
 )
+
+it('makes a long title smaller beside many buttons, whole and apart from them', async () => {
+  await page.viewport(1280, 800)
+  const buttons = document.createElement('div')
+  buttons.style.width = '548px'
+  const toolbar = {
+    foot: null,
+    header: null,
+    measureFoot: () => undefined,
+    placeHeader: (header: HTMLElement | null) => {
+      header?.append(buttons)
+      return undefined
+    },
+  }
+  await render(
+    <PageToolbarContext value={toolbar}>
+      <div style={{ width: 912 }}>
+        <ScreenHeader title="Гаммы и тональности" back />
+      </div>
+    </PageToolbarContext>,
+  )
+  await document.fonts.ready
+  const title = page.getByRole('heading', { name: /^Гаммы/ }).element()
+  expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth)
+  const gap = buttons.getBoundingClientRect().left - title.getBoundingClientRect().right
+  expect(gap).toBeGreaterThanOrEqual(12)
+})
