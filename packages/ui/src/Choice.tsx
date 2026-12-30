@@ -6,6 +6,7 @@ import { use, useId, type ReactNode } from 'react'
 import { ButtonPlaceContext, inBar } from './button-place'
 import { cn } from './lib/cn'
 import { WHY_OFF_HOOK } from './lib/dom-hooks'
+import { reasonsByName } from './lib/reasons-by-name'
 import { optionName, type Option, type OptionValue } from './option'
 import { GroundContext, useRowSurface, type RowSurface } from './row-surface'
 import { Field } from './Field'
@@ -113,10 +114,7 @@ const whyOff = <V extends OptionValue>({ reason }: ChoiceProps<V>, option: Optio
 function reasonsUnder<V extends OptionValue>(props: ChoiceProps<V>): string | undefined {
   if (props.reason !== undefined) return props.reason
   if (lookOf(props) === 'rows') return undefined
-  const off = new Map<string, string[]>()
-  for (const { reason, label } of props.options)
-    if (reason !== undefined) off.set(reason, [...(off.get(reason) ?? []), label])
-  return [...off].map(([reason, labels]) => `${labels.join(', ')}: ${reason}`).join('\n')
+  return reasonsByName(props.options)
 }
 
 function hoverText(option: Option<OptionValue>): string | undefined {

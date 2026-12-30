@@ -738,6 +738,7 @@
   }
 }
 @utility fills-last-row {
+  isolation: isolate;
   overflow: clip;
   overflow-clip-margin: content-box;
   & > :last-child {
@@ -747,8 +748,9 @@
     content: '';
     position: absolute;
     inset-block: 0;
-    inset-inline-start: calc(100% + 2px);
+    inset-inline-start: calc(100% - var(--radius-inner));
     width: 100vw;
+    z-index: -1;
     background: var(--card);
     pointer-events: none;
   }

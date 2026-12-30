@@ -3,7 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
-import { cn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { cn, LAPTOP, reasonsByName, useMediaQuery } from '@piano/ui/lib'
 
 const THUMBS: Record<MusicView, ReactNode> = {
   sheet: (
@@ -120,7 +120,9 @@ export function ViewCards({
   const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
   const whyId = useId()
-  const said = [...new Set(ORDER.flatMap((view) => reasons[view] ?? []))]
+  const said = reasonsByName(
+    ORDER.map((view) => ({ label: t(`views.short.${view}`), reason: reasons[view] })),
+  )
   return (
     <div className="flex flex-col gap-2">
       <RadioGroup
@@ -162,9 +164,9 @@ export function ViewCards({
           )
         })}
       </RadioGroup>
-      {said.length > 0 ? (
-        <p id={whyId} className="text-sm text-pretty text-muted-foreground">
-          {said.join(' ')}
+      {said ? (
+        <p id={whyId} className="text-sm text-pretty whitespace-pre-line text-muted-foreground">
+          {said}
         </p>
       ) : null}
     </div>
