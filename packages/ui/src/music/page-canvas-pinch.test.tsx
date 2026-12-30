@@ -50,3 +50,43 @@ it('zooms with two fingers though the first landed on something that drags', asy
   await expect.poll(() => sheet.getBoundingClientRect().width / was).toBeCloseTo(2, 1)
   expect(drop).not.toHaveBeenCalled()
 })
+
+it('does not zoom when a held finger slides after its menu pressed the sign beneath', async () => {
+  const { container } = await render(
+    <div style={{ width: 300, height: 300 }}>
+      <PageCanvas column={300}>
+        <div {...SLOT_HOOK.on('sheet-page')} style={{ width: 300, height: 900 }}>
+          <button type="button" style={{ width: 200, height: 200 }}>
+            Staccato
+          </button>
+        </div>
+      </PageCanvas>
+    </div>,
+  )
+  const sheet = elementIn(container, SLOT_HOOK.is('sheet-page'), HTMLElement)
+  const sign = elementIn(container, 'button', HTMLButtonElement)
+  if (!sheet || !sign) throw new Error('The page was not drawn')
+  const was = sheet.getBoundingClientRect().width
+  const slide = () => {
+    for (const x of [84, 90, 100, 110]) touch(sign, 'pointermove', 1, x)
+  }
+  touch(sign, 'pointerdown', 1, 80)
+  sign.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      pointerId: 7,
+      pointerType: 'mouse',
+      isPrimary: true,
+      buttons: 1,
+      clientX: 80,
+      clientY: 60,
+      bubbles: true,
+    }),
+  )
+  slide()
+  touch(sign, 'pointerup', 1, 110)
+  touch(sign, 'pointerdown', 1, 80)
+  slide()
+  touch(sign, 'pointerup', 1, 110)
+  await new Promise(requestAnimationFrame)
+  expect(sheet.getBoundingClientRect().width).toBeCloseTo(was, 0)
+})

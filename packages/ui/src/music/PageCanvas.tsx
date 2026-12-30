@@ -354,6 +354,7 @@ export function PageCanvas({
   const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
     path.current = []
     caught.current = stopGlide()
+    if (event.isPrimary) pointers.current.clear()
     if (onSecondFinger(event)) return
     const pressed = event.target
     if (event.pointerType === 'touch' && !hand && !caught.current) {
