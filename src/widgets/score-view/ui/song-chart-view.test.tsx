@@ -158,3 +158,12 @@ it.each([
     await page.viewport(width, height)
   }
 })
+
+it('marks beats before the first chord with one rest in the grid, as in the strip', async () => {
+  const song = { ...SONG, lines: ['{verse} _@1 C G F C'] }
+  const grid = await show('grid', { song })
+  expect(grid.container.querySelectorAll('button svg')).toHaveLength(1)
+  await grid.unmount()
+  const lyrics = await show('lyrics', { song })
+  expect(lyrics.container.querySelectorAll('[data-slot=beat-strip] button svg')).toHaveLength(1)
+})

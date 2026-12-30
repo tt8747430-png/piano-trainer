@@ -73,7 +73,7 @@ function CreditsInLine({ credits, edit }: Omit<Head, 'place'>) {
   return (
     <Movable at={CREDITS_REF} edit={edit}>
       <div
-        className="flex flex-col items-center text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-1"
+        className="flex flex-col items-center text-center text-balance text-muted-foreground sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-1"
         style={{ paddingTop: CREDITS_GAP }}
       >
         {parts.map((part, index) => (

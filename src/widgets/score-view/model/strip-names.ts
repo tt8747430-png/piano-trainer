@@ -9,10 +9,13 @@ interface StripName {
 const NOTHING: StripName = { symbols: [], rest: false }
 const REST: StripName = { symbols: [], rest: true }
 
+export const playsNoChord = (performance: Performance, played: number): boolean =>
+  (performance.bars[played]?.chords.length ?? 0) === 0
+
 export function stripNames(performance: Performance, bars: readonly CellBar[]): StripName[][] {
   let sounding: string | null | undefined
   return bars.map(({ played, cells }) => {
-    if ((performance.bars[played]?.chords.length ?? 0) === 0) {
+    if (playsNoChord(performance, played)) {
       const turns = sounding !== null
       sounding = null
       return cells.map((_, beat) => (beat === 0 && turns ? REST : NOTHING))
