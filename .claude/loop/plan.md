@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Forms and endings no round has seen on screen
-- Reached: component pages closed; next: a trainer round's end on the phone, the restore question, the credits, timing and rename forms, deleting an account up to its question
-- Checklist: Look at the forms and endings still unseen
-- Steps: Picture each form and ending, phone and laptop (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: The lower parts of the component pages, laptop by Day
+- Reached: forms and endings closed; next: full-length pictures of every component page
+- Checklist: Look at the component pages below the fold
+- Steps: Picture all 110 pages to their ends (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
