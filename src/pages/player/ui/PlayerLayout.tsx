@@ -27,6 +27,7 @@ import {
   PlayerScreen,
   RhythmMeter,
   SongPlayerBar,
+  useSongPlayerBarForm,
   speedTempo,
   usePlayerShortcuts,
   ModePrompt,
@@ -107,6 +108,7 @@ export function PlayerLayout({
   const openShortcuts = useOpenShortcuts()
   const settings = useSettingsStoreApi()
   const laptop = useMediaQuery(LAPTOP)
+  const barForm = useSongPlayerBarForm()
   const { title, performance } = song
   const { practice } = player
   const { playing } = practice.state
@@ -230,7 +232,7 @@ export function PlayerLayout({
   return (
     <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       <SongPlayerBar
-        form={laptop ? 'laptop' : 'phone'}
+        form={barForm}
         title={title}
         version={version}
         acts={menu.bar}

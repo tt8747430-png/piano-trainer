@@ -453,6 +453,7 @@
     "usualNames": "One name for each key",
     "phone": "On a phone",
     "songLaptop": "SongPlayerBar on a laptop: filled for a song",
+    "songTablet": "SongPlayerBar on a tablet: with the title and the switch",
     "songPhone": "SongPlayerBar on a phone",
     "page": "On a printed page",
     "severalSigns": "Several signs",

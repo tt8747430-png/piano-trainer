@@ -1,4 +1,4 @@
-import { PlayerBar, type PlayerBarForm } from '@piano/ui/music'
+import { PlayerBar } from '@piano/ui/music'
 import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,6 +22,8 @@ import { PlaybackSettings, TransposeRows, type PlayerBarTranspose } from './Play
 import { RecordRow, type PlayerBarRecord } from './RecordRow'
 import { ModeChoice, type ScoreMode } from './ModeChoice'
 import { SongMenu, type SongMenuHistory, type SongMenuRows } from './SongMenu'
+
+export type SongPlayerBarForm = 'laptop' | 'tablet' | 'phone'
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
@@ -52,7 +54,7 @@ export function SongPlayerBar({
   onPopped,
   phone: { view, audio, ...menuRows },
 }: {
-  form: PlayerBarForm
+  form: SongPlayerBarForm
   title: string
   version?: string | undefined
   acts: readonly MenuItem[]
@@ -78,7 +80,8 @@ export function SongPlayerBar({
   const settings = useSettingsStoreApi()
   const { range } = useSettings(selectScoreView)
   const [page, setPage] = useState<'view' | 'audio' | null>(null)
-  const phone = form === 'phone'
+  const phone = form !== 'laptop'
+  const tablet = form === 'tablet'
   const shownSpeed = speedShown(playback.speed)
   const ownSpeed = shownSpeed === 1
   const speed = `${formatDecimal(useLocale(), shownSpeed)}×`
@@ -198,6 +201,18 @@ export function SongPlayerBar({
       }
     />
   )
+  const modes =
+    onEdit || mode === 'edit' ? (
+      <div className="shrink-0">
+        <ModeChoice
+          mode={mode}
+          onPractice={onPractice}
+          onEdit={onEdit}
+          waiting={waiting}
+          className="bg-inverse-foreground/12 [--foreground:var(--inverse-foreground)] @max-[50rem]/bar:[&_svg]:hidden"
+        />
+      </div>
+    ) : null
   const transport = { ...playback, playLabel: t(playWord(playback)) }
   if (phone)
     return (
@@ -205,6 +220,7 @@ export function SongPlayerBar({
         <PlayerBar
           label={title}
           form="phone"
+          song={tablet ? { title, detail: version } : undefined}
           before={
             <Button
               icon={ViewIcon}
@@ -216,6 +232,7 @@ export function SongPlayerBar({
           }
           transport={{ playback: transport, options }}
         >
+          {tablet ? modes : null}
           {keys}
           <SongMenu
             title={title}
@@ -223,7 +240,7 @@ export function SongPlayerBar({
             acts={acts}
             history={history}
             transpose={transpose}
-            modes={{ mode, waiting, onPractice, onEdit }}
+            modes={tablet ? undefined : { mode, waiting, onPractice, onEdit }}
             onSheet={onPopped}
           />
         </PlayerBar>
@@ -260,8 +277,7 @@ export function SongPlayerBar({
       song={{
         title,
         detail: version,
-        menuLabel: t('playerBar.menu', { name: title }),
-        actions: acts,
+        menu: { label: t('playerBar.menu', { name: title }), actions: acts },
       }}
       transport={{
         playback: transport,
@@ -279,17 +295,7 @@ export function SongPlayerBar({
         ),
       }}
     >
-      {onEdit || mode === 'edit' ? (
-        <div className="shrink-0">
-          <ModeChoice
-            mode={mode}
-            onPractice={onPractice}
-            onEdit={onEdit}
-            waiting={waiting}
-            className="bg-inverse-foreground/12 [--foreground:var(--inverse-foreground)]"
-          />
-        </div>
-      ) : null}
+      {modes}
       <span className="flex-1" />
       {draftStatus ? (
         <span className="flex min-w-0 px-2 [--destructive-text:var(--inverse-foreground)] [--muted-foreground:var(--inverse-muted)] @max-6xl/bar:shrink-0 @max-6xl/bar:[&_svg+span]:sr-only">

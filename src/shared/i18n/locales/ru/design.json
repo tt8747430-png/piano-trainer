@@ -455,6 +455,7 @@
     "usualNames": "Одно название на клавишу",
     "phone": "На телефоне",
     "songLaptop": "SongPlayerBar на компьютере: заполнена для песни",
+    "songTablet": "SongPlayerBar на планшете: с названием и переключателем",
     "songPhone": "SongPlayerBar на телефоне",
     "page": "На печатной странице",
     "severalSigns": "Несколько знаков",

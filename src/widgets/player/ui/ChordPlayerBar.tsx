@@ -102,8 +102,10 @@ export function ChordPlayerBar({
           title: name,
           detail: state,
           label: t('chordPlayer.sheets.open', { name, state }),
-          menuLabel: t('chordPlayer.sheets.menu'),
-          actions: [...menu.sheets, ...menu.files, ...menu.draft],
+          menu: {
+            label: t('chordPlayer.sheets.menu'),
+            actions: [...menu.sheets, ...menu.files, ...menu.draft],
+          },
         }}
         transport={{
           playback: { ...transport, keys: { play: { key: ' ' } } },

@@ -26,7 +26,6 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
-import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, type MenuItem, type SearchedItem } from '@piano/ui'
@@ -40,7 +39,13 @@ import {
   FIRST_FLOW,
   flowOf,
 } from '@/entities/piece'
-import { RECALL_COMBO, SongPlayerBar, type SongMenuPlace, type Popped } from '@/widgets/player'
+import {
+  RECALL_COMBO,
+  SongPlayerBar,
+  useSongPlayerBarForm,
+  type SongMenuPlace,
+  type Popped,
+} from '@/widgets/player'
 import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
 import { useSongHistory } from '@/widgets/score-view'
@@ -68,7 +73,7 @@ export function EditorPlayerBar({
   onPrint: () => void
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
-  const laptop = useMediaQuery(LAPTOP)
+  const barForm = useSongPlayerBarForm()
   const { account } = useAccount()
   const { actions, meta, store, takes, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
@@ -264,7 +269,7 @@ export function EditorPlayerBar({
   return (
     <>
       <SongPlayerBar
-        form={laptop ? 'laptop' : 'phone'}
+        form={barForm}
         title={meta.title}
         version={played ? version : undefined}
         acts={acts}

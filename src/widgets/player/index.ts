@@ -21,6 +21,7 @@ export { CHORD_PANELS, type ChordPanel, type ChordPlayerView, type ChordShow } f
 export { TrainerRunResults } from './ui/TrainerRunResults'
 export { TrainerBoard } from './ui/TrainerBoard'
 export { SongPlayerBar, type Popped } from './ui/SongPlayerBar'
+export { useSongPlayerBarForm } from './model/use-song-player-bar-form'
 export type { PlayerBarTranspose } from './ui/PlaybackSettings'
 export type { PlayerBarChoice, PlayerBarPlayback } from './model/player-bar'
 export type { SongMenuPlace } from './ui/SongMenu'

@@ -52,7 +52,7 @@ export function SongMenu({
   acts: readonly MenuItem[]
   history: SongMenuHistory | null | undefined
   transpose: PlayerBarTranspose | undefined
-  modes: ScoreModes
+  modes: ScoreModes | undefined
   onSheet: (sheet: 'transpose' | 'midi') => void
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
@@ -92,7 +92,7 @@ export function SongMenu({
         {saveState ? (
           <p className="-mt-1 px-3 text-center text-sm text-muted-foreground">{saveState}</p>
         ) : null}
-        {modes.onEdit || modes.mode === 'edit' ? (
+        {modes && (modes.onEdit || modes.mode === 'edit') ? (
           <div className="px-1 pb-1">
             <ModeChoice
               mode={modes.mode}

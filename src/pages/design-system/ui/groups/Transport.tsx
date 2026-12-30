@@ -33,21 +33,23 @@ export function Transport() {
                   song={{
                     title: t('words.song'),
                     detail: t('words.saved'),
-                    menuLabel: t('words.actions'),
-                    actions: [
-                      {
-                        key: 'edit',
-                        label: t('words.edit'),
-                        icon: Pencil,
-                        onSelect: () => undefined,
-                      },
-                      {
-                        key: 'copy',
-                        label: t('words.duplicate'),
-                        icon: Copy,
-                        onSelect: () => undefined,
-                      },
-                    ],
+                    menu: {
+                      label: t('words.actions'),
+                      actions: [
+                        {
+                          key: 'edit',
+                          label: t('words.edit'),
+                          icon: Pencil,
+                          onSelect: () => undefined,
+                        },
+                        {
+                          key: 'copy',
+                          label: t('words.duplicate'),
+                          icon: Copy,
+                          onSelect: () => undefined,
+                        },
+                      ],
+                    },
                   }}
                   transport={{
                     playback: {
@@ -135,6 +137,40 @@ export function Transport() {
                   }}
                   mode="practice"
                   onPractice={() => undefined}
+                  keysShown={now.keys}
+                  onKeysShown={(keys) => set({ ...now, keys })}
+                  popped={now.popped}
+                  onPopped={(popped) => set({ ...now, popped })}
+                  phone={{ view: null }}
+                />
+              </div>
+            </div>
+          )}
+        </Live>
+        <Live start={BAND} wide title={t('shows.songTablet')}>
+          {(now, set) => (
+            <div className="overflow-x-auto scrollbar-none">
+              <div className="min-w-192">
+                <SongPlayerBar
+                  form="tablet"
+                  title={t('words.song')}
+                  acts={[]}
+                  playback={{
+                    playing: now.playing,
+                    resumes: true,
+                    onStart: () => set({ ...now, playing: false }),
+                    onPlay: () => set({ ...now, playing: !now.playing }),
+                    speed: now.speed,
+                    onSpeed: (speed) => set({ ...now, speed }),
+                    click: now.click,
+                    onClick: (click) => set({ ...now, click }),
+                    loop: now.loop,
+                    loopLabel: t('words.loop'),
+                    onLoop: () => set({ ...now, loop: !now.loop }),
+                  }}
+                  mode="practice"
+                  onPractice={() => undefined}
+                  onEdit={() => undefined}
                   keysShown={now.keys}
                   onKeysShown={(keys) => set({ ...now, keys })}
                   popped={now.popped}
