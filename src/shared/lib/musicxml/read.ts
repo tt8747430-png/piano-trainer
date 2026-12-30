@@ -138,6 +138,7 @@ import {
   type XmlElement,
 } from './xml'
 import { readFiguredBass } from './figured-bass'
+import { barCounts, numberedBar } from './bar-numbers'
 import { withoutStylePlaces } from './style-places'
 
 export const LEFT_OUT = [
@@ -743,6 +744,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let tempoTextOnly = false
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
+  barCounts((rawParts[0]?.measures ?? []).map(numberedBar)).forEach((count, index) =>
+    Object.assign(barAt(index), count),
+  )
   let rounded = 0
 
   const measureTicks = (measure: XmlElement, divisions: { value: number }): Tick => {

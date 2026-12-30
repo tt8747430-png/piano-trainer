@@ -1,3 +1,4 @@
+import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { parseChordSymbol, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
@@ -529,6 +530,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
   let time: Frac = frac(4, 4)
   let timeText: [number, number] = [4, 4]
   let breakNext = false
+  let number = 1
   const measures: string[] = []
 
   const endings = new Map<number, { start: string; numbers: string }>()
@@ -708,10 +710,13 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
       )
     })
     const short = bar === 0 && less(length, time)
+    const first = measuresOf(staves[0] ?? EMPTY)[bar] ?? EMPTY
+    const irregular = textAt(first, 'irregular') === '1'
+    number += numberAt(first, 'noOffset') ?? 0
     measures.push(
       tag(
         'measure',
-        { number: bar + 1, implicit: short ? 'yes' : undefined },
+        { number, implicit: short || irregular ? 'yes' : undefined },
         print,
         barlines.filter((line) => line.includes('"left"')).join(''),
         opening ? tag('attributes', {}, opening) : '',
@@ -719,6 +724,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
         barlines.filter((line) => line.includes('"right"')).join(''),
       ),
     )
+    if (!irregular) number += 1
   }
   return tag('part', { id }, ...measures)
 
@@ -1405,6 +1411,8 @@ interface MscxBar {
   startRepeat: boolean
   endRepeat?: number
   lineBreak: boolean
+  irregular: boolean
+  noOffset: number
 
   clefs: Map<number, { at: Frac; name: string }[]>
 
@@ -1605,8 +1613,14 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
     openLines.delete(`${staff}:${type}`)
   }
   let breakBefore = false
+  let nextNumber = 1
   childrenOf(part, 'measure').forEach((measure, barIndex) => {
+    const { number, implicit } = numberedBar(measure)
+    const noOffset = number === undefined || implicit ? 0 : number - nextNumber
+    if (!implicit) nextNumber += noOffset + 1
     const bar: MscxBar = {
+      irregular: implicit,
+      noOffset,
       startRepeat: false,
       lineBreak: false,
       clefs: new Map(),
@@ -2338,6 +2352,8 @@ function barMscx(
     bar.lineBreak ? tag('LayoutBreak', {}, text('subtype', 'line')) : '',
     bar.startRepeat ? '<startRepeat/>' : '',
     bar.endRepeat ? text('endRepeat', bar.endRepeat) : '',
+    bar.irregular ? text('irregular', 1) : '',
+    bar.noOffset === 0 ? '' : text('noOffset', bar.noOffset),
     ...bodies,
   )
 }

@@ -51,6 +51,7 @@ import {
   type DynamicQualifier,
   tempoTermOf,
   hairpinQualifier,
+  numberFromPickup,
   hairpinWords,
   voiceOf,
   sameTime,
@@ -639,7 +640,7 @@ class PartWriter {
   write(): string {
     const pickup = this.isPickup()
     const measures = this.score.measures.map((measure, index) =>
-      this.measure(measure, index, pickup ? index : index + 1),
+      this.measure(measure, index, numberFromPickup(this.score.measures, index, pickup)),
     )
     return tag('part', { id: this.part.id }, ...measures)
   }
@@ -749,7 +750,8 @@ class PartWriter {
     ].join('')
     if (right) out.push(tag('barline', { location: 'right' }, right))
     this.carryTies()
-    return tag('measure', { number, ...(number === 0 ? { implicit: 'yes' } : {}) }, ...out)
+    const implicit = number === 0 || measure.uncounted
+    return tag('measure', { number, ...(implicit ? { implicit: 'yes' } : {}) }, ...out)
   }
 
   private tiesEnding(

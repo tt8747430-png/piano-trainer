@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { writeDraft, type PieceMusic } from '@/entities/piece'
-import { readMusicXml } from '@/shared/lib/musicxml'
+import { mscxToMusicXml, musicXmlToMscx, readMusicXml } from '@/shared/lib/musicxml'
 import { draftOfScore } from './draft-of-score'
 import { musicXmlOf } from './music-xml-of'
 
@@ -54,4 +54,20 @@ it('beams by the beat when the file does so throughout', () => {
 it('leaves the stems of another app’s file to the rules', () => {
   const other = xmlOf('C5/1[stem^] D5/1 E5/2').replace('Piano Trainer', 'Another app')
   expect(readBack(other)).toBe('C5/1 D5/1 E5/2')
+})
+
+const barsBack = (lines: readonly string[], again: (xml: string) => string = (xml) => xml) => {
+  const xml = musicXmlOf(
+    { ...music('C5/4 D5/4 E5/4 F5/4 G5/4'), lines: [...lines] },
+    { title: 'Bars', headings: [], staffNames: [], piano: 'Piano' },
+  )
+  return readMusicXml(again(xml)).bars.map(({ uncounted, numberFrom }) => numberFrom ?? !uncounted)
+}
+
+it.each([
+  ['MusicXML', undefined],
+  ['a MuseScore file', (xml: string) => mscxToMusicXml(musicXmlToMscx(xml))],
+])('carries a bar left out of the count and a new number through %s', (_, again) => {
+  const lines = ['{verse} C D Uncounted E No12 F G']
+  expect(barsBack(lines, again)).toEqual([true, true, false, 12, true])
 })
