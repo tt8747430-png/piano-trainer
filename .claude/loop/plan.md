@@ -9,9 +9,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Songs looked at fresh: overview, shelf, playlist, groups, archive, trash, Explore and a song page on phone and laptop, in both languages
-- Reached: Learn closed; Songs begins
-- Checklist: Look at every Songs page afresh
+- Item: Profile and Settings looked at fresh: every page of both on phone and laptop, in both languages
+- Reached: Songs closed; Profile and Settings begin
+- Checklist: Look at Profile and Settings afresh
 - Steps: Photograph every page (0%); List what is wrong or uneven (0%); Fix it (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
