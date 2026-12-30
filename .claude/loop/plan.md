@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Rows that add something (New player, New version, New layout) look alike everywhere
-- Reached: Sideways phone closed; add rows begin
-- Checklist: Make every New row alike
-- Steps: Find every row that adds something (0%); Give them one look in the kit (0%); See them on phone and laptop (0%); Check, commit and close (0%)
+- Item: A shared pattern on its public page, played over a tune
+- Reached: Blue action rows committed; next the shared pattern page
+- Checklist: Hear a shared pattern over a tune
+- Steps: Open the shared pattern page (0%); Play it over a tune and look (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
