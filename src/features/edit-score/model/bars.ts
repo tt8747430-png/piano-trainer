@@ -5,6 +5,7 @@ import {
   writtenOutCloses,
   TICKS_PER_BEAT,
   type Meter,
+  type TempoChange,
   type Tick,
 } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
@@ -317,6 +318,15 @@ export function intoOneSystem(draft: Draft, { from, to }: BarRange): Draft {
   )
 }
 
+const END_MARKS = [
+  'barline',
+  'times',
+  'jump',
+  'fine',
+  'toCoda',
+  'barFermata',
+] as const satisfies readonly (keyof DraftBar)[]
+
 function withoutEnd(bar: DraftBar): DraftBar {
   const {
     barline: _barline,
@@ -343,6 +353,18 @@ function endMarksOf(bar: DraftBar): Partial<DraftBar> {
   return marks
 }
 
+const movedTempos = (bar: DraftBar, by: Tick): TempoChange[] =>
+  (bar.tempoChanges ?? []).map(({ at = 0, ...change }) =>
+    at + by === 0 ? change : { ...change, at: at + by },
+  )
+
+function withTempos(
+  { tempoChanges: _was, ...bar }: DraftBar,
+  tempoChanges: readonly TempoChange[],
+): DraftBar {
+  return tempoChanges.length > 0 ? { ...bar, tempoChanges } : bar
+}
+
 export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   const slots = slotsOf(draft)
   const placed = barsOf(draft)
@@ -350,16 +372,18 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   const last = placed[to]
   if (!first || !last || from >= to) return draft
   if (slots.slice(from + 1, to + 1).some((slot) => slot.newSection)) return draft
-  const bar: DraftBar = {
-    ...withoutEnd(first.bar),
-    ...endMarksOf(last.bar),
-    ticks: placed.slice(from, to + 1).reduce((sum, each) => sum + each.bar.ticks, 0),
-    chords: placed
-      .slice(from, to + 1)
-      .flatMap((each) =>
+  const joined = placed.slice(from, to + 1)
+  const bar: DraftBar = withTempos(
+    {
+      ...withoutEnd(first.bar),
+      ...endMarksOf(last.bar),
+      ticks: joined.reduce((sum, each) => sum + each.bar.ticks, 0),
+      chords: joined.flatMap((each) =>
         each.bar.chords.map((chord) => ({ ...chord, at: chord.at + each.start - first.start })),
       ),
-  }
+    },
+    joined.flatMap((each) => movedTempos(each.bar, each.start - first.start)),
+  )
   const slot = slots[from]
   if (!slot) return draft
   const held = [
@@ -387,7 +411,11 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     .filter((chord) => chord.at >= cut)
     .map((chord) => ({ ...chord, at: chord.at - cut }))
   const held = before.at(-1)
-  const head: DraftBar = { ...withoutEnd(placed.bar), ticks: cut, chords: before }
+  const tempos = movedTempos(placed.bar, 0)
+  const head = withTempos(
+    { ...withoutEnd(placed.bar), ticks: cut, chords: before },
+    tempos.filter(({ at = 0 }) => at < cut),
+  )
   const tail: DraftBar = {
     ...endMarksOf(placed.bar),
     ...(placed.bar.ending === undefined ? {} : { ending: placed.bar.ending }),
@@ -404,9 +432,70 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   return withSlots(rebarred(draft, bars), [
     ...slots.slice(0, placed.index),
     { ...slot, bar: head },
-    { bar: tail, systemBreak: false, newSection: null },
+    {
+      bar: withTempos(
+        tail,
+        movedTempos(placed.bar, -cut).filter(({ at = 0 }) => at >= 0),
+      ),
+      systemBreak: false,
+      newSection: null,
+    },
     ...slots.slice(placed.index + 1),
   ])
+}
+
+const FLOWS: ReadonlySet<string> = new Set(['ticks', 'chords', 'tempoChanges', ...END_MARKS])
+
+const startsRun = ({ bar, newSection }: Slot): boolean =>
+  newSection !== null ||
+  Object.entries(bar).some(([key, value]) => value !== undefined && !FLOWS.has(key))
+
+const endsRun = ({ bar }: Slot): boolean => Object.keys(endMarksOf(bar)).length > 0
+
+function runsIn(slots: readonly Slot[], { from, to }: BarRange, length: Tick): BarRange[] {
+  const runs: BarRange[] = []
+  for (let i = from; i <= to; i += 1) {
+    const slot = slots[i]
+    const before = slots[i - 1]
+    const run = runs.at(-1)
+    if (!slot) break
+    const goesOn =
+      run &&
+      before &&
+      !startsRun(slot) &&
+      !endsRun(before) &&
+      slot.bar.ticks === length &&
+      before.bar.ticks === length
+    if (goesOn) runs[runs.length - 1] = { from: run.from, to: i }
+    else runs.push({ from: i, to: i })
+  }
+  return runs
+}
+
+function runInBarsOf(draft: Draft, { from, to }: BarRange, length: Tick): Draft {
+  const placed = barsOf(draft)
+  const start = placed[from]?.start ?? 0
+  const end = endOf(draft, to)
+  const breaks = slotsOf(draft).flatMap((slot, i) =>
+    slot.systemBreak && i > from && i <= to ? [placed[i]?.start ?? 0] : [],
+  )
+  let next = joinBars(draft, { from, to })
+  for (let cut = start + length; cut < end; cut += length) next = splitBar(next, cut)
+  for (const at of breaks) {
+    const bar = barsOf(next).find((each) => each.start >= at && each.start < end)
+    if (bar) next = withSystemBreak(next, bar.index)
+  }
+  return next
+}
+
+export function movedBarLines(draft: Draft, range: BarRange, was: Tick, length: Tick): Draft {
+  const last = barsOf(draft).length - 1
+  const fills = range.to === last && barsOf(draft)[last]?.bar.ticks === was
+  const next = runsIn(slotsOf(draft), range, was).reduceRight(
+    (music, run) => runInBarsOf(music, run, length),
+    draft,
+  )
+  return fills ? setBarTicks(next, barsOf(next).length - 1, length) : next
 }
 
 const REPEAT_MARKS = [
