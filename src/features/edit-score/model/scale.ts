@@ -1,5 +1,7 @@
 import { spellNotes } from './chosen'
 import { type Draft, type DraftNote, type NoteLayer, totalTicks } from '@/entities/piece'
+import { voiceOf, type Tick } from '@piano/music'
+import { carried } from './moved-spans'
 import { ratiosCarried } from './note-marks'
 import { isAt, notesOf, reaching, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
@@ -31,7 +33,8 @@ function scaledFrom(
 
 export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: DurationScale): Draft {
   const notes = notesOf(draft, layer)
-  const moved = scaledFrom(notes.filter(isAt(where)), by)
+  const taken = notes.filter(isAt(where))
+  const moved = scaledFrom(taken, by)
   if (!moved) return draft
   const scaled = [...moved.values()]
   const start = Math.min(...scaled.map((n) => n.startTick))
@@ -39,16 +42,38 @@ export function scaleNotes(draft: Draft, layer: NoteLayer, where: Where, by: Dur
   const covered = (n: DraftNote) =>
     by === 2 && !moved.has(n) && n.startTick >= start && n.startTick < end
   const grown = end > totalTicks(draft) ? reaching(draft, end - 1) : draft
-  return withNotes(
-    grown,
-    layer,
-    ratiosCarried(
-      grown.meter,
-      notes.filter((n) => !covered(n)),
-      moved,
-      by,
+  const sounded = Math.max(...taken.map((n) => n.startTick + n.durationTicks))
+  const voices = new Set(taken.map(voiceOf))
+  const scaledTick = (tick: Tick) => start + Math.round((tick - start) * by)
+  return {
+    ...withNotes(
+      grown,
+      layer,
+      ratiosCarried(
+        grown.meter,
+        notes.filter((n) => !covered(n)),
+        moved,
+        by,
+      ),
     ),
-  )
+    spans: draft.spans.map((span) =>
+      span.layer === layer && carried(draft, span, (n) => moved.has(n))
+        ? { ...span, from: scaledTick(span.from), to: scaledTick(span.to) }
+        : span,
+    ),
+    rests: draft.rests.map((rest) =>
+      rest.layer === layer &&
+      voices.has(voiceOf(rest)) &&
+      rest.startTick >= start &&
+      rest.startTick < sounded
+        ? {
+            ...rest,
+            startTick: scaledTick(rest.startTick),
+            durationTicks: Math.round(rest.durationTicks * by),
+          }
+        : rest,
+    ),
+  }
 }
 
 export const canScale = (state: EditorState, by: DurationScale): boolean =>
