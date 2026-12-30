@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { initialPractice, practiceReducer } from '@/features/playback'
 import { tappedLine } from '@/shared/lib/exercise/testing'
 import { midi, parseNoteName } from '@piano/music'
-import { waitFeedback } from './wait-feedback'
+import { modeFeedback } from './mode-feedback'
 
 const SONG = tappedLine('C4@0 D4@1')
 
@@ -10,7 +10,7 @@ describe('what Wait says after a wrong key', () => {
   it('names the wrong note and still says what to play', () => {
     const playing = practiceReducer(initialPractice(SONG, 'wait', 'both'), { type: 'play' })
     const wrong = practiceReducer(playing, { type: 'noteOn', midi: midi(65) })
-    expect(waitFeedback(SONG, wrong)).toEqual({
+    expect(modeFeedback(SONG, wrong)).toEqual({
       kind: 'not',
       note: parseNoteName('F'),
       notes: [{ hand: 'rh', notes: [parseNoteName('C')], got: [] }],
@@ -22,7 +22,7 @@ describe('what Wait says after a wrong key', () => {
   ])('says which way the octave lies and still what to play (key %i)', (key, way) => {
     const playing = practiceReducer(initialPractice(SONG, 'wait', 'both'), { type: 'play' })
     const wrong = practiceReducer(playing, { type: 'noteOn', midi: midi(key) })
-    expect(waitFeedback(SONG, wrong)).toEqual({
+    expect(modeFeedback(SONG, wrong)).toEqual({
       kind: 'octave',
       way,
       notes: [{ hand: 'rh', notes: [parseNoteName('C')], got: [] }],
@@ -30,11 +30,20 @@ describe('what Wait says after a wrong key', () => {
   })
 })
 
+it('says that the music follows the player, before Play and after it', () => {
+  const ready = initialPractice(SONG, 'follow', 'both')
+  const begun = practiceReducer(ready, { type: 'noteOn', midi: midi(60) })
+  expect([ready, begun].map((state) => modeFeedback(SONG, state))).toEqual([
+    { kind: 'follow' },
+    { kind: 'follow' },
+  ])
+})
+
 it('names a note both hands play once', () => {
   const both = tappedLine('C4@0 C3@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
   expect(playing.expected).toHaveLength(2)
-  expect(waitFeedback(both, playing)).toEqual({
+  expect(modeFeedback(both, playing)).toEqual({
     kind: 'play',
     notes: [{ hand: 'both', notes: [parseNoteName('C')], got: [] }],
   })
@@ -44,7 +53,7 @@ it('names each hand apart when they play different notes', () => {
   const both = tappedLine('G4@0 B4@0 G2@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
   expect(playing.expected).toHaveLength(3)
-  expect(waitFeedback(both, playing)).toEqual({
+  expect(modeFeedback(both, playing)).toEqual({
     kind: 'play',
     notes: [
       { hand: 'lh', notes: [parseNoteName('G')], got: [] },
@@ -57,7 +66,7 @@ it('tells the notes already played from those still to come', () => {
   const both = tappedLine('G4@0 B4@0 G2@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
   const begun = practiceReducer(playing, { type: 'noteOn', midi: midi(71) })
-  expect(waitFeedback(both, begun)).toEqual({
+  expect(modeFeedback(both, begun)).toEqual({
     kind: 'play',
     notes: [
       { hand: 'lh', notes: [parseNoteName('G')], got: [] },
@@ -70,7 +79,7 @@ it('counts a note both hands play as played once both have it', () => {
   const both = tappedLine('C4@0 C3@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })
   const begun = practiceReducer(playing, { type: 'noteOn', midi: midi(60) })
-  expect(waitFeedback(both, begun)).toEqual({
+  expect(modeFeedback(both, begun)).toEqual({
     kind: 'play',
     notes: [{ hand: 'both', notes: [parseNoteName('C')], got: [] }],
   })
@@ -87,7 +96,7 @@ it('scores a pass by the bars that were played, not the ones before its start', 
   state = practiceReducer(state, { type: 'advance' })
   state = practiceReducer(state, { type: 'noteOn', midi: midi(65) })
   state = practiceReducer(state, { type: 'advance' })
-  expect(waitFeedback(song, state)).toMatchObject({
+  expect(modeFeedback(song, state)).toMatchObject({
     kind: 'finished',
     score: 50,
     played: { 2: 2 },

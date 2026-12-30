@@ -47,7 +47,7 @@ export const GROUPS = {
     'TempoPopover',
     'PracticeCalendar',
     'SettingsScreen',
-    'WaitModePrompt',
+    'ModePrompt',
     'TapPad',
   ],
   playing: ['Piano', 'PianoSettings', 'MidiSettings', 'WrittenMusic'],

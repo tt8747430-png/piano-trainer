@@ -21,7 +21,7 @@ import {
   SongPlayerBar,
   speedTempo,
   usePlayerShortcuts,
-  WaitModePrompt,
+  ModePrompt,
   type PlayerBarPlayback,
   type PlayerBarRecord,
   type PlayerBarTranspose,
@@ -294,7 +294,7 @@ export function PlayerLayout({
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />
                 ) : (
-                  <WaitModePrompt
+                  <ModePrompt
                     feedback={player.feedback}
                     className={prompting ? undefined : 'min-h-0 low-phone:min-h-0'}
                   />

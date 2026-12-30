@@ -608,7 +608,8 @@
   "prompt": {
     "play": "Сыграйте",
     "lower": "На октаву ниже",
-    "higher": "На октаву выше"
+    "higher": "На октаву выше",
+    "follow": "Начните играть — музыка пойдёт за вами"
   },
   "playThese": "Сыграйте {{notes, midSentence}}",
   "eachHand": "левой {{left, midSentence}}, правой {{right, midSentence}}",

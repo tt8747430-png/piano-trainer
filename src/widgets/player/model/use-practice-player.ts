@@ -53,7 +53,7 @@ import {
 import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
-import { waitFeedback, type WaitFeedback } from './wait-feedback'
+import { modeFeedback, type ModeFeedback } from './mode-feedback'
 
 const NO_CHANGE: PlayerStaves = {}
 const MICROPHONE_LAG_MS = 50
@@ -73,7 +73,7 @@ export interface PracticePlayer {
   readonly range: KeyRange
   readonly marks: ReadonlyMap<Midi, KeyMark>
   readonly wrong: ReadonlySet<Midi> | undefined
-  readonly feedback: WaitFeedback | null
+  readonly feedback: ModeFeedback | null
   readonly muted: StaffId | undefined
   readonly hidden: readonly StaffId[]
   readonly fingers: boolean
@@ -252,7 +252,7 @@ export function usePracticePlayer(
     range,
     marks,
     wrong,
-    feedback: waitFeedback(performance, state),
+    feedback: modeFeedback(performance, state),
     muted: otherHand.look === 'dim' ? MUTED[practisedHand] : undefined,
     hidden,
     fingers: toggles.fingerNumbers,

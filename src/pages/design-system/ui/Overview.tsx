@@ -46,7 +46,7 @@ const FACES: Readonly<Record<GroupId, readonly ComponentName[]>> = {
   signs: ['MusicSign'],
   bars: ['Rail'],
   pages: ['ScreenHeader'],
-  blocks: ['WaitModePrompt'],
+  blocks: ['ModePrompt'],
   playing: ['Piano'],
   songs: ['SongPreview'],
   library: ['PublishDraftButton'],

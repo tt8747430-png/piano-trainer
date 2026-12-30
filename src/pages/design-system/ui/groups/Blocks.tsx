@@ -11,7 +11,7 @@ import {
   TempoChangePopover,
 } from '@/features/edit-score'
 import { AppNav } from '@/widgets/app-nav'
-import { TapPad, WaitModePrompt } from '@/widgets/player'
+import { TapPad, ModePrompt } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
@@ -38,11 +38,12 @@ const AT: Required<Pick<ComponentProps<typeof PlayableScore>, 'at' | 'loop'>> = 
 const LEFT = { hand: 'lh', notes: [note('C')], got: [] } as const
 const HIGH = note('G')
 const RIGHT = { hand: 'rh', notes: [note('E'), HIGH], got: [HIGH] } as const
-const WAIT_STATES = {
+const PROMPT_STATES = {
   play: { kind: 'play', notes: [LEFT, RIGHT] },
   not: { kind: 'not', note: note('F', 1), notes: [RIGHT] },
   octave: { kind: 'octave', way: 'lower', notes: [RIGHT] },
   right: { kind: 'right' },
+  follow: { kind: 'follow' },
 } as const
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
@@ -169,18 +170,21 @@ export function Blocks() {
           </SettingsScreen>
         </Show>
       </Specimen>
-      <Specimen name="WaitModePrompt">
+      <Specimen name="ModePrompt">
         <Show title={t('shows.waitPlay')}>
-          <WaitModePrompt feedback={WAIT_STATES.play} />
+          <ModePrompt feedback={PROMPT_STATES.play} />
         </Show>
         <Show title={t('shows.waitWrong')}>
-          <WaitModePrompt feedback={WAIT_STATES.not} />
+          <ModePrompt feedback={PROMPT_STATES.not} />
         </Show>
         <Show title={t('shows.waitOctave')}>
-          <WaitModePrompt feedback={WAIT_STATES.octave} />
+          <ModePrompt feedback={PROMPT_STATES.octave} />
         </Show>
         <Show title={t('shows.waitRight')}>
-          <WaitModePrompt feedback={WAIT_STATES.right} />
+          <ModePrompt feedback={PROMPT_STATES.right} />
+        </Show>
+        <Show title={t('shows.followReady')}>
+          <ModePrompt feedback={PROMPT_STATES.follow} />
         </Show>
       </Specimen>
       <Specimen name="TapPad">

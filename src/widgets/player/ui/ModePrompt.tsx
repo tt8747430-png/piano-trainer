@@ -4,15 +4,17 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 import type { NoteSpeller, SpelledNote } from '@piano/music'
-import type { AskedNotes, WaitFeedback } from '../model/wait-feedback'
+import type { AskedNotes, ModeFeedback } from '../model/mode-feedback'
 
-function sentenceOf(feedback: WaitFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
+function sentenceOf(feedback: ModeFeedback, t: TFunction<'player'>, spell: NoteSpeller): string {
   const names = (notes: readonly SpelledNote[] = []) => notes.map(spell).join(' ')
   const asked = ([first, second]: AskedNotes) =>
     second
       ? t('eachHand', { left: names(first.notes), right: names(second.notes) })
       : names(first.notes)
   switch (feedback.kind) {
+    case 'follow':
+      return t('prompt.follow')
     case 'play':
       return t('playThese', { notes: asked(feedback.notes) })
     case 'not':
@@ -85,10 +87,14 @@ function Asked({ hands }: { hands: AskedNotes }) {
   ))
 }
 
-function Shown({ feedback, sentence }: { feedback: WaitFeedback; sentence: string }) {
+function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: string }) {
   const { t } = useTranslation('player')
   const spell = useNoteSpelling()
   switch (feedback.kind) {
+    case 'follow':
+      return (
+        <span className="text-sm font-normal text-balance text-muted-foreground">{sentence}</span>
+      )
     case 'play':
       return (
         <>
@@ -130,11 +136,11 @@ function Shown({ feedback, sentence }: { feedback: WaitFeedback; sentence: strin
   }
 }
 
-export function WaitModePrompt({
+export function ModePrompt({
   feedback,
   className,
 }: {
-  feedback: WaitFeedback | null
+  feedback: ModeFeedback | null
   className?: string
 }) {
   const { t } = useTranslation('player')

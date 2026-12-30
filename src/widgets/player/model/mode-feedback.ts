@@ -1,4 +1,5 @@
 import {
+  followsPlayer,
   practisedHands,
   waitsForNotes,
   spellPitchClass,
@@ -17,7 +18,8 @@ interface HandNotes {
 
 export type AskedNotes = readonly [HandNotes] | readonly [left: HandNotes, right: HandNotes]
 
-export type WaitFeedback =
+export type ModeFeedback =
+  | { readonly kind: 'follow' }
   | { readonly kind: 'play'; readonly notes: AskedNotes }
   | { readonly kind: 'right' }
   | {
@@ -73,7 +75,8 @@ function askedOf(asked: readonly AskedKey[]): AskedNotes {
   return [left, right]
 }
 
-export function waitFeedback(performance: Performance, state: PracticeState): WaitFeedback | null {
+export function modeFeedback(performance: Performance, state: PracticeState): ModeFeedback | null {
+  if (followsPlayer(state.mode)) return { kind: 'follow' }
   if (!waitsForNotes(state.mode)) return null
   if (state.outcome === 'finished')
     return {

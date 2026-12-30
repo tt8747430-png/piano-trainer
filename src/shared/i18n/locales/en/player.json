@@ -586,7 +586,8 @@
   "prompt": {
     "play": "Play",
     "lower": "An octave lower",
-    "higher": "An octave higher"
+    "higher": "An octave higher",
+    "follow": "Start playing and the music follows you"
   },
   "playThese": "Play {{notes}}",
   "eachHand": "left {{left}}, right {{right}}",

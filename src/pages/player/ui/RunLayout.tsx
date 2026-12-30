@@ -11,7 +11,7 @@ import { opensOnPickup, type Midi } from '@piano/music'
 import { ScreenFooter, Group, Row, Choice, Stepper, ScreenHeader, Badge } from '@piano/ui'
 import {
   usePlayerShortcuts,
-  WaitModePrompt,
+  ModePrompt,
   type PracticePlayer,
   type PracticeView,
   AllPractice,
@@ -163,9 +163,9 @@ export function RunLayout({
         place={place === null ? null : { done: place.at - 1, of: place.of }}
         where={where}
         prompt={
-          waits ? (
+          waits || player.feedback ? (
             <div className="min-w-0 flex-1 large-text:basis-auto">
-              <WaitModePrompt feedback={player.feedback} className="justify-start" />
+              <ModePrompt feedback={player.feedback} className="justify-start" />
             </div>
           ) : rhythm && low ? (
             <RhythmMeter
