@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Annotating a song on the phone
-- Reached: Player sheets closed; next annotating
-- Checklist: Try annotating on the phone
-- Steps: Add, change and erase every mark (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
+- Item: The song player's Recordings on the phone
+- Reached: Annotating closed; next the player Recordings
+- Checklist: Try the player Recordings
+- Steps: Record, listen and delete on the phone (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
