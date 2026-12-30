@@ -741,6 +741,9 @@
   isolation: isolate;
   overflow: clip;
   overflow-clip-margin: content-box;
+  & > :nth-child(n) {
+    border-width: 0;
+  }
   & > :last-child {
     position: relative;
   }

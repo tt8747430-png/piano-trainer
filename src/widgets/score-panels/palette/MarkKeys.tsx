@@ -65,12 +65,13 @@ import { VelocityField } from './VelocityField'
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const { mark, label, picture } = face
+  const { mark, label, picture, span } = face
   const on = useEditorState((state) => markOn(state, mark))
   const chosen = useNotesChosen()
   return (
     <PaletteKey
       label={label(t)}
+      span={span}
       tool={remembered ? markId(mark) : undefined}
       pressed={on}
       reason={chosen ? undefined : t('reason.chooseNote')}

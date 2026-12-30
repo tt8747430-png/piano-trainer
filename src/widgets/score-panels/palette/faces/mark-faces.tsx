@@ -38,6 +38,7 @@ export interface MarkFace {
   readonly mark: MarkChoice
   readonly label: (t: EditorWords) => string
   readonly picture: ReactNode
+  readonly span?: KeyFace['span']
 }
 
 export const markId = (mark: MarkChoice): string => Object.values(mark).join(':')
@@ -303,6 +304,7 @@ export const PEDAL_MARKS: readonly MarkFace[] = [
     mark: { kind: 'pedal', pedal: 'change' },
     label: (t) => t('marks.pedalChange'),
     ...engraved(['keyboardPedalUp', 'keyboardPedalPed'], 26),
+    span: 'wide',
   },
   {
     mark: { kind: 'pedal', pedal: 'up' },
