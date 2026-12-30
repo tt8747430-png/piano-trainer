@@ -14,7 +14,7 @@ export function topLine(notes: readonly HandNote[]): HandNote[] {
 }
 
 function easyBar(bar: ChartBar): ChartBar {
-  let at = 0
+  let at = bar.beatsBeforeChords ?? 0
   const roots: HandNote[] = bar.chords.map((chord) => {
     const root: HandNote = {
       midi: midi(ROOT_OCTAVE + pitchClassOf(chord.root)),

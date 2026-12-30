@@ -294,6 +294,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
     const barStart = tick
     const gridStart = tick - (index === 0 ? pickup : 0)
     if (systemEnd) systemEnds.add(index)
+    tick += beatsToTicks(bar.beatsBeforeChords ?? 0)
     const chordIndexes = bar.chords.map((chord) => {
       const durationTicks = beatsToTicks(chord.beats)
       chords.push({

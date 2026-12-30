@@ -204,9 +204,9 @@ export function setPickupTicks(draft: Draft, ticks: Tick): Draft {
   const placed = barsOf(draft)[0]
   if (!placed) return draft
   const shift = ticks - placed.bar.ticks
-  const moved = placed.bar.chords.map((chord, i) => ({
+  const moved = placed.bar.chords.map((chord) => ({
     ...chord,
-    at: i === 0 && shift > 0 ? 0 : chord.at + shift,
+    at: chord.at === 0 && shift > 0 ? 0 : chord.at + shift,
   }))
   const sounding = moved.findLast((chord) => chord.at <= 0)
   const chords = moved
@@ -238,7 +238,7 @@ export function setBarTicks(draft: Draft, index: number, ticks: Tick): Draft {
   const bar: DraftBar = {
     ...placed.bar,
     ticks,
-    chords: placed.bar.chords.filter((chord, i) => i === 0 || chord.at < ticks),
+    chords: placed.bar.chords.filter((chord) => chord.at < ticks),
   }
   const resized = withSlots(
     draft,

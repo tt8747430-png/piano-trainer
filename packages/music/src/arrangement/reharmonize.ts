@@ -4,6 +4,7 @@ import type { Chart, ChartBar } from './types'
 
 const sameChords = (a: ChartBar, b: ChartBar): boolean =>
   a.chords.length === b.chords.length &&
+  a.beatsBeforeChords === b.beatsBeforeChords &&
   a.chords.every((chord, index) => {
     const other = b.chords[index]
     return (
@@ -15,7 +16,9 @@ const sameChords = (a: ChartBar, b: ChartBar): boolean =>
 
 const starts = (bar: ChartBar): number[] =>
   bar.chords.map((_, index) =>
-    bar.chords.slice(0, index).reduce((sum, chord) => sum + chord.beats, 0),
+    bar.chords
+      .slice(0, index)
+      .reduce((sum, chord) => sum + chord.beats, bar.beatsBeforeChords ?? 0),
   )
 
 function withWordsOf(written: ChartBar, changed: ChartBar): ChartBar['chords'] {
@@ -29,11 +32,12 @@ function withWordsOf(written: ChartBar, changed: ChartBar): ChartBar['chords'] {
 
 function reharmonizedBar(written: ChartBar, changed: ChartBar): ChartBar {
   if (sameChords(written, changed)) return written
-  const { hands, ...bar } = written
+  const { hands, beatsBeforeChords: _was, ...bar } = written
   const rh = hands?.rh
   return {
     ...bar,
     chords: withWordsOf(written, changed),
+    ...(changed.beatsBeforeChords ? { beatsBeforeChords: changed.beatsBeforeChords } : {}),
     ...(rh ? { hands: { rh: topLine(rh) } } : {}),
   }
 }

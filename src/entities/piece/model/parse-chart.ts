@@ -83,11 +83,19 @@ function readChord(text: string, fail: Fail): WrittenChord {
   }
 }
 
-function emptyBar(written: readonly WrittenChord[], meterBeats: number, fail: Fail): ChartBar {
-  const [only] = written
-  if (written.length > 1 || only?.method !== undefined)
-    fail(`"${NO_CHORD}" is a bar of no chord, written alone`)
-  return { chords: [], beats: only?.beats ?? meterBeats }
+function barFromNoChord(
+  written: readonly WrittenChord[],
+  meterBeats: number,
+  fail: Fail,
+): ChartBar {
+  const [first, ...after] = written
+  if (first?.method !== undefined) fail(`"${NO_CHORD}" plays nothing, so it takes no method`)
+  if (after.length === 0) return { chords: [], beats: first?.beats ?? meterBeats }
+  if (after.some(({ chord }) => chord === null) || first?.chord || !first?.beats)
+    fail(`"${NO_CHORD}" is a bar of no chord, or with its beats the start of one before a chord`)
+  const before = first?.beats ?? 0
+  const bar = chordBar(after, meterBeats - before, fail)
+  return { ...bar, beatsBeforeChords: before, beats: before + bar.beats }
 }
 
 function chordBar(written: readonly WrittenChord[], meterBeats: number, fail: Fail): ChartBar {
@@ -119,7 +127,7 @@ function chordBar(written: readonly WrittenChord[], meterBeats: number, fail: Fa
 function readBar(text: string, meterBeats: number, fail: Fail): ChartBar {
   const written = text.split('-').map((part) => readChord(part, fail))
   const bar = written.some(({ chord }) => chord === null)
-    ? emptyBar(written, meterBeats, fail)
+    ? barFromNoChord(written, meterBeats, fail)
     : chordBar(written, meterBeats, fail)
   if (beatsToTicks(bar.beats) > MOST_BARS_IN_AN_ODD_BAR * beatsToTicks(meterBeats))
     fail(`a bar longer than four bars of its meter`)

@@ -10,10 +10,9 @@ import {
 import { type Draft, type DraftChord, barAt, barsOf, keyAt } from '@/entities/piece'
 import { withBar } from './notes'
 
-export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord): Draft =>
+export const setChord = (draft: Draft, index: number, at: Tick, chord: Chord): Draft =>
   withBar(draft, index, (bar) => {
-    if (from < 0 || from >= bar.ticks) return bar
-    const at = bar.chords.length === 0 ? 0 : from
+    if (at < 0 || at >= bar.ticks) return bar
     const there = bar.chords.find((placed) => placed.at === at)
     if (there && chordSymbol(there.chord) === chordSymbol(chord)) return bar
     const method = there?.method ?? bar.chords[0]?.method
@@ -37,26 +36,19 @@ export function deleteChord(draft: Draft, index: number, at: Tick): Draft {
   const next = withBar(draft, index, (bar) => {
     if (!bar.chords.some((chord) => chord.at === at)) return bar
     changed = true
-    const kept = bar.chords.filter((chord) => chord.at !== at)
-    return { ...bar, chords: kept.map((chord, i) => (i === 0 ? { ...chord, at: 0 } : chord)) }
+    return { ...bar, chords: bar.chords.filter((chord) => chord.at !== at) }
   })
   return changed ? next : draft
 }
 
-export function movedChord(
-  draft: Draft,
-  from: Tick,
-  to: Tick,
-): { readonly draft: Draft; readonly at: Tick } | null {
+export function movedChord(draft: Draft, from: Tick, to: Tick): Draft | null {
   const source = barAt(draft, from)
   const moving = source.bar.chords.find((placed) => placed.at === from - source.start)
   if (!moving || from === to) return null
   const lifted = deleteChord(draft, source.index, moving.at)
   const target = barAt(lifted, to)
-  const at = target.bar.chords.length === 0 ? target.start : to
-  if (at === from) return null
-  const placed = setChord(lifted, target.index, at - target.start, moving.chord)
-  return { draft: lookedAs(placed, target.index, at - target.start, moving.look), at }
+  const placed = setChord(lifted, target.index, to - target.start, moving.chord)
+  return lookedAs(placed, target.index, to - target.start, moving.look)
 }
 
 const lookedAs = (draft: Draft, index: number, at: Tick, look: ChordLook | undefined): Draft =>
@@ -100,8 +92,8 @@ const chordTicks = (draft: Draft): Tick[] =>
 
 export function movesChordAlone(draft: Draft, from: Tick, to: Tick): boolean {
   const moved = movedChord(draft, from, to)
-  if (!moved || moved.at !== to) return false
+  if (!moved) return false
   const others = chordTicks(draft).filter((tick) => tick !== from)
-  const after = chordTicks(moved.draft).filter((tick) => tick !== to)
+  const after = chordTicks(moved).filter((tick) => tick !== to)
   return others.length === after.length && others.every((tick, at) => tick === after[at])
 }

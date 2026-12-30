@@ -1,5 +1,13 @@
 import { TICKS_PER_BEAT, type Tick } from '@piano/music'
-import { type Draft, type Layer, type NoteLayer, barAt, barsOf, totalTicks } from '@/entities/piece'
+import {
+  type Draft,
+  type Layer,
+  type NoteLayer,
+  barAt,
+  barsOf,
+  everyNote,
+  totalTicks,
+} from '@/entities/piece'
 import { notesOf } from './notes'
 import type { TickSpan } from './state'
 
@@ -7,21 +15,18 @@ const sortedUnique = (ticks: readonly Tick[]) => [...new Set(ticks)].sort((a, b)
 
 function chordPlaces(draft: Draft): Tick[] {
   return sortedUnique(
-    barsOf(draft).flatMap(({ start, bar }) =>
-      bar.chords.length === 0
-        ? [start]
-        : [
-            ...Array.from(
-              { length: Math.ceil(bar.ticks / TICKS_PER_BEAT) },
-              (_, k) => start + k * TICKS_PER_BEAT,
-            ),
-            ...bar.chords.map((chord) => start + chord.at),
-          ],
-    ),
+    barsOf(draft).flatMap(({ start, bar }) => [
+      ...Array.from(
+        { length: Math.ceil(bar.ticks / TICKS_PER_BEAT) },
+        (_, k) => start + k * TICKS_PER_BEAT,
+      ),
+      ...bar.chords.map((chord) => start + chord.at),
+    ]),
   )
 }
 
 export function snapToChord(draft: Draft, tick: Tick): Tick {
+  if (everyNote(draft).some((note) => note.startTick === tick)) return tick
   const places = chordPlaces(draft)
   return places.findLast((place) => place <= tick) ?? places[0] ?? 0
 }

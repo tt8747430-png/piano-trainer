@@ -138,10 +138,7 @@ function barChords(
       chord ? [{ at: startTick - bar.startTick, chord, ...(look ? { look } : {}) }] : [],
   )
   const [first] = placed
-  if (first && first.at > 0) {
-    if (sounding.chord) placed.unshift({ at: 0, chord: sounding.chord })
-    else placed[0] = { ...first, at: 0 }
-  }
+  if (first && first.at > 0 && sounding.chord) placed.unshift({ at: 0, chord: sounding.chord })
   if (!first && sounding.chord) placed.push({ at: 0, chord: sounding.chord })
   sounding.chord = placed.at(-1)?.chord ?? sounding.chord
   return placed.map(({ at, chord, look }, place) => {

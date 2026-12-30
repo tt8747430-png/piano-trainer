@@ -51,6 +51,7 @@ export interface WrittenHands {
 }
 export interface ChartBar extends BarMarks {
   readonly chords: readonly ChartChord[]
+  readonly beatsBeforeChords?: number
   readonly beats: number
   readonly hands?: WrittenHands
   readonly ossia?: WrittenHands

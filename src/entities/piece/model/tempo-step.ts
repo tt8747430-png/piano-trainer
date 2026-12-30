@@ -278,7 +278,7 @@ function barBeats(token: string, meterBeats: number): number {
   const given = chords.reduce((sum, chord) => sum + (chord.beats ?? 0), 0)
   const sharing = chords.some((chord) => chord.beats === null && chord.symbol !== NO_CHORD)
   const [only] = chords
-  if (only?.symbol === NO_CHORD) return only.beats ?? meterBeats
+  if (chords.length === 1 && only?.symbol === NO_CHORD) return only.beats ?? meterBeats
   return sharing ? meterBeats : given
 }
 

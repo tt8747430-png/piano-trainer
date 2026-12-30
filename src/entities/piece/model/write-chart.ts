@@ -35,17 +35,19 @@ function chordsText(bar: ChartBar, meter: Meter): string {
   if (bar.chords.length === 0)
     return full ? NO_CHORD : `${NO_CHORD}@${chordBeatsText(beatsToTicks(bar.beats))}`
   const [first] = bar.chords
+  const before = bar.beatsBeforeChords
   const sharing =
     full &&
+    !before &&
     bar.chords.every((chord) => beatsToTicks(chord.beats) === beatsToTicks(first?.beats ?? 0))
   const oneMethod = bar.chords.every((chord) => chord.method === first?.method)
-  return bar.chords
-    .map((chord, i) => {
-      const beats = sharing ? '' : `@${chordBeatsText(beatsToTicks(chord.beats))}`
-      const method = chord.method && (!oneMethod || i === 0) ? `:${chord.method}` : ''
-      return `${symbolText(chord)}${beats}${method}`
-    })
-    .join('-')
+  const written = bar.chords.map((chord, i) => {
+    const beats = sharing ? '' : `@${chordBeatsText(beatsToTicks(chord.beats))}`
+    const method = chord.method && (!oneMethod || i === 0) ? `:${chord.method}` : ''
+    return `${symbolText(chord)}${beats}${method}`
+  })
+  const start = before ? [`${NO_CHORD}@${chordBeatsText(beatsToTicks(before))}`] : []
+  return [...start, ...written].join('-')
 }
 
 function wordsText(bar: ChartBar): string[] {

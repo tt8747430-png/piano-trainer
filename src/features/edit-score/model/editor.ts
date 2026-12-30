@@ -1603,7 +1603,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         return joins
           ? commit(state, before, { caret: action.from, layer: 'chords', struck: null }, true)
           : state
-      return commit(state, moved.draft, { caret: moved.at, layer: 'chords', struck: null }, joins)
+      return commit(state, moved, { caret: action.to, layer: 'chords', struck: null }, joins)
     }
     case 'take':
       return commit(

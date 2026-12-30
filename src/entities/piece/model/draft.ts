@@ -231,7 +231,7 @@ export function readDraft(music: PieceMusic): Draft {
           const start = tick
           const ticks = beatsToTicks(bar.beats)
           tick += ticks
-          let at = 0
+          let at = beatsToTicks(bar.beatsBeforeChords ?? 0)
           const chords = bar.chords.map(({ beats, method, look, words, ...chord }) => {
             const placed = {
               at,
@@ -347,7 +347,9 @@ const barCount = (sections: readonly { readonly systems: readonly (readonly Draf
   )
 
 function chartBar(bar: DraftBar) {
+  const before = bar.chords[0]?.at
   return {
+    ...(before ? { beatsBeforeChords: before / TICKS_PER_BEAT } : {}),
     chords: chordsAt(bar).map(({ chord, ticks, method, look, words }) => ({
       ...chord,
       beats: ticks / TICKS_PER_BEAT,

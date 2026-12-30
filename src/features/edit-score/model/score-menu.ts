@@ -131,6 +131,7 @@ export const CHOSEN_MENU: MenuGroups = [
     {
       sub: 'scoreMenu.chordSymbols',
       entries: run(
+        'score/field-chord',
         'score/rename-chord',
         'score/chord-brackets',
         'score/hide-chord',
@@ -145,7 +146,7 @@ export const CHOSEN_MENU: MenuGroups = [
     {
       sub: 'scoreMenu.text',
       entries: [
-        ...run('score/field-text', 'score/text-box', 'score/text-system'),
+        ...run('score/field-lyrics', 'score/field-text', 'score/text-box', 'score/text-system'),
         { list: 'paragraphStyles' },
         ...run(
           'score/bold',
