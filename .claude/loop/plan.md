@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Shortcuts as the only way: other actions a phone cannot reach because only a key does them
-- Reached: Live tempo committed; next shortcuts without a button
-- Checklist: Find what only a key can do
-- Steps: List every shortcut and its button (0%); Give phone users the missing ones (0%); Try them on the phone (0%); Check, commit and close (0%)
+- Item: The phone editor palette, each category opened and looked at fresh
+- Reached: Key-only actions committed; next the phone palettes
+- Checklist: Look at the phone palettes again
+- Steps: Photograph every palette page (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
