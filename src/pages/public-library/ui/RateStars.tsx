@@ -57,7 +57,7 @@ export function RateStars({
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
         {average ? (
           <>
-            <Star aria-hidden className="size-4 fill-current text-warning" />
+            <Star aria-hidden className="size-4 fill-tint-yellow-solid text-foreground" />
             <span className="font-semibold text-foreground">{average}</span>
             <span aria-hidden>·</span>
           </>
@@ -84,7 +84,7 @@ export function RateStars({
                 aria-hidden
                 className={cn(
                   'size-6',
-                  mine !== null && stars <= mine && 'fill-current text-warning',
+                  mine !== null && stars <= mine && 'fill-tint-yellow-solid text-foreground',
                 )}
               />
             </Radio.Root>
