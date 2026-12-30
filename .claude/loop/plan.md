@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Menus alike across the app: the same act has the same icon and word
-- Reached: Ones own material closed; the list of menus begins
-- Checklist: Make all menus alike
-- Steps: List every menu and its icons (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Messages alike across the app: what is said after saving, copying, moving, deleting, and where Undo stands
+- Reached: Menus closed; the list of messages begins
+- Checklist: Make all messages alike
+- Steps: List every message and its Undo (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
