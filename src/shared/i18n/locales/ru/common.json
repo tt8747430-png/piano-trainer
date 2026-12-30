@@ -98,7 +98,7 @@
     "selectAll": "Выбрать все",
     "clearAll": "Снять все",
     "apply": "Применить",
-    "keyPair": "{{major}} / {{minor}}",
+    "keyPair": "{{major}} / {{minor, midSentence}}",
     "chosen": "{{count}} из {{total}}",
     "none": "По запросу «{{query}}» ничего не найдено"
   },

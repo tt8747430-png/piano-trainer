@@ -16,7 +16,7 @@
 }
 
 @theme inline {
-  --spacing-rail: calc(var(--spacing) * 23);
+  --spacing-rail: calc(var(--spacing) * 24);
   --color-background: var(--background);
   --color-ground-ink: var(--ground-ink, var(--foreground));
   --color-voice-1: var(--voice-1);

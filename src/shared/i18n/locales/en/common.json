@@ -151,7 +151,7 @@
     "selectAll": "Select all",
     "clearAll": "Clear all",
     "apply": "Apply",
-    "keyPair": "{{major}} / {{minor}}",
+    "keyPair": "{{major}} / {{minor}}",
     "chosen": "{{count}} of {{total}}",
     "none": "Nothing found for “{{query}}”"
   },
