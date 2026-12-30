@@ -126,13 +126,13 @@ export function Sidebar({
           <Button
             tone="outline"
             icon={Search}
-            className="w-full shrink-0"
+            className="w-full shrink-0 justify-start gap-3 px-3"
             onClick={() => palette.open()}
           >
             {t('nav.search')}
             <span
               aria-hidden
-              className="font-normal text-muted-foreground not-any-pointer-fine:hidden"
+              className="ms-auto font-normal text-muted-foreground not-any-pointer-fine:hidden"
             >
               {comboKeys(SEARCH_KEY, mac).join('')}
             </span>
