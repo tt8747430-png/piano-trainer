@@ -47,7 +47,6 @@ export function useChordSizeOptions(): Option<ChordSize>[] {
   const { t } = useTranslation('music')
   return CHORD_SIZES.map((size) => ({
     value: size,
-    label: t(`chordSizeShort.${size}`),
-    title: t(`chordSize.${size}`),
+    label: t(`chordSize.${size}`),
   }))
 }

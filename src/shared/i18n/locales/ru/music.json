@@ -41,13 +41,6 @@
     "elevenths": "Ундецимаккорды",
     "thirteenths": "Терцдецимаккорды"
   },
-  "chordSizeShort": {
-    "triads": "5",
-    "sevenths": "7",
-    "ninths": "9",
-    "elevenths": "11",
-    "thirteenths": "13"
-  },
   "family": {
     "tri": "Трезвучия",
     "six": "С добавленными звуками",

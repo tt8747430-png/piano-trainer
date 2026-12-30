@@ -41,13 +41,6 @@
     "elevenths": "11ths",
     "thirteenths": "13ths"
   },
-  "chordSizeShort": {
-    "triads": "Triads",
-    "sevenths": "7ths",
-    "ninths": "9ths",
-    "elevenths": "11ths",
-    "thirteenths": "13ths"
-  },
   "family": {
     "tri": "Triads",
     "six": "Added notes",
