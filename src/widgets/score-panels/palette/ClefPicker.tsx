@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { isHandLayer, type NoteLayer } from '@/entities/piece'
+import { type NoteLayer } from '@/entities/piece'
 import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@piano/music'
 import { useScoreEditorContext } from '@/features/edit-score'
 import { PickerCell, PickerGrid, MusicSign } from '@piano/ui/music'
@@ -34,7 +34,7 @@ export function ClefPicker({
               staff,
               clef,
               bar,
-              ...(to !== undefined && isHandLayer(staff) ? { to } : {}),
+              ...(to !== undefined ? { to } : {}),
             })
       }
     >

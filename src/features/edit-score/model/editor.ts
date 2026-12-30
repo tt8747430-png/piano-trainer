@@ -196,7 +196,6 @@ import {
   renamePlayer,
   renameStaffOf,
   setInstrumentOf,
-  setStaffClef,
   withCast,
 } from './staves'
 import { setTempoMark, transpose } from './settings'
@@ -1582,7 +1581,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'moveClef': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const moved = movedClef(before, action.hand, action.from, action.to)
+      const moved = movedClef(before, action.staff, action.from, action.to)
       if (!moved && !joins) return state
       return commit(state, moved ?? before, { struck: null }, joins)
     }
@@ -1672,12 +1671,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'barMarks':
       return commit(state, markBars(draft, chosenBars(state), action.choice, action.turnsOn))
     case 'clef':
-      return commit(
-        state,
-        isHandLayer(action.staff)
-          ? setClefIn(draft, action.bar, action.staff, action.clef, action.to)
-          : setStaffClef(draft, staffPlace(action.staff), action.clef),
-      )
+      return commit(state, setClefIn(draft, action.bar, action.staff, action.clef, action.to))
     case 'sectionKind':
       return commit(state, setSectionKind(draft, action.section, action.kind))
     case 'sectionWords':

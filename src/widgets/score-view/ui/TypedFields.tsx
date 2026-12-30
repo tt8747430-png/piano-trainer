@@ -35,7 +35,7 @@ import {
   useKeyAt,
   useSignatureFrom,
 } from '@/features/edit-score'
-import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
+import { barAt, barsOf, meterAt } from '@/entities/piece'
 import { localText } from '@/shared/i18n'
 import { useFieldText, type Refusal } from '../model/use-field-text'
 import { SheetField } from './SheetField'
@@ -307,7 +307,7 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
         staff,
         clef,
         bar,
-        ...(to !== undefined && isHandLayer(staff) ? { to } : {}),
+        ...(to !== undefined ? { to } : {}),
       })
     return true
   }

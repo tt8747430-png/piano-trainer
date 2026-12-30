@@ -51,7 +51,6 @@ import type {
   Chord,
   Clef,
   Finger,
-  Hand,
   Key,
   Letter,
   Midi,
@@ -370,7 +369,7 @@ export type EditorAction =
     }
   | {
       readonly type: 'moveClef'
-      readonly hand: Hand
+      readonly staff: NoteLayer
       readonly from: number
       readonly to: number
       readonly joins?: boolean

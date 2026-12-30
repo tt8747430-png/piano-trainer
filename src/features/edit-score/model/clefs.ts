@@ -1,7 +1,8 @@
-import { clefsInForce, HOME_CLEF, type Clef, type ClefsInForce, type Hand } from '@piano/music'
+import { clefsInForce, HOME_CLEF, type BarClefs, type Clef, type ClefsInForce } from '@piano/music'
 import { staffPlace } from '@piano/music/notation'
 import { isHandLayer, type Draft, type NoteLayer, barsOf } from '@/entities/piece'
 import { withBar } from './notes'
+import { setStaffClef } from './staves'
 
 export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
   const bars = barsOf(draft).map(({ bar }) => bar)
@@ -11,31 +12,39 @@ export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
   return now[place] ?? draft.staves[place]?.clef ?? 'treble'
 }
 
-function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Draft {
-  const bars = barsOf(draft).map(({ bar }) => bar)
-  const before = index > 0 ? (clefsInForce(bars)[index - 1] ?? HOME_CLEF) : HOME_CLEF
-  return withBar(draft, index, ({ clefs, ...bar }) => {
-    const { [hand]: _was, ...others } = clefs ?? {}
-    const next = before[hand] === clef ? others : { ...others, [hand]: clef }
+const withBarClef = (draft: Draft, index: number, layer: NoteLayer, clef: Clef | null): Draft =>
+  withBar(draft, index, ({ clefs, ...bar }) => {
+    const staff = isHandLayer(layer) ? layer : staffPlace(layer)
+    const { [staff]: _was, ...others } = clefs ?? {}
+    const next: BarClefs = clef === null ? others : { ...others, [staff]: clef }
     return Object.keys(next).length > 0 ? { ...bar, clefs: next } : bar
   })
+
+function setClef(draft: Draft, index: number, layer: NoteLayer, clef: Clef): Draft {
+  if (index === 0 && !isHandLayer(layer))
+    return setStaffClef(withBarClef(draft, 0, layer, null), staffPlace(layer), clef)
+  const before =
+    index > 0 ? clefAt(draft, index - 1, layer) : isHandLayer(layer) ? HOME_CLEF[layer] : null
+  return withBarClef(draft, index, layer, before === clef ? null : clef)
 }
 
-export function setClefIn(draft: Draft, index: number, hand: Hand, clef: Clef, to?: number): Draft {
-  if (to === undefined) return setClef(draft, index, hand, clef)
+export function setClefIn(
+  draft: Draft,
+  index: number,
+  layer: NoteLayer,
+  clef: Clef,
+  to?: number,
+): Draft {
+  if (to === undefined) return setClef(draft, index, layer, clef)
   const last = barsOf(draft).length - 1
-  const after = to < last ? clefAt(draft, to + 1, hand) : null
-  const changed = setClef(draft, index, hand, clef)
-  return after === null ? changed : setClef(changed, to + 1, hand, after)
+  const after = to < last ? clefAt(draft, to + 1, layer) : null
+  const changed = setClef(draft, index, layer, clef)
+  return after === null ? changed : setClef(changed, to + 1, layer, after)
 }
 
-export function movedClef(draft: Draft, hand: Hand, from: number, to: number): Draft | null {
+export function movedClef(draft: Draft, layer: NoteLayer, from: number, to: number): Draft | null {
   const bars = barsOf(draft)
-  const clef = bars[from]?.bar.clefs?.[hand]
+  const clef = bars[from]?.bar.clefs?.[isHandLayer(layer) ? layer : staffPlace(layer)]
   if (from === 0 || to <= 0 || from === to || !clef || !bars[to]) return null
-  const lifted = withBar(draft, from, ({ clefs, ...bar }) => {
-    const { [hand]: _was, ...others } = clefs ?? {}
-    return Object.keys(others).length > 0 ? { ...bar, clefs: others } : bar
-  })
-  return setClef(lifted, to, hand, clef)
+  return setClef(withBarClef(draft, from, layer, null), to, layer, clef)
 }

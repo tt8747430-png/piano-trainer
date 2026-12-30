@@ -281,10 +281,9 @@ export function sheetGestures({
       return true
     },
     onClefMove: (staff, from, to, joins) => {
-      const hand = staffLayer(staff)
-      if (!isHandLayer(hand)) return false
-      if (!joins && !movedClef(drafted(), hand, from, to)) return false
-      dispatch({ type: 'moveClef', hand, from, to, joins })
+      const layer = staffLayer(staff)
+      if (!joins && !movedClef(drafted(), layer, from, to)) return false
+      dispatch({ type: 'moveClef', staff: layer, from, to, joins })
       return true
     },
     onEndingStretch: (bar, to, joins) => {
