@@ -453,7 +453,7 @@ function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
     id: `scales:${kind}`,
     kind: 'scales',
     title: names.scaleOn(root, kind),
-    detail: names.page('scales').title,
+    detail: scaleNotes(root, kind, names.spell),
     words: [],
     target: { opens: 'scale', scale: kind, root },
   }
