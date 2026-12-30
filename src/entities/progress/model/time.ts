@@ -1,3 +1,4 @@
+import { withDay } from './days'
 import type { FirstId, ProgressState } from './types'
 
 export const SILENCE_COUNTED_S = 30
@@ -12,7 +13,7 @@ export function withPracticeTime(
   const added = Math.floor(seconds)
   if (added <= 0) return state
   const total = Math.min(DAY_S, (state.seconds[day] ?? 0) + added)
-  return { ...state, seconds: { ...state.seconds, [day]: total } }
+  return withDay({ ...state, seconds: { ...state.seconds, [day]: total } }, day)
 }
 
 export const practiceSeconds = (state: ProgressState): number =>

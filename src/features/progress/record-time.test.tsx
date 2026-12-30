@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
-import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import { createProgressStore, localDay, ProgressStoreProvider } from '@/entities/progress'
 import { createMemoryStorage } from '@/shared/lib'
 import { usePracticeClock } from './record-time'
 
@@ -23,6 +23,7 @@ async function playing() {
       clock.mockReturnValue(1_000_000 + seconds * 1000)
       window.dispatchEvent(new Event('pagehide'))
     },
+    marked: () => store.getState().days,
     counted: () =>
       Object.values(store.getState().seconds).reduce<number>((sum, each) => sum + (each ?? 0), 0),
   }
@@ -39,4 +40,11 @@ it('does not count the hours the device slept', async () => {
   const { closeAfter, counted } = await playing()
   closeAfter(3 * 60 * 60)
   expect(counted()).toBeLessThanOrEqual(15)
+})
+
+it('marks the day whose time it counts', async () => {
+  const { closeAfter, marked } = await playing()
+  expect(marked()).toEqual([])
+  closeAfter(9)
+  expect(marked()).toEqual([localDay(new Date(1_009_000))])
 })

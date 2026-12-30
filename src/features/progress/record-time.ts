@@ -15,7 +15,7 @@ import { usePageLeaving } from '@/shared/lib'
 function recordPracticeTime(store: ProgressStore, seconds: number, now: Date): void {
   const state = store.getState()
   const next = withPracticeTime(state, seconds, localDay(now))
-  if (next !== state) store.setState({ seconds: next.seconds })
+  if (next !== state) store.setState({ seconds: next.seconds, days: next.days })
 }
 
 export function recordKeyPractised(store: ProgressStore, key: string, now: Date): void {
