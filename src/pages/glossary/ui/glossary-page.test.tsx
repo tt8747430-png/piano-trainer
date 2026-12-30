@@ -69,3 +69,25 @@ it('marks the term a link inside the app opened, and only that one', async () =>
   await expect.poll(() => paint('accidental')).not.toBe(CLEAR)
   expect(paint('accent')).toBe(CLEAR)
 })
+
+it('marks the tapped letter on a low screen', async () => {
+  const section = (heading: string) => ({
+    id: heading.toLowerCase(),
+    heading: { en: heading, ru: heading },
+    text: { en: 'A short text.', ru: 'Короткий текст.' },
+  })
+  keepContent([
+    {
+      kind: 'document',
+      id: 'glossary',
+      version: 'b',
+      body: { id: 'glossary', sections: ['Accent', 'Bar', 'Chord'].map(section) },
+    },
+  ])
+  await page.viewport(844, 390)
+  await render(<RouterProvider router={opened('/glossary')} />)
+  const letter = (name: string) => page.getByRole('link', { name, exact: true })
+  await expect.element(letter('A')).toHaveAttribute('aria-current', 'location')
+  await letter('B').click()
+  await expect.element(letter('B')).toHaveAttribute('aria-current', 'location')
+})

@@ -19,7 +19,7 @@ const paintOf = (at: number): Paint => LETTER_PAINTS[at % LETTER_PAINTS.length] 
 
 const letterId = (letter: string) => `letter-${letter}`
 
-const UNDER_THE_LETTERS = '-20% 0px -70% 0px'
+const UNDER_THE_LETTERS = '-230px 0px 100000px 0px'
 
 function LetterStrip({ letters }: { letters: readonly string[] }) {
   const { t } = useTranslation('learn')
