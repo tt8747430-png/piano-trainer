@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Two gaps noted: a tempo word typed twice, Search for volume
-- Reached: Menus by keyboard are clean; the two noted gaps next
-- Checklist: Close the two gaps noted earlier
-- Steps: Find both in the code (0%); Keep a tempo word typed twice (0%); Let Search find volume (0%); Check and close the item (0%)
+- Item: Faint text and menus on the phone
+- Reached: The two noted gaps are closed; the phone size next
+- Checklist: Check the phone for faint text
+- Steps: Measure every app screen on a phone (0%); Measure the opened menus and sheets (0%); Fix what is too faint (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
