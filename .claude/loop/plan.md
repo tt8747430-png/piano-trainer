@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Slow and missing connection: skeletons that do not jump, plain words when a load fails
-- Reached: Groups and the first sign-in name fixed; Profile header jumps 54 px, next
-- Checklist: Check slow and offline loading
-- Steps: Record pages loading slowly and offline (80%); Fix what jumps, flickers or says nothing (0%); Check and close the item (0%)
+- Item: Songs looked at fresh, laptop and phone, with songs, playlists and menus open
+- Reached: slow loading closed; Songs begins
+- Checklist: Polish Songs
+- Steps: Look at Songs, playlists and song pages (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
