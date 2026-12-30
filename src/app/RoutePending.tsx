@@ -13,6 +13,9 @@ export type PendingShape =
   | 'songs'
   | 'all-songs'
   | 'playlist'
+  | 'shared-playlist'
+  | 'group'
+  | 'profile'
   | 'learn'
   | 'explore'
   | 'practice'
@@ -90,6 +93,12 @@ export function RoutePending() {
         <Group loading={t('loading')} loadingRows={5} />
       ) : shape === 'songs' || shape === 'all-songs' || shape === 'playlist' ? (
         <SongsShape of={shape} />
+      ) : shape === 'shared-playlist' ? (
+        <SharedPlaylistShape />
+      ) : shape === 'group' ? (
+        <GroupShape />
+      ) : shape === 'profile' ? (
+        <ProfileShape />
       ) : shape === 'learn' ? (
         <LearnShape />
       ) : shape === 'explore' ? (
@@ -440,6 +449,80 @@ function SongsShape({ of }: { of: 'songs' | 'all-songs' | 'playlist' }) {
   )
 }
 
+function SharedPlaylistShape() {
+  const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
+  return (
+    <div className="flex flex-col gap-10 pt-2">
+      <div className="flex items-center gap-4">
+        <Skeleton shape="card" className="size-24 shrink-0 lg:size-40" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <Skeleton className="h-4 w-3/5 max-w-64" />
+          <Skeleton className="h-4 w-24" />
+        </div>
+      </div>
+      <Group surface={laptop ? 'bare' : undefined} loading={t('loading')} loadingRows={3} />
+    </div>
+  )
+}
+
+function TitledRows({ rows }: { rows: number }) {
+  const { t } = useTranslation('common')
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex h-6 items-center">
+        <Skeleton className="h-3.5 w-28" />
+      </div>
+      <Group loading={t('loading')} loadingRows={rows} />
+    </div>
+  )
+}
+
+function GroupShape() {
+  return (
+    <div className="flex flex-col gap-7 pt-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-x-12">
+      <div className="flex flex-col gap-6">
+        <div className="flex items-center gap-4">
+          <Skeleton shape="card" className="size-14 shrink-0" />
+          <Skeleton className="h-4 w-36" />
+        </div>
+        <TitledRows rows={2} />
+      </div>
+      <div className="flex flex-col gap-6">
+        <TitledRows rows={3} />
+        <TitledRows rows={2} />
+      </div>
+    </div>
+  )
+}
+
+function ProfileShape() {
+  return (
+    <div className="flex flex-col gap-4 max-lg:-mt-2 lg:grid lg:grid-cols-2 lg:gap-8">
+      <div className="flex items-center gap-4 lg:max-xl:col-span-2">
+        <Skeleton shape="round" className="size-18 shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <Skeleton className="h-6 w-48 max-w-full" />
+          <Skeleton className="h-3.5 w-3/5 max-w-52" />
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-2.5 lg:max-xl:col-span-2">
+        {[0, 1, 2].map((tile) => (
+          <Skeleton key={tile} shape="card" className="h-22 lg:h-19" />
+        ))}
+      </div>
+      {[0, 1].map((card) => (
+        <div key={card} className={cn('flex flex-col gap-2', card === 1 && 'max-lg:hidden')}>
+          <div className="flex h-12 items-center">
+            <Skeleton shape="control" className="h-5 w-32" />
+          </div>
+          <Skeleton shape="card" className="h-37 lg:h-53" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function LearnShape() {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
@@ -520,7 +603,7 @@ function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
             <Skeleton shape="control" className="h-5 w-24" />
           </div>
           {laptop && of === 'courses' ? (
-            <div className="grid grid-cols-2 gap-x-6">
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4)),1fr))] gap-x-6">
               {Array.from({ length: parts }, (_, course) => (
                 <div key={course} className="flex h-16 items-center gap-3">
                   <Skeleton shape="tile" className="size-11 shrink-0" />

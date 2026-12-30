@@ -6,6 +6,7 @@ import { settingsScreens } from './with-words'
 const profileRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile',
+  staticData: { pending: 'profile' },
   component: lazyRouteComponent(settingsScreens, 'ProfilePage'),
 })
 const streakRoute = createRoute({

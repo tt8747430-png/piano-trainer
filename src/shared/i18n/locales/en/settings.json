@@ -1,9 +1,9 @@
 {
   "learnerView": {
     "label": "Preview as learner",
-    "info": "Hides every editing and administration control for this session. Nothing is changed; the preview ends when you exit it, reload or sign out.",
+    "info": "Hides every editing and administration control for this session. Nothing is changed; the preview lasts until you end it, reload or sign out.",
     "on": "Previewing as learner",
-    "exit": "Exit"
+    "exit": "End preview"
   },
   "title": "Settings",
   "dialog": {

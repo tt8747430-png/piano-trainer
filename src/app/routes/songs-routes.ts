@@ -39,12 +39,14 @@ const joinGroupRoute = createRoute({
 const groupRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/groups/$groupId',
+  staticData: { pending: 'group' },
   component: lazyRouteComponent(groupsScreens, 'GroupPage'),
 })
 const sharedPlaylistRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/songs/shared-playlists/$sharedId',
   ...querySearch,
+  staticData: { pending: 'shared-playlist' },
   component: lazyRouteComponent(groupsScreens, 'SharedPlaylistPage'),
 })
 const sharedSongRoute = createRoute({
