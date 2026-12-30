@@ -55,13 +55,17 @@ const ON_NOTES: readonly PaletteCategory[] = [
   'pitch',
   'articulations',
   'ornaments',
-  'dynamics',
-  'holds',
   'techniques',
   'lines',
 ]
 
-const IN_PART_ON_NOTES: readonly PaletteCategory[] = ['tempo', 'comments', 'text']
+const IN_PART_ON_NOTES: readonly PaletteCategory[] = [
+  'tempo',
+  'dynamics',
+  'holds',
+  'comments',
+  'text',
+]
 
 export const marksNotesInPart = (category: PaletteCategory): boolean =>
   IN_PART_ON_NOTES.includes(category)

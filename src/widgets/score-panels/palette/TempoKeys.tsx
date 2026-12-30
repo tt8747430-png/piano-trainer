@@ -157,10 +157,12 @@ export function TempoKeys() {
       </KeyGroup>
       {sections.map(([fold, title, expressions]) => (
         <KeyGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
-          <ToolsPaused value={waits}>
-            {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
-            <ExpressionKeys expressions={expressions} />
-          </ToolsPaused>
+          {fold === 'tempo/relative' ? (
+            <ToolsPaused value={waits}>
+              <TempoQualifierKeys />
+            </ToolsPaused>
+          ) : null}
+          <ExpressionKeys expressions={expressions} />
         </KeyGroup>
       ))}
       <FoldingPaletteGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>

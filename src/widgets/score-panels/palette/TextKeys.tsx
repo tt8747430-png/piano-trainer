@@ -1,7 +1,7 @@
 import { PaletteAt } from './PaletteAt'
 import { MusicSign } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
-import { useScoreEditorContext } from '@/features/edit-score'
+import { takesMark, useEditorState, useScoreEditorContext } from '@/features/edit-score'
 import {
   EXPRESSION_GROUP_IDS,
   expressionsIn,
@@ -13,9 +13,7 @@ import {
   type Expression,
 } from '@piano/music'
 import { useLocale } from '@piano/ui/lib'
-import { ToolsPaused } from '@piano/ui'
 import { SMUFL, type SmuflName } from '@piano/ui/smufl'
-import { useNotesChosen } from './use-notes-chosen'
 import { CommandKeys, KeyGrid, KeyGroup, PaletteKey, TermKey } from './palette-keys'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
@@ -25,7 +23,12 @@ const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
 const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
 
 export function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
+  const { t } = useTranslation('editor')
   const locale = useLocale()
+  const taken = useEditorState((state) =>
+    expressions.every((expression) => takesMark(state, { kind: 'expression', expression })),
+  )
+  const reason = taken ? undefined : t('reason.chooseNote')
   const { actions } = useScoreEditorContext()
   return expressions.map((expression) => {
     const glyph = expressionGlyph(expression)
@@ -35,6 +38,7 @@ export function ExpressionKeys({ expressions }: { expressions: readonly Expressi
         key={expression}
         label={expressionName(expression, locale)}
         description={expressionMeaning(expression, locale)}
+        reason={reason}
         onClick={add}
       >
         <MusicSign sign={glyph} em={28} />
@@ -46,6 +50,7 @@ export function ExpressionKeys({ expressions }: { expressions: readonly Expressi
         term={expressionWords(expression)}
         meaning={expressionMeaning(expression, locale)}
         upright={isUprightExpression(expression)}
+        reason={reason}
         onClick={add}
       />
     )
@@ -54,22 +59,20 @@ export function ExpressionKeys({ expressions }: { expressions: readonly Expressi
 
 export function SymbolKeys() {
   const { t } = useTranslation('editor')
-  const chosen = useNotesChosen()
   return (
-    <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
+    <>
       <KeyGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
         <ExpressionKeys expressions={expressionsIn('conductor')} />
       </KeyGroup>
       <KeyGroup fold="comments/function" title={t('palette.groups.function')}>
         <ExpressionKeys expressions={expressionsIn('function')} />
       </KeyGroup>
-    </ToolsPaused>
+    </>
   )
 }
 
 export function TextKeys() {
   const { t } = useTranslation('editor')
-  const chosen = useNotesChosen()
   return (
     <>
       <KeyGrid>
@@ -99,11 +102,9 @@ export function TextKeys() {
       </KeyGrid>
       <PaletteAt columns="words">
         <KeyGrid label={t('palette.groups.words')}>
-          <ToolsPaused value={chosen ? null : t('reason.chooseNote')}>
-            {TEXT_GROUPS.map((group) => (
-              <ExpressionKeys key={group} expressions={expressionsIn(group)} />
-            ))}
-          </ToolsPaused>
+          {TEXT_GROUPS.map((group) => (
+            <ExpressionKeys key={group} expressions={expressionsIn(group)} />
+          ))}
         </KeyGrid>
       </PaletteAt>
     </>

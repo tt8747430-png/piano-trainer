@@ -40,7 +40,7 @@ import {
 import { lineDrawn, type Line } from './lines'
 import { isMarkIn, markFlaggable, markMoved, nudgeable } from './mark-edits'
 import { answerState } from './answers'
-import { markOn } from './mark-on'
+import { markOn, takesMark } from './mark-on'
 import { characterFlagsOf, type MarkChoice, type TextFlag } from './marks'
 import {
   canMeetNext,
@@ -280,7 +280,7 @@ const ARTICULATIONS: readonly {
 ]
 
 const marking = (mark: MarkChoice) => (editor: EditorState) =>
-  when(chosenNotes(editor).length > 0, 'reason.chooseNote', markOn(editor, mark))
+  when(takesMark(editor, mark), 'reason.chooseNote', markOn(editor, mark))
 
 const articulationCommands = ARTICULATIONS.map(({ articulation, keys }) =>
   edit(

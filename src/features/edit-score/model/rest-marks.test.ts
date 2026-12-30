@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
 import { midi, TICKS_PER_BEAT } from '@piano/music'
-import { hideRest, markNotes } from './marks'
+import { markOn, takesMark } from './mark-on'
+import { hideRest, markNotes, type MarkChoice } from './marks'
 import { writeNotes, writeRest } from './notes'
+import { categoryWait } from './palette-categories'
 import { createEditorStore } from './store'
 
 const MUSIC: PieceMusic = {
@@ -75,4 +77,30 @@ it('lifts the rest that is printed under the caret, a half bar long in 6/4', () 
   expect(Object.keys(store.getState().draft.layouts.score?.moves ?? {})).toEqual([
     `staff0@${3 * TICKS_PER_BEAT}`,
   ])
+})
+
+describe('a sign that waits for a note can go on a rest that takes it', () => {
+  const atRest = () => {
+    const store = createEditorStore(readDraft(MUSIC), () => undefined)
+    store.dispatch({ type: 'place', tick: REST, layer: 'staff0' })
+    return store
+  }
+
+  it.each<[string, MarkChoice, boolean]>([
+    ['a fermata', { kind: 'articulation', articulation: 'fermata' }, true],
+    ['a dynamic', { kind: 'dynamic', dynamic: 'p' }, true],
+    ['a word', { kind: 'expression', expression: 'dolce' }, true],
+    ['no staccato', { kind: 'articulation', articulation: 'staccato' }, false],
+  ])('%s', (_sign, mark, taken) => {
+    const store = atRest()
+    expect(takesMark(store.getState(), mark)).toBe(taken)
+    store.dispatch({ type: 'mark', mark })
+    expect(markOn(store.getState(), mark)).toBe(taken)
+  })
+
+  it('and leaves its palette open', () => {
+    expect(categoryWait('holds', 'staff0', false)).toBeNull()
+    expect(categoryWait('dynamics', 'staff0', false)).toBeNull()
+    expect(categoryWait('ornaments', 'staff0', false)).toBe('chooseNote')
+  })
 })

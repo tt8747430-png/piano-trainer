@@ -1,5 +1,5 @@
-import { chosenNotes } from './chosen'
-import { hasMark, hasPedal, hasPedalLevel, type MarkChoice } from './marks'
+import { chosenNotes, chosenSpan } from './chosen'
+import { hasMark, hasPedal, hasPedalLevel, restTaking, type MarkChoice } from './marks'
 import type { EditorState } from './state'
 
 export function markOn(state: EditorState, mark: MarkChoice): boolean {
@@ -8,5 +8,14 @@ export function markOn(state: EditorState, mark: MarkChoice): boolean {
     return mark.level === undefined
       ? hasPedal(state.draft, notes, mark.pedal)
       : hasPedalLevel(state.draft, notes, mark.level)
-  return notes.length > 0 && notes.every((n) => hasMark(n.marks, mark))
+  if (notes.length === 0) return hasMark(chosenRest(state, mark)?.marks, mark)
+  return notes.every((n) => hasMark(n.marks, mark))
 }
+
+const chosenRest = (state: EditorState, mark: MarkChoice) =>
+  state.layer === 'chords'
+    ? null
+    : restTaking(state.draft, state.layer, chosenSpan(state), mark, state.voice)
+
+export const takesMark = (state: EditorState, mark: MarkChoice): boolean =>
+  chosenNotes(state).length > 0 || chosenRest(state, mark) !== null

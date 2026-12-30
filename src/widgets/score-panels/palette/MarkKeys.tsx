@@ -8,6 +8,7 @@ import {
   canSplitPedalLines,
   chosenNotes,
   markOn,
+  takesMark,
   selectionSpan,
   useEditorState,
   useScoreEditorContext,
@@ -61,7 +62,6 @@ import {
   type Remembered,
 } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
-import { useNotesChosen } from './use-notes-chosen'
 import { VelocityField } from './VelocityField'
 
 export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFace }) {
@@ -69,14 +69,14 @@ export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFa
   const { actions } = useScoreEditorContext()
   const { mark, label, picture, span } = face
   const on = useEditorState((state) => markOn(state, mark))
-  const chosen = useNotesChosen()
+  const taken = useEditorState((state) => takesMark(state, mark))
   return (
     <PaletteKey
       label={label(t)}
       span={span}
       tool={remembered ? markId(mark) : undefined}
       pressed={on}
-      reason={chosen ? undefined : t('reason.chooseNote')}
+      reason={taken ? undefined : t('reason.chooseNote')}
       onClick={() => actions.dispatch({ type: 'mark', mark })}
     >
       {picture}

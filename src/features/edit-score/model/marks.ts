@@ -24,6 +24,7 @@ import {
   type PedalLevel,
   TICKS_PER_BEAT,
   FERMATAS,
+  voiceField,
   type TextRun,
 } from '@piano/music'
 import {
@@ -262,11 +263,26 @@ function markRest(
   turnsOn: boolean | undefined,
   voice: NoteVoice,
 ): Draft | null {
-  const tick = typeof span === 'number' ? span : 'from' in span ? span.from : null
+  const tick = tickOf(span)
   if (tick === null || !onRests(mark)) return null
   return restMarked(draft, layer, tick, voice, (was) =>
     withMark(was, mark, turnsOn ?? !hasMark(was, mark)),
   )
+}
+
+const tickOf = (span: Where): Tick | null =>
+  typeof span === 'number' ? span : 'from' in span ? span.from : null
+
+export function restTaking(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+  voice: NoteVoice,
+): { readonly marks: NoteMarks | undefined } | null {
+  const tick = tickOf(span)
+  const rest = tick === null || !onRests(mark) ? null : restAt(draft, layer, tick, voice)
+  return rest && { marks: rest.marks }
 }
 
 export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): Draft {
@@ -283,13 +299,13 @@ export function hideRest(draft: Draft, layer: NoteLayer, tick: Tick, voice: Note
   )
 }
 
-function restMarked(
-  draft: Draft,
-  layer: NoteLayer,
-  tick: Tick,
-  voice: NoteVoice,
-  change: (was: NoteMarks | undefined) => NoteMarks | undefined,
-): Draft | null {
+interface RestPlace {
+  readonly until: Tick
+  readonly marks: NoteMarks | undefined
+  readonly others: readonly DraftRest[]
+}
+
+function restAt(draft: Draft, layer: NoteLayer, tick: Tick, voice: NoteVoice): RestPlace | null {
   const notes = notesOf(draft, layer).filter((n) => (n.voice ?? 1) === voice)
   if (notes.some((n) => n.startTick <= tick && tick < n.startTick + n.durationTicks)) return null
   const bar = barsOf(draft).find(
@@ -300,11 +316,26 @@ function restMarked(
     bar.start + bar.bar.ticks,
     ...notes.filter((n) => n.startTick > tick).map((n) => n.startTick),
   )
-  const other = voice === 1 ? undefined : voice
   const here = (rest: DraftRest) =>
-    rest.layer === layer && rest.startTick === tick && rest.voice === other
-  const marks = change(draft.rests.find(here)?.marks)
-  const others = draft.rests.filter((rest) => !here(rest))
+    rest.layer === layer && rest.startTick === tick && (rest.voice ?? 1) === voice
+  return {
+    until,
+    marks: draft.rests.find(here)?.marks,
+    others: draft.rests.filter((rest) => !here(rest)),
+  }
+}
+
+function restMarked(
+  draft: Draft,
+  layer: NoteLayer,
+  tick: Tick,
+  voice: NoteVoice,
+  change: (was: NoteMarks | undefined) => NoteMarks | undefined,
+): Draft | null {
+  const rest = restAt(draft, layer, tick, voice)
+  if (!rest) return null
+  const { until, others } = rest
+  const marks = change(rest.marks)
   return {
     ...draft,
     rests: marks
@@ -315,10 +346,10 @@ function restMarked(
             startTick: tick,
             durationTicks: until - tick,
             marks,
-            ...(other === undefined ? {} : { voice: other }),
+            ...voiceField(voice),
           },
         ]
-      : others,
+      : [...others],
   }
 }
 
