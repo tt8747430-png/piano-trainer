@@ -116,20 +116,37 @@ function Tools({ category }: { category: PaletteCategory }) {
       return <TechniqueKeys />
     case 'lines':
       return (
-        <KeyGrid>
-          <CommandKeys
-            commands={[
-              'score/line-bracket',
-              'score/line-bracket-dashed',
-              'score/line-bracket-dotted',
-              'score/line-line',
-              'score/line-line-dashed',
-              'score/line-line-arrow',
-              'score/line-line-dashed-arrow',
-              'score/line-line-wavy',
-            ]}
-          />
-        </KeyGrid>
+        <>
+          <FoldingPaletteGroup fold="lines/brackets" title={t('palette.groups.brackets')}>
+            <KeyGrid>
+              <CommandKeys
+                commands={[
+                  'score/line-bracket',
+                  'score/line-bracket-dashed',
+                  'score/line-bracket-dotted',
+                  'score/line-bracket-start',
+                  'score/line-bracket-end',
+                ]}
+              />
+            </KeyGrid>
+          </FoldingPaletteGroup>
+          <FoldingPaletteGroup fold="lines/lines" title={t('palette.groups.lines')}>
+            <KeyGrid>
+              <CommandKeys
+                commands={[
+                  'score/line-line',
+                  'score/line-line-dashed',
+                  'score/line-line-arrow',
+                  'score/line-line-dashed-arrow',
+                  'score/line-line-wavy',
+                  'score/line-line-thick',
+                  'score/line-line-widening',
+                  'score/line-line-narrowing',
+                ]}
+              />
+            </KeyGrid>
+          </FoldingPaletteGroup>
+        </>
       )
     case 'comments':
       return (

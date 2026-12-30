@@ -728,6 +728,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
 
   const ottavas = staves.map((staff) => ottavasOf(staff, momentOf))
   const holds = new Map<number, Hold[]>()
+  const lineEnds = new Map<number, string>()
   const slurNumbers = new Map<string, number>()
   const slurNumberOf = (from: string, to: string): number => {
     const slur = `${from} ${to}`
@@ -827,6 +828,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           ottavas: ottavas[staffIndex] ?? [],
           momentOf,
           holds,
+          lineEnds,
           slurNumberOf,
           onBarFermata: (shape) => {
             if (barFermata) return
@@ -1060,11 +1062,23 @@ function voiceEvents(
     readonly ottavas: readonly OctaveShift[]
     readonly momentOf: MomentOf
     readonly holds: Map<number, Hold[]>
+    readonly lineEnds: Map<number, string>
     readonly slurNumberOf: (from: string, to: string) => number
     readonly onBarFermata: (shape: string) => void
   },
 ): VoiceEvent[] {
-  const { staff, number, bar, clefs, ottavas, momentOf, holds, slurNumberOf, onBarFermata } = where
+  const {
+    staff,
+    number,
+    bar,
+    clefs,
+    ottavas,
+    momentOf,
+    holds,
+    lineEnds,
+    slurNumberOf,
+    onBarFermata,
+  } = where
   const held = () => holds.get(number) ?? []
   const stopsHere = (sung: boolean) => {
     const ending = held().filter((hold) => same(hold.left, ZERO))
@@ -1214,23 +1228,28 @@ function voiceEvents(
           const words =
             markText(line && childOf(line, 'beginText')) ||
             (line && textAt(line, 'tempoChangeType'))
-          const hooked = (line && numberAt(line, 'endHookType')) ?? 0
+          const hookAt = (end: 'beginHookType' | 'endHookType') =>
+            line && (numberAt(line, end) ?? 0) > 0 ? 'down' : 'none'
           if (words) marks.push(wordLine('above', words))
-          else if (childOf(element, 'next'))
+          else if (childOf(element, 'next')) {
+            lineEnds.set(staff, hookAt('endHookType'))
             marks.push(
               direction(
                 'above',
                 tag('bracket', {
                   type: 'start',
-                  'line-end': hooked > 0 ? 'down' : 'none',
+                  'line-end': hookAt('beginHookType'),
                   'line-type': lineStyleOf(line),
                 }),
               ),
             )
-          else if (childOf(element, 'prev'))
+          } else if (childOf(element, 'prev'))
             marks.push(
               direction('above', tag('dashes', { type: 'stop' })),
-              direction('above', tag('bracket', { type: 'stop', 'line-end': 'none' })),
+              direction(
+                'above',
+                tag('bracket', { type: 'stop', 'line-end': lineEnds.get(staff) ?? 'none' }),
+              ),
             )
         }
         break
@@ -1695,14 +1714,13 @@ function tupletFrom(
 interface Line {
   readonly type: 'HairPin' | 'Pedal' | 'Ottava' | 'TextLine'
   readonly kind: number
-
   readonly subtype?: string
   readonly words?: string
   readonly style?: string
   readonly staff: number
   readonly bar: number
   readonly at: Frac
-  readonly end: { readonly bar: number; readonly at: Frac }
+  readonly end: { readonly bar: number; readonly at: Frac; readonly hook?: number }
 }
 
 interface MscxBar {
@@ -2122,7 +2140,11 @@ function readPart(
               if (kindOf !== undefined)
                 startLine({ type: 'HairPin', kind: kindOf, staff, bar: barIndex, at: when })
             } else if (kind.name === 'bracket') {
-              endLine(staff, 'TextLine', { bar: barIndex, at: when })
+              endLine(staff, 'TextLine', {
+                bar: barIndex,
+                at: when,
+                hook: kind.attrs['line-end'] === 'down' ? 1 : 0,
+              })
               if (kind.attrs.type === 'start')
                 startLine({
                   type: 'TextLine',
@@ -2409,7 +2431,7 @@ function readPart(
                   'TextLine',
                   {},
                   text('beginHookType', line.kind),
-                  text('endHookType', line.kind),
+                  text('endHookType', line.end.hook ?? line.kind),
                   line.style === 'dashed' || line.style === 'dotted'
                     ? text('lineStyle', line.style)
                     : '',

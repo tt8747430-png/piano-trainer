@@ -30,6 +30,9 @@ it.each([
   ['a beam over the middle of the bar', 'C5/1 D5/.5 E5/.5 F5/.5[beam] G5/.5 A5/1'],
   ['the bar’s usual beams', 'C5/.5 D5/.5 E5/.5 F5/.5 G5/.25 A5/.25 G5/.5 F5/1'],
   ['a turned stem', 'C5/1[stem^] D5/1 E5/2'],
+  ['a bracket open at the end', 'C5/2[bkt<] D5/2'],
+  ['a bracket open at the start', 'C5/2[bkt>] D5/2'],
+  ['a line with an arrow', 'C5/2[ln>] D5/2'],
   ['a baroque ornament', 'C5/2[baroque-turn-trill-bach] D5/2'],
   ['a slash on the beat', 'C5/1[slash] D5/1 E5/2'],
 ])('carries %s through MusicXML', (_, notes) => {
@@ -59,6 +62,8 @@ it.each([
   ['a dashed bracket', 'C5/2[bkt-] D5/2'],
   ['a passage three octaves up', 'C5/2[22ma] D5/2'],
   ['a long mordent', 'C5/2[longmord] D5/2'],
+  ['a bracket open at the end', 'C5/2[bkt<] D5/2'],
+  ['a bracket open at the start', 'C5/2[bkt>] D5/2'],
   ['a baroque ornament', 'C5/2[baroque-turn-trill-bach] D5/2'],
   ['a turn with a slash', 'C5/2[sturn] D5/2'],
   ['a buzz roll', 'C5/2[buzz] D5/2'],

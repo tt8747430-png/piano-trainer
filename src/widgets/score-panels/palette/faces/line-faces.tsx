@@ -5,6 +5,8 @@ import { PRINTED_SIGN, SERIF_SIGN, signed, staffed, type KeyFace } from './key-f
 const lined = (d: string, dash?: string): KeyFace =>
   staffed(<path d={d} strokeWidth="1.8" strokeDasharray={dash} />)
 
+const filled = (d: string): KeyFace => staffed(<path d={d} fill="currentColor" stroke="none" />)
+
 const hairpin = (d: string): KeyFace => staffed(<path d={d} strokeWidth="2" />)
 
 const arrowed = (dash?: string): KeyFace =>
@@ -22,11 +24,16 @@ export const LINE_FACES = {
   'score/line-bracket': lined(SQUARE),
   'score/line-bracket-dashed': lined(SQUARE, '3 2'),
   'score/line-bracket-dotted': lined(SQUARE, '0.1 3'),
+  'score/line-bracket-start': lined('M3 13 V7 H21'),
+  'score/line-bracket-end': lined('M3 7 H21 V13'),
   'score/line-line': lined(STRAIGHT),
   'score/line-line-dashed': lined(STRAIGHT, '3 2'),
   'score/line-line-arrow': arrowed(),
   'score/line-line-dashed-arrow': arrowed('3 2'),
   'score/line-line-wavy': lined('M3 12 Q5 9 7 12 T11 12 T15 12 T19 12 T21 12'),
+  'score/line-line-thick': filled('M3 10 H21 V14 H3 Z'),
+  'score/line-line-widening': filled('M3 12 L21 9 V15 Z'),
+  'score/line-line-narrowing': filled('M21 12 L3 9 V15 Z'),
 } as const satisfies Partial<Readonly<Record<CommandId, KeyFace>>>
 
 const worded = (words: string): KeyFace =>

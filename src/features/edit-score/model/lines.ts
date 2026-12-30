@@ -27,11 +27,16 @@ export type Line =
   | 'bracket'
   | 'bracket-dashed'
   | 'bracket-dotted'
+  | 'bracket-start'
+  | 'bracket-end'
   | 'line'
   | 'line-dashed'
   | 'line-arrow'
   | 'line-dashed-arrow'
   | 'line-wavy'
+  | 'line-thick'
+  | 'line-widening'
+  | 'line-narrowing'
   | 'trill-line'
   | 'gliss'
 
@@ -96,11 +101,16 @@ function drawn(draft: Draft, layer: NoteLayer, first: Tick, last: Tick, line: Li
     case 'bracket':
     case 'bracket-dashed':
     case 'bracket-dotted':
+    case 'bracket-start':
+    case 'bracket-end':
     case 'line':
     case 'line-dashed':
     case 'line-arrow':
     case 'line-dashed-arrow':
     case 'line-wavy':
+    case 'line-thick':
+    case 'line-widening':
+    case 'line-narrowing':
     case 'trill-line':
       return notes
         .filter((n) => n.startTick >= first && n.startTick <= last)

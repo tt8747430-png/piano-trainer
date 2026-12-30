@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [palette-lines] Lines with a hook at one end, thick, wedges (31 Dec)
 - [x] [palette-dorico] The palette beside Dorico's, panel by panel: a table of what each of its panels holds, what ours has, and what is missing; build what is missing (31 Dec)
 - [x] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
 - [x] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)

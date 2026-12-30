@@ -530,7 +530,7 @@ describe('the signs MuseScore keeps beside its notes', () => {
     const { notes } = inMuseScore(
       `<PlayTechAnnotation><playTechType>tremolo</playTechType><text>div.</text></PlayTechAnnotation>${chordOf('whole')}`,
     )
-    expect(notes[0]?.marks?.text).toBe('div.')
+    expect(notes[0]?.marks?.expression).toBe('div')
   })
 
   it('sounds a note under an 8va line an octave above where it stands', () => {

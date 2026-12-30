@@ -112,11 +112,16 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   bracket: 'bkt',
   'bracket-dashed': 'bkt-',
   'bracket-dotted': 'bkt.',
+  'bracket-start': 'bkt<',
+  'bracket-end': 'bkt>',
   line: 'ln',
   'line-dashed': 'ln-',
   'line-arrow': 'ln>',
   'line-dashed-arrow': 'ln->',
   'line-wavy': 'ln~',
+  'line-thick': 'lnthick',
+  'line-widening': 'lnwiden',
+  'line-narrowing': 'lnnarrow',
   'trill-line': 'tr~',
 }
 const TWO_NOTE_TREMOLO = 'ftrem'

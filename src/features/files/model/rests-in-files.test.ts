@@ -40,7 +40,7 @@ describe.each(FORMATS)('rests through a %s file', (_format, through) => {
     ['a hidden rest beside a printed one', 'C5/1 r/1[hide:rest] r/2 | C5/4'],
     ['a hidden rest of the second voice', 'C5/4 v2:r/2@1[hide:rest] v2:E4/2@3 | C5/4'],
     ['a dynamic on a hidden rest', 'C5/2 r/2[p,hide:rest] | C5/4'],
-    ['words on a rest', 'C5/2 r/2[txt:solo] | C5/4'],
+    ['words on a rest', 'C5/2 r/2[txt:aside] | C5/4'],
     ['a dynamic on a rest of the second voice', 'C5/4 v2:r/2@1[p] v2:E4/2@3 | C5/4'],
   ])('keep %s', (_what, rh) => {
     const music = hands(rh)

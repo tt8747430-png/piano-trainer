@@ -624,11 +624,16 @@ const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
   bracket: 'solid',
   'bracket-dashed': 'dashed',
   'bracket-dotted': 'dotted',
+  'bracket-start': 'solid',
+  'bracket-end': 'solid',
   line: 'solid',
   'line-dashed': 'solid',
   'line-arrow': 'solid',
   'line-dashed-arrow': 'solid',
   'line-wavy': 'solid',
+  'line-thick': 'solid',
+  'line-widening': 'solid',
+  'line-narrowing': 'solid',
   'trill-line': 'wavy',
 }
 
@@ -639,7 +644,7 @@ const bracketLine = (
 ) =>
   line === 'trill-line'
     ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
-    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${line.startsWith('line') ? ` type="${line}"` : ''}/>`
+    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${BRACKET_FORMS[line] === 'solid' && line !== 'bracket' ? ` type="${line}"` : ''}/>`
 
 const octaveLine = (
   staff: number,

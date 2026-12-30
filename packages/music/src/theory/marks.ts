@@ -262,11 +262,16 @@ export const BRACKET_LINES = [
   'bracket',
   'bracket-dashed',
   'bracket-dotted',
+  'bracket-start',
+  'bracket-end',
   'line',
   'line-dashed',
   'line-arrow',
   'line-dashed-arrow',
   'line-wavy',
+  'line-thick',
+  'line-widening',
+  'line-narrowing',
   'trill-line',
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]

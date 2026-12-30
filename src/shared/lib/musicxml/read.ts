@@ -595,9 +595,9 @@ interface LineSpan {
   readonly voice: string | undefined
   readonly from: Tick
   readonly octave?: OctaveLine
-  readonly bracket?: BracketLine
+  readonly trill?: true
+  readonly bracket?: WrittenLine
   to: Tick
-  arrow: boolean
 }
 
 interface Lyric {
@@ -1008,11 +1008,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               if (voice === undefined) awaiting.push(entry)
             }
             const openLine = (kind: 'octave' | 'bracket', span: LineSpan) => {
-              closeLine(kind, false)
+              closeLine(kind)
               openLines.set(`${kind} ${staff} ${voice ?? ''}`, span)
               lines.push(span)
             }
-            const closeLine = (kind: 'octave' | 'bracket', arrow: boolean) => {
+            const closeLine = (kind: 'octave' | 'bracket', stop?: string) => {
               const id =
                 [`${kind} ${staff} ${voice ?? ''}`, `${kind} ${staff} `].find((each) =>
                   openLines.has(each),
@@ -1023,7 +1023,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               const span = id === undefined ? undefined : openLines.get(id)
               if (id === undefined || !span) return
               span.to = tick
-              span.arrow = arrow
+              if (span.bracket) span.bracket.stop = stop
               openLines.delete(id)
             }
             const closeWedge = (id: string) => {
@@ -1061,10 +1061,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                       from: tick,
                       octave: line,
                       to: Infinity,
-                      arrow: false,
                     })
-                  : closeLine('octave', false),
-              bracket: (line, arrow) =>
+                  : closeLine('octave'),
+              bracket: (line, stop) =>
                 line
                   ? openLine('bracket', {
                       staff,
@@ -1072,9 +1071,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                       from: tick,
                       bracket: line,
                       to: Infinity,
-                      arrow: false,
                     })
-                  : closeLine('bracket', arrow),
+                  : closeLine('bracket', stop),
               bar: (marks) => Object.assign(bar, marks),
               rehearsal: (text) => {
                 if (p !== 0) return
@@ -1238,8 +1236,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 voice,
                 from: onset,
                 to: ends,
-                bracket: 'trill-line',
-                arrow: false,
+                trill: true,
               }
               if (marks.ornament === 'trill') delete marks.ornament
               openLines.set(trill, span)
@@ -1542,12 +1539,23 @@ function readBarline(
   if (childOf(barline, 'coda')) bar.coda = true
 }
 
-function bracketOf(form: string | undefined, end: string | undefined): BracketLine {
-  if (end === 'up' || end === 'down' || end === 'both')
-    return form === 'dashed' ? 'bracket-dashed' : form === 'dotted' ? 'bracket-dotted' : 'bracket'
-  if (form === 'wavy') return 'line-wavy'
+interface WrittenLine {
+  readonly form: string | undefined
+  readonly start: string | undefined
+  stop: string | undefined
+}
+
+const isHook = (end: string | undefined) => end === 'up' || end === 'down' || end === 'both'
+
+function bracketOf({ form, start, stop }: WrittenLine): BracketLine {
   const dashed = form === 'dashed' || form === 'dotted'
-  if (end === 'arrow') return dashed ? 'line-dashed-arrow' : 'line-arrow'
+  if (isHook(start) || isHook(stop)) {
+    if (dashed) return form === 'dashed' ? 'bracket-dashed' : 'bracket-dotted'
+    if (stop !== undefined && !isHook(stop)) return 'bracket-start'
+    return isHook(start) ? 'bracket' : 'bracket-end'
+  }
+  if (form === 'wavy') return 'line-wavy'
+  if (start === 'arrow' || stop === 'arrow') return dashed ? 'line-dashed-arrow' : 'line-arrow'
   return dashed ? 'line-dashed' : 'line'
 }
 
@@ -1558,7 +1566,7 @@ interface DirectionReader {
   readonly gradualEnd: () => void
   readonly pedal: (kind: Pedal, level: PedalLevel | undefined) => void
   readonly octave: (line: OctaveLine | undefined) => void
-  readonly bracket: (line: BracketLine | undefined, arrow: boolean) => void
+  readonly bracket: (line: WrittenLine | undefined, stop?: string) => void
   readonly bar: (marks: BarMarks) => void
   readonly rehearsal: (text: string) => void
   readonly tempo: (tempo: {
@@ -1671,8 +1679,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const kind = child.attrs.type
           const form = child.attrs['line-type']
           const end = child.attrs['line-end']
-          if (kind === 'stop') read.bracket(undefined, end === 'arrow')
-          else if (kind === 'start') read.bracket(bracketOf(form, end), false)
+          if (kind === 'stop') read.bracket(undefined, end)
+          else if (kind === 'start') read.bracket({ form, start: end, stop: undefined })
           break
         }
         case 'pedal': {
@@ -2294,12 +2302,8 @@ function applyLines(notes: readonly Building[], lines: readonly LineSpan[]) {
       if (n.staff !== span.staff || n.startTick < span.from || n.startTick >= span.to) continue
       if (span.voice !== undefined && n.voice !== span.voice) continue
       if (span.octave) n.marks.octave = span.octave
-      if (span.bracket)
-        n.marks.bracket = !span.arrow
-          ? span.bracket
-          : span.bracket === 'line-dashed'
-            ? 'line-dashed-arrow'
-            : 'line-arrow'
+      if (span.bracket) n.marks.bracket = bracketOf(span.bracket)
+      if (span.trill) n.marks.bracket = 'trill-line'
     }
 }
 

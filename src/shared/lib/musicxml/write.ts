@@ -474,11 +474,16 @@ const BRACKET_XML: Readonly<
   bracket: { type: 'solid', start: 'down', stop: 'down' },
   'bracket-dashed': { type: 'dashed', start: 'down', stop: 'down' },
   'bracket-dotted': { type: 'dotted', start: 'down', stop: 'down' },
+  'bracket-start': { type: 'solid', start: 'down', stop: 'none' },
+  'bracket-end': { type: 'solid', start: 'none', stop: 'down' },
   line: { type: 'solid', start: 'none', stop: 'none' },
   'line-dashed': { type: 'dashed', start: 'none', stop: 'none' },
   'line-arrow': { type: 'solid', start: 'none', stop: 'arrow' },
   'line-dashed-arrow': { type: 'dashed', start: 'none', stop: 'arrow' },
   'line-wavy': { type: 'wavy', start: 'none', stop: 'none' },
+  'line-thick': { type: 'solid', start: 'none', stop: 'none' },
+  'line-widening': { type: 'solid', start: 'none', stop: 'none' },
+  'line-narrowing': { type: 'solid', start: 'none', stop: 'none' },
 }
 
 const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
