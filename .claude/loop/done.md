@@ -1556,3 +1556,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30 · What MuseScore files lose on import: breaths, caesuras, fermata lengths, portato, bowings, ringing notes, rit. and cresc. lines go both ways.
 - 2026-12-30 · Bars split by a repeat count twice: uncounted bars and new bar numbers go both ways in MusicXML and MuseScore; 29 of 341 scores change.
 - 2026-12-30 · What exports and imports lose in MuseScore: 282 of 331 signs go out and back (196 before); all 170 MuseScore files read as MuseScore reads them (chord symbols of version 4.6, slurs over barlines, octave lines), and MuseScore opens all 170 exports.
+- 2026-12-30 · Components on real scores: a song's chords, sections and details stand beside its sheet; chord cards fit their keyboards; silent voices share one rest; a choir score is called "As written"; the mixer lists only parts that sound.

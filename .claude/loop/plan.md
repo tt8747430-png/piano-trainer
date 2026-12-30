@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Components on real scores: the choir song page, player and editor looked at fresh
-- Reached: MuseScore exports closed; next the screens with a real choir score
-- Checklist: Polish the screens on a real choir score
-- Steps: Look at song, player and editor (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: Practice pages looked at fresh: chords, scales, progressions, trainers, laptop and phone
+- Reached: choir screens closed, practice pages begin
+- Checklist: Polish the practice pages
+- Steps: Look at every practice page (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
