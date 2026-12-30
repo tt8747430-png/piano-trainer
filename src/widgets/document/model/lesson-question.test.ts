@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { Midi } from '@piano/music'
 import { midi } from '@piano/music'
+import { blankLesson, type LessonBlock } from '@/entities/lesson'
 import {
   FRESH_QUESTION,
   questionAnswer,
+  questionAnswers,
   questionReducer,
+  questionRoom,
   type QuestionState,
 } from './lesson-question'
 
@@ -39,5 +42,49 @@ describe('correcting a wrong answer', () => {
   it('adds the bass below a chord that only lacked it', () => {
     expect(tap('C/E', [C4, E4, G4]).stage).toBe('wrong')
     expect(tap('C/E', [C4, E4, G4, E3]).stage).toBe('right')
+  })
+})
+
+describe('where the keys of a question stand', () => {
+  const written = (notes: string, clef: 'treble' | 'bass' = 'bass'): LessonBlock => ({
+    kind: 'notes',
+    clef,
+    notes,
+  })
+  const asks = (...notes: string[]): LessonBlock => ({
+    kind: 'question',
+    ask: { en: 'Play it.', ru: 'Сыграйте.' },
+    answer: { notes, rising: true },
+  })
+  const keysAsked = (...blocks: LessonBlock[]) => {
+    const heading = { en: 'Bass clef', ru: 'Басовый ключ' }
+    const lesson = { ...blankLesson('bass'), sections: [{ heading, blocks }] }
+    return questionAnswers(lesson).get(`0.${blocks.length - 1}`)
+  }
+
+  it.each<[string, LessonBlock[], number[]]>([
+    ['the note just written', [written('F3/1'), asks('F')], [53]],
+    [
+      'the row that holds them all, before a nearer one that holds the first',
+      [written('G2 B2 D3 F3 A3/1'), written('A2 C3 E3 G3'), asks('G', 'B', 'D')],
+      [43, 47, 50],
+    ],
+    [
+      'the first note, when no row holds them all',
+      [written('D3/2. B2/4'), asks('D', 'F')],
+      [50, 53],
+    ],
+    [
+      'the octave of middle C, when the lesson never wrote them',
+      [written('F3/1'), asks('C')],
+      [60],
+    ],
+  ])('is %s', (_, blocks, keys) => {
+    expect(keysAsked(...blocks)?.keys).toEqual(keys)
+  })
+
+  it('has room from the C below', () => {
+    const answer = keysAsked(written('F3/1'), asks('F'))
+    expect(answer && Math.min(...questionRoom(answer))).toBe(48)
   })
 })

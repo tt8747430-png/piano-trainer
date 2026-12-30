@@ -1,5 +1,5 @@
 import type { KeyMark, ShownKeys } from '@piano/ui/music'
-import type { Lesson, LessonAnswer } from '@/entities/lesson'
+import type { Lesson, LessonAnswer, LessonBlock } from '@/entities/lesson'
 
 import { checkedKeys } from '@/features/trainer'
 import { toggled } from '@/shared/lib'
@@ -7,6 +7,7 @@ import {
   MIDDLE_C,
   midi,
   parseChordSymbol,
+  parseNoteInOctave,
   parseNoteName,
   pitchClass,
   pitchClassOf,
@@ -18,6 +19,7 @@ import { placeExample } from './chord-example'
 
 export interface QuestionAnswer extends ShownKeys {
   readonly inOrder: boolean
+  readonly opensAt: Midi
   readonly bass?: PitchClass
 }
 
@@ -33,37 +35,71 @@ function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): 
   return near >= LOWEST_NEAR && near <= HIGHEST_NEAR ? near : far
 }
 
-export function questionAnswer(answer: LessonAnswer): QuestionAnswer {
+type WrittenRow = readonly Midi[]
+
+const rowOf = (text: string): WrittenRow =>
+  text
+    .split(/\s+/)
+    .flatMap((token) => parseNoteInOctave(/^[^/.~]*/.exec(token)?.[0] ?? '')?.midi ?? [])
+
+const rowsOf = (block: LessonBlock): readonly WrittenRow[] =>
+  block.kind === 'notes' ? [block.notes, block.bass ?? ''].map(rowOf) : []
+
+function lastWritten(rows: readonly WrittenRow[], asked: readonly PitchClass[]): Midi | undefined {
+  for (const row of rows.toReversed()) {
+    const at = row.findLastIndex((_, i) =>
+      asked.every((pc, k) => {
+        const key = row[i + k]
+        return key !== undefined && pitchClass(key) === pc
+      }),
+    )
+    if (at >= 0) return row[at]
+  }
+  return undefined
+}
+
+export function questionAnswer(
+  answer: LessonAnswer,
+  rows: readonly WrittenRow[] = [],
+): QuestionAnswer {
   if ('chord' in answer) {
     const { bass } = parseChordSymbol(answer.chord)
-    const placed = { ...placeExample(answer.chord), inOrder: false }
+    const placed = { ...placeExample(answer.chord), inOrder: false, opensAt: midi(MIDDLE_C) }
     return bass ? { ...placed, bass: pitchClassOf(bass) } : placed
   }
   const order = answer.rising ? 'rising' : answer.falling ? 'falling' : null
-  const marks = new Map<Midi, KeyMark>()
-  let last: number | null = null
-  for (const name of answer.notes) {
+  const notes = answer.notes.map((name) => {
     const spelled = parseNoteName(name)
     if (!spelled) throw new RangeError(`A question answers with "${name}", which is not a note`)
-    const pc = pitchClassOf(spelled)
-    const key: number = last === null ? MIDDLE_C + pc : nextKey(last, pc, order)
+    return { spelled, pc: pitchClassOf(spelled) }
+  })
+  const asked = notes.map(({ pc }) => pc)
+  const written = lastWritten(rows, asked) ?? lastWritten(rows, asked.slice(0, 1))
+  const marks = new Map<Midi, KeyMark>()
+  let last: number | null = null
+  for (const { spelled, pc } of notes) {
+    const key: number = last === null ? (written ?? MIDDLE_C + pc) : nextKey(last, pc, order)
     marks.set(midi(key), { tone: 'scale', note: spelled })
     last = key
   }
-  return { keys: [...marks.keys()], marks, inOrder: order !== null }
+  const keys = [...marks.keys()]
+  const opensAt = midi(Math.floor(Math.min(...keys) / 12) * 12)
+  return { keys, marks, inOrder: order !== null, opensAt }
 }
 
 export const answerSounds = (answer: LessonAnswer, keys: readonly Midi[]): NoteSound[] =>
   chordSounds(keys, { arpeggio: 'notes' in answer })
 
-export const questionAnswers = (lesson: Lesson): ReadonlyMap<string, QuestionAnswer> =>
-  new Map(
-    lesson.sections.flatMap((section, s) =>
-      section.blocks.flatMap((block, b) =>
-        block.kind === 'question' ? [[`${s}.${b}`, questionAnswer(block.answer)] as const] : [],
-      ),
-    ),
-  )
+export function questionAnswers(lesson: Lesson): ReadonlyMap<string, QuestionAnswer> {
+  const answers = new Map<string, QuestionAnswer>()
+  const rows: WrittenRow[] = []
+  for (const [s, { blocks }] of lesson.sections.entries())
+    for (const [b, block] of blocks.entries()) {
+      rows.push(...rowsOf(block))
+      if (block.kind === 'question') answers.set(`${s}.${b}`, questionAnswer(block.answer, rows))
+    }
+  return answers
+}
 
 const pitchClasses = (keys: readonly Midi[]) => new Set(keys.map((key) => pitchClass(key)))
 
@@ -173,9 +209,11 @@ function placedKeys(
 const checkedOf = (chosen: readonly Midi[], answer: QuestionAnswer) =>
   answer.inOrder ? placedKeys(chosen, answer) : checkedKeys(chosen, answer)
 
-const ROOM: readonly Midi[] = [midi(MIDDLE_C), midi(MIDDLE_C + 16)]
-
-export const questionRoom = (answer: QuestionAnswer): readonly Midi[] => [...ROOM, ...answer.keys]
+export const questionRoom = ({ keys, opensAt }: QuestionAnswer): readonly Midi[] => [
+  opensAt,
+  midi(opensAt + 16),
+  ...keys,
+]
 
 export function questionKeys(state: QuestionState, answer: QuestionAnswer): QuestionKeys {
   switch (state.stage) {

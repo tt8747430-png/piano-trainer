@@ -26,6 +26,7 @@ const block = (listening: boolean) => (
           keys: [C4],
           marks: new Map([[C4, { tone: 'scale', note: note('C') }]]),
           inOrder: false,
+          opensAt: C4,
         }}
         listening={listening}
       />
