@@ -536,13 +536,13 @@ function SelectRow(props: RowSelectProps & { room: string }) {
   }
   const face = (
     <>
-      <span className="shrink-0 small-phone:min-w-0 small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-longest-words">
+      <span className="shrink-0 small-phone:min-w-min small-phone:flex-1 small-phone:text-pretty large-text:text-wrap large-text:wrap-break-word large-text:hyphens-longest-words">
         {info ? <TitleWithSign title={title} info={info} /> : title}
       </span>
       {mark ? (
         <span
           data-slot="row-value"
-          className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground small-phone:max-w-[70%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:justify-start"
+          className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground small-phone:max-w-[70%] small-phone:flex-initial large-text:max-w-none large-text:order-last large-text:basis-full large-text:justify-start"
         >
           {mark}
           <span className="truncate">{value}</span>
@@ -550,7 +550,7 @@ function SelectRow(props: RowSelectProps & { room: string }) {
       ) : (
         <span
           data-slot="row-value"
-          className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums small-phone:max-w-[60%] small-phone:flex-none large-text:max-w-none large-text:order-last large-text:basis-full large-text:text-start"
+          className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums small-phone:max-w-[60%] small-phone:flex-initial large-text:max-w-none large-text:order-last large-text:basis-full large-text:text-start"
         >
           {value}
         </span>
