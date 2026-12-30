@@ -17,7 +17,8 @@ export function sheetPlayhead(
     clock: at.clock,
     playing: at.playing,
     hidden: !at.shown,
-    lights: true,
+    lights: !at.recording,
+    recording: at.recording ?? false,
     nextLine: () => {
       const bar = nextLineBar(
         at.ahead?.() ?? beatGroups.slice(at.current).map((each) => each.bar),

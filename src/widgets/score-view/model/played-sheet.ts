@@ -30,6 +30,7 @@ export interface PlayedAt {
   readonly ahead?: (() => readonly number[]) | undefined
   readonly clock?: (() => Tick | null) | null | undefined
   readonly shown?: boolean
+  readonly recording?: boolean | undefined
 }
 
 export interface PlayheadAt extends PlayedAt {

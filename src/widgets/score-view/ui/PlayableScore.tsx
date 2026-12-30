@@ -81,11 +81,11 @@ export function PlayableScore({
     annotations,
     sheet.laidOut,
   )
-  const { current, playing, ahead, clock } = at ?? NOT_PLAYED
+  const { current, playing, ahead, clock, recording } = at ?? NOT_PLAYED
   const shown = at !== undefined && (at.shown === true || playing || current > 0)
   const played = useMemo(
-    (): PlayheadAt => ({ current, playing, ahead, clock, shown }),
-    [current, playing, ahead, clock, shown],
+    (): PlayheadAt => ({ current, playing, ahead, clock, shown, recording }),
+    [current, playing, ahead, clock, shown, recording],
   )
   const anchor = useRef<number | null>(null)
   const choose = useLatestCallback((bar: number, extend: boolean) => {

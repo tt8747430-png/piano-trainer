@@ -4,13 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, selectRecorder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useMidiDevices } from '@/features/playback'
-import {
-  barNumber,
-  clockTime,
-  setRecorderClick,
-  useEditorState,
-  useScoreEditorContext,
-} from '@/features/edit-score'
+import { clockTime, setRecorderClick, type RecorderProgressSource } from '@/features/edit-score'
 
 function useDeviceName(): string {
   const { t } = useTranslation('editor')
@@ -20,27 +14,32 @@ function useDeviceName(): string {
   return name ? t('recordingBar.device', { name }) : t('recordingBar.anyDevice')
 }
 
-function Status() {
+interface Recording {
+  readonly progress: RecorderProgressSource
+  readonly barNumber: (bar: number) => number
+}
+
+function Status({ progress, barNumber }: Recording) {
   const { t } = useTranslation('editor')
-  const { takes } = useScoreEditorContext()
-  const draft = useEditorState((state) => state.draft)
-  const now = useSyncExternalStore(takes.progress.subscribe, takes.progress.current)
+  const now = useSyncExternalStore(progress.subscribe, progress.current)
   if (!now || now.stage === 'waiting') return <span>{t('recordingBar.playToStart')}</span>
   return (
-    <span className="tabular-nums">
-      <span className="font-semibold">
+    <span className="text-sm tabular-nums lg:text-base">
+      <span className="block font-semibold lg:inline">
         {t(now.stage === 'counting' ? 'recorder.counting' : 'recorder.recording')}
       </span>{' '}
       {now.stage === 'counting'
         ? now.beat
-        : `${t('recorder.bar', { n: barNumber(draft, takes.fromBar - 1 + now.bar) })} · ${clockTime(now.seconds * 1000)}`}
+        : `${t('recorder.bar', { n: barNumber(now.bar) })} · ${clockTime(now.seconds * 1000)}`}
     </span>
   )
 }
 
-export function RecordingBar() {
+export function RecordingBar({
+  onStop,
+  ...recording
+}: Recording & { readonly onStop: () => void }) {
   const { t } = useTranslation(['editor', 'common'])
-  const { takes } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
   const { click } = useSettings(selectRecorder)
   const device = useDeviceName()
@@ -54,7 +53,7 @@ export function RecordingBar() {
         className="size-3 shrink-0 rounded-full bg-destructive motion-safe:animate-pulse"
       />
       <p role="status" className="min-w-0 flex-1">
-        <Status />
+        <Status {...recording} />
       </p>
       <span className="hidden min-w-0 truncate text-sm text-muted-foreground lg:inline">
         {device}
@@ -66,7 +65,7 @@ export function RecordingBar() {
         pressed={click}
         onClick={() => setRecorderClick(settings, !click)}
       />
-      <Button icon={Square} onClick={takes.stop}>
+      <Button icon={Square} onClick={onStop}>
         {t('recorder.stop')}
       </Button>
     </section>

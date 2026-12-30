@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PieceId } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -25,6 +25,12 @@ import type { StaffId } from '@piano/music/notation'
 import { useShortcuts } from '@piano/ui/lib'
 import { say } from '@piano/ui'
 import { RECALL_COMBO, type PlayerBarRecord } from '@/widgets/player'
+import type { RecordingRun } from './use-recorded-player'
+
+interface PlayerRecording {
+  readonly record: PlayerBarRecord
+  readonly run: RecordingRun
+}
 
 export function usePlayerRecording(
   pieceId: PieceId,
@@ -33,7 +39,7 @@ export function usePlayerRecording(
   bar: number,
   quiet: () => void,
   mine: readonly StaffId[] | null = null,
-): PlayerBarRecord {
+): PlayerRecording {
   const { t } = useTranslation(['player', 'editor'])
   const takes = useTakesStoreApi()
   const settings = useSettingsStoreApi()
@@ -73,6 +79,7 @@ export function usePlayerRecording(
   const along = useSettings(selectRecorder)
   const follow = useEffectEvent(() => recorder.along(along))
   useEffect(() => follow(), [along])
+  const [begun, setBegun] = useState({ from: 0, tempo })
   const on = recorder.stage !== 'idle'
   const planOf = (room: number, countIn: RecorderCountIn) => {
     const from = Math.max(0, Math.min(bar, performance.bars.length - 1))
@@ -101,8 +108,9 @@ export function usePlayerRecording(
     const room = ready()
     if (room === null) return
     quiet()
-    recorder.start(planOf(room, settings.getState().recorder.countIn))
-    say(t('playerBar.recordingNow'))
+    const plan = planOf(room, settings.getState().recorder.countIn)
+    setBegun({ from: plan.from, tempo: plan.tempo })
+    recorder.start(plan)
   }
   const recall = () => {
     const room = ready()
@@ -112,5 +120,13 @@ export function usePlayerRecording(
   useShortcuts(t('shortcuts.recording'), [
     { label: t('playerBar.recall'), combo: RECALL_COMBO, run: recall },
   ])
-  return { on, onToggle: on ? recorder.stop : record, onRecall: recall }
+  return {
+    record: { on, onToggle: on ? recorder.stop : record, onRecall: recall },
+    run: {
+      progress: recorder.progress,
+      elapsed: recorder.elapsed,
+      stop: recorder.stop,
+      ...begun,
+    },
+  }
 }

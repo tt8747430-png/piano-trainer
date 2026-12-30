@@ -31,7 +31,6 @@ import {
   Palette,
   PropertiesPanel,
   PropertiesZone,
-  RecordingBar,
   TakesPage,
   TransformScaleDialog,
   useStavesFollowDraft,
@@ -58,6 +57,7 @@ import { EditedSheet } from './EditedSheet'
 import { EditorKeyboard } from './EditorKeyboard'
 import { EditorLayouts } from './EditorLayouts'
 import { EditorPlayerBar } from './EditorPlayerBar'
+import { EditorRecordingBar } from './EditorRecordingBar'
 import { EditorRail } from './EditorRail'
 import { EditorStatusBar } from './EditorStatusBar'
 import { EditorToolbar } from './EditorToolbar'
@@ -218,7 +218,7 @@ function EditorScreen({
                 </div>
                 <OverTheSheet />
               </div>
-              {editor.takes.stage === 'idle' ? null : <RecordingBar />}
+              <EditorRecordingBar />
               {propertiesAt === 'bottom' ? propertiesZone : null}
               {laptop ? (
                 <EditorKeyboard edge="inside" />

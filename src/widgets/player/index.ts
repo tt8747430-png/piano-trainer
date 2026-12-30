@@ -24,6 +24,7 @@ export { SongPlayerBar, type Popped } from './ui/SongPlayerBar'
 export type { PlayerBarTranspose } from './ui/PlaybackSettings'
 export type { PlayerBarChoice, PlayerBarPlayback } from './model/player-bar'
 export type { SongMenuPlace } from './ui/SongMenu'
+export { RecordingBar } from './ui/RecordingBar'
 export type { PlayerBarRecord } from './ui/RecordRow'
 export { RECALL_COMBO } from './ui/recall-combo'
 

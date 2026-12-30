@@ -8,7 +8,15 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
@@ -22,6 +30,7 @@ import {
   speedTempo,
   usePlayerShortcuts,
   ModePrompt,
+  RecordingBar,
   type PlayerBarPlayback,
   type PlayerBarRecord,
   type PlayerBarTranspose,
@@ -62,6 +71,7 @@ export function PlayerLayout({
   view,
   player,
   record,
+  recording,
   actions,
   panels,
   marked,
@@ -77,6 +87,7 @@ export function PlayerLayout({
   view: PracticeView
   player: PracticePlayer
   record: PlayerBarRecord
+  recording: ComponentProps<typeof RecordingBar> | null
   actions: SongActions
   panels: {
     readonly open: PlayerPanel
@@ -122,7 +133,7 @@ export function PlayerLayout({
   const togglePlay = playing ? practice.stop : practice.play
   const playback: PlayerBarPlayback = {
     playing,
-    resumes: true,
+    resumes: recording === null,
     startLabel:
       practice.backBar === null
         ? t('common:goToStart')
@@ -283,10 +294,20 @@ export function PlayerLayout({
             >
               {annotating}
               <div className="min-h-0 min-w-0 flex-1">
-                <PlayerScore song={song} player={player} marked={marked} after={after} />
+                <PlayerScore
+                  song={song}
+                  player={player}
+                  recording={recording !== null}
+                  marked={marked}
+                  after={after}
+                />
               </div>
             </PlayerArea>
-            {view.mode === 'listen' ? null : (
+            {recording ? (
+              <PlayerArea area="status" className="-mx-gutter">
+                <RecordingBar {...recording} />
+              </PlayerArea>
+            ) : view.mode === 'listen' ? null : (
               <PlayerArea
                 area="status"
                 className={cn('text-center', prompting && 'py-1 landscape-phone:py-0')}

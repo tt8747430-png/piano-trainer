@@ -36,11 +36,13 @@ function useSheetView({ hidden, fingers, names, positions }: PracticePlayer) {
 export function PlayerScore({
   song: { title, performance, headings, staves, piano, score },
   player,
+  recording,
   marked: { annotations, annotating, onStaff, changedBars, weak },
   after,
 }: {
   song: PrintedSong
   player: PracticePlayer
+  recording: boolean
   marked: MarkedScore
   after: ((view: SheetViewChoice) => ReactNode) | undefined
 }) {
@@ -98,6 +100,7 @@ export function PlayerScore({
               clock: practice.clock,
               playing,
               shown: annotating,
+              recording,
             }}
             after={after?.(view)}
             loop={player.loop}

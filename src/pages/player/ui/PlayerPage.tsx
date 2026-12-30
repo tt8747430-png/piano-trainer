@@ -29,11 +29,17 @@ import {
   noteStaff,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/manage-items'
-import { firstPlayedBar, stavesParam, useScoreTracks, voicesByStaff } from '@/features/playback'
+import {
+  firstPlayedBar,
+  stavesParam,
+  useScoreTracks,
+  voicesByStaff,
+  writtenBarOf,
+} from '@/features/playback'
 import { PieceInversions, useLayoutTabs } from '@/features/preferences'
 import { isStaffId, type StaffId } from '@piano/music/notation'
 import { useSetSearch, useShallowStable } from '@/shared/lib'
-import { noteParam, transposition } from '@piano/music'
+import { noteParam, opensOnPickup, printedBarNumber, transposition } from '@piano/music'
 import {
   SoundSettings,
   AudioRecordings,
@@ -53,6 +59,7 @@ import { useSongActions } from '../model/use-song-actions'
 import type { PlayerStaves } from '@/features/playback'
 import { usePlayer } from '../model/use-player'
 import { usePlayerRecording } from '../model/use-player-recording'
+import { useRecordedPlayer } from '../model/use-recorded-player'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
 import { recordedMovement } from '@/entities/recording'
@@ -66,7 +73,12 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const { t } = useTranslation('player')
   const said = useCreditNames()
   const locale = useLocale()
-  const search = useSearch({ from: '/full-screen/play/$pieceId' })
+  const asked = useSearch({ from: '/full-screen/play/$pieceId' })
+  const [recording, setRecording] = useState(false)
+  const search = useMemo(
+    () => (recording ? { ...asked, mode: 'listen' as const } : asked),
+    [asked, recording],
+  )
   const close = useUp()
   const setSearch = useSetSearch<PlayerSearch>()
   const timesThrough = useTimesThrough()
@@ -116,7 +128,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const bar = useBarSteps(performance, player.practice, search.bar, () =>
     setSearch({ bar: undefined }),
   )
-  const record = usePlayerRecording(
+  const { record, run } = usePlayerRecording(
     piece.id,
     live.performance,
     player.tempo,
@@ -124,6 +136,9 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
     player.practice.stop,
     mine,
   )
+  if (record.on !== recording) setRecording(record.on)
+  const shownPlayer = useRecordedPlayer(player, run, record.on, performance, live.performance)
+  const pickup = opensOnPickup(performance.bars, performance.meter)
   const movements = useMovements(piece, setSearch, {
     tempo: search.tempo,
     practice: player.practice,
@@ -208,8 +223,18 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
         }}
         history={history}
         view={search}
-        player={player}
+        player={shownPlayer}
         record={record}
+        recording={
+          record.on
+            ? {
+                progress: run.progress,
+                barNumber: (into) =>
+                  printedBarNumber([], writtenBarOf(live.performance, run.from + into), pickup),
+                onStop: run.stop,
+              }
+            : null
+        }
         actions={actions}
         panels={{
           open: search.panel ?? 'versions',
