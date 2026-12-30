@@ -78,7 +78,7 @@ export function createKeyboard(): Keyboard {
   const flat = (paint: number) => new MeshStandardMaterial({ color: paint, roughness: 0.8 })
   const bedMaterial = flat(0x000000)
   const feltMaterial = flat(0x000000)
-  const caseMaterial = new MeshStandardMaterial({ roughness: 0.25, metalness: 0 })
+  const caseMaterial = flat(0x000000)
   const part = (
     geometry: BoxGeometry,
     material: MeshStandardMaterial,
