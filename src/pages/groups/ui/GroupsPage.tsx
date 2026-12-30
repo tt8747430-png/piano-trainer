@@ -112,8 +112,8 @@ export function GroupsPage() {
                     detail={[
                       t('groups.members', { count: group.members }),
                       ...(playlists > 0 ? [t('groups.playlists', { count: playlists })] : []),
+                      ...(group.mine ? [t('groups.owner')] : []),
                     ].join(' · ')}
-                    value={group.mine ? t('groups.owner') : undefined}
                     render={<Link to="/songs/groups/$groupId" params={{ groupId: group.id }} />}
                   />
                 )
