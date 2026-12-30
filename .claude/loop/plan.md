@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Panels and sheets not seen since the blue rows: cues, a new tag, Record with a pretend MIDI keyboard
-- Reached: Pattern samples committed; next a pretend MIDI keyboard
-- Checklist: See Record with a pretend keyboard
-- Steps: Connect a pretend MIDI keyboard (0%); Record a take and look at its strip (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
+- Item: The cue list and a new tag row, not seen since the blue rows
+- Reached: Recording committed; next the cue list
+- Checklist: See the cue list and a new tag
+- Steps: Open the cue list (0%); Add a tag to a song (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
