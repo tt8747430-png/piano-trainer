@@ -415,6 +415,7 @@ interface Window {
   readonly to: Tick
   readonly at: Tick
   readonly chord: number
+  readonly pickup: boolean
 }
 
 interface BarMeter {
@@ -455,6 +456,13 @@ function eventsIn(figure: EventFigure, meter: BarMeter, major: boolean): readonl
   )
 }
 
+function eventsHeard(events: readonly FigureEvent[], { from, to, pickup }: Window) {
+  const begun = events.filter((event) => event.start >= from && event.start < to)
+  return begun.length > 0 || pickup
+    ? begun
+    : events.filter((event) => event.start < from && event.start + event.duration > from)
+}
+
 function playFigure(
   figure: EventFigure,
   context: ChordContext,
@@ -462,10 +470,9 @@ function playFigure(
   window: Window,
   meter: BarMeter,
 ): PerformanceNote[] {
-  const events = eventsIn(figure, meter, context.major)
-  return events.flatMap((event) => {
-    if (event.start < window.from || event.start >= window.to) return []
-    const duration = Math.min(event.duration, window.to - event.start)
+  return eventsHeard(eventsIn(figure, meter, context.major), window).flatMap((event) => {
+    const start = Math.max(event.start, window.from)
+    const duration = Math.min(event.start + event.duration, window.to) - start
     const played = event.tones.flatMap((tone) =>
       tokenNotes(tone.token, context).map((sounded) => ({ ...sounded, finger: tone.finger })),
     )
@@ -476,7 +483,7 @@ function playFigure(
         spelled: p.spelled,
         hand,
         ...(finger === undefined ? {} : { finger }),
-        startTick: window.at + event.start - window.from,
+        startTick: window.at + start - window.from,
         durationTicks: duration,
         velocity: hand === 'lh' ? VELOCITY.left : event.accent ? VELOCITY.accent : VELOCITY.right,
         chord: window.chord,
@@ -765,7 +772,8 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     const barMeter = barMeters[placed.bar] ?? barMeterOf(chart.meter)
     const meterTicks = barMeter.beats * TICKS_PER_BEAT
     const end = placed.startTick + placed.durationTicks
-    const picksUp = placed.chord.beats < 2 || (placed.bar === 0 && layout.pickup > 0)
+    const pickup = placed.bar === 0 && layout.pickup > 0
+    const picksUp = placed.chord.beats < 2 || pickup
     let at = placed.startTick
     while (at < end) {
       const inBar = (placed.offsetInBar + at - placed.startTick) % meterTicks
@@ -775,7 +783,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       const from = at === placed.startTick && picksUp ? into : 0
       const length = Math.min(span - (group ? into : from), end - at)
       const played: BarMeter = group ? { ...barMeter, beats: span / TICKS_PER_BEAT } : barMeter
-      const window: Window = { from, to: from + length, at, chord: index }
+      const window: Window = { from, to: from + length, at, chord: index, pickup }
       const ahead = at + length >= end ? nextBasses[index] : undefined
       const stretch = ahead === undefined ? context : { ...context, nextBass: ahead }
       if (!written?.rh) {
