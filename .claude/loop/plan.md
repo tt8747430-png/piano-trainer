@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Shared lyrics of a closed choir score stand where its file has them
-- Reached: Grey buttons committed
-- Checklist: Place choir lyrics as the score does
-- Steps: Compare choir scores with their PDFs (0%); Fix the place with a failing test (0%); Look at it in the player (0%); Check, commit and close (0%)
+- Item: Text, figures and dynamics at a rest stay there, typed and through files
+- Reached: Choir lyrics committed
+- Checklist: Keep words and dynamics at rests
+- Steps: Try typing and importing them at rests (0%); Fix losses with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
