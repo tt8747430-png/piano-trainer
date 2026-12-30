@@ -25,9 +25,9 @@ export function PublicEntryRow({
   const { rh } = useFigureNames()(entry.meta)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
   const what = [
+    type ? t(`public.types.${type}`) : key ? keyName(key) : undefined,
     entry.meta.composer,
     rh,
-    type ? t(`public.types.${type}`) : key ? keyName(key) : undefined,
   ]
     .filter(Boolean)
     .join(' · ')

@@ -71,7 +71,10 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           ))
         ) : (
           <>
-            <span role="cell" className="truncate text-sm text-muted-foreground">
+            <span
+              role="cell"
+              className="line-clamp-2 text-sm/[1.3] wrap-break-word text-muted-foreground"
+            >
               {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') ||
                 '—'}
             </span>

@@ -38,9 +38,9 @@ export function GroupShared({
             lead={<SharedPlaylistCover playlist={playlist} size="row" />}
             title={playlist.name}
             detail={[
-              t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
               t('playlist.songCount', { count: playlist.songs.length }),
               sharer(playlist),
+              t(playlist.canEdit ? 'groups.mayEdit' : 'groups.viewOnly'),
             ].join(' · ')}
             render={
               <Link to="/songs/shared-playlists/$sharedId" params={{ sharedId: playlist.id }} />

@@ -506,7 +506,7 @@
     "rateFailed": "Your rating didn’t go through. Try again."
   },
   "shared": {
-    "byLine": "{{name}} · {{songs}}",
+    "byLine": "{{songs}} · {{name}}",
     "title": "A shared song",
     "reading": "Reading the song…",
     "add": "Add to the library",
