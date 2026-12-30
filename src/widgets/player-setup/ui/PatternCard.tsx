@@ -1,4 +1,5 @@
-import { AudioWaveform, Hand, RotateCcw } from 'lucide-react'
+import { PAGE_TILES } from '@piano/ui/music'
+import { Hand, RotateCcw } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { localText } from '@/shared/i18n'
@@ -87,8 +88,7 @@ export function PatternCard() {
                   : t('patternSaid', { name })
               }
               size="place"
-              icon={AudioWaveform}
-              paint="yellow"
+              {...PAGE_TILES.patterns}
               title={changed ? t('yourMix', { pattern: name }) : name}
               detail={changed ? t(`changed.${changed}`) : undefined}
               opens
