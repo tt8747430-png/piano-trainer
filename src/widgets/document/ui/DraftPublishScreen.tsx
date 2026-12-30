@@ -39,7 +39,7 @@ export function DraftPublishScreen<T>({
   removable?: boolean
 }) {
   const { t } = useTranslation(['editor', 'songs', 'common'])
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const editing = useContentEditing()
   const { published, setPublished, standing } = useStanding(kind, id, draft)
   const [rights, setRights] = useState(false)
@@ -74,7 +74,9 @@ export function DraftPublishScreen<T>({
   }
   return (
     <div className="flex flex-col gap-6">
-      {!editsContent(account) ? (
+      {!ready ? (
+        <StatusMessage kind="loading" />
+      ) : !editsContent(account) ? (
         <StatusMessage kind="locked" title={t('original.editorsOnly')} />
       ) : load.state !== 'ready' ? (
         <StatusMessage kind={openingOf(load)} onRetry={draft.reopen} />

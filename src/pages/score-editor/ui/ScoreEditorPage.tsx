@@ -138,8 +138,14 @@ function CollectionSongEditor({ id }: { id: string }) {
 export function ScoreEditorPage() {
   const { pieceId } = useParams({ from: '/full-screen/edit/$pieceId' })
   const { ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const songs = useSongsRepository()
+  if (!ready)
+    return (
+      <EditorGate>
+        <StatusMessage kind="loading" />
+      </EditorGate>
+    )
   if (editsContent(account)) {
     const entry = entryById(pieceId)
     if (entry && isPiece(entry) && !isDegreePiece(entry))

@@ -313,7 +313,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 ## Queue (open)
 
 - [ ] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
-- [ ] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
 - [ ] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
 - [ ] [asks-a26] The Search button starts its icon and word on the rows' left edge (28 Dec 13:49)
 - [ ] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)

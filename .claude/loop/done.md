@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
 - [x] [asks-a17] Focus rings: round on Learn's course cards and level rows, not cut on the ribbon's first tool, with a check over the kit (28 Dec 12:27, 13:49)
 - [x] [asks-c13] Choir score: a bracket round the choir, room under the last verse, no words printed twice in the closed score (26 Dec 11:54, 27 Dec 20:55)
 - [x] [asks-c1] A hovered note, bar or slur handle opens no hint over the score (28 Dec 13:32)

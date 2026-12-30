@@ -42,7 +42,7 @@ export function DraftScreen<T>({
   children: (initial: T) => ReactNode
 }) {
   const { t: words } = useTranslation(['learn', 'common'])
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const { load } = draft
   const editor = editsContent(account)
   const form = layout === 'form'
@@ -52,7 +52,9 @@ export function DraftScreen<T>({
       {backTo.label}
     </Button>
   )
-  const gate = !editor ? (
+  const gate = !ready ? (
+    <StatusMessage kind="loading" />
+  ) : !editor ? (
     <StatusMessage kind="locked" title={editorsOnly} description={editorsWhy} action={toBack} />
   ) : draft.missing ? (
     <StatusMessage

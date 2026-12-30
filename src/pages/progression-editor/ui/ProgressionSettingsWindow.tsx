@@ -76,7 +76,7 @@ function ProgressionEditorSettings({
 }) {
   const { t } = useTranslation(['practice', 'learn', 'editor', 'common'])
   const locale = useLocale()
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const navigate = useNavigate()
   const forget = useForgetScreens()
   const written = draft.load.state === 'ready' ? draft.load.value : progression
@@ -134,6 +134,8 @@ function ProgressionEditorSettings({
             </Group>
           )}
         </>
+      ) : !ready ? (
+        <StatusMessage kind="loading" />
       ) : (
         <StatusMessage
           kind="locked"

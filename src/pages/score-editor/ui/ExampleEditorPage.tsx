@@ -23,9 +23,15 @@ import { ScoreEditor } from './ScoreEditor'
 
 export function ExampleEditorPage() {
   const { t } = useTranslation('editor')
-  const { account } = useAccount()
+  const { account, ready } = useAccount()
   const { lessonId } = useParams({ from: '/full-screen/lessons/$lessonId/example' })
   const { n, course } = useSearch({ from: '/full-screen/lessons/$lessonId/example' })
+  if (!ready)
+    return (
+      <EditorGate>
+        <StatusMessage kind="loading" />
+      </EditorGate>
+    )
   if (!editsContent(account))
     return (
       <EditorGate>
