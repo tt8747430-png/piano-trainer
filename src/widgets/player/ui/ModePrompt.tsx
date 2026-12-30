@@ -58,7 +58,7 @@ function NoteKey({
   return (
     <span
       className={cn(
-        'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-control border border-b-4 px-2 leading-none low-phone:h-8 low-phone:min-w-8 [&_svg]:size-4',
+        'inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-control border border-b-4 px-2 leading-none low-phone:h-8 low-phone:min-w-8 @max-[17rem]:min-w-7 @max-[17rem]:px-1 @max-[17rem]:text-sm [&_svg]:size-4',
         KEY[look],
         pressed && ['translate-y-0.75 border-b', PRESSED[look]],
       )}
@@ -74,7 +74,7 @@ function Asked({ hands }: { hands: AskedNotes }) {
   return hands.map(({ hand, notes, got }) => (
     <span key={hand} className="inline-flex flex-wrap items-center gap-1">
       {hands.length > 1 ? (
-        <span className="me-1 text-sm font-medium text-muted-foreground">
+        <span className="me-1 text-sm font-medium text-muted-foreground @max-[17rem]:hidden">
           {t(`handsShort.${hand}`)}
         </span>
       ) : null}
@@ -99,7 +99,7 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
     case 'play':
       return (
         <>
-          <span>{t('prompt.play')}</span>
+          <span className="@max-[17rem]:hidden">{t('prompt.play')}</span>
           <Asked hands={feedback.notes} />
         </>
       )
@@ -110,7 +110,7 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
             <X strokeWidth={3} />
             {spell(feedback.note)}
           </NoteKey>
-          <span className="ms-1">{t('prompt.play')}</span>
+          <span className="ms-1 @max-[17rem]:hidden">{t('prompt.play')}</span>
           <Asked hands={feedback.notes} />
         </>
       )

@@ -311,7 +311,7 @@ export function PlayerLayout({
               <PlayerArea
                 area="status"
                 className={cn(
-                  '-mx-gutter px-gutter text-center line-t',
+                  '-mx-gutter px-gutter text-center line-t landscape-phone:mx-0 landscape-phone:px-0 landscape-phone:shadow-none',
                   prompting && 'py-1 landscape-phone:py-0',
                 )}
               >

@@ -143,7 +143,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
       </svg>
       <figcaption
         aria-live="polite"
-        className="flex min-h-7 items-baseline gap-2 text-lg leading-natural font-semibold tabular-nums"
+        className="flex min-h-7 items-baseline landscape-phone:min-h-0 gap-2 text-lg leading-natural font-semibold tabular-nums"
       >
         {last && offsetMs !== null ? (
           <>
@@ -153,7 +153,7 @@ export function RhythmMeter({ run, className }: { run: RhythmRun | null; classNa
             </span>
           </>
         ) : (
-          <span className="pb-1 text-center text-sm font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 landscape-phone:text-sm short-window:text-sm landscape-phone:leading-tight short-window:leading-tight">
+          <span className="pb-1 text-center text-sm font-normal text-balance text-muted-foreground landscape-phone:pb-0 short-window:pb-0 low-phone:text-xs landscape-phone:leading-tight short-window:leading-tight">
             {t('rhythm.ready')}
           </span>
         )}

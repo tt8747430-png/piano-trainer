@@ -1159,11 +1159,16 @@
       justify-content: center;
       align-self: start;
       justify-self: end;
+      width: calc(100vw - 28.75rem);
       height: 3.5rem;
-      max-width: calc(100vw - 28.75rem);
+      color: var(--foreground);
       margin-top: -3.75rem;
       margin-right: 7.75rem;
       pointer-events: none;
+      & > * {
+        flex: 1;
+        min-width: 0;
+      }
     }
     & > [data-area='dock'] {
       margin-bottom: 0.25rem;

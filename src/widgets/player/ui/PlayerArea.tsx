@@ -1,5 +1,6 @@
 import { use, type ReactNode } from 'react'
-import { cn } from '@piano/ui/lib'
+import { THEME_ATTRIBUTE } from '@piano/tokens'
+import { cn, LANDSCAPE_PHONE, useMediaQuery } from '@piano/ui/lib'
 import { ChromeShownContext } from '../model/chrome-shown'
 import { AREA_HOOK, type ScreenArea } from '@piano/ui'
 
@@ -19,9 +20,11 @@ export function PlayerArea({
 }) {
   const shown = use(ChromeShownContext)
   const hidden = area === 'dock' && !shown.dock
+  const inBar = useMediaQuery(LANDSCAPE_PHONE) && area === 'status'
   return (
     <div
       {...AREA_HOOK.on(area)}
+      {...(inBar && { [THEME_ATTRIBUTE]: 'dark' })}
       data-hidden={hidden || undefined}
       inert={hidden}
       className={cn('min-w-0', area === 'dock' && ASIDE, className)}
