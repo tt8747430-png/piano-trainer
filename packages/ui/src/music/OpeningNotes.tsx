@@ -1,5 +1,5 @@
 import type { Score } from '@piano/music/notation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
 import { useElementSize } from '../lib/use-element-size'
 import { useReportError } from '../lib/report-error'
 import { useNear } from '../lib/use-near'
@@ -13,13 +13,13 @@ function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; 
   const kept = keptOpening(score, shown, aspect)
   const near = useNear(place, kept !== undefined)
   const report = useReportError()
-  const [, setReady] = useState(false)
+  const [, drawn] = useReducer((times: number) => times + 1, 0)
   useEffect(() => {
     if (!near || kept !== undefined) return
     let left = false
     prepareOpening(score, shown, aspect).then(
       () => {
-        if (!left) setReady(true)
+        if (!left) drawn()
       },
       (error: unknown) => report(error, window.location.pathname),
     )
