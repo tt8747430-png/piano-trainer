@@ -251,7 +251,13 @@ const editPatternRoute = createRoute({
   path: '/practice/accompaniment/patterns/$patternId/edit',
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: ({ params, context }) => {
-    if (!context.patterns.editing(params.patternId)) throw notFound()
+    if (context.patterns.editing(params.patternId)) return
+    if (!context.patterns.item(params.patternId)) throw notFound()
+    throw redirect({
+      to: '/practice/accompaniment/patterns/$patternId',
+      params: { patternId: params.patternId },
+      replace: true,
+    })
   },
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
