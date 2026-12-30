@@ -42,9 +42,9 @@ export function RunControls({
         dismiss="close"
         footer={
           laptop ? null : (
-            <Button className="w-full" onClick={onStart} size="large">
+            <PlayButton className="w-full" playing={false} onPlay={onStart} size="large">
               {t('run.start')}
-            </Button>
+            </PlayButton>
           )
         }
       >

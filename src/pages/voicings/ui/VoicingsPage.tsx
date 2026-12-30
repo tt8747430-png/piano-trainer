@@ -228,13 +228,12 @@ export function VoicingsPage() {
             description={t('voicings.empty.line')}
             action={
               <>
-                {' '}
                 <Button onClick={() => show({ sheet: 'new' })} size="large">
                   {t('voicings.empty.create')}
-                </Button>{' '}
+                </Button>
                 <Button tone="outline" onClick={trySample} size="large">
                   {t('voicings.empty.sample')}
-                </Button>{' '}
+                </Button>
               </>
             }
           />

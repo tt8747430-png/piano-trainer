@@ -26,11 +26,11 @@ export function RouteError({ error, reload = openNewest }: RouteErrorProps) {
       kind={online ? 'failed' : 'offline'}
       action={
         <>
-          <Button size="large" tone="outline" onClick={back}>
-            {t('back')}
-          </Button>
           <Button size="large" onClick={reload}>
             {online ? t('errors.reload') : t('errors.retry')}
+          </Button>
+          <Button size="large" tone="outline" onClick={back}>
+            {t('back')}
           </Button>
         </>
       }

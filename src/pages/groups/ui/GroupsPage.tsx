@@ -87,11 +87,11 @@ export function GroupsPage() {
             onRetry={reload}
             actions={
               <>
-                <Button tone="quiet" onClick={join} size="large">
-                  {t('groups.joinLink')}
-                </Button>
                 <Button onClick={newGroup} size="large">
                   {t('groups.new')}
+                </Button>
+                <Button tone="outline" onClick={join} size="large">
+                  {t('groups.joinLink')}
                 </Button>
               </>
             }

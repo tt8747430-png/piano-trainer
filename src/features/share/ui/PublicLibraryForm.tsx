@@ -84,7 +84,9 @@ export function PublicLibraryForm({
         {!publishing.signedIn ? (
           <div className="flex flex-col items-start gap-3 card p-4">
             <p className="text-pretty text-muted-foreground">{t('public.publishSignIn')}</p>
-            <Button render={<Link to="/account/sign-in" />}>{t('public.signIn')}</Button>
+            <Button size="large" render={<Link to="/account/sign-in" />}>
+              {t('public.signIn')}
+            </Button>
           </div>
         ) : live && publishing.publicId ? (
           <Published publishing={publishing} publicId={publishing.publicId} />
