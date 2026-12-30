@@ -17,7 +17,7 @@ import {
 import { insertActions } from './menus'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const everyLocale = useEveryLocale('learn')
   const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
   const laptop = useMediaQuery(LAPTOP)
@@ -64,6 +64,11 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
               <StatusMessage
                 kind="no-match"
                 title={t('edit.doc.noInsert', { query: query.trim() })}
+                action={
+                  <Button tone="outline" onClick={() => setQuery('')} size="large">
+                    {t('common:clearSearch')}
+                  </Button>
+                }
               />
             ) : (
               groups.map((group) => (

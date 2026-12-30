@@ -1,21 +1,23 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Group, Row } from '@piano/ui'
+import { Button, Group, Row, StatusMessage } from '@piano/ui'
 import { settingLink, useFoundSettings } from '@/features/find-settings'
 
-export function NoSettingsFound() {
-  const { t } = useTranslation('settings')
-  return (
-    <p role="status" className="px-3 text-sm text-muted-foreground">
-      {t('dialog.none')}
-    </p>
-  )
-}
-
-export function FoundSettings({ query }: { query: string }) {
+export function FoundSettings({ query, onClear }: { query: string; onClear: () => void }) {
   const { t } = useTranslation(['settings', 'common', 'account'])
   const found = useFoundSettings(query)
-  if (found.length === 0) return <NoSettingsFound />
+  if (found.length === 0)
+    return (
+      <StatusMessage
+        kind="no-match"
+        title={t('dialog.none', { query: query.trim() })}
+        action={
+          <Button tone="outline" onClick={onClear} size="large">
+            {t('common:clearSearch')}
+          </Button>
+        }
+      />
+    )
   return found.map((page) => (
     <Group key={page.to} label={t(page.title)}>
       <Row

@@ -106,7 +106,7 @@
     "standard": "Standard",
     "reset": "Reset",
     "noneActive": "Nothing on this selection is changed yet.",
-    "noneFound": "No property matches."
+    "noneFound": "No properties match “{{query}}”"
   },
   "palette": {
     "notationsToolbox": "Notations toolbox",

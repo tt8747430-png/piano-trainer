@@ -180,7 +180,7 @@
       "linkDone": "Done",
       "insert": "Insert",
       "insertSearch": "Search blocks",
-      "noInsert": "No block called “{{query}}”",
+      "noInsert": "No blocks match “{{query}}”",
       "undo": "Undo",
       "redo": "Redo",
       "blockMenu": "More: {{name}}",

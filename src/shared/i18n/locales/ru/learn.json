@@ -198,7 +198,7 @@
       "linkDone": "Готово",
       "insert": "Вставить",
       "insertSearch": "Поиск блоков",
-      "noInsert": "Блока «{{query}}» нет",
+      "noInsert": "По запросу «{{query}}» ничего не найдено",
       "undo": "Отменить",
       "redo": "Повторить",
       "blockMenu": "Ещё: {{name}}",

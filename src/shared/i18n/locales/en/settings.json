@@ -9,7 +9,7 @@
   "dialog": {
     "search": "Search",
     "searchLabel": "Search settings",
-    "none": "No settings match",
+    "none": "No settings match “{{query}}”",
     "back": "Back to {{page}}"
   },
   "language": {

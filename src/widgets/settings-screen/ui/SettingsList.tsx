@@ -29,6 +29,7 @@ export function SettingsList() {
     <SearchBox
       label={t('dialog.searchLabel')}
       hint={t('dialog.search')}
+      screen={t('title')}
       value={query}
       onChange={setQuery}
     />
@@ -37,7 +38,7 @@ export function SettingsList() {
     return (
       <div className="flex flex-col gap-6">
         {search}
-        <FoundSettings query={query} />
+        <FoundSettings query={query} onClear={() => setQuery('')} />
       </div>
     )
   return (

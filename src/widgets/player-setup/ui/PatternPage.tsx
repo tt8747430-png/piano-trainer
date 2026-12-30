@@ -1,7 +1,7 @@
 import { STAGES, type Stage } from '@/entities/step'
 import { PAGE_TILES } from '@piano/ui/music'
 import { Link } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { ListFilter, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { methodBookOf } from '@/entities/book'
@@ -28,6 +28,7 @@ import {
   Group,
   Row,
   ReservedHeight,
+  StatusMessage,
   Button,
   FilterRow,
   filterOf,
@@ -74,6 +75,7 @@ export function PatternPage({
         : null
     },
   })
+  const searched = view.q.trim()
   const [opened, setOpened] = useState<Readonly<Record<string, boolean>>>({})
   const key = (id: string) => `${narrowed ? 'narrowed' : 'whole'}:${id}`
   const isChosen = (item: { id: string }) => patterns.get(item.id)?.id === value
@@ -171,9 +173,24 @@ export function PatternPage({
           </div>
         ) : null}
         {folds.length === 0 ? (
-          <p className="px-4 py-7 text-center text-sm text-muted-foreground">
-            {t('player:patternSheet.noMatch')}
-          </p>
+          <StatusMessage
+            kind="no-match"
+            icon={searched ? undefined : ListFilter}
+            title={
+              searched
+                ? t('practice:library.kinds.accompaniment.noMatch', { query: searched })
+                : t('practice:library.noneFiltered')
+            }
+            action={
+              <Button
+                tone="outline"
+                onClick={() => onView({ q: '', stage: 'any', place: ALL })}
+                size="large"
+              >
+                {t(searched ? 'common:clearSearch' : 'common:library.clearFilters')}
+              </Button>
+            }
+          />
         ) : (
           <div className="flex flex-col gap-2.5">
             {folds.map((fold) => (

@@ -109,7 +109,12 @@ export function VoicingsPage() {
     say(t('voicings.added', { name }))
   }
   const search = (
-    <SearchBox value={view.q} onChange={(q) => setView({ q })} label={t('voicings.search')} />
+    <SearchBox
+      value={view.q}
+      onChange={(q) => setView({ q })}
+      label={t('voicings.search')}
+      screen={t('voicings.title')}
+    />
   )
   const rename = (voicing: SavedVoicing) =>
     askName({

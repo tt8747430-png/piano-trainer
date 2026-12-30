@@ -81,7 +81,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
         <div className="flex flex-col gap-4 @xl:block @xl:columns-[15rem] @xl:gap-4 @xl:*:mb-4 @xl:*:break-inside-avoid">
           {shown.length === 0 ? (
             <p className="px-1 text-base text-muted-foreground">
-              {t(activeOnly && !asked ? 'properties.noneActive' : 'properties.noneFound')}
+              {asked ? t('properties.noneFound', { query: asked }) : t('properties.noneActive')}
             </p>
           ) : null}
           {PROPERTY_GROUPS.map((group) => {

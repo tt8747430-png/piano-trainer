@@ -71,6 +71,7 @@ export function GlossaryPage() {
     <SearchBox
       label={t('glossary.searchLabel')}
       hint={t('glossary.search')}
+      screen={t('glossary.title')}
       value={query}
       onChange={(q) => show({ q })}
     />

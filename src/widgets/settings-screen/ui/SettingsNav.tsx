@@ -13,12 +13,16 @@ import { AccountCard } from './AccountCard'
 import { AdminNav, AdminNavLink } from './AdminEntries'
 import { NAV_HEAD, NAV_ROW, navPage } from './nav-look'
 import { settingLink, settingsGroupsFor, useFoundSettings } from '@/features/find-settings'
-import { NoSettingsFound } from './FoundSettings'
 
 function NavFound({ query, place }: { query: string; place: SettingsPlace | null }) {
   const { t } = useTranslation(['settings', 'common', 'account'])
   const found = useFoundSettings(query)
-  if (found.length === 0) return <NoSettingsFound />
+  if (found.length === 0)
+    return (
+      <p role="status" className="px-3 text-sm text-muted-foreground">
+        {t('dialog.none', { query: query.trim() })}
+      </p>
+    )
   return found.map((page) => {
     const Icon = page.icon
     return (
@@ -70,6 +74,7 @@ export function SettingsNav({
       <SearchBox
         label={t('dialog.searchLabel')}
         hint={t('dialog.search')}
+        screen={t('title')}
         value={query}
         onChange={setQuery}
       />

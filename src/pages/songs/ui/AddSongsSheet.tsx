@@ -70,7 +70,7 @@ function SongsToAdd({
   chosen: ReadonlySet<PieceId>
   onToggle: (id: PieceId) => void
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const [query, setQuery] = useState('')
   const q = useDeferredValue(query)
   const nameOf = usePlaylistName()
@@ -116,9 +116,19 @@ function SongsToAdd({
               />
             ))}
           </Group>
+        ) : q.trim() ? (
+          <StatusMessage
+            kind="no-match"
+            title={t('emptyQuery', { query: q.trim() })}
+            action={
+              <Button tone="outline" onClick={() => setQuery('')} size="large">
+                {t('common:clearSearch')}
+              </Button>
+            }
+          />
         ) : (
           <p role="status" className="px-2 py-6 text-center text-balance text-muted-foreground">
-            {q.trim() ? t('emptyQuery', { query: q.trim() }) : t('adding.allHere')}
+            {t('adding.allHere')}
           </p>
         )}
       </ReservedHeight>
