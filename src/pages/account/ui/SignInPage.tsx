@@ -46,7 +46,7 @@ export function SignInPage() {
           onChange={setPassword}
           error={checked && password === '' ? t('invalid.noPassword') : undefined}
         />
-        <Link to="/account/forgot" replace className={cn(ACCOUNT_LINK, '-mt-2 self-end')}>
+        <Link to="/account/forgot" replace className={cn(ACCOUNT_LINK, '-me-1 -mt-2 self-end')}>
           {t('signIn.forgot')}
         </Link>
         <ProblemLine problem={problem} />
