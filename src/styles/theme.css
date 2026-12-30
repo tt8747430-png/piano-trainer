@@ -122,6 +122,11 @@
   :is([role='dialog'], [role='alertdialog'], [role='menu'], [role='tooltip']) {
     outline: 1px solid CanvasText;
   }
+  :is(input, textarea, [contenteditable]):not([data-slot='input-group-control']):focus-visible,
+  [data-slot='input-group']:has([data-slot='input-group-control']:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
   [data-slot='switch'],
   [data-slot='slider-track'],
   [data-slot='progress-track'] {

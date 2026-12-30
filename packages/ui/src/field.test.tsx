@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { elementIn } from './lib'
 import { Field } from './Field'
 
 await allLocalesReady()
@@ -108,4 +109,15 @@ it('waits with a problem until the field is left, then shows it until it is righ
   await expect.element(said).toBeVisible()
   await field.click()
   await expect.element(said).toBeVisible()
+})
+
+it('keeps the fill of an autofilled text box inside its frame', async () => {
+  const { container } = await render(
+    <Field label="Password" type="password" value="" onChange={() => undefined} />,
+  )
+  const frame = elementIn(container, '[data-slot=input-group]', HTMLElement)
+  const box = elementIn(container, '[data-slot=input-group-control]', HTMLElement)
+  if (!frame || !box) throw new Error('no field')
+  const [around, within] = [frame.getBoundingClientRect(), box.getBoundingClientRect()]
+  expect([within.top - around.top, around.bottom - within.bottom]).toEqual([1, 1])
 })

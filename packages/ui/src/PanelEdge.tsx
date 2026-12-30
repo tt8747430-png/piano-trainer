@@ -184,7 +184,7 @@ export function PanelEdge({
       onDoubleClick={() => settle(start)}
       onKeyDown={keys}
       className={cn(
-        'absolute z-bar touch-none select-none print:hidden pointer-coarse:before:absolute after:absolute after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity after:duration-quick hover:after:opacity-100 focus-visible:outline-none focus-visible:after:opacity-100 data-dragging:after:opacity-100',
+        'absolute z-bar touch-none select-none print:hidden pointer-coarse:before:absolute after:absolute after:rounded-full after:bg-primary forced-colors:after:bg-[Highlight] after:opacity-0 after:transition-opacity after:duration-quick hover:after:opacity-100 focus-visible:outline-none focus-visible:after:opacity-100 data-dragging:after:opacity-100',
         place,
         LOOK[along],
       )}
