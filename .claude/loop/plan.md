@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Stepper, number and slider rows: the same control for the same job, app-wide
-- Reached: Row arrows lined up; number and slider rows begin
-- Checklist: Compare number and slider rows
-- Steps: Compare every stepper, number and slider row (0%); Fix the ones that differ (0%); Look again on phone and laptop (0%); Check, commit and close (0%)
+- Item: Practice past midnight and across time zones, a full storage, reduced motion: never tried
+- Reached: Number and slider rows closed, nothing to fix; days and storage begin
+- Checklist: Test midnight, travel and full storage
+- Steps: Practise past midnight and across time zones (0%); Fill the storage and keep working (0%); Switch on reduced motion (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
