@@ -122,7 +122,7 @@ export function GlossaryPage() {
                       )}
                     >
                       <dt className="flex min-w-0 flex-col">
-                        <span className="text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
+                        <span className="text-xl font-semibold text-balance wrap-break-word large-text:hyphens-long-words">
                           {unbroken(term.term)}
                         </span>
                         {term.other !== term.term ? (
@@ -134,7 +134,7 @@ export function GlossaryPage() {
                           </span>
                         ) : null}
                       </dt>
-                      <dd className="col-span-full row-start-2 max-w-[60ch] sm:col-span-1 sm:col-start-2 sm:row-start-1 text-lg/[1.5] text-pretty wrap-break-word hyphens-long-words">
+                      <dd className="col-span-full row-start-2 max-w-[60ch] sm:col-span-1 sm:col-start-2 sm:row-start-1 text-lg/[1.5] text-pretty wrap-break-word large-text:hyphens-long-words">
                         {unbroken(term.meaning)}
                       </dd>
                       {term.sign ? (
