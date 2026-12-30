@@ -10,7 +10,8 @@ import {
   barsOf,
   startsIn,
 } from '@/entities/piece'
-import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice } from '@piano/music'
+import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice, type Tick } from '@piano/music'
+import { restsFollowing, spansFollowing, type Move } from './moved-spans'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
@@ -185,7 +186,7 @@ function editedInStaffVoice(
 
 const inBars = (draft: Draft, range: BarRange) => {
   const span = barsSpan(draft, range)
-  return (n: DraftNote) => span !== null && n.startTick >= span.from && n.startTick < span.to
+  return (tick: Tick) => span !== null && tick >= span.from && tick < span.to
 }
 
 export type VoicePair = readonly [NoteVoice, NoteVoice]
@@ -208,11 +209,22 @@ export function exchangeVoices(
   if (voiced.length === 0) return draft
   const inside = (n: DraftNote) =>
     paired(n) && voiced.some((placed) => startsIn(n.startTick, placed))
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (inside(n) ? writtenIn(n, voiceOf(n) === one ? two : one) : n)),
-  )
+  const other = (voice: NoteVoice) => (voice === one ? two : voice === two ? one : voice)
+  const exchanged: Move['to'] = (place) =>
+    place.layer === layer ? { layer, voice: other(place.voice) } : place
+  return {
+    ...withNotes(
+      draft,
+      layer,
+      notes.map((n) => (inside(n) ? writtenIn(n, other(voiceOf(n))) : n)),
+    ),
+    spans: spansFollowing(draft, { takes: (n, on) => on === layer && inside(n), to: exchanged }),
+    rests: restsFollowing(
+      draft,
+      (tick) => voiced.some((placed) => startsIn(tick, placed)),
+      exchanged,
+    ),
+  }
 }
 
 function voiceChanged(state: EditorState, to: NoteVoice): Draft {
@@ -220,11 +232,17 @@ function voiceChanged(state: EditorState, to: NoteVoice): Draft {
     const chosen = new Set(chosenNotes({ ...state, draft, layer }))
     const notes = notesOf(draft, layer)
     return notes.some((n) => chosen.has(n) && voiceOf(n) !== to)
-      ? withNotes(
-          draft,
-          layer,
-          notes.map((n) => (chosen.has(n) ? writtenIn(n, to) : n)),
-        )
+      ? {
+          ...withNotes(
+            draft,
+            layer,
+            notes.map((n) => (chosen.has(n) ? writtenIn(n, to) : n)),
+          ),
+          spans: spansFollowing(draft, {
+            takes: (n) => chosen.has(n),
+            to: () => ({ layer, voice: to }),
+          }),
+        }
       : draft
   }, state.draft)
 }
@@ -241,10 +259,19 @@ export function changedVoice(state: EditorState, to: NoteVoice): EditorState {
 }
 
 export function swapHands(draft: Draft, range: BarRange): Draft {
-  const inside = inBars(draft, range)
+  const inBar = inBars(draft, range)
+  const inside = (n: DraftNote) => inBar(n.startTick)
   const moved = (hand: HandId) => draft.hands[hand].filter(inside)
   const kept = (hand: HandId) => draft.hands[hand].filter((n) => !inside(n))
   if (moved('rh').length === 0 && moved('lh').length === 0) return draft
   const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh')].sort(byTime))
-  return withHand(upper, 'lh', [...kept('lh'), ...moved('rh')].sort(byTime))
+  const to: Move['to'] = ({ layer, voice }) => ({
+    layer: layer === 'rh' ? 'lh' : layer === 'lh' ? 'rh' : layer,
+    voice,
+  })
+  return {
+    ...withHand(upper, 'lh', [...kept('lh'), ...moved('rh')].sort(byTime)),
+    spans: spansFollowing(draft, { takes: inside, to }),
+    rests: restsFollowing(draft, inBar, to),
+  }
 }

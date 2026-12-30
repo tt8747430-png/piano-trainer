@@ -26,7 +26,7 @@ import { markBars, numberBar, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
-import { chordSpan, explodeNotes, implodeNotes, movedToStaff } from './explode'
+import { chordSpan, explodeNotes, implodeNotes, movedToStaff, staffBeside } from './explode'
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
 import {
   chosenNotes,
@@ -1424,10 +1424,16 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return timeRemoved(state)
     case 'changeVoice':
       return changedVoice(state, action.to)
-    case 'moveToStaff':
-      return layer !== 'chords'
-        ? commit(state, movedToStaff(draft, layer, chordSpan(state), action.by), { struck: null })
-        : state
+    case 'moveToStaff': {
+      if (layer === 'chords') return state
+      const next = movedToStaff(draft, layer, chordSpan(state), action.by)
+      if (next === draft) return state
+      return commit(state, next, {
+        struck: null,
+        layer: staffBeside(draft, layer, action.by) ?? layer,
+        selection: state.selection,
+      })
+    }
     case 'exchangeVoices':
       return layer !== 'chords'
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state), action.pair), {

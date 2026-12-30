@@ -1,5 +1,6 @@
 import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { NOTE_VOICES, voiceOf } from '@piano/music'
+import { spansFollowing } from './moved-spans'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { writtenIn } from './voices'
 import { shownRows } from './rows'
@@ -78,9 +79,13 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   return added.length === 0 ? draft : withNotes(draft, layer, [...base, ...added])
 }
 
-export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
+export function staffBeside(draft: Draft, layer: NoteLayer, by: 1 | -1): NoteLayer | undefined {
   const rows = shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
-  const target = rows[rows.indexOf(layer) + by]
+  return rows[rows.indexOf(layer) + by]
+}
+
+export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
+  const target = staffBeside(draft, layer, by)
   if (target === undefined) return draft
   const notes = notesOf(draft, layer)
   const moving = notes.filter(isAt(where))
@@ -88,15 +93,21 @@ export function movedToStaff(draft: Draft, layer: NoteLayer, where: Where, by: 1
   const there = notesOf(draft, target).filter(
     (n) => !moving.some((m) => m.startTick === n.startTick && m.midi === n.midi),
   )
-  return withNotes(
-    withNotes(
-      draft,
-      layer,
-      notes.filter((n) => !moving.includes(n)),
+  return {
+    ...withNotes(
+      withNotes(
+        draft,
+        layer,
+        notes.filter((n) => !moving.includes(n)),
+      ),
+      target,
+      [...there, ...moving.map((n) => writtenIn(n, 1))],
     ),
-    target,
-    [...there, ...moving.map((n) => writtenIn(n, 1))],
-  )
+    spans: spansFollowing(draft, {
+      takes: (n) => moving.includes(n),
+      to: () => ({ layer: target, voice: 1 }),
+    }),
+  }
 }
 
 export const chordSpan = (state: EditorState): Where =>
