@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { confirmations, names, type AskingName, type AskingToConfirm } from './ask'
 import { Button } from './Button'
@@ -17,6 +17,7 @@ import {
 import { StatusMessage } from './StatusMessage'
 import { useAct } from './use-act'
 import { useClearsToast } from './use-clears-toast'
+import { useClosesOnBack } from './use-closes-on-back'
 
 export function AskHost() {
   const confirming = useSyncExternalStore(confirmations.subscribe, confirmations.current)
@@ -35,14 +36,6 @@ interface Shown<Question> {
   readonly question: Question
 }
 
-function useClosesOnBack(held: boolean, close: () => void) {
-  useEffect(() => {
-    if (held) return
-    window.addEventListener('popstate', close)
-    return () => window.removeEventListener('popstate', close)
-  }, [held, close])
-}
-
 function ConfirmWindow({
   id,
   open,
@@ -58,7 +51,7 @@ function ConfirmWindow({
     if (confirmations.current()?.id === id) confirmations.close()
   })
   const held = mustAnswer || busy
-  useClosesOnBack(held, confirmations.close)
+  useClosesOnBack(!held, confirmations.close)
   useClearsToast(open)
   return (
     <AlertDialog
@@ -116,7 +109,7 @@ function NameWindow({ id, open, question }: Shown<AskingName>) {
       if (names.current()?.id === id) names.close()
     },
   )
-  useClosesOnBack(busy, names.close)
+  useClosesOnBack(!busy, names.close)
   return (
     <Dialog
       open={open}

@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primiti
 import { Kbd } from './primitives/kbd'
 import { Sheet } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
+import { useClosesOnBack } from './use-closes-on-back'
 
 export interface SearchedItem {
   readonly id: string
@@ -83,6 +84,7 @@ export function SearchWindow({
     if (!next) setQuery('')
     onOpenChange(next)
   }
+  useClosesOnBack(open, () => show(false))
   const content = (
     <SearchContent
       {...{ title, placeholder, query, groups, recent, empty, field }}

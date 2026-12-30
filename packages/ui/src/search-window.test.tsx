@@ -89,3 +89,19 @@ it('offers what is only for typing once something is typed, and says why an acti
   await userEvent.keyboard('{Enter}')
   expect(run).not.toHaveBeenCalled()
 })
+
+it('closes when the learner goes back a page', async () => {
+  const closed = vi.fn()
+  await render(
+    <SearchWindow
+      open
+      onOpenChange={closed}
+      title="Search"
+      placeholder="Search for a part"
+      groups={[]}
+      empty={() => null}
+    />,
+  )
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  expect(closed).toHaveBeenCalledWith(false)
+})
