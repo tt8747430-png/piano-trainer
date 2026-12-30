@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Look at the app on large screens, 1920 and 2560 px wide: never looked at (source 3)
-- Reached: Large screens closed; next checklist
-- Checklist: Check the app on large screens
-- Steps: See the main pages at 1920 and 2560 px (100%); See lessons, player and editor (100%); Fix what is wrong (100%); Commit and close (100%)
+- Item: Fix small faults noted and left: a rest's words in Properties, Duplicate for a built-in accompaniment, the slash menu's empty line, Explore's loading header (source 1)
+- Reached: Checklist laid
+- Checklist: Fix small faults noted earlier
+- Steps: Show a rest's words in Properties (0%); Duplicate a built-in accompaniment (0%); Correct the slash menu's empty line (0%); Match Explore's loading header (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
