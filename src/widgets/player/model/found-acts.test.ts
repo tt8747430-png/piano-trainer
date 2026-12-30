@@ -1,6 +1,6 @@
 import { Copy, Upload } from 'lucide-react'
 import { expect, it, vi } from 'vitest'
-import { foundActs } from './found-acts'
+import { foundActs, foundPlaces } from './found-acts'
 
 it('finds every act of the song menu, each export format by its own name', () => {
   const duplicate = vi.fn()
@@ -26,5 +26,21 @@ it('finds every act of the song menu, each export format by its own name', () =>
   found[0]?.run()
   found[1]?.run()
   expect(duplicate).toHaveBeenCalledOnce()
+  expect(midi).toHaveBeenCalledOnce()
+})
+
+it('finds the pages of a phone’s menu, which has no rail', () => {
+  const onPlace = vi.fn<(place: string) => void>()
+  const midi = vi.fn()
+  const found = foundPlaces(
+    [
+      { key: 'layout', icon: Copy, label: 'Layout', page: 'Layout page' },
+      { key: 'midi', icon: Copy, label: 'MIDI keyboard', onSelect: midi },
+    ],
+    onPlace,
+  )
+  expect(found.map((item) => item.label)).toEqual(['Layout', 'MIDI keyboard'])
+  found.forEach((item) => item.run())
+  expect(onPlace.mock.calls).toEqual([['layout']])
   expect(midi).toHaveBeenCalledOnce()
 })

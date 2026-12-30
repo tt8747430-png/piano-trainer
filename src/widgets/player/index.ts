@@ -1,6 +1,6 @@
 export type { PracticeView } from './model/practice-view'
 export { PLAYER_KEYS } from './model/player-keys'
-export { useFoundActs } from './model/found-acts'
+export { foundPlaces, useFoundActs } from './model/found-acts'
 export { usePlayerShortcuts } from './model/use-player-shortcuts'
 export { usePracticePlayer, type PracticePlayer } from './model/use-practice-player'
 export { passReport } from './model/mode-feedback'

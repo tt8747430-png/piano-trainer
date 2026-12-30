@@ -1,6 +1,6 @@
 import { PlayerBar } from '@piano/ui/music'
 import { Cable, ChevronDown, Clock, Volume2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   MicrophoneRow,
@@ -25,7 +25,7 @@ import { type SongAct, SongMenu, type SongMenuHistory, type SongMenuRows } from 
 
 export type SongPlayerBarForm = 'laptop' | 'tablet' | 'phone'
 
-export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
+export type Popped = 'options' | 'transpose' | 'midi' | 'keys' | 'view' | 'audio'
 
 export interface SongPhoneMenu extends SongMenuRows {
   readonly view: ReactNode
@@ -79,7 +79,6 @@ export function SongPlayerBar({
   const keyName = useKeyName()
   const settings = useSettingsStoreApi()
   const { range } = useSettings(selectScoreView)
-  const [page, setPage] = useState<'view' | 'audio' | null>(null)
   const phone = form !== 'laptop'
   const tablet = form === 'tablet'
   const shownSpeed = speedShown(playback.speed)
@@ -119,7 +118,7 @@ export function SongPlayerBar({
         playback={playback}
         practice={practice}
         metronome={phone}
-        onAudio={phone && audio ? shutThen(() => setPage('audio')) : undefined}
+        onAudio={phone && audio ? () => onPopped('audio') : undefined}
       />
     </Sheet>
   )
@@ -226,8 +225,8 @@ export function SongPlayerBar({
               icon={ViewIcon}
               label={t('rail.view')}
               aria-haspopup="dialog"
-              aria-expanded={page === 'view'}
-              onClick={() => setPage('view')}
+              aria-expanded={popped === 'view'}
+              onClick={() => onPopped('view')}
             />
           }
           transport={{ playback: transport, options }}
@@ -246,23 +245,14 @@ export function SongPlayerBar({
         </PlayerBar>
         {transposing}
         {midi}
-        <Dialog
-          phone="page"
-          open={page === 'view'}
-          onOpenChange={(next) => setPage(next ? 'view' : null)}
-          title={t('rail.view')}
-        >
+        <Dialog phone="page" {...pop('view')} title={t('rail.view')}>
           {view}
         </Dialog>
         <Sheet
-          open={page === 'audio'}
-          onOpenChange={(next) => setPage(next ? 'audio' : null)}
+          {...pop('audio')}
           title={t('rail.audio')}
           back={{
-            onClick: () => {
-              setPage(null)
-              onPopped('options')
-            },
+            onClick: () => onPopped('options'),
           }}
         >
           {audio}

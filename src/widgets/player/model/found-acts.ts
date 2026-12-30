@@ -1,7 +1,7 @@
 import { History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { MenuAction, SearchedItem } from '@piano/ui'
-import type { SongAct, SongMenuHistory } from '../ui/SongMenu'
+import type { SongAct, SongMenuHistory, SongMenuPlace } from '../ui/SongMenu'
 
 const found = (id: string, icon: SongAct['icon'], act: MenuAction): SearchedItem => ({
   id,
@@ -25,6 +25,17 @@ export const foundActs = (acts: readonly SongAct[]): readonly SearchedItem[] =>
             }))
         : [found(`song/${act.key}`, act.icon, act)],
     )
+
+export const foundPlaces = (
+  places: readonly SongMenuPlace[],
+  onPlace: (place: string) => void,
+): readonly SearchedItem[] =>
+  places.map(({ key, icon, label, onSelect }) => ({
+    id: `place/${key}`,
+    label,
+    icon,
+    run: onSelect ?? (() => onPlace(key)),
+  }))
 
 export function useFoundActs(
   acts: readonly SongAct[],

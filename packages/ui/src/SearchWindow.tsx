@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Badge } from './Badge'
 import { Button } from './Button'
-import { matchesQuery, startsWords } from './lib/fold-text'
+import { foldText, matchesQuery, startsWords } from './lib/fold-text'
 import { useHeldWhile } from './lib/use-held-while'
 import { unbroken } from './lib/unbroken'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
@@ -54,7 +54,9 @@ const usableFirst = (items: readonly SearchedItem[]): readonly SearchedItem[] =>
 function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGroup {
   if (query === '') return { title, items: items.filter((item) => !item.onlyTyped) }
   const toldOf = (item: SearchedItem) => [item.label, item.detail ?? '', item.alsoCalled ?? '']
+  const begun = foldText(query).trim()
   const named = [
+    ...items.filter(({ label }) => foldText(label).startsWith(begun)),
     ...items.filter(({ label }) => startsWords([label], query)),
     ...items.filter(({ label }) => matchesQuery([label], query)),
   ]

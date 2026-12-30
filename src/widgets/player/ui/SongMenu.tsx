@@ -27,7 +27,13 @@ export interface SongMenuRows {
   readonly more?: readonly SongMenuPlace[]
   readonly last?: readonly (readonly SongMenuPlace[])[]
   readonly menu?:
-    { readonly open: boolean; readonly onOpenChange: (open: boolean) => void } | undefined
+    | {
+        readonly open: boolean
+        readonly onOpenChange: (open: boolean) => void
+        readonly place: string | null
+        readonly onPlace: (place: string | null) => void
+      }
+    | undefined
 }
 
 export interface SongMenuHistory {
@@ -60,7 +66,8 @@ export function SongMenu({
   const keyName = useKeyName()
   const midi = useMidiSummary()
   const [own, setOwn] = useState(false)
-  const [page, setPage] = useState<string | null>(null)
+  const [pressed, setPressed] = useState<string | null>(null)
+  const page = pressed ?? menu?.place ?? null
   const open = menu ? menu.open : own
   const setOpen = menu ? menu.onOpenChange : setOwn
   const leave = (then: (() => void) | undefined) => {
@@ -75,7 +82,7 @@ export function SongMenu({
       value={place.value}
       opens={place.page !== undefined || place.opens === true}
       tone={place.destructive ? 'destructive' : 'default'}
-      onClick={() => leave(place.page === undefined ? place.onSelect : () => setPage(place.key))}
+      onClick={() => leave(place.page === undefined ? place.onSelect : () => setPressed(place.key))}
     />
   )
   const shown = [...places, ...more].find((place) => place.key === page)
@@ -139,7 +146,7 @@ export function SongMenu({
               icon={act.icon}
               title={act.label}
               opens={'items' in act}
-              onClick={() => leave('items' in act ? () => setPage(EXPORT) : act.onSelect)}
+              onClick={() => leave('items' in act ? () => setPressed(EXPORT) : act.onSelect)}
             />
           ))}
         </Group>
@@ -154,14 +161,15 @@ export function SongMenu({
         open={page !== null}
         onOpenChange={(next) => {
           if (next) return
-          setPage(null)
+          if (pressed === null) return menu?.onPlace(null)
+          setPressed(null)
           setOpen(true)
         }}
         title={shown ? shown.label : t('songs:export.title')}
       >
         {shown ? shown.page : null}
         {page === EXPORT && exports && 'items' in exports ? (
-          <ExportRows items={exports.items} onDone={() => setPage(null)} />
+          <ExportRows items={exports.items} onDone={() => setPressed(null)} />
         ) : null}
       </Dialog>
     </>

@@ -224,7 +224,7 @@ export function SheetField({
             <Textarea
               ref={opened}
               aria-label={label}
-              placeholder={docked ? label : hint}
+              placeholder={hint}
               value={text}
               maxLength={maxLength}
               rows={1}
@@ -244,7 +244,7 @@ export function SheetField({
             <Input
               ref={opened}
               aria-label={label}
-              placeholder={docked ? label : hint}
+              placeholder={hint}
               aria-invalid={error !== undefined}
               aria-errormessage={error === undefined ? undefined : errorId}
               {...(suggested && {
@@ -288,6 +288,11 @@ export function SheetField({
           ) : null}
           {inPlace ? null : beside}
         </div>
+        {docked ? (
+          <p aria-hidden className="px-1 text-sm text-pretty text-muted-foreground">
+            {label}
+          </p>
+        ) : null}
         {error === undefined ? null : (
           <p
             id={errorId}

@@ -1,5 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
+  ArrowUpDown,
+  Cable,
   CircleStar,
   SlidersHorizontal,
   Layers,
@@ -7,6 +9,7 @@ import {
   PanelsTopLeft,
   Piano,
   Search,
+  Volume2,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,7 +23,7 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
-import { ActionSearch, type SearchedItem } from '@piano/ui'
+import { ActionSearch, ViewIcon, type SearchedItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
@@ -31,6 +34,7 @@ import {
   flowOf,
 } from '@/entities/piece'
 import {
+  foundPlaces,
   RECALL_COMBO,
   SongPlayerBar,
   useSongPlayerBarForm,
@@ -81,6 +85,7 @@ export function EditorPlayerBar({
   const instruments = useEditorState((state) => playersOf(state.draft).length)
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
+  const [place, setPlace] = useState<string | null>(null)
   const commandsNow = useCommandSearch()
   const [search, setSearch] = useState<{ open: boolean; found: readonly SearchedItem[] }>({
     open: false,
@@ -156,6 +161,32 @@ export function EditorPlayerBar({
       page: <PropertiesPanel />,
     },
   ]
+  const inBar: SongMenuPlace[] = [
+    {
+      key: 'view',
+      icon: ViewIcon,
+      label: t('rail.view'),
+      onSelect: () => setPopped('view'),
+    },
+    {
+      key: 'audio',
+      icon: Volume2,
+      label: t('rail.audio'),
+      onSelect: () => setPopped('audio'),
+    },
+    {
+      key: 'transpose',
+      icon: ArrowUpDown,
+      label: t('playerBar.transpose'),
+      onSelect: () => setPopped('transpose'),
+    },
+    {
+      key: 'midi',
+      icon: Cable,
+      label: t('common:midi.label'),
+      onSelect: () => setPopped('midi'),
+    },
+  ]
   const more: SongMenuPlace[] = [
     ...(!recording
       ? [
@@ -164,7 +195,15 @@ export function EditorPlayerBar({
             icon: Search,
             label: t('common:actionSearch.title'),
             opens: true,
-            onSelect: () => setSearch({ open: true, found: [...commandsNow(), ...song.found] }),
+            onSelect: () =>
+              setSearch({
+                open: true,
+                found: [
+                  ...commandsNow(),
+                  ...song.found,
+                  ...foundPlaces([...places, ...inBar], setPlace),
+                ],
+              }),
           },
         ]
       : []),
@@ -223,7 +262,7 @@ export function EditorPlayerBar({
             draftRows.filter((row) => !row.destructive),
             draftRows.filter((row) => row.destructive),
           ],
-          menu: { open: view.menu, onOpenChange: view.setMenu },
+          menu: { open: view.menu, onOpenChange: view.setMenu, place, onPlace: setPlace },
         }}
       />
       <ActionSearch
