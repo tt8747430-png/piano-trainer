@@ -61,7 +61,7 @@
   },
   "timing": {
     "limit": "Time limit",
-    "limitInfo": "When the time runs out, the answer is shown and the round counts as missed.",
+    "limitInfo": "When the time runs out, the answer is shown and the question counts as missed.",
     "off": "Off",
     "left": "Time left",
     "autoNextInfo": "After a correct answer or a revealed card, the next question follows without a tap."
@@ -126,7 +126,7 @@
   "degreeNumber": { "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7" },
   "shortcuts": {
     "group": "Quiz",
-    "action": "Check, then the next round",
+    "action": "Check, then the next question",
     "answer": "Choose answer 1–9",
     "hear": "Hear it again",
     "close": "Close the check"
@@ -151,11 +151,11 @@
   "level": "Level",
   "custom": "Custom",
   "rounds": {
-    "label": "Rounds",
+    "label": "Questions",
     "untilStopped": "Until stopped"
   },
-  "round": "Round: {{n}}",
-  "roundOf": "Round {{n}} of {{total}}",
+  "round": "Question {{n}}",
+  "roundOf": "Question {{n}} of {{total}}",
   "stop": "End the run",
   "autoNext": "Advance automatically",
   "record": {
