@@ -7,21 +7,20 @@ import {
   withNoticesBack,
   type Notice,
 } from '@/entities/notification'
-import { isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
+import { dateOfDay, isBadgeId, isMilestoneId, localDay } from '@/entities/progress'
 import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { ActionMenu, Button, Group, Row, sayUndo, ScreenHeader, StatusMessage } from '@piano/ui'
+import { useToday } from '@/widgets/practice-days'
 import { MILESTONE_ICON } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
 const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 
-function groupOf(notice: Notice, now: Date): (typeof GROUPS)[number] {
+function groupOf(notice: Notice, today: string): (typeof GROUPS)[number] {
   const day = localDay(new Date(notice.at))
-  if (day === localDay(now)) return 'today'
-  const yesterday = new Date(now)
-  yesterday.setDate(now.getDate() - 1)
-  return day === localDay(yesterday) ? 'yesterday' : 'earlier'
+  if (day === today) return 'today'
+  return day === localDay(dateOfDay(today, -1)) ? 'yesterday' : 'earlier'
 }
 
 function useNoticeTitle(): (notice: Notice) => string {
@@ -49,7 +48,7 @@ export function NotificationsPage() {
   const notices = useNotifications((held) => held.notices)
   const store = useNotificationsStoreApi()
   const titleOf = useNoticeTitle()
-  const now = new Date()
+  const today = useToday()
   const set = (next: readonly Notice[]) => store.setState({ notices: next })
   const remove = (removed: readonly Notice[], line: string) => {
     set(notices.filter((notice) => !removed.includes(notice)))
@@ -101,7 +100,7 @@ export function NotificationsPage() {
           </div>
         ) : (
           GROUPS.map((group) => {
-            const shown = notices.filter((notice) => groupOf(notice, now) === group)
+            const shown = notices.filter((notice) => groupOf(notice, today) === group)
             return shown.length > 0 ? (
               <NoticeGroup
                 key={group}
@@ -173,7 +172,7 @@ function NoticeGroup({
               paint={notice.read ? 'sand' : 'yellow'}
               title={titleOf(notice)}
               detail={
-                groupOf(notice, new Date(now)) === 'earlier'
+                groupOf(notice, localDay(new Date(now))) === 'earlier'
                   ? daySaid(at.getTime(), locale, now)
                   : clockSaid(at, locale)
               }

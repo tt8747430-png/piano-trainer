@@ -15,7 +15,7 @@ import {
 import { notate } from '@piano/music/notation'
 import { chordBars } from '@/shared/lib/schedule'
 import { Button, OWN_TIP_HOOK } from '@piano/ui'
-import { cn, elementIn, elementsIn, LAPTOP, useMediaQuery } from '@piano/ui/lib'
+import { cn, elementIn, elementsIn, LAPTOP, useMediaQuery, useScrollMotion } from '@piano/ui/lib'
 
 const HANDS: readonly Hand[] = ['rh', 'lh']
 const LAPTOP_UNIT = 1.75
@@ -149,12 +149,13 @@ export function ChordStaff({
     }
   }, [chords, unit, braced])
   const chosen = bars[at]
+  const behavior = useScrollMotion()
   useLayoutEffect(() => {
     const staff = scroller.current
     if (!staff || !chosen || !several) return
     const left = chosen.middle - staff.clientWidth / 2
-    staff.scrollTo({ left, behavior: 'smooth' })
-  }, [at, chosen, several])
+    staff.scrollTo({ left, behavior })
+  }, [at, chosen, several, behavior])
   return (
     <section
       ref={section}

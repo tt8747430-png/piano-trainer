@@ -8,7 +8,7 @@ import {
   groupsOnShelf,
   type ExerciseShelf,
 } from '@/entities/exercise'
-import { localDay, selectExercised, useProgress } from '@/entities/progress'
+import { selectExercised, useProgress } from '@/entities/progress'
 import {
   favouriteAction,
   usePracticeFavourites,
@@ -16,6 +16,7 @@ import {
   type LibraryItem,
 } from '@/features/manage-items'
 import { localText } from '@/shared/i18n'
+import { useToday } from '@/widgets/practice-days'
 
 export function useExerciseLibrary(shelf: ExerciseShelf): {
   groups: readonly LibraryGroup[]
@@ -25,7 +26,7 @@ export function useExerciseLibrary(shelf: ExerciseShelf): {
   const locale = useLocale()
   const favourites = usePracticeFavourites('exercises')
   const exercised = useProgress(selectExercised)
-  const today = localDay(new Date())
+  const today = useToday()
   const shelfGroups = groupsOnShelf(shelf)
   const groups = shelfGroups.map(({ key, name }) => ({
     id: key,
