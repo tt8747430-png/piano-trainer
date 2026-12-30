@@ -7,14 +7,14 @@ import type { TimedMusic, TimedNote } from './types'
 
 const sung = (text: string): NoteLyrics => [{ text, hyphen: false, held: 0 }]
 
-const note = (staff: number, startTick: number, lyrics: NoteLyrics): TimedNote => ({
+const note = (staff: number, startTick: number, lyrics?: NoteLyrics): TimedNote => ({
   midi: midi(60 + staff),
   spelled: { letter: 'C', accidental: 0 },
   hand: 'staff',
   staff,
   startTick,
   durationTicks: 480,
-  lyrics,
+  ...(lyrics ? { lyrics } : {}),
 })
 
 const music = (notes: readonly TimedNote[]): TimedMusic => ({
@@ -145,5 +145,27 @@ describe('a voice that is silent for a whole bar, as Dorico writes it', () => {
       rests: [{ ...rest, marks: { articulations: ['fermata'] } }],
     })
     expect(voices.map(({ voice = 1 }) => voice)).toEqual([1, 2])
+  })
+})
+
+describe('where the words of the upper voice stand', () => {
+  const upper = (notes: readonly TimedNote[]) =>
+    notate(music(notes), { condensed: [['staff0', 'staff1']] }).measures[0]?.staves.staff0?.[0]
+      ?.lyrics
+
+  it.each([
+    ['between the staves while the lower voice is silent', [note(0, 0, sung('Si'))], 'below'],
+    [
+      'between the staves while the lower voice has no words',
+      [note(0, 0, sung('Si')), note(1, 0)],
+      'below',
+    ],
+    [
+      'over the staff while the lower voice sings its own',
+      [note(0, 0, sung('Si')), note(1, 0, sung('Oh'))],
+      'above',
+    ],
+  ])('%s', (_where, notes, place) => {
+    expect(upper(notes)).toBe(place)
   })
 })

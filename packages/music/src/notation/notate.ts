@@ -456,6 +456,9 @@ function consolidatedRests(voices: ScoreVoice[]): ScoreVoice[] {
 
 const isSilent = (voice: ScoreVoice) => voice.events.every((event) => event.kind === 'rest')
 
+const hasWords = (voice: ScoreVoice) =>
+  voice.events.some((event) => event.kind === 'notes' && event.lyrics !== undefined)
+
 function condensedStaff(
   voices: readonly ScoreVoice[],
   players: number,
@@ -469,7 +472,7 @@ function condensedStaff(
       marked.map(({ voice: _was, ...rest }) => rest),
     )
   const grid = voiceGrid([], bar.meter, bar.ticks)
-  const all = NOTE_VOICES.slice(0, players).map((voice, at): ScoreVoice => {
+  const all = NOTE_VOICES.slice(0, players).map((voice): ScoreVoice => {
     const found = voices.find((each) => voiceOf(each) === voice) ?? {
       events: rests(
         { start: bar.from, end: bar.ticks },
@@ -481,14 +484,19 @@ function condensedStaff(
       stem: voiceStem(voice),
       ...voiceField(voice),
     }
-    return { ...found, lyrics: at === 0 ? 'above' : 'below' }
+    return { ...found, lyrics: 'below' }
   })
   const [first, ...others] = all
   if (!first) return all
   const heard = others.filter(
     (voice) => !isSilent(voice) || marked.some((rest) => voiceOf(rest) === voiceOf(voice)),
   )
-  return [heard.length === 0 ? { ...first, stem: 'auto' } : first, ...heard]
+  const upper: ScoreVoice = {
+    ...first,
+    ...(heard.length === 0 ? { stem: 'auto' } : {}),
+    lyrics: heard.some(hasWords) ? 'above' : 'below',
+  }
+  return [upper, ...heard]
 }
 
 const isCue = (voice: ScoreVoice): boolean =>
