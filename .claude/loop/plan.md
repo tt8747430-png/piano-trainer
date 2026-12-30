@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Profile and Settings looked at fresh, laptop and phone
-- Reached: Songs closed, Profile and Settings begin
-- Checklist: Polish Profile and Settings
-- Steps: Look at Profile and every settings page (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: The Player looked at fresh, laptop and phone
+- Reached: Profile and Settings closed, the Player begins
+- Checklist: Polish the Player
+- Steps: Look at the Player in every view and mode (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
