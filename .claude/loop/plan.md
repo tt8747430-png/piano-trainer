@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Bars split by a repeat count twice
-- Reached: MuseScore signs closed; next bar numbers of split bars
-- Checklist: Number imported bars as printed
-- Steps: Compare our bar numbers with the files (0%); Follow the file where it differs (0%); Check and close the item (0%)
+- Item: Exports: what our own songs lose in MuseScore
+- Reached: Bar numbers closed; next every sign out to MuseScore and back
+- Checklist: Find what MuseScore exports lose
+- Steps: Send every sign through MuseScore (0%); Carry the lost ones (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 

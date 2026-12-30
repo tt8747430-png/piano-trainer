@@ -1554,3 +1554,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30 · Signs MusicXML loses: trill lines, feathered beams, system text, editorial dynamics, five-stroke tremolos and figured bass go both ways; imported scores keep their own beams (MuseScore too, 99 of 170 files); a song with a short caesura opens again; a trill line sounds.
 - 2026-12-30 · An imported choir staff without its name: named from the instrument when the file prints none or only initials; 132 of 170 MuseScore files now open with every voice named in full.
 - 2026-12-30 · What MuseScore files lose on import: breaths, caesuras, fermata lengths, portato, bowings, ringing notes, rit. and cresc. lines go both ways.
+- 2026-12-30 · Bars split by a repeat count twice: uncounted bars and new bar numbers go both ways in MusicXML and MuseScore; 29 of 341 scores change.
