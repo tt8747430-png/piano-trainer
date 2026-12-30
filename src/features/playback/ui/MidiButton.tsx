@@ -1,4 +1,4 @@
-import { Plug } from 'lucide-react'
+import { Cable } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
 import { Sheet, Button } from '@piano/ui'
@@ -14,7 +14,7 @@ export function MidiButton() {
   return (
     <Sheet
       laptop="popover"
-      width="w-72"
+      width="w-80"
       align="end"
       title={t('midi.label')}
       button={
@@ -23,7 +23,7 @@ export function MidiButton() {
           className="relative"
           icon={
             <>
-              <Plug />
+              <Cable />
               <span
                 className={cn(
                   'absolute top-2 right-2 size-2 rounded-full',

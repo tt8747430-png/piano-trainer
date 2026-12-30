@@ -1,7 +1,7 @@
 import { SelectionBarIcon } from '@piano/ui'
 import {
+  Cable,
   Lock,
-  Plug,
   Database,
   Info,
   CircleHelp,
@@ -71,7 +71,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
       {
         to: '/settings/connect-piano',
         title: 'pages.keyboards',
-        icon: Plug,
+        icon: Cable,
         paint: 'sky',
         under: ['/settings/connect-piano'],
       },

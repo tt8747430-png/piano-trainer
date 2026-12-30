@@ -12,7 +12,7 @@ import { clockSaid, daySaid, useNow } from '@/shared/lib'
 import { useLocale } from '@piano/ui/lib'
 import { ActionMenu, Button, Group, Row, sayUndo, ScreenHeader, StatusMessage } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
-import { MILESTONE_ICON } from '../model/icons'
+import { MILESTONE_SIGN } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
 const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
@@ -162,7 +162,7 @@ function NoticeGroup({
         const at = new Date(notice.at)
         const Icon =
           notice.kind === 'milestone' && isMilestoneId(notice.ref)
-            ? MILESTONE_ICON[notice.ref]
+            ? MILESTONE_SIGN[notice.ref].icon
             : KIND_ICON[notice.kind === 'milestone' ? 'tier' : notice.kind]
         return (
           <li key={notice.id}>

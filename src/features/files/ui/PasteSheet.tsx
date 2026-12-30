@@ -203,7 +203,12 @@ export function PasteSheet({
       back={{ label: t('import.paste.back'), onClick: onBack }}
       submit={{
         label: t('import.paste.create'),
-        disabled: made === null,
+        reason:
+          checks > 0
+            ? t('import.paste.check', { count: checks })
+            : made
+              ? undefined
+              : t('import.paste.empty'),
         onSubmit: () => (made ? onCreate(made) : null),
       }}
     >

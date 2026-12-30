@@ -160,7 +160,7 @@ export function ChordPlayerBar({
               </BarSheet>
               <Sheet
                 laptop="popover"
-                width="w-90"
+                width="w-80"
                 align="start"
                 {...pop('midi')}
                 title={t('common:midi.label')}

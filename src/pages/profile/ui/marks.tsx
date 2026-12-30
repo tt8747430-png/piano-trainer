@@ -1,24 +1,8 @@
-import {
-  BookOpenText,
-  CalendarDays,
-  Flame,
-  Globe,
-  GraduationCap,
-  KeyboardMusic,
-  Library,
-  Mic,
-  Music,
-  Target,
-  type LucideIcon,
-} from 'lucide-react'
+import { BookOpenText, CalendarDays, Flame, Library, Music } from 'lucide-react'
+import { MILESTONE_SIGN, type Sign } from '../model/icons'
 import type { BadgeId, MilestoneId, Tier } from '@/entities/progress'
 import { cn } from '@piano/ui/lib'
-import { PAINT, type Paint, ScaleIcon } from '@piano/ui'
-
-interface Sign {
-  readonly icon: LucideIcon
-  readonly paint: Paint
-}
+import { PAINT, ScaleIcon } from '@piano/ui'
 
 const BADGE_SIGN: Readonly<Record<BadgeId, Sign>> = {
   streak: { icon: Flame, paint: 'sand' },
@@ -27,14 +11,6 @@ const BADGE_SIGN: Readonly<Record<BadgeId, Sign>> = {
   scales: { icon: ScaleIcon, paint: 'lilac' },
   devotion: { icon: CalendarDays, paint: 'grass' },
   library: { icon: Library, paint: 'sky' },
-}
-
-const MILESTONE_SIGN: Readonly<Record<MilestoneId, Sign>> = {
-  'first-lesson': { icon: GraduationCap, paint: 'yellow' },
-  'first-recording': { icon: Mic, paint: 'sand' },
-  'first-published': { icon: Globe, paint: 'sky' },
-  'first-midi': { icon: KeyboardMusic, paint: 'lilac' },
-  'perfect-take': { icon: Target, paint: 'grass' },
 }
 
 const MEDAL: Readonly<Record<Tier, string>> = {
