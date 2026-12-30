@@ -73,7 +73,7 @@ export function CourseParts({
                 <AddItemDialog
                   button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                   title={t('edit.order.newLesson')}
-                  createLabel={t('edit.order.createLesson')}
+                  createLabel={t('edit.order.create')}
                   found={found}
                   save={async (name) =>
                     (await onAddLesson(name)) ? null : t('edit.order.addFailed')

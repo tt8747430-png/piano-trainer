@@ -190,7 +190,7 @@ function LevelDocument({
               <AddItemDialog
                 button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
                 title={t('edit.order.newLesson')}
-                createLabel={t('edit.order.createLesson')}
+                createLabel={t('edit.order.create')}
                 save={async (lesson) =>
                   (await onAddLesson(journey, chapter.id, lesson))
                     ? null
@@ -210,7 +210,7 @@ function LevelDocument({
             </Button>
           }
           title={t('edit.order.newChapter')}
-          createLabel={t('edit.order.createChapter')}
+          createLabel={t('edit.order.create')}
           save={(name) => {
             const id = slug(
               name,

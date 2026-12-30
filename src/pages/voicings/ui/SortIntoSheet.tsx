@@ -29,7 +29,7 @@ export function SortIntoSheet({
   voicings: readonly SavedVoicing[]
   onClose: () => void
 }) {
-  const { t } = useTranslation(['practice', 'common'])
+  const { t } = useTranslation('practice')
   const folders = useFolders(voicings, onClose)
   const tags = useTags(voicings)
   const { places, onAdd } = by === 'folder' ? folders : tags
@@ -39,7 +39,7 @@ export function SortIntoSheet({
     askName({
       title: newOne,
       label: t('voicings.capture.name'),
-      action: t('common:add'),
+      action: t('voicings.capture.create'),
       maxLength: 40,
       save: (name) => {
         onAdd(name)

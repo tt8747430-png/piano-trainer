@@ -33,7 +33,7 @@ it('offers Save once the shape has two keys, not for a name alone', async () => 
       </ServicesProvider>
     </RouterContextProvider>,
   )
-  const save = screen.getByRole('button', { name: 'Save' })
+  const save = screen.getByRole('button', { name: 'Create' })
   await screen.getByRole('textbox', { name: 'Name' }).fill('My voicing')
   await expect.element(save).toBeDisabled()
   await screen.getByRole('button', { name: 'C4', exact: true }).click()

@@ -106,7 +106,7 @@ export function VoicingSheet({
       }}
       title={editing ? t('voicings.edit') : t('voicings.new')}
       submit={{
-        label: t('voicings.capture.save'),
+        label: t(editing ? 'voicings.capture.save' : 'voicings.capture.create'),
         onSubmit: create,
         reason: missing,
       }}

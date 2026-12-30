@@ -109,7 +109,7 @@ it('keeps a new voicing begun in a window closed by mistake, until it is saved',
   await expect.poll(() => name.elements().length).toBe(0)
   await begin()
   await expect.element(name).toHaveValue('Quartal')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
   await expect.poll(names).toContain('Quartal')
   await expect.poll(() => name.elements().length).toBe(0)
   await begin()

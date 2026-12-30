@@ -395,6 +395,7 @@
       "empty": "Play the shape, or tap the keys",
       "name": "Name",
       "root": "Root",
+      "create": "Create",
       "save": "Save",
       "keysFirst": "Choose at least two keys.",
       "nameFirst": "Name the voicing first."
