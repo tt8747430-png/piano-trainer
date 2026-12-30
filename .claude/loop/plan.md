@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: What has not been looked at yet
-- Reached: Speed shown in the bar; next Notifications and a long history
-- Checklist: Walk the rest never looked at
-- Steps: Open Comments and Text on the phone editor (100%); Change the speed and read a run's answers (100%); Open Notifications and a long history (0%); Try Report a problem, backup and offline (0%); Search hundreds of songs, and offline (0%)
+- Item: Every screen at the sizes in between
+- Reached: Unseen places closed; tablet and small phone begin
+- Checklist: See every screen at the sizes between
+- Steps: See the main pages on a tablet and small phone (0%); See practice and drills at those sizes (0%); See the player and editor at those sizes (0%); See settings, profile and sheets there (0%); Fix what shows and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
