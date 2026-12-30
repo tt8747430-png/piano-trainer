@@ -6,6 +6,9 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { Check } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Button } from '@piano/ui'
 import { cn } from '@piano/ui/lib'
 import { Input } from '@piano/ui/primitives/input'
 import { Textarea } from '@piano/ui/primitives/textarea'
@@ -150,6 +153,7 @@ export function SheetField({
   suggested?: { list: string; active: string | undefined } | undefined
   children?: ReactNode
 }) {
+  const { t } = useTranslation('common')
   const id = useId()
   const docked = useFieldDocked()
   const stepsAlong = STEPS_ALONG.has(kind)
@@ -176,7 +180,7 @@ export function SheetField({
     event.preventDefault()
   }
   const onLinesKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.nativeEvent.isComposing || event.key !== 'Enter' || event.shiftKey) return
+    if (docked || event.nativeEvent.isComposing || event.key !== 'Enter' || event.shiftKey) return
     event.preventDefault()
     onGo(1)
   }
@@ -271,6 +275,9 @@ export function SheetField({
               }
             />
           )}
+          {docked && kind === 'text' ? (
+            <Button icon={Check} label={t('done')} onClick={onClose} />
+          ) : null}
           {inPlace ? null : beside}
         </div>
         {error === undefined ? null : (

@@ -41,3 +41,30 @@ it('goes on to the next note from the bar over a phone’s keyboard', async () =
 it('gives a field of one thing its Enter', async () => {
   expect(await entered('key', false)).toEqual({ moved: 1, closed: 0 })
 })
+
+it.each([
+  { docked: true, moved: 0, typed: ['C\n'] },
+  { docked: false, moved: 1, typed: [] },
+])('starts a new line of text on a phone’s Return: $docked', async ({ docked, moved, typed }) => {
+  const onText = vi.fn<(text: string) => void>()
+  const onGo = vi.fn<(direction: -1 | 1) => void>()
+  await render(
+    <FieldDocked value={docked}>
+      <SheetField
+        kind="text"
+        anchor={document.body}
+        label="Text"
+        text="C"
+        onText={onText}
+        at="0"
+        onGo={onGo}
+        onClose={() => {}}
+      />
+    </FieldDocked>,
+  )
+  const field = page.getByRole('textbox', { name: 'Text' })
+  await expect.element(field).toBeVisible()
+  await userEvent.keyboard('{ArrowRight}{Enter}')
+  expect(onText.mock.calls.flat()).toEqual(typed)
+  expect(onGo).toHaveBeenCalledTimes(moved)
+})
