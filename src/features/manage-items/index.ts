@@ -7,8 +7,6 @@ export { orderPlaylists } from './order'
 
 export { setSongLook } from './set-song-look'
 export { setSort, setSortDirection } from './set-sort'
-export { trashSongs } from './trash-song'
-export { useDeletePlaylist } from './model/use-delete-playlist'
 export { favouriteAction } from './model/favourite-action'
 export { usePatternFavourites, usePracticeFavourites, useSongFavourites } from './model/favourites'
 export { PlaylistEditPanel, type PlaylistEdit } from './ui/PlaylistEditPanel'

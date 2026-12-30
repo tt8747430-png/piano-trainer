@@ -2,7 +2,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCollections, useLibraryLayout, type ShelvedEntry } from '@/entities/library'
 import { useSongsRepository, type PieceId } from '@/entities/piece'
-import { useDeletePlaylist, useLibraryActs } from '@/features/manage-items'
+import { useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
@@ -19,7 +19,6 @@ export function ArchivePage() {
     entry.kind === 'song'
       ? songs.editing(entry.id) !== undefined
       : collections.editing(entry.playlist.id) !== undefined
-  const deletePlaylist = useDeletePlaylist()
   const restore = (entry: ShelvedEntry) =>
     entry.kind === 'song' ? acts.restore([entry.id]) : acts.restorePlaylist(entry.playlist)
   const items: ShelfItem[] = archive.map((entry) => ({
@@ -43,7 +42,7 @@ export function ArchivePage() {
               onSelect: () =>
                 entry.kind === 'song'
                   ? acts.trash([entry.id])
-                  : void deletePlaylist(entry.playlist),
+                  : acts.deletePlaylists([entry.playlist]),
             },
           ]
         : []),

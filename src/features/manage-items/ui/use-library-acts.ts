@@ -20,6 +20,7 @@ import { say, sayUndo } from '@piano/ui'
 import { archivePlaylist, restorePlaylist } from '../archive-playlist'
 import { archiveSongs, restoreSongs } from '../archive-songs'
 import { moveTo, undoMove, type Moving } from '../move-to'
+import { deletePlaylists } from '../delete-playlist'
 import { restoreTrashed } from '../restore-song'
 import { songFavourites } from '../model/favourites'
 import { trashSongs } from '../trash-song'
@@ -103,6 +104,25 @@ export function useLibraryActs() {
           ? t('library.trashed', { title: titleOf(only) })
           : t('library.trashedMany', { count: trashed.length }),
         () => restoreTrashed(store, catalog(), trashed),
+      )
+    },
+    deletePlaylists: (playlists: readonly ShelvedPlaylist[], ids: readonly PieceId[] = []) => {
+      const [first] = playlists
+      if (!first) return
+      const { songsIn, undo, changes } = deletePlaylists(
+        store,
+        catalog(),
+        playlists.map((each) => each.id),
+        ids,
+      )
+      const count = playlists.length + ids.length
+      const name = playlistName(first)
+      sayUndo(
+        count > 1
+          ? t('library.deletedMany', { count })
+          : t(`library.playlistDeleted.${songsIn}`, { name }),
+        undo,
+        changes,
       )
     },
     untrash: (ids: readonly PieceId[]) => {

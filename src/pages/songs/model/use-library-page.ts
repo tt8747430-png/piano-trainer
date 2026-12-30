@@ -34,14 +34,12 @@ import {
   setSort,
   setSortDirection,
   useLibraryActs,
-  useDeletePlaylist,
   useNewPlaylist,
   type Moving,
 } from '@/features/manage-items'
 import { parseKey } from '@piano/music'
 import type { CarryTarget } from '@/widgets/collection'
 import { libraryView, type LibraryView } from './library-view'
-import { useDeleteChosen } from './use-delete-chosen'
 import { chosenAmong, toggledAll } from './selection'
 import { NO_FILTER, type SongKey, type SongsFilter } from './songs-filter'
 
@@ -124,8 +122,6 @@ export function useLibraryPage(
   const navigate = useNavigate()
   const forget = useForgetScreens()
   const newPlaylist = useNewPlaylist()
-  const deletePlaylist = useDeletePlaylist()
-  const deleteChosen = useDeleteChosen()
   const ownWindow = usePending()
   const [pending, setPending] = window ?? ownWindow
   const [selecting, setSelecting] = useState(false)
@@ -256,8 +252,10 @@ export function useLibraryPage(
         parent,
         (id) => void navigate({ to: '/songs/playlists/$playlistId', params: { playlistId: id } }),
       ),
-    deletePlaylist: (each: ShelvedPlaylist) =>
-      void deletePlaylist(each, each.id === playlist?.id ? leave : undefined),
+    deletePlaylist: (each: ShelvedPlaylist) => {
+      if (each.id === playlist?.id) leave()
+      acts.deletePlaylists([each])
+    },
     editPlaylist: (id: CollectionId) =>
       void navigate({
         to: '/songs/playlists/$playlistId',
@@ -355,11 +353,8 @@ export function useLibraryPage(
         chosenSongs.every(mayDelete) &&
         chosenPlaylists.every((each) => mayOnPlaylist('deletePlaylist', each)),
       delete: () => {
-        if (chosenPlaylists.length > 0) {
-          void deleteChosen({ songs: chosenSongs, playlists: chosenPlaylists, titleOf }, exit)
-          return
-        }
-        acts.trash(chosenSongs)
+        if (chosenPlaylists.length > 0) acts.deletePlaylists(chosenPlaylists, chosenSongs)
+        else acts.trash(chosenSongs)
         exit()
       },
     },

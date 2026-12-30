@@ -43,6 +43,7 @@ export {
   savedLayout,
   type LibraryCatalog,
   type LibraryLayout,
+  type ShelfState,
   type ShelvedEntry,
   type ShelvedPlaylist,
 } from './model/arrangement'

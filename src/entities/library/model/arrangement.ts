@@ -40,7 +40,7 @@ export interface LibraryLayout {
   readonly trash: readonly TrashedSong[]
 }
 
-type ShelfState = Pick<
+export type ShelfState = Pick<
   LibraryState,
   'collections' | 'placements' | 'playlistOrder' | 'home' | 'archive' | 'trash'
 >

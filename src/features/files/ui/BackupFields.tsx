@@ -80,7 +80,6 @@ export function BackupFields({
       ]
         .filter(Boolean)
         .join(' '),
-      cancel: t('backup.cancel'),
       action: t('backup.confirm'),
       destructive: false,
     })

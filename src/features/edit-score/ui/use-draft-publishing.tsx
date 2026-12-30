@@ -58,7 +58,6 @@ export function useDraftPublishing({
       title: t('original.discardTitle'),
       body: t('original.discardBody'),
       action: t('original.discard'),
-      cancel: t('original.cancel'),
       act: () => problemOf(draft.discard),
     })
     if (!discarded) return
@@ -71,7 +70,6 @@ export function useDraftPublishing({
       title: t('publishPage.restoreTitle'),
       body: t('publishPage.restoreBody'),
       action: t('common:publishedVersions.restore'),
-      cancel: t('original.cancel'),
       destructive: false,
       act: () => problemOf(() => draft.restore(version)),
     })

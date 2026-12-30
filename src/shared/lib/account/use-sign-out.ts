@@ -10,7 +10,6 @@ export function useSignOut(): () => Promise<void> {
       title: t('accountPage.signOutTitle'),
       body: t('accountPage.signOutInfo'),
       action: t('accountPage.signOut'),
-      cancel: t('accountPage.signOutCancel'),
       destructive: false,
     })
     if (yes) void auth.signOut()

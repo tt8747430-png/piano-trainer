@@ -36,7 +36,7 @@
     "joined": "Joined {{date}}",
     "lastSeen": "last sign-in {{date}}",
     "never": "never signed in",
-    "demote": "Change role",
+    "demote": "Remove access",
     "demoteTitle": "Remove administrator access?",
     "demoteBody": "{{name}}’s role changes to {{role}}, removing access to Administration."
   },

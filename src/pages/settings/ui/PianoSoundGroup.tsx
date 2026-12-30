@@ -95,7 +95,6 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
       title: t('pianoSound.title'),
       body: t('pianoSound.body'),
       action: t('pianoSound.confirm'),
-      cancel: t('pianoSound.cancel'),
     })
     if (yes) void piano.remove()
   }

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { takeWrittenBar, useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-items'
-import { confirm, Group, Row, Stepper } from '@piano/ui'
+import { Group, Row, sayUndo, Stepper } from '@piano/ui'
 import { wholeTake, type KeptBars } from './kept-bars'
 
 export function KeepBars({
@@ -17,21 +17,16 @@ export function KeepBars({
 }) {
   const { t } = useTranslation('editor')
   const store = useTakesStoreApi()
-  const askToKeep = async () => {
-    const yes = await confirm({
-      title: t('take.keeping.title', numbered),
-      body: t('take.keeping.body'),
-      action: t('take.keeping.confirm'),
-      cancel: t('take.keeping.cancel'),
-    })
-    if (yes) keep()
-  }
   const whole = wholeTake(take)
   const said = (k: number) => barNumber(takeWrittenBar(take, k))
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {
-    keepTakeBars(store, take.id, kept.first, kept.last)
+    const undo = keepTakeBars(store, take.id, kept.first, kept.last)
     onChange({ first: 0, last: kept.last - kept.first })
+    sayUndo(t('take.kept', numbered), () => {
+      undo()
+      onChange(kept)
+    })
   }
   const rows = [
     {
@@ -74,7 +69,7 @@ export function KeepBars({
         reason={
           kept.first === whole.first && kept.last === whole.last ? t('take.allKept') : undefined
         }
-        onClick={() => void askToKeep()}
+        onClick={keep}
       />
     </Group>
   )

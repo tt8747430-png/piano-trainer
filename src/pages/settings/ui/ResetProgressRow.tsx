@@ -13,7 +13,6 @@ export function ResetProgressRow() {
       title: t('progress.title'),
       body: t(account ? 'progress.bodyEverywhere' : 'progress.body'),
       action: t('progress.confirm'),
-      cancel: t('progress.cancel'),
     })
     if (!yes) return
     resetProgress(progress)

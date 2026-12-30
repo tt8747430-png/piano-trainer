@@ -1521,12 +1521,7 @@
     "last": "Last bar",
     "keepIt": "Keep bars {{first}}–{{last}}",
     "allKept": "The recording has only these bars.",
-    "keeping": {
-      "title": "Keep bars {{first}}–{{last}}?",
-      "body": "All other bars will be permanently deleted.",
-      "confirm": "Keep",
-      "cancel": "Cancel"
-    }
+    "kept": "Bars {{first}}–{{last}} kept"
   },
   "gestures": {
     "group": "On the score",
@@ -1750,7 +1745,7 @@
   },
   "remove": {
     "delete": "Delete",
-    "deleteTitle": "Delete {{title}}?",
+    "deleteTitle": "Delete “{{title}}”?",
     "deleteBody": "It will be permanently deleted, along with any unpublished changes and all saved versions.",
     "deleted": "Deleted"
   },
@@ -1776,7 +1771,7 @@
     "restoreTitle": "Restore this version?",
     "restoreBody": "This version will be republished for all learners, replacing the current one.",
     "unpublish": "Unpublish",
-    "unpublishTitle": "Unpublish {{title}}?",
+    "unpublishTitle": "Unpublish “{{title}}”?",
     "unpublishBody": "Learners will no longer receive it. It remains available to you as a draft.",
     "unpublished": "Unpublished",
     "shareLink": "Share link",
@@ -1807,7 +1802,6 @@
     "discardTitle": "Discard changes?",
     "discardBody": "The score will revert to its published version, and your changes will be lost.",
     "discarded": "Changes discarded",
-    "cancel": "Cancel",
     "sourceUnpublished": "This lesson has saved changes in Texts and translations that are not published yet. Publish or discard them there first.",
     "sourceUnwritable": "This can’t be written as its text source, so nothing was published."
   },

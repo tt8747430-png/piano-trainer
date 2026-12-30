@@ -101,11 +101,11 @@
     "removeTitle": "Remove {{name}}?",
     "removeBody": "They will lose access to the playlists shared with this group.",
     "leave": "Leave group",
-    "leaveTitle": "Leave {{name}}?",
+    "leaveTitle": "Leave “{{name}}”?",
     "leaveBody": "The group’s playlists will no longer appear in Shared with me. Songs you saved remain in your library.",
     "leaveSharedBody": "The playlists you shared stay with the group. To take one back, open it and choose Stop sharing before you leave.",
     "delete": "Delete group",
-    "deleteTitle": "Delete {{name}}?",
+    "deleteTitle": "Delete “{{name}}”?",
     "deleteBody": "Members will lose access to every playlist shared with this group. Your own playlists are not affected.",
     "cancel": "Cancel",
     "rename": "Group name",
@@ -128,7 +128,7 @@
     "viewOnly": "View only",
     "mayEdit": "Can edit",
     "stopSharing": "Stop sharing",
-    "stopTitle": "Stop sharing {{name}}?",
+    "stopTitle": "Stop sharing “{{name}}”?",
     "stopBody": "Members of {{group}} will no longer see this playlist. The playlist stays in your library.",
     "sharedGuestTitle": "Sign in to see this playlist",
     "sharedGuestLine": "A playlist shared with you in a group opens once you sign in.",
@@ -157,6 +157,13 @@
     "trashed": "“{{title}}” moved to the Trash",
     "trashedMany": "{{count}} moved to the Trash",
     "playlistArchived": "“{{name}}” archived with its songs",
+    "playlistDeleted": {
+      "none": "“{{name}}” deleted",
+      "trash": "“{{name}}” deleted, its songs are in the Trash",
+      "archive": "“{{name}}” deleted, its songs are in the archive",
+      "both": "“{{name}}” deleted, its songs are in the Trash and the archive"
+    },
+    "deletedMany": "{{count}} deleted",
     "restored": "“{{title}}” restored to the library",
     "restoredMany": "{{count}} restored to the library",
     "favouritedOne": "“{{title}}” added to Favourites",
@@ -210,19 +217,7 @@
     "delete": "Delete playlist",
     "emptyTitle": "Nothing in this playlist yet",
     "emptyDescription": "The songs you put in this playlist show here.",
-    "addSongs": "Add songs from your library",
-    "deleting": {
-      "title": "Delete “{{name}}”?",
-      "builtIn_one": "The playlist and its {{count}} built-in song will be moved to the archive.",
-      "builtIn_other": "The playlist and its {{count}} built-in songs will be moved to the archive.",
-      "personal": "The playlist will be permanently deleted.",
-      "personalSongs_one": "{{count}} of your songs in it will be moved to the Trash.",
-      "personalSongs_other": "{{count}} of your songs in it will be moved to the Trash.",
-      "appSongs_one": "{{count}} built-in song in it will be moved to the archive.",
-      "appSongs_other": "{{count}} built-in songs in it will be moved to the archive.",
-      "confirm": "Delete",
-      "cancel": "Cancel"
-    }
+    "addSongs": "Add songs from your library"
   },
   "adding": {
     "title": "Add to “{{place}}”",
@@ -247,17 +242,6 @@
     "export": "Export",
     "archive": "Archive",
     "delete": "Delete"
-  },
-  "deleting": {
-    "one": "Delete “{{title}}”?",
-    "many_one": "Delete {{count}} selected item?",
-    "many_other": "Delete {{count}} selected items?",
-    "songs_one": "{{count}} of your songs will be moved to the Trash.",
-    "songs_other": "{{count}} of your songs will be moved to the Trash.",
-    "playlists_one": "{{count}} playlist will be deleted. Your songs in it are moved to the Trash; built-in songs to the archive.",
-    "playlists_other": "{{count}} playlists will be deleted. Your songs in them are moved to the Trash; built-in songs to the archive.",
-    "confirm": "Delete",
-    "cancel": "Cancel"
   },
   "drag": {
     "move": "Move {{name}}",
@@ -326,7 +310,6 @@
       "title_other": "Delete {{count}} songs?",
       "body": "The songs and their recordings will be permanently deleted."
     },
-    "cancel": "Cancel",
     "empty": {
       "title": "The Trash is empty",
       "description": "Songs you delete wait here until you empty the Trash. Restore one to put it back where it was."

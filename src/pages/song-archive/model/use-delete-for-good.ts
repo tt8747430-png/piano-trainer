@@ -29,7 +29,6 @@ export function useDeleteForGood() {
         title: t('trash.emptying.title'),
         body: t('trash.emptying.body', { count }),
         action: t('trash.emptying.confirm'),
-        cancel: t('trash.cancel'),
       })
       if (!yes) return false
       remove()
@@ -45,7 +44,6 @@ export function useDeleteForGood() {
           : t('trash.deletingMany.title', { count: ids.length }),
         body: entry ? t('trash.deletingOne.body') : t('trash.deletingMany.body'),
         action: t('common:item.delete'),
-        cancel: t('trash.cancel'),
       })
       if (yes) remove(ids)
       return yes

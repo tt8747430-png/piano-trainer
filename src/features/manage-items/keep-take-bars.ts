@@ -1,9 +1,21 @@
 import { keepBars, takeBarCount, type TakeId, type TakesStore } from '@/entities/take'
 
-export function keepTakeBars(store: TakesStore, id: TakeId, first: number, last: number): void {
+export function keepTakeBars(
+  store: TakesStore,
+  id: TakeId,
+  first: number,
+  last: number,
+): () => void {
+  const whole = store.getState().takes.find((take) => take.id === id)
   store.setState((state) => ({
     takes: state.takes.map((take) =>
       take.id === id && last < takeBarCount(take) ? keepBars(take, first, last) : take,
     ),
   }))
+  return () => {
+    if (!whole) return
+    store.setState((state) => ({
+      takes: state.takes.map((take) => (take.id === id ? whole : take)),
+    }))
+  }
 }

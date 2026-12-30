@@ -157,6 +157,13 @@ export function LibraryHeader({
         void leave()
       },
     },
+    page.mayOnPlaylist('deletePlaylist', playlist) && {
+      key: 'delete',
+      label: t('playlist.delete'),
+      icon: Trash2,
+      destructive: true,
+      onSelect: () => page.deletePlaylist(playlist),
+    },
   ]
   const more = edit?.editing ? null : (
     <ActionMenu

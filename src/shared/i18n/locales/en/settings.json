@@ -78,7 +78,6 @@
     "title": "Reset progress?",
     "body": "Your lessons, practised songs, practice results, streak and badges on this device will be cleared.",
     "bodyEverywhere": "Your lessons, practised songs, practice results, streak and badges will be cleared in your account and on all your devices.",
-    "cancel": "Cancel",
     "confirm": "Reset",
     "done": "Progress reset"
   },
@@ -108,7 +107,6 @@
     "remove": "Remove downloaded piano samples",
     "title": "Remove downloaded piano samples?",
     "body": "Offline, a lighter sampled piano plays until you download them again.",
-    "cancel": "Cancel",
     "confirm": "Remove"
   },
   "backup": {
@@ -126,7 +124,6 @@
     "noRoom": "The backup couldn’t be restored: this device is out of space. Nothing was changed.",
     "notKept": "This browser keeps no data once the app is closed (a private window, or site data blocked), so a restored backup would be lost. Nothing was changed.",
     "tooLarge": "This file is too large to be a Piano Trainer backup.",
-    "cancel": "Cancel",
     "confirm": "Restore"
   },
   "bars": {
@@ -216,7 +213,6 @@
     "signOut": "Sign out",
     "signOutTitle": "Sign out?",
     "signOutInfo": "Your songs and progress stay on this device and sync again when you sign in.",
-    "signOutCancel": "Cancel",
     "signedOut": "You’re not signed in",
     "signedOutWhy": "Your songs and progress stay on this device. Sign in to sync them across your devices.",
     "profile": "Profile",
