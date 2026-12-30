@@ -20,7 +20,7 @@ import {
   type Backup,
   type BackupFileProblem,
 } from '../model/backup'
-import { useSync } from '@/shared/lib/account'
+import { useAccount, useSync } from '@/shared/lib/account'
 import { announceRestore } from '../model/restore-channel'
 
 const keepStorage = () => void navigator.storage?.persist().catch(() => {})
@@ -35,6 +35,7 @@ export function BackupFields({
   const { t } = useTranslation('settings')
   const locale = useLocale()
   const { noteRestored } = useSync()
+  const { account } = useAccount()
   const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
   const save = () => {
@@ -72,7 +73,13 @@ export function BackupFields({
         : t('backup.bodyUndated')
     const yes = await confirm({
       title: t('backup.title'),
-      body: isFromNewerApp(backup) ? `${body} ${t('backup.newerApp')}` : body,
+      body: [
+        body,
+        account && t('backup.everywhere'),
+        isFromNewerApp(backup) && t('backup.newerApp'),
+      ]
+        .filter(Boolean)
+        .join(' '),
       cancel: t('backup.cancel'),
       action: t('backup.confirm'),
       destructive: false,

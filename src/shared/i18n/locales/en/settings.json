@@ -120,6 +120,7 @@
     "title": "Restore this backup?",
     "body": "Everything on this device will be replaced with the backup from {{made}}. The app will then restart.",
     "bodyUndated": "Everything on this device will be replaced with the backup. The app will then restart.",
+    "everywhere": "What is kept in your account and on your other devices will be replaced too.",
     "newerApp": "Part of it was saved by a newer version of the app and can’t be read here. Update the app first.",
     "noRoom": "The backup couldn’t be restored: this device is out of space. Nothing was changed.",
     "notKept": "This browser keeps no data once the app is closed (a private window, or site data blocked), so a restored backup would be lost. Nothing was changed.",
