@@ -48,7 +48,6 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'meetNext',
   'markStep',
   'clip',
-  'explode',
   'requantize',
   'cycleDots',
   'quarterTone',
@@ -56,7 +55,6 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'microtone',
   'removeAccidentals',
   'rotate',
-  'implode',
   'notehead',
   'stem',
 ])

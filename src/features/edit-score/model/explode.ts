@@ -1,6 +1,6 @@
-import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
-import { NOTE_VOICES, voiceOf } from '@piano/music'
-import { spansFollowing } from './moved-spans'
+import type { Draft, DraftNote, DraftSpan, NoteLayer } from '@/entities/piece'
+import { NOTE_VOICES, voiceOf, type NoteVoice, type Tick } from '@piano/music'
+import { carried, voiceTaken, spanIn, spansFollowing } from './moved-spans'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { writtenIn } from './voices'
 import { shownRows } from './rows'
@@ -20,6 +20,22 @@ function chordsOf(notes: readonly DraftNote[]): DraftNote[][] {
   return [...byStart.values()].map((chord) => chord.toSorted((a, b) => b.midi - a.midi))
 }
 
+function withPartSpans(
+  draft: Draft,
+  before: Draft,
+  written: { readonly from: Tick; readonly to: Tick; readonly on: readonly NoteLayer[] },
+  parts: readonly DraftSpan[],
+): Draft {
+  const stay = before.spans.filter(
+    (span) =>
+      span.ossia ||
+      !written.on.includes(span.layer) ||
+      span.from < written.from ||
+      span.from >= written.to,
+  )
+  return { ...draft, spans: [...stay, ...parts] }
+}
+
 function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | null {
   const chosen = notesOf(draft, layer).filter(isAt(where))
   const voices = NOTE_VOICES.filter((voice) => chosen.some((n) => voiceOf(n) === voice))
@@ -27,7 +43,7 @@ function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | nu
   if (voices.length < 2 || staves.length < voices.length) return null
   const from = Math.min(...chosen.map((n) => n.startTick))
   const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
-  return voices.reduce((next, voice, place) => {
+  const exploded = voices.reduce((next, voice, place) => {
     const staff = staves[place] ?? layer
     const parts = chosen.filter((n) => voiceOf(n) === voice).map((n) => writtenIn(n, 1))
     const kept = notesOf(next, staff).filter((n) =>
@@ -35,6 +51,15 @@ function explodeVoices(draft: Draft, layer: NoteLayer, where: Where): Draft | nu
     )
     return withNotes(next, staff, [...kept, ...parts])
   }, draft)
+  const own = draft.spans.filter((span) => span.layer === layer && !span.ossia)
+  const moves = own.map((span) =>
+    carried(draft, span, (n) => chosen.includes(n))
+      ? spanIn(span, { layer: staves[voices.indexOf(voiceOf(span))] ?? layer, voice: 1 })
+      : span,
+  )
+  const over = staves.slice(1, voices.length)
+  const others = { ...draft, spans: draft.spans.filter((span) => !own.includes(span)) }
+  return withPartSpans(exploded, others, { from, to, on: over }, moves)
 }
 
 export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
@@ -46,7 +71,7 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   if (widest < 2) return draft
   const from = Math.min(...chords.map(([top]) => top?.startTick ?? Infinity))
   const to = Math.max(...chords.flat().map((n) => n.startTick + n.durationTicks))
-  return staves.slice(0, widest).reduce((next, staff, place) => {
+  const exploded = staves.slice(0, widest).reduce((next, staff, place) => {
     const parts = chords.flatMap((chord) =>
       place === widest - 1 ? chord.slice(place) : chord.slice(place, place + 1),
     )
@@ -55,6 +80,15 @@ export function explodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
     )
     return withNotes(next, staff, [...kept, ...parts])
   }, draft)
+  const over = staves.slice(1, widest)
+  const chosen = chords.flat()
+  const copied = draft.spans.filter(
+    (span) => span.layer === layer && carried(draft, span, (n) => chosen.includes(n)),
+  )
+  const parts = over.flatMap((staff) =>
+    copied.map((span) => spanIn(span, { layer: staff, voice: 1 })),
+  )
+  return withPartSpans(exploded, draft, { from, to, on: over }, parts)
 }
 
 export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
@@ -63,6 +97,11 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
   const sounding = (n: DraftNote, at: number) =>
     n.startTick <= at && at < n.startTick + n.durationTicks
   const added: DraftNote[] = []
+  const written = new Map<DraftNote, NoteVoice>()
+  const add = (note: DraftNote, voice: NoteVoice) => {
+    added.push(writtenIn(note, voice))
+    written.set(note, voice)
+  }
   others.forEach((staff, place) => {
     const own = NOTE_VOICES[place + 1]
     for (const note of notesOf(draft, staff).filter(isAt(where))) {
@@ -72,11 +111,27 @@ export function implodeNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
         together.length === 0
           ? !all.some((n) => sounding(n, note.startTick))
           : together.every((n) => n.durationTicks === note.durationTicks)
-      if (fits && !together.some((n) => n.midi === note.midi)) added.push(writtenIn(note, 1))
-      else if (own !== undefined) added.push(writtenIn(note, own))
+      if (fits && !together.some((n) => n.midi === note.midi)) add(note, 1)
+      else if (own !== undefined) add(note, own)
     }
   })
-  return added.length === 0 ? draft : withNotes(draft, layer, [...base, ...added])
+  if (added.length === 0) return draft
+  const spans = [...draft.spans]
+  for (const span of draft.spans) {
+    const voice = voiceTaken(draft, span, written)
+    if (voice === null) continue
+    const stands = spans.some(
+      (each) =>
+        each.layer === layer &&
+        !each.ossia &&
+        each.kind === span.kind &&
+        voiceOf(each) === voice &&
+        each.from === span.from &&
+        each.to === span.to,
+    )
+    if (!stands) spans.push(spanIn(span, { layer, voice }))
+  }
+  return { ...withNotes(draft, layer, [...base, ...added]), spans }
 }
 
 export function staffBeside(draft: Draft, layer: NoteLayer, by: 1 | -1): NoteLayer | undefined {
