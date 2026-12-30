@@ -36,6 +36,10 @@ describe('a sign typed at a rest', () => {
     expect(codes(at(0, 'r/2 C5/2[p,breath,cantabile] | C5/4'))).toEqual(['', '', ''])
   })
 
+  it.each(['numeral', 'nashville'] as const)('a %s stays on it', (type) => {
+    expect(markPlaced(at(0, 'r/2 C5/2 | C5/4'), { type })).toBeNull()
+  })
+
   it.each<[string, MarkChoice, number | null]>([
     ['a dynamic stays on it', { kind: 'dynamic', dynamic: 'p' }, null],
     ['a fermata stays on it', { kind: 'articulation', articulation: 'fermata' }, null],

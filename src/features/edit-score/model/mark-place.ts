@@ -46,10 +46,16 @@ export const marksForField = (state: EditorState, field?: RestField): NoteMarks 
   return notesOf(state.draft, state.layer).find((n) => n.startTick === at)?.marks
 }
 
+const WORD_ACTIONS: ReadonlySet<EditorAction['type']> = new Set([
+  'text',
+  'figures',
+  'numeral',
+  'nashville',
+])
+
 export function markPlaced(state: EditorState, action?: EditorAction): EditorAction | null {
   if (action?.type === 'mark' && takesMark(state, action.mark)) return null
-  if ((action?.type === 'text' || action?.type === 'figures') && chosenRest(state, 'words'))
-    return null
+  if (action && WORD_ACTIONS.has(action.type) && chosenRest(state, 'words')) return null
   const at = markTick(state)
   if (at === null || state.layer === 'chords' || at === state.caret) return null
   return { type: 'place', tick: at, layer: state.layer }

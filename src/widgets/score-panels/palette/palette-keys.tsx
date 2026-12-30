@@ -14,7 +14,9 @@ import {
   chooseNoteAt,
   type PaletteCategory,
   type CommandId,
+  restForField,
   useCommand,
+  useEditorState,
   CATEGORY_HOOK,
 } from '@/features/edit-score'
 import { ChevronDown } from 'lucide-react'
@@ -263,9 +265,10 @@ export function CommandKey({
   const { t } = useTranslation('editor')
   const { label, state, reason, run } = useCommand(command)
   const chosen = useNotesChosen()
+  const atRest = useEditorState((state) => restForField(state, 'words') !== null)
   const { span, needsNote } = faceOf(command)
   if (!state.shown) return null
-  const waits = needsNote && !chosen ? t('reason.chooseNote') : undefined
+  const waits = needsNote && !chosen && !atRest ? t('reason.chooseNote') : undefined
   return (
     <PaletteKey
       label={label}

@@ -70,7 +70,11 @@ export function useAccompanimentLibrary(): {
       extra: hands(pattern),
       ...(texture ? { texture } : {}),
       feel,
-      words: [shelf],
+      words: [
+        shelf,
+        ...(texture ? [t(`practice:library.texture.${texture}`)] : []),
+        t(`practice:library.feel.${feel}`),
+      ],
       picture: editing
         ? { kind: 'icon', icon: UserRound, paint: 'sand' }
         : { kind: 'icon', icon: AudioWaveform, paint: 'lilac' },

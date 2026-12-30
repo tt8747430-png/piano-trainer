@@ -120,13 +120,16 @@ export function techniquesCode(state: EditorState): string {
 export function restWords(state: EditorState): readonly string[] {
   const marks = restForField(state, 'words')?.marks
   if (!marks) return []
-  const { dynamic, dynamicQualifier, dynamicWords, expression, text, figures } = marks
+  const { dynamic, dynamicQualifier, dynamicWords, expression, text, figures, numeral, nashville } =
+    marks
   return [
     dynamic && qualifiedDynamic(dynamic, dynamicQualifier),
     dynamicWords,
     expression && expressionText(marks),
     text,
     figures,
+    numeral,
+    nashville,
   ].flatMap((said) => (said ? [said] : []))
 }
 

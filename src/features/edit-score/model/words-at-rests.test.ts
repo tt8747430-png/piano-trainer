@@ -24,6 +24,8 @@ describe('words typed at a rest', () => {
   it.each<[string, EditorAction, string]>([
     ['text', { type: 'text', text: 'solo' }, 'C5/2 r/2[txt:solo] | C5/4'],
     ['figures', { type: 'figures', text: '6 4' }, 'C5/2 r/2[fb:6%204] | C5/4'],
+    ['a Roman numeral', { type: 'numeral' }, 'C5/2 r/2[rn:I] | C5/4'],
+    ['a Nashville number', { type: 'nashville' }, 'C5/2 r/2[nn:1] | C5/4'],
   ])('stay there: %s', (_what, action, rh) => {
     const store = atRest()
     expect(markPlaced(store.getState(), action)).toBeNull()
