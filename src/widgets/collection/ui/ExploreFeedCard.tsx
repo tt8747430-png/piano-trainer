@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { Bookmark, MoreHorizontal } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { titled } from '@/shared/lib'
-import { cn, useKeyName, unbroken } from '@piano/ui/lib'
+import { useKeyName, unbroken } from '@piano/ui/lib'
 import { parseKey } from '@piano/music'
-import { Avatar, Badge, Button } from '@piano/ui'
+import { Avatar, Badge, Button, Row } from '@piano/ui'
 import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
@@ -47,16 +47,6 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
       <ReportDialog itemId={entry.id} open={reporting} onOpenChange={setReporting} />
     </>
   )
-  const link = (className: string, children: ReactNode) => (
-    <Link
-      to="/songs/public/$itemId"
-      params={{ itemId: entry.id }}
-      state={titled(entry.title)}
-      className={cn('flex min-w-0 items-center text-foreground', className)}
-    >
-      {children}
-    </Link>
-  )
   if (table)
     return (
       <div
@@ -64,15 +54,17 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         className={`${EXPLORE_COLUMNS} relative min-h-15 border-b border-border reacts`}
       >
         <span role="cell" className="min-w-0">
-          {link(
-            'gap-3.5 rounded-control after:absolute after:inset-0',
-            <>
-              <PublicCover entry={entry} size="row" />
-              <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
-                {unbroken(entry.title)}
-              </span>
-            </>,
-          )}
+          <Link
+            to="/songs/public/$itemId"
+            params={{ itemId: entry.id }}
+            state={titled(entry.title)}
+            className="flex min-w-0 items-center gap-3.5 rounded-control text-foreground after:absolute after:inset-0"
+          >
+            <PublicCover entry={entry} size="row" />
+            <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
+              {unbroken(entry.title)}
+            </span>
+          </Link>
         </span>
         <span role="cell" className="truncate text-sm text-muted-foreground">
           {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') || '—'}
@@ -97,34 +89,36 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
       </div>
     )
   return (
-    <li className="flex min-w-0 items-center gap-1 pr-1">
-      {link(
-        'min-h-20 flex-1 gap-4 py-3 pl-3 reacts',
-        <>
-          <PublicCover entry={entry} size="card" />
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="line-clamp-2 narrow-phone:line-clamp-4 text-base leading-tight font-semibold text-pretty wrap-break-word hyphens-long-words">
-              {entry.title}
-            </span>
-            <span className="truncate text-sm text-muted-foreground large-text:whitespace-normal">
-              {what}
-            </span>
-            <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
-              <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
-              <span className="min-w-0 truncate narrow-phone:flex-1 narrow-phone:whitespace-normal large-text:flex-1 large-text:whitespace-normal">
-                {author}
-              </span>
-              <span aria-hidden className="narrow-phone:hidden large-text:hidden">
-                ·
-              </span>
-              <span className="contents narrow-phone:block narrow-phone:basis-full large-text:block large-text:basis-full">
-                {saves}
-              </span>
-            </span>
+    <li className="min-w-0">
+      <Row
+        as="link"
+        size="place"
+        opens={false}
+        title={entry.title}
+        detail={what || undefined}
+        lead={<PublicCover entry={entry} size="card" />}
+        controls={more}
+        render={
+          <Link
+            to="/songs/public/$itemId"
+            params={{ itemId: entry.id }}
+            state={titled(entry.title)}
+          />
+        }
+      >
+        <span className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
+          <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
+          <span className="min-w-0 truncate narrow-phone:flex-1 narrow-phone:whitespace-normal large-text:flex-1 large-text:whitespace-normal">
+            {author}
           </span>
-        </>,
-      )}
-      {more}
+          <span aria-hidden className="narrow-phone:hidden large-text:hidden">
+            ·
+          </span>
+          <span className="contents narrow-phone:block narrow-phone:basis-full large-text:block large-text:basis-full">
+            {saves}
+          </span>
+        </span>
+      </Row>
     </li>
   )
 }

@@ -49,12 +49,12 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
           <div className="motion-safe:animate-pulse">
             {Array.from({ length: rows }, (_, i) => (
               <div key={i} className={`${EXPLORE_COLUMNS} h-15 border-b border-border`}>
-                <span className="flex items-center gap-4">
-                  <span className="size-10 shrink-0 rounded-inner bg-muted" />
+                <span className="flex items-center gap-3.5">
+                  <span className="size-11 shrink-0 rounded-inner bg-muted" />
                   <span className={`h-3.5 w-1/2 ${bar}`} />
                 </span>
                 <span className={`h-3.5 w-3/5 ${bar}`} />
-                <span className="h-7 w-22 rounded-control bg-muted" />
+                <span className="h-6 w-22 rounded-inner bg-muted" />
                 <span className={`h-3.5 w-3/5 ${bar}`} />
                 <span className={`h-3.5 w-9 ${bar}`} />
                 <span />
@@ -68,7 +68,7 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
           className="card flex flex-col overflow-hidden motion-safe:animate-pulse rows-line"
         >
           {Array.from({ length: rows }, (_, i) => (
-            <li key={i} className="flex h-23.5 items-center gap-4 py-3 ps-3 pe-1">
+            <li key={i} className="flex h-22 items-center gap-3 py-2 ps-4 pe-1">
               <span className="size-14 shrink-0 rounded-control bg-muted" />
               <span className="flex flex-1 flex-col gap-2">
                 <span className={`h-4 w-3/5 ${bar}`} />
