@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ReportReason } from '@/shared/api/public-library'
+import type { PublicKind, ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
@@ -17,10 +17,12 @@ const NOTE_MAX = 1000
 
 export function ReportDialog({
   itemId,
+  kind,
   open,
   onOpenChange,
 }: {
   itemId: string
+  kind: PublicKind
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
@@ -44,7 +46,7 @@ export function ReportDialog({
         onOpenChange(next)
         if (!next) setState('idle')
       }}
-      title={t('public.reportTitle')}
+      title={t(kind === 'song' ? 'public.reportTitle' : 'public.reportPatternTitle')}
       dismiss={state === 'sent' ? 'done' : 'cancel'}
       submit={
         account && state !== 'sent'

@@ -2,24 +2,24 @@ import { Link } from '@tanstack/react-router'
 import { Bookmark, MoreHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFigureNames } from '@/entities/pattern'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { titled } from '@/shared/lib'
 import { useKeyName, unbroken } from '@piano/ui/lib'
 import { parseKey } from '@piano/music'
 import { Avatar, Badge, Button } from '@piano/ui'
 import { PublicCover, PublicEntryRow, useAuthorName } from '@/features/share'
+import { EXPLORE_COLUMNS } from '../model/explore-columns'
 import { ReportDialog } from './ReportDialog'
 
 const TYPE_TONE = { original: 'sky', arrangement: 'violet' } as const
-
-export const EXPLORE_COLUMNS =
-  'grid grid-cols-[minmax(10rem,2fr)_minmax(8rem,1.2fr)_minmax(8rem,1.2fr)_5.5rem_2.75rem] @max-4xl/explore:[&>:nth-child(3)]:hidden @4xl/explore:grid-cols-[minmax(12.5rem,2.2fr)_minmax(0,1.2fr)_7rem_minmax(9rem,1.2fr)_5.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
 
 export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; table?: boolean }) {
   const { t } = useTranslation('songs')
   const author = useAuthorName(entry)
   const keyName = useKeyName()
   const key = entry.meta.key ? parseKey(entry.meta.key) : null
+  const hands = useFigureNames()(entry.meta)
   const [reporting, setReporting] = useState(false)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
   const more = (
@@ -32,14 +32,19 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         onClick={() => setReporting(true)}
         className="text-muted-foreground"
       />
-      <ReportDialog itemId={entry.id} open={reporting} onOpenChange={setReporting} />
+      <ReportDialog
+        itemId={entry.id}
+        kind={entry.kind}
+        open={reporting}
+        onOpenChange={setReporting}
+      />
     </>
   )
   if (table)
     return (
       <div
         role="row"
-        className={`${EXPLORE_COLUMNS} relative min-h-15 border-b border-border reacts`}
+        className={`${EXPLORE_COLUMNS[entry.kind]} relative min-h-15 border-b border-border reacts`}
       >
         <span role="cell" className="min-w-0">
           <Link
@@ -54,16 +59,31 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             </span>
           </Link>
         </span>
-        <span role="cell" className="truncate text-sm text-muted-foreground">
-          {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') || '—'}
-        </span>
-        <span role="cell">
-          {type ? (
-            <Badge tone={TYPE_TONE[type]}>{t(`public.types.${type}`)}</Badge>
-          ) : (
-            <span className="text-sm text-muted-foreground">—</span>
-          )}
-        </span>
+        {entry.kind === 'pattern' ? (
+          [hands.rh, hands.lh].map((figure, at) => (
+            <span
+              key={at}
+              role="cell"
+              className="line-clamp-2 text-sm/[1.3] wrap-break-word text-muted-foreground"
+            >
+              {figure ?? '—'}
+            </span>
+          ))
+        ) : (
+          <>
+            <span role="cell" className="truncate text-sm text-muted-foreground">
+              {[entry.meta.composer, key ? keyName(key) : undefined].filter(Boolean).join(' · ') ||
+                '—'}
+            </span>
+            <span role="cell">
+              {type ? (
+                <Badge tone={TYPE_TONE[type]}>{t(`public.types.${type}`)}</Badge>
+              ) : (
+                <span className="text-sm text-muted-foreground">—</span>
+              )}
+            </span>
+          </>
+        )}
         <span role="cell" className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
           <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>

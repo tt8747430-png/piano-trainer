@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Button, Group, StatusMessage } from '@piano/ui'
-import { EXPLORE_COLUMNS, ExploreFeedCard } from '@/widgets/collection'
+import { EXPLORE_COLUMNS, EXPLORE_HEADINGS, ExploreFeedCard } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import { ExplorePeople } from './ExplorePeople'
 import { ExploreEmpty, ExploreLoading, ExploreFailed } from './ExploreStates'
@@ -22,13 +22,14 @@ export function ExploreResults({
   const laptop = useMediaQuery(LAPTOP)
   const { browse, retry, entries } = feed
   const patterns = home.kind !== 'people' && home.cat === 'patterns'
+  const kind = patterns ? 'pattern' : 'song'
   const query = home.q.trim()
   const head = (
     <div
       role="row"
-      className={`${EXPLORE_COLUMNS} sticky top-screen-bar z-under-dock min-h-11 border-b border-border bg-background py-2`}
+      className={`${EXPLORE_COLUMNS[kind]} sticky top-screen-bar z-under-dock min-h-11 border-b border-border bg-background py-2`}
     >
-      {(['title', 'composerKey', 'type', 'sharedBy', 'saves'] as const).map((column) => (
+      {EXPLORE_HEADINGS[kind].map((column) => (
         <span
           key={column}
           role="columnheader"
@@ -43,7 +44,7 @@ export function ExploreResults({
   return (
     <section className="flex flex-col gap-3">
       {browse.kind === 'loading' ? (
-        <ExploreLoading head={laptop ? head : undefined} rows={laptop ? 4 : 3} />
+        <ExploreLoading kind={kind} head={laptop ? head : undefined} rows={laptop ? 4 : 3} />
       ) : browse.kind === 'failed' ? (
         <ExploreFailed reason={browse.reason} onRetry={retry} />
       ) : home.kind === 'people' ? (

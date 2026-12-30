@@ -78,6 +78,7 @@ export {
   type StyleBook,
 } from './model/styles'
 export { usePartName } from './ui/use-part-name'
+export { useFigureNames } from './ui/use-figure-names'
 export { usePatternName } from './ui/use-pattern-name'
 export { useShelfName } from './ui/use-shelf-name'
 export { PERSONAL_PATTERNS_STEPS } from './model/personal/steps'

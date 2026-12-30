@@ -205,7 +205,7 @@ export function Library() {
               <Button tone="outline" onClick={() => set(true)}>
                 {t('words.open')}
               </Button>
-              <ReportDialog open={open} itemId="example" onOpenChange={set} />
+              <ReportDialog open={open} itemId="example" kind="song" onOpenChange={set} />
             </>
           )}
         </Live>

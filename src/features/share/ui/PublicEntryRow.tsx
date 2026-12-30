@@ -1,6 +1,7 @@
 import { Bookmark } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useFigureNames } from '@/entities/pattern'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { parseKey } from '@piano/music'
 import { Avatar, Badge, Row } from '@piano/ui'
@@ -21,9 +22,11 @@ export function PublicEntryRow({
   const author = useAuthorName(entry)
   const keyName = useKeyName()
   const key = entry.meta.key ? parseKey(entry.meta.key) : null
+  const { rh } = useFigureNames()(entry.meta)
   const type = entry.meta.type === 'other' ? undefined : entry.meta.type
   const what = [
     entry.meta.composer,
+    rh,
     type ? t(`public.types.${type}`) : key ? keyName(key) : undefined,
   ]
     .filter(Boolean)

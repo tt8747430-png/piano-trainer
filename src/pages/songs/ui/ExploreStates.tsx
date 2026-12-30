@@ -5,6 +5,7 @@ import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
 import { StatusMessage, Button } from '@piano/ui'
+import type { PublicKind } from '@/shared/api/public-library'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
@@ -35,7 +36,15 @@ export function ExploreEmpty() {
   )
 }
 
-export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number }) {
+export function ExploreLoading({
+  kind,
+  head,
+  rows,
+}: {
+  kind: PublicKind
+  head?: ReactNode
+  rows: number
+}) {
   const { t } = useTranslation('songs')
   const bar = 'rounded-control bg-muted'
   return (
@@ -48,7 +57,7 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
           {head}
           <div className="motion-safe:animate-pulse">
             {Array.from({ length: rows }, (_, i) => (
-              <div key={i} className={`${EXPLORE_COLUMNS} h-15 border-b border-border`}>
+              <div key={i} className={`${EXPLORE_COLUMNS[kind]} h-15 border-b border-border`}>
                 <span className="flex items-center gap-3.5">
                   <span className="size-11 shrink-0 rounded-inner bg-muted" />
                   <span className={`h-3.5 w-1/2 ${bar}`} />

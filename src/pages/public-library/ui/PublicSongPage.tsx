@@ -3,22 +3,21 @@ import { Flag, FolderOpen, Plus } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  figureBook,
   readSharedPattern,
   useEditablePatterns,
+  useFigureNames,
   usePatternMaking,
   type SharedPattern,
 } from '@/entities/pattern'
 import { pieceKey, readSharedSong, useSongsRepository, type SharedSong } from '@/entities/piece'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
-import { localText } from '@/shared/i18n'
 import { dateSaid, useBackOnline } from '@/shared/lib'
-import { useKeyName, useLocale } from '@piano/ui/lib'
+import { useKeyName } from '@piano/ui/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { ScreenHeader, StatusMessage, Button, StatusDot } from '@piano/ui'
-import { SongPreview } from '@/widgets/score-view'
+import { PatternPreview, SongPreview } from '@/widgets/score-view'
 import { ReportDialog } from '@/widgets/collection'
 import { useAuthorName } from '@/features/share'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
@@ -134,7 +133,7 @@ export function PublicSongPage() {
   const { account } = useAccount()
   const songs = useSongsRepository()
   const making = usePatternMaking()
-  const locale = useLocale()
+  const figureNames = useFigureNames()
   const navigate = useNavigate()
   const { t: tm, i18n } = useTranslation(['music', 'piece'])
   const keyName = useKeyName()
@@ -195,6 +194,7 @@ export function PublicSongPage() {
     )
   const { entry } = reading
   const owned = reading.kind === 'song' ? kept : keptPattern
+  const hands = figureNames(reading.kind === 'pattern' ? reading.pattern : {})
   const keyFacts =
     reading.kind === 'song'
       ? [
@@ -211,14 +211,8 @@ export function PublicSongPage() {
           { name: timeLabel, value: reading.song.music.meter, phoneOnly: true },
         ]
       : [
-          {
-            name: t('public.rightHand'),
-            value: localText(figureBook().rh.get(reading.pattern.rh).name, locale),
-          },
-          {
-            name: t('public.leftHand'),
-            value: localText(figureBook().lh.get(reading.pattern.lh).name, locale),
-          },
+          { name: t('public.rightHand'), value: hands.rh ?? '' },
+          { name: t('public.leftHand'), value: hands.lh ?? '' },
         ]
   const facts = [
     ...keyFacts,
@@ -259,7 +253,12 @@ export function PublicSongPage() {
       {t(reading.kind === 'song' ? 'public.reportSong' : 'public.reportPattern')}
     </Button>
   )
-  const music = reading.kind === 'song' ? <SongPreview song={reading.song} /> : null
+  const music =
+    reading.kind === 'song' ? (
+      <SongPreview song={reading.song} />
+    ) : (
+      <PatternPreview pattern={reading.pattern} />
+    )
   return (
     <div className="flex flex-col gap-5 pb-8">
       <ScreenHeader title={title} back />
@@ -275,7 +274,12 @@ export function PublicSongPage() {
           </>
         }
       />
-      <ReportDialog itemId={itemId} open={reporting} onOpenChange={setReporting} />
+      <ReportDialog
+        itemId={itemId}
+        kind={entry.kind}
+        open={reporting}
+        onOpenChange={setReporting}
+      />
     </div>
   )
 }
