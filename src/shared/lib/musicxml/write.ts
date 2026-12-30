@@ -463,8 +463,10 @@ const firstPageCredits = (options: MusicXmlOptions): string[] =>
       : []
   })
 
+type DirectionLine = Exclude<BracketLine, 'trill-line'>
+
 const BRACKET_XML: Readonly<
-  Record<BracketLine, { readonly type: string; readonly start: string; readonly stop: string }>
+  Record<DirectionLine, { readonly type: string; readonly start: string; readonly stop: string }>
 > = {
   bracket: { type: 'solid', start: 'down', stop: 'down' },
   'bracket-dashed': { type: 'dashed', start: 'down', stop: 'down' },
@@ -474,7 +476,6 @@ const BRACKET_XML: Readonly<
   'line-arrow': { type: 'solid', start: 'none', stop: 'arrow' },
   'line-dashed-arrow': { type: 'dashed', start: 'none', stop: 'arrow' },
   'line-wavy': { type: 'wavy', start: 'none', stop: 'none' },
-  'trill-line': { type: 'wavy', start: 'none', stop: 'none' },
 }
 
 const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
@@ -484,9 +485,10 @@ interface Open {
   readonly staff: StaffId
   readonly voice: number
   octave?: OctaveLine
-  bracket?: BracketLine
+  bracket?: DirectionLine
   gliss?: boolean
   tremolo?: number
+  trill?: true
 }
 
 interface SpanEdge {
@@ -1108,28 +1110,26 @@ class PartWriter {
         )
       }
       pedalsTo(event.tick + length, event.tick)
+      const nextMarks = () => {
+        const next = events.slice(index + 1).find((each) => each.kind === 'notes')
+        return next?.kind === 'notes'
+          ? next.marks
+          : this.nextNoteMarks(this.score.measures.indexOf(measure), staff, voice)
+      }
       out.push(
         ...this.event(event, staff, voice, length, {
           beam: beamOf(index),
           tuplet: tupletOf(index),
           normal: normalOf(index),
+          trillEnds: event.marks?.bracket === 'trill-line' && nextMarks()?.bracket !== 'trill-line',
           whole,
           opening: event.tick === measure.startTick,
           instrument: this.instrumentOf(measure),
         }),
       )
       const open = this.open.get(voice)
-      if (event.kind === 'notes' && open && (open.octave || open.bracket)) {
-        const next = events.slice(index + 1).find((each) => each.kind === 'notes')
-        out.push(
-          ...this.closeLines(
-            open,
-            next?.kind === 'notes'
-              ? next.marks
-              : this.nextNoteMarks(this.score.measures.indexOf(measure), staff, voice),
-          ),
-        )
-      }
+      if (event.kind === 'notes' && open && (open.octave || open.bracket))
+        out.push(...this.closeLines(open, nextMarks()))
       at = event.tick + length
     })
     pedalsTo(Infinity, at)
@@ -1145,6 +1145,7 @@ class PartWriter {
       beam,
       tuplet,
       normal,
+      trillEnds,
       whole,
       opening,
       instrument,
@@ -1152,6 +1153,7 @@ class PartWriter {
       beam: string | undefined
       tuplet: 'start' | 'stop' | undefined
       normal: string | undefined
+      trillEnds: boolean
       whole: boolean
       opening: boolean
       instrument: string
@@ -1262,7 +1264,7 @@ class PartWriter {
             })
           : '',
         first ? this.glissando(marks, open, voice) : '',
-        first ? this.ornaments(marks, open) : '',
+        first ? this.ornaments(marks, open, trillEnds) : '',
         technicalXml(written.finger, first ? marks : undefined),
         first ? articulationsXml(marks) : '',
         first && fermata ? text('fermata', FERMATA_XML[fermata], { type: 'upright' }) : '',
@@ -1323,7 +1325,7 @@ class PartWriter {
               )
             : '',
           number === undefined ? '' : text('staff', number),
-          first && beam ? tag('beam', { number: 1 }, beam) : '',
+          first && beam ? tag('beam', { number: 1, fan: marks?.feather }, beam) : '',
           notations ? tag('notations', {}, notations) : '',
           first ? lyrics : '',
         ),
@@ -1341,7 +1343,7 @@ class PartWriter {
   private directions(marks: NoteMarks | undefined, open: Open): string[] {
     const out: string[] = [...this.closeLines(open, marks)]
     const below = 'below'
-    if (marks?.bracket && !open.bracket) {
+    if (marks?.bracket && marks.bracket !== 'trill-line' && !open.bracket) {
       out.push(
         direction(
           'above',
@@ -1377,16 +1379,20 @@ class PartWriter {
         ...(by ? { 'relative-y': String(by * TENTHS_PER_HALF_SPACE) } : {}),
       }
     }
+    const bracketed = (sign: '(' | ')') =>
+      marks.dynamicEditorial ? tag('direction-type', {}, text('words', sign)) : ''
     if (marks.dynamic)
       out.push(
         tag(
           'direction',
           { placement: below },
+          bracketed('('),
           tag(
             'direction-type',
             {},
             tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
           ),
+          bracketed(')'),
           ...(marks.dynamicWords
             ? [
                 tag(
@@ -1423,13 +1429,21 @@ class PartWriter {
       )
     if (marks.text)
       out.push(
-        direction(
-          marks.textBelow ? 'below' : 'above',
-          text('words', marks.text, {
-            ...shown('text'),
-            ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
-            ...lookXml(this.textLook(marks)),
-          }),
+        tag(
+          'direction',
+          {
+            placement: marks.textBelow ? 'below' : 'above',
+            system: marks.textSystem ? 'only-top' : undefined,
+          },
+          tag(
+            'direction-type',
+            {},
+            text('words', marks.text, {
+              ...shown('text'),
+              ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
+              ...lookXml(this.textLook(marks)),
+            }),
+          ),
           this.placeOf(open),
         ),
       )
@@ -1458,19 +1472,27 @@ class PartWriter {
     return out
   }
 
-  private ornaments(marks: NoteMarks | undefined, open: Open): string {
+  private ornaments(marks: NoteMarks | undefined, open: Open, trillEnds: boolean): string {
     const stop = open.tremolo ? text('tremolo', open.tremolo, { type: 'stop' }) : ''
     const strokes = marks?.twoNoteTremolo
     open.tremolo = strokes
+    const trilled = marks?.bracket === 'trill-line'
+    const trillStarts = trilled && !open.trill
+    open.trill = trilled && !trillEnds ? true : undefined
+    const wavy = (type: 'start' | 'stop') => tag('wavy-line', { type, number: 1 })
     const inside = [
       marks?.ornament === 'trill' && marks.trillUpper
         ? tag('trill-mark', { 'start-note': 'upper' })
         : marks?.ornament
           ? ornamentXml(marks.ornament)
-          : '',
+          : trillStarts
+            ? tag('trill-mark')
+            : '',
       marks?.ornament === 'trill' && marks.trillAccidental
         ? text('accidental-mark', marks.trillAccidental, { placement: 'above' })
         : '',
+      trillStarts ? wavy('start') : '',
+      trillEnds ? wavy('stop') : '',
       stop,
       strokes ? text('tremolo', strokes, { type: 'start' }) : '',
     ].join('')

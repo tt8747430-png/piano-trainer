@@ -1188,6 +1188,25 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               lastStruck = building
             }
             notes.push(building)
+            const trill = `trill ${staff} ${voice}`
+            if (read.wavy.starts && !marks.trillAccidental && !marks.trillUpper) {
+              const span: LineSpan = {
+                staff,
+                voice,
+                from: onset,
+                to: ends,
+                bracket: 'trill-line',
+                arrow: false,
+              }
+              if (marks.ornament === 'trill') delete marks.ornament
+              openLines.set(trill, span)
+              lines.push(span)
+            }
+            if (read.wavy.stops) {
+              const span = openLines.get(trill)
+              if (span) span.to = ends
+              openLines.delete(trill)
+            }
             if (read.leftOut) leave('marks', read.leftOut)
             break
           }
@@ -1499,6 +1518,7 @@ interface DirectionReader {
 }
 
 const APPROX_WORDS = 'c'
+const SYSTEM_WIDE: ReadonlySet<string> = new Set(['only-top', 'also-top'])
 
 const directionOf = (sound: XmlElement): XmlElement => ({
   name: 'direction',
@@ -1622,7 +1642,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             break
           }
           if (withDynamic) {
-            read.mark({ dynamicWords: written })
+            if (written === '(' || written === ')') read.mark({ dynamicEditorial: true })
+            else read.mark({ dynamicWords: written })
             break
           }
           const relative = relativeTempoOf(words)
@@ -1658,6 +1679,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
               ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),
               ...wordsStyle(child.attrs),
               ...(direction.attrs.placement === 'below' ? { textBelow: true } : {}),
+              ...(SYSTEM_WIDE.has(direction.attrs.system ?? '') ? { textSystem: true } : {}),
               ...unseen('text'),
             })
           break
@@ -1737,6 +1759,7 @@ type NoteRead =
       tieStart: boolean
       tieStop: boolean
       leftOut: number
+      wavy: { readonly starts: boolean; readonly stops: boolean }
       slurs: SlurFlag[]
     }
 
@@ -1820,6 +1843,7 @@ function readNote(
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   let finger: Finger | undefined
   let leftOut = 0
+  const wavy = { starts: false, stops: false }
   const ties = childrenOf(note, 'tie').map((tie) => tie.attrs.type)
   let tieStart = ties.includes('start')
   const head =
@@ -1830,7 +1854,9 @@ function readNote(
   else if (textAt(note, 'stem') === 'none') marks.noStem = true
   if (textAt(note, 'notehead') === 'none') marks.noHead = true
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
-  else if (head) marks.head = head
+  if (head && !marks.slash) marks.head = head
+  const fan = childrenOf(note, 'beam').find((beam) => beam.attrs.fan)?.attrs.fan
+  if (fan === 'accel' || fan === 'rit') marks.feather = fan
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
   if (childOf(note, 'cue')) {
     marks.cue = true
@@ -1922,7 +1948,7 @@ function readNote(
               marks.trillUpper = true
             if (each.name === 'tremolo' && each.attrs.type === 'stop') continue
             if (each.name === 'tremolo' && each.attrs.type === 'start') {
-              const strokes = Math.min(4, Math.max(1, Number(textOf(each) || 3)))
+              const strokes = Math.min(5, Math.max(1, Number(textOf(each) || 3)))
               marks.twoNoteTremolo = TREMOLO_STROKES.find((count) => count === strokes) ?? 3
               continue
             }
@@ -1939,7 +1965,10 @@ function readNote(
                       ? 'slashed-turn'
                       : ORNAMENT_OF.get(each.name)
             if (ornament && !marks.ornament) marks.ornament = ornament
-            else if (each.name !== 'wavy-line') leftOut += 1
+            else if (each.name === 'wavy-line') {
+              if (each.attrs.type === 'start') wavy.starts = true
+              if (each.attrs.type === 'stop') wavy.stops = true
+            } else leftOut += 1
           }
           break
         case 'technical':
@@ -2017,6 +2046,7 @@ function readNote(
     tieStart,
     tieStop,
     leftOut,
+    wavy,
     slurs,
   }
 }

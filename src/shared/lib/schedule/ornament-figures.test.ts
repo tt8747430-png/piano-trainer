@@ -21,6 +21,11 @@ describe('a delayed turn, as it is played', () => {
   })
 })
 
+it('plays the notes under a trill line as trills', () => {
+  const line = markedSounds(MAIN, { bracket: 'trill-line' }, TIMING)
+  expect(line).toEqual(markedSounds(MAIN, { ornament: 'trill' }, TIMING))
+})
+
 describe('a schleifer, as it is played', () => {
   it('slides up by step from a third below into the note, on the beat', () => {
     const played = markedSounds(MAIN, { ornament: 'schleifer' }, TIMING)

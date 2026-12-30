@@ -467,8 +467,18 @@ function readWord(word: string, once: Once): boolean {
   return found !== undefined && found[1](word.slice(found[0].length), once)
 }
 
+const SHORT_CAESURA = ARTICULATION_WORDS['caesura-short']
+
+function markWords(text: string): readonly string[] {
+  const words: string[] = []
+  for (const word of text.split(',').map((each) => each.trim()))
+    if (word === '' && `${words.at(-1)},` === SHORT_CAESURA) words.splice(-1, 1, SHORT_CAESURA)
+    else words.push(word)
+  return words
+}
+
 export function readMarks(text: string): NoteMarks | null {
-  const words = text.split(',').map((word) => word.trim())
+  const words = markWords(text)
   if (words.some((word) => word === '')) return null
   const articulations: Articulation[] = []
   const marks: {

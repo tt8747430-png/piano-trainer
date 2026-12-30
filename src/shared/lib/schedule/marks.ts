@@ -219,7 +219,8 @@ function twoNoteTremolo(
 }
 
 function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): NoteSound[] {
-  const { ornament, trillAccidental, trillUpper } = marks
+  const { trillAccidental, trillUpper } = marks
+  const ornament = marks.ornament ?? (marks.bracket === 'trill-line' ? 'trill' : undefined)
   const { key, thirtySecond, spelled } = timing
   if (!ornament) return [main]
   const tremolo = rollStrokes(ornament)
