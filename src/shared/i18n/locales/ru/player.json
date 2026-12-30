@@ -608,7 +608,7 @@
     "play": "Сыграйте",
     "lower": "На октаву ниже",
     "higher": "На октаву выше",
-    "follow": "Начните играть — музыка пойдёт за вами"
+    "follow": "Играйте — музыка идёт за вами"
   },
   "playThese": "Сыграйте {{notes, midSentence}}",
   "eachHand": "левой {{left, midSentence}}, правой {{right, midSentence}}",
