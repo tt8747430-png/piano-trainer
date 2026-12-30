@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 import { ArrowDown, ArrowUp, Check, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useNoteSpelling } from '@piano/ui/lib'
+import { cn, formatPercent, useLocale, useNoteSpelling } from '@piano/ui/lib'
 import type { NoteSpeller, SpelledNote } from '@piano/music'
 import type { AskedNotes, ModeFeedback } from '../model/mode-feedback'
 
@@ -89,6 +89,7 @@ function Asked({ hands }: { hands: AskedNotes }) {
 
 function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: string }) {
   const { t } = useTranslation('player')
+  const locale = useLocale()
   const spell = useNoteSpelling()
   switch (feedback.kind) {
     case 'follow':
@@ -126,11 +127,20 @@ function Shown({ feedback, sentence }: { feedback: ModeFeedback; sentence: strin
       )
     }
     case 'right':
-    case 'finished':
       return (
         <>
           <Check className="size-6 text-success" strokeWidth={3} />
-          <span className="text-balance">{sentence}</span>
+          <span>{sentence}</span>
+        </>
+      )
+    case 'finished':
+      return (
+        <>
+          <Check className="size-6 shrink-0 text-success" strokeWidth={3} />
+          <span className="hidden text-balance @min-[17rem]:inline">{sentence}</span>
+          <span className="tabular-nums @min-[17rem]:hidden">
+            {formatPercent(locale, feedback.score)}
+          </span>
         </>
       )
   }
@@ -147,20 +157,19 @@ export function ModePrompt({
   const spell = useNoteSpelling()
   const sentence = feedback ? sentenceOf(feedback, t, spell) : ''
   return (
-    <div
-      className={cn(
-        'flex min-h-11 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base font-semibold low-phone:min-h-9',
-        className,
-      )}
-    >
+    <div className="@container">
       <p aria-live="polite" className="sr-only">
         {sentence}
       </p>
-      {feedback ? (
-        <div aria-hidden className="contents">
-          <Shown feedback={feedback} sentence={sentence} />
-        </div>
-      ) : null}
+      <div
+        aria-hidden
+        className={cn(
+          'flex min-h-11 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base font-semibold low-phone:min-h-9',
+          className,
+        )}
+      >
+        {feedback ? <Shown feedback={feedback} sentence={sentence} /> : null}
+      </div>
     </div>
   )
 }

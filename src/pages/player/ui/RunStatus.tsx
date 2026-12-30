@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ProgressBar } from '@piano/ui'
+import { cn } from '@piano/ui/lib'
 
 export function RunStatus({
   place,
@@ -20,7 +21,13 @@ export function RunStatus({
         {prompt}
         <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3">
           {place === null ? null : (
-            <span aria-hidden className="text-sm/[normal] text-muted-foreground tabular-nums">
+            <span
+              aria-hidden
+              className={cn(
+                'text-sm/[normal] text-muted-foreground tabular-nums',
+                next && 'max-lg:hidden',
+              )}
+            >
               {where}
             </span>
           )}
