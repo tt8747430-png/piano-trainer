@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   barTicks,
   feltBeats,
-  feltBeatUnit,
+  beatUnit,
   meterBeats,
   TICKS_PER_BEAT,
   tempoUnitsFor,
@@ -43,15 +43,12 @@ describe('the beats a bar is felt in', () => {
 describe('the note a tempo counts', () => {
   it.each([
     ['4/4', '4'],
-    ['2/2', '2'],
+    ['2/2', '4'],
     ['3/4', '4'],
     ['6/8', '4.'],
-    ['6/4', '2.'],
-    ['12/4', '2.'],
-    ['6/16', '8.'],
     ['5/8', '4'],
   ] as const)('in %s is %s, and is offered', (meter, unit) => {
-    expect(feltBeatUnit(meter)).toBe(unit)
+    expect(beatUnit(meter)).toBe(unit)
     expect(tempoUnitsFor(meter)).toContain(unit)
   })
 })

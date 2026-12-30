@@ -26,7 +26,6 @@ export {
   type MeterSymbol,
   beatUnit,
   feltBeats,
-  feltBeatUnit,
   isTempoUnit,
   TEMPO_UNITS,
   tempoMark,

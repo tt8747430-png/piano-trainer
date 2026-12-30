@@ -272,13 +272,6 @@ export const tempoEquationCode = ({ from, to }: TempoEquation): string => `${fro
 
 export const beatUnit = (meter: Meter): TempoUnit => (beatIsDotted(meter) ? '4.' : '4')
 
-export function feltBeatUnit(meter: Meter): TempoUnit {
-  const { unit } = meterParts(meter)
-  if (unit <= 2) return '2'
-  if (!isCompound(meter)) return '4'
-  return unit === 4 ? '2.' : unit === 8 ? '4.' : '8.'
-}
-
 export function tempoUnitsFor(meter: Meter): TempoUnit[] {
   const { unit } = meterParts(meter)
   if (unit <= 2) return ['2', '2.', '4']

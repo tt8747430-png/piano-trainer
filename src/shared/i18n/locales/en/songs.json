@@ -439,7 +439,10 @@
     "publishSignIn": "Sign in to publish your songs.",
     "publishOffline": "You’re offline. Publishing needs a connection.",
     "publishLimit": "You’ve published a lot this hour. Try again later.",
-    "publishFailed": "That didn’t go through. Try again in a moment."
+    "publishFailed": "That didn’t go through. Try again in a moment.",
+    "unreadableSong": "This song can’t be opened",
+    "unreadablePattern": "This pattern can’t be opened",
+    "unreadableWhy": "It’s still in the Public library, but its music is damaged."
   },
   "explore": {
     "search": "Search songs and people",

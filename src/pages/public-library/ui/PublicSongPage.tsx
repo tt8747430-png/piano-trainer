@@ -26,6 +26,7 @@ import { RateStars } from './RateStars'
 type Reading =
   | { readonly kind: 'reading' }
   | { readonly kind: 'gone' }
+  | { readonly kind: 'unreadable'; readonly entry: PublicEntry }
   | { readonly kind: 'failed'; readonly reason: NetFailure }
   | {
       readonly kind: 'song'
@@ -54,14 +55,16 @@ function useItem(itemId: string) {
       if (found.entry.kind === 'pattern') {
         const pattern = readSharedPattern(found.body)
         return setReading(
-          pattern ? { kind: 'pattern', entry: found.entry, pattern } : { kind: 'gone' },
+          pattern
+            ? { kind: 'pattern', entry: found.entry, pattern }
+            : { kind: 'unreadable', entry: found.entry },
         )
       }
       const song = readSharedSong(found.body)
       setReading(
         song
           ? { kind: 'song', entry: found.entry, song, ownSource: found.ownSource }
-          : { kind: 'gone' },
+          : { kind: 'unreadable', entry: found.entry },
       )
     })
     return () => {
@@ -86,7 +89,7 @@ function PublicItemProblem({
   reading,
   onRetry,
 }: {
-  reading: Extract<Reading, { kind: 'gone' | 'failed' }>
+  reading: Extract<Reading, { kind: 'gone' | 'unreadable' | 'failed' }>
   onRetry: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
@@ -94,7 +97,14 @@ function PublicItemProblem({
   return (
     <StatusMessage
       kind="missing"
-      title={t('public.gone')}
+      title={t(
+        reading.kind === 'gone'
+          ? 'public.gone'
+          : reading.entry.kind === 'pattern'
+            ? 'public.unreadablePattern'
+            : 'public.unreadableSong',
+      )}
+      {...(reading.kind === 'unreadable' ? { description: t('public.unreadableWhy') } : {})}
       action={
         <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
           {t('common:notFound.toExplore')}
@@ -153,9 +163,11 @@ export function PublicSongPage() {
       ? reading.song.title
       : reading.kind === 'pattern'
         ? reading.pattern.name
-        : reading.kind === 'reading' && titleSoFar
-          ? titleSoFar
-          : t('common:nav.explore')
+        : reading.kind === 'unreadable'
+          ? reading.entry.title
+          : reading.kind !== 'gone' && titleSoFar
+            ? titleSoFar
+            : t('common:nav.explore')
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
       <div className="flex flex-col gap-6">

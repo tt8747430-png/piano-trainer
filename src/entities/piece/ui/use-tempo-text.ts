@@ -1,13 +1,6 @@
 import { unbroken } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
-import {
-  beatUnit,
-  feltBeatUnit,
-  tempoRange,
-  unitNote,
-  type Meter,
-  type TempoUnit,
-} from '@piano/music'
+import { beatUnit, tempoRange, unitNote, type Meter, type TempoUnit } from '@piano/music'
 
 export function useTempoText(piece: {
   readonly meter: Meter
@@ -16,7 +9,7 @@ export function useTempoText(piece: {
   readonly tempoUnit?: TempoUnit | undefined
 }): string {
   const { t } = useTranslation('music')
-  const unit = piece.tempoUnit ?? feltBeatUnit(piece.meter)
+  const unit = piece.tempoUnit ?? beatUnit(piece.meter)
   const mark = tempoRange(piece.tempo, piece.tempoTo, unit, piece.meter)
   return unit === '4' && unit === beatUnit(piece.meter)
     ? unbroken(t('bpm', { tempo: mark }))

@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
 - [x] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)
 - [x] [asks-c31] (editor done: Proofreading panel) A chord one hand cannot reach is marked in the Player too (19 Dec 20:19)
 - [x] [palette-proofreading] A Proofreading panel: bars too long or short, unreachable chords, notes off the keyboard (31 Dec; with [asks-c31])
