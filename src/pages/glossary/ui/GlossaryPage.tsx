@@ -3,7 +3,7 @@ import { useLocation, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { documentOf } from '@/entities/document'
-import { cn, useLocale, unbroken } from '@piano/ui/lib'
+import { cn, LAPTOP, unbroken, useLocale, useMediaQuery } from '@piano/ui/lib'
 import { useReadingSection, useSetSearch, type QueryView } from '@/shared/lib'
 import { Button, PAINT, ScreenHeader, SearchBox, StatusMessage, type Paint } from '@piano/ui'
 import { glossaryLetters } from '../model/glossary'
@@ -65,20 +65,29 @@ export function GlossaryPage() {
   const query = useSearch({ strict: false, select: ({ q }) => q ?? '' })
   const show = useSetSearch<QueryView>()
   const opened = useLocation({ select: ({ hash }) => hash })
+  const laptop = useMediaQuery(LAPTOP)
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
+  const search = (
+    <SearchBox
+      label={t('glossary.searchLabel')}
+      hint={t('glossary.search')}
+      value={query}
+      onChange={(q) => show({ q })}
+    />
+  )
   return (
-    <div className="flex flex-col gap-4 pb-24">
-      <ScreenHeader title={t('glossary.title')} titleStyle="large" back />
-      <SearchBox
-        label={t('glossary.searchLabel')}
-        hint={t('glossary.search')}
-        value={query}
-        onChange={(q) => show({ q })}
+    <div className="flex flex-col gap-2 pb-24 lg:gap-4">
+      <ScreenHeader
+        title={t('glossary.title')}
+        titleStyle="large"
+        back
+        search={laptop ? search : undefined}
       />
+      {laptop ? null : search}
       {letters.length === 0 ? (
         <StatusMessage
           kind="no-match"
-          title={t('glossary.none')}
+          title={t('glossary.none', { query: query.trim() })}
           action={
             <Button tone="outline" onClick={() => show({ q: '' })} size="large">
               {t('common:clearSearch')}

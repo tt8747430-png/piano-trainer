@@ -385,7 +385,7 @@
     "title": "Glossary",
     "search": "Search terms",
     "searchLabel": "Search the glossary",
-    "none": "No term matches",
+    "none": "No terms match “{{query}}”",
     "letters": "Letters",
     "group": "Reference",
     "detail": "Music terms with short definitions"

@@ -178,7 +178,7 @@
     "expand": "Show the playlists in {{name}}",
     "collapse": "Hide the playlists in {{name}}",
     "find": "Find a playlist",
-    "noMatch": "No playlist matches “{{query}}”."
+    "noMatch": "No playlists match “{{query}}”"
   },
   "playlist": {
     "archived": "Archived",
