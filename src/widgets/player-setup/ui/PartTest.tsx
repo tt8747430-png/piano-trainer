@@ -1,20 +1,11 @@
-import { Mic, MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings } from '@/entities/settings'
-import type { TrackId } from '@/features/playback'
 import type { NoteHand } from '@piano/music/arrangement'
 import { midi } from '@piano/music'
 import { isSingleStaff, staffPlace, type StaffId } from '@piano/music/notation'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
-import { KeysIcon, PlayButton } from '@piano/ui'
-
-export function PartGlyph({ id }: { id: TrackId }) {
-  const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon
-  return (
-    <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground large-text:hidden" />
-  )
-}
+import { PlayButton } from '@piano/ui'
 
 const TEST_NOTES = [0, 4, 7, 12]
 const TEST_STEP = 0.18

@@ -34,7 +34,7 @@ import { KeyboardCards } from './KeyboardCards'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@piano/music/notation'
 import { TapButton } from './TapButton'
-import { PartTest } from './PartControls'
+import { PartTest } from './PartTest'
 
 function MuteToggle({
   part,

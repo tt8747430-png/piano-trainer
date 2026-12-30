@@ -1,6 +1,6 @@
-import { Group, Row, Button, SoloIcon } from '@piano/ui'
+import { Group, KeysIcon, Row, Button, SoloIcon } from '@piano/ui'
 import type { ReactNode } from 'react'
-import { Eye, EyeOff, Piano } from 'lucide-react'
+import { Eye, EyeOff, Music, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
 import {
@@ -12,8 +12,7 @@ import {
   type TrackId,
   type ScoreTrack,
 } from '@/features/playback'
-import { cn } from '@piano/ui/lib'
-import { PartGlyph } from './PartControls'
+import { isSingleStaff } from '@piano/music/notation'
 
 export function PartsFold({
   tracks,
@@ -49,7 +48,7 @@ export function PartsFold({
       }
       fold={fold}
     >
-      <Group label={t('parts.title')}>
+      <Group>
         {head}
         <Row
           as="switch"
@@ -58,47 +57,40 @@ export function PartsFold({
           onCheckedChange={(on) => showOnly((id) => on || id === first)}
         />
       </Group>
-      <div className="flex flex-col gap-2">
+      <Group label={t('parts.title')}>
         {parts.map((part) => {
           const on = shown(part.id)
           const last = on && inSight === 1
-          const eye = t(on ? 'parts.hide' : 'parts.show', { part: part.label })
           return (
-            <div
+            <Row
               key={part.id}
-              role="group"
-              aria-label={part.label}
-              className="flex min-h-15 items-center gap-1 card ps-4 pe-1.5 large-text:flex-wrap large-text:gap-y-0 large-text:pt-1.5"
-            >
-              <PartGlyph id={part.id} />
-              <span
-                className={cn(
-                  'line-clamp-2 min-w-0 flex-1 text-base/snug hyphens-long-words wrap-break-word large-text:line-clamp-none large-text:py-1.5 large-text:basis-full',
-                  !on && 'text-muted-foreground',
-                )}
-              >
-                {part.label}
-              </span>
-              {parts.length > 1 ? (
-                <Button
-                  tone="ghost"
-                  icon={SoloIcon}
-                  label={t('parts.solo', { part: part.label })}
-                  pressed={soloed(part.id)}
-                  onClick={() => onStaves(withSolo(staves, [part.id], ids, 'show'))}
-                />
-              ) : null}
-              <Button
-                tone="ghost"
-                icon={on ? Eye : EyeOff}
-                label={eye}
-                {...(last ? { reason: t('parts.last', { part: part.label }) } : {})}
-                onClick={() => onStaves(withTrack(staves, part.id, { show: !on }))}
-              />
-            </div>
+              as="static"
+              icon={isSingleStaff(part.id) ? Music : KeysIcon}
+              title={part.label}
+              controls={
+                <>
+                  {parts.length > 1 ? (
+                    <Button
+                      tone="ghost"
+                      icon={SoloIcon}
+                      label={t('parts.solo', { part: part.label })}
+                      pressed={soloed(part.id)}
+                      onClick={() => onStaves(withSolo(staves, [part.id], ids, 'show'))}
+                    />
+                  ) : null}
+                  <Button
+                    tone="ghost"
+                    icon={on ? Eye : EyeOff}
+                    label={t(on ? 'parts.hide' : 'parts.show', { part: part.label })}
+                    {...(last ? { reason: t('parts.last', { part: part.label }) } : {})}
+                    onClick={() => onStaves(withTrack(staves, part.id, { show: !on }))}
+                  />
+                </>
+              }
+            />
           )
         })}
-      </div>
+      </Group>
     </Group>
   )
 }
