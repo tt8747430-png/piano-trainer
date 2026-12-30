@@ -194,6 +194,17 @@ export function PasteSheet({
       onChange={onText}
     />
   )
+  const titled = (
+    <Field
+      label={t('import.paste.name')}
+      holds="name"
+      value={title}
+      maxLength={TITLE_MAX}
+      placeholder={t('import.paste.namePlaceholder')}
+      enterKeyHint="next"
+      onChange={onName}
+    />
+  )
   return (
     <Dialog
       open={open}
@@ -212,27 +223,12 @@ export function PasteSheet({
         onSubmit: () => (made ? onCreate(made) : null),
       }}
     >
-      <div className={cn('flex flex-col gap-5', wide && 'pt-1')}>
-        <Field
-          label={t('import.paste.name')}
-          holds="name"
-          value={title}
-          maxLength={TITLE_MAX}
-          placeholder={t('import.paste.namePlaceholder')}
-          enterKeyHint="next"
-          onChange={onName}
-        />
-        {wide ? (
-          <div className="grid grid-cols-2 items-start gap-6">
-            {area}
-            {preview}
-          </div>
-        ) : (
-          <>
-            {area}
-            {preview}
-          </>
-        )}
+      <div className={cn('grid items-start gap-5', wide && 'grid-cols-2 gap-6 pt-1')}>
+        {area}
+        <div className="flex min-w-0 flex-col gap-5">
+          {titled}
+          {preview}
+        </div>
       </div>
     </Dialog>
   )
