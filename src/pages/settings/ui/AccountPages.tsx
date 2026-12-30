@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
-import { isLongEnough, useAccount, useLearnerProfile } from '@/shared/lib/account'
+import { isLongEnough, useAccount, useLearnerProfile, useShownLearner } from '@/shared/lib/account'
 import { Group, Row, say, Field, Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
@@ -103,12 +103,12 @@ function PasswordForm() {
 
 export function ProfilePrivacyPage() {
   const { t } = useTranslation('account')
-  const { account } = useAccount()
+  const guest = useShownLearner() === 'guest'
   const store = useSettingsStoreApi()
   const errorReports = useSettings(selectErrorReports)
   return (
     <SettingsScreen title={t('privacy.title')}>
-      {account ? <ProfileShown /> : null}
+      {guest ? null : <ProfileShown />}
       <Group>
         <Row
           as="switch"
