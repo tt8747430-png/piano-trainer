@@ -8,16 +8,16 @@ import {
 import { setScoreView } from '@/features/preferences'
 import { Group, Choice } from '@piano/ui'
 import { PAGE_FOLLOWS } from '@piano/ui/lib'
-import { useSheetLayout } from '../model/use-sheet-layout'
+import { useSheetLayout, type ScoreRoom } from '../model/use-sheet-layout'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'
 import { SheetViewFields } from './SheetViewFields'
 import { ViewCards } from './ViewCards'
 
-function LayoutField() {
+function LayoutField({ room }: { room: ScoreRoom | undefined }) {
   const { t } = useTranslation('music')
-  const { layout, views, onLayout } = useSheetLayout()
+  const { layout, views, onLayout } = useSheetLayout(room)
   const label = t('sheet.layout.label')
   return (
     <Group title={label} tag="h4" surface="bare">
@@ -31,11 +31,11 @@ function LayoutField() {
   )
 }
 
-function PageFollowField() {
+function PageFollowField({ room }: { room: ScoreRoom | undefined }) {
   const { t } = useTranslation('music')
   const store = useSettingsStoreApi()
   const follow = useSettings((state) => selectScoreView(state).pageFollow)
-  const { layout } = useSheetLayout()
+  const { layout } = useSheetLayout(room)
   if (layout === 'panorama') return null
   const label = t('sheet.follow.label')
   return (
@@ -50,15 +50,23 @@ function PageFollowField() {
   )
 }
 
-function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
+function ViewOptions({
+  view,
+  words,
+  room,
+}: {
+  view: MusicView
+  words: boolean
+  room: ScoreRoom | undefined
+}) {
   const { t } = useTranslation('player')
   const noWords = words ? undefined : t('views.noWords')
   switch (view) {
     case 'sheet':
       return (
         <>
-          <LayoutField />
-          <PageFollowField />
+          <LayoutField room={room} />
+          <PageFollowField room={room} />
           <SheetViewFields />
         </>
       )
@@ -76,16 +84,18 @@ export function ScoreViewSettings({
   words,
   reasons,
   onPick,
+  room,
 }: {
   view: MusicView
   words: boolean
   reasons: Partial<Record<MusicView, string>>
   onPick: (view: MusicView) => void
+  room?: ScoreRoom
 }) {
   return (
     <>
       <ViewCards value={view} reasons={reasons} onChange={onPick} />
-      <ViewOptions view={view} words={words} />
+      <ViewOptions view={view} words={words} room={room} />
     </>
   )
 }

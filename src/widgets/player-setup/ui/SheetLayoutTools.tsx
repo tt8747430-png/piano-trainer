@@ -12,7 +12,7 @@ const ICONS: Readonly<Record<PhoneSheetView, LucideIcon>> = {
 
 export function SheetLayoutTools() {
   const { t } = useTranslation('music')
-  const { layout, views, onLayout } = useSheetLayout()
+  const { layout, views, onLayout } = useSheetLayout('beside-notes')
   return (
     <Choice
       className="w-auto shrink-0"
@@ -27,7 +27,7 @@ export function SheetLayoutTools() {
 
 export function SheetLayoutKey({ className }: { className: string }) {
   const { t } = useTranslation('music')
-  const { layout, views, onLayout } = useSheetLayout()
+  const { layout, views, onLayout } = useSheetLayout('beside-notes')
   return (
     <ActionMenu
       label={t('sheet.layout.label')}

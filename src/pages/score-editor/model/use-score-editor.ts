@@ -59,7 +59,7 @@ export function useScoreEditor(
   const editorKeys = useEditorKeys()
   const settings = useSettingsStoreApi()
   const { chordSymbols, lyrics } = useSettings(selectScoreView)
-  const { layout } = useSheetLayout()
+  const { layout } = useSheetLayout('beside-notes')
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
   const together = useSettings((state) => CHORD_WINDOW_MS[selectMidi(state).chordWindow])
   const { store, unsaved, dismissUnsaved } = useOpenedDraft(target, opening.flow)

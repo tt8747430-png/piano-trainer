@@ -39,3 +39,8 @@ it('offers a laptop the page and the panorama', async () => {
   await page.getByRole('radio', { name: 'Panorama' }).click()
   expect(view()).toMatchObject({ layout: 'panorama', phoneLayout })
 })
+
+it('writes on an upright tablet in Lines, as beside the notes a page is too small for a finger', async () => {
+  await show(820, 1180)
+  await expect.element(page.getByRole('radio', { name: 'Lines' })).toBeChecked()
+})

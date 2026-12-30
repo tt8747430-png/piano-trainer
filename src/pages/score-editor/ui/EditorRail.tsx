@@ -217,6 +217,7 @@ export function EditorView() {
   return (
     <EditingViewContext value>
       <ScoreViewSettings
+        room="beside-notes"
         view={shown}
         words={needs.lyrics !== 'words'}
         reasons={Object.fromEntries(
