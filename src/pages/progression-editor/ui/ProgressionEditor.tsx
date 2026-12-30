@@ -126,7 +126,7 @@ export function ProgressionEditor({
         heading={t('progressions.edit.bar')}
         layout="form"
         back={back}
-        backTo={{ link: toProgressions, label: t('progressions.edit.back') }}
+        backTo={{ link: toProgressions, label: t('common:notFound.toProgressions') }}
         editorsOnly={t('progressions.edit.editorsOnly')}
         editorsWhy={t('progressions.edit.editorsWhy')}
         unreadable={t('progressions.edit.unreadable')}
