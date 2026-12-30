@@ -117,4 +117,17 @@ export function techniquesCode(state: EditorState): string {
   return articulation ? TECHNIQUE_CODES[articulation] : ''
 }
 
+export function restWords(state: EditorState): readonly string[] {
+  const marks = restForField(state, 'words')?.marks
+  if (!marks) return []
+  const { dynamic, dynamicQualifier, dynamicWords, expression, text, figures } = marks
+  return [
+    dynamic && qualifiedDynamic(dynamic, dynamicQualifier),
+    dynamicWords,
+    expression && expressionText(marks),
+    text,
+    figures,
+  ].flatMap((said) => (said ? [said] : []))
+}
+
 export const octaveCode = (state: EditorState): string => marksForField(state)?.octave ?? ''

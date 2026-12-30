@@ -39,7 +39,7 @@ export function SlashMenu({
   frame: RefObject<HTMLDivElement | null>
   keysRef: RefObject<SlashKeys | null>
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const everyLocale = useEveryLocale('learn')
   const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
   const id = useId()
@@ -109,7 +109,9 @@ export function SlashMenu({
       style={{ top: caret.bottom - box.top + 6, left: Math.max(0, caret.left - box.left) }}
     >
       {actions.length === 0 ? (
-        <p className="px-3 py-2.5 text-sm text-muted-foreground">{t('edit.doc.noMatch')}</p>
+        <p className="px-3 py-2.5 text-sm text-muted-foreground">
+          {t('common:picker.none', { query })}
+        </p>
       ) : (
         actions.map((action, at) => {
           const Icon = action.icon

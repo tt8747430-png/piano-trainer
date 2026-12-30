@@ -155,6 +155,7 @@ export {
   octaveCode,
   ORNAMENT_CODES,
   ornamentsCode,
+  restWords,
   techniquesCode,
   TRILL_CODES,
 } from './model/mark-codes'

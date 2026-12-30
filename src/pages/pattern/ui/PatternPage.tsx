@@ -1,6 +1,6 @@
 import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Play, Copy, CopyPlus, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
+import { Play, Copy, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -66,23 +66,20 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
       sayUndo(t('patterns.deleted', { name }), removing.remove(pattern.id))
     })
   }
+  const duplicate: MenuAction = {
+    key: 'duplicate',
+    label: t('common:item.duplicate'),
+    icon: Copy,
+    onSelect: () =>
+      void navigate({
+        to: '/practice/accompaniment/patterns/new',
+        search: { from: pattern.id },
+      }),
+  }
   const actions: MenuAction[] =
     editing === undefined
       ? [
-          ...(making
-            ? [
-                {
-                  key: 'makeFrom',
-                  label: t('patterns.makeFrom'),
-                  icon: CopyPlus,
-                  onSelect: () =>
-                    void navigate({
-                      to: '/practice/accompaniment/patterns/new',
-                      search: { from: pattern.id },
-                    }),
-                },
-              ]
-            : []),
+          ...(making ? [duplicate] : []),
           {
             key: 'hide',
             label: t(hidden ? 'patterns.show' : 'patterns.hide'),
@@ -102,16 +99,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
                 replace: true,
               }),
           },
-          {
-            key: 'duplicate',
-            label: t('common:item.duplicate'),
-            icon: Copy,
-            onSelect: () =>
-              void navigate({
-                to: '/practice/accompaniment/patterns/new',
-                search: { from: pattern.id },
-              }),
-          },
+          duplicate,
           {
             key: 'publish',
             label: t('editor:publishPage.title'),

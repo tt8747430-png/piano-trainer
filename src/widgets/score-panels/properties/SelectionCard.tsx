@@ -5,6 +5,8 @@ import {
   barBeatOf,
   chosenRange,
   chosenTick,
+  restForField,
+  restWords,
   spellNotesAcross,
   useEditorState,
   useLayerName,
@@ -51,11 +53,18 @@ export function SelectionCard() {
   const same = notes.every((note) => note.durationTicks === first?.durationTicks)
   const value = first && same ? valueOf(first.durationTicks, draft.meter) : null
   const names = notes.map((note) => nameOf(note.midi, note.spelled)).join(' ')
+  const atRest = mark ? undefined : restForField(state, 'words')?.marks
   const title = mark
     ? markName(mark.kind)
-    : notes.length > MOST_NAMED
-      ? t('music:noteRoll.notes', { count: notes.length })
-      : names
+    : atRest
+      ? [
+          t('printed.mark.rest'),
+          ...restWords(state),
+          ...(atRest.articulations ?? []).map(markName),
+        ].join(' · ')
+      : notes.length > MOST_NAMED
+        ? t('music:noteRoll.notes', { count: notes.length })
+        : names
   const tick = mark?.tick ?? first?.startTick ?? chosenTick(state)
   const layer = mark?.layer ?? state.layer
   const range = mark ? null : chosenRange(state)
@@ -70,7 +79,15 @@ export function SelectionCard() {
         aria-hidden
         className="grid size-10 shrink-0 place-items-center rounded-control bg-primary text-2xl leading-none text-primary-foreground"
       >
-        {mark ? <MarkSign kind={mark.kind} /> : value ? VALUE_GLYPHS[value.value] : <Music2 />}
+        {mark ? (
+          <MarkSign kind={mark.kind} />
+        ) : value ? (
+          VALUE_GLYPHS[value.value]
+        ) : atRest ? (
+          <Type className="size-6" />
+        ) : (
+          <Music2 />
+        )}
       </span>
       <span className="flex min-w-0 flex-col">
         <span className="line-clamp-2 text-base leading-tight font-semibold">

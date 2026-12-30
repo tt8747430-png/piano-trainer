@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   nudgeable,
+  restForField,
   spellNotesAcross,
   useEditorState,
   useScoreEditorContext,
@@ -20,6 +21,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   const state = useEditorState((now) => now)
   const { mark } = state
   const chosen = mark !== null || spellNotesAcross(state).length > 0
+  const restMarked = restForField(state, 'words')?.marks !== undefined
   const offered = propertiesOf(state, t, i18n.language)
   const [query, setQuery] = useState('')
   const [activeOnly, setActiveOnly] = useState(false)
@@ -32,7 +34,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
   return (
     <div className="@container">
       <header className="sticky top-0 z-raised flex flex-wrap items-center gap-2 @3xl:flex-nowrap bg-(--ground,var(--background)) pt-2 pb-3">
-        {chosen ? (
+        {chosen || restMarked ? (
           <SelectionCard />
         ) : (
           <p className="min-w-0 flex-1 basis-40 text-base text-pretty text-muted-foreground">
@@ -77,6 +79,9 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
           </div>
         ) : null}
       </header>
+      {restMarked && !chosen ? (
+        <p className="text-base text-pretty text-muted-foreground">{t('properties.none')}</p>
+      ) : null}
       {chosen ? (
         <div className="flex flex-col gap-4 @xl:block @xl:columns-[15rem] @xl:gap-4 @xl:*:mb-4 @xl:*:break-inside-avoid">
           {shown.length === 0 ? (

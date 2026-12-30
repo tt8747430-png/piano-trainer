@@ -566,26 +566,47 @@ function LearnShape() {
 function ExploreShape() {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  if (laptop)
+    return (
+      <div role="status" aria-label={t('loading')} className="relative flex flex-col gap-4">
+        <div className="absolute inset-e-0 -top-18 flex h-14 items-center gap-2">
+          <Skeleton shape="control" className="h-11 w-75" />
+          <Skeleton shape="control" className="h-11 w-26" />
+        </div>
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
+          <Skeleton shape="control" className="h-13 w-55 shrink-0" />
+          <div className="flex gap-2 overflow-hidden">
+            {CHIPS.map((width, chip) => (
+              <Skeleton key={chip} shape="control" className={`h-11 shrink-0 ${width}`} />
+            ))}
+          </div>
+        </div>
+        <div className="border-t border-border">
+          <div className="h-11 border-b border-border" />
+          {Array.from({ length: 4 }, (_, song) => (
+            <div key={song} className="flex h-15 items-center gap-3.5 border-b border-border px-3">
+              <Skeleton shape="tile" className="size-11 shrink-0" />
+              <Skeleton className="h-3.5 w-1/4" />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
   return (
-    <div className="flex flex-col gap-4 max-lg:-mt-1.5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-4">
-        <div className="flex gap-2 lg:hidden">
+    <div className="-mt-1.5 flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-2">
           <Skeleton shape="control" className="h-11 flex-1" />
           <Skeleton shape="control" className="h-11 w-25" />
         </div>
-        <Skeleton shape="control" className="h-13 w-full lg:w-55" />
+        <Skeleton shape="control" className="h-13 w-full" />
         <div className="flex gap-2 overflow-hidden">
           {CHIPS.map((width, chip) => (
             <Skeleton key={chip} shape="control" className={`h-11 shrink-0 ${width}`} />
           ))}
         </div>
       </div>
-      <Group
-        surface={laptop ? 'bare' : undefined}
-        className="lg:mt-10"
-        loading={t('loading')}
-        loadingRows={4}
-      />
+      <Group loading={t('loading')} loadingRows={4} />
     </div>
   )
 }

@@ -199,7 +199,6 @@
       "remove": "Delete",
       "removed": "Deleted: {{name}}",
       "slash": "Insert",
-      "noMatch": "Nothing of that name",
       "takeaway": "In short",
       "kinds": {
         "bulletList": "Bulleted list",

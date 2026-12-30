@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, test } from 'vitest'
 import { TICKS_PER_BEAT } from '@piano/music'
 import { readDraft, writeDraft } from '@/entities/piece'
+import { restWords } from './mark-codes'
 import { markPlaced, marksForField } from './mark-place'
 import type { EditorAction } from './state'
 import { createEditorStore } from './store'
@@ -36,4 +37,12 @@ describe('words typed at a rest', () => {
     store.dispatch({ type: 'text', text: '' })
     expect(writeDraft(store.getState().draft).hands?.rh).toBe('C5/2 | C5/4')
   })
+})
+
+test.each([
+  ['C5/2 r/2[txt:solo,tbelow] | C5/4', ['solo']],
+  ['C5/2 r/2[p,dolce,txt:solo] | C5/4', ['p', 'dolce', 'solo']],
+  ['C5/2 r/2 | C5/4', []],
+])('Properties can say what is written at the rest of %s', (rh, said) => {
+  expect(restWords(atRest(rh).getState())).toEqual(said)
 })
