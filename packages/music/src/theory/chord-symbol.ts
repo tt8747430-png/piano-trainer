@@ -10,7 +10,8 @@ import { nameChords } from './chord-finder'
 import { readSuffixParts } from './chord-grammar'
 import { CHORD_QUALITIES, qualitySpellings, type ChordQuality } from './chord-quality'
 import { noteName, parseNoteName, pitchClassOf, type SpelledNote } from './note'
-import { midi } from './pitch'
+import type { Key } from './key'
+import { midi, type Midi } from './pitch'
 
 export class ChordSymbolError extends Error {
   override readonly name = 'ChordSymbolError'
@@ -250,4 +251,15 @@ export function equivalentChord(chord: Chord): Chord | undefined {
   const symbols = found.includes(written) ? found : [written, ...found]
   const next = symbols[(symbols.indexOf(written) + 1) % symbols.length]
   return next === written ? undefined : named.find((each) => chordSymbol(each) === next)
+}
+
+export function chordPlayed(keys: readonly Midi[], key: Key): Chord | undefined {
+  for (const { symbol } of nameChords(
+    [...keys].sort((a, b) => a - b),
+    key,
+  )) {
+    const chord = readChordSymbol(symbol)
+    if (chord) return chord
+  }
+  return undefined
 }

@@ -193,6 +193,7 @@ export {
   type Triad,
 } from './chord-parts'
 export {
+  chordPlayed,
   ChordSymbolError,
   chordsOfLine,
   parseChordSymbol,

@@ -364,11 +364,11 @@ export function ChordPlayer({
           wrong={wrongBar}
           musicKey={shown.key}
           typed={opened.typed}
-          onChord={(chord) => {
+          onChord={(chord, played) => {
             edits.inSection(opened.place.section, (each) =>
               setChord(each, opened.place.index, chord),
             )
-            edits.hear(chord)
+            if (!played) edits.hear(chord)
           }}
           onBeats={(beats) => edits.acts.resize(opened.place, beats)}
           onPlayFrom={() => {

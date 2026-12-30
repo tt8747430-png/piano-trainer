@@ -8,6 +8,7 @@ import { CHORD_BEATS } from '@piano/music/arrangement'
 import { LayerFloor } from '@piano/ui/lib'
 import {
   chordBass,
+  chordPlayed,
   chordSymbol,
   isTableQuality,
   printedChord,
@@ -23,6 +24,7 @@ import {
   type ChordQuality,
   type Key,
 } from '@piano/music'
+import { isMidiConnected, useMidiChord, useMidiConnection } from '@/features/playback'
 import { likeliestChords } from '../model/key-chords'
 
 const BASS_ROLES = ['root', '3rd', '5th', '7th'] as const
@@ -66,7 +68,7 @@ export function ChordDialog({
   wrong: string | null
   musicKey: Key
   typed?: string | undefined
-  onChord(chord: Chord): void
+  onChord(chord: Chord, played?: 'played'): void
   onBeats(beats: number): void
   onPlayFrom(): void
   onDuplicate(): void
@@ -99,6 +101,13 @@ export function ChordDialog({
     setTyped(null)
     onChord(next)
   }
+  const connected = isMidiConnected(useMidiConnection().connection)
+  useMidiChord((keys) => {
+    const struck = chordPlayed(keys, musicKey)
+    if (!open || !struck) return
+    setTyped(null)
+    onChord(struck, 'played')
+  })
   return (
     <LayerFloor value={floor ?? 0}>
       <Sheet
@@ -227,8 +236,13 @@ export function ChordDialog({
                 }
               />
             </Group>
+            {connected ? (
+              <p className="px-4 text-sm text-muted-foreground lg:px-0">
+                {t('chordPlayer.chord.playIt')}
+              </p>
+            ) : null}
             {wrong === null ? null : (
-              <p role="alert" className="px-4 text-sm text-destructive">
+              <p role="alert" className="px-4 text-sm text-destructive lg:px-0">
                 {wrong}
               </p>
             )}

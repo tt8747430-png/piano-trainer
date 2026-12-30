@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { chordSymbol, midi, note, type Key } from '@piano/music'
-import { chordOfKeys } from './keys-played'
+import { chordPlayed, chordSymbol, midi, note, type Key } from '.'
 
 const symbolOf = (keys: number[], key: Key) => {
-  const chord = chordOfKeys(keys.map(midi), key)
+  const chord = chordPlayed(keys.map(midi), key)
   return chord && chordSymbol(chord)
 }
 
