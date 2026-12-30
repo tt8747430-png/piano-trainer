@@ -19,7 +19,7 @@ export function useRoundFigures() {
   })
   return {
     ofCards: (cards: number, averageMs: number): readonly RunFigure[] => [
-      { figure: String(cards), label: t('summary.cards') },
+      { figure: String(cards), label: t('summary.cards', { count: cards }) },
       time(averageMs),
     ],
     ofAnswers: (score: RoundScore): readonly RunFigure[] => [

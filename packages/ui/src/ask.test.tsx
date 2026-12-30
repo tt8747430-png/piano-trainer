@@ -35,10 +35,11 @@ it('stays open and says what went wrong until the name changes', async () => {
   await expect.element(dialog).toBeVisible()
 })
 
-it('takes an empty name only when it is optional', async () => {
+it('takes an empty name only when it is optional, and otherwise asks for one', async () => {
   await render(<AskHost />)
   askName({ ...FOLDER, save: () => null })
   await expect.element(create).toBeDisabled()
+  await expect.element(create).toHaveAccessibleDescription('Enter a name first.')
   askName({ ...FOLDER, optional: true, save: () => null })
   await expect.element(create).toBeEnabled()
 })

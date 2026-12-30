@@ -71,7 +71,7 @@ export function AddItemDialog({
         submit={{
           label: createLabel,
           onSubmit: run,
-          disabled: typed === '',
+          reason: typed === '' ? t('notYet.name') : undefined,
           busy,
           error: problem,
         }}

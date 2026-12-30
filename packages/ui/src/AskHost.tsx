@@ -70,6 +70,7 @@ function ConfirmWindow({
         </AlertDialogHeader>
         {typed === undefined ? null : (
           <Field
+            className="pt-2"
             ref={(node) => {
               field.current = node
             }}
@@ -101,6 +102,7 @@ function ConfirmWindow({
 }
 
 function NameWindow({ id, open, question }: Shown<AskingName>) {
+  const { t } = useTranslation('common')
   const { start = '', title, label, action, icon, optional = false, save, ...field } = question
   const [name, setName] = useState(start)
   const { busy, problem, forget, run } = useAct(
@@ -121,7 +123,7 @@ function NameWindow({ id, open, question }: Shown<AskingName>) {
         label: action,
         onSubmit: run,
         icon,
-        disabled: !optional && name.trim() === '',
+        reason: !optional && name.trim() === '' ? t('notYet.name') : undefined,
         busy,
         error: problem,
       }}

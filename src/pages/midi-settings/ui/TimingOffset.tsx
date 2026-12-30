@@ -105,7 +105,7 @@ export function TimingOffset() {
         </div>
         {result?.wide ? (
           <p className="flex items-start gap-3 px-1 text-sm/[1.45] text-pretty">
-            <TriangleAlert aria-hidden className="size-5 shrink-0 text-loop" />
+            <TriangleAlert aria-hidden className="size-5 shrink-0 text-warning" />
             {t('midiSettings.timing.wide')}
           </p>
         ) : null}
