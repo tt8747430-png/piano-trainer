@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Explanations: every text behind an info button and under a row, in both languages, clear to a learner
-- Reached: Settings rows closed; reading the explanations
-- Checklist: Make every explanation clear
-- Steps: Read every explanation in both languages (0%); Rewrite the unclear ones (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Lists and rows of songs and practice material alike: what stands under the title, the dots between, counts, and the button at the end
+- Reached: Explanations closed; the item rows begin
+- Checklist: Make all item rows alike
+- Steps: List every item row and what it shows (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
