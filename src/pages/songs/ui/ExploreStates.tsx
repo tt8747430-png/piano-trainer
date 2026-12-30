@@ -1,30 +1,22 @@
 import { Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
-import { useSetSearch } from '@/shared/lib'
-import { StatusMessage, Button, Skeleton } from '@piano/ui'
+import { StatusMessage, Skeleton } from '@piano/ui'
 import type { PublicKind } from '@/shared/api/public-library'
-import { EXPLORE_COLUMNS } from '@/widgets/collection'
+import { EXPLORE_COLUMNS, LoadFailed } from '@/widgets/collection'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
-  const { t } = useTranslation(['songs', 'common'])
-  const show = useSetSearch<SongsHome>()
-  const offline = reason === 'offline'
+  const { t } = useTranslation('songs')
   return (
-    <StatusMessage
-      kind={offline ? 'offline' : 'failed'}
-      title={offline ? t('explore.offline') : t('explore.failed')}
-      description={offline ? t('explore.offlineLine') : t('explore.failedLine')}
-      onRetry={offline ? undefined : onRetry}
-      action={
-        offline ? (
-          <Button onClick={() => show({ view: 'library' })} size="large">
-            {t('common:notFound.toSongs')}
-          </Button>
-        ) : undefined
-      }
+    <LoadFailed
+      reason={reason}
+      words={{
+        title: t('explore.failed'),
+        line: t('explore.failedLine'),
+        offlineLine: t('explore.offlineLine'),
+      }}
+      onRetry={onRetry}
     />
   )
 }

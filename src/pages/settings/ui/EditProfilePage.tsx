@@ -49,7 +49,7 @@ function Profile() {
       {state.kind === 'loading' && online ? (
         <LoadingFields {...PROFILE} />
       ) : (
-        <StatusMessage kind={online ? 'failed' : 'offline'} onRetry={online ? retry : undefined} />
+        <StatusMessage kind={online ? 'failed' : 'offline'} onRetry={retry} />
       )}
     </SettingsScreen>
   )

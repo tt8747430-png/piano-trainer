@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { parseCollectionSongDraft, type CollectionSong } from '@/entities/piece'
 import type { NetFailed } from '@/shared/api/network'
+import { useBackOnline } from '@/shared/lib'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
 export type CollectionSongDraftLoad =
@@ -9,9 +10,13 @@ export type CollectionSongDraftLoad =
   | { readonly state: 'none' }
   | { readonly state: 'ready'; readonly song: CollectionSong }
 
-export function useCollectionSongDraft(id: string): CollectionSongDraftLoad {
+export function useCollectionSongDraft(id: string): {
+  load: CollectionSongDraftLoad
+  retry: () => void
+} {
   const editing = useContentEditing()
   const [load, setLoad] = useState<CollectionSongDraftLoad>({ state: 'loading' })
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let current = true
     void editing.draft('piece', id).then((draft) => {
@@ -23,6 +28,11 @@ export function useCollectionSongDraft(id: string): CollectionSongDraftLoad {
     return () => {
       current = false
     }
-  }, [editing, id])
-  return load
+  }, [editing, id, attempt])
+  const retry = () => {
+    setLoad({ state: 'loading' })
+    setAttempt((count) => count + 1)
+  }
+  useBackOnline(load.state === 'failed' && load.reason === 'offline', retry)
+  return { load, retry }
 }

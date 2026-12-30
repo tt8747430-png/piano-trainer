@@ -18,7 +18,7 @@ import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { ScreenHeader, StatusMessage, Button, StatusDot } from '@piano/ui'
 import { PatternPreview, SongPreview } from '@/widgets/score-view'
-import { ReportDialog } from '@/widgets/collection'
+import { LoadFailed, ReportDialog } from '@/widgets/collection'
 import { useAuthorName } from '@/features/share'
 import { About, Byline, Facts, ItemFrame, ReadingItem } from './PublicItemParts'
 import { RateStars } from './RateStars'
@@ -90,24 +90,7 @@ function PublicItemProblem({
   onRetry: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
-  if (reading.kind === 'failed')
-    return (
-      <StatusMessage
-        kind={reading.reason === 'offline' ? 'offline' : 'failed'}
-        onRetry={onRetry}
-        action={
-          reading.reason === 'offline' ? (
-            <Button
-              tone="outline"
-              render={<Link to="/songs" search={{ view: 'library' }} />}
-              size="large"
-            >
-              {t('common:notFound.toSongs')}
-            </Button>
-          ) : undefined
-        }
-      />
-    )
+  if (reading.kind === 'failed') return <LoadFailed reason={reading.reason} onRetry={onRetry} />
   return (
     <StatusMessage
       kind="missing"

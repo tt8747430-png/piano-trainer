@@ -3,17 +3,18 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
+import type { NetFailure } from '@/shared/api/network'
 import { useBackOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
-import { ToYourGroups } from './GroupsState'
+import { GroupsFailed, ToYourGroups } from './GroupsState'
 
 type Read =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly invite: GroupInvite }
   | { readonly kind: 'gone' }
-  | { readonly kind: 'failed'; readonly offline: boolean }
+  | { readonly kind: 'failed'; readonly reason: NetFailure }
 
 export function JoinGroupPage() {
   const { t } = useTranslation('songs')
@@ -29,7 +30,7 @@ export function JoinGroupPage() {
     let current = true
     void port.invite(code).then((answer) => {
       if (!current) return
-      if (!answer.ok) setRead({ kind: 'failed', offline: answer.reason === 'offline' })
+      if (!answer.ok) setRead({ kind: 'failed', reason: answer.reason })
       else setRead(answer.value ? { kind: 'ready', invite: answer.value } : { kind: 'gone' })
     })
     return () => {
@@ -40,7 +41,7 @@ export function JoinGroupPage() {
     setRead({ kind: 'loading' })
     setRound((was) => was + 1)
   }
-  useBackOnline(read.kind === 'failed' && read.offline, retry)
+  useBackOnline(read.kind === 'failed' && read.reason === 'offline', retry)
   const join = async () => {
     setJoining(true)
     const joined = await port.join(code)
@@ -51,7 +52,7 @@ export function JoinGroupPage() {
         params: { groupId: joined.value },
         replace: true,
       })
-    else setRead({ kind: 'failed', offline: joined.reason === 'offline' })
+    else setRead({ kind: 'failed', reason: joined.reason })
   }
   const shown: Read | { readonly kind: 'guest' } =
     code === ''
@@ -85,12 +86,7 @@ export function JoinGroupPage() {
           action={<ToYourGroups />}
         />
       ) : shown.kind === 'failed' ? (
-        <StatusMessage
-          kind={shown.offline ? 'offline' : 'failed'}
-          title={t(shown.offline ? 'groups.offlineTitle' : 'groups.failedTitle')}
-          description={t(shown.offline ? 'groups.offlineLine' : 'groups.failedLine')}
-          onRetry={retry}
-        />
+        <GroupsFailed reason={shown.reason} onRetry={retry} />
       ) : (
         <StatusMessage
           icon={Users}

@@ -28,6 +28,7 @@ const REASONS: Readonly<Record<string, string>> = {
   NewInLibrary: 'an ActionMenu with the library’s own New',
   PublishRow: 'a Row with the publishing state of a draft',
   PhoneSearchButton: 'a Button that opens the search',
+  LoadFailed: 'StatusMessage for a page that needs the internet, with the way on to Songs',
   NothingFound: 'StatusMessage with the way on to the search',
 }
 

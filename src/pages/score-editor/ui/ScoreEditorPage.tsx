@@ -105,7 +105,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
 
 function CollectionSongEditor({ id }: { id: string }) {
   const { t } = useTranslation(['editor', 'common'])
-  const load = useCollectionSongDraft(id)
+  const { load, retry } = useCollectionSongDraft(id)
   if (load.state === 'loading')
     return (
       <EditorGate>
@@ -115,7 +115,7 @@ function CollectionSongEditor({ id }: { id: string }) {
   if (load.state === 'failed')
     return (
       <EditorGate>
-        <StatusMessage kind={load.reason === 'offline' ? 'offline' : 'failed'} />
+        <StatusMessage kind={load.reason === 'offline' ? 'offline' : 'failed'} onRetry={retry} />
       </EditorGate>
     )
   if (load.state === 'none')
