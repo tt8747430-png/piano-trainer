@@ -191,7 +191,13 @@ export function SystemOverlay({
         held={heads}
         gestures={gestures.marks}
       />
-      <StemTips layout={layout} system={system} chosen={note} gestures={gestures.stems} />
+      <StemTips
+        layout={layout}
+        system={system}
+        chosen={note}
+        onPlace={gestures.places.onPlace}
+        gestures={gestures.stems}
+      />
       {note ? (
         <>
           <AccidGrips

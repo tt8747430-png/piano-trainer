@@ -54,6 +54,7 @@ it('draws a stem handle for the chosen note and the one under the mouse, not for
         layout={LAYOUT}
         system={SYSTEM}
         chosen={{ tick: 1, staff: 'treble' }}
+        onPlace={() => undefined}
         gestures={STILL}
       />
     </div>,
@@ -84,6 +85,7 @@ it.each([
         layout={LAYOUT}
         system={SYSTEM}
         chosen={{ tick: 1, staff: 'treble' }}
+        onPlace={() => undefined}
         gestures={{ ...STILL, onStem }}
       />
     </div>,
@@ -102,3 +104,46 @@ it.each([
   expect(onStem).toHaveBeenCalledTimes(changes)
   expect(getComputedStyle(tip).touchAction).toBe(at === 1 ? 'none' : 'auto')
 })
+
+it.each(['mouse', 'touch'])(
+  'a %s tap on a beam chooses the note nearest to it',
+  async (pointerType) => {
+    const onPlace = vi.fn()
+    const beamed: ScoreLayout = {
+      ...LAYOUT,
+      columns: TICKS.map((tick) => ({
+        staff: 'treble',
+        tick,
+        left: 50 + tick * 80,
+        right: 61 + tick * 80,
+        top: 50,
+        bottom: 90,
+        tip: { x: 60 + tick * 80, y: 50, up: true, beams: true, beamed: true, beam: 'first' },
+      })),
+    }
+    const { container } = await render(
+      <div style={{ position: 'fixed', inset: 0 }}>
+        <StemTips
+          layout={beamed}
+          system={SYSTEM}
+          chosen={null}
+          onPlace={onPlace}
+          gestures={STILL}
+        />
+      </div>,
+    )
+    const beam = elementsIn(container, '[data-slot=beam-grip]', HTMLElement)[0]
+    if (!beam) throw new Error('No beam')
+    for (const type of ['pointerdown', 'pointerup'])
+      beam.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 1,
+          pointerType,
+          clientX: 200,
+          clientY: 50,
+          bubbles: true,
+        }),
+      )
+    expect(onPlace).toHaveBeenCalledExactlyOnceWith(2, 'rh', false)
+  },
+)

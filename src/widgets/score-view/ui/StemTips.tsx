@@ -2,11 +2,11 @@ import { ScoreEditHandle } from './ScoreEditHandle'
 import { useEffect, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/entities/piece'
-import { cn, useLatestCallback } from '@piano/ui/lib'
+import { cn, useLatestCallback, zoomOf } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
 import { spaceOf, type Column, type ScoreLayout } from '@piano/ui/score'
-import type { StemGestures } from '../model/sheet-gestures'
+import type { SheetGestures, StemGestures } from '../model/sheet-gestures'
 import type { SystemBars } from '../model/system-music'
 import { isTap, leftToScroll, tapUnder } from '../model/tap-through'
 import { useScoreDrag, type Dragged } from '../model/use-score-drag'
@@ -59,11 +59,13 @@ export function StemTips({
   layout,
   system,
   chosen,
+  onPlace,
   gestures,
 }: {
   layout: ScoreLayout
   system: SystemBars
   chosen: { readonly tick: Tick; readonly staff: StaffId } | null
+  onPlace: SheetGestures['places']['onPlace']
   gestures: StemGestures
 }) {
   const { t } = useTranslation('editor')
@@ -196,7 +198,15 @@ export function StemTips({
       const last = columns.at(-1)
       if (event.button !== 0 || !first || !last) return
       event.stopPropagation()
-      if (leftToScroll(event, columns.some(isChosen))) return
+      const grip = event.currentTarget
+      const along = first.tip.x + (event.clientX - grip.getBoundingClientRect().left) / zoomOf(grip)
+      const chooseNearest = ({ shiftKey }: { readonly shiftKey: boolean }) => {
+        const [nearest = first] = columns.toSorted(
+          (a, b) => Math.abs(a.tip.x - along) - Math.abs(b.tip.x - along),
+        )
+        onPlace(system.start + nearest.tick, staffLayer(nearest.staff), shiftKey)
+      }
+      if (leftToScroll(event, columns.some(isChosen), chooseNearest)) return
       event.preventDefault()
       const heads = headsOf(columns)
       const lowest = Math.max(...heads.map((head) => head.bottom))
@@ -204,7 +214,8 @@ export function StemTips({
       const middle = (first.tip.y + last.tip.y) / 2
       drag(event, {
         move: ({ dy }) => setLifted({ beam: key, y: middle + dy }),
-        drop: ({ dy }) => {
+        drop: ({ dy, event: ended }) => {
+          if (isTap(event, ended)) return chooseNearest(ended)
           const end = middle + dy
           if (first.tip.up ? end <= lowest : end >= highest) return
           stemNow(
