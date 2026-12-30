@@ -4,6 +4,7 @@ import { dataHook } from './lib/data-hook'
 import { OWN_TIP_HOOK, WHY_OFF_HOOK } from './lib/dom-hooks'
 import { cn } from './lib/cn'
 import { TIP_LOOK } from './tip-look'
+import { tipPlace } from './tip-place'
 
 const PLACED_HOOK = dataHook('placed')
 
@@ -12,8 +13,6 @@ const CONTROL =
 const FIRST_MS = 100
 const HINT_FIRST_MS = 400
 const STILL_WARM_MS = 400
-const GAP = 8
-const EDGE = 8
 
 interface Shown {
   readonly text: string
@@ -85,6 +84,7 @@ export function HoverTips() {
   const held = useRef<HeldTitle | null>(null)
   const tip = useRef<HTMLDivElement>(null)
   const count = useRef(0)
+  const pointer = useRef<{ readonly x: number; readonly y: number } | null>(null)
   const descriptionId = useId()
   const description = useRef<HTMLSpanElement>(null)
 
@@ -144,6 +144,9 @@ export function HoverTips() {
       if (!(event.target instanceof Element)) return
       consider(event.target.closest(CONTROL))
     }
+    const move = (event: PointerEvent) => {
+      pointer.current = { x: event.clientX, y: event.clientY }
+    }
     const tap = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' || !(event.target instanceof Element)) return
       consider(event.target.closest(WHY_OFF_HOOK.any), true)
@@ -157,8 +160,9 @@ export function HoverTips() {
       if (leaving && leaving !== entering) leave()
     }
     const focus = (event: FocusEvent) => {
-      if (event.target instanceof Element && event.target.matches(':focus-visible'))
-        consider(event.target.closest(CONTROL))
+      if (!(event.target instanceof Element) || !event.target.matches(':focus-visible')) return
+      pointer.current = null
+      consider(event.target.closest(CONTROL))
     }
     const blur = (event: FocusEvent) => {
       if (
@@ -167,6 +171,7 @@ export function HoverTips() {
       )
         leave()
     }
+    document.addEventListener('pointermove', move, { passive: true })
     document.addEventListener('pointerover', over)
     document.addEventListener('pointerup', tap)
     document.addEventListener('pointerout', out)
@@ -178,6 +183,7 @@ export function HoverTips() {
     return () => {
       window.clearTimeout(timer.current)
       changes.disconnect()
+      document.removeEventListener('pointermove', move)
       document.removeEventListener('pointerover', over)
       document.removeEventListener('pointerup', tap)
       document.removeEventListener('pointerout', out)
@@ -192,15 +198,12 @@ export function HoverTips() {
   useLayoutEffect(() => {
     const element = tip.current
     if (!shown || !element) return
-    const box = shown.control.getBoundingClientRect()
-    const own = element.getBoundingClientRect()
-    const above = box.top - GAP - own.height >= EDGE
-    const top = above ? box.top - GAP - own.height : box.bottom + GAP
-    const centre = box.left + box.width / 2
-    const left = Math.min(
-      Math.max(centre - own.width / 2, EDGE),
-      window.innerWidth - own.width - EDGE,
-    )
+    const { left, top } = tipPlace({
+      control: shown.control.getBoundingClientRect(),
+      tip: element.getBoundingClientRect(),
+      view: { width: window.innerWidth, height: window.innerHeight },
+      pointer: pointer.current,
+    })
     element.style.translate = `${left}px ${top}px`
     element.setAttribute(PLACED_HOOK.attribute, '')
   }, [shown])

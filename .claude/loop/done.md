@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-b36] The resize edge's hint stands beside the pointer, never off the window or over the player's buttons (28 Dec 16:03)
 - [x] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
 - [x] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
 - [x] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
@@ -1727,3 +1728,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: All 48 accompaniment patterns measured in twelve metres with one, two and three chords to a bar. Fixed: 3/2 bars were silent after four beats. No chord is silent any more. Not listened to.
 - 2026-12-30: Band styles read through and tested with short chords: the bass now starts every new chord on its root. Drums and long bars were right. Nothing listened to or tried in the browser: nothing on the screen changes.
 - [x] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
+- [x] [asks-b13] Properties at 1280 px: three rows of values in view, also with a second panel open (28 Dec 14:49; one job with asks-c4)
