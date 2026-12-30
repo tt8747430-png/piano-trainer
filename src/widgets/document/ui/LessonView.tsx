@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import { localText } from '@/shared/i18n'
-import { useLocale, type Locale } from '@piano/ui/lib'
+import { useLocale, type Locale, unbroken } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
 import { sectionId } from '../model/section-id'
 import { useQuestionTurn } from '../model/use-question-turn'
@@ -24,7 +24,10 @@ import { QuestionBlock } from './QuestionBlock'
 import { Button, Row, Sheet, Toolbar } from '@piano/ui'
 
 const sectionName = (lesson: Lesson, at: number, locale: Locale): string =>
-  localText(lesson.sections[at]?.heading ?? lesson.title, locale) || localText(lesson.title, locale)
+  unbroken(
+    localText(lesson.sections[at]?.heading ?? lesson.title, locale) ||
+      localText(lesson.title, locale),
+  )
 
 export interface UpLink {
   readonly link: ReactElement
