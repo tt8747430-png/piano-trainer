@@ -128,14 +128,17 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
               look.label.kind === 'name' || look.finger
                 ? 'text-xs large-text:text-[3.2vw]'
                 : 'text-sm large-text:text-[3.6vw]',
-              black && fitted && 'leading-none',
+              black && (fitted || under) && 'leading-none',
             )}
           />
           {look.label.note ? (
             <DecorativeText
               text={under ? under.text : look.label.note}
               style={under?.style}
-              className="text-xs font-semibold opacity-80 large-text:text-[3.2vw]"
+              className={cn(
+                'text-xs font-semibold opacity-80 large-text:text-[3.2vw]',
+                black && under && 'leading-none',
+              )}
             />
           ) : null}
         </span>

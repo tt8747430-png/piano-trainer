@@ -173,6 +173,35 @@ it('keeps a black key’s note word inside the lowest keyboard', async () => {
   expect(name.getBoundingClientRect().top).toBeGreaterThanOrEqual(key.getBoundingClientRect().top)
 })
 
+it('keeps a degree and the note word under it inside a black key', async () => {
+  await render(
+    <NoteSpelling value={() => 'Ми♭'}>
+      <div style={{ width: 370 }}>
+        <PianoKeyboard
+          view={{ kind: '2d', shows: undefined, leastKeyPx: 30 }}
+          fits={TWO_OCTAVES}
+          hands={false}
+          height={100}
+          namedKeys="c"
+          onKeyPress={() => undefined}
+          marks={
+            new Map([
+              [midi(63), { tone: 'root', text: '♭3', note: { letter: 'E', accidental: -1 } }],
+            ])
+          }
+        />
+      </div>
+    </NoteSpelling>,
+  )
+  await document.fonts.ready
+  const degree = document.querySelector('[data-midi="63"] [data-glyph="♭3"]')
+  const key = degree?.closest('button')
+  if (!degree || !key) throw new Error('No degree is drawn on the key')
+  expect(degree.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    key.getBoundingClientRect().top + 2,
+  )
+})
+
 it('draws every Roman numeral on a black key at one size, inside the key', async () => {
   const numerals = ['V', 'VI', '♭VII']
   await render(
