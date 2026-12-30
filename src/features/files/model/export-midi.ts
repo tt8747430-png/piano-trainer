@@ -28,6 +28,9 @@ export const movementMidiFiles = (movements: readonly PlayedMovement[]) =>
     data: midiOf(movement),
   }))
 
-export function exportMovementsMidi(movements: readonly PlayedMovement[], title: string): void {
-  downloadFile(writeZip(movementMidiFiles(movements)), fileTitle(title), FILE_FORMATS.zip)
+export async function exportMovementsMidi(
+  movements: readonly PlayedMovement[],
+  title: string,
+): Promise<void> {
+  downloadFile(await writeZip(movementMidiFiles(movements)), fileTitle(title), FILE_FORMATS.zip)
 }

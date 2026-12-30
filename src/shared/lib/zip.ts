@@ -2,6 +2,7 @@ export const LOCAL_FILE = 0x04034b50
 export const CENTRAL_FILE = 0x02014b50
 export const END_OF_DIRECTORY = 0x06054b50
 export const STORED = 0
+export const DEFLATED = 8
 const NAMES_IN_UTF8 = 0x0800
 const MADE_ON_UNIX = 0x0314
 const READABLE_FILE = 0o100644 * 0x10000
@@ -19,17 +20,33 @@ function crc32(bytes: Uint8Array): number {
 
 interface ZipFile {
   readonly name: string
-  readonly data: Uint8Array
+  readonly data: Uint8Array<ArrayBuffer>
+  readonly stored?: boolean
 }
 
-export function writeZip(entries: readonly ZipFile[]): Uint8Array<ArrayBuffer> {
+async function deflated(data: Uint8Array<ArrayBuffer>): Promise<Uint8Array> {
+  const stream = new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))
+  return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+
+async function packed({ data, stored = false }: ZipFile) {
+  const smaller = stored ? data : await deflated(data)
+  return smaller.length < data.length
+    ? { method: DEFLATED, bytes: smaller }
+    : { method: STORED, bytes: data }
+}
+
+export async function writeZip(entries: readonly ZipFile[]): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
-  const files = entries.map((file) => ({
-    ...file,
-    path: encoder.encode(file.name),
-    crc: crc32(file.data),
-  }))
-  const local = files.reduce((sum, file) => sum + 30 + file.path.length + file.data.length, 0)
+  const files = await Promise.all(
+    entries.map(async (file) => ({
+      ...(await packed(file)),
+      size: file.data.length,
+      path: encoder.encode(file.name),
+      crc: crc32(file.data),
+    })),
+  )
+  const local = files.reduce((sum, file) => sum + 30 + file.path.length + file.bytes.length, 0)
   const central = files.reduce((sum, file) => sum + 46 + file.path.length, 0)
   const out = new Uint8Array(local + central + 22)
   const view = new DataView(out.buffer)
@@ -40,14 +57,14 @@ export function writeZip(entries: readonly ZipFile[]): Uint8Array<ArrayBuffer> {
     view.setUint32(at, LOCAL_FILE, true)
     view.setUint16(at + 4, 20, true)
     view.setUint16(at + 6, NAMES_IN_UTF8, true)
-    view.setUint16(at + 8, STORED, true)
+    view.setUint16(at + 8, file.method, true)
     view.setUint32(at + 14, file.crc, true)
-    view.setUint32(at + 18, file.data.length, true)
-    view.setUint32(at + 22, file.data.length, true)
+    view.setUint32(at + 18, file.bytes.length, true)
+    view.setUint32(at + 22, file.size, true)
     view.setUint16(at + 26, file.path.length, true)
     out.set(file.path, at + 30)
-    out.set(file.data, at + 30 + file.path.length)
-    at += 30 + file.path.length + file.data.length
+    out.set(file.bytes, at + 30 + file.path.length)
+    at += 30 + file.path.length + file.bytes.length
   }
   const directory = at
   files.forEach((file, index) => {
@@ -55,10 +72,10 @@ export function writeZip(entries: readonly ZipFile[]): Uint8Array<ArrayBuffer> {
     view.setUint16(at + 4, MADE_ON_UNIX, true)
     view.setUint16(at + 6, 20, true)
     view.setUint16(at + 8, NAMES_IN_UTF8, true)
-    view.setUint16(at + 10, STORED, true)
+    view.setUint16(at + 10, file.method, true)
     view.setUint32(at + 16, file.crc, true)
-    view.setUint32(at + 20, file.data.length, true)
-    view.setUint32(at + 24, file.data.length, true)
+    view.setUint32(at + 20, file.bytes.length, true)
+    view.setUint32(at + 24, file.size, true)
     view.setUint16(at + 28, file.path.length, true)
     view.setUint32(at + 38, READABLE_FILE, true)
     view.setUint32(at + 42, offsets[index] ?? 0, true)

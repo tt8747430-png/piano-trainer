@@ -92,11 +92,11 @@ describe('readSongFiles', () => {
   })
 
   it('reads compressed MusicXML', async () => {
-    expect((await importedSong('song.mxl', writeMxl(score()))).notes).toEqual([72])
+    expect((await importedSong('song.mxl', await writeMxl(score()))).notes).toEqual([72])
   })
 
   it('reads a zipped MuseScore score', async () => {
-    const bytes = writeMscz(musicXmlToMscx(score({ title: 'Evening' })))
+    const bytes = await writeMscz(musicXmlToMscx(score({ title: 'Evening' })))
 
     expect(await importedSong('song.mscz', bytes)).toEqual({ title: 'Evening', notes: [72] })
   })

@@ -65,7 +65,7 @@ export interface SongFiles {
   readonly musicXml: (format?: MusicXmlFormat) => void
   readonly midi: () => void
   readonly lyrics: (() => void) | undefined
-  readonly audio: () => void
+  readonly audio: (click?: boolean) => void
   readonly graphics: (format: GraphicsFormat, ref?: LayoutRef) => void
   readonly parts: boolean
   readonly layouts: readonly ExportLayout[]
@@ -101,7 +101,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const header = printedHeader(chart, said)
     return {
       musicXml: (format) =>
-        exportMusicXml(
+        void exportMusicXml(
           musicOf(chart),
           {
             title,
@@ -145,7 +145,8 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           format,
           ref,
         )(),
-      audio: audioOf(heardSong(chart, title)),
+      audio: (click) =>
+        audioOf(heardSong(chart, click ? t('songs:export.files.click', { title }) : title))(click),
       lyrics: movements.every((movement) => movement.chart.lyrics === undefined)
         ? undefined
         : () =>
@@ -175,7 +176,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           )
           return
         }
-        exportMovementsMidi(
+        void exportMovementsMidi(
           movements.map((movement, at) => ({
             ...heard(movement.chart),
             title: titled(movement.title),

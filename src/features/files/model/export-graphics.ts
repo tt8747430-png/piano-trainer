@@ -360,7 +360,7 @@ export async function exportGraphics(
         }
       }),
     )
-    downloadFile(writeZip(parts), fileTitle(names.files.parts(names.title)), FILE_FORMATS.zip)
+    downloadFile(await writeZip(parts), fileTitle(names.files.parts(names.title)), FILE_FORMATS.zip)
     return
   }
   const pages = await laidOutPages(music, names, ref)
@@ -385,7 +385,9 @@ export async function exportGraphics(
   if (files.length === 1 && only !== undefined) downloadFile(only, file, picture)
   else
     downloadFile(
-      writeZip(files.map((data, at) => ({ name: fileNamed(`${file}-${at + 1}`, picture), data }))),
+      await writeZip(
+        files.map((data, at) => ({ name: fileNamed(`${file}-${at + 1}`, picture), data })),
+      ),
       file,
       FILE_FORMATS.zip,
     )

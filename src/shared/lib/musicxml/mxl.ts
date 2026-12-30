@@ -1,4 +1,4 @@
-import { CENTRAL_FILE, END_OF_DIRECTORY, LOCAL_FILE, STORED, writeZip } from '../zip'
+import { CENTRAL_FILE, DEFLATED, END_OF_DIRECTORY, LOCAL_FILE, STORED, writeZip } from '../zip'
 import { childAt, childrenOf, parseXml, XmlError } from './xml'
 
 const CONTAINER = 'META-INF/container.xml'
@@ -7,8 +7,6 @@ import { FILE_FORMATS, fileNamed } from '../file-format'
 export class MxlError extends Error {
   override readonly name = 'MxlError'
 }
-
-const DEFLATED = 8
 
 export const isZip = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 &&
@@ -130,16 +128,16 @@ const container = (path: string, type: string) => `<?xml version="1.0" encoding=
 <container><rootfiles><rootfile full-path="${path}" media-type="${type}"/></rootfiles></container>
 `
 
-export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
+export function writeMxl(xml: string): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
   return writeZip([
-    { name: 'mimetype', data: encoder.encode(FILE_FORMATS.mxl.type) },
+    { name: 'mimetype', data: encoder.encode(FILE_FORMATS.mxl.type), stored: true },
     { name: CONTAINER, data: encoder.encode(container(ROOT_SCORE, FILE_FORMATS.musicXml.type)) },
     { name: ROOT_SCORE, data: encoder.encode(xml) },
   ])
 }
 
-export function writeMscz(mscx: string, name = 'score'): Uint8Array<ArrayBuffer> {
+export function writeMscz(mscx: string, name = 'score'): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
   return writeZip([
     {

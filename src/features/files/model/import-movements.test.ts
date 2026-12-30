@@ -63,16 +63,18 @@ describe('several files as the movements of one song', () => {
       'f2',
       'Finale',
     )
-    const zip = writeZip(
-      flowCasts(song).map((cast, at) => ({
-        name: `Suite ${at + 1}.mxl`,
-        data: writeMxl(
-          musicXmlOf(focusFlow(song, cast.id), {
-            ...NAMES,
-            ...(cast.title ? { movement: cast.title } : {}),
-          }),
-        ),
-      })),
+    const zip = await writeZip(
+      await Promise.all(
+        flowCasts(song).map(async (cast, at) => ({
+          name: `Suite ${at + 1}.mxl`,
+          data: await writeMxl(
+            musicXmlOf(focusFlow(song, cast.id), {
+              ...NAMES,
+              ...(cast.title ? { movement: cast.title } : {}),
+            }),
+          ),
+        })),
+      ),
     )
     const read = await imported(fileOf('Suite.zip', zip))
     expect(read.title).toBe('Suite')
@@ -94,7 +96,7 @@ describe('several files as the movements of one song', () => {
   it('follows a MusicXML opus for the order and the title', async () => {
     const opus =
       '<?xml version="1.0"?><opus version="4.0" xmlns:xlink="http://www.w3.org/1999/xlink"><title>Two Pieces</title><score xlink:href="b.musicxml"/><score xlink:href="a%20one.musicxml"/></opus>'
-    const zip = writeZip([
+    const zip = await writeZip([
       { name: 'set/a one.musicxml', data: xml(piano('C5/1')) },
       { name: 'set/b.musicxml', data: xml(piano('G5/1')) },
       { name: 'set/opus.xml', data: encode(opus) },

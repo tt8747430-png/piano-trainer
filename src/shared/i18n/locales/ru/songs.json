@@ -576,6 +576,7 @@
       "parts": "{{title}} - партии",
       "booklet": "{{title}} - буклет",
       "twoUp": "{{title}} - 2 на листе",
+      "click": "{{title}} - с метрономом",
       "midi": "{{title}} ({{tempo}} уд/мин)"
     },
     "musicXml": "MusicXML (.musicxml)",

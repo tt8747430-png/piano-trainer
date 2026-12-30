@@ -14,7 +14,7 @@ const SCORE_FILES = {
   mscz: FILE_FORMATS.mscz,
 } as const satisfies Record<MusicXmlFormat, FileFormat>
 
-function scoreBytes(xml: string, format: MusicXmlFormat): Uint8Array<ArrayBuffer> {
+async function scoreBytes(xml: string, format: MusicXmlFormat): Promise<Uint8Array<ArrayBuffer>> {
   if (format === 'mxl') return writeMxl(xml)
   if (format === 'mscz') return writeMscz(musicXmlToMscx(xml))
   return new TextEncoder().encode(xml)
@@ -57,22 +57,24 @@ export function scoreFiles(
   format: MusicXmlFormat = 'musicxml',
 ) {
   const movements = movementMusic(music)
-  return movements.map((movement, at) => ({
-    title:
-      movements.length === 1 ? names.title : movementFileTitle(names.title, at, movement.title),
-    data: scoreBytes(
-      musicXmlOf(movement.music, movementNames(names, movement.music, movement.title)),
-      format,
-    ),
-  }))
+  return Promise.all(
+    movements.map(async (movement, at) => ({
+      title:
+        movements.length === 1 ? names.title : movementFileTitle(names.title, at, movement.title),
+      data: await scoreBytes(
+        musicXmlOf(movement.music, movementNames(names, movement.music, movement.title)),
+        format,
+      ),
+    })),
+  )
 }
 
-export function exportMusicXml(
+export async function exportMusicXml(
   music: PieceMusic,
   names: ScoreFileNames,
   format?: MusicXmlFormat,
-): void {
-  const files = scoreFiles(music, names, format)
+): Promise<void> {
+  const files = await scoreFiles(music, names, format)
   const kind = SCORE_FILES[format ?? 'musicxml']
   const [only] = files
   if (only && files.length === 1) {
@@ -80,7 +82,9 @@ export function exportMusicXml(
     return
   }
   downloadFile(
-    writeZip(files.map(({ title, data }) => ({ name: fileNamed(fileTitle(title), kind), data }))),
+    await writeZip(
+      files.map(({ title, data }) => ({ name: fileNamed(fileTitle(title), kind), data })),
+    ),
     fileTitle(names.title),
     FILE_FORMATS.zip,
   )

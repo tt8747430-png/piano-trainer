@@ -534,6 +534,7 @@
       "parts": "{{title}} - parts",
       "booklet": "{{title}} - booklet",
       "twoUp": "{{title}} - 2-up",
+      "click": "{{title}} - with click",
       "midi": "{{title}} ({{tempo}} BPM)"
     },
     "musicXml": "MusicXML (.musicxml)",
