@@ -30,6 +30,13 @@ export function readProgression(text: string, key: Key): TypedProgression | null
     : null
 }
 
+const WORD = /[^\s,|–—]+/g
+
+export const unreadInProgression = (text: string): string | undefined =>
+  (text.match(WORD) ?? []).find(
+    (word) => parseNumerals(word) === null && chordsOfLine(rootsInCapitals(word)) === null,
+  )
+
 export function typedSearch(text: string, key: Key): { key: KeyParam; p: string } | null {
   const read = readProgression(text, key)
   return read && { key: keyParam(read.key), p: numeralsParam(read.numerals) }

@@ -456,6 +456,7 @@
   "progression": {
     "field": "Numerals or chords",
     "unread": "This progression can’t be read.",
+    "unreadWord": "“{{word}}” isn’t a numeral or a chord.",
     "playIn": "Play them in {{key}}",
     "majorLine": "These numerals are a major key’s.",
     "minorLine": "These numerals are a minor key’s."

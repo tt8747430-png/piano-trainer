@@ -1,4 +1,4 @@
-import { readProgression, tonicMinor } from '@piano/music'
+import { readProgression, tonicMinor, unreadInProgression } from '@piano/music'
 import { useKeyName } from '../lib/use-key-name'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -37,6 +37,7 @@ export function ProgressionField({
   const text = typing ? typed.text : written(parseNumerals(progression) ?? [])
   const from = typing ? typed.from : musicKey
   const minor = tonicMinor(parseNumerals(progression) ?? [])
+  const unread = unreadInProgression(text)
   const otherKey =
     inMode || minor === null || minor === musicKey.minor
       ? null
@@ -49,9 +50,11 @@ export function ProgressionField({
         value={text}
         required
         problem={
-          text.trim() !== '' && readProgression(text, from) === null
-            ? t('progression.unread')
-            : undefined
+          text.trim() === '' || readProgression(text, from) !== null
+            ? undefined
+            : unread === undefined
+              ? t('progression.unread')
+              : t('progression.unreadWord', { word: unread })
         }
         onChange={(next) => {
           const read = readProgression(next, from)

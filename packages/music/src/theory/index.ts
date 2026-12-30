@@ -591,4 +591,4 @@ export {
   type KeyboardSound,
   type PitchedInstrument,
 } from './sounds'
-export { readProgression, typedSearch, tonicMinor } from './typed-progression'
+export { unreadInProgression, readProgression, typedSearch, tonicMinor } from './typed-progression'

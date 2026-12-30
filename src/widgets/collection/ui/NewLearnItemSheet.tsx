@@ -92,7 +92,7 @@ export function NewLearnItemSheet({
       onOpenChange={close}
       title={kind === 'course' ? t('personal.newCourse') : t('personal.newLesson')}
       submit={{
-        label: kind === 'lesson' ? t('personal.createLesson') : t('personal.createCourse'),
+        label: t('personal.create'),
         onSubmit: create,
         reason: name.trim() === '' ? t('common:notYet.name') : undefined,
         error: failed ? t('common:item.nameFailed', { max: ITEM_NAME_MAX }) : null,
