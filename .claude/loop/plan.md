@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The app on a tablet, upright and sideways: every main page, the player and the editor
-- Reached: Checks left open closed; tablet begins
+- Reached: Tablet closed; choosing the next item
 - Checklist: Look at the app on a tablet
-- Steps: See every main page upright and sideways (0%); Try player and editor by touch (0%); Fix what is squeezed or wasted (0%); Check, commit and close (0%)
+- Steps: See every main page upright and sideways (100%); Try player and editor by touch (100%); Fix what is squeezed or wasted (100%); Check, commit and close (100%)
 
 ## The owner's asks, verbatim (open)
 
