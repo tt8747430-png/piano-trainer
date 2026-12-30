@@ -65,7 +65,8 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
       tabIndex={tabStop ? 0 : -1}
       className={cn(
         'absolute top-0 flex flex-col items-center justify-end pb-2.5 forced-color-adjust-none reacts transition-[translate,--reaction] duration-press ease-out focus-visible:-outline-offset-5 [:root:not([data-pointer])_&]:[--focus-ring:currentColor]',
-        black ? 'z-raised rounded-b-inner' : 'rounded-b-inner border-r border-key-bed',
+        'rounded-t-none rounded-b-inner',
+        black ? 'z-raised' : 'border-r border-key-bed',
         look.down ? 'translate-y-0.5' : null,
         isRinged(look) ? 'ring-3 ring-chosen-edge ring-inset' : null,
         look.fill === 'lh' ? 'ring-1 ring-hand-lh ring-inset' : null,

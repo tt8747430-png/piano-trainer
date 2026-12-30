@@ -109,7 +109,7 @@ function RibbonTools({ label, groups: given }: { label: string; groups: readonly
   return (
     <div
       ref={row}
-      className="scroll-edges-x overflow-x-auto overscroll-x-contain rounded-control scrollbar-none"
+      className="-m-1 scroll-edges-x overflow-x-auto overscroll-x-contain rounded-control p-1 scrollbar-none"
     >
       <Toolbar label={label} onMouseDown={keepFocus} className="h-12 w-max gap-1">
         {groups.map((group, at) => (

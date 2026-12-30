@@ -576,7 +576,8 @@ function SelectRow(props: RowSelectProps & { room: string }) {
       ...(info
         ? {
             'aria-label': [title, value].filter(Boolean).join(' '),
-            className: 'absolute inset-0 rounded-[inherit] focus-visible:-outline-offset-3',
+            className:
+              'absolute inset-0 rounded-[inherit] focus-visible:rounded-control focus-visible:-outline-offset-3',
           }
         : { ...frame, children: face }),
     }),

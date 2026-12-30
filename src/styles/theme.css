@@ -269,6 +269,10 @@
     outline-offset: 2px;
     scroll-margin: 5px;
   }
+  :where(:focus-visible),
+  :is(button, input, textarea):where(:focus-visible) {
+    border-radius: var(--radius-control);
+  }
   :is(
     input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
     textarea,

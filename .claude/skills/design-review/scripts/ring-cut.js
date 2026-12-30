@@ -1,4 +1,4 @@
-() => {
+;() => {
   const el = document.activeElement
   if (!el || el === document.body || !el.matches(':focus-visible')) return null
   const style = getComputedStyle(el)
@@ -7,9 +7,26 @@
   const reach = Math.max(0, parseFloat(style.outlineOffset) + width)
   const box = el.getBoundingClientRect()
   if (box.width <= 1 || box.height <= 1 || el.hasAttribute('data-base-ui-focus-guard')) return null
-  const ring = { left: box.left - reach, right: box.right + reach, top: box.top - reach, bottom: box.bottom + reach }
-  const name = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
-  const where = (node) => node.getAttribute('data-slot') || node.getAttribute('aria-label') || node.className.toString().split(' ').slice(0, 3).join('.') || node.tagName
+  const ring = {
+    left: box.left - reach,
+    right: box.right + reach,
+    top: box.top - reach,
+    bottom: box.bottom + reach,
+  }
+  const name = (
+    el.getAttribute('aria-label') ||
+    el.textContent ||
+    el.getAttribute('placeholder') ||
+    el.tagName
+  )
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 40)
+  const where = (node) =>
+    node.getAttribute('data-slot') ||
+    node.getAttribute('aria-label') ||
+    node.className.toString().split(' ').slice(0, 3).join('.') ||
+    node.tagName
   const cuts = []
   const edges = (clip, sides) => {
     const by = {
@@ -20,7 +37,11 @@
     }
     return sides.filter((side) => by[side] > 0.5).map((side) => `${side} ${Math.round(by[side])}px`)
   }
-  const holdsFixed = (s) => s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none' || /paint|layout|strict|content/.test(s.contain)
+  const holdsFixed = (s) =>
+    s.transform !== 'none' ||
+    s.filter !== 'none' ||
+    s.perspective !== 'none' ||
+    /paint|layout|strict|content/.test(s.contain)
   let escaped = getComputedStyle(el).position === 'fixed'
   for (let up = el.parentElement; up && up !== document.documentElement; up = up.parentElement) {
     const s = getComputedStyle(up)
@@ -40,7 +61,16 @@
     const cut = edges(inner, sides)
     if (cut.length) cuts.push(`${cut.join(', ')} by ${where(up)}`)
   }
-  const screen = edges({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, ['left', 'right', 'top', 'bottom'])
+  const screen = edges({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, [
+    'left',
+    'right',
+    'top',
+    'bottom',
+  ])
   if (screen.length) cuts.push(`${screen.join(', ')} by the window`)
-  return cuts.length ? `CUT ring of “${name}”: ${cuts.join('; ')}` : null
+  const found = [
+    ...(cuts.length ? [`CUT ring of “${name}”: ${cuts.join('; ')}`] : []),
+    ...(style.borderRadius === '0px' ? [`SQUARE ring of “${name}” (${where(el)})`] : []),
+  ]
+  return found.length ? found.join('\n') : null
 }

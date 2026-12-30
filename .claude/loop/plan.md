@@ -312,7 +312,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-a17] Focus rings: round on Learn's course cards and level rows, not cut on the ribbon's first tool, with a check over the kit (28 Dec 12:27, 13:49)
 - [ ] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
 - [ ] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
 - [ ] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
