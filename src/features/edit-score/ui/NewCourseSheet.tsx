@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { Choice, Stepper, Dialog, Field } from '@piano/ui'
+import { Choice, Picker, Stepper, Dialog, Field } from '@piano/ui'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -52,8 +52,8 @@ export function NewCourseSheet({
     >
       <Field holds="name" label={t('learn:edit.course.name')} value={name} onChange={setName} />
       <Field label={t('learn:edit.course.shelf')}>
-        <Choice
-          look="chips"
+        <Picker
+          look="bare"
           label={t('learn:edit.course.shelf')}
           value={shelf}
           options={shelves.map(({ key, name }) => ({ value: key, label: localText(name, locale) }))}

@@ -8,7 +8,7 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { X, type LucideIcon } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
@@ -29,7 +29,7 @@ export interface ReorderableRow {
   readonly detail?: string | undefined
   readonly link?: ReactElement | undefined
   readonly paint?: Paint | undefined
-  readonly icon?: LucideIcon | undefined
+  readonly lead?: ReactNode
 }
 
 interface ReorderableGroup {
@@ -87,11 +87,7 @@ function SortableRow({
       <span className="relative z-raised flex">
         <Button label={t('drag.handle', { title: row.title })} {...grip} />
       </span>
-      {row.icon ? (
-        <IconTile size="small" icon={row.icon} paint={row.paint ?? 'plain'} />
-      ) : (
-        <IconTile size="small" numeral={number} paint={row.paint ?? 'plain'} />
-      )}
+      {row.lead ?? <IconTile size="small" numeral={number} paint={row.paint ?? 'plain'} />}
       <RowName title={row.title} detail={row.detail} link={row.link} />
       {onRemove ? (
         <span className="relative z-raised flex">
@@ -266,7 +262,7 @@ export function ReorderableList({
   const numbers = new Map(
     order
       .flatMap((group) => group.rows)
-      .filter((key) => rows.get(key)?.icon === undefined)
+      .filter((key) => rows.get(key)?.lead === undefined)
       .map((key, at) => [key, at + 1]),
   )
   return (

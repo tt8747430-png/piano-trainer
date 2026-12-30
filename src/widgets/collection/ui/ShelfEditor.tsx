@@ -1,6 +1,6 @@
 import { openingOf } from '@/features/edit-score'
 import { Link } from '@tanstack/react-router'
-import { Library, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
@@ -8,7 +8,8 @@ import { hasAbout, type About } from '@/entities/lesson'
 import { PublishDraftButton, useCourseOrderDraft, NewCourseSheet } from '@/features/edit-score'
 import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
-import { Button, ReorderableList, type RowOrder, StatusMessage } from '@piano/ui'
+import { ReorderableList, Row, type RowOrder, StatusMessage } from '@piano/ui'
+import { CoursePicture } from './CoursePicture'
 
 export interface AboutEditing {
   readonly initial: About
@@ -85,19 +86,16 @@ function ShelvesDocument({
             key: course.id,
             title: localText(course.title, locale),
             detail: t('course.lessonCount', { count: course.lessons.length }),
-            icon: Library,
-            paint: course.look.paint,
+            lead: <CoursePicture course={course} size="row" />,
             link: <Link to="/courses/$courseId/edit" params={{ courseId: course.id }} />,
           })),
           foot: (
-            <Button
-              tone="ghost"
+            <Row
+              tone="link"
               icon={Plus}
-              className="self-start"
+              title={t('edit.course.new')}
               onClick={() => onNew(shelf.key)}
-            >
-              {t('edit.course.new')}
-            </Button>
+            />
           ),
         }))}
         onChange={(shelves) => change(withShelves(latest.current, shelves))}

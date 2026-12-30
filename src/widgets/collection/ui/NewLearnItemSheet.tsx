@@ -1,7 +1,7 @@
 import { useCoverColours } from '@piano/ui/music'
 import { useLocale } from '@piano/ui/lib'
 import type { CoverLook } from '@piano/ui/music'
-import { Choice, Dialog, Field } from '@piano/ui'
+import { Choice, Dialog, Field, Picker } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -141,8 +141,8 @@ export function NewLearnItemSheet({
       ) : null}
       {kind === 'course' && shelfKey !== undefined ? (
         <Field label={t('personal.shelf')}>
-          <Choice<string>
-            look="chips"
+          <Picker<string>
+            look="bare"
             label={t('personal.shelf')}
             value={shelfKey}
             options={shelves.map((each) => ({

@@ -91,6 +91,14 @@ export function BlockSettings({
   const setStyle = (next: BlockStyle | null) => setAttribute(editor, index, 'style', next)
   const block = node?.isAtom ? carriedBlockOf(node.attrs['block']) : null
   const name = node ? nodeName(node, t) : t('learn:edit.doc.block')
+  const styling = node ? (
+    <div className="flex flex-col gap-5">
+      {laptop ? null : (
+        <StyleSample block={block} text={node.textContent.trim() || name} style={style} />
+      )}
+      <StyleEditor value={style} onChange={setStyle} />
+    </div>
+  ) : null
   return (
     <Sheet laptop="side" open={open} onOpenChange={onOpenChange} title={name}>
       {node ? (
@@ -113,14 +121,13 @@ export function BlockSettings({
               ) : null}
             </div>
           ) : null}
-          <Group surface="bare" title={t('learn:edit.doc.style')}>
-            <div className="flex flex-col gap-5">
-              {laptop ? null : (
-                <StyleSample block={block} text={node.textContent.trim() || name} style={style} />
-              )}
-              <StyleEditor value={style} onChange={setStyle} />
-            </div>
-          </Group>
+          {block ? (
+            <Group surface="bare" level="section" title={t('learn:edit.doc.style')}>
+              {styling}
+            </Group>
+          ) : (
+            styling
+          )}
         </div>
       ) : (
         <p className="text-muted-foreground">{t('learn:edit.doc.noBlock')}</p>

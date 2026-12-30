@@ -10,7 +10,7 @@ import { Toaster } from './Toaster'
 
 await allLocalesReady()
 
-it('holds each group’s handle, name and rows in one card, and numbers only the rows without an icon', async () => {
+it('holds each group’s handle, name and rows in one card, and numbers only the rows without a picture', async () => {
   await render(
     <ReorderableList
       groups={[
@@ -21,7 +21,7 @@ it('holds each group’s handle, name and rows in one card, and numbers only the
           title: 'Keys',
           rows: [
             { key: 'a', title: 'Middle C' },
-            { key: 'b', title: 'Major', icon: Music },
+            { key: 'b', title: 'Major', lead: <Music /> },
           ],
         },
         {

@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { openingOf } from '@/features/edit-score'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, KeyboardMusic, Trash2 } from 'lucide-react'
@@ -119,8 +120,16 @@ function LevelDocument({
         key,
         title: stepTitle(step).primary,
         detail: t('edit.journey.check'),
-        icon: step.kind === 'chords' ? KeyboardMusic : ScaleIcon,
-        paint: 'lilac' as const,
+        lead: (
+          <ItemPicture
+            picture={{
+              kind: 'icon',
+              icon: step.kind === 'chords' ? KeyboardMusic : ScaleIcon,
+              paint: 'lilac',
+            }}
+            size="small"
+          />
+        ),
       }
     const lesson = lessonById(step.lessonId)
     return {
