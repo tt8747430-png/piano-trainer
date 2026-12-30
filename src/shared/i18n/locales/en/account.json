@@ -156,6 +156,7 @@
       "time": "Practice time"
     },
     "time": {
+      "underMinute": "<1 min",
       "h": "{{h}} h",
       "hm": "{{h}} h {{m}} min",
       "m": "{{m}} min"

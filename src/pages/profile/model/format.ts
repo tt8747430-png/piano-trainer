@@ -8,6 +8,7 @@ const WHOLE_HOURS = 10
 export function usePracticeTime(): (seconds: number, wholeFrom?: number) => string {
   const { t } = useTranslation('account')
   return (seconds, wholeFrom = WHOLE_HOURS) => {
+    if (seconds > 0 && seconds < 60) return t('profile.time.underMinute')
     const minutes = Math.floor(seconds / 60)
     const h = Math.floor(minutes / 60)
     const m = minutes % 60
