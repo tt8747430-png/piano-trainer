@@ -254,7 +254,7 @@ function ChordSheetShape() {
   })
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 pt-2.5 lg:px-10">
+      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden px-4 pt-2.5 lg:px-12">
         <Skeleton shape="control" className="mb-2 h-8 w-48 lg:hidden" />
         <div className="flex gap-2">
           <Skeleton shape="control" className="h-11 w-20 lg:w-40" />
@@ -288,7 +288,7 @@ function DocsShape({ page }: { page: boolean }) {
           page && 'xl:grid-cols-[15rem_minmax(0,1fr)_14rem]',
         )}
       >
-        <div className="hidden flex-col gap-5 border-e border-border px-4 py-6 lg:flex">
+        <div className="hidden flex-col gap-6 border-e border-border px-4 py-6 lg:flex">
           {[...TEXT, ...TEXT].map((width, line) => (
             <Skeleton key={line} className={`h-4 ${width}`} />
           ))}
@@ -316,7 +316,7 @@ function DocsShape({ page }: { page: boolean }) {
           </div>
         </div>
         {page ? (
-          <div className="hidden flex-col gap-5 border-s border-border px-4 py-9 xl:flex">
+          <div className="hidden flex-col gap-6 border-s border-border px-4 py-8 xl:flex">
             {TEXT.map((width, line) => (
               <Skeleton key={line} className={`h-4 ${width}`} />
             ))}
@@ -378,7 +378,7 @@ function SongShape() {
 function SheetShape({ tall = false }: { tall?: boolean }) {
   return (
     <div
-      className={`flex flex-col gap-10 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-86 lg:h-157.5'}`}
+      className={`flex flex-col gap-12 card px-4 pt-8 ${tall ? 'h-[70dvh]' : 'h-86 lg:h-157.5'}`}
     >
       <Skeleton className="mx-auto h-6 w-3/5" />
       <Skeleton shape="tile" className="h-16 w-full" />
@@ -453,7 +453,7 @@ function SharedPlaylistShape() {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
   return (
-    <div className="flex flex-col gap-10 pt-2">
+    <div className="flex flex-col gap-12 pt-2">
       <div className="flex items-center gap-4">
         <Skeleton shape="card" className="size-24 shrink-0 lg:size-40" />
         <div className="flex min-w-0 flex-1 flex-col gap-3">
@@ -480,7 +480,7 @@ function TitledRows({ rows }: { rows: number }) {
 
 function GroupShape() {
   return (
-    <div className="flex flex-col gap-7 pt-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-x-12">
+    <div className="flex flex-col gap-8 pt-2 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] xl:gap-x-12">
       <div className="flex flex-col gap-6">
         <div className="flex items-center gap-4">
           <Skeleton shape="card" className="size-14 shrink-0" />
@@ -616,7 +616,7 @@ function GroupsShape({ of }: { of: 'practice' | 'courses' }) {
   const laptop = useMediaQuery(LAPTOP)
   return (
     <div
-      className={cn('flex flex-col gap-6 max-lg:-mt-1.5', of === 'courses' && 'lg:gap-10 lg:pt-2')}
+      className={cn('flex flex-col gap-6 max-lg:-mt-1.5', of === 'courses' && 'lg:gap-12 lg:pt-2')}
     >
       {GROUPS[of].map((parts, group) => (
         <div key={group} className="flex flex-col gap-2">
@@ -684,7 +684,7 @@ function LibraryShape({ terms }: { terms: boolean }) {
       )}
       <div className="flex flex-col">
         {terms ? (
-          <Skeleton shape="card" className="mt-24 mb-3 size-18 lg:mt-9" />
+          <Skeleton shape="card" className="mt-24 mb-3 size-18 lg:mt-8" />
         ) : (
           <div className="flex h-15 items-center lg:h-25 lg:items-end lg:pb-3">
             <Skeleton shape="control" className="h-5 w-28" />
@@ -721,7 +721,7 @@ function LessonsShape({ cover }: { cover: boolean }) {
 
 function TempoShape() {
   return (
-    <div className="mx-auto flex w-full max-w-190 flex-col gap-5">
+    <div className="mx-auto flex w-full max-w-190 flex-col gap-6">
       <Skeleton shape="card" className="mx-auto mt-6 h-21 w-32 lg:h-38 lg:w-53" />
       <Skeleton className="my-2.5 h-2 w-full" />
       <div className="flex h-27.5 gap-2 lg:h-28">

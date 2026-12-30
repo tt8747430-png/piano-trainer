@@ -113,7 +113,7 @@ export function AccompanimentSettings({
       inner={inner}
     >
       <SetupContext value={{ figures, fit, openPage, onFigures }}>
-        <div ref={main} className="flex flex-col gap-5 empty:hidden">
+        <div ref={main} className="flex flex-col gap-6 empty:hidden">
           {children}
         </div>
       </SetupContext>

@@ -130,7 +130,7 @@ export function ScalesPage() {
         }
       />
       {step ? <LearningStepHeader step={step} /> : null}
-      <div className="flex flex-col gap-4 lg:gap-7">
+      <div className="flex flex-col gap-4 lg:gap-8">
         <Piano {...shown} place="page" range={range} />
         <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
           <ScaleChoice

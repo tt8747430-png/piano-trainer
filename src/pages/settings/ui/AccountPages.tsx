@@ -52,7 +52,7 @@ function PasswordForm() {
     <SettingsScreen title={t('changePassword.title')}>
       <form
         noValidate
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()

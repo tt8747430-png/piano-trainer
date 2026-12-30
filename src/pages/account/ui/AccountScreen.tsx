@@ -28,7 +28,7 @@ export function AccountScreen({
         <div className="sticky top-6 z-raised flex h-0 lg:top-3 lg:justify-end">
           <Button {...wayOut} />
         </div>
-        <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-5 pt-20 pb-12 lg:py-16">
+        <div className="mx-auto flex min-h-full w-full max-w-100 flex-col justify-center gap-6 pt-20 pb-12 lg:py-12">
           <header className="flex flex-col gap-2">
             <h1
               {...heading}
@@ -54,12 +54,12 @@ function AccountStage() {
       aria-label={t('stage.label')}
       className="flex min-w-0 flex-col justify-between overflow-hidden bg-inverse text-inverse-foreground"
     >
-      <div className="flex flex-1 flex-col justify-center gap-5 px-14">
+      <div className="flex flex-1 flex-col justify-center gap-6 px-12">
         <AppLogo />
         <p className="max-w-110 text-5xl/[1.12] tracking-title text-balance">{t('why')}</p>
       </div>
       <div className="flex flex-col gap-3">
-        <p className="px-14 text-sm text-inverse-muted">{t('stage.play')}</p>
+        <p className="px-12 text-sm text-inverse-muted">{t('stage.play')}</p>
         <Piano range={PLAYED} namesKeys={false} typing="off" height={KEYS_PX} />
       </div>
     </section>

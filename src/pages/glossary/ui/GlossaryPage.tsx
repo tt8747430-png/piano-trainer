@@ -92,7 +92,7 @@ export function GlossaryPage() {
           onClear={() => show({ q: '' })}
         />
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 lg:grid-cols-[minmax(0,1fr)_3rem]">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[minmax(0,1fr)_3rem]">
           {query.trim() === '' ? (
             <LetterStrip letters={letters.map(({ letter }) => letter)} />
           ) : null}

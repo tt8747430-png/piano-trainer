@@ -223,9 +223,9 @@ export function PasteSheet({
         onSubmit: () => (made ? onCreate(made) : null),
       }}
     >
-      <div className={cn('grid items-start gap-5', wide && 'grid-cols-2 gap-6 pt-1')}>
+      <div className={cn('grid items-start gap-6', wide && 'grid-cols-2 gap-6 pt-1')}>
         {area}
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
           {titled}
           {preview}
         </div>

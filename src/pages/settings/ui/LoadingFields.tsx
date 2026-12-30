@@ -10,7 +10,7 @@ export interface FormShape {
 export function LoadingFields({ fields, picture = false, row = false }: FormShape) {
   const { t } = useTranslation('common')
   return (
-    <div role="status" aria-label={t('loading')} className="shown-late flex flex-col gap-5">
+    <div role="status" aria-label={t('loading')} className="shown-late flex flex-col gap-4">
       {picture ? (
         <div className="flex flex-col items-center gap-3">
           <Skeleton className="size-18" />

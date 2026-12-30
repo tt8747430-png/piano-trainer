@@ -107,7 +107,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
       <form
         id={FORM}
         noValidate
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           if (reason === undefined && !saving) void submit()
@@ -230,7 +230,7 @@ function PhotoSheet({
       onOpenChange={onOpenChange}
       title={t('editProfile.changePhoto')}
     >
-      <div className="flex flex-col gap-5 pb-2">
+      <div className="flex flex-col gap-6 pb-2">
         {file.input}
         <Group>
           <Row title={t('editProfile.upload')} icon={ImageUp} paint="sky" onClick={file.open} />

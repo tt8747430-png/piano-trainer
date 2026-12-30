@@ -20,7 +20,7 @@ export function LetterSent({
   const online = useOnline()
   return (
     <>
-      <p role="status" className="card p-5">
+      <p role="status" className="card p-4">
         {words}
       </p>
       <OfflineLine online={online} />

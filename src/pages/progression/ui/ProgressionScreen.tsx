@@ -173,10 +173,10 @@ export function ProgressionScreen({
           ) : null
         }
       />
-      <div className="flex flex-col gap-4 lg:gap-7">
+      <div className="flex flex-col gap-4 lg:gap-8">
         <Piano {...keys} place="page" range={PROGRESSION_KEYS} />
         <div className="flex flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
-          <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+          <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
             <div className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
                 <div className="flex items-center gap-2">
@@ -204,7 +204,7 @@ export function ProgressionScreen({
               />
             </div>
             {typed ? (
-              <div className="grid-fields gap-x-10 gap-y-5">
+              <div className="grid-fields gap-x-8 gap-y-4">
                 <ProgressionField
                   progression={view.p}
                   musicKey={key}

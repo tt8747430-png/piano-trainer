@@ -102,8 +102,8 @@ export function NewSongSheet({
         },
       }}
     >
-      <div className="grid gap-5 lg:grid-cols-2 lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-5">
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
           <Field
             holds="name"
             autoFocus
@@ -156,7 +156,7 @@ export function NewSongSheet({
             />
           </Group>
         </div>
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
           <Field
             label={t('making.key')}
             note={signature === 0 ? t('making.keyNone', { key: keyName(key) }) : keyName(key)}

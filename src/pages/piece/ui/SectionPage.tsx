@@ -24,7 +24,7 @@ function SectionView({ piece, section }: { piece: Piece; section: number }) {
         title={t('learnSection.title', { section: heading })}
         back
       />
-      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-5">
+      <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-none lg:gap-6">
         <SectionCard
           lessons={lessons}
           pickup={opensOnPickup(performance.bars, performance.meter)}

@@ -54,7 +54,7 @@ export function ItemFrame({
   const laptop = useMediaQuery(LAPTOP)
   return laptop ? (
     <div className="grid grid-cols-[18.75rem_minmax(0,1fr)] items-start gap-12">
-      <aside className="flex flex-col gap-5">
+      <aside className="flex flex-col gap-6">
         {head}
         {about}
       </aside>

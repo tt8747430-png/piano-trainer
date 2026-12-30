@@ -80,12 +80,12 @@ function SongsPhone({
       {query ? (
         <SongsFound page={page} query={query} onClear={() => show({ q: '' })} />
       ) : empty ? (
-        <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-8">
           <SongLibraryEmpty page={page} place="home" filter={NO_FILTER} onClear={() => undefined} />
           <ExploreShelf />
         </div>
       ) : (
-        <div className="mt-4 flex flex-col gap-7">
+        <div className="mt-4 flex flex-col gap-8">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
           <PlaylistShelf look="rows" />
           <Group>

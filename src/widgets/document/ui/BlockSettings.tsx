@@ -92,7 +92,7 @@ export function BlockSettings({
   const block = node?.isAtom ? carriedBlockOf(node.attrs['block']) : null
   const name = node ? nodeName(node, t) : t('learn:edit.doc.block')
   const styling = node ? (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {laptop ? null : (
         <StyleSample block={block} text={node.textContent.trim() || name} style={style} />
       )}

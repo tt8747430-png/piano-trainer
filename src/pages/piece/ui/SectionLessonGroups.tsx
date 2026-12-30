@@ -22,7 +22,7 @@ export function SectionLessonGroups({
   const oneAtATime = changes.length > 1 ? changes : []
   return (
     <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-8">
-      <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
         <ChordLessons pieceId={piece.id} performance={performance} chords={chords} />
         {sequences.length > 0 ? (
           <Group title={t('learnSection.inTime')} info={t('learnSection.inTimeInfo')}>
@@ -37,7 +37,7 @@ export function SectionLessonGroups({
           </Group>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
+      <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
         {oneAtATime.length > 0 ? (
           <Group title={t('learnSection.oneChange')} info={t('learnSection.oneChangeInfo')}>
             {oneAtATime.map((change) => (

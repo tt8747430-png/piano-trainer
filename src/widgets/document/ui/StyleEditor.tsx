@@ -87,7 +87,7 @@ export function StyleEditor({
   const set = <K extends keyof BlockStyle>(key: K, next: BlockStyle[K]) =>
     onChange({ ...(value ?? DEFAULT_STYLE), [key]: next })
   return (
-    <div className="flex min-w-0 flex-col gap-5">
+    <div className="flex min-w-0 flex-col gap-4">
       <PresetStrip value={value} onChange={onChange} />
       <StyleChoice title={t('style.padding')}>
         <Choice

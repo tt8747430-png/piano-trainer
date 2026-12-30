@@ -140,7 +140,7 @@ export function Overview() {
   }, [asked])
   return (
     <>
-      <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-16 lg:pb-12">
+      <header className="flex flex-col gap-3 px-4 pt-8 pb-8 lg:px-12 lg:pt-12 lg:pb-12">
         <h1
           {...heading}
           className="font-sans text-4xl font-semibold tracking-title outline-none lg:text-5xl"

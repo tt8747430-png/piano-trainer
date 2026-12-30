@@ -33,7 +33,7 @@ function MonthChart() {
   const most = Math.max(...month.map((day) => day.seconds))
   const top = Math.max(30, Math.ceil(most / MINUTE / 30) * 30)
   return (
-    <div className="flex flex-col gap-5 card px-4 py-4">
+    <div className="flex flex-col gap-4 card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="flex flex-col gap-0.5">
           <span className="text-2xl leading-tight font-semibold">{time(total)}</span>

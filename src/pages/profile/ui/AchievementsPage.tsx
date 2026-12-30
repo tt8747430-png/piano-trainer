@@ -103,7 +103,7 @@ export function AchievementPage() {
   return (
     <div className="flex flex-col gap-2">
       <ScreenHeader column="at-every-size" title={name} back />
-      <div className="page-column flex flex-col gap-5">
+      <div className="page-column flex flex-col gap-6">
         <section className="flex flex-col items-center gap-2 text-center">
           <MilestoneMark id={achievementId} earned={day !== null} size="hero" />
           <p className="text-sm text-muted-foreground">

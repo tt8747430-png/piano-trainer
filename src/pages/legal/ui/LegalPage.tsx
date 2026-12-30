@@ -21,7 +21,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   return (
     <div className="flex flex-col">
       <ScreenHeader column="until-laptop" title={t(`${page}.title`)} back />
-      <div className="page-column flex flex-col gap-5 px-1 pt-1 pb-12 lg:mx-0 lg:max-w-none lg:gap-6 lg:px-0 lg:pt-6 lg:pb-14">
+      <div className="page-column flex flex-col gap-6 px-1 pt-1 pb-12 lg:mx-0 lg:max-w-none lg:px-0 lg:pt-6 ">
         {updated ? (
           <p className="text-sm leading-natural text-muted-foreground">
             {t('updated', { date: dateSaid(new Date(`${updated}T00:00:00Z`), locale) })}
@@ -42,7 +42,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
             </a>
           ))}
         </nav>
-        <div className="flex flex-col gap-5 lg:block lg:columns-2 lg:gap-16">
+        <div className="flex flex-col gap-6 lg:block lg:columns-2 lg:gap-12">
           {sections.map(({ key, heading, text }) => (
             <section
               key={key}

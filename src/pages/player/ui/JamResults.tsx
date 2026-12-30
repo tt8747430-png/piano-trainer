@@ -103,7 +103,7 @@ export function JamResults({
       actions={acts}
       foot={<AllPractice />}
     >
-      <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-5')}>
+      <div className={cn('grid items-start', laptop ? 'grid-cols-2 gap-6' : 'gap-6')}>
         <StatRows
           title={t('jam.result.byQuality')}
           rows={tally.byQuality}

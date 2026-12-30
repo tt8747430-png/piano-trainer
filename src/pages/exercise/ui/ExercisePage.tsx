@@ -130,7 +130,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         range={keysAround(lowest, [5, Math.max(19, Math.max(...shown.keys) - lowest)], [12, 36])}
       />
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
-        <div className="flex flex-col gap-4 lg:gap-5">
+        <div className="flex flex-col gap-4 lg:gap-6">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
               <h2 {...SLOT_HOOK.on('printed-title')} className="subject-title">

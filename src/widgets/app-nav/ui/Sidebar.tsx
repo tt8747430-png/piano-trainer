@@ -91,7 +91,7 @@ export function Sidebar({
           folded ? 'items-center' : 'px-4',
         )}
       >
-        <div className="flex min-h-11 w-full shrink-0 items-center gap-2 pt-5 pb-4">
+        <div className="flex min-h-11 w-full shrink-0 items-center gap-2 py-4">
           {folded ? null : (
             <>
               <AppLogo at="bar" />

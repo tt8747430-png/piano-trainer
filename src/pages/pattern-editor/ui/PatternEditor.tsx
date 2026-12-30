@@ -53,7 +53,7 @@ export function PatternEditor({
           if (savable) save()
         }}
       >
-        <div className="lg:w-1/2 lg:pe-5">
+        <div className="lg:w-1/2 lg:pe-6">
           <Field
             holds="name"
             label={t('practice:patterns.editor.name')}
@@ -81,7 +81,7 @@ export function PatternEditor({
             />
           </div>
         </Group>
-        <div className="grid-fields gap-x-10 gap-y-4">
+        <div className="grid-fields gap-x-8 gap-y-4">
           <Field label={t('practice:patterns.rightHand')}>
             <Picker
               look="bare"

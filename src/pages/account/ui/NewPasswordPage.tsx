@@ -35,7 +35,7 @@ export function NewPasswordPage() {
   return (
     <AccountScreen title={t('newPassword.title')}>
       {saved ? (
-        <p role="status" className="card p-5">
+        <p role="status" className="card p-4">
           {t('newPassword.saved')}
         </p>
       ) : (

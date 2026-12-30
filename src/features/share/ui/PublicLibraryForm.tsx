@@ -376,7 +376,7 @@ function PublishForm({
     </div>
   )
   return laptop ? (
-    <div className="grid grid-cols-2 items-start gap-10">
+    <div className="grid grid-cols-2 items-start gap-12">
       {fields}
       <div className="sticky top-4">{preview}</div>
     </div>

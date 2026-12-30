@@ -158,7 +158,7 @@ export function PublicSongPage() {
           : t('common:nav.explore')
   if (reading.kind !== 'song' && reading.kind !== 'pattern')
     return (
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-6">
         <ScreenHeader
           title={title}
           titleStyle={reading.kind === 'reading' && !titleSoFar ? 'on-page' : 'bar'}
@@ -239,7 +239,7 @@ export function PublicSongPage() {
       <PatternPreview pattern={reading.pattern} />
     )
   return (
-    <div className="flex flex-col gap-5 pb-8">
+    <div className="flex flex-col gap-6 pb-8">
       <ScreenHeader title={title} back />
       <ItemFrame
         head={head}

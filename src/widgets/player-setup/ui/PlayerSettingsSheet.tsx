@@ -65,7 +65,7 @@ export function PlayerSettingsSheet({
       button={<Button tone="ghost" icon={Settings} label={t('settingsPage.open')} />}
     >
       {page === 'main' ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {head}
           {children}
           {pages.length > 0 ? (

@@ -18,7 +18,7 @@ export function BadgesPage() {
   return (
     <div className="flex flex-col gap-2">
       <ScreenHeader column="at-every-size" title={t('profile.badges.title')} back />
-      <div className="page-column flex flex-col gap-7">
+      <div className="page-column flex flex-col gap-8">
         <Group>
           {badges.map((badge) => (
             <BadgeRow key={badge.id} badge={badge} />
@@ -46,7 +46,7 @@ export function BadgePage() {
   return (
     <div className="flex flex-col gap-2">
       <ScreenHeader column="at-every-size" title={name} back />
-      <div className="page-column flex flex-col gap-5">
+      <div className="page-column flex flex-col gap-6">
         <section className="flex flex-col items-center gap-2 text-center">
           <BadgeMark id={id} tier={badge.tier} size="hero" />
           <p className="text-sm text-muted-foreground">

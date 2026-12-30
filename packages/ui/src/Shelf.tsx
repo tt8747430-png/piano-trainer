@@ -3,7 +3,7 @@ import { cn } from './lib/cn'
 
 const ON_LAPTOP = {
   scrolls: '',
-  six: 'lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0',
+  six: 'lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-6 lg:overflow-visible lg:px-0',
   fit: 'lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] lg:gap-4 lg:overflow-visible lg:px-0',
 } as const
 

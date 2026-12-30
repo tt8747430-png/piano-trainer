@@ -71,7 +71,7 @@ export function ListSheetRow({
               {t('choice.included', { count: chosen.size, total: all.length })} ·{' '}
               {isRecommended ? t('choice.recommended') : t('choice.custom')}
             </p>
-            <div className="flex flex-wrap gap-x-5">
+            <div className="flex flex-wrap gap-x-4">
               <Button
                 tone="link"
                 reason={chosen.size === all.length ? t('choice.allChosen') : undefined}

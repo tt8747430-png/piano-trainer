@@ -48,7 +48,7 @@ export function TranslationPane({
         ]}
       />
       {rows.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">
+        <p className="py-12 text-center text-muted-foreground">
           {filter === 'fuzzy' ? t('texts.noneFuzzy') : t('texts.noneUntranslated')}
         </p>
       ) : (

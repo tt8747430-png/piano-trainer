@@ -45,7 +45,7 @@ function EmailForm() {
     <SettingsScreen title={t('accountPage.email')}>
       <form
         noValidate
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault()
           void send()
