@@ -1,3 +1,4 @@
+import { ItemPicture } from '@piano/ui/music'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -98,7 +99,9 @@ export function GroupsPage() {
                   <Row
                     key={group.id}
                     as="link"
-                    {...groupTile(group)}
+                    lead={
+                      <ItemPicture picture={{ kind: 'icon', ...groupTile(group) }} size="row" />
+                    }
                     title={group.name}
                     detail={[
                       t('groups.members', { count: group.members }),
