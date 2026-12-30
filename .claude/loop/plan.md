@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: All gaps on the scale with a check; 48 laptop screens looked at; phone and component pages next
+- Reached: First reviewer table queued, hint over notes fixed; next the choir bracket
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (40%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (45%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -312,6 +312,19 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [asks-b13] Properties at 1280 px: three rows of values in view, also with a second panel open (28 Dec 14:49; one job with asks-c4)
+- [ ] [asks-b36] The resize edge's hint stands beside the pointer, never off the window or over the player's buttons (28 Dec 16:03)
+- [ ] [asks-b50] Chord grid: "8 bars" stays chosen while 4 are drawn; say why or turn it off with its reason (28 Dec 19:10)
+- [ ] [asks-b59] One look for chosen in the editor, and the rule in piano-ui and the spec says which (30 Dec 00:16)
+- [ ] [asks-b61] The right rail shows whole places; the last palette tile and the status line are not cut (30 Dec 00:16)
+- [ ] [asks-b49] The Piano keys popover shrinks when a setting goes (28 Dec 19:10)
+- [ ] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)
+- [ ] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10)
+- [ ] [asks-b10] Tempo steps and Stepper: one part with a big step (28 Dec 14:49)
+- [ ] [asks-b1] FavouriteButton, SettingsList and the inner PhonePage: fold in or rename; the empty tool-page folder (28 Dec 02:16, 19:10)
+- [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
+- [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
+- [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
 - [ ] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
 - [ ] [asks-c13] Choir score: a bracket round the choir, room under the last verse, no words printed twice in the closed score (26 Dec 11:54, 27 Dec 20:55)
 - [ ] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
