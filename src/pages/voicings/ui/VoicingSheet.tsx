@@ -14,7 +14,7 @@ import {
   shapeMarks,
   useVoicingWords,
 } from '@/features/manage-voicings'
-import { Piano, useMidiKeyDown } from '@/features/playback'
+import { Piano, useMidiStroke } from '@/features/playback'
 import { createVisitState, toggled } from '@/shared/lib'
 import {
   canKeep,
@@ -29,6 +29,7 @@ import {
 } from '@piano/music'
 import { confirm, say, Field, Dialog } from '@piano/ui'
 import { NoteTiles } from './NoteTiles'
+import { playedShape } from '../model/played-shape'
 
 interface Draft {
   readonly keys: readonly Midi[]
@@ -66,8 +67,8 @@ export function VoicingSheet({
   const change = (next: Partial<Draft>) => setDraft((now) => ({ ...now, ...next }))
   const toggle = (key: Midi) =>
     setDraft((now) => ({ ...now, keys: lowestFirst(toggled(now.keys, key)) }))
-  useMidiKeyDown((key) => {
-    if (open) toggle(key)
+  useMidiStroke((_, held) => {
+    if (open) setDraft((now) => ({ ...now, keys: playedShape(now.keys, held) }))
   })
   const root = chosenRoot ?? (keys.length > 0 ? likelyRoot(keys) : pitchClass(0))
   const shape = { keys, root }

@@ -1,7 +1,7 @@
 import type { Midi } from '@piano/music'
-import { useEffect, useRef, type RefCallback } from 'react'
+import { useRef, type RefCallback } from 'react'
 import { flushSync } from 'react-dom'
-import { useServices } from '@/shared/lib/services'
+import { useMidiStroke } from '@/features/playback'
 
 export interface AskedQuestion {
   readonly figure: HTMLElement
@@ -27,22 +27,13 @@ function nextAsked(asked: ReadonlyMap<string, AskedQuestion>): string | null {
 }
 
 export function useQuestionTurn(): (id: string) => RefCallback<AskedQuestion> {
-  const { midi } = useServices()
   const asked = useRef(new Map<string, AskedQuestion>())
-  useEffect(() => {
-    const held = new Set<Midi>()
-    let turn: string | null = null
-    return midi?.onNote((event) => {
-      if (!event.on) {
-        held.delete(event.midi)
-        return
-      }
-      if (held.size === 0) turn = nextAsked(asked.current)
-      held.add(event.midi)
-      const question = turn === null ? undefined : asked.current.get(turn)
-      if (question?.waiting) flushSync(() => question.play(event.midi))
-    })
-  }, [midi])
+  const turn = useRef<string | null>(null)
+  useMidiStroke((key, held) => {
+    if (held.size === 1) turn.current = nextAsked(asked.current)
+    const question = turn.current === null ? undefined : asked.current.get(turn.current)
+    if (question?.waiting) flushSync(() => question.play(key))
+  })
   return (id) => (question) => {
     if (!question) return
     asked.current.set(id, question)

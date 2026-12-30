@@ -2,8 +2,18 @@ import { useNoteSpelling } from '@piano/ui/lib'
 import { useTranslation } from 'react-i18next'
 import { shapeNotes, type Shape } from '@piano/music'
 
+const TONE = {
+  root: 'root',
+  '3rd': '3',
+  '5th': '5',
+  '7th': '7',
+  '9th': '9',
+  '11th': '11',
+  '13th': '13',
+} as const
+
 export function NoteTiles({ shape }: { shape: Shape }) {
-  const { t } = useTranslation(['practice', 'common'])
+  const { t } = useTranslation('practice')
   const spell = useNoteSpelling()
   const notes = shapeNotes(shape)
   if (notes.length === 0)
@@ -21,7 +31,7 @@ export function NoteTiles({ shape }: { shape: Shape }) {
         >
           <span className="text-xl/tight font-semibold">{spell(each.note)}</span>
           <span className="text-xs text-muted-foreground">
-            {t(`common:role.${each.role}`).toLowerCase()}
+            {t(`chordFinder.tone.${TONE[each.role]}`)}
           </span>
         </li>
       ))}
