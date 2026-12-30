@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The accompaniment patterns over every metre: 2/4, 3/4, 6/8, 9/8, 12/8, 5/4, 7/8 and split chords; listen by notes for silent chords, notes past the bar and clashes (source 1)
+- Item: The chord player band styles: bass, drums and comping under short chords, late chords and long bars, measured as the piano patterns were (source 1)
 - Reached: Checklist laid
-- Checklist: Check accompaniment in every metre
-- Steps: Measure all patterns in all metres (0%); Judge what is musically wrong (0%); Fix it, failing test first (0%); Look at it on the score (0%); Commit and close (0%)
+- Checklist: Check the band styles
+- Steps: Measure every style with short chords (0%); Judge what is musically wrong (0%); Fix it, failing test first (0%); Try it in the chord player (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
