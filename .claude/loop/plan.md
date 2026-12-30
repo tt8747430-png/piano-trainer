@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Chord finder and voicing capture, played with a pretend keyboard
-- Reached: Lesson questions all checked; next the pages that name what is played
-- Checklist: Play into the chord finder and voicings
-- Steps: Play chords into both pages (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
+- Item: Chord player, intervals, scales and key wheel, played with a pretend keyboard
+- Reached: New voicing takes played chords; next the other practice tools
+- Checklist: Play into the remaining practice tools
+- Steps: Play keys into each tool (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
