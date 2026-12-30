@@ -17,7 +17,7 @@ const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
   minor: [74, 128],
 }
 const LABEL: Readonly<Record<CircleRing, number>> = { major: 163, minor: 101 }
-const SHARED_LABEL: Readonly<Record<CircleRing, number>> = { major: 163, minor: 110 }
+const SHARED_LABEL: Readonly<Record<CircleRing, number>> = { major: 163, minor: 113 }
 const TEXT: Readonly<Record<CircleRing, readonly [whole: string, shared: string]>> = {
   major: ['text-[length:6cqw] font-semibold', 'text-[length:4.4cqw] font-semibold'],
   minor: ['text-[length:3.75cqw]', 'text-[length:3.1cqw]'],

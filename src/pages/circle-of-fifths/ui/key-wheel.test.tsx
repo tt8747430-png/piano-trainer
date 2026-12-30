@@ -5,11 +5,13 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import { circleKey, note, noteSpeller, pitchClass } from '@piano/music'
 import '@/styles/index.css'
+import { elementsIn } from '@piano/ui/lib'
 import { KeyWheel } from './KeyWheel'
 
 await allLocalesReady()
 
 const READABLE = 4.5
+const CLEAR = 1.25
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
 
@@ -34,8 +36,9 @@ function hardToRead(container: Element): string[] {
   const names = container.querySelectorAll('span[aria-hidden]')
   return [...container.querySelectorAll('path[role=button]')].flatMap((wedge, index) => {
     const name = names[index]
-    if (!name) return [`no name ${index}`]
-    const ratio = contrast(getComputedStyle(name).color, getComputedStyle(wedge).fill)
+    const ground = wedge.previousElementSibling
+    if (!name || !ground) return [`no name ${index}`]
+    const ratio = contrast(getComputedStyle(name).color, getComputedStyle(ground).fill)
     return ratio < READABLE ? [`${name.textContent} ${ratio.toFixed(2)}`] : []
   })
 }
@@ -102,4 +105,31 @@ it('writes H on the wedge that is named H major', async () => {
   expect(written('H major')).toBe('H')
   expect(written('B major')).toBe('B')
   expect(written('H minor')).toBe('Hm')
+})
+
+it('keeps every key name inside its own slice, clear of the lines', async () => {
+  const { container } = await render(
+    <div style={{ width: 357 }}>
+      <KeyWheel label="Key" value={{ tonic: note('C'), minor: false }} onChoose={() => {}} />
+    </div>,
+  )
+  await document.fonts.ready
+  const slices = elementsIn(container, 'path[aria-label]', SVGPathElement)
+  const names = elementsIn(container, 'span[aria-hidden]', HTMLElement)
+  expect(names).toHaveLength(slices.length)
+  const crossing = names.flatMap((name, i) => {
+    const slice = slices[i]
+    const toSlice = slice?.getScreenCTM()?.inverse()
+    if (!slice || !toSlice) return ['no slice']
+    const { left, right, top, height } = name.getBoundingClientRect()
+    const size = Number.parseFloat(getComputedStyle(name).fontSize)
+    const middle = top + height / 2
+    const corners = [left - CLEAR, right + CLEAR].flatMap((x) =>
+      [middle - size * 0.36, middle + size * 0.36].map((y) => new DOMPoint(x, y)),
+    )
+    return corners.every((corner) => slice.isPointInFill(corner.matrixTransform(toSlice)))
+      ? []
+      : [`${name.textContent} in ${slice.getAttribute('aria-label')}`]
+  })
+  expect(crossing).toEqual([])
 })
