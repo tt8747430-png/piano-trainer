@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Menus walked by keyboard alone, area by area
-- Reached: the unopened screens closed
-- Checklist: Walk the menus by keyboard
-- Steps: Check unused code and lint after this round (0%); Walk every menu with Tab, arrows, Enter and Escape (0%); Fix what fails (0%); Check and close the item (0%)
+- Item: The editor palettes and panels not opened in the last round
+- Reached: menus by keyboard closed; opening the palettes after Holds
+- Checklist: Check the remaining editor palettes
+- Steps: Open each palette and panel on laptop and phone (0%); Try the drags in Chrome (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
