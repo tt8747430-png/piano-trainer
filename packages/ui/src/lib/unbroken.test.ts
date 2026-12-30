@@ -19,6 +19,12 @@ describe('text kept from breaking badly', () => {
     )
   })
 
+  it('keeps an ordinal and its ending together', () => {
+    expect(unbroken('Октава на 1-ю и 3-ю доли')).toBe(
+      'Октава на\u00a01\u2060-\u2060ю и\u00a03\u2060-\u2060ю доли',
+    )
+  })
+
   it('keeps a note name and its accidental together', () => {
     expect(unbroken('фа-диез, си-бемоль и C-sharp')).toBe(
       'фа\u2060-\u2060диез, си\u2060-\u2060бемоль и\u00a0C\u2060-\u2060sharp',

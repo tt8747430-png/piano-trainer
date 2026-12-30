@@ -1,7 +1,8 @@
 import { Button, Choice, Ground, Group, Row } from '@piano/ui'
 import type { ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { note, TICKS_PER_BEAT } from '@piano/music'
+import { midi, note, TICKS_PER_BEAT } from '@piano/music'
+import { usePitchName } from '@piano/ui/music'
 import { readDraft, type ChartPiece } from '@/entities/piece'
 import {
   createEditorStore,
@@ -59,13 +60,14 @@ const STORE = createEditorStore(readDraft(MUSIC), nothing)
 STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
 const EDITOR = written(stillEditor(STORE), 'editor', EDITOR_LINE)
 
-const NOTES = ['E5', 'E5', 'F5', 'G5'] as const
+const NOTES = [midi(76), midi(76), midi(77), midi(79)]
 const NOTE_STORE = createEditorStore(readDraft(MUSIC), nothing)
 NOTE_STORE.dispatch({ type: 'place', tick: 0, layer: 'rh' })
 const NOTE_EDITOR = written(stillEditor(NOTE_STORE), 'editor', EDITOR_LINE)
 
 export function Blocks() {
   const { t } = useTranslation('design')
+  const nameOf = usePitchName()
   return (
     <>
       <Specimen name="AppNav">
@@ -124,7 +126,7 @@ export function Blocks() {
               <Choice
                 label={t('words.notes')}
                 value={chosen}
-                options={NOTES.map((name, value) => ({ value, label: name }))}
+                options={NOTES.map((pitch, value) => ({ value, label: nameOf(pitch) }))}
                 onChange={(next) => {
                   set(next)
                   NOTE_STORE.dispatch({ type: 'place', tick: next * TICKS_PER_BEAT, layer: 'rh' })

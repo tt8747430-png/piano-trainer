@@ -78,6 +78,15 @@ function OnThisPage({ page }: { page: DesignPageId }) {
   )
 }
 
+function PageName({ name }: { name: string }) {
+  return name.split(WORD_START).map((word, at) => (
+    <Fragment key={word}>
+      {at > 0 ? <wbr /> : null}
+      {word}
+    </Fragment>
+  ))
+}
+
 const TRAIL_LINK =
   'flex min-h-11 items-center px-2 underline-offset-4 hover:text-foreground hover:underline lg:min-h-8'
 const NEXT_LINK =
@@ -98,7 +107,9 @@ function Neighbours({ page }: { page: DesignPageId }) {
             <ArrowLeft aria-hidden className="size-4" />
             {t('before')}
           </span>
-          <span className="truncate font-semibold">{titleOf(before)}</span>
+          <span className="font-semibold wrap-anywhere">
+            <PageName name={titleOf(before)} />
+          </span>
         </PageLink>
       ) : (
         <span />
@@ -109,7 +120,9 @@ function Neighbours({ page }: { page: DesignPageId }) {
             {t('after')}
             <ArrowRight aria-hidden className="size-4" />
           </span>
-          <span className="max-w-full truncate font-semibold">{titleOf(after)}</span>
+          <span className="max-w-full text-end font-semibold wrap-anywhere">
+            <PageName name={titleOf(after)} />
+          </span>
         </PageLink>
       ) : (
         <span />
@@ -156,14 +169,7 @@ function Article({ page }: { page: DesignPageId }) {
           {...heading}
           className="text-4xl font-semibold tracking-title wrap-anywhere outline-none"
         >
-          {titleOf(page)
-            .split(WORD_START)
-            .map((word, at) => (
-              <Fragment key={word}>
-                {at > 0 ? <wbr /> : null}
-                {word}
-              </Fragment>
-            ))}
+          <PageName name={titleOf(page)} />
         </h1>
         <p className="max-w-prose text-lg text-pretty text-muted-foreground">
           {isFoundation(page) ? t(`pages.${page}.lead`) : t(`about.${page}`)}

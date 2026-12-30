@@ -34,6 +34,7 @@ export const unbroken = (text: string): string =>
     .replace(/(?<=\d) (?=[♭♯𝄫]?\d)/gu, '\u00a0')
     .replace(CATALOGUE, '\u00a0')
     .replace(/(?<=\d)[-–](?=\d)/g, JOINED)
+    .replace(/(?<=\d)-(?=\p{Ll}{1,2}(?!\p{L}))/gu, JOINED)
     .replace(NUMERALS, JOINED)
     .replace(/(?<=(?<!\p{L})уд)\/(?=мин(?!\p{L}))/gu, JOINED)
     .replace(
