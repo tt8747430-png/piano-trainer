@@ -12,7 +12,7 @@ import { stretchLastPast } from '@/entities/piece'
 import { breakSystems } from '@/shared/lib'
 
 const BARS_A_LINE = 4
-const LEAST_SCALE = 0.7
+const LEAST_SCALE = 0.65
 const MOST_SCALE = { example: 1, subject: 1.3 } as const
 
 export const REACH = 16

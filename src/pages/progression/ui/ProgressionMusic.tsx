@@ -30,7 +30,9 @@ export function ProgressionMusic({
   return (
     <div className="flex flex-col gap-3">
       <ProgressionFunctions progression={progression} />
-      <ProgressionStaff progression={progression} musicKey={musicKey} size="subject" />
+      <div className="staff-card">
+        <ProgressionStaff progression={progression} musicKey={musicKey} size="subject" />
+      </div>
       <Toolbar at="page" label={t('practice:transport')}>
         <Button icon={Repeat} pressed={looping} onClick={onLoop}>
           {t('player:loop')}

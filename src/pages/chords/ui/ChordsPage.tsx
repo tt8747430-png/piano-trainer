@@ -254,7 +254,7 @@ export function ChordsPage() {
             <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
             {laptop ? tools : null}
           </div>
-          <section className="card flex flex-col gap-3 px-3 py-4">
+          <section className="staff-card">
             <ChordStaff
               chords={sheet}
               at={sounding ?? chosenAt}

@@ -142,14 +142,16 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               <p className="ms-0.5 text-sm/[normal] text-muted-foreground">{unbroken(source)}</p>
             ) : null}
           </div>
-          <figure className="mt-1 flex flex-col gap-2">
+          <figure className="staff-card">
             <WrittenMusic size="subject" music={opening} tempo={tempo} shows="notes" />
-            <figcaption className="text-sm leading-natural text-muted-foreground tabular-nums">
-              {t('practice:exercisePage.bars', {
-                last: shownBars,
-                count: performance.bars.length,
-              })}
-            </figcaption>
+            {shownBars < performance.bars.length ? (
+              <figcaption className="mx-1 text-sm leading-natural text-muted-foreground tabular-nums">
+                {t('practice:exercisePage.bars', {
+                  last: shownBars,
+                  count: performance.bars.length,
+                })}
+              </figcaption>
+            ) : null}
           </figure>
         </div>
         <div className="mt-2 flex flex-col gap-6 lg:mt-0">

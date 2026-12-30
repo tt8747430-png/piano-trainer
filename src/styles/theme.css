@@ -415,6 +415,10 @@
   }
 }
 
+@utility staff-card {
+  @apply card flex flex-col gap-3 overflow-hidden px-3 py-4;
+}
+
 @utility card {
   @apply rounded-card bg-card ring-1 ring-border;
   @variant forced-colors {

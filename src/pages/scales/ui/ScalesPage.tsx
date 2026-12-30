@@ -138,7 +138,7 @@ export function ScalesPage() {
             name={musicKey ? keyName({ tonic, minor: musicKey.minor }) : scaleName(tonic, kind)}
             onChange={choose}
           />
-          <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
+          <section className="staff-card">
             <WrittenMusic
               size="subject"
               label={t('music:sheet.label')}
