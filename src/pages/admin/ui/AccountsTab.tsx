@@ -16,7 +16,7 @@ const VISITS = createVisitMemory<readonly AdminAccount[]>()
 const ROLES = ['learner', 'editor', 'admin'] as const satisfies readonly AccountRole[]
 
 export function AccountsTab() {
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'common'])
   const locale = useLocale()
   const now = useNow()
   const admin = useAdmin()
@@ -59,7 +59,7 @@ export function AccountsTab() {
                 description={t('accounts.noneLine')}
                 action={
                   <Button tone="outline" onClick={() => setQuery('')} size="large">
-                    {t('accounts.clear')}
+                    {t('common:clearSearch')}
                   </Button>
                 }
               />

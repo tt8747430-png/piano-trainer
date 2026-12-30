@@ -6,7 +6,7 @@ import { isLocalText } from '@/shared/i18n'
 import { createVisitMemory, createVisitState, useLoaded } from '@/shared/lib'
 import { catalogCounts } from '@/shared/lib/content-source'
 import { useContentSources } from '@/shared/lib/content-sources'
-import { Group, Row, SearchBox, StatusMessage } from '@piano/ui'
+import { Button, Group, Row, SearchBox, StatusMessage } from '@piano/ui'
 import { LOCALES, queryMatcher } from '@piano/ui/lib'
 import { useContentWords } from '../model/use-content-words'
 import { ADMIN_PICTURES } from '@/widgets/settings-screen'
@@ -31,7 +31,7 @@ function useStates() {
 }
 
 export function TextsTab() {
-  const { t } = useTranslation('admin')
+  const { t } = useTranslation(['admin', 'common'])
   const sources = useContentSources()
   const load = useCallback(() => sources.list(), [sources])
   const { loaded, reload } = useLoaded(load, { memory: VISITS, source: sources })
@@ -58,7 +58,15 @@ export function TextsTab() {
           <div className="flex flex-col gap-3">
             <SearchBox value={query} onChange={setQuery} label={t('texts.search')} />
             {found.length === 0 ? (
-              <StatusMessage kind="no-match" title={t('texts.noneFor', { query: query.trim() })} />
+              <StatusMessage
+                kind="no-match"
+                title={t('texts.noneFor', { query: query.trim() })}
+                action={
+                  <Button tone="outline" onClick={() => setQuery('')} size="large">
+                    {t('common:clearSearch')}
+                  </Button>
+                }
+              />
             ) : (
               <Group>
                 {found.map((text) => (

@@ -13,7 +13,7 @@ type Reading =
   | { readonly kind: 'song'; readonly song: SharedSong }
 
 export function SharedSongPage() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const { song: data } = useSearch({ from: '/shell/songs/shared' })
   const making = useSongMaking()
   const navigate = useNavigate()
@@ -54,7 +54,7 @@ export function SharedSongPage() {
           description={t('shared.noneLine')}
           action={
             <Button tone="outline" render={<Link to="/songs" />} size="large">
-              {t('shared.toSongs')}
+              {t('common:notFound.toSongs')}
             </Button>
           }
         />

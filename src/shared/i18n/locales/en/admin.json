@@ -27,7 +27,6 @@
     "none": "No accounts yet",
     "noneFor": "No account matches “{{query}}”",
     "noneLine": "Search by another name or email.",
-    "clear": "Clear search",
     "role": "Role for {{name}}",
     "roles": {
       "learner": "Learner",

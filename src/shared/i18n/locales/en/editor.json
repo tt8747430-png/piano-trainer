@@ -1739,7 +1739,7 @@
     }
   },
   "example": {
-    "missing": "This example is no longer in the lesson.",
+    "missing": "This example is no longer in the lesson",
     "refused": {
       "marks": "An example has no marks: this change is not kept.",
       "chords": "An example plays one note at a time: this change is not kept.",
@@ -1787,7 +1787,6 @@
     "draft": "Publishing",
     "gone": "This song can’t be found",
     "editorsOnly": "Only editors can change this",
-    "toSongs": "Back to Songs",
     "drafted": "Not published",
     "saving": "Saving…",
     "asPublished": "All changes published",

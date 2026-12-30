@@ -9,11 +9,11 @@
     "noneLine": "Check the spelling, or look for it in Explore."
   },
   "noChart": "Chart not available",
-  "emptyQuery": "No songs match “{{query}}”.",
+  "emptyQuery": "No songs match “{{query}}”",
   "emptyQueryLine": "Check the spelling, or try a song’s title or its composer.",
   "filter": {
     "anyKey": "Any",
-    "empty": "No songs here match these filters.",
+    "empty": "No songs here match these filters",
     "emptyLine": "Clear the filters to see every song."
   },
   "places": {
@@ -491,9 +491,9 @@
     "offline": "You’re offline",
     "failed": "Explore didn’t load",
     "failedLine": "Try again in a moment.",
-    "noMatch": "No songs match “{{query}}”.",
-    "noMatchPatterns": "No patterns match “{{query}}”.",
-    "noPeople": "No one matches “{{query}}”.",
+    "noMatch": "No songs match “{{query}}”",
+    "noMatchPatterns": "No patterns match “{{query}}”",
+    "noPeople": "No one matches “{{query}}”",
     "noPeopleYet": "No one publishes under their name yet",
     "noPeopleYetLine": "Songs shared without a name show as “Piano Trainer learner” and stay in Songs.",
     "seeAll": "See all",
@@ -501,7 +501,7 @@
     "people": "People who publish",
     "by": "By {{name}}",
     "report": "Report {{title}}",
-    "empty": "Nothing published yet.",
+    "empty": "Nothing published yet",
     "emptyHint": "Publish one of your songs from its Settings, with Publish in library.",
     "learner": "Piano Trainer learner",
     "saves_one": "{{count}} save",
@@ -528,8 +528,7 @@
     "reading": "Reading the song…",
     "add": "Add to the library",
     "none": "This link holds no song",
-    "noneLine": "It may have been cut short when it was copied.",
-    "toSongs": "Back to Songs"
+    "noneLine": "It may have been cut short when it was copied."
   },
   "export": {
     "title": "Export",

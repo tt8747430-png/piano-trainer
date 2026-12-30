@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { entryTitles, useRepertoire, type Entry, type SharedSong } from '@/entities/piece'
 import { pieceOfShared, songLinkData, type SharedEntry } from '@/features/share'
 import { LAPTOP, queryMatcher, useMediaQuery, useLocale } from '@piano/ui/lib'
-import { Group, Row, type RowAction, SearchBox, StatusMessage } from '@piano/ui'
+import { Button, Group, Row, type RowAction, SearchBox, StatusMessage } from '@piano/ui'
 import { SongRow, SongTable, useEntryFace } from '@/widgets/collection'
 import { PieceCover } from '@/entities/library'
 
@@ -21,7 +21,7 @@ export function SharedSongs({
   onQuery,
   ...list
 }: SongsShown & { query: string; onQuery: (query: string) => void }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
   const repertoire = useRepertoire()
   if (list.entries.length <= SEARCHED_FROM) return <SongRows {...list} />
@@ -37,7 +37,15 @@ export function SharedSongs({
     found.length > 0 ? (
       <SongRows {...list} entries={found} />
     ) : (
-      <StatusMessage kind="no-match" title={t('emptyQuery', { query: query.trim() })} />
+      <StatusMessage
+        kind="no-match"
+        title={t('emptyQuery', { query: query.trim() })}
+        action={
+          <Button tone="outline" onClick={() => onQuery('')} size="large">
+            {t('common:clearSearch')}
+          </Button>
+        }
+      />
     )
   return (
     <div className="flex flex-col gap-4">

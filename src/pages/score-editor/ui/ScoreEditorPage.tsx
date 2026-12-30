@@ -104,7 +104,7 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
 }
 
 function CollectionSongEditor({ id }: { id: string }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const load = useCollectionSongDraft(id)
   if (load.state === 'loading')
     return (
@@ -126,7 +126,7 @@ function CollectionSongEditor({ id }: { id: string }) {
           title={t('original.gone')}
           action={
             <Button render={<Link to="/songs" />} size="large">
-              {t('original.toSongs')}
+              {t('common:notFound.toSongs')}
             </Button>
           }
         />
