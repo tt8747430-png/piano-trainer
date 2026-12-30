@@ -45,3 +45,29 @@ it('leaves by Cancel, which keeps nothing, or by Save, which waits for a change 
   await save.click()
   await expect.poll(() => share.mock.calls.length).toBe(1)
 })
+
+it('makes a group in the window itself and shares the playlist with it', async () => {
+  await allLocalesReady()
+  const share = vi.fn(() => Promise.resolve({ ok: true, value: undefined } as const))
+  const none = () => Promise.resolve({ ok: true, value: [] } as const)
+  await render(
+    <SignedIn>
+      <NoGroups
+        answers={{
+          groups: none,
+          shared: none,
+          create: (name) => Promise.resolve({ ok: true, value: { ...CLASS, name } }),
+          share,
+        }}
+      >
+        <SharePlaylistSheet open onOpenChange={() => undefined} playlist={PLAYLIST} />
+      </NoGroups>
+    </SignedIn>,
+  )
+  await page.getByRole('button', { name: 'New group' }).click()
+  await page.getByRole('textbox', { name: 'Name' }).fill('Sunday choir')
+  await page.getByRole('button', { name: 'Create' }).click()
+  await expect.element(page.getByRole('checkbox', { name: 'Sunday choir' })).toBeChecked()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect.poll(() => share.mock.calls).toEqual([['class', PLAYLIST, false]])
+})
