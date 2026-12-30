@@ -52,6 +52,10 @@ describe('a chord looked for by its root and its name', () => {
     ['ре minor', 'Dm', note('D')],
     ['F# minor', 'F#m', note('F', 1)],
     ['minor', 'Cm', note('C')],
+    ['c sharp minor', 'C#m', note('C', 1)],
+    ['E-flat minor', 'E♭m', note('E', -1)],
+    ['аккорд ре minor', 'Dm', note('D')],
+    ['a minor chord', 'Am', note('A')],
   ])('opens %s on its own root', (query, detail, root) => {
     expect(searchIndex([minor], query)[0]?.entries[0]).toMatchObject({ detail, target: { root } })
   })
@@ -71,5 +75,29 @@ describe('a name with a number in it', () => {
     ['thirteenth', ['Major 13th']],
   ])('is found by %s, as a word or as a figure', (query, expected) => {
     expect(titles(query)).toEqual(expected)
+  })
+})
+
+describe('a song looked for by the playlist it lies in', () => {
+  const song = (title: string, within: readonly string[]): IndexEntry => ({
+    ...progression(title, ''),
+    title,
+    within,
+  })
+  const entries = [
+    song('Minuet in F', ['Bach notebook', 'Тетрадь Баха']),
+    song('Minuet in A', []),
+    song('March in D', ['Bach notebook', 'Тетрадь Баха']),
+  ]
+  const titles = (query: string) =>
+    searchIndex(entries, query).flatMap((group) => group.entries.map((entry) => entry.title))
+
+  it('is found by both names together', () => {
+    expect(titles('Bach minuet')).toEqual(['Minuet in F'])
+  })
+
+  it('comes only when no name alone fits', () => {
+    expect(titles('minuet')).toEqual(['Minuet in F', 'Minuet in A'])
+    expect(searchIndex([...entries, song('Notebook', [])], 'notebook')[0]?.entries).toHaveLength(1)
   })
 })

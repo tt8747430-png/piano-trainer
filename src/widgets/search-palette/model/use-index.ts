@@ -3,7 +3,7 @@ import { usePageWords } from '@/shared/practice-pages'
 import { hasTouch } from '@/shared/lib'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { archivedSongs, usePlaylistName, useLibraryLayout } from '@/entities/library'
+import { archivedSongs, playlistNames, usePlaylistName, useLibraryLayout } from '@/entities/library'
 import { useCourses } from '@/entities/course'
 import { glossarySections } from '@/entities/document'
 import { useLessons } from '@/entities/lesson'
@@ -99,6 +99,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         playlists: library.playlists.map((playlist) => ({
           playlist,
           name: playlistName(playlist),
+          names: playlistNames(playlist),
         })),
         archived: new Set(
           library.archive.flatMap((entry) =>

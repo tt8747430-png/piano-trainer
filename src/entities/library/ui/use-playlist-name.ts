@@ -3,14 +3,25 @@ import { songCollections } from '@/entities/piece/@x/library'
 import { localText } from '@/shared/i18n'
 import type { CollectionId } from '../model/collection'
 
-export function usePlaylistName(): (playlist: {
-  id: CollectionId
-  name?: string | undefined
-}) => string {
+interface NamedPlaylist {
+  readonly id: CollectionId
+  readonly name?: string | undefined
+}
+
+const collectionName = ({ id }: NamedPlaylist) =>
+  songCollections().find((each) => each.id === id)?.name
+
+export function usePlaylistName(): (playlist: NamedPlaylist) => string {
   const locale = useLocale()
-  return ({ id, name }) => {
-    if (name) return name
-    const collection = songCollections().find((each) => each.id === id)
-    return collection ? localText(collection.name, locale) : id
+  return (playlist) => {
+    if (playlist.name) return playlist.name
+    const name = collectionName(playlist)
+    return name ? localText(name, locale) : playlist.id
   }
+}
+
+export function playlistNames(playlist: NamedPlaylist): readonly string[] {
+  if (playlist.name) return [playlist.name]
+  const name = collectionName(playlist)
+  return name ? [name.en, name.ru] : []
 }

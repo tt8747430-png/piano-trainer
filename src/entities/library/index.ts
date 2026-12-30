@@ -59,7 +59,7 @@ export { useCan, usePermissions } from './model/use-can'
 export { LibraryStoreProvider, useLibrary, useLibraryStoreApi } from './model/context'
 export { selectDirection, selectFavourites, selectSort } from './model/selectors'
 export { useLibraryLayout } from './model/use-library-layout'
-export { usePlaylistName } from './ui/use-playlist-name'
+export { playlistNames, usePlaylistName } from './ui/use-playlist-name'
 export {
   NO_DETAILS,
   SONG_GENRES,

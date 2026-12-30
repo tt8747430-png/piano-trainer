@@ -105,6 +105,7 @@ export interface IndexEntry {
   readonly detail?: string
   readonly detailShownOnly?: true
   readonly words: readonly string[]
+  readonly within?: readonly string[]
   readonly target: IndexTarget
   readonly onRoot?: (root: SpelledNote) => Pick<IndexEntry, 'title' | 'detail' | 'target'>
 }
@@ -131,7 +132,11 @@ export interface IndexSources {
   readonly locale: Locale
   readonly names: IndexNames
   readonly pieces: readonly Entry[]
-  readonly playlists: readonly { readonly playlist: ShelvedPlaylist; readonly name: string }[]
+  readonly playlists: readonly {
+    readonly playlist: ShelvedPlaylist
+    readonly name: string
+    readonly names: readonly string[]
+  }[]
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
   readonly progressions: readonly Progression[]
@@ -181,6 +186,8 @@ export function indexEntries({
   settings,
   signedIn,
 }: IndexSources): IndexEntry[] {
+  const playlistsOf = (id: PieceId) =>
+    playlists.flatMap(({ playlist, names: said }) => (playlist.items.includes(id) ? said : []))
   return [
     ...PRACTICE_PAGE_IDS.map((page): IndexEntry => {
       const { title, about } = names.page(page)
@@ -204,15 +211,16 @@ export function indexEntries({
         title: primary,
         ...(detail ? { detail } : {}),
         words: [entry.title, entry.titleEn ?? '', entry.titleRu ?? '', author ?? '', said ?? ''],
+        within: playlistsOf(entry.id),
         target: { opens: 'piece', entry, archived: archived.has(entry.id) },
       }
     }),
-    ...playlists.map(({ playlist, name }): IndexEntry => ({
+    ...playlists.map(({ playlist, name, names: said }): IndexEntry => ({
       id: `playlists:${playlist.id}`,
       kind: 'playlists',
       title: name,
       detail: names.songCount(playlist.items.length),
-      words: [],
+      words: said,
       target: { opens: 'playlist', playlist },
     })),
     ...lessons.map((lesson): IndexEntry => {
@@ -390,7 +398,19 @@ const SOLFEGE: Readonly<Record<string, string>> = {
 interface OnRoot {
   readonly root: SpelledNote
   readonly said: string
+  readonly only?: IndexKind | undefined
 }
+
+const ROOTED_KINDS: Readonly<Record<string, IndexKind>> = {
+  chord: 'chords',
+  аккорд: 'chords',
+  scale: 'scales',
+  гамма: 'scales',
+}
+const KIND_WORD = Object.keys(ROOTED_KINDS).join('|')
+const WITH_KIND = new RegExp(`^(?:(${KIND_WORD})\\s+)?(.*?)(?:\\s+(${KIND_WORD}))?$`, 'iu')
+
+const ACCIDENTAL_WORDS: Readonly<Record<string, string>> = { sharp: '#', flat: 'b' }
 
 function onRoot(tonic: string, said: string): OnRoot | undefined {
   const root = parseNoteName(tonic)
@@ -398,9 +418,17 @@ function onRoot(tonic: string, said: string): OnRoot | undefined {
 }
 
 function typedOnRoot(query: string): OnRoot | undefined {
-  const lettered = /^([a-g])([#♯b♭]{0,2})\s+(.+)$/iu.exec(query)
+  const [, before, rooted = '', after] = WITH_KIND.exec(query) ?? []
+  const kind = before ?? after
+  const typed = rootAndRest(rooted)
+  return typed && kind ? { ...typed, only: ROOTED_KINDS[kind.toLocaleLowerCase()] } : typed
+}
+
+function rootAndRest(query: string): OnRoot | undefined {
+  const lettered = /^([a-g])(?:([#♯b♭]{1,2})|[-\s]?(sharp|flat))?\s+(.+)$/iu.exec(query)
   if (lettered) {
-    const [, letter = '', accidental = '', said = ''] = lettered
+    const [, letter = '', sign = '', word = '', said = ''] = lettered
+    const accidental = ACCIDENTAL_WORDS[word.toLowerCase()] ?? sign
     return onRoot(letter.toUpperCase() + accidental, said)
   }
   const sung = /^(до|ре|ми|фа|соль|ля|си)(?:[-\s](диез|бемоль))?\s+(.+)$/iu.exec(query)
@@ -413,7 +441,7 @@ function typedOnRoot(query: string): OnRoot | undefined {
 
 function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
   const typed = typedOnRoot(query.trim())
-  if (!typed) return undefined
+  if (!typed || typed.only === 'chords') return undefined
   const { root, said } = typed
   const wanted = foldText(said)
   const kind =
@@ -462,13 +490,19 @@ interface Match {
 
 const fieldsOf = (entry: IndexEntry) => [entry.title, ...searchedNames(entry)]
 
-function matching(entries: readonly IndexEntry[], query: string, matches = matchesQuery): Match[] {
+function matching(
+  entries: readonly IndexEntry[],
+  query: string,
+  matches = matchesQuery,
+  fields = fieldsOf,
+): Match[] {
   const typed = typedOnRoot(query.trim())
   return entries
     .flatMap((entry) => {
-      const placed = typed && entry.onRoot?.(typed.root)
-      const asked = placed ? typed.said : query
-      if (!matches(fieldsOf(entry), asked)) return []
+      const placed =
+        typed && (typed.only ?? entry.kind) === entry.kind ? entry.onRoot?.(typed.root) : undefined
+      const asked = typed && placed ? typed.said : query
+      if (!matches(fields(entry), asked)) return []
       const wanted = foldText(asked.trim())
       return [
         {
@@ -510,10 +544,15 @@ function byNumerals(entries: readonly IndexEntry[], query: string): Match[] {
 }
 
 const bestMatches = (entries: readonly IndexEntry[], query: string): Match[] =>
-  [byNumerals, matching, misspelt].reduce<Match[]>(
+  [byNumerals, byName, byPlaylist, misspelt].reduce<Match[]>(
     (found, search) => (found.length > 0 ? found : search(entries, query)),
     [],
   )
+
+const byName = (entries: readonly IndexEntry[], query: string): Match[] => matching(entries, query)
+
+const byPlaylist = (entries: readonly IndexEntry[], query: string): Match[] =>
+  matching(entries, query, matchesQuery, (entry) => [...fieldsOf(entry), ...(entry.within ?? [])])
 
 const misspelt = (entries: readonly IndexEntry[], query: string): Match[] =>
   matching(entries, query, almostMatchesQuery)
