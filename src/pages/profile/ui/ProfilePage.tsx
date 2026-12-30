@@ -126,7 +126,7 @@ function Hero() {
           </Link>
         ) : null}
       </div>
-      {learner === 'unknown' ? (
+      {learner === 'unknown' && !account ? (
         <div aria-busy className="grid min-w-0 flex-1 *:[grid-area:1/1]">
           <div className="flex flex-col gap-3 pt-1">
             <p role="status" className="sr-only">
@@ -137,16 +137,22 @@ function Hero() {
           </div>
           <GuestWelcome className="invisible" />
         </div>
-      ) : name !== null ? (
-        <div aria-busy={waiting} className="flex min-w-0 flex-col gap-0.5">
+      ) : !guest ? (
+        <div aria-busy={waiting} className="flex min-w-0 flex-1 flex-col gap-0.5">
           {waiting ? (
             <p role="status" className="sr-only">
               {t('profile.loading')}
             </p>
           ) : null}
-          <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
-            {unbroken(name)}
-          </p>
+          {name === null ? (
+            <span className="flex h-lh items-center text-3xl leading-tight">
+              <Skeleton className="h-6 w-48 max-w-full" />
+            </span>
+          ) : (
+            <p className="text-3xl leading-tight font-semibold tracking-title text-balance break-words">
+              {unbroken(name)}
+            </p>
+          )}
           {year ? (
             <p className="text-sm text-muted-foreground">
               {profile?.handle
