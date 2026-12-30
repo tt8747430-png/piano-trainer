@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Late chords (a bar that starts without a chord) not checked in MIDI, print, the chord player and Lyrics (section: noted, unchecked)
+- Item: The accompaniment patterns over every metre: 2/4, 3/4, 6/8, 9/8, 12/8, 5/4, 7/8 and split chords; listen by notes for silent chords, notes past the bar and clashes (source 1)
 - Reached: Checklist laid
-- Checklist: Check late chords everywhere
-- Steps: Check MIDI and MusicXML export (0%); Check print and Lyrics (0%); Check opening in the chord player (0%); Fix what is wrong (0%); Commit and close (0%)
+- Checklist: Check accompaniment in every metre
+- Steps: Measure all patterns in all metres (0%); Judge what is musically wrong (0%); Fix it, failing test first (0%); Look at it on the score (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
