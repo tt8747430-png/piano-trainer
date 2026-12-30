@@ -324,7 +324,7 @@
     "roles": "Chord roles",
     "role": {
       "home": "Tonic",
-      "away": "Predominant",
+      "away": "Subdominant",
       "tension": "Dominant"
     },
     "colour": {

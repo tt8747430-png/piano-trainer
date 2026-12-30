@@ -74,7 +74,7 @@ uses the term here; a term changes here first, then everywhere it is used. The R
 | cadence                         |                               | authentic (perfect, imperfect), plagal, half, deceptive, Phrygian half: the American names the quiz teaches |
 | Roman numeral, Nashville number | numeral (alone, in a label)   |                                                                                                             |
 | scale degree, 1 to 7            | key degree, I to VII          | Roman numerals name chords; Russian keeps «ступени I–VII», as Russian theory writes them                    |
-| chord roles                     | what each chord does          | tonic, predominant, dominant as the roles                                                                   |
+| chord roles                     | what each chord does          | tonic, subdominant, dominant as the roles, the words the lessons teach                                      |
 | descending, ascending           | coming down, going up         |                                                                                                             |
 | sustain pedal                   | the pedal (in a shortcut)     |                                                                                                             |
 | accompaniment pattern           | rhythm, groove (as the class) | "pattern" alone where the screen is about accompaniment                                                     |
