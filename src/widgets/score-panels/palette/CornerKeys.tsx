@@ -77,12 +77,15 @@ function CornerKey<K extends string>({
                 title={choices}
                 disabled={disabled}
                 className={cn(
-                  'absolute end-0 grid w-6 rounded-inner text-muted-foreground reacts hover:text-foreground focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 aria-expanded:text-foreground',
+                  'absolute end-0 grid w-6 rounded-inner reacts focus-visible:-outline-offset-3',
+                  state.checked === true
+                    ? 'text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground disabled:text-muted-foreground/40 aria-expanded:text-foreground',
                   inRow ? 'inset-y-0 place-items-center' : 'bottom-0 h-6 place-items-end p-1',
                 )}
               >
                 {inRow ? (
-                  <Chevron opens="down" />
+                  <Chevron opens="down" className="text-current" />
                 ) : (
                   <svg aria-hidden viewBox="0 0 8 8" className="size-2" fill="currentColor">
                     <path d="M8 0v8H0z" />
