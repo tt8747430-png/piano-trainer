@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: the rest of the score editor: lyrics, layouts, players, import and export
-- Reached: Lyrics right; Players panel is one framed list like Movements
-- Checklist: Walk the rest of the score editor
-- Steps: Try writing and editing lyrics (100%); Try opening and changing layouts (0%); Try adding and changing players (80%); Try every import and export (0%); Fix what they show (0%)
+- Item: Profile, Settings and Search, looked at fresh
+- Reached: The score editor walk is done; Profile comes next
+- Checklist: Walk Profile, Settings and Search
+- Steps: Look at Profile and its pages (0%); Look at every Settings page (0%); Try Search with hard words (0%); Fix what they show (0%)
 
 ## The owner's asks, verbatim (open)
 
