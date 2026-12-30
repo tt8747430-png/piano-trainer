@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: Ask logged, screenshots saved; next: every message from the transcripts
+- Reached: All gaps on the scale with a check; 48 laptop screens looked at; phone and component pages next
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (0%); Fix the spacing everywhere (0%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (40%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -21,15 +21,18 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Find everything I asked for that was forgotten, fix the spacing across all components, then improve the whole app: every component, screen, feature, interaction and animation. When that is done, continue in a loop until I write "stop".
   >
   > Screenshots (30 Dec). Copy them into the project's reference folder first, because they are in a temporary folder:
+  >
   > - '/var/folders/c9/srhdn4pn1d79rfxldrl2bjkc0000gn/T/TemporaryItems/NSIRD_screencaptureui_jmccio/Screenshot 2026-12-30 at 22.43.30.png' (AccompanimentSettings)
   > - '/var/folders/c9/srhdn4pn1d79rfxldrl2bjkc0000gn/T/TemporaryItems/NSIRD_screencaptureui_VO5i3B/Screenshot 2026-12-30 at 22.44.34.png' (Choice)
   >
   > ## Before starting
+  >
   > - Finish or safely park the current item in .claude/loop/plan.md, then add this whole message to the plan word for word.
   > - Load piano-way, work-loop, piano-ui and modern-web-guidance. Where a general design skill disagrees with piano-ui or my earlier decisions, those win.
   > - Show the whole plan as a checklist with percentages and keep it current.
   >
   > ## 1. Recover my forgotten feedback
+  >
   > - Read all my messages from the last day and earlier days: session transcripts, plan.md, done.md, and the review files in .claude/loop.
   > - Look closely at my asks from 28 Dec. Many are still under "open" in the plan, but the queue has no items for them. They include:
   >   - pickers and steppers: popovers wider than their control, strange spacing, the plus and minus buttons
@@ -45,6 +48,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > - If two of my asks contradict each other, name both, follow the latest one and continue. Never remove a feature unless you can quote me asking for it.
   >
   > ## 2. Fix the spacing everywhere
+  >
   > - List every component on /docs/design-system and every app screen, and tick each one off. The screenshots are only examples.
   > - Problems visible in them:
   >   - it is unclear which label belongs to which control or group ("Pattern", "First chord's inversion")
@@ -60,12 +64,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > - Repeat the full pass until it finds nothing new.
   >
   > ## 3. Components and consistency
+  >
   > - One component per job. Merge duplicates, remove unused options and leftovers, and give unclear components clear names.
   > - The same kind of thing looks and behaves the same everywhere: chosen, hover, disabled, error, loading, empty.
   > - Compare all the ways "chosen" is shown now (solid blue segments, solid chips, tinted rows). Keep a difference only if it has a reason.
   > - Test with difficult content: long names, long Russian words, one item, hundreds of items, no items, errors, offline.
   >
   > ## 4. Interactions, hover and animation
+  >
   > - Check rest, hover, pressed, keyboard focus, chosen, disabled and loading on everything that can be used.
   > - For each hover effect and animation, decide keep, add, change or remove, with the reason. Motion must answer an action or show where something came from, never decorate.
   > - Hover: the whole clickable area reacts, including the space around an info button. Things that cannot be clicked do not react. Nothing important is available only on hover, since phones have none.
@@ -75,6 +81,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > - Record a video of anything where motion or a flow matters, and check it for jumps and dropped frames.
   >
   > ## 5. Colors
+  >
   > - Are we using too many colors, or using them incorrectly? There are about 95 color roles in the light theme. For each, list its meaning, where it is used, and keep / merge / remove.
   > - Blue acts, yellow plays, green is learned, red is wrong. One color never has two meanings, and color is never the only sign.
   > - Check whether purple, orange, sky, coral and the solid tints have a real purpose, or only decorate.
@@ -82,13 +89,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > - Check contrast in light, dark and high contrast.
   >
   > ## 6. Typography and hierarchy
+  >
   > - Each screen has one clear subject and one main action. Quiet the rest instead of making the subject louder.
   > - Give every text size and weight a clear role, and remove sizes that are nearly the same. Check whether the very large and screen-width-based sizes are needed.
   > - Check line length, line height, wrapping, cut-off text, and numbers that shift when they change.
   > - Check the words too: clear, short, the musician's word, natural in both English and Russian.
   >
   > ## 7. Run the /impeccable commands
+  >
   > Use them as the method for steps 2-6, area by area, not as a separate second round of work:
+  >
   > 1. Find: critique, audit. Save the scores and findings as the starting point.
   > 2. Simplify and structure: distill, then layout, then adapt for phone, tablet and laptop.
   > 3. Refine: typeset, colorize, animate, clarify. Here colorize means correcting and reducing colors, not adding more.
@@ -96,6 +106,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > 5. Finish: polish, then critique and audit again and compare with the start.
   >
   > Also use:
+  >
   > - no-ai-design-slop for anything generic or AI-made
   > - improve-animations and emil-design-eng for motion
   > - make-interfaces-feel-better for small details
@@ -106,12 +117,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Reviews can run in parallel. Edits can run in parallel only when they touch different files; shared components and tokens are changed first, by one agent.
   >
   > ## 8. Check every change
+  >
   > - Look at it in a real browser on phone and laptop, in light and dark, in English and Russian. Also check tablet when the layout changes.
   > - Take before and after screenshots. If it is not clearly better, improve it again or undo it.
   > - Run the change's own test. For a bug, write the failing test first.
   > - Commit each task separately. Do not push to main or release unless I ask.
   >
   > ## This part is done when
+  >
   > - every forgotten ask is finished, or listed with the reason it cannot be
   > - every component and screen on the list has been checked, and a last full spacing pass finds nothing new
   > - every color, hover effect and animation has a reason to exist
@@ -120,7 +133,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > Then show me what changed, before and after screenshots, scores before and after, and what is still open. Continue straight into the loop in the same turn.
   >
   > ## 9. The loop
+  >
   > Each round:
+  >
   > 1. New messages from me go into the plan word for word and are done first.
   > 2. Take the most important open item. If the queue is empty, take the next area and look at it as if for the first time:
   >    - design system components
@@ -137,6 +152,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > 6. Check as in step 8, commit, update the plan, and start the next round.
   >
   > Loop rules:
+  >
   > - Fix real problems you can point to. Do not change things only to have changed something, or reverse my decisions.
   > - When the same problem appears a second time, fix it at the source and add a check or rule so it cannot return.
   > - After all areas, start again with a stricter eye and check that earlier fixes caused no new problems.
@@ -296,6 +312,24 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [asks-c1] A hovered note, bar or slur handle opens no hint over the score (28 Dec 13:32)
+- [ ] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
+- [ ] [asks-c13] Choir score: a bracket round the choir, room under the last verse, no words printed twice in the closed score (26 Dec 11:54, 27 Dec 20:55)
+- [ ] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
+- [ ] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
+- [ ] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
+- [ ] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47)
+- [ ] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)
+- [ ] [asks-c29] No black band over the keys when no names stand there (26 Dec 13:01)
+- [ ] [asks-c31] A chord one hand cannot reach is marked in the editor and the Player (19 Dec 20:19)
+- [ ] [asks-c32] Fingering of lone bass notes and more rules (26 Dec 01:08)
+- [ ] [asks-c34] The two long stops while a score plays (18 Dec 00:13)
+- [ ] [asks-c42] The "made" names go: playlist ids and what a version was made on (18 Dec 12:50)
+- [ ] [asks-c43] The personal/own names: one lesson and course editor with a source (18 Dec 12:22)
+- [ ] [asks-c45] Files that only pass something on (19 Dec 09:58)
+- [ ] [asks-c39] Blank-staff and text frames in Layout, more text styles (18 Dec 01:09, 21:31)
+- [ ] [asks-c-seen] Seen beside them: count-in in the middle of the score, one left edge in the action search, the editor toolbar's empty half
+- [ ] [asks-c-ask] (for the owner) Magnetic Layout: Verovio cannot switch placement off. "Dotted notes traces" (28 Dec 19:10): the dotted key, or the dotted staff lines behind the palette's signs? Should two movements share music?
 - [ ] [unseen-states] Parked 2026-12-30: Edit profile is done; still to see: the admin song editor failing offline, the editor's save line while the account loads, an exported comments file
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
