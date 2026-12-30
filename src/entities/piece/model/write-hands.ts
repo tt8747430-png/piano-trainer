@@ -4,6 +4,7 @@ import {
   TICKS_PER_BEAT,
   type Clef,
   type NoteMarks,
+  type OtherVoice,
   type RestMarks,
   type Tick,
 } from '@piano/music'
@@ -26,7 +27,9 @@ export function restTokens(
   marked: readonly RestMarks[],
 ): { readonly at: Tick; readonly text: string }[] {
   if (from >= to) return []
-  const cuts = marked.map((rest) => rest.startTick).filter((tick) => tick > from && tick < to)
+  const cuts = marked
+    .flatMap((rest) => [rest.startTick, rest.startTick + rest.durationTicks])
+    .filter((tick) => tick > from && tick < to)
   const edges = [...new Set([from, ...cuts, to])].sort((a, b) => a - b)
   return edges.slice(1).map((end, i) => {
     const at = edges[i] ?? from
@@ -34,6 +37,9 @@ export function restTokens(
     return { at, text: `r/${beatsText(end - at)}${rest ? marksText(rest) : ''}` }
   })
 }
+
+export const voiceRestText = (rest: RestMarks, voice: OtherVoice): string =>
+  `${voiceToken(voice)}r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText(rest)}`
 
 export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
   const chords = new Map<string, HandNote[]>()
@@ -67,7 +73,11 @@ function barText(
     }),
   )
   const first = notes.filter((n) => n.voice === undefined)
-  return [firstVoiceText(first, barTicks, marked), ...later].join(' ')
+  const firstMarked = marked.filter((rest) => rest.voice === undefined)
+  const laterMarked = marked.flatMap((rest) =>
+    rest.voice === undefined ? [] : [voiceRestText(rest, rest.voice)],
+  )
+  return [firstVoiceText(first, barTicks, firstMarked), ...laterMarked, ...later].join(' ')
 }
 
 function firstVoiceText(
@@ -85,7 +95,7 @@ function firstVoiceText(
     tokens.push(chordText(chord, first, first.startTick < running))
     running = first.startTick + first.durationTicks
   }
-  if (notes.length === 0)
+  if (marked.some((rest) => rest.startTick >= running))
     tokens.push(...restTokens(running, barTicks, marked).map((rest) => rest.text))
   return tokens.join(' ')
 }

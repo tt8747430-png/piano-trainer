@@ -2,7 +2,7 @@ import type { StaffNote } from '@piano/music/arrangement'
 import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@piano/music'
 import { beatsText } from './beats'
 import { CLEF_TOKEN, voiceToken } from './parse-hands'
-import { chordsOf, marksText, noteText, restTokens } from './write-hands'
+import { chordsOf, marksText, noteText, restTokens, voiceRestText } from './write-hands'
 
 interface BarSpan {
   readonly startTick: Tick
@@ -78,7 +78,7 @@ export function writeStaff(
       placed.push({
         tick: rest.startTick,
         order: 2,
-        text: `${voiceToken(rest.voice)}r/${beatsText(rest.durationTicks)}@${beatsText(rest.startTick + TICKS_PER_BEAT)}${marksText(rest)}`,
+        text: voiceRestText(rest, rest.voice),
       })
   for (const chord of chordsOf(notes.filter((n) => n.voice !== undefined))) {
     const [first] = chord

@@ -119,8 +119,8 @@ function readBar(
     const second = voice !== undefined
     const [, pitches = '', beatsText = '', atText, marksText] =
       NOTE_TOKEN.exec(token) ?? unreadable()
-    if (second && (atText === undefined || pitches === 'r')) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
+    if (second && (atText === undefined || (pitches === 'r' && !marks))) unreadable()
     const beats = readBeats(beatsText, Infinity)
     const durationTicks = beats === null ? null : ticksIn(beats)
     const at = atText === undefined ? null : readBeats(atText)
@@ -128,7 +128,8 @@ function readBar(
     if (durationTicks === null || (atText !== undefined && atTicks === null)) unreadable()
     const startTick = atTicks ?? running
     if (startTick >= bar.ticks) fail(`${HAND_NAMES[hand]}'s "${token}" starts past its bar's end`)
-    if (pitches === 'r' && marks) rests.push({ startTick, durationTicks, marks })
+    if (pitches === 'r' && marks)
+      rests.push({ startTick, durationTicks, marks, ...(voice === undefined ? {} : { voice }) })
     if (pitches !== 'r') {
       const played = readPitches(pitches, hand === 'rh' ? 'below' : 'above') ?? unreadable()
       notes.push(
