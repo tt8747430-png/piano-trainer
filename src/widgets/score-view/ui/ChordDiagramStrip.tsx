@@ -117,7 +117,7 @@ export function ChordDiagramStrip({
             <span
               className={cn(
                 'block w-[min(9.625rem,calc(100%-2*var(--gutter)))] transition-opacity duration-move ease-out motion-reduce:transition-none lg:w-[min(19rem,calc(100%-2*var(--gutter)))]',
-                !now && 'opacity-[0.38]',
+                !now && 'opacity-60',
               )}
             >
               {chord ? (
