@@ -86,7 +86,7 @@ export function ChordFinderPage() {
       />
       <Piano
         place="page"
-        className="mt-2"
+        className="mt-4"
         range={FINDER_KEYS}
         keys={keys}
         marks={
@@ -98,7 +98,7 @@ export function ChordFinderPage() {
         selected={finder.tapped}
         onKeyPress={finder.tap}
       />
-      <div className="mx-auto flex w-full flex-1 flex-col gap-4 pt-4 pb-8 lg:max-w-220">
+      <div className="mx-auto flex w-full flex-1 flex-col gap-4 pt-4 pb-8 lg:max-w-220 lg:pt-7">
         <div aria-live="polite" className="flex flex-col gap-3">
           <FoundChordName
             finding={finding}

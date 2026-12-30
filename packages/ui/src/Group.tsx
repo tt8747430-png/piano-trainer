@@ -36,7 +36,7 @@ const HEADING = {
 
 const ROOT: Record<keyof typeof HEADING, string> = {
   page: 'scroll-mt-4 gap-6 border-t border-border px-4 py-8 outline-none lg:px-12 lg:py-12',
-  subject: 'gap-2',
+  subject: 'gap-4',
   section: 'gap-2',
   list: 'gap-2',
   row: 'px-4 has-data-panel-open:pb-4',
