@@ -1552,3 +1552,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30 · Typed dynamics against Dorico: p<f>p, niente, cresc./dim. printed as words, decresc. (it did nothing), one Undo for the whole line, unknown text refused in sight (it was dropped).
 - 2026-12-30 · The last typed fields: chords and fingering were sound; figured bass stacks 6,4 (it printed the comma), refuses unreadable text, goes through MusicXML both ways (it was lost), and has one Russian name.
 - 2026-12-30 · Signs MusicXML loses: trill lines, feathered beams, system text, editorial dynamics, five-stroke tremolos and figured bass go both ways; imported scores keep their own beams (MuseScore too, 99 of 170 files); a song with a short caesura opens again; a trill line sounds.
+- 2026-12-30 · An imported choir staff without its name: named from the instrument when the file prints none or only initials; 132 of 170 MuseScore files now open with every voice named in full.

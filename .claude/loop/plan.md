@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: An imported choir staff without its name
-- Reached: Signs and beams closed; the unnamed tenor and bass staff next
-- Checklist: Name every imported staff
-- Steps: Find why a staff is called Staff 3 (0%); Name it from its voices (0%); Check and close the item (0%)
+- Item: What MuseScore files lose on import
+- Reached: Choir staves named; next the signs a MuseScore import skips
+- Checklist: Find what MuseScore files lose
+- Steps: Commit the named choir staves (100%); List the signs the import skips (0%); Carry the ones our scores use (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
