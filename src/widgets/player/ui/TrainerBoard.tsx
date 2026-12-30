@@ -210,7 +210,7 @@ export function TrainerBoard({
         <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
           <div
             className={cn(
-              'my-auto flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 low-phone:gap-1 landscape-phone:py-0',
+              'my-auto low-phone:mt-0 flex flex-col gap-3 py-2 short-window:gap-2 short-window:py-0 landscape-phone:gap-2 low-phone:gap-1 landscape-phone:py-0',
               staffed &&
                 'landscape-phone:grid landscape-phone:grid-cols-[auto_minmax(0,1fr)] landscape-phone:content-center landscape-phone:gap-x-4',
             )}

@@ -329,6 +329,24 @@ describe('the answer buttons', () => {
     }
   })
 
+  it('stay under a question that holds its place on a low phone turned on its side', async () => {
+    const size = { width: window.innerWidth, height: window.innerHeight }
+    await page.viewport(667, 331)
+    const questionTop = async (result: Parameters<typeof board>[1]) => {
+      const { container } = await board(signature('G', '1♯'), result)
+      container.style.cssText = 'display: flex; flex-direction: column; height: 300px'
+      const top = page.getByRole('heading', { level: 2 }).element().getBoundingClientRect().top
+      await cleanup()
+      return Math.round(top)
+    }
+    try {
+      const before = await questionTop(null)
+      expect(await questionTop({ kind: 'choice', chosen: '2♯', correct: false })).toBe(before)
+    } finally {
+      await page.viewport(size.width, size.height)
+    }
+  })
+
   it('stand in one row on a phone turned on its side, before and after the answer', async () => {
     const size = { width: window.innerWidth, height: window.innerHeight }
     await page.viewport(874, 402)
