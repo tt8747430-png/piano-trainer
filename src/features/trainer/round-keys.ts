@@ -81,12 +81,16 @@ export function spelledTargets(question: Question): { midi: Midi; note: SpelledN
   }
 }
 
+export type DegreeName = (degree: string) => string
+
+const asksScale = ({ mode }: Question): boolean =>
+  mode === 'build-scale' || mode === 'name-scale' || mode === 'key-degrees'
+
 const faceIn = (question: Question, { role }: PlacedTone['tone']) =>
-  question.mode === 'build-scale' ||
-  question.mode === 'name-scale' ||
-  question.mode === 'key-degrees'
-    ? scaleFace(role)
-    : role
+  asksScale(question) ? scaleFace(role) : role
+
+const degreeMark = (tone: PlacedTone['tone'], named: DegreeName): KeyMark =>
+  toneMark({ ...tone, degree: named(tone.degree) }, scaleFace(tone.role))
 
 export const playedMarks = (question: Question): Map<Midi, KeyMark> =>
   new Map(targetKeys(question).map((key) => [key, { tone: 'played' }]))
@@ -208,20 +212,24 @@ export function checkedKeys(
   return { marks, wrong, missing }
 }
 
-function degreeKeys(degrees: readonly PlacedTone[], selected: readonly Midi[]): CheckedKeys {
+function degreeKeys(
+  degrees: readonly PlacedTone[],
+  selected: readonly Midi[],
+  named: DegreeName,
+): CheckedKeys {
   const marks = new Map<Midi, KeyMark>()
   const wrong = new Set<Midi>()
   selected.forEach((key, i) => {
     const degree = degrees[i]
     if (degree && pitchClass(key) === pitchClass(degree.midi)) {
-      marks.set(key, toneMark(degree.tone, scaleFace(degree.tone.role)))
+      marks.set(key, degreeMark(degree.tone, named))
       return
     }
     marks.delete(key)
     wrong.add(key)
     if (degree)
       marks.set(degree.midi, {
-        ...toneMark(degree.tone, scaleFace(degree.tone.role)),
+        ...degreeMark(degree.tone, named),
         state: 'missing',
       })
   })
@@ -243,7 +251,11 @@ function oneKey(
   }
 }
 
-export function answerKeys(question: Question, selected: readonly Midi[]): CheckedKeys {
+export function answerKeys(
+  question: Question,
+  selected: readonly Midi[],
+  named: DegreeName,
+): CheckedKeys {
   if (question.mode === 'read-note')
     return oneKey(selected, question.key, question.spelled, new Map())
   if (question.mode === 'build-interval')
@@ -254,10 +266,15 @@ export function answerKeys(question: Question, selected: readonly Midi[]): Check
       new Map([[question.low, { tone: 'tonic', note: question.lowNote }]]),
     )
   const keys = placed(question)
-  if (question.mode === 'key-degrees') return degreeKeys(keys, selected)
+  if (question.mode === 'key-degrees') return degreeKeys(keys, selected, named)
   const { marks, wrong, missing } = checkedKeys(selected, {
     keys: keys.map((key) => key.midi),
-    marks: new Map(keys.map((key) => [key.midi, toneMark(key.tone, faceIn(question, key.tone))])),
+    marks: new Map(
+      keys.map((key) => [
+        key.midi,
+        asksScale(question) ? degreeMark(key.tone, named) : toneMark(key.tone),
+      ]),
+    ),
   })
   return { marks: new Map([...marks, ...missing]), wrong }
 }

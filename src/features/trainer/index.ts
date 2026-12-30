@@ -10,6 +10,7 @@ export {
   roundRange,
   targetKeys,
 } from './round-keys'
+export { useDegreeName } from './use-degree-name'
 export {
   choiceAnswer,
   choosesKeys,

@@ -5,6 +5,8 @@ import { buildScale, chordRole, keyDegrees, nameProgression, nameScale } from '.
 import { answerKeys, answerMarks, targetKeys } from './round-keys'
 import type { Question } from './round-machine'
 
+const inEnglish = (degree: string) => degree
+
 const G_MAJOR: Question = {
   mode: 'build-chord',
   root: note('G'),
@@ -37,7 +39,7 @@ const G_MAJOR: Question = {
 }
 
 it('names the notes a chord still lacked, apart from the ones that were played', () => {
-  const { marks, wrong } = answerKeys(G_MAJOR, [midi(67), midi(72)])
+  const { marks, wrong } = answerKeys(G_MAJOR, [midi(67), midi(72)], inEnglish)
   expect(marks.get(midi(67))).toEqual({ tone: 'root', text: '1', note: note('G') })
   expect(
     [...marks.values()].filter((mark) => mark.state === 'missing').map((mark) => mark.note),
@@ -57,6 +59,7 @@ it('keeps the starting note of an interval and names the note above it that was 
       way: 'up',
     },
     [midi(61)],
+    inEnglish,
   )
   expect(marks.get(midi(68))).toEqual({ tone: 'tonic', note: note('A', -1) })
   expect(marks.get(midi(72))).toEqual({ tone: 'scale', note: note('C'), state: 'missing' })
@@ -71,9 +74,9 @@ it('paints a scale as tonic and scale notes, never as the tones of a chord', () 
   const both = new Set(['tonic', 'scale'])
   expect(tones(answerMarks(scale))).toEqual(both)
   expect(tones(answerMarks(nameScale(note('G'), 'major', true, ['major'])))).toEqual(both)
-  expect(tones(answerKeys(scale, [midi(62), midi(63)]).marks)).toEqual(both)
+  expect(tones(answerKeys(scale, [midi(62), midi(63)], inEnglish).marks)).toEqual(both)
   expect(tones(answerMarks(degrees))).toEqual(both)
-  expect(tones(answerKeys(degrees, [midi(67), midi(69)]).marks)).toEqual(both)
+  expect(tones(answerKeys(degrees, [midi(67), midi(69)], inEnglish).marks)).toEqual(both)
 })
 
 it('names the tones of the chord that was heard, and lights no chord of a progression at rest', () => {
@@ -86,4 +89,15 @@ it('names the tones of the chord that was heard, and lights no chord of a progre
   ])
   expect([...answerMarks(role).keys()]).toEqual(targetKeys(role))
   expect(answerMarks(nameProgression(key, 'I IV V I', ['I IV V I'])).size).toBe(0)
+})
+
+it('names the degrees of a scale on its keys as the language writes them', () => {
+  const inRussian = (degree: string) => ({ '1': 'I', '2': 'II' })[degree] ?? degree
+  const texts = (question: Question) =>
+    [...answerKeys(question, [midi(67), midi(69)], inRussian).marks.values()].map(
+      (mark) => mark.text,
+    )
+  const major = { tonic: note('G'), minor: false }
+  expect(texts(keyDegrees(major))).toEqual(['I', 'II'])
+  expect(texts(buildScale(note('G'), 'major', undefined)).slice(0, 2)).toEqual(['I', 'II'])
 })

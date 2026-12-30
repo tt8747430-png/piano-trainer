@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { Question } from '@/features/trainer'
+import { useDegreeName, type Question } from '@/features/trainer'
 import { pitchClass, type Midi } from '@piano/music'
 import { cn, useNoteSpelling } from '@piano/ui/lib'
 
@@ -16,6 +16,7 @@ export function DegreeSlots({
 }) {
   const { t } = useTranslation(['quiz', 'common'])
   const spell = useNoteSpelling()
+  const degreeName = useDegreeName()
   return (
     <ol aria-label={t('quiz:degrees')} className="grid grid-cols-7 gap-1 sm:gap-2">
       {DEGREES.map((degree, i) => {
@@ -33,7 +34,7 @@ export function DegreeSlots({
             )}
           >
             <span className="text-xs text-muted-foreground tabular-nums">
-              {t(`quiz:degreeNumber.${degree}`)}
+              {degreeName(String(degree))}
             </span>
             <span className="text-base font-semibold small-phone:text-sm sm:text-lg">
               {shown ? spell(tone.note) : ' '}

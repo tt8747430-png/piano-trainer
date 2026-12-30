@@ -11,6 +11,7 @@ import type { SavedAnswer } from '@/entities/progress'
 import { Piano } from '@/features/playback'
 import {
   answerKeys,
+  useDegreeName,
   answeredOf,
   answerMarks,
   choiceAnswer,
@@ -127,7 +128,8 @@ function DrawnKeys({ answer }: { answer: AnsweredQuestion }) {
   const { question, given } = answer
   const target = targetKeys(question)
   const pressed = Array.isArray(given) ? given : null
-  const checked = pressed ? answerKeys(question, pressed) : null
+  const degreeName = useDegreeName()
+  const checked = pressed ? answerKeys(question, pressed, degreeName) : null
   const marks = checked ? checked.marks : answerMarks(question)
   if (!checked && marks.size === 0) return null
   const shown = [...target, ...(pressed ?? [])]

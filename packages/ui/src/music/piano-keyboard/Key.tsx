@@ -20,6 +20,8 @@ interface KeyProps {
 const LETTER_EM = 0.65
 const LONGEST_NOTE_WORD = 4
 const WORD = /\p{L}{2}/u
+const NUMERAL = /^[♭♯]?[IVX]+$/
+const NUMERAL_SIZE = 'clamp(8px, calc(100cqi / 1.75), 0.75rem)'
 
 const BEFORE_ACCIDENTAL = /(?<=\p{L}{2})(?=[♯♭])/u
 
@@ -29,6 +31,7 @@ function fitToKey(
   largest: string,
   alone = false,
 ): { text: string; style: CSSProperties } | null {
+  if (NUMERAL.test(text)) return { text, style: { fontSize: NUMERAL_SIZE } }
   const word = WORD.test(text)
   if (!word && text.length <= 2) return null
   const parts = text.split(BEFORE_ACCIDENTAL)

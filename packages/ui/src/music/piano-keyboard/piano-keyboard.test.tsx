@@ -172,3 +172,25 @@ it('keeps a black key’s note word inside the lowest keyboard', async () => {
   if (!name || !key) throw new Error('No name is drawn on the key')
   expect(name.getBoundingClientRect().top).toBeGreaterThanOrEqual(key.getBoundingClientRect().top)
 })
+
+it('draws every Roman numeral on a black key at one size, inside the key', async () => {
+  const numerals = ['V', 'VI', '♭VII']
+  await render(
+    keyboard(
+      360,
+      undefined,
+      new Map(
+        numerals.map((text, i) => [midi([54, 56, 58][i] ?? 54), { tone: 'scale', text }] as const),
+      ),
+    ),
+  )
+  await document.fonts.ready
+  const drawn = numerals.map((text) => {
+    const name = document.querySelector(`[data-glyph="${text}"]`)
+    const key = name?.closest('button')
+    if (!name || !key) throw new Error(`No ${text} is drawn on a key`)
+    expect(name.getBoundingClientRect().width).toBeLessThanOrEqual(key.clientWidth)
+    return getComputedStyle(name).fontSize
+  })
+  expect(new Set(drawn).size).toBe(1)
+})

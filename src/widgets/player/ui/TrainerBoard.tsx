@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Piano, useLaptopKeysPx, useMidiKeyDown } from '@/features/playback'
 import {
   answerKeys,
+  useDegreeName,
   answerMarks,
   playedMarks,
   choiceAnswer,
@@ -104,6 +105,7 @@ export function TrainerBoard({
     heard ||
     (seenFirst && result !== null) ||
     (isChoice(question) && !seenFirst && question.mode !== 'key-signature')
+  const degreeName = useDegreeName()
   const board = useRef<HTMLElement>(null)
   const outcome = useRef<HTMLDivElement>(null)
   const shown = useRef<Question | null>(null)
@@ -153,7 +155,7 @@ export function TrainerBoard({
   const told = revealed || (result !== null && isChoice(question))
   const checked =
     result && !revealed && (choosesKeys(question) || pressesKeys(question))
-      ? answerKeys(question, selected)
+      ? answerKeys(question, selected, degreeName)
       : null
   const marks: KeyMarks | undefined = told
     ? answerMarks(question)
