@@ -16,7 +16,7 @@ interface Ghost {
 
 export function useTileDrag(face: ReactNode, drop: Drop | null) {
   const [ghost, setGhost] = useState<Ghost | null>(null)
-  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+  const onPointerDownCapture = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || ghost || !drop) return
     const tile = event.currentTarget
     const x = event.clientX
@@ -65,5 +65,5 @@ export function useTileDrag(face: ReactNode, drop: Drop | null) {
           </span>,
           document.body,
         )
-  return { onPointerDown, ghost: drawn }
+  return { onPointerDownCapture, ghost: drawn }
 }

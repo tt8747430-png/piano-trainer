@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { elementIn } from '../../lib/elements'
+import { ToolsPaused } from '../../tools-paused'
 import { PickerCell } from './PickerGrid'
 import { TileDrop } from './use-tile-drag'
 import '@/styles/index.css'
@@ -39,4 +41,31 @@ it.each([
   expect(drop).toHaveBeenCalledWith(200, 120)
   await new Promise((done) => setTimeout(done, 100))
   expect(write).toHaveBeenCalledTimes(written)
+})
+
+function WaitingClef({ write }: { write: () => void }) {
+  const [chosen, setChosen] = useState(false)
+  const drop = () => {
+    setChosen(true)
+    return true
+  }
+  return (
+    <ToolsPaused value={chosen ? null : 'Choose a note.'}>
+      <TileDrop value={drop}>
+        <PickerCell label="Bass clef" pressed={false} onClick={write}>
+          F
+        </PickerCell>
+      </TileDrop>
+    </ToolsPaused>
+  )
+}
+
+it('a picker’s tile that waits for a note is written on the note it is dropped on', async () => {
+  const write = vi.fn()
+  await render(<WaitingClef write={write} />)
+  const tile = page.getByRole('button', { name: 'Bass clef' }).element()
+  tile.dispatchEvent(at('pointerdown', 10, 10))
+  window.dispatchEvent(at('pointermove', 200, 120))
+  window.dispatchEvent(at('pointerup', 200, 120))
+  await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
 })

@@ -71,7 +71,7 @@ export function PickerCell({
         aria-pressed={pressed}
         aria-disabled={wait !== null || undefined}
         onClick={wait === null ? onClick : undefined}
-        onPointerDown={wait === null ? drag.onPointerDown : undefined}
+        onPointerDownCapture={drag.onPointerDownCapture}
         className={cn(
           wide && 'col-span-2',
           'grid min-h-13 place-items-center rounded-inner bg-card px-1 text-foreground/75 reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',

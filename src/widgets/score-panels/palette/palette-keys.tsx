@@ -230,7 +230,7 @@ export function PaletteKey({
           if (tool !== undefined) notePaletteToolUsed(settings, tool)
         })
       }
-      {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
+      {...(onClick ? { onPointerDownCapture: drag.onPointerDownCapture } : {})}
       {...props}
     >
       {children}

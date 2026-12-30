@@ -1,7 +1,9 @@
-import { expect, it } from 'vitest'
+import { useState } from 'react'
+import { expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
+import { noteDropTarget } from '@/features/edit-score'
 import { setPaletteNames } from '@/features/preferences'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
@@ -113,4 +115,40 @@ it('starts every printed word and its meaning at one edge', async () => {
   const left = (text: string) =>
     page.getByText(text, { exact: true }).element().getBoundingClientRect().left
   expect(new Set(['Grave', 'Solemn', 'Tranquillamente', 'Calm'].map(left)).size).toBe(1)
+})
+
+function WaitingFermata({ write }: { write: () => void }) {
+  const [chosen, setChosen] = useState(false)
+  const choose = () => {
+    setChosen(true)
+    return true
+  }
+  return (
+    <>
+      <PaletteKey label="Fermata" onClick={write} {...(!chosen && { reason: 'Choose a note.' })}>
+        ·
+      </PaletteKey>
+      <div
+        ref={noteDropTarget(choose)}
+        style={{ position: 'fixed', top: 200, left: 100, width: 100, height: 100 }}
+      />
+    </>
+  )
+}
+
+it('writes a key that waits for a note on the note it is dropped on', async () => {
+  const write = vi.fn()
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <WaitingFermata write={write} />
+    </SettingsStoreProvider>,
+  )
+  const drag = (on: EventTarget, type: string, clientX: number, clientY: number) =>
+    on.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, clientX, clientY }),
+    )
+  drag(page.getByRole('button', { name: 'Fermata' }).element(), 'pointerdown', 10, 10)
+  drag(window, 'pointermove', 150, 250)
+  drag(window, 'pointerup', 150, 250)
+  await vi.waitFor(() => expect(write).toHaveBeenCalledOnce())
 })
