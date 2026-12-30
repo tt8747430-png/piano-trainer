@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Groups and shared playlists as a member and as the one who made them
-- Reached: Tablet closed; groups begin
-- Checklist: Look through groups and sharing
-- Steps: Open groups as owner and as member (0%); Try inviting, sharing and leaving (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
+- Item: Moving between pages: what shifts, blinks or loses its place when going in and coming back
+- Reached: Groups closed; going in and back begins
+- Checklist: Check moving between pages
+- Steps: Go in and back on every main page (0%); Fix lost places and jumps (0%); Look again on phone and laptop (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
