@@ -38,6 +38,30 @@ export interface ScreenHeaderProps {
   column?: 'until-laptop' | 'at-every-size' | 'of-page' | undefined
 }
 
+const HIDDEN_WITHOUT_ROOM =
+  'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-[9rem]/title:sr-only'
+
+const SHORT_SIZE = [
+  'lg:@max-[13rem]/title:text-2xl lg:@max-[11rem]/title:text-xl',
+  HIDDEN_WITHOUT_ROOM,
+]
+
+const MIDDLE_SIZE = [
+  'lg:@max-[22rem]/title:text-2xl lg:@max-[16rem]/title:line-clamp-2 lg:@max-[16rem]/title:text-xl lg:@max-[16rem]/title:leading-tight lg:@max-[16rem]/title:whitespace-normal lg:@max-[12rem]/title:text-lg',
+  HIDDEN_WITHOUT_ROOM,
+]
+
+const LONG_SIZE = [
+  'lg:@max-[40rem]/title:line-clamp-2 lg:@max-[40rem]/title:text-xl lg:@max-[40rem]/title:leading-tight lg:@max-[40rem]/title:whitespace-normal lg:@max-[16rem]/title:text-lg',
+  HIDDEN_WITHOUT_ROOM,
+]
+
+const sizeForRoom = ({ length }: string) =>
+  length <= 12 ? SHORT_SIZE : length <= 20 ? MIDDLE_SIZE : LONG_SIZE
+
+const SIZE_BESIDE_SEARCH =
+  'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only'
+
 export function ScreenHeader({
   title,
   info,
@@ -120,12 +144,7 @@ export function ScreenHeader({
                 : 'line-clamp-2 text-balance lg:block lg:truncate text-lg leading-tight font-semibold wrap-break-word large-text:line-clamp-3 large-text:text-[7.5vw] narrow-phone:hyphens-longest-words lg:text-3xl lg:font-semibold lg:tracking-title',
               large && back && 'max-lg:text-lg small-phone:text-lg narrow-phone:text-lg',
               titleStyle !== 'on-page' &&
-                column !== 'at-every-size' && [
-                  'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:line-clamp-2 group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:text-xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-2xl/head:text-lg group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:leading-tight group-has-[[data-slot=bar-actions]>*]/head:lg:@max-4xl/head:whitespace-normal',
-                  search
-                    ? 'group-has-[[data-slot=bar-actions]>*]/head:lg:@max-xl/head:sr-only'
-                    : 'lg:@max-[20rem]/title:text-2xl group-has-[[data-slot=bar-actions]>*]/head:lg:@max-[9rem]/title:sr-only',
-                ],
+                column !== 'at-every-size' && [search ? SIZE_BESIDE_SEARCH : sizeForRoom(title)],
               column === 'at-every-size' && 'lg:line-clamp-3 lg:whitespace-normal',
               titleStyle === 'on-page' && 'sr-only',
               titleStyle === 'on-page-phone' && 'max-lg:sr-only',

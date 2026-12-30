@@ -135,29 +135,45 @@ it.each([
   },
 )
 
-it('makes a long title smaller beside many buttons, whole and apart from them', async () => {
+async function besideButtons(title: string, header: number, room: number) {
   await page.viewport(1280, 800)
   const buttons = document.createElement('div')
-  buttons.style.width = '548px'
+  buttons.style.width = `${String(room)}px`
   const toolbar = {
     foot: null,
     header: null,
     measureFoot: () => undefined,
-    placeHeader: (header: HTMLElement | null) => {
-      header?.append(buttons)
+    placeHeader: (place: HTMLElement | null) => {
+      place?.append(buttons)
       return undefined
     },
   }
   await render(
     <PageToolbarContext value={toolbar}>
-      <div style={{ width: 912 }}>
-        <ScreenHeader title="Гаммы и тональности" back />
+      <div style={{ width: header }}>
+        <ScreenHeader title={title} back />
       </div>
     </PageToolbarContext>,
   )
   await document.fonts.ready
-  const title = page.getByRole('heading', { name: /^Гаммы/ }).element()
-  expect(title.scrollWidth).toBeLessThanOrEqual(title.clientWidth)
-  const gap = buttons.getBoundingClientRect().left - title.getBoundingClientRect().right
+  return { buttons, heading: page.getByRole('heading').element() }
+}
+
+it.each([
+  { title: 'Гаммы и тональности', header: 912, room: 548 },
+  { title: 'Five-finger position in C major', header: 860, room: 400 },
+])('keeps "$title" whole and apart from many buttons', async ({ title, header, room }) => {
+  const { buttons, heading } = await besideButtons(title, header, room)
+  expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth)
+  const gap = buttons.getBoundingClientRect().left - heading.getBoundingClientRect().right
   expect(gap).toBeGreaterThanOrEqual(12)
+})
+
+it.each([
+  { title: 'Metronome', header: 860, room: 150 },
+  { title: 'Интервалы', header: 912, room: 520 },
+])('keeps "$title" at its full size while it has room', async ({ title, header, room }) => {
+  const { heading } = await besideButtons(title, header, room)
+  expect(getComputedStyle(heading).fontSize).toBe('30px')
+  expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth)
 })
