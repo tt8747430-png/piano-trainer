@@ -5,7 +5,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setRecorderCountIn } from '@/features/edit-score'
-import { Picker, Row, useRowSurface } from '@piano/ui'
+import { Choice, Row, useRowSurface } from '@piano/ui'
 import { cn, comboKeys, useShortcutsPlatform } from '@piano/ui/lib'
 import { History } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -35,23 +35,16 @@ export function RecordRow({ record }: { record: PlayerBarRecord }) {
         title={t(record.on ? 'playerBar.stopRecording' : 'playerBar.record')}
         onClick={record.onToggle}
       />
-      <Row
-        as="static"
-        title={t('common:recorderSettings.countIn')}
+      <Choice
+        field
         setting="recorder.countIn"
-        control={
-          <Picker
-            look="quiet"
-            align="end"
-            label={t('common:recorderSettings.countIn')}
-            value={countIn}
-            options={RECORDER_COUNT_INS.map((bars) => ({
-              value: bars,
-              label: t(`common:recorderSettings.countIns.${bars}`),
-            }))}
-            onChange={(bars) => setRecorderCountIn(settings, bars)}
-          />
-        }
+        label={t('common:recorderSettings.countIn')}
+        value={countIn}
+        options={RECORDER_COUNT_INS.map((bars) => ({
+          value: bars,
+          label: t(`common:recorderSettings.countIns.${bars}`),
+        }))}
+        onChange={(bars) => setRecorderCountIn(settings, bars)}
       />
       <Row
         tone="link"
