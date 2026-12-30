@@ -33,10 +33,9 @@ function HandFigure({
       {...SETUP_PAGE_HOOK.on(page)}
       aria-label={t(changed ? 'partChosenSaid' : 'partSaid', { hand: label, name })}
       lead={
-        <Hand
-          aria-hidden
-          className={cn('size-5 shrink-0 text-muted-foreground', page === 'lh' && '-scale-x-100')}
-        />
+        <span className="grid w-11 shrink-0 place-items-center text-muted-foreground large-text:w-auto">
+          <Hand aria-hidden className={cn('size-5', page === 'lh' && '-scale-x-100')} />
+        </span>
       }
       title={name}
       detail={changed ? [label, t('yourPart')].join(' · ') : label}
@@ -77,53 +76,55 @@ export function PatternCard() {
       : null
   return (
     <Group surface="bare" title={t('accompaniment')}>
-      <section aria-label={t('pattern')}>
-        <Field label={t('pattern')} info={t('patternAbout')}>
-          <Group>
-            <Row
-              {...SETUP_PAGE_HOOK.on('pattern')}
-              aria-label={
-                changed
-                  ? t('patternChangedSaid', { name, context: changed })
-                  : t('patternSaid', { name })
-              }
-              size="place"
-              {...PAGE_TILES.patterns}
-              title={changed ? t('yourMix', { pattern: name }) : name}
-              detail={changed ? t(`changed.${changed}`) : undefined}
-              opens
-              onClick={() => openPage('pattern')}
-            />
-            <HandFigure
-              page="lh"
-              label={t('lh')}
-              name={left ? localText(left.name, locale) : t('fromChart')}
-              figure={left?.figure ?? null}
-              changed={figures.lh !== null}
-              onReset={() => onFigures({ lh: undefined })}
-            />
-            <HandFigure
-              page="rh"
-              label={t('rh')}
-              name={right ? localText(right.name, locale) : t('fromChart')}
-              figure={right?.figure ?? null}
-              changed={figures.rh !== null}
-              onReset={() => onFigures({ rh: undefined })}
-            />
-          </Group>
-          {changed ? (
-            <Button
-              tone="outline"
-              icon={RotateCcw}
-              className="self-start"
-              onClick={() => onFigures({ lh: undefined, rh: undefined })}
-            >
-              {t('backToPattern')}
-            </Button>
-          ) : null}
-        </Field>
-      </section>
-      <InversionField />
+      <div className="flex flex-col gap-6">
+        <section aria-label={t('pattern')}>
+          <Field label={t('pattern')} info={t('patternAbout')}>
+            <Group>
+              <Row
+                {...SETUP_PAGE_HOOK.on('pattern')}
+                aria-label={
+                  changed
+                    ? t('patternChangedSaid', { name, context: changed })
+                    : t('patternSaid', { name })
+                }
+                size="place"
+                {...PAGE_TILES.patterns}
+                title={changed ? t('yourMix', { pattern: name }) : name}
+                detail={changed ? t(`changed.${changed}`) : undefined}
+                opens
+                onClick={() => openPage('pattern')}
+              />
+              <HandFigure
+                page="lh"
+                label={t('lh')}
+                name={left ? localText(left.name, locale) : t('fromChart')}
+                figure={left?.figure ?? null}
+                changed={figures.lh !== null}
+                onReset={() => onFigures({ lh: undefined })}
+              />
+              <HandFigure
+                page="rh"
+                label={t('rh')}
+                name={right ? localText(right.name, locale) : t('fromChart')}
+                figure={right?.figure ?? null}
+                changed={figures.rh !== null}
+                onReset={() => onFigures({ rh: undefined })}
+              />
+            </Group>
+            {changed ? (
+              <Button
+                tone="outline"
+                icon={RotateCcw}
+                className="self-start"
+                onClick={() => onFigures({ lh: undefined, rh: undefined })}
+              >
+                {t('backToPattern')}
+              </Button>
+            ) : null}
+          </Field>
+        </section>
+        <InversionField />
+      </div>
     </Group>
   )
 }
