@@ -106,6 +106,7 @@
     "bar": "Annotations",
     "staff": "Staff",
     "noNote": "No note starts here on this staff",
+    "noText": "Enter the text first.",
     "add": "Add",
     "clear": "Clear the marks here",
     "done": "Done",

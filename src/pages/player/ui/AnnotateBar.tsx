@@ -66,7 +66,7 @@ export function AnnotateBar({
           align="start"
           aria-label={t(`annotate.kind.${kind}`)}
           {...(kind === 'text' ? { initialFocus: textRef } : {})}
-          className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
+          className={kind === 'text' ? 'w-80 p-2' : 'w-max p-2'}
         >
           {kind === 'text' ? (
             <form
@@ -88,7 +88,9 @@ export function AnnotateBar({
                 maxLength={ANNOTATION_TEXT_MAX}
                 onChange={setText}
               />
-              <Button type="submit">{t('annotate.add')}</Button>
+              <Button type="submit" reason={text.trim() ? undefined : t('annotate.noText')}>
+                {t('annotate.add')}
+              </Button>
             </form>
           ) : (
             <div className="flex gap-1">
@@ -108,7 +110,7 @@ export function AnnotateBar({
   return (
     <Toolbar
       label={t('annotate.bar')}
-      className="shrink-0 flex-wrap justify-between gap-1 bg-background line-b px-2 py-1"
+      className="shrink-0 flex-wrap justify-between gap-1 bg-card line-b px-2 py-1"
     >
       <div className="flex items-center gap-1">
         {chooser('text')}
