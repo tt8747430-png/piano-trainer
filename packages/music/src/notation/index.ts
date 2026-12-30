@@ -31,6 +31,7 @@ export {
   type Score,
   type ScoreSpan,
   type NotationLayout,
+  type StaffBracket,
   type ScoreEvent,
   type NotesEvent,
   type ScoreVoice,

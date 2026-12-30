@@ -239,7 +239,13 @@ export interface Cue {
 
 export type NamedCue = Cue & { readonly name?: string }
 
+export interface StaffBracket {
+  readonly staves: readonly StaffId[]
+  readonly barlinesJoined?: true
+}
+
 export interface NotationLayout {
+  readonly brackets?: readonly StaffBracket[]
   readonly cues?: readonly NamedCue[]
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
@@ -295,6 +301,7 @@ export interface Score {
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
   readonly optimize?: true
+  readonly brackets?: readonly StaffBracket[]
   readonly spans?: readonly ScoreSpan[]
   readonly ossiaSpans?: readonly ScoreSpan[]
   readonly answersHidden?: true

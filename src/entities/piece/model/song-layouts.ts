@@ -1,7 +1,7 @@
 import { isLocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
 import { NOTE_VOICES, type NoteVoice } from '@piano/music'
-import type { Syncopations } from '@piano/music/notation'
+import type { StaffBracket, Syncopations } from '@piano/music/notation'
 import {
   isSingleStaff,
   isStaffId,
@@ -88,6 +88,7 @@ export interface ResolvedLayout {
   readonly format: LayoutFormat | undefined
   readonly full: FullLayout
   readonly condensed: readonly (readonly StaffId[])[]
+  readonly brackets: readonly StaffBracket[]
   readonly chords: boolean
   readonly voices?: VoicesShown
   readonly stems?: VoiceStems
@@ -248,6 +249,17 @@ function scopeOf(
   }
 }
 
+export function bracketsOf(cast: Cast): readonly StaffBracket[] {
+  const players = playersOf(cast)
+  return groupsOf(cast).flatMap((group) => {
+    const members = players.filter((player) => group.players.includes(player.id))
+    const staves = singleOnly(members.flatMap(playerStaves))
+    return staves.length > 1
+      ? [{ staves, ...(group.choir ? {} : { barlinesJoined: true as const }) }]
+      : []
+  })
+}
+
 export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayout {
   const scoped = scopeOf(music, ref)
   const scope = { ...scoped, players: playingIn(music, scoped.players) }
@@ -267,6 +279,7 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
     format: scope.format,
     full: fullLayout(scope.format, scope.kind),
     condensed: condensedStaves(music, scope.players, scope.format, scope.kind),
+    brackets: bracketsOf(music),
     chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
     ...(voices ? { voices } : {}),
     ...(music.notation?.voiceStems ? { stems: music.notation.voiceStems } : {}),
@@ -472,6 +485,7 @@ export const notationLayoutOf = (layout: ResolvedLayout, words?: LayoutWords): N
   chords: layout.chords,
   ...(layout.full.answers === 'hidden' ? { answersHidden: true } : {}),
   condensed: layout.condensed.map(singleOnly),
+  ...(layout.brackets.length > 0 ? { brackets: layout.brackets } : {}),
   ...(words
     ? {
         switching: switchingOf(layout, words),

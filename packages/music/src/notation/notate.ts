@@ -837,5 +837,6 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
     ...(layout.answersHidden ? { answersHidden: true } : {}),
     ...(divided.any ? { optimize: true } : {}),
+    ...(layout.brackets ? { brackets: layout.brackets } : {}),
   }
 }

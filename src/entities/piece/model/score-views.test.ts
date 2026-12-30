@@ -123,3 +123,17 @@ it('names a cue from a staff without a name of its own by the name the staff sho
     { ...cues[0], name: 'Melody' },
   ])
 })
+
+it('brackets a choir and joins the barlines of other groups', () => {
+  const brackets = (music: Parameters<typeof layoutOf>[0]) =>
+    notationLayoutOf(layoutOf(music)).brackets
+  expect(brackets(cast('Soprano', 'Alto', 'Bass'))).toEqual([
+    { staves: ['staff0', 'staff1', 'staff2'] },
+  ])
+  const strings = {
+    ...cast('Violin', 'Cello'),
+    groups: [{ id: 'g', players: ['staff0', 'staff1'] }],
+  }
+  expect(brackets(strings)).toEqual([{ staves: ['staff0', 'staff1'], barlinesJoined: true }])
+  expect(brackets(cast('Flute', 'Violin'))).toBeUndefined()
+})

@@ -170,6 +170,7 @@ export {
   layoutOf,
   newCustomId,
   newCustomName,
+  bracketsOf,
   notationLayoutOf,
   partRef,
   withCustomLayout,

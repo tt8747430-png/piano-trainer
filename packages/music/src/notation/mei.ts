@@ -235,18 +235,33 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     const above = single[i - 1]
     if (above !== undefined && pairs(above, staff)) return []
     const below = single[i + 1]
-    if (!pairs(staff, below) || below === undefined) return [staffDef(staff)]
+    if (!pairs(staff, below) || below === undefined) return [{ staff, xml: staffDef(staff) }]
     const name = labels[staff]
     return [
-      `<staffGrp symbol="brace" bar.thru="true">${name ? label(name) : ''}${staffDef(staff, false)}${staffDef(below, false)}</staffGrp>`,
+      {
+        staff,
+        xml: `<staffGrp symbol="brace" bar.thru="true">${name ? label(name) : ''}${staffDef(staff, false)}${staffDef(below, false)}</staffGrp>`,
+      },
     ]
   })
+  for (const { staves: grouped, barlinesJoined } of score.brackets ?? []) {
+    const at = singleDefs.findIndex(({ staff }) => grouped.includes(staff))
+    const inside = singleDefs.filter(({ staff }) => grouped.includes(staff))
+    const run = singleDefs.slice(at, at + inside.length)
+    const [top] = run
+    if (top === undefined || run.length < 2 || run.some((def) => !inside.includes(def))) continue
+    const xml = run.map((def) => def.xml).join('')
+    singleDefs.splice(at, run.length, {
+      staff: top.staff,
+      xml: `<staffGrp symbol="bracket"${barlinesJoined ? ' bar.thru="true"' : ''}>${xml}</staffGrp>`,
+    })
+  }
   const time = first?.time ?? null
   const ahead = timeBefore ?? score.measures[from - 1]?.time
   const continues = ahead !== undefined && time !== null && sameTime(ahead, time)
   const scoreDef = `<scoreDef${score.optimize ? ' optimize="true"' : ''} ${meterAttrs(time, score)}${continues || timeHiddenFrom(score)[from] === true ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.join('')}${
+  )}">${runningHeads(options.heads, options.styles ?? [])}<staffGrp>${singleDefs.map(({ xml }) => xml).join('')}${
     piano.length > 1
       ? `<staffGrp symbol="brace" bar.thru="true">${
           labels.piano === undefined ? '' : label(labels.piano)
