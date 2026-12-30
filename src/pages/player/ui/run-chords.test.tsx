@@ -1,5 +1,6 @@
 import type { StaffStep } from '@piano/music'
 import { expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import '@/styles/index.css'
 import { RunChords } from './RunChords'
@@ -14,7 +15,10 @@ const C_FLAT_NINTH = chord([0, -1], [2, -1], [4, -1], [6, -2], [8, -1])
 it.each([4, 8])('shows all %i chords in a narrow page', async (count) => {
   const { container } = await render(
     <div style={{ width: 340 }}>
-      <RunChords chords={Array.from({ length: count }, () => C_MAJOR)} />
+      <RunChords
+        chords={Array.from({ length: count }, () => ({ symbol: 'C', notes: C_MAJOR }))}
+        current={0}
+      />
     </div>,
   )
   await expect
@@ -28,7 +32,15 @@ it.each([4, 8])('shows all %i chords in a narrow page', async (count) => {
 it('writes every accidental, clear of the chord before it', async () => {
   const { container } = await render(
     <div style={{ width: 340 }}>
-      <RunChords chords={[C_MAJOR, D_FLAT_MAJOR, C_MAJOR, C_FLAT_NINTH]} />
+      <RunChords
+        chords={[
+          { symbol: 'C', notes: C_MAJOR },
+          { symbol: 'Db', notes: D_FLAT_MAJOR },
+          { symbol: 'C', notes: C_MAJOR },
+          { symbol: 'Cb9', notes: C_FLAT_NINTH },
+        ]}
+        current={0}
+      />
     </div>,
   )
   await expect
@@ -47,4 +59,23 @@ it('writes every accidental, clear of the chord before it', async () => {
   expect(Math.min(...signs(last).map((sign) => sign.left))).toBeGreaterThan(
     Math.max(...heads(chords[2]).map((head) => head.right)),
   )
+})
+
+it('names every chord above the staff and marks the one to play', async () => {
+  const chords = ['C', 'Dm', 'Em', 'F', 'G', 'Bb'].map((symbol) => ({ symbol, notes: C_MAJOR }))
+  await render(
+    <div style={{ width: 340 }}>
+      <RunChords chords={chords} current={5} />
+    </div>,
+  )
+  const names = page.getByRole('listitem')
+  await expect
+    .poll(() => names.elements().map((name) => name.textContent))
+    .toEqual(['C', 'Dm', 'Em', 'F', 'G', 'B♭'])
+  expect(
+    names
+      .elements()
+      .filter((name) => name.ariaCurrent === 'true')
+      .map((name) => name.textContent),
+  ).toEqual(['B♭'])
 })

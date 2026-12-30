@@ -19,6 +19,7 @@ interface RunKey {
 }
 
 export interface RunChord {
+  readonly symbol: string
   readonly notes: readonly StaffStep[]
   readonly keys: readonly RunKey[]
 }
@@ -40,7 +41,7 @@ export function runChords(performance: Performance): RunChord[] {
       step: letterIndex(key.note.letter) + 7 * (writtenOctave(key.midi, key.note) - 4),
       accidental: key.note.accidental,
     }))
-    return { notes, keys }
+    return { symbol: chord.symbol, notes, keys }
   })
 }
 

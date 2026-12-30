@@ -82,7 +82,7 @@ export function RunLayout({
         : t('player:run.chord', { at: place.at, of: place.of })
   const first = Math.floor(current / SHOWN) * SHOWN
   const allNotes = useMemo(() => chords.map((each) => each.notes), [chords])
-  const shownNotes = useMemo(() => allNotes.slice(first, first + SHOWN), [allNotes, first])
+  const shown = useMemo(() => chords.slice(first, first + SHOWN), [chords, first])
   const chord = chords[current]
   const marks = useMemo(
     () =>
@@ -184,7 +184,7 @@ export function RunLayout({
         </div>
       ) : (
         <div className="mx-auto flex w-full max-w-[73.5625rem] flex-1 flex-col justify-center">
-          <RunChords chords={shownNotes} />
+          <RunChords chords={shown} current={current - first} />
         </div>
       )}
       {rhythm ? (
