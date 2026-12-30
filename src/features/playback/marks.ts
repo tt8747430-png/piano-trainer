@@ -1,10 +1,15 @@
 import type { SongRange } from '@piano/ui/lib'
 import type { KeyMark, KeyMarks } from '@piano/ui/music'
 import { noteFingers, type Performance, type PerformanceNote } from '@piano/music/arrangement'
-import { keyboardRange, midi, type KeyRange, type Midi } from '@piano/music'
+import { keyboardRange, midi, type KeyRange, type Midi, type Tick } from '@piano/music'
 import { isAudible, pedalSpanAt, type Audible } from '@/shared/lib/schedule'
 import type { DiagramChord } from './chord-diagram'
 import { withFingers } from './model/marks'
+
+const heldAt = (notes: readonly PerformanceNote[], tick: Tick): PerformanceNote[] =>
+  notes.filter(
+    (n) => n.silent !== true && n.startTick <= tick && n.startTick + n.durationTicks > tick,
+  )
 
 export function practiceMarks(
   performance: Performance,
@@ -12,15 +17,21 @@ export function practiceMarks(
   options: {
     readonly hands: Audible
     readonly received?: readonly Midi[]
+    readonly held?: boolean
   },
 ): Map<Midi, KeyMark> {
   const marks = new Map<Midi, KeyMark>()
   const fingers = noteFingers(performance.notes)
-  const notes = (performance.beatGroups[beatGroup]?.notes ?? [])
+  const group = performance.beatGroups[beatGroup]
+  const struck = (group?.notes ?? [])
     .map((index) => performance.notes[index])
-    .filter((n): n is PerformanceNote => n !== undefined && isAudible(n, options.hands))
-    .sort((a, b) => Number(b.hand === 'staff') - Number(a.hand === 'staff'))
-  for (const played of notes) {
+    .filter((n): n is PerformanceNote => n !== undefined)
+  const held = options.held && group ? heldAt(performance.notes, group.tick) : []
+  const inOrder = (notes: readonly PerformanceNote[]) =>
+    notes
+      .filter((n) => isAudible(n, options.hands))
+      .sort((a, b) => Number(b.hand === 'staff') - Number(a.hand === 'staff'))
+  for (const played of [...inOrder(held), ...inOrder(struck)]) {
     const number = fingers.get(played)
     marks.set(played.midi, {
       tone: played.hand,
@@ -66,9 +77,7 @@ export function pedalKeys(
   const tick = performance.beatGroups[beatGroup]?.tick
   const span = tick === undefined ? null : pedalSpanAt(performance.pedal, tick)
   if (tick === undefined || span === null) return new Set()
-  const held = performance.notes.filter(
-    (n) => n.startTick <= tick && n.startTick + n.durationTicks > tick,
-  )
+  const held = heldAt(performance.notes, tick)
   const keys = performance.notes
     .filter(
       (n) =>

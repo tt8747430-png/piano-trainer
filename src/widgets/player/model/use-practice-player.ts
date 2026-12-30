@@ -203,9 +203,10 @@ export function usePracticePlayer(
     () =>
       practiceMarks(performance, state.beatGroup, {
         hands,
+        held: !answers,
         ...(received ? { received } : {}),
       }),
-    [performance, state.beatGroup, hands, received],
+    [performance, state.beatGroup, hands, received, answers],
   )
   const wrong = useMemo(
     () => (state.wrong === null ? undefined : new Set([state.wrong])),

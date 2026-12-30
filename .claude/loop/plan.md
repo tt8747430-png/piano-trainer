@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The Player, looked at fresh
-- Reached: Practice is walked; the Player next
+- Reached: Held keys keep their names while a song plays; next the panels and menus
 - Checklist: Walk the Player from the start
-- Steps: Look at the player on both sizes (0%); Play, loop and slow a song (0%); Open every panel and menu (0%); Fix what they show (0%)
+- Steps: Look at the player on both sizes (100%); Play, loop and slow a song (0%); Open every panel and menu (0%); Fix what they show (0%)
 
 ## The owner's asks, verbatim (open)
 
