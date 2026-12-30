@@ -4,7 +4,7 @@ import { UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dateSaid } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { useAccount, useShownLearner } from '@/shared/lib/account'
 import { Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { LoadingFields, type FormShape } from './LoadingFields'
@@ -44,9 +44,10 @@ export function ForAccount({
   form: FormShape
   children: ReactNode
 }) {
-  const { account, ready } = useAccount()
+  const { account } = useAccount()
+  const guest = useShownLearner() === 'guest'
   if (account) return children
   return (
-    <SettingsScreen title={title}>{ready ? <Guest /> : <LoadingFields {...form} />}</SettingsScreen>
+    <SettingsScreen title={title}>{guest ? <Guest /> : <LoadingFields {...form} />}</SettingsScreen>
   )
 }
