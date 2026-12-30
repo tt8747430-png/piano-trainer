@@ -51,7 +51,10 @@
     "toAccompaniment": "Go to Accompaniment",
     "toExercises": "Go to Exercises",
     "toProgressions": "Go to Progressions",
-    "toTakes": "Go to the recordings"
+    "toTakes": "Go to the recordings",
+    "toVoicings": "Go to your voicings",
+    "toHistory": "Go to Practice history",
+    "toExplore": "Go to Explore"
   },
   "library": {
     "favourites": "Favourites",

@@ -113,7 +113,7 @@ function QuizResult({
   run: QuizRun | undefined
   header: (at: string) => ReactNode
 }) {
-  const { t } = useTranslation(['account', 'music'])
+  const { t } = useTranslation(['account', 'music', 'common'])
   const rounds = useRoundFigures()
   const record = useProgress((state) => (run ? selectTrainerRecord(run.key)(state) : undefined))
   const name = useRunName()(run?.key ?? '')
@@ -126,8 +126,8 @@ function QuizResult({
           kind="missing"
           title={t('profile.history.gone')}
           action={
-            <Button tone="outline" render={<Link to="/profile/history" />} size="large">
-              {t('profile.history.title')}
+            <Button render={<Link to="/profile/history" />} size="large">
+              {t('common:notFound.toHistory')}
             </Button>
           }
         />

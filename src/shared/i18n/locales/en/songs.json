@@ -440,9 +440,6 @@
     "publishFailed": "That didn’t go through. Try again in a moment."
   },
   "explore": {
-    "views": {
-      "library": "My songs"
-    },
     "search": "Search songs and people",
     "kinds": {
       "label": "Songs or people",

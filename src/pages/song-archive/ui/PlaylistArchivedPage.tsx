@@ -8,7 +8,7 @@ import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
 export function PlaylistArchivedPage() {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const { playlistId } = useParams({ from: '/shell/songs/playlists/$playlistId/archived' })
   const layout = useLibraryLayout()
   const nameOf = usePlaylistName()
@@ -21,7 +21,7 @@ export function PlaylistArchivedPage() {
         kind="missing"
         action={
           <Button size="large" render={<Link to="/songs" />}>
-            {t('title')}
+            {t('common:notFound.toSongs')}
           </Button>
         }
       />

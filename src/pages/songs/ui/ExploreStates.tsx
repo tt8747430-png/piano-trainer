@@ -9,7 +9,7 @@ import type { PublicKind } from '@/shared/api/public-library'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const show = useSetSearch<SongsHome>()
   const offline = reason === 'offline'
   return (
@@ -20,8 +20,8 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
       onRetry={offline ? undefined : onRetry}
       action={
         offline ? (
-          <Button tone="outline" onClick={() => show({ view: 'library' })} size="large">
-            {t('explore.views.library')}
+          <Button onClick={() => show({ view: 'library' })} size="large">
+            {t('common:notFound.toSongs')}
           </Button>
         ) : undefined
       }

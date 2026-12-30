@@ -102,7 +102,7 @@ function PublicItemProblem({
               render={<Link to="/songs" search={{ view: 'library' }} />}
               size="large"
             >
-              {t('explore.views.library')}
+              {t('common:notFound.toSongs')}
             </Button>
           ) : undefined
         }
@@ -113,12 +113,8 @@ function PublicItemProblem({
       kind="missing"
       title={t('public.gone')}
       action={
-        <Button
-          tone="outline"
-          render={<Link to="/songs" search={{ view: 'explore' }} />}
-          size="large"
-        >
-          {t('common:nav.explore')}
+        <Button render={<Link to="/songs" search={{ view: 'explore' }} />} size="large">
+          {t('common:notFound.toExplore')}
         </Button>
       }
     />
