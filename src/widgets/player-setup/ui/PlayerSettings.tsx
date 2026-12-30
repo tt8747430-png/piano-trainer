@@ -45,13 +45,13 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
         </div>
       </Group>
       <Group
-        title={t('pace.speedTraining')}
+        title={t('settingsPage.speedStep')}
         info={settingTip(t('settingsPage.speedStepDetail'), t('settingsPage.speedStepInfo'))}
         setting="playback.speedStep"
       >
         <Choice
           look="rows"
-          label={t('pace.speedTraining')}
+          label={t('settingsPage.speedStep')}
           value={String(playback.speedStep)}
           options={SPEED_STEPS.map((step) => ({
             value: String(step),

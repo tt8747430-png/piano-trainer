@@ -219,7 +219,7 @@ export function RunLayout({
       >
         <Choice
           field
-          label={t('player:pace.title')}
+          label={t('player:playerBar.mode')}
           value={view.mode}
           options={[
             { value: 'listen', label: t('player:practiceSheet.play') },
