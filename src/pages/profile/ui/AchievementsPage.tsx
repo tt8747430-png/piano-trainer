@@ -60,7 +60,7 @@ export function AchievementsPage() {
               <div
                 key={label}
                 className={cn(
-                  'flex min-w-0 flex-col-reverse justify-end gap-0.5 rounded-card px-4 py-3 picture-edge',
+                  'flex min-w-0 flex-col-reverse justify-end gap-1 rounded-card px-4 py-3 picture-edge',
                   reached
                     ? cn(PAINT[paint].full, 'text-ink')
                     : cn(PAINT[paint].fill, PAINT[paint].ink),

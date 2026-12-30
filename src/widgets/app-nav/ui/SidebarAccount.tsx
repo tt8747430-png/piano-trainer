@@ -75,9 +75,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start">
           {account ? (
-            <div className="truncate px-3 py-2.5 text-sm text-muted-foreground">
-              {account.email}
-            </div>
+            <div className="truncate px-3 py-3 text-sm text-muted-foreground">{account.email}</div>
           ) : null}
           <DropdownMenuItem render={<Link to="/profile" state={OPEN_PLAINLY} />}>
             <UserRound aria-hidden />

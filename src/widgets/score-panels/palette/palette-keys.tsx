@@ -29,7 +29,7 @@ import { useNotesChosen } from './use-notes-chosen'
 
 const TILE = 'px-2'
 
-const BAR_TILE = 'shrink-0 px-1.5 focus-visible:-outline-offset-3'
+const BAR_TILE = 'shrink-0 px-2 focus-visible:-outline-offset-3'
 
 const WRITTEN_TILE =
   'h-auto min-h-10 justify-start gap-2 px-2 py-1 pointer-coarse:min-h-11 [&>span:first-child]:grid [&>span:first-child]:w-7 [&>span:first-child]:shrink-0 [&>span:first-child]:place-items-center'
@@ -47,7 +47,7 @@ const FREE_COLUMNS = {
 const NAMED_TILE =
   'grid h-auto min-h-12 grid-cols-[minmax(3rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-0 ps-1 pe-3 landscape-phone:h-auto'
 
-const NAMED_WORD = 'flex flex-col items-start justify-center gap-0.5 px-3 py-1.5'
+const NAMED_WORD = 'flex flex-col items-start justify-center gap-1 px-3 py-2'
 
 export function PaletteSection({
   category,

@@ -55,7 +55,7 @@ export function GroupMembers({
                   <>
                     {name}
                     {member.me ? (
-                      <span className="ms-1.5 font-normal text-muted-foreground">
+                      <span className="ms-2 font-normal text-muted-foreground">
                         {t('groups.youMarked')}
                       </span>
                     ) : null}

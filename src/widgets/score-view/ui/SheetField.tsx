@@ -212,11 +212,11 @@ export function SheetField({
         finalFocus={false}
         {...DOCKED_FIELD_HOOK.when(docked)}
         className={cn(
-          'gap-1.5 p-1.5 data-[side=top]:flex-col-reverse',
+          'gap-2 p-2 data-[side=top]:flex-col-reverse',
           docked
             ? 'w-[calc(100vw-0.75rem)] max-w-none rounded-control p-2'
             : 'w-auto max-w-[min(24rem,calc(100vw-1rem))]',
-          inPlace && 'items-start gap-1.5 bg-transparent p-0 shadow-none! ring-0',
+          inPlace && 'items-start gap-2 bg-transparent p-0 shadow-none! ring-0',
         )}
       >
         <div className={cn('flex items-center gap-1', inPlace && 'contents')}>

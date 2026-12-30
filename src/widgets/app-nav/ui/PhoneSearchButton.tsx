@@ -7,7 +7,7 @@ export function PhoneSearchButton() {
   const { t } = useTranslation('common')
   const palette = useSearchPalette()
   return (
-    <div className="flex gap-1.5 lg:hidden">
+    <div className="flex gap-2 lg:hidden">
       <Button label={t('nav.search')} icon={Search} onClick={() => palette.open()} />
     </div>
   )

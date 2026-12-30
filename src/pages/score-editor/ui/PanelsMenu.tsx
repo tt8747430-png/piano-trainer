@@ -26,7 +26,7 @@ export function PanelsMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         title={t('panels.tip')}
-        className="flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-2.5 text-sm font-semibold whitespace-nowrap reacts focus-visible:-outline-offset-3"
+        className="flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-sm font-semibold whitespace-nowrap reacts focus-visible:-outline-offset-3"
       >
         <PanelLeft aria-hidden className="size-5" />
         {t('common:panels')}

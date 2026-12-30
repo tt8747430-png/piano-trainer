@@ -33,11 +33,11 @@ interface RunBest {
 
 function Figure({ figure, unit, sub, label }: RunFigure) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 card px-2.5 py-4 sm:px-4 small-phone:px-2 narrow-phone:px-4 narrow-phone:flex-row narrow-phone:items-baseline narrow-phone:gap-x-3 narrow-phone:py-3 large-text:flex-col large-text:items-start">
+    <div className="flex min-w-0 flex-col gap-1 card px-3 py-4 sm:px-4 small-phone:px-2 narrow-phone:px-4 narrow-phone:flex-row narrow-phone:items-baseline narrow-phone:gap-x-3 narrow-phone:py-3 large-text:flex-col large-text:items-start">
       <dt className="order-2 text-sm narrow-phone:order-1 narrow-phone:me-auto leading-natural font-semibold text-muted-foreground">
         {label}
       </dt>
-      <dd className="order-1 flex flex-wrap narrow-phone:order-3 narrow-phone:shrink-0 narrow-phone:flex-nowrap large-text:order-2 large-text:flex-wrap items-baseline gap-x-0.5 sm:gap-x-1 text-2xl leading-natural font-semibold tracking-title tabular-nums">
+      <dd className="order-1 flex flex-wrap narrow-phone:order-3 narrow-phone:shrink-0 narrow-phone:flex-nowrap large-text:order-2 large-text:flex-wrap items-baseline gap-x-1 text-2xl leading-natural font-semibold tracking-title tabular-nums">
         <span className="whitespace-nowrap">{figure}</span>
         {unit ? (
           <span className="text-xs font-semibold tracking-normal whitespace-nowrap text-muted-foreground sm:text-sm">

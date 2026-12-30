@@ -148,7 +148,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
             <p
               role="status"
               className={cn(
-                'flex items-center gap-1.5 text-sm',
+                'flex items-center gap-2 text-sm',
                 check === 'available' ? 'text-link' : 'text-muted-foreground',
               )}
             >

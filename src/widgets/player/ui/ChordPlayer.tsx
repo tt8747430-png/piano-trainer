@@ -285,7 +285,7 @@ export function ChordPlayer({
               ref={chartBox}
               className={cn(
                 'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
-                laptop ? 'px-12 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
+                laptop ? 'px-12 pt-3 pb-6' : 'px-4 pt-4 pb-6',
                 place === 'float' && 'pb-[calc(var(--over-screen-footer)+32px)]',
               )}
             >

@@ -54,7 +54,7 @@ export function RateStars({
       aria-label={t('explore.yourRating')}
       className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
-      <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
         {average ? (
           <>
             <Star aria-hidden className="size-4 fill-tint-yellow-solid text-foreground" />

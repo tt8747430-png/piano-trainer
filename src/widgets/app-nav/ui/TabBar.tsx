@@ -51,7 +51,7 @@ export function TabBar({ keep }: { keep: boolean }) {
       data-away={away ? '' : undefined}
       className="tab-bar fixed inset-x-0 bottom-0 z-bar h-(--nav-bar) border-t border-border bg-card px-4 pb-(--tab-bar-foot) [--color-chosen:var(--color-muted)] print:hidden"
     >
-      <ul className="mx-auto flex h-full max-w-md items-center gap-0.5 landscape-phone:w-110">
+      <ul className="mx-auto flex h-full max-w-md items-center gap-1 landscape-phone:w-110">
         {TABS.map(({ to, label, icon: Icon, also }) => (
           <li key={to} className="flex-1">
             <Link
@@ -61,7 +61,7 @@ export function TabBar({ keep }: { keep: boolean }) {
                 ? ({ 'data-status': 'active', 'aria-current': 'page' } as const)
                 : {})}
               state={OPEN_PLAINLY}
-              className={`${PLACE} flex h-13 flex-col items-center justify-center gap-0.75 text-xs large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5`}
+              className={`${PLACE} flex h-13 flex-col items-center justify-center gap-1 text-xs large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-2`}
             >
               <Icon className="grid size-6.25 shrink-0" />
               <span>{t(label)}</span>

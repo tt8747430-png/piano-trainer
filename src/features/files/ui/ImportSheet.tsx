@@ -186,7 +186,7 @@ function PrintedChoice({
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-4">
         <ItemPicture picture={{ kind: 'icon', ...PAGE_TILES.song }} size="row" />
-        <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-col gap-1">
           <span className="text-lg font-semibold text-balance break-words">{name}</span>
           <span className="text-sm text-muted-foreground">
             {named.map((part) => part.name).join(' · ')}

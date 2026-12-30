@@ -17,7 +17,7 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
       to="/songs/public/$itemId"
       params={{ itemId: entry.id }}
       state={titled(entry.title)}
-      className="flex flex-col gap-1.5 rounded-inner text-foreground focus-visible:outline-offset-2"
+      className="flex flex-col gap-2 rounded-inner text-foreground focus-visible:outline-offset-2"
     >
       <PublicCover entry={entry} size="wide" />
       <span className="line-clamp-3 text-sm leading-tight font-semibold wrap-break-word">

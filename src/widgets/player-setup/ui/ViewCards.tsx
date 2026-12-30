@@ -144,7 +144,7 @@ export function ViewCards({
               disabled={reason !== undefined}
               aria-describedby={reason === undefined ? undefined : whyId}
               className={cn(
-                'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left font-medium',
+                'flex min-h-24 cursor-pointer flex-col gap-2 rounded-control bg-card px-3 pt-3 pb-2 text-left font-medium',
                 laptop ? 'text-sm/5' : 'text-base/5',
                 on ? 'chosen-picture' : 'line-in',
                 reason !== undefined && 'cursor-not-allowed opacity-50',

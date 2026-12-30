@@ -193,7 +193,7 @@ export function BarPreview({ bar }: { bar: readonly BarAction[] }) {
             <span
               key={action}
               className={cn(
-                'flex h-13 min-w-0 flex-auto flex-col items-center justify-center gap-0.5',
+                'flex h-13 min-w-0 flex-auto flex-col items-center justify-center gap-1',
                 action === 'delete' && 'text-destructive',
               )}
             >

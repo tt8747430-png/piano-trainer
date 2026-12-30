@@ -35,7 +35,7 @@ function MonthChart() {
   return (
     <div className="flex flex-col gap-4 card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="flex flex-col gap-0.5">
+        <p className="flex flex-col gap-1">
           <span className="text-2xl leading-tight font-semibold">{time(total)}</span>
           <span className="text-sm text-muted-foreground">{t('profile.history.month')}</span>
         </p>

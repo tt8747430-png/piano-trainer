@@ -184,7 +184,7 @@ function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
           </p>
         </div>
       ) : (
-        <aside className="flex max-w-[65ch] flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3">
+        <aside className="flex max-w-[65ch] flex-col gap-1 self-start rounded-control bg-muted px-4 py-3">
           <span className="text-xs font-semibold text-muted-foreground ">{t('example.note')}</span>
           <span className="text-base/[1.45]">
             <LessonText text={block.text} />

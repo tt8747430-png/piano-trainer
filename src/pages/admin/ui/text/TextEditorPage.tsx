@@ -404,7 +404,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             className={
               language === 'en'
                 ? 'min-h-0'
-                : '-m-1.5 min-h-0 overflow-y-auto p-1.5 [scrollbar-width:none]'
+                : '-m-2 min-h-0 overflow-y-auto p-2 [scrollbar-width:none]'
             }
           >
             {writing}

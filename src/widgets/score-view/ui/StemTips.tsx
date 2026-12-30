@@ -288,7 +288,7 @@ export function StemTips({
       {hint ? (
         <span
           role="status"
-          className="pointer-events-none absolute z-score-grip w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-control bg-foreground px-2.5 py-1.5 text-sm leading-snug text-background"
+          className="pointer-events-none absolute z-score-grip w-max max-w-56 -translate-x-1/2 -translate-y-full rounded-control bg-foreground px-3 py-2 text-sm leading-snug text-background"
           style={{ left: hint.x, top: hint.y - TIP }}
         >
           {hint.line}

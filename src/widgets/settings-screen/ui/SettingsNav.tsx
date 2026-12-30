@@ -26,7 +26,7 @@ function NavFound({ query, place }: { query: string; place: SettingsPlace | null
   return found.map((page) => {
     const Icon = page.icon
     return (
-      <section key={page.to} aria-label={t(page.title)} className="flex flex-col gap-0.5">
+      <section key={page.to} aria-label={t(page.title)} className="flex flex-col gap-1">
         <Link to={page.to} {...navPage(place?.kind === 'page' && place.to === page.to)}>
           <Icon aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
           <span className="min-w-0 flex-1 truncate">{t(page.title)}</span>
@@ -75,7 +75,7 @@ export function SettingsNav({
       {wanted ? null : <AccountCard current={place?.kind === 'account'} plain />}
       {wanted ? <NavFound query={query} place={place} /> : null}
       {(wanted ? [] : settingsGroupsFor(hasTouch())).map((group) => (
-        <section key={group.title} className="flex flex-col gap-0.5">
+        <section key={group.title} className="flex flex-col gap-1">
           <h3 className={NAV_HEAD}>{t(group.title)}</h3>
           {group.pages.map((page) => {
             const Icon = page.icon

@@ -126,7 +126,7 @@ export function SharedPlaylistPage() {
         <p className="text-pretty">
           {unbroken([sharer(playlist), groupName].filter(Boolean).join(' · '))}
         </p>
-        <p className="inline-flex items-center gap-1.5 text-muted-foreground">
+        <p className="inline-flex items-center gap-2 text-muted-foreground">
           {playlist.canEdit ? (
             <Pencil aria-hidden className="size-4" />
           ) : (

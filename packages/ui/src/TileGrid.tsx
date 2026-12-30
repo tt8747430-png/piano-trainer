@@ -14,7 +14,7 @@ export function TileGrid({
       aria-label={label}
       {...props}
       className={cn(
-        'fills-last-row grid gap-0.5 rounded-control bg-muted p-1 empty:hidden',
+        'fills-last-row grid gap-1 rounded-control bg-muted p-1 empty:hidden',
         className,
       )}
     >

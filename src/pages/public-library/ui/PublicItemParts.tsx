@@ -106,7 +106,7 @@ export function Facts({
 }) {
   return (
     <>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
         {facts.map((fact) => (
           <div key={fact.name} className={fact.phoneOnly ? 'contents sm:hidden' : 'contents'}>
             <dt className="text-muted-foreground">{fact.name}</dt>
@@ -115,7 +115,7 @@ export function Facts({
         ))}
       </dl>
       {tags.length > 0 ? (
-        <ul className="flex flex-wrap gap-1.5">
+        <ul className="flex flex-wrap gap-2">
           {tags.map((tag) => (
             <li key={tag}>
               <Badge size="medium">{tag}</Badge>

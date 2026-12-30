@@ -187,7 +187,7 @@ export function NotationsPanel({
             <Toolbar
               vertical
               label={t('palette.popovers')}
-              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
+              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-2 scrollbar-none"
             >
               {POPOVERS.map((popover) => (
                 <NotationFieldKey key={popover.field} popover={popover} />
@@ -210,7 +210,7 @@ export function NotationsPanel({
           ) : (
             <Tabs.List
               aria-label={t('palette.notationsToolbox')}
-              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
+              className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-2 scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
                 const name = t(`palette.category.${each}`)
@@ -237,7 +237,7 @@ export function NotationsPanel({
             </Tabs.List>
           )}
         </fieldset>
-        <div className="flex shrink-0 flex-col items-center gap-0.5 py-1 line-t">
+        <div className="flex shrink-0 flex-col items-center gap-1 py-1 line-t">
           <Button
             tone="ghost"
             icon={Keyboard}

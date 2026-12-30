@@ -132,7 +132,7 @@ const PLAYER_WORDS = 'gap-2 px-3 text-sm tabular-nums'
 const WIDE = 'h-auto min-h-12 w-full py-2 leading-snug text-balance whitespace-normal'
 
 const SIZED: Partial<Record<ButtonSize, string>> = {
-  compact: 'min-w-11 px-2.5',
+  compact: 'min-w-11 px-3',
   stacked: 'h-auto min-h-13 min-w-0 flex-col gap-0 px-1 leading-natural',
 }
 
@@ -155,9 +155,7 @@ export function buttonShape({
     case 'tools':
       return cn(
         "font-medium [&_svg:not([class*='size-'])]:size-4.5",
-        words
-          ? 'h-10 gap-1.5 px-2.5 text-sm pointer-coarse:h-11'
-          : 'size-10 pointer-coarse:size-11',
+        words ? 'h-10 gap-2 px-3 text-sm pointer-coarse:h-11' : 'size-10 pointer-coarse:size-11',
       )
     case 'foot':
       return main
@@ -168,8 +166,8 @@ export function buttonShape({
           )
     case 'side':
       return main
-        ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 py-1.5 text-xs leading-tight whitespace-normal'
-        : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1 px-0.5')
+        ? 'h-auto min-h-14 w-full shrink-0 flex-col gap-1 px-1 py-2 text-xs leading-tight whitespace-normal'
+        : cn(STACKED, 'h-auto min-h-11 max-h-14 w-full flex-1 px-1')
     case 'tile':
       return cn(
         'h-auto min-h-11 w-full min-w-0 rounded-inner focus-visible:-outline-offset-3',
@@ -177,7 +175,7 @@ export function buttonShape({
       )
     case 'score-bar':
       return words
-        ? 'narrow-phone:px-2.5'
+        ? 'narrow-phone:px-3'
         : "narrow-phone:w-10 [&_svg:not([class*='size-'])]:size-5.5"
     case 'player-laptop':
       return cn(

@@ -66,7 +66,7 @@ export function KeyboardCards() {
           key={each}
           value={each}
           className={cn(
-            'flex min-h-14 cursor-pointer flex-col items-start gap-1 rounded-control bg-card px-3 py-2.5 text-start text-sm/tight font-medium',
+            'flex min-h-14 cursor-pointer flex-col items-start gap-1 rounded-control bg-card px-3 py-3 text-start text-sm/tight font-medium',
             each === value ? 'chosen-picture' : 'line-in reacts',
           )}
         >

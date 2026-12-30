@@ -63,7 +63,7 @@ export function TextSection() {
             const label = t(`layout.textParts.${part}`)
             const look = text[part]
             return (
-              <div key={part} role="group" aria-label={label} className="flex flex-col gap-1.5">
+              <div key={part} role="group" aria-label={label} className="flex flex-col gap-2">
                 <span>{label}</span>
                 <div className="flex items-center gap-2">
                   <Picker

@@ -18,7 +18,7 @@ export function SectionHeading({ text, style }: { text: LocalText; style?: Block
 export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const { t } = useTranslation('learn')
   const words = (
-    <div className="flex flex-col gap-0.5">
+    <div className="flex flex-col gap-1">
       <span aria-hidden className={cn('text-xs font-semibold', style ? 'opacity-80' : 'text-link')}>
         {t('takeaway')}
       </span>

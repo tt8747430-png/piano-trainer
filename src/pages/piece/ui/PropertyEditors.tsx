@@ -128,7 +128,7 @@ export function TagsEditor({
           {tags.map((tag) => (
             <li
               key={tag}
-              className="flex h-11 items-center gap-0.5 rounded-control bg-muted ps-3.5 text-base"
+              className="flex h-11 items-center gap-1 rounded-control bg-muted ps-3 text-base"
             >
               {tag}
               <Button

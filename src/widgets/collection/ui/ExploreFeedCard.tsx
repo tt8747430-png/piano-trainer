@@ -51,7 +51,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
             to="/songs/public/$itemId"
             params={{ itemId: entry.id }}
             state={titled(entry.title)}
-            className="flex min-w-0 items-center gap-3.5 rounded-control text-foreground after:absolute after:inset-0"
+            className="flex min-w-0 items-center gap-3 rounded-control text-foreground after:absolute after:inset-0"
           >
             <PublicCover entry={entry} size="row" />
             <span className="line-clamp-2 text-sm/[1.3] font-semibold wrap-break-word">
@@ -91,7 +91,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
           <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
           <span className="line-clamp-2 min-w-0 leading-snug wrap-break-word">{author}</span>
         </span>
-        <span role="cell" className="flex items-center gap-1.5 text-sm text-muted-foreground">
+        <span role="cell" className="flex items-center gap-2 text-sm text-muted-foreground">
           <Badge icon={Bookmark} label={t('explore.saves', { count: entry.saves })}>
             {entry.saves}
           </Badge>

@@ -21,7 +21,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
   return (
     <div
       data-scroll-restoration-id={place}
-      className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-1.5 scrollbar-none sm:mx-0 sm:my-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:p-0"
+      className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-2 scrollbar-none sm:mx-0 sm:my-0 sm:grid sm:grid-cols-7 sm:overflow-visible sm:p-0"
     >
       {columns.map((column) => (
         <div key={column.map(idOf).join('|')} className="flex shrink-0 flex-col gap-2">

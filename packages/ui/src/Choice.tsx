@@ -274,7 +274,7 @@ const ROWS_ON: Record<RowSurface, string> = {
   card: 'rows-line',
   panel: 'rows-line',
   columns: 'rows-line',
-  band: 'gap-0.5 *:rounded-control *:ps-3 *:pe-2',
+  band: 'gap-1 *:rounded-control *:ps-3 *:pe-2',
 }
 
 function useChoiceSurface() {

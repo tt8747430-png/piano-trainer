@@ -117,7 +117,7 @@ function RibbonTools({ label, groups: given }: { label: string; groups: readonly
             key={group.label}
             role="group"
             aria-label={group.label}
-            className="flex items-center gap-0.5"
+            className="flex items-center gap-1"
           >
             {at > 0 ? <ToolSeparator /> : null}
             <GroupTools group={group} folded={folded.has(group.label)} />

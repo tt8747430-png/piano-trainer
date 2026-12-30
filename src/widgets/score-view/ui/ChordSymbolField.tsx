@@ -171,7 +171,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                   aria-selected={index === active}
                   onPointerDown={keepFocus}
                   onClick={() => choose(chord)}
-                  className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left reacts aria-selected:bg-muted focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-3 text-left reacts aria-selected:bg-muted focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   <span className="font-score text-sm leading-none font-bold whitespace-nowrap text-foreground">
                     {printedSymbol(symbol)}
@@ -191,7 +191,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         )}
         <div
           aria-hidden
-          className={cn('shrink-0 bg-border', inRow ? 'h-7 w-px' : 'mx-2.5 my-1 h-px')}
+          className={cn('shrink-0 bg-border', inRow ? 'h-7 w-px' : 'mx-3 my-1 h-px')}
         />
         <Button
           tone="ghost"

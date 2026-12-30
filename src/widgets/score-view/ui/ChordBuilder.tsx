@@ -51,7 +51,7 @@ function Cell({
 
 function Grid({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="grid grid-cols-7 gap-0.5 px-0.5">
+    <div role="group" aria-label={label} className="grid grid-cols-7 gap-1 px-1">
       {children}
     </div>
   )
@@ -97,13 +97,13 @@ export function ChordBuilder({
             key={each}
             value={each}
             onPointerDown={keepFocus}
-            className={`${PLACE} h-10 px-2.5 text-sm pointer-coarse:h-11`}
+            className={`${PLACE} h-10 px-3 text-sm pointer-coarse:h-11`}
           >
             {tabLabel[each]}
           </Tabs.Tab>
         ))}
       </Tabs.List>
-      <TabPanel value={tab} className="flex flex-col gap-0.5 pt-1">
+      <TabPanel value={tab} className="flex flex-col gap-1 pt-1">
         {tab === 'root' ? (
           <>
             <Grid label={t('chord.root')}>
@@ -140,7 +140,7 @@ export function ChordBuilder({
             <div
               role="group"
               aria-label={t('chord.kind')}
-              className="-my-1.5 flex scroll-edges-x gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 scrollbar-none"
+              className="-my-2 flex scroll-edges-x gap-1 overflow-x-auto overscroll-x-contain px-1 py-2 scrollbar-none"
             >
               {CHORD_FAMILIES.map((each) => (
                 <Button
@@ -159,7 +159,7 @@ export function ChordBuilder({
             <div
               role="group"
               aria-label={t('chord.quality')}
-              className="grid grid-cols-4 gap-0.5 px-0.5"
+              className="grid grid-cols-4 gap-1 px-1"
             >
               {qualitiesIn(family).map((quality) => (
                 <Cell
@@ -177,11 +177,7 @@ export function ChordBuilder({
             </div>
           </>
         ) : (
-          <div
-            role="group"
-            aria-label={t('chord.bass')}
-            className="grid grid-cols-4 gap-0.5 px-0.5"
-          >
+          <div role="group" aria-label={t('chord.bass')} className="grid grid-cols-4 gap-1 px-1">
             <Cell pressed={from.inversion === 0} onChoose={() => choose({ inversion: 0 })}>
               <span className="font-sans text-sm font-medium">{t('chord.rootBass')}</span>
             </Cell>
@@ -197,7 +193,7 @@ export function ChordBuilder({
           </div>
         )}
       </TabPanel>
-      <div className="mt-1 flex justify-end border-t border-border px-0.5 pt-1">
+      <div className="mt-1 flex justify-end border-t border-border px-1 pt-1">
         <Button onPointerDown={keepFocus} onClick={onWrite}>
           {t(replaces ? 'chord.replace' : 'chord.add')}
         </Button>

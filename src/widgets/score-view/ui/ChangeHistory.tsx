@@ -111,7 +111,7 @@ export function ChangeHistory({
                   value: moments.length - at,
                   label: said(moment.at),
                   face: (
-                    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <span className="flex min-w-0 flex-1 flex-col gap-2">
                       <span className="flex items-baseline gap-2">
                         <span className="flex-1 text-sm font-semibold">{said(moment.at)}</span>
                         {at === 0 ? (

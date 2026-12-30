@@ -31,7 +31,7 @@ export function PlayerTitle({
         <button
           type="button"
           aria-label={label}
-          className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-inverse-foreground reacts focus-visible:-outline-offset-3"
+          className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-1 pr-2 pl-3 text-left text-inverse-foreground reacts focus-visible:-outline-offset-3"
         >
           {words}
           <ChevronDown aria-hidden className="size-4 shrink-0 text-inverse-muted" strokeWidth={2} />

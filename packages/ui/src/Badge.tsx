@@ -12,7 +12,7 @@ const TONES = {
 
 const SIZES = {
   small: 'h-6 gap-1 rounded-inner px-2 text-xs',
-  medium: 'h-8 gap-1.5 rounded-control px-3 text-sm',
+  medium: 'h-8 gap-2 rounded-control px-3 text-sm',
 } as const
 
 export function Badge({

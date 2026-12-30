@@ -38,7 +38,7 @@ export function PublicEntryRow({
     lead: <PublicCover entry={entry} size="card" />,
     controls,
     children: (
-      <span className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
+      <span className="mt-1 flex min-w-0 items-center gap-2 text-sm text-muted-foreground narrow-phone:flex-wrap large-text:flex-wrap">
         <Avatar name={entry.authorName || null} picture={entry.authorAvatar} size="small" />
         <span className="min-w-0 truncate narrow-phone:flex-1 narrow-phone:whitespace-normal large-text:flex-1 large-text:whitespace-normal">
           {author}

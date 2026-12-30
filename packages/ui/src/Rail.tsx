@@ -103,7 +103,7 @@ export function Rail<Value extends string>({
       >
         <Tabs.List
           aria-label={label}
-          className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-1.5 scrollbar-none"
+          className="scroll-fade-end flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto py-2 scrollbar-none"
         >
           {places.map((place) => (
             <Tabs.Tab

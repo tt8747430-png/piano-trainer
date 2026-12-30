@@ -49,7 +49,7 @@ export function SongPlace({
   )
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-2.5">
+      <div className="flex gap-3">
         <PlayButton
           size="large"
           className="min-w-0 flex-1"
@@ -77,9 +77,9 @@ export function SongPlace({
               })
             : t('place.saidAll', { played: played.size, total: barsCounted(bars, pickup) })
         }
-        className="flex flex-col gap-1.5"
+        className="flex flex-col gap-2"
       >
-        <div className={cn('flex', bars > 32 ? 'gap-px' : 'gap-0.75')}>
+        <div className={cn('flex', bars > 32 ? 'gap-px' : 'gap-1')}>
           {Array.from({ length: bars - first }, (_, k) => k + first).map((bar) => (
             <span
               key={bar}

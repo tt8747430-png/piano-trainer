@@ -59,7 +59,7 @@ export function ChordLearning({
         label={line}
       >
         <p aria-live="polite" className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span aria-hidden className="flex gap-1.5">
+          <span aria-hidden className="flex gap-2">
             {Array.from({ length: needed }, (_, i) => (
               <span
                 key={i}

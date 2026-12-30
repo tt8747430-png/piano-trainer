@@ -297,7 +297,7 @@ function DocsShape({ page }: { page: boolean }) {
           <div
             className={cn(
               'flex flex-col gap-3 px-4 pb-8 lg:px-12 lg:pb-12',
-              page ? 'border-b border-border pt-4 lg:pt-8' : 'pt-8 lg:pt-16',
+              page ? 'border-b border-border pt-4 lg:pt-8' : 'pt-8 lg:pt-12',
             )}
           >
             {page ? (
@@ -506,7 +506,7 @@ function ProfileShape() {
           <Skeleton className="h-3.5 w-3/5 max-w-52" />
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2.5 lg:max-xl:col-span-2">
+      <div className="grid grid-cols-3 gap-3 lg:max-xl:col-span-2">
         {[0, 1, 2].map((tile) => (
           <Skeleton key={tile} shape="card" className="h-22 lg:h-19" />
         ))}
@@ -584,7 +584,7 @@ function ExploreShape() {
         <div className="border-t border-border">
           <div className="h-11 border-b border-border" />
           {Array.from({ length: 4 }, (_, song) => (
-            <div key={song} className="flex h-15 items-center gap-3.5 border-b border-border px-3">
+            <div key={song} className="flex h-15 items-center gap-3 border-b border-border px-3">
               <Skeleton shape="tile" className="size-11 shrink-0" />
               <Skeleton className="h-3.5 w-1/4" />
             </div>

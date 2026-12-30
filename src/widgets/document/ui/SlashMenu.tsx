@@ -105,11 +105,11 @@ export function SlashMenu({
       role="listbox"
       id={id}
       aria-label={t('edit.doc.slash')}
-      className="absolute z-layer flex max-h-80 w-72 flex-col gap-0.5 overflow-y-auto overscroll-contain layer p-1"
+      className="absolute z-layer flex max-h-80 w-72 flex-col gap-1 overflow-y-auto overscroll-contain layer p-1"
       style={{ top: caret.bottom - box.top + 6, left: Math.max(0, caret.left - box.left) }}
     >
       {actions.length === 0 ? (
-        <p className="px-3 py-2.5 text-sm text-muted-foreground">
+        <p className="px-3 py-3 text-sm text-muted-foreground">
           {t('common:picker.none', { query })}
         </p>
       ) : (

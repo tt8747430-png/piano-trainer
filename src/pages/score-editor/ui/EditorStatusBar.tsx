@@ -49,7 +49,7 @@ export function EditorStatusBar({
           title={t('properties.ofSelection')}
           pressed={properties.open}
           onClick={() => properties.setOpen(!properties.open)}
-          className="px-2.5"
+          className="px-3"
         >
           {t('properties.label')}
         </Button>

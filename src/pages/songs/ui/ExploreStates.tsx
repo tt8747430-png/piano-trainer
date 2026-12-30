@@ -49,7 +49,7 @@ export function ExploreLoading({
           <div>
             {Array.from({ length: rows }, (_, i) => (
               <div key={i} className={`${EXPLORE_COLUMNS[kind]} h-15 border-b border-border`}>
-                <span className="flex items-center gap-3.5">
+                <span className="flex items-center gap-3">
                   <Skeleton shape="tile" className="size-11 shrink-0" />
                   <Skeleton className="h-3.5 w-1/2" />
                 </span>

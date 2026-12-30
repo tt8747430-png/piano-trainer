@@ -50,7 +50,7 @@ export function IntervalHero({
       info={
         <div className="flex flex-col gap-3">
           <p className="text-pretty">{t(`intervals.meaning.${name}`)}</p>
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 large-text:grid-cols-1 large-text:gap-y-0.5">
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 large-text:grid-cols-1 large-text:gap-y-1">
             {facts.map(({ label, value }) => (
               <div key={label} className="contents">
                 <dt className="text-muted-foreground">{label}</dt>

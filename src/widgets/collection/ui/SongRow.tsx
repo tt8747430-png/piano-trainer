@@ -22,7 +22,7 @@ function useSongFace(entry: Entry): RowFaceProps & { title: string } {
         {face.children}
         <span
           data-slot="row-status"
-          className="mt-0.5 block truncate text-sm leading-natural text-muted-foreground tabular-nums"
+          className="mt-1 block truncate text-sm leading-natural text-muted-foreground tabular-nums"
         >
           {status}
         </span>

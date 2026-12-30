@@ -138,7 +138,7 @@ function Hero() {
           <GuestWelcome className="invisible" />
         </div>
       ) : !guest ? (
-        <div aria-busy={waiting} className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div aria-busy={waiting} className="flex min-w-0 flex-1 flex-col gap-1">
           {waiting ? (
             <p role="status" className="sr-only">
               {t('profile.loading')}

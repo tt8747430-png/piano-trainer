@@ -16,7 +16,7 @@ import { useNotesChosen } from './use-notes-chosen'
 function KeySection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h3 aria-hidden className="px-1.5 pb-1 section-label">
+      <h3 aria-hidden className="pb-1 section-label">
         {title}
       </h3>
       {children}
@@ -110,7 +110,7 @@ export function NotesPanel() {
           vertical
           label={t('palette.notesPanel')}
           onKeyDown={onPanelKey}
-          className="scroll-fade-end flex w-(--panel-notes) min-h-0 flex-col gap-2.5 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
+          className="scroll-fade-end flex w-(--panel-notes) min-h-0 flex-col gap-3 overflow-y-auto bg-card px-2 pt-2 pb-6 line-e scrollbar-none"
         >
           <EntryMode
             hide={
@@ -145,9 +145,7 @@ export function NotesPanel() {
           </KeySection>
           <KeySection title={t('entry.articulations')}>
             {chosen ? null : (
-              <p className="px-1.5 pb-1.5 text-sm text-muted-foreground">
-                {t('reason.chooseNote')}
-              </p>
+              <p className="pb-2 text-sm text-muted-foreground">{t('reason.chooseNote')}</p>
             )}
             <WrittenKeys written="name">
               <CommandKeys commands={ARTICULATIONS} />

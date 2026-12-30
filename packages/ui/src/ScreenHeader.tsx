@@ -164,7 +164,7 @@ export function ScreenHeader({
             </p>
           )}
           {info ? (
-            <InfoTip name={title} beside="title" className="ms-1.5 print:hidden">
+            <InfoTip name={title} beside="title" className="ms-2 print:hidden">
               {info}
             </InfoTip>
           ) : null}

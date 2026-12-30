@@ -21,7 +21,7 @@ export function AdminNav({
 }) {
   const { t } = useTranslation('admin')
   return (
-    <section className="flex flex-col gap-0.5">
+    <section className="flex flex-col gap-1">
       <h3 className={NAV_HEAD}>{t('title')}</h3>
       {ADMIN_SECTIONS.map((section) => {
         const Icon = ADMIN_PICTURES[section].icon

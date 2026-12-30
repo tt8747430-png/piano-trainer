@@ -49,7 +49,7 @@ const BODY: Record<GroupSurface, string> = {
   card: ON_A_CARD,
   bare: 'flex flex-col gap-3',
   panel: cn(ON_A_CARD, '[--line-inset:--spacing(3)]'),
-  band: '-mx-3 flex flex-col gap-0.5',
+  band: '-mx-3 flex flex-col gap-1',
   columns:
     'flex flex-col max-lg:card max-lg:overflow-hidden max-lg:rows-line max-lg:rows-corners max-lg:[--line-inset:--spacing(4)] lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-4.5rem)/4),var(--in-pairs,0px)),1fr))] lg:gap-x-6 lg:has-[>:nth-child(4):last-child]:[--in-pairs:var(--lined-up,min(calc((100%-1.5rem)/2),calc((64.5rem-100%)*999)))]',
 }
@@ -160,7 +160,7 @@ export function Group({
   ) : null
   const tip = info ? (
     <InfoTip
-      {...(level === 'subject' ? { beside: 'title' as const, className: 'ms-1.5' } : {})}
+      {...(level === 'subject' ? { beside: 'title' as const, className: 'ms-2' } : {})}
       name={typeof title === 'string' ? title : (label ?? '')}
     >
       {info}

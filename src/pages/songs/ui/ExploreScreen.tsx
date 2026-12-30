@@ -72,7 +72,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
         label: t(`explore.categories.${cat}`),
       }))}
       onChange={(cat) => show({ cat })}
-      className="max-lg:-mx-gutter max-lg:-my-1.25 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:px-gutter max-lg:py-1.25 max-lg:scrollbar-none"
+      className="max-lg:-mx-gutter max-lg:-my-1 max-lg:flex-nowrap max-lg:overflow-x-auto max-lg:px-gutter max-lg:py-1 max-lg:scrollbar-none"
     />
   )
   const count =

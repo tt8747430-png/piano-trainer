@@ -16,7 +16,7 @@ export function AboutPage() {
     <SettingsScreen title={t('aboutPage.title')}>
       <div className="flex items-center gap-4">
         <AppLogo />
-        <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 flex-col gap-1">
           <p className="text-xl font-semibold wrap-break-word hyphens-long-words">
             {t('common:appName')}
           </p>
@@ -45,7 +45,7 @@ export function AboutPage() {
       <Group setting="about.credits" title={t('aboutPage.credits')}>
         <ul className="flex flex-col rows-line">
           {credits.map((credit) => (
-            <li key={credit.name} className="flex flex-col gap-0.5 px-4 py-3">
+            <li key={credit.name} className="flex flex-col gap-1 px-4 py-3">
               <span className="font-semibold">{credit.name}</span>
               <span className="text-sm text-muted-foreground">
                 {[

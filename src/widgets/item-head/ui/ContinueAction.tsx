@@ -58,7 +58,7 @@ export function ContinueAction() {
         >
           {unbroken(title)}
         </h2>
-        <span className="flex flex-col gap-2.5 lg:hidden">
+        <span className="flex flex-col gap-3 lg:hidden">
           <span className="text-sm/4 text-muted-foreground tabular-nums">{count}</span>
           {bar}
         </span>

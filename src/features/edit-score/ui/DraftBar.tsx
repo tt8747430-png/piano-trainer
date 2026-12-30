@@ -40,7 +40,7 @@ export function DraftStatus({
       role="status"
       title={said}
       className={cn(
-        'inline-flex min-w-0 shrink items-center gap-1.5 text-sm text-muted-foreground',
+        'inline-flex min-w-0 shrink items-center gap-2 text-sm text-muted-foreground',
         unsaved && 'text-destructive-text',
         className,
       )}

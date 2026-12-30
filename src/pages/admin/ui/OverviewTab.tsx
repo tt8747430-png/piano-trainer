@@ -12,7 +12,7 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
     <Link
       to="/admin/$section"
       params={{ section: 'accounts' }}
-      className="flex min-w-0 flex-col gap-0.5 px-4 py-3 leading-natural focus-visible:-outline-offset-3 reacts"
+      className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-natural focus-visible:-outline-offset-3 reacts"
     >
       <span className="text-2xl font-semibold tabular-nums">{value}</span>
       <span className="text-sm text-muted-foreground">{label}</span>
@@ -31,7 +31,7 @@ function OverviewSkeleton() {
       <Group title={t('overview.title')}>
         <div aria-hidden className={TILES}>
           {[0, 1, 2].map((tile) => (
-            <div key={tile} className="flex min-w-0 flex-col gap-0.5 px-4 py-3 leading-natural">
+            <div key={tile} className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-natural">
               <SkeletonLine text="text-2xl" bar="h-6 w-12" />
               <SkeletonLine text="text-sm" bar="h-3.5 w-24" />
               <SkeletonLine text="text-sm" bar="h-3.5 w-20" />

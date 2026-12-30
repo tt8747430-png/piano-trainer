@@ -23,7 +23,7 @@ function SongPreviewSkeleton() {
         <Skeleton shape="control" className="h-11 w-22" />
       </div>
       <div className="flex flex-col gap-8 card px-4 pt-6 pb-8">
-        <Skeleton className="mx-auto mt-3 h-7 w-2/5 max-w-60 lg:mt-9" />
+        <Skeleton className="mx-auto mt-3 h-7 w-2/5 max-w-60 lg:mt-8" />
         {Array.from({ length: READING_SYSTEMS }, (_, at) => (
           <ScoreSkeleton
             key={at}

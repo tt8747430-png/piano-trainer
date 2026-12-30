@@ -39,7 +39,7 @@ export function PageCard({
               <Icon className="size-9" strokeWidth={1.75} />
             )}
           </span>
-          <span className="flex flex-col gap-0.5">
+          <span className="flex flex-col gap-1">
             <span className="text-base leading-natural font-semibold wrap-break-word hyphens-long-words">
               {unbroken(title)}
             </span>

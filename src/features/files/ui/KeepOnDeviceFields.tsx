@@ -49,7 +49,7 @@ export function KeepOnDeviceFields({
           </span>
           <dl className="flex flex-col gap-1 text-sm text-muted-foreground">
             {parts.map(({ name, bytes, colour }) => (
-              <div key={name} className="flex items-center gap-1.5">
+              <div key={name} className="flex items-center gap-2">
                 <span
                   aria-hidden
                   className={cn('size-2 shrink-0 rounded-full forced-color-adjust-none', colour)}

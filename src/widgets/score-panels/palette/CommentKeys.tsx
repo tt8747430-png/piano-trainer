@@ -143,7 +143,7 @@ export function CommentKeys() {
             value: comment.id,
             label: comment.text,
             face: (
-              <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="flex min-w-0 flex-col gap-1">
                 <span className="text-sm text-muted-foreground">
                   {where(comment)}
                   {comment.replies.length > 0 &&

@@ -12,7 +12,7 @@ import { printedBarNumber, opensOnPickup, type BarMarks, HANDS } from '@piano/mu
 import { Group, ProgressBar, Button } from '@piano/ui'
 import { monthDaySaid } from '@/shared/lib'
 
-const ROW = 'flex min-h-12 items-center justify-between gap-3 px-4 py-1.5'
+const ROW = 'flex min-h-12 items-center justify-between gap-3 px-4 py-2'
 
 export function YourPractice({ piece, performance }: { piece: Piece; performance: Performance }) {
   const pickup = opensOnPickup(performance.bars, performance.meter)

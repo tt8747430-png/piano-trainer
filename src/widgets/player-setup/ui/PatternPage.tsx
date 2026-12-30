@@ -158,7 +158,7 @@ export function PatternPage({
       ) : null}
       <ReservedHeight held={view.q.trim() !== ''} className="flex flex-col gap-3">
         {folds.length > 1 ? (
-          <div className="mx-0.5 -mt-3 -mb-3.5 flex justify-end">
+          <div className="mx-1 -mt-3 -mb-3 flex justify-end">
             <Button
               tone="link"
               onClick={() =>
@@ -192,7 +192,7 @@ export function PatternPage({
             }
           />
         ) : (
-          <div className="flex flex-col gap-2.5">
+          <div className="flex flex-col gap-3">
             {folds.map((fold) => (
               <PatternFoldCard
                 key={fold.id}

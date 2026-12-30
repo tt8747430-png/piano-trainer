@@ -36,7 +36,7 @@ export function PieceFactLine({
           {facts.map((fact, at) => (
             <div
               key={fact.name}
-              className="relative flex min-w-0 flex-auto flex-col gap-0.5 border-l border-border px-4 landscape-phone:px-3 first:border-l-0 first:pl-0 last:pr-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:px-0 @max-[20rem]:flex-row @max-[20rem]:items-baseline @max-[20rem]:justify-between @max-[20rem]:border-l-0 @max-[20rem]:px-0 has-[a:hover]:[&_dd]:underline"
+              className="relative flex min-w-0 flex-auto flex-col gap-1 border-l border-border px-4 landscape-phone:px-3 first:border-l-0 first:pl-0 last:pr-0 large-text:flex-row large-text:items-baseline large-text:justify-between large-text:border-l-0 large-text:px-0 @max-[20rem]:flex-row @max-[20rem]:items-baseline @max-[20rem]:justify-between @max-[20rem]:border-l-0 @max-[20rem]:px-0 has-[a:hover]:[&_dd]:underline"
             >
               <dt className="text-sm text-muted-foreground">{fact.name}</dt>
               <dd className="text-lg font-semibold tabular-nums">

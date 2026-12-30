@@ -76,7 +76,7 @@ export function IntervalCard({
             onShow={onShow}
           />
         </div>
-        <div className="flex shrink-0 gap-1.5 pb-2">
+        <div className="flex shrink-0 gap-2 pb-2">
           {INTERVAL_WAYS.map((way) => (
             <PlayButton
               key={way}

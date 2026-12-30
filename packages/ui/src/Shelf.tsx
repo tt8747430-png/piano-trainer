@@ -18,7 +18,7 @@ export function Shelf({
     <ul
       data-slot="shelf"
       className={cn(
-        '-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none',
+        '-mx-gutter -my-2 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-2 scrollbar-none',
         ON_LAPTOP[laptop],
       )}
     >
