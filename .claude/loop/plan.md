@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Every screen at the sizes in between
-- Reached: Unseen places closed; tablet and small phone begin
-- Checklist: See every screen at the sizes between
-- Steps: See the main pages on a tablet and small phone (0%); See practice and drills at those sizes (0%); See the player and editor at those sizes (0%); See settings, profile and sheets there (0%); Fix what shows and close the item (0%)
+- Item: The design site and its components on a phone and a tablet
+- Reached: Sizes in between closed; component pages begin
+- Checklist: See every component on small screens
+- Steps: Shoot every component page on the phone (0%); Look at the general components (0%); Look at the music components (0%); Fix what shows (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
