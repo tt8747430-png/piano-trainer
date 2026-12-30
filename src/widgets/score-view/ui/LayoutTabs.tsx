@@ -118,6 +118,7 @@ export function LayoutTabs({
   voices,
   shown,
   tabs,
+  roomBeside,
   beside,
   onBeside,
   onNew,
@@ -126,6 +127,7 @@ export function LayoutTabs({
   voices: VoicesShown | undefined
   shown: LayoutRef
   tabs: KeptTabs
+  roomBeside: boolean
   beside: LayoutRef | undefined
   onBeside: (ref: LayoutRef | undefined) => void
   onNew?: (() => void) | undefined
@@ -165,14 +167,18 @@ export function LayoutTabs({
       key: 'beside',
       label: t('parts.beside'),
       icon: Columns2,
-      items: refs
-        .filter((ref) => ref !== shown)
-        .map((ref) => ({
-          key: ref,
-          label: nameOf(ref),
-          chosen: ref === beside,
-          onSelect: () => onBeside(ref === beside ? undefined : ref),
-        })),
+      ...(roomBeside
+        ? {
+            items: refs
+              .filter((ref) => ref !== shown)
+              .map((ref) => ({
+                key: ref,
+                label: nameOf(ref),
+                chosen: ref === beside,
+                onSelect: () => onBeside(ref === beside ? undefined : ref),
+              })),
+          }
+        : { unavailable: t('parts.noRoomBeside'), onSelect: () => onBeside(undefined) }),
     },
     {
       key: 'window',

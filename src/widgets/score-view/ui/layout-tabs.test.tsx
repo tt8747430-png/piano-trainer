@@ -12,7 +12,7 @@ const CHOIR = {
   leadSheet: true,
 }
 
-function Tabs() {
+function Tabs({ roomBeside }: { roomBeside: boolean }) {
   const [shown, setShown] = useState<LayoutRef>('score')
   const [beside, setBeside] = useState<LayoutRef>()
   const [saved, setSaved] = useState<readonly string[]>([])
@@ -29,6 +29,7 @@ function Tabs() {
             setShown(next)
           },
         }}
+        roomBeside={roomBeside}
         beside={beside}
         onBeside={setBeside}
       />
@@ -40,12 +41,15 @@ function Tabs() {
 const tabs = () => [...document.querySelectorAll('nav a')].map((tab) => tab.textContent)
 const chosen = () => document.querySelector('[aria-current="page"]')?.textContent
 
-async function opened(...names: readonly string[]) {
-  await render(
+const drawn = (roomBeside: boolean) =>
+  render(
     <ShortcutsProvider>
-      <Tabs />
+      <Tabs roomBeside={roomBeside} />
     </ShortcutsProvider>,
   )
+
+async function opened(...names: readonly string[]) {
+  await drawn(true)
   for (const name of names) {
     await page.getByRole('button', { name: 'Open a layout' }).click()
     await page.getByRole('menuitem', { name, exact: true }).click()
@@ -71,4 +75,14 @@ it('closes the shown tab onto its neighbour, and never the last one', async () =
   await expect.poll(chosen).toBe('Full score')
   expect(tabs()).toEqual(['Full score'])
   expect(page.getByRole('button', { name: /^Close/ }).elements()).toHaveLength(0)
+})
+
+it('says why a second layout cannot open where there is no room for it', async () => {
+  await drawn(false)
+  await page.getByRole('button', { name: 'More for this tab' }).click()
+  const item = page.getByRole('menuitem', { name: /^Open beside/ })
+  await expect.element(item).toHaveAttribute('aria-disabled', 'true')
+  await expect
+    .poll(() => item.element().textContent)
+    .toContain('Close a panel or widen the window to make room.')
 })

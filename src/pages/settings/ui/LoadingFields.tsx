@@ -21,7 +21,7 @@ export function LoadingFields({ fields, picture = false }: FormShape) {
           <span className="flex h-5 items-center">
             <Skeleton className="h-3 w-24" />
           </span>
-          <Skeleton shape="control" className="h-12 w-full" />
+          <Skeleton shape="control" className="h-11 w-full" />
         </div>
       ))}
     </div>

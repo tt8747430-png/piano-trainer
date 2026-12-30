@@ -45,6 +45,7 @@ interface PlainAction extends MenuEntry {
   readonly onSelect: () => void
   readonly destructive?: boolean
   readonly disabled?: boolean
+  readonly unavailable?: string | undefined
 }
 
 export type MenuAction = PlainAction &
@@ -193,11 +194,15 @@ function MenuFrom({
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
   const item = (action: MenuItem): ReactNode => {
+    const reason = 'unavailable' in action ? action.unavailable : undefined
     const face = (
       <>
         {action.icon ? <action.icon aria-hidden /> : null}
         <span className="min-w-0 flex-1 truncate large-text:leading-snug large-text:hyphens-long-words large-text:wrap-break-word large-text:whitespace-normal">
           {action.label}
+          {reason === undefined ? null : (
+            <span className="block text-sm text-pretty whitespace-normal">{reason}</span>
+          )}
         </span>
         {action.value === undefined ? null : (
           <span className="flex-none text-muted-foreground tabular-nums">{action.value}</span>
@@ -219,7 +224,7 @@ function MenuFrom({
           key={action.key}
           value={action.key}
           closeOnClick
-          disabled={action.disabled === true}
+          disabled={action.disabled === true || reason !== undefined}
           onClick={action.onSelect}
         >
           {face}
@@ -229,7 +234,7 @@ function MenuFrom({
       <DropdownMenuItem
         key={action.key}
         variant={action.destructive ? 'destructive' : 'default'}
-        disabled={action.disabled === true}
+        disabled={action.disabled === true || reason !== undefined}
         onClick={action.onSelect}
       >
         {face}
@@ -239,7 +244,7 @@ function MenuFrom({
         key={action.key}
         checked={action.checked}
         closeOnClick
-        disabled={action.disabled === true}
+        disabled={action.disabled === true || reason !== undefined}
         onClick={action.onSelect}
       >
         {face}

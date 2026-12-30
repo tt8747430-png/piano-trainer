@@ -47,9 +47,9 @@ function Beside({
       aria-label={t('parts.besideHead')}
       className="flex h-full w-1/2 max-w-140 min-w-0 shrink-0 flex-col bg-muted line-s"
     >
-      <header className="flex h-11 shrink-0 items-center justify-between gap-2 ps-2 pe-2 line-b">
+      <header className="flex h-11 shrink-0 items-center justify-between gap-2 px-1 line-b">
         <Picker
-          look="bare"
+          look="quiet"
           label={t('parts.beside')}
           value={beside}
           groups={groups}
@@ -103,6 +103,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
             voices={voices}
             shown={layouts.main}
             tabs={tabs}
+            roomBeside={width >= BESIDE_ROOM}
             beside={beside}
             onBeside={layouts.onBeside}
             onNew={layouts.onNew}

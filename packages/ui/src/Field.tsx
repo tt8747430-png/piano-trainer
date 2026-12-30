@@ -94,14 +94,14 @@ function LabelledControl({
 type TextElement = HTMLInputElement | HTMLTextAreaElement
 
 const HOLDS = {
-  text: { box: 'h-12', input: 'text-base md:text-base', attributes: {} },
+  text: { box: 'h-11', input: 'text-base md:text-base', attributes: {} },
   name: {
     box: 'h-13',
     input: 'text-lg md:text-lg',
     attributes: { autoComplete: 'off', autoCapitalize: 'words', enterKeyHint: 'done' },
   },
   chart: {
-    box: 'h-12',
+    box: 'h-11',
     input: 'font-mono text-sm/[1.45] md:text-sm/[1.45]',
     attributes: {
       autoComplete: 'off',
@@ -112,7 +112,7 @@ const HOLDS = {
     },
   },
   code: {
-    box: 'h-12',
+    box: 'h-11',
     input: 'font-mono text-base md:text-base',
     attributes: {
       autoComplete: 'off',
@@ -122,7 +122,7 @@ const HOLDS = {
     },
   },
   symbols: {
-    box: 'h-12',
+    box: 'h-11',
     input: 'text-xl font-semibold md:text-xl',
     attributes: {
       autoComplete: 'off',
@@ -331,8 +331,8 @@ function TextBox({
             event.preventDefault()
             event.currentTarget.form?.requestSubmit()
           }}
-          style={{ minHeight: `calc(${rows}lh + 1.625rem)` }}
-          className={cn('resize-y px-4 py-3', look.input)}
+          style={{ minHeight: `calc(${rows}lh + 1.375rem)` }}
+          className={cn('resize-y px-3 py-2.5', look.input)}
         />
       ) : (
         <InputGroup className={look.box}>
@@ -342,7 +342,7 @@ function TextBox({
             {...shared}
             type={password && shown ? 'text' : type}
             onChange={(event) => onChange(event.target.value)}
-            className={cn('px-4', look.input)}
+            className={cn('px-3', look.input)}
           />
           {password ? (
             <InputGroupAddon align="inline-end">

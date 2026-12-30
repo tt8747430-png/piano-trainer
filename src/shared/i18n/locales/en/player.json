@@ -231,6 +231,7 @@
     "last": "{{part}}: the last staff shown",
     "layout": "Layout",
     "beside": "Open beside",
+    "noRoomBeside": "Close a panel or widen the window to make room.",
     "none": "None",
     "mine": "My part",
     "closeBeside": "Close the part",
