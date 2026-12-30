@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { RunSummary as TrainerSummary } from '@/features/trainer'
 import { Button, Group, Row } from '@piano/ui'
 import { RunSummary } from '@piano/ui/music'
+import { missedAnswers } from './missed-answers'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundFigures } from './use-round-figures'
@@ -11,8 +12,6 @@ import { useRoundWords } from './use-round-words'
 function MissedRounds({ missed }: { missed: TrainerSummary['missed'] }) {
   const { t } = useTranslation('quiz')
   const words = useRoundWords()
-  const answers = missed.map(words.answer)
-  const toReview = missed.filter((_, i) => answers.indexOf(answers[i] ?? '') === i)
   const pages = [...new Set(missed.map(reviewPage))]
   const page = pages.length === 1 ? pages[0] : null
   return (
@@ -21,21 +20,19 @@ function MissedRounds({ missed }: { missed: TrainerSummary['missed'] }) {
       footnote={page ? t(`summary.opens.${page}`) : undefined}
       list
     >
-      {toReview.map((question) => {
-        const answer = words.answer(question)
-        const count = answers.filter((other) => other === answer).length
-        const times = count > 1 ? t('summary.mistakes', { count }) : undefined
+      {missedAnswers(missed, words.answer).map(({ question, answer, times }) => {
+        const mistakes = times > 1 ? t('summary.mistakes', { count: times }) : undefined
         return (
           <li key={answer}>
             {reviewPage(question) ? (
               <Row
                 as="link"
                 title={answer}
-                value={times}
+                value={mistakes}
                 render={<ReviewLink question={question} />}
               />
             ) : (
-              <Row title={answer} value={times} />
+              <Row title={answer} value={mistakes} />
             )}
           </li>
         )

@@ -218,7 +218,9 @@ export function TrainerBoard({
             <div
               className={cn(
                 'flex items-start gap-3 landscape-phone:items-center',
-                staffed && 'landscape-phone:col-start-2 landscape-phone:row-start-1',
+                staffed
+                  ? 'landscape-phone:col-start-2 landscape-phone:row-start-1'
+                  : 'lg:mx-auto lg:max-w-full lg:w-fit',
               )}
             >
               {hears || seenFirst ? (
