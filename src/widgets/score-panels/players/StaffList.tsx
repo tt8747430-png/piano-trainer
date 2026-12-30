@@ -4,10 +4,13 @@ import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery, useSortableItem } from '@piano/ui/lib'
+import { cn, useSortableItem } from '@piano/ui/lib'
 import { useSortableList } from '@/shared/lib'
 import {
   ActionMenu,
+  ButtonPlaceContext,
+  Group,
+  Row,
   KeysIcon,
   placeIn,
   useDragWords,
@@ -43,7 +46,9 @@ export interface StaffGroupHead {
 
 const GLYPHS = { voice: Mic, piano: KeysIcon, staff: Music } as const
 
-const BRACKETED = '-my-1 ms-6 py-1 ps-2 shadow-[inset_2px_0_0_var(--color-foreground)]'
+const BRACKETED = 'ms-3 ps-2 shadow-[inset_2px_0_0_var(--color-foreground)]'
+
+const ROW = '@container/player flex min-h-13 items-stretch text-base lg:text-sm'
 
 function RowName({
   name,
@@ -62,8 +67,8 @@ function RowName({
   const [text, setText] = useState(name)
   if (!renaming || !onRename)
     return (
-      <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))] @max-[19rem]/player:basis-[calc(100%-(--spacing(10)))]">
-        <span className="truncate font-semibold large-text:wrap-break-word large-text:whitespace-normal">
+      <span className="flex min-w-0 flex-1 flex-col large-text:basis-[calc(100%-(--spacing(10)))] @max-[17rem]/player:basis-[calc(100%-(--spacing(10)))]">
+        <span className="truncate font-medium large-text:wrap-break-word large-text:whitespace-normal">
           {name}
         </span>
         {detail ? <span className="truncate text-sm text-muted-foreground">{detail}</span> : null}
@@ -102,55 +107,78 @@ function RowCard({
   onDone: () => void
 }) {
   const { t } = useTranslation('editor')
-  const laptop = useMediaQuery(LAPTOP)
   const Glyph = GLYPHS[row.glyph]
   const solo = t('instruments.solo', { staff: row.name })
   const show = t(row.shown ? 'instruments.hide' : 'instruments.show', { staff: row.name })
   const more = t('instruments.more', { staff: row.name })
   return (
-    <>
-      <div
-        className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0 @max-[19rem]/player:flex-wrap @max-[19rem]/player:justify-end @max-[19rem]/player:gap-y-0 @max-[19rem]/player:pt-2',
-          laptop ? 'ps-3 pe-1 text-sm' : 'ps-4 pe-1.5 text-base',
-        )}
-      >
-        <Glyph aria-hidden className="size-5.5 shrink-0 text-foreground" />
-        <RowName
-          key={renaming ? 'renaming' : 'name'}
-          name={row.name}
-          detail={row.detail}
-          renaming={renaming}
-          onRename={row.onRename}
-          onDone={onDone}
-        />
-        <Button tone="ghost" label={solo} icon={SoloIcon} pressed={row.solo} onClick={row.onSolo} />
-        <Button
-          tone="ghost"
-          label={show}
-          icon={row.shown ? Eye : EyeOff}
-          onClick={() => row.onShow(!row.shown)}
-          className={cn(!row.shown && 'text-muted-foreground')}
-        />
-      </div>
-      <ActionMenu
-        tone="ghost"
-        label={more}
-        actions={[
-          ...(row.onRename
-            ? [
-                {
-                  key: 'rename',
-                  label: t('instruments.rename'),
-                  icon: PencilLine,
-                  onSelect: onRename,
-                },
-              ]
-            : []),
-          ...row.actions,
-        ]}
+    <div className="flex min-w-0 flex-1 items-center gap-x-3 py-1 pe-1 large-text:flex-wrap large-text:justify-end large-text:gap-y-0 @max-[17rem]/player:flex-wrap @max-[17rem]/player:justify-end @max-[17rem]/player:gap-y-0 @max-[17rem]/player:pt-2">
+      <Glyph aria-hidden className="size-5 shrink-0 text-foreground" />
+      <RowName
+        key={renaming ? 'renaming' : 'name'}
+        name={row.name}
+        detail={row.detail}
+        renaming={renaming}
+        onRename={row.onRename}
+        onDone={onDone}
       />
-    </>
+      <span className="flex shrink-0">
+        <ButtonPlaceContext value="row">
+          <Button
+            tone="ghost"
+            label={solo}
+            icon={SoloIcon}
+            pressed={row.solo}
+            onClick={row.onSolo}
+          />
+          <Button
+            tone="ghost"
+            label={show}
+            icon={row.shown ? Eye : EyeOff}
+            onClick={() => row.onShow(!row.shown)}
+            className={cn(!row.shown && 'text-muted-foreground')}
+          />
+          <ActionMenu
+            tone="ghost"
+            label={more}
+            actions={[
+              ...(row.onRename
+                ? [
+                    {
+                      key: 'rename',
+                      label: t('instruments.rename'),
+                      icon: PencilLine,
+                      onSelect: onRename,
+                    },
+                  ]
+                : []),
+              ...row.actions,
+            ]}
+          />
+        </ButtonPlaceContext>
+      </span>
+    </div>
+  )
+}
+
+function RowBody({
+  grouped,
+  alone,
+  children,
+}: {
+  grouped: boolean
+  alone: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-1 items-stretch gap-1',
+        grouped ? BRACKETED : alone ? 'ps-3' : 'ps-1',
+      )}
+    >
+      {children}
+    </div>
   )
 }
 
@@ -171,20 +199,18 @@ function SortableRow({
     <li
       ref={setNodeRef}
       style={style}
-      className={cn(
-        '@container/player flex items-center gap-1',
-        row.group !== undefined && BRACKETED,
-        isDragging && 'relative z-raised',
-      )}
+      className={cn(ROW, isDragging && 'relative z-raised rounded-control bg-card layer')}
     >
-      {alone ? null : (
-        <Button
-          label={t('instruments.move', { staff: row.name })}
-          {...grip}
-          className={cn(grip.className, 'h-12 w-5 rounded-control reacts-not')}
-        />
-      )}
-      {children}
+      <RowBody grouped={row.group !== undefined} alone={alone}>
+        {alone ? null : (
+          <Button
+            label={t('instruments.move', { staff: row.name })}
+            {...grip}
+            className={cn(grip.className, 'h-auto w-6 shrink-0 rounded-control reacts-not')}
+          />
+        )}
+        {children}
+      </RowBody>
     </li>
   )
 }
@@ -193,11 +219,13 @@ function GroupHead({ group }: { group: StaffGroupHead }) {
   const { t } = useTranslation('editor')
   const more = t('instruments.groupMore', { group: group.name })
   return (
-    <li className="flex min-h-11 items-center gap-2 ps-6">
+    <li className="flex min-h-11 items-center gap-2 ps-3 pe-1">
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-muted-foreground">
         {group.name}
       </span>
-      <ActionMenu tone="ghost" label={more} actions={group.actions} />
+      <ButtonPlaceContext value="row">
+        <ActionMenu tone="ghost" label={more} actions={group.actions} />
+      </ButtonPlaceContext>
     </li>
   )
 }
@@ -241,61 +269,55 @@ export function StaffList({
     />
   )
   return (
-    <div className="flex flex-col gap-4">
-      <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
-        <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-          <ul aria-label={label} className="flex flex-col gap-2">
-            {sortable.items.map((key, at) => {
-              const row = byKey.get(key)
-              if (!row) return null
-              const before = byKey.get(sortable.items[at - 1] ?? '')
-              const head =
-                row.group !== undefined && before?.group !== row.group
-                  ? groups.find((group) => group.key === row.group)
-                  : undefined
-              return (
-                <Fragment key={key}>
-                  {head ? <GroupHead group={head} /> : null}
-                  <SortableRow row={row} alone={alone}>
+    <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
+      <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
+        <Group list label={label}>
+          {sortable.items.map((key, at) => {
+            const row = byKey.get(key)
+            if (!row) return null
+            const before = byKey.get(sortable.items[at - 1] ?? '')
+            const head =
+              row.group !== undefined && before?.group !== row.group
+                ? groups.find((group) => group.key === row.group)
+                : undefined
+            return (
+              <Fragment key={key}>
+                {head ? <GroupHead group={head} /> : null}
+                <SortableRow row={row} alone={alone}>
+                  {card(row)}
+                </SortableRow>
+              </Fragment>
+            )
+          })}
+          {fixed.map((row, at) => {
+            const before = at === 0 ? byKey.get(sortable.items.at(-1) ?? '') : fixed[at - 1]
+            const head =
+              row.group !== undefined && before?.group !== row.group
+                ? groups.find((group) => group.key === row.group)
+                : undefined
+            return (
+              <Fragment key={row.key}>
+                {head ? <GroupHead group={head} /> : null}
+                <li className={ROW}>
+                  <RowBody grouped={row.group !== undefined} alone={alone}>
+                    {alone ? null : <span aria-hidden className="w-6 shrink-0" />}
                     {card(row)}
-                  </SortableRow>
-                </Fragment>
-              )
-            })}
-            {fixed.map((row, at) => {
-              const before = at === 0 ? byKey.get(sortable.items.at(-1) ?? '') : fixed[at - 1]
-              const head =
-                row.group !== undefined && before?.group !== row.group
-                  ? groups.find((group) => group.key === row.group)
-                  : undefined
-              return (
-                <Fragment key={row.key}>
-                  {head ? <GroupHead group={head} /> : null}
-                  <li
-                    className={cn(
-                      '@container/player flex items-center gap-1',
-                      row.group !== undefined && BRACKETED,
-                    )}
-                  >
-                    {alone ? null : <span aria-hidden className="w-5 shrink-0" />}
-                    {card(row)}
-                  </li>
-                </Fragment>
-              )
-            })}
-          </ul>
-        </SortableContext>
-      </DndContext>
-      {onNew ? (
-        <Button
-          tone="ghost"
-          icon={Plus}
-          onClick={onNew}
-          className={cn('self-start', !alone && 'ms-6')}
-        >
-          {t('instruments.new')}
-        </Button>
-      ) : null}
-    </div>
+                  </RowBody>
+                </li>
+              </Fragment>
+            )
+          })}
+          {onNew ? (
+            <li>
+              <Row
+                lead={<Plus aria-hidden className="size-4" />}
+                title={t('instruments.new')}
+                onClick={onNew}
+              />
+            </li>
+          ) : null}
+        </Group>
+      </SortableContext>
+    </DndContext>
   )
 }
