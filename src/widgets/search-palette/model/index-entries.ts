@@ -469,11 +469,13 @@ function searchedNames(entry: IndexEntry): readonly string[] {
   return [...names, ...[entry.title, ...names].map(otherOrdinals)]
 }
 
+const COMMON_FIRST: ReadonlySet<IndexKind> = new Set(['chords', 'scales'])
+
 function nearness(entry: IndexEntry, wanted: string): number {
   const title = foldText(entry.title)
   const others = searchedNames(entry)
   if (title === wanted || others.some((name) => foldText(name) === wanted)) return 0
-  if (entry.kind === 'chords' || title.startsWith(wanted)) return 1
+  if (COMMON_FIRST.has(entry.kind) || title.startsWith(wanted)) return 1
   const startsAWord = (field: string) =>
     foldText(field)
       .split(WORD_BREAK)
@@ -488,7 +490,14 @@ interface Match {
   readonly near: number
 }
 
-const fieldsOf = (entry: IndexEntry) => [entry.title, ...searchedNames(entry)]
+const kindSaid = (kind: IndexKind): readonly string[] =>
+  Object.keys(ROOTED_KINDS).filter((word) => ROOTED_KINDS[word] === kind)
+
+const fieldsOf = (entry: IndexEntry) => [
+  entry.title,
+  ...searchedNames(entry),
+  ...kindSaid(entry.kind),
+]
 
 function matching(
   entries: readonly IndexEntry[],

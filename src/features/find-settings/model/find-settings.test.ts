@@ -43,7 +43,9 @@ describe('searching the settings', () => {
   })
 
   it('finds a setting by the group it stands in', () => {
-    expect(found('notes')).toEqual([['/settings/general', 'settings:notes.middleC']])
+    expect(found('notes')).toEqual([
+      ['/settings/general', 'settings:notes.middleC', 'settings:notes.naming'],
+    ])
   })
 
   it('finds a page by its title', () => {

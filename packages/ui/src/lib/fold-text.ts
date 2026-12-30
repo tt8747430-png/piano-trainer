@@ -14,9 +14,24 @@ const wordsOf = (text: string): string[] =>
     .split(WORD_BREAK)
     .filter((word) => word !== '')
 
+const ENDINGS = [
+  /н?(?:ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ому|ему|ым|им|ую|юю|ых|их)$/,
+  /(?:ый|ий|ой|ая|яя|ое|ее|ые|ие|ого|его|ому|ему|ым|им|ую|юю|ых|их)$/,
+  /[аеиоуыэюяьй]$/,
+  /(?<!s)s$/,
+]
+const LEAST_STEM = 4
+
+function withoutEnding(word: string): string {
+  const stems = ENDINGS.map((ending) => word.replace(ending, ''))
+  return stems.find((stem) => stem !== word && stem.length >= LEAST_STEM) ?? word
+}
+
 export function matchesQuery(fields: readonly string[], query: string): boolean {
   const folded = fields.map(foldText)
-  return wordsOf(query).every((word) => folded.some((field) => field.includes(word)))
+  return wordsOf(query)
+    .map(withoutEnding)
+    .every((word) => folded.some((field) => field.includes(word)))
 }
 
 const LEAST_MISSPELT = 5

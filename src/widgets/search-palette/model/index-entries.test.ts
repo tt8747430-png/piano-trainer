@@ -125,3 +125,29 @@ describe('chords found by a part of their names', () => {
     expect(searchIndex(chords, query)[0]?.entries.map(({ title }) => title)).toEqual(titles)
   })
 })
+
+describe('a chord or a scale asked for with the word for its kind', () => {
+  const entry = (kind: 'chords' | 'scales', title: string): IndexEntry => ({
+    id: title,
+    kind,
+    title,
+    words: [],
+    target: { opens: 'scale', scale: 'natural' },
+  })
+  const both = [
+    entry('chords', 'Minor triad'),
+    entry('chords', 'Минорное трезвучие'),
+    entry('scales', 'Natural minor'),
+    entry('scales', 'Minor pentatonic'),
+    entry('scales', 'Натуральный минор'),
+  ]
+  it.each([
+    ['minor chord', ['Minor triad']],
+    ['minor scale', ['Natural minor', 'Minor pentatonic']],
+    ['минорный аккорд', ['Минорное трезвучие']],
+    ['минорная гамма', ['Натуральный минор']],
+  ])('is found by “%s”, the common ones first', (query, titles) => {
+    const all = searchIndex(both, query).flatMap(({ entries }) => entries)
+    expect(all.map(({ title }) => title)).toEqual(titles)
+  })
+})
