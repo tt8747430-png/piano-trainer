@@ -46,7 +46,7 @@ function OrderedPlaylist(own: OwnPlaylist) {
       <Row
         as="static"
         {...face}
-        control={<Button label={t('drag.move', { name: face.title })} {...grip} />}
+        controls={<Button label={t('drag.move', { name: face.title })} {...grip} />}
       />
     </li>
   )
