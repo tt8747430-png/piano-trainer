@@ -154,7 +154,11 @@ export function usePracticeLibrarySearch({
             any: ALL,
             options: [
               { value: ALL, label: t('practice:library.anyStyle') },
-              ...groups.map((group) => ({ value: group.id, label: group.name })),
+              ...groups.map(({ id, name }) => ({
+                value: id,
+                label: name,
+                count: shown.counts[id] ?? 0,
+              })),
             ],
             onChange: (place) => set({ place }),
           }),
