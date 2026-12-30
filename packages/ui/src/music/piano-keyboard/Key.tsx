@@ -125,6 +125,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
               look.label.kind === 'name' || look.finger
                 ? 'text-xs large-text:text-[3.2vw]'
                 : 'text-sm large-text:text-[3.6vw]',
+              black && fitted && 'leading-none',
             )}
           />
           {look.label.note ? (

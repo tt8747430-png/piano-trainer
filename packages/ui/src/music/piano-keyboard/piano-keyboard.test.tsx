@@ -151,3 +151,24 @@ it('fits the note word under a voice letter to its key', async () => {
   }
   await expect.poll(beyond).toBeLessThanOrEqual(0)
 })
+
+it('keeps a black key’s note word inside the lowest keyboard', async () => {
+  await render(
+    <div style={{ width: 660 }}>
+      <PianoKeyboard
+        view={{ kind: '2d', shows: undefined, leastKeyPx: 26 }}
+        fits={TWO_OCTAVES}
+        hands={false}
+        height={72}
+        namedKeys="c"
+        onKeyPress={() => undefined}
+        marks={new Map([[midi(61), { tone: 'root', text: 'Ре♭' }]])}
+      />
+    </div>,
+  )
+  await document.fonts.ready
+  const name = document.querySelector('[data-midi="61"] [data-glyph^=Ре]')
+  const key = name?.closest('button')
+  if (!name || !key) throw new Error('No name is drawn on the key')
+  expect(name.getBoundingClientRect().top).toBeGreaterThanOrEqual(key.getBoundingClientRect().top)
+})
