@@ -1606,3 +1606,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Key-only actions: every shortcut checked for a touch route. Missing were live tempo (pad added) and a second line of text (Return and a tick on the phone). Action search lists usable commands first.
 - 2026-12-30: Phone editor palettes: all 16 seen in English and Russian by Day and in English at Night. Conducting signs raised to the size of the others; «Такты и скобки» is «Такты».
 - 2026-12-30: Unseen phone editor sheets: cues, recording review, Recordings list and Live tempo looked at. The review keeps Discard and Save in sight at every size; the docked bar has its side margin. Seen headless; cues and Live tempo in English by Day only.
+- 2026-12-30: Phone editor Menu sheets: all seen in English by Day and Russian at Night, except Print (system window). Recordings takes Escape and the focus; "Audio with click" is "Audio with metronome".

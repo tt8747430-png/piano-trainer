@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The phone editor Menu sheets: Versions, Properties, Transpose, Credits, Export
-- Reached: Unseen sheets closed; next the Menu sheets
-- Checklist: Look at the phone editor Menu sheets
-- Steps: Open every Menu sheet (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
+- Item: The phone song player: its Menu, View and Playback sheets
+- Reached: Editor Menu sheets closed; next the player sheets
+- Checklist: Look at the phone player sheets
+- Steps: Open every player sheet (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
