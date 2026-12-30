@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Drills by ear and at the keys, answered with a pretend keyboard
-- Reached: Chord runs closed; next the drills with a keyboard
-- Checklist: Answer the drills on a keyboard
-- Steps: Answer each drill with played keys (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
+- Item: Questions inside lessons, answered with a pretend keyboard
+- Reached: Drills closed; next the questions inside lessons
+- Checklist: Answer lesson questions on a keyboard
+- Steps: Answer the questions inside lessons (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
