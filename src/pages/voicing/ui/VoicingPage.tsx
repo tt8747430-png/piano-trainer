@@ -94,7 +94,10 @@ function Drill({
         )
   const order = (
     <>
-      <ol aria-label={t('voicings.drill.keys')} className="grid grid-cols-12 gap-1">
+      <ol
+        aria-label={t('voicings.drill.keys')}
+        className="grid grid-cols-12 gap-1 large-text:grid-cols-6"
+      >
         {drill.shapes.map((each, index) => {
           const state = drill.states[index] ?? 'todo'
           const verdict = state === 'done' || state === 'missed' ? TRIED[state] : null
