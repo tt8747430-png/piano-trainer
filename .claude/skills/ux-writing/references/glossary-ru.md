@@ -79,6 +79,7 @@ a term changes here first, then everywhere it is used.
 | degree, Roman numeral        | ступень, римская цифра          |                                                                                                                     |
 | Nashville number             | нэшвиллская цифра               |                                                                                                                     |
 | scale                        | гамма                           |                                                                                                                     |
+| 6th-diminished scale         | секстово-уменьшённая гамма      | мажорная, минорная; Barry Harris; as its exercises say                                                              |
 | mode                         | лад                             | church mode: натуральный лад                                                                                        |
 | tonic, subdominant, dominant | тоника, субдоминанта, доминанта | The chord's function, not «роль»                                                                                    |
 | secondary dominant           | побочная доминанта              | Never «вторичная доминанта»                                                                                         |
