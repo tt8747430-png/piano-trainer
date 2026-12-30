@@ -22,14 +22,12 @@ import {
   shownValue,
   takesTuplet,
   tupletChosen,
-  type EditorState,
   holdsCode,
   octaveCode,
   ornamentsCode,
   techniquesCode,
   chosenTick,
   markTick,
-  marksForField,
   tempoChangeAt,
   useEditorState,
   useScoreEditorContext,
@@ -327,21 +325,14 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
   return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
 }
 
-const trilled = (state: EditorState) => marksForField(state)?.ornament === 'trill'
-
 export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
-  const { store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
   const shown = useEditorState(ornamentsCode)
   const write = (text: string) => {
     if (text.trim() === shown) return true
     const typed = typedOrnament(text)
     if (!typed) return false
-    const kept =
-      typed.length > 1 && trilled(store.getState())
-        ? typed.filter((action) => action.type !== 'mark')
-        : typed
-    markDispatch(...kept)
+    markDispatch(...typed)
     return true
   }
   return <TypedField anchor={anchor} kind="ornaments" shown={shown} write={write} />

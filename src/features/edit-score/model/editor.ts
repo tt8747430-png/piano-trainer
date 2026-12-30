@@ -494,7 +494,8 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
 ])
 
 function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
-  if (action.type !== 'mark' && action.type !== 'flag') return action
+  if ((action.type !== 'mark' && action.type !== 'flag') || action.turnsOn !== undefined)
+    return action
   const turns = staves.map((layer) => {
     const where =
       action.type === 'mark' ? chosenSpan({ ...state, layer }) : spellSpan({ ...state, layer })

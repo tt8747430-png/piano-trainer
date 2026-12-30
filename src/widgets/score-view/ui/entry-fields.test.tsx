@@ -133,3 +133,19 @@ it('keeps the word before a relative tempo', async () => {
     tempoQualifier: 'piu',
   })
 })
+
+it.each([
+  ['tempo', 'più lento'],
+  ['ornaments', 'trill'],
+  ['techniques', 'tempo1'],
+] as const)('keeps what is typed again in the %s field: %s', async (kind, text) => {
+  const { store, input } = await opened({ kind })
+  const type = async () => {
+    await userEvent.fill(input, text)
+    await userEvent.keyboard('{Enter}')
+    return store.getState().draft.hands.rh[0]?.marks
+  }
+  const once = await type()
+  expect(once).toBeDefined()
+  expect(await type()).toEqual(once)
+})

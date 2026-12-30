@@ -181,6 +181,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       if (current)
         markDispatch({
           type: 'mark',
+          turnsOn: false,
           mark: {
             kind: 'dynamic',
             dynamic: current,

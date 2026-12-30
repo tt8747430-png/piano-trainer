@@ -5,6 +5,7 @@ export function useMarkDispatch() {
   return (...each: readonly EditorAction[]) => {
     const placed = markPlaced(store.getState())
     if (placed) actions.dispatch(placed)
-    for (const action of each) actions.dispatch(action)
+    for (const action of each)
+      actions.dispatch(action.type === 'mark' ? { turnsOn: true, ...action } : action)
   }
 }
