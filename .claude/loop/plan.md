@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Text searches that miss: Accompaniment finds nothing for waltz; numerals and Nashville typed at a rest go to the next note (source 1)
+- Item: Late chords (a bar that starts without a chord) not checked in MIDI, print, the chord player and Lyrics (section: noted, unchecked)
 - Reached: Checklist laid
-- Checklist: Fix searches and numerals at rests
-- Steps: Find accompaniments by metre and feel (0%); Keep numerals at their rest (0%); Try both in the browser (0%); Commit and close (0%)
+- Checklist: Check late chords everywhere
+- Steps: Check MIDI and MusicXML export (0%); Check print and Lyrics (0%); Check opening in the chord player (0%); Fix what is wrong (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
