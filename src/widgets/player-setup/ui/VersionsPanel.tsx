@@ -98,7 +98,7 @@ export function VersionsPanel({
               <Radio.Root value={row.id} className={cn(rowLook, 'min-w-0 flex-1 pe-0')}>
                 <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={on ? 'truncate font-semibold' : 'truncate'}>{row.name}</span>
+                  <span className="truncate">{row.name}</span>
                   <span className={cn('text-sm', !on && 'text-muted-foreground')}>
                     {row.id === opens ? `${row.sub} · ${t('versions.default')}` : row.sub}
                   </span>

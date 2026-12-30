@@ -258,10 +258,7 @@ export function NotationsPanel({
                     )}
                   >
                     <CategorySign category={each} className={ZONE_FACE} />
-                    <span
-                      aria-hidden
-                      className={cn(ZONE_NAME, chosen ? 'font-semibold' : 'font-medium')}
-                    >
+                    <span aria-hidden className={ZONE_NAME}>
                       {t(`palette.short.${each}`)}
                     </span>
                     <span className="sr-only">{name}</span>

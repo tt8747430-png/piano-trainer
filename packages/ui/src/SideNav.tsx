@@ -2,9 +2,9 @@ import { Collapsible } from '@base-ui/react/collapsible'
 import { Fragment, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Chevron } from './Chevron'
 import { useEmbeddedPage } from './lib/embedded-page'
+import { PLACE } from './place-look'
 
-const LINK =
-  'flex min-h-11 scroll-my-16 items-center rounded-control px-3 text-sm text-muted-foreground reacts hover:text-foreground aria-[current=page]:font-semibold aria-[current=page]:chosen-row focus-visible:-outline-offset-3 lg:min-h-9'
+const LINK = `${PLACE} flex min-h-11 scroll-my-16 items-center px-3 text-sm lg:min-h-10`
 
 export interface SideNavPart<Id extends string> {
   readonly title?: string
@@ -77,7 +77,7 @@ function FoldingPart({
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen} className="data-open:pb-3">
       <h2>
-        <Collapsible.Trigger className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-3 text-start text-sm font-semibold reacts focus-visible:-outline-offset-3 lg:min-h-9">
+        <Collapsible.Trigger className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-control px-3 text-start text-sm font-semibold reacts focus-visible:-outline-offset-3 lg:min-h-10">
           <span className="min-w-0 flex-1">{title}</span>
           <span aria-hidden className="text-sm font-normal text-muted-foreground tabular-nums">
             {count}

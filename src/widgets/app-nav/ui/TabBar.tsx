@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { type AppPlace, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
 import { useShownLearner } from '@/shared/lib/account'
-import { Avatar } from '@piano/ui'
+import { Avatar, PLACE } from '@piano/ui'
 import { LEARN, PRACTICE, SONGS } from './places'
 import { LearnTabIcon, PracticeTabIcon, ProfileTabIcon, SongsTabIcon } from './tab-icons'
 
@@ -61,7 +61,7 @@ export function TabBar({ keep }: { keep: boolean }) {
                 ? ({ 'data-status': 'active', 'aria-current': 'page' } as const)
                 : {})}
               state={OPEN_PLAINLY}
-              className="reacts flex h-13 flex-col items-center justify-center gap-0.75 rounded-control text-xs font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:chosen-row large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5"
+              className={`${PLACE} flex h-13 flex-col items-center justify-center gap-0.75 text-xs large-text:text-[3.5vw] landscape-phone:h-11 landscape-phone:flex-row landscape-phone:gap-1.5`}
             >
               <Icon className="grid size-6.25 shrink-0" />
               <span>{t(label)}</span>

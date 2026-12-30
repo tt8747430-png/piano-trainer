@@ -17,6 +17,7 @@ import { ButtonPlaceContext } from './button-place'
 import { cn } from './lib/cn'
 import { useElementSize } from './lib/use-element-size'
 import { PanelMemoryContext } from './panel-memory'
+import { PLACE } from './place-look'
 import { TabPanel } from './TabPanel'
 import { Toolbar, ToolSeparator } from './Toolbar'
 
@@ -218,7 +219,7 @@ export function Ribbon<Key extends string>({
                 if (over && tab.key === open?.key) drop(false)
               }}
               onDoubleClick={() => pin(!pinned)}
-              className="h-9 rounded-control px-3 text-sm font-semibold text-muted-foreground reacts pointer-coarse:h-11 hover:text-foreground focus-visible:-outline-offset-3 aria-selected:chosen-row"
+              className={cn(PLACE, 'h-10 px-3 text-sm pointer-coarse:h-11')}
             >
               {tab.label}
             </Tabs.Tab>

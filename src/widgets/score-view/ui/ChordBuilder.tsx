@@ -21,7 +21,7 @@ import {
   builderChord,
   type BuilderChoice,
 } from '../model/chord-builder'
-import { TabPanel, Button } from '@piano/ui'
+import { Button, PLACE, TabPanel } from '@piano/ui'
 import { useFieldDocked } from './field-docked'
 
 function Cell({
@@ -91,13 +91,13 @@ export function ChordBuilder({
       onValueChange={(next: Tab) => setTab(next)}
       className={cn('flex flex-col gap-1', useFieldDocked() ? 'w-full' : 'w-80')}
     >
-      <Tabs.List aria-label={t('chord.builder')} className="flex gap-1 px-1.5 line-b">
+      <Tabs.List aria-label={t('chord.builder')} className="flex gap-1">
         {TABS.map((each) => (
           <Tabs.Tab
             key={each}
             value={each}
             onPointerDown={keepFocus}
-            className="h-10 px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
+            className={`${PLACE} h-10 px-2.5 text-sm pointer-coarse:h-11`}
           >
             {tabLabel[each]}
           </Tabs.Tab>

@@ -89,11 +89,9 @@ function Tab({
           onShow()
         }}
         className={cn(
-          'flex h-11 items-center rounded-t-control ps-4 text-sm whitespace-nowrap focus-visible:-outline-offset-3 lg:h-10',
+          'flex h-11 items-center rounded-t-control ps-4 text-sm font-medium whitespace-nowrap focus-visible:-outline-offset-3 lg:h-10',
           onClose ? 'pe-1' : 'pe-4',
-          shown
-            ? 'font-semibold text-foreground'
-            : 'text-muted-foreground group-hover/tab:text-foreground',
+          shown ? 'text-foreground' : 'text-muted-foreground group-hover/tab:text-foreground',
         )}
       >
         {name}

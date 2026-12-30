@@ -69,7 +69,7 @@ function OnThisPage({ page }: { page: DesignPageId }) {
           key={name}
           href={`#${name}`}
           aria-current={reading === name}
-          className="flex min-h-9 items-center px-4 text-sm focus-visible:-outline-offset-3 text-muted-foreground reacts hover:text-foreground aria-[current=true]:font-semibold aria-[current=true]:text-foreground"
+          className="flex min-h-10 items-center px-4 text-sm font-medium focus-visible:-outline-offset-3 text-muted-foreground reacts hover:text-foreground aria-[current=true]:text-foreground"
         >
           {t(`parts.${name}`)}
         </a>

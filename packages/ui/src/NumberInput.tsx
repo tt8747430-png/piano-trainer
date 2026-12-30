@@ -42,10 +42,7 @@ export function NumberInput({
         onChange={readEitherSign}
         render={
           <Input
-            className={cn(
-              'text-foreground tabular-nums',
-              unit && 'h-10 w-16 shrink-0 text-right pointer-coarse:h-11',
-            )}
+            className={cn('text-foreground tabular-nums', unit && 'w-16 shrink-0 text-right')}
           />
         }
       />

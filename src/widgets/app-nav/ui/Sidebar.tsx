@@ -13,7 +13,7 @@ import { cn, setFocusMode } from '@piano/ui/lib'
 import { isAt, isAtOrUnder, OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 import { useShownLearner } from '@/shared/lib/account'
 import { comboKeys, keyHint, useShortcutsPlatform } from '@piano/ui/lib'
-import { AppLogo, Button, PanelEdge } from '@piano/ui'
+import { AppLogo, Button, PanelEdge, PLACE } from '@piano/ui'
 import {
   EXPLORE_ICON,
   LEARN,
@@ -28,12 +28,10 @@ import {
 import { SidebarAccount } from './SidebarAccount'
 import { useExploring } from './use-exploring'
 
-const PLACE =
-  'reacts flex rounded-control font-medium text-muted-foreground focus-visible:-outline-offset-3 aria-[current=page]:font-semibold aria-[current=page]:chosen-row'
 const RAIL_PLACE = 'min-h-13 w-16 flex-col items-center justify-center gap-1 text-xs'
 
 const placeLook = (folded: boolean) =>
-  cn(PLACE, folded ? RAIL_PLACE : 'h-11 w-full items-center gap-3 px-3 text-start')
+  cn(PLACE, 'flex', folded ? RAIL_PLACE : 'h-11 w-full items-center gap-3 px-3 text-start')
 
 function PlaceFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (

@@ -43,6 +43,7 @@ export { standAt } from './pressed-anchor'
 export { Spinner } from './primitives/spinner'
 export { ProgressBar } from './ProgressBar'
 export { PanelEdge } from './PanelEdge'
+export { PLACE } from './place-look'
 export {
   PanelMemoryContext,
   usePanelWindow,

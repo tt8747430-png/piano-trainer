@@ -64,7 +64,7 @@ function FilterChip({ filter }: { filter: SearchFilter }) {
     )
   if (!on) return name
   return (
-    <span className={cn(CHIP, 'gap-0 font-semibold chosen-look')}>
+    <span className={cn(CHIP, 'gap-0 chosen-look')}>
       {name}
       <button
         type="button"
