@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Player } from '@/entities/piece'
 import { playerStaves } from '@/entities/piece'
@@ -34,6 +34,9 @@ export function CueFields({ player }: { player: Player }) {
           first: barNumber(draft, cue.first),
           last: barNumber(draft, cue.last),
         })
+  const offered = others.filter(
+    ({ from }) => !cues.some((cue) => cue.from === from && cue.first <= first && cue.last >= last),
+  )
   const add = (from: SingleStaff) => {
     const kept = cues.filter((cue) => cue.last < first || cue.first > last)
     change({
@@ -42,35 +45,32 @@ export function CueFields({ player }: { player: Player }) {
   }
   return (
     <div className="flex flex-col gap-3">
-      {cues.length > 0 ? (
-        <SectionRows>
-          {cues.map((cue) => {
-            const name = others.find((other) => other.from === cue.from)?.name ?? ''
-            return (
-              <Row
-                as="static"
-                key={`${cue.from}:${cue.first}`}
-                title={t('layout.cues.one', { name, bars: barsOf(cue) })}
-                control={
-                  <Button
-                    tone="ghost"
-                    label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
-                    icon={Trash2}
-                    onClick={() => change({ cues: cues.filter((each) => each !== cue) })}
-                  />
-                }
-              />
-            )
-          })}
-        </SectionRows>
-      ) : null}
       <p className="text-sm text-muted-foreground">
         {t(rests ? 'layout.cues.hint' : 'layout.cues.sounds', { bars: barsOf({ first, last }) })}
       </p>
       <SectionRows>
-        {others.map(({ from, name }) => (
+        {cues.map((cue) => {
+          const name = others.find((other) => other.from === cue.from)?.name ?? ''
+          return (
+            <Row
+              as="static"
+              key={`${cue.from}:${cue.first}`}
+              title={t('layout.cues.one', { name, bars: barsOf(cue) })}
+              control={
+                <Button
+                  tone="ghost"
+                  label={t('layout.cues.remove', { name, bars: barsOf(cue) })}
+                  icon={Trash2}
+                  onClick={() => change({ cues: cues.filter((each) => each !== cue) })}
+                />
+              }
+            />
+          )
+        })}
+        {offered.map(({ from, name }) => (
           <Row
             tone="link"
+            icon={Plus}
             key={from}
             title={t('layout.cues.add', { name })}
             disabled={!rests}
