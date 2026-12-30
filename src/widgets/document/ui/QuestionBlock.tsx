@@ -1,10 +1,10 @@
 import type { LocalText } from '@piano/ui/lib'
 import { Mic } from 'lucide-react'
-import { useId, useReducer, useRef } from 'react'
+import { useId, useImperativeHandle, useReducer, useRef, useState, type Ref } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { LessonAnswer } from '@/entities/lesson'
-import { useMicrophoneNotes, useMidiKeyDown, Piano } from '@/features/playback'
+import { useMicrophoneNotes, Piano } from '@/features/playback'
 import { rangeOf, type Midi } from '@piano/music'
 import { usePlay } from '@/shared/lib/services'
 import { Button } from '@piano/ui'
@@ -17,6 +17,7 @@ import {
   questionRoom,
   type QuestionAnswer,
 } from '../model/lesson-question'
+import type { AskedQuestion } from '../model/use-question-turn'
 import { LessonText } from './LessonText'
 
 export function QuestionBlock({
@@ -25,17 +26,21 @@ export function QuestionBlock({
   answer,
   listening,
   onDone,
+  ref,
 }: {
   ask: LocalText
   said: LessonAnswer
   answer: QuestionAnswer
   listening: boolean
   onDone?: () => void
+  ref?: Ref<AskedQuestion>
 }) {
   const { t } = useTranslation(['learn', 'music'])
   const id = useId()
-  const play = usePlay()
+  const sound = usePlay()
   const [state, dispatch] = useReducer(questionReducer, FRESH_QUESTION)
+  const [played, setPlayed] = useState(false)
+  const figure = useRef<HTMLElement>(null)
   const again = useRef<HTMLButtonElement>(null)
   const show = useRef<HTMLButtonElement>(null)
   const keys = questionKeys(state, answer)
@@ -46,17 +51,21 @@ export function QuestionBlock({
     const next = questionReducer(state, event)
     dispatch(event)
     if (next.stage === 'right') {
-      play(answerSounds(said, next.chosen))
+      sound(answerSounds(said, next.chosen))
       onDone?.()
     }
   }
-  useMidiKeyDown((key) => {
-    if (listening) choose(key)
-  })
+  const play = (key: Midi) => {
+    if (state.chosen.includes(key)) return
+    setPlayed(true)
+    choose(key)
+  }
   const choosing = state.stage === 'choosing'
-  const microphone = useMicrophoneNotes(listening && choosing, (key) => {
-    if (!state.chosen.includes(key)) choose(key)
+  useImperativeHandle(ref, () => {
+    if (!figure.current) throw new Error('A question is asked before it is drawn')
+    return { figure: figure.current, waiting: choosing || state.stage === 'wrong', play }
   })
+  const microphone = useMicrophoneNotes(listening && choosing, play)
   const hearing = choosing && microphone.listening.kind === 'on'
   const line =
     state.stage === 'right'
@@ -67,7 +76,7 @@ export function QuestionBlock({
           ? t('question.shown')
           : t('question.chosen', { ...count, count: count.total })
   return (
-    <figure role="group" aria-labelledby={id} className="mt-2 flex flex-col gap-3">
+    <figure ref={figure} role="group" aria-labelledby={id} className="mt-2 flex flex-col gap-3">
       <div className="-mb-2 flex flex-col">
         <p id={id} className="flex min-h-11 items-center text-lg font-semibold text-pretty">
           <span>
@@ -95,7 +104,9 @@ export function QuestionBlock({
       <Piano
         place="example"
         {...keys}
-        range={rangeOf(questionRoom(answer))}
+        range={rangeOf(
+          questionRoom(answer, played && state.stage !== 'answer' ? state.chosen : []),
+        )}
         onKeyPress={state.stage === 'answer' ? undefined : choose}
       />
       <div className="flex items-center gap-2 large-text:flex-wrap large-text:justify-end">
@@ -111,7 +122,10 @@ export function QuestionBlock({
             ref={again}
             tone="link"
             onClick={() => {
-              flushSync(() => dispatch({ type: 'retry' }))
+              flushSync(() => {
+                dispatch({ type: 'retry' })
+                setPlayed(false)
+              })
               show.current?.focus()
             }}
           >
@@ -125,7 +139,7 @@ export function QuestionBlock({
             onClick={() => {
               flushSync(() => dispatch({ type: 'reveal' }))
               onDone?.()
-              play(answerSounds(said, answer.keys))
+              sound(answerSounds(said, answer.keys))
               again.current?.focus()
             }}
           >

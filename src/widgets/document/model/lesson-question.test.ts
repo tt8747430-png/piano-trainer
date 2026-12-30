@@ -95,6 +95,6 @@ describe('where the keys of a question stand', () => {
 
   it('has room from the C below', () => {
     const answer = keysAsked(written('F3/1'), asks('F'))
-    expect(answer && Math.min(...questionRoom(answer))).toBe(48)
+    expect(answer && Math.min(...questionRoom(answer, []))).toBe(48)
   })
 })

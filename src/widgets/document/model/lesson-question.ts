@@ -10,6 +10,7 @@ import {
   parseNoteInOctave,
   parseNoteName,
   pitchClass,
+  PIANO,
   pitchClassOf,
   type Midi,
   type PitchClass,
@@ -221,11 +222,18 @@ function placedKeys(
 const checkedOf = (chosen: readonly Midi[], answer: QuestionAnswer) =>
   answer.inOrder ? placedKeys(chosen, answer) : checkedKeys(chosen, answer)
 
-export const questionRoom = ({ keys, opensAt }: QuestionAnswer): readonly Midi[] => [
-  opensAt,
-  midi(opensAt + 16),
-  ...keys,
-]
+const ROOM = 16
+
+export function questionRoom(
+  { keys, opensAt }: QuestionAnswer,
+  played: readonly Midi[],
+): readonly Midi[] {
+  const home = [opensAt, midi(opensAt + ROOM), ...keys]
+  const from = Math.min(...home)
+  const to = Math.max(...home)
+  if (played.every((key) => key >= from && key <= to)) return home
+  return [...played, midi(Math.min(Math.min(...played) + ROOM, PIANO.to))]
+}
 
 export function questionKeys(state: QuestionState, answer: QuestionAnswer): QuestionKeys {
   switch (state.stage) {

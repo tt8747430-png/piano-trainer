@@ -15,6 +15,7 @@ import { localText } from '@/shared/i18n'
 import { useLocale, type Locale } from '@piano/ui/lib'
 import { useReadingSection } from '@/shared/lib'
 import { sectionId } from '../model/section-id'
+import { useQuestionTurn } from '../model/use-question-turn'
 import { questionAnswers } from '../model/lesson-question'
 import { Glossed, glossedTexts } from './glossary-words-context'
 import { StyledBlock } from './LessonBlock'
@@ -156,6 +157,7 @@ export function LessonSections({
   onDone?: (question: string) => void
 }) {
   const answers = useMemo(() => questionAnswers(lesson), [lesson])
+  const askedAs = useQuestionTurn()
   return (
     <RichText
       sections={lesson.sections}
@@ -165,6 +167,7 @@ export function LessonSections({
         const asked = (
           <QuestionBlock
             key={id}
+            ref={section === listening ? askedAs(id) : undefined}
             ask={block.ask}
             said={block.answer}
             answer={answer}
