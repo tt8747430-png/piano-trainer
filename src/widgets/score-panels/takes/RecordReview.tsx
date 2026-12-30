@@ -1,5 +1,6 @@
 import { NoteRoll, ScoreView, takeRoll } from '@piano/ui/music'
 import { useServices } from '@/shared/lib/services'
+import { Check, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
@@ -17,7 +18,7 @@ import {
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi, HANDS } from '@piano/music'
 import { notate, singleStaff } from '@piano/music/notation'
-import { Picker, Group, Row, sayUndo, Choice, Button } from '@piano/ui'
+import { Picker, Group, Row, sayUndo, Choice, Button, Toolbar } from '@piano/ui'
 import { gridKey, reviewGrids, reviewMusic } from './review'
 import { useTakePlay } from './use-take-play'
 import { TakeName } from './TakeName'
@@ -85,6 +86,30 @@ export function RecordReview({ take }: { take: Take }) {
       label: layerName(singleStaff(place)),
     })),
   ]
+  const saveTitle = t('recorder.writeFrom', { n: fromBar })
+  const discard = () => {
+    const undo = takes.remove(take.id)
+    takes.show(TAKES_PAGE)
+    sayUndo(t('recorder.deleted'), undo)
+  }
+  const save = () => {
+    if (!grid) return
+    const { voice } = store.getState()
+    undoable(
+      () => takes.write(take, { into, split: handSplit, grid, notate: notateChoice, overdub }),
+      (written) => {
+        if (!written) return ''
+        const edited = store.getState().draft
+        const from = barNumber(edited, written.first)
+        const to = barNumber(edited, written.last)
+        return t(overdub ? 'review.writtenVoice' : 'review.written', {
+          count: from === to ? 1 : 2,
+          bars: from === to ? `${from}` : `${from}–${to}`,
+          voice: overdubVoice(voice),
+        })
+      },
+    )
+  }
   return (
     <div className="flex flex-col gap-4 pt-2">
       <TakeName take={take} />
@@ -152,62 +177,30 @@ export function RecordReview({ take }: { take: Take }) {
           onCheckedChange={setOverdub}
         />
         {intoOptions.length > 1 ? (
-          <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
-            <span className="flex-1">{t('recorder.into.label')}</span>
-            <Picker
-              look="bare"
-              label={t('recorder.into.label')}
-              value={into}
-              options={intoOptions}
-              onChange={setInto}
-            />
-          </div>
+          <Row
+            as="static"
+            title={t('recorder.into.label')}
+            control={
+              <Picker
+                look="quiet"
+                className="max-w-full"
+                label={t('recorder.into.label')}
+                value={into}
+                options={intoOptions}
+                onChange={setInto}
+              />
+            }
+          />
         ) : null}
       </Group>
-      <div className="grid grid-cols-2 gap-3">
-        <Button
-          size="large"
-          tone="quiet"
-          onClick={() => {
-            const undo = takes.remove(take.id)
-            takes.show(TAKES_PAGE)
-            sayUndo(t('recorder.deleted'), undo)
-          }}
-        >
+      <Toolbar at="page" label={t('review.title')}>
+        <Button icon={Trash2} onClick={discard}>
           {t('review.discard')}
         </Button>
-        <Button
-          size="large"
-          title={t('recorder.writeFrom', { n: fromBar })}
-          onClick={() => {
-            if (!grid) return
-            const { voice } = store.getState()
-            undoable(
-              () =>
-                takes.write(take, {
-                  into,
-                  split: handSplit,
-                  grid,
-                  notate: notateChoice,
-                  overdub,
-                }),
-              (written) => {
-                if (!written) return ''
-                const edited = store.getState().draft
-                const from = barNumber(edited, written.first)
-                const to = barNumber(edited, written.last)
-                return t(overdub ? 'review.writtenVoice' : 'review.written', {
-                  count: from === to ? 1 : 2,
-                  bars: from === to ? `${from}` : `${from}–${to}`,
-                  voice: overdubVoice(voice),
-                })
-              },
-            )
-          }}
-        >
+        <Button tone="primary" icon={Check} title={saveTitle} onClick={save}>
           {t('review.save')}
         </Button>
-      </div>
+      </Toolbar>
     </div>
   )
 }
