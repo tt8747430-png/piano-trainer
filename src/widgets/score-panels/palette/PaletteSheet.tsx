@@ -12,7 +12,15 @@ import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPaletteRecent, useSettings } from '@/entities/settings'
-import { cn, elementIn, followDrag, swallowClick, useScrollMotion } from '@piano/ui/lib'
+import {
+  cn,
+  elementIn,
+  followDrag,
+  LANDSCAPE_PHONE,
+  swallowClick,
+  useMediaQuery,
+  useScrollMotion,
+} from '@piano/ui/lib'
 import { Button, Chevron, Toolbar, ToolSeparator } from '@piano/ui'
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { gripRelease } from './grip'
@@ -78,10 +86,12 @@ const MARK = 'absolute inset-0 rounded-inner chosen-look'
 function CategoryStrip({
   current,
   onChoose,
+  wraps,
   glide = true,
 }: {
   current: PaletteCategory
   onChoose: (category: PaletteCategory) => void
+  wraps: boolean
   glide?: boolean
 }) {
   const { t } = useTranslation('editor')
@@ -102,7 +112,10 @@ function CategoryStrip({
       <Toolbar
         label={t('palette.categories')}
         render={<motion.div ref={strip} layoutScroll />}
-        className="min-w-0 flex-1 scroll-edges-x items-stretch overflow-x-auto rounded-inner scrollbar-none"
+        className={cn(
+          'min-w-0 flex-1 items-stretch rounded-inner',
+          wraps ? 'grid grid-cols-6' : 'scroll-edges-x overflow-x-auto scrollbar-none',
+        )}
       >
         {categories.map((category) => {
           const name = t(`palette.category.${category}`)
@@ -139,11 +152,13 @@ function CategoryStrip({
 function NoteInputRow({
   recent,
   open,
+  wraps,
   onRecent,
   children,
 }: {
   recent: boolean
   open: boolean
+  wraps: boolean
   onRecent: () => void
   children?: ReactNode
 }) {
@@ -162,14 +177,23 @@ function NoteInputRow({
       Math.max(0, key.right + key.width - room.right)
   }, [value])
   return (
-    <div className="-me-2 flex shrink-0 items-center py-2 landscape-phone:py-1">
+    <div
+      className={cn(
+        'shrink-0 items-center py-2 landscape-phone:py-1 [&_:focus-visible]:-outline-offset-3',
+        wraps ? 'grid grid-cols-6 justify-items-center' : '-me-2 flex',
+      )}
+    >
       <div
         ref={keys}
-        className="relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none [&_:focus-visible]:-outline-offset-3"
+        className={cn(
+          wraps
+            ? 'contents'
+            : 'relative flex min-w-0 flex-1 scroll-edges-x overflow-x-auto scrollbar-none',
+        )}
       >
-        <NoteInputKeys />
+        <NoteInputKeys wraps={wraps} />
       </div>
-      <ToolSeparator className="h-7" />
+      {wraps ? null : <ToolSeparator className="h-7" />}
       <Button
         tone="ghost"
         label={label}
@@ -213,6 +237,7 @@ export function PaletteSheet({
   const [category, choose] = usePaletteCategory()
   const box = useRef<HTMLDivElement>(null)
   const open = docked || !folded
+  const wraps = !useMediaQuery(LANDSCAPE_PHONE) && docked
   const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose, open)
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
@@ -237,6 +262,7 @@ export function PaletteSheet({
             <NoteInputRow
               recent={recent}
               open={open}
+              wraps={wraps}
               onRecent={() => {
                 if (recent) return onFold(true)
                 choose('recent')
@@ -272,6 +298,7 @@ export function PaletteSheet({
             >
               <CategoryStrip
                 current={category}
+                wraps={wraps}
                 onChoose={(next) => {
                   choose(next)
                   onFold(false)

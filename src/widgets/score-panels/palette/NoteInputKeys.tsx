@@ -7,19 +7,25 @@ import { ValueKeys } from './NoteKeys'
 import { CommandKey, CommandKeys } from './palette-keys'
 import { PaletteAt } from './PaletteAt'
 
-export function NoteInputKeys() {
+export function NoteInputKeys({ wraps }: { wraps: boolean }) {
   const { t } = useTranslation('editor')
   return (
     <PaletteAt form="bar">
-      <div role="group" aria-label={t('values.input')} className="flex shrink-0 items-center p-0.5">
+      <div
+        role="group"
+        aria-label={t('values.input')}
+        className={wraps ? 'contents' : 'flex shrink-0 items-center p-0.5'}
+      >
         <CommandKey command="score/rest-input" />
         <ValueKeys values={[1, 2, 4, 8, 16]} />
         <DotKey />
         <CommandKeys commands={['score/tie', 'score/tuplet-3']} />
-        <ToolSeparator />
+        {wraps ? null : <ToolSeparator />}
         <CommandKeys commands={['score/next-voice', ...ACCIDENTALS, 'score/respell']} />
-        <ToolSeparator />
-        <GridMenu />
+        {wraps ? null : <ToolSeparator />}
+        <div className={wraps ? 'col-span-2' : 'contents'}>
+          <GridMenu />
+        </div>
       </div>
     </PaletteAt>
   )
