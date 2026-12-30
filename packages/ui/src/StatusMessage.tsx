@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from './lib/cn'
+import { handOnFocus, OPENED, screenTitle } from './hand-on-focus'
 import { useEmbeddedPage } from './lib/embedded-page'
 import { useRouteShell } from './route-shell'
 import { ScreenHeader } from './ScreenHeader'
@@ -87,6 +88,14 @@ interface ScreenProps {
   readonly look: 'screen'
   readonly kind: keyof typeof SCREENS
   readonly action: ReactNode
+}
+
+function leavesFocusToTitle(acts: HTMLElement | null) {
+  if (acts === null) return
+  return () => {
+    if (acts.contains(document.activeElement) && acts.closest(OPENED) === null)
+      handOnFocus(screenTitle)
+  }
 }
 
 export function StatusMessage(props: BlockProps | LineProps | ScreenProps) {
@@ -175,7 +184,10 @@ function StatusBlock({ kind = 'empty', icon, title, description, onRetry, action
         </p>
       ) : null}
       {retry || action ? (
-        <div className="mt-3 flex max-w-full flex-wrap justify-center gap-3 landscape-phone:justify-start">
+        <div
+          ref={leavesFocusToTitle}
+          className="mt-3 flex max-w-full flex-wrap justify-center gap-3 landscape-phone:justify-start"
+        >
           {retry ? (
             <Button size="large" icon={RotateCw} onClick={onRetry}>
               {t('status.retry')}
