@@ -108,8 +108,8 @@ export function ProfilePrivacyPage() {
   const errorReports = useSettings(selectErrorReports)
   return (
     <SettingsScreen title={t('privacy.title')}>
-      {guest ? null : <ProfileShown />}
       <Group>
+        {guest ? null : <ProfileShown />}
         <Row
           as="switch"
           setting="errorReports"
@@ -129,21 +129,19 @@ function ProfileShown() {
   const online = useOnline()
   const shown = state.kind === 'ready' && state.profile.public
   return (
-    <Group>
-      <Row
-        as="switch"
-        setting="profile.public"
-        title={t('privacy.show')}
-        info={t('privacy.says')}
-        checked={shown}
-        disabled={state.kind !== 'ready'}
-        reason={online ? undefined : t('editProfile.offline')}
-        onCheckedChange={(on) =>
-          void save({ public: on }).then((result) => {
-            if (!result.ok) say(t('editProfile.failed'))
-          })
-        }
-      />
-    </Group>
+    <Row
+      as="switch"
+      setting="profile.public"
+      title={t('privacy.show')}
+      info={t('privacy.says')}
+      checked={shown}
+      disabled={state.kind !== 'ready'}
+      reason={online ? undefined : t('editProfile.offline')}
+      onCheckedChange={(on) =>
+        void save({ public: on }).then((result) => {
+          if (!result.ok) say(t('editProfile.failed'))
+        })
+      }
+    />
   )
 }
