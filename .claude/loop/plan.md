@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Practice, looked at fresh
-- Reached: Circle of fifths names clear their lines; next the players and tools on the phone
-- Checklist: Walk Practice from the start
-- Steps: Look at Practice and its libraries (100%); Run the drills and read the results (100%); Try the players and the tools (0%); Fix what they show (0%)
+- Item: The Player, looked at fresh
+- Reached: Practice is walked; the Player next
+- Checklist: Walk the Player from the start
+- Steps: Look at the player on both sizes (0%); Play, loop and slow a song (0%); Open every panel and menu (0%); Fix what they show (0%)
 
 ## The owner's asks, verbatim (open)
 
