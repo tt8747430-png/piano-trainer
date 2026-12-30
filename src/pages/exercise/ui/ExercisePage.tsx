@@ -266,7 +266,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           </Group>
           <Group tag="h3" title={t('practice:exercisePage.how')}>
             <p className="p-4 text-sm leading-[1.45] text-pretty">
-              {localText(exercise.how, locale)}
+              {unbroken(localText(exercise.how, locale))}
             </p>
           </Group>
         </div>

@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Credits, pieceKey, type Entry, shownCredits } from '@/entities/piece'
 import { localText, useScaleName } from '@/shared/i18n'
-import { cn, useElementSize, useLocale } from '@piano/ui/lib'
+import { cn, unbroken, useElementSize, useLocale } from '@piano/ui/lib'
 import { createVisitState } from '@/shared/lib'
 import { keyScale, noteParam } from '@piano/music'
 
@@ -42,7 +42,7 @@ function FoldedText({ text }: { text: string }) {
         ref={paragraph}
         className={cn('text-pretty text-muted-foreground', !open && 'line-clamp-2')}
       >
-        {text}
+        {unbroken(text)}
       </p>
       {cut ? (
         <Button tone="link" onClick={() => setOpen(true)}>

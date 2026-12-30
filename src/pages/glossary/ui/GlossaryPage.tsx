@@ -123,7 +123,7 @@ export function GlossaryPage() {
                     >
                       <dt className="flex min-w-0 flex-col">
                         <span className="text-xl font-semibold text-balance wrap-break-word hyphens-long-words">
-                          {term.term}
+                          {unbroken(term.term)}
                         </span>
                         {term.other !== term.term ? (
                           <span

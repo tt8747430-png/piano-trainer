@@ -270,7 +270,7 @@ function ReadRow({ title, value, info }: { title: string; value: string; info?: 
       title={title}
       value={value}
       info={info}
-      control={<span aria-hidden className="size-5 shrink-0" />}
+      control={<span aria-hidden className="w-4 shrink-0" />}
     />
   )
 }
