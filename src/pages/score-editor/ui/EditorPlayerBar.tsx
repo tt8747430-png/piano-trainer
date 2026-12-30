@@ -1,42 +1,29 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
   CircleStar,
-  Globe,
-  History,
   SlidersHorizontal,
   Layers,
   Mic,
   PanelsTopLeft,
   Piano,
   Search,
-  Trash2,
-  Copy,
-  Link2,
-  Printer,
-  Upload,
-  type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  type DraftAct,
   useCommandSearch,
   useEditorState,
   useScoreEditorContext,
   TAKES_PAGE,
 } from '@/features/edit-score'
-import { useDuplicateSong } from '@/features/manage-items'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
-import { songToShare, useShareSong } from '@/features/share'
-import { useExportItems, useSongFiles } from '@/features/files'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, type SearchedItem } from '@piano/ui'
 import {
   fullLayout,
   playersOf,
-  useSongsRepository,
   type Piece,
   barAt,
   type Draft,
@@ -47,41 +34,33 @@ import {
   RECALL_COMBO,
   SongPlayerBar,
   useSongPlayerBarForm,
-  type SongAct,
   type SongMenuPlace,
   type Popped,
 } from '@/widgets/player'
 import { useShortcuts } from '@piano/ui/lib'
 import { useVersionName } from '@/widgets/player-setup'
-import { useSongHistory } from '@/widgets/score-view'
 import type { EditorDraft } from '../model/editor-draft'
+import { DRAFT_ICONS, type EditorSong } from '../model/use-editor-song'
 import { useBarPlayback } from '../model/use-bar-playback'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { PlayersPanel, LayoutPanel, PropertiesPanel } from '@/widgets/score-panels'
 
-const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
-  publish: Globe,
-  history: History,
-  discard: Trash2,
-}
-
 export function EditorPlayerBar({
   played,
   own,
   draft,
-  onPrint,
+  song,
 }: {
   played: Piece | undefined
   own: boolean
   draft?: EditorDraft | undefined
-  onPrint: () => void
+  song: EditorSong
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const barForm = useSongPlayerBarForm()
   const learner = useShownLearner()
   const { actions, meta, store, takes, view } = useScoreEditorContext()
-  const history = useSongHistory(meta.id, meta.title)
   const version = useVersionName(meta.id, meta.ver)
   const { record, recall } = useRecordTake()
   useShortcuts(t('player:shortcuts.recording'), [
@@ -102,12 +81,6 @@ export function EditorPlayerBar({
   const instruments = useEditorState((state) => playersOf(state.draft).length)
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
-  const shareSong = useShareSong()
-  const songs = useSongsRepository()
-  const songFiles = useSongFiles()
-  const exportItemsOf = useExportItems()
-  const sharing = played ? songToShare(songs, played, meta.title, undefined) : null
-  const duplicate = useDuplicateSong(played, meta.title)
   const commandsNow = useCommandSearch()
   const [search, setSearch] = useState<{ open: boolean; found: readonly SearchedItem[] }>({
     open: false,
@@ -142,65 +115,6 @@ export function EditorPlayerBar({
       },
       replace: true,
     })
-  const acts: SongAct[] = [
-    {
-      key: 'credits',
-      icon: CircleStar,
-      group: 'song',
-      label: t('playerBar.credits'),
-      onSelect: () => view.setCredits('score'),
-    },
-    {
-      key: 'recordings',
-      icon: Mic,
-      group: 'song',
-      label: t('playerBar.recordings'),
-      value: String(count),
-      onSelect: () => takes.show(TAKES_PAGE),
-    },
-    ...(duplicate
-      ? [
-          {
-            key: 'duplicate',
-            icon: Copy,
-            group: 'file',
-            label: t('piece:settings.duplicate'),
-            onSelect: duplicate,
-          },
-        ]
-      : []),
-    ...(sharing
-      ? [
-          {
-            key: 'share',
-            icon: Link2,
-            group: 'file',
-            label: t('songs:library.shareLink'),
-            onSelect: () => shareSong(sharing),
-          },
-        ]
-      : []),
-    ...(played
-      ? [
-          {
-            key: 'export',
-            icon: Upload,
-            group: 'file',
-            label: t('songs:export.title'),
-            items: exportItemsOf(songFiles(played)),
-          },
-        ]
-      : []),
-    { key: 'print', icon: Printer, group: 'file', label: t('print'), onSelect: onPrint },
-    ...(draft?.acts ?? []).map((act) => ({
-      key: act.key,
-      icon: DRAFT_ICONS[act.key],
-      group: act.destructive ? 'loss' : 'draft',
-      label: act.label,
-      destructive: act.destructive,
-      onSelect: act.onSelect,
-    })),
-  ]
   const playback = useBarPlayback()
   const transpose = {
     by,
@@ -250,7 +164,7 @@ export function EditorPlayerBar({
             icon: Search,
             label: t('common:actionSearch.title'),
             opens: true,
-            onSelect: () => setSearch({ open: true, found: commandsNow() }),
+            onSelect: () => setSearch({ open: true, found: [...commandsNow(), ...song.found] }),
           },
         ]
       : []),
@@ -283,7 +197,7 @@ export function EditorPlayerBar({
         form={barForm}
         title={meta.title}
         version={played ? version : undefined}
-        acts={acts}
+        acts={song.acts}
         playback={playback}
         transpose={transpose}
         mode="edit"
@@ -291,7 +205,7 @@ export function EditorPlayerBar({
         waiting={waiting}
         keysShown={!folded}
         onKeysShown={(shown) => fold(!shown)}
-        history={history}
+        history={song.history}
         draftStatus={draft?.status}
         record={recordControl}
         popped={popped}

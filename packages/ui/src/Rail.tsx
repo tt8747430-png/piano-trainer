@@ -65,6 +65,21 @@ export function Rail<Value extends string>({
         places.findIndex((place) => place.value === (value ?? last))
       ],
   )
+  const withPanels = (own: RailSearch): RailSearch =>
+    'actions' in own
+      ? {
+          ...own,
+          more: () => [
+            ...(own.more?.() ?? []),
+            ...places.map((place) => ({
+              id: place.value,
+              label: place.tip ?? place.label,
+              icon: place.icon,
+              run: () => onValue(place.value),
+            })),
+          ],
+        }
+      : own
   const fold = (folded: boolean) => onValue(folded ? null : (last ?? places[0]?.value ?? null))
   return (
     <Tabs.Root value={value} orientation="vertical" className="contents">
@@ -107,7 +122,7 @@ export function Rail<Value extends string>({
           ))}
         </Tabs.List>
         <div className="flex shrink-0 flex-col items-center py-1 line-t">
-          {search ? <RailTools {...search} /> : null}
+          {search ? <RailTools {...withPanels(search)} /> : null}
           <Button
             ref={hider}
             tone="ghost"

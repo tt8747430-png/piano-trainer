@@ -1,0 +1,47 @@
+import { History } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import type { MenuAction, SearchedItem } from '@piano/ui'
+import type { SongAct, SongMenuHistory } from '../ui/SongMenu'
+
+const found = (id: string, icon: SongAct['icon'], act: MenuAction): SearchedItem => ({
+  id,
+  label: act.label,
+  icon,
+  reason: act.unavailable,
+  run: act.onSelect,
+})
+
+export const foundActs = (acts: readonly SongAct[]): readonly SearchedItem[] =>
+  acts
+    .filter((act) => !act.hidden)
+    .flatMap((act) =>
+      'items' in act
+        ? act.items
+            .filter((item) => !item.hidden)
+            .map((item) => ({
+              ...found(`song/${act.key}/${item.key}`, act.icon, item),
+              detail: act.label,
+              alsoCalled: `${act.label} ${item.label}`,
+            }))
+        : [found(`song/${act.key}`, act.icon, act)],
+    )
+
+export function useFoundActs(
+  acts: readonly SongAct[],
+  history: SongMenuHistory | null,
+): readonly SearchedItem[] {
+  const { t } = useTranslation('player')
+  return [
+    ...foundActs(acts),
+    ...(history
+      ? [
+          {
+            id: 'song/history',
+            label: t('history.title'),
+            icon: History,
+            run: () => history.open(),
+          },
+        ]
+      : []),
+  ]
+}

@@ -29,6 +29,7 @@ import {
   SongPlayerBar,
   useSongPlayerBarForm,
   speedTempo,
+  useFoundActs,
   usePlayerShortcuts,
   ModePrompt,
   RecordingBar,
@@ -127,6 +128,7 @@ export function PlayerLayout({
   const print = () => setPrinting(true)
   useShortcuts(t('rail.view'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
   const menu = useSongMenu(song, player.tempo, actions, print)
+  const acts = useFoundActs(menu.bar, history)
   const paceChoices = usePaceChoices(player, view, {
     twoHands,
     swings: !beatIsDotted(performance.meter),
@@ -283,7 +285,7 @@ export function PlayerLayout({
             }))}
             value={panels.open === 'none' ? null : panels.open}
             onValue={(next) => panels.onOpen(next ?? 'none')}
-            search={{ actions: found, onShortcuts: openShortcuts }}
+            search={{ actions: found, more: () => acts, onShortcuts: openShortcuts }}
             panel={
               panels.open === 'none' ? null : (
                 <RailPanel title={t(`rail.${panels.open}`)}>{panelBody[panels.open]}</RailPanel>

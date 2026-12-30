@@ -24,7 +24,9 @@ export function ActionSearch({
   if (open && !used) setUsed(true)
   const mac = useShortcutsPlatform()
   const runnable = useRunnableShortcuts()
-  const pressed = new Set(runnable.map((shortcut) => shortcut.label))
+  const pressed = new Map(
+    runnable.map((shortcut) => [shortcut.label, keysSaid(shortcut.keys, mac)]),
+  )
   const first = new Set(actions.map((action) => action.id))
   const all = [
     ...actions,
@@ -32,6 +34,7 @@ export function ActionSearch({
       .filter(({ id }) => !first.has(id))
       .map((item) => ({
         ...item,
+        keys: item.keys ?? pressed.get(item.label),
         onlyTyped: !pressed.has(item.label) && !pressed.has(item.alsoCalled ?? ''),
       })),
   ]

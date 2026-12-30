@@ -56,6 +56,7 @@ import { useSheetCovered } from '../model/use-sheet-covered'
 import { EditedSheet } from './EditedSheet'
 import { EditorKeyboard } from './EditorKeyboard'
 import { EditorLayouts } from './EditorLayouts'
+import { useEditorSong } from '../model/use-editor-song'
 import { EditorPlayerBar } from './EditorPlayerBar'
 import { EditorRecordingBar } from './EditorRecordingBar'
 import { EditorRail } from './EditorRail'
@@ -124,6 +125,7 @@ function EditorScreen({
   )
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
+  const song = useEditorSong({ played, draft, onPrint: () => setPrinting(true) })
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const [hand, setHand] = useState(false)
   useCommandShortcuts(editor.actions.run, { zoom, hand: () => setHand((on) => !on) })
@@ -145,12 +147,7 @@ function EditorScreen({
         <div inert={editor.takes.open} className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           <div {...AREA_HOOK.on('bar')} className="z-dock">
             {bar ?? (
-              <EditorPlayerBar
-                played={played}
-                own={own !== undefined}
-                draft={draft}
-                onPrint={() => setPrinting(true)}
-              />
+              <EditorPlayerBar played={played} own={own !== undefined} draft={draft} song={song} />
             )}
             {laptop ? (
               <EditorToolbar
@@ -186,7 +183,12 @@ function EditorScreen({
             }
           >
             {laptop ? (
-              <EditorRail piece={played} panel={panels.rail.open} onPanel={panels.rail.setOpen} />
+              <EditorRail
+                piece={played}
+                panel={panels.rail.open}
+                onPanel={panels.rail.setOpen}
+                found={bar ? [] : song.found}
+              />
             ) : panel && !chords ? (
               <aside
                 className={cn('flex min-h-0 flex-col border-r border-border bg-card', PANEL_EDGE)}

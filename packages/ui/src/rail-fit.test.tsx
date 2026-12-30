@@ -3,11 +3,15 @@ import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
 import { page, userEvent, type Locator } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
+import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { Group } from './Group'
+import { ShortcutsProvider } from './lib/shortcuts'
 import { PanelMemoryContext } from './panel-memory'
 import { Rail, RailPanel } from './Rail'
 import type { PanelMode } from './rail-panel'
+
+await allLocalesReady()
 
 it('keeps the longest Russian name inside the rail, chosen too', async () => {
   const { container } = await render(
@@ -184,4 +188,24 @@ it('keeps a floating panel inside a window smaller than the one it was left in',
   const panel = page.getByRole('tabpanel').element().getBoundingClientRect()
   expect(panel.bottom).toBeGreaterThan(close.element().getBoundingClientRect().bottom)
   expect(onMove).not.toHaveBeenCalled()
+})
+
+it('finds its panels in its own search', async () => {
+  const onValue = vi.fn()
+  await render(
+    <ShortcutsProvider>
+      <Rail
+        id="test-rail"
+        label="Panels"
+        places={[{ value: 'accompany', label: 'Accomp.', tip: 'Accompaniment', icon: Piano }]}
+        value={null}
+        onValue={onValue}
+        search={{ actions: [], onShortcuts: () => undefined }}
+      />
+    </ShortcutsProvider>,
+  )
+  await page.getByRole('button', { name: 'Search' }).click()
+  await page.getByRole('combobox').fill('accompaniment')
+  await page.getByRole('option', { name: 'Accompaniment' }).click()
+  expect(onValue).toHaveBeenCalledWith('accompany')
 })

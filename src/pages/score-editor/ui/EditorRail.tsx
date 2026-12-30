@@ -88,10 +88,12 @@ export function EditorRail({
   piece,
   panel,
   onPanel,
+  found,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
+  found: readonly SearchedItem[]
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const openShortcuts = useOpenShortcuts()
@@ -151,7 +153,7 @@ export function EditorRail({
       onValue={(next) => onPanel(next ?? 'none')}
       search={{
         actions: acts,
-        ...(recording ? {} : { more: commandsNow }),
+        ...(recording ? {} : { more: () => [...commandsNow(), ...found] }),
         onShortcuts: openShortcuts,
         slash: false,
       }}
