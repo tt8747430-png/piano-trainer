@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import type { Piece } from '@/entities/piece'
-import { printedBarNumber, type BarMarks } from '@piano/music'
+import { useBarRangeText, type Piece } from '@/entities/piece'
+import type { BarMarks } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { SectionLink } from './SectionLink'
@@ -19,6 +19,7 @@ export function SongSections({
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')
+  const barsText = useBarRangeText()
   return (
     <Group level="section" list title={t('learnSong.sections')}>
       {headings.map((heading, section) => {
@@ -26,10 +27,7 @@ export function SongSections({
         const said = each
           ? [
               ...(each.rounds > 1 ? [t('learnSection.rounds', { n: each.rounds })] : []),
-              t('barsFromTo', {
-                first: printedBarNumber(marks, each.bars.first, pickup),
-                last: printedBarNumber(marks, each.bars.last, pickup),
-              }),
+              barsText(each.bars, pickup, marks),
             ].join(' · ')
           : null
         return (

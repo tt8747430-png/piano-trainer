@@ -2,11 +2,11 @@ import { useLocale } from '@piano/ui/lib'
 import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, isPiece, useRepertoire, type Piece } from '@/entities/piece'
+import { entryTitles, isPiece, useBarRangeText, useRepertoire, type Piece } from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
 import { loopParam } from '@/features/playback'
 import { createVisitState, OPEN_PLAINLY } from '@/shared/lib'
-import { printedBarNumber, numeralText, parseNumerals } from '@piano/music'
+import { numeralText, parseNumerals } from '@piano/music'
 import { Group, Row } from '@piano/ui'
 
 const FIRST_ROWS = 8
@@ -55,22 +55,15 @@ export function ProgressionSongs({
 }
 
 function SongRow({ piece, place }: { piece: Piece; place: SongPlace }) {
-  const { t } = useTranslation('piece')
+  const barsText = useBarRangeText()
   const locale = useLocale()
   const title = entryTitles(piece, locale).primary
-  const { first, last } = place.bars
+  const { first } = place.bars
   return (
     <Row
       as="select"
       title={title}
-      value={
-        first === last
-          ? t('barOne', { n: printedBarNumber([], first, place.pickup) })
-          : t('barsFromTo', {
-              first: printedBarNumber([], first, place.pickup),
-              last: printedBarNumber([], last, place.pickup),
-            })
-      }
+      value={barsText(place.bars, place.pickup)}
       render={
         <Link
           to="/play/$pieceId"

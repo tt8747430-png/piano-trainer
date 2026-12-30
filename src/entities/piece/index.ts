@@ -311,6 +311,7 @@ export {
 } from './ui/use-staff-names'
 export { unnamedStaff } from './model/unnamed-staff'
 export { TempoText } from './ui/TempoText'
+export { useBarRangeText } from './ui/use-bar-range-text'
 export { useTempoText } from './ui/use-tempo-text'
 export {
   ANNOTATION_TEXT_MAX,

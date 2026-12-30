@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { printedBarNumber, printedSymbol } from '@piano/music'
+import { useBarRangeText } from '@/entities/piece'
+import { printedSymbol } from '@piano/music'
 import type { SectionLessons } from '../model/section-lessons'
 
 export function SectionCard({
@@ -10,6 +11,7 @@ export function SectionCard({
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')
+  const barsText = useBarRangeText()
   const [round] = sequences
   const shown = rounds > 1 && round ? round.symbols : chords.map((chord) => chord.symbol)
   return (
@@ -21,10 +23,7 @@ export function SectionCard({
       ) : null}
       <span className="flex min-w-0 flex-col">
         <span className="leading-5 font-semibold text-pretty first-letter:uppercase">
-          {t('barsFromTo', {
-            first: printedBarNumber([], bars.first, pickup),
-            last: printedBarNumber([], bars.last, pickup),
-          })}
+          {barsText(bars, pickup)}
         </span>
         <span className="text-sm leading-[1.125rem] text-muted-foreground text-pretty">
           {shown.length > 0 ? shown.map(printedSymbol).join(' · ') : t('learnSection.noChords')}

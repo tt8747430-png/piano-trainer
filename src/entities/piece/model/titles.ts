@@ -1,4 +1,5 @@
 import type { Locale } from '@piano/ui/lib'
+import type { ScoreHeader } from './score-header'
 import type { Entry } from './types'
 
 interface EntryTitles {
@@ -32,9 +33,13 @@ export const entryWords = (entry: Entry): string[] => [
 
 const AUTHOR_ROLES = ['music', 'words-and-music', 'authors'] as const
 
-export const entryAuthor = (entry: Pick<Entry, 'credits'>): string | undefined =>
-  AUTHOR_ROLES.flatMap((role) =>
+export function entryAuthor(
+  entry: Pick<Entry, 'credits'> & { readonly header?: ScoreHeader },
+): string | undefined {
+  const credited = AUTHOR_ROLES.flatMap((role) =>
     (entry.credits ?? []).flatMap((credit) =>
       credit.role === role && 'names' in credit ? [credit.names] : [],
     ),
-  )[0]
+  )
+  return credited[0] ?? entry.header?.composer
+}

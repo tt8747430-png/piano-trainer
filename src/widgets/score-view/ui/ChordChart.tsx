@@ -1,11 +1,11 @@
 import { useMemo, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
 import { patternMethods } from '@/entities/pattern'
+import { useBarRangeText } from '@/entities/piece'
 import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { cn, useElementSize, useLocale } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
-import { printedBarNumber, opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
+import { opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
 import {
   chartBar,
   chartSections,
@@ -77,7 +77,7 @@ export function ChordChart({
   className?: string
   onBar?: (bar: number, at: Tick) => void
 }) {
-  const { t } = useTranslation('piece')
+  const barsText = useBarRangeText()
   const locale = useLocale()
   const grid = onBar !== undefined
   const pickup = opensOnPickup(performance.bars, performance.meter)
@@ -178,12 +178,7 @@ export function ChordChart({
               </h2>
               {bars ? (
                 <span className="text-sm text-muted-foreground tabular-nums">
-                  {bars.first === bars.last
-                    ? t('barOne', { n: printedBarNumber(marks, bars.first, pickup) })
-                    : t('barsFromTo', {
-                        first: printedBarNumber(marks, bars.first, pickup),
-                        last: printedBarNumber(marks, bars.last, pickup),
-                      })}
+                  {barsText(bars, pickup, marks)}
                 </span>
               ) : null}
             </header>

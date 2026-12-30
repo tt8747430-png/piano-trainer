@@ -366,6 +366,74 @@ describe('a MIDI import', () => {
     ])
   })
 
+  it('reads one short bar before the lasting time signature as an upbeat', () => {
+    const { draft, played } = imported([
+      track(
+        'Melody',
+        [
+          [67, 0, at(1)],
+          [72, at(1), at(4)],
+          [74, at(4), at(7)],
+        ],
+        {
+          events: [
+            { kind: 'time', count: 1, unit: 4, click: 24, tick: 0 },
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: at(1) },
+          ],
+        },
+      ),
+    ])
+
+    expect(draft.meter).toBe('3/4')
+    expect(draft.sections).toHaveLength(1)
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
+    expect(bars.map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([1, 3, 3])
+    expect(bars.map((bar) => bar.meterChange)).toEqual([undefined, undefined, undefined])
+    expect(played).toEqual([
+      [67, 0, QUARTER],
+      [72, QUARTER, 3 * QUARTER],
+      [74, 4 * QUARTER, 3 * QUARTER],
+    ])
+  })
+
+  it('reads the short last bar that completes an upbeat as part of the same section', () => {
+    const { draft } = imported([
+      track(
+        'Melody',
+        [
+          [67, 0, at(1)],
+          [72, at(1), at(4)],
+          [74, at(4), at(6)],
+        ],
+        {
+          events: [
+            { kind: 'time', count: 1, unit: 4, click: 24, tick: 0 },
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: at(1) },
+            { kind: 'time', count: 2, unit: 4, click: 24, tick: at(4) },
+          ],
+        },
+      ),
+    ])
+    expect(draft.sections).toHaveLength(1)
+    const bars = draft.sections.flatMap((section) => section.systems.flat())
+    expect(bars.map((bar) => bar.ticks / TICKS_PER_BEAT)).toEqual([1, 3, 2])
+  })
+
+  it('keeps two time signatures that alternate from the first bar', () => {
+    const { draft } = imported([
+      track('Melody', [[72, 0, at(10)]], {
+        events: [
+          { kind: 'time', count: 2, unit: 4, click: 24, tick: 0 },
+          { kind: 'time', count: 3, unit: 4, click: 24, tick: at(2) },
+          { kind: 'time', count: 2, unit: 4, click: 24, tick: at(5) },
+          { kind: 'time', count: 3, unit: 4, click: 24, tick: at(7) },
+        ],
+      }),
+    ])
+    expect(draft.meter).toBe('2/4')
+    expect(draft.sections).toHaveLength(4)
+  })
+
   it('keeps a short compound first bar before simple time', () => {
     const { leftOut, draft, played } = imported([
       track(
