@@ -101,6 +101,7 @@ export {
   type Latencies,
 } from './latency'
 export { useNow } from './use-now'
+export { usePageVisible } from './use-page-visible'
 export { useSetSearch, type QueryView } from './use-set-search'
 export { useShownLocation } from './use-shown-location'
 export { inContentOrder, inListedOrder, mergeVisibleOrder } from './order'

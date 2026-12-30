@@ -4,6 +4,7 @@ import {
   type MicrophoneProblem,
   type OpenMicrophone,
 } from '@/shared/api/audio'
+import { usePageVisible } from '@/shared/lib'
 
 type MicrophoneListening =
   | { readonly kind: 'off' }
@@ -30,8 +31,9 @@ export function useMicrophone<Heard>(
   const [listening, setListening] = useState<MicrophoneListening>({ kind: 'off' })
   const readNow = useEffectEvent(read)
   const on = listening.kind === 'on'
+  const visible = usePageVisible()
   useEffect(() => {
-    if (!on || !active) return
+    if (!on || !active || !visible) return
     let closed = false
     let release = () => {}
     let timer: ReturnType<typeof setInterval> | undefined
@@ -55,7 +57,7 @@ export function useMicrophone<Heard>(
       clearInterval(timer)
       release()
     }
-  }, [on, active, microphone, frames, everyMs, nothing])
+  }, [on, active, visible, microphone, frames, everyMs, nothing])
   const turn = useCallback(
     (next: boolean) => setListening(next ? { kind: 'on' } : { kind: 'off' }),
     [],
