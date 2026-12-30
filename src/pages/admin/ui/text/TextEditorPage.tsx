@@ -202,7 +202,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         stayEnglish > 0
           ? `${t('texts.askBody')} ${t('texts.askEnglish', { count: stayEnglish })}`
           : t('texts.askBody'),
-      action: t('texts.publishGo'),
+      action: t('texts.publish'),
       destructive: false,
     })
     if (yes) void publish()

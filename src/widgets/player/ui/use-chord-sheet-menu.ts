@@ -212,7 +212,7 @@ export function useChordSheetMenu({
       key: 'share',
       icon: Link2,
       group: 'file',
-      label: t('chordPlayer.shareMenu'),
+      label: t('chordPlayer.online.share'),
       onSelect: onShare,
     },
     {
@@ -266,7 +266,7 @@ export function useChordSheetMenu({
     key: 'save-as',
     icon: Save,
     group: 'save-as',
-    label: t('chordPlayer.saveAs'),
+    label: t('chordPlayer.save.title'),
     hidden: sheetId !== undefined,
     onSelect: onSaveAs,
   }

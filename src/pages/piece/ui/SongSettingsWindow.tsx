@@ -175,7 +175,7 @@ export function SongSettingsWindow({
           <Group title={t('settings.share')}>
             {item ? (
               <Row
-                title={t('editor:publishPage.open')}
+                title={t('editor:publishPage.title')}
                 value={t(
                   publishing.state === 'published'
                     ? 'editor:publishPage.standing.published'

@@ -1358,7 +1358,6 @@
   "retrograde": "Retrograde",
   "mapPitches": {
     "title": "Map pitches",
-    "open": "Map pitches…",
     "from": "Pitch {{n}}",
     "to": "Pitch {{n}}: {{from}} becomes",
     "remove": "Remove {{from}}",
@@ -1367,7 +1366,6 @@
   },
   "transformScale": {
     "title": "Transform scale",
-    "open": "Transform scale…",
     "from": "From",
     "to": "To",
     "root": "{{scale}}: root",
@@ -1406,7 +1404,7 @@
     "symbol": "Chord symbol",
     "suggested": "Suggested chords",
     "invalid": "Chord not recognised",
-    "build": "Build a chord…",
+    "build": "Build a chord",
     "builder": "Chord builder",
     "root": "Root",
     "accidental": "Root accidental",
@@ -1453,7 +1451,7 @@
   },
   "section": {
     "kind": "Section",
-    "words": "Words…",
+    "words": "Words",
     "join": "Merge with previous section"
   },
   "song": {
@@ -1755,7 +1753,6 @@
   },
   "publishPage": {
     "title": "Publish",
-    "open": "Publish…",
     "status": "Status",
     "whyBody": "Publishing gives every learner this version the next time the app starts. Each version published is kept, so you can restore an earlier one.",
     "standing": {
@@ -1792,7 +1789,6 @@
     "notSavedOffline": "Offline: not saved yet",
     "notSaved": "Not saved. It will retry with your next change.",
     "publish": "Publish",
-    "publishMore": "Publish…",
     "publishingHistory": "Publishing history",
     "publishChanges": "Publish changes",
     "unpublishedChange": "The earlier version is published again. Your changes are kept in Versions.",

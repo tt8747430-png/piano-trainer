@@ -90,7 +90,7 @@ export function LibrarySheet({
           <>
             <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneSaved')}</p>
             <Button tone="link" onClick={onSaveAs} className="self-start">
-              {t('chordPlayer.saveAs')}
+              {t('chordPlayer.save.title')}
             </Button>
           </>
         ) : (

@@ -35,7 +35,7 @@ export function useDraftActs({
     onSelect: askToDiscard,
   }
   const acts: DraftAct[] = [
-    { key: 'publish', label: t('original.publishMore'), onSelect: onPublish },
+    { key: 'publish', label: t('original.publish'), onSelect: onPublish },
     {
       key: 'history',
       label: t('original.publishingHistory'),

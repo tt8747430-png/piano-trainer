@@ -588,13 +588,12 @@
   "library": {
     "new": "New",
     "edit": {
-      "rename": "Rename…",
-      "move": "Move to…",
+      "rename": "Rename",
+      "move": "Move to folder",
       "hide": "Hide",
       "show": "Show",
       "showNamed": "Show “{{name}}”",
       "restore": "Restore original name",
-      "renameTitle": "Rename",
       "newFolder": "New folder",
       "name": "Name",
       "save": "Save",
@@ -769,14 +768,12 @@
     "progressions": "Progressions",
     "opened": "“{{name}}” opened",
     "undo": "Undo",
-    "saveAs": "Save as my chord sheet…",
     "sheets": {
       "menu": "Chord sheets",
       "open": "{{name}}, {{state}}: open another chord sheet",
       "new": "New sheet",
       "all": "All chord sheets"
     },
-    "shareMenu": "Share…",
     "toProgressions": "Save to my progressions",
     "savedToProgressions": "Saved to My progressions",
     "shared": "Link copied",
@@ -951,7 +948,7 @@
     },
     "randomize": "Randomise chords",
     "import": {
-      "action": "Import chart…",
+      "action": "Import chart",
       "failed": "No chords could be read from {{name}}."
     },
     "randomized": "New chords in {{key}}",

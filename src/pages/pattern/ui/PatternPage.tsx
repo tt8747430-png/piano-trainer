@@ -114,7 +114,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
           },
           {
             key: 'publish',
-            label: t('editor:publishPage.open'),
+            label: t('editor:publishPage.title'),
             icon: Globe,
             onSelect: onPublish,
           },

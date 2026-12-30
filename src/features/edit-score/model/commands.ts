@@ -1566,13 +1566,13 @@ export const COMMAND_LIST = [
   ),
   page(
     'score/transform-scale',
-    'transformScale.open',
+    'transformScale.title',
     { type: 'transformScale' },
     {
       state: needsNote,
     },
   ),
-  page('score/map-pitches', 'mapPitches.open', { type: 'mapPitches' }, { state: needsNote }),
+  page('score/map-pitches', 'mapPitches.title', { type: 'mapPitches' }, { state: needsNote }),
   edit(
     'score/explode',
     'explode',

@@ -21,7 +21,7 @@ export function useNamePlaces(kind: LibraryKind) {
   const collections = useCollections(kind)
   const rename = (start: string, save: (name: string) => void) =>
     askName({
-      title: t('library.edit.renameTitle'),
+      title: t('library.edit.rename'),
       label: t('library.edit.name'),
       action: t('library.edit.save'),
       maxLength: ARRANGED_NAME_MAX,

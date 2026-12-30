@@ -235,7 +235,6 @@
     },
     "delete": {
       "word": "DELETE",
-      "button": "Delete account…",
       "title": "Delete your account?",
       "body": "Your account and all synced data will be deleted in 30 days, and you will be signed out on every device now. Sign in before then to cancel. Data on this device is kept.",
       "cancel": "Keep account",

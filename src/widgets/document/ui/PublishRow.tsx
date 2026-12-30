@@ -18,7 +18,7 @@ export function PublishRow({
   const { published, standing } = useStanding(kind, id, draft)
   return (
     <Row
-      title={t('publishPage.open')}
+      title={t('publishPage.title')}
       value={published === null ? undefined : t(`publishPage.standing.${standing}`)}
       opens
       onClick={onOpen}
