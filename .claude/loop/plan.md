@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The lower parts of the component pages, laptop by Day
-- Reached: forms and endings closed; next: full-length pictures of every component page
-- Checklist: Look at the component pages below the fold
-- Steps: Picture all 110 pages to their ends (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
+- Item: The app's main screens on the phone by Night
+- Reached: component pages below the fold closed; next: phone screens by Night
+- Checklist: Look at the phone screens by Night
+- Steps: Picture the main screens by Night on the phone (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
