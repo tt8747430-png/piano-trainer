@@ -181,7 +181,8 @@
       "chord": "Chords",
       "fingering": "Fingering",
       "figures": "Figures",
-      "rehearsal": "Rehearsal"
+      "rehearsal": "Rehearsal",
+      "proofreading": "Proofread"
     },
     "category": {
       "recent": "Recent",
@@ -200,7 +201,8 @@
       "techniques": "Playing techniques",
       "lines": "Lines",
       "comments": "Comments",
-      "text": "Text"
+      "text": "Text",
+      "proofreading": "Proofreading"
     }
   },
   "reason": {
@@ -1903,5 +1905,18 @@
       "force": "Lengths stay as entered, without splitting into ties",
       "drag": "Drag along the staff to add notes"
     }
+  },
+  "proof": {
+    "none": "No mistakes found",
+    "bar": "Bar {{bar}}",
+    "beats": "{{beats}}",
+    "count_one": "{{count}} thing to check",
+    "count_other": "{{count}} things to check",
+    "barLong": "Bar is longer than the time signature",
+    "barShort": "Bar is shorter than the time signature",
+    "tooHigh": "Note is too high for the instrument",
+    "tooLow": "Note is too low for the instrument",
+    "tooWide": "Chord is too wide for one hand",
+    "tooMany": "More notes than one hand has fingers"
   }
 }

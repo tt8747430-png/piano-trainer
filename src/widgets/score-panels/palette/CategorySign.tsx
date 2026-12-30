@@ -1,6 +1,6 @@
 import { signatureKey } from '@piano/music'
 import { MusicSign } from '@piano/ui/music'
-import { MessageSquare } from 'lucide-react'
+import { ListChecks, MessageSquare } from 'lucide-react'
 import { type PaletteCategory } from '@/features/edit-score'
 import { type ReactNode } from 'react'
 import { cn } from '@piano/ui/lib'
@@ -63,6 +63,7 @@ const CATEGORY_SIGN: Record<
   techniques: { sign: <BowSigns />, face: 'glyph' },
   lines: { sign: '↗', face: 'sans' },
   comments: { sign: <MessageSquare aria-hidden className="size-4" />, face: 'glyph' },
+  proofreading: { sign: <ListChecks aria-hidden className="size-4" />, face: 'glyph' },
   text: { sign: 'Aa', face: 'sans' },
 }
 

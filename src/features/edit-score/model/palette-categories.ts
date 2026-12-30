@@ -19,6 +19,7 @@ export const PALETTE_CATEGORIES = [
   'techniques',
   'lines',
   'comments',
+  'proofreading',
   'text',
 ] as const
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
@@ -37,6 +38,7 @@ export const NOTATION_CATEGORIES = [
   'techniques',
   'lines',
   'comments',
+  'proofreading',
 ] as const satisfies readonly PaletteCategory[]
 export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
 
@@ -48,6 +50,7 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'time',
   'repeats',
   'comments',
+  'proofreading',
   'text',
 ]
 

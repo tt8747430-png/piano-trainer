@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next'
 import { ToolsPaused } from '@piano/ui'
 import { BarSections } from './BarKeys'
 import { CommentKeys } from './CommentKeys'
+import { ProofList } from './ProofList'
 import { ARTICULATIONS } from './key-lists'
 import { DynamicKeys, HoldKeys, OrnamentKeys, TechniqueKeys } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
@@ -157,6 +158,8 @@ function Tools({ category }: { category: PaletteCategory }) {
           <SymbolKeys />
         </>
       )
+    case 'proofreading':
+      return <ProofList />
     case 'dynamics':
       return <DynamicKeys />
     case 'bars':

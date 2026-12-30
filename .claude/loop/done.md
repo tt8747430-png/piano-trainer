@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [palette-proofreading] A Proofreading panel: bars too long or short, unreachable chords, notes off the keyboard (31 Dec; with [asks-c31])
 - [x] [palette-clefs] Alto and tenor 8vb, percussion and invisible clefs (31 Dec)
 - [x] [palette-lines] Lines with a hook at one end, thick, wedges (31 Dec)
 - [x] [palette-dorico] The palette beside Dorico's, panel by panel: a table of what each of its panels holds, what ours has, and what is missing; build what is missing (31 Dec)

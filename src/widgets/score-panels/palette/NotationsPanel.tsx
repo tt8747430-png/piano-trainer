@@ -27,6 +27,7 @@ import {
 import { ToolbarItem } from '@piano/ui/primitives/toolbar'
 import { OCTAVE_LINES } from './key-lists'
 import { KeyAccidentalKeys } from './AccidentalKeys'
+import { useProofIssues } from './use-proof-issues'
 import { PaletteAt } from './PaletteAt'
 import { PaletteReason } from './PaletteReason'
 import { SIGN_FACE } from './palette-place'
@@ -95,6 +96,17 @@ const NEW_GROUP =
   'mt-2 before:absolute before:inset-x-2 before:-top-1.5 before:h-px before:bg-border'
 
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
+
+function ProofCount() {
+  const { t } = useTranslation('editor')
+  const { length } = useProofIssues()
+  return length === 0 ? null : (
+    <span className="absolute top-0.5 right-2 grid h-5 min-w-5 place-items-center rounded-full bg-destructive px-1 text-xs font-semibold text-destructive-foreground tabular-nums">
+      <span aria-hidden>{length}</span>
+      <span className="sr-only">{t('proof.count', { count: length })}</span>
+    </span>
+  )
+}
 
 export function NotationsPanel({
   open,
@@ -228,13 +240,14 @@ export function NotationsPanel({
                     }}
                     className={cn(
                       RAIL_PLACE,
-                      'min-h-11 shrink gap-0',
+                      'min-h-10 shrink gap-0',
                       STARTS_GROUP.includes(each) && NEW_GROUP,
                     )}
                   >
                     <CategorySign category={each} className={ZONE_FACE} />
                     <span aria-hidden>{t(`palette.short.${each}`)}</span>
                     <span className="sr-only">{name}</span>
+                    {each === 'proofreading' && <ProofCount />}
                   </Tabs.Tab>
                 )
               })}
