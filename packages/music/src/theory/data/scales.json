@@ -373,7 +373,7 @@
     "minor": false,
     "name": {
       "en": "Bebop major",
-      "ru": "Бибоп мажорная"
+      "ru": "Мажорная бибоп-гамма"
     },
     "nameAfterRoot": {
       "en": "bebop major",
@@ -388,7 +388,7 @@
     "writtenIn": 3,
     "name": {
       "en": "Bebop dominant",
-      "ru": "Бибоп доминантовая"
+      "ru": "Доминантовая бибоп-гамма"
     },
     "nameAfterRoot": {
       "en": "bebop dominant",
@@ -402,11 +402,11 @@
     "minor": false,
     "name": {
       "en": "Major 6th diminished",
-      "ru": "Мажорная шестая уменьшённая"
+      "ru": "Мажорная гамма Барри Харриса"
     },
     "nameAfterRoot": {
       "en": "major 6th diminished",
-      "ru": "мажорная шестая уменьшённая гамма"
+      "ru": "мажорная гамма Барри Харриса"
     }
   },
   {
@@ -416,11 +416,11 @@
     "minor": true,
     "name": {
       "en": "Minor 6th diminished",
-      "ru": "Минорная шестая уменьшённая"
+      "ru": "Минорная гамма Барри Харриса"
     },
     "nameAfterRoot": {
       "en": "minor 6th diminished",
-      "ru": "минорная шестая уменьшённая гамма"
+      "ru": "минорная гамма Барри Харриса"
     }
   },
   {
