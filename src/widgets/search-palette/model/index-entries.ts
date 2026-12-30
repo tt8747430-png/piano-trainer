@@ -473,7 +473,7 @@ function nearness(entry: IndexEntry, wanted: string): number {
   const title = foldText(entry.title)
   const others = searchedNames(entry)
   if (title === wanted || others.some((name) => foldText(name) === wanted)) return 0
-  if (title.startsWith(wanted)) return 1
+  if (entry.kind === 'chords' || title.startsWith(wanted)) return 1
   const startsAWord = (field: string) =>
     foldText(field)
       .split(WORD_BREAK)

@@ -101,3 +101,27 @@ describe('a song looked for by the playlist it lies in', () => {
     expect(searchIndex([...entries, song('Notebook', [])], 'notebook')[0]?.entries).toHaveLength(1)
   })
 })
+
+describe('chords found by a part of their names', () => {
+  const chord = (title: string, detail: string): IndexEntry => ({
+    id: title,
+    kind: 'chords',
+    title,
+    detail,
+    words: [],
+    target: { opens: 'chord', root: note('C'), quality: 'maj' },
+  })
+  const chords = [
+    chord('Доминантсептаккорд', 'C7'),
+    chord('Dominant 7th', 'C7'),
+    chord('7th flat 9', 'C7♭9'),
+    chord('Септаккорд с пониженной ноной', 'C7♭9'),
+  ]
+  it.each([
+    ['7th', ['Dominant 7th', '7th flat 9']],
+    ['септаккорд', ['Доминантсептаккорд', 'Септаккорд с пониженной ноной']],
+    ['7th flat 9', ['7th flat 9']],
+  ])('come for “%s” in the chord table’s order, common chords first', (query, titles) => {
+    expect(searchIndex(chords, query)[0]?.entries.map(({ title }) => title)).toEqual(titles)
+  })
+})
