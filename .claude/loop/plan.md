@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Every lesson question can be answered as it is asked
-- Reached: Lesson questions take a keyboard; next all 465 checked
-- Checklist: Check all 465 lesson questions
-- Steps: Answer every question by the rules (0%); Compare each question with its answer (0%); Fix or list what is wrong (0%); Check, commit and close (0%)
+- Item: Chord finder and voicing capture, played with a pretend keyboard
+- Reached: Lesson questions all checked; next the pages that name what is played
+- Checklist: Play into the chord finder and voicings
+- Steps: Play chords into both pages (0%); Fix what looks or works wrong (0%); Look in Russian and at Night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -176,6 +176,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [jam-missed] A Jam's missed chord is saved as a wrong one (`jam-run.ts`: a step is only clean, slip or pause), so Practice history says "Wrong notes" where the result said "Missed". Needs a new saved value, which the live app's `isRunStep` refuses: only with a release, not while the loop is on the design system
 - [ ] [release-texts] Only with a release, since the live app reads the same rows: `privacy` sections/4 says Settings › Account › Privacy, now Settings › Privacy; `guide` sections/0/steps/0 says "Filters", now the Key button; `terms` sections/4 credits the Noto fonts, Geist (its licence) to be added; of the Noto fonts only Noto Music still ships. The same section credits the hands to Amazon's WebXR model, but MakeHuman's (CC0) are used. The About page's credits list (`credits`) needs Geist and Geist Mono in place of Noto Sans and Noto Serif. En and ru.
 - [ ] [release-dividers] Only with a release: the database's `piece` schema has no `systemDividers` (added to the app on 2026-12-28), so publishing a built-in song that uses system dividers is refused. `npm run content -- schemas <migration.sql>` writes the schema; the 13 other kinds match the migrations. Not before, since the live app's own strict schema cannot read such a song.
+- [ ] [lesson-asks] (for the owner: published lesson texts) Two questions ask for two chords but take only the second, so playing both as asked says "Not quite". Recommended: `sixteen-weeks`: "Today’s technique block in G: play the G major chord in first inversion." / «Технический блок в соль: сыграйте секстаккорд соль мажора.»; `pedal-change`: "C is still sounding. Play F, and change the pedal just after it." / «Ещё звучит C. Сыграйте F и смените педаль сразу после него.» And a shell voicing is «шелл» in `voicings` but «основа» in `minor-two-five-levels`: one word.
 - [ ] [old-bar-files] The owner's to delete: `src/widgets/player/ui/ScoreBar.tsx` and `src/pages/score-editor/ui/EditorHeader.tsx` have no users since 2026-12-29; the safety check refused their removal. With them go the `score-bar` utility in `theme.css`, the `score-bar` button place and the export in `src/widgets/player/index.ts`.
 
 ## Parked
