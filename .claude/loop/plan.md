@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: A library of a thousand songs: opening, scrolling, searching, choosing
-- Reached: Keyboard and damaged files closed; big library begins
-- Checklist: Try a library of a thousand songs
-- Steps: Fill a test library with a thousand songs (0%); Measure opening, scrolling and searching (0%); Fix what is slow or looks wrong (0%); Check, commit and close (0%)
+- Item: What earlier checks left unfinished: phone chord player and interval trainer by keyboard, a changed time zone, a pen
+- Reached: Big library closed; checks left open begin
+- Checklist: Finish the checks left open
+- Steps: Walk chord player and intervals by keyboard (0%); Change the time zone in mid-streak (0%); Try the score and piano with a pen (0%); Fix, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
