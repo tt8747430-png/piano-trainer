@@ -137,19 +137,21 @@ export function ChordFinderPage() {
           )}
         </div>
         {finding.kind === 'empty' ? (
-          <ul aria-label={t('practice:chordFinder.tryLabel')} className="flex flex-wrap gap-2">
-            {TRY.map(([name, chord]) => (
-              <li key={name} className="max-w-full">
-                <Button
-                  tone="quiet"
-                  className="button-wraps"
-                  onClick={() => change({ keys: chord })}
-                >
-                  {t(`practice:chordFinder.try.${name}`)}
-                </Button>
-              </li>
-            ))}
-          </ul>
+          <Group surface="bare" title={t('practice:chordFinder.tryLabel')}>
+            <ul className="flex flex-wrap gap-2">
+              {TRY.map(([name, chord]) => (
+                <li key={name} className="max-w-full">
+                  <Button
+                    tone="quiet"
+                    className="button-wraps"
+                    onClick={() => change({ keys: chord })}
+                  >
+                    {t(`practice:chordFinder.try.${name}`)}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </Group>
         ) : null}
         {reading ? <ChordNotes found={reading} keys={keys} /> : null}
         {rows ? (

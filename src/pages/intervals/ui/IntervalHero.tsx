@@ -61,7 +61,7 @@ export function IntervalHero({
         </div>
       }
     >
-      <figure className="flex flex-col gap-3">
+      <figure className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
         <WrittenMusic
           size="subject"
           label={t('intervals.written')}
@@ -70,7 +70,7 @@ export function IntervalHero({
           shows="notes"
           sounding={sounding}
         />
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 px-1">
           <div className="flex min-w-0 flex-1 flex-col">
             {heard ? (
               <>
