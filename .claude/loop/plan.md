@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Sheets, menus and dialogs by keyboard alone
-- Reached: Focus fixes committed; windows and menus begin
-- Checklist: Work windows and menus by keyboard
-- Steps: Open and leave every window by keyboard (0%); Work menus and pickers by keyboard (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
+- Item: A first visit on a slow line, and one song written in two tabs
+- Reached: Windows and menus by keyboard closed, nothing to fix; slow line begins
+- Checklist: Try a slow line and two tabs
+- Steps: Open the app for the first time on a slow line (0%); Write notes in one song from two tabs (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
