@@ -3,7 +3,6 @@ import {
   BAR_NUMBERS,
   JUMPS,
   numberFromPickup,
-  withoutBarMarks,
   type BarMarks,
   type Barline,
   type Ending,
@@ -109,6 +108,13 @@ export function numberBar(draft: Draft, index: number, number: number): Draft {
     : withBar(plain, index, (bar) => withMark(bar, 'numberFrom', wanted))
 }
 
+const withoutBarline = (bar: DraftBar) =>
+  withMark(
+    withMark(withMark(bar, 'barline', undefined), 'times', undefined),
+    'repeatStart',
+    undefined,
+  )
+
 const switched = <K extends keyof BarMarks>(
   bar: DraftBar,
   key: K,
@@ -164,7 +170,7 @@ export function markBars(
   let marked = draft
   for (let index = from; index <= to; index += 1)
     marked = withBar(marked, index, (bar) =>
-      choice === 'plain' ? withoutBarMarks(bar) : switched(bar, 'ending', ending, turnsOn),
+      choice === 'plain' ? withoutBarline(bar) : switched(bar, 'ending', ending, turnsOn),
     )
   return marked
 }
