@@ -2,7 +2,8 @@ import { Row, Group } from '@piano/ui'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
-import { useRunLines, type RunLine } from '../model/runs'
+import { useHistoryDay, useRunLines, type RunLine } from '../model/runs'
+import { useToday } from '@/widgets/practice-days'
 import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileSection } from './ProfileSection'
 
@@ -29,7 +30,7 @@ export function NoHistory() {
 
 export function HistoryPreview() {
   const { t } = useTranslation('account')
-  const lines = useRunLines()(useProgress(selectHistory).slice(0, 3))
+  const lines = useRunLines(useHistoryDay(useToday()))(useProgress(selectHistory).slice(0, 3))
   const practised = useProgress((state) => Object.keys(state.seconds).length > 0)
   return (
     <ProfileSection
