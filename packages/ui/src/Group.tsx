@@ -43,7 +43,7 @@ const ROOT: Record<keyof typeof HEADING, string> = {
 }
 
 const ON_A_CARD =
-  'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]'
+  'card flex flex-col overflow-clip has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]'
 
 const BODY: Record<GroupSurface, string> = {
   card: ON_A_CARD,

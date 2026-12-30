@@ -270,7 +270,7 @@ function itemOf<V extends OptionValue>(
 }
 
 const ROWS_ON: Record<RowSurface, string> = {
-  page: 'card overflow-hidden has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]',
+  page: 'card overflow-clip has-focus-visible:overflow-visible rows-line rows-corners [--line-inset:--spacing(4)]',
   card: 'rows-line',
   panel: 'rows-line',
   columns: 'rows-line',
