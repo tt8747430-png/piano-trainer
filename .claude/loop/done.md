@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)
 - [x] [asks-a26] The Search button starts its icon and word on the rows' left edge (28 Dec 13:49)
 - [x] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
 - [x] [asks-a17] Focus rings: round on Learn's course cards and level rows, not cut on the ribbon's first tool, with a check over the kit (28 Dec 12:27, 13:49)

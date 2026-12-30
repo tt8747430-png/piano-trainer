@@ -66,7 +66,7 @@ function DropdownMenuContent({
             className={cn(
               LAYER_MOTION,
               SCROLLS_INSIDE,
-              'z-layer w-max max-w-[min(24rem,var(--available-width))] min-w-48 layer p-1 outline-none data-closed:overflow-hidden',
+              'z-layer w-max max-w-[min(24rem,var(--available-width))] min-w-[max(12rem,var(--anchor-width))] layer p-1 outline-none data-closed:overflow-hidden',
               className,
             )}
             {...props}

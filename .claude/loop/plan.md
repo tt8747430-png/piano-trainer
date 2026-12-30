@@ -314,7 +314,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
 - [ ] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
-- [ ] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)
 - [ ] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)
 - [ ] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
 - [ ] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03)

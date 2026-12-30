@@ -7,10 +7,10 @@ import { PianoButton } from '@/features/playback'
 import { setChords } from '@/features/preferences'
 import { useSetSearch } from '@/shared/lib'
 import {
-  ActionMenu,
   Button,
   Group,
   type MenuAction,
+  Picker,
   PlayButton,
   Row,
   ScreenHeader,
@@ -35,12 +35,11 @@ import {
 } from '../model/chord-view'
 import { LearningStepHeader } from '@/widgets/document'
 import { optionPicture } from '@piano/ui/music'
-import { ChevronDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/progress'
 import { useVoicingName } from '@/shared/i18n'
-import { HANDS, VOICINGS, printedSymbol, voicingBar } from '@piano/music'
+import { HANDS, VOICINGS, printedSymbol, voicingBar, type Hands, type Voicing } from '@piano/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlay } from '@/shared/lib/services'
 import { ChordName } from './ChordName'
@@ -125,14 +124,21 @@ export function ChordsPage() {
   const handsChoice = chord.voicing === 'close' && !takesTwoHands(built.tones.length)
   const handsShown = handsChoice ? chord.hands : 'both'
 
-  const voicings = VOICINGS.filter((voicing) => !voicingBar(built.tones, voicing)).map(
-    (voicing) => ({
-      key: voicing,
-      label: voicingName(voicing),
-      chosen: chord.voicing === voicing,
-      onSelect: () => change({ voicing }),
-    }),
-  )
+  const voicing = {
+    label: t('practice:chords.voicing.label'),
+    value: chord.voicing,
+    options: VOICINGS.filter((each) => !voicingBar(built.tones, each)).map((each) => ({
+      value: each,
+      label: voicingName(each),
+    })),
+    onChange: (next: Voicing) => change({ voicing: next }),
+  }
+  const hands = {
+    label: t('practice:hands'),
+    value: handsShown,
+    options: HANDS.map((each) => ({ value: each, label: t(`common:hands.${each}`) })),
+    onChange: (next: Hands) => change({ hands: next }),
+  }
   const playWays: readonly MenuAction[] = [
     ...(['chord', 'arpeggio'] as const).map((each) => ({
       key: each,
@@ -161,12 +167,6 @@ export function ChordsPage() {
         ]
       : []),
   ]
-  const handWays = HANDS.map((each) => ({
-    key: each,
-    label: t(`common:hands.${each}`),
-    chosen: handsShown === each,
-    onSelect: () => change({ hands: each }),
-  }))
   const playLabel = t(
     `practice:chords.playAs.${all ? 'playAll' : playAs === 'chord' ? 'playChord' : 'arpeggiate'}`,
   )
@@ -176,31 +176,8 @@ export function ChordsPage() {
       aria-label={t('practice:transport')}
       className="flex flex-wrap items-center gap-2"
     >
-      <ActionMenu
-        label={t('practice:chords.voicing.label')}
-        button={
-          <Button tone="outline">
-            <span className="text-muted-foreground max-xl:sr-only">
-              {t('practice:chords.voicing.label')}
-            </span>
-            {voicingName(chord.voicing)}
-            <ChevronDown aria-hidden />
-          </Button>
-        }
-        actions={voicings}
-      />
-      {handsChoice ? (
-        <ActionMenu
-          label={t('practice:hands')}
-          button={
-            <Button tone="outline">
-              {t(`common:hands.${handsShown}`)}
-              <ChevronDown aria-hidden />
-            </Button>
-          }
-          actions={handWays}
-        />
-      ) : null}
+      <Picker {...voicing} />
+      {handsChoice ? <Picker look="bare" {...hands} /> : null}
       <PlayButton
         playing={playing}
         onPlay={sound}
@@ -286,9 +263,9 @@ export function ChordsPage() {
         />
         {laptop ? null : (
           <Toolbar at="page" label={t('practice:transport')}>
-            <ActionMenu
-              label={t('practice:chords.voicing.label')}
-              button={
+            <Picker
+              {...voicing}
+              trigger={
                 <Button
                   label={t('practice:chords.voicing.labelled', {
                     voicing: voicingName(chord.voicing),
@@ -298,7 +275,6 @@ export function ChordsPage() {
                   {t('practice:chords.voicing.label')}
                 </Button>
               }
-              actions={voicings}
             />
             <PlayButton
               label={playLabel}
@@ -306,9 +282,10 @@ export function ChordsPage() {
               onPlay={sound}
               menu={{ label: t('practice:chords.playAs.label'), actions: playWays }}
             />
-            <ActionMenu
-              label={t('practice:hands')}
-              button={
+            <Picker
+              {...hands}
+              align="end"
+              trigger={
                 <Button
                   label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
                   icon={optionPicture(handsShown)}
@@ -317,8 +294,6 @@ export function ChordsPage() {
                   {t('practice:hands')}
                 </Button>
               }
-              align="end"
-              actions={handWays}
             />
           </Toolbar>
         )}
