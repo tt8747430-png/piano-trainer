@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The publish form shows a song as Explore really shows it
-- Reached: Component pages closed; next: compare the publish preview with the row in Explore
-- Checklist: Make the publish preview true
-- Steps: Compare the preview with Explore (0%); Draw the preview from the same parts (0%); Check and close the item (0%)
+- Item: Editor palettes on the phone and with names shown: the ones never looked at
+- Reached: Publish preview closed; next: the phone palettes not yet seen, and palettes with names shown
+- Checklist: Look at the unseen palettes
+- Steps: Photograph Note, Accidentals, Articulations, Text (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
