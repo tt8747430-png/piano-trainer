@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Sheets and dialogs alike: size, title, what closes them, the foot and its buttons, on phone and laptop
-- Reached: Page headers closed; the sheets and dialogs begin
-- Checklist: Make all sheets and dialogs alike
-- Steps: List every sheet and dialog (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Loading and saving alike: every skeleton, spinner and busy button, and what is said when it takes long or fails
+- Reached: Sheets and dialogs closed; the waiting states begin
+- Checklist: Make all waiting states alike
+- Steps: List every waiting state (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
