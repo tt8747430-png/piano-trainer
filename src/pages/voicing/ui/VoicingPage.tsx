@@ -1,5 +1,5 @@
 import { Button, Choice, PlayButton, ScreenHeader, StatusMessage, Toolbar } from '@piano/ui'
-import { RunSummary, usePlayKey } from '@piano/ui/music'
+import { RunSummary, usePlayKey, VERDICT_INK, VERDICT_SHAPE } from '@piano/ui/music'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { ChevronsRight } from 'lucide-react'
 import { useState } from 'react'
@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { selectVoicing, useVoicings, type SavedVoicing } from '@/entities/voicing-library'
 import { shapeMarks, useVoicingWords } from '@/features/manage-voicings'
 import { Piano } from '@/features/playback'
-import { cn } from '@piano/ui/lib'
+import { cn, useNoteSpelling } from '@piano/ui/lib'
 import { useSetSearch } from '@/shared/lib'
 import {
   DRILL_WAYS,
@@ -24,9 +24,11 @@ import type { VoicingView } from '../model/voicing-view'
 
 const DRILL_KEYS = keysAround(60, [12, 12], [24, 24])
 
+const TRIED = { done: 'right', missed: 'wrong' } as const
+
 const SEGMENT: Readonly<Record<KeyState, string>> = {
   done: 'border-success text-foreground',
-  missed: 'border-tint-yellow-solid text-foreground',
+  missed: 'border-destructive text-foreground',
   now: 'border-primary font-semibold text-foreground',
   todo: 'border-border text-muted-foreground',
 }
@@ -74,6 +76,7 @@ function Drill({
   const { t } = useTranslation(['practice', 'music', 'common'])
   const setView = useSetSearch<VoicingView>()
   const words = useVoicingWords()
+  const spell = useNoteSpelling()
   const drill = useVoicingDrill(voicing, way)
   const playback = usePlayback<'shape'>()
   const shape = drill.shape
@@ -84,7 +87,7 @@ function Drill({
   const wrongName =
     wrong === null || !shape
       ? ''
-      : printedNote(
+      : spell(
           shapeNotes({ keys: [...shape.keys, wrong], root: shape.root }).find(
             (each) => each.key === wrong,
           )?.note ?? shapeRoot(shape),
@@ -92,18 +95,36 @@ function Drill({
   const order = (
     <>
       <ol aria-label={t('voicings.drill.keys')} className="grid grid-cols-12 gap-1">
-        {drill.shapes.map((each, index) => (
-          <li
-            key={index}
-            aria-current={drill.states[index] === 'now' ? 'step' : undefined}
-            className={cn(
-              'border-b-4 pb-1 text-center text-sm whitespace-nowrap',
-              SEGMENT[drill.states[index] ?? 'todo'],
-            )}
-          >
-            {printedNote(shapeRoot(each))}
-          </li>
-        ))}
+        {drill.shapes.map((each, index) => {
+          const state = drill.states[index] ?? 'todo'
+          const verdict = state === 'done' || state === 'missed' ? TRIED[state] : null
+          return (
+            <li
+              key={index}
+              aria-current={state === 'now' ? 'step' : undefined}
+              className={cn(
+                'flex flex-col border-b-4 pb-1 text-center text-sm whitespace-nowrap',
+                SEGMENT[state],
+              )}
+            >
+              {printedNote(shapeRoot(each))}
+              <span
+                aria-hidden
+                className="h-4 leading-4 font-semibold"
+                style={verdict ? { color: VERDICT_INK[verdict] } : undefined}
+              >
+                {verdict ? VERDICT_SHAPE[verdict] : null}
+              </span>
+              {verdict ? (
+                <span className="sr-only">
+                  {t(
+                    verdict === 'right' ? 'voicings.drill.firstTry' : 'voicings.drill.notFirstTry',
+                  )}
+                </span>
+              ) : null}
+            </li>
+          )
+        })}
       </ol>
       <div className="lg:w-90">
         <Choice<DrillWay>

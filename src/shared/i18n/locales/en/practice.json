@@ -431,6 +431,7 @@
       "skipShort": "Skip",
       "done": "All 12 keys",
       "firstTry": "At the first try",
+      "notFirstTry": "Not at the first try",
       "time": "Time",
       "tried": "{{count}} of 12"
     }
