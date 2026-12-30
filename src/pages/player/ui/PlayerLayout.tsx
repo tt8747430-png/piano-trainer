@@ -178,7 +178,7 @@ export function PlayerLayout({
   )
   const panelBody = { versions: panels.versions, view: viewSettings, audio: panels.audio }
   const rhythm = view.mode === 'rhythm'
-  const prompting = player.feedback !== null || (view.mode === 'wait' && playing)
+  const prompting = player.feedback !== null || view.mode === 'wait'
   const played = usePlayedRun({ title, view, player, performance })
   usePlayerShortcuts(player, view, onClose, played.shown ? played.dismiss : null)
   const songRun = useSongRun()
@@ -310,7 +310,10 @@ export function PlayerLayout({
             ) : view.mode === 'listen' ? null : (
               <PlayerArea
                 area="status"
-                className={cn('text-center', prompting && 'py-1 landscape-phone:py-0')}
+                className={cn(
+                  '-mx-gutter px-gutter text-center line-t',
+                  prompting && 'py-1 landscape-phone:py-0',
+                )}
               >
                 {rhythm ? (
                   <RhythmMeter run={practice.rhythm} />

@@ -39,6 +39,27 @@ it('says that the music follows the player, before Play and after it', () => {
   ])
 })
 
+it('names the awaited notes before Play and while stopped, without the last key played', () => {
+  const ready = initialPractice(SONG, 'wait', 'both')
+  const begun = practiceReducer(ready, { type: 'play' })
+  const wrong = practiceReducer(begun, { type: 'noteOn', midi: midi(65) })
+  const stopped = practiceReducer(wrong, { type: 'stop' })
+  const asksC = {
+    kind: 'play',
+    notes: [{ hand: 'rh', notes: [parseNoteName('C')], got: [] }],
+  }
+  expect([ready, stopped].map((state) => modeFeedback(SONG, state))).toEqual([asksC, asksC])
+})
+
+it('says nothing while stopped on a chord already played', () => {
+  const right = practiceReducer(initialPractice(SONG, 'wait', 'both'), {
+    type: 'noteOn',
+    midi: midi(60),
+  })
+  expect(modeFeedback(SONG, right)).toEqual({ kind: 'right' })
+  expect(modeFeedback(SONG, practiceReducer(right, { type: 'stop' }))).toBeNull()
+})
+
 it('names a note both hands play once', () => {
   const both = tappedLine('C4@0 C3@0/lh D4@1')
   const playing = practiceReducer(initialPractice(both, 'wait', 'both'), { type: 'play' })

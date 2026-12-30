@@ -87,8 +87,7 @@ export function modeFeedback(performance: Performance, state: PracticeState): Mo
       played: state.played,
       bars: performance.bars.length,
     }
-  if (!state.playing) return null
-  if (state.outcome === 'correct') return { kind: 'right' }
+  if (state.outcome === 'correct') return state.playing ? { kind: 'right' } : null
   const group = performance.beatGroups[state.beatGroup]
   if (!group) return null
   const practised = practisedHands(state.hands)
@@ -104,7 +103,7 @@ export function modeFeedback(performance: Performance, state: PracticeState): Mo
     }
   })
   const notes = askedOf(asked)
-  if (state.outcome === 'wrong' && state.wrong !== null) {
+  if (state.playing && state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
     const named = state.expected
       .filter((key) => pitchClass(key) === pitchClass(wrong))
