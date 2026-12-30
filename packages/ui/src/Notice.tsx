@@ -13,7 +13,7 @@ function News({ line, busy, children }: { line: string; busy: boolean; children:
   return (
     <div
       role="status"
-      className="pointer-events-auto flex min-h-13 flex-wrap items-center justify-end gap-x-3 layer py-1 ps-4 pe-1"
+      className="pointer-events-auto flex min-h-13 flex-wrap items-center justify-end gap-x-3 layer py-2 ps-4 pe-2"
     >
       <p className="flex min-h-11 grow items-center gap-2 font-semibold text-pretty">
         {busy ? <Spinner className="size-5 shrink-0" /> : null}
