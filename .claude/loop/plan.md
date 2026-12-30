@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Lessons, metronome and search on a tablet, not looked at before
-- Reached: Undo closed; tablet lessons and tools begin
-- Checklist: Look at lessons and tools on a tablet
-- Steps: Look at lessons, metronome and search (0%); Fix what looks or works wrong (0%); Look again on tablet, phone and laptop (0%); Check, commit and close (0%)
+- Item: Button looks used only once in the app, and the two picker rows not seen yet
+- Reached: Row pickers done; one-off looks begin
+- Checklist: Find button looks used only once
+- Steps: List every one-off look and why it exists (0%); Give each the look its job already has (0%); See them in Russian and at night (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
