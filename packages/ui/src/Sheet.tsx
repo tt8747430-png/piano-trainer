@@ -10,7 +10,7 @@ import { scrollerOf } from './lib/keep-in-sight'
 import { LAPTOP, useMediaQuery, WIDE } from './lib/use-media-query'
 import { useHeldWhile } from './lib/use-held-while'
 import { LayerFloor } from './lib/safe-area'
-import { justPressed, type Anchor } from './pressed-anchor'
+import { justPressed, pageTop, type Anchor } from './pressed-anchor'
 import { heldAcross } from './held-anchor'
 import { Button } from './Button'
 import { Ground } from './Ground'
@@ -281,8 +281,8 @@ function SheetFrame({
     </SheetDraftContext>
   )
   const popped = place === 'popover' && onLaptop
-  const from = given ?? trigger ?? now ?? pressed
-  if (popped && shown && from !== null && (stood?.from !== from || !stood.open))
+  const from = given ?? trigger ?? now ?? pressed ?? pageTop
+  if (popped && shown && (stood?.from !== from || !stood.open))
     setStood({
       from,
       open: true,

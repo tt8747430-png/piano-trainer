@@ -3,6 +3,16 @@ export type Anchor =
 
 const PRESSABLE = 'button, a[href], [role=button], [role=menuitem], [role=option], [role=row]'
 
+const SENT_WITH_ENTER = `${PRESSABLE}, input`
+const PAGE_TOP = 64
+
+export const pageTop: Anchor = {
+  get contextElement() {
+    return document.body
+  },
+  getBoundingClientRect: () => new DOMRect(window.innerWidth / 2, PAGE_TOP, 0, 0),
+}
+
 let pressed: Element | null = null
 let pressedAt = 0
 let opener: Element | null = null
@@ -27,9 +37,9 @@ export function standAt(control: Element) {
   behind = null
   pressedAt = performance.now()
 }
-function notePress(target: EventTarget | null) {
+function notePress(target: EventTarget | null, pressable = PRESSABLE) {
   if (!(target instanceof Element)) return
-  const control = target.closest(PRESSABLE)
+  const control = target.closest(pressable)
   if (control === null) return
   const menu = control.closest('[role=menu], [role=listbox]')
   pressed =
@@ -46,7 +56,8 @@ if (typeof document !== 'undefined') {
   document.addEventListener(
     'keydown',
     (event) => {
-      if (event.key === 'Enter' || event.key === ' ') notePress(document.activeElement)
+      if (event.key === 'Enter') notePress(document.activeElement, SENT_WITH_ENTER)
+      else if (event.key === ' ') notePress(document.activeElement)
     },
     true,
   )
