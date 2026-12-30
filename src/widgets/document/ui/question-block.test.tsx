@@ -37,7 +37,7 @@ const block = (listening: boolean) => (
 it('offers another try only once there is something to try again, and keeps the focus', async () => {
   await render(block(false))
   const again = page.getByRole('button', { name: 'Retry' })
-  const show = page.getByRole('button', { name: 'Show the answer' })
+  const show = page.getByRole('button', { name: 'Show answer' })
   await expect.element(show).toBeVisible()
   expect(again.elements()).toHaveLength(0)
   await show.click()
@@ -53,7 +53,7 @@ it('shows the microphone as on only while the question waits for an answer', asy
   const microphone = page.getByRole('button', { name: /microphone/i })
   await microphone.click()
   await expect.element(microphone).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Show the answer' }).click()
+  await page.getByRole('button', { name: 'Show answer' }).click()
   await expect.element(microphone).toHaveAttribute('aria-pressed', 'false')
   await expect.element(microphone).toBeDisabled()
   await page.getByRole('button', { name: 'Retry' }).click()

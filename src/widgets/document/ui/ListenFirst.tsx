@@ -42,7 +42,7 @@ export function ListenFirst({ block, children }: { block: HeardBlock; children: 
           {t(heard ? 'listen.think' : 'listen.title')}
         </p>
         <Button
-          tone="quiet"
+          tone="outline"
           icon={Eye}
           disabled={!heard}
           onClick={() => {

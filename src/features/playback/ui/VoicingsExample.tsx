@@ -19,6 +19,8 @@ import { ROW_TEMPO, STAFF_TEMPO } from '../model/example-sounds'
 
 const EMPTY_HAND = /^\s*\|\s*|\s*\|\s*$/g
 
+const FITS_A_QUARTER = 9
+
 function VoicingFace({
   symbol,
   numeral,
@@ -102,7 +104,7 @@ export function VoicingsExample({
         aria-label={t('rowChords')}
         className={cn(
           'grid gap-2',
-          voicings.some(({ degrees }) => degrees)
+          voicings.some(({ degrees }) => (degrees?.length ?? 0) > FITS_A_QUARTER)
             ? 'grid-cols-[repeat(auto-fill,minmax(max(6.5rem,(100%-1.5rem)/4),1fr))]'
             : 'grid-cols-4',
         )}

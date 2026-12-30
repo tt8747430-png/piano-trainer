@@ -124,7 +124,7 @@
     "chosen_other": "{{chosen}} of {{total}} notes",
     "right": "Correct",
     "wrong": "Not quite",
-    "show": "Show the answer",
+    "show": "Show answer",
     "shown": "The answer is on the keys",
     "microphone": {
       "label": "Answer with the microphone",
@@ -381,7 +381,7 @@
     "play": "Play",
     "again": "Play again",
     "think": "What did you hear?",
-    "show": "Show the notes"
+    "show": "Show notes"
   },
   "glossary": {
     "title": "Glossary",

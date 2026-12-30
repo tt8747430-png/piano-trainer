@@ -121,7 +121,7 @@ export function QuestionBlock({
         {state.stage === 'right' || state.stage === 'answer' ? null : (
           <Button
             ref={show}
-            tone="quiet"
+            tone="outline"
             onClick={() => {
               flushSync(() => dispatch({ type: 'reveal' }))
               onDone?.()
