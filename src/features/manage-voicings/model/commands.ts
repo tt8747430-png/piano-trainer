@@ -38,8 +38,13 @@ export const unfileVoicings = (store: VoicingsStore, ids: readonly string[]) =>
 export const tagVoicings = (store: VoicingsStore, ids: readonly string[], tag: string) =>
   change(store, (library) => tagged(library, ids, tag))
 
+export function placesKept(store: VoicingsStore, ids: readonly string[]): () => void {
+  const kept = placesOf(store.getState(), ids)
+  return () => change(store, (library) => putBack(without(library, ids), kept))
+}
+
 export function deleteVoicings(store: VoicingsStore, ids: readonly string[]): () => void {
-  const gone = placesOf(store.getState(), ids)
+  const undo = placesKept(store, ids)
   change(store, (library) => without(library, ids))
-  return () => change(store, (library) => putBack(library, gone))
+  return undo
 }

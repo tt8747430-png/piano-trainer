@@ -409,7 +409,7 @@
       "save": "Save anyway"
     },
     "saved": "“{{name}}” saved",
-    "copied": "“{{name}}” copied",
+    "copied": "“{{name}}” duplicated",
     "newFolder": "New folder",
     "newTag": "New tag",
     "moved": "Moved to {{folder}}",
@@ -779,7 +779,7 @@
     "toProgressions": "Save to my progressions",
     "savedToProgressions": "Saved to My progressions",
     "shared": "Link copied",
-    "shareFailed": "Couldn’t share the link",
+    "shareFailed": "The link couldn’t be shared.",
     "online": {
       "share": "Share",
       "people": "People with the link",
@@ -952,7 +952,7 @@
     "randomize": "Randomise chords",
     "import": {
       "action": "Import chart…",
-      "failed": "No chords could be read from {{name}}"
+      "failed": "No chords could be read from {{name}}."
     },
     "randomized": "New chords in {{key}}",
     "play": "Play",

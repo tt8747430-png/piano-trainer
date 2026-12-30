@@ -6,7 +6,7 @@ import {
 } from '@/entities/voicing-library'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi, pitchClass } from '@piano/music'
-import { deleteVoicings, saveNewVoicing, tagVoicings, unfileVoicings } from './commands'
+import { deleteVoicings, placesKept, saveNewVoicing, tagVoicings, unfileVoicings } from './commands'
 
 const storeOf = () => {
   const store = createVoicingsStore({
@@ -46,6 +46,23 @@ describe('the picked voicings', () => {
       'Maj7 drop 2',
       'So What',
       'Shell',
+    ])
+  })
+
+  it('go back to the folders they were moved from', () => {
+    const { store, drop, soWhat, shell } = storeOf()
+    const folders = voicingCollectionSource(store).making
+    folders?.create({ name: 'Ballads', items: [soWhat] })
+    const before = store.getState()
+    const undo = placesKept(store, [drop, soWhat, shell])
+    folders?.create({ name: 'Blues', items: [drop, soWhat, shell] })
+    undo()
+    const after = store.getState()
+    expect(after.voicings).toEqual(before.voicings)
+    expect([drop, soWhat, shell].map((id) => collectionOf(after, id)?.name ?? null)).toEqual([
+      null,
+      'Ballads',
+      null,
     ])
   })
 })

@@ -1,6 +1,7 @@
 export {
   deleteVoicings,
   duplicateVoicing,
+  placesKept,
   renameVoicing,
   saveNewVoicing,
   saveVoicingShape,

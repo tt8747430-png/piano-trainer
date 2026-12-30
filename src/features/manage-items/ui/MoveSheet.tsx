@@ -270,6 +270,7 @@ function PlaceRow({
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
       <Row
         data-row
+        current={here}
         aria-disabled={here || undefined}
         title={name}
         lead={tile}

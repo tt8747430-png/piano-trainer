@@ -428,8 +428,8 @@
       "removeMarker": "Remove marker {{bar}}",
       "reset": "Reset sync",
       "missing": "This audio file is not on this device.",
-      "unreadable": "This file can’t be read as audio",
-      "full": "Not enough storage on this device",
+      "unreadable": "This file can’t be read as audio.",
+      "full": "Not enough storage on this device.",
       "waits": {
         "play": "Play the recording first.",
         "allMarked": "Every bar is marked.",
@@ -460,7 +460,7 @@
       "tapping": "On every beat of the music",
       "kept_one": "Live tempo kept · bar {{count}}",
       "kept_other": "Live tempo kept · bars 1–{{count}}",
-      "tooFew": "Tap at least two beats",
+      "tooFew": "Tap at least two beats.",
       "cleared": "Live tempo cleared",
       "info": "Tap the beat, here or with Space, and the music plays back at the tempo you tapped."
     },
