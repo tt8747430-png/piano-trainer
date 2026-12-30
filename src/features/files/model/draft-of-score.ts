@@ -238,8 +238,19 @@ function restsOf(score: ReadScore, layers: readonly PlacedLayer[], end: Tick): D
   return score.rests.flatMap(({ staff, voice, startTick, durationTicks, marks }: ReadRest) => {
     const on = layers.find((each) => each.staff === staff)
     if (!on || startTick >= end) return []
-    const at = on.read.findIndex((n) => n.voice === voice)
+    const hidden = marks.hidden?.includes('rest') ?? false
+    const bar = score.bars.find((each) => startTick < each.startTick + each.ticks)
+    const beside = on.read.filter(
+      (n) =>
+        bar &&
+        n.startTick < bar.startTick + bar.ticks &&
+        n.startTick + n.durationTicks > bar.startTick,
+    )
+    const same = beside.find((n) => n.voice === voice)
+    const at = same ? on.read.indexOf(same) : on.read.findIndex((n) => n.voice === voice)
     const own = on.notes[at]?.voice
+    const first = same && voiceNumber(same) === Math.min(...beside.map(voiceNumber))
+    if (hidden && same && !own && !first) return []
     return [{ startTick, durationTicks, marks, ...(own ? { voice: own } : {}), layer: on.layer }]
   })
 }

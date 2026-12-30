@@ -153,8 +153,12 @@ function inTuplet(grid: VoiceGrid, bar: Bar, tick: Tick): { tupletAt?: Tick } {
   return tuplet ? { tupletAt: bar.start + tuplet.start } : {}
 }
 
-const hides = ({ startTick, durationTicks, marks }: RestMarks, tick: Tick) =>
-  (marks.hidden?.includes('rest') ?? false) && startTick <= tick && tick < startTick + durationTicks
+const isHidden = ({ marks }: RestMarks) => marks.hidden?.includes('rest') ?? false
+
+const hides = (rest: RestMarks, tick: Tick) => isHidden(rest) && covers(rest, tick)
+
+const covers = ({ startTick, durationTicks }: RestMarks, tick: Tick) =>
+  startTick <= tick && tick < startTick + durationTicks
 
 function rests(
   span: Span,
@@ -164,7 +168,11 @@ function rests(
   marked: readonly RestMarks[] = [],
 ): RestEvent[] {
   const cuts = marked
-    .map((rest) => rest.startTick - bar.start)
+    .flatMap((rest) => [
+      rest.startTick,
+      ...(isHidden(rest) ? [rest.startTick + rest.durationTicks] : []),
+    ])
+    .map((tick) => tick - bar.start)
     .filter((tick) => tick > span.start && tick < span.end)
   const edges = [...new Set([span.start, ...cuts, span.end])].sort((a, b) => a - b)
   return edges.slice(1).flatMap((end, i) =>
@@ -393,7 +401,11 @@ function writeStaff(
   const voices = separateVoices(chords)
   const written = voices.some((voice) => voice.voice !== undefined)
   const own = (voice: VoiceChords, index: number) =>
-    marked.filter((rest) => (written ? rest.voice === voice.voice : index === 0))
+    marked.filter((rest) =>
+      written
+        ? rest.voice === voice.voice
+        : index === 0 && (rest.voice === undefined || !isHidden(rest)),
+    )
   const drafts: DraftVoice[] =
     voices.length === 0
       ? [
@@ -457,7 +469,7 @@ function condensedStaff(
       marked.map(({ voice: _was, ...rest }) => rest),
     )
   const grid = voiceGrid([], bar.meter, bar.ticks)
-  return NOTE_VOICES.slice(0, players).map((voice, at) => {
+  const all = NOTE_VOICES.slice(0, players).map((voice, at): ScoreVoice => {
     const found = voices.find((each) => voiceOf(each) === voice) ?? {
       events: rests(
         { start: bar.from, end: bar.ticks },
@@ -471,6 +483,12 @@ function condensedStaff(
     }
     return { ...found, lyrics: at === 0 ? 'above' : 'below' }
   })
+  const [first, ...others] = all
+  if (!first) return all
+  const heard = others.filter(
+    (voice) => !isSilent(voice) || marked.some((rest) => voiceOf(rest) === voiceOf(voice)),
+  )
+  return [heard.length === 0 ? { ...first, stem: 'auto' } : first, ...heard]
 }
 
 const isCue = (voice: ScoreVoice): boolean =>

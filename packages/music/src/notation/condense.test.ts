@@ -124,3 +124,26 @@ it('stacks the names of two voices on one staff, as choral scores print them', (
   expect(mei).toContain('Tenor 1<lb/>Tenor 2</rend></label>')
   expect(mei).toContain('T1<lb/>T2</rend></labelAbbr>')
 })
+
+describe('a voice that is silent for a whole bar, as Dorico writes it', () => {
+  const barOf = (whole: TimedMusic) =>
+    notate(whole, { condensed: [['staff0', 'staff1']] }).measures[0]?.staves.staff0 ?? []
+
+  it('leaves the bar to the first voice, whose stems turn as in a lone voice', () => {
+    const voices = barOf(music([note(0, 0, sung('Si'))]))
+    expect(voices.map(({ voice = 1, stem }) => [voice, stem])).toEqual([[1, 'auto']])
+  })
+
+  it('shows its rest when it is the first voice', () => {
+    expect(barOf(music([note(1, 0, sung('Si'))])).map(({ voice = 1 }) => voice)).toEqual([1, 2])
+  })
+
+  it('shows a rest that carries a sign', () => {
+    const rest = { hand: 'staff', staff: 1, startTick: 0, durationTicks: 40320 } as const
+    const voices = barOf({
+      ...music([note(0, 0, sung('Si'))]),
+      rests: [{ ...rest, marks: { articulations: ['fermata'] } }],
+    })
+    expect(voices.map(({ voice = 1 }) => voice)).toEqual([1, 2])
+  })
+})

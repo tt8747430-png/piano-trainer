@@ -1390,9 +1390,12 @@ function voiceEvents(
               tag('rest', { measure: measureRest ? 'yes' : undefined }),
               text('duration', divisionsOf(length)),
               tailWith(''),
-              tupletMarks ? tag('notations', {}, tupletMarks) : '',
+              tupletMarks || fermata
+                ? tag('notations', {}, tupletMarks, fermata ? fermataXml(fermata) : '')
+                : '',
             ),
           })
+          fermata = undefined
           tupletStart = ''
         } else {
           const notes = childrenOf(element, 'Note')
@@ -1633,6 +1636,7 @@ interface MscxEvent {
   articulations: string[]
   breaths: string[]
   fermata: string | undefined
+  hidden: boolean
 
   arpeggio: number | undefined
 
@@ -2260,6 +2264,7 @@ function readPart(
             ].join(''),
             dots: measureRest ? 0 : value.dots,
             rest: !note,
+            hidden: !note && element.attrs['print-object'] === 'no',
             measureRest,
             ...(tuplet ? { tuplet } : {}),
             tupletLook: tupletLookOf(
@@ -2766,7 +2771,7 @@ function eventMscx(event: MscxEvent, voice: number): string {
     text('durationType', event.type),
     event.measureRest ? text('duration', fracText(event.length)) : '',
   ]
-  if (event.rest) return tag('Rest', {}, ...values)
+  if (event.rest) return tag('Rest', {}, event.hidden ? text('visible', 0) : '', ...values)
   const here = { bar: event.bar, at: event.at, voice }
   return tag(
     'Chord',

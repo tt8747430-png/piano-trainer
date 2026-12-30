@@ -112,6 +112,7 @@ import {
   writtenBar,
 } from '@piano/music/notation'
 import { harmonyLook, readHarmony } from './harmony'
+import { hiddenRests, type Silence } from './hidden-rests'
 import {
   NO_BEAM,
   SOFTWARE,
@@ -739,6 +740,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     durationTicks: Tick
     marks: NoteMarks
   }[] = []
+  const silences: Silence[] = []
   const lines: LineSpan[] = []
   const pedal: PedalEvent[] = []
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
@@ -1144,12 +1146,16 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (read.kind === 'rest') {
               if (read.slurs.length > 0)
                 restSlurs.push({ staff, voice, tick: start + Math.round(at), slurs: read.slurs })
+              const silence = {
+                staff,
+                voice,
+                startTick: start + Math.round(at),
+                durationTicks: Math.round(read.ticks),
+              }
+              silences.push({ ...silence, hidden: read.hidden })
               if (!read.hidden)
                 restsRead.push({
-                  staff,
-                  voice,
-                  startTick: start + Math.round(at),
-                  durationTicks: Math.round(read.ticks),
+                  ...silence,
                   marks: read.fermata ? { articulations: [read.fermata] } : {},
                 })
               at += read.ticks
@@ -1402,7 +1408,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ticks,
     })),
     notes: read.sort((a, b) => a.startTick - b.startTick || a.staff - b.staff || a.midi - b.midi),
-    rests: restsRead.filter((rest) => Object.keys(rest.marks).length > 0),
+    rests: [
+      ...restsRead.filter((rest) => Object.keys(rest.marks).length > 0),
+      ...hiddenRests(
+        lengths.map((ticks, index) => ({
+          from: starts[index] ?? 0,
+          to: (starts[index] ?? 0) + ticks,
+        })),
+        joined,
+        silences,
+      ),
+    ],
     spans: spans.sort(
       (a, b) => a.staff - b.staff || a.span.from - b.span.from || b.span.to - a.span.to,
     ),
