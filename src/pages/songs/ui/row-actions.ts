@@ -1,4 +1,4 @@
-import { Archive, FolderInput, Music, Pencil, Play, Settings, Trash2 } from 'lucide-react'
+import { Archive, FolderInput, Pencil, Play, Settings, Trash2 } from 'lucide-react'
 import type { TFunction } from 'i18next'
 import type { ShelvedPlaylist } from '@/entities/library'
 import { isPiece, type Entry } from '@/entities/piece'
@@ -23,7 +23,7 @@ export function songActions(
     music && {
       key: 'edit',
       label: t('library.editScore'),
-      icon: Music,
+      icon: Pencil,
       paint: 'sky',
       onSelect: () => page.openSong(entry.id, 'edit'),
     },

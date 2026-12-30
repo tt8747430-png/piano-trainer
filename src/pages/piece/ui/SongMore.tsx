@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Music, Settings } from 'lucide-react'
+import { Pencil, Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { useSongActions } from '@/features/manage-items'
@@ -18,7 +18,7 @@ export function SongMore({ piece, onSettings }: { piece: Piece; onSettings: () =
           {
             key: 'edit',
             label: t('editScore'),
-            icon: Music,
+            icon: Pencil,
             onSelect: () => void navigate({ to: '/edit/$pieceId', params: { pieceId: piece.id } }),
           },
           ...placing.filter((each) => each.key === 'move'),
