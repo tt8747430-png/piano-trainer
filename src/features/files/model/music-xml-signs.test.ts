@@ -35,6 +35,39 @@ it.each([
   expect(readBack(xmlOf(notes))).toBe(notes)
 })
 
+const throughMuseScore = (notes: string) => readBack(mscxToMusicXml(musicXmlToMscx(xmlOf(notes))))
+
+it.each([
+  ['a dynamic with its qualifier', 'C5/2[dq:subito,p] D5/2'],
+  ['a qualifier after its dynamic', 'C5/2[dq:possibile,p] D5/2'],
+  ['a dynamic of two levels', 'C5/2[mfpp] D5/2'],
+  ['an editorial dynamic', 'C5/2[dyned,p] D5/2'],
+  ['a text in a box', 'C5/2[txt:abc,boxed] D5/2'],
+  ['a text for the whole system', 'C5/2[txt:abc,systext] D5/2'],
+  ['a cross notehead', 'C5/2[head:cross] D5/2'],
+  ['a quarter tone up', 'C5/2[qtr^] D5/2'],
+  ['a quarter tone down', 'C5/2[qtrv] D5/2'],
+  ['a beam that starts anew', 'C5/.5 D5/.5[beamstart] E5/.5 F5/.5 G5/2'],
+  ['a note without its beam', 'C5/.5 D5/.5[nobeam] E5/.5 F5/.5 G5/2'],
+  ['the bar’s usual beams', 'C5/.5 D5/.5 E5/.5 F5/.5 G5/.25 A5/.25 G5/.5 F5/1'],
+  ['a red note', 'C5/2[ink:red] D5/2'],
+  ['a cue note', 'C5/2[cue] D5/2'],
+  ['a note without a stem', 'C5/2[nostem] D5/2'],
+  ['a silent note', 'C5/2[mute] D5/2'],
+  ['a glissando', 'C5/2[gliss] D5/2'],
+  ['a dashed bracket', 'C5/2[bkt-] D5/2'],
+  ['a passage three octaves up', 'C5/2[22ma] D5/2'],
+  ['a long mordent', 'C5/2[longmord] D5/2'],
+  ['a turn with a slash', 'C5/2[sturn] D5/2'],
+  ['a buzz roll', 'C5/2[buzz] D5/2'],
+])('carries %s through a MuseScore file', (_, notes) => {
+  expect(throughMuseScore(notes)).toBe(notes)
+})
+
+it('writes a turned stem for MuseScore', () => {
+  expect(musicXmlToMscx(xmlOf('C5/2[stem^] D5/2'))).toContain('<StemDirection>up</StemDirection>')
+})
+
 it('writes a trill line as a trill and its wavy line', () => {
   const xml = xmlOf('C5/1[tr~] D5/1[tr~] E5/2')
   expect(

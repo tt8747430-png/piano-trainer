@@ -65,6 +65,12 @@ describe('MusicXML instrument changes', () => {
     expect(count(xml, 'instrument id="P1-I2"')).toBe(2)
   })
 
+  it('keeps one staff where the music moves between two instruments of the same name', () => {
+    const xml = musicXmlOf(flutes, names).replaceAll('Piccolo', 'Flute')
+    const { staves } = readSong(songOfMusicXml(xml, 'again.musicxml')).song.music
+    expect(staves).toHaveLength(1)
+  })
+
   it('writes a part per instrument where the layout keeps each on its own staff', () => {
     const xml = musicXmlOf(
       { ...flutes, layouts: { score: { instrumentChanges: 'ownStaff' } } },

@@ -426,7 +426,7 @@ const JUMP_BY_WORDS = new Map<string, Jump>(
 )
 
 interface Doubling {
-  readonly ids: readonly string[]
+  readonly ids: ReadonlyMap<string, number>
   readonly names: readonly string[]
   readonly playing: readonly number[]
 }
@@ -444,7 +444,7 @@ interface Sounding {
 
 function measureInstruments(
   measure: XmlElement,
-  ids: readonly string[],
+  ids: ReadonlyMap<string, number>,
 ): MeasureInstruments | null | undefined {
   const sounding: Sounding[] = []
   let changed: number | undefined
@@ -462,11 +462,11 @@ function measureInstruments(
         struck = at
         at += duration
       }
-      const instrument = ids.indexOf(childOf(child, 'instrument')?.attrs.id ?? '')
+      const instrument = ids.get(childOf(child, 'instrument')?.attrs.id ?? '') ?? -1
       if (instrument >= 0 && !childOf(child, 'rest'))
         sounding.push({ instrument, from: struck, to: struck + duration })
     } else if (child.name === 'direction') {
-      const instrument = ids.indexOf(childAt(child, 'sound', 'instrument-change')?.attrs.id ?? '')
+      const instrument = ids.get(childAt(child, 'sound', 'instrument-change')?.attrs.id ?? '') ?? -1
       if (instrument >= 0) changed ??= instrument
     }
   }
@@ -490,7 +490,11 @@ function doublingOf(
 ): Doubling | null {
   const declared = part ? childrenOf(part, 'score-instrument') : []
   if (declared.length < 2) return null
-  const ids = declared.map((each) => each.attrs.id ?? '')
+  const nameOf = (each: XmlElement) => textAt(each, 'instrument-name')?.trim() || partName
+  const names = [...new Set(declared.map(nameOf))]
+  const ids = new Map(
+    declared.map((each) => [each.attrs.id ?? '', names.indexOf(nameOf(each))] as const),
+  )
   const each = measures.map((measure) => measureInstruments(measure, ids))
   if (each.includes(null)) return null
   let now = each.find((used) => used)?.first ?? 0
@@ -504,7 +508,7 @@ function doublingOf(
   if (heard.size < 2) return null
   return {
     ids,
-    names: declared.map((each) => textAt(each, 'instrument-name')?.trim() || partName),
+    names,
     playing,
   }
 }
@@ -829,7 +833,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       return true
     }
     const noteInstrument = (note: XmlElement) => {
-      const at = doubling?.ids.indexOf(childOf(note, 'instrument')?.attrs.id ?? '') ?? -1
+      const at = doubling?.ids.get(childOf(note, 'instrument')?.attrs.id ?? '') ?? -1
       return at >= 0 ? at : playing
     }
     const divisions = { value: 1 }

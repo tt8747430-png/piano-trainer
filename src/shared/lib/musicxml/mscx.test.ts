@@ -429,6 +429,94 @@ describe('the signs MuseScore keeps beside its notes', () => {
     ])
   })
 
+  const NEXT_BAR = '</voice></Measure><Measure><voice>'
+
+  it('reads a slur over a barline that is measured in note values alone', () => {
+    const { spans } = inMuseScore(
+      `<Chord><durationType>whole</durationType><Spanner type="Slur"><Slur/><next><location><fractions>1/1</fractions></location></next></Spanner><Note><pitch>72</pitch><tpc>14</tpc></Note></Chord>${NEXT_BAR}<Chord><durationType>whole</durationType><Spanner type="Slur"><prev><location><fractions>-1/1</fractions></location></prev></Spanner><Note><pitch>74</pitch><tpc>16</tpc></Note></Chord>`,
+    )
+    expect(spans.map(({ span }) => span.kind)).toEqual(['slur'])
+  })
+
+  it('ends an octave line over a barline where the file ends it', () => {
+    const { notes } = inMuseScore(
+      `<Spanner type="Ottava"><Ottava><subtype>8va</subtype></Ottava><next><location><fractions>3/2</fractions></location></next></Spanner>${chordOf('whole')}${NEXT_BAR}${chordOf('half')}<Spanner type="Ottava"><prev><location><fractions>-3/2</fractions></location></prev></Spanner>${chordOf('half')}`,
+    )
+    expect(notes.map((n) => n.midi)).toEqual([84, 84, 72])
+  })
+
+  it('reads the chord symbols MuseScore writes from version 4.6 on', () => {
+    const { chords } = inMuseScore(
+      `<Harmony><harmonyInfo><name>m7</name><root>17</root><bass>18</bass></harmonyInfo></Harmony>${chordOf('whole')}`,
+    )
+    expect(chords.map(({ chord }) => chord)).toEqual([
+      {
+        root: { letter: 'A', accidental: 0 },
+        quality: 'm7',
+        bass: { letter: 'E', accidental: 0 },
+      },
+    ])
+  })
+
+  it('takes a time signature after a bar’s last note for the next bar’s', () => {
+    const { bars } = inMuseScore(
+      `${chordOf('whole')}<TimeSig><sigN>2</sigN><sigD>4</sigD></TimeSig>${NEXT_BAR}${chordOf('half')}`,
+    )
+    expect(bars.map(({ meter, ticks }) => [meter, ticks])).toEqual([
+      [undefined, 4 * QUARTER],
+      ['2/4', 2 * QUARTER],
+    ])
+  })
+
+  it('reads a chord moved to the staff below on that staff', () => {
+    const score = readMusicXml(
+      mscxToMusicXml(
+        `<museScore version="4.20"><Score><Division>480</Division><Part id="1"><Staff id="1"/><Staff id="2"/><trackName>Piano</trackName></Part><Staff id="1"><Measure><voice><Chord><staffMove>1</staffMove><durationType>whole</durationType><Note><pitch>48</pitch><tpc>14</tpc></Note></Chord></voice></Measure></Staff><Staff id="2"><Measure><voice><Rest><durationType>measure</durationType><duration>4/4</duration></Rest></voice></Measure></Staff></Score></museScore>`,
+      ),
+    )
+    expect(score.notes.map(({ staff }) => staff)).toEqual([1])
+  })
+
+  it('counts the bars of a multi-bar rest once', () => {
+    const rest = '<Rest><durationType>measure</durationType><duration>4/4</duration></Rest>'
+    const { bars } = inMuseScore(
+      `${rest}</voice></Measure><Measure len="8/4"><multiMeasureRest>2</multiMeasureRest><voice><Rest><durationType>measure</durationType><duration>8/4</duration></Rest>${NEXT_BAR}${rest}${NEXT_BAR}${chordOf('whole')}`,
+    )
+    expect(bars.map(({ ticks, multiRest }) => [ticks, multiRest])).toEqual([
+      [4 * QUARTER, 2],
+      [4 * QUARTER, undefined],
+      [4 * QUARTER, undefined],
+    ])
+  })
+
+  it('gives words over a hidden rest to the next note', () => {
+    const { notes } = inMuseScore(
+      `<StaffText><text>Andantino</text></StaffText><Rest><visible>0</visible><durationType>half</durationType></Rest>${chordOf('half')}`,
+    )
+    expect(notes[0]?.marks?.text).toBe('Andantino')
+  })
+
+  it('reads a playing technique’s words', () => {
+    const { notes } = inMuseScore(
+      `<PlayTechAnnotation><playTechType>tremolo</playTechType><text>div.</text></PlayTechAnnotation>${chordOf('whole')}`,
+    )
+    expect(notes[0]?.marks?.text).toBe('div.')
+  })
+
+  it('sounds a note under an 8va line an octave above where it stands', () => {
+    const { notes } = inMuseScore(line('Ottava', '<subtype>8va</subtype>'))
+    expect(notes.map((n) => n.midi)).toEqual([84, 72])
+  })
+
+  it('stands a note under an 8va line an octave below its sound', () => {
+    const half = (octave: number) =>
+      `<note><pitch><step>C</step><octave>${octave}</octave></pitch><duration>2</duration><voice>1</voice><type>half</type></note>`
+    const mscx = musicXmlToMscx(
+      `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${above('<octave-shift type="down" size="8"/>')}${half(6)}${above('<octave-shift type="stop" size="8"/>')}${half(5)}</measure></part></score-partwise>`,
+    )
+    expect([...mscx.matchAll(/<pitch>(\d+)</g)].map(([, pitch]) => Number(pitch))).toEqual([72, 72])
+  })
+
   it('writes them back as they were', () => {
     const notations = (inside: string) => `<notations>${inside}</notations>`
     const half = (step: string, inside: string) =>
