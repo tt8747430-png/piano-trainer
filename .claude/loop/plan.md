@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Failures alike: what is said when saving, loading, sharing or the network fails, where it stands, and how one tries again
-- Reached: Search and filters closed; failures begin
-- Checklist: Make all failures alike
-- Steps: List every failure (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Progress alike: bars, rings, counts, percentages, times and dates, in the words and the form each is written
+- Reached: Failures closed; progress and numbers begin
+- Checklist: Make all progress and numbers alike
+- Steps: List every progress sign and number (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
