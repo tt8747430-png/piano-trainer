@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The editor's opened palettes by Night, laptop and phone
-- Reached: grey buttons closed; next: the palettes by Night
-- Checklist: Look at the editor palettes by Night
-- Steps: Open every palette by Night on both sizes (0%); Fix what looks wrong (0%); Check and close the item (0%)
+- Item: Explore filled with songs, both sizes, Day and Night
+- Reached: palettes closed; next: Explore with songs in it
+- Checklist: Look at Explore filled with songs
+- Steps: Fill Explore and look at it on both sizes (0%); Fix what looks or works wrong (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
