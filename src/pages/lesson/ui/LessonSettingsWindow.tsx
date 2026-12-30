@@ -174,7 +174,7 @@ function LessonSettings({
         ? where.course
         : t('personal.lessonLine', { count: writtenLesson(lesson).sections.length })
   return (
-    <Dialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <Dialog size="medium" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <Row
           as="static"

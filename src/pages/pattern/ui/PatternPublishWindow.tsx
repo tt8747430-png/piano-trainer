@@ -17,7 +17,7 @@ export function PatternPublishWindow({
   const { item, publishing } = usePatternPublish(pattern, localText(pattern.name, locale))
   return (
     <Dialog
-      size="tall"
+      size="medium"
       open={open}
       onOpenChange={onOpenChange}
       title={t('editor:publishPage.title')}

@@ -63,7 +63,7 @@ export function CourseSettingsWindow({
     if (shared === 'failed') say(t('settings.shareFailed'))
   }
   return (
-    <Dialog size="tall" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
+    <Dialog size="medium" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <Row
           as="static"
