@@ -68,20 +68,25 @@ type PickerProps<V extends OptionValue> = PickerFrame & (PanelPicker | OnePicker
 
 const TRIGGER: Record<PickerLook, string> = {
   field:
-    'narrow-phone:button-wraps large-text:flex-wrap large-text:gap-y-0 h-11 rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
-  bare: 'narrow-phone:button-wraps h-11 rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
+    'large-text:flex-wrap large-text:gap-y-0 rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
+  bare: 'rounded-control border border-input bg-card px-3 text-base reacts data-popup-open:reacts-not data-popup-open:border-primary data-popup-open:inset-ring data-popup-open:inset-ring-primary',
   quiet:
     'large-text:button-wraps h-10 gap-1 rounded-control ps-3 pe-2 text-sm reacts pointer-coarse:h-11',
   title:
     'h-auto min-h-12 max-w-full gap-2 rounded-card bg-muted pt-1 pe-2 pb-3 ps-3 text-5xl large-text:text-[14vw] font-semibold whitespace-normal reacts [&>span]:flex [&>span]:min-w-0 [&>span]:items-center [&>span]:text-left [&>span]:text-balance [&>span]:font-semibold',
 }
 
-const WHOLE_WHEN_NARROW =
-  'font-semibold narrow-phone:overflow-visible narrow-phone:text-left narrow-phone:whitespace-normal'
+const FACE = {
+  whole: { button: 'button-wraps', value: 'overflow-visible text-left whitespace-normal' },
+  inBar: {
+    button: 'narrow-phone:button-wraps h-11',
+    value: 'narrow-phone:overflow-visible narrow-phone:text-left narrow-phone:whitespace-normal',
+  },
+} as const
 
 const VALUE: Record<PickerLook, string> = {
-  field: WHOLE_WHEN_NARROW,
-  bare: WHOLE_WHEN_NARROW,
+  field: 'font-semibold',
+  bare: 'font-semibold',
   quiet: 'text-end font-normal large-text:text-left large-text:whitespace-normal',
   title: 'font-semibold',
 }
@@ -142,11 +147,15 @@ function Shell({
   const panel = { close: () => setOpen(false), start: PICKER_START_HOOK.on(id) }
   const place = use(ButtonPlaceContext)
   const shown = look === 'field'
+  const framed = look === 'field' || look === 'bare' ? FACE[inBar(place) ? 'inBar' : 'whole'] : null
   const name = shown ? `${label}: ${spoken}` : `${spoken}, ${label}`
   const face = (
     <>
       {shown ? (
-        <span aria-hidden className="text-start text-muted-foreground large-text:basis-full">
+        <span
+          aria-hidden
+          className="text-start whitespace-nowrap text-muted-foreground narrow-phone:whitespace-normal large-text:basis-full"
+        >
           {label}
         </span>
       ) : null}
@@ -155,6 +164,7 @@ function Shell({
         className={cn(
           'min-w-0 -mb-[0.2em] truncate pb-[0.2em] text-start',
           VALUE[look],
+          framed?.value,
           look === 'quiet' && inBar(place) && 'text-start',
         )}
       >
@@ -196,6 +206,7 @@ function Shell({
       className={cn(
         'relative inline-flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
         TRIGGER[look],
+        framed?.button,
         look === 'quiet' && place === 'row' && '-my-1.5',
         look === 'bare' && inBar(place) && 'h-10 text-sm pointer-coarse:h-11',
         className,

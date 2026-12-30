@@ -3,7 +3,7 @@ import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { elementIn } from './lib'
+import { elementIn, elementsIn } from './lib'
 import { Picker } from './Picker'
 
 await allLocalesReady()
@@ -27,5 +27,29 @@ it.runIf(popover).each(['field', 'bare', 'quiet'] as const)(
     await expect.element(screen.getByRole('option', { name: 'Melody and bass' })).toBeVisible()
     const list = elementIn(document, '[data-slot=popover-content]', HTMLElement)
     expect(list?.offsetWidth).toBe(button?.offsetWidth)
+  },
+)
+
+it.each(['field', 'bare'] as const)(
+  'shows the whole of a long value on its %s button',
+  async (look) => {
+    const LONG = 'Octave chord, its outer notes a step up and back again'
+    const screen = await render(
+      <div style={{ width: 300 }}>
+        <Picker
+          look={look}
+          label="Right hand"
+          value="long"
+          options={[{ value: 'long', label: LONG }]}
+          onChange={() => undefined}
+        />
+      </div>,
+    )
+    const words = elementsIn(screen.container, 'button > span[aria-hidden]', HTMLElement).find(
+      (each) => each.textContent.includes(LONG),
+    )
+    const button = elementIn(screen.container, 'button', HTMLElement)
+    expect(words?.scrollWidth).toBeLessThanOrEqual(words?.clientWidth ?? 0)
+    expect(button?.offsetHeight).toBeGreaterThan(44)
   },
 )

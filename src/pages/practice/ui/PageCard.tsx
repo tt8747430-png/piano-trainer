@@ -1,7 +1,7 @@
 import type { Tile } from '@piano/ui/music'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement } from 'react'
-import { cn } from '@piano/ui/lib'
+import { cn, unbroken } from '@piano/ui/lib'
 import { PAINT } from '@piano/ui'
 
 export function PageCard({
@@ -41,10 +41,10 @@ export function PageCard({
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-base leading-natural font-semibold wrap-break-word hyphens-long-words">
-              {title}
+              {unbroken(title)}
             </span>
             <span className="text-sm leading-natural text-pretty text-muted-foreground tabular-nums">
-              {detail}
+              {unbroken(detail)}
             </span>
           </span>
         </>
