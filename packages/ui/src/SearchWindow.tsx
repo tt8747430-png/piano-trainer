@@ -272,7 +272,12 @@ function Found({ item }: { item: SearchedItem }) {
         />
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-1 lg:flex-row lg:items-baseline lg:gap-4">
-        <span className="line-clamp-2 text-base/snug font-medium text-pretty lg:flex-1 large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground">
+        <span
+          className={cn(
+            'line-clamp-2 text-base/snug font-medium text-pretty large-text:line-clamp-5 large-text:hyphens-long-words group-data-disabled/found:text-muted-foreground',
+            item.reason ? 'lg:flex-1' : 'lg:max-w-3/4 lg:shrink-0',
+          )}
+        >
           {unbroken(item.label)}
         </span>
         {beside ? (
@@ -280,8 +285,10 @@ function Found({ item }: { item: SearchedItem }) {
             {' '}
             <span
               className={cn(
-                'text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:max-w-1/2 lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words',
-                item.reason ? 'line-clamp-2' : 'line-clamp-1 lg:block lg:truncate',
+                'text-sm text-muted-foreground group-data-highlighted/found:lg:text-current lg:text-end large-text:line-clamp-4 large-text:hyphens-long-words',
+                item.reason
+                  ? 'line-clamp-2 lg:max-w-1/2'
+                  : 'line-clamp-1 lg:ms-auto lg:block lg:min-w-0 lg:truncate',
               )}
             >
               {unbroken(beside)}
