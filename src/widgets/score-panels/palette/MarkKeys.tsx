@@ -1,4 +1,5 @@
 import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
+import { cn } from '@piano/ui/lib'
 import { MusicSign } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -28,6 +29,7 @@ import {
   type SwingUnit,
 } from '@piano/music'
 import { StrokeIcon } from './StrokeIcon'
+import { usePalettePlace } from './palette-place'
 import { SwingSign } from './faces/live-signs'
 import {
   ARPEGGIO_MARKS,
@@ -183,9 +185,13 @@ function MergePedalsKey() {
 }
 
 function PedalPair({ joined = false }: { joined?: boolean }) {
+  const named = usePalettePlace().written === 'named-tile'
   const pedal = <MusicSign sign="keyboardPedalPed" em={26} cell={28} />
   return (
-    <span aria-hidden className="flex h-7 items-center gap-1 *:h-full *:w-auto">
+    <span
+      aria-hidden
+      className={cn('flex items-center *:h-full *:w-auto', named ? 'h-3.5 gap-0.5' : 'h-7 gap-1')}
+    >
       {pedal}
       {joined ? (
         <StrokeIcon width={1.5}>
