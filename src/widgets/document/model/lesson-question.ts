@@ -26,7 +26,9 @@ export interface QuestionAnswer extends ShownKeys {
 const LOWEST_NEAR = MIDDLE_C - 12
 const HIGHEST_NEAR = MIDDLE_C + 24
 
-function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): number {
+type Order = 'rising' | 'falling' | null
+
+function nextKey(last: number, pc: number, order: Order): number {
   const up = last + ((((pc - last) % 12) + 12) % 12 || 12)
   const down = up - 12
   if (order === 'rising') return up
@@ -45,20 +47,31 @@ const rowOf = (text: string): WrittenRow =>
 const rowsOf = (block: LessonBlock): readonly WrittenRow[] =>
   block.kind === 'notes' ? [block.notes, block.bass ?? ''].map(rowOf) : []
 
-function writtenNearest(
-  home: number,
+function walked(from: number, asked: readonly PitchClass[], order: Order): readonly number[] {
+  const keys = [from]
+  for (const pc of asked.slice(1)) keys.push(nextKey(keys[keys.length - 1] ?? from, pc, order))
+  return keys
+}
+
+function writtenStart(
   rows: readonly WrittenRow[],
   asked: readonly PitchClass[],
-): Midi | undefined {
-  const places = rows.flatMap((row) =>
-    row.filter((_, i) =>
-      asked.every((pc, k) => {
-        const key = row[i + k]
-        return key !== undefined && pitchClass(key) === pc
-      }),
-    ),
+  order: Order,
+): number {
+  const home = MIDDLE_C + (asked[0] ?? 0)
+  const written = new Set<number>(rows.flat())
+  const starts = rows.flatMap((row) =>
+    row.flatMap((key, i) => {
+      if (pitchClass(key) !== asked[0]) return []
+      const answer = walked(key, asked, order)
+      const together = answer.every((each, k) => row[i + k] === each)
+      return [{ key, fit: together ? 2 : answer.every((each) => written.has(each)) ? 1 : 0 }]
+    }),
   )
-  return places.toSorted((x, y) => Math.abs(x - home) - Math.abs(y - home))[0]
+  const [best] = starts.toSorted(
+    (x, y) => y.fit - x.fit || Math.abs(x.key - home) - Math.abs(y.key - home),
+  )
+  return best?.key ?? home
 }
 
 export function questionAnswer(
@@ -77,15 +90,10 @@ export function questionAnswer(
     return { spelled, pc: pitchClassOf(spelled) }
   })
   const asked = notes.map(({ pc }) => pc)
-  const home = MIDDLE_C + (asked[0] ?? 0)
-  const from = writtenNearest(home, rows, asked) ?? writtenNearest(home, rows, asked.slice(0, 1))
-  const marks = new Map<Midi, KeyMark>()
-  let last: number | null = null
-  for (const { spelled, pc } of notes) {
-    const key: number = last === null ? (from ?? home) : nextKey(last, pc, order)
-    marks.set(midi(key), { tone: 'scale', note: spelled })
-    last = key
-  }
+  const places = walked(writtenStart(rows, asked, order), asked, order)
+  const marks = new Map<Midi, KeyMark>(
+    notes.map(({ spelled }, k) => [midi(places[k] ?? MIDDLE_C), { tone: 'scale', note: spelled }]),
+  )
   const keys = [...marks.keys()]
   const opensAt = midi(Math.floor(Math.min(...keys) / 12) * 12)
   return { keys, marks, inOrder: order !== null, opensAt }

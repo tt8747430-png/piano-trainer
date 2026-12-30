@@ -75,6 +75,11 @@ describe('where the keys of a question stand', () => {
       [62],
     ],
     [
+      'where the whole answer is written, when a row holds its notes the other way',
+      [written('G2 F2 E2 D2 C2/1'), written('C3/2 C2/2'), asks('C', 'C')],
+      [36, 48],
+    ],
+    [
       'the first note, when no row holds them all',
       [written('D3/2. B2/4'), asks('D', 'F')],
       [50, 53],
