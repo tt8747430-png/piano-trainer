@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
 - [x] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
 - [x] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)
 - [x] [asks-a26] The Search button starts its icon and word on the rows' left edge (28 Dec 13:49)

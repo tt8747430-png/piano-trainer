@@ -292,7 +292,9 @@
     "transformations": "Transformations",
     "position": "Position",
     "chordSymbols": "Chord symbols",
-    "text": "Text"
+    "text": "Text",
+    "words": "Chords, text, dynamics",
+    "appearance": "Appearance"
   },
   "copy": "Copy",
   "cut": "Cut",

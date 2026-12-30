@@ -183,6 +183,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
       )
     if ('sub' in each) {
       if (!each.entries.some((inner) => applies(inner, state))) return null
+      const live = each.entries.filter((inner) => applies(inner, state))
+      const [only] = live
+      if (only && live.length === 1 && 'sub' in only) return entry(only, state)
       const rows = each.entries.map((inner) => entry(inner, state)).filter((row) => row !== null)
       return sub(each.sub, each.sub, rows)
     }

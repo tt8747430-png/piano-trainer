@@ -57,7 +57,7 @@ async function fingerHeldOn(element: Element) {
 
 it('stays where it is while a finger is held on one of its rows', async () => {
   const menu = await opened()
-  const row = menu.getByRole('menuitem', { name: 'Chord symbols' })
+  const row = menu.getByRole('menuitem', { name: 'Chords, text, dynamics' })
   const before = row.element().getBoundingClientRect()
   await fingerHeldOn(row.element())
   const { x, y } = row.element().getBoundingClientRect()

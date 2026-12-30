@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: Hint, choir score, focus rings, covers, editor gate, chord pickers and Search done; next the coming line on a small laptop
+- Reached: The coming line shows on a small laptop; next the note right-click menu, asks-a49
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (58%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (59%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -312,7 +312,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
 - [ ] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)
 - [ ] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
 - [ ] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03)

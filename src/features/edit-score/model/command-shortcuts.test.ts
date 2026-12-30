@@ -54,6 +54,10 @@ describe('the score menu', () => {
     }
   })
 
+  it('fits beside a note: at most eleven rows before the groups open', () => {
+    for (const menu of [CHOSEN_MENU, PLACE_MENU]) expect(menu.flat().length).toBeLessThan(12)
+  })
+
   it('names its items with the registry’s labels', () => {
     const tie = COMMAND_LIST.find((command) => command.id === 'score/tie')
     expect(tie && commandLabel(t, tie)).toBe('Tie')
