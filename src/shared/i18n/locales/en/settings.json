@@ -7,8 +7,7 @@
   },
   "title": "Settings",
   "dialog": {
-    "search": "Search",
-    "searchLabel": "Search settings",
+    "search": "Search settings",
     "none": "No settings match “{{query}}”",
     "back": "Back to {{page}}"
   },

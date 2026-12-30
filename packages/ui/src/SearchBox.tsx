@@ -16,7 +16,6 @@ export function SearchBox({
   onChange,
   label,
   screen,
-  hint,
   filter,
   autoFocus = false,
   onEnter,
@@ -25,7 +24,6 @@ export function SearchBox({
   onChange: (value: string) => void
   label: string
   screen?: string | undefined
-  hint?: string
   filter?: SearchFilter | undefined
   autoFocus?: boolean
   onEnter?: () => void
@@ -60,7 +58,7 @@ export function SearchBox({
           ref={input}
           type="search"
           aria-label={label}
-          placeholder={hint ?? label}
+          placeholder={label}
           autoFocus={autoFocus}
           value={text}
           onChange={(event) => type(event.target.value)}

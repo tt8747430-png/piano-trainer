@@ -252,13 +252,7 @@ export function ShelfList({
     )
   const field =
     items.length === 0 ? null : (
-      <SearchBox
-        value={query}
-        onChange={(q) => show({ q })}
-        label={search}
-        hint={search}
-        screen={title}
-      />
+      <SearchBox value={query} onChange={(q) => show({ q })} label={search} screen={title} />
     )
   const rows = shown.flatMap((item): ShelfRow[] =>
     item.entry.kind === 'playlist' || repertoire.entry(item.entry.id)

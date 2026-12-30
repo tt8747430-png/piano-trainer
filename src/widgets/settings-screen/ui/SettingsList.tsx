@@ -26,13 +26,7 @@ export function SettingsList() {
     return undefined
   }
   const search = (
-    <SearchBox
-      label={t('dialog.searchLabel')}
-      hint={t('dialog.search')}
-      screen={t('title')}
-      value={query}
-      onChange={setQuery}
-    />
+    <SearchBox label={t('dialog.search')} screen={t('title')} value={query} onChange={setQuery} />
   )
   if (query.trim())
     return (

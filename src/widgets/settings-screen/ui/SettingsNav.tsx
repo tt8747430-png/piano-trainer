@@ -71,13 +71,7 @@ export function SettingsNav({
   const wanted = query.trim()
   return (
     <>
-      <SearchBox
-        label={t('dialog.searchLabel')}
-        hint={t('dialog.search')}
-        screen={t('title')}
-        value={query}
-        onChange={setQuery}
-      />
+      <SearchBox label={t('dialog.search')} screen={t('title')} value={query} onChange={setQuery} />
       {wanted ? null : <AccountCard current={place?.kind === 'account'} plain />}
       {wanted ? <NavFound query={query} place={place} /> : null}
       {(wanted ? [] : settingsGroupsFor(hasTouch())).map((group) => (

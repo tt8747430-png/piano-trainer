@@ -381,8 +381,7 @@
   },
   "glossary": {
     "title": "Glossary",
-    "search": "Search terms",
-    "searchLabel": "Search the glossary",
+    "search": "Search the glossary",
     "none": "No terms match “{{query}}”",
     "letters": "Letters",
     "group": "Reference",

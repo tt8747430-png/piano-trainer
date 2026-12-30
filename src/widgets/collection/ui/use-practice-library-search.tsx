@@ -183,7 +183,6 @@ export function usePracticeLibrarySearch({
       value={view.q}
       onChange={(q) => set({ q })}
       label={t(`practice:library.kinds.${kind}.search`)}
-      hint={t('practice:library.searchHint')}
       screen={screen}
       filter={beside}
     />

@@ -69,8 +69,7 @@ export function GlossaryPage() {
   const letters = glossaryLetters(documentOf('glossary').sections, locale, query)
   const search = (
     <SearchBox
-      label={t('glossary.searchLabel')}
-      hint={t('glossary.search')}
+      label={t('glossary.search')}
       screen={t('glossary.title')}
       value={query}
       onChange={(q) => show({ q })}

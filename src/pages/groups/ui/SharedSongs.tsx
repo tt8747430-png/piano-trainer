@@ -53,7 +53,6 @@ export function SharedSongs({
         value={query}
         onChange={onQuery}
         label={t('playlist.search')}
-        hint={t('playlist.search')}
         screen={list.label}
       />
       {rows}

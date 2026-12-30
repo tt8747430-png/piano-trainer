@@ -625,7 +625,6 @@
     "noRecent": "Nothing opened yet",
     "noRecentHint": "What you open here comes first, newest at the top.",
     "hidden": "Hidden",
-    "searchHint": "Search",
     "handsLine": "LH: {{left}} · RH: {{right}}",
     "showAll": "Show all {{count}}",
     "anyLevel": "Any",
