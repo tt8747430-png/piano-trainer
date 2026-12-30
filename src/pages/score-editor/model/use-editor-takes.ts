@@ -72,6 +72,7 @@ export function useEditorTakes(
   const router = useRouter()
   const [shown, setShown] = useState<TakesPage>(TAKES_PAGE)
   const [fromBar, setFromBar] = useState(1)
+  const [fromPlayer, setFromPlayer] = useState(router.state.location.state.recordings === true)
 
   const show = (page: TakesPage | null) => {
     if (page) setShown(page)
@@ -79,7 +80,7 @@ export function useEditorTakes(
   }
 
   const leave = () => {
-    if (router.state.location.state.recordings) router.history.back()
+    if (fromPlayer) router.history.back()
     else show(null)
   }
 
@@ -142,6 +143,7 @@ export function useEditorTakes(
       .flatMap((part) => part.notes)
       .reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
     store.dispatch({ type: 'take', parts, pedal: quantisePedal(take, grid), overdub })
+    setFromPlayer(false)
     show(null)
     if (end === 0) return null
     const last = barAt(store.getState().draft, first.start + end - 1)

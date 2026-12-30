@@ -1,7 +1,10 @@
+import { Link } from '@tanstack/react-router'
 import { Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Take, TakeId } from '@/entities/take'
-import { Group, StatusMessage } from '@piano/ui'
+import { useScoreEditorContext } from '@/features/edit-score'
+import { isMidiConnected, useMidiConnection } from '@/features/playback'
+import { Button, Group, StatusMessage } from '@piano/ui'
 import { useTakePlay } from './use-take-play'
 import { TakeRow } from './TakeRow'
 
@@ -20,9 +23,26 @@ export function TakeList({
 }) {
   const { t } = useTranslation('editor')
   const play = useTakePlay()
+  const { takes } = useScoreEditorContext()
+  const connected = isMidiConnected(useMidiConnection().connection)
   if (list.length === 0)
     return (
-      <StatusMessage icon={Music} title={t('recorder.none')} description={t('recorder.noneLine')} />
+      <StatusMessage
+        icon={Music}
+        title={t('recorder.none')}
+        description={t('recorder.noneLine')}
+        action={
+          connected ? (
+            <Button size="large" onClick={takes.record}>
+              {t('recorder.record')}
+            </Button>
+          ) : (
+            <Button size="large" render={<Link to="/settings/connect-piano" />}>
+              {t('recorder.connect')}
+            </Button>
+          )
+        }
+      />
     )
   const rows = list.map((take) => (
     <TakeRow
