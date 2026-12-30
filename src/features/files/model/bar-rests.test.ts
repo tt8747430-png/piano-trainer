@@ -33,4 +33,15 @@ describe('a bar’s rest', () => {
     expect(count(mei, 'rest')).toBe(1)
     expect(count(mei, 'mRest')).toBe(3)
   })
+
+  it.each<[Meter, string]>([
+    ['4/4', 'r/4[ferm] | -'],
+    ['3/4', 'r/3[ferm] | -'],
+    ['6/8', 'r/3[ferm] | -'],
+  ])('stays one under a fermata in %s', (meter, rh) => {
+    const mei = meiOf(meter, rh)
+    expect(count(mei, 'fermata')).toBe(1)
+    expect(count(mei, 'mRest')).toBe(4)
+    expect(count(mei, 'rest')).toBe(0)
+  })
 })

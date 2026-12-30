@@ -727,7 +727,7 @@ function barRestOf(
       !event.hidden &&
       !event.consolidated &&
       event.tupletAt === undefined &&
-      (events.length === 1 || !event.marks),
+      (event === first || !event.marks),
   )
   return measure.ticks === full && silent ? first : undefined
 }
