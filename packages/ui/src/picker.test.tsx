@@ -3,7 +3,9 @@ import { page } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
+import { Button } from './Button'
 import { Picker } from './Picker'
+import { Toolbar } from './Toolbar'
 
 await allLocalesReady()
 
@@ -28,4 +30,23 @@ it('keeps an option that can’t be chosen in the list and says why under it', a
   await expect.element(page.getByText(WHY)).toBeVisible()
   await off.click({ force: true })
   expect(onChange).not.toHaveBeenCalled()
+})
+
+it('is as tall in a bar as the buttons beside it', async () => {
+  await page.viewport(1300, 800)
+  await render(
+    <Toolbar label="Bar">
+      <Button tone="ghost">Done</Button>
+      <Picker
+        look="bare"
+        label="Staff"
+        value="upper"
+        options={[{ value: 'upper', label: 'Upper' }]}
+        onChange={() => undefined}
+      />
+    </Toolbar>,
+  )
+  const height = (name: RegExp) =>
+    page.getByRole('button', { name }).element().getBoundingClientRect().height
+  expect(height(/Staff/)).toBe(height(/Done/))
 })

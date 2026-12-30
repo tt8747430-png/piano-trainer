@@ -13,3 +13,7 @@ export type ButtonPlace =
   | 'player-phone'
 
 export const ButtonPlaceContext = createContext<ButtonPlace>('page')
+
+const IN_BAR: ReadonlySet<ButtonPlace> = new Set(['tools', 'player-laptop'])
+
+export const inBar = (place: ButtonPlace): boolean => IN_BAR.has(place)

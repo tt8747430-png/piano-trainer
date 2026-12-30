@@ -1,6 +1,6 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { use, useId, useState, type ReactElement, type ReactNode } from 'react'
-import { ButtonPlaceContext } from './button-place'
+import { ButtonPlaceContext, inBar } from './button-place'
 import { useHeldWhile } from './lib/use-held-while'
 import { cn } from './lib/cn'
 import { WHY_OFF_HOOK } from './lib/dom-hooks'
@@ -182,7 +182,7 @@ function Shell({
       ) : null}
     </>
   )
-  const inRow = use(ButtonPlaceContext) === 'row'
+  const place = use(ButtonPlaceContext)
   const trigger = ownTrigger ?? (
     <button
       type="button"
@@ -192,7 +192,8 @@ function Shell({
       className={cn(
         'relative inline-flex min-w-0 max-w-full items-center gap-2 whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
         TRIGGER[look],
-        look === 'quiet' && inRow && '-my-1.5',
+        look === 'quiet' && place === 'row' && '-my-1.5',
+        look === 'bare' && inBar(place) && 'h-10 pointer-coarse:h-11',
         className,
       )}
     >
