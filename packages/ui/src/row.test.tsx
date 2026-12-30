@@ -6,6 +6,7 @@ import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
 import { Group } from './Group'
+import { Picker } from './Picker'
 import { Row } from './Row'
 import { Surface } from './row-surface'
 
@@ -100,3 +101,32 @@ it('says that a row which plays in place is playing, and shows Stop', async () =
   await expect.element(button).toHaveAttribute('aria-pressed', 'true')
   expect(button.element().querySelector('.lucide-square')).not.toBeNull()
 })
+
+it.each(['card', 'panel'] as const)(
+  'ends a picker’s arrows where a link’s arrow ends, on a %s',
+  async (surface) => {
+    await render(
+      <Surface value={surface}>
+        <Row as="select" title="Sound" />
+        <Row
+          as="static"
+          title="Level"
+          control={
+            <Picker
+              label="Level"
+              look="quiet"
+              value="a"
+              options={[{ value: 'a', label: 'Easy' }]}
+              onChange={() => {}}
+            />
+          }
+        />
+      </Surface>,
+    )
+    const ends = [
+      page.getByRole('button', { name: 'Sound' }),
+      page.getByRole('button', { name: 'Easy, Level' }),
+    ].map((button) => button.element().querySelector('svg')?.getBoundingClientRect().right)
+    expect(ends[1]).toBe(ends[0])
+  },
+)

@@ -201,6 +201,7 @@ function Shell({
     <button
       type="button"
       aria-haspopup="dialog"
+      data-picker={look}
       {...(off ? { 'aria-disabled': true, 'aria-describedby': `${id}-why`, title: reason } : {})}
       {...WHY_OFF_HOOK.when(off)}
       className={cn(
