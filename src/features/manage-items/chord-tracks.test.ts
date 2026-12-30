@@ -1,7 +1,15 @@
 import { expect, it, vi } from 'vitest'
 import { createPiecesStore } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
-import { editTrack, holdTrack, markOpened, setTrackTempo, watchInHand } from './chord-tracks'
+import {
+  deleteTrack,
+  editTrack,
+  holdTrack,
+  markOpened,
+  saveInHandAs,
+  setTrackTempo,
+  watchInHand,
+} from './chord-tracks'
 
 const opened = () => {
   const store = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
@@ -28,4 +36,18 @@ it('reports a new tempo, and nothing that leaves the sheet as it is', () => {
   stop()
   setTrackTempo(store, undefined, 150)
   expect(changed).toHaveBeenCalledTimes(1)
+})
+
+it('puts a deleted sheet back among the recent ones, at the place it had', () => {
+  const { store } = opened()
+  const id = saveInHandAs(store, 'Evening', store.getState().chordTracks.inHand) ?? ''
+  markOpened(store, 'song-1')
+  markOpened(store, id)
+  markOpened(store, 'song-2')
+  const before = store.getState()
+  const undo = deleteTrack(store, id)
+  expect(store.getState().chordTracks.recent).not.toContain(id)
+  undo?.()
+  expect(store.getState().chordTracks).toEqual(before.chordTracks)
+  expect(store.getState().songs).toEqual(before.songs)
 })

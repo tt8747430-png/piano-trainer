@@ -183,13 +183,14 @@ export function useMoveItem(kind: LibraryKind) {
   const store = usePracticeLibraryStoreApi()
   return (item: MovingItem, to: ArrangedPlace) => {
     const state = store.getState()
-    const before =
-      state.collections.find((each) => each.kind === kind && each.items.includes(item.id))?.id ??
-      state.arrangements[kind].placed[item.id] ??
-      item.home
+    const folder = state.collections.find(
+      (each) => each.kind === kind && each.items.includes(item.id),
+    )
+    const before = folder?.id ?? state.arrangements[kind].placed[item.id] ?? item.home
+    const at = folder?.items.indexOf(item.id)
     shelve(store, kind, (each) => moveItem(each, item.id, to.id, item.home))
     sayUndo(t('library.edit.moved', { name: item.name, place: to.name }), () =>
-      shelve(store, kind, (each) => moveItem(each, item.id, before, item.home)),
+      shelve(store, kind, (each) => moveItem(each, item.id, before, item.home, at)),
     )
   }
 }

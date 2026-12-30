@@ -177,9 +177,11 @@ export function moveItem(
   item: string,
   to: string,
   home: string,
+  at = Infinity,
 ): PracticeShelf {
   const out = { ...shelf, collections: itemsMoved(shelf.collections, [item], null) }
-  if (isFolder(shelf, to)) return holdItems(out, to, [item])
+  const folder = out.collections.find((each) => each.id === to)
+  if (folder) return orderItems(holdItems(out, to, [item]), to, folder.items.toSpliced(at, 0, item))
   return arranged(out, (arrangement) => ({
     ...arrangement,
     placed: to === home ? omit(arrangement.placed, [item]) : { ...arrangement.placed, [item]: to },

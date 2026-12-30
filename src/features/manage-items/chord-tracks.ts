@@ -155,6 +155,7 @@ export function deleteTrack(store: PiecesStore, id: string): (() => void) | null
   const gone = state.songs[at]
   if (!gone) return null
   const tracks = state.chordTracks
+  const opened = tracks.recent.indexOf(id)
   store.setState({
     songs: state.songs.filter((song) => song.id !== id),
     chordTracks: {
@@ -177,6 +178,10 @@ export function deleteTrack(store: PiecesStore, id: string): (() => void) | null
         links: tracks.links[id]
           ? { ...now.chordTracks.links, [id]: tracks.links[id] }
           : now.chordTracks.links,
+        recent:
+          opened < 0
+            ? now.chordTracks.recent
+            : now.chordTracks.recent.toSpliced(opened, 0, id).slice(0, MOST_RECENT_TRACKS),
       },
     })
   }

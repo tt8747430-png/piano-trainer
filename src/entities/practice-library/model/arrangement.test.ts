@@ -59,6 +59,13 @@ describe('a practice library’s folders and places', () => {
     )
   })
 
+  it('puts an item back into its folder at the place it had', () => {
+    const filled = holdItems(mornings, 'folder-1', ['hanon-1', 'hanon-2', 'c-major'])
+    const moved = moveItem(filled, 'hanon-2', 'warm-up', 'warm-up')
+    expect(moved.collections[0]?.items).toEqual(['hanon-1', 'c-major'])
+    expect(moveItem(moved, 'hanon-2', 'folder-1', 'warm-up', 1)).toEqual(filled)
+  })
+
   it('moves an item into another catalog place as view state, not a collection', () => {
     const moved = moveItem(mornings, 'hanon-1', 'scales', 'warm-up')
     expect(moved.collections).toEqual(mornings.collections)
