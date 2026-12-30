@@ -265,17 +265,17 @@ type RowProps =
   | RowSelectProps
 
 const ROOM = {
-  row: 'min-h-12 gap-3 py-2 ps-4 pe-3 text-base',
-  place: 'min-h-16 gap-3 py-2 ps-4 pe-3 text-base',
+  row: 'min-h-12 gap-3 px-4 py-2 text-base',
+  place: 'min-h-16 gap-3 px-4 py-2 text-base',
   head: 'gap-4 py-1',
-  compact: 'min-h-11 gap-3 ps-3 pe-2 text-sm',
+  compact: 'min-h-11 gap-3 px-3 text-sm',
 } as const
 
-const VALUE_LAST = {
-  row: 'has-[>[data-slot=row-value]:last-child]:pe-4',
-  place: 'has-[>[data-slot=row-value]:last-child]:pe-4',
+const CHEVRON_LAST = {
+  row: 'has-[>[data-slot=chevron]:last-child]:pe-3',
+  place: 'has-[>[data-slot=chevron]:last-child]:pe-3',
   head: '',
-  compact: 'has-[>[data-slot=row-value]:last-child]:pe-3',
+  compact: 'has-[>[data-slot=chevron]:last-child]:pe-2',
 } as const
 
 const PRESS = 'group/row reacts focus-visible:-outline-offset-3 aria-[current=true]:chosen-row'
@@ -287,7 +287,7 @@ function useRoom(size: RowSize, controls: boolean) {
     room: cn(
       'flex w-full min-w-0 items-center text-start text-foreground no-underline large-text:gap-y-0 large-text:has-[>[data-slot=row-value]]:flex-wrap',
       ROOM[compact ? 'compact' : size],
-      !controls && surface !== 'columns' && VALUE_LAST[compact ? 'compact' : size],
+      !controls && surface !== 'columns' && CHEVRON_LAST[compact ? 'compact' : size],
       surface === 'columns' && 'lg:px-0 lg:has-data-[slot=row-detail]:items-start',
       surface === 'page' && 'rounded-card',
       surface === 'band' && 'rounded-control',

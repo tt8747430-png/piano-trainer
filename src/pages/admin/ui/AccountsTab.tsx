@@ -69,7 +69,7 @@ export function AccountsTab() {
           ) : (
             <Group>
               {accounts.map((account) => (
-                <div key={account.id} className="flex flex-col gap-3 py-3 ps-4 pe-3">
+                <div key={account.id} className="flex flex-col gap-3 px-4 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <Avatar name={nameOf(account)} size="medium" />
                     <div className="flex min-w-0 flex-col gap-0.5 leading-natural">

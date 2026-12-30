@@ -34,7 +34,7 @@ const slug = (words: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 41)
 
-const FEATURE = 'flex flex-col gap-3 py-3 ps-4 pe-3'
+const FEATURE = 'flex flex-col gap-3 px-4 py-3'
 const FEATURE_NAMES = 'flex min-w-0 flex-col gap-0.5 leading-natural'
 
 function SwitchesSkeleton() {

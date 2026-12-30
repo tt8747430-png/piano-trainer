@@ -60,7 +60,7 @@ function LabelledControl({
       data-setting={setting}
       className={cn(
         'flex min-w-0 flex-col gap-2',
-        (inset ?? inRows) && (compact ? 'px-3 py-2' : 'py-3 ps-4 pe-3'),
+        (inset ?? inRows) && (compact ? 'px-3 py-2' : 'px-4 py-3'),
         className,
       )}
     >

@@ -48,7 +48,7 @@ export function ReportsTab() {
               {reports.map((report) => (
                 <div
                   key={`${report.itemId} ${report.reporterId}`}
-                  className="flex flex-col gap-2 pt-3 pb-2 ps-4 pe-3 leading-natural"
+                  className="flex flex-col gap-2 px-4 pt-3 pb-2 leading-natural"
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>

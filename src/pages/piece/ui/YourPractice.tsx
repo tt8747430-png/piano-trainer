@@ -12,7 +12,7 @@ import { printedBarNumber, opensOnPickup, type BarMarks, HANDS } from '@piano/mu
 import { Group, ProgressBar, Button } from '@piano/ui'
 import { monthDaySaid } from '@/shared/lib'
 
-const ROW = 'flex min-h-12 items-center justify-between gap-3 py-1.5 ps-4 pe-3'
+const ROW = 'flex min-h-12 items-center justify-between gap-3 px-4 py-1.5'
 
 export function YourPractice({ piece, performance }: { piece: Piece; performance: Performance }) {
   const pickup = opensOnPickup(performance.bars, performance.meter)
@@ -65,7 +65,7 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
           <>
             <ShareRow label={t('practice.lastTake')} value={summary.last} said={percent} solid />
             <ShareRow label={t('practice.bestTake')} value={summary.best} said={percent} />
-            <div className="flex flex-col gap-2 py-3 ps-4 pe-3">
+            <div className="flex flex-col gap-2 px-4 py-3">
               <dt className="font-medium">{t('practice.bars')}</dt>
               <dd>
                 <ol className="flex h-9 items-end gap-0.5">
