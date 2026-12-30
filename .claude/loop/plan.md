@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: States not yet seen: search and Explore offline, Select in recordings on a laptop, the editor while the account loads, a rating
-- Reached: Noted faults closed; looking at the offline states
-- Checklist: Look at the offline and waiting states
-- Steps: Photograph search and Explore offline (0%); Photograph recordings and a rating (0%); Fix what is wrong (0%); Check, commit and close (0%)
+- Item: Buttons that wait for a form to be filled look one way: Email and Change password are blue while empty, Send report is grey
+- Reached: Listing every form and its button
+- Checklist: Make waiting buttons agree
+- Steps: List every form and its button (0%); Settle one rule and apply it (0%); Look at the changed forms (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
