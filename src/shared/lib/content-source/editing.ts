@@ -8,14 +8,11 @@ import {
   type CatalogEntry,
   type Catalogs,
   type EntryState,
+  type Language,
 } from './catalog'
 import { extractSegments } from './read-source'
 import { marksOf, memoryHash, placeholderProblem } from './segment'
 import { MARKDOC_CONFIG } from './tags'
-
-export type Language = keyof Catalogs
-
-export const LANGUAGES: readonly Language[] = ['ru']
 
 export const turnedFuzzy = (before: Catalog, after: Catalog): number =>
   Object.entries(after).filter(

@@ -114,6 +114,7 @@ import {
 } from '@/shared/api/admin'
 import { createSupabaseContentEditing, type ContentEditingPort } from '@/shared/api/content-editing'
 import { createSupabaseContentSources, type ContentSourcesPort } from '@/shared/api/content-sources'
+import { netResult } from '@/shared/api/network'
 import { createSupabaseErrorReporter, type ErrorReporter } from '@/shared/api/errors'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { i18n } from '@/shared/i18n'
@@ -128,7 +129,6 @@ import {
   type ContentRemote,
   perContentRevision,
 } from '@/shared/api/content'
-import { editingThroughSources } from '@/features/edit-text'
 import { patternItemId, songCollectionSource } from '@/features/manage-items'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
 import { lazyBackend, type Backend } from '@/shared/api/supabase'
@@ -414,11 +414,25 @@ export const createChordShare = (backend: Backend): ChordSharePort =>
 
 export const createAdmin = (backend: Backend): AdminPort => createSupabaseAdmin(backend)
 
-export const createContentEditing = (backend: Backend): ContentEditingPort =>
-  editingThroughSources(
-    createSupabaseContentEditing(backend),
-    createSupabaseContentSources(backend),
-  )
+export function createContentEditing(backend: Backend): ContentEditingPort {
+  const editing = createSupabaseContentEditing(backend)
+  const throughSources = () =>
+    netResult(async () => {
+      const { editingThroughSources } = await import('@/features/edit-text')
+      return editingThroughSources(editing, createSupabaseContentSources(backend))
+    })
+  return {
+    ...editing,
+    async publish(...text) {
+      const through = await throughSources()
+      return through.ok ? through.value.publish(...text) : through
+    },
+    async restore(...text) {
+      const through = await throughSources()
+      return through.ok ? through.value.restore(...text) : through
+    },
+  }
+}
 
 export const createContentSources = (backend: Backend): ContentSourcesPort =>
   createSupabaseContentSources(backend)

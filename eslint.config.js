@@ -121,6 +121,11 @@ const UNCHECKED_ELEMENT = {
   message:
     'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @piano/ui/lib.',
 }
+const WHOLE_KIT_AT_ONCE = {
+  selector: 'ImportExpression[source.value=/^@piano\\u002F/]',
+  message:
+    'Asking for a whole package keeps all of it in the first load: import() a file of the app that takes only what it needs.',
+}
 const TOKEN_VALUES =
   'text-\\[(13|15)px\\]|text-\\[0\\.(8125|9375)rem\\]|ease-\\[cubic-bezier\\(0\\.22,1,0\\.36,1\\)\\]'
 const tokenValue = (node) => ({
@@ -201,7 +206,12 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/no-non-null-assertion': 'error',
-      'no-restricted-syntax': ['error', UNCHECKED_ELEMENT, ...HAND_WRITTEN_TOKENS],
+      'no-restricted-syntax': [
+        'error',
+        UNCHECKED_ELEMENT,
+        WHOLE_KIT_AT_ONCE,
+        ...HAND_WRITTEN_TOKENS,
+      ],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -248,11 +258,29 @@ export default defineConfig(
       'no-restricted-syntax': [
         'error',
         UNCHECKED_ELEMENT,
+        WHOLE_KIT_AT_ONCE,
         ...HAND_WRITTEN_TOKENS,
         literalText(`${TEXT_PROP} > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ConditionalExpression > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ${GLUE}`),
+      ],
+    },
+  },
+  {
+    files: ['src/app/composition-root.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@/features/edit-text',
+              message:
+                'It brings the lesson text parser into the first load: import() it when an admin publishes.',
+            },
+          ],
+        },
       ],
     },
   },

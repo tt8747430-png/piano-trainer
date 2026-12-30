@@ -1,11 +1,10 @@
-export { type Catalog, type CatalogEntry, type Catalogs } from './catalog'
+export { LANGUAGES, type Catalog, type CatalogEntry, type Catalogs, type Language } from './catalog'
 export {
   alignCatalogs,
   catalogCounts,
   fitsPlaceholders,
   fuzzyCounts,
   insertPlaceholder,
-  LANGUAGES,
   memoryFor,
   mergedCatalog,
   placeholdersOf,
@@ -14,7 +13,6 @@ export {
   sourceProblems,
   wordDiff,
   type Counts,
-  type Language,
   type Remembered,
   type SourceProblem,
 } from './editing'

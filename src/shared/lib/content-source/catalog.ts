@@ -16,6 +16,10 @@ export interface Catalogs {
   readonly ru: Catalog
 }
 
+export type Language = keyof Catalogs
+
+export const LANGUAGES: readonly Language[] = ['ru']
+
 export const FUZZY_AT_LEAST = 0.75
 
 function commonLength(a: readonly string[], b: readonly string[]): number {

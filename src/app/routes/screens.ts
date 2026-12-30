@@ -1,7 +1,7 @@
 import { withWords } from './with-words'
 
 const warmCovers = () =>
-  void import('@piano/ui/music').then(({ warmOpenings }) => warmOpenings()).catch(() => undefined)
+  void import('./warm-openings').then(({ warmOpenings }) => warmOpenings()).catch(() => undefined)
 export const homeScreens = () => {
   warmCovers()
   return withWords(import('@/pages/learn'), ['learn', 'music'])
