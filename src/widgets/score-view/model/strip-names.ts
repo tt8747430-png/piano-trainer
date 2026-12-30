@@ -9,18 +9,19 @@ interface StripName {
 const NOTHING: StripName = { symbols: [], rest: false }
 const REST: StripName = { symbols: [], rest: true }
 
-export const playsNoChord = (performance: Performance, played: number): boolean =>
-  (performance.bars[played]?.chords.length ?? 0) === 0
+export function startsSilent(performance: Performance, played: number): boolean {
+  const bar = performance.bars[played]
+  const first = bar?.chords[0]
+  return first === undefined || performance.chords[first]?.startTick !== bar?.startTick
+}
 
 export function stripNames(performance: Performance, bars: readonly CellBar[]): StripName[][] {
   let sounding: string | null | undefined
   return bars.map(({ played, cells }) => {
-    if (playsNoChord(performance, played)) {
-      const turns = sounding !== null
-      sounding = null
-      return cells.map((_, beat) => (beat === 0 && turns ? REST : NOTHING))
-    }
-    return cells.map(({ chords }) => {
+    const silent = startsSilent(performance, played)
+    const rests = silent && sounding !== null
+    if (silent) sounding = null
+    return cells.map(({ chords }, beat) => {
       const symbols: string[] = []
       for (const chord of chords) {
         const symbol = performance.chords[chord]?.symbol
@@ -28,7 +29,8 @@ export function stripNames(performance: Performance, bars: readonly CellBar[]): 
         symbols.push(symbol)
         sounding = symbol
       }
-      return symbols.length === 0 ? NOTHING : { symbols, rest: false }
+      if (symbols.length > 0) return { symbols, rest: false }
+      return beat === 0 && rests ? REST : NOTHING
     })
   })
 }

@@ -5,7 +5,7 @@ import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText } from '@/shared/i18n'
 import { cn, useElementSize, useLocale } from '@piano/ui/lib'
 import type { Performance } from '@piano/music/arrangement'
-import { playsNoChord } from '../model/strip-names'
+import { startsSilent } from '../model/strip-names'
 import { opensOnPickup, shownBarNumber, type Tick } from '@piano/music'
 import {
   chartBar,
@@ -110,7 +110,7 @@ export function ChordChart({
         return [
           {
             written,
-            silent: playsNoChord(performance, each.played),
+            silent: startsSilent(performance, each.played),
             symbols: bar.symbols,
             repeats: barRepeats(marks[written] ?? {}),
             notes: [
@@ -225,7 +225,7 @@ export function ChordChart({
                         cells={cells}
                         notes={notes}
                         repeats={repeats}
-                        rest={silent && shown[at - 1]?.silent !== true}
+                        rest={silent && shown[at - 1]?.symbols.length !== 0}
                         sounding={playing === written ? beat : null}
                         looped={looped.has(written)}
                         onTap={(tapped) => onBar(written, starts[tapped] ?? starts[0] ?? 0)}
