@@ -1,4 +1,4 @@
-import { memo, useId } from 'react'
+import { memo, useId, type CSSProperties } from 'react'
 import { cn } from '../../lib/cn'
 import { BLACK_WIDTH, type KeyGeometry } from '../keyboard-layout'
 import { DecorativeText } from '../../DecorativeText'
@@ -27,22 +27,29 @@ function fitToKey(
   text: string,
   black: boolean,
   largest: string,
-): { text: string; size: string } | null {
+  alone = false,
+): { text: string; style: CSSProperties } | null {
   const word = WORD.test(text)
   if (!word && text.length <= 2) return null
   const parts = text.split(BEFORE_ACCIDENTAL)
   const longest = Math.max(...parts.map((part) => part.length))
-  const shared = word ? LONGEST_NOTE_WORD * (black ? BLACK_WIDTH : 1) : 0
+  const shared = word && !alone ? LONGEST_NOTE_WORD * (black ? BLACK_WIDTH : 1) : 0
   return {
     text: parts.join(black ? '\n' : '\u200b'),
-    size: `clamp(8px, calc(100cqi / ${Math.max(longest, shared) * LETTER_EM}), ${largest})`,
+    style: {
+      fontSize: `clamp(8px, calc(100cqi / ${Math.max(longest, shared) * LETTER_EM}), ${largest})`,
+      letterSpacing: longest < LONGEST_NOTE_WORD ? undefined : '-0.05em',
+    },
   }
 }
 
 function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyProps) {
   const { black } = geometry
   const descriptionId = useId()
-  const fitted = look.label?.kind === 'mark' ? fitToKey(look.label.text, black, '0.875rem') : null
+  const named = look.label?.kind === 'name'
+  const fitted = look.label
+    ? fitToKey(look.label.text, black, named ? '0.75rem' : '0.875rem', named)
+    : null
   const under = look.label?.note ? fitToKey(look.label.note, black, '0.75rem') : null
   return (
     <button
@@ -109,7 +116,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
         >
           <DecorativeText
             text={fitted ? fitted.text : look.label.text}
-            style={fitted ? { fontSize: fitted.size } : undefined}
+            style={fitted?.style}
             className={cn(
               'tabular-nums',
               look.label.kind === 'name' && !look.down && look.fill === 'white'
@@ -123,7 +130,7 @@ function KeyButton({ geometry, name, description, look, chosen, tabStop }: KeyPr
           {look.label.note ? (
             <DecorativeText
               text={under ? under.text : look.label.note}
-              style={under ? { fontSize: under.size } : undefined}
+              style={under?.style}
               className="text-xs font-semibold opacity-80 large-text:text-[3.2vw]"
             />
           ) : null}

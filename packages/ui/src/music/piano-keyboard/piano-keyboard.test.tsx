@@ -107,6 +107,20 @@ describe('the names on the keys', () => {
   })
 })
 
+it('fits every name to the narrowest key', async () => {
+  const wide: KeyRange = { from: midi(43), to: midi(76) }
+  const marks: KeyMarks = new Map([[midi(43), { tone: 'scale', text: 'Соль' }]])
+  await render(<NoteSpelling value={() => 'До'}>{keyboard(328, wide, marks, 16)}</NoteSpelling>)
+  await document.fonts.ready
+  const beyond = () =>
+    ['Соль', 'До3', 'До4', 'До5'].filter((text) => {
+      const name = document.querySelector(`[data-midi] [data-glyph=${text}]`)
+      const key = name?.closest('button')
+      return !name || !key || name.getBoundingClientRect().width > key.offsetWidth
+    })
+  await expect.poll(beyond).toEqual([])
+})
+
 it('writes every note word on the keys in one size', async () => {
   const words = [
     [67, 'Соль'],
