@@ -46,7 +46,7 @@ export function VoicesShownSection() {
                     <Checkbox
                       aria-label={t('layout.voiceShown', { n: voice })}
                       checked={on}
-                      disabled={on && shownOn(staff).length === 1}
+                      reason={on && shownOn(staff).length === 1 ? t('layout.lastVoice') : undefined}
                       onCheckedChange={(checked) => show(staff, voice, checked)}
                     />
                     <span aria-hidden className="tabular-nums">

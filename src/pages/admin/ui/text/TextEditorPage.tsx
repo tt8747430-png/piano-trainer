@@ -342,7 +342,8 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
             {wide ? <div className="w-60">{languages}</div> : null}
             <Button
               tone="outline"
-              disabled={blocked || !editor.dirty}
+              disabled={blocked && editor.dirty}
+              reason={editor.dirty ? undefined : t('texts.nothingToSave')}
               onClick={() => void save()}
               icon={Save}
               label={t('texts.save')}

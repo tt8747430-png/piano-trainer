@@ -116,6 +116,7 @@
     "open": "Open the palette",
     "close": "Close the palette",
     "categories": "Palette categories",
+    "nothingUsed": "Nothing used yet.",
     "recentlyUsed": "Recently used",
     "sections": "Palette sections",
     "showSection": "Show {{name}}",
@@ -675,6 +676,8 @@
     "pageOverride": "Page {{n}}: {{template}}",
     "removePageOverride": "Reset",
     "insertPageBefore": "Insert page before",
+    "pagesMost": "A score has at most {{count}} pages.",
+    "lastVoice": "At least one voice stays visible.",
     "insertPageAfter": "Insert page after",
     "removeInsertedPage": "Remove page",
     "marginSides": {
@@ -1392,6 +1395,7 @@
   "back": "Previous note",
   "on": "Next note",
   "fingering": "Fingering",
+  "fingerFirst": "Type a finger number first.",
   "fingerSubstitution": "Finger substitution",
   "tooManyFingers": "More fingerings than notes at this position.",
   "chord": {

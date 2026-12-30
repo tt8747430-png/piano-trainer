@@ -151,6 +151,7 @@
     "publish": "Publish…",
     "exportPo": "Export for translators (PO)",
     "importPo": "Import a translation (PO)",
+    "nothingToSave": "Everything is saved.",
     "savedState": "Saved · not published",
     "leaveTitle": "Leave without saving?",
     "leaveBody": "Your changes to this text will be lost.",

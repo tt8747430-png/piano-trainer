@@ -89,6 +89,7 @@
     "used": "{{size}} used on this device",
     "appAndSongs": "App, songs and recordings",
     "piano": "Piano sound",
+    "keepSafeOn": "Can only be turned off in the browser’s settings.",
     "keepSafe": "Protect from clearing",
     "keepSafeLine": "The browser won’t clear this data to free up space",
     "refused": "This browser manages storage itself. Install the app or save a backup to keep your data safe."

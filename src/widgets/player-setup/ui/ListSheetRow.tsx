@@ -74,15 +74,14 @@ export function ListSheetRow({
             <div className="flex flex-wrap gap-x-5">
               <Button
                 tone="link"
-                disabled={chosen.size === all.length}
+                reason={chosen.size === all.length ? t('choice.allChosen') : undefined}
                 onClick={() => write(new Set(all))}
               >
                 {t('choice.selectAll')}
               </Button>
               <Button
                 tone="link"
-                disabled={chosen.size <= 1}
-                title={chosen.size <= 1 ? t('choice.lastStays') : undefined}
+                reason={chosen.size <= 1 ? t('choice.lastStays') : undefined}
                 onClick={() => write(new Set())}
               >
                 {t('choice.clear')}

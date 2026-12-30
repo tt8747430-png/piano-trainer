@@ -66,7 +66,11 @@ export function PageTemplateFields() {
         <Button tone="quiet" onClick={() => insertAt(page)}>
           {t('layout.insertPageBefore')}
         </Button>
-        <Button tone="quiet" disabled={page === PAGES_MOST} onClick={() => insertAt(page + 1)}>
+        <Button
+          tone="quiet"
+          reason={page === PAGES_MOST ? t('layout.pagesMost', { count: PAGES_MOST }) : undefined}
+          onClick={() => insertAt(page + 1)}
+        >
           {t('layout.insertPageAfter')}
         </Button>
       </div>

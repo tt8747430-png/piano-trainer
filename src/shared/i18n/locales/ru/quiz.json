@@ -215,6 +215,7 @@
     "semitones_few": "{{short}} · {{count}} полутона",
     "semitones_many": "{{short}} · {{count}} полутонов",
     "semitones_other": "{{short}} · {{count}} полутона",
+    "allChosen": "Уже выбрано всё.",
     "lastStays": "Хотя бы один пункт должен быть выбран"
   },
   "ways": {

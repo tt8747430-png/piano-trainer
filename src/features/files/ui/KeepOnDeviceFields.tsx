@@ -68,7 +68,8 @@ export function KeepOnDeviceFields({
         title={t('storage.keepSafe')}
         description={t('storage.keepSafeLine')}
         checked={safe}
-        disabled={known === null || safe}
+        disabled={known === null}
+        reason={safe ? t('storage.keepSafeOn') : undefined}
         onCheckedChange={(on) => {
           if (on) void keepSafe()
         }}

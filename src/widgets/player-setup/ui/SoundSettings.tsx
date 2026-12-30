@@ -208,13 +208,12 @@ export function SoundSettings({
               </Button>
             ) : null}
           </div>
-          {live.kept || live.graph ? (
+          {live.kept ? (
             <Group>
               <Row
                 as="switch"
                 title={t('audio.live.play')}
                 checked={live.on}
-                disabled={!live.kept}
                 onCheckedChange={live.switchOn}
               />
               {live.graph && <LiveTempoGraph graph={live.graph} />}

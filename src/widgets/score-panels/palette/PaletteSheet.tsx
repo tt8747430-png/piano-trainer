@@ -175,7 +175,7 @@ function NoteInputRow({
         label={label}
         icon={History}
         pressed={recent}
-        disabled={!used}
+        reason={used ? undefined : t('palette.nothingUsed')}
         onClick={onRecent}
       />
       {open ? <NamesKey /> : null}

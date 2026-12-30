@@ -209,6 +209,7 @@
     "excludeGroup": "Exclude all of {{group}}",
     "semitones_one": "{{short}} · {{count}} semitone",
     "semitones_other": "{{short}} · {{count}} semitones",
+    "allChosen": "Everything is already selected.",
     "lastStays": "At least one stays included"
   },
   "ways": {

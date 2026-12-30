@@ -116,7 +116,7 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
               tone="ghost"
               icon={Minus}
               label={t('fingerSubstitution')}
-              disabled={!/(^|[^-])[1-5]$/.test(text)}
+              reason={/(^|[^-])[1-5]$/.test(text) ? undefined : t('fingerFirst')}
               onClick={() => setText(`${text}-`)}
               onMouseDown={keepFocus}
             />

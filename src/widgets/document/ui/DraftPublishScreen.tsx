@@ -47,6 +47,12 @@ export function DraftPublishScreen<T>({
   const wordsOf = useProblemWords(unreadable)
   const publishing = useDraftPublishing({ draft, unreadable, onReset: draft.reopen })
   const url = `${window.location.origin}${path}`
+  const missing =
+    published === true && !draft.drafted
+      ? t('publishPage.changesNone')
+      : rights
+        ? undefined
+        : t('songs:public.needsRights')
   const publish = async () => {
     if (!(await publishing.publish())) return
     setRights(false)
@@ -125,7 +131,7 @@ export function DraftPublishScreen<T>({
               onCheckedChange={setRights}
               label={
                 <>
-                  {t('songs:public.rights')}{' '}
+                  {t(kind === 'piece' ? 'songs:public.rights' : 'songs:public.rightsNoComposer')}{' '}
                   <Link to="/legal/terms" className="text-link underline-offset-2 hover:underline">
                     {t('songs:public.terms')}
                   </Link>
@@ -134,7 +140,8 @@ export function DraftPublishScreen<T>({
             />
             <Button
               size="large"
-              disabled={publishing.busy || !rights || (published === true && !draft.drafted)}
+              waiting={publishing.busy}
+              reason={missing}
               onClick={() => void publish()}
             >
               {published ? t('publishPage.publishNew') : t('publishPage.publish')}

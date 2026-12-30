@@ -116,6 +116,7 @@
     "open": "Открыть панель",
     "close": "Свернуть панель",
     "categories": "Разделы панели",
+    "nothingUsed": "Пока ничего не использовалось.",
     "recentlyUsed": "Недавние",
     "sections": "Разделы палитры",
     "showSection": "Показать: {{name}}",
@@ -683,6 +684,8 @@
     "pageOverride": "Страница {{n}}: {{template}}",
     "removePageOverride": "Сбросить",
     "insertPageBefore": "Вставить страницу перед",
+    "pagesMost": "В партитуре может быть не больше {{count}} страниц.",
+    "lastVoice": "Хотя бы один голос остаётся видимым.",
     "insertPageAfter": "Вставить страницу после",
     "removeInsertedPage": "Удалить страницу",
     "marginSides": {
@@ -1404,6 +1407,7 @@
   "back": "Предыдущая нота",
   "on": "Следующая нота",
   "fingering": "Аппликатура",
+  "fingerFirst": "Сначала введите номер пальца.",
   "fingerSubstitution": "Подмена пальца",
   "tooManyFingers": "Пальцев указано больше, чем здесь нот.",
   "chord": {
