@@ -22,6 +22,7 @@ import type { Course, CourseEditing } from '@/entities/course'
 import { useFixedT, localText } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { CourseParts } from './CourseParts'
+import { ShelfRow } from './ShelfRow'
 
 const levelLessons = (locale: Locale) =>
   allJourneys().flatMap((journey) =>
@@ -45,6 +46,7 @@ interface Written {
   readonly title: LocalText
   readonly summary: LocalText
   readonly look: CoverLook
+  readonly shelf: string | undefined
   readonly lessons: readonly string[]
 }
 
@@ -100,10 +102,12 @@ export function PersonalCourseEditor({
     title: course.title,
     summary: course.summary,
     look: course.look,
+    shelf: course.shelf,
     lessons: editing.lessonIds(course.id),
   })
   const saving = useRestingSave((next: Written) => {
     editing.setLook(course.id, next.look)
+    if (next.shelf !== undefined) editing.setShelf(course.id, next.shelf)
     return editing.save(course.id, next)
   })
   const change = (next: Written) => {
@@ -209,6 +213,7 @@ export function PersonalCourseEditor({
               title={t('personal.cover')}
               control={<CoverChoice course={value} onChange={change} />}
             />
+            <ShelfRow shelf={value.shelf} onChange={(shelf) => change({ ...value, shelf })} />
           </Group>
         </CourseParts>
       </div>

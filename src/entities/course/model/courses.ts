@@ -25,6 +25,7 @@ export interface CourseEditing {
   readonly lessonIds: (id: string) => readonly string[]
   readonly holdLesson: (id: string, lessonId: string, held: boolean) => boolean
   readonly setLook: (id: string, look: CoverLook) => boolean
+  readonly setShelf: (id: string, shelf: string) => boolean
   readonly remove: (id: string) => (() => void) | null
 }
 

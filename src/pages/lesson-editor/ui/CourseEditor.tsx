@@ -22,6 +22,7 @@ import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
+import { ShelfRow } from './ShelfRow'
 
 const firstShelf = () => {
   const [shelf] = courseShelves()
@@ -104,22 +105,9 @@ function CourseDocument({
             }
           />
         </Row>
-        <Row
-          as="static"
-          title={t('learn:edit.course.shelf')}
-          control={
-            <Picker
-              look="quiet"
-              className="max-w-full"
-              label={t('learn:edit.course.shelf')}
-              value={record.shelf ?? course.shelf ?? ''}
-              options={courseShelves().map(({ key, name }) => ({
-                value: key,
-                label: localText(name, locale),
-              }))}
-              onChange={(shelf) => change({ ...record, shelf })}
-            />
-          }
+        <ShelfRow
+          shelf={record.shelf ?? course.shelf}
+          onChange={(shelf) => change({ ...record, shelf })}
         />
         <Row
           as="static"

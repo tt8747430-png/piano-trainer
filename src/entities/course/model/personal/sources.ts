@@ -173,6 +173,10 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       const record = recordAt(id)
       return record ? write({ ...record, look: courseLook(look) }) : false
     },
+    setShelf: (id, shelf) => {
+      const record = recordAt(id)
+      return record ? write({ ...record, shelf }) : false
+    },
     duplicate: (id, name, locale) => {
       const kept = keptName(name)
       const { courses } = store.getState()

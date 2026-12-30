@@ -43,3 +43,14 @@ describe('a personal course holding a lesson that is not on the device', () => {
     expect(courses.lessonIds(course)).toStrictEqual(['scales-in-c', lesson])
   })
 })
+
+describe('a personal course on a shelf', () => {
+  it('moves to another shelf and keeps its lessons', () => {
+    const { store, courses, course, lesson } = personalCourse()
+    expect(courses.setShelf(course, 'chords')).toBe(true)
+    expect(store.getState().courses[0]).toMatchObject({
+      shelf: 'chords',
+      lessons: ['scales-in-c', lesson],
+    })
+  })
+})
