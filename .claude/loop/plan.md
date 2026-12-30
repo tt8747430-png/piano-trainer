@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Editing lists alike: how Select and Edit are entered and left, how rows are chosen, moved and removed, and the bar that acts on them
-- Reached: Progress and numbers closed; list editing begins
-- Checklist: Make all list editing alike
-- Steps: List every list that can be edited (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Choosing one of a few alike: tabs, segments, chips, pickers and lists, each used for the same kind of choice on every screen
+- Reached: List editing closed; choices begin
+- Checklist: Make all choices alike
+- Steps: List every choice and how it is drawn (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
