@@ -17,7 +17,7 @@ import {
 } from '@piano/ui'
 import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { BookmarkPlus, PencilLine, Settings, Trash2 } from 'lucide-react'
+import { BookmarkPlus, Pencil, Settings, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -126,7 +126,7 @@ export function ProgressionScreen({
               params={{ progressionId: listed.id }}
             />
           }
-          icon={PencilLine}
+          icon={Pencil}
         />
       ) : null}
     </>
@@ -158,7 +158,7 @@ export function ProgressionScreen({
                 {
                   key: 'edit',
                   label: t('progressions.personal.edit'),
-                  icon: PencilLine,
+                  icon: Pencil,
                   onSelect: () => setOpen('keep'),
                 },
                 {

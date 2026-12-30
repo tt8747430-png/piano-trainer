@@ -9,7 +9,7 @@ import {
   Button,
 } from '@piano/ui'
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
-import { Folder, Lock, PencilLine, Play, Users } from 'lucide-react'
+import { Folder, Lock, Pencil, Play, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { favouriteAction, MoveSheet, useSongFavourites } from '@/features/manage-items'
@@ -128,7 +128,7 @@ export function SharedPlaylistPage() {
         </p>
         <p className="inline-flex items-center gap-1.5 text-muted-foreground">
           {playlist.canEdit ? (
-            <PencilLine aria-hidden className="size-4" />
+            <Pencil aria-hidden className="size-4" />
           ) : (
             <Lock aria-hidden className="size-4" />
           )}

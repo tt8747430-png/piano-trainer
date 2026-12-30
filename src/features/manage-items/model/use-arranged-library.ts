@@ -1,4 +1,4 @@
-import { Eye, EyeOff, FolderInput, PencilLine, RotateCcw, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, FolderInput, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   arrangedItems,
@@ -106,7 +106,7 @@ export function useArrangedLibrary({
         {
           key: 'rename',
           label: t('library.edit.rename'),
-          icon: PencilLine,
+          icon: Pencil,
           paint: 'sky',
           group: 'arrange',
           onSelect: () => naming.renameItem(item),

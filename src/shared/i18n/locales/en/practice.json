@@ -384,11 +384,8 @@
     "added": "“{{name}}” added",
     "menu": {
       "edit": "Edit",
-      "rename": "Rename",
-      "duplicate": "Duplicate",
       "move": "Move to folder",
-      "tags": "Tags",
-      "delete": "Delete"
+      "tags": "Tags"
     },
     "capture": {
       "notes": "Its notes",
@@ -412,8 +409,6 @@
       "save": "Save anyway"
     },
     "saved": "“{{name}}” saved",
-    "rename": "Rename",
-    "copyName": "{{name}} copy",
     "copied": "“{{name}}” copied",
     "newFolder": "New folder",
     "newTag": "New tag",

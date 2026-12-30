@@ -1,6 +1,6 @@
 import { useLocale, unbroken, SLOT_HOOK } from '@piano/ui/lib'
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Play, CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
+import { Play, Copy, CopyPlus, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectIsHidden,
@@ -49,7 +49,7 @@ import { PatternPublishWindow } from './PatternPublishWindow'
 const FOLDED = 5
 
 function usePatternActions(pattern: BookPattern, name: string, onPublish: () => void) {
-  const { t } = useTranslation(['practice', 'songs', 'editor'])
+  const { t } = useTranslation(['practice', 'songs', 'editor', 'common'])
   const store = usePatternsStateApi()
   const navigate = useNavigate()
   const forget = useForgetScreens()
@@ -94,12 +94,22 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
           {
             key: 'edit',
             label: t('patterns.edit'),
-            icon: PencilLine,
+            icon: Pencil,
             onSelect: () =>
               void navigate({
                 to: '/practice/accompaniment/patterns/$patternId/edit',
                 params: { patternId: pattern.id },
                 replace: true,
+              }),
+          },
+          {
+            key: 'duplicate',
+            label: t('common:item.duplicate'),
+            icon: Copy,
+            onSelect: () =>
+              void navigate({
+                to: '/practice/accompaniment/patterns/new',
+                search: { from: pattern.id },
               }),
           },
           {

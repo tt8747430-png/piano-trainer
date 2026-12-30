@@ -1,5 +1,5 @@
 import { staffLayer } from '@/entities/piece'
-import { ArrowDownToLine, ArrowUpToLine, EyeOff, PenLine, Plus, Trash2 } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpToLine, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isSingleStaff, staffPlace } from '@piano/music/notation'
@@ -69,7 +69,7 @@ export function StaffMenu({
           {
             key: 'rename',
             label: t('printed.renameStaff'),
-            icon: PenLine,
+            icon: Pencil,
             onSelect: () => setRenaming(true),
           },
           {

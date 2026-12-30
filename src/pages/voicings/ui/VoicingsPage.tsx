@@ -1,6 +1,6 @@
 import { KeyDiagram } from '@piano/ui/music'
 import { Link, useSearch } from '@tanstack/react-router'
-import { Plus, Folder, Piano, Tag, Trash2 } from 'lucide-react'
+import { Copy, FolderInput, Pencil, Piano, Plus, Tag, TextCursorInput, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -113,9 +113,9 @@ export function VoicingsPage() {
   )
   const rename = (voicing: SavedVoicing) =>
     askName({
-      title: t('voicings.rename'),
+      title: t('common:item.rename'),
       label: t('voicings.capture.name'),
-      action: t('voicings.rename'),
+      action: t('common:item.rename'),
       maxLength: 60,
       start: voicing.name,
       save: (name) => {
@@ -127,34 +127,40 @@ export function VoicingsPage() {
     {
       key: 'edit',
       label: t('voicings.menu.edit'),
+      icon: Pencil,
       onSelect: () => show({ sheet: 'edit', voicing }),
     },
     {
       key: 'rename',
-      label: t('voicings.menu.rename'),
+      label: t('common:item.rename'),
+      icon: TextCursorInput,
       onSelect: () => rename(voicing),
     },
     {
       key: 'duplicate',
-      label: t('voicings.menu.duplicate'),
+      label: t('common:item.duplicate'),
+      icon: Copy,
       onSelect: () => {
-        duplicateVoicing(store, voicing.id, t('voicings.copyName', { name: voicing.name }))
+        duplicateVoicing(store, voicing.id, t('common:item.copyName', { name: voicing.name }))
         say(t('voicings.copied', { name: voicing.name }))
       },
     },
     {
       key: 'move',
       label: t('voicings.menu.move'),
+      icon: FolderInput,
       onSelect: () => show({ sheet: 'folder', voicings: [voicing] }),
     },
     {
       key: 'tags',
       label: t('voicings.menu.tags'),
+      icon: Tag,
       onSelect: () => show({ sheet: 'tag', voicings: [voicing] }),
     },
     {
       key: 'delete',
-      label: t('voicings.menu.delete'),
+      label: t('common:item.delete'),
+      icon: Trash2,
       destructive: true,
       onSelect: () =>
         sayUndo(t('voicings.deleted', { name: voicing.name }), deleteVoicings(store, [voicing.id])),
@@ -271,7 +277,7 @@ export function VoicingsPage() {
       {none ? null : selectOn ? (
         <Toolbar at="selection" label={t('songs:select.actions')}>
           <Button
-            icon={Folder}
+            icon={FolderInput}
             onClick={() => show({ sheet: 'folder', voicings: picked })}
             disabled={picked.length === 0}
           >
@@ -290,7 +296,7 @@ export function VoicingsPage() {
             disabled={picked.length === 0}
             tone="destructive-ghost"
           >
-            {t('voicings.menu.delete')}
+            {t('common:item.delete')}
           </Button>
         </Toolbar>
       ) : null}

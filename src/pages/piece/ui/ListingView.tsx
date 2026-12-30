@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Music, PencilLine } from 'lucide-react'
+import { Music, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { Listing } from '@/entities/piece'
 import { StatusMessage, Toolbar, Button } from '@piano/ui'
@@ -22,7 +22,7 @@ export function ListingView({ listing }: { listing: Listing }) {
       <PieceAbout entry={listing} />
       <Toolbar at="page" label={t('writeChart')}>
         <Button
-          icon={PencilLine}
+          icon={Pencil}
           render={<Link to="/edit/$pieceId" params={{ pieceId: listing.id }} />}
           tone="primary"
         >

@@ -1,7 +1,7 @@
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
+import { Eye, EyeOff, Mic, Music, Pencil, Plus } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useSortableItem } from '@piano/ui/lib'
@@ -147,7 +147,7 @@ function RowCard({
                     {
                       key: 'rename',
                       label: t('instruments.rename'),
-                      icon: PencilLine,
+                      icon: Pencil,
                       onSelect: onRename,
                     },
                   ]

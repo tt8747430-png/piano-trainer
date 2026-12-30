@@ -7,7 +7,7 @@ import {
   Button,
 } from '@piano/ui'
 import { useNavigate } from '@tanstack/react-router'
-import { Archive, CircleCheck, PencilLine, Trash2, Users } from 'lucide-react'
+import { Archive, CircleCheck, Pencil, Trash2, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlaylistName, useLibraryLayout, type ShelvedPlaylist } from '@/entities/library'
@@ -144,7 +144,7 @@ export function LibraryHeader({
     edit !== undefined && {
       key: 'edit',
       label: t('playlist.edit'),
-      icon: PencilLine,
+      icon: Pencil,
       onSelect: edit.onEdit,
     },
     { key: 'share', label: t('groups.share'), icon: Users, onSelect: () => setSharing(true) },
