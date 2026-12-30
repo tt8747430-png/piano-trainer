@@ -1602,3 +1602,4 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 - 2026-12-30: Record with a pretend MIDI keyboard: strip, count-in and review seen on laptop, sheet and strip on phone; quick successive notes no longer written as a chord; no key shortcut on the phone sheet.
 - 2026-12-30: Cue list and new tag seen (laptop; tag on phone too): Cue row has the plus, one list, not offered twice for the same bars. Tags needed nothing.
 - 2026-12-30: Exercise run on a sideways phone seen in rhythm, wait and follow (en, ru; 667, 844, 932 wide) and the jam (844): keys 72 px, meter in the status row, staff fills the width.
+- 2026-12-30: Recording markers dragged by touch: no jump, passed markers come back (test). Live tempo could not be recorded on a phone: a tap pad added; tried by touch (en) and mouse and Space (ru); tempo graph seen.

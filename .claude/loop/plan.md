@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Markers of an audio recording, dragged on the phone, and the live tempo graph
-- Reached: Sideways runs committed; next markers on the phone
-- Checklist: Try recording markers on the phone
-- Steps: Open a recording with markers (0%); Drag a marker and see the tempo graph (0%); Fix what looks or works wrong (0%); Check, commit and close (0%)
+- Item: Shortcuts as the only way: other actions a phone cannot reach because only a key does them
+- Reached: Live tempo committed; next shortcuts without a button
+- Checklist: Find what only a key can do
+- Steps: List every shortcut and its button (0%); Give phone users the missing ones (0%); Try them on the phone (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
