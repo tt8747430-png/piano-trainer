@@ -26,7 +26,7 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
-import { useAccount } from '@/shared/lib/account'
+import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, type MenuItem, type SearchedItem } from '@piano/ui'
 import {
@@ -74,7 +74,7 @@ export function EditorPlayerBar({
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const barForm = useSongPlayerBarForm()
-  const { account } = useAccount()
+  const learner = useShownLearner()
   const { actions, meta, store, takes, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
   const version = useVersionName(meta.id, meta.ver)
@@ -286,7 +286,10 @@ export function EditorPlayerBar({
         popped={popped}
         onPopped={setPopped}
         phone={{
-          saveState: own ? t(account ? 'editor:savedAccount' : 'editor:savedHere') : undefined,
+          saveState:
+            own && learner !== 'unknown'
+              ? t(learner === 'guest' ? 'editor:savedHere' : 'editor:savedAccount')
+              : undefined,
           view: <EditorView />,
           audio: <EditorAudio />,
           places,

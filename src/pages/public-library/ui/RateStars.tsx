@@ -6,9 +6,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RATED_MIN, type PublicRating } from '@/shared/api/public-library'
 import { cn, formatDecimal, useLocale } from '@piano/ui/lib'
-import { useAccount } from '@/shared/lib/account'
+import { useAccount, useShownLearner } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { say } from '@piano/ui'
+import { say, Skeleton } from '@piano/ui'
 
 const STARS = [1, 2, 3, 4, 5] as const
 
@@ -27,6 +27,7 @@ export function RateStars({
   const { account } = useAccount()
   const [mine, setMine] = useState<number | null>(null)
   const signedIn = account !== null
+  const guest = useShownLearner() === 'guest'
   useEffect(() => {
     if (!signedIn) return
     let current = true
@@ -89,13 +90,15 @@ export function RateStars({
             </Radio.Root>
           ))}
         </RadioGroup>
-      ) : (
+      ) : guest ? (
         <Link
           to="/account/sign-in"
           className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline"
         >
           {t('explore.signInToRate')}
         </Link>
+      ) : (
+        <Skeleton className="h-11 w-50" />
       )}
     </section>
   )

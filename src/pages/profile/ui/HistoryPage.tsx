@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { dateOfDay, localDay, selectHistory, useProgress } from '@/entities/progress'
 import { cn, useLocale } from '@piano/ui/lib'
 import { shortDateSaid, weekdaySaid } from '@/shared/lib'
-import { useAccount } from '@/shared/lib/account'
+import { useShownLearner } from '@/shared/lib/account'
 import { Group, ScreenHeader } from '@piano/ui'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
@@ -98,7 +98,7 @@ function MonthChart() {
 
 export function HistoryPage() {
   const { t } = useTranslation('account')
-  const { account } = useAccount()
+  const learner = useShownLearner()
   const runs = useProgress(selectHistory)
   const lines = useRunLines()
   const dayName = useHistoryDay(useToday())
@@ -123,9 +123,11 @@ export function HistoryPage() {
             </Group>
           ))
         )}
-        <p className="text-center text-sm text-balance text-muted-foreground">
-          {t(account ? 'profile.history.keptEverywhere' : 'profile.history.kept')}
-        </p>
+        {learner === 'unknown' ? null : (
+          <p className="text-center text-sm text-balance text-muted-foreground">
+            {t(learner === 'guest' ? 'profile.history.kept' : 'profile.history.keptEverywhere')}
+          </p>
+        )}
       </div>
     </div>
   )
