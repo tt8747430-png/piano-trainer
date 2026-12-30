@@ -19,7 +19,7 @@ interface SelectionAction {
   readonly label: string
   readonly icon: LucideIcon
   readonly run: () => void
-  readonly disabled: boolean
+  readonly reason: string | undefined
   readonly destructive?: boolean
 }
 
@@ -30,30 +30,31 @@ export function SelectionBar({
   page: LibraryPage
   playlist: ShelvedPlaylist | null
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const nameOf = usePlaylistName()
   const carrying = useCarrying()
   const { select } = page
-  const noSongs = select.songs.length === 0
+  const nothing = select.count === 0 ? t('common:notYet.select') : undefined
+  const needsSong = nothing ?? (select.songs.length === 0 ? t('select.needsSong') : undefined)
   const chosen = useSettings((state) => barOf(state.bars, 'select.songs'))
   const actions: Partial<Record<BarAction, SelectionAction>> = {
     favourite: {
       label: t(select.allFavourite ? 'select.unfavourite' : 'select.favourite'),
       icon: Heart,
       run: select.favourite,
-      disabled: noSongs,
+      reason: needsSong,
     },
     export: {
       label: t('select.export'),
       icon: Upload,
       run: select.export,
-      disabled: noSongs,
+      reason: needsSong,
     },
     archive: {
       label: t('select.archive'),
       icon: Archive,
       run: select.archive,
-      disabled: !select.archivable,
+      reason: nothing ?? (select.archivable ? undefined : t('select.notArchived')),
     },
     ...(page.may('moveOut')
       ? {
@@ -61,7 +62,7 @@ export function SelectionBar({
             label: t('select.move'),
             icon: FolderInput,
             run: select.move,
-            disabled: !select.movable,
+            reason: nothing,
           },
         }
       : {}),
@@ -71,7 +72,7 @@ export function SelectionBar({
             label: t('select.delete'),
             icon: Trash2,
             run: select.delete,
-            disabled: !select.deletable,
+            reason: nothing ?? (select.deletable ? undefined : t('select.notDeleted')),
             destructive: true,
           },
         }
@@ -103,19 +104,19 @@ export function SelectionBar({
   }
   return (
     <Toolbar at="selection" label={t('select.actions')}>
-      {shown.map(({ name, run, label, icon, disabled, destructive }) => (
+      {shown.map(({ name, run, label, icon, reason, destructive }) => (
         <Button
           key={name}
           icon={icon}
-          disabled={disabled}
+          reason={reason}
           onClick={run}
           {...(destructive ? { tone: 'destructive-ghost' } : {})}
         >
           {label}
         </Button>
       ))}
-      {rest.length > 0 && rest.every(({ disabled }) => disabled) ? (
-        <Button icon={Ellipsis} disabled>
+      {rest.length > 0 && rest.every(({ reason }) => reason) ? (
+        <Button icon={Ellipsis} reason={rest[0]?.reason}>
           {t('select.more')}
         </Button>
       ) : (
@@ -123,9 +124,9 @@ export function SelectionBar({
           label={t('select.more')}
           align="end"
           button={<Button icon={Ellipsis}>{t('select.more')}</Button>}
-          actions={rest.map(({ name, run, disabled, ...action }) => ({
+          actions={rest.map(({ name, run, reason, ...action }) => ({
             key: name,
-            hidden: disabled,
+            hidden: reason !== undefined,
             onSelect: run,
             ...action,
           }))}

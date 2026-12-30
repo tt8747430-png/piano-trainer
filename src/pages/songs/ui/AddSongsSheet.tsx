@@ -14,7 +14,7 @@ const BY_TITLE = { sort: 'title', direction: 'ascending' } as const
 const SONG_SHOWS = { key: false, chords: false, progress: false } as const
 
 export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () => void }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const acts = useLibraryActs()
   const page = useLibraryPage(null, NO_FILTER)
   const nameOf = usePlaylistName()
@@ -40,7 +40,7 @@ export function AddSongsSheet({ to, onClose }: { to: AddTo | null; onClose: () =
       title={t('adding.title', { place })}
       submit={{
         label: chosen.size === 0 ? t('adding.none') : t('adding.add', { count: chosen.size }),
-        disabled: chosen.size === 0,
+        reason: chosen.size === 0 ? t('common:notYet.select') : undefined,
         onSubmit: add,
       }}
     >

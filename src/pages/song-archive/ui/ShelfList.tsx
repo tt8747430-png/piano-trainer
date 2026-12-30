@@ -191,7 +191,7 @@ interface ShelfActs {
     readonly label: string
     readonly allLabel: string
     readonly icon: LucideIcon
-    readonly can: (keys: readonly string[]) => boolean
+    readonly refusal?: (keys: readonly string[]) => string | undefined
     readonly run: (keys: readonly string[], done: () => void) => void
   }
   readonly restoreIcon: LucideIcon
@@ -261,6 +261,7 @@ export function ShelfList({
   )
   const Restore = acts.restoreIcon
   const few = picked.length > 0
+  const nothing = target.length === 0 ? t('select.noneFound') : undefined
   const { loss } = acts
   return (
     <div className="flex flex-col gap-4 pb-28">
@@ -318,7 +319,7 @@ export function ShelfList({
         <Toolbar at="selection" label={t('select.actions')}>
           <Button
             icon={Restore}
-            disabled={target.length === 0}
+            reason={nothing}
             onClick={() => {
               acts.restore(target)
               stop()
@@ -329,7 +330,7 @@ export function ShelfList({
           {loss ? (
             <Button
               icon={loss.icon}
-              disabled={!loss.can(target)}
+              reason={nothing ?? loss.refusal?.(target)}
               onClick={() => loss.run(target, stop)}
               tone="destructive-ghost"
             >

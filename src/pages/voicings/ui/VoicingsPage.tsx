@@ -316,21 +316,21 @@ export function VoicingsPage() {
           <Button
             icon={FolderInput}
             onClick={() => show({ sheet: 'folder', voicings: picked })}
-            disabled={picked.length === 0}
+            reason={picked.length === 0 ? t('common:notYet.select') : undefined}
           >
             {t('voicings.menu.move')}
           </Button>
           <Button
             icon={Tag}
             onClick={() => show({ sheet: 'tag', voicings: picked })}
-            disabled={picked.length === 0}
+            reason={picked.length === 0 ? t('common:notYet.select') : undefined}
           >
             {t('voicings.menu.tags')}
           </Button>
           <Button
             icon={Trash2}
             onClick={deletePicked}
-            disabled={picked.length === 0}
+            reason={picked.length === 0 ? t('common:notYet.select') : undefined}
             tone="destructive-ghost"
           >
             {t('common:item.delete')}

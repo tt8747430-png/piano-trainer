@@ -51,7 +51,6 @@ export function TrashPage() {
           label: t('shelf.delete'),
           allLabel: t('shelf.deleteAll'),
           icon: Trash2,
-          can: (keys) => keys.length > 0,
           run: (keys, done) =>
             void (
               keys.length === trash.length

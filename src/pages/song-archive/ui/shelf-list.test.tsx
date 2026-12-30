@@ -93,7 +93,6 @@ async function opened(address: string, items = ITEMS) {
               label: 'Delete',
               allLabel: 'Delete all',
               icon: Trash2,
-              can: (keys) => keys.length > 0,
               run: (keys, done) => {
                 lost.push([...keys])
                 done()

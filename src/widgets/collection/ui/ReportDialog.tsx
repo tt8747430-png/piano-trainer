@@ -26,7 +26,7 @@ export function ReportDialog({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { t } = useTranslation('songs')
+  const { t } = useTranslation(['songs', 'common'])
   const library = usePublicLibrary()
   const { account } = useAccount()
   const online = useOnline()
@@ -53,7 +53,7 @@ export function ReportDialog({
           ? {
               label: t('public.send'),
               onSubmit: () => void send(),
-              disabled: !online,
+              reason: online ? undefined : t('common:actOffline'),
               busy: state === 'sending',
               error: problem,
             }

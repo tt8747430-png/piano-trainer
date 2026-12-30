@@ -76,10 +76,8 @@ export function ArchivePage() {
                 label: t('shelf.toTrash'),
                 allLabel: t('shelf.toTrashAll'),
                 icon: Trash2,
-                can: (keys) => {
-                  const chosen = entriesOf(keys)
-                  return chosen.length > 0 && chosen.every(deletable)
-                },
+                refusal: (keys) =>
+                  entriesOf(keys).every(deletable) ? undefined : t('select.notDeleted'),
                 run: (keys, done) => {
                   acts.trash(
                     entriesOf(keys).flatMap((entry) => (entry.kind === 'song' ? [entry.id] : [])),
