@@ -37,7 +37,6 @@ const NO_SOUND: ReadonlySet<Midi> = new Set()
 
 const FOOT =
   'h-12.5 min-w-0 rounded-control px-4 text-base leading-tight whitespace-nowrap landscape-phone:h-11 landscape-phone:flex-none large-text:h-auto large-text:min-h-12.5 large-text:min-w-max large-text:px-2 large-text:text-[5.6vw]'
-const QUIET = 'lg:-ms-4'
 const MAIN = 'flex-1 lg:ms-auto lg:max-w-60'
 
 const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
@@ -386,11 +385,11 @@ export function TrainerBoard({
           </div>
           <div className="mx-auto flex min-h-12.5 w-full max-w-190 justify-center gap-2 large-text:flex-wrap landscape-phone:col-start-2 landscape-phone:row-start-1 landscape-phone:flex-col landscape-phone:justify-center">
             {choosing && selected.length > 0 ? (
-              <Button tone="ghost" className={cn(FOOT, QUIET)} onClick={trainer.clear}>
+              <Button tone="outline" className={FOOT} onClick={trainer.clear}>
                 {t('quiz:clear')}
               </Button>
             ) : !result && !card && !isChoice(question) ? (
-              <Button tone="ghost" className={cn(FOOT, choosing && QUIET)} onClick={trainer.reveal}>
+              <Button tone="outline" className={FOOT} onClick={trainer.reveal}>
                 {t('quiz:showAnswer')}
               </Button>
             ) : null}
