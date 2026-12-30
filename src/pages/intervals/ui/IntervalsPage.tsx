@@ -57,7 +57,7 @@ export function IntervalsPage() {
   const example = useMemo(() => intervalExample(root, shown), [root, shown])
   const low = Math.min(...example.shown.keys)
   const compound = running || Math.max(...example.shown.keys) - low > 12
-  const range = keysAround(low, compound ? [2, 26] : [7, 17], [12, 36])
+  const range = keysAround(low, compound ? [2, 26] : [7, 21], [12, 36])
   const music = useMemo(() => intervalMusic(example.music, view.way), [example.music, view.way])
   const play = (name: RowInterval) =>
     playback.toggle(name, () => oneInterval(root, name, view.way, speed))
