@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The MIDI keyboard pulled out while playing, and damaged song files
-- Reached: Long use closed; unplugging begins
-- Checklist: Unplug the keyboard, import broken files
-- Steps: Pull the MIDI keyboard out while playing (0%); Import damaged and odd song files (0%); Fix what breaks, with a test each (0%); Check, commit and close (0%)
+- Item: A library of a thousand songs: opening, scrolling, searching, choosing
+- Reached: Keyboard and damaged files closed; big library begins
+- Checklist: Try a library of a thousand songs
+- Steps: Fill a test library with a thousand songs (0%); Measure opening, scrolling and searching (0%); Fix what is slow or looks wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
