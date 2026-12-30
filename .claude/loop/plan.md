@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Look at what is still unseen: sign-up confirmation, a new group from the share window, the admin preview, the block style editor, the New course sheet, skeletons of slow pages (source 5)
-- Reached: Item closed; next checklist
-- Checklist: Look at the last unseen states
-- Steps: Take sign-up and sharing (100%); Take the admin editors (100%); Take slow pages (100%); Fix what is wrong (100%); Commit and close (100%)
+- Item: Look at the app on large screens, 1920 and 2560 px wide: never looked at (source 3)
+- Reached: Large screens closed; next checklist
+- Checklist: Check the app on large screens
+- Steps: See the main pages at 1920 and 2560 px (100%); See lessons, player and editor (100%); Fix what is wrong (100%); Commit and close (100%)
 
 ## The owner's asks, verbatim (open)
 
