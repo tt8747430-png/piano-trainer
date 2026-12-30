@@ -2,7 +2,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { ContentKind } from '@/shared/api/content'
 import type { KeptVersion } from '@/shared/api/content-editing'
 import type { NetFailed, NetResult } from '@/shared/api/network'
-import { REST_MS, useBackOnline, usePageLeaving } from '@/shared/lib'
+import { REST_MS, sameValue, useBackOnline, usePageLeaving } from '@/shared/lib'
 import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { keepUnsent, takeUnsent } from './unsent-drafts'
@@ -47,6 +47,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   const pending = useRef<{ value: T; timer?: number } | null>(null)
   const last = useRef<{ value: T } | null>(null)
   const sending = useRef(0)
+  const publishedBody = useRef<{ body: unknown } | null>(null)
 
   useEffect(() => {
     let current = true
@@ -74,22 +75,30 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       if (!current) return
       const fromServer = published.ok ? read(published.value) : undefined
       const blank = publishable !== undefined && !publishable(fallback)
+      publishedBody.current = fromServer === undefined ? null : { body: write(fromServer).body }
       setMissing(published.ok && fromServer === undefined && blank)
       setLoad({ state: 'ready', value: fromServer ?? fallback })
     })()
     return () => {
       current = false
     }
-  }, [editing, kind, id, read, fallback, publishable, attempt])
+  }, [editing, kind, id, read, write, fallback, publishable, attempt])
 
   const store = useCallback(
-    async (value: T) => {
+    async (value: T, toPublish: boolean) => {
       setSaved('saving')
       sending.current += 1
-      const result = await editing.saveDraft(kind, id, write(value))
+      const written = write(value)
+      const unchanged =
+        !toPublish &&
+        publishedBody.current !== null &&
+        sameValue(written.body, publishedBody.current.body)
+      const result = await (unchanged
+        ? editing.discardDraft(kind, id)
+        : editing.saveDraft(kind, id, written))
       sending.current -= 1
       if (result.ok) {
-        setDrafted(true)
+        setDrafted(!unchanged)
         setSaved('saved')
       } else {
         pending.current ??= { value }
@@ -100,13 +109,17 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     [editing, kind, id, write],
   )
 
-  const flush = useCallback(async (): Promise<NetResult<void> | null> => {
-    const waiting = pending.current
-    if (!waiting) return null
-    window.clearTimeout(waiting.timer)
-    pending.current = null
-    return store(waiting.value)
-  }, [store])
+  const send = useCallback(
+    async (toPublish: boolean): Promise<NetResult<void> | null> => {
+      const waiting = pending.current
+      if (!waiting) return null
+      window.clearTimeout(waiting.timer)
+      pending.current = null
+      return store(waiting.value, toPublish)
+    },
+    [store],
+  )
+  const flush = useCallback(() => send(false), [send])
 
   const sendAgain = useCallback(() => void flush(), [flush])
   useBackOnline(saved === 'offline', sendAgain)
@@ -136,7 +149,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   })
 
   const publish = useCallback(async (): Promise<NetResult<string> | Unreadable> => {
-    const flushed = await flush()
+    const flushed = await send(true)
     if (flushed && !flushed.ok) return flushed
     const value = last.current?.value ?? (load.state === 'ready' ? load.value : undefined)
     if (value !== undefined) {
@@ -145,9 +158,12 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
         return { ok: false, reason: 'unreadable' }
     }
     const result = await editing.publish(kind, id)
-    if (result.ok) setDrafted(false)
+    if (result.ok) {
+      publishedBody.current = value === undefined ? null : { body: write(value).body }
+      setDrafted(false)
+    }
     return result
-  }, [editing, flush, load, kind, id, read, write, publishable])
+  }, [editing, send, load, kind, id, read, write, publishable])
 
   const discard = useCallback(async (): Promise<NetResult<void>> => {
     if (pending.current) window.clearTimeout(pending.current.timer)
@@ -186,6 +202,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
       if (pending.current) window.clearTimeout(pending.current.timer)
       pending.current = null
       last.current = null
+      publishedBody.current = null
       setAttempt((count) => count + 1)
     },
   }

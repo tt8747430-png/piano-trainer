@@ -109,3 +109,27 @@ it('sends a change at once when the page is left, and asks to stay until it is s
   await expect.poll(() => result.current.saved).toBe('saved')
   expect(reloading()).toBe(false)
 })
+
+it('has nothing to publish once a change is taken back to what is published', async () => {
+  const progression = catalogProgressionItems()[0]
+  if (!progression) throw new Error('no progressions')
+  const discardDraft = vi.fn<ContentEditingPort['discardDraft']>(done)
+  const editing = {
+    ...EMPTY,
+    published: () => Promise.resolve({ ok: true, value: progression } as const),
+    discardDraft,
+  }
+  const { result, act } = await renderHook(() => useProgressionDraft(progression), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <ContentEditingProvider editing={editing}>{children}</ContentEditingProvider>
+    ),
+  })
+  await expect.poll(() => result.current.load.state).toBe('ready')
+  if (result.current.load.state !== 'ready') throw new Error('not loaded')
+  const published = result.current.load.value
+  await act(() => result.current.save({ ...published, major: 'I V I' }))
+  await expect.poll(() => result.current.drafted, { timeout: 3000 }).toBe(true)
+  await act(() => result.current.save({ ...published }))
+  await expect.poll(() => result.current.drafted, { timeout: 3000 }).toBe(false)
+  expect(discardDraft).toHaveBeenCalledOnce()
+})
