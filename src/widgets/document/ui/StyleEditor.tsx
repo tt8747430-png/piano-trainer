@@ -211,7 +211,7 @@ function ColourRow({
   const custom = value?.startsWith('#') ? value : null
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{label}</h3>
+      <h3 className="section-label">{label}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Choice
           look="swatches"
@@ -259,7 +259,7 @@ function ColourRow({
 function StyleChoice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-sm font-semibold">{title}</h3>
+      <h3 className="section-label">{title}</h3>
       {children}
     </div>
   )

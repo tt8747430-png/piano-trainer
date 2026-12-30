@@ -35,7 +35,7 @@ export function SignUpPage() {
     return (
       <AccountScreen title={t('signUp.title')}>
         <section className="flex flex-col gap-2 card p-5" aria-labelledby={accountCheckId}>
-          <h2 id={accountCheckId} className="text-xl">
+          <h2 id={accountCheckId} className="section-title">
             {t('signUp.checkTitle')}
           </h2>
           <p>{t('signUp.check', { email: confirming })}</p>

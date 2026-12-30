@@ -55,7 +55,7 @@ function Title({ compiled }: { compiled: Compiled }) {
   const { t } = useTranslation('admin')
   const locale = useLocale()
   return (
-    <h2 className="text-3xl font-semibold tracking-title text-balance">
+    <h2 className="subject-title">
       {compiled.kind === 'catalog'
         ? t('drafts.kinds.catalog')
         : localText(compiled.value.title, locale)}

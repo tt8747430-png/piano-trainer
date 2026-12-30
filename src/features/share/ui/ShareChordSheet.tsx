@@ -6,7 +6,7 @@ import { usePiecesStoreApi } from '@/entities/piece'
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { say, Choice, Sheet, StatusMessage, Button } from '@piano/ui'
+import { say, Choice, Group, Sheet, StatusMessage, Button } from '@piano/ui'
 import { setSheetAccess, shareSheet, type SharedTrack } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
 
@@ -25,7 +25,7 @@ export function ShareChordSheet({
   return (
     <Sheet
       laptop="popover"
-      width="w-115"
+      width="w-108"
       open={open}
       onOpenChange={onOpenChange}
       title={t('chordPlayer.online.share')}
@@ -84,9 +84,9 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
   ) : (
     <div className="flex flex-col gap-6">
       {theirs ? null : (
-        <section aria-label={t('chordPlayer.online.people')} className="flex flex-col gap-2">
-          <h3 className="text-sm/[normal] font-semibold">{t('chordPlayer.online.people')}</h3>
+        <Group>
           <Choice<Access>
+            field
             label={t('chordPlayer.online.people')}
             value={access}
             options={[
@@ -98,7 +98,7 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
               if (sheet.online) void share(next)
             }}
           />
-        </section>
+        </Group>
       )}
       <div className="flex flex-col gap-2">
         {problem ? <StatusMessage look="line" title={problem} /> : null}

@@ -175,7 +175,7 @@ export function ChordChart({
             </h2>
           ) : heading ? (
             <header className="flex items-baseline gap-2">
-              <h2 id={`${sectionAnchor(section)}-heading`} className="text-xl">
+              <h2 id={`${sectionAnchor(section)}-heading`} className="section-title">
                 {heading}
               </h2>
               {bars ? (

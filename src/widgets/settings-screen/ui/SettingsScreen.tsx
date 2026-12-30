@@ -70,7 +70,7 @@ export function SettingsScreen({
         {lead === undefined ? null : (
           <>
             {lead}
-            <h1 className="text-3xl/tight font-semibold tracking-title text-balance">{title}</h1>
+            <h1 className="subject-title">{title}</h1>
           </>
         )}
         <div className="flex min-w-0 flex-col gap-6 pb-8">{children}</div>

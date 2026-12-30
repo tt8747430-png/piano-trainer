@@ -45,7 +45,7 @@ export function PlayerSettingsSheet({
         {back ? (
           <div className="flex items-center gap-2">
             <Button {...wayBack} />
-            <h3 className="text-sm font-semibold">{title}</h3>
+            <h3 className="part-title">{title}</h3>
           </div>
         ) : null}
         {body}

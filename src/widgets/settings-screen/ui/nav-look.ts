@@ -2,8 +2,7 @@ import { PLACE } from '@piano/ui'
 
 export const NAV_ROW = `${PLACE} flex h-10 w-full items-center gap-3 px-3 text-sm`
 
-export const NAV_HEAD =
-  'px-3 pb-1 font-sans text-sm leading-natural font-semibold text-muted-foreground'
+export const NAV_HEAD = 'section-label px-3 pb-1'
 
 const intoView = (link: HTMLAnchorElement | null) => link?.scrollIntoView({ block: 'nearest' })
 
