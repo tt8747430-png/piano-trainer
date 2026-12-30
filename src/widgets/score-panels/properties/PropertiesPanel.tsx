@@ -150,13 +150,10 @@ function ScoreProperty({
     )
   if (offset)
     return (
-      <div className="flex flex-col gap-1 px-3 py-2">
-        <div className="flex min-h-7 items-center justify-between gap-3 text-base">
-          <span>{row.label}</span>
-          <span className="text-sm text-muted-foreground tabular-nums">{offset.said}</span>
-        </div>
+      <div>
+        <Row as="static" title={row.label} value={offset.said} />
         {row.active ? (
-          <div className="flex flex-wrap gap-2 pb-1">
+          <div className="flex flex-wrap gap-2 px-(--line-inset) pb-3">
             <Button tone="quiet" onClick={onClear}>
               {t('properties.reset')}
             </Button>

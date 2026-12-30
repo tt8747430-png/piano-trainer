@@ -303,7 +303,7 @@ function Channel({
   const compact = useCompactRows()
   const staff = isStaffId(track.id) ? track.id : null
   return (
-    <div role="group" aria-label={track.label} className={cn('py-1', compact ? 'px-3' : 'px-4')}>
+    <div role="group" aria-label={track.label} className="px-(--line-inset) py-1">
       <div className="flex min-h-11 items-center gap-1">
         <span
           className={cn(

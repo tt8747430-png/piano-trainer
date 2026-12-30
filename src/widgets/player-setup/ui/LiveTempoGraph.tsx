@@ -18,7 +18,7 @@ export function LiveTempoGraph({ graph }: { graph: LiveGraph }) {
       : [graph.first, graph.bars[Math.floor((graph.bars.length - 1) / 2)]?.bar, graph.last],
   )
   return (
-    <div className="border-t border-border px-4 pt-3 pb-2">
+    <div className="px-(--line-inset) pt-3 pb-2">
       <svg
         role="img"
         aria-label={t('audio.live.graph', {
