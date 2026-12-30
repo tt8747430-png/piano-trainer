@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Songs and Practice on a phone at the largest text
-- Reached: Learn closed; large text begins
-- Checklist: Check large text on the phone
-- Steps: Open Songs and Practice at the largest text (0%); Fix what is cut or covered (0%); Check and close the item (0%)
+- Item: Slow and missing connection: skeletons that do not jump, plain words when a load fails
+- Reached: large text closed; slow loading begins
+- Checklist: Check slow and offline loading
+- Steps: Record pages loading slowly and offline (0%); Fix what jumps, flickers or says nothing (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
