@@ -292,7 +292,7 @@ export function indexEntries({
           title,
           detail: names.settings,
           detailShownOnly: true,
-          words: said,
+          words: [...said, ...names.setting('settings:title').names],
           target: { opens: 'setting', page },
         },
         ...page.settings.map((setting): IndexEntry => {
@@ -357,15 +357,18 @@ export function typedEntry(query: string, names: IndexNames): IndexEntry | undef
   if (chord) {
     const { root, quality } = chord
     if (pitchClassOf(root) === pitchClassOf(C) && isTableQuality(quality)) return undefined
+    const symbol = printedSymbol(chordSymbol({ root, quality }))
     return {
       id: 'chords:typed',
       kind: 'chords',
-      title: chordSymbol({ root, quality }),
-      detail: isTableQuality(quality)
-        ? names.quality(quality)
-        : spellChord(root, quality)
-            .map((tone) => names.spell(tone.note))
-            .join(' '),
+      ...(isTableQuality(quality)
+        ? { title: names.quality(quality), detail: symbol }
+        : {
+            title: symbol,
+            detail: spellChord(root, quality)
+              .map((tone) => names.spell(tone.note))
+              .join(' '),
+          }),
       words: [],
       target: { opens: 'chord', root, quality },
     }

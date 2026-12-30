@@ -171,6 +171,18 @@ describe('the search palette', () => {
       .toBeInTheDocument()
   })
 
+  it.each([
+    ['settings', /^Appearance/],
+    ['настройки', /^Appearance/],
+    ['Cmaj7', /^Major 7th\s+Cmaj7$/],
+    ['Dmaj7', /^Major 7th\s+Dmaj7$/],
+    ['F#m7b5', /^Half-diminished 7th\s+F♯m7♭5$/],
+  ])('finds %s, named as it is everywhere else', async (query, name) => {
+    await shownInItsOwnRouter()
+    await userEvent.fill(page.getByRole('combobox'), query)
+    await expect.element(page.getByRole('option', { name }).first()).toBeVisible()
+  })
+
   it('highlights the result under the pointer', async () => {
     const { field } = await shownInItsOwnRouter()
     await userEvent.keyboard('c')
