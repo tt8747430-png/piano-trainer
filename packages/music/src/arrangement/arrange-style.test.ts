@@ -53,6 +53,8 @@ describe('the band plays each bar for its own length', () => {
       ['36@0', '43@1', '29@2', '36@3', '29@4', '36@5', '29@6', '36@7', '29@8', '36@9'],
     ],
     ['C 3/4; verse: C', [0, 1, 2], ['36@0', '43@1', '36@2']],
+    ['C 4/4; verse: C:3 F:1', [0, 1, 2, 3], ['36@0', '43@1', '36@2', '29@3']],
+    ['C 4/4; verse: C:1 F:1 G:2', [0, 1, 2, 3], ['36@0', '29@1', '31@2', '38@3']],
   ])('%s', (text, kicks, bass) => {
     const band = bandOf(text)
     expect(hitsOf(band, 'kick')).toEqual(kicks)

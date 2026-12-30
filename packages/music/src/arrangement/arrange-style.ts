@@ -170,6 +170,7 @@ function bassOf(
   const end = beatsToTicks(bar.beats)
   const chords = chordsOf(bar)
   const at = (tick: Tick) => chords.findLast((each) => each.from <= tick)
+  const changesOn = (tick: Tick) => chords.some((each, i) => i > 0 && each.from === tick)
   const written = Array.from({ length: Math.ceil(steps / line.steps) }, (_, round) =>
     line.notes.map((note) => ({ ...note, step: note.step + round * line.steps })),
   )
@@ -178,7 +179,16 @@ function bassOf(
   const placed = written.flatMap((note) => {
     const tick = stepTick(meter, note.step, swing)
     const until = stepTick(meter, Math.min(steps, note.step + note.length), false) ?? end
-    return tick === null ? [] : [{ ...note, tick, until: Math.max(until, tick + 1) }]
+    return tick === null
+      ? []
+      : [
+          {
+            ...note,
+            degree: changesOn(tick) ? ('root' as const) : note.degree,
+            tick,
+            until: Math.max(until, tick + 1),
+          },
+        ]
   })
   const changes = chords
     .filter((each) => !placed.some((note) => note.tick === each.from))
