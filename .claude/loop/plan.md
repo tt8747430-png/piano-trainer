@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: A chord voicing and a lesson of ones own made by touch on the phone
-- Reached: Practice material closed; the voicing begins
-- Checklist: Make a voicing and a lesson by touch
-- Steps: Make a chord voicing by touch (0%); Write a lesson by touch (0%); Fix what gets in the way (0%); Check, commit and close (0%)
+- Item: A course and a playlist made by touch on the phone
+- Reached: The voicing and the lesson closed; the course begins
+- Checklist: Make a course and a playlist by touch
+- Steps: Make a course by touch (0%); Make a playlist and fill it by touch (0%); Fix what gets in the way (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
