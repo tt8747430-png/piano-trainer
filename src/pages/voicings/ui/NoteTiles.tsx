@@ -18,16 +18,19 @@ export function NoteTiles({ shape }: { shape: Shape }) {
   const notes = shapeNotes(shape)
   if (notes.length === 0)
     return (
-      <p className="flex h-14 items-center justify-center rounded-control text-sm text-muted-foreground ring-[1.5px] ring-border ring-inset">
+      <p className="flex min-h-14 items-center justify-center rounded-control p-2 text-center text-sm text-muted-foreground ring-[1.5px] ring-border ring-inset">
         {t('voicings.capture.empty')}
       </p>
     )
   return (
-    <ul aria-label={t('voicings.capture.notes')} className="grid grid-cols-5 gap-2">
+    <ul
+      aria-label={t('voicings.capture.notes')}
+      className="grid grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))] gap-1"
+    >
       {notes.map((each) => (
         <li
           key={each.key}
-          className="flex h-14 flex-col items-center justify-center rounded-control bg-card ring-1 ring-border"
+          className="flex min-h-14 flex-col items-center justify-center rounded-control bg-card py-1 ring-1 ring-border"
         >
           <span className="text-xl/tight font-semibold">{spell(each.note)}</span>
           <span className="text-xs text-muted-foreground">
