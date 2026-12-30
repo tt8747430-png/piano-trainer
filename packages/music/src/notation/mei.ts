@@ -1266,7 +1266,9 @@ class Writer {
   private verses(lyrics: NoteLyrics, layer: Layer, idOf: (verse: number) => string): string {
     const above = (layer.lyrics ?? this.options.style?.lyricsPlace) === 'above'
     const sung = layer.lyrics ? layer.key : layer.staff
-    return lyrics
+    const freeLine =
+      above || layer.staff === this.staves.at(-1) ? '' : `<verse n="${lyrics.length + 1}"/>`
+    const written = lyrics
       .map((syllable, verse) => {
         if (!syllable) return ''
         const open = this.words.get(`${sung} ${verse}`) ?? false
@@ -1282,6 +1284,7 @@ class Writer {
         return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs(this.looks.lyrics)}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')
+    return written && written + freeLine
   }
 
   private get openingTempo() {

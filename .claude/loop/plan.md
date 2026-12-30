@@ -335,7 +335,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
 - [ ] [asks-c3] The next line shows ahead on a laptop where only one line fits (28 Dec 15:31)
-- [ ] [asks-c13] Choir score: a bracket round the choir, room under the last verse, no words printed twice in the closed score (26 Dec 11:54, 27 Dec 20:55)
 - [ ] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
 - [ ] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
 - [ ] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)

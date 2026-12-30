@@ -37,6 +37,15 @@ describe('condensed lyrics', () => {
     expect(lower?.lyrics).toEqual(sung('Si'))
   })
 
+  it('shows the words once when only one voice slurs over them', () => {
+    const slurred: NoteLyrics = [{ text: 'Si', hyphen: false, held: 1 }]
+    const { music: condensed } = condensedMusic(
+      music([note(0, 0, slurred), note(1, 0, sung('Si'))]),
+      [['staff0', 'staff1']],
+    )
+    expect(condensed.notes.map((each) => each.lyrics)).toEqual([undefined, sung('Si')])
+  })
+
   it('keeps both when the words differ', () => {
     const { music: condensed } = condensedMusic(
       music([note(0, 0, sung('Si')), note(1, 0, sung('lent'))]),
@@ -168,4 +177,15 @@ describe('where the words of the upper voice stand', () => {
   ])('%s', (_where, notes, place) => {
     expect(upper(notes)).toBe(place)
   })
+})
+
+it('keeps a line free under the words of a staff that has another below it', () => {
+  const mei = scoreToMei(
+    notate(music([note(0, 0, sung('Si')), note(1, 0, sung('Si'))]), {
+      staves: ['staff0', 'staff1'],
+    }),
+  )
+  const [upper = '', lower = ''] = mei.split('<staff n="2"')
+  expect(upper).toContain('<verse n="2"/>')
+  expect(lower).not.toContain('<verse n="2"/>')
 })

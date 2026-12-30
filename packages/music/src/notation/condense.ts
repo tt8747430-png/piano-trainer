@@ -29,7 +29,8 @@ const clefsMoved = (clefs: BarClefs, from: number, to: number): BarClefs => {
   return moved === undefined ? rest : { ...rest, [to]: moved }
 }
 
-const lyricsKey = (n: TimedNote): string => JSON.stringify(n.lyrics ?? null)
+const lyricsKey = (n: TimedNote): string =>
+  JSON.stringify(n.lyrics?.map((syllable) => syllable && [syllable.text, syllable.hyphen]) ?? null)
 
 const withoutLyrics = ({ lyrics: _gone, ...rest }: TimedNote): TimedNote => rest
 
