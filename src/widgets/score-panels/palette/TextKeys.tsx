@@ -37,7 +37,7 @@ export function ExpressionKeys({ expressions }: { expressions: readonly Expressi
         description={expressionMeaning(expression, locale)}
         onClick={add}
       >
-        <MusicSign sign={glyph} em={16} />
+        <MusicSign sign={glyph} em={28} />
       </PaletteKey>
     ) : (
       <TermKey
