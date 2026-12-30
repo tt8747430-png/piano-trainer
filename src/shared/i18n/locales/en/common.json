@@ -297,6 +297,8 @@
       "wide": "Your taps were far apart, so this delay is only close. Try again somewhere quieter, or with wired headphones.",
       "retry": "Retry",
       "save": "Save",
+      "remove": "Remove the {{ms}} delay",
+      "removed": "Keyboard delay removed",
       "saved": "Keyboard delay saved",
       "detail": "If you play in time but are marked late, measure it here."
     },

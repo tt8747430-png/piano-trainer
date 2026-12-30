@@ -4,8 +4,11 @@ export function setMidi(store: SettingsStore, change: Partial<MidiSettings>): vo
   store.setState((state) => ({ midi: { ...state.midi, ...change } }))
 }
 
-export function setLatency(store: SettingsStore, device: string, ms: number): void {
-  store.setState((state) => ({
-    midi: { ...state.midi, latency: { ...state.midi.latency, [device]: ms } },
-  }))
+export function setLatency(store: SettingsStore, device: string, ms: number | null): void {
+  store.setState((state) => {
+    const { [device]: _, ...others } = state.midi.latency
+    return {
+      midi: { ...state.midi, latency: ms === null ? others : { ...others, [device]: ms } },
+    }
+  })
 }

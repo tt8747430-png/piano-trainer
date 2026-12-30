@@ -8,9 +8,11 @@ import { expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createSettingsStore, selectMidi, SettingsStoreProvider } from '@/entities/settings'
+import { setLatency } from '@/features/playback'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createWebArranger, createWebMidi, type MidiPort } from '@/shared/api/midi'
 import { allLocalesReady } from '@/shared/i18n'
+import { COMPUTER_KEYBOARD } from '@/shared/lib'
 import { ServicesProvider } from '@/shared/lib/services'
 import '@/styles/index.css'
 import { MidiSettingsPage } from './MidiSettingsPage'
@@ -119,4 +121,13 @@ it('turns the MIDI keyboard on before it waits for a pedal', async () => {
   await page.getByRole('button', { name: 'Set a pedal or pad: Play or stop' }).click()
   await expect.element(page.getByText('Press a pedal or pad…').first()).toBeVisible()
   expect(connect).toHaveBeenCalledOnce()
+})
+
+it('removes a saved keyboard delay', async () => {
+  const store = await openPage()
+  setLatency(store, COMPUTER_KEYBOARD, -93)
+  await page.getByRole('button', { name: /^Keyboard delay/ }).click()
+  await page.getByRole('button', { name: 'Remove the −93 ms delay' }).click()
+  await expect.element(page.getByRole('button', { name: 'Keyboard delay Not set' })).toBeVisible()
+  expect(selectMidi(store.getState()).latency).toEqual({})
 })

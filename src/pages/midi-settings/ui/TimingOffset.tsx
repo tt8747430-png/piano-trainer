@@ -5,7 +5,7 @@ import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/setting
 import { setLatency, useMidiDevices } from '@/features/playback'
 import { CALIBRATION_TAPS, COMPUTER_KEYBOARD } from '@/shared/lib'
 import { cn } from '@piano/ui/lib'
-import { Dialog, Button, Row, say } from '@piano/ui'
+import { Dialog, Button, Row, say, sayUndo } from '@piano/ui'
 import { useCalibration } from '../model/use-calibration'
 
 const DOTS = Array.from({ length: CALIBRATION_TAPS }, (_, index) => index)
@@ -42,10 +42,17 @@ export function TimingOffset() {
   const offset = latency[current]
   const title = t('midiSettings.timing.label')
   const asked = taps === 0 ? t('midiSettings.timing.start') : t('midiSettings.timing.keep')
+  const untouched = taps === 0 && result === null
   const save = () => {
     if (!result) return
     setLatency(store, device, result.offset)
     say(t('midiSettings.timing.saved'))
+    setOpen(false)
+  }
+  const saved = latency[device]
+  const remove = (from: number) => {
+    setLatency(store, device, null)
+    sayUndo(t('midiSettings.timing.removed'), () => setLatency(store, device, from))
     setOpen(false)
   }
   return (
@@ -109,13 +116,19 @@ export function TimingOffset() {
             {t('midiSettings.timing.wide')}
           </p>
         ) : null}
-        <Button
-          tone="quiet"
-          className={cn('self-center', taps === 0 && result === null && 'invisible')}
-          onClick={calibrating.retry}
-        >
-          {t('midiSettings.timing.retry')}
-        </Button>
+        {untouched && saved !== undefined ? (
+          <Button tone="quiet" className="self-center" onClick={() => remove(saved)}>
+            {t('midiSettings.timing.remove', { ms: ms(saved) })}
+          </Button>
+        ) : (
+          <Button
+            tone="quiet"
+            className={cn('self-center', untouched && 'invisible')}
+            onClick={calibrating.retry}
+          >
+            {t('midiSettings.timing.retry')}
+          </Button>
+        )}
       </Dialog>
     </>
   )
