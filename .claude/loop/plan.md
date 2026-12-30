@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: What has not been looked at yet
-- Reached: Import names only the bad file and counts movements; next the Record sheet and the printed paper
-- Checklist: Walk what was never looked at
-- Steps: Play Rhythm, Follow me and Hanon to their ends (100%); Play scales by ear and flashcards (100%); Open Record, Print and Import (80%); Look at high contrast (0%); Fix what they show (0%)
+- Reached: Next: Comments and Text in the editor on the phone
+- Checklist: Walk the rest never looked at
+- Steps: Open Comments and Text on the phone editor (0%); Change the speed and read a run's answers (0%); Open Notifications and a long history (0%); Try Report a problem, backup and offline (0%); Search hundreds of songs, and offline (0%)
 
 ## The owner's asks, verbatim (open)
 

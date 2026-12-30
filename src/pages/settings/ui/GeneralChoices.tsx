@@ -51,7 +51,7 @@ export function AppearanceChoice({
           <span
             aria-hidden
             className={cn(
-              'flex flex-col overflow-hidden',
+              'flex flex-col overflow-hidden forced-color-adjust-none',
               'aspect-[0.72] w-full rounded-card landscape-phone:aspect-[1.45] lg:aspect-[1.45]',
               SCREEN_RING,
               SCREEN[option.value],

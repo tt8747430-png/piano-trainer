@@ -33,7 +33,7 @@ function Picture({ score, shown, aspect }: { score: Score; shown: OpeningShown; 
       aria-hidden
       data-slot="opening-notes"
       data-drawn={kept === undefined ? undefined : ''}
-      className="block size-full mask-no-repeat mask-size-[100%_100%] forced-color-adjust-none data-drawn:bg-current"
+      className="block size-full mask-no-repeat mask-size-[100%_100%] forced-color-adjust-none data-drawn:bg-current forced-colors:data-drawn:bg-[CanvasText]"
       style={kept === undefined ? undefined : { maskImage: `url("${kept}")` }}
     />
   )

@@ -100,6 +100,14 @@
 }
 
 @media (forced-colors: active) {
+  :is(button, a, input, select, [role='button'], [role^='menuitem'], [role='option']):is(
+    :disabled,
+    [data-disabled],
+    [aria-disabled='true']
+  ) {
+    border-color: GrayText;
+    color: GrayText;
+  }
   :is(
     [aria-pressed='true'],
     [aria-selected='true'],
@@ -399,28 +407,64 @@
 }
 @utility picture-edge {
   @apply ring-1 ring-foreground/10 ring-inset;
+  @variant forced-colors {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
 }
 
 @utility card {
   @apply rounded-card bg-card ring-1 ring-border;
+  @variant forced-colors {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
 }
 @utility line-t {
   @apply shadow-[inset_0_1px_0_var(--color-border)];
+  @variant forced-colors {
+    border-top: 1px solid CanvasText;
+  }
 }
 @utility line-b {
   @apply shadow-[inset_0_-1px_0_var(--color-border)];
+  @variant forced-colors {
+    border-bottom: 1px solid CanvasText;
+  }
 }
 @utility line-s {
   @apply shadow-[inset_1px_0_0_var(--color-border)];
+  @variant forced-colors {
+    border-inline-start: 1px solid CanvasText;
+  }
 }
 @utility line-e {
   @apply shadow-[inset_-1px_0_0_var(--color-border)];
+  @variant forced-colors {
+    border-inline-end: 1px solid CanvasText;
+  }
 }
 @utility line-in {
   @apply shadow-[inset_0_0_0_1px_var(--color-border)];
+  @variant forced-colors {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
 }
 @utility line-out {
   @apply shadow-[0_0_0_1px_var(--color-border)];
+  @variant forced-colors {
+    &:not(:focus-visible) {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
 }
 @utility rows-corners {
   :where(& > :first-child, & > li:first-child > *) {
@@ -447,6 +491,9 @@
     height: 1px;
     background: var(--color-border);
     pointer-events: none;
+    @variant forced-colors {
+      background: CanvasText;
+    }
   }
 }
 :root {
