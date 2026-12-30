@@ -1383,7 +1383,7 @@ export const COMMAND_LIST = [
     { type: 'delete' },
     {
       description: 'shortcuts.deleteForward',
-      keys: key('Delete', '⌦', { offMac: key('Delete', 'Delete') }),
+      keys: key('Delete', 'Delete'),
       state: (_, at) => recordingBlocks(OPEN, at),
     },
   ),
