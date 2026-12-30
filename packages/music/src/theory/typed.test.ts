@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { keySymbol } from './key'
-import { parseTempoChange, parseTypedKey, parseTypedTime } from './typed'
+import { parseTempoChange, parseTypedKey, parseTypedTempo, parseTypedTime } from './typed'
 
 describe('a typed time signature', () => {
   it('reads beats in brackets as the grouping of the meter they add up to', () => {
@@ -14,6 +14,24 @@ describe('a typed time signature', () => {
 
   it('reads beats without brackets as an additive meter', () => {
     expect(parseTypedTime('2+2+3/8')).toEqual({ meter: '2+2+3/8', symbol: false, pickup: 0 })
+  })
+
+  it.each([
+    ['4/4, 1', 1],
+    ['4/4,0.5', 0.5],
+    ['3/4,1.5', 1.5],
+    ['4/4,4', null],
+    ['4/4,0', null],
+  ])('reads the pick-up of %s in beats', (typed, pickup) => {
+    expect(parseTypedTime(typed)?.pickup ?? null).toBe(pickup)
+  })
+
+  it.each([
+    ['common', '4/4'],
+    ['cut', '2/2'],
+    ['alla breve', '2/2'],
+  ])('reads %s as its sign', (typed, meter) => {
+    expect(parseTypedTime(typed)).toEqual({ meter, symbol: true, pickup: 0 })
   })
 })
 
@@ -33,8 +51,14 @@ describe('a tempo change typed in words', () => {
   })
 })
 
+it('reads a metronome mark in brackets, as it is printed', () => {
+  expect(parseTypedTempo('Allegro (q=120)')).toEqual(parseTypedTempo('Allegro q=120'))
+})
+
 describe('a key signature typed by its name', () => {
   it.each([
+    ['2s', 'D'],
+    ['3fm', 'Cm'],
     ['D dorian', 'D dorian'],
     ['D Dorian', 'D dorian'],
     ['d DORIAN', 'D dorian'],

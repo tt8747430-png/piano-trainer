@@ -182,8 +182,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     const bar = barsOf(draft)[from]
     const meter = bar ? meterAt(draft, bar.start) : draft.meter
     const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
-    const pickup =
-      song && first < barTicks(draft.meter) ? Math.round(first / beatTicks(draft.meter)) : 0
+    const pickup = song && first < barTicks(draft.meter) ? first / beatTicks(draft.meter) : 0
     return typedTimeSaid(meter, pickup)
   })
   const write = (text: string) => {
@@ -197,7 +196,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
         meter: typed.meter,
         grouping: typed.grouping ?? null,
         ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
-        ...(typed.pickup > 0 ? { pickup: typed.pickup * beatTicks(typed.meter) } : {}),
+        ...(typed.pickup > 0 ? { pickup: Math.round(typed.pickup * beatTicks(typed.meter)) } : {}),
       },
     })
     return true
@@ -224,7 +223,8 @@ export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
     const typed = typedInterval(text)
     if (!typed) return false
     const { moves, steps } = typed
-    if (steps !== 0) actions.dispatch({ type: moves ? 'step' : 'interval', steps })
+    if (!moves) actions.dispatch({ type: 'interval', steps })
+    else if (steps[0]) actions.dispatch({ type: 'step', steps: steps[0] })
     return true
   }
   return <TypedField anchor={anchor} kind="interval" shown="" write={write} />

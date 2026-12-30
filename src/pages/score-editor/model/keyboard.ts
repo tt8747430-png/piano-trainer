@@ -52,7 +52,7 @@ export function keyHitOf(press: KeyPress, at: EditorAt, keys: EditorKeys): KeyHi
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]
   if (press.altKey && !mod && interval && !chords)
     return {
-      edit: { type: 'interval', steps: (Number(interval) - 1) * (press.shiftKey ? -1 : 1) },
+      edit: { type: 'interval', steps: [(Number(interval) - 1) * (press.shiftKey ? -1 : 1)] },
     }
   const move = (by: CaretMove, direction: -1 | 1): KeyHit => ({
     edit: { type: 'move', by, direction, extend: press.shiftKey },

@@ -683,15 +683,22 @@ export function steppedKey(key: Key, from: Midi, steps: number): Midi {
   return moved
 }
 
-export function addInterval(draft: Draft, layer: NoteLayer, where: Where, steps: number): Draft {
+export function addInterval(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  steps: readonly number[],
+): Draft {
   const taken = notesOf(draft, layer).filter(isAt(where))
   const starts = [...new Set(taken.map((n) => n.startTick))]
   return starts.reduce((next, at) => {
     const chord = taken.filter((n) => n.startTick === at).map((n) => n.midi)
-    const from = steps > 0 ? Math.max(...chord) : Math.min(...chord)
-    const key = steppedKey(keyAt(draft, at), midi(from), steps)
-    if (key === from || chord.includes(key) || key < PIANO.from || key > PIANO.to) return next
-    return addToChord(next, layer, at, key, 0)
+    const keys = steps.map((by) =>
+      steppedKey(keyAt(draft, at), midi(by > 0 ? Math.max(...chord) : Math.min(...chord)), by),
+    )
+    return [...new Set(keys)]
+      .filter((key) => !chord.includes(key) && key >= PIANO.from && key <= PIANO.to)
+      .reduce((filled, key) => addToChord(filled, layer, at, key, 0), next)
   }, draft)
 }
 

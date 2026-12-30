@@ -156,3 +156,11 @@ it.each([
   expect(once).not.toEqual(before)
   expect(await type()).toEqual(once)
 })
+
+it('shows a pick-up shorter than a beat as it was typed', async () => {
+  const { store, input } = await opened({ kind: 'time' })
+  await userEvent.fill(input, '4/4,0.5')
+  await userEvent.keyboard('{Enter}')
+  store.dispatch({ type: 'place', tick: 0, layer: 'lh' })
+  await expect.element(input).toHaveValue('4/4,0.5')
+})

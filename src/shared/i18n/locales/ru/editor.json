@@ -241,8 +241,8 @@
     "text": "Shift+Return — новая строка",
     "dynamic": "mf, p dolce, p<f, <, >",
     "moveBy": "+2, -1/2, 1.5",
-    "interval": "3, -6, t2",
-    "bars": "+4, -2, ||",
+    "interval": "3 · -6 · 3,5 · t2",
+    "bars": "+4, -2, ||, dashed",
     "holds": "fermata, //",
     "clef": "treble, bass, 8va",
     "repeats": "1, D.C., %",
@@ -251,7 +251,7 @@
     "tuplet": "3, 5:3, 7:6",
     "tempo": "q=120, rit., a tempo, q=q.",
     "key": "Eb · f# · 2#M · 3bm",
-    "time": "3/4 · 2+3/8 · [2+2+3]/8 · 4/4,1"
+    "time": "3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5"
   },
   "typed": {
     "moveBy": "Сдвинуть на доли",

@@ -12,6 +12,7 @@ import {
   TRILL_ACCIDENTALS,
   type Articulation,
   type Clef,
+  type OctaveLine,
 } from '@piano/music'
 import { TUPLET_COUNTS } from '@piano/music/notation'
 import {
@@ -31,12 +32,13 @@ const typedName = (text: string) =>
 const packed = (text: string) => text.toLowerCase().replace(/\s+/g, '')
 const signed = (size: number, sign: string | undefined) => (sign === '-' ? -size : size)
 
-const INTERVAL = /^(t)?([+-])?([1-9]|1[0-5])$/
+const INTERVAL = /^([+-])?([1-9]|1[0-5])$/
 export function typedInterval(text: string) {
-  const typed = INTERVAL.exec(packed(text))
-  if (!typed) return null
-  const [, moved, sign, size] = typed
-  return { moves: moved !== undefined, steps: signed(Number(size) - 1, sign) }
+  const typed = packed(text)
+  const moves = typed.startsWith('t')
+  const sizes = (moves ? typed.slice(1) : typed).split(',').map((each) => INTERVAL.exec(each))
+  const steps = sizes.flatMap((found) => (found ? [signed(Number(found[2]) - 1, found[1])] : []))
+  return steps.length < sizes.length || (moves && steps.length > 1) ? null : { moves, steps }
 }
 
 const TUPLET = /^([2-9])(?::([1-9]))?$/
@@ -62,6 +64,17 @@ const BARLINES: Readonly<Record<string, BarMarkChoice>> = {
   '|:': 'repeatStart',
   ':|': 'repeatEnd',
   end: 'final',
+  '|]': 'final',
+  ':|:': 'repeatBoth',
+  '|': 'plain',
+  single: 'plain',
+  double: 'double',
+  final: 'final',
+  heavy: 'heavy',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  tick: 'tick',
+  short: 'short',
 }
 export function typedBars(text: string): EditorAction | null {
   const typed = packed(text)
@@ -75,7 +88,8 @@ const HOLDS: ReadonlyMap<string, Articulation> = new Map(
   Object.entries(HOLD_CODES).map(([code, articulation]) => [typedName(code), articulation]),
 )
 
-export const typedHold = (text: string) => HOLDS.get(typedName(text))
+export const typedHold = (text: string) =>
+  HOLDS.get(typedName(text) === 'comma' ? 'breath' : typedName(text))
 
 const CLEF_NAMES: Readonly<Record<string, Clef>> = {
   ...Object.fromEntries(CLEFS.map((clef) => [typedName(clef), clef])),
@@ -83,14 +97,24 @@ const CLEF_NAMES: Readonly<Record<string, Clef>> = {
   f: 'bass',
   c: 'alto',
   treble8ba: 'treble-8vb',
+  treble8: 'treble-8vb',
   treble15: 'treble-15ma',
   bass8ba: 'bass-8vb',
+  bass8: 'bass-8vb',
   bass15: 'bass-15ma',
 }
 
 export const typedClef = (text: string) => CLEF_NAMES[typedName(text)]
-export const typedOctaveLine = (text: string) =>
-  OCTAVE_LINES.find((each) => each === typedName(text))
+
+const OCTAVE_LINE_NAMES: Readonly<Record<string, OctaveLine>> = {
+  ...Object.fromEntries(OCTAVE_LINES.map((each) => [each, each])),
+  '8': '8va',
+  '8ba': '8vb',
+  '15': '15ma',
+  '15ba': '15mb',
+}
+
+export const typedOctaveLine = (text: string) => OCTAVE_LINE_NAMES[typedName(text)]
 
 const REPEATS: Readonly<Record<string, BarMarkChoice>> = {
   '1': 'ending1',
@@ -98,6 +122,12 @@ const REPEATS: Readonly<Record<string, BarMarkChoice>> = {
   '3': 'ending3',
   '4': 'ending4',
   dc: 'dc',
+  dacapo: 'dc',
+  dacapoalfine: 'dc-fine',
+  dacapoalcoda: 'dc-coda',
+  dalsegno: 'ds',
+  dalsegnoalfine: 'ds-fine',
+  dalsegnoalcoda: 'ds-coda',
   dcalfine: 'dc-fine',
   dcalcoda: 'dc-coda',
   ds: 'ds',
@@ -132,6 +162,8 @@ const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
     ]),
   ),
   trill: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } }],
+  shorttrill: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'mordent' } }],
+  uppermordent: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'mordent' } }],
   trillline: [{ type: 'line', line: 'trill-line' }],
   invmordent: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } }],
   invturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } }],
@@ -141,10 +173,12 @@ const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
   haydn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'haydn' } }],
   schleifer: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'schleifer' } }],
   arp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
+  arpeggio: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
   arpup: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } }],
   arpdown: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } }],
   nonarp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'nonarp' } }],
   gliss: [{ type: 'line', line: 'gliss' }],
+  glissando: [{ type: 'line', line: 'gliss' }],
   scoop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'scoop' } }],
   plop: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'plop' } }],
   doit: [{ type: 'mark', mark: { kind: 'articulation', articulation: 'doit' } }],
@@ -172,6 +206,8 @@ const TECHNIQUE_ACTIONS: Readonly<Record<string, EditorAction>> = {
       { type: 'mark', mark: { kind: 'articulation', articulation } },
     ]),
   ),
+  uc: { type: 'mark', mark: { kind: 'expression', expression: 'una-corda' } },
+  tc: { type: 'mark', mark: { kind: 'expression', expression: 'tre-corde' } },
   tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-i' } },
   pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
   retake: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },

@@ -60,9 +60,10 @@ interface TypedTempo {
 
 const TEMPO =
   /^(?<words>[^\d=]*?)\s*(?:(?<unit>\u{1D157}\u{1D165}|\u{1D158}\u{1D165}[\u{1D16E}\u{1D16F}]?|[hqes♩♪])(?<dot>\.|\u{1D16D})?\s*=\s*)?(?<mark>\d{1,3})?$/iu
+const BRACKETED_MARK = /\(([^()]*=[^()]*)\)$/
 
 export function parseTypedTempo(typed: string): TypedTempo | null {
-  const found = TEMPO.exec(typed.trim().normalize('NFD'))
+  const found = TEMPO.exec(typed.trim().replace(BRACKETED_MARK, '$1').normalize('NFD'))
   if (!found?.groups) return null
   const { words = '', unit, dot, mark } = found.groups
   const text = words.trim().normalize('NFC')
@@ -191,13 +192,13 @@ interface TypedTime {
   readonly pickup: number
 }
 
-const PICKUP = /^(.+),(\d{1,2})$/
+const PICKUP = /^(.+),(\d{1,2}(?:\.\d+)?)$/
 const ADDITIVE =
   /^(?:\[(?<bracketed>\d{1,2}(?:\+\d{1,2})+)\]|(?<plain>\d{1,2}(?:\+\d{1,2})+))\/(?<unit>\d{1,2})$/
 
 function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
-  if (/^(c|𝄴)$/i.test(text)) return { meter: '4/4', symbol: true }
-  if (/^(c\||¢|𝄵)$/i.test(text)) return { meter: '2/2', symbol: true }
+  if (/^(c|common|𝄴)$/i.test(text)) return { meter: '4/4', symbol: true }
+  if (/^(c\||cut|allabreve|¢|𝄵)$/i.test(text)) return { meter: '2/2', symbol: true }
   const additive = ADDITIVE.exec(text)
   const unit = Number(additive?.groups?.unit)
   const grouped = additive?.groups?.bracketed?.split('+').map(Number)
@@ -221,14 +222,14 @@ export function parseTypedTime(typed: string): TypedTime | null {
   const typedPickup = pickedUp ? Number(pickedUp[2]) : 0
   const time = typedMeter(pickedUp ? (pickedUp[1] ?? '') : text)
   if (!time) return null
-  if (pickedUp && (typedPickup < 1 || typedPickup >= meterParts(time.meter).count)) return null
+  if (pickedUp && (typedPickup <= 0 || typedPickup >= meterParts(time.meter).count)) return null
   return { ...time, pickup: typedPickup }
 }
 
 export const typedTimeSaid = (meter: Meter, pickup: number): string =>
-  pickup > 0 ? `${meter},${pickup}` : meter
+  pickup > 0 ? `${meter},${Number(pickup.toFixed(4))}` : meter
 
-const COUNTED_KEY = /^([0-7])\s*(#|♯|b|♭)\s*(m|M|min|minor|maj|major)?$/i
+const COUNTED_KEY = /^([0-7])\s*(#|♯|s|b|♭|f)\s*(m|M|min|minor|maj|major)?$/i
 
 const countedMinor = (mode: string) => mode === 'm' || /^min(or)?$/i.test(mode)
 
@@ -238,7 +239,7 @@ export function parseTypedKey(typed: string): Key | null {
   const counted = COUNTED_KEY.exec(text)
   if (counted) {
     const count = Number(counted[1])
-    const sharps = counted[2] === '#' || counted[2] === '♯'
+    const sharps = /[#♯s]/i.test(counted[2] ?? '')
     return signatureKey(sharps ? count : -count, countedMinor(counted[3] ?? ''))
   }
   const modal = MODAL_KEY.exec(text)
