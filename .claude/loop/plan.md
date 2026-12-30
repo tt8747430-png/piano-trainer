@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Tabs, switches, tooltips and covers compared across the app: one look, one behaviour, on phone and laptop
-- Reached: Search closed; listing every tab row, toggle, tooltip and cover
-- Checklist: Make tabs, toggles and covers alike
-- Steps: List every tab row, toggle, tip and cover (0%); Look at them side by side (0%); Fix what differs (0%); Check, commit and close (0%)
+- Item: The states not yet seen: run results, the end of a lesson, course and lesson editors, Groups, the editor by Night with its Repeats and Bars palettes
+- Reached: Signs and side panels closed; photographing the states not yet seen
+- Checklist: Look at the states not yet seen
+- Steps: Photograph run results and lesson ends (0%); Photograph the editors and Groups (0%); Fix what is wrong (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
