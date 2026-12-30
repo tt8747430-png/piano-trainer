@@ -90,8 +90,9 @@ export function TrainerBoard({
   const choosing = choosesKeys(question) && !result
   const pressing = pressesKeys(question) && !result
   useMidiKeyDown((key) => {
-    if (choosing) trainer.toggleKey(key)
-    else if (pressing) trainer.pressKey(key)
+    if (choosing) {
+      if (!selected.includes(key)) trainer.toggleKey(key)
+    } else if (pressing) trainer.pressKey(key)
   })
   const choices = isChoice(question) ? words.options(question) : null
   const heard = heardFirst(question)
