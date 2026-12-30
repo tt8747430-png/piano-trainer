@@ -6,6 +6,8 @@
   gap: 0.75rem;
   @apply text-lg/[1.55] text-pretty;
   outline: none;
+}
+.lesson-doc > :is(p, ul, ol, div[data-note]:not(:has(> p[data-note-rule])), aside) {
   max-width: 65ch;
 }
 .lesson-doc p[data-lesson-title] {
@@ -17,12 +19,10 @@
 }
 .lesson-doc h2:not([data-node-view-wrapper] *) {
   @apply text-2xl/[normal] font-semibold tracking-title text-balance;
-  border-top: 1px solid var(--border);
-  padding-top: 2rem;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 .lesson-doc h3:not([data-node-view-wrapper] *) {
-  @apply part-title;
+  @apply mt-2 part-title;
 }
 .lesson-doc ul:not([data-node-view-wrapper] *) {
   list-style: disc;
@@ -31,43 +31,36 @@
   list-style: decimal;
 }
 .lesson-doc :is(ol, ul):not([data-node-view-wrapper] *) {
-  padding-left: 1.25rem;
+  padding-left: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.5rem;
+}
+.lesson-doc :is(ol, ul):not([data-node-view-wrapper] *) ::marker {
+  color: var(--muted-foreground);
 }
 .lesson-doc div[data-note] {
-  border-radius: var(--radius-card);
-  background: var(--muted);
-  padding: 1rem;
+  @apply flex flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3 text-base/[1.45];
+}
+.lesson-doc div[data-note]:not(:has(> p[data-note-rule]))::before {
+  content: var(--note-label);
+  @apply text-xs font-semibold text-muted-foreground;
 }
 .lesson-doc div[data-note]:has(> p[data-note-rule]) {
-  background: var(--card);
-  border: 1px solid var(--border);
+  @apply gap-1 self-stretch card p-4;
 }
 .lesson-doc p[data-note-rule] {
-  font-family: var(--font-sans);
-  font-size: 1.25rem;
-  font-weight: 600;
+  @apply text-xl font-semibold text-balance;
 }
 .lesson-doc div[data-note]:has(> p[data-note-rule]) p[data-note-text] {
-  color: var(--muted-foreground);
-  font-size: 1rem;
+  @apply text-base text-muted-foreground;
 }
 .lesson-doc aside[data-takeaway] {
-  border-radius: var(--radius-card);
-  background: var(--tint-violet);
-  padding: 1rem;
-  font-family: var(--font-sans);
-  font-size: 1.25rem;
-  font-weight: 600;
+  @apply self-start rounded-control bg-tint-sky px-4 py-3 text-base font-semibold;
 }
 .lesson-doc aside[data-takeaway]::before {
   content: var(--takeaway-label);
-  display: block;
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  color: var(--tint-violet-text);
+  @apply mb-0.5 block text-xs font-semibold text-link;
 }
 .lesson-doc [data-placeholder].is-empty:not(aside)::before,
 .lesson-doc aside[data-placeholder].is-empty::after {
@@ -80,7 +73,7 @@
 .lesson-doc aside[data-placeholder].is-empty::after {
   float: none;
   display: block;
-  margin-top: -1.625em;
+  margin-top: -1.5em;
 }
 .lesson-doc
   .ProseMirror-selectednode:not([data-node-view-wrapper]):not(:has(> [data-node-view-wrapper])) {

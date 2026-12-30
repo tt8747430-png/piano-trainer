@@ -78,7 +78,7 @@ export function PlayerSettings() {
               >
                 <PlayerSettingsSheet page={page} onPage={set}>
                   <Group>
-                    <Row title={t('words.countIn')} onClick={nothing} />
+                    <Row as="switch" title={t('words.countIn')} checked onCheckedChange={nothing} />
                   </Group>
                 </PlayerSettingsSheet>
               </SettingsExtrasContext>

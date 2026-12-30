@@ -179,9 +179,12 @@ function TextEditorFrame({
           ref={frame}
           className={cn(
             'relative isolate pb-6 lg:pt-8 lg:pb-28',
-            !about && 'w-full max-w-[65ch] lg:mx-auto',
+            !about && 'w-full lg:mx-auto lg:max-w-190',
           )}
-          style={{ '--takeaway-label': JSON.stringify(words('edit.doc.takeaway')) }}
+          style={{
+            '--takeaway-label': JSON.stringify(words('takeaway')),
+            '--note-label': JSON.stringify(words('example.note')),
+          }}
         >
           <EditorContent editor={editor} />
           <SlashMenu editor={editor} locale={locale} frame={frame} keysRef={slashKeys} />
