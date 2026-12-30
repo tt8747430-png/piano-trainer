@@ -746,7 +746,7 @@
       "every": "Every",
       "bars_one": "{{count}} bar",
       "bars_other": "{{count}} bars",
-      "now": "Now {{bpm}} BPM, bar {{bar}}"
+      "climbing": "Bar {{bar}} · {{from}} → {{to}}"
     },
     "beats": "Beats",
     "beatLevel": "Beat {{beat}}: {{level}}",

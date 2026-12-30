@@ -95,7 +95,13 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           title={t('metronome.speed.label')}
           value={
             speed.on
-              ? t('metronome.speedValue', { from: speed.from, to: speed.to })
+              ? metronome.bar === null
+                ? t('metronome.speedValue', { from: speed.from, to: speed.to })
+                : t('metronome.speed.climbing', {
+                    bar: metronome.bar,
+                    from: speed.from,
+                    to: speed.to,
+                  })
               : t('metronome.off')
           }
           setting="metronome.speed"
@@ -113,11 +119,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           onClick={() => setOpened('trainer')}
         />
       </Group>
-      {metronome.playing && speed.on && metronome.bar !== null ? (
-        <p role="status" className="text-center text-sm font-semibold tabular-nums">
-          {t('metronome.speed.now', { bpm: metronome.tempoNow, bar: metronome.bar })}
-        </p>
-      ) : null}
       {sheet(
         'subdivision',
         t('metronome.subdivision'),

@@ -766,7 +766,7 @@
       "bars_few": "{{count}} такта",
       "bars_many": "{{count}} тактов",
       "bars_other": "{{count}} такта",
-      "now": "Сейчас {{bpm}} уд/мин, такт {{bar}}"
+      "climbing": "Такт {{bar}} · {{from}} → {{to}}"
     },
     "beats": "Доли",
     "beatLevel": "Доля {{beat}}: {{level}}",
