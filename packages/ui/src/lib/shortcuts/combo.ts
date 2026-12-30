@@ -42,11 +42,17 @@ const PRINTED: Readonly<Record<string, string>> = {
 }
 
 const PRINTED_CODES: Readonly<Record<string, string>> = {
+  Backquote: '`',
   Backslash: '\\',
+  BracketLeft: '[',
+  BracketRight: ']',
   Comma: ',',
   Equal: '=',
   Insert: 'Ins',
   Minus: '−',
+  Period: '.',
+  Quote: '’',
+  Semicolon: ';',
   Slash: '/',
 }
 

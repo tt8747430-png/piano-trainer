@@ -123,7 +123,7 @@ export function PlayerLayout({
   }, [twoHands, chosenHands, setHands])
   const [printing, setPrinting] = useState(false)
   const print = () => setPrinting(true)
-  useShortcuts(t('shortcuts.group'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
+  useShortcuts(t('rail.view'), [{ label: t('print'), combo: PLAYER_KEYS.print, run: print }])
   const menu = useSongMenu(song, player.tempo, actions, print)
   const paceChoices = usePaceChoices(player, view, {
     twoHands,
