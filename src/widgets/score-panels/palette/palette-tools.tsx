@@ -1,4 +1,5 @@
-import { GroupsHeaded, TileDrop } from '@piano/ui/music'
+import { GroupsHeaded, NamedPickers, TileDrop } from '@piano/ui/music'
+import { selectPaletteNames, useSettings } from '@/entities/settings'
 import {
   chooseNoteAt,
   PALETTE_CATEGORIES,
@@ -203,9 +204,12 @@ export function CategoryColumns({
   category: PaletteCategory
   children: ReactNode
 }) {
+  const names = useSettings(selectPaletteNames)
   return (
-    <TileDrop value={chooseNoteAt}>
-      <PaletteAt columns={FREE_COLUMNS_OF[category] ?? 4}>{children}</PaletteAt>
-    </TileDrop>
+    <NamedPickers value={names}>
+      <TileDrop value={chooseNoteAt}>
+        <PaletteAt columns={FREE_COLUMNS_OF[category] ?? 4}>{children}</PaletteAt>
+      </TileDrop>
+    </NamedPickers>
   )
 }

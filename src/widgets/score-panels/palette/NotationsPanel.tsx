@@ -95,6 +95,8 @@ const ZONE_FACE =
 const NEW_GROUP =
   'mt-2 before:absolute before:inset-x-2 before:-top-1.5 before:h-px before:bg-border'
 
+const WITHOUT_NAMES: readonly PaletteCategory[] = ['time', 'proofreading']
+
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
 
 function ProofCount() {
@@ -155,7 +157,7 @@ export function NotationsPanel({
         >
           <header className="flex h-14 shrink-0 items-center gap-1 ps-4 pe-2 line-b">
             <h2 className="part-title line-clamp-2 min-w-0 flex-1 leading-tight">{title}</h2>
-            <NamesKey />
+            {WITHOUT_NAMES.includes(category) ? null : <NamesKey />}
             <Button
               tone="ghost"
               icon={X}

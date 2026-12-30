@@ -3,6 +3,7 @@ import { TileGrid } from '../../TileGrid'
 import { cn } from '../../lib/cn'
 import { ToolsPaused } from '../../tools-paused'
 import { GroupsHeaded } from './groups-headed'
+import { NamedPickers } from './named-pickers'
 import { TileDrop, useTileDrag } from './use-tile-drag'
 
 export function PickerGrid({
@@ -17,6 +18,7 @@ export function PickerGrid({
   }[]
 }) {
   const Headed = use(GroupsHeaded)
+  const named = use(NamedPickers)
   if (Headed)
     return (
       <div role="group" aria-label={label} className="flex flex-col gap-2">
@@ -24,7 +26,11 @@ export function PickerGrid({
           <Headed key={row.id} id={row.id} title={row.label}>
             <TileGrid
               label={row.label}
-              className="grid-cols-4 even-rows landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]"
+              className={
+                named
+                  ? 'grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))]'
+                  : 'grid-cols-4 even-rows landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]'
+              }
             >
               {row.cells}
             </TileGrid>
@@ -61,6 +67,7 @@ export function PickerCell({
   children: ReactNode
 }) {
   const wait = use(ToolsPaused)
+  const named = use(NamedPickers) && !wide
   const drag = useTileDrag(children, use(TileDrop))
   return (
     <>
@@ -74,10 +81,18 @@ export function PickerCell({
         onPointerDownCapture={drag.onPointerDownCapture}
         className={cn(
           wide && 'col-span-2',
-          'grid min-h-13 place-items-center rounded-inner bg-card px-1 text-foreground/75 reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',
+          named
+            ? 'grid-cols-[3rem_minmax(0,1fr)] justify-items-start gap-2 ps-2 pe-3 text-foreground'
+            : 'justify-items-center px-1 text-foreground/75',
+          'grid min-h-13 items-center rounded-inner bg-card reacts focus-visible:-outline-offset-3 aria-pressed:chosen-look aria-disabled:not-aria-pressed:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 motion-reduce:transition-none',
         )}
       >
         {children}
+        {named ? (
+          <span data-slot="tool-name" className="text-left text-sm/tight">
+            {label}
+          </span>
+        ) : null}
       </button>
       {drag.ghost}
     </>

@@ -47,6 +47,7 @@ const PARTS: Readonly<Record<string, string>> = {
   ScoreLookShown: 'says how the scores inside it look, draws nothing',
   ButtonPlaceContext: 'context',
   GroupsHeaded: 'context',
+  NamedPickers: 'context',
   TileDrop: 'context',
   Ground: 'tells a group what it stands on, draws nothing',
   HiddenTitle: 'read out, not drawn',
