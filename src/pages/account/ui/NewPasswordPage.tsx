@@ -52,7 +52,7 @@ export function NewPasswordPage() {
               error={checked && !isLongEnough(password) ? t('invalid.password') : undefined}
             />
             <ProblemLine problem={problem} />
-            <Button type="submit" disabled={!online || busy} size="large">
+            <Button type="submit" disabled={!online} waiting={busy} size="large">
               {t('newPassword.submit')}
             </Button>
           </form>

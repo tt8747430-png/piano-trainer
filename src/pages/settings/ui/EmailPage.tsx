@@ -64,7 +64,7 @@ function EmailForm() {
             setSent(false)
           }}
         />
-        <Button type="submit" disabled={!online || busy} size="large">
+        <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('accountPage.emailPage.send')}
         </Button>
         {sent ? (

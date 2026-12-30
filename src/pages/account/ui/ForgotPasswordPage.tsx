@@ -38,7 +38,7 @@ export function ForgotPasswordPage() {
               error={checked && !isEmail(email) ? t('invalid.email') : undefined}
             />
             <ProblemLine problem={problem} />
-            <Button type="submit" disabled={!online || busy} size="large">
+            <Button type="submit" disabled={!online} waiting={busy} size="large">
               {t('forgot.submit')}
             </Button>
           </form>

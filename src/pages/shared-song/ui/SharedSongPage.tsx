@@ -62,7 +62,7 @@ export function SharedSongPage() {
         <>
           <Button
             className="sm:self-start"
-            disabled={adding}
+            waiting={adding}
             onClick={() => add(reading.song)}
             size="large"
             icon={Plus}

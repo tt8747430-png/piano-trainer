@@ -71,7 +71,7 @@ export function SignUpPage() {
           error={checked && !isLongEnough(password) ? t('invalid.password') : undefined}
         />
         <ProblemLine problem={problem} />
-        <Button type="submit" disabled={!online || busy} size="large">
+        <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('signUp.submit')}
         </Button>
         <p className="text-center text-sm leading-[1.45] text-balance text-muted-foreground">

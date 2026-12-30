@@ -50,7 +50,7 @@ export function SignInPage() {
           {t('signIn.forgot')}
         </Link>
         <ProblemLine problem={problem} />
-        <Button type="submit" disabled={!online || busy} size="large">
+        <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('signIn.submit')}
         </Button>
       </form>

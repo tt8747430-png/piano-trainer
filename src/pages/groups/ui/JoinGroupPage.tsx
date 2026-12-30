@@ -7,7 +7,6 @@ import { useBackOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 import { ScreenHeader, StatusMessage, Button } from '@piano/ui'
-import { Spinner } from '@piano/ui/primitives/spinner'
 import { ToYourGroups } from './GroupsState'
 
 type Read =
@@ -77,13 +76,7 @@ export function JoinGroupPage() {
           }
         />
       ) : shown.kind === 'loading' ? (
-        <p
-          role="status"
-          className="flex items-center justify-center gap-2 px-5 py-14 text-muted-foreground"
-        >
-          <Spinner />
-          {t('groups.loading')}
-        </p>
+        <StatusMessage kind="loading" title={t('groups.loading')} />
       ) : shown.kind === 'gone' ? (
         <StatusMessage
           kind="missing"
@@ -104,7 +97,7 @@ export function JoinGroupPage() {
           title={t('groups.joinTitle', { name: shown.invite.name })}
           description={t('groups.members', { count: shown.invite.members })}
           action={
-            <Button disabled={joining} onClick={() => void join()} size="large">
+            <Button waiting={joining} onClick={() => void join()} size="large">
               {t('groups.join')}
             </Button>
           }

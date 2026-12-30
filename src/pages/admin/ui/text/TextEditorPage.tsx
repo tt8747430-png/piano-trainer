@@ -24,12 +24,12 @@ import {
   say,
   ScreenHeader,
   Skeleton,
+  Spinner,
   StatusMessage,
   ActionMenu,
   Button,
   StatusDot,
 } from '@piano/ui'
-import { LoaderCircle } from 'lucide-react'
 import { editorLink } from '../editor-link'
 import { NotSetUp } from '../NotSetUp'
 import type { LineGoal } from './SourceEditor'
@@ -140,7 +140,7 @@ function SourcePane({
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center text-muted-foreground">
-              <LoaderCircle aria-hidden className="size-6 motion-safe:animate-spin" />
+              <Spinner className="size-6" />
             </div>
           }
         >

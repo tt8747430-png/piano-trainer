@@ -1,8 +1,8 @@
-import { Check, CloudCheck, CloudOff, LoaderCircle, Trash2 } from 'lucide-react'
+import { Check, CloudCheck, CloudOff, Trash2 } from 'lucide-react'
 import { type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@piano/ui/lib'
-import { ActionMenu, Group, type MenuAction, Row, Button, useFocusKept } from '@piano/ui'
+import { ActionMenu, Group, type MenuAction, Row, Button, Spinner, useFocusKept } from '@piano/ui'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftPublishing, type PublishedDraft } from './use-draft-publishing'
 
@@ -31,7 +31,7 @@ export function DraftStatus({
   const Icon = unsaved
     ? CloudOff
     : draft.saved === 'saving'
-      ? LoaderCircle
+      ? Spinner
       : draft.drafted
         ? CloudCheck
         : Check
@@ -45,10 +45,7 @@ export function DraftStatus({
         className,
       )}
     >
-      <Icon
-        aria-hidden
-        className={cn('size-4 shrink-0', draft.saved === 'saving' && 'motion-safe:animate-spin')}
-      />
+      <Icon aria-hidden className="size-4 shrink-0" />
       <span className={cn('truncate', compact && 'max-sm:sr-only')}>{said}</span>
     </span>
   )

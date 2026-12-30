@@ -93,7 +93,7 @@ function PasswordForm() {
             {t('editProfile.offline')}
           </p>
         )}
-        <Button type="submit" disabled={!online || busy} size="large">
+        <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('changePassword.submit')}
         </Button>
       </form>

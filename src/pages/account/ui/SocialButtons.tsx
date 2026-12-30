@@ -54,7 +54,8 @@ export function SocialButtons({
       <Button
         tone="outline"
         className={PILL}
-        disabled={!online || leaving}
+        disabled={!online}
+        waiting={leaving}
         onClick={() => void signInWith('google')}
         size="large"
       >

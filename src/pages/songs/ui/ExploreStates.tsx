@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
-import { StatusMessage, Button } from '@piano/ui'
+import { StatusMessage, Button, Skeleton } from '@piano/ui'
 import type { PublicKind } from '@/shared/api/public-library'
 import { EXPLORE_COLUMNS } from '@/widgets/collection'
 
@@ -46,7 +46,6 @@ export function ExploreLoading({
   rows: number
 }) {
   const { t } = useTranslation('songs')
-  const bar = 'rounded-control bg-muted'
   return (
     <div aria-busy>
       <p role="status" className="sr-only">
@@ -55,34 +54,31 @@ export function ExploreLoading({
       {head ? (
         <div aria-hidden className="@container/explore border-t border-border">
           {head}
-          <div className="motion-safe:animate-pulse">
+          <div>
             {Array.from({ length: rows }, (_, i) => (
               <div key={i} className={`${EXPLORE_COLUMNS[kind]} h-15 border-b border-border`}>
                 <span className="flex items-center gap-3.5">
-                  <span className="size-11 shrink-0 rounded-inner bg-muted" />
-                  <span className={`h-3.5 w-1/2 ${bar}`} />
+                  <Skeleton shape="tile" className="size-11 shrink-0" />
+                  <Skeleton className="h-3.5 w-1/2" />
                 </span>
-                <span className={`h-3.5 w-3/5 ${bar}`} />
-                <span className="h-6 w-22 rounded-inner bg-muted" />
-                <span className={`h-3.5 w-3/5 ${bar}`} />
-                <span className={`h-3.5 w-9 ${bar}`} />
+                <Skeleton className="h-3.5 w-3/5" />
+                <Skeleton shape="tile" className="h-6 w-22" />
+                <Skeleton className="h-3.5 w-3/5" />
+                <Skeleton className="h-3.5 w-9" />
                 <span />
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <ul
-          aria-hidden
-          className="card flex flex-col overflow-hidden motion-safe:animate-pulse rows-line"
-        >
+        <ul aria-hidden className="card flex flex-col overflow-hidden rows-line">
           {Array.from({ length: rows }, (_, i) => (
             <li key={i} className="flex h-22 items-center gap-3 py-2 ps-4 pe-1">
-              <span className="size-14 shrink-0 rounded-control bg-muted" />
+              <Skeleton shape="control" className="size-14 shrink-0" />
               <span className="flex flex-1 flex-col gap-2">
-                <span className={`h-4 w-3/5 ${bar}`} />
-                <span className={`h-3.5 w-2/5 ${bar}`} />
-                <span className={`h-3.5 w-1/2 ${bar}`} />
+                <Skeleton className="h-4 w-3/5" />
+                <Skeleton className="h-3.5 w-2/5" />
+                <Skeleton className="h-3.5 w-1/2" />
               </span>
             </li>
           ))}
