@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Text, figures and dynamics at a rest stay there, typed and through files
-- Reached: Choir lyrics committed
-- Checklist: Keep words and dynamics at rests
-- Steps: Try typing and importing them at rests (0%); Fix losses with a failing test (0%); Look at it in the editor (0%); Check, commit and close (0%)
+- Item: Look fresh at Learn on phone and laptop, both languages (source 5, second round)
+- Reached: Words at rests committed
+- Checklist: Look at Learn again
+- Steps: Take every Learn screen at both sizes (0%); Fix what is wrong (0%); Check the fixes in the browser (0%); Commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
