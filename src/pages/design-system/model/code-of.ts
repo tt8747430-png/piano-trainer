@@ -188,13 +188,15 @@ interface Words {
 
 const words = new WeakMap<object, Words>()
 
+const keyOf = (value: object) => (isValidElement(value) ? propsOf(value) : value)
+
 const wordsFor = (value: unknown) =>
   (typeof value === 'object' && value !== null) || typeof value === 'function'
-    ? words.get(value)
+    ? words.get(keyOf(value))
     : undefined
 
 export function written<F extends object>(run: F, text: Text, ...uses: readonly unknown[]): F {
-  words.set(run, { text, uses })
+  words.set(keyOf(run), { text, uses })
   return run
 }
 
@@ -341,6 +343,8 @@ function printer() {
   }
 
   function elementOf(element: ReactElement, room: number): string {
+    const known = wordsFor(element)
+    if (known) return wordsOf(known, room)
     const props = propsOf(element)
     const name = used(element.type)
     const own = writtenOf(name, props)

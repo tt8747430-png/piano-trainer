@@ -472,7 +472,7 @@ export function Rows() {
           <StatusMessage kind="failed" onRetry={nothing} />
         </Show>
         <Show wide title={t('shows.notFound')}>
-          <StatusMessage kind="missing" title={t('words.song')} />
+          <StatusMessage kind="missing" title={t('words.songMissing')} />
         </Show>
         <Show wide title={t('shows.noAccess')}>
           <StatusMessage kind="locked" title={t('words.editorsOnly')} />

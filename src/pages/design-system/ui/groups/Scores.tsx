@@ -13,7 +13,7 @@ import {
 } from '@piano/ui/music'
 import type { ScoreLayout, ScoreMark } from '@piano/ui/score'
 import { useTranslation } from 'react-i18next'
-import { written } from '../../model/code-of'
+import { declaration, written } from '../../model/code-of'
 import { Live, Show, Specimen } from '../Specimen'
 import { SCORE } from './example-score'
 
@@ -64,6 +64,7 @@ const RUN = {
   steps: STEPS,
   chords: [...RUN_CHORDS, ...RUN_CHORDS],
 }
+const SONG_RUN = declaration('const songRun = useSongRun()', useSongRun)
 const SPLIT = midi(60)
 const PLAYBACK = {
   playing: null,
@@ -101,6 +102,13 @@ const PAGE = pageFormat(undefined)
 export function Scores() {
   const { t } = useTranslation('design')
   const songRun = useSongRun()
+  const songRunShown = (how: Parameters<typeof songRun>[0]) =>
+    written(
+      <RunSummary {...songRun(how)} />,
+      (print) => `<RunSummary {...songRun(${print(how)})} />`,
+      SONG_RUN,
+      RunSummary,
+    )
   const phone = useRef<HTMLElement>(null)
   const music = <ScoreView score={SCORE} staff="treble" />
   return (
@@ -209,29 +217,25 @@ export function Scores() {
           />
         </Show>
         <Show wide title={t('shows.songRun')}>
-          <RunSummary
-            {...songRun({
-              run: { ...RUN, title: t('words.song') },
-              best: 88,
-              attempt: 3,
-              onMistakes: nothing,
-              onRetry: nothing,
-            })}
-          />
+          {songRunShown({
+            run: { ...RUN, title: t('words.song') },
+            best: 88,
+            attempt: 3,
+            onMistakes: nothing,
+            onRetry: nothing,
+          })}
         </Show>
         <Show wide title={t('shows.songRunBars')}>
-          <RunSummary
-            {...songRun({
-              run: { ...RUN, chords: [], title: t('words.song') },
-              best: 88,
-              attempt: 3,
-              ownTempo: 92,
-              bars: { pickup: false, onLoop: nothing },
-              onMistakes: nothing,
-              onRetry: nothing,
-              onListen: nothing,
-            })}
-          />
+          {songRunShown({
+            run: { ...RUN, chords: [], title: t('words.song') },
+            best: 88,
+            attempt: 3,
+            ownTempo: 92,
+            bars: { pickup: false, onLoop: nothing },
+            onMistakes: nothing,
+            onRetry: nothing,
+            onListen: nothing,
+          })}
         </Show>
       </Specimen>
       <Specimen name="NoteRoll">

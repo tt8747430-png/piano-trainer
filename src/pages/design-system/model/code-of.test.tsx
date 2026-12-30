@@ -166,6 +166,20 @@ it('opens a sheet from the button beside it', () => {
   expect(code).toContain('<Dialog open={open} onOpenChange={setOpen} title="Notes">')
 })
 
+it('writes an element whose options come from a call as that call', () => {
+  const options = { label: 'Play', icon: Play }
+  const element = written(
+    <Button {...options} />,
+    (print) => `<Button {...labelled(${print({ to: 'Play' })})} />`,
+    Button,
+  )
+  expect(codeOf(element)).toBe(
+    ["import { Button } from '@piano/ui'", '', "<Button {...labelled({ to: 'Play' })} />"].join(
+      '\n',
+    ),
+  )
+})
+
 it('writes each option on its own line', () => {
   const options = [
     { value: 'both', label: 'Both hands' },

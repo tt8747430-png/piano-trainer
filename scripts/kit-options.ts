@@ -56,10 +56,23 @@ const FORMAT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 
 const bare = (type: string) => /^\((\([^()]*\) => [^()|]+)\)$/.exec(type)?.[1] ?? type
-const together = (types: readonly string[]) =>
-  types.length === 1
-    ? types.map(bare).join('')
-    : types.map((type) => (bare(type).includes('=>') ? `(${bare(type)})` : type)).join(' | ')
+const NODE = 'ReactNode'
+const IN_NODE = new Set(['string', 'number', 'boolean', `${NODE} & string`])
+const partsOf = (type: string) => (/[({<]/.test(type) ? [type] : type.split(' | '))
+
+function together(written: readonly string[]): string {
+  const types = new Set(written.flatMap(partsOf))
+  if (types.has(NODE)) for (const type of IN_NODE) types.delete(type)
+  if (types.has('true') && types.has('false')) {
+    types.delete('true')
+    types.delete('false')
+    types.add('boolean')
+  }
+  const all = [...types]
+  return all.length === 1
+    ? all.map(bare).join('')
+    : all.map((type) => (bare(type).includes('=>') ? `(${bare(type)})` : type)).join(' | ')
+}
 
 export function kitOptions(root: string): Record<string, KitPart> {
   const kit = `${root}packages/ui/src/`
@@ -91,7 +104,8 @@ export function kitOptions(root: string): Record<string, KitPart> {
     const own = symbol.valueDeclaration
     const source = own && ts.isPropertySignature(own) ? own.type?.getText() : undefined
     const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, at))
-    const full = checker.typeToString(type, at, FORMAT).replaceAll('"', "'")
+    const spelled = checker.typeToString(type, at, FORMAT).replaceAll('"', "'")
+    const full = /\bReactPortal\b/.test(spelled) ? NODE : spelled
     const text = full.length > LONG || /=>|<|\{|bigint/.test(full) ? (source ?? full) : full
     const said = text
       .replace(/\s+/g, ' ')
