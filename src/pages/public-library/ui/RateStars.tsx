@@ -56,7 +56,7 @@ export function RateStars({
   return (
     <section
       aria-label={t('explore.yourRating')}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
     >
       <p className="flex items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
         {average ? (
@@ -75,7 +75,7 @@ export function RateStars({
           onValueChange={(stars) => {
             if (typeof stars === 'number' && stars !== mine) rate(stars)
           }}
-          className="ml-auto flex"
+          className="-mx-2.5 flex"
         >
           {STARS.map((stars) => (
             <Radio.Root
@@ -97,7 +97,7 @@ export function RateStars({
       ) : (
         <Link
           to="/account/sign-in"
-          className="ml-auto inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-link underline-offset-4 hover:underline"
         >
           {t('explore.signInToRate')}
         </Link>
