@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { keySymbol, note, parseKey, TICKS_PER_BEAT, type Key, type SpelledNote } from '@piano/music'
+import {
+  keySymbol,
+  note,
+  parseKey,
+  TICKS_PER_BEAT,
+  type Key,
+  type Meter,
+  type SpelledNote,
+} from '@piano/music'
 import { arrange } from './arrange'
 import { parseFigure } from './figure'
 import type { Chart, EventPattern } from './types'
@@ -61,11 +69,16 @@ const PULSE: EventPattern = {
   lh: { kind: 'events', events: parseFigure('0/16 1') },
 }
 
-const rootsPlayed = (pattern: EventPattern, beats: readonly number[], before = 0) => {
+const rootsPlayed = (
+  pattern: EventPattern,
+  beats: readonly number[],
+  before = 0,
+  meter: Meter = '4/4',
+) => {
   const length = before + beats.reduce((sum, each) => sum + each, 0)
   const chart: Chart = {
     key: keyNamed('C'),
-    meter: '4/4',
+    meter,
     sections: [
       {
         systems: [
@@ -104,5 +117,15 @@ describe('a chord that comes while the pattern holds a note', () => {
 
   it('stays silent in a pickup', () => {
     expect(rootsPlayed(PLAIN, [1])).toEqual([])
+  })
+})
+
+describe('a bar longer than the pattern', () => {
+  it.each<[Meter, readonly number[], readonly string[]]>([
+    ['3/2', [6], ['C 1/4', 'C 5/2']],
+    ['3/2', [5, 1], ['C 1/4', 'C 5/1', 'F 6/1']],
+    ['4/2', [8], ['C 1/4', 'C 5/4']],
+  ])('is played to its end: %s, chords of %j beats', (meter, beats, played) => {
+    expect(rootsPlayed(PLAIN, beats, 0, meter)).toEqual(played)
   })
 })

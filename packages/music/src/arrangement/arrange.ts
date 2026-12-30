@@ -424,14 +424,24 @@ interface BarMeter {
   readonly groups: readonly Tick[]
 }
 
-const barMeterOf = (meter: Meter): BarMeter => {
+const FIGURE_TICKS = 4 * TICKS_PER_BEAT
+
+const figuresIn = (length: Tick): Tick[] =>
+  Array.from({ length: Math.ceil(length / FIGURE_TICKS) }, (_, i) =>
+    Math.min(FIGURE_TICKS, length - i * FIGURE_TICKS),
+  )
+
+function groupsOf(meter: Meter): readonly Tick[] {
+  if (beatIsDotted(meter)) return [barTicks(meter)]
   const groups = groupTicks(meter)
-  return {
-    beats: beatsPerBar(meter),
-    compound: beatIsDotted(meter),
-    groups: groups.length > 1 && !beatIsDotted(meter) ? groups : [barTicks(meter)],
-  }
+  return groups.length > 1 ? groups : figuresIn(barTicks(meter))
 }
+
+const barMeterOf = (meter: Meter): BarMeter => ({
+  beats: beatsPerBar(meter),
+  compound: beatIsDotted(meter),
+  groups: groupsOf(meter),
+})
 
 function groupAt(groups: readonly Tick[], tick: Tick): { start: Tick; length: Tick } {
   let start = 0
