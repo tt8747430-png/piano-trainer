@@ -34,6 +34,8 @@ import { ExpressionKeys } from './TextKeys'
 const tempoMark = (unit: TempoUnit, bpm: number | string): string =>
   `${unitNote(unit)}\u00a0=\u00a0${bpm}`
 
+const AFTER_MEANING = '\u00a0· '
+
 const GRADUAL_TEMPI = [
   'accel',
   'poco-accel',
@@ -270,7 +272,7 @@ function TempoWordKeys() {
       key={term.id}
       label={term.text}
       term={term.text}
-      meaning={`${localText(term.meaning, locale)} · ${tempoMark(unit, term.bpm)}`}
+      meaning={[localText(term.meaning, locale), tempoMark(unit, term.bpm)].join(AFTER_MEANING)}
       onClick={() => actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })}
     />
   ))

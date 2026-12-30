@@ -51,3 +51,45 @@ it('draws a chosen key’s sign in the colour made for the chosen blue', async (
   const white = getComputedStyle(page.getByText('white').element()).color
   await expect.element(page.getByRole('button', { name: 'Staccato' })).toHaveStyle({ color: white })
 })
+
+it('lines up the names of small and large signs, in rows of one height', async () => {
+  const settings = createSettingsStore()
+  setPaletteNames(settings, true)
+  await render(
+    <SettingsStoreProvider store={settings}>
+      <div style={{ width: 200 }}>
+        <KeyGrid label="Notes">
+          <PaletteKey label="Staccato">
+            <span className="size-5" />
+          </PaletteKey>
+          <PaletteKey label="Triplet">
+            <span className="h-11.5 w-11.5" />
+          </PaletteKey>
+        </KeyGrid>
+      </div>
+    </SettingsStoreProvider>,
+  )
+  const placed = ['Staccato', 'Triplet'].map((name) => ({
+    height: page.getByRole('button', { name }).element().getBoundingClientRect().height,
+    left: page.getByText(name).element().getBoundingClientRect().left,
+  }))
+  expect(placed[1]).toEqual(placed[0])
+})
+
+it('starts every printed word and its meaning at one edge', async () => {
+  const settings = createSettingsStore()
+  setPaletteNames(settings, true)
+  await render(
+    <SettingsStoreProvider store={settings}>
+      <div style={{ width: 200 }}>
+        <KeyGrid label="Tempo">
+          <TermKey label="Grave" term="Grave" meaning="Solemn" onClick={() => {}} />
+          <TermKey label="Calmly" term="Tranquillamente" meaning="Calm" onClick={() => {}} />
+        </KeyGrid>
+      </div>
+    </SettingsStoreProvider>,
+  )
+  const left = (text: string) =>
+    page.getByText(text, { exact: true }).element().getBoundingClientRect().left
+  expect(new Set(['Grave', 'Solemn', 'Tranquillamente', 'Calm'].map(left)).size).toBe(1)
+})

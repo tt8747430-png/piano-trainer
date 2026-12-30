@@ -43,7 +43,9 @@ const FREE_COLUMNS = {
 } as const
 
 const NAMED_TILE =
-  'grid h-auto grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-1 ps-2 pe-3'
+  'grid h-auto min-h-12 grid-cols-[minmax(3rem,max-content)_minmax(0,1fr)] justify-items-center gap-2 py-0 ps-1 pe-3 landscape-phone:h-auto'
+
+const NAMED_WORD = 'flex flex-col items-start justify-center gap-0.5 px-3 py-1.5'
 
 export function PaletteSection({
   category,
@@ -218,7 +220,7 @@ export function PaletteKey({
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
-        corner && (tile ? 'pe-6' : 'pe-4'),
+        corner && ['border-0', tile ? 'pe-6' : 'pe-4'],
         className,
       )}
       onClick={
@@ -339,6 +341,7 @@ export function TermKey({
   upright?: boolean
   onClick: () => void
 }) {
+  const named = usePalettePlace().written === 'named-tile'
   return (
     <PaletteKey
       label={label}
@@ -346,7 +349,7 @@ export function TermKey({
       named={meaning}
       {...(!upright && { span: 'wide' as const })}
       onClick={onClick}
-      className="whitespace-nowrap"
+      className={cn('whitespace-nowrap', named && NAMED_WORD)}
     >
       <Printed text={term} upright={upright} />
     </PaletteKey>
