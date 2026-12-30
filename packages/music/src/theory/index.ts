@@ -328,6 +328,7 @@ export {
   splitHands,
   type KeyFinger,
   handsReach,
+  chordsOutOfReach,
   placedFingering,
   type ChordFingers,
 } from './chord-fingering'

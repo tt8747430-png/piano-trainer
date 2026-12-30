@@ -7,7 +7,7 @@ import {
   type DraftNote,
   type NoteLayer,
 } from '@/entities/piece'
-import { barTicks, handsReach, type Tick } from '@piano/music'
+import { barTicks, chordsOutOfReach, type Tick } from '@piano/music'
 import { reachOf, singleStaff, staffPlace } from '@piano/music/notation'
 import { draftPickup } from './bars'
 import { instrumentNamed, noteRanges } from './instrument-ranges'
@@ -79,18 +79,14 @@ function reachIssues(draft: Draft): ProofIssue[] {
   return staffNotes(draft).flatMap(([layer, notes]) => {
     const hand = isHandLayer(layer)
     if (!hand && instrumentNamed(draft.staves[staffPlace(layer)]?.name)) return []
-    const chords = new Map<string, DraftNote[]>()
-    for (const note of notes) {
-      if (note.cross || note.marks?.arpeggio) continue
-      const struck = `${note.startTick} ${hand ? '' : (note.voice ?? 1)}`
-      chords.set(struck, [...(chords.get(struck) ?? []), note])
-    }
-    return [...chords.values()].flatMap((chord) => {
-      const reach = handsReach({ lh: [], rh: [...new Set(chord.map(({ midi }) => midi))] })
-      const at = chord[0]?.startTick
-      if (reach.fits || at === undefined) return []
-      return [{ kind: reach.why === 'many' ? 'tooMany' : 'tooWide', at, layer } as const]
-    })
+    const parts = hand
+      ? [notes]
+      : ([1, 2, 3, 4] as const).map((voice) => notes.filter((note) => (note.voice ?? 1) === voice))
+    return parts.flatMap(chordsOutOfReach).map(({ at, why }) => ({
+      kind: why === 'many' ? ('tooMany' as const) : ('tooWide' as const),
+      at,
+      layer,
+    }))
   })
 }
 

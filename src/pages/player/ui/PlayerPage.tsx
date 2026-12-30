@@ -51,6 +51,7 @@ import {
 } from '@/widgets/player-setup'
 import type { PlayerSearch } from '../model/player-search'
 import { versionParams } from '../model/song-version-search'
+import { handReach } from '../model/hand-reach'
 import { useBarSteps } from '../model/use-bar-steps'
 import { movementName } from '../model/movement-name'
 import { useMovements, useTimesThrough, type PlaysOn } from '../model/use-movements'
@@ -105,6 +106,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
   const [annotating, setAnnotating] = useState(false)
   const [chosenStaff, setChosenStaff] = useState<StaffId | null>(null)
   const voices = useMemo(() => voicesByStaff(performance.notes), [performance.notes])
+  const reach = useMemo(() => handReach(performance), [performance])
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
       clef,
@@ -246,6 +248,7 @@ function PiecePlayer({ piece, playsOn }: { piece: Piece; playsOn: PlaysOn }) {
               kept={versionParams(search)}
               onOpen={version.open}
               marking={{ shown: changedShown, onShown: setChangedShown }}
+              reach={reach}
             />
           ),
           audio: (

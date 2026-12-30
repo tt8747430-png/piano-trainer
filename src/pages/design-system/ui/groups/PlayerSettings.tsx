@@ -175,7 +175,13 @@ export function PlayerSettings() {
       <Specimen name="SongVersions">
         <Live start="original" wide>
           {(current: string, set) => (
-            <SongVersions piece={ENTRY} current={current} kept={{}} onOpen={({ id }) => set(id)} />
+            <SongVersions
+              piece={ENTRY}
+              current={current}
+              kept={{}}
+              reach={{ count: 2, bar: 5 }}
+              onOpen={({ id }) => set(id)}
+            />
           )}
         </Live>
       </Specimen>

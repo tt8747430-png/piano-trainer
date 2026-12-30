@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: Clefs complete; next the proofreading panel with unreachable chords
+- Reached: Proofreading panel pushed; next look at the palettes in the owners Chrome, then the Player mark for unreachable chords
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (73%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (74%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -333,7 +333,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [palette-cues] Suggest cues, longer and shorter lengths, a run of numbered bars (31 Dec)
 - [ ] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)
 - [ ] [asks-c29] No black band over the keys when no names stand there (26 Dec 13:01)
-- [ ] [asks-c31] (editor done: Proofreading panel) A chord one hand cannot reach is marked in the Player too (19 Dec 20:19)
 - [ ] [asks-c32] Fingering of lone bass notes and more rules (26 Dec 01:08)
 - [ ] [asks-c34] The two long stops while a score plays (18 Dec 00:13)
 - [ ] [asks-c42] The "made" names go: playlist ids and what a version was made on (18 Dec 12:50)

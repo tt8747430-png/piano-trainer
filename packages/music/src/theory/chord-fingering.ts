@@ -2,6 +2,7 @@ import type { Finger, Hand } from './fingering'
 import type { PlacedChord } from './place'
 import { MIDDLE_C } from './keyboard'
 import type { Midi } from './pitch'
+import type { Tick } from './time'
 
 export type ChordFingers = Readonly<Record<Hand, readonly Finger[]>>
 
@@ -40,6 +41,29 @@ export function handsReach(keys: HandKeys): HandReach {
     return { fits: false, hand, why, move: [] }
   }
   return { fits: true }
+}
+
+interface StruckNote {
+  readonly midi: Midi
+  readonly startTick: Tick
+  readonly cross?: unknown
+  readonly marks?: { readonly arpeggio?: unknown }
+}
+
+export interface ChordOutOfReach {
+  readonly at: Tick
+  readonly why: 'wide' | 'many'
+}
+
+export function chordsOutOfReach(notes: readonly StruckNote[]): ChordOutOfReach[] {
+  const chords = new Map<Tick, Set<Midi>>()
+  for (const { midi, startTick, cross, marks } of notes)
+    if (!cross && !marks?.arpeggio)
+      chords.set(startTick, (chords.get(startTick) ?? new Set()).add(midi))
+  return [...chords].flatMap(([at, keys]) => {
+    const reach = handsReach({ lh: [], rh: [...keys] })
+    return reach.fits ? [] : [{ at, why: reach.why }]
+  })
 }
 
 const FOURTH = 5

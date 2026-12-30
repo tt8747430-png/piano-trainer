@@ -81,7 +81,10 @@
     "differ_other": "{{count}} bars differ",
     "showChanged": "Mark changed bars",
     "noDifference": "No bars differ",
-    "about": "Keep several arrangements of one song: an easier one, another key, your own changes. The original stays as it is."
+    "about": "Keep several arrangements of one song: an easier one, another key, your own changes. The original stays as it is.",
+    "reachAll": "One hand can reach every chord",
+    "reach_one": "{{count}} chord is too much for one hand: bar {{bar}}",
+    "reach_other": "{{count}} chords are too much for one hand, the first in bar {{bar}}"
   },
   "tuner": {
     "title": "Tuner",

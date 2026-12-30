@@ -17,7 +17,7 @@ import {
 } from '@/features/edit-score'
 import { useFileImport } from '@/features/files'
 import { say, sayUndo } from '@piano/ui'
-import { VersionsPanel, type ChangedMarking } from './VersionsPanel'
+import { VersionsPanel, type ChangedMarking, type HandReachSaid } from './VersionsPanel'
 import { useSongVersions, type OpenedVersion } from './use-song-versions'
 
 export function SongVersions({
@@ -26,12 +26,14 @@ export function SongVersions({
   kept,
   onOpen,
   marking,
+  reach,
 }: {
   piece: Piece
   current: string
   kept: VersionParams
   onOpen: (version: OpenedVersion) => void
   marking?: ChangedMarking | undefined
+  reach?: HandReachSaid | null
 }) {
   const { t } = useTranslation('player')
   const pieces = usePiecesStoreApi()
@@ -57,6 +59,7 @@ export function SongVersions({
         maxName={VERSION_NAME_MAX}
         onPick={open}
         marking={marking}
+        reach={reach ?? null}
         onImport={fromFile.choose}
         onNew={() => {
           const base = nameOf(current)
