@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: The chord player band styles: bass, drums and comping under short chords, late chords and long bars, measured as the piano patterns were (source 1)
+- Item: States never looked at: an exported comments file, admin song editor and Edit profile failing offline, the save line while the account loads (section: not seen)
 - Reached: Checklist laid
-- Checklist: Check the band styles
-- Steps: Measure every style with short chords (0%); Judge what is musically wrong (0%); Fix it, failing test first (0%); Try it in the chord player (0%); Commit and close (0%)
+- Checklist: See the states never seen
+- Steps: See Edit profile failing offline (0%); See the admin song editor failing (0%); See the save line while loading (0%); Read an exported comments file (0%); Fix, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
