@@ -20,10 +20,10 @@ await allLocalesReady()
 const TWO_OCTAVES: KeyRange = { from: midi(48), to: midi(72) }
 const TRIAD: KeyRange = { from: midi(65), to: midi(72) }
 
-const keyboard = (width: number, shows?: KeyRange, marks?: KeyMarks) => (
+const keyboard = (width: number, shows?: KeyRange, marks?: KeyMarks, leastKeyPx = 26) => (
   <div style={{ width }}>
     <PianoKeyboard
-      view={{ kind: '2d', shows, narrow: false }}
+      view={{ kind: '2d', shows, leastKeyPx }}
       fits={TWO_OCTAVES}
       hands={false}
       namedKeys="c"
@@ -56,6 +56,13 @@ describe('the keys when the screen is turned', () => {
     await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
     await screen.rerender(keyboard(390, TRIAD))
     await expect.poll(() => shows('F4') && shows('C5')).toBe(true)
+  })
+})
+
+describe('the keys of two hands on a small phone', () => {
+  it('get narrower until both hands show, where the piano may', async () => {
+    await render(keyboard(320, TWO_OCTAVES, undefined, 20))
+    await expect.poll(() => shows('C3') && shows('C5')).toBe(true)
   })
 })
 

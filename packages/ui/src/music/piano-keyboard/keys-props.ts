@@ -6,7 +6,7 @@ import type { KeyStates } from './key-look'
 export interface FlatView {
   readonly kind: '2d'
   readonly shows: KeyRange | undefined
-  readonly narrow: boolean
+  readonly leastKeyPx: number
 }
 
 export interface StageView {

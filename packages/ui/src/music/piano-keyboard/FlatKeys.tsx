@@ -20,23 +20,19 @@ import { useKeySteps, usePianoKeys } from './use-piano-keys'
 import { isMainPress, usePointedKeys } from './use-pointed-keys'
 import { useSwipeScroll } from './use-swipe-scroll'
 
-const MIN_WHITE_PX = 26
+const ROOMY_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
 const FIT_LENGTH = { least: 112, most: 132, perWhite: 3.6 } as const
-const NARROWEST_SHOWN_PX = 16
 const MAX_WHITE_PX = 52
 const MOST_KEYS = 'var(--keys-most)'
 
-const whiteWidth = (whitesInRange: number) =>
-  `clamp(${MIN_WHITE_PX}px, max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
-
-const narrowWidth = (whitesInRange: number, whitesAsked: number) =>
-  `clamp(max(${NARROWEST_SHOWN_PX}px, min(${MIN_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
+const whiteWidth = (whitesInRange: number, whitesAsked: number, leastPx: number) =>
+  `clamp(max(${leastPx}px, min(${ROOMY_WHITE_PX}px, 100cqw / ${whitesAsked})), max(100cqw / ${WHITES_IN_VIEW}, 100cqw / ${whitesInRange}), ${MAX_WHITE_PX}px)`
 
 export function FlatKeys({
   fits,
   shows,
-  narrow,
+  leastKeyPx,
   namedKeys,
   hands,
   letters,
@@ -62,8 +58,7 @@ export function FlatKeys({
         : new Set([...(states.down ?? []), ...pointed.pressed]),
     [states.down, pointed.pressed],
   )
-  const asked = useWidestAsked(narrow ? shows : undefined, fits)
-  const white = asked > 0 ? narrowWidth(span.whites, asked) : whiteWidth(span.whites)
+  const white = whiteWidth(span.whites, useWidestAsked(shows, fits), leastKeyPx)
   useKeyboardScroll(scroller, span, shows, white)
   const keys = usePianoKeys({ ...states, down }, { namedKeys, letters, hands })
 
@@ -151,7 +146,7 @@ export function FlatKeys({
 }
 
 function useWidestAsked(shows: KeyRange | undefined, fits: KeyRange): number {
-  const whites = shows ? spanOf(PIANO_LAYOUT.keys, shows).whites : 0
+  const whites = shows ? spanOf(PIANO_LAYOUT.keys, shows).whites : 1
   const of = `${fits.from}-${fits.to}`
   const [widest, setWidest] = useState({ of, whites })
   if (widest.of !== of || whites > widest.whites) {

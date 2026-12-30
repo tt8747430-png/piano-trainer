@@ -36,7 +36,7 @@ const piano = (kind: Kind, fits: KeyRange, marks?: KeyMarks) => (
       <PianoKeyboard
         view={
           kind === '2d'
-            ? { kind, shows: undefined, narrow: false }
+            ? { kind, shows: undefined, leastKeyPx: 26 }
             : { kind, angle: 'seat', music: undefined, onFlat: () => undefined }
         }
         fits={fits}

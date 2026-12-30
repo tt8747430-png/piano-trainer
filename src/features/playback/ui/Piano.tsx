@@ -40,7 +40,7 @@ interface KeysProps extends Omit<PlacedPiano, 'range' | 'className'> {
   readonly range: KeyRange
   readonly heard?: 'struck' | 'sounding'
   readonly asChosen?: boolean
-  readonly narrow?: boolean
+  readonly leastKeyPx?: number
 }
 
 const NOTHING: ReadonlySet<Midi> = new Set()
@@ -50,6 +50,7 @@ const HEIGHT = {
   '3d': { phone: 220, phoneSideways: 156, laptop: 286 },
   example: { phone: 101, laptop: 155 },
 } as const
+const LEAST_KEY_PX = { played: 26, bothHands: 20, shown: 16 } as const
 const EXAMPLE_SPAN = { phone: 16, laptop: 35 } as const
 
 const askedKeys = (marks: KeyMarks | undefined): readonly Midi[] =>
@@ -82,7 +83,7 @@ function Keys({
   height,
   heard: hears = 'sounding',
   asChosen = false,
-  narrow = false,
+  leastKeyPx = LEAST_KEY_PX.played,
 }: KeysProps) {
   const store = useSettingsStoreApi()
   const chosen = useDrawnPiano()
@@ -106,7 +107,7 @@ function Keys({
               music,
               onFlat: () => setKeyboard(store, { view: '2d' }),
             }
-          : { kind: '2d', shows: live.shows, narrow }
+          : { kind: '2d', shows: live.shows, leastKeyPx }
       }
       hands={asChosen && chosen.hands}
       namedKeys={namesKeys || namedKeys === 'none' ? namedKeys : 'c'}
@@ -164,7 +165,7 @@ function PagePiano({ range, height, className, ...piano }: PlacedPiano) {
       <Keys
         {...piano}
         asChosen
-        narrow={!piano.onKeyPress}
+        leastKeyPx={LEAST_KEY_PX[piano.onKeyPress ? 'played' : 'shown']}
         heard="struck"
         keys={asked}
         range={
@@ -185,6 +186,7 @@ function DockPiano({ range, height, className, ...piano }: PlacedPiano) {
     <ScreenFooter bleed className={cn('vt-keys', className)}>
       <Keys
         {...piano}
+        leastKeyPx={LEAST_KEY_PX.bothHands}
         heard="struck"
         keys={asked}
         range={shown.range}
@@ -213,7 +215,7 @@ function ExamplePiano({ range, keys, className, ...piano }: PlacedPiano) {
           to: midi(laptop ? high + beside : Math.max(high, low + EXAMPLE_SPAN.phone)),
         }}
         keys={spanned ? [midi(low), midi(high)] : []}
-        narrow={!piano.onKeyPress}
+        leastKeyPx={LEAST_KEY_PX[piano.onKeyPress ? 'played' : 'shown']}
         sounding={NOTHING}
         typing="off"
         height={piano.height ?? HEIGHT.example[size]}
