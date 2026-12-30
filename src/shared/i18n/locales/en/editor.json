@@ -1078,14 +1078,14 @@
   "grace": "Grace note",
   "acciaccatura": "Acciaccatura",
   "tempoQualifier": {
-    "piu": "Più, more",
-    "molto": "Molto, much",
-    "poco": "Poco, a little",
-    "meno": "Meno, less",
-    "appena": "Appena, barely",
-    "doppio": "Doppio, twice as fast",
-    "non-troppo": "Non troppo, not too much",
-    "non-tanto": "Non tanto, not so much"
+    "piu": "More",
+    "molto": "Much",
+    "poco": "A little",
+    "meno": "Less",
+    "appena": "Barely",
+    "doppio": "Twice as fast",
+    "non-troppo": "Not too much",
+    "non-tanto": "Not so much"
   },
   "pair": {
     "label": "Build a pair",
@@ -1099,11 +1099,11 @@
   },
   "dynamicQualifier": {
     "subito": "Subito, suddenly",
-    "possibile": "Possibile, as much as possible",
-    "poco": "Poco, a little",
-    "molto": "Molto, very",
-    "piu": "Più, more",
-    "meno": "Meno, less"
+    "possibile": "As much as possible",
+    "poco": "A little",
+    "molto": "Very",
+    "piu": "More",
+    "meno": "Less"
   },
   "marks": {
     "pppp": "Pianissississimo",

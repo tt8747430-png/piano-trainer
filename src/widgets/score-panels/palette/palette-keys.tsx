@@ -333,12 +333,16 @@ export function TermKey({
   term,
   meaning,
   upright = false,
-  onClick,
+  short = upright,
+  ...props
 }: {
   label: string
   term: string
   meaning: string
   upright?: boolean
+  short?: boolean
+  pressed?: boolean
+  reason?: string | undefined
   onClick: () => void
 }) {
   const named = usePalettePlace().written === 'named-tile'
@@ -347,8 +351,8 @@ export function TermKey({
       label={label}
       description={meaning}
       named={meaning}
-      {...(!upright && { span: 'wide' as const })}
-      onClick={onClick}
+      span={short ? undefined : 'wide'}
+      {...props}
       className={cn('whitespace-nowrap', named && NAMED_WORD)}
     >
       <Printed text={term} upright={upright} />

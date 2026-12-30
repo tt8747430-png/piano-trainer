@@ -1,4 +1,6 @@
+import { Pointer } from 'lucide-react'
 import { PaletteAt } from './PaletteAt'
+import { usePalettePlace } from './palette-place'
 import { MusicSign } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +29,6 @@ import { localText } from '@/shared/i18n'
 import { useLocale } from '@piano/ui/lib'
 import { ToolsPaused } from '@piano/ui'
 import { useNotesChosen } from './use-notes-chosen'
-import { SERIF_SIGN } from './faces/key-face'
 import { KeyGrid, KeyGroup, PaletteKey, FoldingPaletteGroup, TermKey } from './palette-keys'
 import { ExpressionKeys } from './TextKeys'
 
@@ -86,6 +87,7 @@ function TapTempoKeys() {
   const { actions } = useScoreEditorContext()
   const [taps, setTaps] = useState<readonly number[]>([])
   const tapped = tappedTempo(taps)
+  const named = usePalettePlace().written === 'named-tile'
   const unit = useEditorState((state) => tempoHere(state).unit)
   const tap = () => {
     const now = performance.now()
@@ -98,9 +100,13 @@ function TapTempoKeys() {
   return (
     <>
       <PaletteKey label={t('tempo.tap')} span="wide" onClick={tap}>
-        <span aria-hidden className="text-sm font-semibold">
-          {t('tempo.tapSign')}
-        </span>
+        {named ? (
+          <Pointer aria-hidden />
+        ) : (
+          <span aria-hidden className="text-sm font-semibold">
+            {t('tempo.tapSign')}
+          </span>
+        )}
       </PaletteKey>
       <PaletteKey
         label={t('tempo.tapCreate', { mark: tempoMark(unit, tapped ?? '…') })}
@@ -238,28 +244,24 @@ function TempoEquationKeys() {
   )
 }
 
-const WIDE: { readonly span: 'wide' } = { span: 'wide' }
-
 function TempoQualifierKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const relative = useEditorState((state) => isRelativeTempo(chosenMarks(state)?.expression))
   const qualifier = useEditorState((state) => chosenMarks(state)?.tempoQualifier)
   return TEMPO_QUALIFIERS.map((each: TempoQualifier) => (
-    <PaletteKey
+    <TermKey
       key={each}
-      label={t(`tempoQualifier.${each}`)}
-      {...(each.startsWith('non-') ? WIDE : {})}
+      label={TEMPO_QUALIFIER_TEXT[each]}
+      term={TEMPO_QUALIFIER_TEXT[each]}
+      meaning={t(`tempoQualifier.${each}`)}
+      short={!each.startsWith('non-')}
       pressed={qualifier === each}
       reason={relative ? undefined : t('reason.noRelativeTempo')}
       onClick={() =>
         actions.dispatch({ type: 'mark', mark: { kind: 'tempoQualifier', qualifier: each } })
       }
-    >
-      <span aria-hidden className={`${SERIF_SIGN} text-sm italic`}>
-        {TEMPO_QUALIFIER_TEXT[each]}
-      </span>
-    </PaletteKey>
+    />
   ))
 }
 

@@ -1086,14 +1086,14 @@
   "grace": "Форшлаг",
   "acciaccatura": "Короткий форшлаг",
   "tempoQualifier": {
-    "piu": "Più, более",
-    "molto": "Molto, намного",
-    "poco": "Poco, немного",
-    "meno": "Meno, менее",
-    "appena": "Appena, едва",
-    "doppio": "Doppio, вдвое быстрее",
-    "non-troppo": "Non troppo, не слишком",
-    "non-tanto": "Non tanto, не столь"
+    "piu": "Более",
+    "molto": "Намного",
+    "poco": "Немного",
+    "meno": "Менее",
+    "appena": "Едва",
+    "doppio": "Вдвое быстрее",
+    "non-troppo": "Не слишком",
+    "non-tanto": "Не столь"
   },
   "pair": {
     "label": "Составить из двух оттенков",
@@ -1107,11 +1107,11 @@
   },
   "dynamicQualifier": {
     "subito": "Subito, внезапно",
-    "possibile": "Possibile, насколько возможно",
-    "poco": "Poco, немного",
-    "molto": "Molto, очень",
-    "piu": "Più, более",
-    "meno": "Meno, менее"
+    "possibile": "Насколько возможно",
+    "poco": "Немного",
+    "molto": "Очень",
+    "piu": "Более",
+    "meno": "Менее"
   },
   "marks": {
     "pppp": "Четыре пиано",

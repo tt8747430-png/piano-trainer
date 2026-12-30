@@ -37,6 +37,27 @@ it('writes what a printed word means, not the word twice', async () => {
   await expect.element(largo).toHaveTextContent('LargoBroad')
 })
 
+it('says why a printed word waits, and which one is chosen', async () => {
+  await render(
+    <SettingsStoreProvider store={createSettingsStore()}>
+      <KeyGrid label="Dynamics">
+        <TermKey label="poco" term="poco" meaning="A little" pressed onClick={() => {}} />
+        <TermKey
+          label="molto"
+          term="molto"
+          meaning="Very"
+          reason="Choose a note."
+          onClick={() => {}}
+        />
+      </KeyGrid>
+    </SettingsStoreProvider>,
+  )
+  await expect.element(page.getByRole('button', { name: 'poco', pressed: true })).toBeVisible()
+  await expect
+    .element(page.getByRole('button', { name: 'molto' }))
+    .toHaveAccessibleDescription('Choose a note.')
+})
+
 it('draws a chosen key’s sign in the colour made for the chosen blue', async () => {
   await render(
     <SettingsStoreProvider store={createSettingsStore()}>

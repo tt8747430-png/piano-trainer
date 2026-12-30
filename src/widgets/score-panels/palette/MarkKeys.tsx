@@ -28,7 +28,6 @@ import {
   type SwingUnit,
 } from '@piano/music'
 import { StrokeIcon } from './StrokeIcon'
-import { SERIF_SIGN } from './faces/key-face'
 import { SwingSign } from './faces/live-signs'
 import {
   ARPEGGIO_MARKS,
@@ -55,6 +54,7 @@ import {
   KeyGrid,
   KeyGroup,
   PaletteKey,
+  TermKey,
   PopoverKey,
   type Remembered,
 } from './palette-keys'
@@ -246,20 +246,19 @@ function QualifierKeys({
   const { actions } = useScoreEditorContext()
   const chosen = useChosenDynamic()
   return QUALIFIERS.map((qualifier) => (
-    <PaletteKey
+    <TermKey
       key={qualifier}
-      label={t(`dynamicQualifier.${qualifier}`)}
+      label={QUALIFIER_TEXT[qualifier]}
+      term={QUALIFIER_TEXT[qualifier]}
+      meaning={t(`dynamicQualifier.${qualifier}`)}
+      short
       pressed={value === qualifier}
       onClick={() => {
         const next = value === qualifier ? null : qualifier
         onChange(next)
         if (chosen) actions.dispatch({ type: 'mark', mark: dynamicFace(chosen, next).mark })
       }}
-    >
-      <span aria-hidden className={`${SERIF_SIGN} text-sm italic`}>
-        {QUALIFIER_TEXT[qualifier]}
-      </span>
-    </PaletteKey>
+    />
   ))
 }
 
