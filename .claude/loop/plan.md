@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Empty pages and lists alike: what each says when it holds nothing, and the one button that fills it
-- Reached: Messages closed; the list of empty pages begins
-- Checklist: Make all empty pages alike
-- Steps: List every empty page and its button (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
+- Item: Questions before a loss alike: every window that asks first, its words and its buttons, and which could be an Undo instead
+- Reached: Empty pages closed; the list of questions begins
+- Checklist: Make all questions alike
+- Steps: List every window that asks first (0%); Fix the ones that differ (0%); Look at them (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
 
