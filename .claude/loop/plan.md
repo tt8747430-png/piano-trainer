@@ -9,9 +9,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Practice looked at fresh: each of its pages on phone and laptop, in both languages, beside each other
-- Reached: Chains of windows closed; Practice begins
-- Checklist: Look at every Practice page afresh
+- Item: Learn looked at fresh: the first page, levels, courses, lessons and the glossary on phone and laptop, in both languages
+- Reached: Practice closed; Learn begins
+- Checklist: Look at every Learn page afresh
 - Steps: Photograph every page (0%); List what is wrong or uneven (0%); Fix it (0%); Check, commit and close (0%)
 
 ## The owner's asks, verbatim (open)
