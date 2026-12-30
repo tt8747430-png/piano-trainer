@@ -2,6 +2,7 @@ import { Plus, Tag, X } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
+import { LAPTOP, useMediaQuery } from '@piano/ui/lib'
 import { Button, Listbox, Row, Field, useSheetDraft } from '@piano/ui'
 
 export function TextEditor({
@@ -20,6 +21,7 @@ export function TextEditor({
   onSave: (text: string) => void
 }) {
   const { t } = useTranslation('common')
+  const laptop = useMediaQuery(LAPTOP)
   const [text, setText] = useState(initial)
   const keep = () => {
     if (text !== initial) onSave(text)
@@ -46,9 +48,11 @@ export function TextEditor({
         placeholder={placeholder}
         onChange={setText}
       />
-      <Button type="submit" className="self-end" size="large">
-        {t('editMode.done')}
-      </Button>
+      {laptop ? (
+        <Button type="submit" className="self-end" size="large">
+          {t('editMode.done')}
+        </Button>
+      ) : null}
     </form>
   )
 }
@@ -99,10 +103,18 @@ export function TagsEditor({
   onChange: (tags: readonly string[]) => void
 }) {
   const { t } = useTranslation(['piece', 'common'])
-  const { close, field } = useSheetDraft()
+  const laptop = useMediaQuery(LAPTOP)
   const [typed, setTyped] = useState('')
   const input = useRef<HTMLElement | null>(null)
   const created = tagOf(typed)
+  const keep = () => {
+    if (created && !tags.includes(created)) onChange([...tags, created])
+  }
+  const { close, field } = useSheetDraft(keep)
+  const save = () => {
+    keep()
+    close()
+  }
   const offered = suggestions(typed).slice(0, 6)
   const add = (tag: string) => {
     if (!tags.includes(tag)) onChange([...tags, tag])
@@ -167,9 +179,11 @@ export function TagsEditor({
           ) : null}
         </ul>
       ) : null}
-      <Button className="self-end" onClick={close} size="large">
-        {t('common:editMode.done')}
-      </Button>
+      {laptop ? (
+        <Button className="self-end" onClick={save} size="large">
+          {t('common:editMode.done')}
+        </Button>
+      ) : null}
     </div>
   )
 }

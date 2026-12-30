@@ -34,10 +34,13 @@ interface SheetDraft {
   readonly field: (node: Field) => void
 }
 
-export const SheetDraftContext = createContext<SheetDraft & Pick<SheetDrafts, 'keepWith'>>({
+export const SheetDraftContext = createContext<
+  SheetDraft & Pick<SheetDrafts, 'keepWith' | 'leave'>
+>({
   close: () => undefined,
   field: () => undefined,
   keepWith: () => undefined,
+  leave: () => undefined,
 })
 
 export function useSheetDraft(keep?: () => void): SheetDraft {

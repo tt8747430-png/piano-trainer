@@ -5,7 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady } from '@/shared/i18n'
 import '@/styles/index.css'
-import { TextEditor } from './PropertyEditors'
+import { TagsEditor, TextEditor } from './PropertyEditors'
 
 await allLocalesReady()
 
@@ -58,4 +58,35 @@ it('keeps the editor and its words when a tablet turns', async () => {
   await page.viewport(1180, 820)
   await new Promise((done) => setTimeout(done, 400))
   await expect.element(field).toHaveValue('A quick waltz')
+})
+
+const done = page.getByRole('button', { name: 'Done' })
+
+it('has one Done on a phone, and it saves what was typed', async () => {
+  await page.viewport(402, 874)
+  await typed()
+  expect(done.elements()).toHaveLength(1)
+  await done.click()
+  await expect.element(page.getByText('A quick waltz')).toBeVisible()
+})
+
+function Tags() {
+  const [tags, setTags] = useState<readonly string[]>(['hymn'])
+  return (
+    <Sheet
+      title="Tags"
+      laptop="popover"
+      button={<Row opens title="Tags" value={tags.join(', ')} />}
+    >
+      <TagsEditor tags={tags} suggestions={() => []} onChange={setTags} />
+    </Sheet>
+  )
+}
+
+it('adds the tag still in the field when Done is pressed', async () => {
+  await render(<Tags />)
+  await page.getByRole('button', { name: /Tags/ }).click()
+  await page.getByRole('textbox').fill('choir')
+  await done.click()
+  await expect.element(page.getByText('hymn, choir')).toBeVisible()
 })

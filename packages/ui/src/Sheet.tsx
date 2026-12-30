@@ -354,6 +354,7 @@ function SheetContent({
   dismiss = 'done',
   held = false,
 }: SheetContentProps) {
+  const { leave } = use(SheetDraftContext)
   const wayBack = useWayBack(back)
   const { t } = useTranslation('common')
   const win = use(BesideContext)
@@ -481,7 +482,12 @@ function SheetContent({
         ) : (
           <DrawerClose
             render={
-              <Button tone="ghost" disabled={held} className={SHEET_DISMISS}>
+              <Button
+                tone="ghost"
+                disabled={held}
+                className={SHEET_DISMISS}
+                onClick={() => (dismiss === 'done' ? leave('done') : undefined)}
+              >
                 {t(DISMISS[dismiss])}
               </Button>
             }
