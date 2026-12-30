@@ -108,10 +108,12 @@ function Tuplet({
     ...figures(num, 'tuplet'),
     ...(of ? (['tupletColon', ...figures(of, 'tuplet')] as const) : []),
   ]
+  const left = names.length > 1 ? 3 : 8
+  const right = CELL - left
   return (
     <Cell slot="smufl-glyph" label={label}>
       <path
-        d="M8 26 V19 H15 M29 19 H36 V26"
+        d={`M${left} 26 V19 H${left + 7} M${right - 7} 19 H${right} V26`}
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"

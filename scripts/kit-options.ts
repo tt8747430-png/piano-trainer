@@ -55,6 +55,12 @@ const BASE_UI = new Set([
 const FORMAT =
   ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
 
+const bare = (type: string) => /^\((\([^()]*\) => [^()|]+)\)$/.exec(type)?.[1] ?? type
+const together = (types: readonly string[]) =>
+  types.length === 1
+    ? types.map(bare).join('')
+    : types.map((type) => (bare(type).includes('=>') ? `(${bare(type)})` : type)).join(' | ')
+
 export function kitOptions(root: string): Record<string, KitPart> {
   const kit = `${root}packages/ui/src/`
   const blockFile = (from: string) => `${from.replace('@/', `${root}src/`)}/index.ts`
@@ -150,7 +156,7 @@ export function kitOptions(root: string): Record<string, KitPart> {
       const preset = presets.get(name)
       return {
         name,
-        type: [...types].join(' | '),
+        type: together([...types]),
         required,
         ...(preset === undefined ? {} : { preset }),
         ...(values.size === 0 ? {} : { values: [...values] }),

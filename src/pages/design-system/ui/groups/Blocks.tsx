@@ -12,7 +12,7 @@ import {
   TempoChangePopover,
 } from '@/features/edit-score'
 import { AppNav } from '@/widgets/app-nav'
-import { TapPad, ModePrompt } from '@/widgets/player'
+import { ModePrompt, RecordingBar, TapPad } from '@/widgets/player'
 import { PracticeCalendar } from '@/widgets/practice-days'
 import { Palette, PropertiesPanel } from '@/widgets/score-panels'
 import { PlayableScore } from '@/widgets/score-view'
@@ -46,6 +46,21 @@ const PROMPT_STATES = {
   right: { kind: 'right' },
   follow: { kind: 'follow' },
 } as const
+const still = (
+  progress: ReturnType<ComponentProps<typeof RecordingBar>['progress']['current']>,
+) => ({
+  subscribe: written(() => nothing, '() => () => {}'),
+  current: written(
+    () => progress,
+    (print) => `() => (${print(progress)})`,
+  ),
+})
+const RECORDING = {
+  waiting: still({ stage: 'waiting' }),
+  counting: still({ stage: 'counting', beat: 3 }),
+  recording: still({ stage: 'recording', bar: 4, seconds: 12 }),
+}
+const barNumber = written((bar: number) => bar + 1, '(bar) => bar + 1')
 const VERDICTS = ['onTime', 'early', 'late'] as const
 
 const EDITOR_LINE = declaration(
@@ -200,6 +215,17 @@ export function Blocks() {
             />
           )}
         </Live>
+      </Specimen>
+      <Specimen name="RecordingBar">
+        <Show title={t('shows.recorderWaits')} wide>
+          <RecordingBar progress={RECORDING.waiting} barNumber={barNumber} onStop={nothing} />
+        </Show>
+        <Show title={t('shows.recorderCounts')} wide>
+          <RecordingBar progress={RECORDING.counting} barNumber={barNumber} onStop={nothing} />
+        </Show>
+        <Show title={t('shows.recorderRuns')} wide>
+          <RecordingBar progress={RECORDING.recording} barNumber={barNumber} onStop={nothing} />
+        </Show>
       </Specimen>
     </>
   )

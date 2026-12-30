@@ -1474,7 +1474,7 @@
     "label": "Recording",
     "device": "MIDI keyboard: {{name}}",
     "anyDevice": "Any MIDI keyboard",
-    "playToStart": "Start playing: recording begins with your first note."
+    "playToStart": "Play to start recording"
   },
   "recorder": {
     "more": "Recording actions",

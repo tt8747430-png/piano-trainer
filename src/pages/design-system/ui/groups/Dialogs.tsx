@@ -76,19 +76,37 @@ export function Dialogs() {
             </Sheet>
           )}
         </Live>
-        <Show wide title={t('shows.appliesFromRow')}>
-          <Group>
-            <Sheet
-              laptop="popover"
-              width="w-72"
-              title={t('words.countIn')}
-              button={<Row as="select" title={t('words.countIn')} value={t('words.easy')} />}
-              apply={{ label: t('words.save'), onApply: nothing }}
-            >
-              <p>{t('words.countInHelp')}</p>
-            </Sheet>
-          </Group>
-        </Show>
+        <Live
+          start={{ level: FIRST_LEVEL, picked: FIRST_LEVEL }}
+          wide
+          title={t('shows.appliesFromRow')}
+        >
+          {(now, set) => (
+            <Group>
+              <Sheet
+                laptop="popover"
+                width="w-72"
+                title={t('words.level')}
+                button={
+                  <Row as="select" title={t('words.level')} value={t(`words.${now.level}`)} />
+                }
+                apply={{
+                  label: t('words.save'),
+                  onApply: () => set({ ...now, level: now.picked }),
+                }}
+                onOpenChange={(open) => open && set({ ...now, picked: now.level })}
+              >
+                <Choice
+                  look="rows"
+                  label={t('words.level')}
+                  value={now.picked}
+                  options={LEVELS.map((value) => ({ value, label: t(`words.${value}`) }))}
+                  onChange={(picked) => set({ ...now, picked })}
+                />
+              </Sheet>
+            </Group>
+          )}
+        </Live>
         <Show title={t('shows.atSide')}>
           <Sheet
             laptop="side"

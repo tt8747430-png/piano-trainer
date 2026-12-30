@@ -49,6 +49,7 @@ export const GROUPS = {
     'SettingsScreen',
     'ModePrompt',
     'TapPad',
+    'RecordingBar',
   ],
   playing: ['Piano', 'PianoSettings', 'MidiSettings', 'WrittenMusic'],
   songs: ['SongPreview', 'SongChartView', 'ChordDetailsSheet'],
