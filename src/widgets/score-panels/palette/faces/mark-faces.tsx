@@ -3,8 +3,12 @@ import type { TFunction } from 'i18next'
 import type { ReactNode } from 'react'
 import { BreathMarkIcon } from '@piano/ui'
 import { MusicSign } from '@piano/ui/music'
+import type { Locale } from '@piano/ui/lib'
+import { isSmuflName } from '@piano/ui/smufl'
 import type { CommandId, MarkChoice } from '@/features/edit-score'
 import {
+  BAROQUE_ORNAMENTS,
+  baroqueOrnament,
   isPaired,
   pairedLevels,
   QUALIFIER_TEXT,
@@ -36,7 +40,7 @@ type EditorWords = TFunction<'editor'>
 
 export interface MarkFace {
   readonly mark: MarkChoice
-  readonly label: (t: EditorWords) => string
+  readonly label: (t: EditorWords, locale: Locale) => string
   readonly picture: ReactNode
   readonly span?: KeyFace['span']
 }
@@ -381,4 +385,11 @@ export const dynamicFace = (
       {signed(dynamic, PRINTED_SIGN).picture}
     </span>
   ),
+})
+
+export const BAROQUE_MARKS: readonly MarkFace[] = BAROQUE_ORNAMENTS.flatMap((ornament) => {
+  const { glyph, name } = baroqueOrnament(ornament)
+  return isSmuflName(glyph)
+    ? [ornamented(ornament, (_, locale) => name[locale], engraved(glyph, 28))]
+    : []
 })

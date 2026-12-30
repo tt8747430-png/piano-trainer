@@ -8,7 +8,6 @@ import {
   type GraceNote,
   type NoteMarks,
   type BracketLine,
-  type Ornament,
   type TupletRatio,
   type TextRun,
   numeralText,
@@ -35,6 +34,9 @@ import {
   expressionCode,
   type Offset,
   type PartOffsets,
+  ORNAMENTS,
+  isBaroque,
+  type PlainOrnament,
 } from '@piano/music'
 import { isCharacterId, isParagraphId, isTupletRatio } from '@piano/music/notation'
 import { pitchText, readPitch } from './note-text'
@@ -74,7 +76,7 @@ const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   'caesura-curved': 'caes(',
   'caesura-stroke': 'caes/',
 }
-const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
+const ORNAMENT_WORDS: Readonly<Record<PlainOrnament, string>> = {
   trill: 'tr',
   mordent: 'mord',
   'long-mordent': 'longmord',
@@ -317,7 +319,12 @@ const offsetText = (offset: PartOffsets): string | false => {
 }
 
 const MARK_ROWS: readonly MarkRow[] = [
-  spelledBy('ornament', ORNAMENT_WORDS, keysOf(ORNAMENT_WORDS)),
+  spelled(
+    'ornament',
+    ORNAMENTS.map(
+      (ornament) => [isBaroque(ornament) ? ornament : ORNAMENT_WORDS[ornament], ornament] as const,
+    ),
+  ),
   spelled('arpeggio', [
     ['arp', true],
     ['arp^', 'up'],

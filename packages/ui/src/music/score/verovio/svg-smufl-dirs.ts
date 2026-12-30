@@ -1,11 +1,10 @@
 import { SVG } from './svg-namespace'
-import { SMUFL } from '../../smufl'
+import { isSmuflName, SMUFL } from '../../smufl'
 import { staffSpace } from './svg-glyphs'
 
 const SPACES_PER_EM = 4
 const UNITS_PER_EM = 1000
 const PREFIX = 'smufl-'
-const isSmuflName = (name: string): name is keyof typeof SMUFL => Object.hasOwn(SMUFL, name)
 
 export function drawSmuflDirs(svg: SVGSVGElement) {
   const scale = (SPACES_PER_EM * staffSpace(svg)) / UNITS_PER_EM

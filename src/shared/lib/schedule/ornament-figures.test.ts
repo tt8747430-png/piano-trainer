@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { C_MAJOR, midi } from '@piano/music'
+import { C_MAJOR, midi, type BaroqueOrnament } from '@piano/music'
 import { fullPlayback, widenedLevel } from '@piano/music/arrangement'
 import { markedSounds } from './marks'
 import type { NoteSound } from './schedule'
@@ -32,6 +32,17 @@ describe('a schleifer, as it is played', () => {
     expect(played.map((sound) => sound.midi)).toEqual([69, 71, 72])
     expect(played[0]?.at).toBe(0)
     expect(played[2]?.duration).toBeGreaterThan(0.5)
+  })
+})
+
+describe('the baroque ornaments', () => {
+  it.each<[BaroqueOrnament, number[]]>([
+    ['baroque-slide', [69, 71, 72]],
+    ['baroque-trill-mordent', [74, 72, 74, 72, 74, 72, 71, 72]],
+    ['baroque-slide-trill-bach', [71, 72, 74, 72, 74, 72, 74, 72, 71, 72]],
+  ])('%s sounds the notes its sign stands for', (ornament, sounds) => {
+    const played = markedSounds(MAIN, { ornament }, TIMING)
+    expect(played.map((sound) => sound.midi)).toEqual(sounds)
   })
 })
 

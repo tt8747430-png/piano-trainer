@@ -17,7 +17,7 @@ import {
 import { TUPLET_COUNTS } from '@piano/music/notation'
 import {
   HOLD_CODES,
-  ORNAMENT_CODES,
+  ornamentCode,
   TRILL_CODES,
   type BarMarkChoice,
   type EditorAction,
@@ -148,7 +148,7 @@ export const typedRepeat = (text: string) => REPEATS[typedName(text)]
 const ORNAMENT_ACTIONS: Readonly<Record<string, readonly EditorAction[]>> = {
   ...Object.fromEntries(
     ORNAMENTS.map((ornament) => [
-      typedName(ORNAMENT_CODES[ornament]),
+      typedName(ornamentCode(ornament)),
       [{ type: 'mark', mark: { kind: 'ornament', ornament } }],
     ]),
   ),

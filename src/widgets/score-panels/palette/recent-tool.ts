@@ -3,6 +3,7 @@ import type { PaletteCategory } from '@/features/edit-score'
 import { categoryOf, isPaletteCommand, type PaletteCommand } from './faces/command-faces'
 import {
   ARPEGGIO_MARKS,
+  BAROQUE_MARKS,
   BOWING_MARKS,
   BREATH_MARKS,
   CAESURA_MARKS,
@@ -30,6 +31,7 @@ const MARKS_IN: readonly (readonly [PaletteCategory, readonly MarkFace[]])[] = [
       ...TREMOLO_MARKS,
       ...ARPEGGIO_MARKS,
       ...TURN_MARKS,
+      ...BAROQUE_MARKS,
       ...JAZZ_ARTICULATIONS,
       ...TWO_NOTE_TREMOLOS,
     ],

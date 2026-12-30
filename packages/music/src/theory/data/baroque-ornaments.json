@@ -1,0 +1,252 @@
+[
+  {
+    "id": "baroque-port-de-voix",
+    "glyph": "ornamentPrecompPortDeVoixMordent",
+    "code": "port de voix",
+    "name": {
+      "en": "Port de voix with mordent",
+      "ru": "Пор-де-вуа с мордентом"
+    },
+    "steps": [-1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-slide",
+    "glyph": "ornamentPrecompSlide",
+    "code": "slide",
+    "name": {
+      "en": "Slide",
+      "ru": "Шлейфер (восходящий)"
+    },
+    "steps": [-2, -1, 0]
+  },
+  {
+    "id": "baroque-descending-slide",
+    "glyph": "ornamentPrecompDescendingSlide",
+    "code": "descending slide",
+    "name": {
+      "en": "Descending slide",
+      "ru": "Шлейфер (нисходящий)"
+    },
+    "steps": [2, 1, 0]
+  },
+  {
+    "id": "baroque-trill-mordent",
+    "glyph": "ornamentPrecompTrillWithMordent",
+    "code": "trill mordent",
+    "name": {
+      "en": "Trill with mordent",
+      "ru": "Трель с мордентом"
+    },
+    "steps": [1, 0, 1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-trill-lower-suffix",
+    "glyph": "ornamentPrecompTrillLowerSuffix",
+    "code": "trill lower suffix",
+    "name": {
+      "en": "Trill with lower suffix",
+      "ru": "Трель с нижним нахшлагом"
+    },
+    "steps": [1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-trill-dandrieu",
+    "glyph": "ornamentPrecompTrillSuffixDandrieu",
+    "code": "trill dandrieu",
+    "name": {
+      "en": "Trill with two-note suffix (Dandrieu)",
+      "ru": "Трель с нахшлагом (Дандриё)"
+    },
+    "steps": [1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-appoggiatura-trill",
+    "glyph": "ornamentPrecompAppoggTrill",
+    "code": "appoggiatura trill",
+    "name": {
+      "en": "Supported appoggiatura trill",
+      "ru": "Трель с форшлагом"
+    },
+    "steps": [1, 1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-appoggiatura-trill-suffix",
+    "glyph": "ornamentPrecompAppoggTrillSuffix",
+    "code": "appoggiatura trill suffix",
+    "name": {
+      "en": "Supported appoggiatura trill with two-note suffix",
+      "ru": "Трель с форшлагом и нахшлагом"
+    },
+    "steps": [1, 1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-slide-trill-bach",
+    "glyph": "ornamentPrecompSlideTrillBach",
+    "code": "slide trill bach",
+    "name": {
+      "en": "Slide-trill with two-note suffix (J. S. Bach)",
+      "ru": "Трель снизу с нахшлагом (И. С. Бах)"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-turn-trill-bach",
+    "glyph": "ornamentPrecompTurnTrillBach",
+    "code": "turn trill bach",
+    "name": {
+      "en": "Turn-trill with two-note suffix (J. S. Bach)",
+      "ru": "Трель сверху с нахшлагом (И. С. Бах)"
+    },
+    "steps": [1, 0, -1, 0, 1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-slide-trill-danglebert",
+    "glyph": "ornamentPrecompSlideTrillDAnglebert",
+    "code": "slide trill danglebert",
+    "name": {
+      "en": "Slide-trill (D’Anglebert)",
+      "ru": "Трель снизу (Д’Англебер)"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-turn-trill-danglebert",
+    "glyph": "ornamentPrecompTurnTrillDAnglebert",
+    "code": "turn trill danglebert",
+    "name": {
+      "en": "Turn-trill (D’Anglebert)",
+      "ru": "Трель сверху (Д’Англебер)"
+    },
+    "steps": [1, 0, -1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-slide-trill-muffat",
+    "glyph": "ornamentPrecompSlideTrillMuffat",
+    "code": "slide trill muffat",
+    "name": {
+      "en": "Slide-trill (Muffat)",
+      "ru": "Трель снизу (Муффат)"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-slide-trill-suffix-muffat",
+    "glyph": "ornamentPrecompSlideTrillSuffixMuffat",
+    "code": "slide trill suffix muffat",
+    "name": {
+      "en": "Slide-trill with two-note suffix (Muffat)",
+      "ru": "Трель снизу с нахшлагом (Муффат)"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-slide-trill-marpurg",
+    "glyph": "ornamentPrecompSlideTrillMarpurg",
+    "code": "slide trill marpurg",
+    "name": {
+      "en": "Slide-trill with one-note suffix (Marpurg)",
+      "ru": "Трель снизу с нахшлагом (Марпург)"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-mordent-release",
+    "glyph": "ornamentPrecompMordentRelease",
+    "code": "mordent release",
+    "name": {
+      "en": "Mordent with release",
+      "ru": "Мордент с окончанием"
+    },
+    "steps": [0, -1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-mordent-upper-prefix",
+    "glyph": "ornamentPrecompMordentUpperPrefix",
+    "code": "mordent upper prefix",
+    "name": {
+      "en": "Mordent with upper prefix",
+      "ru": "Мордент с форшлагом сверху"
+    },
+    "steps": [1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-inverted-mordent-upper-prefix",
+    "glyph": "ornamentPrecompInvertedMordentUpperPrefix",
+    "code": "inverted mordent upper prefix",
+    "name": {
+      "en": "Inverted mordent with upper prefix",
+      "ru": "Неперечёркнутый мордент с форшлагом сверху"
+    },
+    "steps": [1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-cadence",
+    "glyph": "ornamentPrecompCadence",
+    "code": "cadence",
+    "name": {
+      "en": "Cadence",
+      "ru": "Каданс"
+    },
+    "steps": [-1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-cadence-turn",
+    "glyph": "ornamentPrecompCadenceWithTurn",
+    "code": "cadence turn",
+    "name": {
+      "en": "Cadence with turn",
+      "ru": "Каданс с группетто"
+    },
+    "steps": [-1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-cadence-upper-prefix",
+    "glyph": "ornamentPrecompCadenceUpperPrefix",
+    "code": "cadence upper prefix",
+    "name": {
+      "en": "Cadence with upper prefix",
+      "ru": "Каданс с форшлагом сверху"
+    },
+    "steps": [1, 0, -1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-cadence-upper-prefix-turn",
+    "glyph": "ornamentPrecompCadenceUpperPrefixTurn",
+    "code": "cadence upper prefix turn",
+    "name": {
+      "en": "Cadence with upper prefix and turn",
+      "ru": "Каданс с форшлагом сверху и группетто"
+    },
+    "steps": [1, 0, -1, 0, 1, 0, -1, 0]
+  },
+  {
+    "id": "baroque-double-cadence",
+    "glyph": "ornamentPrecompDoubleCadenceLowerPrefix",
+    "code": "double cadence",
+    "name": {
+      "en": "Double cadence",
+      "ru": "Двойной каданс"
+    },
+    "steps": [-1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-double-cadence-upper-prefix",
+    "glyph": "ornamentPrecompDoubleCadenceUpperPrefix",
+    "code": "double cadence upper prefix",
+    "name": {
+      "en": "Double cadence with upper prefix",
+      "ru": "Двойной каданс с форшлагом сверху"
+    },
+    "steps": [1, 0, -1, 0, 1, 0, 1, 0]
+  },
+  {
+    "id": "baroque-double-cadence-upper-prefix-turn",
+    "glyph": "ornamentPrecompDoubleCadenceUpperPrefixTurn",
+    "code": "double cadence upper prefix turn",
+    "name": {
+      "en": "Double cadence with upper prefix and turn",
+      "ru": "Двойной каданс с форшлагом сверху и группетто"
+    },
+    "steps": [1, 0, -1, 0, 1, 0, 1, 0, -1, 0]
+  }
+]

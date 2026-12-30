@@ -7,6 +7,10 @@ import {
   type Fermata,
   type Notehead,
   type Ornament,
+  isBaroque,
+  baroqueOrnament,
+  BAROQUE_ORNAMENTS,
+  type PlainOrnament,
 } from '@piano/music'
 
 export const SOFTWARE = 'Piano Trainer'
@@ -110,7 +114,7 @@ export const FERMATA_XML: Readonly<Record<Fermata, string>> = {
 }
 export const FERMATA_OF = inverse(FERMATAS, FERMATA_XML)
 
-export const ORNAMENT_XML: Readonly<Partial<Record<Ornament, string>>> = {
+export const ORNAMENT_XML: Readonly<Partial<Record<PlainOrnament, string>>> = {
   trill: 'trill-mark',
   mordent: 'inverted-mordent',
   'lower-mordent': 'mordent',
@@ -121,7 +125,14 @@ export const ORNAMENT_XML: Readonly<Partial<Record<Ornament, string>>> = {
   haydn: 'haydn',
   schleifer: 'schleifer',
 }
-export const ORNAMENT_OF = inverse(ORNAMENTS, ORNAMENT_XML)
+export const ORNAMENT_OF = inverse(
+  ORNAMENTS.filter((each) => !isBaroque(each)),
+  ORNAMENT_XML,
+)
+
+export const BAROQUE_OF: ReadonlyMap<string, Ornament> = new Map(
+  BAROQUE_ORNAMENTS.map((ornament) => [baroqueOrnament(ornament).glyph, ornament]),
+)
 
 export const NOTEHEAD_XML: Readonly<Record<Notehead, string>> = {
   cross: 'x',

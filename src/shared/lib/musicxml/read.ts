@@ -123,6 +123,7 @@ import {
   DAMPER_PERCENT,
   FERMATA_OF,
   NOTEHEAD_OF,
+  BAROQUE_OF,
   ORNAMENT_OF,
   TECHNICAL_OF,
   TENTHS_PER_HALF_SPACE,
@@ -2035,7 +2036,9 @@ function readNote(
                     ? 'long-mordent'
                     : each.name === 'turn' && each.attrs.slash === 'yes'
                       ? 'slashed-turn'
-                      : ORNAMENT_OF.get(each.name)
+                      : each.name === 'other-ornament'
+                        ? BAROQUE_OF.get(each.attrs.smufl ?? '')
+                        : ORNAMENT_OF.get(each.name)
             if (ornament && !marks.ornament) marks.ornament = ornament
             else if (each.name === 'wavy-line') {
               if (each.attrs.type === 'start') wavy.starts = true

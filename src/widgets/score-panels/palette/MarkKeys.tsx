@@ -1,5 +1,5 @@
 import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
-import { cn } from '@piano/ui/lib'
+import { cn, useLocale } from '@piano/ui/lib'
 import { MusicSign } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,6 +35,7 @@ import { usePalettePlace } from './palette-place'
 import { SwingSign } from './faces/live-signs'
 import {
   ARPEGGIO_MARKS,
+  BAROQUE_MARKS,
   BOWING_MARKS,
   BREATH_MARKS,
   CAESURA_MARKS,
@@ -70,11 +71,12 @@ export function MarkKey({ face, remembered = true }: Remembered & { face: MarkFa
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const { mark, label, picture, span } = face
+  const locale = useLocale()
   const on = useEditorState((state) => markOn(state, mark))
   const taken = useEditorState((state) => takesMark(state, mark))
   return (
     <PaletteKey
-      label={label(t)}
+      label={label(t, locale)}
       span={span}
       tool={remembered ? markId(mark) : undefined}
       pressed={on}
@@ -143,6 +145,9 @@ export function OrnamentKeys() {
         <CommandKey command="score/trill" />
         <CommandKey command="score/line-trill-line" />
         <MarkKeys faces={TURN_MARKS} />
+      </KeyGroup>
+      <KeyGroup fold="ornaments/compound" title={t('palette.groups.compoundOrnaments')}>
+        <MarkKeys faces={BAROQUE_MARKS} />
       </KeyGroup>
       <KeyGroup fold="ornaments/tremolos" title={t('palette.groups.tremolos')}>
         <MarkKeys faces={TREMOLO_MARKS} />

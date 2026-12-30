@@ -2,7 +2,7 @@ import { numberedBar } from './bar-numbers'
 import { subtitleOf } from './credits'
 import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
-import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE } from './tables'
+import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE, BAROQUE_OF } from './tables'
 import {
   XmlError,
   childAt,
@@ -217,7 +217,7 @@ const ornamentMscx = (mark: XmlElement): string | undefined =>
     ([, { name, attrs }]) =>
       name === mark.name &&
       Object.entries(attrs).every(([key, value]) => mark.attrs[key] === value),
-  )?.[0] ?? ORNAMENTS[mark.name]
+  )?.[0] ?? (mark.name === 'other-ornament' ? mark.attrs.smufl : ORNAMENTS[mark.name])
 
 const STROKES = ['8', '16', '32', '64']
 
@@ -1462,7 +1462,8 @@ function voiceEvents(
             const varied = ORNAMENTS_VARIED[symbol]
             if (varied) return [tag(varied.name, varied.attrs)]
             const name = nameOf(ORNAMENTS, symbol)
-            return name ? [`<${name}/>`] : []
+            if (name) return [`<${name}/>`]
+            return BAROQUE_OF.has(symbol) ? [tag('other-ornament', { smufl: symbol })] : []
           })
           const single =
             textAt(element, 'TremoloSingleChord', 'subtype') ??

@@ -761,7 +761,7 @@
       &:has(> :is(:nth-child(4), :nth-child(7), :nth-child(8)):last-child) {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      &:has(> :is(:nth-child(5), :nth-child(10), :nth-child(15)):last-child) {
+      &:has(> :is(:nth-child(5), :nth-child(10), :nth-child(15), :nth-child(25)):last-child) {
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }

@@ -1,5 +1,6 @@
 import type { InBothLanguages, Language } from './language'
 import expressionRows from './data/expressions.json'
+import baroqueRows from './data/baroque-ornaments.json'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 import type { Finger } from './fingering'
@@ -97,7 +98,7 @@ export const breathOf = (articulations: readonly Articulation[] | undefined): Br
 export const caesuraOf = (articulations: readonly Articulation[] | undefined): Caesura | null =>
   CAESURAS.find((each) => articulations?.includes(each)) ?? null
 
-export const ORNAMENTS = [
+const PLAIN_ORNAMENTS = [
   'trill',
   'mordent',
   'long-mordent',
@@ -116,7 +117,37 @@ export const ORNAMENTS = [
   'tremolo-5',
   'buzz-roll',
 ] as const
-export type Ornament = (typeof ORNAMENTS)[number]
+export type PlainOrnament = (typeof PLAIN_ORNAMENTS)[number]
+export type BaroqueOrnament = `baroque-${string}`
+export type Ornament = PlainOrnament | BaroqueOrnament
+
+interface BaroqueEntry {
+  readonly glyph: string
+  readonly code: string
+  readonly name: InBothLanguages
+  readonly steps: readonly number[]
+}
+
+const isBaroqueId = (id: string): id is BaroqueOrnament => id.startsWith('baroque-')
+
+const BAROQUE_ENTRIES: ReadonlyMap<string, BaroqueEntry> = new Map(
+  baroqueRows.map(({ id, ...entry }) => [id, entry]),
+)
+
+export const BAROQUE_ORNAMENTS: readonly BaroqueOrnament[] = [...BAROQUE_ENTRIES.keys()].filter(
+  isBaroqueId,
+)
+
+export const isBaroque = (ornament: Ornament): ornament is BaroqueOrnament =>
+  BAROQUE_ENTRIES.has(ornament)
+
+export function baroqueOrnament(ornament: BaroqueOrnament): BaroqueEntry {
+  const entry = BAROQUE_ENTRIES.get(ornament)
+  if (!entry) throw new Error(`No ornament "${ornament}"`)
+  return entry
+}
+
+export const ORNAMENTS: readonly Ornament[] = [...PLAIN_ORNAMENTS, ...BAROQUE_ORNAMENTS]
 export const TREMOLO_STROKES = [1, 2, 3, 4, 5] as const
 export type TremoloStrokes = (typeof TREMOLO_STROKES)[number]
 

@@ -153,7 +153,7 @@ export {
   HOLD_CODES,
   holdsCode,
   octaveCode,
-  ORNAMENT_CODES,
+  ornamentCode,
   ornamentsCode,
   restWords,
   techniquesCode,

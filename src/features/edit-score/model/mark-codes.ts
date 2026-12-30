@@ -12,6 +12,9 @@ import {
   type Articulation,
   type Ornament,
   type TrillAccidental,
+  isBaroque,
+  baroqueOrnament,
+  type PlainOrnament,
 } from '@piano/music'
 import { markTick, marksForField, restForField } from './mark-place'
 
@@ -37,7 +40,7 @@ export const HOLD_CODES: Readonly<Record<string, Articulation>> = {
   'stroke caesura': 'caesura-stroke',
 }
 
-export const ORNAMENT_CODES: Readonly<Record<Ornament, string>> = {
+const PLAIN_CODES: Readonly<Record<PlainOrnament, string>> = {
   trill: 'tr',
   mordent: 'mordent',
   'long-mordent': 'long mordent',
@@ -56,6 +59,9 @@ export const ORNAMENT_CODES: Readonly<Record<Ornament, string>> = {
   'tremolo-5': '/////',
   'buzz-roll': 'buzz',
 }
+
+export const ornamentCode = (ornament: Ornament): string =>
+  isBaroque(ornament) ? baroqueOrnament(ornament).code : PLAIN_CODES[ornament]
 
 export const TRILL_CODES: Readonly<Record<TrillAccidental, string>> = {
   sharp: '#',
@@ -101,7 +107,7 @@ export function ornamentsCode(state: EditorState): string {
   if (!marks) return ''
   const { ornament, trillAccidental } = marks
   if (ornament === 'trill' && trillAccidental) return `tr${TRILL_CODES[trillAccidental]}`
-  if (ornament) return ORNAMENT_CODES[ornament]
+  if (ornament) return ornamentCode(ornament)
   if (marks.arpeggio !== undefined) return arpeggioCode(marks.arpeggio)
   if (marks.glissando) return 'gliss'
   return JAZZ_MARKS.find((each) => marks.articulations?.includes(each)) ?? ''

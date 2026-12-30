@@ -57,6 +57,8 @@ import {
   sameTime,
   type Barline,
   spanReaches,
+  isBaroque,
+  baroqueOrnament,
 } from '@piano/music'
 import {
   instrumentTransposition,
@@ -1786,6 +1788,7 @@ function ornamentXml(ornament: Ornament): string {
   if (ornament === 'buzz-roll') return text('tremolo', 0, { type: 'unmeasured' })
   const strokes = tremoloStrokes(ornament)
   if (strokes) return text('tremolo', strokes, { type: 'single' })
+  if (isBaroque(ornament)) return tag('other-ornament', { smufl: baroqueOrnament(ornament).glyph })
   const name = ORNAMENT_XML[ornament]
   return name ? tag(name) : ''
 }

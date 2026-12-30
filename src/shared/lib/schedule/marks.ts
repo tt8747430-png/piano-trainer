@@ -26,6 +26,8 @@ import {
   type PlacedRest,
   type PlacedSpan,
   type Tick,
+  isBaroque,
+  baroqueOrnament,
 } from '@piano/music'
 import { partOf } from './legato'
 import type { NoteSound } from './schedule'
@@ -232,8 +234,14 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
       : neighbour(key, main.midi, 1)
   const first = trillUpper ? 1 : 0
   const below = neighbour(key, main.midi, -1)
-  const keys: readonly Midi[] =
-    ornament === 'trill'
+  const stepped = (steps: number): Midi =>
+    Array.from({ length: Math.abs(steps) }).reduce<Midi>(
+      (at) => neighbour(key, at, steps > 0 ? 1 : -1),
+      main.midi,
+    )
+  const keys: readonly Midi[] = isBaroque(ornament)
+    ? baroqueOrnament(ornament).steps.map(stepped)
+    : ornament === 'trill'
       ? Array.from({ length: strokes }, (_, i) => ((i + first) % 2 === 0 ? main.midi : above))
       : tremolo
         ? Array.from({ length: strokes }, () => main.midi)

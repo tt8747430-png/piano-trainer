@@ -12,10 +12,8 @@ import {
   type Expression,
 } from '@piano/music'
 import { useLocale } from '@piano/ui/lib'
-import { SMUFL, type SmuflName } from '@piano/ui/smufl'
+import { isSmuflName } from '@piano/ui/smufl'
 import { CommandKeys, KeyGrid, KeyGroup, PaletteKey, TermKey } from './palette-keys'
-
-const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
 
 export function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
   const { t } = useTranslation('editor')

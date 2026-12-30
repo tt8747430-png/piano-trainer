@@ -1,5 +1,7 @@
 import { joinArpeggios } from './arpeggios'
 import {
+  isBaroque,
+  baroqueOrnament,
   printedFigures,
   endingLabel,
   endingToken,
@@ -1537,6 +1539,8 @@ const tremolo = (ornament: Ornament | undefined) => {
 }
 
 function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string): string | null {
+  if (ornament && isBaroque(ornament))
+    return `<dir type="smufl-${baroqueOrnament(ornament).glyph}" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
   switch (ornament) {
     case 'trill':
       return `<trill staff="${staff}" ${ref}/>`

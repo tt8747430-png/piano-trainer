@@ -1,1 +1,1 @@
-export { SMUFL, type SmuflName } from './smufl'
+export { isSmuflName, SMUFL, type SmuflName } from './smufl'
