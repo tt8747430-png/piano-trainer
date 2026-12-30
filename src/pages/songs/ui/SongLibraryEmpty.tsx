@@ -22,7 +22,7 @@ export function SongLibraryEmpty({
     return (
       <StatusMessage
         kind="no-match"
-        title={t('filter.empty')}
+        title={filter.q.trim() ? t('emptyQuery', { query: filter.q.trim() }) : t('filter.empty')}
         description={t('filter.emptyLine')}
         action={
           <Button tone="outline" onClick={onClear} size="large">

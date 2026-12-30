@@ -114,17 +114,23 @@ export function SelectionBar({
           {label}
         </Button>
       ))}
-      <ActionMenu
-        label={t('select.more')}
-        align="end"
-        button={<Button icon={Ellipsis}>{t('select.more')}</Button>}
-        actions={rest.map(({ name, run, disabled, ...action }) => ({
-          key: name,
-          hidden: disabled,
-          onSelect: run,
-          ...action,
-        }))}
-      />
+      {rest.length > 0 && rest.every(({ disabled }) => disabled) ? (
+        <Button icon={Ellipsis} disabled>
+          {t('select.more')}
+        </Button>
+      ) : (
+        <ActionMenu
+          label={t('select.more')}
+          align="end"
+          button={<Button icon={Ellipsis}>{t('select.more')}</Button>}
+          actions={rest.map(({ name, run, disabled, ...action }) => ({
+            key: name,
+            hidden: disabled,
+            onSelect: run,
+            ...action,
+          }))}
+        />
+      )}
     </Toolbar>
   )
 }
