@@ -34,6 +34,13 @@ export function matchesQuery(fields: readonly string[], query: string): boolean 
     .every((word) => folded.some((field) => field.includes(word)))
 }
 
+export function startsWords(fields: readonly string[], query: string): boolean {
+  const words = fields.flatMap(wordsOf)
+  return wordsOf(query)
+    .map(withoutEnding)
+    .every((asked) => words.some((word) => word.startsWith(asked)))
+}
+
 const LEAST_MISSPELT = 5
 
 function oneSlipApart(a: string, b: string): boolean {

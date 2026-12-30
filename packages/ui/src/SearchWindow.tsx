@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { Badge } from './Badge'
 import { Button } from './Button'
-import { matchesQuery } from './lib/fold-text'
+import { matchesQuery, startsWords } from './lib/fold-text'
 import { useHeldWhile } from './lib/use-held-while'
 import { unbroken } from './lib/unbroken'
 import { LAPTOP, useMediaQuery } from './lib/use-media-query'
@@ -53,13 +53,20 @@ const usableFirst = (items: readonly SearchedItem[]): readonly SearchedItem[] =>
 
 function namedFirst({ title, items }: SearchedGroup, query: string): SearchedGroup {
   if (query === '') return { title, items: items.filter((item) => !item.onlyTyped) }
-  const named = items.filter(({ label }) => matchesQuery([label], query))
-  const told = items.filter(
-    (item) =>
-      !named.includes(item) &&
-      matchesQuery([item.label, item.detail ?? '', item.alsoCalled ?? ''], query),
-  )
-  return { title, items: [...usableFirst(named), ...usableFirst(told)] }
+  const toldOf = (item: SearchedItem) => [item.label, item.detail ?? '', item.alsoCalled ?? '']
+  const named = [
+    ...items.filter(({ label }) => startsWords([label], query)),
+    ...items.filter(({ label }) => matchesQuery([label], query)),
+  ]
+  const told = items.filter((item) => startsWords(toldOf(item), query))
+  const found = [...new Set([...usableFirst(named), ...usableFirst(told)])]
+  return {
+    title,
+    items:
+      found.length > 0
+        ? found
+        : usableFirst(items.filter((item) => matchesQuery(toldOf(item), query))),
+  }
 }
 
 export function SearchWindow({
