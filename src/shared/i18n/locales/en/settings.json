@@ -77,6 +77,7 @@
     "reset": "Reset progress",
     "title": "Reset progress?",
     "body": "Your lessons, practised songs, practice results, streak and badges on this device will be cleared.",
+    "bodyEverywhere": "Your lessons, practised songs, practice results, streak and badges will be cleared in your account and on all your devices.",
     "cancel": "Cancel",
     "confirm": "Reset",
     "done": "Progress reset"
