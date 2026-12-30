@@ -178,8 +178,8 @@ function TextEditorFrame({
         <div
           ref={frame}
           className={cn(
-            'relative isolate pb-6 lg:pt-8 lg:pb-28',
-            !about && 'w-full lg:mx-auto lg:max-w-190',
+            'relative isolate',
+            about ? 'pb-6 lg:pt-1 lg:pb-0' : 'w-full pb-6 lg:mx-auto lg:max-w-190 lg:pt-8 lg:pb-28',
           )}
           style={{
             '--takeaway-label': JSON.stringify(words('takeaway')),

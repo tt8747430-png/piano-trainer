@@ -180,36 +180,38 @@ export function PersonalCourseEditor({
     },
   }
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-8">
+    <div className="flex w-full flex-col gap-4 pb-8">
       <ScreenHeader
         title={localText(course.title, locale)}
         back={back}
         titleStyle="on-page"
         edit={done}
       />
-      <CourseParts
-        locale={locale}
-        title={value.title}
-        summary={value.summary}
-        onTitle={(title) => change({ ...value, title })}
-        onSummary={(summary) => change({ ...value, summary })}
-        summaryPlaceholder={words('personal.line')}
-        rows={rows}
-        found={{
-          groups,
-          onPick: (id) => change({ ...value, lessons: [...value.lessons, id] }),
-        }}
-        onAddLesson={create}
-        onOrder={(order) => change({ ...value, lessons: order })}
-      >
-        <Group label={t('edit.doc.properties')}>
-          <Row
-            as="static"
-            title={t('personal.cover')}
-            control={<CoverChoice course={value} onChange={change} />}
-          />
-        </Group>
-      </CourseParts>
+      <div className="mx-auto w-full max-w-3xl">
+        <CourseParts
+          locale={locale}
+          title={value.title}
+          summary={value.summary}
+          onTitle={(title) => change({ ...value, title })}
+          onSummary={(summary) => change({ ...value, summary })}
+          summaryPlaceholder={words('personal.line')}
+          rows={rows}
+          found={{
+            groups,
+            onPick: (id) => change({ ...value, lessons: [...value.lessons, id] }),
+          }}
+          onAddLesson={create}
+          onOrder={(order) => change({ ...value, lessons: order })}
+        >
+          <Group label={t('edit.doc.properties')}>
+            <Row
+              as="static"
+              title={t('personal.cover')}
+              control={<CoverChoice course={value} onChange={change} />}
+            />
+          </Group>
+        </CourseParts>
+      </div>
     </div>
   )
 }

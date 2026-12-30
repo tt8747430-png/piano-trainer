@@ -3,14 +3,17 @@ import { Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
 import { type ReactElement, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { COURSE_WEEKS, courseShelves, type Course, type CourseRecord } from '@/entities/course'
-import { blankCourse, useCourse, useCourseEditing, useCoursesRepository } from '@/entities/course'
+import {
+  blankCourse,
+  COURSE_WEEKS,
+  courseShelves,
+  useCourse,
+  useCourseEditing,
+  useCoursesRepository,
+  type Course,
+  type CourseRecord,
+} from '@/entities/course'
 
-const firstShelf = () => {
-  const [shelf] = courseShelves()
-  if (!shelf) throw new Error('There is no course shelf to put a new course on')
-  return shelf
-}
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
@@ -19,6 +22,12 @@ import { Picker, type EditAction, Group, Field, Row, type WayBack } from '@piano
 import { RichTextEditor, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { PersonalCourseEditor } from './PersonalCourseEditor'
+
+const firstShelf = () => {
+  const [shelf] = courseShelves()
+  if (!shelf) throw new Error('There is no course shelf to put a new course on')
+  return shelf
+}
 
 function CourseDocument({
   course,

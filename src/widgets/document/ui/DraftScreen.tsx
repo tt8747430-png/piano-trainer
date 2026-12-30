@@ -69,13 +69,7 @@ export function DraftScreen<T>({
     />
   )
   return (
-    <div
-      className={cn(
-        'flex w-full flex-col pb-8',
-        layout === 'page' ? 'max-lg:gap-4' : 'gap-4',
-        layout === 'column' && 'mx-auto lg:max-w-3xl',
-      )}
-    >
+    <div className={cn('flex w-full flex-col pb-8', layout === 'page' ? 'max-lg:gap-4' : 'gap-4')}>
       <ScreenHeader
         title={heading}
         back={back}
@@ -115,7 +109,13 @@ export function DraftScreen<T>({
       {gate ? (
         <div className="-mt-2 lg:-mt-4">{gate}</div>
       ) : load.state === 'ready' ? (
-        <div key={draft.opened} className={cn(form && '-mt-2 lg:mt-2 lg:max-w-176')}>
+        <div
+          key={draft.opened}
+          className={cn(
+            form && '-mt-2 lg:mt-2 lg:max-w-176',
+            layout === 'column' && 'mx-auto w-full lg:max-w-3xl',
+          )}
+        >
           {children(load.value)}
         </div>
       ) : null}

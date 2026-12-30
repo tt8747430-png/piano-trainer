@@ -10,6 +10,7 @@ import {
   type Findable,
   type ReorderableRow,
   Field,
+  Group,
 } from '@piano/ui'
 
 export function CourseParts({
@@ -60,29 +61,30 @@ export function CourseParts({
         />
       </div>
       {children}
-      <ReorderableList
-        groups={[
-          {
-            key: 'lessons',
-            label: t('edit.course.lessonList'),
-            title: t('edit.course.lessonList'),
-            empty: t('edit.course.noLessons'),
-            rows,
-            foot: (
-              <AddItemDialog
-                button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
-                title={t('edit.order.newLesson')}
-                createLabel={t('edit.order.createLesson')}
-                found={found}
-                save={async (name) =>
-                  (await onAddLesson(name)) ? null : t('edit.order.addFailed')
-                }
-              />
-            ),
-          },
-        ]}
-        onChange={([group]) => onOrder(group?.rows ?? [])}
-      />
+      <Group level="section" surface="bare" title={t('edit.course.lessonList')}>
+        <ReorderableList
+          groups={[
+            {
+              key: 'lessons',
+              label: t('edit.course.lessonList'),
+              empty: t('edit.course.noLessons'),
+              rows,
+              foot: (
+                <AddItemDialog
+                  button={<Row tone="link" icon={Plus} title={t('edit.order.addLesson')} />}
+                  title={t('edit.order.newLesson')}
+                  createLabel={t('edit.order.createLesson')}
+                  found={found}
+                  save={async (name) =>
+                    (await onAddLesson(name)) ? null : t('edit.order.addFailed')
+                  }
+                />
+              ),
+            },
+          ]}
+          onChange={([group]) => onOrder(group?.rows ?? [])}
+        />
+      </Group>
     </div>
   )
 }
