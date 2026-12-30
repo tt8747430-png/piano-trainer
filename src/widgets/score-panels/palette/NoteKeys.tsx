@@ -8,7 +8,7 @@ import { faceOf, type PaletteCommand } from './faces/command-faces'
 import { OCTAVE_LINES } from './key-lists'
 import { CommandKey, CommandKeys, KeyGrid, PopoverKey } from './palette-keys'
 import { KeyAccidentalKeys } from './AccidentalKeys'
-import { CreateVoiceKey, GraceKey, InsertKey } from './CornerKeys'
+import { CreateVoiceKey, GraceKey, InsertKey } from './ChoicesKeys'
 
 const PAST_TOOLBAR = [0.5, 32, 64, 128] as const
 export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValue[] }) {

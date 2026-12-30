@@ -7,7 +7,7 @@ import { Button, HiddenPanel, PanelEdge, TileGrid, Toolbar, usePanelHidden } fro
 import { useScoreEditorContext } from '@/features/edit-score'
 import { EntryMode } from './EntryMode'
 import { ACCIDENTALS, ARTICULATIONS } from './key-lists'
-import { DotKey, GraceKey } from './CornerKeys'
+import { DotKey, GraceKey } from './ChoicesKeys'
 import { TupletsKey, ValueKeys } from './NoteKeys'
 import { CommandKey, CommandKeys, WrittenKeys } from './palette-keys'
 import { PaletteAt } from './PaletteAt'

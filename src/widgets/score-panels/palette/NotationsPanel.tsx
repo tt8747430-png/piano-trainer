@@ -90,9 +90,9 @@ function NotationFieldKey({ popover }: { popover: (typeof POPOVERS)[number] }) {
 }
 
 const ZONE_FACE =
-  'grid h-7 w-full grid-rows-[--spacing(7)] place-items-center leading-none *:data-[slot=smufl-glyph]:size-11'
+  'grid h-6 w-full grid-rows-[--spacing(6)] place-items-center leading-none *:data-[slot=smufl-glyph]:size-11'
 const NEW_GROUP =
-  'mt-3 before:absolute before:inset-x-2 before:-top-1.75 before:h-px before:bg-border'
+  'mt-2 before:absolute before:inset-x-2 before:-top-1.5 before:h-px before:bg-border'
 
 const STARTS_GROUP: readonly PaletteCategory[] = ['dynamics', 'repeats', 'techniques', 'comments']
 
@@ -226,7 +226,11 @@ export function NotationsPanel({
                       setPaletteCategory(settings, each)
                       onOpen(true)
                     }}
-                    className={cn(RAIL_PLACE, STARTS_GROUP.includes(each) && NEW_GROUP)}
+                    className={cn(
+                      RAIL_PLACE,
+                      'min-h-11 shrink gap-0',
+                      STARTS_GROUP.includes(each) && NEW_GROUP,
+                    )}
                   >
                     <CategorySign category={each} className={ZONE_FACE} />
                     <span aria-hidden>{t(`palette.short.${each}`)}</span>

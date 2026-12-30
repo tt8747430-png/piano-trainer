@@ -752,6 +752,21 @@
         center / 1rem calc(100% - 2px) no-repeat scroll;
   }
 }
+@utility even-rows {
+  @media not ((orientation: landscape) and (max-height: 520px) and (max-width: 1023px)) {
+    &:not(:has(> [data-span='wide'])) {
+      &:has(> :is(:nth-child(6), :nth-child(9)):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      &:has(> :is(:nth-child(4), :nth-child(7), :nth-child(8)):last-child) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      &:has(> :is(:nth-child(5), :nth-child(10), :nth-child(15)):last-child) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+    }
+  }
+}
 @utility fills-last-row {
   isolation: isolate;
   overflow: clip;

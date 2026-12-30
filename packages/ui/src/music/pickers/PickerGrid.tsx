@@ -24,7 +24,7 @@ export function PickerGrid({
           <Headed key={row.id} id={row.id} title={row.label}>
             <TileGrid
               label={row.label}
-              className="grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]"
+              className="grid-cols-4 even-rows landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]"
             >
               {row.cells}
             </TileGrid>

@@ -5,13 +5,13 @@ import type { SwingStrength, SwingUnit, TempoUnit } from '@piano/music'
 import { shownValue, useEditorState, VALUE_GLYPHS, type GraceKind } from '@/features/edit-score'
 import { NOTE_GLYPH } from './key-face'
 
-export function DottedValue() {
+export function DottedValue({ dots }: { dots?: number }) {
   const dotting = useEditorState((state) => state.dotting)
   const value = useEditorState((state) => shownValue(state)?.value ?? 4)
   return (
     <span aria-hidden data-slot="note-value" className={NOTE_GLYPH}>
       {VALUE_GLYPHS[value]}
-      {Array.from({ length: dotting }, (_, dot) => (
+      {Array.from({ length: dots ?? dotting }, (_, dot) => (
         <span
           key={dot}
           className="ms-[0.08em] inline-block size-[0.16em] rounded-full bg-current first:ms-0"
@@ -26,9 +26,9 @@ const GRACE_GLYPHS = {
   acciaccatura: 'graceNoteAcciaccaturaStemUp',
 } as const satisfies Readonly<Record<GraceKind, SmuflName>>
 
-export function GraceSign() {
-  const kind = useEditorState((state) => state.graceKind)
-  return <MusicSign sign={GRACE_GLYPHS[kind]} />
+export function GraceSign({ kind }: { kind?: GraceKind }) {
+  const chosen = useEditorState((state) => state.graceKind)
+  return <MusicSign sign={GRACE_GLYPHS[kind ?? chosen]} />
 }
 
 export function InsertSign() {

@@ -10,11 +10,14 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: Properties shares its place with the piano and the signs; next the resize hint asks-b36 and section names asks-c18
+- Reached: Section names can be left out; next the rest of the recovered asks in queue order
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (64%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (67%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
+
+- (2026-12-31) "if needed you can use the browser extension"
+- (2026-12-31) "and also check that the palete is like the doricos and has all its features"
 
 - **2026-12-30, 23:02, the plan in hand** (screenshots: `piano-data/example-data/owner-feedback/2026-12-30/`), verbatim:
 
@@ -326,7 +329,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
-- [ ] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
+- [ ] [palette-dorico] The palette beside Dorico's, panel by panel: a table of what each of its panels holds, what ours has, and what is missing; build what is missing (31 Dec)
 - [ ] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47)
 - [ ] [asks-c24] Layout and Audio fold the same way as every group (27 Dec 20:09, 29 Dec 23:28)
 - [ ] [asks-c29] No black band over the keys when no names stand there (26 Dec 13:01)

@@ -38,8 +38,8 @@ const WIDE = 'px-3'
 
 const WIDE_TILES = 'landscape-phone:grid-cols-[repeat(auto-fill,minmax(4.75rem,1fr))]'
 const FREE_COLUMNS = {
-  3: `grid-cols-3 ${WIDE_TILES}`,
-  4: 'grid-cols-4 landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]',
+  3: `grid-cols-3 even-rows ${WIDE_TILES}`,
+  4: 'grid-cols-4 even-rows landscape-phone:grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))]',
   words:
     'grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] [&>[data-span=wide]]:col-span-1 [&>[data-span=wide]]:px-1',
 } as const
@@ -198,7 +198,7 @@ export function PaletteKey({
   tool,
   className,
   span,
-  corner,
+  choices,
   children,
   onClick,
   ...props
@@ -206,7 +206,7 @@ export function PaletteKey({
   command?: CommandId | undefined
   tool?: string | undefined
   span?: 'wide' | undefined
-  corner?: ReactNode
+  choices?: ReactNode
 }) {
   const settings = useSettingsStoreApi()
   const tip = useKeyTip(label, command)
@@ -222,7 +222,7 @@ export function PaletteKey({
       className={cn(
         tile ?? (form === 'grid' ? TILE : BAR_TILE),
         span === 'wide' && !tile && WIDE,
-        corner && ['border-0', tile ? 'pe-6' : 'pe-4'],
+        choices && 'border-0 pe-6',
         className,
       )}
       onClick={
@@ -240,10 +240,10 @@ export function PaletteKey({
   )
   return (
     <>
-      {corner ? (
+      {choices ? (
         <span data-span={span} className="relative grid">
           {key}
-          {corner}
+          {choices}
         </span>
       ) : (
         key

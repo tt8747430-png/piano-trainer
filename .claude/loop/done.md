@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
 - [x] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
 - [x] [asks-b36] The resize edge's hint stands beside the pointer, never off the window or over the player's buttons (28 Dec 16:03)
 - [x] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
