@@ -973,7 +973,6 @@
   },
   "sheet": {
     "label": "Score",
-    "drag": "Drag up or down to change the pitch, sideways to move it in time",
     "staffGap": "Drag to change the space between staves"
   },
   "caret": {
@@ -1531,6 +1530,7 @@
     "stemAway": "Drag a stem away",
     "arc": "Tie or slur",
     "arcToNote": "Drag the arc to a note",
+    "changePitch": "Change a note’s pitch",
     "moveInTime": "Move a note in time",
     "sideways": "Drag it sideways",
     "flip": "Flip a stem",

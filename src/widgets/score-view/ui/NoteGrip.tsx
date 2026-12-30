@@ -1,5 +1,4 @@
 import type { ComponentProps } from 'react'
-import { useTranslation } from 'react-i18next'
 import { GRIP_HOOK } from '@piano/ui/lib'
 import type { Tick } from '@piano/music'
 import type { StaffId } from '@piano/music/notation'
@@ -19,7 +18,6 @@ export function NoteGrip({
   staff: StaffId
   onHeads: boolean
 }) {
-  const { t } = useTranslation('editor')
   const lines = layout.staves[staff]
   if (!lines) return null
   const heads = onHeads
@@ -32,7 +30,6 @@ export function NoteGrip({
     'aria-hidden': true,
     'data-slot': 'note-grip',
     ...GRIP_HOOK.on(),
-    title: t('sheet.drag'),
     onPointerDown,
   }
   return (
