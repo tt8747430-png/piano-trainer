@@ -1,9 +1,10 @@
-import { expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { allLocalesReady, i18n } from '@/shared/i18n'
 import { qualityParams } from '@/shared/lib'
 import { note, noteParam, writtenSymbol } from '@piano/music'
+import { REDUCED_MOTION } from '@piano/ui/lib'
 import '@/styles/index.css'
 import { viewChord } from '../model/chord-view'
 import { ChordStaff } from './ChordStaff'
@@ -11,6 +12,8 @@ import { ChordStaff } from './ChordStaff'
 await allLocalesReady()
 
 const nothing = () => undefined
+
+afterEach(() => vi.restoreAllMocks())
 
 it('lets the wheel scroll the page over the staff', async () => {
   await i18n.changeLanguage('en')
@@ -202,4 +205,38 @@ it('keeps a note on ledger lines clear of the chord name', async () => {
   const waiting = height()
   await expect.poll(clearance, { timeout: 8000 }).toBeGreaterThanOrEqual(0)
   expect(Math.abs(height() - waiting)).toBeLessThanOrEqual(5)
+})
+
+it.each([
+  { reduced: true, behavior: 'instant' },
+  { reduced: false, behavior: 'smooth' },
+])('brings the next chord into view, reduced motion $reduced: $behavior', async (each) => {
+  await i18n.changeLanguage('en')
+  const real = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => {
+    const list = real(query)
+    if (query === REDUCED_MOTION) Object.defineProperty(list, 'matches', { value: each.reduced })
+    return list
+  })
+  const scrolled = vi.spyOn(Element.prototype, 'scrollTo')
+  const { chord, placed, fingers } = viewChord({
+    root: noteParam(note('C')),
+    ...qualityParams('maj'),
+    voicing: 'close',
+    inversion: 0,
+    hands: 'rh',
+  })
+  const shown = { placed, fingers, symbol: writtenSymbol(chord) }
+  await render(
+    <ChordStaff
+      chords={[shown, shown, shown]}
+      at={2}
+      onPick={nothing}
+      onName={nothing}
+      onAdd={nothing}
+    />,
+  )
+  await expect
+    .poll(() => scrolled.mock.calls.at(-1)?.[0])
+    .toMatchObject({ behavior: each.behavior })
 })
