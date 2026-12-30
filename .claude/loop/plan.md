@@ -315,7 +315,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [asks-b59] One look for chosen in the editor, and the rule in piano-ui and the spec says which (30 Dec 00:16)
 - [ ] [asks-b49] The Piano keys popover shrinks when a setting goes (28 Dec 19:10)
 - [ ] [asks-b27] Pickers and menus: hung centred on their control, lists as wide as the control needs, text on the control's edge (28 Dec 15:11)
 - [ ] [asks-b8] WrittenMusic and SongPreview are both a score with Play: one part; the preview without the page's own title (28 Dec 14:49, 19:10)

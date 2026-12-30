@@ -9,6 +9,7 @@ The finished consolidation plan (`.claude/loop/consolidation/`: tasks T1–T35, 
 
 ## Done
 
+- [x] [asks-b59] One look for chosen in the editor, and the rule in piano-ui and the spec says which (30 Dec 00:16)
 - [x] [asks-b50] Chord grid: "8 bars" stays chosen while 4 are drawn; say why or turn it off with its reason (28 Dec 19:10)
 - [x] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
 - [x] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)

@@ -95,6 +95,6 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
   - **In this repo:** only `layer` (menus, pickers, what is dragged) and `window` (dialogs) have a shadow; cards take a 1px line.
 - MUST give empty states one clear next action
 - SHOULD limit accent color usage to one per view
-  - **In this repo:** one blue main action per screen (`primary`; Play is yellow, `play`); the chosen wears the `chosen`
-    fill, a 2px edge and a tick or weight.
+  - **In this repo:** one blue main action per screen (`primary`; Play is yellow, `play`); what is chosen wears
+    `chosen-look`, `chosen-row` or `chosen-picture` (SKILL.md).
 - SHOULD use existing theme or Tailwind CSS color tokens before introducing new ones

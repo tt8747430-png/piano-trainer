@@ -331,7 +331,7 @@ another component's job is a finding.
   text unless the item's effect is a loss; the loss last, in red, after a hairline.
 - **Toggle / segmented buttons.** "Group 2 functions (sometimes 3) into a single container … All buttons are usually
   equal in width, and only one button can be selected … highlighted with colors or overlays." 20. A segmented control
-  holds 2 to 4 options of equal width, one always chosen and shown by the chosen fill, a 2px edge and weight; more than
+  holds 2 to 4 options of equal width, one always chosen and shown in solid blue (`chosen-look`); more than
   four, or options of very different length, become a menu or a radio list.
 - **Inputs.** "Labels, placeholder text, and design cues like icons can guide users." 21. A field's label is outside it and always visible; the placeholder shows only an example or format ("e.g. 92");
   a search field carries the magnifier.

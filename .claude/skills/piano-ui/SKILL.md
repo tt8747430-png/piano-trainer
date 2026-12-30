@@ -47,8 +47,11 @@ The look and its reasons: `piano-data/specs/design-system.md`. Every component a
   pointer only), on the highlighted row of a menu and while its menu is open, 14% when pressed. Never write
   `hover:bg-*` or `active:bg-*`. A part lit by its parent takes `reacts-surface` with `group-hover:reacts-hover`;
   `reacts-not` takes the tint off.
-- Chosen is one look everywhere: `chosen` fill, `chosen-foreground` text, 2 px `chosen-edge`, all three in the
-  `chosen-look` class (never written out); in a list, the fill and a tick.
+- Chosen has three looks, by what is chosen, each a class in `theme.css` and never written out (`chosen.test.ts`):
+  - a control (segment, chip, tile, tool, toggle): `chosen-look`, solid `primary` with white contents, no edge;
+  - a row or a place (list, menu, side panel, rail, tab): `chosen-row`, the light `chosen` fill, with a tick in a list;
+  - a card that holds a picture: `chosen-picture`, its contents unchanged and a 2 px `chosen-edge`.
+    What is playing is yellow (`play`), never one of these.
 - Disabled is neutral, with the reason beside it: `reason` alone turns a control off, never `disabled` with it.
   A control is never given `outline-none` with a ring of its own: the one ring comes from `theme.css`. Loading keeps the width. An error has a red edge, an icon and words.
 - Focus is one outline from `theme.css`; never restated in a component. It shows only when moving by keyboard, through

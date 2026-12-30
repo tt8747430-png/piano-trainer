@@ -38,7 +38,7 @@ export function CommentMarks({
         <span
           aria-hidden
           data-chosen={comments.chosen === comment.id || undefined}
-          className="pointer-events-none absolute z-score-zone grid place-items-center rounded-inner bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
+          className="pointer-events-none absolute z-score-zone grid place-items-center rounded-inner bg-link/15 text-link data-chosen:chosen-look"
           style={mark}
         >
           <MessageSquare className="size-[70%]" />
