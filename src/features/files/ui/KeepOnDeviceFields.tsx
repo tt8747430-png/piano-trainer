@@ -13,11 +13,11 @@ export function KeepOnDeviceFields({
 }) {
   const { t } = useTranslation('settings')
   const locale = useLocale()
-  const { kept, refused, keepSafe } = useDeviceStorage(storage)
+  const { kept, refused, keepSafe } = useDeviceStorage(piano, storage)
   const known = kept.state === 'known' ? kept : null
   const safe = known?.safe ?? false
   const used = known?.used ?? 0
-  const pianoPart = Math.min(piano, used)
+  const pianoPart = known?.piano ?? 0
   const parts = [
     { name: t('storage.appAndSongs'), bytes: used - pianoPart, colour: 'bg-primary' },
     { name: t('storage.piano'), bytes: pianoPart, colour: 'bg-tint-violet-solid' },
