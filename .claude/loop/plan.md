@@ -312,6 +312,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [asks-a17] Focus rings: round on Learn's course cards and level rows, not cut on the ribbon's first tool, with a check over the kit (28 Dec 12:27, 13:49)
+- [ ] [asks-a25] Course covers keep their notes after Focus (28 Dec 13:49)
+- [ ] [asks-a50] A lesson's editor opened directly shows a placeholder, not "Only editors can edit lessons", while the account loads (26 Dec 16:57)
+- [ ] [asks-a49] The note's right-click menu: about eight entries, the rest in groups (26 Dec)
+- [ ] [asks-a26] The Search button starts its icon and word on the rows' left edge (28 Dec 13:49)
+- [ ] [asks-a19] Chords: voicing and hand choose a value, so Picker; a menu is at least as wide as its button (28 Dec)
+- [ ] [asks-a5] Level and course page: no empty column beside the chapters (28 Dec)
+- [ ] [asks-a41] A public song that cannot be read says so, not "no longer in the public library" (26 Dec)
+- [ ] [asks-a53] Find which page "this page and skeletons" meant (26 Dec 17:03)
 - [ ] [asks-b13] Properties at 1280 px: three rows of values in view, also with a second panel open (28 Dec 14:49; one job with asks-c4)
 - [ ] [asks-b36] The resize edge's hint stands beside the pointer, never off the window or over the player's buttons (28 Dec 16:03)
 - [ ] [asks-b50] Chord grid: "8 bars" stays chosen while 4 are drawn; say why or turn it off with its reason (28 Dec 19:10)
