@@ -461,7 +461,8 @@ function usePlayed(performance: Performance, setup: PracticeSetup): Practice {
       due.current = null
       return
     }
-    const timer = setTimeout(() => dispatch({ type: 'advance' }), accompany())
+    const { arrival } = state
+    const timer = setTimeout(() => dispatch({ type: 'advance', arrival }), accompany())
     return () => clearTimeout(timer)
   }, [waiting, answered, rest, state.arrival, state.performance])
 

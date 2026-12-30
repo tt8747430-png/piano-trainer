@@ -49,7 +49,7 @@ export function useVoicingDrill(voicing: SavedVoicing, way: DrillWay): VoicingDr
     const last = state.beatGroup === shapes.length - 1
     const id = setTimeout(() => {
       if (last) setEnded(Date.now())
-      dispatch({ type: 'advance' })
+      dispatch({ type: 'advance', arrival: state.arrival })
     }, NEXT_KEY_MS)
     return () => clearTimeout(id)
   }, [state.outcome, state.arrival, state.beatGroup, shapes.length])

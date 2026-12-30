@@ -93,9 +93,9 @@ it('scores a pass by the bars that were played, not the ones before its start', 
   })
   state = practiceReducer(state, { type: 'play' })
   for (const key of [61, 64]) state = practiceReducer(state, { type: 'noteOn', midi: midi(key) })
-  state = practiceReducer(state, { type: 'advance' })
+  state = practiceReducer(state, { type: 'advance', arrival: state.arrival })
   state = practiceReducer(state, { type: 'noteOn', midi: midi(65) })
-  state = practiceReducer(state, { type: 'advance' })
+  state = practiceReducer(state, { type: 'advance', arrival: state.arrival })
   expect(modeFeedback(song, state)).toMatchObject({
     kind: 'finished',
     score: 50,

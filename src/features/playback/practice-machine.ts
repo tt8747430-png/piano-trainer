@@ -55,7 +55,7 @@ export type PracticeEvent =
   | { readonly type: 'end' }
   | { readonly type: 'reach'; readonly beatGroup: number }
   | { readonly type: 'next' }
-  | { readonly type: 'advance' }
+  | { readonly type: 'advance'; readonly arrival: number }
   | { readonly type: 'prev' }
   | { readonly type: 'back' }
   | { readonly type: 'jumpToBeatGroup'; readonly beatGroup: number }
@@ -167,12 +167,24 @@ function advance(state: PracticeState): PracticeState {
   const moved = next(state.outcome === 'correct' ? answered(state) : state)
   if (moved.outcome === 'finished' || state.ahead.length === 0) return moved
   if (moved.expected.length === 0) return { ...moved, ahead: state.ahead }
-  const received = moved.expected.filter((key) => state.ahead.includes(key))
-  return {
-    ...moved,
-    received,
-    outcome: received.length > 0 && isComplete(moved.expected, received) ? 'correct' : 'waiting',
+  return playedEarly(moved, state.ahead)
+}
+
+function playedEarly(state: PracticeState, keys: readonly Midi[]): PracticeState {
+  const received: Midi[] = []
+  for (const [at, key] of keys.entries()) {
+    if (state.expected.includes(key)) received.push(key)
+    if (isComplete(state.expected, received))
+      return { ...state, received, ahead: keys.slice(at + 1), outcome: 'correct' }
   }
+  return { ...state, received }
+}
+
+function playedOnward(state: PracticeState, key: Midi): PracticeState {
+  const onward = state.outcome === 'correct' ? advance(state) : state
+  return onward !== state && onward.outcome === 'waiting' && onward.expected.includes(key)
+    ? noteOn(onward, key)
+    : { ...state, ahead: [...state.ahead, key] }
 }
 
 export function initialPractice(
@@ -265,9 +277,7 @@ function noteOn(given: PracticeState, key: Midi): PracticeState {
   if (!waitsForNotes(given.mode) || given.outcome === 'finished') return given
   if (!given.playing && !given.expected.includes(key)) return given
   const state = given.playing ? given : { ...given, playing: true, startedAt: given.beatGroup }
-  if (state.outcome === 'correct' || state.expected.length === 0) {
-    return state.ahead.includes(key) ? state : { ...state, ahead: [...state.ahead, key] }
-  }
+  if (state.outcome === 'correct' || state.expected.length === 0) return playedOnward(state, key)
   if (!state.expected.includes(key)) {
     if (accompaniedAt(state.performance, state.beatGroup, state).includes(key)) return state
     if (state.wrongHere.includes(key)) return { ...state, outcome: 'wrong', wrong: key }
@@ -331,7 +341,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
     case 'next':
       return next({ ...state, skipped: true })
     case 'advance':
-      return advance(state)
+      return event.arrival === state.arrival ? advance(state) : state
     case 'prev':
       return prev(state)
     case 'back':

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { tappedLine } from '@/shared/lib/exercise/testing'
-import { midi } from '@piano/music'
+import { midi, type Hands } from '@piano/music'
 import { initialPractice, practiceReducer, tappedBy, type PracticeState } from './practice-machine'
 import {
   followsClock,
@@ -39,6 +39,35 @@ describe('going back', () => {
 
   it('goes straight to the beginning while the bar it began in still sounds', () => {
     expect(back(practiceReducer(at(1), { type: 'play' }))).toBe(0)
+  })
+})
+
+describe('the practice machine in Wait mode', () => {
+  const play = (line: string, keys: readonly number[], hands: Hands = 'both') =>
+    keys.reduce(
+      (state, key) => practiceReducer(state, { type: 'noteOn', midi: midi(key) }),
+      practiceReducer(initialPractice(tappedLine(line), 'wait', hands), { type: 'play' }),
+    )
+
+  it.each([
+    ['a line', 'C4@0 D4@1 E4@2 F4@3', [60, 62, 64], 2],
+    ['one key again and again', 'C4@0 C4@1 C4@2 D4@3', [60, 60, 60], 2],
+    ['chords', 'C4@0 E4@0 D4@1 F4@1 E4@2', [60, 64, 62, 65], 1],
+  ])('keeps up with fast playing: %s', (_, line, keys, beatGroup) => {
+    expect(play(line, keys)).toMatchObject({ beatGroup, outcome: 'correct', slips: {} })
+  })
+
+  it('keeps every note played early while the other hand has its own', () => {
+    let state = play('C5@0 C3@1/lh D5@2 E5@3 F5@4', [72, 74, 76], 'rh')
+    for (const _ of [1, 2, 3])
+      state = practiceReducer(state, { type: 'advance', arrival: state.arrival })
+    expect(state).toMatchObject({ beatGroup: 3, outcome: 'correct', slips: {} })
+  })
+
+  it('does not step over a note when the pause after the last one ends late', () => {
+    const first = play('C4@0 D4@1 E4@2', [60])
+    const second = practiceReducer(first, { type: 'noteOn', midi: midi(62) })
+    expect(practiceReducer(second, { type: 'advance', arrival: first.arrival })).toBe(second)
   })
 })
 
