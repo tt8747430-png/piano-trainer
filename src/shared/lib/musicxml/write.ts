@@ -1086,8 +1086,8 @@ class PartWriter {
     const harmonies = chords ? [...measure.chords] : []
     const index = this.score.measures.indexOf(measure)
     const before = this.score.measures[index - 1]
-    if (chords && measure.chords.length === 0 && before && before.chords.length > 0)
-      out.push(NO_CHORD_XML)
+    const startsSilent = measure.chords[0]?.tick !== measure.startTick
+    if (chords && startsSilent && before && before.chords.length > 0) out.push(NO_CHORD_XML)
     const whole = events.length === 1 && events[0]?.kind === 'rest'
     const pedals = pedal ? [...(measure.pedal ?? [])] : []
     const number = this.staffNumber(staff)
