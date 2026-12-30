@@ -176,3 +176,22 @@ it('keeps red for the loss itself, never for the button that opens it', async ()
     getComputedStyle(page.getByRole('button', { name }).element()).color
   expect(colourOf('More for Ben')).toBe(colourOf('More for Ann'))
 })
+
+it('says why its only action is off', async () => {
+  await render(
+    <ActionMenu
+      actions={[
+        {
+          key: 'select',
+          label: 'Select',
+          icon: Pencil,
+          unavailable: 'No song found',
+          onSelect: () => undefined,
+        },
+      ]}
+    />,
+  )
+  await expect
+    .element(page.getByRole('button', { name: 'Select' }))
+    .toHaveAccessibleDescription('No song found')
+})

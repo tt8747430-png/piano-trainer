@@ -234,6 +234,7 @@
   "select": {
     "more": "More",
     "start": "Select",
+    "noneFound": "No song found to select",
     "done": "Done",
     "count": "{{count}} selected",
     "cancel": "Cancel",

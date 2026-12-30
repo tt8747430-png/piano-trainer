@@ -46,12 +46,17 @@ export function LibraryHeader({
   const shareOf = usePlaylistShare()
   const [sharing, setSharing] = useState(false)
   const chooses = page.view.shown > 0 || page.view.playlists.length > 0
+  const noneFound = page.view.filtering && !chooses ? t('select.noneFound') : undefined
   const selectButton = select.on ? (
     <Button tone="outline" onClick={select.exit}>
       {t('select.cancel')}
     </Button>
-  ) : chooses ? (
-    <Button tone="outline" onClick={() => select.start()}>
+  ) : chooses || noneFound ? (
+    <Button
+      tone="outline"
+      onClick={() => select.start()}
+      {...(noneFound ? { reason: noneFound } : {})}
+    >
       {t('select.start')}
     </Button>
   ) : null
@@ -60,7 +65,8 @@ export function LibraryHeader({
       key: 'select',
       label: t('select.start'),
       icon: CircleCheck,
-      hidden: !chooses,
+      hidden: !chooses && !noneFound,
+      unavailable: noneFound,
       onSelect: () => select.start(),
     },
   ]

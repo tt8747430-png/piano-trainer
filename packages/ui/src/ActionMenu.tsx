@@ -140,6 +140,7 @@ function MoreMenu({
         label={only.label}
         icon={only.icon}
         disabled={only.disabled}
+        {...(only.unavailable ? { reason: only.unavailable } : {})}
         onClick={only.onSelect}
       />
     )
@@ -166,7 +167,13 @@ function NamedMenu({
   const look = {
     tone: toneOf(only, tone),
     className,
-    ...(only ? { onClick: only.onSelect, disabled: only.disabled } : {}),
+    ...(only
+      ? {
+          onClick: only.onSelect,
+          disabled: only.disabled,
+          ...(only.unavailable ? { reason: only.unavailable } : {}),
+        }
+      : {}),
   }
   const button = laptop ? (
     <Button {...look} icon={icon}>
