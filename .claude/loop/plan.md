@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
 - Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
-- Reached: The coming line shows on a small laptop; next the note right-click menu, asks-a49
+- Reached: Right-click menu regrouped; next Properties at 1280 px, asks-c4 and asks-b13
 - Checklist: Recover, space, polish the whole app
-- Steps: Recover every forgotten ask (59%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
+- Steps: Recover every forgotten ask (61%); Fix the spacing everywhere (50%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -328,7 +328,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [asks-b3] Report, Move, Share and Published versions compared field by field (28 Dec 14:49)
 - [ ] [asks-b54] Accompaniment: two labels in a row; the design site's switches far from their labels (30 Dec 00:16)
 - [ ] [asks-b58] The lesson editor's grey tools say why; the unpinned ribbon looked at (30 Dec 00:16)
-- [ ] [asks-c4] Properties: head, search and filter in one row at the bottom; docked right it shares the palette's place (28 Dec 15:30)
 - [ ] [asks-c18] A section's name can be left out: "No name" first, Part in the list with its tick (18 Dec 00:13)
 - [ ] [asks-c8] One split button look in the palette: the dotted key like the grace note's, choices drawn as notes (28 Dec 15:30)
 - [ ] [asks-c21] Palette rows without blank white cells; names on where signs look alike (26 Dec 11:47)

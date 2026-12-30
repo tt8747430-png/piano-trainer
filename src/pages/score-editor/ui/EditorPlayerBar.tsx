@@ -20,7 +20,7 @@ import {
   TAKES_PAGE,
 } from '@/features/edit-score'
 import { selectTakesOf, useTakes } from '@/entities/take'
-import { useFoldKeys } from '@/features/playback'
+import { useKeysPanel } from '../model/use-keys-panel'
 import { useShownLearner } from '@/shared/lib/account'
 import { transposedKey, type Key } from '@piano/music'
 import { ActionSearch, ViewIcon, type SearchedItem } from '@piano/ui'
@@ -76,7 +76,7 @@ export function EditorPlayerBar({
     onToggle: recording ? takes.stop : record,
     onRecall: recall,
   }
-  const { folded, fold } = useFoldKeys()
+  const keys = useKeysPanel()
   const navigate = useNavigate()
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
@@ -242,8 +242,8 @@ export function EditorPlayerBar({
         mode="edit"
         onPractice={practice}
         waiting={waiting}
-        keysShown={!folded}
-        onKeysShown={(shown) => fold(!shown)}
+        keysShown={keys.shown}
+        onKeysShown={keys.show}
         history={song.history}
         draftStatus={draft?.status}
         record={recordControl}

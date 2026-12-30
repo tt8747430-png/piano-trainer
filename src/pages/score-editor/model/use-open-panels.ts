@@ -6,6 +6,7 @@ import type { EditorPanel, EditSearch } from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { PanelMemoryContext } from '@piano/ui'
 import { ROOMY, TWO_PANELS, useMediaQuery } from '@piano/ui/lib'
+import { takenByProperties } from './shared-places'
 
 export function useOpenPanels() {
   const roomy = useMediaQuery(ROOMY)
@@ -18,6 +19,8 @@ export function useOpenPanels() {
   )
   const { views } = useRouter().options.context
   const place = useStore(views, selectPropertiesPlace)
+  const taken =
+    takenByProperties({ open: properties === true, place, playsByKeys: false }) === 'notations'
   return {
     rail: {
       open: panel ?? ('none' as const satisfies EditorPanel),
@@ -27,12 +30,16 @@ export function useOpenPanels() {
       },
     },
     notations: {
-      open: notations,
+      open: notations && !taken,
       setOpen: (open: boolean) => {
         setNotations(open)
         hide(['notation-signs'], !open)
         if (open) hide(['notations'], false)
-        if (open && !roomy) setSearch({ panel: undefined })
+        if (open)
+          setSearch({
+            ...(roomy ? {} : { panel: undefined }),
+            ...(taken ? { properties: undefined } : {}),
+          })
       },
     },
     properties: {

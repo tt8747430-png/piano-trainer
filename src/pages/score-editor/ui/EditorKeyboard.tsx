@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { keysRange, Piano, useFoldKeys } from '@/features/playback'
+import { keysRange, Piano } from '@/features/playback'
 import {
   notesAt,
   type EditorState,
@@ -14,6 +14,7 @@ import { cn } from '@piano/ui/lib'
 import { hasFinePointer } from '@/shared/lib'
 import { midi, type KeyRange, type Midi } from '@piano/music'
 import { AREA_HOOK, PanelEdge, useFocusKept } from '@piano/ui'
+import { useKeysPanel } from '../model/use-keys-panel'
 
 const MIDDLE: readonly Midi[] = [midi(48), midi(72)]
 
@@ -47,12 +48,12 @@ export function EditorKeyboard({
     return written.length > 0 ? written : MIDDLE
   }, [here, hands])
   const selected = useMemo(() => new Set(here), [here])
-  const { folded, fold } = useFoldKeys()
+  const panel = useKeysPanel()
   const { t } = useTranslation('common')
   const [height, setHeight] = useState<number>()
   const { letters } = useEditorKeys()
   const { typing } = useSettings(selectKeyboard)
-  const shown = !folded && !stepAside
+  const shown = panel.shown && !stepAside
   const typable = letters === 'piano'
   const typesHere = shown && typable && typing && hasFinePointer()
   const { keysType } = actions
@@ -80,7 +81,7 @@ export function EditorKeyboard({
           least={96}
           most={260}
           onSize={setHeight}
-          onFold={fold}
+          onFold={(folded) => panel.show(!folded)}
         />
       ) : null}
       <Piano

@@ -47,7 +47,7 @@ export function PropertiesPanel({ acts }: { acts?: ReactNode }) {
             <div className="grow basis-40">
               <SearchBox value={query} onChange={setQuery} label={t('properties.search')} />
             </div>
-            <div className="basis-full @md:basis-auto">
+            <div className="basis-full @sm:basis-auto">
               <Choice
                 label={t('properties.show')}
                 value={activeOnly ? 'active' : 'all'}
