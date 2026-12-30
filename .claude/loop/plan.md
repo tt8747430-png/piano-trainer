@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Search, looked at fresh
-- Reached: Settings is walked; Search next
-- Checklist: Walk Search from the start
-- Steps: Look at Search on both sizes (0%); Search songs, chords, lessons and settings (0%); Fix what they show (0%)
+- Item: What has not been looked at yet
+- Reached: Search is walked; next the runs played to their ends
+- Checklist: Walk what was never looked at
+- Steps: Play Rhythm, Follow me and Hanon to their ends (0%); Play scales by ear and flashcards (0%); Open Record, Print and Import (0%); Look at high contrast (0%); Fix what they show (0%)
 
 ## The owner's asks, verbatim (open)
 
