@@ -25,6 +25,13 @@ const INDEXED_WORDS = [
   'quiz',
 ] as const
 
+const SET_IN_METRONOME = [
+  'metronome.volume',
+  'metronome.subdivision',
+  'metronome.speed.label',
+  'metronome.trainer',
+] as const
+
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs', 'practice'])
   const { t: settingText } = useTranslation(['settings', 'common', 'account'])
@@ -41,7 +48,14 @@ export function useIndexNames(): IndexNames {
     () => ({
       page,
       credit,
-      pageNames: (id) => LOCALES.map((locale) => i18n.getFixedT(locale, 'practice')(`pages.${id}`)),
+      pageNames: (id) =>
+        LOCALES.flatMap((locale) => {
+          const said = i18n.getFixedT(locale, 'practice')
+          return [
+            said(`pages.${id}`),
+            ...(id === 'metronome' ? SET_IN_METRONOME : []).map((word) => said(word)),
+          ]
+        }),
       quality: (quality) => nameQuality(quality),
       scale: (kind) => nameScale(kind),
       scaleOn,
