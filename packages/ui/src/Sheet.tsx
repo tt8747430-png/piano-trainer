@@ -439,6 +439,7 @@ function SheetContent({
           'items-start px-4 pt-3 pb-2 text-center landscape-phone:pb-1 group-data-[swipe-axis=y]/drawer-popup:text-center',
           beside &&
             'min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2 py-2 text-start line-b',
+          beside && !back && 'ps-4',
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
@@ -451,6 +452,7 @@ function SheetContent({
           className={cn(
             'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-1',
             beside ? 'items-start' : 'pt-3 large-text:pt-2',
+            beside && !back && 'col-span-2 col-start-1',
           )}
         >
           <DrawerTitle
