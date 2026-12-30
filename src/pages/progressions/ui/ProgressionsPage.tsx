@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
+import { PAGE_TILES } from '@piano/ui/music'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressionMaking } from '@/entities/progression-library'
@@ -44,7 +45,7 @@ export function ProgressionsPage() {
     {
       key: 'personal',
       label: t('progressions.personal.new'),
-      icon: Plus,
+      icon: PAGE_TILES.progressions.icon,
       hidden: !making,
       onSelect: newPersonal,
     },

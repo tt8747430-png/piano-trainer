@@ -111,7 +111,9 @@ export function PatternEditor({
           reason={savable ? undefined : t('practice:patterns.editor.nameFirst')}
           onClick={save}
         >
-          {t('practice:patterns.editor.save')}
+          {t(
+            id === undefined ? 'practice:patterns.editor.create' : 'practice:patterns.editor.save',
+          )}
         </Button>
       </Toolbar>
     </div>

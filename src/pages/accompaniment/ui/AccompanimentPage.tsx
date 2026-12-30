@@ -1,5 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { Music4, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
+import { PAGE_TILES } from '@piano/ui/music'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@piano/ui'
 import { PatternTile } from '@/widgets/score-view'
@@ -22,7 +23,7 @@ export function AccompanimentPage() {
     {
       key: 'pattern',
       label: t('patterns.new'),
-      icon: Music4,
+      icon: PAGE_TILES.patterns.icon,
       onSelect: () => void navigate({ to: '/practice/accompaniment/patterns/new' }),
     },
   ]
