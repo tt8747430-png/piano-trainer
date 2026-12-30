@@ -9,12 +9,139 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: States never looked at: an exported comments file, admin song editor and Edit profile failing offline, the save line while the account loads (section: not seen)
-- Reached: Checklist laid
-- Checklist: See the states never seen
-- Steps: See Edit profile failing offline (0%); See the admin song editor failing (0%); See the save line while loading (0%); Read an exported comments file (0%); Fix, commit and close (0%)
+- Item: The owner's big ask of 2026-12-30, 23:02 (verbatim below)
+- Reached: Ask logged, screenshots saved; next: every message from the transcripts
+- Checklist: Recover, space, polish the whole app
+- Steps: Recover every forgotten ask (0%); Fix the spacing everywhere (0%); Make components consistent (0%); Check interactions and motion (0%); Reduce and correct the colours (0%); Settle type, hierarchy and words (0%); Critique and audit again (0%); Show the results, then loop on (0%)
 
 ## The owner's asks, verbatim (open)
+
+- **2026-12-30, 23:02, the plan in hand** (screenshots: `piano-data/example-data/owner-feedback/2026-12-30/`), verbatim:
+
+  > Find everything I asked for that was forgotten, fix the spacing across all components, then improve the whole app: every component, screen, feature, interaction and animation. When that is done, continue in a loop until I write "stop".
+  >
+  > Screenshots (30 Dec). Copy them into the project's reference folder first, because they are in a temporary folder:
+  > - '/var/folders/c9/srhdn4pn1d79rfxldrl2bjkc0000gn/T/TemporaryItems/NSIRD_screencaptureui_jmccio/Screenshot 2026-12-30 at 22.43.30.png' (AccompanimentSettings)
+  > - '/var/folders/c9/srhdn4pn1d79rfxldrl2bjkc0000gn/T/TemporaryItems/NSIRD_screencaptureui_VO5i3B/Screenshot 2026-12-30 at 22.44.34.png' (Choice)
+  >
+  > ## Before starting
+  > - Finish or safely park the current item in .claude/loop/plan.md, then add this whole message to the plan word for word.
+  > - Load piano-way, work-loop, piano-ui and modern-web-guidance. Where a general design skill disagrees with piano-ui or my earlier decisions, those win.
+  > - Show the whole plan as a checklist with percentages and keep it current.
+  >
+  > ## 1. Recover my forgotten feedback
+  > - Read all my messages from the last day and earlier days: session transcripts, plan.md, done.md, and the review files in .claude/loop.
+  > - Look closely at my asks from 28 Dec. Many are still under "open" in the plan, but the queue has no items for them. They include:
+  >   - pickers and steppers: popovers wider than their control, strange spacing, the plus and minus buttons
+  >   - the Properties panel, and side panels that can be resized and minimized
+  >   - focus rings that are cut off or do not follow rounded corners
+  >   - the ribbon and its pinned state, drag handles, block borders and the style pop-up in the text editor
+  >   - hovering over notes and lessons, and empty or badly placed space around them
+  >   - song previews and covers, the search button, the focus mode button, navigation
+  >   - duplicate or unclear components: dialogs, keyboards, song bars, diagrams, info tips, explorers
+  >   - Metronaut's preview of the next part
+  > - Check each ask in the running app and in the code. A note saying "done" is not proof.
+  > - Make one table: my words, the date, done / partly / not done, and the evidence. Queue everything unfinished and do it first.
+  > - If two of my asks contradict each other, name both, follow the latest one and continue. Never remove a feature unless you can quote me asking for it.
+  >
+  > ## 2. Fix the spacing everywhere
+  > - List every component on /docs/design-system and every app screen, and tick each one off. The screenshots are only examples.
+  > - Problems visible in them:
+  >   - it is unclear which label belongs to which control or group ("Pattern", "First chord's inversion")
+  >   - hovered and selected sidebar items touch
+  >   - text in neighbouring rows starts at different left edges
+  >   - a leftover divider sits above the selected "Left hand" row
+  >   - the "field" and "multiple" switches are far from their labels
+  > - Use only the spacing scale: 4, 8, 12, 16, 24, 32, 48 px. The code also uses gap-0.5, 1.5, 2.5, 3.5, 5, 7 and 10, and similar paddings. Replace each one, or give the reason it must stay, such as optical alignment.
+  > - The space between groups must be clearly larger than inside a group, about twice as large.
+  > - Check padding inside controls, icon to text, label to control, rows, cards, section gaps, page edges, sheets and popovers.
+  > - Align edges and baselines. No near-misses, cards inside cards, pointless empty areas or doubled dividers.
+  > - Measure with design-review's lines.mjs and shots.mjs as well as looking. Fix the shared component or token, then check every place that uses it.
+  > - Repeat the full pass until it finds nothing new.
+  >
+  > ## 3. Components and consistency
+  > - One component per job. Merge duplicates, remove unused options and leftovers, and give unclear components clear names.
+  > - The same kind of thing looks and behaves the same everywhere: chosen, hover, disabled, error, loading, empty.
+  > - Compare all the ways "chosen" is shown now (solid blue segments, solid chips, tinted rows). Keep a difference only if it has a reason.
+  > - Test with difficult content: long names, long Russian words, one item, hundreds of items, no items, errors, offline.
+  >
+  > ## 4. Interactions, hover and animation
+  > - Check rest, hover, pressed, keyboard focus, chosen, disabled and loading on everything that can be used.
+  > - For each hover effect and animation, decide keep, add, change or remove, with the reason. Motion must answer an action or show where something came from, never decorate.
+  > - Hover: the whole clickable area reacts, including the space around an info button. Things that cannot be clicked do not react. Nothing important is available only on hover, since phones have none.
+  > - Use the shared press and hover styles, durations and curve. Find components that have their own.
+  > - Check popovers and menus: size, position, opening direction near the screen edge, arrow direction, closing, and where focus returns.
+  > - Check touch targets, dragging, swiping, sheets, keyboard shortcuts and reduced motion.
+  > - Record a video of anything where motion or a flow matters, and check it for jumps and dropped frames.
+  >
+  > ## 5. Colors
+  > - Are we using too many colors, or using them incorrectly? There are about 95 color roles in the light theme. For each, list its meaning, where it is used, and keep / merge / remove.
+  > - Blue acts, yellow plays, green is learned, red is wrong. One color never has two meanings, and color is never the only sign.
+  > - Check whether purple, orange, sky, coral and the solid tints have a real purpose, or only decorate.
+  > - No fixed color values where a token exists. Leave real exceptions, such as other companies' logos and exported scores.
+  > - Check contrast in light, dark and high contrast.
+  >
+  > ## 6. Typography and hierarchy
+  > - Each screen has one clear subject and one main action. Quiet the rest instead of making the subject louder.
+  > - Give every text size and weight a clear role, and remove sizes that are nearly the same. Check whether the very large and screen-width-based sizes are needed.
+  > - Check line length, line height, wrapping, cut-off text, and numbers that shift when they change.
+  > - Check the words too: clear, short, the musician's word, natural in both English and Russian.
+  >
+  > ## 7. Run the /impeccable commands
+  > Use them as the method for steps 2-6, area by area, not as a separate second round of work:
+  > 1. Find: critique, audit. Save the scores and findings as the starting point.
+  > 2. Simplify and structure: distill, then layout, then adapt for phone, tablet and laptop.
+  > 3. Refine: typeset, colorize, animate, clarify. Here colorize means correcting and reducing colors, not adding more.
+  > 4. Make it solid: harden for errors and edge cases, optimize for speed. Measure before and after.
+  > 5. Finish: polish, then critique and audit again and compare with the start.
+  >
+  > Also use:
+  > - no-ai-design-slop for anything generic or AI-made
+  > - improve-animations and emil-design-eng for motion
+  > - make-interfaces-feel-better for small details
+  > - break-ui for difficult content
+  > - mobile-native and apple-design for phones and gestures
+  > - research and Mobbin for how good reference apps solve the same problem
+  >
+  > Reviews can run in parallel. Edits can run in parallel only when they touch different files; shared components and tokens are changed first, by one agent.
+  >
+  > ## 8. Check every change
+  > - Look at it in a real browser on phone and laptop, in light and dark, in English and Russian. Also check tablet when the layout changes.
+  > - Take before and after screenshots. If it is not clearly better, improve it again or undo it.
+  > - Run the change's own test. For a bug, write the failing test first.
+  > - Commit each task separately. Do not push to main or release unless I ask.
+  >
+  > ## This part is done when
+  > - every forgotten ask is finished, or listed with the reason it cannot be
+  > - every component and screen on the list has been checked, and a last full spacing pass finds nothing new
+  > - every color, hover effect and animation has a reason to exist
+  > - the second critique and audit have no serious findings left
+  >
+  > Then show me what changed, before and after screenshots, scores before and after, and what is still open. Continue straight into the loop in the same turn.
+  >
+  > ## 9. The loop
+  > Each round:
+  > 1. New messages from me go into the plan word for word and are done first.
+  > 2. Take the most important open item. If the queue is empty, take the next area and look at it as if for the first time:
+  >    - design system components
+  >    - Songs, search and the public library
+  >    - the player and practice
+  >    - the score editor
+  >    - lessons, courses and exercises
+  >    - chords, scales, progressions and the other tools
+  >    - profile, settings, groups and sign-in
+  >    - admin pages
+  > 3. Use the area like a real musician, from start to finish: find a song, play it, practise a hard part, edit a score, take a lesson. Open every menu, sheet and state. Note whatever is slow, confusing, ugly, broken or missing.
+  > 4. Compare with the best reference app for that area. Add improvements that help a musician, not features for their own sake.
+  > 5. Order the findings: broken, then confusing, then inconsistent, then unpolished. Fix them with the matching skill, at the cause.
+  > 6. Check as in step 8, commit, update the plan, and start the next round.
+  >
+  > Loop rules:
+  > - Fix real problems you can point to. Do not change things only to have changed something, or reverse my decisions.
+  > - When the same problem appears a second time, fix it at the source and add a check or rule so it cannot return.
+  > - After all areas, start again with a stricter eye and check that earlier fixes caused no new problems.
+  > - Do not wait for my answer. Decide, continue, and list questions in the plan. Ask first only about security, secrets, accounts, hosting, or deleting data.
+  > - After each full pass, give me a short report and keep going: fixed, still open, next.
 
 - (2026-12-28, 19:40) "And also refactor everything from the reviews that needs to be refactored properly, without these strange excuses to not refactor something."
 - (2026-12-28, 19:30) "Also add to the plan checklist to call at least 3 up to 5 code reviews for the whole UI package and all the other packages, components and such things, and all the design system"
@@ -168,6 +295,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
   > And then we have a lot of things, like: - just a component for an icon that we use, like the core diagram, although this may be good but also not always - this option picture component for just an icon - I like the Key picker. It looks interesting. We could also improve this, but then we have a lot more other things for picking, like note picker. I don't like this, and then other things that are also very bad - score view, another thing for viewing a score - lazy score view - score mark - loop handle - score paper - another separate thing - phone score paper - page canvas - score title - score credits. Why is score credits also this music? Ludwig van Beethoven then also includes the Bagatelle in A minor. These are two separate things - run summer run version item opening notes is also bad - play bar, another thing, play - player transport is also another bar that has the same things as other bars: music signs, other icons like action bar, rail - I also don't like this rail, how it's done, and why are these rails or sound sidebars also resizable? - Why do we have a separate component like drag handle or head? I don't know whether we have it now, but main proper components with proper functions - Why do we have a component for a back button or a screen header? Maybe this is good, but not always - tool page: what is a tool page? - page failure, maybe, maybe - item action rows, and then we have other things - delete group: what is this? - reorderable list: I don't like how these popovers from the reorderable list appear when I click on the menu button, how this remove button appears, and how the remove popover appears. I don't like this - filter search: I don't like this popover - when I click on the menu, it should be refactored, and these chips should also be refactored, and then another toolbar - ribbon: another ribbon we have here. This should also be refactored, this ribbon - the tool button: I found it. It's called resize handle - we have a separate drag handle. I don't like this. Why do we have these things? These are just components that do nothing. They are useless. We need to refactor all these components.
 
 ## Queue (open)
+
+- [ ] [unseen-states] Parked 2026-12-30: Edit profile is done; still to see: the admin song editor failing offline, the editor's save line while the account loads, an exported comments file
 
 - [ ] [review-1-37] The owner's to answer: should Notice get an orange "warning" look (the spec rules it, nothing uses it), or does the ruling go?
 - [ ] [explore-key] (for the owner) The published "Fantaisie-Impromptu in C♯ Minor" still says E major: it was published on 2026-11-01, before imports read the key from the title (c9ab95c51). Publishing it again from a fresh import corrects it; the public row is not changed without the owner's word
