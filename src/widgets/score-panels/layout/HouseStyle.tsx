@@ -44,6 +44,7 @@ export function HouseStyle() {
   const isNewLayout =
     JSON.stringify(own.format) === JSON.stringify(newLayout?.format ?? {}) &&
     JSON.stringify(own.notation) === JSON.stringify(newLayout?.notation ?? {})
+  const same = isNewLayout ? t('layout.sameAsNew') : undefined
   const styled = songs.filter((song) => JSON.stringify(houseStyleOf(song)) !== JSON.stringify(own))
   const keepForNew = () => {
     setNewLayout(pieces, own)
@@ -67,10 +68,10 @@ export function HouseStyle() {
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        <Button tone="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
+        <Button tone="quiet" className="flex-1" reason={same} onClick={keepForNew}>
           {t('layout.useForNew')}
         </Button>
-        <Button tone="quiet" className="large-text:flex-1" disabled={isNewLayout} onClick={reset}>
+        <Button tone="quiet" className="large-text:flex-1" reason={same} onClick={reset}>
           {t('layout.reset')}
         </Button>
       </div>

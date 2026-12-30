@@ -51,6 +51,7 @@
   "stepLevel": "{{level}} level",
   "checkYourself": "Check yourself",
   "chords": {
+    "bothHands": "This chord is played with both hands.",
     "reach": {
       "wide": {
         "lh": "Too wide for one hand: take {{notes}} with the left hand",
@@ -435,6 +436,7 @@
     }
   },
   "chordFinder": {
+    "nothingKept": "No chords remembered yet.",
     "settings": "Chord finder settings",
     "listen": "Listen",
     "listening": "Listening",

@@ -313,7 +313,7 @@ export function ChordsPage() {
                 <Button
                   label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
                   icon={optionPicture(handsShown)}
-                  disabled={!handsChoice}
+                  reason={handsChoice ? undefined : t('practice:chords.bothHands')}
                 >
                   {t('practice:hands')}
                 </Button>

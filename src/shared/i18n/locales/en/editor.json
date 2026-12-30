@@ -187,6 +187,7 @@
     }
   },
   "reason": {
+    "twoValues": "Choose two different note values.",
     "tapFirst": "Tap the beat at least twice first.",
     "onStaff": "Select a note on a staff.",
     "chooseNote": "Select one or more notes first.",
@@ -773,6 +774,7 @@
     },
     "reset": "Reset",
     "resetDone": "Layout reset",
+    "sameAsNew": "New songs already use this layout.",
     "useForNew": "Use for new songs",
     "usedForNew": "New songs will use this layout",
     "beamSlant": "Beams",
@@ -1416,6 +1418,7 @@
     "insertCount": "Bars",
     "fewerInserted": "One bar fewer",
     "moreInserted": "One bar more",
+    "mostReached": "A song has at most {{most}} bars.",
     "insertButton": "Insert bars",
     "barRest": "Insert bar rest",
     "menu": "Bars",

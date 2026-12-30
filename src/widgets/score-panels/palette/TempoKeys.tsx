@@ -222,7 +222,7 @@ function TempoEquationKeys() {
         <PaletteKey
           label={t('tempo.addEquation', { equation: said })}
           span="wide"
-          disabled={from === to}
+          reason={from === to ? t('reason.twoValues') : undefined}
           onClick={() =>
             actions.dispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
           }

@@ -60,7 +60,7 @@ export function ChordFinderSettings({
         <Row
           tone="link"
           title={t('practice:chordFinder.forget')}
-          disabled={!canForget}
+          reason={canForget ? undefined : t('practice:chordFinder.nothingKept')}
           onClick={() => sayUndo(t('practice:chordFinder.forgotten'), onForget())}
         />
       </Group>

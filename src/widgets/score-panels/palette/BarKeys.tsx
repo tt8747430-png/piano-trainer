@@ -69,7 +69,11 @@ function InsertBarsForm() {
           increase={t('bars.moreInserted')}
         />
       </div>
-      <Button tone="quiet" disabled={total >= MOST_BARS} onClick={insert}>
+      <Button
+        tone="quiet"
+        reason={total >= MOST_BARS ? t('bars.mostReached', { most: MOST_BARS }) : undefined}
+        onClick={insert}
+      >
         {t('bars.insertButton')}
       </Button>
     </div>
