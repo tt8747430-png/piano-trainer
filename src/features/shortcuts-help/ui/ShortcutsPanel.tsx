@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { cn, useListedShortcuts } from '@piano/ui/lib'
 import { Dialog } from '@piano/ui'
-import { Kbd, KbdGroup } from '@piano/ui/primitives/kbd'
+import { ShortcutKeys } from './ShortcutKeys'
 
 const THREE_COLUMNS = 8
+const LONG_LIST = 40
 
 function takesThree(groups: readonly { readonly rows: readonly unknown[] }[]): boolean {
   const rows = groups.reduce((sum, group) => sum + group.rows.length, 0)
@@ -21,12 +22,13 @@ export function ShortcutsPanel({
   const { t } = useTranslation('common')
   const groups = useListedShortcuts()
   const three = takesThree(groups)
+  const long = groups.reduce((sum, group) => sum + group.rows.length, 0) > LONG_LIST
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title={t('shortcuts.title')}
-      size={three ? 'large' : 'medium'}
+      size={three || long ? 'large' : 'medium'}
       dismiss="close"
     >
       <div className={cn('gap-x-8', three ? 'sm:columns-3' : 'sm:columns-2')}>
@@ -38,12 +40,8 @@ export function ShortcutsPanel({
                 key={row.label}
                 className="flex min-h-11 items-center justify-between gap-4 border-b border-border py-2 text-sm last:border-b-0"
               >
-                <span>{row.label}</span>
-                <KbdGroup className="shrink-0">
-                  {row.keys.map((key, index) => (
-                    <Kbd key={`${index}:${key}`}>{key}</Kbd>
-                  ))}
-                </KbdGroup>
+                <span className="min-w-2/5">{row.label}</span>
+                <ShortcutKeys keys={row.keys} drag={row.drag} />
               </div>
             ))}
           </section>

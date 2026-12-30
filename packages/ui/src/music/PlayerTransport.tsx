@@ -3,7 +3,8 @@ import { use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../Button'
 import { MetronomeIcon, ToStartIcon } from '../icons'
-import { keyHint, type Combo } from '../lib/shortcuts/combo'
+import { comboKeys, tipWithKeys, type Combo } from '../lib/shortcuts/combo'
+import { useCapWords } from '../lib/shortcuts/use-cap-words'
 import { useShortcutsPlatform } from '../lib/shortcuts/use-shortcuts'
 import { PlayButton } from '../PlayButton'
 import { Toolbar } from '../Toolbar'
@@ -59,10 +60,11 @@ export function PlayerTransport({
 }) {
   const { t } = useTranslation('common')
   const mac = useShortcutsPlatform()
+  const word = useCapWords()
   const form = FORMS[use(PlayerBarFormContext)]
   const back = startLabel ?? t('goToStart')
   const tip = (label: string, combo: Combo | undefined) =>
-    combo ? keyHint(label, combo, mac) : label
+    combo ? tipWithKeys(label, comboKeys(combo, mac).map(word), mac) : label
   return (
     <Toolbar label={t('transport')} className={form.row}>
       <Button

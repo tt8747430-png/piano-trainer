@@ -34,8 +34,8 @@ const AROUND = ['←', '→']
 const UPDOWN = ['↑', '↓']
 
 export const HELP_ROWS: readonly HelpRow[] = [
-  { label: 'shortcuts.play', caps: ({ say }) => [say('shortcuts.space')], runs: 'score/play' },
-  { label: 'shortcuts.advance', caps: ({ say }) => [say('shortcuts.space')], letters: 'dorico' },
+  { label: 'shortcuts.play', caps: () => ['Space'], runs: 'score/play' },
+  { label: 'shortcuts.advance', caps: () => ['Space'], letters: 'dorico' },
   { command: 'score/replay' },
   { command: 'score/play-from-start', bound: true },
   { label: 'shortcuts.scrub', commands: ['score/scrub-back', 'score/scrub-on'] },

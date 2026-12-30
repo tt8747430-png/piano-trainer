@@ -1568,7 +1568,6 @@
     "scrub": "Scrub back or forward",
     "group": "Score editor",
     "view": "View",
-    "space": "Space",
     "withSpace": "{{action}} (Space)",
     "play": "Play from here, or stop",
     "replay": "Play again from where you last started, or stop",

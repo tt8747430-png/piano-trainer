@@ -2,6 +2,7 @@ import { use, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'r
 import { comboKeys } from './combo'
 import { isBound, type Shortcut, type ShortcutGroup, type ShortcutScope } from './registry'
 import { ShortcutsContext } from './shortcuts-context'
+import { useCapWords } from './use-cap-words'
 
 const NO_GROUPS: readonly ShortcutGroup[] = []
 const NEVER = () => () => {}
@@ -19,7 +20,7 @@ export function useShortcuts(
   const listed = JSON.stringify(
     shortcuts.map((shortcut) => [
       shortcut.label,
-      isBound(shortcut) ? shortcut.combo : shortcut.shown,
+      isBound(shortcut) ? shortcut.combo : [shortcut.shown, shortcut.drag],
     ]),
   )
   useEffect(() => {
@@ -33,9 +34,14 @@ export function useShortcuts(
 
 export const useShortcutsPlatform = (): boolean => use(ShortcutsContext)?.mac ?? false
 
+interface ListedKeys {
+  readonly keys: readonly string[]
+  readonly drag?: string
+}
+
 interface ListedShortcuts {
   readonly name: string
-  readonly rows: readonly { readonly label: string; readonly keys: readonly string[] }[]
+  readonly rows: readonly (ListedKeys & { readonly label: string })[]
 }
 
 const SCOPES: readonly ShortcutScope[] = ['screen', 'view', 'piano', 'app']
@@ -47,20 +53,23 @@ export function useListedShortcuts(): readonly ListedShortcuts[] {
     shortcuts?.registry.groups ?? (() => NO_GROUPS),
   )
   const mac = shortcuts?.mac ?? false
-  const listed = new Map<string, Map<string, readonly string[]>>()
+  const word = useCapWords()
+  const listed = new Map<string, Map<string, ListedKeys>>()
   for (const scope of SCOPES) {
     for (const group of groups.filter((other) => other.scope === scope)) {
-      const rows = listed.get(group.name) ?? new Map<string, readonly string[]>()
+      const rows = listed.get(group.name) ?? new Map<string, ListedKeys>()
       for (const shortcut of group.shortcuts()) {
-        if (!isBound(shortcut)) rows.set(shortcut.label, shortcut.shown)
-        else if (!shortcut.hidden) rows.set(shortcut.label, comboKeys(shortcut.combo, mac))
+        if (!isBound(shortcut))
+          rows.set(shortcut.label, { keys: shortcut.shown.map(word), drag: shortcut.drag })
+        else if (!shortcut.hidden)
+          rows.set(shortcut.label, { keys: comboKeys(shortcut.combo, mac).map(word) })
       }
       listed.set(group.name, rows)
     }
   }
   return [...listed].map(([name, rows]) => ({
     name,
-    rows: [...rows].map(([label, keys]) => ({ label, keys })),
+    rows: [...rows].map(([label, keys]) => ({ label, ...keys })),
   }))
 }
 
@@ -79,6 +88,7 @@ export function useRunnableShortcuts(): readonly RunnableShortcut[] {
     shortcuts?.registry.groups ?? (() => NO_GROUPS),
   )
   const mac = shortcuts?.mac ?? false
+  const word = useCapWords()
   const found = new Map<string, RunnableShortcut>()
   for (const scope of RUNNABLE)
     for (const group of groups.filter((other) => other.scope === scope))
@@ -89,7 +99,7 @@ export function useRunnableShortcuts(): readonly RunnableShortcut[] {
         )
           found.set(shortcut.label, {
             label: shortcut.label,
-            keys: isBound(shortcut) ? comboKeys(shortcut.combo, mac) : shortcut.shown,
+            keys: (isBound(shortcut) ? comboKeys(shortcut.combo, mac) : shortcut.shown).map(word),
             run: () =>
               group
                 .shortcuts()
