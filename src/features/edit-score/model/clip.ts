@@ -28,6 +28,10 @@ export interface BarsClip {
   readonly bars: readonly DraftBar[]
   readonly staves: readonly (readonly DraftNote[])[]
   readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
+  readonly ossia: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
+  readonly spans: Draft['spans']
+  readonly rests: Draft['rests']
+  readonly pedal: Draft['pedal']
 }
 
 export interface NotesClip {

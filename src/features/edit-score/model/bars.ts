@@ -1,10 +1,12 @@
 import {
   beatsPerBar,
   meterParts,
+  pedalLine,
   playOrder,
   writtenOutCloses,
   TICKS_PER_BEAT,
   type Meter,
+  type PedalEvent,
   type TempoChange,
   type Tick,
 } from '@piano/music'
@@ -13,6 +15,7 @@ import type { BarsClip } from './clip'
 import {
   byTime,
   everyNote,
+  HAND_IDS,
   isHandLayer,
   withEveryStaff,
   type Draft,
@@ -87,18 +90,38 @@ const newBar = (draft: Draft, index: number): DraftBar => ({
   chords: [],
 })
 
-const changesOf = ({ meterChange, keyChange, tempoChanges }: DraftBar): Partial<DraftBar> => ({
+const changesOf = ({
+  clefs,
+  meterChange,
+  keyChange,
+  tempoChanges,
+}: DraftBar): Partial<DraftBar> => ({
+  ...(clefs ? { clefs } : {}),
   ...(meterChange ? { meterChange } : {}),
   ...(keyChange ? { keyChange } : {}),
   ...(tempoChanges ? { tempoChanges } : {}),
 })
 
 const withoutChanges = ({
+  clefs: _clefs,
   meterChange: _meter,
   keyChange: _key,
   tempoChanges: _tempos,
   ...bar
 }: DraftBar): DraftBar => bar
+
+const changesIn = (bars: readonly DraftBar[]): Partial<DraftBar> =>
+  bars.reduce<Partial<DraftBar>>((carried, bar) => {
+    const changes = changesOf(bar)
+    const clefs = { ...carried.clefs, ...changes.clefs }
+    return { ...carried, ...changes, ...(Object.keys(clefs).length > 0 ? { clefs } : {}) }
+  }, {})
+
+const withChanges = (bar: DraftBar, before: Partial<DraftBar>): DraftBar => ({
+  ...before,
+  ...bar,
+  ...(before.clefs ? { clefs: { ...before.clefs, ...bar.clefs } } : {}),
+})
 
 export function insertBar(draft: Draft, after: number): Draft {
   if (!barsOf(draft)[after]) return draft
@@ -131,15 +154,12 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const removed = slots.slice(from, to + 1)
   const startsSystem = removed.some((slot) => slot.systemBreak)
   const section = removed.findLast((slot) => slot.newSection)?.newSection ?? null
-  const changes = removed.reduce<Partial<DraftBar>>(
-    (carried, slot) => ({ ...carried, ...changesOf(slot.bar) }),
-    {},
-  )
+  const changes = changesIn(removed.map((slot) => slot.bar))
   const after = slots.slice(to + 1).map((slot, i) =>
     i === 0
       ? {
           ...slot,
-          bar: { ...changes, ...slot.bar },
+          bar: withChanges(slot.bar, changes),
           systemBreak: slot.systemBreak || startsSystem,
           newSection: slot.newSection ?? section,
         }
@@ -155,6 +175,15 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
 }
 
+function pedalIn(pedal: readonly PedalEvent[], start: Tick, end: Tick): PedalEvent[] {
+  const inside = pedal.filter(({ tick }) => tick >= start && tick < end)
+  const pressed = inside.slice(inside.findIndex(({ kind }) => kind !== 'up'))
+  const last = pressed.at(-1)
+  if (!last || pressed[0]?.kind === 'up') return []
+  const lift: PedalEvent[] = last.kind === 'up' ? [] : [{ tick: end, kind: 'up' }]
+  return [...pressed, ...lift].map((event) => ({ ...event, tick: event.tick - start }))
+}
+
 export function copyBars(draft: Draft, range: BarRange): BarsClip {
   const span = barsSpan(draft, range)
   const start = span?.from ?? 0
@@ -167,6 +196,10 @@ export function copyBars(draft: Draft, range: BarRange): BarsClip {
         startTick: n.startTick - start,
         durationTicks: Math.min(n.durationTicks, end - n.startTick),
       }))
+  const ossia = HAND_IDS.flatMap((hand) => {
+    const notes = inside(draft.ossia?.[hand] ?? [])
+    return notes.length > 0 ? [[hand, notes] as const] : []
+  })
   return {
     kind: 'bars',
     bars: barsOf(draft)
@@ -174,6 +207,14 @@ export function copyBars(draft: Draft, range: BarRange): BarsClip {
       .map((placed) => placed.bar),
     staves: draft.staves.map((staff) => inside(staff.notes)),
     hands: { rh: inside(draft.hands.rh), lh: inside(draft.hands.lh) },
+    ossia: Object.fromEntries(ossia),
+    spans: draft.spans
+      .filter((span) => span.from >= start && span.to <= end)
+      .map((span) => ({ ...span, from: span.from - start, to: span.to - start })),
+    rests: draft.rests
+      .filter((rest) => rest.startTick >= start && rest.startTick < end)
+      .map((rest) => ({ ...rest, startTick: rest.startTick - start })),
+    pedal: pedalIn(draft.pedal, start, end),
   }
 }
 
@@ -182,13 +223,38 @@ export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   const at = endOf(draft, after)
   const copied = (layer: NoteLayer): readonly DraftNote[] =>
     isHandLayer(layer) ? clip.hands[layer] : (clip.staves[staffPlace(layer)] ?? [])
-  return withEveryStaff(insertSlots(draft, after, clip.bars), (notes, layer, ossia) =>
-    ossia
-      ? [...notes]
-      : [...notes, ...copied(layer).map((n) => ({ ...n, startTick: n.startTick + at }))].sort(
-          byTime,
-        ),
+  const placed = (notes: readonly DraftNote[]) =>
+    notes.map((n) => ({ ...n, startTick: n.startTick + at }))
+  const written = withEveryStaff(insertSlots(draft, after, clip.bars), (notes, layer, ossia) =>
+    ossia ? [...notes] : [...notes, ...placed(copied(layer))].sort(byTime),
   )
+  const ossia = { ...written.ossia }
+  for (const hand of HAND_IDS) {
+    const notes = clip.ossia[hand]
+    if (notes) ossia[hand] = [...(ossia[hand] ?? []), ...placed(notes)].sort(byTime)
+  }
+  const drawn = (layer: NoteLayer) =>
+    isHandLayer(layer) || draft.staves[staffPlace(layer)] !== undefined
+  return {
+    ...written,
+    ...(Object.keys(ossia).length > 0 ? { ossia } : {}),
+    spans: [
+      ...written.spans,
+      ...clip.spans
+        .filter((span) => drawn(span.layer))
+        .map((span) => ({ ...span, from: span.from + at, to: span.to + at })),
+    ],
+    rests: [
+      ...written.rests,
+      ...clip.rests
+        .filter((rest) => drawn(rest.layer))
+        .map((rest) => ({ ...rest, startTick: rest.startTick + at })),
+    ],
+    pedal: pedalLine([
+      ...written.pedal,
+      ...clip.pedal.map((event) => ({ ...event, tick: event.tick + at })),
+    ]),
+  }
 }
 
 const firstBar = (draft: Draft): Tick => beatsPerBar(barMeter(draft, 0)) * TICKS_PER_BEAT
@@ -386,6 +452,7 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   )
   const slot = slots[from]
   if (!slot) return draft
+  const { tempoChanges: _tempos, ...hidden } = changesIn(joined.slice(1).map((each) => each.bar))
   const held = [
     ...numbered(slots.slice(0, from)),
     slots.slice(from, to + 1).map((_, i) => from + i),
@@ -394,7 +461,9 @@ export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
   return withSlots(rebarred(draft, held), [
     ...slots.slice(0, from),
     { ...slot, bar },
-    ...slots.slice(to + 1),
+    ...slots
+      .slice(to + 1)
+      .map((after, i) => (i === 0 ? { ...after, bar: withChanges(after.bar, hidden) } : after)),
   ])
 }
 
