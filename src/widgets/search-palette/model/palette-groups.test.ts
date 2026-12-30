@@ -21,3 +21,29 @@ it('puts the group that holds the very name typed first', () => {
 it('keeps the usual order when no name is typed in full', () => {
   expect(paletteGroups(found, 'sign').map(({ id }) => id)).toEqual(['practice', 'glossary'])
 })
+
+it('keeps the best of each kind when one kind alone would fill the group', () => {
+  const scales = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+    ...term(`Scale ${n}`),
+    kind: 'scales' as const,
+  }))
+  const chords = ['Major triad', 'Major 6th'].map((title) => ({
+    ...term(title),
+    kind: 'chords' as const,
+  }))
+  const [practice] = paletteGroups(
+    [
+      { kind: 'scales', entries: scales },
+      { kind: 'chords', entries: chords },
+    ],
+    'c major',
+  )
+  expect(practice?.entries.map(({ title }) => title)).toEqual([
+    'Scale 1',
+    'Scale 2',
+    'Scale 3',
+    'Scale 4',
+    'Scale 5',
+    'Major triad',
+  ])
+})

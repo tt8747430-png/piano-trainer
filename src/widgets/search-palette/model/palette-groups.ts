@@ -37,14 +37,18 @@ interface PaletteGroup {
   readonly entries: readonly IndexEntry[]
 }
 
+function bestOfEachKind(kinds: readonly IndexGroup[]): readonly IndexEntry[] {
+  const firsts = kinds.flatMap(({ entries }) => entries.slice(0, 1))
+  const others = kinds.flatMap(({ entries }) => entries.slice(1))
+  const kept = new Set([...firsts, ...others].slice(0, MOST_PER_GROUP))
+  return kinds.flatMap(({ entries }) => entries.filter((entry) => kept.has(entry)))
+}
+
 export function paletteGroups(found: readonly IndexGroup[], query: string): PaletteGroup[] {
   const typed = foldText(query)
   const groups = PALETTE_GROUPS.map((id) => ({
     id,
-    entries: found
-      .filter((group) => GROUP_OF[group.kind] === id)
-      .flatMap((group) => group.entries)
-      .slice(0, MOST_PER_GROUP),
+    entries: bestOfEachKind(found.filter((group) => GROUP_OF[group.kind] === id)),
   })).filter((group) => group.entries.length > 0)
   const named = (group: PaletteGroup) =>
     group.entries.some((entry) => foldText(entry.title) === typed)
