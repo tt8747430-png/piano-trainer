@@ -3,6 +3,7 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
@@ -190,6 +191,12 @@ export function SheetField({
   const font = anchorBox?.height ?? 0
   const least = anchorBox?.width ?? 0
   const extra = beside !== undefined || children !== undefined
+  const [wasEmpty, setWasEmpty] = useState(text === '')
+  if (text === '' && !wasEmpty) setWasEmpty(true)
+  const wholeHint =
+    wasEmpty && hint !== undefined && !docked
+      ? { minWidth: `min(${hint.length + 3}ch, 23rem)` }
+      : undefined
   return (
     <Popover
       open
@@ -231,6 +238,7 @@ export function SheetField({
                 'max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-control bg-card px-2 py-1.5 text-xl md:text-xl',
                 FACES[kind],
               )}
+              style={wholeHint}
             />
           ) : (
             <Input
@@ -271,7 +279,7 @@ export function SheetField({
                       fontSize: font,
                       width: `max(calc(${Math.max(2, text.length + 1)}ch + 6px), ${least + 6}px)`,
                     }
-                  : undefined
+                  : wholeHint
               }
             />
           )}

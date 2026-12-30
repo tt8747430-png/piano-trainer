@@ -68,3 +68,39 @@ it.each([
   expect(onText.mock.calls.flat()).toEqual(typed)
   expect(onGo).toHaveBeenCalledTimes(moved)
 })
+
+const widthOf = (field: HTMLInputElement | HTMLTextAreaElement, text: string) => {
+  const pen = document.createElement('canvas').getContext('2d')
+  if (!pen) return Infinity
+  const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(field)
+  pen.font = [fontStyle, fontWeight, fontSize, fontFamily].join(' ')
+  return pen.measureText(text).width
+}
+
+it.each([
+  { kind: 'dynamic', hint: 'mf, p dolce, p<f>p, cresc., n<' },
+  { kind: 'time', hint: '3/4 · 2+3/8 · [2+2+3]/8 · 4/4,0.5' },
+  { kind: 'text', hint: 'Shift+Return for a new line' },
+] as const)('shows the whole example of what to type: $kind', async ({ kind, hint }) => {
+  await render(
+    <SheetField
+      kind={kind}
+      anchor={document.body}
+      label="Field"
+      text=""
+      onText={() => {}}
+      at="0"
+      hint={hint}
+      onGo={() => {}}
+      onClose={() => {}}
+    />,
+  )
+  await document.fonts.ready
+  const field = document.activeElement
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)) {
+    expect.fail('the field is not focused')
+  }
+  const { paddingLeft, paddingRight } = getComputedStyle(field)
+  const room = field.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight)
+  expect(room).toBeGreaterThanOrEqual(widthOf(field, hint))
+})
