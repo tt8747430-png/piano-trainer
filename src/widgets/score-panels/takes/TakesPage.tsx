@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { selectRoomLeft, selectTake, selectTakesOf, useTakes, type TakeId } from '@/entities/take'
 import { flipped } from '@/shared/lib'
-import { elementIn, useMediaQuery, useShortcuts, LAPTOP } from '@piano/ui/lib'
+import { cn, elementIn, useMediaQuery, useShortcuts, LAPTOP } from '@piano/ui/lib'
 import {
   sayUndo,
   ScreenHeader,
@@ -93,7 +93,7 @@ export function TakesPage() {
           {writing && !laptop ? (
             <RecordReview take={writing} />
           ) : (
-            <div className="flex flex-col gap-4 lg:ps-18 lg:pe-4">
+            <div className={cn('flex flex-col gap-4', !selecting && 'lg:ps-18')}>
               {page.kind === 'takes' && page.nothingPlayed ? (
                 <p role="status">{t('recorder.nothing')}</p>
               ) : null}
