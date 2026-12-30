@@ -45,9 +45,9 @@ const MEDAL: Readonly<Record<Tier, string>> = {
 }
 
 const SIZE = {
-  row: 'size-11 large-text:hidden shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
-  tier: 'size-9 shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
-  hero: 'size-22 shadow-[inset_0_0_0_5px_rgb(255_255_255/0.45)]',
+  row: 'size-11 large-text:hidden rounded-control shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
+  tier: 'size-9 rounded-control shadow-[inset_0_0_0_3px_rgb(255_255_255/0.45)]',
+  hero: 'size-22 rounded-window shadow-[inset_0_0_0_5px_rgb(255_255_255/0.45)]',
 } as const
 
 const ICON = { row: 'size-5', tier: 'size-4', hero: 'size-10' } as const
@@ -74,7 +74,7 @@ export function BadgeMark({
       aria-hidden
       data-tier={tier ?? undefined}
       className={cn(
-        'grid shrink-0 place-items-center rounded-control',
+        'grid shrink-0 place-items-center',
         SIZE[size],
         tier
           ? cn('text-paper', MEDAL[tier])

@@ -72,16 +72,14 @@ export function BadgePage() {
             const reached = earned[`${id}:${i + 1}`]
             const isNext = i === badge.earned
             return (
-              <li
-                key={tier}
-                className={cn(
-                  'flex min-h-15 items-center gap-3 px-4 py-2',
-                  i > badge.earned && 'opacity-45',
-                )}
-              >
-                <BadgeMark id={id} tier={tier} size="tier" />
+              <li key={tier} className="flex min-h-15 items-center gap-3 px-4 py-2">
+                <BadgeMark id={id} tier={tier} size="tier" locked={i > badge.earned} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="font-semibold">{t(`profile.badges.tiers.${tier}`)}</span>
+                  <span
+                    className={cn('font-semibold', i > badge.earned && 'text-muted-foreground')}
+                  >
+                    {t(`profile.badges.tiers.${tier}`)}
+                  </span>
                   <span className="text-sm text-pretty text-muted-foreground">
                     {t(`profile.badges.goals.${id}`, { count: goal })}
                   </span>
