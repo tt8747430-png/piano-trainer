@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { UNSYNCED, withSyncPoint } from '@/entities/recording'
+import { UNSYNCED } from '@/entities/recording'
 import { clockTime } from '@/features/edit-score'
 import type { Recording, SyncPoint } from '@/shared/lib/schedule'
 import { PlayButton, Dialog, Button } from '@piano/ui'
@@ -89,7 +89,7 @@ export function SyncDialog({
             playback.seek(at)
           }}
           onPick={setPicked}
-          onMove={(point, at) => edited(withSyncPoint(taps.points, { ...point, at }))}
+          onPlace={edited}
           onRemove={remove}
         />
       )}

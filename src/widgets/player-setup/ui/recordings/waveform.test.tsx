@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
@@ -20,7 +21,7 @@ it.each(['{Delete}', '{Backspace}'])('takes the marker in focus away with %s', a
       barName={(bar) => bar}
       onSeek={() => undefined}
       onPick={() => undefined}
-      onMove={() => undefined}
+      onPlace={() => undefined}
       onRemove={(point) => removed.push(point)}
     />,
   )
@@ -29,4 +30,62 @@ it.each(['{Delete}', '{Backspace}'])('takes the marker in focus away with %s', a
   await userEvent.click(second)
   await userEvent.keyboard(key)
   expect(removed).toEqual([{ bar: 2, at: 3 }])
+})
+
+function Marked({ onPlace }: { onPlace: (points: readonly SyncPoint[]) => void }) {
+  const [points, setPoints] = useState<readonly SyncPoint[]>([
+    { bar: 1, at: 1 },
+    { bar: 2, at: 3 },
+    { bar: 3, at: 4 },
+  ])
+  return (
+    <Waveform
+      waveform={{ peaks: new Float32Array(200), peaksPerSecond: 20, seconds: 10 }}
+      points={points}
+      picked={null}
+      time={0}
+      playing={false}
+      barName={(bar) => bar}
+      onSeek={() => undefined}
+      onPick={() => undefined}
+      onPlace={(placed) => {
+        setPoints(placed)
+        onPlace(placed)
+      }}
+      onRemove={() => undefined}
+    />
+  )
+}
+
+it('moves a marker as far as the finger, and gives back the ones it passed on the way', async () => {
+  const placed: (readonly SyncPoint[])[] = []
+  const screen = await render(<Marked onPlace={(points) => placed.push(points)} />)
+  const marker = screen.getByRole('slider', { name: 'Bar 2' }).element()
+  const from = marker.getBoundingClientRect().left + 34
+  const point = (type: string, by: number) =>
+    marker.dispatchEvent(
+      new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, clientX: from + by }),
+    )
+  marker.setPointerCapture = () => undefined
+  marker.hasPointerCapture = () => true
+  point('pointerdown', 0)
+  for (const by of [20, 60, 20]) point('pointermove', by)
+  expect(placed.map((points) => points.map(({ bar, at }) => [bar, Number(at.toFixed(2))]))).toEqual(
+    [
+      [
+        [1, 1],
+        [2, 3.5],
+        [3, 4],
+      ],
+      [
+        [1, 1],
+        [2, 4.5],
+      ],
+      [
+        [1, 1],
+        [2, 3.5],
+        [3, 4],
+      ],
+    ],
+  )
 })

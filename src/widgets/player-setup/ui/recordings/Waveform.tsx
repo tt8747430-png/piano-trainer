@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { withSyncPoint } from '@/entities/recording'
 import { clockTime } from '@/features/edit-score'
 import type { RecordingWaveform } from '@/shared/api/audio'
 import { cn } from '@piano/ui/lib'
@@ -40,7 +41,7 @@ export function Waveform({
   barName,
   onSeek,
   onPick,
-  onMove,
+  onPlace,
   onRemove,
 }: {
   waveform: RecordingWaveform
@@ -51,12 +52,16 @@ export function Waveform({
   barName: (bar: number) => number
   onSeek: (at: number) => void
   onPick: (bar: number) => void
-  onMove: (point: SyncPoint, at: number) => void
+  onPlace: (points: readonly SyncPoint[]) => void
   onRemove: (point: SyncPoint) => void
 }) {
   const { t } = useTranslation('player')
   const scroller = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const grabbed = useRef<{ readonly from: number; readonly points: readonly SyncPoint[] }>({
+    from: 0,
+    points,
+  })
 
   useEffect(() => {
     const box = scroller.current
@@ -118,11 +123,14 @@ export function Waveform({
               onPointerDown={(event) => {
                 if (event.button !== 0) return
                 event.currentTarget.setPointerCapture(event.pointerId)
+                const { left, width } = event.currentTarget.getBoundingClientRect()
+                grabbed.current = { from: event.clientX - left - width / 2, points }
                 onPick(point.bar)
               }}
               onPointerMove={(event) => {
-                if (event.currentTarget.hasPointerCapture(event.pointerId))
-                  onMove(point, timeAt(event.clientX))
+                if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+                const { from, points: before } = grabbed.current
+                onPlace(withSyncPoint(before, { ...point, at: timeAt(event.clientX - from) }))
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Delete' || event.key === 'Backspace') {
@@ -132,7 +140,8 @@ export function Waveform({
                 const way = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0
                 if (way === 0) return
                 event.preventDefault()
-                onMove(point, within(point.at + way * (event.shiftKey ? BIG_NUDGE : NUDGE)))
+                const by = way * (event.shiftKey ? BIG_NUDGE : NUDGE)
+                onPlace(withSyncPoint(points, { ...point, at: within(point.at + by) }))
               }}
               className="absolute inset-y-0 -ms-5.5 flex w-11 cursor-ew-resize touch-none flex-col items-center"
               style={{ left: point.at * PX_PER_SECOND }}
