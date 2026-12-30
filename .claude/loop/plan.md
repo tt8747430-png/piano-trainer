@@ -9,10 +9,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `app`
-- Item: Chords, fingering and figures typed wrongly
-- Reached: Dynamics are closed; chords, fingering and figures next
-- Checklist: Check the last typed fields
-- Steps: Type unreadable text into each (0%); Fix what is lost silently (0%); Check and close the item (0%)
+- Item: Signs MusicXML loses
+- Reached: Figured bass closed; every other sign through MusicXML next
+- Checklist: Find the signs MusicXML loses
+- Steps: Send every sign out and back (0%); Carry the lost ones (0%); Check and close the item (0%)
 
 ## The owner's asks, verbatim (open)
 
