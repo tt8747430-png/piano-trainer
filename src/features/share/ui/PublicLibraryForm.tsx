@@ -295,22 +295,19 @@ function PublishForm({
           </div>
         ) : null}
       </Field>
-      <div className="flex flex-col gap-2">
-        <Field
-          label={t('public.description')}
-          value={face.description}
-          maxLength={DESCRIPTION_MAX}
-          rows={4}
-          placeholder={t(song ? 'public.aboutSong' : 'public.aboutPattern')}
-          note={t('public.descriptionCount', { count: length, max: DESCRIPTION_MAX })}
-          onChange={(description) => set({ description })}
-        />
-        <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums empty:hidden">
-          {length < DESCRIPTION_MIN
+      <Field
+        label={t('public.description')}
+        value={face.description}
+        maxLength={DESCRIPTION_MAX}
+        rows={4}
+        placeholder={t(song ? 'public.aboutSong' : 'public.aboutPattern')}
+        note={
+          length < DESCRIPTION_MIN
             ? t('public.descriptionLeft', { count: DESCRIPTION_MIN - length })
-            : null}
-        </p>
-      </div>
+            : t('public.descriptionCount', { count: length, max: DESCRIPTION_MAX })
+        }
+        onChange={(description) => set({ description })}
+      />
       <Group>
         <Row
           as="select"
@@ -360,7 +357,6 @@ function PublishForm({
         ) : null}
       </Group>
       <Checkbox
-        className="px-1"
         checked={rights}
         onCheckedChange={setRights}
         label={
