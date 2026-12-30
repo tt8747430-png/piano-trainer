@@ -10,6 +10,7 @@ import {
 } from '@piano/music'
 
 export const SOFTWARE = 'Piano Trainer'
+export const NO_BEAM = 'none'
 
 export const APP_FIELD = 'piano-trainer'
 

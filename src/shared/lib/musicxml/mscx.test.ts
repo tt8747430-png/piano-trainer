@@ -355,6 +355,24 @@ describe('the words and speed of a MuseScore tempo', () => {
   })
 })
 
+describe('beams set by hand in MuseScore', () => {
+  it('reads each one, and leaves the others to the rules', () => {
+    const eighth = (mode: string) =>
+      `<Chord>${mode && `<BeamMode>${mode}</BeamMode>`}<durationType>eighth</durationType><Note><pitch>72</pitch><tpc>14</tpc></Note></Chord>`
+    const modes = ['', 'begin', 'mid', 'no', '', 'end', 'auto', '']
+    expect(inMuseScore(modes.map(eighth).join('')).notes.map((n) => n.marks?.beam)).toEqual([
+      undefined,
+      'start',
+      'join',
+      'break',
+      undefined,
+      'join',
+      undefined,
+      undefined,
+    ])
+  })
+})
+
 describe('text, fermatas and slurs through MuseScore', () => {
   it('reads an expression as italic below the staff and a staff text’s own placement', () => {
     const marks = (xml: string) => inMuseScore(xml + WHOLE).notes[0]?.marks

@@ -1,7 +1,7 @@
 import { subtitleOf } from './credits'
 import { parseChordSymbol, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
-import { APP_FIELD, NOTE_TYPES } from './tables'
+import { APP_FIELD, NO_BEAM, NOTE_TYPES } from './tables'
 import {
   childAt,
   childOf,
@@ -283,6 +283,13 @@ function isStyled(element: XmlElement, property: 'bold' | 'italic', byDefault: b
 
 const SYLLABIC = new Set(['single', 'begin', 'middle', 'end'])
 
+const BEAM_OF_MODE: ReadonlyMap<string, string> = new Map([
+  ['begin', 'begin'],
+  ['mid', 'continue'],
+  ['end', 'end'],
+  ['no', NO_BEAM],
+])
+
 export function mscxToMusicXml(source: string): string {
   const root = parseXml(source)
   const score = childOf(root, 'Score') ?? root
@@ -372,6 +379,7 @@ export function mscxToMusicXml(source: string): string {
       'identification',
       {},
       creators,
+      tag('encoding', {}, tag('supports', { element: 'beam', type: 'no' })),
       origin ? tag('source', {}, escapeText(origin)) : '',
       appData === undefined
         ? ''
@@ -994,6 +1002,7 @@ function voiceEvents(
               tuplet.base ? text('normal-type', tuplet.base) : '',
             )
           : ''
+        const beam = BEAM_OF_MODE.get(textAt(element, 'BeamMode') ?? '')
         const tailWith = (accidental: string) =>
           [
             text('voice', number),
@@ -1002,6 +1011,7 @@ function voiceEvents(
             accidental,
             timeModification,
             text('staff', staff),
+            beam ? text('beam', beam, { number: 1 }) : '',
           ].join('')
         if (element.name === 'Rest') {
           stopsHere(false)
