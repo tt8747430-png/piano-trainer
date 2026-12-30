@@ -3,7 +3,7 @@ import { ItemPicture, usePitchName } from '@piano/ui/music'
 import { Clipboard, FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import { Group, Choice, Row, Stepper, Dialog } from '@piano/ui'
+import { Group, Choice, Row, Stepper, Dialog, StatusMessage } from '@piano/ui'
 import { Spinner } from '@piano/ui/primitives/spinner'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { ScoreSources } from '../model/read-song-files'
@@ -158,11 +158,12 @@ export function ImportSheet({
           )}
         </div>
       ) : state.kind === 'failed' ? (
-        <div className="flex flex-col gap-2">
-          <p className="font-semibold text-balance">{t('import.failed', { name: state.name })}</p>
-          <p role="alert" className="text-pretty">
-            {t(`import.problem.${state.problem}`)}
-          </p>
+        <div role="alert">
+          <StatusMessage
+            kind="failed"
+            title={t('import.failed', { name: state.name })}
+            description={t(`import.problem.${state.problem}`)}
+          />
         </div>
       ) : null}
     </Dialog>

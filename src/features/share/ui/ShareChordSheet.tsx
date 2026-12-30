@@ -21,7 +21,7 @@ export function ShareChordSheet({
   onOpenChange: (open: boolean) => void
   sheet: SharedTrack
 }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   return (
     <Sheet
       laptop="popover"
@@ -36,7 +36,7 @@ export function ShareChordSheet({
 }
 
 function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }) {
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common'])
   const port = useChordShare()
   const store = usePiecesStoreApi()
   const { account, ready } = useAccount()
@@ -65,7 +65,7 @@ function ShareForm({ sheet, onDone }: { sheet: SharedTrack; onDone: () => void }
     if (!id) return
     const done = await shareLink({ title: sheet.name, path: onlineSheetPath(id) })
     if (done === 'copied') say(t('chordPlayer.shared'))
-    if (done === 'failed') return setProblem(t('chordPlayer.shareFailed'))
+    if (done === 'failed') return setProblem(t('common:shareFailed'))
     onDone()
   }
   const guest = ready && !account && !theirs

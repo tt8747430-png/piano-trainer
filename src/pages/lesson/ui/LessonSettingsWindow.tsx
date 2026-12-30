@@ -165,7 +165,7 @@ function LessonSettings({
   const share = async () => {
     const shared = await shareLink({ title, path })
     if (shared === 'copied') say(t('settings.shared'))
-    if (shared === 'failed') say(t('settings.shareFailed'))
+    if (shared === 'failed') say(t('common:shareFailed'))
   }
   const placeLine =
     where.kind === 'level'
@@ -262,7 +262,7 @@ function LessonSettings({
 }
 
 function LessonPublishing({ lesson, id, title }: { lesson: Lesson; id: string; title: string }) {
-  const { t } = useTranslation(['editor', 'learn'])
+  const { t } = useTranslation(['editor', 'learn', 'common'])
   const draft = useLessonDraft(lesson, id)
   const { published, standing } = useStanding('lesson', id, draft)
   return (

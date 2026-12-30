@@ -60,7 +60,7 @@ export function CourseSettingsWindow({
       path: pathTo('/courses/$courseId', { courseId: course.id }),
     })
     if (shared === 'copied') say(t('settings.shared'))
-    if (shared === 'failed') say(t('settings.shareFailed'))
+    if (shared === 'failed') say(t('common:shareFailed'))
   }
   return (
     <Dialog size="medium" open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
@@ -153,7 +153,7 @@ export function CourseSettingsWindow({
 }
 
 function CoursePublishing({ course, title }: { course: Course; title: string }) {
-  const { t } = useTranslation(['editor', 'learn'])
+  const { t } = useTranslation(['editor', 'learn', 'common'])
   const draft = useCourseDraft(course)
   const { published, standing } = useStanding('course', course.id, draft)
   return (

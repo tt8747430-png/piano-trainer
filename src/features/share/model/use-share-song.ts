@@ -21,15 +21,15 @@ async function linkOf(what: SongToShare): Promise<string | null> {
 }
 
 export function useShareSong(): (what: SongToShare) => void {
-  const { t } = useTranslation('piece')
+  const { t } = useTranslation(['piece', 'common'])
   const send = async (what: SongToShare) => {
     const link = await linkOf(what).catch(() => undefined)
-    if (link === undefined) return say(t('shareFailed'))
+    if (link === undefined) return say(t('common:shareFailed'))
     if (link === null) return say(t('shareTooLong'))
     const title = what.kind === 'music' ? what.song.title : what.title
     const shared = await shareLink({ title, path: link })
     if (shared === 'copied') say(t('shareCopied'))
-    else if (shared === 'failed') say(t('shareFailed'))
+    else if (shared === 'failed') say(t('common:shareFailed'))
   }
   return (what) => void send(what)
 }

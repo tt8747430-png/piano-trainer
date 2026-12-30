@@ -2,7 +2,7 @@ import { formatMegabytes, useLocale } from '@piano/ui/lib'
 import { CircleCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { confirm, Group, Row } from '@piano/ui'
+import { confirm, Group, Row, StatusMessage } from '@piano/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
@@ -80,9 +80,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
         />
       )}
       {known?.failed ? (
-        <p role="alert" className="px-4 pt-1 pb-3 text-sm text-muted-foreground">
-          {t('pianoSound.failed')}
-        </p>
+        <StatusMessage look="line" className="px-4 pt-1 pb-3" title={t('pianoSound.failed')} />
       ) : null}
     </Group>
   )

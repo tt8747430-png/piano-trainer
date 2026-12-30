@@ -3,31 +3,31 @@ import type { ProfilePort } from '@/shared/api/profile'
 import { createMemoryStorage } from '@/shared/lib'
 import { createSyncRunner } from '@/shared/lib/sync'
 
-const refused = () => Promise.resolve({ ok: false, reason: 'offline' } as const)
+const unreachable = () => Promise.resolve({ ok: false, reason: 'offline' } as const)
 
 export const signedOut: AuthGateway = {
   current: () => Promise.resolve(null),
-  signUp: refused,
-  signIn: refused,
-  signInWith: refused,
-  completeRedirect: refused,
-  requestPasswordReset: refused,
-  updatePassword: refused,
-  updateEmail: refused,
-  updateName: refused,
-  requestDeletion: refused,
-  pendingDeletion: refused,
-  cancelDeletion: refused,
+  signUp: unreachable,
+  signIn: unreachable,
+  signInWith: unreachable,
+  completeRedirect: unreachable,
+  requestPasswordReset: unreachable,
+  updatePassword: unreachable,
+  updateEmail: unreachable,
+  updateName: unreachable,
+  requestDeletion: unreachable,
+  pendingDeletion: unreachable,
+  cancelDeletion: unreachable,
   signOut: () => Promise.resolve(),
   onChange: () => () => undefined,
 }
 
 export const noProfile: ProfilePort = {
-  read: refused,
-  save: refused,
-  handleAvailable: refused,
-  uploadAvatar: refused,
-  removeAvatar: refused,
+  read: unreachable,
+  save: unreachable,
+  handleAvailable: unreachable,
+  uploadAvatar: unreachable,
+  removeAvatar: unreachable,
 }
 
 export const clara: ProfilePort = {
@@ -47,7 +47,7 @@ export const clara: ProfilePort = {
 }
 
 export const unsynced = createSyncRunner({
-  cloud: { fetch: refused, push: refused },
+  cloud: { fetch: unreachable, push: unreachable },
   saves: [],
   storage: createMemoryStorage(),
   announce: () => undefined,

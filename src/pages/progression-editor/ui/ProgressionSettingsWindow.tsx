@@ -74,7 +74,7 @@ function ProgressionEditorSettings({
   draft: ContentDraft<CatalogProgression>
   onPublish: () => void
 }) {
-  const { t } = useTranslation(['practice', 'learn', 'editor'])
+  const { t } = useTranslation(['practice', 'learn', 'editor', 'common'])
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
@@ -84,7 +84,7 @@ function ProgressionEditorSettings({
   const share = async () => {
     const shared = await shareLink({ title, path: progressionPath(written) })
     if (shared === 'copied') say(t('editor:publishPage.shared'))
-    if (shared === 'failed') say(t('editor:publishPage.shareFailed'))
+    if (shared === 'failed') say(t('common:shareFailed'))
   }
   const remove = useContentRemoval({
     kind: 'progression',

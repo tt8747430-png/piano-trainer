@@ -219,6 +219,7 @@
     "editProfile": "Edit profile",
     "security": "Sign-in and security",
     "emailPage": {
+      "taken": "That email belongs to another account.",
       "same": "This is your email already.",
       "current": "Current email",
       "send": "Send confirmation link",

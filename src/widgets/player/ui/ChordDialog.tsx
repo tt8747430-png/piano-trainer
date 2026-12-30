@@ -1,4 +1,14 @@
-import { Picker, Sheet, Stepper, Field, Group, Row, Button, PlayButton } from '@piano/ui'
+import {
+  Picker,
+  Sheet,
+  Stepper,
+  Field,
+  Group,
+  Row,
+  Button,
+  PlayButton,
+  StatusMessage,
+} from '@piano/ui'
 import { ChordSymbol, MusicPicker } from '@piano/ui/music'
 import { Copy, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -239,9 +249,7 @@ export function ChordDialog({
               </p>
             ) : null}
             {wrong === null ? null : (
-              <p role="alert" className="px-4 text-sm text-destructive lg:px-0">
-                {wrong}
-              </p>
+              <StatusMessage look="line" className="px-4 lg:px-0" title={wrong} />
             )}
           </div>
           <Group surface="bare" tag="h3" title={t('chordPlayer.chord.suggested')}>

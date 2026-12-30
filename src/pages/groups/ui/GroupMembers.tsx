@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { GroupMember, LearnerGroup } from '@/shared/api/groups'
 import { createVisitMemory, useLoaded } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { ActionMenu, Avatar, Badge, Button, Group, Row } from '@piano/ui'
+import { ActionMenu, Avatar, Badge, Button, Group, Row, StatusMessage } from '@piano/ui'
 
 const ordered = (members: readonly GroupMember[]) =>
   [...members].sort((a, b) => Number(b.owner) - Number(a.owner) || Number(b.me) - Number(a.me))
@@ -34,9 +34,11 @@ export function GroupMembers({
     >
       {read.kind === 'failed' ? (
         <div className="flex flex-wrap items-center gap-3 px-4 py-3">
-          <p role="alert" className="flex-1 text-muted-foreground">
-            {t(read.reason === 'offline' ? 'groups.offline' : 'groups.membersFailed')}
-          </p>
+          <StatusMessage
+            look="line"
+            className="flex-1"
+            title={t(read.reason === 'offline' ? 'groups.offline' : 'groups.membersFailed')}
+          />
           <Button tone="outline" onClick={reload}>
             {t('groups.retry')}
           </Button>

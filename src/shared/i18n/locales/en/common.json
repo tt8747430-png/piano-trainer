@@ -486,6 +486,7 @@
     "failedLine": "Check your connection, then try again.",
     "retry": "Try again"
   },
+  "shareFailed": "The link couldn’t be shared.",
   "actFailed": "That didn’t go through. Check your connection and try again.",
   "actOffline": "You’re offline. Try again when you reconnect.",
   "removeNamed": "Remove {{title}}",

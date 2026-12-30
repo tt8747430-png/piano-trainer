@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TextEditor } from '@/features/edit-text'
 import { catalogCounts, extractSegments } from '@/shared/lib/content-source'
-import { Choice, Group } from '@piano/ui'
+import { Choice, Group, StatusMessage } from '@piano/ui'
 import { TranslationRow } from './TranslationRow'
 
 type Filter = 'all' | 'untranslated' | 'fuzzy'
@@ -24,11 +24,7 @@ export function TranslationPane({
   const segments = useMemo(() => extractSegments(editor.source), [editor.source])
   const { catalogs } = editor
   if (!segments.ok || !catalogs.ok)
-    return (
-      <p role="alert" className="text-destructive">
-        {t('texts.sourceBrokenAnywhere')}
-      </p>
-    )
+    return <StatusMessage look="line" title={t('texts.sourceBrokenAnywhere')} />
   const catalog = catalogs.value.ru
   const counts = catalogCounts(catalog)
   const seen = new Set<string>()

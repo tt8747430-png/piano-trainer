@@ -59,3 +59,12 @@ it.each([
   await page.getByRole('button', { name: 'Send confirmation link' }).click()
   await expect.element(page.getByText(why)).toBeVisible()
 })
+
+it('says on the page why the email was not changed', async () => {
+  await open(<EmailPage />)
+  await field('New email').fill('new@example.com')
+  await page.getByRole('button', { name: 'Send confirmation link' }).click()
+  await expect
+    .element(page.getByRole('alert'))
+    .toHaveTextContent('You’re offline. Connect to the internet and try again.')
+})

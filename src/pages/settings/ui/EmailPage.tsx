@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createVisitState, useOnline } from '@/shared/lib'
-import { isEmail, useAccount } from '@/shared/lib/account'
-import { Group, Row, say, Field, Button } from '@piano/ui'
+import { authProblem, isEmail, useAccount, type AuthProblem } from '@/shared/lib/account'
+import { Group, Row, Field, Button, StatusMessage } from '@piano/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { ForAccount } from './Guest'
 
@@ -24,6 +24,7 @@ function EmailForm() {
   const [email, setEmail] = useTyped(account?.id ?? '', '')
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [problem, setProblem] = useState<AuthProblem | null>(null)
   const next = email.trim()
   const [checked, setChecked] = useState(false)
   const same = next === account?.email
@@ -32,12 +33,13 @@ function EmailForm() {
   const send = async () => {
     setChecked(true)
     if (!fits) return
+    setProblem(null)
     setBusy(true)
     const result = await auth.updateEmail(next)
     setBusy(false)
     setSent(result.ok)
     setChecked(!result.ok)
-    if (!result.ok) say(t('account:editProfile.failed'))
+    if (!result.ok) setProblem(authProblem(result))
   }
   return (
     <SettingsScreen title={t('accountPage.email')}>
@@ -62,8 +64,19 @@ function EmailForm() {
           onChange={(value) => {
             setEmail(value)
             setSent(false)
+            setProblem(null)
           }}
         />
+        {problem ? (
+          <StatusMessage
+            look="line"
+            title={
+              problem === 'emailTaken'
+                ? t('accountPage.emailPage.taken')
+                : t(`account:problem.${problem}`)
+            }
+          />
+        ) : null}
         <Button type="submit" disabled={!online} waiting={busy} size="large">
           {t('accountPage.emailPage.send')}
         </Button>

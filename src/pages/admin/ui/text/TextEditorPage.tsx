@@ -316,11 +316,14 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
       compiled={compiled.ok ? compiled.value : null}
       russian={language === 'ru'}
       problem={
-        <p role="alert" className="text-destructive">
-          {problems[0]?.line
-            ? t('texts.sourceBroken', { line: problems[0].line })
-            : t('texts.sourceBrokenAnywhere')}
-        </p>
+        <StatusMessage
+          look="line"
+          title={
+            problems[0]?.line
+              ? t('texts.sourceBroken', { line: problems[0].line })
+              : t('texts.sourceBrokenAnywhere')
+          }
+        />
       }
     />
   )
