@@ -1,6 +1,7 @@
 import { joinMovements } from '@/entities/piece'
 import { dotExtension, FILE_FORMATS } from '@/shared/lib'
 import {
+  decodeXml,
   isMscx,
   isPackedScore,
   isZip,
@@ -18,7 +19,7 @@ import { LEFT_KINDS, type LeftKind } from './draft-of-score'
 import { movementTitles } from './movement-titles'
 import { songOfMidi } from './song-of-midi'
 import {
-  readingProblem,
+  refusalOf,
   songOfMusicXml,
   titleOf,
   type ReadSong,
@@ -92,9 +93,8 @@ const namedSources = (file: MusicFile): Promise<ScoreSources> =>
   })
 
 async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
-  const decoder = new TextDecoder()
   for (const file of files) {
-    const opus = /xml$/i.test(file.name) ? readOpus(decoder.decode(file.bytes)) : null
+    const opus = /xml$/i.test(file.name) ? readOpus(decodeXml(file.bytes)) : null
     if (!opus) continue
     const folder = file.name.slice(0, file.name.lastIndexOf('/') + 1)
     const scores = opus.files.map((path) => {
@@ -115,8 +115,7 @@ async function sourcesIn(files: readonly MusicFile[]): Promise<ScoreSources> {
 
 async function sourcesOf({ name, bytes }: MusicFile): Promise<ScoreSources> {
   if (isMidiFile(bytes)) return { sources: [{ kind: 'midi', name: baseName(name), bytes }] }
-  if (!isZip(bytes))
-    return { sources: [scoreSource(baseName(name), new TextDecoder().decode(bytes))] }
+  if (!isZip(bytes)) return { sources: [scoreSource(baseName(name), decodeXml(bytes))] }
   if (!isPackedScore(bytes) && !PACKED_SCORE.test(name)) return sourcesIn(await unzipMusic(bytes))
   const text = await unzipScore(bytes)
   return readOpus(text)
@@ -184,11 +183,15 @@ export async function readSongFiles(files: readonly SongFile[]): Promise<ReadFil
   try {
     found = await sourcesIn(read)
   } catch (error) {
-    if (error instanceof UnreadFile) return refused(readingProblem(error.cause), error.file)
-    return { ok: false, problem: readingProblem(error) }
+    if (!(error instanceof UnreadFile)) return refusalOf(error)
+    const refusal = refusalOf(error.cause)
+    return files.length > 1 ? { ...refusal, file: error.file } : refusal
   }
   const [first, ...more] = found.sources
-  if (first?.kind === 'midi' && more.length === 0) return { ok: 'midi', bytes: first.bytes }
+  if (first?.kind === 'midi' && more.length === 0) {
+    const song = songOfMidi(first.bytes, first.name)
+    return song.ok ? { ok: 'midi', bytes: first.bytes } : song
+  }
   const song = songOfSources(found)
   if (song.ok && song.named && song.named.length > 0)
     return { ok: 'printed', ...found, named: song.named }

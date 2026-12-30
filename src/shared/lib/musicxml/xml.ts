@@ -18,12 +18,35 @@ const NAMED: Readonly<Record<string, string>> = {
   apos: "'",
 }
 
+const DECLARED = /^<\?xml[^>]*\sencoding\s*=\s*["']([\w.:-]+)["']/i
+
+function encodingOf(bytes: Uint8Array): string {
+  const [first, second] = bytes
+  if ((first === 0xff && second === 0xfe) || (first === 0x3c && second === 0)) return 'utf-16le'
+  if ((first === 0xfe && second === 0xff) || (first === 0 && second === 0x3c)) return 'utf-16be'
+  const start = new TextDecoder('latin1').decode(bytes.subarray(0, 200))
+  const declared = DECLARED.exec(start)?.[1] ?? 'utf-8'
+  return /^(utf|ucs|iso-10646)/i.test(declared) ? 'utf-8' : declared
+}
+
+export function decodeXml(bytes: Uint8Array): string {
+  const encoding = encodingOf(bytes)
+  try {
+    return new TextDecoder(encoding).decode(bytes)
+  } catch {
+    return new TextDecoder().decode(bytes)
+  }
+}
+
+const LAST_CHARACTER = 0x10ffff
+
 function unescape(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
-    if (name.startsWith('#x') || name.startsWith('#X'))
-      return String.fromCodePoint(Number.parseInt(name.slice(2), 16))
-    if (name.startsWith('#')) return String.fromCodePoint(Number.parseInt(name.slice(1), 10))
-    return NAMED[name] ?? whole
+    if (!name.startsWith('#')) return NAMED[name] ?? whole
+    const code = /^#x/i.test(name)
+      ? Number.parseInt(name.slice(2), 16)
+      : Number.parseInt(name.slice(1), 10)
+    return code <= LAST_CHARACTER ? String.fromCodePoint(code) : whole
   })
 }
 

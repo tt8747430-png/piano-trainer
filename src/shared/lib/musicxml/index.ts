@@ -24,4 +24,4 @@ export {
 } from './read'
 export { scoreToMusicXml } from './write'
 
-export { XmlError } from './xml'
+export { decodeXml, XmlError } from './xml'

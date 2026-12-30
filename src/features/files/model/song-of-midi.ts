@@ -36,7 +36,7 @@ import {
 } from '@piano/music'
 import { ticksOf, type Duration } from '@piano/music/notation'
 import type { LeftKind } from './draft-of-score'
-import { MOST_NOTES, readingProblem, titleOf, type SongFileResult } from './song-of-music-xml'
+import { MOST_NOTES, refusalOf, titleOf, type SongFileResult } from './song-of-music-xml'
 
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
 export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
@@ -131,7 +131,7 @@ export function songOfMidi(
   try {
     file = readMidiFile(bytes)
   } catch (error) {
-    return { ok: false, problem: readingProblem(error) }
+    return refusalOf(error)
   }
   const leftOut: Partial<Record<LeftKind, number>> = {}
   const leave = (kind: LeftKind, count = 1) => {

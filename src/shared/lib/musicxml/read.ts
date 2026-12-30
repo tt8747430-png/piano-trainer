@@ -128,6 +128,7 @@ import {
   typeWholes,
 } from './tables'
 import {
+  XmlError,
   childAt,
   childOf,
   childrenOf,
@@ -282,6 +283,8 @@ interface SlurFlag {
   readonly arch?: number
 }
 
+const MOST_STAVES_OF_A_PART = 32
+const MOST_QUARTERS_OF_A_BAR = 4000
 const FORTE_VELOCITY = 90
 
 const halfSpaces = (tenths: string | undefined): number | undefined => {
@@ -783,7 +786,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const divisions = { value: 1 }
     part.measures.forEach((measure, index) => {
       quarter = quarterIn(index)
-      lengths[index] = Math.max(lengths[index] ?? 0, measureTicks(measure, divisions))
+      const length = measureTicks(measure, divisions)
+      if (length > MOST_QUARTERS_OF_A_BAR * quarter)
+        throw new XmlError('A bar is too long to be one')
+      lengths[index] = Math.max(lengths[index] ?? 0, length)
     })
   }
   const starts: Tick[] = []
@@ -812,7 +818,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const lineClefs = new Map<number, Clef>()
     const clefsNow = new Map<number, Clef>()
     const clefNow = (staff: number) => clefsNow.get(staff) ?? staves[staff]?.clef
-    const staffOf = (number: number, instrument = playing) => {
+    const staffOf = (written: number, instrument = playing) => {
+      const number = written <= MOST_STAVES_OF_A_PART ? written : 1
       const list = owns[instrument] ?? own
       while (list.length < number) {
         list.push(staves.length)
@@ -879,7 +886,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const value = numberAt(child, 'divisions')
             if (value) divisions.value = value
             const count = numberAt(child, 'staves')
-            if (count) for (let n = 1; n <= count; n += 1) staffOf(n)
+            if (count && count <= MOST_STAVES_OF_A_PART)
+              for (let n = 1; n <= count; n += 1) staffOf(n)
             const shift = childOf(child, 'transpose')
             if (shift) {
               transpose =

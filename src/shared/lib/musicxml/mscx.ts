@@ -4,6 +4,7 @@ import { parseChordSymbol, QUALIFIER_TEXT, qualitySuffix } from '@piano/music'
 import { harmonyXml, readHarmony } from './harmony'
 import { APP_FIELD, NO_BEAM, NOTE_TYPES, SOFTWARE } from './tables'
 import {
+  XmlError,
   childAt,
   childOf,
   childrenOf,
@@ -23,6 +24,7 @@ interface Frac {
 
 const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b))
 const frac = (n: number, d = 1): Frac => {
+  if (!Number.isFinite(n) || !Number.isFinite(d)) throw new XmlError('A length is not a number')
   const g = gcd(n, d) || 1
   return d < 0 ? { n: -n / g, d: -d / g } : { n: n / g, d: d / g }
 }

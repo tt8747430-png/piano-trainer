@@ -40,11 +40,13 @@ export type SongFileResult =
   | (FailedRead & { readonly problem: SongFileProblem })
   | (FailedRead & { readonly problem: 'broken'; readonly thrown: unknown })
 
-export function readingProblem(error: unknown): SongFileProblem {
-  if (error instanceof NotAScoreError) return 'not-a-score'
+export type RefusedFile = Exclude<SongFileResult, { readonly ok: true }>
+
+export function refusalOf(error: unknown): RefusedFile {
+  if (error instanceof NotAScoreError) return { ok: false, problem: 'not-a-score' }
   if (error instanceof XmlError || error instanceof MxlError || error instanceof MidiFileError)
-    return 'broken'
-  throw error
+    return { ok: false, problem: 'broken' }
+  return { ok: false, problem: 'broken', thrown: error }
 }
 
 export const titleOf = (title: string | undefined, fileName: string): string =>
@@ -60,7 +62,7 @@ export function songOfMusicXml(
   try {
     score = readMusicXml(text, concert)
   } catch (error) {
-    return { ok: false, problem: readingProblem(error) }
+    return refusalOf(error)
   }
   if (score.notes.length > MOST_NOTES) return { ok: false, problem: 'too-large' }
   const { draft, leftOut } = draftOfScore(score)

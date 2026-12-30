@@ -1,5 +1,5 @@
 import { CENTRAL_FILE, DEFLATED, END_OF_DIRECTORY, LOCAL_FILE, STORED, writeZip } from '../zip'
-import { childAt, childrenOf, parseXml, XmlError } from './xml'
+import { decodeXml, childAt, childrenOf, parseXml, XmlError } from './xml'
 
 const CONTAINER = 'META-INF/container.xml'
 import { FILE_FORMATS, fileNamed } from '../file-format'
@@ -81,13 +81,12 @@ const SCORE_FILE = /\.(musicxml|xml|mscx)$/i
 
 export async function unzipScore(bytes: Uint8Array): Promise<string> {
   const entries = entriesOf(bytes)
-  const decoder = new TextDecoder()
   const byName = new Map(entries.map((entry) => [entry.name, entry]))
   const container = byName.get(CONTAINER)
   let path: string | undefined
   if (container) {
     try {
-      const root = parseXml(decoder.decode(await contentOf(bytes, container)))
+      const root = parseXml(decodeXml(await contentOf(bytes, container)))
       const rootfiles = childAt(root, 'rootfiles')
 
       path = (rootfiles ? childrenOf(rootfiles, 'rootfile') : [])
@@ -101,7 +100,7 @@ export async function unzipScore(bytes: Uint8Array): Promise<string> {
     (path === undefined ? undefined : byName.get(path)) ??
     entries.find((entry) => !entry.name.startsWith('META-INF/') && SCORE_FILE.test(entry.name))
   if (!score) throw new MxlError(`No score among ${entries.length} files in the archive`)
-  return decoder.decode(await contentOf(bytes, score))
+  return decodeXml(await contentOf(bytes, score))
 }
 
 const MUSIC_FILE = /\.(musicxml|xml|mxl|mscz|mscx|midi?)$/i

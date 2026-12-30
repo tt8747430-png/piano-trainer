@@ -6,6 +6,13 @@ import { readSongFiles } from './read-song-files'
 
 const encode = (text: string) => new TextEncoder().encode(text)
 
+const utf16 = (text: string) =>
+  Uint8Array.from([
+    0xff,
+    0xfe,
+    ...[...text].flatMap((c) => [c.charCodeAt(0) & 0xff, c.charCodeAt(0) >> 8]),
+  ])
+
 const fileOf = (name: string, bytes: Uint8Array) => ({
   name,
   size: bytes.length,
@@ -95,6 +102,14 @@ describe('readSongFiles', () => {
     expect(await readSongFiles([fileOf('song.txt', bytes)])).toEqual({ ok: 'midi', bytes })
   })
 
+  it('names a MIDI file that holds no notes before asking how to import it', async () => {
+    const cut = standardMidiFile([]).slice(0, 14)
+    expect(await readSongFiles([fileOf('cut.mid', cut)])).toEqual({
+      ok: false,
+      problem: 'not-a-score',
+    })
+  })
+
   it('reads MusicXML that starts with a byte-order mark and blank lines', async () => {
     const song = await importedSong('song.musicxml', encode(`\uFEFF\n\n  ${score()}`))
 
@@ -129,6 +144,50 @@ describe('readSongFiles', () => {
     ])
 
     expect(read).toMatchObject({ ok: 'printed', named: [{ part: 0, name: 'Clarinet in B♭' }] })
+  })
+
+  it.each([
+    [
+      'a note on staff 1,000,000,000',
+      '<type>whole</type>',
+      '<type>whole</type><staff>1000000000</staff>',
+    ],
+    [
+      'a part of 1,000,000,000 staves',
+      '<divisions>1</divisions>',
+      '<divisions>1</divisions><staves>1000000000</staves>',
+    ],
+    ['a character that does not exist', '<part-name>Piano', '<part-name>Piano&#99999999;'],
+  ])('reads the notes of a damaged score: %s', async (_, sound, damaged) => {
+    const song = await importedSong('damaged.musicxml', encode(score().replace(sound, damaged)))
+    expect(song.notes).toEqual([72])
+  })
+
+  it('names a score with a note 1,000,000,000 beats long as broken', async () => {
+    const damaged = score().replace('<duration>4<', '<duration>1000000000<')
+    expect(await readSongFiles([fileOf('damaged.musicxml', encode(damaged))])).toEqual({
+      ok: false,
+      problem: 'broken',
+    })
+  })
+
+  it.each([
+    ['UTF-16', 'utf-16', (text: string) => utf16(text)],
+    ['Latin-1', 'iso-8859-1', (text: string) => Uint8Array.from(text, (c) => c.charCodeAt(0))],
+  ])('reads a score written in %s', async (_, encoding, written) => {
+    const text = score({ title: 'Für Elise' }).replace('UTF-8', encoding)
+    const song = await importedSong('finale.xml', written(text))
+    expect(song).toEqual({ title: 'Für Elise', notes: [72] })
+  })
+
+  it('names a MuseScore file with an impossible length as broken', async () => {
+    const mscx = musicXmlToMscx(score())
+    const damaged = mscx.replace(
+      /<durationType>\w+<\/durationType>/,
+      '<durationType>half</durationType><dots>1000000000</dots>',
+    )
+    const read = await readSongFiles([fileOf('damaged.mscx', encode(damaged))])
+    expect(read.ok === false ? read.problem : read.ok).toBe('broken')
   })
 
   it('refuses a score with more than 20,000 notes', async () => {
